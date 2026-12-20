@@ -17,6 +17,10 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
+**Not importing from BruControl?** You don't need the Importer to use Skynet. The box under the welcome has a **Launch Skynet**
+button: it opens the Skynet Panel (to look around, or to set up a new brewery with the Setup Interview) and closes the Importer.
+You can start the Importer again any time from its shortcut.
+
 ## Page 2: BruControl and Skynet
 
 At the top, a red **Safety First!** box: you, and not Skynet, are always the Main Safety and Control. Skynet can assist in some
@@ -124,10 +128,10 @@ the same config file: the Names page then offers the same three choices: **▶ C
 answers)** or **Start again** (it asks first). Clicking **Next ▶** instead never wipes your answers out: it asks with the same three
 choices, and asks again before starting over.
 
-On every page, **◀ Back**, **Next ▶**, **Clear Page** and **Restart Fresh** sit in a bar frozen at the top: it stays there when you scroll.
+On every page, **◀ Back**, **Next ▶**, **Restore Page to Import** and **Restart Fresh** sit in a bar frozen at the top: it stays there when you scroll.
 
-**Clear Page and Restart Fresh.** Two buttons sit at the top of every page:
-- **🧹 Clear Page** puts every answer on this page back to how it started (on Boards and Tabs: the small step you are on). The other
+**Restore Page to Import and Restart Fresh.** Two buttons sit at the top of every page:
+- **↩ Restore Page to Import** puts every answer on this page back to what the import gave it (on Boards and Tabs: the small step you are on). The other
   pages keep their answers. It is greyed on a page with no answers, like Welcome.
 - **↺ Restart Fresh** clears every answer the Importer kept for the config file you are working on (your other config files keep
   theirs), and takes you back to Welcome.
@@ -169,7 +173,7 @@ and it is not shown on the Tab.
 **Next ▶** makes the **Import Copy**: your config file is copied into `C:\Brewing\Import\BruControl` (named
 *name*_*date*T*time*.brucfg, also when you picked a `.bak` backup) and only the copy is converted, so BruControl's own file is never changed.
 Then you confirm what comes in, in small steps. A bar **frozen at the top** of the page (it stays there when you scroll) has
-**◀ Back**, every step to click on, **Next ▶** (or **Accept ▶**), **Clear Page** and **Restart Fresh**.
+**◀ Back**, every step to click on, **Next ▶** (or **Accept ▶**), **Restore Page to Import** and **Restart Fresh**.
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items

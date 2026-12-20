@@ -30,7 +30,7 @@
   <li data-step="8">Export the file</li>
 </ol>
 <!-- on every page (OakBarn Brewery, 2026-11-09): each asks first -->
-<div id="pageTools" class="pageTools"><button id="clearPage" type="button">🧹 Clear Page</button><button id="restartFresh" type="button" title="Clears every answer in the Importer and goes back to the first page">↺ Restart Fresh</button></div>
+<div id="pageTools" class="pageTools"><button id="clearPage" type="button">↩ Restore Page to Import</button><button id="restartFresh" type="button" title="Clears every answer in the Importer and goes back to the first page">↺ Restart Fresh</button></div>
 
 <main>
   <p id="stopped" class="note hidden" role="alert"></p>
@@ -54,6 +54,14 @@
         be upgraded or changed, for example an Element that becomes a different type of Device in Skynet, we will explain why.</p>
       <p>That is the first difference: <b>where you added an Element in BruControl, you add a Device in Skynet.</b> Let's look at
         the differences now.</p>
+    </div>
+    <!-- Not importing (OakBarn Brewery, 2026-12-19: "We need to add a text box about not trying to import BruControl with a Launch
+         Skynet Button") -->
+    <div class="card noImport">
+      <p class="launchRow"><span><b>Not importing from BruControl?</b> You don't need the Importer to use Skynet. To look around, or to
+        set up a new brewery with the Setup Interview, click <b>Launch Skynet</b>: the Skynet Panel opens and the Importer closes. You
+        can start the Importer again any time from its shortcut.</span>
+        <button type="button" class="launchBtn" id="launchSkynet1" title="Start the Skynet Panel in your default browser and close the Importer. Nothing is imported."><img src="/favicon.svg" alt=""> Launch Skynet</button></p>
     </div>
     <div class="buttons"><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
   </section>
@@ -453,7 +461,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
 
   <!-- Step 5: the Import Copy is made and converted; what comes in -->
   <section class="step hidden" id="step5">
-    <!-- frozen at the top, like a column heading (OakBarn Brewery markup, 2026-12-15): Back, the pages in two rows, Next and Skip, Clear Page and Restart Fresh -->
+    <!-- frozen at the top, like a column heading (OakBarn Brewery markup, 2026-12-15): Back, the pages in two rows, Next and Skip, Restore Page to Import and Restart Fresh -->
     <div class="stickyTop" id="top5"><button id="back5a">◀ Back</button>
       <nav id="jump5" class="jump5" aria-label="The steps of Boards and Tabs"></nav>
       <div class="topRight"><div class="topBtns"><button class="primary" id="next5a">Next ▶</button><span id="toolsSlot"></span></div>

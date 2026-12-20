@@ -1542,10 +1542,10 @@ $('#closeBtn').onclick = async () => {
   try { await api('POST', '/api/close'); } catch { /* it is closing */ }
   document.body.innerHTML = '<main><h1>The Importer is closed.</h1><p>You can close this window.</p></main>';
 };
-// ---- Clear Page and Restart Fresh, at the top of every page (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer
+// ---- Clear Page (now Restore Page to Import: OakBarn Brewery, 2026-12-19 "Restore Page to Import instead of clear page") and Restart Fresh, at the top of every page (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer
 // Program a Clear Page that will reset all the answers on that page only and a Restart Fresh that will take you back to the Intro Page
 // and clear all data. A second Chance with both before doing it."). Each asks first; No changes nothing.
-const NOTHING = 'There are no answers on this page to clear';
+const NOTHING = 'There are no answers on this page to restore';
 function pageClearable() {
   const n = state.page;
   if (n === 3) return !!state.sel;
@@ -1557,7 +1557,7 @@ function pageClearable() {
 function pageTools() {
   const b = $('#clearPage'); if (!b) return;
   b.disabled = !pageClearable();
-  b.title = b.disabled ? NOTHING : 'Puts every answer on this page back to how it started. The other pages keep theirs.';
+  b.title = b.disabled ? NOTHING : 'Puts every answer on this page back to what the import gave it. The other pages keep theirs.';
 }
 // the items and Widgets shown on this step, by their key (their Label, tick and Show are answers on this page)
 function keysOnStep() {
@@ -1570,7 +1570,7 @@ function keysOnStep() {
 async function clearPage() {
   if (!pageClearable()) return;
   const title = state.page === 5 ? stepTitle(state.sub5) : document.querySelector(`#steps li[data-step="${state.page}"]`)?.textContent ?? 'this page';
-  if (!await ask('Clear this page?', `<p>Every answer on <b>${esc(title)}</b> goes back to how it started. The answers on the other pages are kept.</p>`, 'Yes, clear this page', 'No, keep my answers')) return;
+  if (!await ask('Restore this page to the import?', `<p>Every answer on <b>${esc(title)}</b> goes back to what the import gave it. The answers on the other pages are kept.</p>`, 'Yes, restore this page', 'No, keep my answers')) return;
   const n = state.page;
   if (n === 3) { state.sel = ''; $('#peek').classList.add('hidden'); for (const tr of document.querySelectorAll('#files tbody tr[data-i]')) { tr.classList.remove('sel'); tr.querySelector('input').checked = false; } setNext(); }
   if (n === 4) {
@@ -1589,12 +1589,23 @@ async function clearPage() {
       delete state.parts?.[kind];
       for (const [k, v] of Object.entries(state.kindOf ?? {})) if (v === kind) delete state.kindOf[k];      // moved here with Belongs on: back to its own page
     }
+    // Assign (OakBarn Brewery, 2026-12-19: "Clear Page did not restore this one"): every item the import put on Other items comes back
+    // here (a Belongs on pick is undone, wherever it moved to) and its Do Not Import tick is taken off; its other answers are kept
+    if (s === 'assign') {
+      const keep = state.keepTabs ?? new Set(state.r.tabs.map(t => t.name));
+      for (const e of state.r.portItems ?? []) {
+        if (e.kind !== 'other' || !keep.has(e.tab) || !ifOn(e.device)) continue;
+        const k = itemKey(e);
+        if (state.kindOf) delete state.kindOf[k];
+        if (state.itemPicks?.[k]) delete state.itemPicks[k].skip;
+      }
+    }
     if (s === 'vessels' && state.connect?.parts) { state.connect.parts.vessels = structuredClone(state.firstVessels ?? []); state.connect.vv = (state.connect.vv ?? 0) + 1; }
     if (s === 'id' && state.ids) { state.ids = null; saveProgress(); return convert({ to: 'id' }); }
     sub5(s);
   }
   saveProgress();
-  toast('This page is cleared.');
+  toast('This page is restored to the import.');
 }
 async function restartFresh() {
   if (!await ask('Restart Fresh?', '<p>Every answer you gave for this config file, on every page, is cleared, and you go back to the first page (Welcome). Your BruControl config file, the answers kept for your other config files and any Schema you saved are not touched.</p>', 'Yes, restart fresh', 'No, keep my answers')) return;
@@ -1734,3 +1745,4 @@ async function launchSkynet() {
   tick();
 }
 $('#launchSkynet').onclick = launchSkynet;
+$('#launchSkynet1').onclick = launchSkynet;      // the Not importing box on the Welcome page (2026-12-19)

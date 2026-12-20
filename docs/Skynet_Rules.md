@@ -7030,7 +7030,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   is the default. With Yes, the last page has **Start the Skynet Brain and open the Skynet Panel now** and **Start the
   BruControl Importer now** (ticked to begin with, OakBarn Brewery 2026-12-18); only one can be ticked. With No, only the Panel
   box is there, ticked. The Mac and Linux / Pi installers never have it. Setup never clears the
-  Importer's kept answers: that is done in the Importer itself, with **Clear Page** and **Restart Fresh** (OakBarn Brewery, 2026-11-09).
+  Importer's kept answers: that is done in the Importer itself, with **Restore Page to Import** and **Restart Fresh** (OakBarn Brewery, 2026-11-09; renamed 2026-12-19).
   *Replaces (2026-12-14):* "Not in the Skynet Setup; its own Windows Setup .exe" (2026-11-27): the Setup asked no Importer question,
   took away old Importer shortcuts, and a standalone Importer Setup .exe was planned (never built).
 - **The Import folder is always made** (Fritz, 2026-11-06): the Brewing folder's **Import** subfolder (`C:\Brewing\Import` when
@@ -7161,10 +7161,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     **Connection Type** (renamed from Connection) and **Size**. **Set every Valve** at the top of the Valves page sets Connection Type,
     Size and Voltage on every line at once; a later change at the top sets them all again, and any line can then differ. The Import
     reads the Panel's Units and Default pipe size on the same computer (Rule 2.42).
-  - **Clear Page and Restart Fresh** (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer Program a Clear Page
+  - **Restore Page to Import (was Clear Page) and Restart Fresh** (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer Program a Clear Page
     that will reset all the answers on that page only and a Restart Fresh that will take you back to the Intro Page and clear all data.
-    A second Chance with both before doing it"): two buttons at the top of every Importer page. **🧹 Clear Page** puts every answer on
-    that page (or that small step of Boards and Tabs) back to how it started, and the other pages keep theirs; it is greyed on a page with
+    A second Chance with both before doing it"): two buttons at the top of every Importer page. **↩ Restore Page to Import** (OakBarn Brewery, 2026-12-19: "Restore Page to Import
+    instead of clear page") puts every answer on that page (or that small step of Boards and Tabs) back to what the import gave it, and the other pages keep theirs; it is greyed on a page with
     no answers. **↺ Restart Fresh** clears every kept answer for the config file being worked on (only that one: OakBarn Brewery, 2026-11-09:
     "Clear and Start Fresh, Only on the one you are working On") and goes back to Welcome. Each asks first (**No**
     changes nothing). BruControl's config file and saved Schema files are never touched.
@@ -7193,7 +7193,9 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   Processes (a Process with the same name and different text is kept as a backup first) and can load it right away. It also
   opens a Schema saved with the Panel's own **Save as .json file**.
 - **It starts with Welcome pages** (Fritz, 2026-11-06: "Welcome is Page 1, Similarities and differences are Page 2"; more pages
-  may come): **Page 1** is just the welcome; **Page 2** explains what stays the same and what is different between BruControl
+  may come): **Page 1** is just the welcome, with a **Not importing from BruControl?** box under it (OakBarn Brewery, 2026-12-19:
+  "We need to add a text box about not trying to import BruControl with a Launch Skynet Button"): the Importer is not needed to
+  use Skynet; **Launch Skynet** in the box opens the Skynet Panel and closes the Importer, as the top bar's button does; **Page 2** explains what stays the same and what is different between BruControl
   and Skynet, and how the Importer guides the brewer through the import.
   Page 2 opens with a red **Safety box** (OakBarn Brewery markup, 2026-12-19, spelling corrected): "You, and not Skynet, are always
   the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control
@@ -9633,6 +9635,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rule 15.4 changed (OakBarn Brewery: "Restore Page to Import instead of clear page"): the Importer's **🧹 Clear Page** button is now **↩ Restore Page to Import**; its question, Hover Help and message say restore; what it does is the same (every answer on that page goes back to what the import gave it). Help 143 (and French). Checked against both programs: Importer only.
+- 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery: "We need to add a text box about not trying to import BruControl with a Launch Skynet Button"): the Importer's Welcome page has a **Not importing from BruControl?** box under the welcome text: the Importer is not needed to use Skynet; to look around or set up a new brewery with the Setup Interview, **Launch Skynet** (in the box) opens the Skynet Panel and closes the Importer; the Importer can be started again from its shortcut. Help 143 (and French). Checked against both programs: Importer only.
 - 2026-12-19: Importer Gas Burners and Rule 6.46 (OakBarn Brewery, his Gas Burners page picture: "Fix this", "And a method to change it to a gas valve", "They are likely valves", "I want to change it on the confirmation page after it is selected. In Skynet"): as in the Panel (Rule 2.75) the Gas Valve is the Burner, so an item named for gas (not an Igniter) comes in as a Solenoid Gas Valve (DO@Valve_Sgas) on its Port, even when BruControl ran it as a Hysteresis, PID, Duty Cycle or Deadband; its probe stays for Flame Out, BruControl's control settings are kept in the file for the record and listed in the Import notes. The Gas Burners page has one column right of the Port, **Comes in as**: Gas Valve (the Burner), or Heating Element (Gas burner), which keeps BruControl's method. Every Importer item page's Skynet Name column now shows the General Type as the import makes it (DO@Valve_Sgas, DO@Pump; it showed Hys, Pump). In Skynet, Match each Device to a Port: the Gas Burner Valve row offers a gas item from the Importer's file whatever BruControl ran it by, and ⚙ Set or ✔ Confirm makes it a Gas Valve on the same Port. Help 165 (and French). Checked against both programs: Importer and Panel (Setup Interview).
 - 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
 - 2026-12-19: Rule 2.81 vessel box musts extended (OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): 11A. Sparge Return (with a Sparge Arm) and 12A. Steam Slayer IP (with a Steam Slayer) start on Choose, glow red and stop Next until picked. Help 248 (and French). Checked against both programs: Panel only.
