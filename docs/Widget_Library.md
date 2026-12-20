@@ -56,7 +56,7 @@ A tee is only a tee: no Type, label or Connection Standard (Rule 5.14, Help 87).
 
 | Setting | Notes |
 |---|---|
-| Name | Given by Skynet (Tee_1, bndl1_Tee_BR ...), shown, can't be typed |
+| Name | Given by Skynet (Tee_1, grp1_Tee_BR ...), shown, can't be typed |
 | Autosize to pipe (`autoSize`) | On by default: it takes the size of the pipes joined to its IPs (IP fittings: 5 x the pipe; Skynet fittings: body as thick as the biggest pipe, Template shape kept, only once a pipe is joined). Width and Height are greyed out while on. Not on an End Cap. |
 | X, Y | Not shown while it sits on a vessel port or an opening |
 | Width, Height | Only when Autosize to pipe is off |

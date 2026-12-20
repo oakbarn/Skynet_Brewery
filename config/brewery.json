@@ -1435,7 +1435,7 @@
       "probeStyle": "front",
       "vtype": "HLT",
       "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "bundled": true,
+      "grouped": true,
       "locked": true,
       "std": {
         "type": "TC",
@@ -1647,7 +1647,7 @@
       "probeStyle": "front",
       "vtype": "Mash Tun",
       "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "bundled": true,
+      "grouped": true,
       "locked": true,
       "std": {
         "type": "TC",
@@ -1841,7 +1841,7 @@
       "probeStyle": "front",
       "vtype": "Brew Kettle",
       "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "bundled": true,
+      "grouped": true,
       "locked": true,
       "std": {
         "type": "TC",
@@ -2728,7 +2728,7 @@
       },
       "x": 833,
       "y": 582,
-      "bundled": true,
+      "grouped": true,
       "label": "Suction tee 1",
       "layer": 72,
       "fit": {
@@ -2856,7 +2856,7 @@
       },
       "x": 1042,
       "y": 563,
-      "bundled": true,
+      "grouped": true,
       "label": "Suction tee 2",
       "rot": 180,
       "layer": 71,
@@ -2985,7 +2985,7 @@
       },
       "x": 1158,
       "y": 772,
-      "bundled": true,
+      "grouped": true,
       "label": "Pump out tee",
       "rot": 270,
       "layer": 70,
@@ -3108,7 +3108,7 @@
       },
       "x": 702,
       "y": 572,
-      "bundled": true,
+      "grouped": true,
       "rot": 270,
       "layer": 69,
       "label": "elbow_1",
@@ -3212,7 +3212,7 @@
       },
       "x": 1637,
       "y": 782,
-      "bundled": true,
+      "grouped": true,
       "rot": 90,
       "layer": 68,
       "label": "elbow_6",
@@ -3316,7 +3316,7 @@
       },
       "x": 779,
       "y": 522,
-      "bundled": true,
+      "grouped": true,
       "rot": 270,
       "layer": 67,
       "label": "elbow_7",
@@ -3377,7 +3377,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 862.5,
       "y": 512.56,
       "label": "coupling_6",
@@ -3549,7 +3549,7 @@
       },
       "x": 882,
       "y": 98,
-      "bundled": true,
+      "grouped": true,
       "layer": 66,
       "label": "elbow_8",
       "fit": {
@@ -3652,7 +3652,7 @@
       },
       "x": 1242,
       "y": 522,
-      "bundled": true,
+      "grouped": true,
       "rot": 180,
       "layer": 65,
       "label": "elbow_9",
@@ -3762,7 +3762,7 @@
       },
       "x": 955,
       "y": 886,
-      "bundled": true,
+      "grouped": true,
       "label": "Suction tee 2",
       "rot": 180,
       "layer": 63,
@@ -4034,7 +4034,7 @@
       },
       "x": 1480,
       "y": 373,
-      "bundled": true,
+      "grouped": true,
       "label": "tee_1",
       "rot": 180,
       "fit": {
@@ -4397,7 +4397,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 1148.5,
       "y": 532.44,
       "label": "coupling_3",
@@ -4548,7 +4548,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 964.54,
       "y": 815.46,
       "label": "coupling_3",
@@ -4800,7 +4800,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 677.5,
       "y": 815.44,
       "label": "coupling_4",
@@ -5248,7 +5248,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 1411.54,
       "y": 571.54,
       "label": "coupling_3",
@@ -5352,7 +5352,7 @@
           "standard": "TC 1.5"
         }
       },
-      "bundled": true,
+      "grouped": true,
       "x": 853.46,
       "y": 894.54,
       "label": "coupling_4",

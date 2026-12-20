@@ -963,7 +963,7 @@ function bundleOf(g) {
   if (!g) return null;
   let v = g.kind === 'ip' && g.attachTo ? draft.graphics.find(x => x.id === g.attachTo && x.kind === 'vessel') : isBfit(g) && g.onVessel ? g : null;
   if (isBfit(v) && v.onVessel) v = draft.graphics.find(x => x.id === v.onVessel && x.kind === 'vessel') || v;
-  if ((v?.bundled || isSkyV(v) || isStove(v) || isIceCan(v)) && v !== g) return v;        // a Skynet vessel (and a Stove Top Vessel, Rule 19.7) is always one bundle with its IPs and fittings
+  if ((v?.grouped || isSkyV(v) || isStove(v) || isIceCan(v)) && v !== g) return v;        // a Skynet vessel (and a Stove Top Vessel, Rule 19.7) is always one bundle with its IPs and fittings
   const u = g.kind === 'ip' && g.attachTo ? draft.graphics.find(x => x.id === g.attachTo) : null;
   return isUnit(u) ? u : null;          // the IPs of a Skynet Fitting are part of it: they never move on their own
 }
@@ -984,7 +984,7 @@ function editDeco(n, o) {
   if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id === o.id) n.append(h('div', { class: 'vMaster', title: 'Master Vessel Sizer: resize it and every Vessel on this Tab follows' }, '📏'));
   if (o.locked) { n.classList.add('locked'); n.append(h('div', { class: 'lock', title: 'Locked in place' }, '🔒')); }
   else if (o.cloneId) n.append(h('div', { class: 'cloneMark', title: `Clone of ${o.cloneOf}: it moves, its size is its parent's` }, '⧉'));
-  else if (o.bundled && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: `${gWord(o)} with its IPs: moves as one, no editing` }, '📦'));
+  else if (o.grouped && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: `${gWord(o)} with its IPs: moves as one, no editing` }, '📦'));
   else if (o.burnerOf) return;         // a Burner's built-in Igniter sizes with its Burner (Rule 2.75): no grab points
   else if (autoSized(o)) return;       // a pipe fitting sizes to its pipes (always, Rule 5.36): no grab points
   else if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;    // Vessel Rules: only the Master Vessel Sizer is resized
@@ -1723,7 +1723,7 @@ function breakMf(g) {
     Object.assign(t, { w, h: hh, x: Math.round(cx - w / 2), y: Math.round(cy - hh / 2), labelVisible: false });
     if (rot) t.rot = rot; else delete t.rot;
     for (const f of ['flipH', 'flipV']) if (g[f]) t[f] = true; else delete t[f];
-    if (!g.bundled) delete t.bundled;
+    if (!g.grouped) delete t.grouped;
     placeUnitParts(t); tees.push(t);
   });
   keys.forEach((k, i) => {
@@ -6609,7 +6609,7 @@ function deletePicked() {
   dotPick = null;
   const bundle = isUnit(item) || isSkyV(item) ? null : bundleOf(item), who = item.label || item.name || lockName(item);
   if (bundle) return toast(`${who} is part of the ${gType(bundle) || 'Bundle'} ${bundle.label || bundle.name}. Open the vessel and switch off ${gWord(bundle)} to delete it.`, true);
-  if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return toast(`${who} is a ${gType(item) || 'Bundle'}: open it (double-click) and use its Delete.`, true);
+  if (item.kind === 'vessel' && item.grouped && !isUnit(item) && !isSkyV(item)) return toast(`${who} is a ${gType(item) || 'Bundle'}: open it (double-click) and use its Delete.`, true);
   if (item.locked || profileFrozen(item)) return toast(`🔒 ${who} is locked, so the Delete key leaves it. Unlock it first, or use Delete in its Properties.`, true);
   deleteItem(kind, item);
 }
@@ -6722,7 +6722,7 @@ $('#ws').addEventListener('pointerdown', ev => {
     if (grabJoins(item).length && !lockedRiders(item, true).length) { drag.ask = true; drag.riders = riders; }
     ev.preventDefault(); return;
   }
-  drag = { mode: !pip && !bundle && !cHost && (!item.bundled || isUnit(item) || isSkyV(item)) && ev.target.classList.contains('rs') ? 'resize' : 'move', dir: ev.target.dataset?.rs || 'se', item, node, start: p, orig: { x: item.x || 0, y: item.y || 0, w: item.w || 120, h: item.h || 60 } };
+  drag = { mode: !pip && !bundle && !cHost && (!item.grouped || isUnit(item) || isSkyV(item)) && ev.target.classList.contains('rs') ? 'resize' : 'move', dir: ev.target.dataset?.rs || 'se', item, node, start: p, orig: { x: item.x || 0, y: item.y || 0, w: item.w || 120, h: item.h || 60 } };
   if (item.kind === 'vessel') drag.ports = bundleParts(item).map(g => ({ g, x: g.x || 0, y: g.y || 0 }));
   if (drag.mode === 'move' && item.kind === 'vessel' && chainsOn(item).length) drag.chain = chainGroup(chainsOn(item));
   if (drag.mode === 'move' && cRun) Object.assign(drag, { mode: 'group' }, chainGroup(cRun));
@@ -7113,7 +7113,7 @@ function jointToUnit(g) {
   const pw = ps.length ? Math.max(...ps.map(pipeWidth)) : 0;
   const all = draft.graphics.filter(x => x !== g);
   const u = { id: newId(), kind: 'vessel', vesselType: 'bfit', workspace: g.workspace, name: g.name && !/^(Elbow45|Elbow|Tee|Cross)_\d+$/.test(g.name) ? g.name : tcName(t, all), template: t.name, templateCls: t.cls,
-    fittings: clone(t.fittings), image: t.image, labelAlign: 'below', labelSize: 12, labelVisible: false, ports: {}, bundled: true, x: 0, y: 0 };
+    fittings: clone(t.fittings), image: t.image, labelAlign: 'below', labelSize: 12, labelVisible: false, ports: {}, grouped: true, x: 0, y: 0 };
   if (g.label) u.label = g.label;
   if (t.std) u.std = clone(t.std);
   if (t.ipPos) u.ipPos = clone(t.ipPos);
@@ -9600,7 +9600,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   // a TC fitting with its middle on `at`, its arms the ways given; returns its arms' ends in that order ({ id, c })
   const fit = (tpl, at, dirs) => {
     const t = tplOf('fitting', tpl); if (!t) throw new Error(`there is no ${tpl} Template`);
-    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.bundled; placeUnitParts(u);
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped; placeUnitParts(u);
     const noBend = !fitOf(u)?.bend; if (noBend) fitOf(u).bend = '0.5,0.5';
     for (const r of [0, 90, 180, 270]) {
       if (r) u.rot = r; else delete u.rot;
@@ -9625,7 +9625,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   // a Check Valve or a Flow Meter: its TC fitting Template, turned up and down on an up and down line
   function checkOn(p, dirs) {
     const fm = p.node?.code === 'FM', what = fm ? 'Flow Meter' : 'Check Valve', t = tplOf('fitting', fm ? 'Flow_Meter' : 'Check_Valve'); if (!t) throw new Error(`there is no ${what} Template`);
-    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.bundled;
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped;
     const level = dirs[0][1] === 0;
     if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
     centerOn(u, p.at); syncVesselPorts(u);
@@ -13593,7 +13593,7 @@ async function saveBuild() {
   const b = buildWs(); if (!b) return true;
   // an item un-bundled to the Build Tab: back where it came from (same Tab, spot and size), or saved like a new build
   for (const v of buildItems(b).filter(g => g.buildFrom)) {
-    const to = draft.workspaces.find(w => w.name === v.buildFrom.tab && !w.build), bun = !('bundled' in v.buildFrom) || v.buildFrom.bundled;
+    const to = draft.workspaces.find(w => w.name === v.buildFrom.tab && !w.build), bun = !('grouped' in v.buildFrom) || v.buildFrom.grouped;
     if (to && confirm(`Put ${v.label || v.name} back where it came from?\n\nOK = Yes: back on the ${to.name} tab, in the same spot and at the same size${!isEl(v) && bun ? ', bundled again' : ''}.\nCancel = No: save it like a new build. Pick a Tab and it goes there at the size it is now, in the middle of the Tab.`)) {
       putBack(v, to); wsName = to.name;
       toast(`${v.label || v.name} is back on the ${to.name} tab${!isEl(v) && bun ? ', bundled' : ''}. Press Save layout to keep it.`, false, 8000);
@@ -14010,7 +14010,7 @@ F.vesselNew = it => [...(it.template ? [['_t', `Tab_Vessel, made from the Vessel
   ...(isStove(it) && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its size and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
     : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
   ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'],
-  ...(isStove(it) || isIceCan(it) ? [] : [groupNote(it), ['bundled', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']])];      // a Stove Top Vessel is always one with its IP
+  ...(isStove(it) || isIceCan(it) ? [] : [groupNote(it), ['grouped', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']])];      // a Stove Top Vessel is always one with its IP
 // field [key, label, kind, opts, onlyForKinds]
 const G_KIND_LOCK_TIP = 'The Kind of this gGlobal. It is set when it is made and can not be changed. A wrong Kind: Delete it and make a new one.';
 const NUMK = ['value'], BOOLK = ['bool', 'switch', 'pushbutton', 'momentary'], PLAINK = ['string', 'value', 'time', 'datetime', 'bool', 'switch'];
@@ -17504,11 +17504,11 @@ async function attrEntry(attr, obj) {
 
 // a bundled vessel: only Bundled and Tab can change; the whole bundle moves to the new tab as is
 async function editBundle(v) {
-  const work = { bundled: true, workspace: v.workspace, clone: false, locked: !!v.locked, x: v.x || 0, y: v.y || 0 };
+  const work = { grouped: true, workspace: v.workspace, clone: false, locked: !!v.locked, x: v.x || 0, y: v.y || 0 };
   const what = isBfit(v) ? 'Tab_Fitting' : v.template ? 'Tab_Vessel' : 'vessel';
   propsUnlockIps(v);      // 🔓 Unlock its IPs in the title line (Rule 5.37)
   const r = await dialog(`${v.label || v.name} (${gType(v) || 'Bundle'})`, [['_b', `This ${what} and its IPs are a ${gType(v) || 'Bundle'}: they move as one and can't be edited. Switch off ${gWord(v)} to edit, move or delete them.`, 'note'],
-    groupNote(v), ['bundled', `${gWord(v)} with its IPs`, 'bool'], ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'], ['workspace', `Tab (the whole ${gType(v) || 'Bundle'} moves)`, 'ws'],
+    groupNote(v), ['grouped', `${gWord(v)} with its IPs`, 'bool'], ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'], ['workspace', `Tab (the whole ${gType(v) || 'Bundle'} moves)`, 'ws'],
     ['x', `X Horizontal (the whole ${gType(v) || 'Bundle'} moves)`, 'num'], ['y', `Y Vertical (the whole ${gType(v) || 'Bundle'} moves)`, 'num'],
     ...(isBfit(v) && plainFittings(v.fittings) ? [] : [['clone', `Clone: put a copy of this ${what} and its IPs next to it`, 'bool']])], work, false, graphicTopic(v));     // pipe fittings have no Clone (Fritz, 2026-10-28)
   if (r !== 'ok') return;
@@ -17533,12 +17533,12 @@ async function editBundle(v) {
     wsName = v.workspace;
     toast(`Moved the bundle to the ${v.workspace} tab.` + (piped ? ` Its pipes stayed on ${old}; draw new ones here.` : ''));
   }
-  if (!work.bundled) {
-    delete v.bundled;
+  if (!work.grouped) {
+    delete v.grouped;
     // Fritz (2026-10-22): before un-bundling, offer to take it to the Build Tab; its Tab, spot and size are remembered for Finish Build ...
     if (!draft.workspaces.find(w => w.name === v.workspace)?.build && confirm(`Move ${v.label || v.name} to the 🔨 Build Tab to work on it?\n\nIts Tab, spot and size are remembered, so Finish Build ... can put it back in the same place.\n\nOK = Yes, move it to the Build Tab.\nCancel = No, un-bundle it here.`))
       return unbundleToBuild(v);
-    toast('Un-bundled: the vessel and its IPs can be edited again');
+    toast('Un-grouped: the vessel and its IPs can be edited again');
   }
   sel = { kind: 'gfx', id: v.id }; renderTabs(); renderWs();
 }
@@ -17554,7 +17554,7 @@ function itemToBuild() {
   const parts = el ? [] : bundleParts(v), locked = [v, ...parts].filter(x => x.locked);
   if (locked.length) return toast(`🔒 ${lockName(locked[0])} is locked in place. Press 🔓 Unlock first: only unlocked items move.`, true);
   const old = v.workspace;
-  v.buildFrom = { tab: old, x: v.x || 0, y: v.y || 0, w: v.w || 120, h: v.h || 60, bundled: !!v.bundled };
+  v.buildFrom = { tab: old, x: v.x || 0, y: v.y || 0, w: v.w || 120, h: v.h || 60, grouped: !!v.grouped };
   wsName = old;                                    // the Build Tab is the size of this Tab and offers it first
   const b = toBuild(); if (!b) return;
   const ids = el ? (hasIps(v) ? devIps(v).map(q => q.id) : []) : [...parts.map(g => g.id), ...eqPorts(v).map(q => q.id)];
@@ -17598,8 +17598,8 @@ function putBack(v, to) {
 function rebundle(v) {
   const f = v.buildFrom; delete v.buildFrom;
   if (isEl(v)) return;
-  if (f && 'bundled' in f) { if (f.bundled) v.bundled = true; else delete v.bundled; }
-  else if (bundleParts(v).length) v.bundled = true;
+  if (f && 'grouped' in f) { if (f.grouped) v.grouped = true; else delete v.grouped; }
+  else if (bundleParts(v).length) v.grouped = true;
 }
 // Clone a Bundled item (Fritz, 2026-10-21): the vessel and every IP bundled with it, copied side by side under a new name.
 // Pipes are not copied (they belong where they are drawn); on a Tab with an Equipment Profile the copy joins its Equipment list when the layout is saved.
@@ -17774,7 +17774,7 @@ async function editItem(kind, id) {
   if (unitOf) return editItem('gfx', unitOf.id);        // an IP of a Skynet Fitting or vessel: open it, its IPs have no settings of their own
   const bundle = isUnit(item) || isSkyV(item) ? null : bundleOf(item);   // a Skynet Fitting opens its Properties even when it sits on a bundled vessel
   if (bundle) return toast(`This ${item.kind === 'ip' ? 'IP' : 'Tab_Fitting'} is part of the ${gType(bundle) || 'Bundle'} ${bundle.label || bundle.name}. Open the vessel and switch off ${gWord(bundle)} to edit, move or delete it.`, true);
-  if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return editBundle(item);
+  if (item.kind === 'vessel' && item.grouped && !isUnit(item) && !isSkyV(item)) return editBundle(item);
   await loadMediaPictures();
   if (kind === 'el' && fromSkyTpl(item) && !TPL) await loadTemplates();      // its Template says which attributes show
   const type = kind === 'el' ? item.type : item.kind;
@@ -17906,7 +17906,7 @@ async function editItem(kind, id) {
       if (isUnit(item)) {          // a Skynet Fitting: its IPs sit on its openings, wherever it is flipped or rotated
         work.rot = +work.rot || 0; if (!work.rot) delete work.rot;
         for (const k of ['flipH', 'flipV']) if (!work[k]) delete work[k];
-        if (!work.onVessel) { if (canLoosen() && work.bundled === false) { work.loose = true; delete work.bundled; } else work.bundled = true; }
+        if (!work.onVessel) { if (canLoosen() && work.grouped === false) { work.loose = true; delete work.grouped; } else work.grouped = true; }
       }
       const pos = Object.fromEntries(Object.keys(work).filter(k => k.endsWith('_pos')).map(k => [k.slice(0, -4), work[k]]));
       if ((+work.turn || 0) !== (+item.turn || 0)) for (const k of Object.keys(pos)) pos[k] = turnPos(pos[k], (+work.turn || 0) - (+item.turn || 0));   // the IPs turn with the picture
@@ -17960,7 +17960,7 @@ async function editItem(kind, id) {
         const ws = draft.workspaces.find(w => w.name === (work.workspace || item.workspace)), m = vMaster(ws);
         if (!m || m.id !== item.id) { work.w = item.w; work.h = item.h; }
       }
-      if (canLoosen() && work.bundled === false && !item.integrated) { work.loose = true; delete work.bundled; } else { work.bundled = true; delete work.loose; }
+      if (canLoosen() && work.grouped === false && !item.integrated) { work.loose = true; delete work.grouped; } else { work.grouped = true; delete work.loose; }
       if (rims) {        // its own heating element and temperature probe follow its Properties
         Object.assign(work, applyRims(item, work, work.workspace || item.workspace, work.label || work.name || item.name) || {});
         for (const k of Object.keys(work)) if (RIMS_KEYS.includes(k) || k.startsWith('el_')) delete work[k];
@@ -18109,12 +18109,12 @@ async function editItem(kind, id) {
       delete item.isNew;
     }
     if (moveX || moveY) { renderWs(); letGoBentEnds(offBefore); }     // as after a drag: a pipe never bends to follow (Rule 5.19)
-    if (type === 'vessel' && !item.bundled && !item.onVessel && !isUnit(item) && !(item.loose && !before?.loose) && bundledIps(item).length &&
+    if (type === 'vessel' && !item.grouped && !item.onVessel && !isUnit(item) && !(item.loose && !before?.loose) && bundledIps(item).length &&
       confirm(`Make ${item.label || item.name} a ${gType(item) === 'Chimera' ? 'Chimera' : 'Bundle'} with its ${bundledIps(item).length === 1 ? 'IP' : bundledIps(item).length + ' IPs'}?\n\nThey will move as one unit, and the vessel and its IPs can't be edited until you switch ${gWord(item)} off.\n\nPress Cancel if you still need to drag its IPs into place.`)) {
-      item.bundled = true; $('#vpop')?.remove(); toast(gWord(item));
+      item.grouped = true; $('#vpop')?.remove(); toast(gWord(item));
     }
-    if (item.loose && item.bundled) { delete item.loose; placeUnitParts(item); toast(`${item.label || item.name} is one Skynet unit again: its IPs are back on its openings`); }
-    else if (item.loose && !before?.loose) toast(`Un-bundled: ${item.label || item.name} and its IPs can be edited. Switch ${gWord(item)} on again to make it one Skynet unit.`);
+    if (item.loose && item.grouped) { delete item.loose; placeUnitParts(item); toast(`${item.label || item.name} is one Skynet unit again: its IPs are back on its openings`); }
+    else if (item.loose && !before?.loose) toast(`Un-grouped: ${item.label || item.name} and its IPs can be edited. Switch ${gWord(item)} on again to make it one Skynet unit.`);
     if (type === 'ip' && !isFitting(item) && !pickedPort) attachIp(item);   // typed a new X / Y: re-check which vessel it sits on
     if (type === 'ip' && before0 !== item.fitting) delete item.autoFit;   // a type picked by hand is kept
     giveName(item, draft.graphics);         // a new fitting type gets a matching name (IP_2 turned into a tee becomes Tee_1)
@@ -26303,7 +26303,7 @@ function isUnit(g) { return isBfit(g) && g.templateCls === 'skynet' && !g.loose;
 // again, like any other. Un-bundled (loose) it is edited as a plain Tab_Fitting or Tab_Vessel; bundled again, it is one unit
 // and its IPs go back onto its openings. Once the Templates are Integrated (locked) this goes.
 const canLoosen = () => !TPL?.locked;
-const looseField = it => canLoosen() && !it.onVessel && !isCapOnly(it) && !it.integrated && !isMf(it) ? [['bundled', 'Bundled (for now a Skynet item can be un-bundled to work on it; once the Skynet Templates are Integrated it can\'t)', 'bool', true]] : [];
+const looseField = it => canLoosen() && !it.onVessel && !isCapOnly(it) && !it.integrated && !isMf(it) ? [['grouped', 'Bundled (for now a Skynet item can be un-bundled to work on it; once the Skynet Templates are Integrated it can\'t)', 'bool', true]] : [];
 // Skynet vessels (Fritz, 2026-10-22): a Tab_Vessel made from a Skynet Vessel Template is one unit too. Each opening has its IP
 // built in where the Template puts it; they can't be moved, set or unbundled. It has Flip Horizontal, Flip Vertical and Rotate
 // like a Skynet Fitting (Fritz, 2026-10-23). Vessels made from a User Template keep their port settings.
@@ -26972,7 +26972,7 @@ function joinFitting(f) {
 
 // a Skynet Fitting taken off its vessel port: it gets its Start IP back and is a bundle of its own
 function unjoinUnit(f) {
-  delete f.onVessel; delete f.onPort; f.bundled = true; f.labelVisible = true;
+  delete f.onVessel; delete f.onPort; f.grouped = true; f.labelVisible = true;
   const d = bfitClass(f).ports.start; if (!d) return;
   f.ports = { ...f.ports, start: { installed: true, position: portDefPos(d), standard: stdShort(fittingPortStd(f, 'start')) } };
   syncVesselPorts(f, null); placeUnitParts(f);
@@ -27200,7 +27200,7 @@ function openTemplate(kind, name) {
       if (!vs.length) throw new Error('There is no Vessel Template that can be changed. Clone one first.');
       const w = { vessel: vs[0].name, port: 'outlet' }, def = () => bundleName(t.name, w.vessel, []);
       const ok = await miniDialog('Add to Vessel Template', [['vessel', 'Vessel Template', 'sel', vs.map(v => v.name)], ['port', 'On its', 'sel', Object.entries(FITTING_PORTS)],
-        ['name', 'Name', 'text', null, false, false, { tip: 'Empty: bndl#_FittingName_VesselName; change it to what you want.' }]], w, 'Add');
+        ['name', 'Name', 'text', null, false, false, { tip: 'Empty: grp#_FittingName_VesselName; change it to what you want.' }]], w, 'Add');
       if (!ok) return;
       const v = tplOf('vessel', w.vessel), ports = clone(v.ports || {});
       const d0 = (EQ[v.vesselType] || EQ.vessel).ports[w.port]; if (!d0) throw new Error(`A ${VESSEL_KINDS[v.vesselType]} has no ${FITTING_PORTS[w.port]}`);
@@ -27355,7 +27355,7 @@ function tplInsert(kind, t) {
 function placeTabVessel(t, tab, name) {
   const C = vClassOf(t);
   const g = { id: newId(), kind: 'vessel', vesselType: EQ[t.vesselType] ? t.vesselType : 'vessel', workspace: tab, x: vesselAreaX(tab), y: BUILD_AREAS.vessel.y + 40, w: (t.size || C.size)[0], h: (t.size || C.size)[1],
-    labelAlign: 'above', labelSize: 16, labelVisible: true, name, template: t.name, templateCls: t.cls, image: t.image || C.image, bundled: true, ports: {} };
+    labelAlign: 'above', labelSize: 16, labelVisible: true, name, template: t.name, templateCls: t.cls, image: t.image || C.image, grouped: true, ports: {} };
   for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'vwidget', 'probeStyle', 'sizeMethod', 'diameter', 'vheight', 'material', 'numPlates']) if (t[k] !== undefined) g[k] = clone(t[k]);
   if (t.vwidget && g.volume === undefined) g.volume = g.units === 'Metric' ? 37.9 : 10;      // 10 gallons to start (Rule 5.32)
   if (t.vwidget) [g.w, g.h] = vBox(g, vScaleFor(draft.workspaces.find(w => w.name === tab)?.from || tab));      // its size from its Gallons
@@ -27408,12 +27408,12 @@ function placeTabFitting(ft, tab, name, on) {
     Object.assign(f, { onVessel: on.vessel.id, onPort: on.port, x: Math.round({ down: cx - 45, up: cx - 45, left: cx - 100, right: cx + 10 }[dir]), y: Math.round({ down: cy + 10, up: cy - 100, left: cy - 45, right: cy - 45 }[dir]) });
   } else {
     const n = draft.graphics.filter(x => isBfit(x) && x.workspace === tab).length;
-    Object.assign(f, { x: 60 + (n % 8) * 130, y: 60 + Math.floor(n / 8) * 140, bundled: true });
+    Object.assign(f, { x: 60 + (n % 8) * 130, y: 60 + Math.floor(n / 8) * 140, grouped: true });
   }
   if (dir === 'left' || dir === 'right') f.flat = true;
   if (isUnit(f) && !f.ipPos && dir === 'up') f.flipV = true;         // a Skynet Fitting is flipped so its far end points away from the vessel
   if (isUnit(f) && !f.ipPos && dir === 'left') f.flipH = true;
-  if (isUnit(f) && !on) f.bundled = true;
+  if (isUnit(f) && !on) f.grouped = true;
   const C = bfitClass(f), flip = { Bottom: 'Top', Top: 'Bottom', Left: 'Right', Right: 'Left' };
   for (const [k, d] of Object.entries(C.ports)) {
     let pos = portDefPos(d);
@@ -27432,7 +27432,7 @@ F.tabFitting = it => [['_t', `Tab_Fitting, made from the Bundled Fitting Templat
   ...(it.onVessel ? [['joined', 'Joined to its vessel port (flow passes between them; off = it gets a Start IP of its own)', 'bool']] : []),
   ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelSize', 'Label size', 'num'],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X (pixels from the left)', 'num'], ['y', 'Y (pixels from the top)', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'],
-  groupNote(it), ['bundled', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']];
+  groupNote(it), ['grouped', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']];
 // an Elbow, Tee (a plain TC Pipe Fittings Widget) flips and turns in its Properties too, as the turn buttons do (OakBarn Brewery, 2026-12-08:
 // "Need to be able to flip both Horizontal and Vertical so I can set orientation almost any way. For Tees, the same."). Not an End Cap; a
 // Priming Tee's valve always points up (Flip Horizontal only, Rule 5.5)

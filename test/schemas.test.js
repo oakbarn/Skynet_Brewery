@@ -72,7 +72,7 @@ assert.deepEqual(schemas.usedBy(p.id), [], 'no Schema is linked to a profile');
 const own = profiles.create('10 gallon (BrewZilla)', p.id);
 assert.throws(() => profiles.create('10 Gallon'), /already/);
 profiles.save(own.id, { ...own, equipment: [{ vesselType: 'vessel', name: 'Kettle', volume: 15, ports: { outlet: { installed: true, position: 'Center Bottom', standard: 'TC 1.5' } } }] });
-assert.equal(profiles.get(own.id).equipment[0].bundled, true, 'bundled unless switched off');
+assert.equal(profiles.get(own.id).equipment[0].grouped, true, 'bundled unless switched off');
 assert.throws(() => profiles.save(own.id, { ...own, equipment: [{ vesselType: 'rocket' }] }), /unknown kind/);
 profiles.remove(own.id); schemas.dropProfile(own.id);
 assert.ok(store.config.workspaces.find(w => w.name === 'Equipment').equip, 'a deleted profile leaves the Tab its numbers');

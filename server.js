@@ -66,6 +66,7 @@ import { ProfileStore, PROFILE_KINDS, DEFAULT_PUMP_OVERLAY, DEFAULT_VALVE_OVERLA
 import { readRecipeFile, cleanRecipe, RecipeStore, datedCopy, HopAlerts, recipeView, brewOnTab, defaultBrewOn, fitBrewOn, brewOnEfficiency, recipeForBrowser, brewOnFromBrowser } from './lib/recipe.js';
 import { newUserRecipe, expectedGravity, measuredEfficiency, averageEfficiency, RECIPE_LEVELS } from './public/recipecalc.js';
 import { Templates } from './lib/templates.js';
+import { catchUpGroupKeys } from './lib/groupkeys.js';
 import { seedDefaults, renameOldProcessesFolder } from './lib/seed.js';
 import { applyKeptSettings } from './lib/freshstart.js';
 import { setupPictureGroups, listGroups, setupAudioFolders } from './lib/picgroups.js';
@@ -261,6 +262,8 @@ function takeImportVoice(obj) {
 }
 const catchUpNewBrewDay = () => {
   if (IMPORT_BUILD) return;
+  // Bundle and Chimera (Rule 1.12a, lib/groupkeys.js): the hidden key `bundled` becomes `grouped`, names bndl1_ become grp1_, once
+  try { const gk = catchUpGroupKeys(store, engine); if (gk.length) { console.log(`Group keys changed over: ${gk.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Group keys not changed over: ${e.message}`); }
   try { const r = addNewBrewDay(store, engine); if (r.widgets.length || r.process) console.log(`New Brew Day added: ${[...r.widgets, ...(r.process ? ['Process BrewDay_New'] : [])].join(', ')}`); }
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
   // the boil video (Rule 7.28, lib/boilvideo.js): "Ein, zwei, g'suffa" beside the Brew Day buttons, once

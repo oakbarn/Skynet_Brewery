@@ -849,7 +849,7 @@
  "Empty: as now.": "Vide : comme maintenant.",
  "Answer wait: if the board says nothing for this many seconds, the Devices page shows \"no answer\". 2 to 600.": "Attente de réponse : si la carte ne dit rien pendant ce nombre de secondes, la page Devices affiche « pas de réponse ». De 2 à 600.",
  "Empty: PPG>SG.": "Vide : PPG>SG.",
- "Empty: bndl#_FittingName_VesselName; change it to what you want.": "Vide : bndl#_FittingName_VesselName ; changez-le comme vous voulez.",
+ "Empty: grp#_FittingName_VesselName; change it to what you want.": "Vide : grp#_FittingName_VesselName ; changez-le comme vous voulez.",
  "Empty: the Name.": "Vide : le Nom.",
  "Empty: the Recipe's pitch temperature (68 °F / 20 °C when it has none).": "Vide : la température d'ensemencement de la Recipe (68 °F / 20 °C s'il n'y en a pas).",
  "Cooling water off for this long, with the hops of this stand in.": "L'eau de refroidissement est coupée pendant ce temps, avec les houblons de ce stand dedans.",

@@ -900,7 +900,7 @@
    },
    "x": 1480,
    "y": 373,
-   "bundled": true,
+   "grouped": true,
    "label": "tee_1",
    "rot": 180,
    "fit": {
@@ -1289,7 +1289,7 @@
    "template": "Kettle_Brewzilla_65L",
    "templateCls": "skynet",
    "image": "Images/Skynet/Vessels/Vessel_Brewzilla.svg",
-   "bundled": true,
+   "grouped": true,
    "ports": {
     "outlet": {
      "installed": true,
