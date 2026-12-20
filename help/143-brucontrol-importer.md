@@ -34,7 +34,7 @@ Click **Start ▶**.
 
 | BruControl | Skynet |
 |---|---|
-| Configuration (.brucfg) | Schema |
+| Configuration (.brucfg, or its backup .bak) | Schema |
 | Workspace | Tab |
 | Script | Process |
 | Element with a port | Device |
@@ -42,6 +42,15 @@ Click **Start ▶**.
 | Display name | Label |
 | Global | gGlobal |
 | Device (a board) | Interface |
+| Timer | Timer Widget |
+| Alarm | Alarm Widget |
+| Inspector | Clone, or a Value, Text, Time or DateTime Widget |
+| Graph (Chart) | Graph Widget |
+
+**📖 More** under the table opens the rest of the word list (Toggle Switch, Button, Mode of control, Property, Theme, Z Order ...)
+and every Skynet Widget, with no repeats of the table. A Widget BruControl did not have says **New in Skynet. None in BruControl**. Under **Pictures and Sounds** the page also says that Skynet makes its own sharp SVG copy of most pictures
+(never of photos or Help pictures; your original file is never changed), and that **☰ Menu > Settings > Pictures** can set a picture
+to **Use original**. The page is wider than the others, so there is less to scroll.
 
 **Script output and variables.** In Skynet a Process's printed lines and its variables are still a choice, as in BruControl: in the
 Process editor, the **Output** list beside the code has **Current Process** (what the open Process prints) and **All Variables** (the

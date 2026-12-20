@@ -74,7 +74,7 @@
     <div class="safetyBox" role="note">You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but
       you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery. <span class="safetyBig">Safety First!</span></div>
     <h1>BruControl and Skynet</h1>
-    <div class="cards">
+    <div class="cards sameDiff">
       <div class="card">
         <h2>What stays the same</h2>
         <ul>
@@ -84,7 +84,13 @@
           <li><b>Pictures and Sounds:</b> the picture paths and sounds are imported. The files stay where they were, so BruControl
             continues to work normally. A copy of each one is also put into one folder with subfolders, so if you move to a Pi or
             another computer, those files will be available. They are never deleted in their original spot, just copies made. New
-            pictures and sounds you add in Skynet always go into its media folders.</li>
+            pictures and sounds you add in Skynet always go into its media folders.
+            <p class="subPara">Skynet makes its own SVG copy of most pictures, because an SVG stays sharp at any size and a PNG or JPEG
+            gets blurry when it's enlarged. Your original PNG or JPEG file is never changed. This happens on its own, so there's nothing
+            for you to do. Photos can't be turned into a good SVG, so they stay in their own format. Help pictures aren't copied either,
+            so their words stay sharp. If you'd rather a picture always showed in its original format, open
+            <i>☰ Menu &gt; Settings &gt; Pictures</i> and set that picture to <i>Use original</i>. Every Device and Widget that uses the
+            picture will then show the original.</p></li>
         </ul>
       </div>
       <div class="card">
@@ -103,6 +109,11 @@
               <tr><td>Display name</td><td>Label</td></tr>
               <tr><td>Global</td><td>gGlobal</td></tr>
               <tr><td>Device (a board)</td><td>Interface</td></tr>
+              <tr><td>Timer</td><td>Timer Widget</td></tr>
+              <tr><td>Alarm</td><td>Alarm Widget</td></tr>
+              <tr><td>Inspector</td><td>Clone, or a Value, Text, Time or DateTime Widget</td></tr>
+              <tr><td>Graph (Chart)</td><td>Graph Widget</td></tr>
+              <tr><td colspan="2" class="moreRow"><button type="button" id="moreWords" title="Show more BruControl words and the Skynet Widgets BruControl did not have">📖 More</button></td></tr>
             </table>
           </li>
           <li><b>Skynet pictures and Templates.</b> Pumps, valves, pipes and vessels use Skynet's own drawings, with pipes that show the flow.</li>
@@ -585,6 +596,12 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
   <div class="buttons"><button id="askYes"></button><button id="askMid" class="hidden"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
 <dialog id="sameDlg"><h2>A BruControl glitch: the same name twice</h2><div id="sameText"></div>
   <div class="buttons"><span class="spacer"></span><button class="primary" id="sameOk">✔ OK</button></div></dialog>
+<!-- the rest of the BruControl -> Skynet word list (no repeats of the table), opened by 📖 More under "Some new words" on page 2 (OakBarn Brewery markup, 2026-12-20) -->
+<dialog id="wordsDlg"><h2>More BruControl and Skynet words</h2>
+  <p>The rest of the BruControl words and what they are in Skynet, besides the ones in the table on the page, and the Skynet Widgets that
+    BruControl did not have. The Fitting, Equipment and Vessel Widgets have IPs.</p>
+  <div class="wordsScroll"><table class="words" id="allWords"><thead><tr><th>BruControl</th><th>Skynet</th></tr></thead><tbody></tbody></table></div>
+  <div class="buttons"><span class="spacer"></span><button class="primary" id="wordsOk">✔ OK</button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>

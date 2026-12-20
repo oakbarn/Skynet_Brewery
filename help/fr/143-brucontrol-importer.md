@@ -34,7 +34,7 @@ Cliquez sur **Start ▶**.
 
 | BruControl | Skynet |
 |---|---|
-| Configuration (.brucfg) | Schema |
+| Configuration (.brucfg, ou sa sauvegarde .bak) | Schema |
 | Workspace | Tab |
 | Script | Process |
 | Element avec un port | Device |
@@ -42,6 +42,15 @@ Cliquez sur **Start ▶**.
 | Display name | Label |
 | Global | gGlobal |
 | Device (une carte) | Interface |
+| Timer | Timer Widget |
+| Alarm | Alarm Widget |
+| Inspector | Clone, ou un Value, Text, Time ou DateTime Widget |
+| Graph (Chart) | Graph Widget |
+
+**📖 More** sous le tableau ouvre le reste de la liste des mots (Toggle Switch, Button, Mode of control, Property, Theme, Z Order ...)
+et chaque Widget Skynet, sans répéter le tableau. Un Widget que BruControl n'avait pas porte **New in Skynet. None in BruControl**. Sous **Pictures and Sounds**, la page dit aussi que Skynet fait sa propre copie SVG nette de la plupart des images
+(jamais des photos ni des images de l'Aide ; votre fichier d'origine n'est jamais modifié), et que **☰ Menu > Settings > Pictures** peut
+régler une image sur **Use original**. La page est plus large que les autres, il y a donc moins à faire défiler.
 
 **Sortie et variables des scripts.** Dans Skynet, les lignes affichées par un Process et ses variables restent un choix, comme dans
 BruControl : dans l'éditeur de Processes, la liste **Output** à côté du code a **Current Process** (ce qu'affiche le Process ouvert) et
