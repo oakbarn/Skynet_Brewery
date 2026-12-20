@@ -5203,6 +5203,8 @@ and 5v I do").
   analog sensor (voltage divider, 3.3 V sensor or ADS1115), 3 a relay output (many 5 V relay modules do not switch from 3.3 V; the
   electrical warning, Rule 6.20, follows it). Then the brewer decides (one warning is enough). 5 V and 3.3 V boards may be mixed: each
   board is its own Interface, and the warnings go by the board each Device is on.
+  No 3.3 V warning for a Port that the Importer's file had used on that same board: the brewer's relay or SSR already switched from it
+  in BruControl (OakBarn Brewery, 2026-12-20: "yes skip"). Ports the file did not use, and every other warning, stay as they are.
 - **The BruControl Import** picks the Board from BruControl's board type for every board in the list (Grand Central, Feather M0,
   ESP8266, Due, Uno ...); any other is left "(pick the board)".
 - **Firmware**: the Skynet program on the board is written and tested for the Mega. The shared firmware for the other boards (Rule
@@ -5599,7 +5601,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    - An ESP32 Interface that ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM: a WROVER module keeps those two for its extra
      memory (PSRAM) and does not bring them out to its pins, so a Device there could not have worked. The Importer marks it **module WROOM**;
      the Setup Interview and the Panel keep it on the Interface, and putting a Device on its GPIO16 or GPIO17 gives no warning (Rule 6.35's
-     ESP32 bullet). Every other ESP32 keeps the one warning.
+     ESP32 bullet), also in the Interview's ⚙ Set pop-up on Match each Device to a Port (fixed 2026-12-20, OakBarn Brewery: "If 16 or 17 is
+     used on an imported esp 32 it is WROOM otherwise unknown"). Every other ESP32 keeps the one warning.
    - The Importer's Interfaces page and the left box of its ID page explain WROOM and WROVER when any Interface is an ESP32, naming the
      ones already known to be WROOM.
    - **ESP32 Module on the Interface** (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even shown"): an

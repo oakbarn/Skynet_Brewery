@@ -69,3 +69,17 @@ console.log('esp32wroom tests passed');
   assert.equal(ifaceClean({ name: 'X', board: 'esp32', connection: 'esp32', module: 'WROVER' }).module, 'WROVER');
 }
 console.log('esp32 module tests passed');
+
+// the Setup Interview's ⚙ Set pop-up (Match each Device to a Port) puts the Interview's Interfaces in as stand-in Devices: they keep the
+// ESP32 module, so a WROOM board from the Importer gets no GPIO16 / GPIO17 warning there either (OakBarn Brewery, 2026-12-20: "If 16 or 17
+// is used on an imported esp 32 it is WROOM otherwise unknown")
+{
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const once = app.slice(app.indexOf('async function ivDeviceDialogOnce('));
+  assert.match(once, /S\.config\.devices = ifaces\.map\([^\n]*\n[^\n]*\n[^\n]*\n  ifaces\.forEach\(\(i, n\) => \{ for \(const k of \['module', 'shield'\]\) if \(i\[k\]\) S\.config\.devices\[n\]\[k\] = i\[k\]; \}\);/, 'the Interview stand-in Devices keep the ESP32 module');
+  const stand = [ifaceClean({ name: 'BR_Skynet', id: 'BR', board: 'esp32', connection: 'esp32', host: '1.2.3.4', module: 'WROOM' }), ifaceClean({ name: 'LR', id: 'LR', board: 'esp32', connection: 'esp32' })]
+    .map(i => ({ name: i.name, id: i.id, board: i.board, connection: i.connection, ...(i.module ? { module: i.module } : {}) }));
+  assert.equal(busCheck({ type: 'digitalOut', device: 'BR_Skynet', channel: '17', name: 'g' }, [], stand)?.warn, undefined, 'imported WROOM: no warning');
+  assert.equal(busCheck({ type: 'digitalOut', device: 'LR', channel: '17', name: 'g' }, [], stand)?.warn, WROVER, 'unknown module: one warning');
+}
