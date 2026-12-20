@@ -44,6 +44,8 @@ none). Any steeping grain makes the Recipe Level 3.
 for each you want, with how many and the minutes left in the boil (empty: Skynet's usual amount and time). Each goes in as a Boil
 Adjunct, so the Boil gives it an alert like a hop.
 
+**Water** (All Grain): **Your water** (Tap Water to start) and the **Target water** for this beer (Tap Water, a Skynet Template or one of your own). A Target that is not Tap Water is built in the HLT (the Brew Kettle takes what does not fit); with two or more HLTs it also asks **Build the water in**: which HLT.
+
 ## How it works
 
 - Each page has its question, a short explanation, and its boxes. A choice of 6 or fewer is a box: one click picks it. More than 6 is a

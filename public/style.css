@@ -1303,7 +1303,7 @@ select.adjAdd option { font-size: .8em; }
 .hopGroup { border: 2px solid #555; border-left: 8px solid #555; border-radius: 6px; padding: 2px 4px; margin: 4px 0; }
 .hopGroup > .hopLine + .hopLine { margin-top: 2px; }
 .hopLine .rcBox.rcWideBox { width: 15em; }
-.rcBox.rcWideBox[data-field="skn_rcp_Mash_Profile"], .rcBox.rcWideBox[data-field="skn_rcp_Water_Profile"] { width: 21em; }
+.rcBox.rcWideBox[data-field="skn_rcp_Mash_Profile"], .rcBox.rcWideBox[data-field="skn_rcp_Water_Profile"], .rcBox.rcWideBox[data-field="skn_rcp_Water_Target"] { width: 21em; }
 /* a Grain or Fermentable line on one line, every box the same height (Panel Update 9, item 32) */
 .fermLine { flex-wrap: nowrap; align-items: stretch; }
 .fermLine .rcBox { min-width: 6em; }
