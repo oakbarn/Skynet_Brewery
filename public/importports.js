@@ -476,11 +476,13 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
 // ---- What each On / Off Port runs (OakBarn Brewery, 2026-12-12: "All The DO types could be valves, lights, Pumps are any thing On Off.
 // Sometime the name might give a hint but the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve,
 // Light, Siren, Horn, Motor and so on"): after Vessel parts, every On / Off output left on None (or Other), with one Tick per row
-export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Light'], ['siren', 'Siren'], ['horn', 'Horn'], ['motor', 'Motor'], ['fan', 'Fan'], ['solenoid', 'Solenoid'], ['other', 'Other'], ['discard', 'Discard']];
+export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Light'], ['siren', 'Siren'], ['horn', 'Horn'], ['motor', 'Motor'], ['fan', 'Fan'], ['solenoid', 'Solenoid'], ['gchiller', 'Glycol Chiller'], ['other', 'Other'], ['discard', 'Discard']];
 // the Device Type ID each one gets in its Skynet Suggested Name (DO@Pump ...)
-export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid' };
+export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid', gchiller: 'FChill' };
+// A Glycol Chiller tick (OakBarn Brewery, 2026-12-20: "Here a slot for Glycol Chiller"): the Port runs a Ferment Chiller Device (Rule 6.48),
+// its Suggested Name DO@FChill; a wort chiller (plate, counterflow, immersion) is a pipe and never runs from a Port (Rule 5.41)
 const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
-  ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
+  ['gchiller', /^(?![\s\S]*\b(wort|plate|counter\s*flow|immersion|pump|valve)\b)[\s\S]*\b(glycol|chiller)\b/i], ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
 export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && !it.gas && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
 // Skynet's guesses (shaded): what the Importer already knows (a pump, a valve made from an Open and Close pair), else one word in its name
 export function kindGuesses(items, roles = {}, kinds = {}) {
@@ -489,6 +491,7 @@ export function kindGuesses(items, roles = {}, kinds = {}) {
     if (kinds[it.key]) continue;
     if (isRetired(it)) { out[it.key] = DISCARD; continue; }      // a Retired item starts on Discard
     if (it.subtype === 'pump' || it.subtype === 'valve') { out[it.key] = it.subtype; continue; }
+    if (it.subtype === 'fermChiller') { out[it.key] = 'gchiller'; continue; }      // the Importer's Glycol Chillers page made it a Ferment Chiller
     const t = `${it.name} ${it.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     const hit = KIND_WORDS.filter(([, re]) => re.test(t)); if (hit.length === 1) out[it.key] = hit[0][0];
   }

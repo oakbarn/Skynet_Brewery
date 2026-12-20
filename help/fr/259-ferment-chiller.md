@@ -34,6 +34,12 @@ commande. Ajoutez-le avec **Add Widget** > **Manual (you do it by hand)** > **Ma
 Un clic dessus, ou une ligne de Process, montre une fenêtre qui vous demande de le mettre en marche ou à l'arrêt à la main et
 d'appuyer sur **Done** ; alors seulement il montre marche ou arrêt, et un Process attend ce Done.
 
+## Depuis un fichier importé {#from-an-imported-file}
+
+Dans le Setup Interview, la fenêtre **What each On / Off Port runs** a une colonne **Glycol Chiller**. Cochez-la pour le Port où votre
+glycol chiller est branché : il devient alors un Ferment Chiller, nommé comme `LR_18_DO@FChill_Chiller`. Skynet la coche pour vous
+(ombrée) quand le nom dit glycol ou chiller et n'est ni une pompe, ni une vanne, ni un wort chiller ; vérifiez-la.
+
 ## Dans un Process {#in-a-process}
 
 Les mots sont les mêmes que pour un Heating Element :

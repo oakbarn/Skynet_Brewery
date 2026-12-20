@@ -32,6 +32,12 @@ A **Manual Glycol Chiller** has its own thermostat and is plugged into a wall ou
 A click on it, or a Process line, shows a pop-up asking you to turn it On or Off by hand and press **Done**; only then does it show
 On or Off, and a Process waits for that Done.
 
+## From an imported file
+
+In the Setup Interview, the pop-up **What each On / Off Port runs** has a **Glycol Chiller** column. Tick it for the Port your glycol
+chiller is plugged into: it then becomes a Ferment Chiller, named like `LR_18_DO@FChill_Chiller`. Skynet ticks it for you (shaded) when
+the name says glycol or chiller and is not a pump, a valve or a wort chiller; check it.
+
 ## In a Process
 
 The words are the same as a Heating Element's:

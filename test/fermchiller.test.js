@@ -98,6 +98,16 @@ const c0 = ch({});
   assert.equal(ch({ chillerAs: { e1: 'plain' } }).subtype, undefined);
 }
 
+// ---- Setup Interview "What each On / Off Port runs": a Glycol Chiller column (OakBarn Brewery: "Here a slot for Glycol Chiller")
+{
+  const ip = await import('../public/importports.js');
+  assert.ok(ip.ONOFF_KINDS.some(([k, w]) => k === 'gchiller' && w === 'Glycol Chiller'));
+  const its = [{ key: 'a', type: 'digitalOut', name: 'Chiller', port: 18 }, { key: 'b', type: 'digitalOut', name: 'Wort Chiller Pump' }, { key: 'c', type: 'digitalOut', name: 'Glycol_Pump' },
+    { key: 'd', type: 'digitalOut', name: 'X', subtype: 'fermChiller' }, { key: 'e', type: 'digitalOut', name: 'Plate Chiller' }];
+  assert.deepEqual(ip.kindGuesses(its), { a: 'gchiller', b: 'pump', c: 'pump', d: 'gchiller' });
+  assert.equal(ip.importSuggested(its[0], 'LR', 'Chiller', 'gchiller'), 'LR_18_DO@FChill_Chiller');
+}
+
 // ---- Rules and Help
 const rules = read('docs/Skynet_Rules.md');
 assert.match(rules, /^6\.48 \*\*Ferment Chiller and Manual Glycol Chiller\*\*/m);

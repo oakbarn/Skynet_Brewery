@@ -5667,6 +5667,10 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   or Duty Cycle, Manual Glycol Chiller (Widget, its Port left free), or a plain output. On Hysteresis with no probe, the probe named for
   the chiller or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in as a
   Ferment Chiller on Direct, its ChillerTemp probe beside it.
+- **Setup Interview** (OakBarn Brewery, 2026-12-20, his picture of What each On / Off Port runs: "Here a slot for Glycol Chiller"):
+  the **What each On / Off Port runs** pop-up has a **Glycol Chiller** column. Its tick names the Port's Device a Ferment Chiller
+  (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
+  glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
 
 ## 7. Pictures
@@ -9826,6 +9830,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
+- 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).
 - 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
 - 2026-12-20: Rule 1.26 changed (OakBarn Brewery: "to create one, you clicked “Add Graph” in BruControl"; "when referring to a BruControl Graph use Graph (Chart)"): BruControl calls it a Graph on screen; only its .brucfg file says Chart. The Importer now says **Graph (Chart)** for a BruControl one (page Graphs (Charts), Widgets table row, notes, Help 143, 165 and French); Skynet's own Widget stays a Graph. Rule 3.15 followed: the Graph Widget's hidden type is `graph` (was `chart`), public/graph.js, /ui/graph; a saved Schema's `chart` items change once on load. Help 06 (Log) no longer says graphs on screen are not built. Checked against both programs.
