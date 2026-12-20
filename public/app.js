@@ -10174,6 +10174,9 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // with its 1-Wire circuits: a circuit made on the first probe is there for the next one (OakBarn Brewery, 2026-11-30: "2nd One Wire Probe on
   // same Interface. Does not default to the 1w1 Index. Why not?")
   S.config.devices = ifaces.map(i => ({ name: i.name, id: i.id, board: i.board, connection: i.connection, port: i.port, host: i.host, ...(Array.isArray(i.oneWire) ? { oneWire: clone(i.oneWire), oneWireLast: i.oneWireLast } : {}) }));
+  // and each one's ESP32 module (WROOM: no GPIO16 / GPIO17 warning; WROVER: not offered) and UniShield (OakBarn Brewery, 2026-12-20: "If 16 or 17
+  // is used on an imported esp 32 it is WROOM otherwise unknown"; the Importer's WROOM mark was lost here, so the warning still showed)
+  ifaces.forEach((i, n) => { for (const k of ['module', 'shield']) if (i[k]) S.config.devices[n][k] = i[k]; });
   // outside Edit layout there is no draft: a stand-in for the dialog (the Schema's Tabs, the pretend Devices), taken away after
   const hadDraft = !!draft; if (!hadDraft) draft = { ...S.config };
   // the Tabs are the new Schema's: Brew House, and Fermentor when there are fermentors (not the Tabs of the Schema loaded now)
