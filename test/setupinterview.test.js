@@ -880,6 +880,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
   assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' }, v1Box: { tempKind: 'none' } }).filter(x => x.t === 'v1').map(x => x.k), ['element'], 'No Probe on an element vessel too');
   assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' } }).filter(x => x.t === 'v1').map(x => x.k), ['probe', 'element'], 'an element vessel still gets its probe unless No Probe');
+  // ✋ No Probe on the Sparge Return's probe row (2026-12-20): 11B. Temperature Probe (none) drops the Tee and the row
+  { const sp = { ...a, v1Parts: { probe: 'fmlc', element: 'bmlr', sparge: 'fhl' }, v1Box: { spargeTee: 'instrument' } };
+    assert.ok(S.deviceList(sp).some(x => x.id === 'v1_spargeProbe'), 'an Instrument Tee on the Sparge Return: its probe row');
+    assert.ok(!S.deviceList({ ...sp, v1Box: { spargeTee: 'none' } }).some(x => x.id === 'v1_spargeProbe'), 'No Probe: the row leaves');
+    // 🚫 Leave it out (no Port): done on the list, never built
+    const lo = { ...sp, devicePorts: { v1_spargeProbe: { leftOut: true }, gone: { leftOut: true } } };
+    assert.deepEqual(S.devPortsClean(lo.devicePorts, lo), { v1_spargeProbe: { leftOut: true } });
+    assert.ok(!S.devicesLeft(lo).some(x => x.id === 'v1_spargeProbe'), 'left out counts as done');
+    assert.deepEqual(S.devPortsBuilt(lo.devicePorts, lo), {}, 'and is not built');
+    assert.match(S.devPortWords({ leftOut: true }), /^Left out \(no Port\)/); }
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
@@ -928,7 +938,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(ps\) ps\.dataset\.kind = 'ivprobe'; \}/, 'double-click opens it'); assert.ok(!app.includes("class: 'ivProbeSet'"), 'no gear (2026-12-07)');
   assert.match(app, /got = await link\.open\(val\)/, 'the probe\'s Set dialog, then back to the Element');
   assert.match(app, /ivDeviceDialog\(row, v\[row\.id\], ifacesOf\(a\), othersOf\(row\), a\); keepDev\(row, e\);/, 'Save there marks it SAVED on the list');
-  assert.match(app, /devs = elemProbesResolve\(devPortsClean\(a\.devicePorts, a\), list\)/, 'the build puts each Element on its probe');
+  assert.match(app, /devs = elemProbesResolve\(devPortsBuilt\(a\.devicePorts, a\), list\)/, 'the build puts each Element on its probe');
   assert.match(app, /if \(e\.vpKind === 'element'\) for \(const f of \['input', 'heatMethod'/, 'the Element as saved on the list');
   console.log('setup interview: Element on its vessel\'s probe ok'); }
 

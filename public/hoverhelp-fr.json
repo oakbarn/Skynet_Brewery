@@ -2530,6 +2530,7 @@
  "Switch, Slider, Checkbox, buttons, LED.": "Interrupteur, curseur, case à cocher, boutons, LED.",
  "Elbows, tees, crosses, reducers, IPs, couplings and caps.": "Coudes, tés, croix, réducteurs, IP, raccords et bouchons.",
  "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer.",
+ "The Sparge Return has no Tee and no Temperature Probe: no Port.": "Le Sparge Return n'a ni Tee ni Temperature Probe : pas de Port.",
  "wgt_MGly_Glycol~1_FR": "wgt_MGly_Glycol~1_FR",
  "The picture it shows on the Tab.": "L'image qu'il montre sur l'Onglet.",
  "Drawn on top of its picture while it is On.": "Dessiné par-dessus son image tant qu'il est en marche.",
