@@ -16,7 +16,10 @@ const ids = fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8')
 // every named row is a shipped Equipment Template with its picture
 const named = [...app.match(/const EQUIP_NAMED = \[([\s\S]*?)\]\];/)[1].matchAll(/\['([^']+)', '(\w+)'/g)].map(m => [m[1], m[2]]);
 for (const n of ['Counterflow chiller', 'Plate chiller', 'Immersion chiller', 'Copper Coil (immersion chiller, copper)', 'Trub filter',
-  'Hop Rocket (inline hop filter)', 'Y Strainer', 'Bazooka Screen', 'Water filter', 'Wort Grant']) assert.ok(named.some(r => r[0] === n), n);
+  'Hop Rocket (inline hop filter)', 'Y Strainer', 'Bazooka Screen', 'Water filter']) assert.ok(named.some(r => r[0] === n), n);
+// the Wort Grant is a Vessel now (OakBarn Brewery, 2026-12-20, Rule 1.12a): in Vessels and Templates ➕, a From or To in Transfers
+assert.ok(!named.some(r => r[1] === 'Wort_Grant'), 'not in Add equipment');
+assert.match(app, /const GRANT_ROW = \['Wort Grant \(a Vessel, its Wort In and Wort Out built in\)', \(\) => \{ const t = tplOf\('vessel', 'Wort_Grant'\);/);
 for (const [, t] of named) { const j = tpl(t); assert.ok(fs.existsSync(path.join(ROOT, 'media', j.image)), `${t} picture`); assert.ok(j.tip, `${t} Hover Help`); }
 assert.match(app, /\['Copper Coil \(immersion chiller, copper\)', 'Immersion_Chiller', \{ material: 'copper' \}\]/);
 assert.match(app, /const g = extra && sel && draft\.graphics\.find\(x => x\.id === sel\.id\); if \(g\) \{ Object\.assign\(g, extra\); renderWs\(\); \}/);

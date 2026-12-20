@@ -33,6 +33,8 @@ A **Chiller** (Plate chiller, Counterflow chiller or Immersion coil) works **the
 
 Bundling locks a vessel and its IPs together as one unit, so nothing gets bumped out of place. Bundle it once the IPs sit where you want them.
 
+A vessel with only IPs, fittings and Manual Widgets joined is a **Bundle**. Once a Device is joined too (a heater, a probe, a valve on a Port) it is a **Chimera**, and the switch says **Chimera** instead of **Bundled**. Its Properties show its **Group Type**; Skynet sets it from the parts, so it changes by itself when a part is added or taken off. A Process reads it as `BK_Vessel.groupType`.
+
 **To bundle (PC or iPhone):**
 
 1. Go to the vessel's tab and pick **🛠 Build (Edit layout)**.

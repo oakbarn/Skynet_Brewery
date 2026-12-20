@@ -46,7 +46,7 @@ The box has two groups:
 
 A User Bundled vessel Template always starts from a Skynet Vessel Widget. There is no other way to make one:
 
-1. **Add equipment > Vessel > Widget**, and click a Skynet Vessel Widget.
+1. **Vessels and Templates ➕ > Skynet Vessel Templates**, and click a Skynet Vessel Widget.
 2. On the Build Tab, add what it needs and bundle it.
 3. Press **✅ Finish Build ...**, pick **As a Template**, give it a name and save it.
 

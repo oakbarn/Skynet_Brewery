@@ -46,7 +46,8 @@ import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
-import { isImmersion, takesChiller, spotIn, unbundle } from './chillmove.js';      // move an Immersion Chiller by hand (Rule 5.42)
+import { isImmersion, takesChiller, spotIn, unbundle } from './chillmove.js';
+import { groupTypeOf, groupWord, piecesKind } from './groups.js';      // Bundle or Chimera by what is in it (Rule 1.12a)      // move an Immersion Chiller by hand (Rule 5.42)
 import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from './eqpaste.js';      // Paste a profile onto a Tab (Rule 19.6 #2)
 import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor, USER_VIDEO } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
@@ -966,6 +967,12 @@ function bundleOf(g) {
   return isUnit(u) ? u : null;          // the IPs of a Skynet Fitting are part of it: they never move on their own
 }
 const bundledIps = v => draft.graphics.filter(g => g.kind === 'ip' && g.attachTo === v.id);
+// Bundle or Chimera (OakBarn Brewery, 2026-12-20, Rule 1.12a): the word follows what is joined to it. Only IPs, fittings and Manual Widgets
+// = a Bundle; a Device too (a heater, a probe, a pump) = a Chimera; nothing = a plain Widget. Never set by hand.
+const gType = g => groupTypeOf(g, L());
+const gWord = g => groupWord(gType(g));       // Bundled / Chimera
+const GROUP_TIP = 'Bundle: only IPs, fittings and Manual Widgets are joined to it. Chimera: Devices too (a heater, a probe, a pump). Skynet sets it from its parts.';
+const groupNote = g => ['_grp', gType(g) ? `Group Type: ${gType(g)}. ${GROUP_TIP}` : 'Group Type: none (nothing is joined to it yet).', 'note'];
 
 // Edit layout: resize grab points, or a padlock when the item is locked in place. Fritz, 2026-10-27: grab points on all four
 // corners and the middle of each side. The picked item shows all eight; the others only the bottom right corner, so a busy Tab
@@ -976,7 +983,7 @@ function editDeco(n, o) {
   if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id === o.id) n.append(h('div', { class: 'vMaster', title: 'Master Vessel Sizer: resize it and every Vessel on this Tab follows' }, '📏'));
   if (o.locked) { n.classList.add('locked'); n.append(h('div', { class: 'lock', title: 'Locked in place' }, '🔒')); }
   else if (o.cloneId) n.append(h('div', { class: 'cloneMark', title: `Clone of ${o.cloneOf}: it moves, its size is its parent's` }, '⧉'));
-  else if (o.bundled && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: 'Bundled with its IPs: moves as one, no editing' }, '📦'));
+  else if (o.bundled && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: `${gWord(o)} with its IPs: moves as one, no editing` }, '📦'));
   else if (o.burnerOf) return;         // a Burner's built-in Igniter sizes with its Burner (Rule 2.75): no grab points
   else if (autoSized(o)) return;       // a pipe fitting sizes to its pipes (always, Rule 5.36): no grab points
   else if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;    // Vessel Rules: only the Master Vessel Sizer is resized
@@ -6596,8 +6603,8 @@ function deletePicked() {
   if (unitOf) { kind = 'gfx'; item = unitOf; }        // an IP of a Skynet Fitting or vessel: the whole fitting or vessel, as its Properties do
   dotPick = null;
   const bundle = isUnit(item) || isSkyV(item) ? null : bundleOf(item), who = item.label || item.name || lockName(item);
-  if (bundle) return toast(`${who} is bundled with ${bundle.label || bundle.name}. Open the vessel and switch off Bundled to delete it.`, true);
-  if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return toast(`${who} is a bundle: open it (double-click) and use its Delete.`, true);
+  if (bundle) return toast(`${who} is part of the ${gType(bundle) || 'Bundle'} ${bundle.label || bundle.name}. Open the vessel and switch off ${gWord(bundle)} to delete it.`, true);
+  if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return toast(`${who} is a ${gType(item) || 'Bundle'}: open it (double-click) and use its Delete.`, true);
   if (item.locked || profileFrozen(item)) return toast(`🔒 ${who} is locked, so the Delete key leaves it. Unlock it first, or use Delete in its Properties.`, true);
   deleteItem(kind, item);
 }
@@ -8080,7 +8087,6 @@ const WGT_TYPES = () => [
     ['Manual Valve Widget (only a click opens or closes it)', () => addIpFit('manualValve')], MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW,
     ['Tap Water Valve (household hose bib Manual Valve Widget)', () => addIpFit('manualValve', 'tap')]]],
   ['controls', 'On-screen controls', amGroup('Widgets').filter(r => !['picture', 'label', 'manual'].includes(r[1])).map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
-  ['vessels', 'Vessels', VESSEL_ROWS],
   ['equipment', 'Equipment (chillers, coils, filters)', EQUIP_ROWS()],
   ['tcfit', 'TC Pipe Fittings (elbows, tees, crosses, reducers ...)', TC_FIT_ROWS()],
   ['fittings', 'IPs, couplings and caps', FIT_ROWS()],
@@ -8099,12 +8105,20 @@ const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterfl
   ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],
   ['Copper Coil (immersion chiller, copper)', 'Immersion_Chiller', { material: 'copper' }],      // "a stand alone Copper Coil" (Material, Panel Update 5 #9)
   ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
-  ['Water filter', 'Water_Filter'], ['Wort Grant', 'Wort_Grant']];
+  ['Water filter', 'Water_Filter']];      // the Wort Grant is a Vessel now (Vessels and Templates ➕, Rule 1.12a)
 const EQUIP_BLANK = { pchiller: 'Plate or counterflow chiller, blank (you set it)', ccoil: 'Chilling coil, blank (immersion or jacketed)', trub: 'Trub filter, blank (you set it)' };
 const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
   ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [EQUIP_BLANK[k] ?? t, () => addEquipment(k)]),
-  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')],
-  ['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()]];      // the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48)
+  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];      // the Manifold from a grid is a User Template now (Vessels and Templates ➕, Rule 1.12a)
+// Vessels and Templates ➕ (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but a
+// chimera"; "Chimera: Vessels, Chimera: Skynet Template, Chimera: User Template"; "a Manifold from Grid is a User Template"; "Some Skynet
+// Templates will be either a Bundle or Chimera based on the mixed rule"; the list named Vessels and Templates: "Yes"; Rule 1.12a): out of
+// Add Widget and Add equipment. Each item's Bundle or Chimera is its Group Type, in its Properties.
+// The Wort Grant is a Vessel ("Vessel 2 subclasses. Plain Vessel and Wort Grant"): its Wort In and Wort Out are built in
+const GRANT_ROW = ['Wort Grant (a Vessel, its Wort In and Wort Out built in)', () => { const t = tplOf('vessel', 'Wort_Grant'); return t ? vesselToBuild(t) : toast('No Wort_Grant Template', true); }];
+const TPL_GROUPS = () => [['Vessels', [...VESSEL_ROWS, GRANT_ROW]],
+  ['Skynet Template', equipTemplateRows('skynet').filter(([t]) => !/^Wort_Grant\b/.test(t))],
+  ['User Template', [['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()], ...equipTemplateRows('user')]]].filter(([, rows]) => rows.length);      // the Manifold Grid (Rule 5.48)
 const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
 const FIT_ROWS = () => Object.entries(FITTINGS).filter(([k]) => !TC_FIT_TPL[k] && k !== 'manualValve').map(([k, t]) => [t, () => addIpFit(k)]);     // elbows, tees and crosses are TC Pipe Fittings (Rule 5.25)
 // a dropdown whose first line is its name; picking a row runs it and the dropdown shows its name again
@@ -8136,7 +8150,7 @@ function fillAddType() {
   // and Build new to the DDLB LIst"): the Valves, then the Equipment Templates, then 🔨 Build new Equipment Template
   { const s = $('#editBar select[data-dev="valves"]'); if (s) fillPick(s, s.dataset.head, [['Valves', dev.find(x => x[0] === 'valves')[2]], ['Equipment Templates', equipTemplateRows()], ['Build new', [['🔨 Build new Equipment Template', buildNewEquipment]]]]); }
   fillPick($('#addBoolean'), 'Boolean ➕', [['', amGroup('Boolean Widgets').map(r => [r[0], () => addThing(r[1], r[2], r[3])])]]);     // Rule 4.5: the list first, like Probe
-  fillPick($('#vesselPick'), 'Vessel', [['', VESSEL_ROWS]]);
+  fillPick($('#vesselPick'), 'Vessels and Templates ➕', TPL_GROUPS());
   fillPick($('#addVesselType'), 'Add equipment ➕', [['', EQUIP_ROWS()]]);
   fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
   fillClones(); fillBuildPics();
@@ -9465,7 +9479,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     belowSafeBar(btns); const reBtns = () => { if (!dlg.open) return removeEventListener('resize', reBtns); belowSafeBar(btns); }; addEventListener('resize', reBtns);
   });
 }
-// Add equipment ➕ > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
+// Vessels and Templates ➕ > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
 async function addManifoldGrid() {
   const m = await manifoldGridDialog(); if (!m) return;
   if (!editing) setEditing(true);
@@ -9505,8 +9519,8 @@ async function gridBuildAndPorts(m, ws, more = null) {
 const MG_USE_CODE = { bk: 'BK', hlt: 'HLT', bkhlt: 'BK', mlt: 'MT' }, MG_FERM_LABEL = 'Fermentors';
 function mgVesselPicks(side = 'hot') {
   const out = [], seen = new Set(), add = (code, label) => { const l = String(label || '').trim(); if (!l || seen.has(l.toLowerCase())) return; seen.add(l.toLowerCase()); out.push({ code, word: l, label: l }); };
-  const tabs = (draft?.graphics || []).filter(g => g.kind === 'vessel' && !g.attachTo && (g.vesselType || 'vessel') === 'vessel');
-  for (const g of tabs.filter(g => !/ferment/i.test(String(g.vtype || '')))) add(Object.keys(MG_ROLE).find(k => MG_ROLE[k].test(`${g.vtype || ''} ${g.label || ''}`)) || 'BK', g.label);
+  const tabs = (draft?.graphics || []).filter(g => g.kind === 'vessel' && !g.attachTo && ['vessel', 'grant'].includes(g.vesselType || 'vessel'));      // a Wort Grant is a Vessel (Rule 1.12a)
+  for (const g of tabs.filter(g => !/ferment/i.test(String(g.vtype || '')))) add(g.vesselType === 'grant' ? 'WG' : Object.keys(MG_ROLE).find(k => MG_ROLE[k].test(`${g.vtype || ''} ${g.label || ''}`)) || 'BK', g.label);
   const a = S.config.brewDefaults || {}, nv = vesselCountOf(a.vesselCount) ?? 0, nf = fermentorCountOf(a.fermentorCount) ?? 0;
   for (let i = 1; i <= nv; i++) { const t = nv === 1 ? 'vessel' : `v${i}`; add(MG_USE_CODE[a[`${t}Use`]] || 'BK', ownerLabel(a, t) || `Vessel ${i}`); }
   // the Fermentors: ONE bubble, kept apart at the far right, as they have their own manifold (OakBarn Brewery, 2026-12-14, 804 test:
@@ -9519,7 +9533,7 @@ function mgVesselPicks(side = 'hot') {
     for (let i = 1; i <= nf; i++) add('FV', String(a[`f${i}Label`] ?? '').trim() || `Fermentor ${i}`);
     return out; }
   // none known yet: the classic three, guessed (OakBarn Brewery, 2026-12-19: "fill in from left to right with guessed vessels")
-  return out.length ? out : MG_CODES.filter(([c, , k]) => k === 'vessel' && c !== 'FV').map(([code, word]) => ({ code, word }));
+  return out.length ? out : MG_CODES.filter(([c, , k]) => k === 'vessel' && !['FV', 'WG'].includes(c)).map(([code, word]) => ({ code, word }));
 }
 // is there a Fermentors tab on the grid: fermentors answered in the Setup Interview, or on a Tab
 const mgHasFerm = () => mgVesselPicks('ferm').length > 0;
@@ -11563,7 +11577,7 @@ async function addVessel(how) {      // how: 'widget' or 'integrated' (the Vesse
   const k = await pickVessel('Add a Vessel: pick an Integrated one', [
     { head: 'Skynet Integrated Vessels', note: 'Their Devices are built in: the New Device box asks the Interface and Ports.', items: TPL.vessel.filter(isIntegratedVessel).map(t => icon(t)), empty: 'No Skynet Integrated Vessels yet.' },
     { head: 'User Bundled Templates', note: 'Your own, each built on a Skynet Vessel Widget.', items: user.map(t => icon(t, `${t.name}, built on ${t.base}`)),
-      empty: 'None yet. To make one: Add equipment > Vessel > Widget, pick a Skynet Vessel Widget, add and Bundle what it needs on the 🔨 Build Tab, then ✅ Finish Build ... > As a Template.' }]);
+      empty: 'None yet. To make one: Vessels and Templates ➕ > Skynet Vessel Templates, pick a Skynet Vessel Widget, add and Bundle what it needs on the 🔨 Build Tab, then ✅ Finish Build ... > As a Template.' }]);
   if (k === undefined) return;
   const t = tplOf('vessel', k);
   return isIntegratedVessel(t) ? newIntegratedDevice(t.name) : vesselToBuild(t);
@@ -13173,7 +13187,7 @@ function toBuild() {
 }
 $('#buildTab').onclick = () => toBuild();
 $('#saveBuild').onclick = guard(saveBuild);
-const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
+const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Vessels and Templates ➕, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
 function setPreview(on) {
   if (on && !toBuild()) return;
   previewing = !!on && !!buildWs(); sel = null; drag = null;
@@ -13527,7 +13541,7 @@ async function saveBuildTemplate({ name, skynet }) {
     const user = TPL.locked || !skynet, on = vesselBase(tplOf('vessel', g.template), TPL.vessel);
     delete t.base;
     if (user && g.vesselType === 'vessel') {
-      if (!on) throw new Error('A User Bundled vessel Template must be built on a Skynet Vessel Widget: Add equipment > Vessel > Widget, pick a Skynet Vessel Widget, build and Bundle it on the Build Tab, then save it here.');
+      if (!on) throw new Error('A User Bundled vessel Template must be built on a Skynet Vessel Widget: Vessels and Templates ➕ > Skynet Vessel Templates, pick a Skynet Vessel Widget, build and Bundle it on the Build Tab, then save it here.');
       t.base = on;
     }
     for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'sizeMethod', 'diameter', 'vheight', 'material']) if (g[k] !== undefined && g[k] !== '') t[k] = clone(g[k]); else delete t[k];
@@ -13971,7 +13985,7 @@ F.vesselNew = it => [...(it.template ? [['_t', `Tab_Vessel, made from the Vessel
   ...(isStove(it) && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its size and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
     : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
   ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'],
-  ...(isStove(it) || isIceCan(it) ? [] : [['bundled', 'Bundled with its IPs (move as one unit; no editing until switched off)', 'bool']])];      // a Stove Top Vessel is always one with its IP
+  ...(isStove(it) || isIceCan(it) ? [] : [groupNote(it), ['bundled', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']])];      // a Stove Top Vessel is always one with its IP
 // field [key, label, kind, opts, onlyForKinds]
 const G_KIND_LOCK_TIP = 'The Kind of this gGlobal. It is set when it is made and can not be changed. A wrong Kind: Delete it and make a new one.';
 const NUMK = ['value'], BOOLK = ['bool', 'switch', 'pushbutton', 'momentary'], PLAINK = ['string', 'value', 'time', 'datetime', 'bool', 'switch'];
@@ -17468,9 +17482,9 @@ async function editBundle(v) {
   const work = { bundled: true, workspace: v.workspace, clone: false, locked: !!v.locked, x: v.x || 0, y: v.y || 0 };
   const what = isBfit(v) ? 'Tab_Fitting' : v.template ? 'Tab_Vessel' : 'vessel';
   propsUnlockIps(v);      // 🔓 Unlock its IPs in the title line (Rule 5.37)
-  const r = await dialog(`${v.label || v.name} (bundled)`, [['_b', `This ${what} and its IPs are bundled: they move as one and can't be edited. Switch off Bundled to edit, move or delete them.`, 'note'],
-    ['bundled', 'Bundled with its IPs', 'bool'], ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'], ['workspace', 'Tab (the whole bundle moves)', 'ws'],
-    ['x', 'X Horizontal (the whole bundle moves)', 'num'], ['y', 'Y Vertical (the whole bundle moves)', 'num'],
+  const r = await dialog(`${v.label || v.name} (${gType(v) || 'Bundle'})`, [['_b', `This ${what} and its IPs are a ${gType(v) || 'Bundle'}: they move as one and can't be edited. Switch off ${gWord(v)} to edit, move or delete them.`, 'note'],
+    groupNote(v), ['bundled', `${gWord(v)} with its IPs`, 'bool'], ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'], ['workspace', `Tab (the whole ${gType(v) || 'Bundle'} moves)`, 'ws'],
+    ['x', `X Horizontal (the whole ${gType(v) || 'Bundle'} moves)`, 'num'], ['y', `Y Vertical (the whole ${gType(v) || 'Bundle'} moves)`, 'num'],
     ...(isBfit(v) && plainFittings(v.fittings) ? [] : [['clone', `Clone: put a copy of this ${what} and its IPs next to it`, 'bool']])], work, false, graphicTopic(v));     // pipe fittings have no Clone (Fritz, 2026-10-28)
   if (r !== 'ok') return;
   readFields(work);
@@ -17734,7 +17748,7 @@ async function editItem(kind, id) {
   const unitOf = item.kind === 'ip' && item.attachTo ? draft.graphics.find(x => x.id === item.attachTo && (isUnit(x) || isSkyV(x))) : null;
   if (unitOf) return editItem('gfx', unitOf.id);        // an IP of a Skynet Fitting or vessel: open it, its IPs have no settings of their own
   const bundle = isUnit(item) || isSkyV(item) ? null : bundleOf(item);   // a Skynet Fitting opens its Properties even when it sits on a bundled vessel
-  if (bundle) return toast(`This ${item.kind === 'ip' ? 'IP' : 'Tab_Fitting'} is bundled with ${bundle.label || bundle.name}. Open the vessel and switch off Bundled to edit, move or delete it.`, true);
+  if (bundle) return toast(`This ${item.kind === 'ip' ? 'IP' : 'Tab_Fitting'} is part of the ${gType(bundle) || 'Bundle'} ${bundle.label || bundle.name}. Open the vessel and switch off ${gWord(bundle)} to edit, move or delete it.`, true);
   if (item.kind === 'vessel' && item.bundled && !isUnit(item) && !isSkyV(item)) return editBundle(item);
   await loadMediaPictures();
   if (kind === 'el' && fromSkyTpl(item) && !TPL) await loadTemplates();      // its Template says which attributes show
@@ -18060,11 +18074,11 @@ async function editItem(kind, id) {
     }
     if (moveX || moveY) { renderWs(); letGoBentEnds(offBefore); }     // as after a drag: a pipe never bends to follow (Rule 5.19)
     if (type === 'vessel' && !item.bundled && !item.onVessel && !isUnit(item) && !(item.loose && !before?.loose) && bundledIps(item).length &&
-      confirm(`Bundle ${item.label || item.name} with its ${bundledIps(item).length === 1 ? 'IP' : bundledIps(item).length + ' IPs'}?\n\nThey will move as one unit, and the vessel and its IPs can't be edited until you switch Bundled off.\n\nPress Cancel if you still need to drag its IPs into place.`)) {
-      item.bundled = true; $('#vpop')?.remove(); toast('Bundled');
+      confirm(`Make ${item.label || item.name} a ${gType(item) === 'Chimera' ? 'Chimera' : 'Bundle'} with its ${bundledIps(item).length === 1 ? 'IP' : bundledIps(item).length + ' IPs'}?\n\nThey will move as one unit, and the vessel and its IPs can't be edited until you switch ${gWord(item)} off.\n\nPress Cancel if you still need to drag its IPs into place.`)) {
+      item.bundled = true; $('#vpop')?.remove(); toast(gWord(item));
     }
     if (item.loose && item.bundled) { delete item.loose; placeUnitParts(item); toast(`${item.label || item.name} is one Skynet unit again: its IPs are back on its openings`); }
-    else if (item.loose && !before?.loose) toast(`Un-bundled: ${item.label || item.name} and its IPs can be edited. Switch Bundled on again to make it one Skynet unit.`);
+    else if (item.loose && !before?.loose) toast(`Un-bundled: ${item.label || item.name} and its IPs can be edited. Switch ${gWord(item)} on again to make it one Skynet unit.`);
     if (type === 'ip' && !isFitting(item) && !pickedPort) attachIp(item);   // typed a new X / Y: re-check which vessel it sits on
     if (type === 'ip' && before0 !== item.fitting) delete item.autoFit;   // a type picked by hand is kept
     giveName(item, draft.graphics);         // a new fitting type gets a matching name (IP_2 turned into a tee becomes Tee_1)
@@ -26725,8 +26739,8 @@ function buildNewEquipment() {
   toast('🔨 Build Tab: build the Equipment Template here. For a Chiller Bundle: Add equipment ➕ > an Immersion chiller, then its hoses (Draw hose or Draw QD hose), and if you want an Ice Water Can and a Sump Pump. Then ✅ Finish Build ... > As a Template.', false, 12000);
 }
 // the Equipment Templates in Valves/Equipment: each one is put on the Build Tab (a Chiller Bundle with all of its pieces)
-const equipTemplateRows = () => (TPL?.vessel || []).filter(t => t.vesselType && t.vesselType !== 'vessel')
-  .map(t => [`${t.name}${t.bundle ? ' (Chiller Bundle)' : ''}`, () => vesselToBuild(tplOf('vessel', t.name))]);
+const equipTemplateRows = cls => (TPL?.vessel || []).filter(t => t.vesselType && t.vesselType !== 'vessel' && (!cls || t.cls === cls))
+  .map(t => [`${t.name}${t.bundle ? ` (Chiller ${piecesKind(t.bundle)})` : ''}`, () => vesselToBuild(tplOf('vessel', t.name))]);
 
 // ---- A Chiller Bundle Equipment Template (OakBarn Brewery, 2026-11-17: "use a Normal Build Tab to create a Bundled Immersion Chiller
 // and save to Equipment Templates"; "Immersion Chillers can be a bundled item with their own flow supply or connected with a QD Hose
@@ -27063,7 +27077,7 @@ async function newTemplate(kind, { from, body, std, init, what = TEMPLATE_KINDS[
   if (!ok) return null;
   const name = (w.name || '').trim(), bad = nameProblem(name); if (bad) throw new Error(bad);
   if (kind === 'vessel' && !from && !init?.vesselType && (TPL.locked || !w.skynet))      // Fritz, 2026-10-23: no blank User vessel Templates
-    throw new Error('A User Bundled vessel Template is always built on a Skynet Vessel Widget. Add equipment > Vessel > Widget, pick one, build and Bundle it on the Build Tab, then ✅ Finish Build ... > As a Template.');
+    throw new Error('A User Bundled vessel Template is always built on a Skynet Vessel Widget. Vessels and Templates ➕ > Skynet Vessel Templates, pick one, build and Bundle it on the Build Tab, then ✅ Finish Build ... > As a Template.');
   let r = await api('POST', `/ui/templates/${kind}`, { name, from, skynet: TPL.locked ? false : !!w.skynet });
   if (body || std || init) r = await api('PUT', `/ui/templates/${kind}/${name}`, { ...(init || {}), ...(body || {}), ...(std && !body ? { std } : {}), name });   // a clone gets the settings showing in the pop-up
   setTPL(r);
@@ -27376,7 +27390,7 @@ F.tabFitting = it => [['_t', `Tab_Fitting, made from the Bundled Fitting Templat
   ...(it.onVessel ? [['joined', 'Joined to its vessel port (flow passes between them; off = it gets a Start IP of its own)', 'bool']] : []),
   ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelSize', 'Label size', 'num'],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X (pixels from the left)', 'num'], ['y', 'Y (pixels from the top)', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'],
-  ['bundled', 'Bundled with its IPs (move as one unit; no editing until switched off)', 'bool']];
+  groupNote(it), ['bundled', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']];
 // an Elbow, Tee (a plain TC Pipe Fittings Widget) flips and turns in its Properties too, as the turn buttons do (OakBarn Brewery, 2026-12-08:
 // "Need to be able to flip both Horizontal and Vertical so I can set orientation almost any way. For Tees, the same."). Not an End Cap; a
 // Priming Tee's valve always points up (Flip Horizontal only, Rule 5.5)

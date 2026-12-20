@@ -46,7 +46,7 @@ La fenêtre a deux groupes :
 
 Un Template de cuve groupé de l'utilisateur commence toujours à partir d'un Skynet Vessel Widget. Il n'y a pas d'autre moyen d'en faire un :
 
-1. **Add equipment > Vessel > Widget**, et cliquez sur un Skynet Vessel Widget.
+1. **Vessels and Templates ➕ > Skynet Vessel Templates**, et cliquez sur un Skynet Vessel Widget.
 2. Sur le Build Tab, ajoutez ce qu'il faut et groupez-le.
 3. Appuyez sur **✅ Finish Build ...**, choisissez **As a Template**, donnez-lui un nom et enregistrez-le.
 

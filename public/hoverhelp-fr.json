@@ -2519,5 +2519,11 @@
  "The picture the Hop Drop Alarm shows for this alert": "L'image que la Hop Drop Alarm montre pour cette alerte",
  "This alert's picture: {0}. Click to pick another.": "L'image de cette alerte : {0}. Cliquez pour en choisir une autre.",
  "The Skynet hop picture. Click to pick another picture for this alert.": "L'image de houblon Skynet. Cliquez pour choisir une autre image pour cette alerte.",
- "Back to the Skynet hop picture": "Revenir à l'image de houblon Skynet"
+ "Back to the Skynet hop picture": "Revenir à l'image de houblon Skynet",
+ "Bundle: only IPs, fittings and Manual Widgets are joined to it. Chimera: Devices too (a heater, a probe, a pump). Skynet sets it from its parts.": "Bundle : seuls des IP, des raccords et des Manual Widgets y sont joints. Chimera : des Devices aussi (une résistance, une sonde, une pompe). Skynet le règle d'après ses pièces.",
+ "Group Type: {0}. {1}": "Group Type : {0}. {1}",
+ "Group Type: none (nothing is joined to it yet).": "Group Type : aucun (rien n'y est encore joint).",
+ "{0} with its IPs: moves as one, no editing": "{0} avec ses IPs : se déplace d'un bloc, sans modification",
+ "Vessels and Templates ➕: Vessels (Kettle, HLT, MLT, Wort Grant ...), Skynet Templates and your own, like a Manifold from a grid. Pick one and it is made on the 🔨 Build Tab": "Vessels and Templates ➕ : des cuves (Kettle, HLT, MLT, Wort Grant ...), les Templates Skynet et les vôtres, comme un Manifold from a grid. Choisissez-en un et il est fait sur le 🔨 Build Tab",
+ "This {0} and its IPs are a {1}: they move as one and can't be edited. Switch off {2} to edit, move or delete them.": "Ce {0} et ses IPs sont un {1} : ils bougent ensemble et ne peuvent pas être modifiés. Coupez {2} pour les modifier, les déplacer ou les supprimer."
 }

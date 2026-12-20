@@ -117,6 +117,31 @@ OFF until pressed again. A 100 ms one-shot is a **Pulse**. (2026-10-05, PR #28)
 
 1.12 **User Bundled Template** = a Template a user builds (not "User Template"). (2026-10-23, PR #99)
 
+1.12a **Bundle and Chimera** (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but
+a chimera"; "maybe Bundled can mean something like a Gas Burner where it is bundle of two devices with no widgets. A chillers with all of
+its fittings and Hoses but not Device would be a Bundle, add a Device like a Pump and it is a Chimera"; "there is a Base Widget:Vessel that
+forms the base of the Chimera Vessel or is a Stand Alone Pot with no fittings. And it could also be the base for a Bundled Vessel where
+there are only IPs, Fittings and Manual Widgets attached"; "it really only needs Bundled or Chimera as the Widget:Vessel is just a regular
+sub class widget"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"; "Chimera: Vessels, Chimera: Skynet Template, Chimera: User
+Template"; "a Manifold from Grid is a User Template"; "Some Skynet Templates will be either a Bundle or Chimera based on the mixed rule").
+- A group of parts that move and act as one is named by what is in it. **Bundle** = only one kind: only Devices (a Gas Burner: two
+  Devices), or only Widgets (IPs, fittings, hoses, Manual Widgets). **Chimera** = Devices and Widgets together (a vessel with its heater
+  and probe, a chiller with a pump on a Port).
+- A **Widget:Vessel** by itself (a plain pot) is a plain Widget subclass: no Group Type. With only IPs, fittings and Manual Widgets joined
+  it is a Bundled Vessel; with a Device joined (a heater, a probe, a valve on a Port) it is a Chimera Vessel. The Setup Interview makes
+  User Chimera Vessels. Skynet and User Templates are each a Bundle or a Chimera by their own parts.
+- The read-only attribute **`.groupType`** is `Bundle` or `Chimera` (empty for a plain vessel). Skynet sets it from the parts, never by
+  hand, so it changes by itself when a part is added or taken off. It shows in the vessel's Properties (Group Type), and the switch that
+  makes a vessel move as one says **Bundled** or **Chimera** to match. A Process reads `BK_Vessel.groupType`; setting it is an error.
+  The hidden key of that switch stays `bundled` (it means "moves as one").
+- **Vessel has 2 subclasses: Plain Vessel and Wort Grant.** The Wort Grant (kind `grant`, its Wort In and Wort Out built in by its Skynet
+  Template) is a Vessel: a From or To in Transfers and the Water tabs, and **WG** on the Manifold Grid. A user can always build their own
+  Grant from the Plain Vessel.
+- The Edit layout bar's **Vessels and Templates ➕** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
+  Templates, Integrated vessel, Manual vessel, Wort Grant), **Skynet Template** (the Skynet Equipment Templates) and **User Template**
+  (▦ Manifold from a grid and the user's own Equipment Templates). Vessels and the Manifold from a grid are no longer in Add Widget or Add
+  equipment ➕. Help 13, 14, 82, 254 (and French).
+
 1.13 **Label** = the text a Tab shows on a Device or Widget (empty = its Name). It was called
 "Display Name" (`displayName`); every Display Name / displayname is now **label**, on screen, in the
 Schema file and in Processes (`tm_Mash.label = "Mash"`). Old Schemas move over when they load, and
@@ -4159,7 +4184,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
   with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
   it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
-- **Opened from both places** ("Both"): Edit layout > Add equipment ➕ > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
+- **Opened from both places** ("Both"): Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
 - **The Setup Interview's grid only places** (OakBarn Brewery, 2026-12-19: "This will only be for the initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here, only placing in the general area and imported devices and added manual valves"; "or extra motorized valves"; replaces drawing on the Interview's grid): nothing at the top but **✔ Placement Good** ("So only thing at top is a placement good button"; Delete, Ctrl+Z, H and V as keys); a circle is moved or turned H or V, nothing more ("Leave the Port and everything else for later on the Build Tab. Placement Only": a double-click opens nothing; Label, Interface and Port are set on the Build Tab); a circle with no line is not a problem there. 🔨 Save and Build all puts each valve and pump on the 🔨 Build Tab at its approximate place ("Then Open a Normal build tab with everything placed in apx position and vessels to size"): the vessels left to right in the grid's order (over the Save and Build page's own order), each at its size; a column between two vessel circles sits that far between the two built vessels; rows 90 px apart under the vessels; the Interview's pumps already built move to the P circles; no pipe (a valve Vertical unless set ↔); the pipes are drawn on the Build Tab. The Build Tab's Add equipment ➕ grid still draws (my reading).
 - **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
@@ -4247,7 +4272,7 @@ have those widgets"; "With IPs if they need them").
   open a list by itself, that list gets the focus and a short note says to pick there.
 - **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
   Plate chiller, Immersion chiller (also with In and Out on one side), Copper Coil (an immersion chiller with its Material set to
-  Copper), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen, Water filter and Wort Grant. Each is its Skynet
+  Copper), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
   Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The blank kinds follow, where the type and picture are set by hand.
 - **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
   Rule 5.41), Y Strainer (In and Out), Water filter (In and Out on its head), Bazooka Screen (one IP: it goes inside the vessel, its IP
@@ -9737,6 +9762,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
 - 2026-12-20: Rule 7.12 changed (OakBarn Brewery: "Since the Hop Drop Alarms are sort of a Skynet Thing, they could be their own subclass"; "Go with your recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): the Alarm Widget has four subclasses; the new **Hop Drop Alarm** is made by Skynet for the Recipe's hop alerts, Kind always Hop, one Skynet picture (309) to start, each alert's own picture picked on the Drops tab (Rule 17.5), no new sound setting. Rules 17.4, 17.5 and 7.21 follow. Saved Schemas' Hop Alarms become Hop Drop Alarms once (hopDropAlarms mark); the 3 Vessel 1 Pump sample ships one. Help 107, 99 (and French). Checked against both programs: the Importer's Build page is the Panel's; it makes no Hop Alarms.
 - 2026-12-20: Rule 15.5 bullet added (OakBarn Brewery: "Inspectors are Screen Display of a Variable. Most replaced by Clones or Value or Text Widgets", "Also Time and Date Time", "Do that as it was mostly to show a variable (that had to have its type and value set in the Script that was one of the Attributes of an Inspector)"): ☰ Menu > Import my Tabs and Processes turns each BruControl Inspector into a Value, Text, Time, DateTime or LED Widget by the kind its Script gives the variable, a Clone when it only copies one Device, or a Picture Widget when it only showed a background picture; the Process from its Script sets the Widget. Rule 15.4: the Importer's file carries an Inspector's background pictures (nothing else changes in the Importer). Help 258. Checked against both programs.
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.

@@ -319,6 +319,7 @@ Main value: **`.value`**. The Suggest list also offers the attributes every Widg
   Device list's notes).
 - **Manual Vessel Widget:** a plain one and a DigiBoil are offered `.heat2`, `.heat3` and `.run`, which only a Brewzilla has.
 - **Vessel Widgets** (Rule 16.15): `.volume` (what is in it, read and set), `.capacity` (Stated Vol) and `.calcMax` (Calc Vol), all in litres.
+- **Vessel Widgets** (Rule 1.12a): `.groupType` (read only, set by Skynet from the parts): `Bundle` (only IPs, fittings, Manual Widgets), `Chimera` (Devices too), empty for a plain vessel. A Wort Grant is a Vessel too.
 - **Override button** Widgets have no Process attributes: `show_Override` / `hide_Override` are commands (Skynet list).
 - **Graph Widget main value:** the code gives it `.value` as its main value, but nothing uses it. I wrote "none in use".
 - Confidence: **High** for which attributes exist (pulled from the running code for each type); **Medium** for a few descriptions
