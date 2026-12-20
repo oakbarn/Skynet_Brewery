@@ -31,6 +31,7 @@ import { safetyWord } from './screenwords.js';      // Override and Stop in the 
 import { plainLetters } from './letters.js';      // ß ss, æ ae, ø o in a Name (Rule 3.4)
 import { setStopWord } from './processwidget.js';
 import { fitValveBoxes, valveSide, valveCropped, VCROP, VCROP_PIPE } from './valvebox.js';
+import { chillerKind, chillerMaterials, cleanNumPlates, platesFromType, fillChiller, chillerPortIp, CHILLER_IP_START } from './chillerkit.js';      // chiller Material, Plates and IP Fittings (Rule 19.10)
 import { IP_SIZES, ipTypePick, defaultIpType, pumpIpType, ipFamily, ipFits, ipTypeChoices, ownerIpType, fitOwnedEnds, joinIpType, usedIpTypes, HOSE_BIB_END } from './iptype.js';
 import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, factsOf, factLines, powerOf, useOf, isDcPower, powerText, selfPrimeOf } from './pumps.js';
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
@@ -988,7 +989,7 @@ function editDeco(n, o) {
 // Vessel widgets (app-only): electrically heated, gas heated, or an unheated mash tun. A background picture by path,
 // a label (alignment, color, size, show / hide), and IPs placed on them become its ports and move with it.
 const VESSELS = { vessel: 'Vessel (kettle, HLT, MLT ...)', pchiller: 'Plate chiller', ccoil: 'Chilling coil', herms: 'HERMS coil', trub: 'Trub filter', rims: 'RIMS tube',
-  grant: 'Wort Grant, blank (you set it)',      // the Wort Grant (OakBarn Brewery, 2026-12-13, Rule 5.50)
+  grant: 'Wort Grant',      // the Wort Grant (OakBarn Brewery, 2026-12-13, Rule 5.50)
   bfit: 'Tab_Fitting (Bundled Fitting)', eqTee: 'Pipe tee', eqElbow90: 'Pipe 90° elbow', eqElbow45: 'Pipe 45° elbow', eqCross: 'Pipe cross',
   // the Stove Top Vessel (OakBarn Brewery, 2026-11-15, Rule 19.7): two of them. The older Electric heated vessel, Gas heated vessel,
   // Unheated mash tun, Cooling coil and Plate chiller are gone (OakBarn Brewery, 2026-11-13: "remove for now. We will build several
@@ -2108,8 +2109,12 @@ const LABEL_POS = ['top', 'top-left', 'top-right', 'center', 'bottom', 'bottom-l
 // Chillers and Counter-Flow. Counter flow would be a DDLb with Copper SS and Hose then the color would be Green except for the ends as
 // Brass"): the Skynet picture is drawn again in that color; the brass ends keep their color. Empty: as the picture is drawn.
 const hasMaterial = g => ['herms', 'ccoil'].includes(g?.vesselType) || (g?.vesselType === 'pchiller' && /counterflow/i.test(`${g.vtype ?? ''} ${g.image ?? ''}`));
-const MATERIAL_CHOICES = g => [['', 'As drawn'], ['copper', 'Copper'], ['ss', 'Stainless (SS)'], ...(g?.vesselType === 'pchiller' ? [['hose', 'Hose (green, brass ends)']] : [])];
-const MATERIAL_TIP = 'What it is made of: its picture is drawn in that color. Copper, Stainless (SS), or on a Counterflow chiller a Hose (green with brass ends). As drawn: the Skynet picture as it is.';
+// An Immersion chiller is Copper or Stainless, a Counterflow chiller also Hose and Copper (OakBarn Brewery, 2026-12-20, Rule 19.10,
+// public/chillerkit.js); a HERMS coil keeps As drawn, Copper or Stainless
+const MATERIAL_CHOICES = g => chillerMaterials(g) || [['', 'As drawn'], ['copper', 'Copper'], ['ss', 'Stainless (SS)']];
+const MATERIAL_TIP = 'What it is made of. Its picture is drawn in that color.';
+const NUM_PLATES_TIP = 'How many plates it has. A whole number.';
+const IP_FIT_TIP = 'The fitting on this IP, with its size. A pipe or hose end joined here fits it by itself.';
 const MAT_COPPER = ['#7a3d1e', '#a85a30', '#c87543', '#d98a4a', '#f0b48a'], MAT_SS = ['#5d6670', '#8a939c', '#b4bcc4', '#c9ced3', '#eef1f4'], MAT_HOSE = ['#1e5a2a', '#2e7d3c', '#3f9a4e', '#4caf5a', '#a8dcb0'];
 const matPics = new Map();
 function matPic(src, mat) {
@@ -8096,13 +8101,15 @@ const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its part
 // wort and water IPs, so pipes and hoses join them. The blank kinds follow, where every type and picture is set by hand.
 const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterflow chiller, small', 'Counterflow_Chiller_Small'],
   ['Copper counterflow chiller', 'Copper_Counterflow_Chiller'], ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
-  ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],
-  ['Copper Coil (immersion chiller, copper)', 'Immersion_Chiller', { material: 'copper' }],      // "a stand alone Copper Coil" (Material, Panel Update 5 #9)
+  ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],      // no Copper Coil row: it is the Immersion chiller in Copper (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil", Rule 19.10)
   ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
   ['Water filter', 'Water_Filter'], ['Wort Grant', 'Wort_Grant']];
-const EQUIP_BLANK = { pchiller: 'Plate or counterflow chiller, blank (you set it)', ccoil: 'Chilling coil, blank (immersion or jacketed)', trub: 'Trub filter, blank (you set it)' };
+// The blank kinds (a chiller, a coil, a trub filter or a Wort Grant where every type and picture is set by hand) are not on the list
+// (OakBarn Brewery, 2026-12-20: "I think we need to get rid of those"; Rule 19.10): the named Skynet Templates above are them. One
+// already on a Tab stays and works as it is.
+const EQUIP_BLANK = ['pchiller', 'ccoil', 'trub', 'grant'];
 const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
-  ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [EQUIP_BLANK[k] ?? t, () => addEquipment(k)]),
+  ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !EQUIP_BLANK.includes(k) && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
   ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')],
   ['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()]];      // the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48)
 const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
@@ -13530,12 +13537,13 @@ async function saveBuildTemplate({ name, skynet }) {
       if (!on) throw new Error('A User Bundled vessel Template must be built on a Skynet Vessel Widget: Add equipment > Vessel > Widget, pick a Skynet Vessel Widget, build and Bundle it on the Build Tab, then save it here.');
       t.base = on;
     }
-    for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'sizeMethod', 'diameter', 'vheight', 'material']) if (g[k] !== undefined && g[k] !== '') t[k] = clone(g[k]); else delete t[k];
+    for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'sizeMethod', 'diameter', 'vheight', 'material', 'numPlates']) if (g[k] !== undefined && g[k] !== '') t[k] = clone(g[k]); else delete t[k];
     if (EQ[g.vesselType]?.ports.in2) t.liquidPorts = g.ports?.in2?.installed ? 4 : 2;
     for (const [k, p] of Object.entries(base.ports || {})) if (!g.ports?.[k]) t.ports[k] = p;     // ports the Tab item doesn't have stay as they were
     for (const [k, p] of Object.entries(g.ports || {})) {
       const { fitting, bundleName, ...was } = base.ports?.[k] || {};       // its fitting is set again below, from what is on the Build Tab
       t.ports[k] = { ...was, installed: !!p.installed, position: p.position };
+      if (chillerKind(g) && p.ipType) t.ports[k].ipType = p.ipType;      // a chiller IP's IP Fitting (Rule 19.10)
       if (p.label) t.ports[k].label = p.label; else delete t.ports[k].label;      // a Vessel Widget IP's own Label
     }
     for (const f of w.fits) {
@@ -13960,11 +13968,15 @@ F.vesselNew = it => [...(it.template ? [['_t', `Tab_Vessel, made from the Vessel
   ...(isStove(it) ? stoveSizeFields(it) : []),
   ['image', isStove(it) || isIceCan(it) ? 'Graphic (picture path; empty = drawn by Skynet for its Height and Width)' : 'Graphic (picture path)', 'path'],
   ...(hasMaterial(it) ? [['material', 'Material', 'sel', MATERIAL_CHOICES(it), false, false, { tip: MATERIAL_TIP }]] : []),
+  ...(chillerKind(it) === 'plate' ? [['numPlates', 'Number of Plates', 'num', null, false, false, { tip: NUM_PLATES_TIP }]] : []),
   ...(hasTop(it) && !isKettle(it) ? [['_top', `Hose hang top: its top third is one big IP. A Quick Disconnect hose dropped there hangs over the rim, and a Process line Hose_1.connect = ${it.name || 'its Name'} puts it there.`, 'note']] : []),
   // a Stove Top Vessel's one IP is fixed at the center of its bottom: only its IP Type is set (Rule 19.7)
   ...(it.vesselType === 'stoveTopOut' ? [['ipTypeOut', 'Bottom Outlet IP Type', 'sel', ipChoices(it.ipTypeOut), true, false, { tip: STOVE_IP_TIP }]] : []),
   ...Object.entries(isStove(it) || isIceCan(it) ? {} : EQ[it.vesselType].ports).flatMap(([k, d]) => [['_' + k, d.name + (d.ip ? ' (IP)' : ' (not an IP)'), 'note'], [k + '_on', d.name + ' installed', 'yn', false, true],
-    ...(it[k + '_on'] ? [[k + '_pos', d.name + ' position', 'vlist', it.vesselType + '.' + k], [k + '_std', d.name + ' Connection Standard', 'vlist', 'standard']] : [])]),
+    ...(it[k + '_on'] ? [[k + '_pos', d.name + ' position', 'vlist', it.vesselType + '.' + k],
+      // a chiller IP has its IP Fitting, from the IP Type list (Rule 19.10, Rule 5.40), where its Connection Standard was
+      chillerKind(it) && d.ip ? [k + '_ipt', d.name + ' IP Fitting', 'sel', ipChoices(it[k + '_ipt'] || CHILLER_IP_START), false, false, { tip: IP_FIT_TIP }]
+        : [k + '_std', d.name + ' Connection Standard', 'vlist', 'standard']] : [])]),
   ...VESSEL_FLOW(it),
   ['_look', 'Label and place', 'note'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
@@ -17804,7 +17816,9 @@ async function editItem(kind, id) {
   if (vdev) { Object.assign(work, vpWork(item)); vpPinLists(work, item); $('#dlgBody').addEventListener('change', vpRefresh); }
   const mf = isMf(item), mfRefresh = () => { };       // a Valve Tee or Supply Manifold (Rule 5.35)
   if (mf) Object.assign(work, mfWork(item));
-  if (isV) for (const [k, d] of Object.entries(eqClass(item).ports)) { const p = item.ports?.[k] || {}; work[k + '_on'] = !!p.installed; work[k + '_pos'] = p.position; work[k + '_std'] = p.standard; if (d.vw) work[k + '_label'] = p.label || d.name; }
+  if (isV) for (const [k, d] of Object.entries(eqClass(item).ports)) { const p = item.ports?.[k] || {}; work[k + '_on'] = !!p.installed; work[k + '_pos'] = p.position; work[k + '_std'] = p.standard; if (chillerKind(item) && d.ip) work[k + '_ipt'] = chillerPortIp(item, k) || CHILLER_IP_START; if (d.vw) work[k + '_label'] = p.label || d.name; }
+  if (chillerKind(item) === 'plate' && work.numPlates === undefined) work.numPlates = platesFromType(item);      // Number of Plates (Rule 19.10)
+  if (chillerMaterials(item) && !chillerMaterials(item).some(([v]) => v === work.material)) work.material = 'copper';      // As drawn is Copper
   if (type === 'text' && work.labelVisible === undefined && !item._ref) work.labelVisible = true;     // a new Text Widget shows its Label (Fritz's design)
   if (type === 'text' && !work.label) work.label = work.name;             // an empty Label is the Name: show it in the box
   // a new Alarm Widget: its Name follows its Label (Rule 18.3) until a name of its own is typed
@@ -17882,8 +17896,14 @@ async function editItem(kind, id) {
       const vpx = Object.fromEntries(Object.keys(work).filter(k => k.startsWith('vpx_')).map(k => [k, work[k]]));      // an integrated Vessel Device's parts
       for (const k of Object.keys(vpx)) delete work[k];
       for (const k of Object.keys(work)) if (k.endsWith('_pnote')) delete work[k];
-      for (const k of Object.keys(work)) if (/_(on|pos|std|label)$/.test(k)) delete work[k];
+      const ipt = Object.fromEntries(Object.keys(work).filter(k => k.endsWith('_ipt')).map(k => [k.slice(0, -4), work[k]]));
+      for (const k of Object.keys(work)) if (/_(on|pos|std|label|ipt)$/.test(k)) delete work[k];
       work.ports = clone(item.ports || {});
+      if (chillerKind(work)) {       // a chiller's IP Fittings and Number of Plates (Rule 19.10); its IP labels show the fitting
+        for (const [k, t] of Object.entries(ipt)) if (work.ports[k] && t) work.ports[k].ipType = work.ports[k].standard = t;
+        if (chillerKind(work) === 'plate') work.numPlates = cleanNumPlates(work.numPlates) ?? platesFromType(work); else delete work.numPlates;
+        fillChiller(work);
+      }
       if (item.vwidget && !item.integrated) {      // a Vessel Widget: only its Place sliders, its IP Labels and its Probe's look change (its spots stay where the Template has them)
         for (const k of Object.keys(work.ports)) if (k in place) work.ports[k].installed = place[k];
         for (const [k, d] of Object.entries(eqClass(item).ports)) if (d.vw && work.ports[k] && k in lbl) work.ports[k].label = lbl[k] || d.name;      // an empty Label goes back to the Name
@@ -17929,8 +17949,11 @@ async function editItem(kind, id) {
       work.ports = {};
       for (const [k, d] of Object.entries(eqClass(item).ports)) {
         work.ports[k] = { installed: !!work[k + '_on'], position: work[k + '_pos'] || portDefPos(d), standard: work[k + '_std'] || EQ_STANDARDS[0] };
-        delete work[k + '_on']; delete work[k + '_pos']; delete work[k + '_std'];
+        if (chillerKind(work) && d.ip) { work.ports[k].ipType = work[k + '_ipt'] || item.ports?.[k]?.ipType || CHILLER_IP_START; work.ports[k].standard = work.ports[k].ipType; }      // its IP Fitting (Rule 19.10)
+        delete work[k + '_on']; delete work[k + '_pos']; delete work[k + '_std']; delete work[k + '_ipt'];
       }
+      if (chillerKind(work) === 'plate') work.numPlates = cleanNumPlates(work.numPlates) ?? platesFromType(work); else delete work.numPlates;
+      if (chillerKind(work)) fillChiller(work);
       work.name = (work.name || '').trim() || item.name;
       if (!item.template && (!work.label || work.label === item.vtype)) work.label = work.vtype;   // the label follows the Type until it is changed (a Tab_Vessel's empty label shows its Name)
     }
@@ -26977,6 +27000,7 @@ function vesselTplToFields(t) {
   const C = EQ[t.vesselType] || EQ.vessel;
   if (C.ports.in2) t.liquidPorts = String(t.liquidPorts || (t.ports?.in2?.installed ? 4 : 2));
   for (const [k, d] of Object.entries(C.ports)) { const q = t.ports?.[k]; t[k + '_on'] = q ? !!q.installed : !!d.on; t[k + '_pos'] = q?.position; t[k + '_fit'] = q?.fitting || ''; }
+  if (chillerKind(t)) { fillChiller(t); for (const [k, d] of Object.entries(C.ports)) if (d.ip) t[k + '_ipt'] = t.ports?.[k]?.ipType || CHILLER_IP_START; }      // Material, Plates, IP Fittings (Rule 19.10)
   return stdToFields(t);
 }
 function vesselTplFromFields(w, old) {
@@ -26988,9 +27012,11 @@ function vesselTplFromFields(w, old) {
     if ((k === 'in2' || k === 'out2') && C.ports.in2) p.installed = String(w.liquidPorts) === '4';     // 2 or 4 liquid ports
     const fit = FITTING_PORTS[k] && p.installed && w[k + '_fit'] && !w[k + '_fit'].startsWith('__') ? w[k + '_fit'] : '';
     if (fit) { p.fitting = fit; const was = old?.ports?.[k]; if (was?.fitting === fit && was.bundleName) p.bundleName = was.bundleName; }
+    if (chillerKind(w) && d.ip && p.installed) p.ipType = w[k + '_ipt'] || old?.ports?.[k]?.ipType || CHILLER_IP_START;      // its IP Fitting (Rule 19.10)
     w.ports[k] = p;
   }
-  for (const k of Object.keys(w)) if (/_(on|pos|fit)$/.test(k)) delete w[k];
+  for (const k of Object.keys(w)) if (/_(on|pos|fit|ipt)$/.test(k)) delete w[k];
+  if (chillerKind(w)) fillChiller(w);
   return stdFromFields(w);
 }
 const portTitle = (k, d) => FITTING_PORTS[k] || d.name;
@@ -27011,6 +27037,7 @@ function vesselTplFields(w) {
     ...(isV && w.vtype === 'Other' ? [['otherType', 'Other Type (what it is)', 'text']] : []),
     ['image', 'Graphic (picture path)', 'path'],
     ...(hasMaterial(w) ? [['material', 'Material', 'sel', MATERIAL_CHOICES(w), false, false, { tip: MATERIAL_TIP }]] : []),
+    ...(chillerKind(w) === 'plate' ? [['numPlates', 'Number of Plates', 'num', null, false, false, { tip: NUM_PLATES_TIP }]] : []),
     ['_s', 'Size', 'head'], ['units', 'Units', 'sel', Object.entries(UNIT_SYSTEMS), false, false, { disabled: true, tip: UNITS_SHOWN_TIP }],
     ...(ferm ? [['maxVolume', `Largest batch (${u})`, 'num'], ['minVolume', `Smallest batch (${u})`, 'num'], ['extraTrub', `Trub loss, left in the fermenter (${u})`, 'num']]
       : [['volume', `Size: ${u === 'L' ? 'Liters' : 'Gallons'} (10 gallons to start; a Vessel Widget is drawn to this size)`, 'num'],
@@ -27024,6 +27051,7 @@ function vesselTplFields(w) {
     ['_p', 'Ports', 'head'],
     ...Object.entries(C.ports).filter(([k]) => !(twoOrFour && (k === 'in2' || k === 'out2') && String(w.liquidPorts) !== '4')).flatMap(([k, d]) => [[k + '_on', portTitle(k, d) + ' installed' + (d.ip ? '' : ' (not an IP)'), 'yn', false, true],
       ...(w[k + '_on'] ? [[k + '_pos', portTitle(k, d) + ' position', 'sel', d.pos.map(q => q[0])],
+        ...(chiller && d.ip ? [[k + '_ipt', portTitle(k, d) + ' IP Fitting', 'sel', ipChoices(w[k + '_ipt'] || CHILLER_IP_START), false, false, { tip: IP_FIT_TIP }]] : []),
         ...(FITTING_PORTS[k] ? [[k + '_fit', `Bundled Fitting on the ${portTitle(k, d)}`, 'sel', fits]] : [])] : [])]),
     ['notes', 'Notes', 'area']];
   return chiller ? out.filter(f => !CHILLER_NO_SIZE.includes(f[0])) : out;
@@ -27301,12 +27329,13 @@ function placeTabVessel(t, tab, name) {
   const C = vClassOf(t);
   const g = { id: newId(), kind: 'vessel', vesselType: EQ[t.vesselType] ? t.vesselType : 'vessel', workspace: tab, x: vesselAreaX(tab), y: BUILD_AREAS.vessel.y + 40, w: (t.size || C.size)[0], h: (t.size || C.size)[1],
     labelAlign: 'above', labelSize: 16, labelVisible: true, name, template: t.name, templateCls: t.cls, image: t.image || C.image, bundled: true, ports: {} };
-  for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'vwidget', 'probeStyle', 'sizeMethod', 'diameter', 'vheight', 'material']) if (t[k] !== undefined) g[k] = clone(t[k]);
+  for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'vwidget', 'probeStyle', 'sizeMethod', 'diameter', 'vheight', 'material', 'numPlates']) if (t[k] !== undefined) g[k] = clone(t[k]);
   if (t.vwidget && g.volume === undefined) g.volume = g.units === 'Metric' ? 37.9 : 10;      // 10 gallons to start (Rule 5.32)
   if (t.vwidget) [g.w, g.h] = vBox(g, vScaleFor(draft.workspaces.find(w => w.name === tab)?.from || tab));      // its size from its Gallons
   for (const [k, d] of Object.entries(C.ports)) {
     const q = t.ports?.[k]; if (!q || (!q.installed && !t.vwidget)) continue;      // a Vessel Widget keeps every spot of its Template, Placed or not
     g.ports[k] = { installed: !!q.installed, position: q.position || portDefPos(d), standard: stdShort(q.std || t.std) };
+    if (chillerKind(g) && d.ip && q.ipType) g.ports[k].standard = g.ports[k].ipType = q.ipType;      // a chiller IP's IP Fitting (Rule 19.10)
     if (d.vw) g.ports[k].label = q.label || d.name;          // a Vessel Widget IP: its Label starts the same as its Name
   }
   if (t.vwidget) { if (g.ports.thermowell) g.ports.thermowell.position = VW_PROBE_POS[g.probeStyle === 'front' ? 'front' : 'thermowell']; }
@@ -27441,6 +27470,13 @@ function vSizeFields(it) {
 }
 // the Properties of a Skynet vessel: no port or IP settings (its openings have their IPs built in), Flip Horizontal, and the
 // Devices that belong to a Schema: its heating element and its Temperature Probe
+// a Skynet chiller (made from its Template): its Material, a Plate chiller's Number of Plates, and an IP Fitting on each of its IPs (OakBarn
+// Brewery, 2026-12-20, Rule 19.10). They say what it is, nothing it does (Rule 5.41).
+const chillerKitFields = it => !chillerKind(it) ? [] : [
+  ...(hasMaterial(it) ? [['material', 'Material', 'sel', MATERIAL_CHOICES(it), false, false, { tip: MATERIAL_TIP }]] : []),
+  ...(chillerKind(it) === 'plate' ? [['numPlates', 'Number of Plates', 'num', null, false, false, { tip: NUM_PLATES_TIP }]] : []),
+  ...Object.entries(eqClass(it).ports).filter(([k, d]) => d.ip && it.ports?.[k]?.installed)
+    .map(([k, d]) => [k + '_ipt', d.name + ' IP Fitting', 'sel', ipChoices(it[k + '_ipt'] || chillerPortIp(it, k) || CHILLER_IP_START), false, false, { tip: IP_FIT_TIP }])];
 F.skynetVessel = it => {
   const ports = Object.entries(eqClass(it).ports).filter(([k, d]) => it.ports?.[k]?.installed && d.ip).map(([, d]) => d.name).join(', ');      // its openings (a thermowell or element spot is not one)
   const elems = [['', 'None'], ...L().elements.filter(e => ['digitalOut', 'pwmOut', 'dutyCycle', 'pid', 'hysteresis', 'deadband'].includes(e.type) && e.subtype !== 'valve' && e.subtype !== 'pump').map(e => [e.name, e.name])];
@@ -27456,6 +27492,7 @@ F.skynetVessel = it => {
     ...(it.integrated === 'device' ? [['_d', 'Built in (Skynet_Integrated_Device: its IPs and its heating element can never be taken out of it)', 'head'], ...rimsFields(it)] : [
       // its picture starts as the Widget's and is edited like any other Widget's (Fritz, 2026-10-23)
       ['image', 'Graphic (picture path; its IPs stay on the openings of the Skynet picture)', 'path'],
+      ...chillerKitFields(it),      // a chiller's Material, Number of Plates and IP Fittings (Rule 19.10)
       ...(vw ? [['_vw', 'Place (on = it is on this vessel and works; off = Not Placed: it is not there and is hidden, even on the Build Tab)', 'head'],
         ...(vdev && vpLocked(it) ? [] : [['vwShowAll', it.vwShowAll ? 'All the spots show, the Not Placed ones too (as faint marks on the vessel).' : `Only the Placed spots show${hidN(it) ? ` (${hidN(it)} Not Placed hidden)` : ''}.`, 'showall', 'Show the Not Placed spots too, so one can be Placed']]),
         ...(vdev ? vdevHead(it) : []),
