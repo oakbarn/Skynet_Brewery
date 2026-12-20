@@ -28978,6 +28978,10 @@ async function ownImportDialog() {
         h('h4', {}, `Processes (${r.processes.length})`),
         h('p', { class: 'muted' }, marked ? `${marked} line${marked === 1 ? '' : 's'} marked ⚠ need you: open the Process and search for ⚠. Test each Process with Testing on before a real brew.` : 'Test each Process with Testing on before a real brew.'),
         ...r.processes.map(x => h('div', {}, `${x.name}: `, x.marked.length ? `${x.marked.length} line${x.marked.length === 1 ? '' : 's'} marked ⚠` : 'no lines marked')),
+        // the BruControl Inspectors, each now the Widget its variable needs (Rule 15.5, lib/inspectors.js)
+        rp.inspectors?.length ? h('h4', {}, `Inspectors (${rp.inspectors.length})`) : null,
+        rp.inspectors?.length ? h('p', { class: 'muted' }, 'Each one showed a variable of its Script. It is now the Widget for that kind of variable, and the Process made from that Script sets it.') : null,
+        ...(rp.inspectors ?? []).map(x => h('div', {}, `${x.inspector} (${x.tab}): ${x.as} ${x.name}${x.how ? `, ${x.how}` : ''}.`)),
         rp.autoStartLeft.length ? h('p', { class: 'muted' }, `Auto Start was on for ${rp.autoStartLeft.join(', ')}: add ${rp.autoStartLeft.length === 1 ? 'it' : 'them'} to Auto Start once checked.`) : null,
         r.failed.length ? h('p', { class: 'bad' }, `Not saved: ${r.failed.join('; ')}`) : null,
         ...rp.notes.map(n => h('p', { class: 'muted' }, n)),
