@@ -7324,6 +7324,20 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
        the numbers it is used with (the total is now qt, gal or L, not pulses).
      - **Buttons** (OakBarn Brewery, 2026-12-18, the BruControl manual page: "Clicking a Button that is True does nothing ... you must turn
        it off or false with script"): its lines work as they are, on the Lighted Button of Rule 15.4.
+     - **Inspectors** (OakBarn Brewery, 2026-12-20, spelling fixed: "Inspectors are Screen Display of a Variable. Most replaced by Clones
+       or Value or Text Widgets", "Also Time and Date Time", "There is always an associated Script with a variable and in that script
+       would be where it gets its value", "an Inspector could not display a Graphic except as a Background"; done here, not in the
+       Importer: "those are things to set up not in the Importer but if a user sets to make a BruControl Schema later in Skynet"). An
+       Inspector is a BruControl Script element with a Variable Name (one with none stays a Process Widget, Rule 1.31). Skynet has no
+       Inspector: each one becomes the Widget its variable needs, where the Inspector stood, with its Label, Show label and Visible
+       (lib/inspectors.js, fixed rules). Its Script's `new` line says the kind: `value` -> **Value Widget** (its `precision` line kept),
+       `string` -> **Text Widget**, `time` -> **Time Widget**, `datetime` -> **DateTime Widget**, `onoff` -> **LED Widget** (and the
+       Process line becomes `new bool`). A variable the Script only ever fills from one Device (`x = "Mash Tun Temp" value`) becomes a
+       **Clone** of that Device instead. One that never gets a value, or only ever one plain text (vSBlank = " "), shows only its Label:
+       a **Picture Widget** with its background pictures when it had some (the Importer's file carries them, `bru.pictures`), else a Text
+       Widget with that text. In the Process made from its Script, each line that sets the variable is followed by a line that sets the
+       Widget (`wgt_TXT_Brew~Status_BD = BrewStatus`); a Script line that named the Inspector names its Widget. Page 4 lists each
+       Inspector, what it became and what sets it.
   6. **Page 4** lists what was made and each Process's ⚠ count, with **Load it now**. Every Process is to be checked, then tested with
      Testing on, before a real brew.
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
@@ -9713,6 +9727,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-20: Rule 7.12 changed (OakBarn Brewery: "Since the Hop Drop Alarms are sort of a Skynet Thing, they could be their own subclass"; "Go with your recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): the Alarm Widget has four subclasses; the new **Hop Drop Alarm** is made by Skynet for the Recipe's hop alerts, Kind always Hop, one Skynet picture (309) to start, each alert's own picture picked on the Drops tab (Rule 17.5), no new sound setting. Rules 17.4, 17.5 and 7.21 follow. Saved Schemas' Hop Alarms become Hop Drop Alarms once (hopDropAlarms mark); the 3 Vessel 1 Pump sample ships one. Help 107, 99 (and French). Checked against both programs: the Importer's Build page is the Panel's; it makes no Hop Alarms.
+- 2026-12-20: Rule 15.5 bullet added (OakBarn Brewery: "Inspectors are Screen Display of a Variable. Most replaced by Clones or Value or Text Widgets", "Also Time and Date Time", "Do that as it was mostly to show a variable (that had to have its type and value set in the Script that was one of the Attributes of an Inspector)"): ☰ Menu > Import my Tabs and Processes turns each BruControl Inspector into a Value, Text, Time, DateTime or LED Widget by the kind its Script gives the variable, a Clone when it only copies one Device, or a Picture Widget when it only showed a background picture; the Process from its Script sets the Widget. Rule 15.4: the Importer's file carries an Inspector's background pictures (nothing else changes in the Importer). Help 258. Checked against both programs.
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.
 - 2026-12-20: Rule 16.1 changed (OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): "Clean is always last" becomes "Clean is the last step of each side"; the list order is now ... Transfer to Fermentor, Clean, Ferment.
 - 2026-12-19: Rules 17.1 and 17.10 changed (OakBarn Brewery, his Recipe > MASH markup: "not mandatory"): Recipe temperature boxes have orange tops (they were red, which reads as mandatory); red tops stay only on a box to fill (a hop's Actual AAU). MASH: heading Mash Template, blue Create New Template button at the top (a new Mash Profile copied from the one picked), Copy into this Recipe renamed Use in this Recipe, the Template's notes moved to the line at the bottom; no MASH box is mandatory. Help 99 (and French). Checked against both programs: Panel only (the Importer has no Recipe tabs).

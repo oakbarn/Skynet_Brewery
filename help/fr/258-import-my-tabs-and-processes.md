@@ -41,7 +41,15 @@ Cliquez **✔ Make the Schema**.
   impulsions : il devient la même quantité dans les unités du débitmètre (qt, gal ou L) ; l'ancien nombre est dans un commentaire au-dessus.
   Tout autre usage du total reçoit une ligne ⚠ au-dessus : vérifiez les nombres avec lesquels il est utilisé.
 - **Boutons :** leurs lignes fonctionnent telles quelles. Un appui met le Bouton sur ON ; votre Processus le remet sur OFF.
+- **Inspecteurs (Inspectors) :** Skynet n'en a pas. Un Inspecteur montrait une variable de son Script ; il devient donc le Widget de ce
+  genre de variable, là où était l'Inspecteur :
+  - une **value** devient un **Value Widget**, une **string** un **Text Widget**, un **time** un **Time Widget**, un **datetime** un
+    **DateTime Widget**, et un **onoff** un **LED Widget**.
+  - celui que son Script remplit seulement en copiant un Device devient un **Clone** de ce Device.
+  - celui qui montrait seulement son Label sur une image de fond devient un **Picture Widget** avec cette image.
+
+  Le Processus fait à partir de son Script règle le Widget chaque fois qu'il règle la variable.
 - **Le démarrage automatique (Auto Start) n'est jamais activé.** Les Scripts qui l'avaient sont listés : ajoutez-les à Auto Start une
   fois vérifiés.
 
-La page 4 liste tout, avec **Load it now**. Vérifiez chaque Processus, puis testez-le avec **Testing** activé avant un vrai brassage.
+La page 4 liste tout, chaque Inspecteur aussi, avec **Load it now**. Vérifiez chaque Processus, puis testez-le avec **Testing** activé avant un vrai brassage.
