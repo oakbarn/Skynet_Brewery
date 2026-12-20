@@ -47,10 +47,8 @@ It starts at **None**: the Widget only has its own `.state`, for a Process to re
 
 Pick a Device and the two **follow each other, like a Clone**:
 
-- Slide the **Switch**, **Slider**, **Checkbox** or **Lighted Button** ON and the Device turns ON; turn the Device OFF anywhere and it goes OFF too.
-
-- Slide the **Switch** ON and the Device turns ON. Turn the Device OFF anywhere (on its own Tab, by a Process, with
-  Close all valves) and the Switch slides OFF.
+- Slide the **Switch**, **Slider**, **Checkbox** or **Lighted Button** ON and the Device turns ON. Turn the Device OFF anywhere (on
+  its own Tab, by a Process, with Close all valves) and it goes OFF too.
 - Hold the **Push Button** and the Device is ON until you let go. If the Device is turned ON some other way, the button shows pressed.
 - Tap the **Pulse Button** and the Device gets one 100 ms ON. If the Device is turned ON some other way, the button shows ON
   until the Device is OFF again (it never turns the Device off by itself).
@@ -58,7 +56,21 @@ Pick a Device and the two **follow each other, like a Clone**:
 
 **Only Devices with an ON / OFF state are listed:** pumps, valves and other on/off outputs a Process can switch, and the heater
 controls (Duty Cycle, Hysteresis, PID), which count as ON while **Enabled** (Rule 7.9). Not listed: a **Manual valve** Device
-(it is turned by hand and a Process waits for its Done), an **input** (it is read from its board), and other Widgets.
+(it is turned by hand and a Process waits for its Done), an **input** (it is read from its board), and other Widgets (but see the LED below).
+
+### What an LED can be linked to
+
+An **LED**'s Linked Device list starts on **None (Process Only)**: only a Process turns it ON or OFF. The list has these groups:
+
+- **Devices with ON / OFF**, **Heating Elements** and **Gas Burners**: the LED and the Device follow each other, as above.
+- **Boolean Widgets** that are **not an LED** (Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button), and **Process Switches**.
+  The LED **only follows** a Switch, Slider, Checkbox, Lighted Button, Push Button or Pulse Button: it lights while that Widget is ON.
+  It never changes the Widget, so a Process that sets the LED changes only the LED, until the Widget changes again. If that Widget has
+  its own Linked Device, the LED shows that Device too. A Pulse Button is ON for only 100 ms, so an LED linked to one only flashes.
+- A **Process Switch** or one of your **Processes**: the LED lights while that Process runs (Running or Waiting) and goes out when it
+  stops. If the Process gets a new name, the LED follows it.
+
+An LED can't be linked to itself or to another LED, and the other Boolean Widgets are still linked to Devices only.
 
 Several Boolean Widgets may be linked to the same Device; they all follow it. If the Device is deleted, Linked Device goes
 back to None. If it is renamed, Linked Device follows the new name.

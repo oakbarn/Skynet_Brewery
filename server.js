@@ -109,6 +109,7 @@ import { checkOfficial, repair as repairOfficial, canLock, setReadOnly, coreFile
 import { moveHoseEnd, isQdHose, connectChoices } from './lib/qdhose.js';
 import { chillerTemplates, chillerVessels, moveChiller } from './lib/chiller.js';
 import { followProcessRename, hideWhileRunning } from './public/processwidget.js';
+import { followProcessRenameLed } from './public/semi.js';
 import { applyPendingMove, makeMoveFile, unlock, saveChecked, stageMove, checkedFile, lastMove, usbInterfaces, remapConfig, remapSchemaFiles, suggestPorts, MAX_MOVE, MIN_MOVE_PASSWORD } from './lib/brainmove.js';
 import { BoilTemp } from './lib/boiltemp.js';
 import { startPowerOff, finishPowerOff, cannotWhy } from './lib/brainoff.js';
@@ -456,6 +457,9 @@ function hold(name, down) {
   store.setProp(name, prop, down ? !rest : rest, 'ui');
 }
 engine.on('scripts', () => { clearTimeout(engine._bt); engine._bt = setTimeout(() => broadcast('scripts', engine.list()), 100); });
+// an LED linked to a Process Widget or a Process: ON while that Process runs (Rule 1.20, 2026-12-20)
+engine.on('scripts', () => { try { store.followProcesses(engine.list()); } catch (e) { console.log('LED follow: ' + e.message); } });
+try { store.followProcesses(engine.list()); } catch { /* no Processes yet */ }
 // a Process Widget set to Hide while running (Rule 1.31, Panel Update 8): .visible = false while its Process runs, true once it stops
 const hidRunning = new Set();
 engine.on('scripts', () => {
@@ -1383,7 +1387,7 @@ async function route(req, res) {
       let i = 1; while (taken.has(`${name}_${i}`.toLowerCase())) i++;
       moved.set(name, `${name}_${i}`); taken.add(`${name}_${i}`.toLowerCase());
     }
-    for (const [a, b] of moved) { followProcessRename(got.schema.elements, a, b); followProcessRename(got.schema.graphics, a, b); }
+    for (const [a, b] of moved) { followProcessRename(got.schema.elements, a, b); followProcessRename(got.schema.graphics, a, b); followProcessRenameLed(got.schema.elements, a, b); }
     const made = schemas.addFromFile(got.schema, { from: pick || got.source || 'a .json file' });
     for (const p of got.processes) {
       const name = moved.get(p.name) ?? p.name, text = moved.size ? renameInProcess(p.text, moved) : p.text;
@@ -1693,7 +1697,7 @@ async function route(req, res) {
       engine.rename(from, now);
       const auto = store.config.autostart ?? [];
       if (auto.includes(from)) { store.config.autostart = auto.map(n => n === from ? now : n); store.writeConfig(); }
-      if (followProcessRename(store.config.elements, from, now) + followProcessRename(store.config.graphics, from, now) + followPressRename(store.config.elements, from, now)) { store.writeConfig(); broadcast('config', {}); }     // its Process Widgets follow (Rule 1.31)
+      if (followProcessRename(store.config.elements, from, now) + followProcessRename(store.config.graphics, from, now) + followPressRename(store.config.elements, from, now) + followProcessRenameLed(store.config.elements, from, now)) { store.writeConfig(); broadcast('config', {}); }     // its Process Widgets follow (Rule 1.31)
       return ok(res, { ok: true, processes: renameInProcesses(engine, new Map([[from, now]])) });
     }
     if (!act && m === 'GET') { if (!engine.exists(name)) return fail(res, 404, 'No process ' + name); return send(res, 200, procShow(engine.read(name)), 'text/plain; charset=utf-8'); }      // temperatures in the Units (Rule 2.59)
