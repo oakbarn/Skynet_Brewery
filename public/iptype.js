@@ -114,7 +114,11 @@ export function ownerIpType(config, id) {
   if (m) { const e = (config.elements || []).find(x => x.name === m[1] && x.subtype === 'pump'); return e ? (m[2] === 'in' ? e.ipTypeIn : e.ipTypeOut || e.ipTypeIn) || '' : ''; }
   const hb = /^eq:(.*):out$/.exec(id), bib = hb && (config.graphics || []).find(x => x.id === hb[1] && x.kind === 'ip' && x.fitting === 'manualValve' && x.image === HOSE_BIB_PIC);
   if (bib) return bib.ipTypeOut || HOSE_BIB_END;      // a Hose Bib's outlet: MGH3/4 unless changed (Rule 18.49)
-  const g = (config.graphics || []).find(x => x.id === id && x.kind === 'ip' && x.port === 'outlet');
+  // a chiller's IP: its IP Fitting (Rule 19.10)
+  const ip = (config.graphics || []).find(x => x.id === id && x.kind === 'ip' && x.attachTo && x.port);
+  const c = ip && (config.graphics || []).find(x => x.id === ip.attachTo && ['pchiller', 'ccoil'].includes(x.vesselType));
+  if (c) return isIpCode(c.ports?.[ip.port]?.ipType) ? c.ports[ip.port].ipType : '';
+  const g = ip && ip.port === 'outlet' ? ip : null;
   const v = g && (config.graphics || []).find(x => x.id === g.attachTo && x.vesselType === 'stoveTopOut');
   return v?.ipTypeOut || '';
 }
@@ -139,7 +143,7 @@ export function fitOwnedEnds(config) {
   return n;
 }
 // the IP Types used in a Schema (they always stay in the dropdowns, Never Take Away)
-export const usedIpTypes = config => [...new Set([...(config.graphics || []).flatMap(g => [g.ipTypeFrom, g.ipTypeTo, g.ipTypeOut]), ...(config.elements || []).flatMap(e => [e.ipTypeIn, e.ipTypeOut])].filter(isIpCode))];
+export const usedIpTypes = config => [...new Set([...(config.graphics || []).flatMap(g => [g.ipTypeFrom, g.ipTypeTo, g.ipTypeOut, ...Object.values(g.ports || {}).map(p => p?.ipType)]), ...(config.elements || []).flatMap(e => [e.ipTypeIn, e.ipTypeOut])].filter(isIpCode))];
 // A pipe end joined to an IP where another pipe end already is takes that end's IP Type (OakBarn Brewery, 2026-11-16, IP Type
 // Hover Help: "When Pipes are Joined, the IPs are auto typed to the join. Once locked, they stay until unlocked. Generally, it is
 // done automatically after your first pipe join"; Panel Updates entry 12). The end already there wins; the end just joined follows.

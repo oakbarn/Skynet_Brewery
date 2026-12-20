@@ -3,6 +3,7 @@
   "vesselType": "pchiller",
   "vtype": "Counterflow",
   "image": "Images/Skynet/Chillers/Chiller_Counterflow.svg",
+  "material": "copper",
   "size": [
     150,
     175
@@ -14,19 +15,23 @@
   "ports": {
     "wortIn": {
       "installed": true,
-      "position": "Top Left"
+      "position": "Top Left",
+      "ipType": "MPT1/2"
     },
     "wortOut": {
       "installed": true,
-      "position": "Bottom Right"
+      "position": "Bottom Right",
+      "ipType": "MPT1/2"
     },
     "waterIn": {
       "installed": true,
-      "position": "Bottom Left"
+      "position": "Bottom Left",
+      "ipType": "MPT1/2"
     },
     "waterOut": {
       "installed": true,
-      "position": "Top Right"
+      "position": "Top Right",
+      "ipType": "MPT1/2"
     }
   },
   "notes": "A counterflow chiller (Fritz's CounterFlow_1): wort and water flow opposite ways in a copper coil, 4 liquid ports. The wort and water sides never mix."

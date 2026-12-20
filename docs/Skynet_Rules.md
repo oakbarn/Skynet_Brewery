@@ -4271,9 +4271,8 @@ have those widgets"; "With IPs if they need them").
   Equipment (chillers, coils, filters) seemed to do nothing. Now the Add Device or Add Widget list opens at once; where a browser cannot
   open a list by itself, that list gets the focus and a short note says to pick there.
 - **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
-  Plate chiller, Immersion chiller (also with In and Out on one side), Copper Coil (an immersion chiller with its Material set to
-  Copper), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
-  Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The blank kinds follow, where the type and picture are set by hand.
+  Plate chiller, Immersion chiller (also with In and Out on one side), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
+  Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The Copper Coil row and the blank kinds are gone (Rule 19.10).
 - **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
   Rule 5.41), Y Strainer (In and Out), Water filter (In and Out on its head), Bazooka Screen (one IP: it goes inside the vessel, its IP
   on the vessel's outlet IP). Y Strainer, Bazooka Screen and Water filter are Trub filter types. Skynet pictures 303 to 306 (own
@@ -9560,12 +9559,15 @@ vessel's picture stretched to that shape as an SVG of the user's own in the User
 with it (sized by Diameter, with that Height and Diameter) and opens it. The Skynet Template is not changed. **Both programs:** the
 BruControl Import's Build page shares the ☰ Menu Templates, so it has it; an import makes no templates.
 
-19.10 **Material: Copper, Stainless or Hose** (OakBarn Brewery, 2026-11-19, PDF "Panel Update 5" #9, option B: "i LIKE b"; "After
+19.10 **Chillers: Material, Number of Plates and IP Fittings** (OakBarn Brewery, 2026-11-19, PDF "Panel Update 5" #9, option B: "i LIKE b"; "After
 fix, the chillzilla is not needed. It is Not a Chillzilla and Chillzilla is brand but other counterflows look very similar";
 "Don't need it. It is a Duplicate of the Imersion in copper").
-1. A HERMS coil, an Immersion chiller and a Counterflow chiller have a **Material** dropdown: **As drawn**, **Copper** or
-   **Stainless (SS)**; a Counterflow chiller also **Hose** (green, with brass ends). The picture is drawn in that color. It is on
-   the Add box, the Properties and the Equipment Template.
+1. **Material** (changed OakBarn Brewery, 2026-12-20, typos fixed: "Get rid of Copper Coil and Immersion Material attribute:
+   Stainless or Copper. CounterFlow Material attribute: Stainless or Copper or Hose and Copper. Plate Chiller attribute NumPlates
+   (integer). All get Fitting IPs Types"). An **Immersion chiller** is **Copper** or **Stainless (SS)**; a **Counterflow chiller**
+   is **Copper**, **Stainless (SS)** or **Hose and Copper** (a copper tube inside a hose: drawn green, with brass ends). A HERMS coil
+   keeps **As drawn**, **Copper** or **Stainless (SS)**. The picture is drawn in that color. It is on the Properties and the
+   Equipment Template; a chiller with no Material yet is Copper, the color of its Skynet picture.
 2. New Skynet Equipment Templates **HERMS Coil Same Side** and **Immersion Chiller Same Side**: In and Out IPs on the same side
    (Top Left and Bottom Left; any corner or Left / Right may be picked). A HERMS coil's In and Out may now be on any corner.
 3. The **Chillzilla** Equipment Template is taken out: Chillzilla is a brand, and it is the Counterflow (Hose) or the Immersion
@@ -9573,6 +9575,16 @@ fix, the chillzilla is not needed. It is Not a Chillzilla and Chillzilla is bran
    Its file is moved to `Delete/templates/vessel/` (Rule 15.3), and on a Brain an older Setup put it on, the Official Skynet check
    moves it to backups/retired_files_<date> by itself, so the check does not call it "added" (OakBarn Brewery, 2026-11-19: "504 not
    officail templates/vessel/Chillzilla.json added").
+4. A **Plate chiller** has **Number of Plates** (`numPlates`), a whole number from 1 to 500. It starts as the number in its Type
+   (Brazed plate 30: 30), else 30.
+5. **Every chiller IP has its IP Fitting** (`ports.<IP>.ipType`), picked from the IP Type list (Rule 5.40), where its Connection
+   Standard was ("not a Take away but a Change", as on a pump). It starts as MPT1/2 (the thread on the Skynet chiller pictures). A
+   pipe or hose end joined to it fits it by itself, as on a pump. It shows in the IP's label.
+6. **No Copper Coil row and no blank kinds** on Add equipment ➕ (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil"; "I think we
+   need to get rid of those"): the Copper Coil was the Immersion chiller in Copper, and the blank Plate or counterflow chiller,
+   Chilling coil, Trub filter and Wort Grant are the named Skynet Templates. No saved Schema had one.
+7. These say what a chiller is, nothing it does: a Chiller is still the same as a pipe (Rule 5.41). Once per Schema, on load, a
+   chiller already on a Tab gets its Material (Copper), its Number of Plates and its IP Fittings (from its Connection Standard).
 **Both programs:** the BruControl Import's Build page shares the dialogs and Templates; BruControl has no chillers or coils to
 import.
 
@@ -9774,6 +9786,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
 - 2026-12-19: Rule 2.81 vessel box musts extended (OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): 11A. Sparge Return (with a Sparge Arm) and 12A. Steam Slayer IP (with a Steam Slayer) start on Choose, glow red and stop Next until picked. Help 248 (and French). Checked against both programs: Panel only.
 - 2026-12-20: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's Assign page list: "13. Ferment Heating", "14. Ferment Cooling"): two Importer item pages after Digital Inputs (DIN), **Ferment Heating** and **Ferment Cooling**. A fermentor's heater or cooler goes there instead of Electric Temperature Control or Other items: one a Fermentor Control runs (heats and cools on one probe, Rule 6.30), or an output named for a fermentor (Ferm, FV, Conical, Unitank) with heat / warm, or cool / chill / glycol / freezer / fridge, in its name (fixed rules). Each line has the **Primary Control** dropdown, run like a Heating Element (Rule 6.19): Ferment Heating heats, Ferment Cooling cools (Hysteresis Recommended; the Offset's sign follows the page). Both are on the Assign page's Belongs on list (13, 14). Help 143, 165 (and French). Checked against both programs: Importer only.
+- 2026-12-20: Rule 19.10 changed (OakBarn Brewery: "Get rid of Copper Coil and Immersion Material attribute: Stainless or Copper. CounterFlow Material attribute: Stainless or Copper or Hose and Copper. Plate Chiller attribute NumPlates (integer). All get Fitting IPs Types"; "I think we need to get rid of those"; "No, old gets gone"): Immersion chiller Material Copper or Stainless, Counterflow Copper, Stainless or Hose and Copper; Plate chiller Number of Plates (whole number); every chiller IP an IP Fitting from the IP Type list (Rule 5.40) in place of its Connection Standard; Copper Coil row and blank chiller, coil, trub filter and Wort Grant rows taken off Add equipment ➕ (Rule 5.50 changed). Saved chillers get them once on load. Help 2, 50 (and French). Checked against both programs: the BruControl Import's Build page shares these dialogs and Templates; BruControl has no chillers to import.
 - 2026-12-19: Rule 15.4 changed (OakBarn Brewery: "Restore Page to Import instead of clear page"): the Importer's **🧹 Clear Page** button is now **↩ Restore Page to Import**; its question, Hover Help and message say restore; what it does is the same (every answer on that page goes back to what the import gave it). Help 143 (and French). Checked against both programs: Importer only.
 - 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery: "We need to add a text box about not trying to import BruControl with a Launch Skynet Button"): the Importer's Welcome page has a **Not importing from BruControl?** box under the welcome text: the Importer is not needed to use Skynet; to look around or set up a new brewery with the Setup Interview, **Launch Skynet** (in the box) opens the Skynet Panel and closes the Importer; the Importer can be started again from its shortcut. Help 143 (and French). Checked against both programs: Importer only.
 - 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery: "we will build in a C Delay of when to start but only for an electric heater to start"; picked a Water Tab button and a clock time): a Heat button on the Water Tab for each vessel with an electric element asks the time of day and the temperature, waits with the new `wait_until`, then heats. The 3 Vessel 1 Pump sample and the default Schema have it (HLT, Boil kettle). Help 22, 250 (and French). Checked against both programs: Panel only.
