@@ -109,6 +109,7 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
 | Waters: Water Profile | `skn_rcp_Water_Profile` |
+| Waters: Target water | `skn_rcp_Water_Target` |
 | MASH: Mash Profile | `skn_rcp_Mash_Profile` |
 | Hops tab: how many hop lines | `skn_rcp_Hop_Count` |
 
@@ -218,7 +219,7 @@ An import fills in what the file has. A BeerSmith .bsmx yeast is a count of Pack
 
 ## The Adjuncts tab
 
-Whirlfloc, yeast nutrient, gypsum, spices: what BeerSmith and BeerXML call Misc. **Adjunct +** is a dropdown: click **Whirlfloc**, **Irish Moss**, **Yeast Nutrient**, **Gypsum**, **Calcium Chloride**, **Epsom Salt**, **Lactic Acid**, **Campden Tablet**, **Gelatin**, **Coriander Seed**, **Orange Peel** or **Priming Sugar** to add its line with its Type, Use, Measurement and Time filled in; type the Amount. **Other** adds an empty line for anything else. **Delete** takes one away, no limit.
+Whirlfloc, yeast nutrient, gypsum, spices: what BeerSmith and BeerXML call Misc. **Adjunct +** is a dropdown: click **Whirlfloc**, **Irish Moss**, **Yeast Nutrient**, **Gypsum**, **Calcium Chloride**, **Epsom Salt**, **Lactic Acid**, **Campden Tablet**, **Gelatin**, **Coriander Seed**, **Orange Peel** or **Priming Sugar** to add its line with its Type, Use, Measurement and Time filled in; type the Amount. **Other** adds an empty line for anything else. **Delete** takes one away, no limit. Beside Adjunct + are three ticks: **Add Whirlfloc**, **Add Irish Moss** and **Add Yeast Nutrient**. A tick adds that line, the same as Adjunct + does, at 15 minutes before the end of the boil, with a normal Amount for the Recipe's Brew Length: Whirlfloc 1 tablet for 10 gallons (to the nearest half tablet), Irish Moss 1 teaspoon for 5 gallons, Yeast Nutrient 1/2 teaspoon for 5 gallons (to the nearest quarter teaspoon). Change the Amount if you like. With no Brew Length, type it. Whirlfloc or Irish Moss, not both: ticking one takes the other away. Untick to take the line away. None of them is needed.
 
 - **Adjunct N** (the name), **Amount** and **Measurement** (mg, g, oz, lb, kg, ml, tsp, tbsp, cup, pt, qt, l, gal or items).
 - **Type**: Spice, Fining, Water Agent, Herb, Flavor or Other. **Use**: Boil, Mash, Primary, Secondary or Bottling.
@@ -252,9 +253,21 @@ Skynet_Fields: `skn_rcp_Mash_Profile`, `skn_rcp_Mash_Step_N_Name`, `skn_rcp_Mash
 
 ## The Waters tab
 
-Pick the **Water Profile**. It starts with **Tap Water** (your own water, ☰ Menu > Default settings > Tap Water). Its minerals show after the distilled or RO cut (Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate, in ppm), with the **% Distilled / RO**, the **SO4 : Cl** ratio (above 2 crisp and hoppy, below 1 round and malty) and the **pH**. They are read only here; change the profile on ☰ Menu > Water Profile. Below them are the waters the recipe file listed.
+Water is never a must: a Recipe with nothing picked here brews with your Tap Water.
 
-Skynet_Fields: `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`.
+**Your water** is the water you brew with. It starts with **Tap Water** (your own water, ☰ Menu > Default settings > Tap Water). Its minerals show after the distilled or RO cut (Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate, in ppm), with the **% Distilled / RO**, the **SO4 : Cl** ratio (above 2 crisp and hoppy, below 1 round and malty) and the **pH**. They are read only here; change the profile on ☰ Menu > Water Profile.
+
+**Target water** is the water the beer should be brewed with. It starts on **Tap Water**, your water as it comes. Pick a Skynet Template for the style (Balanced, Pale Ale Hoppy, Malty, Pilsen, Burton on Trent, Dublin, Munich, London ...) or one of your own, or pick **This Recipe's own** and type the numbers right here. A Template shows read only; **⧉ Copy into this Recipe** makes its numbers the Recipe's own to change. A Target that is not Tap Water also shows **Build the water in**: Skynet builds it in the **HLT**, and when the strike and sparge water (worked out by Calculate) do not all fit, the rest goes in the **Brew Kettle**. With two or more HLTs you pick which one. **💾 Save as Template** keeps the Recipe's own numbers as a Water Profile with the name you give it, so any Recipe can pick it.
+
+**Salts**: for a Target that is not Tap Water, Skynet works out the grams of **Gypsum**, **Calcium Chloride**, **Epsom Salt** and **Baking Soda** that bring your water closest to the Target: grams per gallon (or liter), grams for each vessel the water is built in, and in all. The **... after salts** boxes show your water with them. Salts only add minerals: one already above the Target needs more distilled or RO water instead. Weigh the salts and stir them into each vessel's water before it heats. Skynet_Fields `skn_rcp_Salt_Gypsum`, `skn_rcp_Salt_CaCl2`, `skn_rcp_Salt_Epsom`, `skn_rcp_Salt_Baking_Soda` (grams in all).
+
+**On the Brew Day** (Target not Tap Water): at **Set Waters**, the end of PreBrew, the Brew Day builds the water one step at a time, each with **Done**: fill each vessel (the HLT first, then the Brew Kettle) with its RO or distilled water and its tap water, as the **Cut with distilled or RO water** % of Your water says (a Water Profile with every mineral at 0 is all RO). A vessel with a Transfer Profile row from **RO Water** or **Tap Water** fills by itself, by time; with none you fill it by hand. Then it shows the grams of each salt for that vessel: add them, stir, press **Done**. The Brew Day then skips its own tap water fill of the HLT (Skynet_Field `skn_rcp_Water_Built` is true). After the strike, the water built in the Brew Kettle moves to the HLT for the sparge (its Transfer Profile row, or by hand). An **All In One** builds all of it by hand, in itself: fill it with the RO and tap water, add the salts, stir, then move all but the strike water to the pot where you heat the sparge water (an All In One heats its sparge water elsewhere). When it is too small for all of it, the strike water is built in it and the sparge water in that pot.
+
+Under the Target, each **... to go** box is the Target minus your water: a + number needs more of that mineral (brewing salts such as gypsum or calcium chloride add it), a - number needs less (cut with more distilled or RO water).
+
+Below them are the waters the recipe file listed.
+
+Skynet_Fields: `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`, `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `skn_rcp_Target_Mg`, `skn_rcp_Target_Na`, `skn_rcp_Target_SO4`, `skn_rcp_Target_Cl`, `skn_rcp_Target_HCO3`, `skn_rcp_Target_SO4_Cl`.
 
 ## Importing a BeerSmith file
 

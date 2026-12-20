@@ -12,7 +12,7 @@ sien, car chaque Schema a ses propres cuves, vannes et pompes.
 Une ligne pour chaque chemin :
 
 - **Name** : le nom qu'un Process utilise, par exemple *Tap Water to HLT*. Chaque nom doit être différent.
-- **From** : **Tap Water** (l'eau du robinet, par le collecteur) ou une cuve.
+- **From** : **Tap Water** (l'eau du robinet, par le collecteur), **RO Water** (une conduite d'eau osmosée ou distillée sur le collecteur) ou une cuve. Une Recipe dont la Target water n'est pas Tap Water remplit par les lignes **RO Water** à Set Waters ; sans une telle ligne, elle vous demande de remplir à la main (voir [Recipe tab](99-recipe-tab)).
 - **To** : la cuve où il va.
 - **Turn on, in order** : les vannes, puis la pompe en dernier. **➕ Add…** en ajoute une, ✕ en retire une.
 - **Close first** : les vannes qui doivent être fermées pour que le liquide n'aille que là où il doit aller.

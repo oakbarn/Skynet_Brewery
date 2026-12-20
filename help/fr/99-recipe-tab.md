@@ -109,6 +109,7 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
 | Waters : Water Profile | `skn_rcp_Water_Profile` |
+| Waters : Target water | `skn_rcp_Water_Target` |
 | MASH : Mash Profile | `skn_rcp_Mash_Profile` |
 | Onglet Hops : nombre de lignes de houblon | `skn_rcp_Hop_Count` |
 
@@ -218,7 +219,7 @@ Un import remplit ce que le fichier contient. Une levure BeerSmith .bsmx est un 
 
 ## L'onglet Adjuncts {#the-adjuncts-tab}
 
-Whirlfloc, nutriment pour levure, gypse, épices : ce que BeerSmith et BeerXML appellent Misc. **Adjunct +** est une liste : cliquez sur **Whirlfloc**, **Irish Moss**, **Yeast Nutrient**, **Gypsum**, **Calcium Chloride**, **Epsom Salt**, **Lactic Acid**, **Campden Tablet**, **Gelatin**, **Coriander Seed**, **Orange Peel** ou **Priming Sugar** pour ajouter sa ligne avec son Type, son Use, sa Measurement et son Time déjà remplis ; tapez la quantité. **Other** ajoute une ligne vide pour tout le reste. **Delete** en retire une, sans limite.
+Whirlfloc, nutriment pour levure, gypse, épices : ce que BeerSmith et BeerXML appellent Misc. **Adjunct +** est une liste : cliquez sur **Whirlfloc**, **Irish Moss**, **Yeast Nutrient**, **Gypsum**, **Calcium Chloride**, **Epsom Salt**, **Lactic Acid**, **Campden Tablet**, **Gelatin**, **Coriander Seed**, **Orange Peel** ou **Priming Sugar** pour ajouter sa ligne avec son Type, son Use, sa Measurement et son Time déjà remplis ; tapez la quantité. **Other** ajoute une ligne vide pour tout le reste. **Delete** en retire une, sans limite. À côté d'Adjunct + se trouvent trois cases : **Add Whirlfloc**, **Add Irish Moss** et **Add Yeast Nutrient**. Une case cochée ajoute cette ligne, comme Adjunct +, à 15 minutes de la fin de l'ébullition, avec une quantité normale pour le Brew Length de la recette : Whirlfloc 1 comprimé pour 10 gallons (au demi-comprimé près), Irish Moss 1 cuillère à café pour 5 gallons, Yeast Nutrient 1/2 cuillère à café pour 5 gallons (au quart de cuillère près). Changez la quantité si vous voulez. Sans Brew Length, tapez-la. Whirlfloc ou Irish Moss, pas les deux : cocher l'un retire l'autre. Décochez pour retirer la ligne. Aucune n'est obligatoire.
 
 - **Adjunct N** (le nom), **Amount** et **Measurement** (mg, g, oz, lb, kg, ml, tsp, tbsp, cup, pt, qt, l, gal ou items).
 - **Type** : Spice, Fining, Water Agent, Herb, Flavor ou Other. **Use** : Boil, Mash, Primary, Secondary ou Bottling.
@@ -252,9 +253,21 @@ Skynet_Fields : `skn_rcp_Mash_Profile`, `skn_rcp_Mash_Step_N_Name`, `skn_rcp_Mas
 
 ## L'onglet Waters {#the-waters-tab}
 
-Choisissez le **Water Profile** (profil d'eau). Il commence avec **Tap Water** (votre propre eau, ☰ Menu > Default settings > Tap Water). Ses minéraux s'affichent après la coupe d'eau distillée ou osmosée (calcium, magnésium, sodium, sulfate, chlorure, bicarbonate, en ppm), avec le **% Distilled / RO**, le rapport **SO4 : Cl** (au-dessus de 2 sec et houblonné, en dessous de 1 rond et malté) et le **pH**. Ils sont en lecture seule ici ; changez le profil dans ☰ Menu > Water Profile. En dessous se trouvent les eaux que listait le fichier de recette.
+L'eau n'est jamais obligatoire : une recette sans rien de choisi ici brasse avec votre Tap Water.
 
-Skynet_Fields : `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`.
+**Your water** (votre eau) est l'eau avec laquelle vous brassez. Elle commence avec **Tap Water** (votre propre eau, ☰ Menu > Default settings > Tap Water). Ses minéraux s'affichent après la coupe d'eau distillée ou osmosée (calcium, magnésium, sodium, sulfate, chlorure, bicarbonate, en ppm), avec le **% Distilled / RO**, le rapport **SO4 : Cl** (au-dessus de 2 sec et houblonné, en dessous de 1 rond et malté) et le **pH**. Ils sont en lecture seule ici ; changez le profil dans ☰ Menu > Water Profile.
+
+**Target water** (eau cible) est l'eau avec laquelle la bière devrait être brassée. Elle commence sur **Tap Water**, votre eau telle qu'elle arrive. Choisissez un modèle Skynet pour le style (Balanced, Pale Ale Hoppy, Malty, Pilsen, Burton on Trent, Dublin, Munich, London ...) ou un des vôtres, ou choisissez **This Recipe's own** (celle de cette recette) et tapez les chiffres ici même. Un modèle s'affiche en lecture seule ; **⧉ Copy into this Recipe** fait de ses chiffres ceux de la recette, à changer. Une cible qui n'est pas Tap Water montre aussi **Build the water in** : Skynet la prépare dans le **HLT**, et quand l'eau d'empâtage et de rinçage (calculée par Calculate) n'y tient pas toute, le reste va dans le **Brew Kettle**. Avec deux HLT ou plus, vous choisissez lequel. **💾 Save as Template** garde les chiffres de la recette comme un Water Profile sous le nom que vous lui donnez, pour que toute recette puisse le choisir.
+
+**Salts** (sels) : pour une cible qui n'est pas Tap Water, Skynet calcule les grammes de **Gypsum** (gypse), **Calcium Chloride** (chlorure de calcium), **Epsom Salt** (sel d'Epsom) et **Baking Soda** (bicarbonate de soude) qui rapprochent le plus votre eau de la cible : grammes par gallon (ou litre), grammes pour chaque cuve où l'eau est préparée, et au total. Les cases **... after salts** montrent votre eau avec eux. Les sels ne font qu'ajouter des minéraux : un minéral déjà au-dessus de la cible demande plus d'eau distillée ou osmosée. Pesez les sels et mélangez-les dans l'eau de chaque cuve avant qu'elle chauffe. Skynet_Fields `skn_rcp_Salt_Gypsum`, `skn_rcp_Salt_CaCl2`, `skn_rcp_Salt_Epsom`, `skn_rcp_Salt_Baking_Soda` (grammes au total).
+
+**Le jour de brassage** (cible autre que Tap Water) : à **Set Waters**, à la fin du PreBrew, le Brew Day prépare l'eau une étape à la fois, chacune avec **Done** : remplir chaque cuve (le HLT d'abord, puis le Brew Kettle) avec son eau osmosée ou distillée et son eau du robinet, selon le % **Cut with distilled or RO water** de Your water (un Water Profile dont tous les minéraux sont à 0 est tout en eau osmosée). Une cuve qui a une ligne de Transfer Profile depuis **RO Water** ou **Tap Water** se remplit seule, au temps ; sans ligne, vous la remplissez à la main. Ensuite il montre les grammes de chaque sel pour cette cuve : ajoutez-les, mélangez, appuyez sur **Done**. Le Brew Day saute alors son propre remplissage du HLT à l'eau du robinet (le Skynet_Field `skn_rcp_Water_Built` est vrai). Après l'empâtage, l'eau préparée dans le Brew Kettle passe au HLT pour le rinçage (sa ligne de Transfer Profile, ou à la main). Un **All In One** prépare toute l'eau à la main, en lui-même : remplissez-le d'eau osmosée et d'eau du robinet, ajoutez les sels, mélangez, puis versez toute l'eau sauf celle de l'empâtage dans la marmite où vous chauffez l'eau de rinçage (un All In One chauffe son eau de rinçage ailleurs). S'il est trop petit pour toute l'eau, l'eau d'empâtage est préparée en lui et l'eau de rinçage dans cette marmite.
+
+Sous la cible, chaque case **... to go** est la cible moins votre eau : un nombre + demande plus de ce minéral (les sels de brassage comme le gypse ou le chlorure de calcium l'ajoutent), un nombre - en demande moins (coupez avec plus d'eau distillée ou osmosée).
+
+En dessous se trouvent les eaux que listait le fichier de recette.
+
+Skynet_Fields : `skn_rcp_Water_Profile`, `skn_rcp_Water_Ca`, `skn_rcp_Water_Mg`, `skn_rcp_Water_Na`, `skn_rcp_Water_SO4`, `skn_rcp_Water_Cl`, `skn_rcp_Water_HCO3`, `skn_rcp_Water_Distilled_Pct`, `skn_rcp_Water_SO4_Cl`, `skn_rcp_Water_PH`, `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `skn_rcp_Target_Mg`, `skn_rcp_Target_Na`, `skn_rcp_Target_SO4`, `skn_rcp_Target_Cl`, `skn_rcp_Target_HCO3`, `skn_rcp_Target_SO4_Cl`.
 
 ## Importer un fichier BeerSmith {#importing-a-beersmith-file}
 

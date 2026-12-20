@@ -59,6 +59,10 @@ if skn_rcp_Level < 4
 else
 	vSMsg = "Put the grain basket in. Fill the Brewzilla with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water: use a Fire Hose or Manifold button on the Water Tab, or fill it by hand. Enter the strike volume on the Reporting Tab."
 endif
+//Rule 17.28: a Target water that is not Tap Water was built at Set Waters, so the strike water is in the Brewzilla already
+if skn_rcp_Water_Built == true
+	vSMsg = "Put the grain basket in. The strike water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + ", was built at Set Waters and is in the Brewzilla. Enter the strike volume on the Reporting Tab."
+endif
 [Fill_Brewzilla]
 step 1.00002 "Fill_Brewzilla"
 gV_Brew_Status = 102

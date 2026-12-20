@@ -1148,7 +1148,7 @@
  "High Temperature Manual Valve": "High Temperature Manual Valve",
  "High Temperature Electric Valve": "High Temperature Electric Valve",
  "The name a Process uses: transfer \"Tap Water to HLT\", skn_rcp_Strike_Volume. Each name must be different.": "Le nom qu'un Process utilise : transfer \"Tap Water to HLT\", skn_rcp_Strike_Volume. Chaque nom doit être différent.",
- "Where the liquid comes from: Tap Water (the manifold) or a Vessel.": "D'où vient le liquide : Tap Water (le collecteur) ou une cuve.",
+ "Where the liquid comes from: Tap Water (the manifold), RO Water (an RO or distilled water line on the manifold) or a Vessel.": "D'où vient le liquide : Tap Water (le collecteur), RO Water (une conduite d'eau osmosée ou distillée sur le collecteur) ou une cuve.",
  "The Vessel it goes into. Its Current Volume is set from the Measured Volume after each fill.": "La cuve où il va. Son Current Volume est réglé par le Measured Volume après chaque remplissage.",
  "Turned on in this order: valves first, the pump last. The time starts when the last one is on, or when a Manual valve's Done is pressed. All are turned off at the end.": "Allumés dans cet ordre : les vannes d'abord, la pompe en dernier. Le temps démarre quand le dernier est allumé, ou quand on appuie sur le Done d'une vanne manuelle. Tous sont coupés à la fin.",
  "Closed before the flow starts, so the liquid goes only where it should.": "Fermées avant que l'écoulement démarre, pour que le liquide n'aille que là où il doit aller.",
@@ -2495,5 +2495,18 @@
  "Tick it when you know only the weight of all the other fermentables: type that weight in the box. Add Fermentable goes away while it is ticked": "Cochez-le quand vous ne connaissez que le poids de tous les autres fermentescibles : tapez ce poids dans la case. Add Fermentable disparaît tant qu'il est coché",
  "The grain lines below already make the total. Delete them first to use one Total Grain Weight": "Les lignes de grain plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Grain Weight",
  "The fermentable lines below already make the total. Delete them first to use one Total Fermentable Weight": "Les lignes de fermentescibles plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Fermentable Weight",
- "One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0": "Un seul poids pour tous. Il peut être à 0 seulement quand les grains ou les autres fermentescibles pèsent plus de 0"
+ "One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0": "Un seul poids pour tous. Il peut être à 0 seulement quand les grains ou les autres fermentescibles pèsent plus de 0",
+ "The water you brew with: your Tap Water, distilled or RO water, or another water report of your own": "L'eau avec laquelle vous brassez : votre Tap Water, de l'eau distillée ou osmosée, ou un autre rapport d'eau à vous",
+ "Make these numbers the Recipe's own, to change them here": "Faire de ces chiffres ceux de la recette, pour les changer ici",
+ "Keep these numbers as a Water Profile, to pick in other Recipes": "Garder ces chiffres comme un Water Profile, à choisir dans d'autres recettes",
+ "Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)": "La cible moins votre eau. Un nombre + en demande plus (les sels de brassage l'ajoutent). Un nombre - en demande moins (coupez avec plus d'eau distillée ou osmosée)",
+ "The water this beer should be brewed with. Tap Water is the start. A Template for the style, one of your own, or type the numbers here": "L'eau avec laquelle cette bière devrait être brassée. Tap Water est le départ. Un modèle pour le style, un des vôtres, ou tapez les chiffres ici",
+ "Tap Water": "Tap Water (eau du robinet)",
+ "Update your tap water numbers from the Water Department's report or a Test Kit": "Mettre à jour les chiffres de votre eau du robinet, d'après le rapport du service des eaux ou un kit de test",
+ "The HLT the Target water is made in: distilled or RO water and the salts go in it first": "Le HLT où l'eau cible est préparée : l'eau distillée ou osmosée et les sels y vont d'abord",
+ "Skynet_Field {0} (grams in all)": "Skynet_Field {0} (grammes au total)",
+ "Your water with these salts. Close to the Target is good; a mineral above the Target needs more distilled or RO water": "Votre eau avec ces sels. Près de la cible, c'est bien ; un minéral au-dessus de la cible demande plus d'eau distillée ou osmosée",
+ "Tick to add Whirlfloc at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter le Whirlfloc à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
+ "Tick to add Irish Moss at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter l'Irish Moss à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
+ "Tick to add Yeast Nutrient at 15 minutes before the end of the boil. Untick to take it away": "Cochez pour ajouter le Yeast Nutrient à 15 minutes de la fin de l'ébullition. Décochez pour le retirer"
 }

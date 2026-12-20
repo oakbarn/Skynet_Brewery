@@ -22,6 +22,8 @@
 // (6 or fewer choices are one-click boxes, more a dropdown, Rule 2.6). Amounts are typed in the brewer's Units and kept metric (Rule
 // 2.59). A box whose Recipe field does not exist yet is kept in the Recipe's `interview` part, so no answer is ever lost.
 import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
+// the Target water pick's Tap Water (the Recipe keeps it as '')
+export const WATER_TAP = 'tap';
 
 export const OTHER_BREWS = [['kombucha', 'Kombucha'], ['ginger', 'Ginger Beer'], ['cider', 'Cider'], ['mead', 'Mead'], ['seltzer', 'Hard Seltzer'], ['wine', 'Wine Kit'], ['other', 'Other ...']];
 // his list (OakBarn Brewery, 2026-11-29: "2. Extract 3. Extract with Hop Addition 4. Extract with Steeping Grains 5. Extract with Hop
@@ -131,8 +133,13 @@ export const RECIPE_QUESTIONS = [
     list: { k: 'otherFerm', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'wt' }, { k: 'when', label: 'When', kind: 'pick', choices: WHEN_IN }, { k: 'min', label: 'Minutes to end of boil', kind: 'min' }] }, next: 'A15' },
   { id: 'A15', branch: 'All Grain', ask: 'Adjuncts and other finings (spices, water agents): amount and minutes?', why: 'Whirlfloc, Irish Moss and Yeast Nutrient come on the next page.',
     list: { k: 'adds', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amount', label: 'Amount', kind: 'num' }, { k: 'unit', label: 'Unit (g, tsp, tablet ...)', kind: 'text' }, { k: 'min', label: 'Minutes', kind: 'min' }] }, next: 'K1' },
-  { id: 'A16', branch: 'All Grain', ask: 'Water: Tap Water or a Water Profile? Any distilled or RO? Target pH?',
-    boxes: [{ k: 'waterProfile', label: 'Water', kind: 'pick', choices: ctx => ctx?.waterProfiles ?? [] }, { k: 'distilledPct', label: 'Distilled or RO %', kind: 'pct' }, { k: 'ph', label: 'Target pH', kind: 'num' }, { k: 'salts', label: 'Salts (each, grams, mash or sparge)', kind: 'text' }], next: 'A17' },
+  // Target water (Rule 17.28; OakBarn Brewery, 2026-12-20: "Choose the vessel in the recipe interview if a Template other than Tap Water
+  // is chosen"; "First choice is always the HLT ... If there are additional HLTs, then user choice"): the HLT the water is built in is
+  // asked only for a Target that is not Tap Water, on a Schema with two or more HLTs (one HLT: Skynet uses it)
+  { id: 'A16', branch: 'All Grain', ask: 'Water: your water, and the Target water for this beer? Any distilled or RO? Target pH?',
+    boxes: [{ k: 'waterProfile', label: 'Your water', kind: 'pick', choices: ctx => ctx?.waterProfiles ?? [] },
+      { k: 'waterTarget', label: 'Target water', kind: 'pick', choices: ctx => ctx?.waterTargets ?? [] },
+      { k: 'waterVessel', label: 'Build the water in', kind: 'pick', choices: ctx => ctx?.waterVessels ?? [], show: (a, ctx) => !!a.waterTarget && a.waterTarget !== WATER_TAP && (ctx?.waterVessels?.length ?? 0) > 1 }, { k: 'distilledPct', label: 'Distilled or RO %', kind: 'pct' }, { k: 'ph', label: 'Target pH', kind: 'num' }, { k: 'salts', label: 'Salts (each, grams, mash or sparge)', kind: 'text' }], next: 'A17' },
   { id: 'A17', branch: 'All Grain', ask: 'Chill to what temperature?', boxes: [{ k: 'chillTemp', label: 'Chill to', kind: 'temp' }], next: 'F1' },
 
   // ---- Branch O: Other Brews (OakBarn Brewery to add the questions for each)
@@ -222,7 +229,7 @@ export function otherUnits(kind, v, typedMetric, metric) {
 // Every answer with a Recipe box goes in that box; every other answer goes in recipe.interview, kept in metric.
 export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {}) {
   metric = entryMetric(a, metric);      // a kit's amounts are typed in the kit's own units (E1a)
-  const shown = new Set(recipePath(a, ctx).rows.flatMap(q => [...(q.boxes || []).filter(b => !b.show || b.show(a)).map(b => b.k), ...(q.list ? [q.list.k] : [])]));
+  const shown = new Set(recipePath(a, ctx).rows.flatMap(q => [...(q.boxes || []).filter(b => !b.show || b.show(a, ctx)).map(b => b.k), ...(q.list ? [q.list.k] : [])]));
   const has = k => shown.has(k), m = (kind, k) => has(k) ? toMetric(kind, a[k], metric) : null, t = k => has(k) ? String(a[k] ?? '').trim() : '';
   const rows = k => has(k) ? (a[k] || []).filter(x => String(x?.name ?? '').trim()) : [];
   const level = isKit(a) ? kitLevel(a) : isGrain(a) ? 4 : 1;
@@ -278,6 +285,8 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   if (has('spargeMin')) r.spargeMinutes = num(a.spargeMin);
   if (has('boilOff')) r.boilOffRate = m('vol', 'boilOff');
   if (has('waterProfile') && a.waterProfile) r.waterProfile = a.waterProfile;
+  if (has('waterTarget') && a.waterTarget) r.waterTarget = a.waterTarget === WATER_TAP ? '' : a.waterTarget;
+  if (has('waterVessel') && a.waterVessel) r.waterVessel = a.waterVessel;
   if (steps.length) r.mash = { profileName: 'Recipe Interview', grainTempC: r.grainTempC ?? null, spargeTempC: r.spargeTempC ?? null, steps };
   // the answers with no Recipe box yet (plan 5.3 "New Recipe fields"), kept in metric
   keep('abvPct', has('abv') ? num(a.abv) : null);
