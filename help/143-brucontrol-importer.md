@@ -139,7 +139,7 @@ On every page, **◀ Back**, **Next ▶**, **Restore Page to Import** and **Rest
 Each one asks first; **No** changes nothing. Your BruControl config file and the Schemas you saved are never touched.
 
 **Jump to a topic.** The topics along the top (Welcome, BruControl and Skynet ... Export the file) can be clicked to go back to
-any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Widgets, each item page, Vessels, Charts,
+any you have reached. Under **Boards and Tabs** a second row lists its small steps (Interfaces, IDs, Widgets, each item page, Vessels, Graphs (Charts),
 Interface/Ports, Skynet): click any one you have reached to jump there.
 
 Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red as soon as the page
@@ -178,7 +178,7 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
   Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
-  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Charts, Other
+  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
   the last line: its **Accept ▶** is at the bottom of the screen, under the last table. A blue pop-up says so each time you come to
@@ -210,7 +210,7 @@ The steps are explained one by one below:
    or untick any of them, and an unticked Tab is not imported, with everything on it. A note beside the table explains that the first Schema
    is made from your Elements, Interfaces and Ports with Skynet's own Processes, which you can try in Simulator mode. **Accept ▶** goes on.
 3a. **Your Widgets.** BruControl's Application Elements (the things not wired to a board) become Skynet Widgets: a Timer a
-   **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)), a Chart
+   **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)), a Graph (Chart)
    a **Graph Widget**. The first page lists every kind of Skynet Widget and how many of yours become one; then there is a page for
    each kind found, with the same Display Name, Label and Show columns as the items below. The first page also lists your
    BruControl Inspectors (name, Display Name, Tab): they are only listed there, and each one is dealt with one at a time later, when
@@ -275,7 +275,7 @@ The steps are explained one by one below:
   Inlet on the Right Middle and Outlet on the Top Right to start), so any pump can be swapped in later; your **heating controls** keep their settings (BruControl's Target becomes the Setpoint, Kp, Ki, Kd ...; a script's `target` is written `.setpoint`, and an old
   `.target` line still works) and their temperature probe, so a
   click on that probe opens its SetPoint; anything BruControl marked as not user controlled does nothing when clicked;
-- your **Charts**: each BruControl Chart becomes a Skynet **Graph Widget** ([Help 159](159-graph-widget)) with the same span,
+- your **Graphs (Charts)**: each BruControl Graph (Chart) becomes a Skynet **Graph Widget** ([Help 159](159-graph-widget)) with the same span,
   refresh, grid lines, colors and channels, and each item it draws is sent to the database so its line fills;
 - the **items on a board port** (BruControl elements that have an Interface and a Port). For now only these come in;
 - your **Widgets** (Timers, Alarms, Toggle Switches, Scripts), from the Widget pages; a pump BruControl ran by a temperature control
@@ -380,7 +380,7 @@ After the **Skynet** page, **Next ▶** opens this page. **Export the Schema fil
 The file holds the Schema (Interfaces, Tabs, the items on a board port and the Placeholders) and the import report. It is
 marked a **first draft**: the import is being built one step at a time, and Processes are not in it yet. The page says what
 happens next: your Interfaces and Elements are used to set up a Brewery with the Skynet Processes for a Standard Brew Day; your own
-Workspaces and Scripts are saved in the file, untouched, and later go into their own sandbox Schema; Charts come in as Graph Widgets on their Tab.
+Workspaces and Scripts are saved in the file, untouched, and later go into their own sandbox Schema; Graphs (Charts) come in as Graph Widgets on their Tab.
 
 **Your Elements and Scripts come along as they were.** The file also holds every BruControl Element (each with the Skynet name it
 now has, or Placeholder, Global or left out) and every BruControl Script, word for word, with its name, Auto Start, User

@@ -45,6 +45,6 @@ A CSV set is a saved list of values, so the values you always want together are 
 2. Set **From** and **To** if you want a time span, and **Max** rows.
 3. Press **Show**: the newest readings are at the top.
 
-> Graphs on screen are not built yet. Use **Download CSV** and a chart in Excel or Sheets for now.
+> To see readings as a line graph on a Tab, use a **Graph Widget** ([Help 159](159-graph-widget)). For Excel or Sheets, use **Download CSV**.
 
 For other programs, the API still gives the raw list at `/api/log.csv` (see [API](11-api)).

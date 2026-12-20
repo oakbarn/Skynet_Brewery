@@ -120,7 +120,7 @@ Main value: **`.value`**. Setting it from a Process does **not** run its Code. N
 
 Main value: **`.value`**, a date and time. No attributes of its own beyond `.format`.
 
-### Graph Widget (`chart`, was Chart Widget, Rule 1.26)
+### Graph Widget (`graph`, was the Chart Widget, type `chart`, Rule 1.26)
 
 Main value: none in use.
 

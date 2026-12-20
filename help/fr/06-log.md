@@ -45,6 +45,6 @@ Un jeu CSV (CSV set) est une liste de valeurs enregistrée, pour que les valeurs
 2. Réglez **From** et **To** si vous voulez une période, et **Max** lignes.
 3. Appuyez sur **Show** : les lectures les plus récentes sont en haut.
 
-> Les graphiques à l'écran ne sont pas encore faits. Utilisez **Download CSV** et un graphique dans Excel ou Sheets pour l'instant.
+> Pour voir des lectures en courbe sur un Tab, utilisez un **Graph Widget** ([aide 159](159-graph-widget)). Pour Excel ou Sheets, utilisez **Download CSV**.
 
 Pour les autres programmes, l'API donne toujours la liste brute à `/api/log.csv` (voir [API (les autres programmes)](11-api)).
