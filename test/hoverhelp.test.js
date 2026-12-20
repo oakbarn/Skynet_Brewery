@@ -16,6 +16,22 @@ assert.equal(old.dataset.help, 'The board this Device is wired to.'); assert.equ
 assert.equal(helpOf({ dataset: { help: 'Its size on the Tab.' } }), 'Its size on the Tab.');
 assert.equal(helpOf({ dataset: {}, classList: { contains: () => false }, getAttribute: () => 'a button title' }), '', 'a plain title is left alone');
 assert.equal(helpOf(null), '');
+// a title moved to data-help that the page changes later (the Importer's Accept, OakBarn Brewery 2026-12-20): the new title wins, and an
+// empty title clears the help, so "Fill in the boxes marked in red first" never shows on a later page with no red boxes
+{
+  const at = { title: 'Fill in the boxes marked in red first' };
+  const b = { dataset: {}, classList: { contains: () => false }, closest: s => s.includes('data-hover-titles') ? {} : null,
+    getAttribute: k => at[k], hasAttribute: k => k in at, removeAttribute: k => { delete at[k]; } };
+  assert.equal(helpOf(b), 'Fill in the boxes marked in red first');
+  assert.equal(helpOf(b), 'Fill in the boxes marked in red first', 'kept while the page leaves it alone');
+  at.title = '';
+  assert.equal(helpOf(b), '', 'an empty title clears the old message');
+  assert.equal(b.dataset.help, undefined);
+  at.title = 'Something new';
+  assert.equal(helpOf(b), 'Something new');
+  at.title = 'Changed again';
+  assert.equal(helpOf(b), 'Changed again', 'a later title replaces it');
+}
 // under the name; above it when there is no room below; never off the screen
 const view = { w: 800, h: 600 }, box = { w: 300, h: 80 };
 assert.deepEqual(placeBubble({ left: 100, top: 100, bottom: 120 }, box, view), { left: 100, top: 120 + GAP });
