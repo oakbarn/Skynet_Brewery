@@ -135,6 +135,37 @@ export const COMMON_ADJUNCTS = [
   { name: 'Orange Peel', type: 'Spice', use: 'boil', unit: 'oz', time: 5, timeUnit: 'min' },
   { name: 'Priming Sugar', type: 'Other', use: 'bottling', unit: 'oz', time: 0, timeUnit: 'min' },
 ];
+// Quick Adjunct ticks on the Adjuncts tab (OakBarn Brewery, 2026-12-19: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast
+// Nutrient at 15 Minutes to end of Boil like it was manually added. Not Mandatory, then show in the list like they were manually added").
+// A tick adds the same line Adjunct + adds, with Boil Min 15; the tick shows ticked while a line of that name is on the tab. Ticking
+// Whirlfloc takes an Irish Moss line away and the other way round (both are finings). Unticking takes that line away.
+export const QUICK_ADJUNCTS = ['Whirlfloc', 'Irish Moss', 'Yeast Nutrient'];
+export const QUICK_ADJUNCT_MIN = 15;
+// A normal Amount for the Recipe's Brew Length (OakBarn Brewery, 2026-12-19: "Set the amount to what would be normal for the Brew Length
+// and Whirlfloc in .5 increments"). Doses per US gallon, from the makers' labels: Whirlfloc 1 tablet per 10 gallons (half a tablet per 5),
+// Irish Moss 1 tsp per 5 gallons, Wyeast Yeast Nutrient 1/2 tsp per 5 gallons. Whirlfloc goes to the nearest half tablet, the teaspoons
+// to the nearest quarter, never below the smallest step. No Brew Length: the Amount stays empty to type.
+export const QUICK_ADJUNCT_DOSE = { 'Whirlfloc': [0.1, 0.5], 'Irish Moss': [0.2, 0.25], 'Yeast Nutrient': [0.1, 0.25] };
+export function quickAdjunctAmount(rc, name) {
+  const gal = n(rc?.volumes?.batchLiters) * L_GAL, d = QUICK_ADJUNCT_DOSE[name];
+  if (!d || !(gal > 0)) return null;
+  const [perGal, step] = d;
+  return Math.max(step, Math.round(gal * perGal / step) * step);
+}
+const QUICK_NOT_BOTH = { 'Whirlfloc': 'Irish Moss', 'Irish Moss': 'Whirlfloc' };
+const sameName = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+export const quickAdjunctOn = (rc, name) => (rc?.ingredients?.miscs || []).some(m => sameName(m.name, name));
+export function setQuickAdjunct(rc, name, on) {
+  const all = rc.ingredients.miscs;
+  const drop = n => { for (let i = all.length - 1; i >= 0; i--) if (sameName(all[i].name, n)) all.splice(i, 1); };
+  if (!on) { drop(name); return rc; }
+  if (QUICK_NOT_BOTH[name]) drop(QUICK_NOT_BOTH[name]);
+  if (!quickAdjunctOn(rc, name)) {
+    const pick = COMMON_ADJUNCTS.find(a => a.name === name);
+    all.push({ ...pick, time: QUICK_ADJUNCT_MIN, timeUnit: 'min', use: 'boil', amount: quickAdjunctAmount(rc, name) });
+  }
+  return rc;
+}
 export const OTHER_ADJUNCT = { name: '', type: 'Other', use: 'boil', unit: 'items', time: 15, timeUnit: 'min' };
 export const MISC_TIME_UNITS = { min: 'Minutes', hr: 'Hours', day: 'Days', week: 'Weeks' };
 export const FERM_MEASURES = { lb: 'Pounds (lb)', oz: 'Ounces (oz)', kg: 'Kilograms (kg)', g: 'Grams (g)' };

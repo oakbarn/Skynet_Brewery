@@ -62,7 +62,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -28384,6 +28384,12 @@ function rcFerms(pane, rc, u, changed, grainTab) {
 // call them Misc: Whirlfloc, yeast nutrient, gypsum, spices. Each line: Name, Amount, Measurement, Type, Use, Time and its
 // unit. The dropdowns are select only, with the BeerXML lists. A Boil adjunct gets hop-style alerts (the Drops tab).
 // Adjunct-type fermentables (flaked grains, they add sugar) stay on the Fermentable tab. Skynet_Fields skn_rcp_Adjunct_N_...
+// the Hover Help of the Quick Adjunct ticks, in the order of QUICK_ADJUNCTS
+const QUICK_TIPS = [
+  'Tick to add Whirlfloc at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both',
+  'Tick to add Irish Moss at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both',
+  'Tick to add Yeast Nutrient at 15 minutes before the end of the boil. Untick to take it away',
+];
 function rcAdjuncts(pane, rc, changed) {
   const all = rc.ingredients.miscs, op = can('operator'), c = { onChange: changed };
   const sel = (obj, key, list, rerender) => rcInput(obj, key, { kind: 'sel', list: [...list, ...(list.some(([v]) => v === obj[key]) || !obj[key] ? [] : [[obj[key], obj[key]]])], onChange: () => { changed(); if (rerender) renderMenuPane(); } });
@@ -28393,7 +28399,14 @@ function rcAdjuncts(pane, rc, changed) {
     h('option', { value: '' }, 'Adjunct +'), ...COMMON_ADJUNCTS.map((a, i) => h('option', { value: i }, a.name)), h('option', { value: 'other' }, 'Other'));
   addSel.onchange = () => { const v = addSel.value; addSel.value = ''; if (v !== '') add(v === 'other' ? OTHER_ADJUNCT : COMMON_ADJUNCTS[+v]); };
   const del = (m, n) => guard(() => { if (!confirm(`Delete Adjunct ${n}${m.name ? ` (${m.name})` : ''}?`)) return; all.splice(all.indexOf(m), 1); changed(); renderMenuPane(); });
-  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Adjuncts'), op ? addSel : ''));
+  // Quick Adjunct ticks (Rule 17.9): each adds its line like Adjunct + does, Boil Min 15; Whirlfloc or Irish Moss, not both
+  const quick = QUICK_ADJUNCTS.map((name, i) => {
+    const t = h('input', { type: 'checkbox', ...(quickAdjunctOn(rc, name) ? { checked: true } : {}) });
+    t.onchange = guard(() => { setQuickAdjunct(rc, name, t.checked); changed(); renderMenuPane(); });
+    const f = `skn_rcp_Quick_${name.replace(/ /g, '_')}`;
+    return h('label', { class: 'rcQuickAdj', 'data-field': f, title: [QUICK_TIPS[i], `Skynet_Field ${f}`].join('\n') }, h('span', {}, 'Add', h('br'), name), t);
+  });
+  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Adjuncts'), op ? addSel : '', ...(op ? quick : [])));
   if (!all.length) pane.append(h('p', { class: 'muted' }, 'No adjuncts yet. Pick one from Adjunct +: Whirlfloc, Irish Moss, Yeast Nutrient, a water salt, a spice, or Other.'));
   all.forEach((m, i) => {
     const n = i + 1, F = end => `skn_rcp_Adjunct_${n}_${end}`, line = h('div', { class: 'rcRow hopLine' });
