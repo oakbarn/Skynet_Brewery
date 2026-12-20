@@ -253,7 +253,9 @@ const ALL_WORDS = [
   [NEW, 'Widget: Boolean > Push Button (PB)'],
   [NEW, 'Widget: Boolean > Pulse Button (PL)'],
   [NEW, 'Widget: Boolean > LED (LED), Linked'],
-  ['Script element (Start / Stop)', 'Widget: Process > Process Switch (PSW)'],
+  // BruControl had no one-tap Script start: a Switch or Button was read by a looping Script that then started another Script (OakBarn
+  // Brewery, 2026-12-20, spelling fixed: "you could put a switch or a button and then run a script from it based upon a different looping script")
+  ['A Switch or Button read by a looping Script that starts another Script', 'Widget: Process > Process Switch (PSW)'],
   [NEW, 'Widget: Code Value (CV)'],
   [NEW, 'Widget: Label (LBL)'],
   [NEW, 'Widget: Picture (PIX)'],
