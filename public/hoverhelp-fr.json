@@ -2494,5 +2494,8 @@
  "Tick it when you know only the weight of all the other fermentables: type that weight in the box. Add Fermentable goes away while it is ticked": "Cochez-le quand vous ne connaissez que le poids de tous les autres fermentescibles : tapez ce poids dans la case. Add Fermentable disparaît tant qu'il est coché",
  "The grain lines below already make the total. Delete them first to use one Total Grain Weight": "Les lignes de grain plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Grain Weight",
  "The fermentable lines below already make the total. Delete them first to use one Total Fermentable Weight": "Les lignes de fermentescibles plus bas font déjà le total. Supprimez-les d'abord pour n'utiliser qu'un Total Fermentable Weight",
- "One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0": "Un seul poids pour tous. Il peut être à 0 seulement quand les grains ou les autres fermentescibles pèsent plus de 0"
+ "One weight for all of them. It may be 0 only when the grains or the other fermentables weigh more than 0": "Un seul poids pour tous. Il peut être à 0 seulement quand les grains ou les autres fermentescibles pèsent plus de 0",
+ "Tick to add Whirlfloc at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter le Whirlfloc à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
+ "Tick to add Irish Moss at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter l'Irish Moss à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
+ "Tick to add Yeast Nutrient at 15 minutes before the end of the boil. Untick to take it away": "Cochez pour ajouter le Yeast Nutrient à 15 minutes de la fin de l'ébullition. Décochez pour le retirer"
 }
