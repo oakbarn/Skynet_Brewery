@@ -3,7 +3,7 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName } from './connect.js';
+import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
@@ -903,9 +903,9 @@ const controlList = () => METHOD_COLS;
 const controlOf = d => d?.primary ?? 'onoff';
 // Recommended or not (OakBarn Brewery, 2026-12-16): a heater's marks follow its Direction, from the same list as the Skynet Panel
 // (public/heatmethod.js methodAdvice): Cooling marks Hysteresis (Recommended) and PID, Precise, PWM, Duty Cycle, Deadband (not recommended)
-const useOf = (d, kind) => kind === 'heater' && d?.source === 'cool' ? 'cool' : 'heat';
-const whyNot = (d, kind, k) => kind === 'heater' ? methodWhy(k, useOf(d, kind)) : NOT_RECOMMENDED[kind]?.[k] ?? '';
-const markOf = (d, kind, k) => kind === 'heater' ? adviceWords[methodAdvice(k, useOf(d, kind))] : NOT_RECOMMENDED[kind]?.[k] ? adviceWords.not : '';
+const useOf = (d, kind) => coolsOf(kind, d) ? 'cool' : 'heat';
+const whyNot = (d, kind, k) => HEAT_KINDS.includes(kind) ? methodWhy(k, useOf(d, kind)) : NOT_RECOMMENDED[kind]?.[k] ?? '';
+const markOf = (d, kind, k) => HEAT_KINDS.includes(kind) ? adviceWords[methodAdvice(k, useOf(d, kind))] : NOT_RECOMMENDED[kind]?.[k] ? adviceWords.not : '';
 const controlCell = (d, attrs, kind, e) => e?.ferm
   // heats and cools on one probe: one Fermentor Control, the Dead Band between its Heat On and Cool On (OakBarn Brewery, 2026-12-16)
   ? `<span class="fermCtl" title="${esc(`It ${e.fermSide === 'cool' ? 'cools' : 'heats'} and ${e.fermWith || 'the other one'} ${e.fermSide === 'cool' ? 'heats' : 'cools'} on the same probe, so Skynet runs both as one Fermentor Control (${e.ferm}): one Setpoint, Heat below it, Cooling above it, never both On, with short-cycle protection.`)}">${esc(BOTH_WORDS)}<span class="small muted"> with ${esc(e.fermWith)}</span></span>`
@@ -962,6 +962,15 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p><b>Direction</b>, as in the Skynet Panel: <b>Heating</b> (an electric Heating Element) or <b>Cooling</b> (a freezer, glycol valve or chiller, run by Hysteresis to
       cool). A gas burner has its own page next: <b>Gas Burners</b>.</p>
     </div></div>`;
+// and on the Ferment Heating and Ferment Cooling pages (OakBarn Brewery markup, 2026-12-20)
+const FERM_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
+    <p>These heat or cool a fermentor. Each one is a Heating Element in Skynet: <b>Ferment Heating</b> heats (a heat wrap, heat belt or
+      heat pad) and <b>Ferment Cooling</b> cools (a freezer, fridge, glycol valve or chiller). The Label is important in Skynet, so it cannot
+      be left blank, as it becomes part of the suggested Skynet Name. Do not worry about the suggested Skynet Name.</p>
+    <p>A heater and a cooler on the same probe are run together as one <b>Fermentor Control</b>: one Setpoint, heat below it, cooling
+      above it, never both On (<b>Dead Band</b>). A cooler on its own is best run by <b>Hysteresis</b>, with a wide enough Offset and an
+      On delay, so its compressor does not short cycle. Which fermentor each one belongs to is set in the Setup Interview.</p>
+    </div></div>`;
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
@@ -980,10 +989,10 @@ function partsPage(box) {
     // no extra lines (OakBarn Brewery, 2026-12-15: "when none found, easy to add in Skynet. Take out the ability to add any extra
     // devices or widgets here except vessels"): a page lists only what was found; none found = one plain line
     if (!found.length) { box.innerHTML = `<div class="card"><p>No ${esc(page.title)} found. If you have any, they are easy to add in Skynet.</p></div>`; return p; }
-    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
+    box.innerHTML = `<div class="card">${page.kind === 'pump' ? PUMPS_NOTE : page.kind === 'heater' ? HEATERS_NOTE : page.kind === 'fermheat' || page.kind === 'fermcool' ? FERM_NOTE : page.kind === 'burner' ? BURNERS_NOTE : page.kind === 'valve' ? VALVES_NOTE : `<p>Every <b>${esc(page.one)}</b> found on the ports of your Interfaces (boards), on the Tabs you are importing.
         Check each line: check its <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave it out), and pick every detail. The ones filled in are guesses from
         the names, so change any that are wrong. Every list is the Skynet Panel's own list, with the same words. Only a box marked <i>(optional)</i> may stay at <b>Pick one…</b>. An item on the wrong page can be moved with <b>Belongs on</b>. Then <b>Accept</b>.</p>`}
-      ${page.methods ? `<p><b>Primary Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${page.kind === 'heater' || page.kind === 'burner'
+      ${page.methods ? `<p><b>Primary Control:</b> how each ${esc(page.one)} is run, as in the Skynet Panel${HEAT_KINDS.includes(page.kind) || page.kind === 'burner'
         ? ': the method it starts with, the only one the Importer needs (the others can be picked at any time in Skynet; <b>Direct</b> is full on or off)'
         : ' (On/Off is always allowed as well)'}. A method that is not recommended for ${/^[aeiou]/i.test(page.one) ? 'an' : 'a'} ${esc(page.one)} says why first. Every other method is there at run time, with one click in Skynet. A cooling system (freezer, fridge or glycol chiller) must not short cycle: run it by Hysteresis with a wide enough Offset and an On delay.${page.kind === 'heater'
         ? ' With <b>Direction</b> Cooling, <b>Hysteresis</b> is marked <i>(Recommended)</i> and PWM, Duty Cycle, PID, Deadband and Precise <i>(not recommended)</i>, the same as in the Skynet Panel; picking one shows a red warning first. A heater and a cooler on the same probe are run together as one Fermentor Control: <b>Dead Band (heat and cool, 2 Ports)</b> <i>(Recommended)</i>.' : ''}</p>` : ''}
@@ -1015,7 +1024,7 @@ function partsPage(box) {
     const d = target(t); if (!d) return;
     if (t.classList.contains('pmControl')) {
       if (ev.type !== 'change') return;
-      const k = t.value, why = whyNot(d, page.kind, k), cool = page.kind === 'heater' && useOf(d, page.kind) === 'cool';
+      const k = t.value, why = whyNot(d, page.kind, k), cool = useOf(d, page.kind) === 'cool';
       // a method not recommended says why first, with a button to use it anyway (OakBarn Brewery, 2026-11-08); for cooling it is the red
       // short-cycling pop-up (2026-12-16), asked once for each line and method (one warning only)
       if (why && !(d.override ?? []).includes(k)) {
@@ -1023,7 +1032,7 @@ function partsPage(box) {
         (d.override ??= []).push(k);
       }
       d.primary = k; d.methods = k === 'onoff' ? ['onoff'] : ['onoff', k];
-      if (page.kind === 'heater' || page.kind === 'burner') d.onoffOnly = k === 'onoff';
+      if (HEAT_KINDS.includes(page.kind) || page.kind === 'burner') d.onoffOnly = k === 'onoff';
       saveProgress(); return;
     }
     const f = t.dataset?.f; if (!f) return;
@@ -1542,10 +1551,10 @@ $('#closeBtn').onclick = async () => {
   try { await api('POST', '/api/close'); } catch { /* it is closing */ }
   document.body.innerHTML = '<main><h1>The Importer is closed.</h1><p>You can close this window.</p></main>';
 };
-// ---- Clear Page and Restart Fresh, at the top of every page (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer
+// ---- Clear Page (now Restore Page to Import: OakBarn Brewery, 2026-12-19 "Restore Page to Import instead of clear page") and Restart Fresh, at the top of every page (OakBarn Brewery, 2026-11-09: "At the Top of the Every Page in the Importer
 // Program a Clear Page that will reset all the answers on that page only and a Restart Fresh that will take you back to the Intro Page
 // and clear all data. A second Chance with both before doing it."). Each asks first; No changes nothing.
-const NOTHING = 'There are no answers on this page to clear';
+const NOTHING = 'There are no answers on this page to restore';
 function pageClearable() {
   const n = state.page;
   if (n === 3) return !!state.sel;
@@ -1557,7 +1566,7 @@ function pageClearable() {
 function pageTools() {
   const b = $('#clearPage'); if (!b) return;
   b.disabled = !pageClearable();
-  b.title = b.disabled ? NOTHING : 'Puts every answer on this page back to how it started. The other pages keep theirs.';
+  b.title = b.disabled ? NOTHING : 'Puts every answer on this page back to what the import gave it. The other pages keep theirs.';
 }
 // the items and Widgets shown on this step, by their key (their Label, tick and Show are answers on this page)
 function keysOnStep() {
@@ -1570,7 +1579,7 @@ function keysOnStep() {
 async function clearPage() {
   if (!pageClearable()) return;
   const title = state.page === 5 ? stepTitle(state.sub5) : document.querySelector(`#steps li[data-step="${state.page}"]`)?.textContent ?? 'this page';
-  if (!await ask('Clear this page?', `<p>Every answer on <b>${esc(title)}</b> goes back to how it started. The answers on the other pages are kept.</p>`, 'Yes, clear this page', 'No, keep my answers')) return;
+  if (!await ask('Restore this page to the import?', `<p>Every answer on <b>${esc(title)}</b> goes back to what the import gave it. The answers on the other pages are kept.</p>`, 'Yes, restore this page', 'No, keep my answers')) return;
   const n = state.page;
   if (n === 3) { state.sel = ''; $('#peek').classList.add('hidden'); for (const tr of document.querySelectorAll('#files tbody tr[data-i]')) { tr.classList.remove('sel'); tr.querySelector('input').checked = false; } setNext(); }
   if (n === 4) {
@@ -1589,12 +1598,23 @@ async function clearPage() {
       delete state.parts?.[kind];
       for (const [k, v] of Object.entries(state.kindOf ?? {})) if (v === kind) delete state.kindOf[k];      // moved here with Belongs on: back to its own page
     }
+    // Assign (OakBarn Brewery, 2026-12-19: "Clear Page did not restore this one"): every item the import put on Other items comes back
+    // here (a Belongs on pick is undone, wherever it moved to) and its Do Not Import tick is taken off; its other answers are kept
+    if (s === 'assign') {
+      const keep = state.keepTabs ?? new Set(state.r.tabs.map(t => t.name));
+      for (const e of state.r.portItems ?? []) {
+        if (e.kind !== 'other' || !keep.has(e.tab) || !ifOn(e.device)) continue;
+        const k = itemKey(e);
+        if (state.kindOf) delete state.kindOf[k];
+        if (state.itemPicks?.[k]) delete state.itemPicks[k].skip;
+      }
+    }
     if (s === 'vessels' && state.connect?.parts) { state.connect.parts.vessels = structuredClone(state.firstVessels ?? []); state.connect.vv = (state.connect.vv ?? 0) + 1; }
     if (s === 'id' && state.ids) { state.ids = null; saveProgress(); return convert({ to: 'id' }); }
     sub5(s);
   }
   saveProgress();
-  toast('This page is cleared.');
+  toast('This page is restored to the import.');
 }
 async function restartFresh() {
   if (!await ask('Restart Fresh?', '<p>Every answer you gave for this config file, on every page, is cleared, and you go back to the first page (Welcome). Your BruControl config file, the answers kept for your other config files and any Schema you saved are not touched.</p>', 'Yes, restart fresh', 'No, keep my answers')) return;
@@ -1734,3 +1754,4 @@ async function launchSkynet() {
   tick();
 }
 $('#launchSkynet').onclick = launchSkynet;
+$('#launchSkynet1').onclick = launchSkynet;      // the Not importing box on the Welcome page (2026-12-19)

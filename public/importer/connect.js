@@ -93,7 +93,11 @@ const PUMP_WHY = 'A pump is not run this way. This method switches the pump on a
 // to turn it on")
 // a Heating Element's full on / off is Direct (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct", Rule 6.19); a pump's stays On/Off
 // a heater's methods in the Panel's own words (public/heatmethod.js: Direct, PWM, Duty Cycle ...), as its Primary Heating Method list shows them
-export const methodName = (kind, k) => (kind === 'heater' || kind === 'burner') ? HEAT_METHODS.find(m => m[0] === k)?.[1] ?? k : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
+// the pages whose items are run like a Heating Element (Rule 6.19): Electric Temperature Control and the two Ferment pages (2026-12-20)
+export const HEAT_KINDS = ['heater', 'fermheat', 'fermcool'];
+// does this line cool? Ferment Cooling always; Electric Temperature Control when its Direction is Cooling
+export const coolsOf = (kind, d) => kind === 'fermcool' || (kind === 'heater' && d?.source === 'cool');
+export const methodName = (kind, k) => (HEAT_KINDS.includes(kind) || kind === 'burner') ? HEAT_METHODS.find(m => m[0] === k)?.[1] ?? k : METHOD_COLS.find(m => m[0] === k)?.[1] ?? k;
 export const NOT_RECOMMENDED = {
   pump: { dutyCycle: PUMP_WHY, pid: PUMP_WHY, deadband: PUMP_WHY, precise: PUMP_WHY },
   burner: { pwm: 'A gas valve has no speed: it is open or shut. A burner is run by On/Off, Duty Cycle, Hysteresis, PID or Deadband.', precise: 'A gas valve is open or shut: Precise sets a % of power, which a gas valve cannot do.' },
@@ -166,19 +170,34 @@ export const PART_PAGES = [
     { k: 'contact', name: 'Contact', list: PANEL_CONTACTS, colHelp: CONTACT_TIP }] },
   { kind: 'din', title: 'Digital Inputs (DIN)', one: 'Digital Input', fields: [
     { k: 'input', name: 'Device type', list: PANEL_INPUTS }] },
+  // Ferment Heating and Ferment Cooling (OakBarn Brewery markup, 2026-12-20, his Assign page list: "13. Ferment Heating", "14. Ferment
+  // Cooling"): a fermentor's heater and its cooler (freezer, fridge, glycol valve or chiller) have their own pages, so a fermentor's
+  // cooling output no longer lands on Other items. Run like a Heating Element (Rule 6.19), the page says the Direction
+  { kind: 'fermheat', title: 'Ferment Heating', one: 'Fermentor heater', methods: true, fields: [] },
+  { kind: 'fermcool', title: 'Ferment Cooling', one: 'Fermentor cooler', methods: true, fields: [] },
   // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'other'];
 PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
+const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
-export function itemKind(e) {
+export function itemKind(e, ferm = '') {
   if (!e) return 'other';
   const t = textOf(e);
   if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
+  // a fermentor's heater or cooler (2026-12-20): one a Fermentor Control runs (ferm = 'heat' | 'cool'), or an output named for a
+  // fermentor (Ferm1Cool, FV2 Heat) that heats or cools, by fixed words in its name
+  if (ferm === 'heat') return 'fermheat';
+  if (ferm === 'cool') return 'fermcool';
+  if ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut') && !e.gasBurner && FERMW.test(t) && !/valve|butterfly/i.test(t)) {
+    const cool = COOLW.test(t), heat = /heat|warm/i.test(t);
+    if (cool && !heat) return 'fermcool';
+    if (heat && !cool) return 'fermheat';
+  }
   // a gas burner (its gas valve, run like a Heating Element or switched on / off): the Gas Burners page
   if (e.gasBurner || ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t))) return 'burner';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
@@ -203,6 +222,7 @@ export function itemKind(e) {
 export function guessPartDetails(e, kind) {
   const t = textOf(e);
   if (kind === 'pump') return {};      // nothing on the Pumps page reaches Skynet, so nothing is asked (OakBarn Brewery, 2026-12-16)
+  if (kind === 'fermheat' || kind === 'fermcool') { const g = guessPartDetails(e, 'heater'); return { methods: g.methods, primary: g.primary }; }
   if (kind === 'heater') {
     // it starts with the method BruControl ran it by (a Hysteresis Element starts on Hysteresis), else Direct
     const w = /(\d{3,5}) ?w\b/i.exec(t), start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
@@ -255,7 +275,7 @@ export function cleanPartDetails(kind, d) {
     const ms = [...new Set(['onoff', ...(Array.isArray(d?.methods) ? d.methods : []).filter(k => keys.includes(k))])];
     out.methods = keys.filter(k => ms.includes(k));
     out.primary = ms.includes(d?.primary) ? d.primary : 'onoff';
-    const ov = (Array.isArray(d?.override) ? d.override : []).filter(k => ms.includes(k) && (NOT_RECOMMENDED[kind]?.[k] || (kind === 'heater' && methodAdvice(k, 'cool') === 'not')));
+    const ov = (Array.isArray(d?.override) ? d.override : []).filter(k => ms.includes(k) && (NOT_RECOMMENDED[kind]?.[k] || (HEAT_KINDS.includes(kind) && methodAdvice(k, 'cool') === 'not')));
     if (ov.length) out.override = ov;
   }
   return out;

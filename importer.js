@@ -196,12 +196,12 @@ function applyMethods(elements, details) {
   const by = new Map((elements ?? []).map(e => [e.name, e]));
   // a heater or cooler a Fermentor Control runs (heats and cools on one probe) stays as the Fermentor needs it: the Dead Band is its control
   const inFerm = new Set((elements ?? []).filter(e => e.type === 'fermentor').flatMap(e => [e.heat, e.cool]));
-  for (const kind of ['heater', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
+  for (const kind of ['heater', 'fermheat', 'fermcool', 'burner', 'pump']) for (const it of details?.[kind]?.items ?? []) {
     const el = by.get(it.name); if (!el || !Array.isArray(it.methods) || inFerm.has(el.name)) continue;
     const keys = isHeatElem(el) ? HEAT_KEYS : isCoolPump(el) ? PUMP_METHOD_KEYS : null; if (!keys) continue;
     if (keys.includes(it.primary)) el.heatMethod = it.primary;
     // Heats or Cools reaches Skynet as the Hysteresis Offset's sign (Rule 6.19, Direction: minus heats, plus cools)
-    if (typeof el.onOffset === 'number' && el.onOffset !== 0 && (it.source === 'cool' || it.source === 'electric')) el.onOffset = (it.source === 'cool' ? 1 : -1) * Math.abs(el.onOffset);
+    if (typeof el.onOffset === 'number' && el.onOffset !== 0 && (it.source === 'cool' || it.source === 'electric' || kind !== 'heater')) el.onOffset = (it.source === 'cool' || kind === 'fermcool' ? 1 : -1) * Math.abs(el.onOffset);
     for (const k of keys) if (k !== 'onoff') { if (it.methods.includes(k)) el['methodSpot_' + k] = true; else delete el['methodSpot_' + k]; }
   }
 }
@@ -368,7 +368,8 @@ async function api(req, res, p, q) {
     for (const w of r.conv.workspaces ?? []) if (!w.color && !w.style) Object.assign(w, newTabLook(look.key));     // each Tab is new: the Look's Tab colors
     // the item pages (Pumps, Heaters, Probes, Valves, Flow Meters, Other): each item's kind and first guesses (OakBarn Brewery, 2026-11-08)
     { const byName = new Map([...(r.conv.elements ?? []), ...(r.leftOut ?? [])].map(e => [e.name, e]));      // a left-out item keeps its page
-      for (const it of r.report.portItems ?? []) { const el = byName.get(it.name); it.kind = itemKind(el); it.guess = guessPartDetails(el ?? {}, it.kind); } }
+      for (const it of r.report.portItems ?? []) { const el = byName.get(it.name); it.kind = itemKind(el, it.fermSide);      // a Fermentor Control's heater or cooler: its Ferment page (2026-12-20)
+       it.guess = guessPartDetails(el ?? {}, it.kind); } }
     r.conv.units = units === 'Metric' ? 'Metric' : 'US';      // asked at the start (OakBarn Brewery, 2026-11-08)
     r.report.units = r.conv.units;
     r.report.look = { bru: bt?.theme || '', file: bt?.file || '', key: look.key, name: look.name };

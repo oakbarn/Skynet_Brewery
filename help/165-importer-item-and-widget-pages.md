@@ -50,7 +50,7 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 ## The item pages
 
 One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
-(PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
+(PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling, Other items.**
 
 - A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
   straight past it, and the Summary lists the pages skipped (if you have any, they are easy to add in Skynet). Only the **Vessels** page can add one the Importer missed.
@@ -70,6 +70,8 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 | Volume Meters | **Device type** (optional): the Panel's analog sensor list (Level transmitter 4-20 mA ...); **Value at highest signal** (optional) |
 | Floats | **Contact**: Normally Closed or Normally Open (needed). In Skynet a Float is a Float / level switch (FULL / LOW), and Normally Closed makes it Active Low |
 | Digital Inputs | **Device type** (needed): the Panel's digital input list (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
+| Ferment Heating | A fermentor's heater (heat wrap, heat belt or heat pad), named for a fermentor (Ferm1Heat ...) or run with a cooler on the same probe. **Primary Control**, as on Electric Temperature Control; it heats |
+| Ferment Cooling | A fermentor's cooler (freezer, fridge, glycol valve or chiller), named for a fermentor (Ferm1Cool ...) or run with a heater on the same probe. **Primary Control**, as on Electric Temperature Control; it cools, so Hysteresis is recommended. A heater and a cooler on the same probe are run as one Fermentor Control (**Dead Band**). Which fermentor each one belongs to is set in the Setup Interview |
 | Other items | Nothing more: Label, Show, Belongs on and Import |
 
 Every list is the **Skynet Panel's own list, with the same words**, and every answer is set on the Skynet Device, the same way the
