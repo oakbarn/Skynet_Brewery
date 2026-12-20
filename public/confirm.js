@@ -14,12 +14,17 @@
 // outlet and switched by hand. Its .state is true (ON) or false (OFF).
 export const MANUAL_PUMP_TYPE = 'manualPump';
 export const isManualPump = el => el?.type === MANUAL_PUMP_TYPE;
+// The Manual Glycol Chiller Widget (OakBarn Brewery, 2026-12-20: "A manual Glycol Chiller is a widget"; Rule 6.48): a glycol chiller
+// drawn on a Tab like the Glycol Chiller Device (the same picture, Glycol Return and Glycol Out IPs), but no Interface Port turns it: its
+// own thermostat holds the glycol and it is switched by hand. Its .state is true (ON) or false (OFF), set once someone presses Done.
+export const MANUAL_GLYCOL_TYPE = 'manualGlycol';
+export const isManualGlycol = el => el?.type === MANUAL_GLYCOL_TYPE;
 const manualValveDevice = el => el?.type === 'digitalOut' && el.subtype === 'valve' && el.valveType === 'manual';
 // a Manual Valve Widget: on a Tab it is an IP fitting (a graphic); in the Brain it is an element of type manualValve
 const manualValveWidget = el => el?.type === 'manualValve' || (el?.kind === 'ip' && el.fitting === 'manualValve');
 export const isManualValveThing = el => manualValveDevice(el) || manualValveWidget(el);
 // ticked to start (and when .confirmation was never set)
-export const confirmOnToStart = el => isManualValveThing(el) || isManualPump(el);
+export const confirmOnToStart = el => isManualValveThing(el) || isManualPump(el) || isManualGlycol(el);
 export const CONFIRM_TICKABLE = ['switch', 'led'];
 // something Skynet cannot read or run (a Peltier with no Skynet Control): its .byHandNote shows under the pop-up's Done (OakBarn Brewery,
 // 2026-12-03, his 4.25 picture: "manual to turn on with acknowledgement and message to Monitor as Skynet cannot")

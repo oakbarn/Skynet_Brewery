@@ -37,7 +37,7 @@ import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, 
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
 import { tuneHighestDefault } from './autotune.js';
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
+import { isFermChiller, FERM_CHILL_METHOD_KEYS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
@@ -58,7 +58,7 @@ import { SEMI_KINDS, SEMI_CLASS, controllableNames, ledLinkGroups, LED_NONE, BOO
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
 import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 2.61)
-import { MANUAL_PUMP_TYPE, isManualPump, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
+import { MANUAL_PUMP_TYPE, isManualPump, MANUAL_GLYCOL_TYPE, isManualGlycol, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
 import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMuted } from './videowidget.js';      // the Video Widget (Rule 7.28)
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
@@ -2716,7 +2716,7 @@ function buildIp(g) {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e)) && (e.subtype === 'pump' || e.subtype === 'valve')) || isPropValve(e) || isInline(e) || isThermowell(e));
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || isInline(e) || isThermowell(e));
 // (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception; a Gas Burner Valve is the
 // Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75)
 // Inline sensors sit in a pipe and always let flow through: a flow meter (from the PLC device library), or any input marked
@@ -3161,8 +3161,9 @@ const devIps = e => {
   const v = !isInline(e) && (e.subtype === 'valve' || e.subtype === 'propValve');
   if (!v) { const pp = e.subtype === 'pump' ? picEnds(e) : null, pf = flipPt(e);    // a Skynet pump drawing: IPs on its real ports
     const us = isUserPump(e) ? pumpSpots(e).map(c => spotPt(e, c)) : null;      // a User pump: its 8 spots too (Rule 5.27)
-    return [{ id: `dev:${e.name}:in`, label: `${e.name} inlet`, text: 'IN', c: pp ? pf(pp[0]) : us ? us[0] : sidePt(e, e.ipIn || 'left') },
-      { id: `dev:${e.name}:out`, label: `${e.name} outlet`, text: 'OUT', c: pp ? pf(pp[1]) : us ? us[1] : sidePt(e, e.ipOut || 'right') }]; }
+    const gly = e.subtype === 'fermChiller';      // a Ferment Chiller or Manual Glycol Chiller (Rule 6.48): Glycol Return in, Glycol Out
+    return [{ id: `dev:${e.name}:in`, label: `${e.name} ${gly ? 'Glycol Return' : 'inlet'}`, text: gly ? 'RET' : 'IN', c: pp ? pf(pp[0]) : us ? us[0] : sidePt(e, e.ipIn || 'left') },
+      { id: `dev:${e.name}:out`, label: `${e.name} ${gly ? 'Glycol Out' : 'outlet'}`, text: 'OUT', c: pp ? pf(pp[1]) : us ? us[1] : sidePt(e, e.ipOut || 'right') }]; }
   const wide = (e.w || 120) >= (e.h || 60), o = VALVE_ENDS[e.orientation];       // a Valve Profile's orientation sets the two ends
   const tap = e.subtype === 'valve' && e.tapwater && tapOut(e) !== 'none' ? tapOut(e) : null;     // a one-way tap water valve: TAP and OUT ends
   // the Tap side shows TAP; the Out end is a plain red or green dot (OakBarn Brewery, 2026-11-25: "Get Rid Of the Out Icon and leave as red or green dot Only")
@@ -3944,7 +3945,7 @@ function fillEl(n, e0) {
       { const f = v.showas || e.showAs, dt = f && e.type !== 'valueWidget' ? dataWDt(e) : '';      // its format (Rule 2.45)
         if (dt === 'time') text = formatTime(v.value, f); else if (dt === 'datetime') text = formatDateTime(v.value, f); }
       break;
-    case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE:
+    case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE:
       on = !!v.state; text = on ? (e.onText ?? 'ON') : (e.offText ?? 'OFF');
       // a Heating Element run by a control method (Rule 6.19): what it is doing, like the PID's own "45 %  ▸ 152"
       if (isHeatElem(e) && on && v.method && heatMethodKey(v.method) !== 'onoff') {
@@ -4294,7 +4295,8 @@ const METHODS_HOT_W = 10;          // how far past the Vessel wall the strip rea
 // increase to purple area": his purple box ran from the end plate out past the wall, about half as wide as the Element is high).
 const METHODS_HOT_MIN = 25;
 function methodsHot(e, left, top, hh, ww = METHODS_HOT_MIN) {
-  const word = `${e.label || e.name}: one click shows or hides its heating Methods (Direct, Duty Cycle, Hysteresis, PID)`;
+  const word = isFermChiller(e) ? `${e.label || e.name}: one click shows or hides its Methods (Direct, Hysteresis, Duty Cycle)`      // a Ferment Chiller cools (Rule 6.48)
+    : `${e.label || e.name}: one click shows or hides its heating Methods (Direct, Duty Cycle, Hysteresis, PID)`;
   return h('div', { class: 'hmHot' + (methodsShown.has(e.name) ? ' shown' : ''), 'data-dev': e.name, title: word, 'aria-label': word, role: 'button',
     style: `left:${left}px;top:${top}px;width:${ww}px;height:${hh}px` });
 }
@@ -4462,7 +4464,7 @@ function tapAction(e) {
 // a tap on a clone is a tap on its parent
 const elByName = n => S.config.elements.find(x => x.name === n) ?? S.config.elements.find(x => x.name === S.config.graphics.find(g => isClone(g) && g.name === n)?.of);
 const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' || t.type === VIDEO_TYPE ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
-const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
+const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE, MANUAL_GLYCOL_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
 
 // One click on a Method Clone (Rule 4.4) acts as one on its parent, all in unison (Fritz, 2026-11-08: "Clones act just as if it was
 // the Parent That all act in Unison. Click One on, ALL on, cLICK ONE OFF , aLL oFF"), no pop-up: shown ON (the parent ON in its
@@ -5185,6 +5187,7 @@ function ipNode(id, ws) {
     if (isThermowell(e)) return { closed: true };       // a thermowell fills its opening: no flow (Rule 5.30)
     if (isInline(e)) return { key: 'dev:' + dn, pass: true };
     if (e.subtype === 'propValve') return propPct(e) > 0 ? { key: 'dev:' + dn, pass: true } : { closed: true };
+    if (e.subtype === 'fermChiller') return { key: 'dev:' + dn, pass: true };     // a Ferment Chiller's (or Manual Glycol Chiller's) tank: glycol passes Return to Out, the pump on its line pushes it (Rule 6.48)
     return on ? { key: id, push: end === 'out', pull: end === 'in' } : { key: 'dev:' + dn, pass: true };
   }
   const g = L().graphics.find(g => g.id === id && g.workspace === ws);
@@ -7647,6 +7650,7 @@ $('#editMode').addEventListener('change', e => {
   setEditing(e.target.checked);
 });
 // Ready-made Device Outputs: a Digital Output with its kind, IPs, pictures and tap behaviour already set (all can be changed after)
+const GLYCOL_PIC = 'Images/Skynet/Chillers/Skynet_Glycol_Chiller.svg';      // ONE generic glycol chiller picture for the Device and the Widget (Rule 6.48)
 const PRESETS = {
   pump: { type: 'digitalOut', subtype: 'pump', ipIn: 'left', ipOut: 'right', w: 150, h: 150, imageOff: 'Images/Skynet/Pumps/Pump_Riptide_SS_Center_Inlet.svg', cover: 'Red', imageOverlay: BOLT, hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF' },
   // analogOut when that output type is installed (its fields exist), otherwise a gGlobal value holding 0-100 %
@@ -7657,6 +7661,10 @@ const PRESETS = {
   },
   // a heating element switched on and off by a relay or SSR (Fritz, 2026-10-27: Elements in the ➕ Add box)
   element: { type: 'digitalOut', subtype: 'element', w: 90, h: 90, imageOn: 'Images/Skynet/Other_Equipment/BigMacRElementOn.svg', imageOff: 'Images/Skynet/Other_Equipment/BigMacRElementOff.svg', hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF' },
+  // the Ferment Chiller Device (OakBarn Brewery, 2026-12-20, Rule 6.48: a glycol chiller run by its Method): a Digital Out, Glycol Return in on the left and Glycol Out on the
+  // right. It starts on Direct (just On or Off); Hysteresis is allowed too, with a plus Offset (it cools) and a 5 minute On delay so the
+  // compressor never short cycles
+  fermChiller: { type: 'digitalOut', subtype: 'fermChiller', typeCode: 'FChill', heatMethod: 'onoff', methodSpot_hysteresis: true, onOffset: 2, onDelay: 300, ipIn: 'left', ipOut: 'right', w: 150, h: 150, imageOff: GLYCOL_PIC, imageOverlay: BOLT, hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF' },
   valve: { type: 'digitalOut', subtype: 'valve', ipIn: 'top', ipOut: 'bottom', w: 150, h: 150, imageOff: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg', imageOverlay: BOLT, hideName: true, hideValue: true, tap: 'toggle', onText: 'OPEN', offText: 'CLOSED' },
 };
 // Arduino Mega 2560 pin lists for the pin picker. Analog pins are shown as A0-A15 with BruControl's number (54-69); either can be typed.
@@ -7677,6 +7685,8 @@ const ADD_MENU = [
     ['Analog output 4-20 mA (PWM-to-4-20mA module)', 'analogOut', 'AO', { signal: '4-20mA', rangeLow: 0, rangeHigh: 100, units: '%' }],
     ['Pump (relay output with inlet and outlet IPs for pipes)', 'pump', 'Pump'],
     ['Valve (relay output with an IP at each end)', 'valve', 'Valve'],
+    // the Ferment Chiller Device (Rule 6.48; the Manual Glycol Chiller Widget is with the Manual Widgets)
+    ['Ferment Chiller (a glycol chiller on a relay output: Direct On / Off, Hysteresis by its Probe, or Duty Cycle)', 'fermChiller', 'FChill'],
     // was "Proportional valve 0-100 % (analog output)" (Fritz, 2026-11-03): the user's own proportional valve, beside the Skynet ones
     ['➕ New User Defined Proportional Valve 0-100 % (analog output): your own picture, you set its In and Out IPs', 'propValve', 'PropValve'],      // ➕ New: it makes one (OakBarn Brewery, 2026-11-18)
   ]],
@@ -8050,6 +8060,7 @@ const MANUAL_PUMP_ROW = ['Manual Pump (Widget, no Port: you switch it by hand an
 // the Sump Pump by hand (OakBarn Brewery, 2026-11-15: "most brewers just use them by plugging them in", Rule 5.15a): a Manual Pump
 // Widget with the Sump pump picture, its own row so it is easy to find (the same as Manual Pump, then Sump pump in step 2)
 const SUMP_BY_HAND_ROW = ['Sump Pump by hand (Manual Pump Widget, no Port: you plug it in and confirm)', () => addManualPump('sump')];
+const MANUAL_GLYCOL_ROW = ['Manual Glycol Chiller (Widget, no Port: its own thermostat; you switch it by hand and confirm)', () => addManualGlycol()];
 const ELEMENT = ['Heating element, on / off (relay, SSR or contactor)', 'element', 'H_Element'];
 // Fritz, 2026-11-05: "instead of the Electric Kettle, Basic have Vessel Device Template and Choose then Build"
 const VESSEL_ELEMENT = ['Vessel Device Template (choose the Vessel, then Build its Heating Element)', 'vesselElement', 'H_Element'];
@@ -8102,6 +8113,7 @@ const WGT_TYPES = () => [
   ['override', 'Override', [[withCode('Override (shows while a Process waits; a click lets it go on)', 'OVR'), () => addOverride()]]],
   ['manual', 'Manual (you do it by hand)', [[withCode('Manual Valve Widget (only a click opens or closes it)', 'MV'), () => addIpFit('manualValve')],
     [withCode(MANUAL_PUMP_ROW[0], WIDGET_TYPE_IDS.manualPump), MANUAL_PUMP_ROW[1]], [withCode(SUMP_BY_HAND_ROW[0], WIDGET_TYPE_IDS.manualPump), SUMP_BY_HAND_ROW[1]],
+    [withCode(MANUAL_GLYCOL_ROW[0], WIDGET_TYPE_IDS.manualGlycol), MANUAL_GLYCOL_ROW[1]],
     [withCode('Tap Water Source Valve (household hose bib Manual Valve Widget)', 'TWV'), () => addIpFit('manualValve', 'tap')]]],
   ['fittings', 'Fitting (elbows, tees, crosses, reducers, IPs, couplings and caps)', [...TC_FIT_ROWS(), ...FIT_ROWS()]],
   ['equipment', 'Equipment (chillers, filters, Sparge Arm, Steam Slayer)', EQUIP_ROWS()],
@@ -13035,6 +13047,31 @@ async function addManualPump(pick) {
   draft.elements.push(e); sel = { kind: 'el', id: e.name };
   renderWs(); editItem('el', e.name);
 }
+// the Manual Glycol Chiller Widget (OakBarn Brewery, 2026-12-20: "A manual Glycol Chiller is a widget"; "Ands that same svg for the widget"; Rule 6.48): the Ferment Chiller's
+// picture, Glycol Return and Glycol Out IPs, no Port; its own thermostat holds the glycol, a click or a Process asks you to switch it by hand
+function addManualGlycol() {
+  tabForNew();
+  const D = TD();
+  let i = 1; while (draft.elements.some(e => e.type === MANUAL_GLYCOL_TYPE && e.label === 'Glycol ' + i)) i++;
+  const e = { type: MANUAL_GLYCOL_TYPE, subtype: 'fermChiller', label: 'Glycol ' + i, workspace: wsName, x: D.x, y: D.y, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
+    imageOff: GLYCOL_PIC, imageOverlay: newOverlay('pump'), hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+  if (!D.visible) e.visibility = 'hidden';
+  centerNew(e); stackNew(e);
+  e.name = widgetSuggestion(e); autoNamed.add(e);       // wgt_MGly_Glycol~1_FR (Rule 3.14): it follows its Label and Tab
+  draft.elements.push(e); sel = { kind: 'el', id: e.name };
+  renderWs(); editItem('el', e.name);
+}
+function manualGlycolFields(it) {
+  const T = DEVICE_TIPS;
+  return [...wgtHead({ name: `How a Process uses it, for example ${it.name || 'wgt_MGly_Glycol~1_FR'}.state = true: a pop-up asks you to turn it on by hand, and the Process waits for Done. It must be unique.` }),
+    ['imageOff', 'Picture', 'gpick', null, false, false, { tip: 'The picture it shows on the Tab.' }],
+    ['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: 'Drawn on top of its picture while it is On.' }],
+    ['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }],
+    ['confirmation', '.confirmation (done by hand, then Done)', 'bool', true, false, false, { tip: CONFIRM_TIP }],
+    ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
+    ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size }],
+    wgtType('Manual Glycol Chiller', 'A glycol chiller with its own thermostat, plugged into a wall outlet and switched by hand: no Interface or Port turns it.')];
+}
 // the Manual Pump Widget's Properties: a Pump Device's (Rule 18.21) without Interface and Port, and its .confirmation switch
 function manualPumpFields(it) {
   const T = DEVICE_TIPS;
@@ -13873,7 +13910,7 @@ const F = {
   digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW()] : []),
     // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
     ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_OF_TIP, open: { go: () => editItem('el', it.burnerOf), what: `the Properties of ${it.burnerOf}`, tip: 'Opens the Burner\'s own settings (its Gas Valve). When you close them, the Igniter comes back.' } }]] : []),
-['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
+['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)'], ['fermChiller', 'Ferment Chiller (a glycol chiller)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
     ['orientation', 'Orientation (where its two pipe ends are)', 'sel', [['', '(by its shape)'], ['h', 'Horizontal'], ['v', 'Vertical'], ['l45', '45 degrees Left'], ['r45', '45 degrees Right']]],
     ...IP_AT_FIELDS,
     ['service', 'Service (what flows through it; a Gas valve can heat a vessel)', 'sel', [['', '(not set)'], ...Object.entries(VALVE_SERVICE)]], ['tapwater', 'Tap water valve (open = tap water flows, no pump needed)', 'bool', undefined, true], ['tapwaterOut', 'Tap Water flows (a tap water valve only; the choices follow the way it sits)', 'sel', tapOutChoices(it)], ...VALVE_LIST_FIELDS(it)] : []), ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 22, or A5 = 59)', 'pin', 'digital'], ['activeLow', 'Invert (swaps On and Off)', 'bool'], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'], ['imageOn', 'Picture when on', 'gpick'], ['imageOff', 'Picture when off', 'gpick'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
@@ -14379,7 +14416,7 @@ const PUMP_TOGGLE_TIP = ['This is what action is taken when the Pump Image is cl
 // Overlay colors by Direction (OakBarn Brewery, 2026-11-10, Rule 6.19): something that heats has no Blue Glow and no Green Glow Ring;
 // something that cools (the Cooling of a Fermentor Control, or a Cool / Warm Pump with a minus On offset) has no Red Glow and no
 // Orange Glow, and has Blue and Green; anything else has every choice but Blue (Blue is kept for cooling). The one saved always stays.
-const coolsDir = it => !!it && (/^fv:cool/.test(it.integratedAs || '') || (isCoolPump(it) && Number(it.onOffset) > 0) || (draft || S.config)?.elements?.some(f => f.type === 'fermentor' && f.cool && f.cool === it.name));
+const coolsDir = it => !!it && (/^fv:cool/.test(it.integratedAs || '') || isFermChiller(it) || (isCoolPump(it) && Number(it.onOffset) > 0) || (draft || S.config)?.elements?.some(f => f.type === 'fermentor' && f.cool && f.cool === it.name));
 const GREEN_RING = 'Images/Skynet/On_Off/Overlay_Glow_Ring.svg';
 const heatsDir = it => !!it && (isHeatElem(it) || /^fv:heat/.test(it.integratedAs || '') || (isCoolPump(it) && Number(it.onOffset) < 0) || !!(draft || S.config)?.elements?.some(f => f.type === 'fermentor' && f.heat && f.heat === it.name));
 const overlayFits = (p, it) => coolsDir(it) ? p !== 'tint:red' && p !== 'tint:orange' : heatsDir(it) ? p !== 'tint:blue' && p !== GREEN_RING : p !== 'tint:blue';
@@ -14766,6 +14803,22 @@ function pumpMethodFields(it, x = {}) {
     ...(m === 'hysteresis' ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.heatProbe, ...x }],
       ...HEAT_SETTINGS.hysteresis.map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (+ cools, - warms)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key], ...x } : x]), PREDICTIVE_FIELD(x)] : []),
     ['methodSpot_hysteresis', 'Hysteresis allowed too (a one-click spot on the Tab)', 'bool', null, false, false, { tip: T.methodSpot, ...x }],
+    ['methodShort', 'Short method names on its buttons', 'bool', null, false, false, { tip: T.methodShort, ...x }]];
+}
+// The Ferment Chiller Device's Method (Rule 6.48): Direct (just On or Off), Hysteresis by its glycol Probe (it only cools: a plus Offset,
+// On above the Setpoint) or Duty Cycle. Duty Cycle is marked not recommended (it switches a compressor in short windows, Rule 6.19)
+function glycolMethodFields(it, x = {}) {
+  const m = FERM_CHILL_METHOD_KEYS.includes(startMethod(it)) ? startMethod(it) : 'onoff', T = DEVICE_TIPS;
+  const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
+  if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
+  const set = k => HEAT_SETTINGS[k].map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (+ cools: On above the Setpoint)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key], ...x } : x]);
+  return [['_glyHead', 'Ferment Chiller: its Method', 'head', null, false, false, x],
+    ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => FERM_CHILL_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, methodLabel(`${w} (${d})`, k, 'cool')]), true, false,
+      { tip: 'One chiller, one Device. Direct just turns it On or Off (100 % or 0 %: a chiller with its own thermostat on a switched plug). Hysteresis cools by its Probe: On above the Setpoint by the Offset, Off at it. Duty Cycle runs it for a % of each cycle. A Process changes it with .method.', ...x }],
+    ['input', 'Temperature Probe (the glycol)', 'sel', temps, m === 'hysteresis', false, { tip: T.heatProbe, ...x }],
+    ...(m === 'hysteresis' ? [...set('hysteresis'), PREDICTIVE_FIELD(x)] : m === 'dutyCycle' ? set('dutyCycle') : []),
+    ['methodSpot_hysteresis', 'Hysteresis allowed too (a one-click spot on the Tab)', 'bool', null, false, false, { tip: T.methodSpot, ...x }],
+    ['methodSpot_dutyCycle', 'Duty Cycle allowed too (a one-click spot on the Tab)', 'bool', null, false, false, { tip: T.methodSpot, ...x }],
     ['methodShort', 'Short method names on its buttons', 'bool', null, false, false, { tip: T.methodShort, ...x }]];
 }
 function elemDeviceFields(it, item) {
@@ -15476,7 +15529,7 @@ function genDeviceFields(it, item, f) {
       ...(onPic ? [['imageOn', 'Path (on)', 'gpick', null, false, false, { tip: 'A second picture while it is on (optional: the Overlay is the preferred way).' }]] : []),
       ['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: 'Drawn on top of its picture while it is On. The ⬢ beside it holds Database and.API.', dbPop: true, ...(out ? { with: ['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }] } : {}) }]] : []),
     ...(!pics && out && !part ? [['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }]] : []),
-    ...own, ...(isHeatElem(it) ? [...heatFields(it), ...flameFields(it)] : isCoolPump(it) ? pumpMethodFields(it) : isGasBurner(it) || it.gasValve ? flameFields(it) : []), ...dbLine,
+    ...own, ...(isHeatElem(it) ? [...heatFields(it), ...flameFields(it)] : isCoolPump(it) ? pumpMethodFields(it) : isFermChiller(it) ? glycolMethodFields(it) : isGasBurner(it) || it.gasValve ? flameFields(it) : []), ...dbLine,
     ...(part ? [] : [['_txt', 'Text attributes', 'attrhead', null, false, false, { attr: GEN_TEXT_POP }],
       ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
       ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size }]]),
@@ -17810,7 +17863,8 @@ async function editItem(kind, id) {
     if (it.type === 'soundPlayer') return soundPlayerFields();      // the other Widgets: the Pump's drill-down look (Rule 18.30)
     if (isVideo(it)) return videoWidgetFields();      // the Video Widget (Rule 7.28)
     if (SEMI_KINDS[it.type] && !it.cloneId) return semiWidgetFields(it.type, it);
-    if (isManualPump(it)) return manualPumpFields(it);       // the Manual Pump Widget (Rule 1.28)
+    if (isManualPump(it)) return manualPumpFields(it);
+    if (isManualGlycol(it)) return manualGlycolFields(it);       // the Manual Glycol Chiller Widget (Rule 6.48)       // the Manual Pump Widget (Rule 1.28)
     if (it.type === 'label') return labelWidgetFields();         // Picture Widget: the Pump's drill-down for a Widget (Rule 18.27)
     if (isGenDrill(it)) return genDeviceFields(it, item, oldF());      // every other Device: the Pump's drill-down (Fritz, 2026-11-07, Rule 18.31)
     const f = [...F.common.slice(0, 3), ...fieldsFor(it), ...(isPropValve(it) ? F.propValve.filter(x => x[0] !== 'imageOn' || it.imageOn) : []), ...(isInline(it) && !isProbeTee(it) ? F.inlineSides : []), ...F.common.slice(3)];

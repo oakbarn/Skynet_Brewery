@@ -2,7 +2,7 @@
 // Copyright (c) OakBarn Brewery 2026
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, TILT_COLOR_NAMES } from '../hydrometer.js';
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from '../devicekinds.js';
-import { HEAT_METHODS, methodAdvice } from '../heatmethod.js';
+import { HEAT_METHODS, methodAdvice, startMethod as startMethodOf } from '../heatmethod.js';
 import { POT_FLOAT_NC } from '../vesselpot.js';
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): how the valves and pumps join the vessels. Used by the Importer's page
 // (public/importer/importer.js) and its server (importer.js), so both work the same way (one source). No AI is used here: the
@@ -126,6 +126,16 @@ const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?
 export const BURNER_AS = [['', 'Choose'], ['valve', 'Gas Valve (the Burner)'], ['element', 'Heating Element (Gas burner)']];
 export const BURNER_AS_TIP = 'What it becomes in Skynet.\nGas Valve: the Gas Valve is the Burner, with its Igniter built in. It is opened and closed; a Process turns it On and Off.\n'
   + 'Heating Element (Gas burner): keeps the way BruControl ran it (for example Hysteresis on its probe).';
+// Glycol Chillers (OakBarn Brewery, 2026-12-20: "if you run into something like this in the scripts, give the user a choice on how
+// controlled"; Rule 6.48): an output named for a glycol chiller (Abenaki's "Chiller", a Script turns it on for the whole fermentation)
+// comes in as the Ferment Chiller Device run by the method picked here, or as the Manual Glycol Chiller Widget (no Port: its own
+// thermostat, switched by hand), or stays a plain output. Every choice is the Skynet Panel's own words.
+export const CHILLER_AS = [['', 'Choose'], ['onoff', 'Ferment Chiller: Direct (just On or Off)'], ['hysteresis', 'Ferment Chiller: Hysteresis (by its glycol probe)'],
+  ['dutyCycle', 'Ferment Chiller: Duty Cycle (not recommended)'], ['manual', 'Manual Glycol Chiller (Widget, no Port)'], ['plain', 'Plain output (Relay module / SSR / contactor)']];
+export const CHILLER_AS_KEYS = CHILLER_AS.map(([k]) => k).filter(Boolean);
+export const CHILLER_AS_TIP = 'What it becomes in Skynet.\nFerment Chiller: one Device on its Port with the glycol chiller picture, run by the method picked (Direct just turns it On or Off, '
+  + 'the way a Script that turns it on for the whole fermentation ran it). Any other method can be picked later in Skynet with one click.\n'
+  + 'Manual Glycol Chiller: its own thermostat holds the glycol and you switch it by hand; it is a Widget, so its Port is left free.\nPlain output: a plain Relay module / SSR / contactor output, as it was.';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
@@ -175,10 +185,12 @@ export const PART_PAGES = [
   // cooling output no longer lands on Other items. Run like a Heating Element (Rule 6.19), the page says the Direction
   { kind: 'fermheat', title: 'Ferment Heating', one: 'Fermentor heater', methods: true, fields: [] },
   { kind: 'fermcool', title: 'Ferment Cooling', one: 'Fermentor cooler', methods: true, fields: [] },
+  { kind: 'gchiller', title: 'Glycol Chillers', one: 'Glycol chiller', fields: [
+    { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP }] },
   // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'other'];
 PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
@@ -188,6 +200,7 @@ const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = 
 export function itemKind(e, ferm = '') {
   if (!e) return 'other';
   const t = textOf(e);
+  if (e.subtype === 'fermChiller' || e.chillerBru) return 'gchiller';      // a glycol chiller (Rule 6.48), whatever it comes in as
   if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
   // a fermentor's heater or cooler (2026-12-20): one a Fermentor Control runs (ferm = 'heat' | 'cool'), or an output named for a
   // fermentor (Ferm1Cool, FV2 Heat) that heats or cools, by fixed words in its name
@@ -221,6 +234,7 @@ export function itemKind(e, ferm = '') {
 // the first guesses for an item's details (each one can be changed)
 export function guessPartDetails(e, kind) {
   const t = textOf(e);
+  if (kind === 'gchiller') return { as: e.chillerBru || (e.subtype === 'fermChiller' ? startMethodOf(e) : 'plain') };
   if (kind === 'pump') return {};      // nothing on the Pumps page reaches Skynet, so nothing is asked (OakBarn Brewery, 2026-12-16)
   if (kind === 'fermheat' || kind === 'fermcool') { const g = guessPartDetails(e, 'heater'); return { methods: g.methods, primary: g.primary }; }
   if (kind === 'heater') {
