@@ -13,6 +13,7 @@ export const MG_CODES = [
   ['EV', 'Motorized Valve', 'inline'], ['MV', 'Manual Valve', 'inline'], ['CV', 'Check Valve', 'inline'], ['FM', 'Flow Meter', 'inline'],
   ['P', 'Pump', 'hosed'], ['CH', 'Counterflow Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
   ['HLT', 'Hot Liquor Tank', 'vessel'], ['MT', 'Mash Tun', 'vessel'], ['BK', 'Boil Kettle', 'vessel'], ['FV', 'Fermentor', 'vessel'],
+  ['WG', 'Wort Grant', 'vessel'],      // a Vessel too (OakBarn Brewery, 2026-12-20: "Vessel 2 subclasses. Plain Vessel and Wort Grant"; Rule 1.12a)
   ['J', 'Joint (a Tee, Elbow or Cross)', 'joint'], ['T', 'Tee', 'joint'], ['E', 'Elbow', 'joint']];
 export const mgKind = code => MG_CODES.find(([c]) => c === code)?.[2] || 'joint';
 export const mgWord = code => MG_CODES.find(([c]) => c === code)?.[1] || code;

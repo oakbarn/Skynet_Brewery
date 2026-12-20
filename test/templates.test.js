@@ -18,7 +18,7 @@ assert.match(nameProblem('My Kettle'), /spaces/);
 assert.match(nameProblem('Kettle#1'), /only have/);
 assert.equal(nameProblem('My_Kettle-2'), '');
 assert.equal(copyName('HLT', ['Copy1_HLT']), 'Copy2_HLT');
-assert.equal(bundleName('HLT', 'T01', ['bndl1_HLT_T01']), 'bndl2_HLT_T01');
+assert.equal(bundleName('HLT', 'T01', ['grp1_HLT_T01']), 'grp2_HLT_T01');
 
 // while Skynet is building, new Templates are Skynet ones, kept in config/templates/skynet, and can be changed
 const b = new Templates(shipped, path.join(dir, 'own'), { locked: false });

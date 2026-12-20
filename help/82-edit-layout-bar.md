@@ -4,7 +4,7 @@ The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) 
 
 | Row | What is on it |
 |---|---|
-| **1** | Devices on the left (with **Vessel** just before ⧉ Clone Device), Widgets on the right |
+| **1** | Devices on the left (with **Vessels and Templates ➕** just before ⧉ Clone Device), Widgets on the right |
 | **2** | The pictures: click one to put it on the Build Tab (see below) |
 | **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
 | **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes and the orange **?**, 👁 Preview, ✅ Finish Build ... |
@@ -58,13 +58,13 @@ Nothing else shows until the Label, Interface, Port and Tab are filled in (the L
 
 A **Widget** lives only in the app, with no board pin.
 
-- **Select Widget Type** and **Add Widget** work like the Device pair: Pictures and text, On-screen controls (switch, timer, alarm, Audio Widget), Vessels, Equipment, Fittings and IPs, gGlobal variables.
+- **Select Widget Type** and **Add Widget** work like the Device pair: Pictures and text, On-screen controls (switch, timer, alarm, Audio Widget), Equipment, Fittings and IPs, gGlobal variables.
 - **Picture ➕** and **Text ➕**: one click each.
 - **Manual Valve ➕**: a valve turned by hand. Tap it on the Tab to show open or closed.
 - **Override ➕** adds the [Override button](96-override-button) (one per Tab).
 - **Boolean ➕**: a list of the ON / OFF types first, like the Probe list: **Switch**, **Push Button**, **Pulse Button** and **LED** (Semi_Widgets_Devices, see [Semi_Widgets_Devices](112-semi-widgets-devices)). Pick one and it is made.
 - **Value ➕**, **Time ➕** and **DateTime ➕**: one click each makes a [Value, Time or DateTime Widget](134-value-time-and-datetime-widgets).
-- **Vessel** (row 1, just before ⧉ Clone Device): **Skynet Vessel Templates (build on them)**, an Integrated vessel (ready-made, see [Add a Vessel](66-add-a-vessel)) or a manual vessel (BrewZilla, DigiBoil).
+- **Vessels and Templates ➕** (row 1, just before ⧉ Clone Device): **Vessels**: 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)**, an Integrated vessel (ready-made, see [Add a Vessel](66-add-a-vessel)), a manual vessel (BrewZilla, DigiBoil) or a **Wort Grant** (a Vessel with its Wort In and Wort Out built in). **Skynet Template**: the Skynet Equipment Templates. **User Template**: ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) and your own Equipment Templates. Each one is a Bundle or a Chimera by its parts (its Group Type, in its Properties).
 - **Add equipment ➕** (row 2, after Elbows, Tees …): chillers, coils, trub filter, RIMS tube and pipe fittings.
 
 Row 1 is tight so it all fits on the top line in a window about 1900 pixels wide (a full HD screen). In a narrower window the last buttons drop to a second line; they still work the same.
@@ -94,4 +94,4 @@ One click on a picture puts that item on the 🔨 Build Tab, the same as picking
 
 ## ⧉ Clone Device
 
-**⧉ Clone Device** (row 1, after the shortcuts and Vessel) lists the Devices already on another Tab, grouped by kind. Pick one and its Clone appears on this Tab. See [Cloned Devices](71-cloned-devices).
+**⧉ Clone Device** (row 1, after the shortcuts and Vessels and Templates ➕) lists the Devices already on another Tab, grouped by kind. Pick one and its Clone appears on this Tab. See [Cloned Devices](71-cloned-devices).

@@ -7,7 +7,7 @@ shows a Tee, so you can see them on the grid. Four Pipes on one point make a Cro
 
 ## Opening it
 
-- **Edit layout > Add equipment ➕ > ▦ Manifold from a grid (circles and lines) ...**
+- **Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid (circles and lines) ...**
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all builds it)
 
 The grid is kept: it opens again the way you left it, from either place.

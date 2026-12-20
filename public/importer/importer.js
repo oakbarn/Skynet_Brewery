@@ -231,7 +231,8 @@ for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
 // the rest of the BruControl -> Skynet words, with no repeats of the table on the page ("Take out and do not duplicate entries (Like
 // Timer)"); Skynet items BruControl does not have say NEW in the BruControl column ("put New In Skynet. None in BruControl where
 // appropriate"). The Widgets are OakBarn Brewery's Widget list of 2026-12-20 (spelling corrected). A BruControl Graph is always written
-// "Graph (Chart)". The Value, Text, Time and DateTime Widgets are left out: the table's Inspector row has them.
+// "Graph (Chart)". The Value, Text, Time and DateTime Widgets are left out: the table's Inspector row has them. All BruControl -> Skynet
+// rows come first, then the New in Skynet ones.
 const NEW = 'New in Skynet. None in BruControl';
 const ALL_WORDS = [
   ['Port (a pin number)', 'Port (Pin)'],
@@ -246,14 +247,21 @@ const ALL_WORDS = [
   ['Environment pane', 'Default settings'],
   ['Theme', 'Look'],
   ['Z Order', 'Layer Order'],
+  // the Graph Widget is listed too, though the table has it (OakBarn Brewery, 2026-12-20: "Add the Graph Widget to the list and list at the top
+  // with all the other BruControl to Skynet ones")
+  ['Graph (Chart)', 'Widget: Graph (GPH)'],
   ['Toggle Switch', 'Widget: Boolean > Switch (SW)'],
+  ['Button', 'Widget: Boolean > Lighted Button (LTB)'],
+  // BruControl had no one-tap Script start: a Switch or Button was read by a looping Script that then started another Script (OakBarn
+  // Brewery, 2026-12-20, spelling fixed: "you could put a switch or a button and then run a script from it based upon a different looping script")
+  // why the Process Switch was made (OakBarn Brewery, 2026-12-20, spelling fixed: "it was because it took the looping script that I wanted the
+  // Process Widget so you did not have to write 2 scripts to get one going")
+  ['A Switch or Button read by a looping Script that starts another Script', 'Widget: Process > Process Switch (PSW). One Widget instead of a Switch plus a second looping Script'],
   [NEW, 'Widget: Boolean > Slider (SLD)'],
   [NEW, 'Widget: Boolean > Checkbox (CHK)'],
-  ['Button', 'Widget: Boolean > Lighted Button (LTB)'],
   [NEW, 'Widget: Boolean > Push Button (PB)'],
   [NEW, 'Widget: Boolean > Pulse Button (PL)'],
   [NEW, 'Widget: Boolean > LED (LED), Linked'],
-  ['Script element (Start / Stop)', 'Widget: Process > Process Switch (PSW)'],
   [NEW, 'Widget: Code Value (CV)'],
   [NEW, 'Widget: Label (LBL)'],
   [NEW, 'Widget: Picture (PIX)'],
