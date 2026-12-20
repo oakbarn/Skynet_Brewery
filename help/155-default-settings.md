@@ -229,7 +229,7 @@ New Tabs (Tab Profile), Labels and Text Boxes. (The New Schema from a Skynet Tem
 
 ## Tap Water
 
-Your own tap water: the numbers that matter for brewing. Every Recipe starts with Tap Water on its Waters tab, on every Level, unless you pick another water. Fill them in, then press **Save** (the Default tab's one Save, at the top).
+Your own tap water: the numbers that matter for brewing. Every Recipe starts with Tap Water on its Waters tab, on every Level, unless you pick another water. Fill them in, then press **Save** (the Default tab's one Save, at the top). To update them after a new water report or test, ☰ Menu > **Tap Water** opens the same boxes on their own, with their own **Save**.
 
 **Where to find the numbers:**
 

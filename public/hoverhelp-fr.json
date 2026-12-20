@@ -2462,8 +2462,10 @@
  "The gGlobal's name. It starts with its Kind (gV_ gS_ gT_ gD_ gB_), which tells Skynet it is a gGlobal.": "Le nom de la gGlobal. Il commence par son Type (gV_ gS_ gT_ gD_ gB_), qui dit à Skynet que c'est une gGlobal.",
  "Hidden under another item. Click to open its Properties and give it a lower Layer Order (1 = on top), or move it.": "Caché sous un autre élément. Cliquez pour ouvrir ses Properties et lui donner un Layer Order plus petit (1 = au-dessus), ou déplacez-le.",
  "The water you brew with: your Tap Water, distilled or RO water, or another water report of your own": "L'eau avec laquelle vous brassez : votre Tap Water, de l'eau distillée ou osmosée, ou un autre rapport d'eau à vous",
- "The water this beer should be brewed with. A Template for the style, one of your own, or type the numbers here. None is fine: water is not a must": "L'eau avec laquelle cette bière devrait être brassée. Un modèle pour le style, un des vôtres, ou tapez les chiffres ici. None convient : l'eau n'est pas obligatoire",
  "Make these numbers the Recipe's own, to change them here": "Faire de ces chiffres ceux de la recette, pour les changer ici",
  "Keep these numbers as a Water Profile, to pick in other Recipes": "Garder ces chiffres comme un Water Profile, à choisir dans d'autres recettes",
- "Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)": "La cible moins votre eau. Un nombre + en demande plus (les sels de brassage l'ajoutent). Un nombre - en demande moins (coupez avec plus d'eau distillée ou osmosée)"
+ "Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)": "La cible moins votre eau. Un nombre + en demande plus (les sels de brassage l'ajoutent). Un nombre - en demande moins (coupez avec plus d'eau distillée ou osmosée)",
+ "The water this beer should be brewed with. Tap Water is the start. A Template for the style, one of your own, or type the numbers here": "L'eau avec laquelle cette bière devrait être brassée. Tap Water est le départ. Un modèle pour le style, un des vôtres, ou tapez les chiffres ici",
+ "Tap Water": "Tap Water (eau du robinet)",
+ "Update your tap water numbers from the Water Department's report or a Test Kit": "Mettre à jour les chiffres de votre eau du robinet, d'après le rapport du service des eaux ou un kit de test"
 }

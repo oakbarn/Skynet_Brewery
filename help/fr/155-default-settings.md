@@ -230,7 +230,7 @@ Nouveaux Tabs (Tab Profile), Labels et Text Boxes. (Les réponses de New Schema 
 
 ## Tap Water
 
-Votre propre eau du robinet : les chiffres qui comptent pour brasser. Chaque recette commence avec Tap Water sur son Tab Waters, à chaque Level, sauf si vous choisissez une autre eau. Remplissez-les, puis appuyez sur **Save** (le seul Save de l'onglet Default, en haut).
+Votre propre eau du robinet : les chiffres qui comptent pour brasser. Chaque recette commence avec Tap Water sur son Tab Waters, à chaque Level, sauf si vous choisissez une autre eau. Remplissez-les, puis appuyez sur **Save** (le seul Save de l'onglet Default, en haut). Pour les mettre à jour après un nouveau rapport d'eau ou un test, ☰ Menu > **Tap Water** ouvre les mêmes cases seules, avec leur propre **Save**.
 
 **Où trouver les chiffres :**
 

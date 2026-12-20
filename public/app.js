@@ -23135,6 +23135,9 @@ const MENU = [
   { key: 'brewprocess', title: 'Brew Process', tip: 'The Standard Skynet Brew Process: a Process Template for each major step (PreBrew to Clean), the Devices that do each job, Build and Start the Brew Day', render: renderBrewProcessTab },
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
   { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
+  // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
+  // Tap Water section as on Default settings
+  { key: 'tapwater', title: 'Tap Water', tip: 'Update your tap water numbers from the Water Department\'s report or a Test Kit', render: renderTapWaterTab },
   { key: 'water', title: 'Water Profile', tip: 'Your water: its minerals, and how much distilled or RO water it is cut with', render: renderBrewProfileTab('water') },
   { key: 'fermentation', title: 'Fermentation', coming: 'Coming in a later stage (gravity, ABV, CO2, dates)' },
   { key: 'buildtemplate', title: 'Build Template', tip: 'Make and change Device Templates: every attribute, and a "user can set" box on each (Admins)', render: renderBuildTemplateTab, admin: true },
@@ -24385,6 +24388,14 @@ function renderPanelSettings() {
 // Alkalinity (as CaCO3, what a Test Kit gives) and Bicarbonate are one number: Bicarbonate = Alkalinity x 1.22. Hardness is
 // worked out from Calcium and Magnesium (known values are filled in and greyed).
 const ALK_HCO3 = 1.22, hardnessOf = w => Math.round((2.497 * (+w.ca || 0) + 4.118 * (+w.mg || 0)) * 10) / 10;
+function renderTapWaterTab(box) {
+  const admin = can('admin'), tap = tapWaterSection(admin);
+  const state = h('span', { class: 'muted' }, profDirty.tapwater ? 'Not saved yet' : 'Saved');
+  const save = guard(async () => { await tap.save(); profDirty.tapwater = false; renderMenuPane(); savedPop('Tap Water saved'); });
+  const btns = admin ? dlgBtns(h('button', { class: 'primary', onclick: save }, 'Save'), undoBtn(() => profDirty.tapwater, () => { profDirty.tapwater = false; renderMenuPane(); })) : dlgBtns();
+  box.append(h('div', { class: 'defTab' }, h('div', { class: 'defFreeze' }, btns, h('h3', {}, 'Tap Water'), admin ? state : ''), ...tap.nodes.slice(1)));
+  if (admin) { const tab = box.lastChild, mark = e => { if (e.target.closest('.defFreeze')) return; profDirty.tapwater = true; state.textContent = 'Not saved yet'; }; tab.addEventListener('input', mark); tab.addEventListener('change', mark); }
+}
 function tapWaterSection(admin) {
   const tw = S.waterProfiles.find(x => x.tap);
   if (!tw) return { nodes: [h('h3', {}, 'Tap Water'), h('p', { class: 'muted' }, 'No Tap Water profile yet: it is made when the Brain starts.')], save: async () => { } };
@@ -27969,7 +27980,8 @@ function rcMash(pane, rc, u, changed) {
 }
 // ---- The Waters tab (Rule 17.10, 17.28): Your water (the Water Profile picked, Tap Water when none) and its minerals after the distilled
 // or RO cut (skn_rcp_Water_...), then the Target water (OakBarn Brewery, 2026-12-19: "a way to choose a Template or just do it here (and
-// a possible way to save as a Template for future use)"; "Water not mandatory"): none, a Water Profile (a Skynet Template or your own),
+// a possible way to save as a Template for future use)"; "Water not mandatory"): Tap Water (the start, 2026-12-20: "Tap Water becomes 11 and
+// the default"), a Water Profile (a Skynet Template or your own),
 // or the Recipe's own numbers typed here; Save as Template keeps them as a Water Profile. Below: the waters the recipe file listed.
 function rcWaters(pane, rc, u, changed) {
   const op = can('operator');
@@ -27985,12 +27997,12 @@ function rcWaters(pane, rc, u, changed) {
     pane.append(h('div', { class: 'rcRow' }, ...ions.map(([k, , key], i) => rcBox('c', WATER_IONS[i][1], ro(b[key]), { unit: 'ppm', field: k, tip: wp.distilledPct ? `${wp[key]} ppm in the water report, cut with ${wp.distilledPct}% distilled` : '' }))),
       h('div', { class: 'rcRow' }, rcBox('c', '% Distilled / RO', ro(+wp.distilledPct || 0), { unit: '%', field: rest[0][0] }), rcBox('c', 'SO4 : Cl', ro(b.so4cl ?? ''), { field: rest[1][0], tip: 'Above 2: crisp and hoppy. Below 1: round and malty' }),
         rcBox('c', 'pH', ro(wp.ph ?? ''), { field: rest[2][0] })),
-      h('p', { class: 'muted' }, `${wp.skynet ? 'A Skynet water is read only: ☰ Menu > Water Profile > Add new ... copies it to make your own.' : wp.tap ? 'Fill in your Tap Water numbers on ☰ Menu > Default settings > Tap Water.' : 'Change it on ☰ Menu > Water Profile.'} The minerals show after the distilled or RO cut.`));
+      h('p', { class: 'muted' }, `${wp.skynet ? 'A Skynet water is read only: ☰ Menu > Water Profile > Add new ... copies it to make your own.' : wp.tap ? 'Fill in your Tap Water numbers on ☰ Menu > Tap Water.' : 'Change it on ☰ Menu > Water Profile.'} The minerals show after the distilled or RO cut.`));
   }
-  // the Target water: none, a Water Profile, or the Recipe's own numbers
-  const tp = rc.waterTarget && rc.waterTarget !== WATER_OWN ? S.waterProfiles.find(x => x.id === rc.waterTarget) : null;
-  const tSel = rc.waterTarget === WATER_OWN ? WATER_OWN : tp ? tp.id : '';
-  const tPick = rcInput({ waterTarget: tSel }, 'waterTarget', { kind: 'sel', list: [['', 'None'], ...S.waterProfiles.filter(x => !x.tap).map(x => [x.id, x.name]), [WATER_OWN, 'This Recipe\'s own (type it below)'], ...(op ? [PROF_ADD] : [])], onChange: () => {} });
+  // the Target water: Tap Water (''), a Water Profile, or the Recipe's own numbers
+  const tp = rc.waterTarget === WATER_OWN ? null : S.waterProfiles.find(x => x.id === rc.waterTarget && !x.tap) ?? S.waterProfiles.find(x => x.tap) ?? null;
+  const tSel = rc.waterTarget === WATER_OWN ? WATER_OWN : tp && !tp.tap ? tp.id : '';
+  const tPick = rcInput({ waterTarget: tSel }, 'waterTarget', { kind: 'sel', list: [['', 'Tap Water'], ...S.waterProfiles.filter(x => !x.tap).map(x => [x.id, x.name]), [WATER_OWN, 'This Recipe\'s own (type it below)'], ...(op ? [PROF_ADD] : [])], onChange: () => {} });
   tPick.addEventListener('change', () => {
     if (tPick.value === '__add__') { tPick.value = tSel; return newBrewProfile('water', true); }
     rc.waterTarget = tPick.value;
@@ -28013,10 +28025,10 @@ function rcWaters(pane, rc, u, changed) {
   });
   const own = rc.waterTarget === WATER_OWN, tw = targetWater(rc, S.waterProfiles);
   pane.append(h('h3', {}, 'Target water'),
-    h('div', { class: 'rcRow' }, rcBox('g', 'Target water', tPick, { wide: true, field: 'skn_rcp_Water_Target', tip: 'The water this beer should be brewed with. A Template for the style, one of your own, or type the numbers here. None is fine: water is not a must' }),
-      tp && op ? h('button', { onclick: copy, title: 'Make these numbers the Recipe\'s own, to change them here' }, '⧉ Copy into this Recipe') : '',
+    h('div', { class: 'rcRow' }, rcBox('g', 'Target water', tPick, { wide: true, field: 'skn_rcp_Water_Target', tip: 'The water this beer should be brewed with. Tap Water is the start. A Template for the style, one of your own, or type the numbers here' }),
+      tp && !tp.tap && op ? h('button', { onclick: copy, title: 'Make these numbers the Recipe\'s own, to change them here' }, '⧉ Copy into this Recipe') : '',
       own && op ? h('button', { onclick: saveTpl, title: 'Keep these numbers as a Water Profile, to pick in other Recipes' }, '💾 Save as Template') : '',
-      tp?.notes ? h('span', { class: 'muted' }, tp.notes) : ''));
+      tp?.notes && !tp.tap ? h('span', { class: 'muted' }, tp.notes) : ''));
   if (tw) {
     const tIons = WATER_TARGET_FIELDS.slice(0, WATER_IONS.length);
     pane.append(h('div', { class: 'rcRow' }, ...tIons.map(([k, , key], i) => rcBox(own && op ? 'g' : 'c', WATER_IONS[i][1], own && op ? rcInput(rc.targetWater, key, { d: 1, onChange: () => { changed(); renderMenuPane(); } }) : ro(tw[key]), { unit: 'ppm', field: k }))),
@@ -28026,8 +28038,8 @@ function rcWaters(pane, rc, u, changed) {
       const d = Math.round(((tw[k] || 0) - (b[k] || 0)) * 10) / 10;
       return rcBox('c', l.replace(/ \(.*/, '') + ' to go', ro(d > 0 ? '+' + d : d), { unit: 'ppm', tip: 'Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)' });
     })));
-    pane.append(h('p', { class: 'muted' }, own ? 'This Recipe\'s own Target: type the numbers, then Save as Template to use them in other Recipes.' : tp?.skynet ? 'A Skynet Template is read only: Copy into this Recipe to change it here.' : 'Change it on ☰ Menu > Water Profile, or Copy into this Recipe to change it here.'));
-  } else pane.append(h('p', { class: 'muted' }, 'No Target water. Pick a Template for the style, or "This Recipe\'s own" to type the numbers.'));
+    pane.append(h('p', { class: 'muted' }, own ? 'This Recipe\'s own Target: type the numbers, then Save as Template to use them in other Recipes.' : tp?.tap ? 'Tap Water: the water as it comes. Pick a Template or This Recipe\'s own to brew with another water.' : tp?.skynet ? 'A Skynet Template is read only: Copy into this Recipe to change it here.' : 'Change it on ☰ Menu > Water Profile, or Copy into this Recipe to change it here.'));
+  }
   const W = rc.ingredients.waters || [];
   pane.append(h('h3', {}, 'Waters in the recipe file'), W.length ? '' : h('p', { class: 'muted' }, 'None.'),
     ...W.map((w, i) => h('div', { class: 'rcRow hopLine' }, rcBox('g', `Water ${i + 1}`, ro(w.name), { wide: true }), rcBox('b', 'Amount', ro(rcRound(lTo(w.liters, u.volumeUnit))), { unit: u.volumeUnit }),

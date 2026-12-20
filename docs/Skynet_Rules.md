@@ -7702,7 +7702,8 @@ picked. Its numbers are filled in on **☰ Menu > Default settings > Tap Water**
 Test Kit), Date (yyyy-mm-dd), Calcium, Magnesium, Sodium, Sulfate, Chloride, Bicarbonate (ppm), Alkalinity (as CaCO3, the same number
 as Bicarbonate: typing one fills the other, Bicarbonate = Alkalinity x 1.22), Hardness (worked out from Calcium and Magnesium, greyed),
 pH, and Chlorine (None, Chlorine, Ammonia + chlorine (Chloramine), Unknown). Each box has Hover Help on what it does for the beer.
-Help 155 says where to find the numbers: the Water Department's report, or a Water Test Kit (or a lab for well water). (Help 155, 99)
+Help 155 says where to find the numbers: the Water Department's report, or a Water Test Kit (or a lab for well water). *2026-12-20 (OakBarn Brewery: "put in Hamburger menu to update analysis of tap water"):* **☰ Menu > Tap Water** opens the same
+boxes on their own line, with their own Save. (Help 155, 99)
 
 17.13 **Mash, Boil and Water Profiles: Add new ... and Skynet Boil Profiles** (OakBarn Brewery, 2026-11-13: "Like all the choices but
 explain good in the help what it means and have a User Add"; "Same with Water Profiles"; "and there are no Skynet Boil Profiles"):
@@ -7998,14 +7999,14 @@ Template (can be many and a way to choose a Template or just do it here (and a p
 "Water not mandatory"). The Waters tab has two waters, the way brewing programs do it:
 1. **Your water** (`waterProfile`, the box that was called Water Profile): the water you brew with, Tap Water when none is picked
    (Rule 17.12). Read only here, as before.
-2. **Target water** (`waterTarget`): the water the beer should be brewed with. **None** (the start; water is never a must), any Water
-   Profile but Tap Water (the 10 Skynet Templates or the user's own), or **This Recipe's own** (`own`: the numbers typed on the Waters
+2. **Target water** (`waterTarget`): the water the beer should be brewed with. **Tap Water** (the start; water is never a must; OakBarn Brewery, 2026-12-20: "Tap Water becomes 11 and the default"), the
+   10 Skynet Templates or the user's own Water Profiles, or **This Recipe's own** (`own`: the numbers typed on the Waters
    tab, kept on the Recipe as `targetWater`, ppm). A picked profile shows read only; **⧉ Copy into this Recipe** makes its numbers the
    Recipe's own (like the MASH tab, Rule 17.10). **💾 Save as Template** (on the Recipe's own) asks a Name and saves the numbers as a new
    Water Profile (pH 7, no distilled cut), then the Recipe's Target becomes that profile.
 3. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
    distilled or RO). Salt grams are not worked out (yet).
-Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (0 with no Target).
+Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
@@ -9463,7 +9464,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99.
+- 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99. 2026-12-20: Target starts on Tap Water ("Tap Water becomes 11 and the default"); Rule 17.12: ☰ Menu > Tap Water line (Help 155).
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).

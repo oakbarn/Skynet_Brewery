@@ -536,15 +536,15 @@ export const WATER_FIELDS = [...WATER_IONS.map(([k, t]) => [`skn_rcp_Water_${k =
 // The Target water (OakBarn Brewery, 2026-12-19: "need to create a Water Profile Template (can be many and a way to choose a Template or
 // just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"). The water the beer should be
 // brewed with: a Water Profile (a Skynet Template or your own), or the Recipe's own numbers typed on the Waters tab, or none. Your
-// water (waterProfile) stays the water you have. r.waterTarget: '' none, 'own' the Recipe's own (r.targetWater), else a profile id.
+// water (waterProfile) stays the water you have. r.waterTarget: '' Tap Water (the start: OakBarn Brewery, 2026-12-20, "Tap Water becomes
+// 11 and the default"), 'own' the Recipe's own (r.targetWater), else a profile id.
 export const WATER_OWN = 'own';
-export const WATER_TARGET_FIELDS = [...WATER_IONS.map(([k, t]) => [`skn_rcp_Target_${k === 'so4' ? 'SO4' : k === 'hco3' ? 'HCO3' : k[0].toUpperCase() + k.slice(1)}`, `Waters: Target ${t}, ppm (0 when no Target)`, k]),
+export const WATER_TARGET_FIELDS = [...WATER_IONS.map(([k, t]) => [`skn_rcp_Target_${k === 'so4' ? 'SO4' : k === 'hco3' ? 'HCO3' : k[0].toUpperCase() + k.slice(1)}`, `Waters: Target ${t}, ppm`, k]),
   ['skn_rcp_Target_SO4_Cl', 'Waters: Target sulfate to chloride ratio', 'so4cl']];
-// the Target's numbers (ppm), or null when the Recipe has no Target. list: the Water Profiles
+// the Target's numbers (ppm), or null when there is none (no Tap Water profile). list: the Water Profiles
 export function targetWater(r, list = []) {
   const t = r?.waterTarget ?? '';
-  if (!t) return null;
-  const w = t === WATER_OWN ? r.targetWater : list.find(x => x.id === t);
+  const w = t === WATER_OWN ? r.targetWater : t ? list.find(x => x.id === t) : list.find(x => x.tap);
   if (!w) return null;
   const out = {}; for (const [k] of WATER_IONS) out[k] = Math.round((+w[k] || 0) * 10) / 10;
   out.so4cl = out.cl ? Math.round(out.so4 / out.cl * 100) / 100 : null;
