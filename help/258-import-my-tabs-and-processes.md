@@ -41,6 +41,14 @@ Click **✔ Make the Schema**.
   pulses, so it becomes the same amount in the meter's units (qt, gal or L); the old number is in a comment above. Any other use of the
   total gets a ⚠ line above it: check the numbers it is used with.
 - **Buttons:** their lines work as they are. A tap turns the Button ON; your Process turns it OFF.
+- **Inspectors:** Skynet has none. An Inspector showed a variable of its Script, so it becomes the Widget for that kind of variable,
+  where the Inspector was:
+  - a **value** becomes a **Value Widget**, a **string** a **Text Widget**, a **time** a **Time Widget**, a **datetime** a
+    **DateTime Widget**, and an **onoff** an **LED Widget**.
+  - one whose Script only copies a Device into it becomes a **Clone** of that Device.
+  - one that only showed its Label over a background picture becomes a **Picture Widget** with that picture.
+
+  The Process made from its Script sets the Widget each time it sets the variable.
 - **Auto Start is never turned on.** The Scripts that had it are listed: add them to Auto Start once they are checked.
 
-Page 4 lists it all, with **Load it now**. Check each Process, then test it with **Testing** on before a real brew.
+Page 4 lists it all, each Inspector too, with **Load it now**. Check each Process, then test it with **Testing** on before a real brew.
