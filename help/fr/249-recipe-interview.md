@@ -48,6 +48,8 @@ s’il n’y en a pas). Un seul grain à infuser met la Recette au Level 3.
 chacun que vous voulez, avec combien et les minutes qui restent dans l’ébullition (vide : la quantité et le temps habituels de
 Skynet). Chacun est ajouté comme Boil Adjunct, donc l’ébullition lui donne une alerte comme un houblon.
 
+**Water** (All Grain) : **Your water** (votre eau, Tap Water au départ) et la **Target water** (eau cible) de cette bière (Tap Water, un modèle Skynet ou un des vôtres). Une cible qui n'est pas Tap Water est préparée dans le HLT (le Brew Kettle prend ce qui n'y tient pas) ; avec deux HLT ou plus, elle demande aussi **Build the water in** : quel HLT.
+
 ## Comment ça marche {#how-it-works}
 
 - Chaque page a sa question, une courte explication et ses cases. Un choix de 6 ou moins est une case : un clic le choisit. Plus de 6

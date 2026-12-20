@@ -39,3 +39,27 @@ for (const f of ['help/99-recipe-tab.md', 'help/fr/99-recipe-tab.md']) {
   for (const w of ['Target water', 'Save as Template', 'Copy into this Recipe', 'skn_rcp_Target_SO4_Cl']) assert.ok(t.includes(w), `${f}: ${w}`);
 }
 console.log('watertarget ok');
+
+// where a Target water is built (OakBarn Brewery, 2026-12-20: "First choice is always the HLT ... If there are additional HLTs, then user choice")
+import { waterBuild, hltsOf } from '../public/waterbuild.js';
+import { questionById, interviewRecipe, WATER_TAP } from '../public/recipeinterview.js';
+const V = (id, vtype, capacity) => ({ id, kind: 'vessel', vtype, label: vtype, capacity });
+const three = [V('h', 'HLT', 56.8), V('m', 'Mash Tun', 56.8), V('b', 'Brew Kettle', 56.8)];
+let wb = waterBuild(three, { strikeLiters: 20, spargeLiters: 25 });
+assert.deepEqual(wb.parts.map(x => [x.id, x.liters]), [['h', 45]], 'all fits: HLT only');
+wb = waterBuild(three, { strikeLiters: 30, spargeLiters: 40 });
+assert.deepEqual(wb.parts.map(x => [x.id, x.liters]), [['h', 56.8], ['b', 13.2]], 'more than the HLT: the rest in the BK');
+assert.equal(waterBuild(three, { strikeLiters: 80, spargeLiters: 60 }).short, 26.4);
+assert.equal(waterBuild(three, { strikeLiters: 20, spargeLiters: 25, spargeType: 'none' }).need, 20);
+assert.equal(waterBuild(three, {}).need, null);
+const twoH = [...three, V('h2', 'HLT', 30)];
+assert.equal(hltsOf(twoH).length, 2);
+assert.equal(waterBuild(twoH, { strikeLiters: 20 }).pick, true);
+assert.deepEqual(waterBuild(twoH, { strikeLiters: 20, waterVessel: 'h2' }).parts.map(x => x.id), ['h2']);
+assert.equal(waterBuild([V('b', 'Brew Kettle', 40)], { strikeLiters: 20 }).none, true);
+// the Recipe Interview asks the HLT only for a Target that is not Tap Water, with two or more HLTs
+const box = questionById('A16').boxes.find(b => b.k === 'waterVessel');
+assert.equal(box.show({ waterTarget: WATER_TAP }, { waterVessels: [[1], [2]] }), false);
+assert.equal(box.show({ waterTarget: 'skynet-hoppy' }, { waterVessels: [[1]] }), false);
+assert.equal(box.show({ waterTarget: 'skynet-hoppy' }, { waterVessels: [[1], [2]] }), true);
+console.log('watertarget build ok');

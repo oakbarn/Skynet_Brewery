@@ -29,5 +29,7 @@
  "BrewDay_New": "k056e836d0585c8ae",
  "Manifold_Move_Hot_liquor_tank_to_Boil_kettle": "k7f1d18a89b63b1e6",
  "Manifold_Move_Hot_liquor_tank_to_Mash_tun": "k352a6960ef99c5ff",
- "Manifold_Move_Mash_tun_to_Boil_kettle": "kdf7e848518b52e48"
+ "Manifold_Move_Mash_tun_to_Boil_kettle": "kdf7e848518b52e48",
+ "Heat_At_Time_Boil_kettle": "kaac8de232d438c77",
+ "Heat_At_Time_Hot_liquor_tank": "kd72373c496081dbf"
 }

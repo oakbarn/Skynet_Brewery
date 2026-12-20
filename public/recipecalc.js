@@ -271,7 +271,7 @@ export function blankRecipe(d = {}) {
     // the boxes on the Recipe tab (Fritz's layout, 2026-10-31). Calculate fills grainKg, firstMashC, ibuCalc, strike and sparge.
     grainKg: null, grainTotalOnly: false, grainTotalKg: null, fermTotalOnly: false, fermTotalKg: null, firstMashC: null, ibuCalc: null, expectedSG: null, strikeLiters: null, strikeTempC: null,
     spargeType: 'batch', spargeLiters: null, spargeMinutes: null, spargeTempC: null, whirlpoolMinutes: null, pitchTempC: null,
-    mashProfile: d.mashProfile || '', boilProfile: d.boilProfile || '', waterProfile: d.waterProfile || '', waterTarget: '', targetWater: null,
+    mashProfile: d.mashProfile || '', boilProfile: d.boilProfile || '', waterProfile: d.waterProfile || '', waterTarget: '', waterVessel: '', targetWater: null,
     ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [], waters: [] },
     mash: { profileName: null, grainTempC: null, spargeTempC: null, steps: [] },
   };

@@ -8190,7 +8190,14 @@ Template (can be many and a way to choose a Template or just do it here (and a p
    tab, kept on the Recipe as `targetWater`, ppm). A picked profile shows read only; **⧉ Copy into this Recipe** makes its numbers the
    Recipe's own (like the MASH tab, Rule 17.10). **💾 Save as Template** (on the Recipe's own) asks a Name and saves the numbers as a new
    Water Profile (pH 7, no distilled cut), then the Recipe's Target becomes that profile.
-3. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
+3. **Build the water in** (`waterVessel`, a vessel's key; OakBarn Brewery, 2026-12-20: "Choose the vessel in the recipe interview if a
+   Template other than Tap Water is chosen"; "First choice is always the HLT, then Other available vessels if need exceeds the HLT
+   capacity. In a Three Vessel that would be the BK. If there are additional HLTs, then user choice. If all required water will fit in
+   the HLT, use only the HLT"): for a Target that is not Tap Water, Skynet builds the strike + sparge water in the HLT; what does not fit
+   (its .capacity) goes in the Brew Kettle, then any other vessel that is not an HLT or Mash Tun (public/waterbuild.js). Two or more
+   HLTs: the brewer picks one, on the Waters tab and on the Recipe Interview's water page (A16, which now asks Your water and Target
+   water too). The Waters tab says the plan in words ("HLT 15 gal + Brew Kettle 3.2 gal").
+4. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
    distilled or RO). Salt grams are not worked out (yet).
 Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
