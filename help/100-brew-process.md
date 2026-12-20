@@ -167,6 +167,24 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
+### Fly sparge
+
+When the Recipe's **Sparge Type** is **Fly**, the **Mash** Brew Process Template fly sparges instead of a batch sparge. Pick the jobs you have on the Brew Process screen:
+
+| Job | What it is |
+|---|---|
+| `Sparge_Pump` | the pump or valve that lets the sparge water from the Hot Liquor Tank into the mash tun |
+| `Sparge_Float` | the float in the mash tun: made when the water over the grain is high enough |
+| `Wort_Pump` | the pump that moves the wort to the boil kettle |
+| `Grant_Float` | the float in the Wort Grant: made when there is wort in the Grant |
+
+- **With a float:** the sparge water runs while the mash tun float is not made and stops when it is. With a Wort Grant float, the wort pump runs only while there is wort in the Grant, so it never runs dry.
+- **2 pump way (no float):** both pumps run; set the flow with the hand valves so the water in goes as fast as the wort out.
+
+Skynet checks every 2 seconds. Press **Override** when the boil kettle has the Recipe's boil volume; both pumps are then turned off.
+
+The 3 Vessel sample's own Brew Day still batch sparges.
+
 The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day you already have, still the way Skynet shipped it, gets these steps once when Skynet starts or the Schema is loaded. One you changed is left as it is.
 
 ## New Process commands
@@ -210,7 +228,7 @@ A Template is a Process with a few build lines that are used when the Brew Day i
 | `@if HLT_Heater` ... `@else` ... `@end` | lines used only when a Device is picked for that job (or, after `@else`, when none is) |
 | `@each_mash_step` ... `@end` | the lines once for each possible mash step; `{{n}}` is 1, 2, 3 ... |
 
-Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
 
 A line `//About: ...` near the top is the Template's description on the Brew Process screen.
 

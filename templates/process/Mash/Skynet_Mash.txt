@@ -85,8 +85,51 @@ endif
 step "First wort"
 hop_alert "1st Wort"
 ask "Put any first wort hops in the boil kettle now. Then set the valves to run the first wort from the mash tun to the kettle. Press Done when it is running."
+if skn_rcp_Sparge_Type == "fly"
+  // fly sparge, two ways (OakBarn Brewery, 2026-12-20, from the Abenaki Scripts): with a float the sparge water runs while the mash tun
+  // float is not made and stops when it is; with a Wort Grant the wort pump runs while the Grant float is made. With no float both run
+  // and the brewer balances them with the hand valves (the 2 pump way). Override ends the sparge.
+  step "Fly sparge"
+  ask "Fly sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the Hot Liquor Tank. Set the valves for the sparge water into the mash tun and the wort out to the boil kettle. Press Done when they are set."
+  show_Override "Press when the boil kettle has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort"
+  print "Fly sparge: collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort. Turn the kettle heat on once the wort covers the heating element."
+  [Fly_Sparge_Loop]
+@if Sparge_Pump
+@if Sparge_Float
+  if {{Sparge_Float}} == true
+    {{Sparge_Pump}} = false
+  else
+    {{Sparge_Pump}} = true
+  endif
+@else
+  {{Sparge_Pump}} = true
+@end
+@end
+@if Wort_Pump
+@if Grant_Float
+  if {{Grant_Float}} == true
+    {{Wort_Pump}} = true
+  else
+    {{Wort_Pump}} = false
+  endif
+@else
+  {{Wort_Pump}} = true
+@end
+@end
+  sleep 2000
+  goto "Fly_Sparge_Loop"
+  hide_Override
+@if Sparge_Pump
+  {{Sparge_Pump}} = false
+@end
+@if Wort_Pump
+  {{Wort_Pump}} = false
+@end
+  print "Fly sparge done"
+else
 step "Sparge"
 ask "Sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the Hot Liquor Tank, slowly (at least 10 minutes), and collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort in the boil kettle. Turn the kettle heat on once the wort covers the heating element. Press Done when the kettle has it all."
+endif
 @if HLT_Heater
 {{HLT_Heater}} = off
 @end
