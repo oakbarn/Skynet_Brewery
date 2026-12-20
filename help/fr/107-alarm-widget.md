@@ -1,12 +1,13 @@
 # Widget Alarm {#alarm-widget}
 
-Un **Alarm Widget** fait sonner et montre une alarme sur un Tab. Il existe en **trois sous-classes**. Vous en choisissez une quand vous le faites, en Edit
+Un **Alarm Widget** fait sonner et montre une alarme sur un Tab. Il existe en **quatre sous-classes**. Vous choisissez l'une des trois premières quand vous le faites, en Edit
 layout avec **Select Widget Type > On-screen controls** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget), et il
 **ne peut jamais être changé** pour une autre :
 
 - **Basic Skynet Alarm** : l'image de cloche Skynet. Vous choisissez ses couleurs et ce qui est posé dessus.
 - **User Alarm** : vos propres images, avec un texte.
 - **Pre-Hop Alarm** : une boîte de texte sur un filigrane Skynet (un Combination Alarm and String Box Widget).
+- **Hop Drop Alarm** : Skynet la fait pour les alertes de houblon de la Recipe (voir plus bas). Vous ne la choisissez pas.
 
 Les alarmes faites avant le 2026-11-02 continuent de marcher comme avant.
 
@@ -52,6 +53,24 @@ Process en choisit un avec `.background = 1`, `2` ou `3` (1 au départ).
 
 - **Text**, **Fore color**, **Back color** et **Play time** : comme sur une User Alarm.
 - **Set Graphic (Layer 2)** et **Active overlay (Layer 1)** : des images Skynet sur le filigrane, comme sur une Basic Skynet Alarm.
+
+## Hop Drop Alarm
+
+Skynet fait la **Hop Drop Alarm** quand le Brew Day est construit (☰ Menu > Brew Process), et l'exemple 3 Vessel 1 Pump en a une sur
+son Brew House. Les alertes de houblon la font marcher en coulisse : vous réglez les houblons et leurs temps dans la Recipe, et Skynet
+fait le reste.
+
+- Son **Kind** est toujours **Hop**, et elle montre toujours les alertes de houblon de la Recipe : les mots de chaque alerte sont son
+  texte, vert derrière pour un avertissement et rouge pour un ajout. Un ajout retient le Process jusqu'à ce que vous cliquiez l'Alarm sur Off.
+- Son **image** est d'abord l'image de houblon Skynet. Pour montrer une autre image pour une alerte, choisissez-la dans l'onglet
+  **Drops** de la Recipe, dans la colonne **Picture** à côté des cases **Browser Voice** et **Audio File**. **↺** revient à l'image Skynet.
+- Son **son** : un ajout joue le **Sound before each hop alert** des réglages Hop alerts ; un avertissement joue le son d'avertissement
+  Pre-Hop. La voix de chaque alerte se règle dans l'onglet Drops.
+- Ses Properties n'ont que sa place, son Label et son Name, Priority, Active overlay, Email et Alarm Outputs.
+
+Une Hop Alarm d'avant (une Basic, User ou Pre-Hop Alarm dont le Kind est Hop, ou qui montre les alertes de houblon) devient une Hop Drop
+Alarm une fois, quand le Schema est chargé. Elle garde son nom, sa place, sa taille et son son ; une User Alarm garde sa propre image.
+Celle qui montre aussi les alarmes de Process reste comme elle est.
 
 ## Se montre seulement quand elle est On {#shows-only-while-it-is-on}
 

@@ -2508,5 +2508,15 @@
  "Your water with these salts. Close to the Target is good; a mineral above the Target needs more distilled or RO water": "Votre eau avec ces sels. Près de la cible, c'est bien ; un minéral au-dessus de la cible demande plus d'eau distillée ou osmosée",
  "Tick to add Whirlfloc at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter le Whirlfloc à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
  "Tick to add Irish Moss at 15 minutes before the end of the boil. Untick to take it away. Whirlfloc or Irish Moss, not both": "Cochez pour ajouter l'Irish Moss à 15 minutes de la fin de l'ébullition. Décochez pour le retirer. Whirlfloc ou Irish Moss, pas les deux",
- "Tick to add Yeast Nutrient at 15 minutes before the end of the boil. Untick to take it away": "Cochez pour ajouter le Yeast Nutrient à 15 minutes de la fin de l'ébullition. Décochez pour le retirer"
+ "Tick to add Yeast Nutrient at 15 minutes before the end of the boil. Untick to take it away": "Cochez pour ajouter le Yeast Nutrient à 15 minutes de la fin de l'ébullition. Décochez pour le retirer",
+ "Skynet makes this Alarm for the Recipe's hop alerts. Each alert comes on in it with its words: green for a warning, red for a drop. A click turns it Off.": "Skynet fait cette Alarm pour les alertes de houblon de la Recipe. Chaque alerte s'y allume avec ses mots : vert pour un avertissement, rouge pour un ajout. Un clic l'éteint.",
+ "A Hop Drop Alarm: Skynet makes it and shows the Recipe's hop alerts in it. The Name follows the Label until you type a name of your own.": "Une Hop Drop Alarm : Skynet la fait et y montre les alertes de houblon de la Recipe. Le Name suit le Label jusqu'à ce que vous tapiez votre propre nom.",
+ "Picture: the Skynet hop picture. To show another picture for an alert, pick it on the Recipe's Drops tab.": "Image : l'image de houblon Skynet. Pour montrer une autre image pour une alerte, choisissez-la dans l'onglet Drops de la Recipe.",
+ "A Hop Drop Alarm is always a Hop Alarm.": "Une Hop Drop Alarm est toujours une Hop Alarm.",
+ "Sound: a drop plays the Sound before each hop alert from the Hop alerts settings. Each alert's voice is set on the Recipe's Drops tab.": "Son : un ajout joue le Sound before each hop alert des réglages Hop alerts. La voix de chaque alerte se règle dans l'onglet Drops de la Recipe.",
+ "Hop Drop Alarm": "Hop Drop Alarm",
+ "The picture the Hop Drop Alarm shows for this alert": "L'image que la Hop Drop Alarm montre pour cette alerte",
+ "This alert's picture: {0}. Click to pick another.": "L'image de cette alerte : {0}. Cliquez pour en choisir une autre.",
+ "The Skynet hop picture. Click to pick another picture for this alert.": "L'image de houblon Skynet. Cliquez pour choisir une autre image pour cette alerte.",
+ "Back to the Skynet hop picture": "Revenir à l'image de houblon Skynet"
 }
