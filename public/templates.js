@@ -8,6 +8,8 @@
 // its own. It goes on the Equipment list and sets the default size of the SVG. DIN sizes are text, the others numbers.
 import { isAppliance } from './appliance.js';
 import { toMetric } from './unitconvert.js';
+import { isIpCode } from './iptype.js';
+import { cleanNumPlates } from './chillerkit.js';
 export const CONNECTION_STANDARDS = {
   TC: 'TC (Tri-Clamp)', FPT: 'FPT (NPT female)', MPT: 'MPT (NPT male)',
   BSPFRp: 'BSP Female Rp', BSPFRc: 'BSP Female Rc', BSPMRp: 'BSP Male Rp', BSPMRc: 'BSP Male Rc',
@@ -153,9 +155,13 @@ export function cleanVessel(b = {}) {
     if (text(q?.label, 60)) p.label = text(q.label, 60);      // a Vessel Widget IP's own Label (it starts the same as its Name)
     if (p.installed && FITTING_PORTS[k] && text(q?.fitting, 60)) { p.fitting = text(q.fitting, 60); p.bundleName = text(q.bundleName, 80) || undefined; }
     const std = cleanStd(q?.std, `${k} Connection Standard`); if (std) p.std = std;
+    if (isIpCode(q?.ipType)) p.ipType = q.ipType;      // a chiller IP's IP Fitting (Rule 19.10)
     for (const x of Object.keys(p)) if (p[x] === undefined) delete p[x];
     t.ports[k] = p;
   }
+  // what a chiller is made of, and a Plate chiller's Number of Plates (Rule 19.10); a HERMS coil's Material too (Rule 19.10)
+  if (['copper', 'ss', 'hose'].includes(b.material) && ['ccoil', 'herms', 'pchiller'].includes(vesselType)) t.material = b.material;
+  if (vesselType === 'pchiller' && cleanNumPlates(b.numPlates) !== undefined) t.numPlates = cleanNumPlates(b.numPlates);
   if (b._shown) t._shown = b._shown;       // a box's shown copy remembers what it was shown from
   return toMetric.vessel(t) || t;       // kept in metric, whatever Units it came in (Rule 2.59)
 }

@@ -82,7 +82,11 @@ Avec 4, le second circuit est **In 2** et **Out 2**. Le liquide d'un circuit ne 
 
 Sur les refroidisseurs à contre-courant Skynet, les bouts en cuivre nu sont pour le moût et les raccords de tuyau en laiton pour l'eau. Un refroidisseur peut être raccordé dans les deux sens : pour les inverser, choisissez d'autres coins pour **Wort In**, **Wort Out**, **Water In** et **Water Out** (sur le Template, ou sur le Tab_Vessel en Edit layout).
 
-**Material** (matière) : un HERMS coil, un refroidisseur à immersion (Chilling coil) et un refroidisseur à contre-courant ont une liste **Material** : **As drawn** (l'image Skynet telle quelle), **Copper** (cuivre) ou **Stainless (SS)** (inox). Un refroidisseur à contre-courant peut aussi être un **Hose** (tuyau, vert avec des bouts en laiton). L'image est dessinée dans cette couleur. Elle est sur le Template, la fenêtre Add et les Properties.
+**Material** (matière) : un refroidisseur à immersion (Chilling coil) est **Copper** (cuivre) ou **Stainless (SS)** (inox). Un refroidisseur à contre-courant est **Copper**, **Stainless (SS)** ou **Hose and Copper** (un tube de cuivre dans un boyau : dessiné en vert, avec des bouts en laiton). Un HERMS coil a **As drawn** (l'image Skynet telle quelle), **Copper** ou **Stainless (SS)**. L'image est dessinée dans cette couleur. Elle est sur le Template et les Properties.
+
+**Number of Plates** (nombre de plaques) : un refroidisseur à plaques a son nombre de plaques, un nombre entier. Il commence au nombre de son Type (Brazed plate 30 : 30).
+
+**IP Fitting** (raccord de l'IP) : chaque IP d'un refroidisseur a son raccord, avec sa taille (par exemple MPT1/2, TC1.5 ou FGH3/4), de la même liste que les bouts de tuyau. Un bout de tuyau ou de boyau joint là s'y ajuste tout seul. Cela dit ce qu'est le refroidisseur : il marche toujours comme un tuyau.
 
 **HERMS_Coil_Same_Side** et **Immersion_Chiller_Same_Side** ont leurs IPs In et Out du même côté (Top Left et Bottom Left). N'importe quel coin, ou Left ou Right, peut être choisi pour eux.
 

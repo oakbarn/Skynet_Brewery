@@ -3,6 +3,7 @@
   "vesselType": "pchiller",
   "vtype": "Counterflow",
   "image": "Images/Skynet/Chillers/Chiller_Copper_Counterflow.svg",
+  "material": "copper",
   "size": [
     150,
     163
@@ -14,19 +15,23 @@
   "ports": {
     "wortIn": {
       "installed": true,
-      "position": "Coil Top End"
+      "position": "Coil Top End",
+      "ipType": "MPT1/2"
     },
     "waterOut": {
       "installed": true,
-      "position": "Coil Top Branch"
+      "position": "Coil Top Branch",
+      "ipType": "MPT1/2"
     },
     "waterIn": {
       "installed": true,
-      "position": "Coil Bottom Branch"
+      "position": "Coil Bottom Branch",
+      "ipType": "MPT1/2"
     },
     "wortOut": {
       "installed": true,
-      "position": "Coil Bottom End"
+      "position": "Coil Bottom End",
+      "ipType": "MPT1/2"
     }
   },
   "notes": "Skynet Copper Counterflow Chiller (Fritz's Copper_CounterFlow.svg, 2026-11-02): a copper coil, wort inside, water outside, flowing opposite ways. 4 built-in IPs on the real port tips: Wort In (top, straight through the tee), Water Out (top tee branch), Water In (bottom tee branch), Wort Out (bottom, straight through the tee). All ports face left so pipes join them Horizontally (Rule 5.19). Wort and water never mix."

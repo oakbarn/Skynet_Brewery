@@ -1,7 +1,7 @@
 {
  "00-tailscale-windows": "528288d5b649fc14",
  "01-getting-started": "65025965f755c100",
- "02-tabs": "3548df465735c6d6",
+ "02-tabs": "3a2bd380ad43fa1a",
  "03-devices": "a9fa4471ca33c425",
  "04-variables": "7490ca85607afe2d",
  "05-scripts": "42a64f9f72718045",
@@ -48,7 +48,7 @@
  "47-panel-version": "2432ada5c8a1426b",
  "48-schema-switching-and-cloning": "d09c3212d90136d0",
  "49-text-boxes": "f0f8138bdd7a4581",
- "50-vessel-and-fitting-templates": "08d743f0e8d3e6f1",
+ "50-vessel-and-fitting-templates": "038339061c822e25",
  "51-menu-everywhere": "6d9f04ed2525cb69",
  "52-on-and-off-pictures": "852e9d031baa9b28",
  "53-renaming": "d513177a5e083556",
