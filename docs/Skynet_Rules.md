@@ -7706,7 +7706,8 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
-then boxes with colored tops by kind: black names, grey times and choices, blue volumes, red temperatures, light grey worked
+then boxes with colored tops by kind: black names, grey times and choices, blue volumes, orange temperatures (red until 2026-12-19;
+red now marks only a box to fill, such as a hop's Actual AAU, so a temperature never looks mandatory), light grey worked
 out by Skynet (Grain Wt., 1st Mash, IBU). **Calculate** works out the Total Grain Weight, Hop Drops, Warnings and Messages,
 1st Mash, IBU, Strike Volume and Temperature and Sparge Volume. Daughter Tabs open from buttons: HOPs, Drops, Grain, Yeast,
 Adjuncts, Waters, MASH. Fritz sends the fields and layout of each Daughter Tab; none are built before he does. (Help 99)
@@ -7832,8 +7833,11 @@ the other's line away. Unticking takes that line away. None is mandatory. (Help 
 
 17.10 **MASH tab and Waters tab** (Fritz, 2026-10-31: "Mash Profile and Water Profiles can be built as well"). MASH: the
 Mash Profile dropdown (Skynet Templates, the user's own, or the Recipe's own mash). A picked profile shows read only (Step N,
-Temp, Time, then Sparge Type, Sparge Temperature, Batch Rest, Mash Out); **Copy into this Recipe** makes it the Recipe's own
-mash, which is edited here (Mash Step +, Delete, the Recipe's sparge boxes). Waters: the Water Profile dropdown, the minerals
+Temp, Time, then Sparge Type, Sparge Temperature, Batch Rest, Mash Out; its notes on the line at the bottom), under the heading
+**Mash Template**; **Use in this Recipe** makes it the Recipe's own
+mash, which is edited here (Mash Step +, Delete, the Recipe's sparge boxes). A blue **Create New Template** button at the top
+(OakBarn Brewery, 2026-12-19 markup) makes a new Mash Profile of the user's own, starting as a copy of the one picked. No MASH box
+is mandatory (2026-12-19: "not mandatory"). Waters: the Water Profile dropdown, the minerals
 after the distilled or RO cut, % distilled, SO4 : Cl and pH (read only; the profile is changed on ☰ Menu > Water Profile), then
 the waters the recipe file listed. *Changed 2026-12-19 (Rule 17.28):* this box is now **Your water**, and a **Target water** (a Template,
 your own, or typed here, with Save as Template) sits under it. Skynet_Fields `skn_rcp_Mash_Step_N_Name/Temp/Time`, `skn_rcp_Water_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`,
@@ -9682,6 +9686,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-19: Rules 17.1 and 17.10 changed (OakBarn Brewery, his Recipe > MASH markup: "not mandatory"): Recipe temperature boxes have orange tops (they were red, which reads as mandatory); red tops stay only on a box to fill (a hop's Actual AAU). MASH: heading Mash Template, blue Create New Template button at the top (a new Mash Profile copied from the one picked), Copy into this Recipe renamed Use in this Recipe, the Template's notes moved to the line at the bottom; no MASH box is mandatory. Help 99 (and French). Checked against both programs: Panel only (the Importer has no Recipe tabs).
 - 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99. 2026-12-20: Target starts on Tap Water ("Tap Water becomes 11 and the default"); Rule 17.12: ☰ Menu > Tap Water line (Help 155). Point 6 Brew Day water steps with Done (RO Water From on the Transfer Profile, hand fills, salts, All In One by hand; skn_rcp_Water_Built; Help 99, 250).
 - 2026-12-19: Importer Gas Burners and Rule 6.46 (OakBarn Brewery, his Gas Burners page picture: "Fix this", "And a method to change it to a gas valve", "They are likely valves", "I want to change it on the confirmation page after it is selected. In Skynet"): as in the Panel (Rule 2.75) the Gas Valve is the Burner, so an item named for gas (not an Igniter) comes in as a Solenoid Gas Valve (DO@Valve_Sgas) on its Port, even when BruControl ran it as a Hysteresis, PID, Duty Cycle or Deadband; its probe stays for Flame Out, BruControl's control settings are kept in the file for the record and listed in the Import notes. The Gas Burners page has one column right of the Port, **Comes in as**: Gas Valve (the Burner), or Heating Element (Gas burner), which keeps BruControl's method. Every Importer item page's Skynet Name column now shows the General Type as the import makes it (DO@Valve_Sgas, DO@Pump; it showed Hys, Pump). In Skynet, Match each Device to a Port: the Gas Burner Valve row offers a gas item from the Importer's file whatever BruControl ran it by, and ⚙ Set or ✔ Confirm makes it a Gas Valve on the same Port. Help 165 (and French). Checked against both programs: Importer and Panel (Setup Interview).
 - 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
