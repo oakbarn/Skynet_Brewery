@@ -8092,7 +8092,7 @@ const codeRow = (r, code) => [withCode(r[0], code ?? widgetTypeId({ type: r[1], 
 const WGT_TYPES = () => [
   // Semi_Widgets_Devices (Rule 1.20): the Switch, Slider, Checkbox, Lighted Button, Push Button, Pulse Button and LED (Linked)
   ['boolean', 'Boolean (Switch, Slider, Checkbox, buttons, LED)', amGroup('Boolean Widgets').map(r => codeRow(r))],
-  ['process', 'Process', amGroup('Widgets').filter(r => r[1] === PROCESS_WIDGET_TYPE).map(r => codeRow(r))],      // Rule 1.31
+  ['process', 'Process', amGroup('Widgets').filter(r => r[1] === PROCESS_WIDGET_TYPE).map(r => codeRow([r[0].replace(PROCESS_WIDGET_WORD, 'Process Switch'), ...r.slice(1)]))],      // Rule 1.31: the Process Switch
   ['plain', 'Value, Text, Label, Time, Timer, Graph, Picture, Audio, Video', [
     ...['valueWidget', 'codeValueWidget'].map(t => [withCode(DATA_W[t].menu ?? `${DATA_W[t].word} Widget (shows a ${DATA_W[t].word.toLowerCase()}; a tap sets it)`, widgetTypeId({ type: t })), () => addThing(t, 'w_' + (DATA_W[t].lbl ?? DATA_W[t].word))]),
     [withCode('Text', 'TXT'), () => addText()], [withCode('Label', 'LBL'), () => addThing('label')],
