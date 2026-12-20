@@ -97,7 +97,7 @@ console.log('connect tests passed');
   removeLink(cs, 0, 0); assert.equal(cs.length, 1, 'a chain with no links left is gone');
 }
 // the Chart Widget tests run here too, so package.json stays as it is (no clash with other open PRs)
-await import('./chart.test.js');
+await import('./graph.test.js');
 // the picture screen's tidy start and its Set button (OakBarn Brewery, 2026-11-08)
 {
   const { layoutPieces, pipePath, hosePath } = await import('../public/importer/connect.js');

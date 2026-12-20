@@ -370,7 +370,11 @@ Name (2026-11-07).
 
 1.26 **Graph Widget** (was the Chart Widget; Fritz, 2026-11-08: "build a chart method so we can import BruControl charts"; "Closely
 match BruControl Chart properties as attributes"; OakBarn Brewery, 2026-11-09: "We will call the Chart a Graph"). Everywhere a person
-reads it, in both programs, it is a **Graph**; only BruControl's own item is still called a Chart. A Graph Widget (Type ID `GPH`,
+reads it, in both programs, it is a **Graph**. BruControl's own screen calls it a Graph too ("Add Graph"); only its .brucfg file
+names it a Chart (ChartElement). In the Importer a BruControl one is a **Graph (Chart)** (OakBarn Brewery, 2026-12-20: "when
+referring to a BruControl Graph use Graph (Chart)"): its page is **Graphs (Charts)**, the Widgets table row is Graph Widget ←
+Graph (Chart). Skynet's own Widget is just a Graph. Its hidden type is `graph` (Rule 3.15; it was `chart`, and a Schema saved
+with `chart` is changed once when it is loaded), its file is public/graph.js and the Brain gives its lines at /ui/graph. A Graph Widget (Type ID `GPH`,
 Rule 3.14, `wgt_GPH_Label_TabID`; one made before the rename keeps its `wgt_CHT_` name, Rule 3.5) draws a line graph over time of
 readings in the brew database (Rule 6.14) for up to **two** Devices or Widgets: **Channel 1** on the left axis, **Channel 2** on the
 right axis. Its settings are BruControl's Chart properties, and each is a Process attribute: **Span** (`.spanseconds`), **Refresh
@@ -7124,7 +7128,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     importer get built now"): Shown or Hidden, typable (UserControl), how many Scripts use it, the suggested sort (Hidden and used by
     Scripts = gGlobal, Shown and used = Both, Shown only = Widget, Hidden and unused = Leave out) and the suggested gGlobal name (Rule
     1.24: its Kind's start, the old start dropped). The Globals step itself is a later Skynet Panel option (Importer sandbox).
-    Each BruControl **Chart** becomes a Graph Widget (Rule 1.26). An imported Schema follows the newest standard (Fritz,
+    Each BruControl **Graph (Chart)** becomes a Graph Widget (Rule 1.26). An imported Schema follows the newest standard (Fritz,
     2026-11-08): a pump is a Skynet Pump Device (Rule 5.27); a control keeps its settings and its probe (.input, Rules 6.19, 2.43);
     an item BruControl marked not user controlled gets When tapped: none (Rule 2.44), except a probe.
   - **Pictures and Sounds** (Fritz, 2026-11-06: "The Picture Paths and Sounds are imported. The files stay where they were so
@@ -7177,7 +7181,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     "tick them all" box, on purpose: each item must be looked at (a code like `M_6_B_1` should become words like HLT).
   - **The Widget pages** come after the Tabs: every Skynet Widget type with how many of the brewer's BruControl Application Elements
     become one, then a page per kind found. A BruControl **Timer** becomes a Timer Widget, an **Alarm** an Alarm Widget, a **Toggle
-    Switch** a Switch Widget, a **Script** element a Process Widget (Rule 1.31), a **Chart** a Graph
+    Switch** a Switch Widget, a **Script** element a Process Widget (Rule 1.31), a **Graph (Chart)** a Graph
     Widget (Rule 1.26). An **Inspector** has no Skynet Widget and stays a Placeholder. They follow the same Display Name, Label and Show columns.
     A **Button** (OakBarn Brewery, 2026-12-18: "Buttons are a type of Boolean Widget and similar to a switch", "add Button Widget": its own
     **Button Widget** row on the first Widgets page, with how many; the BruControl manual: a
@@ -9775,6 +9779,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
+- 2026-12-20: Rule 1.26 changed (OakBarn Brewery: "to create one, you clicked “Add Graph” in BruControl"; "when referring to a BruControl Graph use Graph (Chart)"): BruControl calls it a Graph on screen; only its .brucfg file says Chart. The Importer now says **Graph (Chart)** for a BruControl one (page Graphs (Charts), Widgets table row, notes, Help 143, 165 and French); Skynet's own Widget stays a Graph. Rule 3.15 followed: the Graph Widget's hidden type is `graph` (was `chart`), public/graph.js, /ui/graph; a saved Schema's `chart` items change once on load. Help 06 (Log) no longer says graphs on screen are not built. Checked against both programs.
 - 2026-12-20: Rule 7.12 changed (OakBarn Brewery: "Since the Hop Drop Alarms are sort of a Skynet Thing, they could be their own subclass"; "Go with your recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): the Alarm Widget has four subclasses; the new **Hop Drop Alarm** is made by Skynet for the Recipe's hop alerts, Kind always Hop, one Skynet picture (309) to start, each alert's own picture picked on the Drops tab (Rule 17.5), no new sound setting. Rules 17.4, 17.5 and 7.21 follow. Saved Schemas' Hop Alarms become Hop Drop Alarms once (hopDropAlarms mark); the 3 Vessel 1 Pump sample ships one. Help 107, 99 (and French). Checked against both programs: the Importer's Build page is the Panel's; it makes no Hop Alarms.
 - 2026-12-20: Rule 15.5 bullet added (OakBarn Brewery: "Inspectors are Screen Display of a Variable. Most replaced by Clones or Value or Text Widgets", "Also Time and Date Time", "Do that as it was mostly to show a variable (that had to have its type and value set in the Script that was one of the Attributes of an Inspector)"): ☰ Menu > Import my Tabs and Processes turns each BruControl Inspector into a Value, Text, Time, DateTime or LED Widget by the kind its Script gives the variable, a Clone when it only copies one Device, or a Picture Widget when it only showed a background picture; the Process from its Script sets the Widget. Rule 15.4: the Importer's file carries an Inspector's background pictures (nothing else changes in the Importer). Help 258. Checked against both programs.
 - 2026-12-20: Rule 16.1 built: Brew Process list Transfer to Fermentor, Clean, Ferment (pitch + airlock in Transfer, final gravity / bottle or keg / clean the fermenter in Ferment); Standard Brew Day steps in the 3 Vessel sample (Heat Strike Start, Start Brew Day, sparge heat after the grain, fermenter ready in the boil, Airlock), with a catch-up for a shipped BrewDay_Flow. Help 100 EN/FR.

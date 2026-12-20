@@ -419,7 +419,7 @@ setInterval(() => { if (state.page === 6) saveProgress(); }, 15000);      // Con
 // The Tabs step (OakBarn Brewery, 2026-11-08: "Layout the Tab ... different Place Holder type ... a Check box and accept Button"): one row
 // per Tab with its Items and a column for each kind of Placeholder found (Timers, Globals ...), and an Import box. A Tab with items is
 // always imported (its box is ticked and cannot be cleared); an empty one is imported only when ticked. Accept goes on.
-const KIND_NAMES = { Timer: 'Timers', GlobalVariable: 'Globals', Alarm: 'Alarms', Label: 'Labels', Image: 'Pictures', Picture: 'Pictures', Chart: 'Graphs',
+const KIND_NAMES = { Timer: 'Timers', GlobalVariable: 'Globals', Alarm: 'Alarms', Label: 'Labels', Image: 'Pictures', Picture: 'Pictures', Chart: 'Graphs (Charts)',
   Script: 'Scripts', Button: 'Buttons', Switch: 'Switches', Text: 'Text', Gauge: 'Gauges' };
 const kindName = k => KIND_NAMES[k] ?? (/^Device \((.+)\)$/.test(k) ? k.replace(/^Device \((.+)\)$/, (m, x) => x === 'CounterPort' ? 'Counter Devices' : x + ' Devices') : k);
 // The note beside the Tabs table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected.
@@ -481,7 +481,7 @@ function vesselsHtml() {
 // Skynet, its Skynet names and its Tab. An item on a Tab left out on the Tabs step is marked so.
 const TYPE_TEXT = { digitalOut: 'Digital Output', digitalIn: 'Digital Input', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output',
   temperature: 'Temperature Probe', hysteresis: 'Hysteresis', pid: 'PID', dutyCycle: 'Duty Cycle', deadband: 'Deadband', flowMeter: 'Flow Meter',
-  scale: 'Scale', stepper: 'Stepper', switch: 'Switch', chart: 'Graph' };
+  scale: 'Scale', stepper: 'Stepper', switch: 'Switch', graph: 'Graph' };
 const typeText = e => e.subtype === 'pump' ? (/_CPMP_/.test(e.name) ? 'Cool / Warm Pump' : 'Pump') : e.subtype === 'element' ? 'Heating Element' : TYPE_TEXT[e.type] ?? e.type;
 const itemKey = e => e.bruId || `${e.device}|${e.port}|${e.bru}`;
 const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what the Display Name column shows, and what the tick copies
@@ -744,14 +744,17 @@ function tell(title, html, { skip = false } = {}) {
 // type. Import all BruControl Application Elements ... as Skynet equivalent Widgets"): first every Skynet Widget type and what came in
 // as one, then a page for each kind found, with the same Display Name, tick, Label and Show columns as the items.
 const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'], [PROCESS_WIDGET_WORD, 'Script'], ['Value Widget', ''],
-  ['Graph Widget', 'Chart'], ['Time Widget', ''], ['DateTime Widget', ''],
+  ['Graph Widget', 'Graph (Chart)'], ['Time Widget', ''], ['DateTime Widget', ''],
   ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Video Widget', ''], ['Manual Valve Widget', ''],
   ['Manual Pump Widget', ''], ['Override button Widget', '']];
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
 // only the kinds with a Widget on a Tab being imported get a page, so "(1 of 1)" when there is only one kind (OakBarn Brewery, 2026-11-08:
 // "Your Widget Timers (1of 2) should be Your Widget Timers (1of 1) as there is only 1")
-// in the markup's order (OakBarn Brewery, 2026-12-15): Charts on the first row, the others on the second
-const WIDGET_ORDER = ['Charts', 'Inspectors', 'Switches', 'Timers', 'Alarms'];
+// in the markup's order (OakBarn Brewery, 2026-12-15): Graphs on the first row, the others on the second
+const WIDGET_ORDER = ['Graphs', 'Inspectors', 'Switches', 'Timers', 'Alarms'];
+// a BruControl Graph is called "Graph (Chart)" in the Importer (OakBarn Brewery, 2026-12-20: "when referring to a BruControl Graph use Graph
+// (Chart)"): the page's hidden name is Graphs, shown Graphs (Charts)
+const pageWord = p => p === 'Graphs' ? 'Graphs (Charts)' : p;
 const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))]
   .sort((a, b) => (WIDGET_ORDER.indexOf(a) + 1 || 99) - (WIDGET_ORDER.indexOf(b) + 1 || 99));
 // The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
@@ -805,7 +808,7 @@ function widgetsPage(box) {
   if (i === 0) {
     const count = w => all.filter(e => e.widget === w && widgetKeep(e)).length;
     box.innerHTML = `<div class="card"><p>BruControl's <b>Application Elements</b> are the things on a Workspace that are not wired to an
-        Interface (board): Timers, Alarms, Toggle Switches, Scripts, Charts and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
+        Interface (board): Timers, Alarms, Toggle Switches, Scripts, Graphs (Charts) and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
         that does the same job. This list has every kind of Skynet Widget, and how many of yours become one. The next
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
@@ -822,7 +825,7 @@ function widgetsPage(box) {
   box.innerHTML = page === 'Inspectors' ? `${INSPECTORS_NOTE}
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
-    : `<div class="card"><p>Your BruControl <b>${esc(page)}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
+    : `<div class="card"><p>Your BruControl <b>${esc(pageWord(page))}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
       <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
       Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label (or press <b>Skip</b> on the pop-up to use the Display Name). Then <b>Accept</b>.</p>
       
@@ -833,8 +836,8 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  // the first row's Labels must be filled in (Charts); on the second row they may stay blank (the Display Name is used)
-  const blankOpts = page === 'Charts' ? {} : { labelsOptional: true };
+  // the first row's Labels must be filled in (Graphs); on the second row they may stay blank (the Display Name is used)
+  const blankOpts = page === 'Graphs' ? {} : { labelsOptional: true };
   watchBlanks(box, blankOpts);
   state.accept = () => { if (noBlanks(box, blankOpts)) forward(); };
   // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
@@ -1090,7 +1093,7 @@ function partsToSave() {
 // the items on each Interface, the item pages, the Vessels and the summary. Back and Next (Accept) walk them.
 // Two rows (OakBarn Brewery markup, 2026-12-15): the first row is what the simple import into Skynet needs, so its Labels must be
 // filled in; the second row starts with the Skip page, and each of its pages can be skipped to the Summary. "Note the order of the
-// dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Charts, Other items, Interface/Ports; then Skip,
+// dialogs": Interfaces, IDs, Widgets, Assign, the item pages (Vessels after Floats), Graphs, Other items, Interface/Ports; then Skip,
 // Tabs, Inspectors, Switches, Timers, Alarms, Summary.
 // A category with nothing found is skipped, Next goes straight past it with nothing asked (OakBarn Brewery, 2026-12-15: "In the importer,
 // if none are found in a category skip and go to next dialog without asking"); the Summary lists them. The page you are on stays, even
@@ -1102,12 +1105,12 @@ function steps() {
   const kinds = PART_PAGES.map(p => p.kind).filter(k => k !== 'other');
   const parts = kinds.flatMap(k => [...(k === 'ph' ? [['vessels']] : []), ...(empty.has(k) && !here(k) ? [] : [pg(k)])]);
   const assign = !empty.has('other') || state.sub5 === 'assign' ? [['assign']] : [];
-  const charts = wp.includes('Charts') ? [['widgets', wp.indexOf('Charts') + 1]] : state.sub5 === 'charts' ? [['charts']] : [];
+  const graphs = wp.includes('Graphs') ? [['widgets', wp.indexOf('Graphs') + 1]] : state.sub5 === 'graphs' ? [['graphs']] : [];
   // the Skynet page ends the Importer (OakBarn Brewery markup, 2026-12-16: "Skynet" after Interface/Ports; "all of the skipped Dialogs
   // need to go into a sandbox as we will use them later in Skynet or a separate program to transfer the BruControl Workspaces and Scripts
   // to Skynet"): the second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked. Their code stays for that
   // later use (Skynet_Private Sandbox/Importer/Later_Pages.md); what they would have set keeps the Importer's first guesses
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...graphs, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
 }
 const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
@@ -1125,9 +1128,9 @@ function goStep(n) {
 }
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
-const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? widgetPages()[i - 1] : 'Widgets')
+const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? pageWord(widgetPages()[i - 1]) : 'Widgets')
   : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
-  : s === 'charts' ? 'Charts' : s === 'skynet' ? 'Skynet' : s === 'voices' ? 'Voice Commands' : 'Summary';
+  : s === 'graphs' ? pageWord('Graphs') : s === 'skynet' ? 'Skynet' : s === 'voices' ? 'Voice Commands' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
   if (state.sub5 === 'busy' || !state.r) { nav.innerHTML = ''; return; }
@@ -1154,9 +1157,9 @@ function esp32Note(list) {
     ${rest.length ? `<p>${names(rest)}: when you put a Device on GPIO16 or GPIO17 in Skynet, you get one warning to check the module first.</p>` : ''}</div>`;
 }
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
-  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Charts' ? 'Your Charts' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
+  : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Graphs' ? 'Your Graphs (Charts)' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
-  : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'voices' ? 'Voice Commands: what you say to Alexa, Google Home or Siri' : which === 'charts' ? 'Your Charts' : which === 'sum' ? 'Summary'
+  : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'voices' ? 'Voice Commands: what you say to Alexa, Google Home or Siri' : which === 'graphs' ? 'Your Graphs (Charts)' : which === 'sum' ? 'Summary'
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
@@ -1308,8 +1311,8 @@ function sub5(which) {
     state.accept = forward;
     return;
   }
-  if (which === 'charts') {
-    box.innerHTML = '<div class="card"><p>No BruControl Charts were found on the Tabs you are importing. Press <b>Next</b>.</p></div>';
+  if (which === 'graphs') {
+    box.innerHTML = '<div class="card"><p>No BruControl Graphs (Charts) were found on the Tabs you are importing. Press <b>Next</b>.</p></div>';
     state.accept = forward;
     return;
   }
@@ -1353,9 +1356,9 @@ function sub5(which) {
         <p>Names: <b>${r.names === 'bru' ? 'your BruControl names (kept after two warnings)' : 'Skynet names'}</b>.
         <b>${r.items}</b> items on a board port come in. <b>${r.placeholders}</b> other items are a <b>Placeholder</b> on their Tab, where
         BruControl had them, until the next steps bring them in. Tab backgrounds are left out for now.</p>
-        ${(() => { const l = [...emptyKinds().filter(k => k !== 'other').map(k => PART_PAGES.find(p => p.kind === k).title), ...(widgetPages().includes('Charts') ? [] : ['Charts'])];
+        ${(() => { const l = [...emptyKinds().filter(k => k !== 'other').map(k => PART_PAGES.find(p => p.kind === k).title), ...(widgetPages().includes('Graphs') ? [] : [pageWord('Graphs')])];
           return l.length ? `<p>None found, so these pages were skipped: <b>${l.map(esc).join(', ')}</b>. If you have any, they are easy to add in Skynet.</p>` : ''; })()}
-        ${r.charts ? `<p><b>${r.charts}</b> BruControl Chart(s) are now Skynet <b>Graph Widgets</b>, with the same span, refresh, grid lines, colors and channels.</p>` : ''}</div>
+        ${r.graphs ? `<p><b>${r.graphs}</b> BruControl Graph(s) (Chart) are now Skynet <b>Graph Widgets</b>, with the same span, refresh, grid lines, colors and channels.</p>` : ''}</div>
       <div class="cards two"><div><h3>Interfaces (boards)</h3><table><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Import</th></tr>
         ${r.interfaces.map(d => row([esc(d.name), esc(d.id), d.items, state.keepIfs?.has(d.name) ? '✓' : '✗'], ['', '', 'n', 'c'])).join('')}</table>
         <p class="small">✓ is imported, ✗ is left out: you chose this on the first step (The Interfaces we found).</p></div>
@@ -1466,8 +1469,8 @@ function voicesPage(box) {
 }
 // what the Export sends: each imported item's Voice Command by its key ('' = none)
 const voicesSent = () => Object.fromEntries(voiceItems().filter(e => typeof pickOf(e)?.voiceOn === 'boolean').map(e => [itemKey(e), pickOf(e).voiceOn ? cleanApiName(voiceOf(e)) : '']));
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels', 'assign', 'skip', 'charts', 'skynet'];
-const NEXT_ONLY = ['assign', 'skip', 'charts', 'skynet'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels', 'assign', 'skip', 'graphs', 'skynet'];
+const NEXT_ONLY = ['assign', 'skip', 'graphs', 'skynet'];
 // the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
 // built so just add a slot for the text"); until then a short stand-in
 // his words, word for word, spelling corrected (OakBarn Brewery, 2026-12-16)

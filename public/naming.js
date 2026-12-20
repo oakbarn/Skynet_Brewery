@@ -681,7 +681,7 @@ export const cloneNumber = name => +(/_Clone_(\d+)$/.exec(name ?? '')?.[1] ?? 0)
 export const WIDGET_TYPE_IDS = {
   picture: 'PIX', text: 'TXT', label: 'LBL', valueWidget: 'VAL', timeWidget: 'TM', dateTimeWidget: 'DT', timer: 'TMR',
   soundPlayer: 'AUD', switch: 'SW', pushButton: 'PB', pulseButton: 'PL', led: 'LED', manualValve: 'MV', tapValve: 'TWV',
-  alarm: 'ALM', override: 'OVR', chart: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26)
+  alarm: 'ALM', override: 'OVR', graph: 'GPH',      // the Graph Widget (was Chart, CHT; Rule 1.26; its type was chart)
 };
 // the Video Widget (OakBarn Brewery, 2026-12-17, Rule 7.28): wgt_VID_Intro_BH. Added on its own line, like the Manual Pump Widget below.
 Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable: false });
