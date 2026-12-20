@@ -156,6 +156,10 @@ for (const id of ['three-vessel-one-pump']) {
   const r = await brewDay(id, withSteps);
   for (const t of ['Add 5 g gypsum to the mash', 'Check the pH', 'Store the hoses dry']) assert.ok(r.asked.some(a => a.includes(t)), `${id}: Recipe Step "${t}" never showed (${r.asked})`);
   for (const st of [100, 150, 400, 500, 600, 608, 610, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
+  // the standard Brew Day steps (Rule 16.1, 2026-12-20): Start of Brew Day (Brew day timer), Heat Strike, Airlock before Clean
+  for (const st of [120, 612]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
+  for (const l of ['Heat Strike Start', 'Start of Brew Day', 'Airlock']) assert.ok(r.labels.includes(l), `${id}: no ${l} step (${r.labels})`);
+  assert.ok(r.asked.some(a => a.startsWith('Heat the strike water now?')), `${id}: never asked when to heat (${r.asked})`);
   // the HLT fill, the strike and the sparge water are timed transfers (Rule 16.15): each asks the Measured Volume
   for (const t of ['Tap Water to HLT', 'HLT to Mash tun']) assert.ok(r.asked.some(a => a.startsWith(t + ': the flow ran')), `${id}: no timed transfer ${t} (${r.asked})`);
   assert.equal(r.asked.filter(a => a.startsWith('HLT to Mash tun: the flow ran')).length, 2, `${id}: strike and sparge water both moved by time`);

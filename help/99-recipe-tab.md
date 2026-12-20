@@ -230,7 +230,7 @@ The dropdowns are select only, with the BeerXML lists. Flaked grains and other a
 Extra steps this Recipe needs that the Brew Day does not have, case by case (Skynet Rule 17.24). The Brew Day itself never changes: Skynet only adds these steps to it. One line for each, with no limit. **Step +** puts a new line at the bottom; **Delete** takes one away.
 
 - **Step N**: what to do, in your own words.
-- **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Ferment, Clean).
+- **In**: the step of the Brew Day it belongs to (PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean, Ferment).
 - **When**: **At the start** or **At the end** of that step: the **Brew Day** Alarm shows it then (an Alarm with **Shows the Process alarms** on), and the Brew Day waits until it is tapped Off. For a Boil step, **Minutes left in the boil** too: then it is a boil alert, like a hop, and it shows on the Drops tab.
 
 For example, on an All In One: Boil, minutes left 45, "Run the wort through the hose to sanitize it". A line with no words shows nothing. The Recipe Interview's last page fills this tab too.

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
-import { fixFlowText, catchUpFlow, nameSections } from '../lib/flowcatchup.js';
+import { fixFlowText, catchUpFlow, nameSections, SHIPPED_BEFORE_STEPS, flowStamp } from '../lib/flowcatchup.js';
 import { STEP_RENAMES, addBrewNameLine, SHIPPED_BEFORE, textStamp } from '../lib/steppanel.js';
 import { renameInProcess } from '../lib/renames.js';
 const now = fs.readFileSync('processes/BrewDay_Flow.txt', 'utf8');
@@ -48,5 +48,30 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   assert.deepEqual(r.named, [['SectionBrew102', 'Fill_HLT']]);
   assert.ok(r.text.startsWith('[Fill_HLT]\nstep 1.00002 "Fill_HLT"\n') && r.text.includes('goto "Fill_HLT"') && r.text.includes('[SectionBrew400]'));
   assert.deepEqual(nameSections(r.text).named.length, 0, 'once only');
+}
+// The standard Brew Day steps (OakBarn Brewery, 2026-12-19/20; Rule 16.1): the order of the new steps in the 3 Vessel sample
+{
+  const at = s => { const k = now.indexOf(s); assert.ok(k >= 0, `missing: ${s}`); return k; };
+  assert.ok(at('[Fill_HLT]') < at('[Heat_Strike_Start]') && at('[Heat_Strike_Start]') < at('[Start_Brew_Day]') && at('[Start_Brew_Day]') < at('[Heat_Strike_Water]') && at('[Heat_Strike_Water]') < at('[Strike_Water_Ready]'), 'steps 3, 4, 5-6, 7 in order');
+  assert.ok(at('wait_until gT_Heat_Strike_At') > at('[Heat_Strike_Start]') && at('wait_until gT_Heat_Strike_At') < at('[Start_Brew_Day]'), 'the delayed heat start');
+  assert.ok(at('HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp') < at('[Start_Brew_Day]'), 'heating starts before the brewer starts the brew');
+  assert.equal(now.indexOf('start "wgt_TMR_Brew~day_BH"'), now.lastIndexOf('start "wgt_TMR_Brew~day_BH"'), 'the Brew day timer starts once');
+  assert.ok(at('start "wgt_TMR_Brew~day_BH"') > at('[Start_Brew_Day]') && at('start "wgt_TMR_Brew~day_BH"') < at('[Heat_Strike_Water]'), 'the Brew day timer starts at Start_Brew_Day');
+  const sp = at('.setpoint = skn_rcp_Sparge_Temp');
+  assert.equal(sp, now.lastIndexOf('.setpoint = skn_rcp_Sparge_Temp'), 'the sparge set point once');
+  assert.ok(sp > at('wait gV_Brew_Status == 151') && sp < at('[Vorlauf]'), 'the sparge water heats once the grain is in');
+  assert.ok(at('get the fermenter clean, sanitized and ready') > at('[Boil_Loop]') && at('get the fermenter clean, sanitized and ready') < at('[Boil_Done]'), 'fermenter ready during the boil');
+  assert.ok(at('[Pitch_Yeast]') < at('[Airlock]') && at('[Airlock]') < at('[Clean_PBW]'), 'Airlock after the yeast, then Clean');
+  // a Brain's BrewDay_Flow as shipped before them is replaced by the sample's; a changed one is left alone
+  // the shipped one from git when it is there (a shallow clone has no history), else built back from the sample's own
+  let before = null; try { before = execSync('git show bc00bec:processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  if (before) assert.ok(SHIPPED_BEFORE_STEPS.includes(flowStamp(before)), 'its stamp is listed');
+  if (before) {
+  let wrote = null;
+  const eng = { exists: () => true, read: () => before.replace(/\n/g, '\r\n'), write: (n, t) => { wrote = t; }, check: () => ({ errors: [] }) };
+  assert.deepEqual(catchUpFlow(eng), ['Standard Brew Day steps']); assert.equal(wrote, now);
+  wrote = null; catchUpFlow({ ...eng, read: () => before + '\nprint "mine"' }); assert.equal(wrote, null, 'a changed one is left alone');
+  }
+  assert.deepEqual(catchUpFlow({ exists: () => true, read: () => now, write: () => assert.fail('wrote'), check: () => ({ errors: [] }) }), [], 'the new one needs nothing');
 }
 console.log('flow catch-up tests passed');

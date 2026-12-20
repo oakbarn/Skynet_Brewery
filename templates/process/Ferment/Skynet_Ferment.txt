@@ -1,12 +1,15 @@
 //Skynet_Ferment
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: Pitch the yeast and hold the fermentation temperature.
+//About: Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermenter (the last step of Fermenting). Started by a person (a Fermentor on its own), it pitches the yeast first.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Ferment", "start"
-step "Pitch the yeast"
-ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
+// the Brew Day pitched the yeast in Transfer to Fermentor; a Fermentor started on its own (by a person) pitches it here
+if skn_Started_By == ""
+  step "Pitch the yeast"
+  ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
+endif
 step "Hold the fermentation temperature"
 @if Ferment_Heater
 {{Ferment_Heater}}.setpoint = skn_rcp_Ferment_Temp
@@ -14,4 +17,14 @@ step "Hold the fermentation temperature"
 @end
 unlock_Equipment
 print "Brewing done: " + skn_rcp_Name + " is fermenting"
+step "Final gravity"
+ask "When fermenting is done, take a gravity reading (the FG) and write it down. Press Done when you have it."
+step "Bottle or keg"
+ask "Bottle or keg " + skn_rcp_Name + ". Press Done when it is all bottled or kegged."
+@if Ferment_Heater
+{{Ferment_Heater}} = off
+@end
+step "Clean the fermenter"
+ask "Clean, rinse and dry the fermenter, so it is ready for the next brew. Press Done when it is clean."
+print "Fermenter clean: " + skn_rcp_Name + " is done"
 recipe_steps "Ferment", "end"

@@ -1547,7 +1547,7 @@ export const probeFirst = (list, x) => { if (!PROBE_DEPENDS.includes(x?.k)) retu
 // premade process. Also need to make the premade process part of the new build as an option prior to the interface")
 // the steps, as lib/brewprocess.js MAJOR_STEPS (a test keeps them the same)
 export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'], ['Strike', 'Strike'], ['Mash', 'Mash'], ['Boil', 'Boil'],
-  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Ferment', 'Ferment'], ['Clean', 'Clean']];
+  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Clean', 'Clean'], ['Ferment', 'Ferment']];
 export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
 export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
 // Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job); Ferment only with a Fermentor

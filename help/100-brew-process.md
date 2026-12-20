@@ -13,9 +13,9 @@ A brew day is a list of premade **major steps**, done in this order. The list ca
 | 5 | **Boil** | Up to the boil, then the Boil timer runs for the Recipe's boil time. The Recipe's hop alerts run on the Boil timer. |
 | 6 | **Whirlpool and Chill** | Start the whirlpool, chill while it spins (with a hop stand when the Recipe has Whirlpool hops), then let the trub settle. **Skipped to start.** |
 | 7 | **Chill** | Chill the wort to the pitching temperature (with a hop stand when the Recipe has Whirlpool hops, see below). |
-| 8 | **Transfer to Fermentor** | Move the wort into the fermenter and take a gravity reading. |
-| 9 | **Ferment** | Pitch the yeast and hold the fermentation temperature. |
-| 10 | **Clean** | Rinse, clean and rinse the brewery, then open the valves and drains to dry. Always the last step. |
+| 8 | **Transfer to Fermentor** | Move the wort into the fermenter, take a gravity reading, aerate, pitch the yeast and put the airlock on. |
+| 9 | **Clean** | Rinse, clean and rinse the brewery, then open the valves and drains to dry. The last step of the Hot Side. |
+| 10 | **Ferment** | Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermenter. The last step of Fermenting. |
 
 **Every Recipe Level, one Process:** Heat Strike, Strike, Mash, Boil and the chill steps read the Recipe and take the way that fits it, so a brewer can grow from a kit to All Grain with the same Brew Process:
 
@@ -62,7 +62,7 @@ Leave a job on **(none: Skynet asks you to do it by hand)** and the Brew Day sho
 ## Build and start
 
 1. Pick the Templates and the Devices, then press **💾 Save**.
-2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
+2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Ferment**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
 3. Press **▶ Start Brew Day** (operators and Admins), or start **Brew_1_PreBrew** on the Processes screen.
 
 A new Recipe needs no new build: the Processes read the Recipe when they run.
@@ -152,6 +152,22 @@ It is all lines in the **BrewDay_Flow** Process (`.backcolor`, `.forecolor`, `.v
 The alarms and the water items are on the right side of the Tab.
 
 A Schema you already have gets the new names once, when Skynet starts or the Schema is loaded, and every Process follows them. If its Brew House is still laid out the way Skynet shipped it, it also gets the new layout and the two new text boxes; anything you moved stays where you put it. Brew Day Processes you never changed get the new ones; ones you changed are left alone.
+
+## The standard Brew Day steps
+
+The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 16.1):
+
+1. **Check Recipe**: a Brew Day always has a Recipe.
+2. **Fill HLT**: the strike and sparge water.
+3. **Heat Strike Start**: a pop-up asks when to heat the strike water. Press **Done** to heat now, or type a time of day (24 hour, 05:30:00 is 5:30 AM) to fill the night before and heat in the morning. The Step text turns blue while it waits; **Override** starts heating now. Only an electric heater can wait like this.
+4. **Start Brew Day**: tap the lamp when you are there and ready to brew. The **Brew day** timer starts here.
+5. **Heat Strike Water**: it goes on at once when the water is already hot.
+6. Strike water to the mash tun, **Add Grain**, **Vorlauf**, then the mash steps. The HLT stays at the strike temperature until the grain is in (more water may be needed), then heats the sparge water while the mash runs.
+7. The runnings, the sparge and the boil. With about 15 minutes left in the boil, it says to sanitize the chiller and get the fermenter clean, sanitized and ready.
+8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
+9. **Clean** and **Rinse**: the last step of the Hot Side.
+
+The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day you already have, still the way Skynet shipped it, gets these steps once when Skynet starts or the Schema is loaded. One you changed is left as it is.
 
 ## New Process commands
 
