@@ -1,7 +1,7 @@
-// The Skynet Chart Widget (Fritz, 2026-11-08, Rule 1.26): a line graph over time of readings kept in the brew database
+// The Skynet Graph Widget (was the Chart Widget) (Fritz, 2026-11-08, Rule 1.26): a line graph over time of readings kept in the brew database
 // (lib/logger.js). Its attributes closely match a BruControl Chart's properties (Fritz: "Closely match BruControl Chart properties
 // as attributes"), so a BruControl Chart imports one to one:
-//   BruControl                         Skynet Chart Widget (Properties name, then the Process attribute)
+//   BruControl                         Skynet Graph Widget (Properties name, then the Process attribute)
 //   SpanSeconds                        spanSeconds        .spanseconds      how far back the graph goes, in seconds
 //   RefreshInterval                    refreshInterval    .refreshinterval  how often it is drawn again, in seconds
 //   ChartAppearance/HGridLines         hGridLines         .hgridlines       grid lines across (0 = none)
@@ -17,19 +17,19 @@
 //                                                                             'temperature' (a hydrometer's temperature)
 // Temperatures (Rule 2.59, OakBarn Brewery, 2026-12-15: "start with the Degree F fix"): a temperature Channel's Axis lowest and highest
 // are kept in °C, like every Skynet number; its readings are kept in its probe's own units. Both are drawn in ☰ Menu > Settings > Units.
-// Only tempshow.js is imported (it has no imports), so node can load it too (test/chart.test.js). The picture is made of lines (SVG);
+// Only tempshow.js is imported (it has no imports), so node can load it too (test/graph.test.js). The picture is made of lines (SVG);
 // nothing is copied from BruControl.
 import { tShow } from './tempshow.js';
 
-export const CHART_CHANNELS = [1, 2];
+export const GRAPH_CHANNELS = [1, 2];
 // which reading a Channel draws: '' the item's own (a hydrometer's gravity), or a hydrometer's temperature (BruControl's Index 0 on a Tilt)
-export const CHART_VALUES = ['', 'temperature'];
-// the name a Channel's readings are asked for and kept under: "Name" or "Name|temperature" (lib/logger.js chartSeries)
+export const GRAPH_VALUES = ['', 'temperature'];
+// the name a Channel's readings are asked for and kept under: "Name" or "Name|temperature" (lib/logger.js graphSeries)
 export const chKey = c => c.value ? `${c.element}|${c.value}` : c.element;
-export const CHART_DEFAULTS = { spanSeconds: 3600, refreshInterval: 60, hGridLines: 4, vGridLines: 0, xAxisColor: '#8a8a8a',
+export const GRAPH_DEFAULTS = { spanSeconds: 3600, refreshInterval: 60, hGridLines: 4, vGridLines: 0, xAxisColor: '#8a8a8a',
   lineColors: ['#00B050', '#E8A317'], axisColor: '#8a8a8a' };
-export const CHART_MIN_REFRESH = 1;            // seconds
-export const CHART_POINTS = 400;               // the most points one line is drawn with (the Brain averages the readings into these)
+export const GRAPH_MIN_REFRESH = 1;            // seconds
+export const GRAPH_POINTS = 400;               // the most points one line is drawn with (the Brain averages the readings into these)
 
 const num = v => { if (v === '' || v === null || v === undefined || typeof v === 'boolean') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -42,24 +42,24 @@ export function argbHex(v) {
 }
 
 // the settings in use: a Process's attribute (the Brain's value v) wins over the Properties (e)
-export function chartSettings(e = {}, v = {}) {
+export function graphSettings(e = {}, v = {}) {
   const pick = (attr, key) => (v[attr] !== undefined && v[attr] !== '' && v[attr] !== null ? v[attr] : e[key]);
   const pos = (x, d, lo = 0) => { const n = num(x); return n === null ? d : Math.max(lo, n); };
-  const ch = CHART_CHANNELS.map((i, k) => ({
+  const ch = GRAPH_CHANNELS.map((i, k) => ({
     n: i,
     element: String(pick(`ch${i}element`, `ch${i}Element`) ?? ''),
     autoScale: pick(`ch${i}autoscale`, `ch${i}AutoScale`) !== false && pick(`ch${i}autoscale`, `ch${i}AutoScale`) !== 'false',
     yMin: num(pick(`ch${i}ymin`, `ch${i}YMin`)), yMax: num(pick(`ch${i}ymax`, `ch${i}YMax`)),
-    lineColor: pick(`ch${i}linecolor`, `ch${i}LineColor`) || CHART_DEFAULTS.lineColors[k],
-    axisColor: pick(`ch${i}axiscolor`, `ch${i}AxisColor`) || CHART_DEFAULTS.axisColor,
-    value: CHART_VALUES.includes(String(pick(`ch${i}value`, `ch${i}Value`) ?? '')) ? String(pick(`ch${i}value`, `ch${i}Value`) ?? '') : '',
+    lineColor: pick(`ch${i}linecolor`, `ch${i}LineColor`) || GRAPH_DEFAULTS.lineColors[k],
+    axisColor: pick(`ch${i}axiscolor`, `ch${i}AxisColor`) || GRAPH_DEFAULTS.axisColor,
+    value: GRAPH_VALUES.includes(String(pick(`ch${i}value`, `ch${i}Value`) ?? '')) ? String(pick(`ch${i}value`, `ch${i}Value`) ?? '') : '',
   }));
   return {
-    spanSeconds: pos(pick('spanseconds', 'spanSeconds'), CHART_DEFAULTS.spanSeconds, 1),
-    refreshInterval: pos(pick('refreshinterval', 'refreshInterval'), CHART_DEFAULTS.refreshInterval, CHART_MIN_REFRESH),
-    hGridLines: Math.round(pos(pick('hgridlines', 'hGridLines'), CHART_DEFAULTS.hGridLines)),
-    vGridLines: Math.round(pos(pick('vgridlines', 'vGridLines'), CHART_DEFAULTS.vGridLines)),
-    xAxisColor: pick('xaxiscolor', 'xAxisColor') || CHART_DEFAULTS.xAxisColor,
+    spanSeconds: pos(pick('spanseconds', 'spanSeconds'), GRAPH_DEFAULTS.spanSeconds, 1),
+    refreshInterval: pos(pick('refreshinterval', 'refreshInterval'), GRAPH_DEFAULTS.refreshInterval, GRAPH_MIN_REFRESH),
+    hGridLines: Math.round(pos(pick('hgridlines', 'hGridLines'), GRAPH_DEFAULTS.hGridLines)),
+    vGridLines: Math.round(pos(pick('vgridlines', 'vGridLines'), GRAPH_DEFAULTS.vGridLines)),
+    xAxisColor: pick('xaxiscolor', 'xAxisColor') || GRAPH_DEFAULTS.xAxisColor,
     channels: ch,
   };
 }
@@ -100,8 +100,8 @@ function timeText(ms, span) {
 // Each channel with an element draws its line against its own axis: Channel 1 on the left, Channel 2 on the right.
 // temp = { [channel n]: { own, to } } for a temperature Channel: its readings are kept in "own" (the probe's units), its axis numbers
 // in °C, and both are drawn in "to" (the Units, US or Metric).
-export function chartSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 400, h = 200, note = '', temp = {} } = {}) {
-  const s = chartSettings(e, v), from = now - s.spanSeconds * 1000;
+export function graphSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 400, h = 200, note = '', temp = {} } = {}) {
+  const s = graphSettings(e, v), from = now - s.spanSeconds * 1000;
   const raw = series;
   for (const c of s.channels) {
     const t = temp[c.n]; if (!t) continue;
@@ -113,7 +113,7 @@ export function chartSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 40
   const L = 42, R = used.some(c => c.n === 2) ? 42 : 10, T = 8, B = 22;
   const pw = Math.max(10, w - L - R), ph = Math.max(10, h - T - B);
   const X = ms => L + (ms - from) / (now - from) * pw;
-  const out = [`<svg class="chartSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" font-family="sans-serif" font-size="10">`];
+  const out = [`<svg class="graphSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" font-family="sans-serif" font-size="10">`];
   // grid lines
   for (const y of ticks(T, T + ph, s.hGridLines).slice(1, -1)) out.push(`<line x1="${L}" x2="${L + pw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#888" stroke-opacity=".25"/>`);
   for (const x of ticks(L, L + pw, s.vGridLines).slice(1, -1)) out.push(`<line y1="${T}" y2="${T + ph}" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" stroke="#888" stroke-opacity=".25"/>`);

@@ -1,6 +1,6 @@
 // The Chart Widget (Rule 1.26, Fritz 2026-11-08): BruControl Chart properties as attributes, and its picture
 import assert from 'node:assert/strict';
-import { argbHex, chartSettings, spanText, axisRange, chartSvg, CHART_DEFAULTS } from '../public/chart.js';
+import { argbHex, graphSettings, spanText, axisRange, graphSvg, GRAPH_DEFAULTS } from '../public/graph.js';
 
 assert.equal(argbHex(-16732080), '#00B050', 'a BruControl color number');
 assert.equal(argbHex(-1048576), '#F00000');
@@ -10,14 +10,14 @@ assert.equal(spanText(5400), '1 h 30 min');
 
 // the Properties, and a Process's attribute wins
 const e = { spanSeconds: 432060, refreshInterval: 30, hGridLines: 2, ch1Element: 'Conical_Temp', ch1AutoScale: false, ch1YMin: 30, ch1YMax: 70, ch1LineColor: '#00B050' };
-let s = chartSettings(e);
+let s = graphSettings(e);
 assert.equal(s.spanSeconds, 432060); assert.equal(s.refreshInterval, 30); assert.equal(s.hGridLines, 2); assert.equal(s.vGridLines, 0);
 assert.deepEqual(s.channels.map(c => c.element), ['Conical_Temp', '']);
 assert.equal(s.channels[0].autoScale, false); assert.equal(s.channels[1].autoScale, true);
-assert.equal(s.channels[1].lineColor, CHART_DEFAULTS.lineColors[1]);
-s = chartSettings(e, { spanseconds: 86400, ch1element: 'Other' });
+assert.equal(s.channels[1].lineColor, GRAPH_DEFAULTS.lineColors[1]);
+s = graphSettings(e, { spanseconds: 86400, ch1element: 'Other' });
 assert.equal(s.spanSeconds, 86400); assert.equal(s.channels[0].element, 'Other');
-assert.equal(chartSettings({ refreshInterval: 0 }).refreshInterval, 1, 'never faster than once a second');
+assert.equal(graphSettings({ refreshInterval: 0 }).refreshInterval, 1, 'never faster than once a second');
 
 // the axes: its own numbers with Auto scale off, else the readings with a little room
 assert.deepEqual(axisRange({ autoScale: false, yMin: 30, yMax: 70 }, [[0, 50]]), [30, 70]);
@@ -27,26 +27,26 @@ assert.deepEqual(axisRange({ autoScale: true, yMin: null, yMax: null }, []), [0,
 
 // the picture: a line per channel with readings, a note when none is picked
 const now = 1_000_000_000;
-const svg = chartSvg(e, {}, { Conical_Temp: [[now - 3600_000, 50], [now - 1800_000, 52], [now, 51]] }, { now, w: 600, h: 180 });
+const svg = graphSvg(e, {}, { Conical_Temp: [[now - 3600_000, 50], [now - 1800_000, 52], [now, 51]] }, { now, w: 600, h: 180 });
 assert.match(svg, /<polyline [^>]*stroke="#00B050"/);
-assert.match(svg, /^<svg class="chartSvg"/);
-assert.match(chartSvg({}, {}, {}, { now }), /No Device or Widget picked/);
-assert.ok(!/<polyline/.test(chartSvg(e, {}, {}, { now })), 'no readings: no line');
+assert.match(svg, /^<svg class="graphSvg"/);
+assert.match(graphSvg({}, {}, {}, { now }), /No Device or Widget picked/);
+assert.ok(!/<polyline/.test(graphSvg(e, {}, {}, { now })), 'no readings: no line');
 // a temperature Channel (Rule 2.59): the axis is kept in °C, the readings in the probe's own units, both drawn in the Units
 {
   const t = { spanSeconds: 3600, ch1Element: 'MT', ch1AutoScale: false, ch1YMin: 21.1111, ch1YMax: 76.6667 };
   const pts = { MT: [[now - 60_000, 150], [now, 152]] };
-  const us = chartSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'US' } } });
+  const us = graphSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'US' } } });
   assert.match(us, />70</, 'US: the axis starts at 70 °F'); assert.match(us, />170</, 'US: the axis ends at 170 °F');
-  const met = chartSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' } } });
+  const met = graphSvg(t, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' } } });
   assert.match(met, />21</, 'Metric: the axis starts at 21 °C'); assert.match(met, />77</);
   const y = svg => +svg.match(/<polyline [^>]*points="[^"]* [\d.]+,([\d.]+)"/)[1];
   assert.ok(Math.abs(y(us) - y(met)) < 0.01, 'the line sits at the same height in both Units');
   assert.deepEqual(pts.MT, [[now - 60_000, 150], [now, 152]], 'the readings given are never changed');
-  const same = chartSvg({ ...t, ch2Element: 'MT' }, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' }, 2: { own: '°F', to: 'Metric' } } });
+  const same = graphSvg({ ...t, ch2Element: 'MT' }, {}, pts, { now, w: 600, h: 180, temp: { 1: { own: '°F', to: 'Metric' }, 2: { own: '°F', to: 'Metric' } } });
   assert.ok(Math.abs(y(same) - y(met)) < 0.01, 'one probe on both Channels is turned once');
 }
-console.log('chart tests passed');
+console.log('graph tests passed');
 
 // a BruControl Chart imports as a Chart Widget (lib/bruimport.js), its item drawn is sent to the database
 {
@@ -62,7 +62,7 @@ console.log('chart tests passed');
 <ChartAppearance><HGridLines>2</HGridLines><VGridLines>0</VGridLines><XAxisColor>-1048576</XAxisColor></ChartAppearance><RefreshInterval>30</RefreshInterval><SpanSeconds>432060</SpanSeconds></Element>
 </Elements></Workspace></Workspaces></Configuration>`;
   const r = importBruControl(xml, { names: 'skynet' });
-  const ch = r.conv.elements.find(e => e.type === 'chart'), probe = r.conv.elements.find(e => e.type !== 'chart');
+  const ch = r.conv.elements.find(e => e.type === 'graph'), probe = r.conv.elements.find(e => e.type !== 'graph');
   assert.ok(ch, 'the Chart is a Graph Widget, not a Placeholder');
   assert.equal(ch.label, 'Conical 5 Day'); assert.match(ch.name, /^wgt_GPH_Conical~5~Day_/);
   assert.equal(ch.spanSeconds, 432060); assert.equal(ch.refreshInterval, 30); assert.equal(ch.hGridLines, 2); assert.equal(ch.xAxisColor, '#F00000');
@@ -70,7 +70,7 @@ console.log('chart tests passed');
   assert.equal(ch.ch1AutoScale, false); assert.equal(ch.ch1YMin, 30); assert.equal(ch.ch1YMax, 70); assert.equal(ch.ch1LineColor, '#00B050');
   assert.equal(ch.ch2Element, undefined); assert.equal(ch.ch2AutoScale, true);
   assert.deepEqual(probe.database, { frequency: 'seconds', every: 30 }, 'its item is sent to the database every Refresh interval');
-  assert.equal(r.report.charts, 1); assert.ok(!r.report.byKind.Chart);
+  assert.equal(r.report.graphs, 1); assert.ok(!r.report.byKind.Chart);
 }
 // a BruControl temperature axis (°F) comes over in °C; a probe with a Celsius to Fahrenheit calibration and no Suffix is kept in °F
 {
@@ -86,9 +86,20 @@ console.log('chart tests passed');
 <ChartAppearance><HGridLines>1</HGridLines><VGridLines>0</VGridLines></ChartAppearance><RefreshInterval>10</RefreshInterval><SpanSeconds>300</SpanSeconds></Element>
 </Elements></Workspace></Workspaces></Configuration>`;
   const r = importBruControl(xml, { names: 'skynet' });
-  const ch = r.conv.elements.find(e => e.type === 'chart'), probe = r.conv.elements.find(e => e.type === 'temperature');
+  const ch = r.conv.elements.find(e => e.type === 'graph'), probe = r.conv.elements.find(e => e.type === 'temperature');
   assert.ok(probe, 'the RTD is a Temperature Probe'); assert.equal(probe.units, '°F', 'its last calibration ends in °F');
   assert.equal(ch.ch1Element, probe.name);
   assert.equal(ch.ch1YMin, 21.1111); assert.equal(ch.ch1YMax, 76.6667, '70 to 170 °F is kept as °C');
 }
-console.log('chart import tests passed');
+// the hidden type is graph, like the shown name (Rule 3.15, OakBarn Brewery, 2026-12-20): a Schema saved with chart changes once on load
+{
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const { Store } = await import('../lib/store.js');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'graphtype')), cfg = path.join(d, 'c.json');
+  fs.writeFileSync(cfg, JSON.stringify({ elements: [{ name: 'wgt_GPH_Mash_BH', type: 'chart', spanSeconds: 600 }] }));
+  const st = new Store(cfg, path.join(d, 'data')); st.load();
+  assert.equal(st.get('wgt_GPH_Mash_BH').type, 'graph');
+  assert.equal(JSON.parse(fs.readFileSync(cfg, 'utf8')).elements[0].type, 'graph', 'written back once');
+  assert.equal(st.getProp('wgt_GPH_Mash_BH', 'spanseconds'), 600, 'its Process attributes work');
+}
+console.log('graph import tests passed');
