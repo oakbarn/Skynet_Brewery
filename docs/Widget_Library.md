@@ -88,6 +88,12 @@ A brass household hose bib with a green cross handle (Images/Skynet/Valves/Tap_W
 | .state | As every Manual Valve: only a click changes it; a Process asks by hand. |
 | Flow | Open: a tap water source, flow pushes out of the hose outlet with no pump, tap water Blue (Rule 5.21). Closed: blocks the hose on it. |
 
+### Manual Glycol Chiller Widget (`manualGlycol`, 2026-12-20, Rule 6.48, Help 259)
+A glycol chiller with its own thermostat, plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from
+Add Widget > Manual (you do it by hand) > Manual Glycol Chiller. Widget Type ID **MGly** (`wgt_MGly_Glycol~1_FR`), Label starts Glycol 1.
+The same generic Skynet glycol chiller picture as the Ferment Chiller Device (picture 310), Bolt Overlay while On, **Glycol Return** IP
+(left) and **Glycol Out** IP (right). A Confirmation Widget (`.confirmation` on): a click or `.state = true` asks for it by hand, then Done.
+
 ### Manual Pump Widget (`manualPump`, 2026-11-08, Rules 1.28 and 5.15a, Help 162)
 A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Select Device Type > Pumps or Select Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MPmp_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
 **Sump Pump by hand** (2026-11-15, Help 162): its own row in the same two lists, a Manual Pump with the Sump pump picture made in one step; its Label starts Sump 1 (`wgt_MPmp_Sump~1_BR`). Inside an Ice Water Can it draws the can's water.
@@ -619,3 +625,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-12-12: Sparge_Arm TC Pipe Fittings Widget (Rule 5.47, Skynet picture 302), and Add equipment ➕ now lists Sparge Arm, Steam Slayer, Steam Slayer with Reducer (2.0 TC) and Open IP (OakBarn Brewery: "In equipment add sparge arm and steam slayer and open IP").
 - 2026-12-19: Lighted Button Style: Button or Lamp only (Rule 1.20, Help 112); the samples' Brew Day Advance switch is a Lamp only Lighted Button. (thread "Add Style choices to the Switch Widget")
 - 2026-12-19: Switch, Slider, Checkbox and Lighted Button get a Style list and can change among those four at any time, keeping their Name (Rule 1.20 changed, Help 112).
+- 2026-12-20: Added the Manual Glycol Chiller Widget (`manualGlycol`, MGly; Rule 6.48, Help 259). (thread "Add Glycol Chiller subclasses")
