@@ -25,7 +25,9 @@ const T = {
   // direct on / off
   Pump: 'Pump', CPMP: 'Cool / Warm Pump (one pump that a temperature switches; its method is picked: On/Off or Hysteresis)', M_L_Vlv: 'Low Temperature Manual Valve', Valve_E: 'Electric Valve (motorized ball or butterfly valve, open / closed)', M_H_Vlv: 'High Temperature Manual Valve',
   Valve_E_H: 'High Temperature Electric Valve', Valve_Sgas: 'Solenoid Gas Valve', Mtr: 'Motor', LED: 'LED', Light: 'Light', E_Alm: 'Electric Alarm',
-  Fan: 'Fan', Chill: 'Chiller / glycol / fridge compressor', HtPad: 'Fermenter heat wrap or pad', Ignit: 'Burner igniter',
+  Fan: 'Fan', Chill: 'Chiller / glycol / fridge compressor',
+  // the Ferment Chiller (Rule 6.48, OakBarn Brewery, 2026-12-20): a glycol chiller run by its Method
+  FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermenter heat wrap or pad', Ignit: 'Burner igniter',
   // direct input
   DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger per press, 3 s lockout)',
   PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (ON until reset)',
@@ -52,7 +54,7 @@ const PWM_OWN = { H_Element: 'Heating PWM (element on a PWM output)', Pump: 'Pum
 const AO_OWN = { H_Element: 'Heating element on a 0-10 V power controller (SCR / SSVR)', Pump: 'Pump speed', Fan: 'Fan speed', Mtr: 'Motor speed' };
 export const TYPE_CODES = {
   temperature: list('1W RTD TC 10KNTC 5KNTC 50KNTC 100KNT NTC LM35 TMP36'),
-  digitalOut: list('DO H_Element Pump CPMP M_L_Vlv Valve_E M_H_Vlv Valve_E_H Valve_Sgas Mtr LED Light E_Alm Fan Chill HtPad Ignit'),
+  digitalOut: list('DO H_Element Pump CPMP M_L_Vlv Valve_E M_H_Vlv Valve_E_H Valve_Sgas Mtr LED Light E_Alm Fan Chill FChill HtPad Ignit'),
   pwmOut: list('PWM H_Element Valve_L Valve_H Pump Fan Mtr LED', PWM_OWN),
   analogOut: list('AO H_Element Valve_L Valve_H Pump Fan Mtr', AO_OWN),
   digitalIn: list('DI Float DIN PB Toggle Latch FlowSw Intlk EStop Leak Count'),
@@ -82,7 +84,7 @@ export function defaultCode(el, hint) {
   const has = c => codes.some(x => x[0] === c);
   let c = '';
   if (el.type === 'temperature') c = tempCode(el);
-  else if (el.type === 'digitalOut') c = { pump: el.heatMethod ? 'CPMP' : 'Pump', valve: el.valveType === 'manual' ? 'M_L_Vlv' : el.gasValve ? 'Valve_Sgas' : 'Valve_E', element: 'H_Element' }[el.subtype];
+  else if (el.type === 'digitalOut') c = { pump: el.heatMethod ? 'CPMP' : 'Pump', valve: el.valveType === 'manual' ? 'M_L_Vlv' : el.gasValve ? 'Valve_Sgas' : 'Valve_E', element: 'H_Element', fermChiller: 'FChill' }[el.subtype];
   else if (el.type === 'pwmOut' || el.type === 'analogOut') c = { element: 'H_Element', propValve: 'Valve_L', pump: 'Pump' }[el.subtype];
   else if (el.type === 'digitalIn') c = BY_HINT[hint] || { momentary: 'DIN', latch: 'Latch', toggle: 'Toggle', counter: 'Count' }[el.mode];
   else c = BY_HINT[hint];
@@ -703,6 +705,8 @@ export function widgetTypeId(e, tap = false) {
 // the Manual Pump Widget (Rule 5.15a, public/confirm.js): wgt_MPmp_Pump~7_BR (it was MP; OakBarn Brewery, 2026-12-20: "Camel Code allowed"). Added on its own line (not listed with the others, so
 // the Widget Type count the other open changes check stays as it is); it works the same as the codes above.
 Object.defineProperty(WIDGET_TYPE_IDS, 'manualPump', { value: 'MPmp', enumerable: false });
+// the Manual Glycol Chiller Widget (Rule 6.48, OakBarn Brewery, 2026-12-20): wgt_MGly_Glycol~1_FR. On its own line too.
+Object.defineProperty(WIDGET_TYPE_IDS, 'manualGlycol', { value: 'MGly', enumerable: false });
 // the Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31, public/processwidget.js): wgt_PSW_Mash~Steps_BR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'processWidget', { value: 'PSW', enumerable: false });
 // the Boolean sub-Widgets that are a Switch inside (OakBarn Brewery, 2026-11-09, Rule 1.20, public/semi.js): wgt_SLD_Stir_BR

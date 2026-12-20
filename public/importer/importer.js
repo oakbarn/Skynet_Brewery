@@ -3,7 +3,7 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
@@ -746,7 +746,10 @@ const picksSent = () => {
   // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
   const burnerAs = {};
   for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (d?.as === 'element') burnerAs[k] = 'element';
-  return { labels, shows, styles, links, skips, burnerAs };
+  // Comes in as on the Glycol Chillers page (Rule 6.48): how each one is controlled; the names are made again
+  const chillerAs = {};
+  for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as;
+  return { labels, shows, styles, links, skips, burnerAs, chillerAs };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1131,7 +1134,15 @@ function partsPage(box) {
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
     // Comes in as (2026-12-19): the item is made again, so its Skynet Name shows DO@Valve_Sgas or DO@H_Element at once
-    if (page.kind === 'burner' && f === 'as') { if (ev.type !== 'change') return; saveProgress(); return goStep(stepAt()); }
+    if ((page.kind === 'burner' || page.kind === 'gchiller') && f === 'as') {
+      if (ev.type !== 'change') return;
+      // Duty Cycle switches a compressor in short windows: the red short-cycling pop-up first, once (Rule 6.19, 2026-12-16)
+      if (page.kind === 'gchiller' && methodWhy(t.value, 'cool') && !(d.override ?? []).includes(t.value)) {
+        if (!await ask(`${methodName('fermcool', t.value)} is not recommended for cooling`, `<p>${esc(methodWhy(t.value, 'cool'))}</p><p>You can still use it if you know your cooling system needs it.</p>`, 'Use it anyway', 'OK, leave it', true)) { d[f] = 'onoff'; t.value = 'onoff'; saveProgress(); return; }
+        (d.override ??= []).push(t.value);
+      }
+      saveProgress(); return goStep(stepAt());
+    }
     // a Direction change redraws the Primary Control marks (Cooling: Hysteresis Recommended, 2026-12-16); a method now not recommended
     // for cooling asks once, on the red pop-up
     if (page.kind === 'heater' && f === 'source') {

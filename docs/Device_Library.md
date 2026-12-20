@@ -112,7 +112,7 @@ With PR #108: heating Devices (element, gas valve, igniter, heat pad, PID, Hyste
 
 **Data Display (Rule 6.26, Help 174):** a Device with more than one value (PID, Deadband, Hysteresis, Duty Cycle, Heating Element by method, Flow meter, Scale, PWM / Analog output with Measured volts) picks which one shows on the Tab; `.display` in a Process; a Flow meter's `.value` follows it.
 
-| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, HtPad, Ignit |
+| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, FChill, HtPad, Ignit |
 | PWM output | PWM, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr, LED (shown PWM@Pump ...) |
 | Analog output | AO, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr (shown AO@Pump ...) |
 | Digital input | DI, Float, DIN, PB, Toggle, Latch, FlowSw, Intlk, EStop, Leak, Count |
@@ -555,6 +555,13 @@ Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 - **Process:** `FV1 = on`, `.setpoint`, `.mode`, `.heatoffset`, `.cooloffset`, `.changeover`, `.heatdelay`, `.heatminrun`, `.cooldelay`, `.coolminrun`; `.doing` read only.
 - **New pictures for the Heat** (Images/Skynet/Other_Equipment): Heat_Mat, Heat_Wrap, Ceramic_Heat_Emitter, Off and On.
 
+### 5.6 Ferment Chiller (Skynet Rule 6.48, Help 259)
+- **A glycol chiller on a Digital Out** (relay, SSR or contactor): ONE Device, `subtype: 'fermChiller'`, Type ID **FChill** (`MB_D7_DO@FChill_Glycol_FR`). Add Device > Ferment Chiller.
+- **Method:** Direct (just On or Off, 100 % or 0 %), Hysteresis (its glycol Temperature Probe; plus Offset only, On above the Setpoint) or Duty Cycle (not recommended: short cycles a compressor). Starts on Direct, Hysteresis allowed, Offset +2, On delay 300 s.
+- **Picture:** the generic Skynet glycol chiller (picture 310, Images/Skynet/Chillers/Skynet_Glycol_Chiller.svg), Bolt Overlay while On; **Glycol Return** IP left, **Glycol Out** IP right; glycol passes through like a pipe.
+- **Process:** `.method`, `.setpoint`, `.onoffset`, `.ondelay`, `.dutycycle`, `= On / Off`, as a Heating Element.
+- Its by-hand twin is the **Manual Glycol Chiller Widget** (Widget Library). A glycol chiller is not a wort chiller (Rule 5.41).
+
 ---
 
 ## 6. Reserved, not built yet
@@ -593,3 +600,4 @@ Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 - 2026-11-09: Added 4.17 Hydrometer (Type ID Hydro, virtual ports 200+), with its Templates; Hydro taken off Reserved (Skynet Rule 6.25, Help 170). (thread "Add Hydrometer Device with templates")
 - 2026-11-09: 4.17 Hydrometer reads Bluetooth: Tilts by Tilt Color, RAPT Pills by Hardware ID, heard by an ESP32 (ESP32_Hydrometer) or a Raspberry Pi's own Bluetooth (Pi_Bluetooth) (Skynet Rule 6.25, Help 170). (thread "Add Hydrometer Device with templates")
 - 2026-11-10: Added 5.5 Fermentor Control (Skynet Rule 6.30, Help 182). (thread "Build integrated Fermentor heat and cool control")
+- 2026-12-20: Added 5.6 Ferment Chiller (Type ID FChill; Skynet Rule 6.48, Help 259). (thread "Add Glycol Chiller subclasses")

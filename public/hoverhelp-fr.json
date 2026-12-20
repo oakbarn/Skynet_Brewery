@@ -2529,5 +2529,12 @@
  "This {0} and its IPs are a {1}: they move as one and can't be edited. Switch off {2} to edit, move or delete them.": "Ce {0} et ses IPs sont un {1} : ils bougent ensemble et ne peuvent pas être modifiés. Coupez {2} pour les modifier, les déplacer ou les supprimer.",
  "Switch, Slider, Checkbox, buttons, LED.": "Interrupteur, curseur, case à cocher, boutons, LED.",
  "Elbows, tees, crosses, reducers, IPs, couplings and caps.": "Coudes, tés, croix, réducteurs, IP, raccords et bouchons.",
- "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer."
+ "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer.",
+ "wgt_MGly_Glycol~1_FR": "wgt_MGly_Glycol~1_FR",
+ "The picture it shows on the Tab.": "L'image qu'il montre sur l'Onglet.",
+ "Drawn on top of its picture while it is On.": "Dessiné par-dessus son image tant qu'il est en marche.",
+ "Manual Glycol Chiller": "Refroidisseur de glycol manuel",
+ "A glycol chiller with its own thermostat, plugged into a wall outlet and switched by hand: no Interface or Port turns it.": "Un refroidisseur de glycol avec son propre thermostat, branché sur une prise murale et allumé à la main : aucune Interface ni aucun Port ne le commande.",
+ "One chiller, one Device. Direct just turns it On or Off (100 % or 0 %: a chiller with its own thermostat on a switched plug). Hysteresis cools by its Probe: On above the Setpoint by the Offset, Off at it. Duty Cycle runs it for a % of each cycle. A Process changes it with .method.": "Un refroidisseur, un Appareil. Direct le met simplement en marche ou à l'arrêt (100 % ou 0 % : un refroidisseur avec son propre thermostat sur une prise commandée). Hystérésis refroidit selon sa Sonde : en marche au-dessus du Point de consigne de la valeur du Décalage, à l'arrêt à celui-ci. Cycle de service le fait marcher un % de chaque cycle. Un Processus le change avec .method.",
+ "Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)": "Refroidisseur de fermentation (un refroidisseur de glycol ; sa Méthode : Direct marche / arrêt, Hystérésis ou Cycle de service)"
 }
