@@ -19,6 +19,9 @@ Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais Br
 
 ## Page 2 : BruControl et Skynet {#page-2-brucontrol-and-skynet}
 
+En haut, un encadré rouge **Safety First!** : c'est vous, et non Skynet, qui êtes toujours le premier responsable de la sécurité et du
+contrôle. Skynet peut aider dans certains cas, mais vous restez le seul responsable de la sécurité et du contrôle de votre brasserie.
+
 Cette page vous dit ce qui reste pareil (vos cartes, le câblage, les Devices, les écrans, les scripts, les images), ce qui est différent
 dans Skynet (il tourne dans un navigateur, quelques mots nouveaux, les images et Templates Skynet, tout arrive à la façon Skynet), et les étapes
 par lesquelles l'Importer va vous guider. Sous **Your Scripts**, elle vous parle aussi des **Preset Schema Templates** (ce que
@@ -87,6 +90,12 @@ Voice Command doit être unique : à l'export, chaque élément reçoit la Voice
 (elle commence depuis son Label ; un °F à la fin se dit Temperature). La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
 .API de l'élément est Read & Control.
 
+**Utiliserez-vous les Voice Commands ?** La même fenêtre bleue le demande, avec **Yes, I will use them** et **Not now**. La voix peut
+toujours être configurée bien plus tard. **Not now** : la page Voice Commands est sautée, et Skynet donne à chaque élément une Voice
+Command en coulisses : depuis son Label, et un doublon reçoit un numéro à la fin (Boil Timer 2). Votre réponse va dans le fichier
+exporté, donc Skynet démarre avec les Voice Commands désactivées ; quand vous les activez plus tard, Skynet liste celles qu'il a
+numérotées pour que vous leur donniez de meilleurs mots.
+
 **La page Voice Commands** vient après Interface/Ports. Elle liste chaque élément et chaque Widget que vous importez, avec sa **Voice
 Command** dans une case (elle commence comme le Label) et une case à cocher **Voice**. Changez les mots si vous voulez, ou décochez **Voice**
 pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est en rouge, et ces lignes sont ensemble en haut du tableau,
@@ -98,7 +107,9 @@ vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après,
 pas comment c'est arrivé dans BruControl, mais c'est arrivé. Un Script nomme un élément seulement par son nom, il ne peut donc pas les
 distinguer, et dans Skynet chaque nom doit être différent : un seul de chaque peut être importé. Juste après la lecture de votre
 fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les éléments qui le portent. Le côté gauche, **BruControl (Read Only)**, montre son nom
-BruControl, son Workspace, son Element Type, son Interface et son Port, sa place sur le Tab, son Layer, s'il était Hidden et, pour une Alarm, son fichier son. Le côté
+BruControl, son Workspace, son Element Type, son Interface et son Port, sa place sur le Tab, son Layer, s'il était Hidden, pour une Alarm son fichier son, et ce qui le couvre sur le
+Workspace (et si un Script rend cet élément visible). Sous chaque tableau, chaque ligne de Script BruControl qui utilise le nom est
+listée avec ce qu'elle fait (le montre, le cache, l'allume ...), pour que vous voyiez lequel était vraiment utilisé. Le côté
 droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et ce qu'il devient dans Skynet, avec son
 Skynet Name. Cocher
 un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché

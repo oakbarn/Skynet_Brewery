@@ -61,7 +61,7 @@ export function portsFromFile(obj) {
     const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
-    items.push({ key, name, display, type: e.type, ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
@@ -88,7 +88,10 @@ export const FITS = {
   valve: ['digitalOut'],
   relay: ['digitalOut', 'pwmOut', 'hysteresis', 'deadband'],
 };
-export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type);
+// A gas burner from the Importer's file fits a valve row whatever BruControl ran it by (OakBarn Brewery, 2026-12-19: his HLT GAS Cntl, a
+// Hysteresis, "I want to change it on the confirmation page after it is selected. In Skynet"): picked on the Gas Burner Valve row, ⚙ Set
+// makes it a Gas Valve on the same Port (the Gas Valve is the Burner, Rule 2.75)
+export const itemFits = (kind, it) => (FITS[kind] || ['digitalOut']).includes(it?.type) || (kind === 'valve' && FITS.element.includes(it?.type) && isGas(it) && !isIgniter(it));
 
 
 // The Interfaces of the file on the Interview (OakBarn Brewery, 2026-12-12: "User Choice"): Replace (the ticked ones are the Interview's
@@ -214,7 +217,7 @@ export function vesselPartOrder(parts, roles = {}) {
   return out;
 }
 // a heater: a heating control, or an output the Importer made a Heating Element (a heater's controls on one Port, Rule 6.19)
-export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method
+export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === 'element' || !!it?.method || !!it?.gas      // a Gas Valve from the Importer is the Burner (Rule 2.75)
   || (['digitalOut', 'pwmOut'].includes(it?.type) && !/ign(i|e)t(o|e)r/i.test(`${it?.name} ${it?.display}`) && !['valve', 'pump'].includes(it?.subtype) && /burner|element|heater|\bheat\b|\bhtr\b/i.test(`${it?.name} ${it?.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')));
 // Only these can be part of a vessel on Vessel parts (OakBarn Brewery, 2026-12-12: "I think we need to limit what can be associated with a
 // vessel"; his pick: Probes, heaters, gas valve, igniter, as the 3 Vessel sample bundles a vessel's probe and heater): every other row (a valve,
@@ -432,6 +435,31 @@ export function applyPageVoices(elements, voices) {
     if (v && !apiNameProblem(v) && !taken.has(k)) { e.apiName = v; taken.add(k); } else delete e.apiName;
   }
 }
+// No Voice Commands now (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
+// later"; "if the answer is no, Just take care of any issues internally by making duplicates unique with a Number at the end"; "a hidden
+// attribute that Voice Command was an import issue not solved"): every Device and Widget still gets one, from its Label, behind the
+// curtain. One that clashes (the same as one before it, a reserved Skynet Voice Command, or one that can't be made) gets the first free
+// number at the end (" 2", " 3" ...) and a hidden voiceFix { was, why: duplicate | reserved | import } that the Panel lists when Voice
+// Commands are turned on later. Returns how many were numbered.
+export function applyHiddenVoices(elements) {
+  const els = (elements ?? []).filter(e => e?.name && e.type !== 'gGlobal'), taken = new Set();      // a gGlobal has no Voice Command (Rule 1.33)
+  let fixed = 0;
+  for (const e of els) {
+    delete e.voiceFix;
+    const was = cleanApiName(voiceFromLabel(e.label || '') || voiceFromLabel(e.name));
+    const prob = !was ? 'import' : /Skynet Voice Command/.test(apiNameProblem(was)) ? 'reserved' : apiNameProblem(was) ? 'import' : taken.has(apiNameKey(was)) ? 'duplicate' : '';
+    if (!prob) { e.apiName = was; taken.add(apiNameKey(was)); continue; }
+    const base = (was && !/characters/.test(apiNameProblem(was)) ? was : cleanApiName(voiceFromLabel(e.name)) || 'Item');
+    let v = '';
+    for (let k = 2; k < 1000 && !v; k++) {
+      const c = `${base.slice(0, API_NAME_MAX - String(k).length - 1).trim()} ${k}`;
+      if (!apiNameProblem(c) && !taken.has(apiNameKey(c))) v = c;
+    }
+    if (v) { e.apiName = v; taken.add(apiNameKey(v)); } else delete e.apiName;
+    e.voiceFix = { was, why: prob }; fixed++;
+  }
+  return fixed;
+}
 export function startFromItem(e, it, own, voice) {      // own: the Skynet Label typed on the Names pop-up; voice: its Voice Command
   if (!e || !it) return e;
   e.device = it.iface;
@@ -440,6 +468,8 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   const label = (typeof own === 'string' && own.trim() ? own : (it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
+  // the Importer's hidden mark: a Voice Command it numbered or could not sort out (Rule 6.18), for the user to fix once Use Voice Commands is Yes
+  if (it.voiceFix && typeof it.voiceFix === 'object') e.voiceFix = { ...it.voiceFix };
   return e;
 }
 
@@ -451,7 +481,7 @@ export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Lig
 export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid' };
 const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
   ['horn', /\b(horn|buzzer|beeper)\b/i], ['motor', /\b(motor|mill|stir|stirrer|auger)\b/i], ['fan', /\b(fan|vent|exhaust)\b/i], ['solenoid', /\bsolenoid\b/i]];
-export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
+export const onOffItems = (items, roles = {}) => (items || []).filter(it => roles[it.key] !== DISCARD && ['digitalOut', 'pwmOut'].includes(it.type) && !it.method && !it.gas && it.subtype !== 'element' && (['none', 'other', undefined].includes(roles[it.key]) || isContactor(it)));      // a Contactor that follows its heater too: it is its own Device
 // Skynet's guesses (shaded): what the Importer already knows (a pump, a valve made from an Open and Close pair), else one word in its name
 export function kindGuesses(items, roles = {}, kinds = {}) {
   const out = {};
@@ -473,7 +503,7 @@ export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel
 // its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
 export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
-  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
+  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.gas && it.subtype === 'valve' ? 'Valve_Sgas' : it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
   return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
 }
 

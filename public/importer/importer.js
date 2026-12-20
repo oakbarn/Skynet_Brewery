@@ -169,7 +169,7 @@ async function next() {
       }
     } catch { /* nothing kept */ }
     show(4);
-    if (!state.voiceShown) { state.voiceShown = true; bluePop('Your Labels can be your Voice Commands', VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('')); }
+    if (!state.voiceShown) { state.voiceShown = true; voiceAsk(); }
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
@@ -337,8 +337,22 @@ const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is 
   'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so give one of them its own Voice Command in Skynet.',
   'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
   'And enter the new Voice Command.',
-  'Skynet ensures that each Voice Command is unique and will make one of a duplicate blank.',
-  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.'];
+  'Each Voice Command must be unique: on the Voice Commands page near the end you give each duplicate its own words.',
+  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.',
+  '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
+// The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
+// later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens. Yes = the Voice Commands page near
+// the end; Not now = no Voice Commands page, everything done behind the curtain, and the answer carried to Skynet's defaults
+function voiceAsk() {
+  const d = $('#ask'); $('#askTitle').textContent = 'Your Labels can be your Voice Commands';
+  $('#askText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
+  $('#askYes').textContent = 'Yes, I will use them'; $('#askNo').textContent = 'Not now'; $('#askMid').classList.add('hidden'); $('#askNo').classList.remove('hidden');
+  $('#askYes').onclick = () => d.close('yes'); $('#askNo').onclick = () => d.close('no');
+  d.classList.add('askBlue');
+  d.oncancel = ev => ev.preventDefault();      // an answer is needed
+  d.onclose = () => { d.classList.remove('askBlue'); d.oncancel = null; state.voiceUse = d.returnValue === 'yes'; saveProgress(); };
+  d.returnValue = ''; d.showModal(); $('#askYes').focus();
+}
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';
@@ -365,7 +379,7 @@ async function convert(again = null) {
   if (!again || d) {
     Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
-      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
+      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
@@ -396,7 +410,7 @@ function saveProgress() {
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
     const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
-      itemPicks: state.itemPicks, samePick: state.samePick ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
+      itemPicks: state.itemPicks, samePick: state.samePick ?? null, voiceUse: state.voiceUse ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
   }, 800);
@@ -539,6 +553,12 @@ const sameGroups = () => state.r?.sameName ?? [];
 // BruControl's Element Type in plain words: TimerElement -> Timer, DeviceElement on a DigitalOutputPort -> Device (Digital Output)
 const camelWords = s => String(s ?? '').replace(/(Element|Port)$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim();
 const bruTypeWords = i => `${camelWords(i.bruType) || 'Element'}${i.portKind ? ` (${camelWords(i.portKind)})` : ''}`;
+// what covers it: each item over it, Hidden or Shown, and the Script lines that make a hidden one visible
+const coverWords = i => !i.coveredBy?.length ? 'Nothing' : i.coveredBy.map(c => `${esc(c.name || '(no name)')} (${c.hidden ? 'Hidden' : 'Shown'}${c.hidden && c.shownBy?.length
+  ? `; made visible by ${c.shownBy.map(u => `${esc(u.script)} line ${u.line}`).join(', ')}` : c.hidden ? '; no Script shows it' : ''})`).join('<br>');
+// the Script lines that use the name (BruControl, read only): a Script can't tell the items apart, so these are what either one did
+const scriptList = g => `<div class="sameScripts small"><b>BruControl Scripts that use "${esc(g.name)}"</b> (Read Only; a Script can't tell these items apart):
+  ${g.scripts?.length ? `<ul>${g.scripts.map(u => `<li><b>${esc(u.script)}</b> line ${u.line}: ${esc(u.does)} <code>${esc(u.text)}</code></li>`).join('')}</ul>` : ' none. No Script uses this name.'}</div>`;
 const sameLabelOf = i => { const e = allItems().find(x => itemKey(x) === i.bruId); return e ? labelOf(e) : i.label; };
 // what it becomes in Skynet: the Skynet kind, then its Skynet name as the Import pages show it
 function skynetConv(i) {
@@ -560,13 +580,13 @@ function sameNames(force = false) {
       so <b>only one of each can be imported</b>. Tick <b>Import</b> on the one you want; ticking one unticks the other.</p>
       <p>When they sit on top of each other on the Tab, the <b>top one</b> is ticked for you. You can swap them.</p>
       ${groups.map((g, n) => { const snd = g.items.some(i => i.fileIndex); return `<p class="sameName"><b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
-      <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 8 : 7}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
-      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}
+      <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 9 : 8}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
+      <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}<th title="What sits over it on its Workspace, whether that is shown, and which Script lines make it visible">Covered by</th>
         <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name (it follows the Label)">Becomes</th></tr>
-      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}
+      ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}<td class="small">${coverWords(i)}</td>
         <td class="c sameSky"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
         <td class="sameSky"><input type="text" class="sameLabel" data-item="${esc(i.bruId)}" maxlength="40" value="${esc(sameLabelOf(i))}" aria-label="Skynet Label of this ${esc(g.name)}" title="Its Skynet Label. The Skynet name follows it."></td>
-        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`; }).join('')}
+        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>${scriptList(g)}`; }).join('')}
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
@@ -633,7 +653,10 @@ const picksSent = () => {
   }
   // the one not picked of two items with the same BruControl name is always left out, whatever else was cleared
   for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
-  return { labels, shows, styles, links, skips };
+  // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
+  const burnerAs = {};
+  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (d?.as === 'element') burnerAs[k] = 'element';
+  return { labels, shows, styles, links, skips, burnerAs };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -942,7 +965,9 @@ const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
 // and on the Gas Burners page (OakBarn Brewery, 2026-12-15: gas gets its own page, like the Skynet Panel)
 const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>How Skynet treats a Gas Burner: as in the Skynet Panel, the <b>Gas Valve is the Burner</b>, with its Igniter built in. Its Gas
-      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked.
+      Type, Igniter and Flame Out safety are set in Skynet, on the Gas Burner when it is clicked. Each one comes in as a <b>Gas Valve</b>,
+      even when BruControl ran it as a Hysteresis (or another control). To keep the way BruControl ran it, pick <b>Heating Element (Gas burner)</b>
+      in <b>Comes in as</b>.
       The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
       that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
     </div></div>`;
@@ -1003,6 +1028,8 @@ function partsPage(box) {
     }
     const f = t.dataset?.f; if (!f) return;
     d[f] = t.value;
+    // Comes in as (2026-12-19): the item is made again, so its Skynet Name shows DO@Valve_Sgas or DO@H_Element at once
+    if (page.kind === 'burner' && f === 'as') { if (ev.type !== 'change') return; saveProgress(); return goStep(stepAt()); }
     // a Direction change redraws the Primary Control marks (Cooling: Hysteresis Recommended, 2026-12-16); a method now not recommended
     // for cooling asks once, on the red pop-up
     if (page.kind === 'heater' && f === 'source') {
@@ -1071,7 +1098,7 @@ function steps() {
   // need to go into a sandbox as we will use them later in Skynet or a separate program to transfer the BruControl Workspaces and Scripts
   // to Skynet"): the second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked. Their code stays for that
   // later use (Skynet_Private Sandbox/Importer/Later_Pages.md); what they would have set keeps the Importer's first guesses
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ['voices'], ['skynet']];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...charts, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
 }
 const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
@@ -1493,7 +1520,7 @@ $('#saveBtn').onclick = async () => {
     const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
-      keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave(), voices: voicesSent() });
+      keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave(), ...(state.voiceUse === false ? {} : { voices: voicesSent() }), ...(typeof state.voiceUse === 'boolean' ? { voiceUse: state.voiceUse } : {}) });
     const box = $('#saveResult');
     box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
       <p>${r.interfaces} Interfaces, ${r.tabs} Tabs, ${r.items} items on a board port, ${r.placeholders} Placeholders${r.warnings ? `, ${r.warnings} notes for the report` : ''}.</p>

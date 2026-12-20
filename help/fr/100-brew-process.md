@@ -126,7 +126,32 @@ Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une 
 - **↻ Restart Step** : le Process en cours repart au début de l'étape où il est (par exemple Mash Step 1), avec les valeurs qu'il a maintenant.
 - **↻ Restart Process** : le Process en cours s'arrête et repart de sa première ligne.
 
-La barre nomme le Process et son étape. Elle part quand l'interrupteur Testing est sur Off.
+La barre nomme le Process, son étape et la ligne où commence la Section de cette étape, par exemple **BrewDay_Flow: Fill_HLT (line 67)**. Elle part quand l'interrupteur Testing est sur Off.
+
+Une Section est une ligne avec un nom entre crochets, comme `[Fill_HLT]`. `goto "Fill_HLT"` y va, et **Go To** dans le Process Editor la trouve. Les étapes du Brew Day ont des noms simples (Check_Recipe, Fill_HLT, Hot_Break, Transfer_To_Fermenter ...). Un Brew Day que vous avez déjà reçoit ces noms une fois, sauf si vous avez renommé une Section vous-même.
+
+## Le panneau des étapes du Brew House {#the-brew-house-step-panel}
+
+Sur le Tab **Brew House** de l'exemple 3 Vessel, le côté gauche suit la journée de brassage de haut en bas (Skynet Rule 16.19) :
+
+- **Step text** (wgt_TXT_Step~Text~Top_BH) : ce qu'il faut faire maintenant, dans une grande case.
+- **Next** (wgt_TXT_Step~Next_BH) : la question sur une barre verte, par exemple **Grain Added?**, avec le voyant rond **Advance** à côté. Touchez le voyant quand c'est fait.
+- **Name of Brew** (wgt_TXT_Brew_BH) : le nom de la recette, mis quand le Brew Day démarre.
+- **Step text bottom** (wgt_TXT_Step~Text~BTM_BH) : d'autres instructions en dessous. Son Visible est sur Off pendant que le Step timer tourne, jusqu'à ce qu'un Process l'affiche (`wgt_TXT_Step~Text~BTM_BH.visible = true`).
+- Le **Step timer** (son titre dit ce que fait le brassage, par exemple **Filling the HLT**), la rangée **Start Brew Day**, **Stop (all off)**, **New Brew Day** et **Testing**, puis le minuteur **Brew day**.
+
+Comment il montre quoi faire :
+
+- La plupart du temps, le Step text est blanc sur noir.
+- Quand le Brew Day attend sur un minuteur, ou remplit ou transfère au temps, le Step text devient bleu et dit ce qu'il attend, par exemple **Waiting on Mashing Step 1. Click Override to advance early.** Le bouton bleu **Override** apparaît sous le Step timer. Quand l'attente est finie, le Step text reprend ses couleurs et ses mots. Une attente sur une température a le même aspect, avec **Advance without waiting**.
+- La barre Next est **verte** avec un voyant vert quand vous pouvez prendre votre temps, **rouge** avec un voyant rouge quand il faut le faire assez vite (par exemple **Hot Break?**), et **bleue** sans voyant pendant qu'elle attend sur un minuteur.
+- Le Step timer ne s'affiche que pendant qu'il tourne.
+
+Tout cela, ce sont des lignes du Process **BrewDay_Flow** (`.backcolor`, `.forecolor`, `.visible`), vous pouvez donc tout changer. Un Lighted Button en Lamp only prend la couleur de sa Fore color : `wgt_SW_Advance_BH.forecolor = "Green"`.
+
+Les alarmes et les éléments pour l'eau sont sur le côté droit du Tab.
+
+Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet démarre ou quand le Schema est chargé, et chaque Process les suit. Si son Brew House est encore disposé comme Skynet l'a livré, il reçoit aussi la nouvelle disposition et les deux nouvelles cases de texte ; ce que vous avez déplacé reste où vous l'avez mis. Les Process du Brew Day que vous n'avez jamais changés reçoivent les nouveaux ; ceux que vous avez changés restent tels quels.
 
 ## Nouvelles commandes de Process {#new-process-commands}
 

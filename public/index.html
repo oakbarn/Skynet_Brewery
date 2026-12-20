@@ -114,7 +114,13 @@
       <button id="addTimeW" title="A Time Widget on the 🔨 Build Tab: shows a time (hh:mm:ss), a tap sets it">Time <span class="plus">➕</span></button>
       <button id="addDateTimeW" title="A DateTime Widget on the 🔨 Build Tab: shows a date and time, a tap sets it">DateTime <span class="plus">➕</span></button>
       </div>
+      <div id="buildPics" class="editRow buildPics" title="The Skynet pictures: click one to put it on the Build Tab"></div>
       <div class="editRow">
+      <button id="barDel" disabled title="Delete the item picked on the Tab (the same as the Delete key). ↩ Put back brings it back.">🗑 Delete</button>
+      <button id="barH" disabled title="Set the picked valve Horizontal">↔ Horizontal</button>
+      <button id="barV" disabled title="Set the picked valve Vertical">↕ Vertical</button>
+      <button id="barLeft" disabled title="Move the picked vessel to the left, past the next vessel (they swap places)">◀ Move</button>
+      <button id="barRight" disabled title="Move the picked vessel to the right, past the next vessel (they swap places)">Move ▶</button>
       <button id="drawPipe" title="Click points on the tab. Double-click or Enter to finish, Esc to cancel.">Draw pipe</button>
       <button id="drawHose" title="A hose bends: click points for it to curve through. Double-click or Enter to finish, Esc to cancel. Loose ends get a coupling (an IP).">Draw hose</button>
       <button id="drawQdHose" title="A Quick Disconnect hose: it hangs from a pump IP and its other end can be moved at any time, even outside Edit layout (hold the left mouse button a moment, then drag, or a finger), onto an IP, a Quick Disconnect or the top third of a vessel.">Draw QD hose</button>
@@ -133,15 +139,17 @@
       <button id="lockAll" title="Lock every item on this Tab in place. Then unlock single items with 🔒 Lock / 🔓 Unlock. It is an action, not a switch.">🔒 Lock All</button>
       <button id="unlockAll" title="Unlock every item on this Tab. It is an action, not a switch.">🔓 Unlock All</button>
       <button id="sugAllNames" class="admin-only" title="Suggested Names: give every Device and Widget whose Name is not its Suggested Name its Suggested Name (you pick which ones first). Save layout keeps them, and every Process follows.">🏷 Suggested Names</button>
+      </div>
+      <div class="editRow">
       <button id="wsProps" title="Name, background color, background picture, size and pipe size of this tab. You can also double-click an empty spot on the tab.">⚙ Tab settings</button>
       <button id="addWs" title="A new Tab: empty, or a copy of a whole Tab (Help 236)">New tab</button>
       <button id="addHiddenWs" title="A Hidden Special Tab (Hidden_1, Hidden_2 ...) for things a Process uses but nobody needs on Brew Day. It shows only in Edit layout.">👻 Hidden Tab</button>
       <button id="hiddenWsList" title="Hidden Tabs: a list of every Hidden Tab of this Schema. Pick one to go to it.">👻 Hidden Tabs ▾</button>
-      <button type="button" id="editInfo" class="infoIcon" title="How Edit layout works (a pop-up)" aria-label="How Edit layout works">?</button>
       <button id="buildTab" title="A clean Tab to build something new on (Devices, Widgets, vessels, fittings). It only shows while you build. Finish Build ... puts it on a Tab or saves it as a Template.">🔨 Build Tab</button>
       <button id="itemToBuild" title="Take the selected item off this Tab and work on it on the clean Build Tab. Its Tab, spot and size are remembered, so Finish Build ... can put it back in the same place." disabled>🔨 To Build Tab</button>
       <select id="tplOpen" title="Templates: open the Vessel, Equipment or Fitting Templates or Build Template without leaving the Build. Add to Tab, Clone, a hold-and-drag, B, Right Arrow or Insert puts a copy on the 🔨 Build Tab; click the 🔨 Build Tab to come back."><option value="">📁 Templates</option><option value="vtemplates">Vessel Templates</option><option value="etemplates">Equipment Templates</option><option value="ftemplates">Fitting Templates</option><option value="buildtemplate">Build Template</option></select>
       <button id="procTab" title="Open the Process editor: write and change Processes. Close (or the ✕ in its top right corner) brings you back here">📝 Processes</button>
+      <button type="button" id="editInfo" class="infoIcon" title="How Edit layout works (a pop-up)" aria-label="How Edit layout works">?</button>
       <span id="buildDefs" class="hidden buildDefs" title="The Default Interface and Default Tab of a Build: the same defaults as ☰ Menu > Default settings"><label>Interface <select id="buildDefIface"></select></label> <label>Tab <select id="buildDefTab"></select></label></span>
       <button id="buildMark" class="hidden" title="A faint copy of the Tab it goes to (every Device and Widget on it), behind the Build Tab">🗺 Watermark On</button>
       <button id="previewBuild" class="hidden" title="See the Build Tab the way it looks on Brew Day, without the grid, outlines and handles. Press again to go back to building.">👁 Preview</button>
@@ -658,7 +666,7 @@
         <label>Topic name<input id="mqBase" placeholder="brewpanel"></label>
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
-      <div class="checks"><label title="Ticked: new Devices and Widgets start with Voice Command same as Label ticked and .API at Read &amp; Control. Not ticked: unticked and Off, and you can still change them."><input type="checkbox" id="mqVoice"> Voice Commands</label></div>
+      <div class="checks"><label title="Ticked: you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant). Each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read &amp; Control. Not ticked: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off."><input type="checkbox" id="mqVoice"> Use Voice Commands</label></div>
       <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
       <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
         <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>

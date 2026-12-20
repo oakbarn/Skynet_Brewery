@@ -100,5 +100,15 @@ assert.equal(eng.autoRestart('broken2'), true); assert.equal(eng.autoRestart('br
 eng.remove('broken2');
 assert.deepEqual(store.config.autorestart, ['flaky']);
 
+// Named Sections (Rule 16.18, 2026-12-19): the step knows the line its [Section] starts on; Restart Step starts it again there
+ok('sect', 'new value vN\nvN = 1\n[Fill_HLT]\nstep 1.00002 "Fill_HLT"\nvN += 1\nwait 1 == 2\n');
+eng.start('sect');
+assert.ok(await until(() => eng.list().find(x => x.name === 'sect')?.step?.name === 'Fill_HLT'));
+assert.equal(eng.list().find(x => x.name === 'sect').step.line, 3, 'the Section line');
+const rs = await eng.restartStep('sect'); assert.notEqual(rs?.ok, false);
+assert.ok(await until(() => prints.includes('sect: Restart Step: step "Fill_HLT" again')));
+assert.ok(await until(() => eng.list().find(x => x.name === 'sect')?.step?.line === 3));
+await eng.stop?.('sect');
+
 console.log('restart tests passed');
 process.exit(0);

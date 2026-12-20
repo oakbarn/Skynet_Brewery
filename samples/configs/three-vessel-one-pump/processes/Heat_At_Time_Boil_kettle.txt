@@ -1,0 +1,13 @@
+//Heat_At_Time_Boil_kettle
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Heat Boil kettle" button on the Water Tab (Rule 16.15): it asks the time of day to start and the temperature, waits until then
+//(tomorrow if that time has passed today), then sets the Boil kettle's electric element to that temperature and turns it on.
+//Override starts it now. It stays on until you or a Process turn it off.
+ask "What time of day should the Boil kettle start heating? Type it 24 hour as hh:mm:ss (05:30:00 is 5:30 AM), then press Done." gT_Heat_Start
+ask "Heat the Boil kettle to what temperature? Type it in " + skn_rcp_Temp_Units + ", then press Done." gV_Heat_Temp
+wait_until gT_Heat_Start
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH.setpoint = gV_Heat_Temp
+BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = on
+print "Boil kettle: heating to " + gV_Heat_Temp + " " + skn_rcp_Temp_Units

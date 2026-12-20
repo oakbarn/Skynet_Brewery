@@ -94,7 +94,7 @@ const BAR = [
   ['#devKind, #devAdd', ['edit-layout-bar', 'devices-select-device-type-and-add-device']],
   ['#editBar select[data-dev]', ['edit-layout-bar', 'the-shortcuts-pumps-valves-probe-heating-element-pwm']],
   ['#wgtKind, #wgtAdd, #addImg, #addText, #addOverride, #vesselPick, #addManualValve, #addVesselType, #addBoolean, #addValueW, #addTimeW, #addDateTimeW', ['edit-layout-bar', 'widgets']],
-  ['#addIpType', ['edit-layout-bar', 'row-2-pipes-fittings-locks-and-tabs']],
+  ['#addIpType', ['edit-layout-bar', 'row-3-pipes-fittings-locks']], ['#buildPics', ['edit-layout-bar', 'row-2-the-pictures']], ['#barDel', ['edit-layout-bar', 'row-3-pipes-fittings-locks']], ['#barH', ['edit-layout-bar', 'row-3-pipes-fittings-locks']], ['#barV', ['edit-layout-bar', 'row-3-pipes-fittings-locks']], ['#barLeft', ['edit-layout-bar', 'row-3-pipes-fittings-locks']], ['#barRight', ['edit-layout-bar', 'row-3-pipes-fittings-locks']],
   ['#turnBar', ['build-tab-add-button', 'turn-and-flip-a-fitting-or-vessel']],
   ['#cloneDev', ['cloned-devices', 'make-a-clone']],
   ['#buildTab, #saveBuild, #previewBuild, #itemToBuild, #wsTabs .buildTab', ['build-tab']],

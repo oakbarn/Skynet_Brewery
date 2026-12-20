@@ -100,7 +100,13 @@ body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#can
 .el.img-notfound { background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; }
 .el.alarm.active { animation: blink 0.8s steps(2) infinite; border-color: var(--bad); }
 @keyframes blink { 50% { background-color: var(--bad); color: #fafafa; } }
-.el.timer .btns { display: flex; justify-content: center; gap: 4px; padding-bottom: 3px; }
+/* a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on the Timer (OakBarn Brewery, 2026-12-19: "the bottom actions only appear on
+   hover and then you can click"); on a phone or tablet (no hover) a tap on the Timer shows them (tmShow, app.js). They sit over the
+   bottom of the Timer, so the digits keep the whole box. */
+.el.timer .btns { position: absolute; left: 0; right: 0; bottom: 3px; z-index: 2; display: flex; justify-content: center; gap: 4px; visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; pointer-events: none; }
+.el.timer .btns button { pointer-events: auto; }      /* a tap between the buttons still reaches the Timer */
+.el.timer.tmShow .btns { visibility: visible; opacity: 1; }
+@media (hover: hover) { .el.timer:hover .btns { visibility: visible; opacity: 1; } }
 .el.timer .btns button { padding: 0 7px; font-size: 12px; }
 .el.vhidden, .gfx.vhidden { display: none; }
 .gfx { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
@@ -289,6 +295,12 @@ table.grid.empty tbody::after { content: "None yet"; display: block; padding: 6p
 .el.pressed .ledbtn { transform: translateY(2px); box-shadow: 0 1px 0 #111, 0 0 14px 4px rgba(255, 59, 42, .7); }
 /* Boolean Widget Styles (Rule 1.20): Slider and Lighted Button reuse the slider and the lamp above; the Checkbox is a tick box */
 .el.bs-slider .vl, .el.bs-checkbox .vl, .el.bs-lighted .vl { font-size: 13px; flex: none; }
+.el.bs-lighted.lampOnly, #ws .el.bs-lighted.lampOnly { background: transparent !important; border-color: transparent !important; box-shadow: none !important; overflow: visible; justify-content: center; align-items: center; }
+.el.bs-lighted.lampOnly .vl { display: none; }
+.el.bs-lighted.lampOnly { container-type: size; }
+.el.bs-lighted.lampOnly .ledbtn { flex: none; align-self: center; box-sizing: border-box; width: min(100cqw - 8px, 100cqh - 8px); height: auto; max-height: none; min-height: 0; aspect-ratio: 1; margin: 4px; }
+.el.bs-lighted.lampOnly:not(:has(> .nm.hidden)) .ledbtn { width: min(100cqw - 8px, 100cqh - 34px); }
+.el.bs-lighted.lampOnly.lampLit .ledbtn { background: radial-gradient(circle at 35% 30%, #ffffffcc, var(--lamp) 45%, color-mix(in srgb, var(--lamp) 55%, #000) 85%); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--lamp) 70%, transparent); }
 .el .bschk { flex: none; align-self: center; width: 26px; height: 26px; margin: 2px 0 6px; border: 3px solid #555d66; border-radius: 4px; background: #FAFAFA; position: relative; }
 .el.on .bschk { border-color: var(--ok); background: var(--ok); }
 .el.on .bschk::after { content: "\2713"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #FAFAFA; font-weight: 700; font-size: 18px; }
@@ -897,7 +909,8 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 @keyframes mvBlink { 50% { box-shadow: 0 0 0 6px var(--warn); } }
 .pipes g.qdAsk .pipe.hose { animation: qdBlink 1s ease-in-out infinite; }     /* a Process waits for this Quick Disconnect hose (Rule 5.34) */
 @keyframes qdBlink { 50% { stroke: var(--warn); } }
-.mvAskBar { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1001; max-width: min(720px, calc(100vw - 32px));
+/* at the left, off the manifold (OakBarn Brewery, 2026-12-19: "have them all go to the left") */
+.mvAskBar { position: fixed; left: 12px; top: 10px; z-index: 1001; max-width: min(520px, calc(100vw - 32px));
   background: var(--panel); color: var(--text); border: 2px solid var(--warn); border-radius: 10px; padding: 8px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
 .mvAskRow + .mvAskRow { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 .mvAskRow .valveDo { font-size: 1.15em; margin: 0; }
@@ -1272,6 +1285,12 @@ dialog.imgOpenDlg h3 { margin: 0; }
 /* the Hops tab (Fritz's layout, 2026-10-31) */
 .hopHead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 0 0 10px; }
 .hopHead h2 { margin: 0; font-family: Georgia, serif; }
+/* Total Grain Weight on the Grain tab (Rule 17.8, OakBarn Brewery 2026-12-19): the words and tick box, then the weight box while ticked */
+.rcGrainTotTick, .rcGrainTotBox { display: inline-flex; align-items: center; gap: 8px; font-family: Georgia, serif; font-weight: 700; font-size: 1.3em; cursor: pointer; }
+.rcGrainTotTick input { width: 22px; height: 22px; margin: 0; flex: none; cursor: pointer; }
+.rcGrainTotTick input:disabled { cursor: not-allowed; }
+.rcGrainTotBox input { width: 110px; font-size: .8em; }
+.rcLockMark { font-size: .8em; }
 .hopAdd { font-family: Georgia, serif; font-weight: 700; font-size: 1.3em; border: 4px solid #111; border-radius: 8px; padding: 4px 14px; background: #ddd; color: #111; }
 select.adjAdd { color: #111; cursor: pointer; }
 select.adjAdd option { font-size: .8em; }
@@ -2039,6 +2058,10 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg .setupAsk { font-size: 1.25em; font-weight: 600; margin: 6px 0; }
 .setupDlg .setupLabelWhy { margin: 10px 0 6px; max-width: 62em; line-height: 1.4; }      /* what a vessel Label is, over it (2026-12-06) */
 .setupDlg .setupWarn { color: var(--bad, #d33); font-weight: 700; font-size: 1.1em; border: 2px solid currentColor; border-radius: 8px; padding: 8px 10px; }
+/* the red Safety box under the Tick Boxes (the Water page, OakBarn Brewery, 2026-12-19, his 5.6 picture): white words on red */
+.setupDlg .setupSafety { background: #e31b23; color: #fafafa; font-weight: 700; border-radius: 14px; padding: 10px 18px; margin: 14px 24px 10px; line-height: 1.45; }
+.setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }
+.setupDlg .setupBelowTicks p { margin: 0 0 10px; line-height: 1.35; }
 /* the Setup Interview's frozen top: buttons, title and steps strip stay put while the page scrolls (OakBarn Brewery, 2026-11-27) */
 .setupDlg .setupHead { position: sticky; top: 0; z-index: 2; background: var(--panel, #252525); margin: -2px 0 0; padding-bottom: 4px; }
 /* Skip (and Back on the Welcome page) where it is not allowed: the 🚫 Do Not Enter pointer (OakBarn Brewery, 2026-11-27) */
@@ -2198,6 +2221,8 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .rqDlg { max-width: min(900px, calc(100vw - 32px)); }
 .rqDlg .rqBox { margin: 8px 0; }
 .rqDlg .rqBox > label { display: block; font-weight: 600; margin-bottom: 3px; }
+.rqDlg .rqBox .rqSame { margin-left: 10px; font-weight: 600; }
+.rqDlg .rqList .rqSame { font-size: 0.85em; font-weight: 600; margin-top: 2px; }
 .rqDlg .rqPicks { flex-direction: row; flex-wrap: wrap; }
 .rqDlg .rqRow { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 .rqDlg .rqList table { border-collapse: collapse; margin: 6px 0; }
@@ -2218,7 +2243,7 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
 .setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
 .setupDlg .setupSizeBox input.setupWorkedOut { opacity: .75; cursor: default; }      /* worked out, read only (the Dead Space volume) */
-.setupDlg input.setupNumBox { width: 3.5em; min-width: 0; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows */
+.setupDlg input.setupNumBox { width: 3.5em; min-width: 3.5em; field-sizing: content; padding-inline: 6px; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows; a longer one (18.93 liters) grows to show all of it (2026-12-19) */
 .setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
 .vesselLayout { width: min(1100px, 96vw); }
@@ -2382,6 +2407,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupPopPane.blue { background: #1f4e9c; }
 .setupPopPane.red { background: #b3261e; }
 .setupPop .setupPopPara { font-size: 1.1em; font-weight: 700; margin: 14px 4px 0; line-height: 1.35; }
+.setupPop .setupSkyChip { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; padding: 4px 10px; background: #222; color: #fafafa; border-radius: 3px; font-weight: 400; font-size: .9em; vertical-align: middle; }
+.setupPop .setupSkyChip input { margin: 0; pointer-events: none; accent-color: #3d7fd6; }
 .setupMenuMock { margin: 26px 10px 10px; background: #1e1e1e; border-radius: 6px; padding: 10px 12px 14px; color: #e8e8e8; font-size: 1.05em; min-width: 22em; }
 .setupMenuMock .smTop { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 30px; }
 .setupMenuMock .smHelp { display: inline-flex; width: 1.6em; height: 1.6em; border-radius: 50%; background: #e8c400; color: #111; font-weight: 800; align-items: center; justify-content: center; }
@@ -2498,6 +2525,16 @@ select.ddlbGrown { box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
 .defTab .defVLayoutBtn { margin: 4px 0 10px 6px; }
 .defTab .defVRow.defVGone { display: none !important; }
 .defTab .defVRow.defVPartOff { display: none; }
+.setupDlg .setupTryRow { position: relative; margin-top: 2.2em; }      /* 1.3: the Try it row, lined up with the rows over it; its red arrow and words to its right (2026-12-19, his picture) */
+.setupDlg .setupTryHint { position: absolute; left: 50%; bottom: 4px; }
+.setupDlg .setupTryWrap { position: relative; }
+/* 1.3: the blue pop-up of the Try it box ticked, to the right of the rows (2026-12-19, his pictures) */
+.setupDlg .setupTryPop { position: absolute; right: 0; top: 0; width: 38%; max-width: 360px; box-sizing: border-box; padding: 14px 18px; border-radius: 14px;
+  background: #1f4e9c; color: #fafafa; border: 2px solid #fafafa; text-align: center; font-weight: 700; font-size: 1.15em; box-shadow: 0 4px 14px rgba(0,0,0,.45); z-index: 2; }
+.setupDlg .setupTryPop p { margin: 4px 0 10px; text-align: left; }
+.setupDlg .setupTryPop img { display: block; width: 150px; height: 150px; margin: 0 auto 10px; object-fit: cover; }
+.setupDlg .setupTryPop button { font-size: .9em; background: transparent; color: inherit; border: 1px solid currentColor; }      /* the same blue as every blue note */
+.setupDlg .setupMustTry { font-weight: 700; font-size: .55em; max-width: 26em; line-height: 1.25; }      /* 1.3: beside the ⛔ Next ▶ at the bottom */
 .setupDlg .setupTickHint { font-weight: normal; font-size: .85em; max-width: 340px; }      /* 1.3: the words beside the arrow (2026-12-06, his picture) */
 #valDlg .vdDrop { min-width: 320px; max-width: 520px; font-size: 1.05em; padding: 6px 8px; margin: 8px 0 12px; }      /* choose(): over six choices, a drop down (Rule 2.6, 2026-12-06) */
 /* the three areas on the Build Tab (Rule 4.1, OakBarn Brewery's Build layout picture, 2026-12-06): dashed boxes with their names, only drawn */
@@ -2574,6 +2611,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgTool b { font-size: 15px; }
 .mgTool span { font-size: 11px; }
 .mgTool.on, .mgDlg .bar button.on { outline: 3px solid #f2c94c; }
+.mgSides button { font-weight: 600; padding: 4px 14px; }      /* the Hot Side and Fermentors tabs of the Manifold Grid */
 
 /* the picture row of the Manifold Grid (his picture): a white oval with the Skynet picture, red edge, its words over it */
 .mgTool.mgPicTool { flex-direction: column-reverse; min-width: 86px; }
@@ -2653,3 +2691,22 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 #vidBig video { width: 90vw; height: 90vh; object-fit: contain; background: #000; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); pointer-events: none; }
 #vidBig .vidBigNote { position: absolute; color: #fafafa; font-size: 20px; }
 #vidBig .vidBigNote:empty { display: none; }
+/* Recipe Defaults page with its own words (OakBarn Brewery, 2026-12-19: "resize the text and /or make wider so no scroll bars", Rule 2.84):
+   the whole page fits at the interview's normal width with no scroll bar */
+.setupDlg .setupBranchNotes p { margin: 0 0 8px; line-height: 1.35; }
+.setupDlg .setupBranchNotes .rcGristmark { display: inline-flex; vertical-align: -5px; margin: 0 2px; }
+.setupDlg .setupBranchNotes .rcGristmark img { width: 20px; height: 20px; border-radius: 4px; }
+
+/* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
+input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
+/* Order your vessels (Manifold Grid, Rule 5.48): the vessels in a row, as on the Build Tab */
+.mgOrderRow { display: flex; gap: 18px; align-items: flex-end; padding: 10px 4px; flex-wrap: wrap; }
+.mgOrderPot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
+.mgOrderPic { width: 84px; height: 84px; border-radius: 50%; background: #9aa3ab; border: 2px solid #e7eaed; display: flex; align-items: center; justify-content: center; color: #111; }
+.mgOrderLbl { font-weight: 600; }
+.mgOrderPot button { margin: 0 3px; min-width: 36px; }
+/* the picture row of the Edit layout bar (OakBarn Brewery, 2026-12-19, his Build Tab menu markup): the Manifold Grid's pictures, then the Default items */
+#editBar .buildPics { gap: 4px; }
+#editBar .buildPic { padding: 2px 4px; min-width: 82px; }
+#editBar .buildPic .mgToolPic { width: 70px; height: 40px; }
+#editBar #barH.on, #editBar #barV.on { outline: 2px solid #f2c94c; }

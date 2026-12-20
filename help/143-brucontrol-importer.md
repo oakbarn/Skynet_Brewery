@@ -19,6 +19,9 @@ A short welcome: what the Importer does, and that it never changes BruControl or
 
 ## Page 2: BruControl and Skynet
 
+At the top, a red **Safety First!** box: you, and not Skynet, are always the Main Safety and Control. Skynet can assist in some
+cases, but you remain the Sole Responsible Party for the Safety and Control of your brewery.
+
 This page tells you what stays the same (your boards, wiring, Devices, screens, scripts, pictures), what is different
 in Skynet (it runs in a browser, some new words, Skynet pictures and Templates, everything comes in the Skynet way), and the steps
 the Importer will guide you through. Under **Your Scripts** it also tells you about the **Preset Schema Templates** (what
@@ -87,6 +90,11 @@ you export, each item gets the Voice Command you gave it on the Voice Commands p
 as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
 
+**Will you use Voice Commands?** The same blue pop-up asks it, with **Yes, I will use them** and **Not now**. Voice can always be set
+up much later. **Not now**: the Voice Commands page is skipped, and Skynet gives every item a Voice Command behind the curtain: from its
+Label, and a duplicate gets a number at the end (Boil Timer 2). Your answer goes into the exported file, so Skynet starts with Voice
+Commands turned off; when you turn them on later, Skynet lists the ones it numbered so you can give them better words.
+
 **The Voice Commands page** comes after Interface/Ports. It lists every item and Widget you are importing, with its **Voice Command** in a
 box (it starts as the Label) and a **Voice** tick. Change the words if you like, or untick **Voice** so the item has none. A Voice Command
 that is on two rows is shown in red, and those rows sit together at the top of the table, so you can see them side by side: the first row
@@ -98,7 +106,9 @@ page is what Skynet gets: nothing is changed after it, and no pop-up comes at th
 in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be
 different, so only one of each can be imported. Right after your file is read, before any page, a red dialog lists each name with every
 item that has it. The left side, **BruControl (Read Only)**, shows its BruControl name, Workspace, Element Type, Interface and Port, Spot
-on the Tab, Layer, whether it was Hidden and, for an Alarm, its sound file. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
+on the Tab, Layer, whether it was Hidden, for an Alarm its sound file, and what covers it on
+the Workspace (and whether a Script ever makes that item visible). Under each table, every BruControl Script line that uses the name
+is listed with what it does (shows it, hides it, turns it on ...), so you can see which one was really used. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
 here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.

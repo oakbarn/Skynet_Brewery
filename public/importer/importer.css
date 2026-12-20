@@ -259,3 +259,9 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 #sameDlg th:first-child, #sameDlg td:first-child { width: auto; text-align: left; }
 #sameDlg .sameLabel { min-width: 12em; }
 #sameDlg td code { white-space: nowrap; }
+#sameDlg .sameScripts { margin: -6px 0 14px; padding: 6px 10px; background: #2a2a2a; border: 1px solid #555; border-radius: 6px; max-height: 12em; overflow-y: auto; }
+#sameDlg .sameScripts ul { margin: 4px 0 0; padding-left: 1.4em; }
+#sameDlg .sameScripts code { white-space: normal; }
+/* the red Safety box at the top of page 2 (OakBarn Brewery markup, 2026-12-19): same look as the Setup Interview's (.setupSafety) */
+.safetyBox { background: #e31b23; color: #fafafa; font-weight: 700; border-radius: 14px; padding: 10px 18px; margin: 14px auto 10px; max-width: 820px; line-height: 1.45; }
+.safetyBox .safetyBig { font-size: 1.45em; }

@@ -31,4 +31,5 @@ function checkAll(cfgFile, dir, label) {
 checkAll(path.join(ROOT, 'config', 'brewery.json'), path.join(ROOT, 'processes'), 'default Schema');
 checkAll(path.join(SAMPLE, 'config.json'), path.join(SAMPLE, 'processes'), '3 Vessel sample');
 console.log('default schema tests passed');
+await import('./steppanel.test.js');      // the Brew Day step panel the sample ships (Rule 16.19)
 process.exit(0);

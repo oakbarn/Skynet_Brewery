@@ -227,11 +227,22 @@ others"; "Think of it like a clone in the action but a Switch, slider or Led in 
 Widget ... I like the subclass as it fits more"): every ON / OFF Semi_Widgets_Device is a **Boolean Widget**, and each kind is its
 own **sub-Widget**: **Switch**, **Slider** (a sliding ON / OFF switch: the knob slides right and turns green for ON), **Checkbox**
 (ticked is ON), **Lighted Button** (a button with a lamp lit while ON), **Push Button**, **Pulse Button** and **LED**. It is picked
-from **Boolean ➕** and its look is **fixed**: a Slider is always a Slider (its Properties show which one it is, read only). The
-Slider, Checkbox and Lighted Button tap like a Switch. device_controlled is called **Linked Device** in the Properties; with one
+from **Boolean ➕**. **Changed 2026-12-19** (OakBarn Brewery: "We could add styles to the switch (Slider, Switch, LED and maybe
+others?)"; "go with recommended now"): a Switch, Slider, Checkbox or Lighted Button has a **Style** list in its Properties (under its
+Graphic) and its look can be changed at any time among those four; they tap the same, and its Name stays (wgt_SW_ stays wgt_SW_), so a
+Process still finds it. A Push Button, Pulse Button and LED work differently (held, one pulse, no tap), so each stays its own Widget
+with a fixed look. The Widget Type line shows which one it is, read only. device_controlled is called **Linked Device** in the Properties; with one
 picked, any Boolean Widget **acts like a Clone of that Device** on any Tab, with no Process. The BruControl Import turns a Toggle
 Switch into the Boolean Widget picked in its **Becomes** column (Switch to start) and can set its Linked Device (Rule 15.4). (thread
 "Add Boolean Widget styles and linking", Help 112)
+**Lighted Button Style** (OakBarn Brewery, 2026-12-18, his red lamp picture: "Could this be a style of Lighted Button (no Box and
+Label optional"; "Style Choice and it is fine Not labeled"): a Lighted Button's Properties have a **Button Style** list under its Style:
+**Button** (to start: the lamp in its box with its ON / OFF words) or **Lamp only** (just the round lamp, no box and no words; it
+fills its Width and Height). Either way a tap turns it ON or OFF. Picking Lamp only turns Label Visible off (it can be turned back
+on). `lightedStyle`: '' Button, 'lamp' Lamp only. The Brew Day
+**Advance** switch (`wgt_SW_Advance_<Tab>`) is a Lighted Button, Lamp only, 60 x 60, in the samples ("In the 3 vessel sample, replace
+the advance switch with a lighted Button style Lamp"); a Schema saved before gets it once on Brain start or load (lib/advancelamp.js),
+only when it is still exactly as shipped. Its name stays, so BrewDay_Flow and looper_Advance_Switch still find it. Help 112.
 
 1.21 **Universal Properties** (Fritz, 2026-11-02): every Device, Widget and Semi_Widgets_Device has the same Properties and
 Process attributes: Name (Suggested Name, user may edit), Label, Show Label, Rich Text properties, Embedded Rich Text Codes,
@@ -435,6 +446,10 @@ Panel Update 9, item 12):
   when it starts.
 - **A click forces it ON for (seconds), then OFF** (a Digital Input's Properties, empty to start): a click on a forced float makes it
   ON and it goes OFF by itself after that many seconds. The sample's float is labeled **Force floats**, 2 seconds.
+- **Its buttons show only on hover** (OakBarn Brewery, 2026-12-19: "timer the bottom actions only appear on hover and then you can click";
+  "Hover help on label"): a Timer's ▶ ■ ↺ and Set buttons are put away until the mouse is on the Timer, then show over its bottom edge
+  (the digits keep the whole box). A phone or tablet has no hover: a tap on the Timer shows them, a second tap or a tap anywhere else
+  puts them away. The Timer's Label has Hover Help that says so.
 - The sample's two status gGlobals (`gV_Water_Switch_Status_Water`, `gV_Valve_Status`) are gone (OakBarn Brewery, 2026-11-26): the Fire Hose and Manifold Process knows its button by `skn_Started_By` (Rule 1.35).
 **Both programs:** the BruControl Import is not changed (BruControl had neither). Help 92, 173.
 
@@ -1897,7 +1912,8 @@ answers and changes nothing until **✔ Finish**.
   Next goes to the very next question, in numeric order, green or not (2026-11-27, typos fixed: "No skipping of any question in
   the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it. ONE EXCEPTION
   (OakBarn Brewery, 2026-12-14, picked "One exception: imported pages"): the pages the Importer's file filled in completely (Number of
-  Interfaces and each Interface it put, brewDefaults.importFilled) are passed going forward; ◀ Back and the step strip still open them.
+  Interfaces and each Interface it put, and Use Voice Commands when the file holds its answer, brewDefaults.importFilled) are passed
+  going forward; ◀ Back and the step strip still open them.
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
   that if all not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these
   questions to make it their own but it will work with just the first 3 questions"): while steps 1 to 3 are not all green, a **red
@@ -1939,8 +1955,15 @@ answers and changes nothing until **✔ Finish**.
 - **Screen 2, the button guide** (OakBarn Brewery, 2026-11-27, "Screen Interview 2"): each button of the bar as it looks, with what it
   does, and the ⛔ ones (Skip and Next on unanswered 1 and 2; Close and ✕ until 1 and 2 are answered). **Screen 3, how to answer**
   ("Screen 3"): questions are answered in two methods; the first is a **Tick Box** ("Are you a morning person?" Yes · If 11:59 =
-  morning · No), shown before and after a click (the first row can be tried); a red ⬅ beside the question says "Hover Mouse Pointer
-  here to see Hover Help, then Click so it comes up with a Close Button." (2026-12-06). **Screen 4** ("next screen"): the second method, a
+  morning · No), shown before and after a click; a red ⬅ beside the question says "Hover Mouse Pointer
+  here to see Hover Help, then Click so it comes up with a Close Button." (2026-12-06). A third row is tried (OakBarn Brewery,
+  2026-12-19, his "try click" pictures: "Trying is mandatory", "The Selection is mandatory and resets to not clicked after leaving the
+  dialog"): a red ⬅ "Try it. Click YOUR choice" beside it; both Next ▶ and Skip show ⛔ until one of its boxes is ticked, with "Notice
+  Next is greyed out and has the Do Not Enter. Trying is mandatory. Click Your Choice!" beside the bottom Next ▶ (◀ Back and the steps
+  strip still work). A tick shows a blue pop-up beside the rows, one per box, each with its own robin picture (OakBarn Brewery's own,
+  made with Adobe Firefly): Yes "Early Bird gets the Worm.", If 11:59 = morning "Yes, I did get up before noon!", No "OK, but I still
+  have time to Brew.", then "Try changing your Choice." and ✔ Acknowledge (closes it); Next ▶ goes on with it open. Nothing is saved;
+  leaving 1.3 empties the row. **Screen 4** ("next screen"): the second method, a
   **Drop Down list** ("Favorite Ice Cream?": Vanilla, Chocolate, Strawberry, Mint, Cookie, Orange Sherbet; no Other "as the Skynet
   Shop only has these flavors available today"), shown closed, open and with Chocolate picked (the first one can be tried). Screens
   1 to 4 come before question 1, every run; their Skip goes on like Next ▶. **Screen 5, Hot Spots** ("We are almost ready to start
@@ -2427,11 +2450,11 @@ circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
 question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
 on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type default** (2026-12-07): Default settings > Gas Defaults > Gas Type; the first vessel box with a Gas Burner asks once; a new Gas Burner starts on it. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type and Igniter defaults** (2026-12-07, CHANGED 2026-12-18): Default settings > Gas Defaults > Gas Type and Igniter (both start on Choose); on a vessel box with a Gas Burner, **10A. Gas** and **10B. Igniter** are mandatory (red, Next ⛔ until picked; (none) is no pick, a burner lit with a match or lighter is Hand Lit (No Safety)) and start on the Default, Choose while none is set; the first one picked while its Default is not set sets that Default at once, no question (OakBarn Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"); a Default already set stays; a new Gas Burner starts on them. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
 Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
-picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. The box opens on the first one still empty (the Label
+picked off Choose before Next (Open IP is a pick); Next names the first one left in red and focuses it. With a Sparge Arm, **11A. Sparge Return** is a must too, and with a Steam Slayer, **12A. Steam Slayer IP** (ADDED 2026-12-19, OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): both start on Choose and glow red until picked ((none) is a pick for 11A). The box opens on the first one still empty (the Label
 first while it is blank) and each pick moves the focus on in that order; then 3B. False Bottom (after 3A) and, with a Sparge Return,
 11A. Sparge Return and 11B. Temperature Probe (his Vessel 2 picture: "Focus Order 3B. False Bottom, if Sparge Check Box is
 checked 11A Sparge Return, 11B. Temperature Probe"). The Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes focus only on a button"): Tab in a field of the focus order goes to the next one shown, after the last to Next ▶; Shift+Tab goes back; on Next ▶ Enter presses it and Tab only moves the focus, back to the first one in the order; a field not in the order keeps the page's own Tab order. The order (OakBarn Brewery, 2026-12-13, his Vessel # 3 HLT picture, typos fixed: "focus goes 3A, then through 10. How Heated and Method, then Steam Slayer if installed, then Sparge Arm if installed, then Next"): 3A. Drain Valve always (even once picked), 3B. False Bottom (a Mash Tun), 4. Probe Type and 5A. Tangential Valve while on Choose, 10. How Heated, its Method (a Heating Element), 10A. Gas (a Gas Burner), 12A. Steam Slayer IP, 11A. Sparge Return, 11B. Temperature Probe, then Next ▶. A must already picked is passed by (OakBarn Brewery, 2026-12-06, his Sparge Return picture, typos fixed: "If Outlet is checked and 3A is Choose, 3A. Drain Valve
@@ -2465,6 +2488,7 @@ keeps its own name, Kp too. A dialog first combines boxes like these, then grows
 small boxes adds its group to `SHORT_LINES`.
 - **The Importer's pages too** (OakBarn Brewery, 2026-12-16, his Electric Temperature Control markup: "Make Dialog wider so no horizontal scrolling. That is a Rule. If a Dialog can be made so there is no vertical scrolling, do so. If possible to make no horizontal scrolling, do so."): every dialog and Importer page avoids a **sideways** scroll bar by growing wider (the Importer's tables take the whole window) and by letting long names wrap in their column; it avoids an **up-and-down** scroll bar too when it can.
 - **The Setup Interview's vessel box** (OakBarn Brewery, 2026-12-16, his Vessel # 2 picture: "compact the top and try to get rid of vertical scroll"): the interview's title sits on the buttons' line (every interview page, one look); the vessel box page has one heading line, **Vessel # n, as Skynet will build it:**, with the inch fractions beside it; its rows sit closer and its gas and Open IP warnings use smaller words (same words), so the whole box fits with no scroll bar on a 1080p screen.
+- **The Setup Interview's Recipe Defaults page** (OakBarn Brewery, 2026-12-19, his 9.1 markup: "resize the text and /or make wider so no scroll bars"): his words about imports, the Equipment Profile, your own standards and the Hop Profile sit under the **It asks** list in the dialog's own font, and the page fits at the interview's normal width with no scroll bar. 9.3 (Batch Size) has no words under the question (his markup: "TMI"); its unit follows the Units (gallons or liters), and a longer number (18.93) shows whole in its box.
 - **The RIMS tube** (same markup), New Device box and Properties: the heating element's **Port** sits beside **2. Interface**; the
   **Temperature Probe** has its **Port** beside it, or, for a 1-Wire probe (DS18B20), its **1-Wire Index** in that place and no Port;
   everything under **Control** follows the Control picked (PID, Hysteresis, Duty Cycle, PWM). **Active Low**, **Enabled at Start**
@@ -2898,7 +2922,7 @@ the **Timers** (in their own group) as well as the Devices, so one Timer shows o
 are all the same standard Timer, each used for something else (OakBarn Brewery: "all the same standard timers, just do different
 things. Added by Process Editor"). Help 71, 92.
 
-4.5 **The Edit layout bar has three rows** (Fritz's layout, 2026-10-28, Help 82):
+4.5 **The Edit layout bar has five rows** (Fritz's layout, 2026-10-28; OakBarn Brewery's Build Tab menu markup, 2026-12-19; Help 82):
 - **Row 1, Devices:** **Select Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
   PWM / Analog out, Inputs, Probe, Sensors, Motors, Weight) and **Add Device** (only that kind's Devices;
   a Pump, Valve or on/off heating element is in On/Off too; Heating Element: PWM and the Proportional Valves are in PWM / Analog out
@@ -2911,16 +2935,22 @@ things. Added by Process Editor"). Help 71, 92.
   ON / OFF Semi_Widgets_Devices of Rule 1.20), **Value ➕**, **Time ➕**, **DateTime ➕** (one click each, Rule 1.23)
   (Fritz, 2026-11-05). Row 1 is made tight so it all fits on the top line in a full HD (1920 wide) window; a narrower
   window wraps the last ones.
-- **Row 2:** Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs), **Add equipment ➕**
-  (moved from row 1, Fritz 2026-11-05), the turn buttons, Lock, Lock
-  the kind and then Add Device. Then **⧉ Clone Device** (a list of the Devices on other Tabs).
-- **Row 1, Widgets:** **Select Widget Type** and **Add Widget**, **Picture ➕** (a Picture Widget, Rule 18.27), **Text ➕**, **Manual Valve ➕**,
-  **Override ➕**, then **Add equipment ➕** and **Vessel** at the far right (Fritz's order, 2026-11-03).
-- **Row 2:** Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs), the turn buttons, Lock, Lock
-  All, Unlock All, Tab settings, New tab, **👻 Hidden Tab** and its **orange ?** (a pop-up with how Edit layout
-  works, the hint that was on row 3), Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes, Preview, Finish Build.
-- **Row 3:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning
-  still shows on row 3.
+- **Row 2, the pictures** (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's picture row, "We will fill the
+  empty ellipses with Default items like Probes, Thermowell, etc."; "use your list of 8 and draw a small image"): one click on a
+  picture puts that item on the 🔨 Build Tab, the same as its Add list. Vertical and Horizontal Motorized Valve, Vertical and Horizontal
+  Manual Valve, Manual Hose Bib, Brew Pump (the Default Pump), RIMS Tube, Flow Meter, Tee, Elbow; then the Default items: Temperature
+  Probe (the Default Probe Type), Thermowell (Medium), Heating Element (the Default Heating Method), Gas Burner, Check Valve,
+  Counterflow Chiller, Plate Chiller, Sparge Arm. Each shows its Skynet picture in a red-ringed circle.
+- **Row 3:** **🗑 Delete** (the picked item, the same as the Delete key), **↔ Horizontal** and **↕ Vertical** (the picked valve's
+  Orientation; the one it has is ringed), **◀ Move** and **Move ▶** (the picked vessel swaps places with the next vessel on that side,
+  its parts with it; not a locked one), Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
+  **Add equipment ➕**, Rejoin ends, ↩ Put back (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
+  Unlock All, Suggested Names.
+- **Row 4:** Tab settings, New tab, **👻 Hidden Tab**, Hidden Tabs, Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes and
+  the **orange ?** (a pop-up with how Edit layout works), Preview, Finish Build.
+- **Row 5:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning still shows here.
+*Replaced (2026-12-19):* row 2 held Draw pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
+To Build Tab, Templates, Processes, Preview, Finish Build; row 3 Update Schema Version, Save layout, Exit.
 *Replaced:* the ➕ Add box of PR #117 (2026-10-27). *Replaced (2026-11-05):* row 1 Widgets ended with **Add equipment ➕** and
 **Vessel** at the far right (2026-11-03).
 
@@ -4113,15 +4143,39 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
 - **Circles** (his list, "Also RIMs"): EV Motorized Valve, MV Manual Valve, CV Check Valve, P Pump, CH Chiller, RIMS RIMS tube, HB Hose
   Bib, HLT / MT / BK / FV a vessel, and • Joint. A circle is put on a free point; a click on a circle and then another draws a line;
   any line or circle can be deleted ("able to draw line between them with able to delete line or circle"). A line not on one row or
-  column turns once. Tees, Elbows and Crosses are never drawn: three lines on a point = a Tee, a turn = an Elbow, four = a Cross.
+  column turns once. Tees, Elbows and Crosses never have to be drawn: three lines on a point = a Tee, a turn = an Elbow, four = a Cross.
+  **They show on the grid** (OakBarn Brewery, 2026-12-19: "And if Pipes are chosen and the line is not straight check that an elbow or
+  Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
+  with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
+  it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
 - **Opened from both places** ("Both"): Edit layout > Add equipment ➕ > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
+- **The Setup Interview's grid only places** (OakBarn Brewery, 2026-12-19: "This will only be for the initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here, only placing in the general area and imported devices and added manual valves"; "or extra motorized valves"; replaces drawing on the Interview's grid): nothing at the top but **✔ Placement Good** ("So only thing at top is a placement good button"; Delete, Ctrl+Z, H and V as keys); a circle is moved or turned H or V, nothing more ("Leave the Port and everything else for later on the Build Tab. Placement Only": a double-click opens nothing; Label, Interface and Port are set on the Build Tab); a circle with no line is not a problem there. 🔨 Save and Build all puts each valve and pump on the 🔨 Build Tab at its approximate place ("Then Open a Normal build tab with everything placed in apx position and vessels to size"): the vessels left to right in the grid's order (over the Save and Build page's own order), each at its size; a column between two vessel circles sits that far between the two built vessels; rows 90 px apart under the vessels; the Interview's pumps already built move to the P circles; no pipe (a valve Vertical unless set ↔); the pipes are drawn on the Build Tab. The Build Tab's Add equipment ➕ grid still draws (my reading).
+- **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
+  previous answers. This is Hot Side only ... Spread the vessels, a classic 3 vessel system should be laid out like this with the
+  manual valves or fill in from left to right with guessed vessels. Motorized imported be under their associated vessel as a guess"):
+  a grid with nothing drawn on it (vessels only, no lines) opens filled from the Setup Interview's answers, no lines: the Hot Side
+  vessels spread over the top row (three at columns 3, 13 and 28 as his picture; none known = HLT, MT and BK guessed); the Manual
+  Valves (mfManual) two under each vessel from the left on row 3, Vertical, more on the same row at the next free points ("And if too many just add them on the same row"); the Motorized Valves (mfMotor, or the import's count if
+  more) on row 6 (row 3 with no Manual Valves), an imported one under the vessel its Label names (the vessel's Label, or HLT / Mash /
+  Kettle words) or else the imported vessel it sat nearest, with its Label and Port; the Manifold's pumps (mfPumps, else pumpTotal)
+  on row 10, one at the left under each vessel, with their Labels. **Order your vessels** comes first when the Hot Side is filled with two or more vessels (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can shift the vessels prior to opening the easy build tab"): the vessels in a row with ◀ ▶, ✔ OK keeps the order (brewDefaults.mfVesselOrder, by Label). **🪄 Fill from my answers** does it again any time (asks first when
+  something is drawn; ↶ Undo brings it back). A grid already drawn is never filled by itself. Recommendation taken (my reading):
+  Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
+- **Hot Side and Fermentors** (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab and fermentor Build like
+  this and Populate with fermentors"; replaces the 2026-12-14 ONE Fermentors circle on the Hot Side grid): the grid is the Hot Side
+  only; with fermentors (Setup Interview or on a Tab) it gets two tabs, 🔥 Hot Side and 🧊 Fermentors, each its own grid (the
+  Fermentors' kept in brewDefaults.mfGridFerm), the Fermentors tab filled with each fermentor by its Label on the top row. 🔨 Build
+  and 🔨 Save and Build all build the Fermentors' grid on the Fermentor Tab under its fermentors (as every fermentor Device goes
+  straight there, the Rule 4.1 exception), the Hot Side's on the 🔨 Build Tab, and one Ports pop-up has the pieces of both.
 - **🔨 Build** lays it out under the vessels in the Manifold Area of the 🔨 Build Tab: an EV is a Skynet Motorized Ball Valve, an MV a
   Manual Valve Widget ("And manual valve a widget"), each cut into its pipe (Rule 5.26); a CV the Check_Valve fitting; P, CH, RIMS and
   HB sit on their circle joined by hoses. A vessel circle's line joins that vessel's Outlet, or its Return when the line comes from above
   ("O.K. go with that"); a vessel not on the Build Tab leaves the line open.
 - **Valves set H or V** ("And a method to set valves H or V on the grid"): a picked EV, MV or CV gets ↔ Horizontal or ↕ Vertical (an
   arrow by its circle; press again for none). A line that has to turn leaves it that way; a line through it the other way is a ⚠.
+  The H and V keys set the valve picked, or the valve under the mouse, Horizontal or Vertical; a valve's Hover Help says so
+  (OakBarn Brewery, 2026-12-19: "Change Vertical to Horizontal with the short Cut keys and put them in Hover help over a valve").
 - **Then the Ports** ("Once the manifold is built a new dialog with DDLB beside each thing needing a port"): one pop-up lists each new
   Motorized Valve and Pump with an Interface and a Port dropdown; Save gives each its Port and Suggested Name (Rule 3.1); Close leaves
   them with no Port.
@@ -4450,6 +4504,30 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
   (test/reservedvoice.test.js checks the Home Assistant buttons). Help 251 lists them, with the commands made from a name (Start,
   Silence, Stop, Reset, Turn on/off, Set). Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
+- **Use Voice Commands** (OakBarn Brewery, 2026-12-19: "It could be a Default in the MQTT Section Use Voice Commands, If No, never
+  show the user anything about voice commands except leave help as is with any reference to Voice Commands. Handle any duplication
+  behind the curtain for duplicates and mark them with a hidden attribute that the user needs to sort it out if the change the Voice
+  Command to Yes"; "We could also put this early in the Skynet Panel"; "make sure that the Importer No Voice gets carried over to Skynet
+  defaults"): the **Voice Commands** tick is now **Use Voice Commands** (brewDefaults.voiceCommands, Settings > MQTT and voice) and the
+  Setup Interview asks it **after Brewer Type and the Plan** (end of step 2, so it must be answered), before any box that has a Voice
+  Command (2026-12-19: "That dialog is BEFORE the import so it needs to be moved to after what type of Brewer"). With **.brucfg Import**
+  ticked on the Plan and the Importer's file holding its answer (voiceCommands), the page starts answered with it and is one of the
+  imported pages Next ▶ goes past (Rule 2.75's one exception; "Did not come over from importer!" - "And if it does this page skipped");
+  ◀ Back and the step strip still open it. An answer given in the interview or in Settings is never replaced by the file.
+  **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
+  Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
+  Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
+  Brain start, Schema or sample load, every layout save and when it is turned to No, each one that follows its Label (blank, the Label's
+  words, or those with a number) gets its Label's words again (°F said as Temperature); a typed one is kept. One that is taken (another
+  item, or a reserved Voice Command) gets the first free number at the end (**Red Pump 2**; the first, in order, keeps the plain
+  words), never refused, and the hidden **voiceFix** `{ was, why }` (`why` = `duplicate`, `reserved`, or `import` when the Importer
+  could not sort it out). A new item still starts with its .API Off. **Turned to Yes:** ONE pop-up, **Voice Commands to check**, lists
+  every item with voiceFix (Label, Voice Command now, Wanted, Why); a double-click opens its Properties, where the Voice Command box is
+  red until it is saved; saving it drops voiceFix (sent as null; a layout save from a browser that does not have the mark keeps it).
+  **The Importer** asks the same question early and writes the answer as the file's top-level `voiceCommands` true / false, and
+  voiceFix on the items it numbered; Open a Schema file and the Setup Interview's import set Use Voice Commands from it (a file with
+  none changes nothing), and the Interview's import carries voiceFix onto the Devices it makes. Help 15, 144, 248. Both programs (the
+  Importer side is the thread "Import BruControl Interfaces and Ports"; same names agreed).
 - **Every Tab has a Voice Command** (OakBarn Brewery, 2026-12-16: "Each Tab gets a Voice Command. It Defaults to "Tab Name" +
   "Tab" and Open "Tab Name" + "Tab" opens the tab. The User can change it."): **Tab Settings** has a **Voice Command** box under the
   Tab ID. It starts as the Tab's Name and the word Tab (**Brew House** -> **Brew House Tab**; an `_` is said as a space; a Name that
@@ -4942,6 +5020,11 @@ exothermic "Only in the beginning"). A Fermentor Control holds the beer at **one
 10. **Both programs:** the Panel's Properties, Vessel Device Builder and Brain; the BruControl Import makes ONE Fermentor Control
     from a heating Hysteresis (a plus OnOffset in BruControl) and a cooling Hysteresis (a minus OnOffset in BruControl) on the same probe, keeps the two
     outputs' names and Ports, takes the Setpoint, offsets and the longer of the two On delays, and lists it in the notes. Help 182.
+    When neither OnOffset says which (both 0, as when a Script moves their Targets: Heat 39.5, Cool 40.5), the names say it by fixed
+    rules: exactly one with Heat and exactly one with Cool, Chill, Freezer or Glycol on that probe (OakBarn Brewery, 2026-12-19: "why not
+    defaulted to dead band as there was both heating and cooling from the import"). The Setpoint is then half way between the two Targets
+    and each Offset half the gap (40, -0.5, +0.5). Names that say neither are left as two Hysteresis controls. The Setup Interview then
+    starts that fermentor's Method of Control on Dead Band (Rule 6.46).
 
 6.31 **Sleep, Windows Update and restarts** (OakBarn Brewery, 2026-11-12: "With a New Build, most people will likely start right on a
 PC Computer and not the Pi as the "Brain", so we need to fix the Sleep Issue and What Happens during an Update and Restart, or even a
@@ -5431,8 +5514,8 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    OakBarn Brewery: "if a user goes back and not all three have been chosen (or how many there are), the Blue Pop Up comes up on any vessel
    dialog until all are chosen"; was: Used for page only, Label blank, once per interview). Under the question his words, Vessel n filled in:
    "Choose which vessel you want for Vessel n. Some items are prefilled based on your answers in the Import. Click OK after you choose."
-   (his 4.2 picture, 2026-12-17), then the drop down with ⛔ OK beside it (✔ OK once a vessel is picked); Close and ✕ above. The drop down starts on Choose, the imported Hot Side vessels not yet another vessel's Label,
-   and None (OakBarn Brewery: "if the Importer says 3 and the User set 5, there needs also to be a none"); OK fills its Label, Used for, Skynet Control? (ticked only when a heater or Igniter of it is on a Port in the import, else not ticked: run by hand; ADDED 2026-12-17, OakBarn Brewery, his 4.17 picture: "This should have been known that it is NOT skynet control from the importer"; 2026-12-18: "a Blue Popup here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with acknowledgement for each vessel added from the import", "But try to set the TickBox correctly": on How is Vessel n heated? of each imported vessel a gas burner or element heats, a blue pop-up with ✔ Acknowledge, each time the page opens, saying what the import found (each imported fermentor's How is Fermentor n cooled? the same, ADDED 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports), and is there are a Heat and Cool like Abenaki, pre select Dead Band for the user", "It all needs to be independent of AI": a Heat and a Cool on one probe, the import's Fermentor Control (Rule 6.30), matched by fermentor number else in order, sets Skynet Control? and Method of Control Dead Band once each interview; the pop-up also explains Dead Band Control; fixed rules only, never AI), and when unticked what Manual Control means in the unticked pop-up's own words: "And in the Tick Box explain if manual selected like the Normal Pop Up when Skynet Control is unclicked") and Heated (Gas -> Brewery Gas Burner, Electric -> Internal Electric
+   (his 4.2 picture, 2026-12-17), then the drop down with ⛔ OK beside it (✔ OK once a vessel is picked); Close and ✕ above only while more vessels are left than imported vessels to pick (CHANGED 2026-12-19, OakBarn Brewery, his picture: "the Vessel # are same as the imported choices there can be no close. And if the remaining vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices": when the Hot Side vessels not yet matched to an imported vessel are no more than the imported vessels not picked, no Close, no ✕, no None and Esc does nothing; a vessel must be picked). The drop down starts on Choose, the imported Hot Side vessels not yet another vessel's Label,
+   and None (OakBarn Brewery: "if the Importer says 3 and the User set 5, there needs also to be a none"); OK fills its Label, Used for, Skynet Control? (ticked only when a heater or Igniter of it is on a Port in the import, else not ticked: run by hand; ADDED 2026-12-17, OakBarn Brewery, his 4.17 picture: "This should have been known that it is NOT skynet control from the importer"; 2026-12-18: "a Blue Popup here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with acknowledgement for each vessel added from the import", "But try to set the TickBox correctly": on How is Vessel n heated? of each imported vessel a gas burner or element heats, a blue pop-up with ✔ Acknowledge, each time the page opens, saying what the import found (CHANGED 2026-12-19, OakBarn Brewery, his HLT picture: "This means that Skynet can control the HLT Burner by a Process (script)." and "On all vessel choices. Make the Popup smarter as to the type of Control (Burner, Electric, ...)": the found line has the Skynet Control? Tick Box beside it as the import set it (a picture, it changes nothing), and when ticked a last line names what Skynet controls by its kind: Burner, Electric Element; a fermentor its cooling, such as Glycol Jacket; a Manual Burner, OakBarn Brewery: "explain that a Burner was guessed and there were no associated controls with the Burner, but that it was a total manual control and the Skynet Control is Unclicked (and the graphic should reflect That)": the found line says the Burner (or Electric Element) was guessed, no controls for it on a Port, total Manual Control, Tick Box shown unticked) (each imported fermentor's How is Fermentor n cooled? the same, ADDED 2026-12-18, his 4.25 picture: "Blue Pop Up Here as well about Skynet Control or manual and explanation of Dead Band Control in Skynet (2 Ports), and is there are a Heat and Cool like Abenaki, pre select Dead Band for the user", "It all needs to be independent of AI": a Heat and a Cool on one probe, the import's Fermentor Control (Rule 6.30), matched by fermentor number else in order, sets Skynet Control? and Method of Control Dead Band once each interview; the pop-up also explains Dead Band Control; fixed rules only, never AI), and when unticked what Manual Control means in the unticked pop-up's own words: "And in the Tick Box explain if manual selected like the Normal Pop Up when Skynet Control is unclicked") and Heated (Gas -> Brewery Gas Burner, Electric -> Internal Electric
    Element, Not Heated -> None). ✕ / Close fill in nothing. Read only, for the import branch of
    the Interview (not built yet: OakBarn Brewery will say when).
 11. **Retired and Discard** (OakBarn Brewery, 2026-12-14: "the retired is a good way to put it. Also a choice to discard in the selection of
@@ -5472,6 +5555,18 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
      share one; Export says why when one is not right. Its Devices and the vessels' Ports follow the new name.
+14. **The motorized valves the Importer's file shows** (OakBarn Brewery, 2026-12-19, his 5.12 Manifold pictures: "This needs to be
+   modified if an Import is made"): with .brucfg Import ticked, the Manifold step's **Does it have valves in the Manifold?** starts on
+   **Yes**. When the file has motorized valves (its On / Off or PWM items the Importer marked as a valve; a Dual Throw pair, X_On + X_Off,
+   is one valve), the Motorized Valves page says above the question **"The Importer found N motorized valves. You can add more, but they
+   will also need to be physically wired into your system."** and asks **How many additional Motorized Valves?** (blank = none; From 0 to
+   30 minus N maximum). The answer kept is the total, the imported ones plus the additional ones. The vessels' own valves in the Interview
+   are Manual Valves, so every imported motorized valve counts as a Manifold valve. **How are the Motorized Valves operated?** starts on
+   **3 Wire on/off (2 Ports)** when every imported valve has its own Close Port; otherwise it is left for the brewer. Those two fill only
+   while blank, once each interview; anything picked is never changed.
+   An import whose file has **no** motorized valves skips How many Motorized Valves? (the answer is 0), so How are the Motorized Valves
+   operated? is skipped too (OakBarn Brewery, 2026-12-19, his 5.12 test: "if none, skip"; importNoValves).
+   (importValveItems / importValveWiring in public/setupinterview.js)
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -6047,8 +6142,9 @@ Nothing under a non-commercial (NC) or no-changes (ND) Creative Commons license,
 **Exception** (OakBarn Brewery, 2026-11-18, "Yes"): the BruControl Import's clinking beer mugs icon (Google Noto Emoji, Apache
 License 2.0) stays, with its credit in the README's Media credits.
 **Exception** (OakBarn Brewery, 2026-12-16, "If they have an Icon we can use it"; Gristmark's written permission of 2026-12-16 is
-kept by OakBarn Brewery): the **Gristmark icon** (`public/icons/Gristmark_Icon.png`) is Gristmark's, not MIT, and is used only as the
-Recipe tab's link to Gristmark (Rule 17.27). Its credit is in the README's Media credits and Media_Licenses.csv. Any other use needs
+kept by OakBarn Brewery): the **Gristmark icon** (`public/icons/Gristmark_Icon.png`) is Gristmark's, not MIT, and is used only as a
+link to Gristmark, anywhere in Skynet (Rule 9.12 changed 2026-12-19, OakBarn Brewery picked "Change Rule 9.12": the Recipe tab, Rule
+17.27, and the Setup Interview's Recipe Defaults page, Rule 2.84). Its credit is in the README's Media credits and Media_Licenses.csv. Any other use needs
 Gristmark's own permission.
 Every picture or sound that is not Skynet's own has a row in
 [Media_Licenses.csv](Media_Licenses.csv) with its source, license and what the license asks for. A questionable file is replaced by one OakBarn Brewery makes, or by a free one OakBarn Brewery approves.
@@ -7099,6 +7195,9 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 - **It starts with Welcome pages** (Fritz, 2026-11-06: "Welcome is Page 1, Similarities and differences are Page 2"; more pages
   may come): **Page 1** is just the welcome; **Page 2** explains what stays the same and what is different between BruControl
   and Skynet, and how the Importer guides the brewer through the import.
+  Page 2 opens with a red **Safety box** (OakBarn Brewery markup, 2026-12-19, spelling corrected): "You, and not Skynet, are always
+  the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control
+  of YOUR Brewery. Safety First!", the same words and look as the Setup Interview's Water page (Rule 16.15).
 - **Page 3 is the Starting dialog, the config file picker** (Fritz, 2026-11-06). **Browse for the config file** opens Windows' Open box in Documents\BruControl, where BruControl keeps it, showing only `.brucfg` files (Fritz, 2026-11-06: "use a browse to get the desired .brucfg"). It also shows BruControl's **backups** (`.bak`, for example `default.brucfg.20260615.bak`), which are the same config file inside (Fritz, 2026-11-07: "allow and import from a .bak file which is the same as the brucfg file"); they are listed **first**, newest first, before the config files (`.brucfg`) (Fritz, 2026-11-08: "look in Documents\BruControl\Config Backup for .bak files First but also a second list of .brucfg type"), marked *backup* with their date, also the ones in BruControl's own **Config Backup** folder (`Documents\BruControl\Config Backup`, Fritz 2026-11-07, where BruControl keeps them), and import the same way (the Import Copy is a plain `.brucfg`, and the Schema is named `<config>_Backup_YYYY-MM-DD`). It looks **only in Documents\BruControl** first and **lists the config files** there, newest first.
   BruControl may keep a default config there too; it is listed and marked as BruControl's default. If no config file is there
   (or only the default one), the user is asked to **point to the folder** that holds theirs (Fritz, 2026-11-06). Clicking a file
@@ -7112,6 +7211,14 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   first time the Names page opens, a blue pop-up (his words, with the ticked and unticked "Voice Command same as Label" Tick Box) explains it.
   On export every Device and Widget gets its Voice Command (API_Name, Rule 6.18) from its Label, as the Setup Interview's Names pop-up does;
   a second item with the same one is made blank and listed on one red pop-up and in the report.
+- **Will you use Voice Commands?** (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be
+  set up much later if they decide to use it"; "if the answer is no, Just take care of any issues internally by making duplicates unique
+  with a Number at the end"; "make sure that the Importer No Voice gets carried over to Skynet defaults"): asked in the blue "Your Labels
+  can be your Voice Commands" pop-up the first time the Names page opens, **Yes, I will use them** / **Not now** (Esc does nothing),
+  kept with the answers. **Not now**: no Voice Commands page; on export every Device and Widget gets apiName from its Label behind the
+  curtain, a clash (same as one before it, reserved, or can't be made) gets the first free number at the end (" 2", " 3" ..., Rule 6.18
+  checks) and a hidden **voiceFix { was, why: duplicate | reserved | import }**; the file carries top-level **voiceCommands** true/false,
+  which the Panel reads into its Use Voice Commands default (the Panel lists voiceFix items when Voice Commands are turned on).
 - **The Voice Commands page** (OakBarn Brewery, 2026-12-18 markup of Interface/Ports: "Check for Duplicate Labels and allow right here a
   different Voice Command or a different Dialog that follows with Voice Command with the Tick Boxes and for any Duplicates Highlight in Red
   with Tick Box Off"; he picked its own dialog, not a pop-up): the page after Interface/Ports, before Skynet. Every item and Widget being
@@ -7143,7 +7250,11 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   two sides (OakBarn Brewery, 2026-12-18: "Show the BruControl name and Workspace Name and Element Type as well and then the Skynet
   Conversion"; "BruControl Read Only"): **BruControl (Read Only)**: BruControl name, Workspace, Element Type, Interface and Port, Spot
   on the Tab, Layer, Visibility, and for an Alarm its Sound (the file its File Index picks; OakBarn Brewery: "The fileindex1 is
-  different"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
+  different"), and **Covered by** (each Element over it on
+  its Workspace, Hidden or Shown, and for a hidden one the Script lines that make it visible); under each name's table, read only, every
+  BruControl Script line that uses the name, with what it does (shows it, hides it, turns it on/off, enables/disables it, starts, stops,
+  waits on, sets or reads it; comments left out) (OakBarn Brewery, 2026-12-19: "Those things should help decide which to keep. The more
+  info the user has here, the better"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
   (Skynet kind and Skynet name). Ticking one unticks the others. On top of each other (one Tab,
   overlapping the top one; Layer Order = Z Order, the first in the file is on top, Rule 1.29) = the top one starts ticked; apart = none
   ticked. Esc does nothing and OK stays greyed until every name has one ticked. The others are left out: Import tick off and locked on
@@ -7457,6 +7568,21 @@ with their SPG Rate (seconds per gallon)").
   **SPG Calibrate** button. The interview makes them once its build is saved. Only what is not there yet is added; a Process of the
   same name with other words is never written over (Processes are shared by every Schema): the new one gets _2. A sample's own
   SPG_Calibrate that fills each vessel from the tap is used as it is.
+  The interview's Water page (OakBarn Brewery, 2026-12-19, his 5.6 picture) shows under its Tick Boxes a red Safety box (you, and not
+  Skynet, are always the Main Safety and Control; Safety First!), then his words on what each choice means.
+- **Vessel to Vessel grid on the Water Tab** (OakBarn Brewery, 2026-12-19, Interview 5.6: "Water Tab. This Creates a grid for Vessel
+  to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): under the Fill
+  buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
+  vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
+  **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
+  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned.
+  **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
+  Schema have it for their three vessel to vessel rows.
+- **Heat at a time on the Water Tab** (OakBarn Brewery, 2026-12-19: "we will build in a C Delay of when to start but only for an
+  electric heater to start"; picked a Water Tab button and a clock time): right of the grid, a **Heat** Process Widget for each vessel
+  with an electric element built in (gas burners are not offered), with its Override under them. It asks the time of day
+  (`gT_Heat_Start`, 24 hour) and the temperature (`gV_Heat_Temp`, in the Units), waits with **`wait_until`** (a time of day, tomorrow
+  when it has passed today; a datetime; runs like a sleep, so Override starts it now), then sets the element's setpoint and turns it on.
 Help 250, 22 and 155. **Both programs:** the BruControl Import maps OakBarn Brewery's SPGal and Current Volume Globals later
 (Importer Sandbox, Change Pattern 2; the Importer build is on hold).
 
@@ -7499,8 +7625,9 @@ daisy chain with all Valves and Positions listed and a single done rather than f
   blue pop-up comes **every time**, also when every Manual valve had its own Done or the Set is all motorized, after the valves are set
   and **before a pump starts or tap water flows**. It asks **Is the manifold "Name" set correctly?** and lists every valve and position
   in order (the Manual ones still to set marked by hand, the Isolation Valve marked), with **✔ Yes** and **✖ No**. **It never hides the manifold**
-  (OakBarn Brewery, 2026-12-17: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"): it opens at the edge or
-  corner of the screen that covers the least of the Set's valves (the middle when they are not on the Tab shown), and it, like every
+  (OakBarn Brewery, 2026-12-17: "Cannot see the manifold"; "Can we grab the Popup and drag it with the mouse?"; 2026-12-19: "Some of
+  the manifold confirmation work others hide the manifold so check have them all go to the left"): it, every Brew Day valve, hose or
+  transfer pop-up and the bar at the top (ask_Tab, a Manual Valve Widget, Fix the Set) open at the left of the screen, and it, like every
   Brew Day pop-up (an ask, Take a Reading, No Recipe Found), can be dragged by its title line with the mouse or a finger. It stays on
   top (Rule 18.53); the next pop-up opens in its own place again. Done by MQTT or
   voice (Rule 6.14) = Yes. **No** (OakBarn Brewery, 2026-12-13: "It is just a confirmation that the valves are set. Answer no, the
@@ -7547,6 +7674,34 @@ a bar at the bottom has **↻ Restart Step** (the Process starts again at the st
 way as Resume, Rule 6.31; no step yet: from its first line) and **↻ Restart Process** (stops it and starts it over from line 1). The
 Process is the running one a Process Widget on that Tab starts, else the first running Process that is not a Looper. Operators and
 Admins only. Help 100. **Both programs:** the BruControl Import has nothing to change.
+- **Named Sections** (OakBarn Brewery, 2026-12-19: "We could add Sections to the Process [Fill_HLT] Start at Line 502"): a
+  Section is a `[Name]` line (goto "Name" and the Process Editor's Go To reach it). The bar shows the step's name and the line its
+  Section starts on, for example **BrewDay_Flow: Fill_HLT (line 67)**. The sample Brew Day steps are named in plain words, the same
+  name on the `[Section]` line and its `step` line (Fill_HLT, Hot_Break, Transfer_To_Fermenter ...), no more SectionBrew102; the
+  gV_Brew_Status numbers stay. A BrewDay_Flow already on the Brain gets the names once (lib/flowcatchup.js): only a Section still
+  as Skynet shipped it is renamed, with any goto to it; one the brewer renamed is left alone. Restart Step starts again at that step.
+
+16.19 **The Brew House step panel** (OakBarn Brewery, 2026-12-19, his drawing of the 3 Vessel Brew House Tab: "One more big
+change to 3 vessel"): the left column of the 3 Vessel 1 Pump sample's Brew House is the brew day, top to bottom: the Step text
+`wgt_TXT_Step~Text~Top_BH` (was wgt_TXT_Step~text_BH) in a tall box; the question `wgt_TXT_Step~Next_BH` (was
+wgt_TXT_Advance~label_BH) on a green bar with the Advance lamp beside it; the Name of Brew `wgt_TXT_Brew_BH` (BrewDay_Flow sets it
+to skn_rcp_Name right after ask_recipe); `wgt_TXT_Step~Text~BTM_BH`, Visible Off until a Process shows it; the Step timer and the
+Brew day timer full width with big digits, the Start Brew Day / Stop (all off) / New Brew Day / Testing row between them. The
+alarms, Override and water items sit on the right side of the Tab. A Schema saved before gets it once on Brain start / Schema
+load / sample load (lib/steppanel.js, Tab mark stepPanel): the two Text Widgets are renamed on every Tab that has them and in
+every Process (Processes are shared); the new layout and the two new Text Widgets only on a Brew House still laid out as shipped,
+and an item the brewer moved stays. Help 100. **Both programs:** the BruControl Import has nothing to change.
+- **How it behaves** (OakBarn Brewery, 2026-12-19, his step panel PDF): the Step text is White on Black, centered, most of the
+  time. While the Brew Day waits on a timer, fills or transfers by time ("Blue Override when filling or transferring"; "The red Override should be used sparingly"), or waits on a temperature, it turns Blue with Black text, "Waiting on <the Step timer's
+  title>. Click Override to advance early." (Advance without waiting on a temperature), the blue Override shows under the Step
+  timer, and when the wait ends its colors and its words come back. The Next bar is **Green** with a green lamp when the brewer
+  can take his time, **Red** with White text and a red lamp when he must do it fairly quickly (First Run Done?, Mash Tun
+  Drained?, Hot Break?, Heat Off?, Whirlpool Hops Added?, Fermenter Full?), **Blue** with Black text and no lamp while it waits on
+  a timer. The Step timer shows only while it runs. The Name of Brew is the Recipe name (a Process may change it). The bottom text
+  is for more instructions, Visible Off while the Step timer runs. All of it is Process lines in BrewDay_Flow (.backcolor,
+  .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
+  Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
+  shipped before is replaced by the sample's once; one the brewer changed is left alone.
 
 ## 17. Recipes
 
@@ -7639,6 +7794,16 @@ Boil**, a switch shown only for Types added during or after the boil (Extract, D
 lines. Skynet_Fields `skn_rcp_Grain_N_...`, `skn_rcp_Fermentable_N_...`, `skn_rcp_Grain_Count`, `skn_rcp_Fermentable_Count`. (Help 99)
 **Grain tab layout (Fritz's Grain_Tab.png, 2026-10-31):** Grains, Add Grain +, then Grain N, the weight, Potential, SRM (brown
 header), **PPG>SG** (gravity points, worked out), Delete. No After Boil on the Grain tab (grain is never added after the boil).
+**Total Grain Weight and Total Fermentable Weight** (OakBarn Brewery, 2026-12-19, his Grain tab picture: "weight Box appears if total
+Grain Weight was ticked and Add Grains disappears"; "and grain weight cannot be zero"; "So Mandatory"; "Or fermentables the same and you
+can have fermentable with Grain weight zero or fermentables WITH ZERO IF YOU HAVE GRAIN NOT ZERO"): beside Add Grain + (Fermentable +),
+**or Total Grain Weight** (**or Total Fermentable Weight**) and a tick box. Ticked, the Add button goes and a weight box shows (the grain
+weight standard), kept in kg as `grainTotalKg` (`fermTotalKg`). **The must:** while either is ticked, the grains and fermentables together
+(lines and typed weights) must weigh more than 0; one may be 0 when the other is not. Until then the box is red, and Next, Calculate,
+Done and Save stay on that tab with a red note. The grain weight counts as grain (Grain Wt., strike water, Resize with the grains'
+Efficiency), the fermentable weight as a fermentable; the Expected Gravity is not worked out from them (no Potential per line). With
+lines on the tab the tick is greyed (⛔): their weights make the total. Skynet_Fields `skn_rcp_Grain_Total_Only`,
+`skn_rcp_Grain_Total_Typed`, `skn_rcp_Fermentable_Total_Only`, `skn_rcp_Fermentable_Total_Typed`. (Help 99) **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 The weight is shown in the **grain weight standard** picked on ☰ Menu > Default (Skynet field `skn_XML_Grain_WT_Standard`,
 Pounds or Kg; a .bsmx or BeerXML import is shown in it) under a label set only on the Default tab
 (`skn_XML_Grain_WT_Standard_Label`, empty = the standard's name). The PPG>SG label is set on the Default tab too. Gravity
@@ -7890,6 +8055,27 @@ on ☰ Menu > Recipe and **🧭 Recipe Interview** on the No Recipe Found pop-up
   for Whirlfloc, Irish Moss and Yeast Nutrient, each with how many and minutes left (empty: Skynet's usual), made Boil Adjuncts so the
   Boil alerts them (Skynet_Boil already says to add nutrient and Whirlfloc near the end). E4a is the extract instruction (Rule 17.23);
   B4 the Recipe Steps (Rule 17.24).
+- **Added 2026-12-19: the kit's own units** (OakBarn Brewery, typos fixed: "During the recipe interview for an extract brew, there needs
+  to be a question regarding the Kit. Is the Kit Metric or US. If Metric add the ingredients in what the recipe says but convert on the
+  same place to what standard the user has. The no boil recipe I got is all in metric and would be nice to know the water amounts in
+  gals. And a Canadian might buy a US Kit and want to know litres or Kg instead of Gallons or Pounds. The Kit should be entered in what
+  the kit says"): **E1a Is the Kit in Metric or US?** (Metric or US, no Skip) is the kit's first question ("And 1st Question Is the Kit in Metric or US"). From there on
+  every amount of the kit (water, extract, sugar, grain, hops, temperatures, through Ferment, Package and Brew Day) is typed in the
+  kit's units, and beside each box (under it in a list) Skynet shows the same amount in the brewer's Units, as it is typed (for example
+  "= 5.02 gal"); the Done page shows both. Kept metric as always (Rule 2.59); the Recipe tab shows the brewer's Units; the kit's pick
+  is kept in the Recipe's interview part (kitUnits). The All Grain and Other Brews branches stay in the brewer's Units.
+- **Added 2026-12-19: read the whole recipe first** (OakBarn Brewery: "And a dialog in the beginning to read the entire recipe before
+  starting the interview because the questions may be out of order"): opening the Recipe Interview first shows one blue pop-up "Read
+  your whole recipe before you start." (the questions may not come in the sheet's order; keep the sheet beside you) with **Start the
+  Interview** (focus) and **Close** (nothing changes).
+- **Added 2026-12-19: the kit's first questions** (OakBarn Brewery: "And 1st Question Is the Kit in Metric or US"; "Next if Boil :
+  length of Boil"; "First Volume to heat or Start with (no Boil)"; "Then start with the other details like already set"): the Extract
+  Kit branch asks E1a Metric or US, E12 Boil minutes (0 = No Boil, with the No Boil water boil and cool), E10 the kettle water to heat
+  (No Boil: to start with), then E1 name and style and the rest in the order they had (E2 ... E9, E11, then the hops or K1).
+- **Added 2026-12-19: Start of the boil sets Minutes to end of boil** (OakBarn Brewery: "And start of boil should set minutes
+  remaining"; "Minutes to end of boil is what i meant"): the extract (E5) and other fermentable (A14) column "Minutes before the end" is
+  now **Minutes to end of boil**; picking When = **Start of the boil** fills it with the Boil minutes (E12, asked first), and it can
+  still be changed; the Recipe keeps that number with the addition.
 Help 249. **Both programs:** the BruControl Import's recipes are IMPORTed; nothing changes there.
 
 17.23 **Add at: a late extract gets its alert** (OakBarn Brewery, 2026-11-29, his extract brew day "NBBH Step by Step": "At 15 Min
@@ -7902,7 +8088,7 @@ honey, dextrose or other fermentable would be treated the same in BeerSmith or a
 offers) has an **Add at** box: minutes left in the boil, shown while **After Boil** is off. Empty = at the start of the boil, as before. A line with Add at
 joins the boil's drop groups like a Boil Adjunct: it shows on the Drops tab and gets its warning and drop alert from the hop alerts (Rule
 17.20); a group with no hop in it is called **Group N** instead of Hop Group N. Skynet_Field `skn_rcp_Fermentable_N_Add_At`. The Recipe
-Interview's "Minutes before the end" (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
+Interview's "Minutes to end of boil" (named "Minutes before the end" until 2026-12-19) (Rule 17.22, E5 and A14) fills it. BeerXML 1.0 has only ADD_AFTER_BOIL for a fermentable, no time,
 so an IMPORT leaves it empty. **The extract instruction** (OakBarn Brewery, 2026-11-29: "maybe a Instructional when Extract are part of
 the Fermentables, xml does not have field for late additions, splitting for different hop time, but Skynet does. Just follow the recipe
 in the Interview"): after an IMPORT with any Fermentable that is not Grain, one notice says so and opens the Fermentable tab;
@@ -9465,7 +9651,22 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-19: Rule 17.28 added (OakBarn Brewery: "need to create a Water Profile Template (can be many and a way to choose a Template or just do it here (and a possible way to save as a Template for future use)"; "Water not mandatory"): Waters tab Your water + Target water (None, a Water Profile, or This Recipe's own typed there), Copy into this Recipe, Save as Template, ... to go boxes; Skynet_Fields skn_rcp_Water_Target and skn_rcp_Target_*. Rule 17.10 note. Help 99. 2026-12-20: Target starts on Tap Water ("Tap Water becomes 11 and the default"); Rule 17.12: ☰ Menu > Tap Water line (Help 155).
+- 2026-12-19: Importer Gas Burners and Rule 6.46 (OakBarn Brewery, his Gas Burners page picture: "Fix this", "And a method to change it to a gas valve", "They are likely valves", "I want to change it on the confirmation page after it is selected. In Skynet"): as in the Panel (Rule 2.75) the Gas Valve is the Burner, so an item named for gas (not an Igniter) comes in as a Solenoid Gas Valve (DO@Valve_Sgas) on its Port, even when BruControl ran it as a Hysteresis, PID, Duty Cycle or Deadband; its probe stays for Flame Out, BruControl's control settings are kept in the file for the record and listed in the Import notes. The Gas Burners page has one column right of the Port, **Comes in as**: Gas Valve (the Burner), or Heating Element (Gas burner), which keeps BruControl's method. Every Importer item page's Skynet Name column now shows the General Type as the import makes it (DO@Valve_Sgas, DO@Pump; it showed Hys, Pump). In Skynet, Match each Device to a Port: the Gas Burner Valve row offers a gas item from the Importer's file whatever BruControl ran it by, and ⚙ Set or ✔ Confirm makes it a Gas Valve on the same Port. Help 165 (and French). Checked against both programs: Importer and Panel (Setup Interview).
+- 2026-12-19: Rule 15.4 bullet added (OakBarn Brewery markup of the Importer's page 2: the red "Safety First!" box): page 2 of the Importer opens with the red Safety box, same words and look as the Setup Interview's Water page. Help 143 (and French). Checked against both programs: the Panel already has it (Setup Interview Water page); Importer only.
+- 2026-12-19: Rule 2.81 vessel box musts extended (OakBarn Brewery, his 4.12 picture: "sparge Return Mandatory when a Sparge Arm. Steam slayer Mandatory when there is one"): 11A. Sparge Return (with a Sparge Arm) and 12A. Steam Slayer IP (with a Steam Slayer) start on Choose, glow red and stop Next until picked. Help 248 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery: "we will build in a C Delay of when to start but only for an electric heater to start"; picked a Water Tab button and a clock time): a Heat button on the Water Tab for each vessel with an electric element asks the time of day and the temperature, waits with the new `wait_until`, then heats. The 3 Vessel 1 Pump sample and the default Schema have it (HLT, Boil kettle). Help 22, 250 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 16.15 bullet added (OakBarn Brewery, Interview 5.6: "Water Tab. This Creates a grid for Vessel to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): the Water Tab gets a Vessel to Vessel grid of Process Widgets under the Fill buttons, a row per From vessel and a column per To vessel, each with its Override; Water Tab only asks the minutes and runs the new `transfer_time "Row", minutes` (no volumes, no rate learned); with the SPG Tab it asks how much and runs `transfer`. The 3 Vessel 1 Pump sample and the default Schema have it. Help 22, 250 (and French). Checked against both programs: Panel only (the BruControl Import makes no Water Tab).
+- 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his HLT picture of the Vessel 1 (HLT): tick Skynet Control? pop-up: "This means that Skynet can control the HLT Burner by a Process (script)."; "On all vessel choices. Make the Popup smarter as to the type of Control (Burner, Electric, ...)"): the import's Skynet Control? pop-ups (vessels and fermentors) show the Tick Box as the import set it and, when ticked, say what Skynet can control by a Process, named by kind (Burner, Electric Element, Glycol Jacket ...). Help 248 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 6.46 point 10 changed (OakBarn Brewery, his picture of the Which vessel from your .brucfg import is Vessel 1? pop-up with Close crossed out: "the Vessel # are same as the imported choices there can be no close. And if the remaining vessel = imported choices not selected, then no close. Close only when there are more vessels than remaining import choices"): while the vessels not yet matched are no more than the imported vessels left, the pop-up has no Close, no ✕ and no None, and Esc does nothing. Help 248 (and French). Checked against both programs: Panel only (the Importer only writes the file).
+- 2026-12-19: Rule 1.32 bullet added (OakBarn Brewery: "timer the bottom actions only appear on hover and then you can click", "Hover help on label"): a Timer's ▶ ■ ↺ Set buttons show only while the mouse is on it (a tap on phones and tablets), and its Label has Hover Help. Help 92 (and French). Checked against both programs: Panel only (the BruControl Import builds no buttons).
+- 2026-12-19: Rules 6.18 and 2.75 changed (OakBarn Brewery: "Did not come over from importer!"; "And if it does this page skipped"; "That dialog is BEFORE the import so it needs to be moved to after what type of Brewer"): Use Voice Commands moved from after the Units to after Brewer Type and the Plan; with .brucfg Import ticked, the Importer's answer fills it and it joins the imported pages Next goes past (the one exception to No Auto Skip). Help 15, 248 (and French). Checked against both programs (the Importer already writes voiceCommands).
+- 2026-12-19: Rule 1.20 changed (OakBarn Brewery: "We could add styles to the switch (Slider, Switch, LED and maybe others?)"; the recommended "Change Rule 1.20" taken on "go with recommended now"): a Switch, Slider, Checkbox or Lighted Button gets a Style list and can change among those four at any time, keeping its Name; Push Button, Pulse Button and LED stay fixed (they work differently). Help 112 (and French). Checked against both programs: Panel only.
+- 2026-12-19: Rule 1.20 bullet added (OakBarn Brewery: "Could this be a style of Lighted Button (no Box and Label optional"; "Style Choice and it is fine Not labeled"; "In the 3 vessel sample, replace the advance switch with a lighted Button style Lamp"): a Lighted Button has a Style list, Button or Lamp only (just the round lamp, no box, no words, Label off); the samples' Brew Day Advance switch is a Lighted Button, Lamp only, keeping its name; saved Schemas get it once on load. Help 112 (and French). Checked against both programs: Panel only (the Importer makes a Lighted Button in the Button Style).
+- 2026-12-19: Rule 16.17 (OakBarn Brewery, his picture of the manifold check still in the middle: "I thought we moved this to see the manifold"; "Some of the manifold confirmation work others hide the manifold so check have them all go to the left"): every Brew Day valve, hose, transfer and manifold pop-up opens at the left of the screen (fixed: a pop-up that followed another ask went back to the middle), and the bar at the top (ask_Tab, Manual Valve Widget, Fix the Set, Recipe and Glass sample bars) sits at the left too. Help 256 (and French). Checked against both programs: Panel only. (thread "Keep Brew Day pop-ups off the manifold")
+- 2026-12-19: Rule 6.18 (OakBarn Brewery: "It could be a Default in the MQTT Section Use Voice Commands, If No, never show the user anything about voice commands"): Use Voice Commands (Settings > MQTT and voice, Setup Interview right after the Units); No hides every Voice Command box and the Brain keeps them Unique behind the curtain with a number and the hidden voiceFix; Yes later lists them in one pop-up; the Importer's voiceCommands answer is read on import. Help 15, 144, 248 (and French). Checked against both programs.
 - 2026-12-18: Rule 2.86 added (OakBarn Brewery: "The Boil Timer was on top of the other so never visible. When Skynet is in Build mode, maybe a small Icon if a Device or Widget is hidden under another"): in Edit layout a Device or Widget covered by items above it gets a 👁 mark; a click opens its Properties. Help 114. Checked against both programs: Panel only.
+- 2026-12-19: Rule 15.4 bullet added: Will you use Voice Commands? (Yes / Not now in the blue Labels pop-up; Not now = no Voice Commands page, numbered behind the curtain with voiceFix, voiceCommands in the file for Skynet's defaults). Help 143 (and French).
+- 2026-12-19: Rule 15.4: the same-name dialog also shows Covered by (what sits over each item, Hidden or Shown, Script lines that show it) and, under each table, every Script line that uses the name with what it does (OakBarn Brewery: "The more info the user has here, the better"). Help 143 (and French).
 - 2026-12-18: Rule 15.4: the same-name dialog has two sides, BruControl (Read Only) with BruControl name, Workspace, Element Type, Interface and Port, Spot, Layer, Visibility, and Skynet Conversion with Import, Label box and Becomes (OakBarn Brewery markup). Help 143 (and French).
 - 2026-12-18: Rule 15.4: blank boxes on every Importer page marked red as you go and Accept greyed, the "Some boxes are blank" pop-up at Accept removed (OakBarn Brewery: "We need no last minute warnings"). Help 143 (and French).
 - 2026-12-18: Rule 15.4 CHANGED (OakBarn Brewery: "The red pop up should never happen ... You should not get off the left dialog until all fixed"; "Names Must be unique and Voice Commands must be unique. We need no last minute warnings"; same name twice = "a glitch in BruControl"): Voice Commands page Accept greyed while any row is red, no pop-up at Accept or Export, nothing blanked; new "A BruControl glitch: the same name twice" dialog before any page, one Import tick per item (ticking one unticks the others), the top one ticked when stacked. Help 143 (and French).
@@ -9481,6 +9682,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 6.46 point 10 look (OakBarn Brewery, his picture: "Make it like this!!! This is the second ask"): the Which vessel from your .brucfg import pop-up's drop down is 250 px wide, the OK button sits 18 px clear of it (never under it), ⛔ OK shown at full brightness until a vessel is picked, then ✔ OK.
 - 2026-12-18: Rule 3.1 / 6.37 note (OakBarn Brewery, Fermentor 1 imported 1-Wire probe refused as "1w1_4_Ferm1~Temp"; "OK how about One-Wire"): the Setup Interview's ⚙ Set now names with the Interview's own Tabs (LR1w1_4_Ferm1~Temp_FE) and takes the Interface from the Imported Port when the hidden Interface line lost it; a Suggested Name with no Interface ID never starts with a number (1-Wire Index OneWire1_4, a Port P17); a refused name shows its Name box to change it.
 - 2026-12-18: Rule 6.46 point 3 CHANGED (OakBarn Brewery's markup on a Gas Burner Valve row: "DDLB choices should only include possible choices, not all of them, and when a selection is used, not greyed out, do not show"): Match each Device to a Port lists only the free items of the row's own sort (else the other free Ports that fit); taken, Interface not used and Other items are no longer listed (replaces the 2026-12-13 Don't restrict users note for this list).
+- 2026-12-18: Rule 2.81 changed (OakBarn Brewery: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"): on a vessel box with a Gas Burner 10A. Gas and 10B. Igniter are mandatory (red, Next ⛔), start on Default settings' Gas Type / new Igniter Default, Choose while none is set; (none) left 10B (Hand Lit (No Safety) is the pick for a burner lit by hand); the first pick while a Default is not set sets it with no question (the old once-asked Gas Type question is gone); a pick is kept on the box even when it equals the Default.
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "what about Pilot Light (No Safety) as well. DDLB?"): on Match each Device to a Port the Igniter row's ✋ Lit by Hand is a drop down: Hand Lit (No Safety) or Pilot Light (No Safety), one Yes / No, sets 10B. Igniter. "Pilot (no Safety)" is now worded "Pilot Light (No Safety)" everywhere (key 'pilot' unchanged).
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "and add a choice in the DDLB for Igniter: Hand Lit (No Safety)", his "Ignitor" read as Igniter): the vessel box 10B. Igniter (and the Vessel Builder's 8b) gets **Hand Lit (No Safety)**, lit by hand with a match or lighter: like Pilot (no Safety) no Igniter row on Match each Device to a Port, no Igniter Device of that Type, Burner Lit? asks to light it; ✋ Lit by Hand now sets Hand Lit (No Safety) (was Pilot (no Safety)); a burner the import's Scripts say is lit by hand starts on it. Help 248, 166 (and French). Checked against both programs: the Importer already marks a Script's lit-by-hand burner, the Setup Interview now uses it. (thread "Add guidance to the import vessel pop-up")
 - 2026-12-17: Rule 6.46 point 10 changed (OakBarn Brewery, his 4.17 picture of How is Vessel 3 heated? with Brewery Gas Burner and Skynet Control? ticked: "This should have been known that it is NOT skynet control from the importer"): the Importer's vessels carry Skynet Control (a heated vessel is under Skynet Control only when a heater, gas valve or element, or its Igniter is on a Port; nothing on a Port = run by hand), and picking the imported vessel fills Skynet Control? on How is Vessel n heated?; that page shows a blue pop-up with ✔ Acknowledge for each such imported vessel (2026-12-18). Help 248 (and French). Checked against both programs: the Importer writes it in its file's vessels, the Setup Interview reads it. (thread "Add guidance to the import vessel pop-up")
@@ -9609,6 +9811,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-06: Rule 2.6 (OakBarn Brewery, his Type of Temperature Probe picture: "Change to a DDLB"): every pick-one pop-up with more than six choices is a dropdown starting on Choose, with OK and Cancel; the Type of Temperature Probe pop-ups start on Choose.
 - 2026-12-06: Rule 2.81: focus order adds 3B. False Bottom, 11A and 11B (his Vessel 2 picture); Fermentors get mandatory labels (OakBarn Brewery). Help 248.
 - 2026-12-06: Rule 2.81 (OakBarn Brewery, his 4.5 picture: "Focus Order ... All become defaults 3A, 4, 5A, 4A. Ask the default Question"): vessel box musts 3A. Drain Valve, 5A. Tangential Valve, 4A. Probe Type before Next; focus order 3A, 5A, 4, 4A; Vessel 1's Temperature asked until a Default is saved. Help 248.
+- 2026-12-19: Rule 2.75 Screen 3 (OakBarn Brewery, his four "try click" 1.3 pictures): a third Tick Box row to try, mandatory (Next ▶ and Skip ⛔ until ticked, a note beside the bottom Next ▶), a blue pop-up with a robin picture for each choice (✔ Acknowledge), the row empties when 1.3 is left. Help 248 (and French).
 - 2026-12-06: Rule 2.75 Screen 3 (OakBarn Brewery, his 1.3 picture: "Add this text and arrow"): a red ⬅ beside "Are you a morning person?" with "Hover Mouse Pointer here to see Hover Help, then Click so it comes up with a Close Button." Help 248.
 - 2026-12-06: Rule 5.37 (OakBarn Brewery: "I want a means to add a pivot point on an existing hose"): in Edit layout a hose has a small ring halfway between each two of its points; one click adds a bend point there that drags at once; two quick clicks on a bend point take it away; ↩ Put back (Ctrl+Z) undoes it. Help 153 (and French). BruControl Import: its Build page is the Panel's Edit layout, so it works the same there.
 - 2026-12-05: Default settings Skynet Control Defaults (OakBarn Brewery: "A New Default section dealing with Skynet Control. In that section: 1. Heating Elements, 2. Peltier Control (and all other Fermentation Cooling Type Controls)"): one Tick Box each for Heating Elements (also the Bottom Heater), Fermentation Chamber, Peltier, Glycol Coil and Glycol Jacket; the Setup Interview's Skynet Control? tick starts on it (Peltier unticked, the rest ticked, as before). Help 155.
@@ -10667,6 +10870,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-17: Rule 5.48 changed (OakBarn Brewery: "make the Grid wider and add more dots"; "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower"): the Manifold Grid is 32 x 12 points (was 16 x 10), the Build Tab grows only as far as the points used, and the grid's buttons drop under the Sound and Emergency Off buttons when those would cover them. Help 254 (and French).
 - 2026-12-18: Rule 17.27 point 2 extended (OakBarn Brewery: "Done needs to go back to the pre brew process"): ✔ Done on Recipe Steps saves the Recipe and goes back to the Process (PreBrew) whose Recipe ask opened the Recipe tab, while it runs; opened by hand it still goes to the Recipe tab. The Process waits for that Done ("The Process needs to pause until that Done is clicked in the recipe"): a Calculate on the way no longer lets it go on. Help 99 (and French).
 - 2026-12-18: Rule 2.26 changed (OakBarn Brewery: "Maybe this over ride should only be for Time waits"; "a different override button maybe Advance without waiting"): the Override button shows by itself only on time waits; a wait on a temperature or reading shows Advance without waiting; a wait for a person shows neither. Help 96 (and French).
+- 2026-12-19: Rule 17.8 extended (OakBarn Brewery: "weight Box appears if total Grain Weight was ticked and Add Grains disappears"; "and grain weight cannot be zero"; "So Mandatory"; "Or fermentables the same ..."): the Grain tab's **or Total Grain Weight** and the Fermentable tab's **or Total Fermentable Weight** ticks with their weight boxes; grains and fermentables together cannot be zero (either may be 0 when the other is not). Help 99 (and French). Checked against both programs: the BruControl Import has no Recipes.
 - 2026-12-18: Added Rule 16.18 Testing: Restart Step and Restart Process (OakBarn Brewery). Rule 17.27 and 2.26 changed the same day. The Brew Day's Mash Step 1 now says its words, then asks for the Mash hops, then starts its timer (BrewDay_Flow and the Mash Templates; a BrewDay_Flow already on the Brain is fixed once, lib/flowcatchup.js). Help 100 (and French).
 - 2026-12-18: Rule 15.4 changed (OakBarn Brewery: "If BruControl was a Yes, then the default to open after the finish of the install should be defaulted to the BruControl Importer"): when the Importer question is answered Yes, the Setup Finish page starts with **Start the BruControl Importer now** ticked and the Panel box unticked; with No the Panel box is ticked as before. Full and Update Setup (one script). Help 143 and French. (thread "Open the Importer after Setup when chosen")
 - 2026-12-18: Rule 2.75 note (OakBarn Brewery: "There need to be a way to empty all of the answers when you import a new file in the interview in Skynet Panel. Importing a New file (or the one originally imported) kept the answers. I want to start clean. And too many Choices. KISS: Start Over and Import File, then a warning you will lose all your answers, then if OK start fresh"): with the Importer's file in the Import folder, the Plan page (.brucfg Import ticked) and How many Interfaces have **🔄 Start Over and Import File**; one red warning ("Start Over and Import File? You will lose all your answers.", ◀ Keep my answers / 🔄 Start Over); OK takes every Setup Interview answer off the Default settings (setupAnswerKeys / startOverDefaults: every question and its Label, Skynet Control, Probe Type, valve rows ..., the import picks, the Brewery Build, the green list, Finish, Brew Processes waiting to be built) and reopens the interview fresh on 1. Units with the newest Importer file. Default settings the interview does not ask, Airport/Elevation (Boil Temperature) and Help Language (browser) stay. Help 248 (and French). Checked against both programs: Panel only; the Importer's file is not changed.
@@ -10674,3 +10878,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I could not get the use button to do anything"; "back went here not the previous screen"): the Interview's Manifold Grid is part of the page chain (Next ▶ / ◀ Back onto Draw my Own opens it, ✔ Use this goes on to the next page), and ✔ Use this / 🔨 Build is never greyed: with a problem left it says what it is. Help 248 (and French).
 - 2026-12-18: Rule 5.48 amended (OakBarn Brewery: "I deleted the MLT and no way to get Back CTRL Z did not"): the Manifold Grid has ↶ Undo and Ctrl+Z (⌘+Z), the last 50 changes while it is open; picking a tool lets go of the circle picked ("Two Yellows Why"); a valve between two Hoses may sit on a turn, and on a Pipe turn 🔨 Build puts an Elbow there with the valve beside it; problems on a red pop-up until ✔ Acknowledge, their circles ringed red. Help 254 (and French).
 - 2026-12-18: Rule 2.38 applied to the Importer (OakBarn Brewery, his Floats page picture; "And if the interface and port columns are other dialogs in the importer fix those as well"): the Interface, Port and Contact columns have Hover Help. The Interface balloon shows the brewer's own Interfaces table (Interface, ID, Skynet Interface Name), then why the ID is there; Port says it is the wired Port assigned in BruControl; Contact shows Normally Open / Normally Closed as they look. Every other Importer table with an Interface, ID or Port column (Interfaces, IDs, Names, Voice Commands, Summary, the file peek) has the same kind of balloon. No Rule numbers in these balloons (Rule 2.77).
+- 2026-12-19: Rule 2.84 bullet added (Setup Interview Recipe Defaults page: his words under the It asks list, no scroll bar; 9.3 Batch Size line removed, unit follows Units). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your text to the Recipe Defaults page")
+- 2026-12-19: Rule 9.12 changed (OakBarn Brewery picked "Change Rule 9.12"): the Gristmark icon may be a link to Gristmark anywhere in Skynet, not only on the Recipe tab; now also on the Setup Interview Recipe Defaults page. Checked against both programs: Panel only.
+- 2026-12-19: Added Rule 16.19 The Brew House step panel (OakBarn Brewery, his drawing of the 3 Vessel Brew House Tab). The Step text and Advance label Text Widgets renamed wgt_TXT_Step~Text~Top_BH and wgt_TXT_Step~Next_BH, new wgt_TXT_Brew_BH and wgt_TXT_Step~Text~BTM_BH, big timers, the other items on the right side; a saved Schema gets it once (lib/steppanel.js). Help 100 (and French).
+- 2026-12-19: Rule 5.48 amended (OakBarn Brewery, his Manifold Grid picture: "Populate the grid based on the previous answers. This is Hot Side Only. If there are fermentors, create a Fermentor tab"; "if Pipes are chosen and the line is not straight check that an elbow or Tee is installed"; H and V keys in Hover Help): a grid with nothing drawn opens filled from the Setup Interview answers (vessels spread, Manual Valves two under each, Motorized under them, imported ones under their vessel, pumps on row 10) and 🪄 Fill from my answers; Hot Side and Fermentors tabs (the one Fermentors circle replaced), the Fermentors' grid built on the Fermentor Tab; a Pipe that turns gets an Elbow circle and three Pipes a Tee on the grid; H / V on the valve under the mouse, in its Hover Help. Help 254 (and French). Checked against both programs: Panel only (the BruControl Import makes no Manifold Grid).
+- 2026-12-19: Rule 4.5 changed (OakBarn Brewery's Build Tab menu markup; "use your list of 8 and draw a small image"): the Edit layout bar has five rows: row 2 = the Manifold Grid's pictures plus 8 Default items (one click puts it on the Build Tab); row 3 starts with 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶; Tab settings ... Processes and the orange ? move to row 4. Help 82, Help 02 (and French).
+- 2026-12-19: Rule 16.15 bullet added (Setup Interview Water page: red Safety box and his words on each choice under the Tick Boxes, spelling corrected). Help 248 (and French). Checked against both programs: Panel only. (thread "Add your Water Tab text to Interview 5.6")
+- 2026-12-19: Rule 5.48 amended (OakBarn Brewery: "Leave the Port and everything else for later on the Build Tab. Placement Only"): on the Setup Interview's placing grid a double-click opens nothing (no Label, Interface or Port pop-up); those are set on the Build Tab. Help 254 (and French).

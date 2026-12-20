@@ -151,3 +151,28 @@ console.log('ownimport ok');
   assert.deepEqual([g[1].stacked, g[1].keep], [false, ''], 'apart: none is picked, the brewer ticks one');
   console.log('same names ok');
 }
+
+// the same-name dialog's facts (2026-12-19): what each Script line does with the name, and what covers each item
+{
+  const { scriptUses, sameNameGroups } = await import('../lib/bruimport.js');
+  const scripts = [{ name: 'Mon', text: '// "Alarm" active = true\n"Alarm" visibility = visible\n"Alarm" active = true //go\n"Cover" visibility = visible' }];
+  assert.deepEqual(scriptUses('Alarm', scripts).map(u => [u.line, u.does]), [[2, 'shows it'], [3, 'turns it on']], 'comments are left out');
+  const g = sameNameGroups([{ bru: { id: 'a', name: 'Alarm' }, workspace: 'BD', x: 0, y: 0, w: 50, h: 50, layer: 2 },
+    { bru: { id: 'b', name: 'Alarm' }, workspace: 'BD', x: 500, y: 0, w: 50, h: 50, layer: 3 }],
+    { scripts, placed: [{ name: 'Cover', id: 'c', tab: 'BD', x: 10, y: 10, w: 50, h: 50, layer: 1, hidden: true }] });
+  assert.deepEqual(g[0].items[0].coveredBy, [{ name: 'Cover', hidden: true, shownBy: [{ script: 'Mon', line: 4 }] }]);
+  assert.deepEqual(g[0].items[1].coveredBy, []); assert.equal(g[0].scripts.length, 2);
+  console.log('same name facts ok');
+}
+
+// "Will you use Voice Commands?" Not now (2026-12-19): numbered behind the curtain, marked voiceFix
+{
+  const { applyHiddenVoices } = await import('../public/importports.js');
+  const els = [{ name: 'a', label: 'Boil Timer' }, { name: 'b', label: 'Boil Timer' }, { name: 'c', label: 'Boil Timer 2' }, { name: 'd', label: 'Red Pump' }];
+  assert.equal(applyHiddenVoices(els), 2, 'the second Boil Timer and the Label that was already "Boil Timer 2"');
+  assert.equal(els[0].apiName, 'Boil Timer'); assert.equal(els[0].voiceFix, undefined, 'the first keeps the plain Label');
+  assert.equal(els[1].apiName, 'Boil Timer 2'); assert.deepEqual(els[1].voiceFix, { was: 'Boil Timer', why: 'duplicate' });
+  assert.notEqual(els[2].apiName, 'Boil Timer 2', 'never the same as another'); assert.equal(els[2].voiceFix.why, 'duplicate');
+  assert.equal(new Set(els.map(e => e.apiName.toLowerCase())).size, 4);
+  console.log('hidden voices ok');
+}

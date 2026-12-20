@@ -99,6 +99,18 @@ The **Water Tab** has a **Fill** button for each vessel (**Fill Hot liquor tank*
 how much water, in your Units, then runs the same transfer from Tap Water: the volumes are confirmed, the flow is timed by its rate,
 and the Measured Volume is asked after. The amount you type is kept in `gV_Fill_Volume`.
 
+Under the Fill buttons is the **Vessel to Vessel** grid: each row is the vessel the liquid comes From, each column the vessel it goes
+To, with one button for each pair that has a Transfer Profile row (**Hot liquor tank to Mash tun** ...). With the Water Tab only, a
+button asks **how many minutes**, then runs that row for that long (`transfer_time`): the manifold is set and checked, the pump runs,
+then it is all turned off. No volumes are asked and no rate is learned. With the SPG Tab too, it asks **how much** instead and the
+rate sets the time, like a Fill button. Each button's **Override** is in one spot under the grid; only the one of the transfer that
+is running shows.
+
+Right of the grid, each vessel with an electric element has a **Heat** button (**Heat Hot liquor tank** ...). It asks the time of day
+to start (24 hour, hh:mm:ss) and the temperature, in your Units. At that time (tomorrow if it has already passed today) it sets the
+element to that temperature and turns it on, so the water is hot when you get up. Its Override under the buttons starts it now. The
+element stays on until you or a Process turn it off.
+
 ## Water Tab and SPG Tab {#water-and-spg-tabs}
 
 Both are optional. Pick them in the Setup Interview (the **Water** page of the Manifold step) or later on **☰ Menu > Water and SPG
@@ -107,7 +119,8 @@ Schema this:
 
 - adds the Transfer Profile rows that are missing: Tap Water to each vessel, and each vessel to each other one. Pick each row's
   valves and pumps after, on Default settings > Transfer Profile;
-- puts on the **Water Tab** a **Fill** button for each vessel, with its **Override** beside it (it shows only while the water flows);
+- puts on the **Water Tab** a **Fill** button for each vessel, with its **Override** beside it (it shows only while the water flows),
+  under them the **Vessel to Vessel** grid, and a **Heat** button for each electric vessel;
 - with SPG, puts on the **SPG Tab** each path's rate, `gV_SPG_Tap_HLT`, `gV_SPG_HLT_Mash~tun` ..., in seconds per gallon (0 = no
   rate yet). A click on one sets it by hand; the next transfer of that path uses it. The **SPG Calibrate** button runs the calibration
   above for your own vessels.

@@ -62,6 +62,16 @@ Most often the broker's address changed: a new or reset router handed out new ad
 
 A voice assistant may not hear "one point zero five two". An SG item (Units SG, or a Hydrometer in SG) takes **gravity points**: "set OG to 52" keeps **1.052**. 1052 works too.
 
+## Use Voice Commands
+
+**Use Voice Commands** (☰ Menu > Settings > MQTT and voice, also asked in the Setup Interview after Brewer Type and the Plan) says whether you talk to Skynet through Alexa, Google Home or Siri.
+
+- **Ticked (Yes):** every Device and Widget shows its **Voice Command**, which starts the same as its Label, and a new one starts with its .API at Read & Control.
+- **Not ticked (No):** Skynet shows nothing about Voice Commands. It keeps them for you behind the scenes: each one is its Label's words, and when two items have the same Label the second one gets a number at the end (**Red Pump 2**). Help still tells you all about them. A new item starts with its .API Off.
+- **Turned to Yes later:** a pop-up lists every Voice Command Skynet gave a number (and any the Importer could not sort out). Double-click one to open it; its Voice Command box is red until you change it, or keep it, and Save.
+
+The Importer asks the same question, and its answer becomes this tick when Skynet opens its file.
+
 Every built-in Voice Command, and the names you shouldn't give your own items, is in [Reserved Voice Commands](251-reserved-voice-commands).
 
 The full guide, with the topic list and Alexa setup, is `docs/MQTT_AND_VOICE.md`.

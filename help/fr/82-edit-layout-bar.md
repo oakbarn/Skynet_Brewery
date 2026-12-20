@@ -1,14 +1,16 @@
 # Barre Edit layout {#edit-layout-bar}
 
-La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a trois lignes. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab) (Règle 4.1), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
+La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a cinq lignes. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab) (Règle 4.1), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
 
 | Ligne | Ce qu'il y a dessus |
 |---|---|
 | **1** | Les Devices à gauche (avec **Vessel** juste avant ⧉ Clone Device), les Widgets à droite |
-| **2** | Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, ⚙ Tab settings, New tab, 👻 Hidden Tab et son **?** orange, 🔨 Build Tab, 🔨 To Build Tab, 📝 Processes, 👁 Preview, ✅ Finish Build ... |
-| **3** | Update Schema Version, Save layout, Exit |
+| **2** | Les images : cliquez-en une pour la mettre sur le Build Tab (voir plus bas) |
+| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes et le **?** orange, 👁 Preview, ✅ Finish Build ... |
+| **5** | Update Schema Version, Save layout, Exit |
 
-Le **?** orange à côté de 👻 Hidden Tab explique dans une fenêtre comment marche Edit layout (glisser, redimensionner, double-cliquer pour les propriétés, verrous, Hidden Tabs, Update Schema Version). **Close** est en haut et en bas.
+Le **?** orange à côté de 📝 Processes explique dans une fenêtre comment marche Edit layout (glisser, redimensionner, double-cliquer pour les propriétés, verrous, Hidden Tabs, Update Schema Version). **Close** est en haut et en bas.
 
 **Manifold Zoom (Z) :** pointez un tuyau, une vanne ou un raccord d'un manifold et appuyez sur **Z**. La Zoom box s'ouvre sur la zone de travail avec tout le manifold 2,5 fois plus grand, pour joindre les bouts exactement. **Z** ou **Échap** la ferme. Voir [Zoom sur un raccordement](153-move-alone-swap-put-back) et [Raccourcis clavier](113-shortcut-keys).
 
@@ -74,7 +76,19 @@ d'un nouveau Device) et le **Default Tab** (celui où va un nouveau Device ou Wi
 valeurs par défaut que **☰ Menu > Default settings > New Devices and Widgets (the Build)** : changez-en une ici et elle change là aussi.
 **➕ Add new Tab…** dans une fenêtre Add fait du nouveau Tab le Default Tab. (Règle Skynet 4.6)
 
-## Ligne 2 : tuyaux, raccords, verrous et Tabs {#row-2-pipes-fittings-locks-and-tabs}
+## Ligne 2 : les images {#row-2-the-pictures}
+
+Un clic sur une image met cet élément sur le 🔨 Build Tab, comme le choisir dans sa liste Add :
+
+- **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump** (la pompe par défaut), **RIMS Tube**, **Flow Meter**, **Tee** et **Elbow** : les mêmes images que la [Manifold Grid](254-manifold-grid).
+- Les éléments par défaut : **Temperature Probe** (le Probe Type par défaut), **Thermowell** (Medium, avec sa sonde), **Heating Element** (la Heating Method par défaut), **Gas Burner** (avec son Igniter), **Check Valve**, **Counterflow Chiller**, **Plate Chiller** et **Sparge Arm**. Les valeurs par défaut se règlent dans ☰ Menu > Default settings.
+
+## Ligne 3 : tuyaux, raccords, verrous {#row-3-pipes-fittings-locks}
+
+- **🗑 Delete** supprime l'élément choisi sur le Tab, comme la touche Suppr. **↩ Put back** le remet.
+- **↔ Horizontal** et **↕ Vertical** mettent la vanne choisie (une Motorized Valve, une Manual Valve ou un Hose Bib) à l'Horizontale ou à la Verticale. Celle qu'elle a maintenant a un anneau jaune.
+- **◀ Move** et **Move ▶** déplacent la cuve choisie après la cuve suivante de ce côté : les deux échangent leurs places, et leurs pièces les suivent. Une cuve verrouillée reste.
+
 
 **Elbows, Tees …** est à côté de **Draw pipe** et **Draw hose** : un point IP, un tuyau, un té, des coudes, une croix, une vanne manuelle, un manchon ou un bouchon. Le reste de la ligne est décrit dans [Tabs (les écrans de votre brasserie)](02-tabs) et [Le bouton Add du Build Tab](75-build-tab-add-button) (tourner et retourner, poignées).
 

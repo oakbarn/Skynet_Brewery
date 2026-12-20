@@ -162,7 +162,21 @@ export function gravityPoints(f, r, eff) {
   if (mashedFerm(f) && !(n(eff) > 0)) return null;
   return n(f.yieldPct) / 100 * PPG_SUGAR * n(f.kg) * KG_LB * (mashedFerm(f) ? n(eff) / 100 : 1) / gal;
 }
+// ---- Total Grain Weight and Total Fermentable Weight (Rule 17.8; OakBarn Brewery, 2026-12-19: "weight Box appears if total Grain Weight
+// was ticked and Add Grains disappears"; "and grain weight cannot be zero"; "So Mandatory"; "Or fermentables the same and you can have
+// fermentable with Grain weight zero or fermentables WITH ZERO IF YOU HAVE GRAIN NOT ZERO"). A brewer who knows only the weight of all the
+// grains (or of all the other fermentables) ticks it on the Grain (Fermentable) tab and types that one weight in the place of the lines,
+// kept in kg as grainTotalKg (fermTotalKg). The grain one counts as grain (Grain Wt., strike water, resize with the Efficiency), the
+// fermentable one as a fermentable. With no Potential per line, the Expected Gravity is not worked out. While either is ticked, the
+// grains and fermentables together must weigh more than 0: one of them may be 0 when the other is not.
+export const grainTotalOn = r => r?.grainTotalOnly === true;
+export const fermTotalOn = r => r?.fermTotalOnly === true;
+export function weightTotalProblem(r) {
+  const on = (grainTotalOn(r) && levelShowsTab(r, 'grain')) || (fermTotalOn(r) && levelShowsTab(r, 'fermentables'));
+  return on && !(recipeTotals(r).fermentableKg > 0);
+}
 export function expectedGravity(r, eff) {
+  if (grainTotalOn(r) || fermTotalOn(r)) return null;
   const fs = r?.ingredients?.fermentables || []; if (!(n(r?.volumes?.batchLiters) > 0) || !fs.length) return null;
   if (!(n(eff) > 0) && fs.some(mashedFerm)) return null;
   return round(1 + fs.reduce((a, f) => a + (gravityPoints(f, r, eff) || 0), 0) / 1000, 3);
@@ -255,7 +269,7 @@ export function blankRecipe(d = {}) {
     boilTime: D.boilTime, fileEfficiency: null, brewOn: null, og: null, fg: null, ibu: null, color: null,
     waterToGrain: D.waterToGrain, grainTempC: D.grainTempC,
     // the boxes on the Recipe tab (Fritz's layout, 2026-10-31). Calculate fills grainKg, firstMashC, ibuCalc, strike and sparge.
-    grainKg: null, firstMashC: null, ibuCalc: null, expectedSG: null, strikeLiters: null, strikeTempC: null,
+    grainKg: null, grainTotalOnly: false, grainTotalKg: null, fermTotalOnly: false, fermTotalKg: null, firstMashC: null, ibuCalc: null, expectedSG: null, strikeLiters: null, strikeTempC: null,
     spargeType: 'batch', spargeLiters: null, spargeMinutes: null, spargeTempC: null, whirlpoolMinutes: null, pitchTempC: null,
     mashProfile: d.mashProfile || '', boilProfile: d.boilProfile || '', waterProfile: d.waterProfile || '', waterTarget: '', targetWater: null,
     ingredients: { fermentables: [], hops: [], yeasts: [], miscs: [], waters: [] },
@@ -313,8 +327,10 @@ export function calculateRecipe(r, d = {}, mp = null, absorbLkg = 1.0, eff = nul
 export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0) {
   const D = { ...RECIPE_DEFAULTS, ...pickNums(d) };
   const f = r?.ingredients?.fermentables || [];
-  const grainKg = f.filter(x => !x.type || x.type === 'grain' || x.type === 'adjunct').reduce((a, x) => a + n(x.kg), 0);
-  const allKg = f.reduce((a, x) => a + n(x.kg), 0);
+  // the Total Grain Weight and Total Fermentable Weight typed on the Grain and Fermentable tabs (Rule 17.8)
+  const typed = grainTotalOn(r) ? n(r.grainTotalKg) : 0, typedF = fermTotalOn(r) ? n(r.fermTotalKg) : 0;
+  const grainKg = f.filter(x => !x.type || x.type === 'grain' || x.type === 'adjunct').reduce((a, x) => a + n(x.kg), 0) + typed;
+  const allKg = f.reduce((a, x) => a + n(x.kg), 0) + typed + typedF;
   const hopKg = (r?.ingredients?.hops || []).reduce((a, x) => a + n(x.kg), 0);
   const ratio = n(r?.waterToGrain) || D.waterToGrain, grainT = r?.grainTempC ?? D.grainTempC;
   const first = firstMashStep(r, mp);
@@ -343,6 +359,8 @@ export function resizeRecipe(r, toL, fromEff = null, toEff = null) {
   const sc = (v, k, d = 4) => v === null || v === undefined || v === '' || !Number.isFinite(+v) ? v : round(+v * k, d);
   const i = r.ingredients || {};
   for (const x of i.fermentables || []) x.kg = sc(x.kg, mashedFerm(x) ? gf : f);
+  r.grainTotalKg = sc(r.grainTotalKg, gf);      // a Total Grain Weight is grain: it follows the Efficiency too (Rule 17.8)
+  r.fermTotalKg = sc(r.fermTotalKg, f);      // a Total Fermentable Weight follows the Brew Length only
   for (const x of i.hops || []) x.kg = sc(x.kg, f, 5);
   for (const x of i.miscs || []) x.amount = COUNT_UNITS.includes(String(x.unit || '').toLowerCase()) ? (n(x.amount) > 0 ? Math.max(0.5, Math.round(n(x.amount) * f * 2) / 2) : x.amount) : sc(x.amount, f, 3);
   for (const x of i.yeasts || []) {
@@ -501,6 +519,10 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Level', 'Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain, 4 All Grain', r => recipeLevel(r)],
   ['skn_rcp_Batch_Volume', 'Brew Length (batch size into the fermenter)', (r, u) => lTo(r.volumes?.batchLiters, u.volumeUnit)],
   ['skn_rcp_Total_Grain_Weight', 'Grain Wt. (calculated)', (r, u) => kgTo(r.grainKg, u.grainUnit)],
+  ['skn_rcp_Grain_Total_Only', 'Grain tab: Total Grain Weight ticked, one weight for all the grains', r => grainTotalOn(r)],
+  ['skn_rcp_Grain_Total_Typed', 'Grain tab: the Total Grain Weight typed when it is ticked', (r, u) => kgTo(r.grainTotalKg, u.grainUnit)],
+  ['skn_rcp_Fermentable_Total_Only', 'Fermentable tab: Total Fermentable Weight ticked, one weight for all the other fermentables', r => fermTotalOn(r)],
+  ['skn_rcp_Fermentable_Total_Typed', 'Fermentable tab: the Total Fermentable Weight typed when it is ticked', (r, u) => kgTo(r.fermTotalKg, u.grainUnit)],
   ['skn_rcp_First_Mash_Temp', '1st Mash (calculated)', (r, u) => cTo(r.firstMashC, u.tempUnit)],
   ['skn_rcp_IBU', 'IBU (calculated)', r => r.ibuCalc],
   ['skn_rcp_Expected_Gravity', 'Expected Gravity (calculated: 1 + the gravity points of every grain and fermentable / 1000)', r => r.expectedSG],
