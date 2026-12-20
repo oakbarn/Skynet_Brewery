@@ -22007,13 +22007,17 @@ async function setupInterview({ first = false, fresh = false } = {}) {
           // safety pilot"): the same answer as the vessel's own box, so Back shows it too. Heater or Gas Burner Valve: ✋ Manual = Skynet Control?
           // unticked; Igniter: ✋ Lit by Hand = 10B. Igniter Hand Lit (No Safety); Temperature Probe: ✋ No Probe = 4. Temperature unticked
           const HAND_TIPS = { element: 'Skynet does not run this heat: it becomes a Manual control on the Tab, with no Port.', burner: 'Skynet does not run this burner: it becomes a Manual control on the Tab, with no Ports.',
-            igniter: 'The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.', probe: 'This vessel has no Temperature Probe: no Port.' };
+            igniter: 'The burner is lit by hand: Hand Lit (No Safety) with a match or lighter, or Pilot Light (No Safety). No Igniter and no Port.', probe: 'This vessel has no Temperature Probe: no Port.',
+            spargeProbe: 'The Sparge Return has no Tee and no Temperature Probe: no Port.' };
           const handBtn = x => { if (v[x.id] || !/^(vessel|v\d+)$/.test(x.t)) return [];
             const lbl = ownerLabel(a, x.t) || x.owner, box = () => ({ ...(vesselBoxClean(a[x.t + 'Box']) || {}) });
             const hand = { element: ['✋ Manual', `Make the ${lbl} heat Manual? Skynet Control? is unticked for ${lbl}: its heat becomes a Manual control on the Tab, and its heat rows leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
               burner: ['✋ Manual', `Make the ${lbl} burner Manual? Skynet Control? is unticked for ${lbl}: the burner becomes a Manual control on the Tab, and its Gas Burner Valve and Igniter leave this list.`, () => { a[x.t + 'Skynet'] = false; }],
               igniter: ['✋ Lit by Hand', `Is the ${lbl} burner lit by hand? Its 10B. Igniter becomes Hand Lit (No Safety): the Igniter leaves this list, and Burner Lit? asks you to light it.`, () => { a[x.t + 'Box'] = { ...box(), igniter: HAND_LIT }; }],
-              probe: ['✋ No Probe', `No Temperature Probe on ${lbl}? Its Temperature is unticked: no probe and no Port.`, () => { const pt = { ...partsClean(a[x.t + 'Parts']) }; delete pt.probe; a[x.t + 'Parts'] = pt; a[x.t + 'Box'] = { ...box(), tempKind: 'none' }; }] }[x.k];
+              probe: ['✋ No Probe', `No Temperature Probe on ${lbl}? Its Temperature is unticked: no probe and no Port.`, () => { const pt = { ...partsClean(a[x.t + 'Parts']) }; delete pt.probe; a[x.t + 'Parts'] = pt; a[x.t + 'Box'] = { ...box(), tempKind: 'none' }; }],
+              // the Sparge Return's probe (OakBarn Brewery, 2026-12-20: "By mistake I added an instrument TEE and there was not one so either I can
+              // delete it or wire a probe"): ✋ No Probe = 11B. Temperature Probe (none), so the Tee and its probe row leave
+              spargeProbe: ['✋ No Probe', `No Sparge Return Temperature Probe on ${lbl}? Its 11B. Temperature Probe becomes (none): no Tee, no probe and no Port.`, () => { a[x.t + 'Box'] = { ...box(), spargeTee: 'none' }; }] }[x.k];
             if (!hand) return [];
             // the Igniter: a drop down of the two ways to light it by hand (OakBarn Brewery, 2026-12-18, his markup: "what about Pilot Light (No
             // Safety) as well. DDLB?"): Hand Lit (No Safety) or Pilot Light (No Safety), each its 10B. Igniter

@@ -880,6 +880,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
   assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' }, v1Box: { tempKind: 'none' } }).filter(x => x.t === 'v1').map(x => x.k), ['element'], 'No Probe on an element vessel too');
   assert.deepEqual(S.deviceList({ ...a, v1Parts: { element: 'bmlr' } }).filter(x => x.t === 'v1').map(x => x.k), ['probe', 'element'], 'an element vessel still gets its probe unless No Probe');
+  // ✋ No Probe on the Sparge Return's probe row (2026-12-20): 11B. Temperature Probe (none) drops the Tee and the row
+  { const sp = { ...a, v1Parts: { probe: 'fmlc', element: 'bmlr', sparge: 'fhl' }, v1Box: { spargeTee: 'instrument' } };
+    assert.ok(S.deviceList(sp).some(x => x.id === 'v1_spargeProbe'), 'an Instrument Tee on the Sparge Return: its probe row');
+    assert.ok(!S.deviceList({ ...sp, v1Box: { spargeTee: 'none' } }).some(x => x.id === 'v1_spargeProbe'), 'No Probe: the row leaves'); }
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
