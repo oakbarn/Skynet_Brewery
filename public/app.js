@@ -10,7 +10,7 @@ import { raise as raiseOnTop } from './ontop.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
-import { waterBuild, hltsOf } from './waterbuild.js';      // where a Target water is built (Rule 17.28)
+import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FIELDS } from './waterbuild.js';      // where a Target water is built (Rule 17.28)
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
@@ -27687,6 +27687,19 @@ function waterVesselPicks() {
   const u = rcUnits();
   return hltsOf(S.config?.graphics).map(v => [v.id, `${v.label}${v.liters ? ` (${rcRound(lTo(v.liters, u.volumeUnit), 1)} ${u.volumeUnit})` : ''}`]);
 }
+// The salts (OakBarn Brewery, 2026-12-20: "Yes, Skynet works out the grams"): for a Target that is not Tap Water, the grams of each salt per
+// gallon (or liter), for each vessel the water is built in and in all, and the water after the salts. water: your water after the cut.
+function rcSalts(pane, rc, water, target) {
+  const u = rcUnits(), gal = u.volumeUnit === 'gal', per = gal ? 3.78541 : 1, perL = saltsPerLiter(water, target), after = withSalts(water, perL);
+  const plan = waterBuild(S.config?.graphics, rc), parts = plan.parts.filter(x => x.liters), g1 = n => rcRound(n, 1);
+  const grams = parts.map(x => saltGrams(perL, x.liters)), all = plan.need ? saltGrams(perL, plan.need) : null;
+  pane.append(h('h3', {}, 'Salts'),
+    h('table', { class: 'grid', style: 'width:auto' }, h('thead', {}, h('tr', {}, h('th', {}, 'Salt'), h('th', {}, `g per ${gal ? 'gallon' : 'liter'}`), ...parts.map(x => h('th', {}, `${x.label} (g)`)), all ? h('th', {}, 'In all (g)') : '')),
+      h('tbody', {}, ...SALTS.map(([k, name], i) => h('tr', { 'data-field': SALT_FIELDS[i][0], title: `Skynet_Field ${SALT_FIELDS[i][0]} (grams in all)` }, h('td', {}, name), h('td', {}, rcRound(perL[k] * per, 2)),
+        ...grams.map(g => h('td', {}, g1(g[k]))), all ? h('td', {}, h('b', {}, g1(all[k]))) : '')))),
+    h('div', { class: 'rcRow' }, ...WATER_IONS.map(([k, l]) => rcBox('c', l.replace(/ \(.*/, '') + ' after salts', h('input', { type: 'text', value: after[k], disabled: true, tabIndex: -1 }), { unit: 'ppm', tip: 'Your water with these salts. Close to the Target is good; a mineral above the Target needs more distilled or RO water' }))),
+    h('p', { class: 'muted' }, plan.need ? 'Weigh the salts and stir them into each vessel\'s water before it heats.' : 'Calculate on the Recipe tab works out the strike and sparge water, then the grams for each vessel show here.'));
+}
 // the plan in words: "HLT 15 gal + Brew Kettle 3.2 gal"
 function waterBuildWords(rc) {
   const u = rcUnits(), p = waterBuild(S.config?.graphics, rc), v = l => `${rcRound(lTo(l, u.volumeUnit), 1)} ${u.volumeUnit}`;
@@ -28504,7 +28517,7 @@ function rcWaters(pane, rc, u, changed) {
       const d = Math.round(((tw[k] || 0) - (b[k] || 0)) * 10) / 10;
       return rcBox('c', l.replace(/ \(.*/, '') + ' to go', ro(d > 0 ? '+' + d : d), { unit: 'ppm', tip: 'Target minus your water. A + number needs more of it (brewing salts add it). A - number needs less (cut with more distilled or RO water)' });
     })));
-    if (!tp?.tap) pane.append(h('p', {}, h('b', {}, 'Build the water in: '), waterBuildWords(rc)));
+    if (!tp?.tap) { pane.append(h('p', {}, h('b', {}, 'Build the water in: '), waterBuildWords(rc))); rcSalts(pane, rc, b, tw); }
     pane.append(h('p', { class: 'muted' }, own ? 'This Recipe\'s own Target: type the numbers, then Save as Template to use them in other Recipes.' : tp?.tap ? 'Tap Water: the water as it comes. Pick a Template or This Recipe\'s own to brew with another water.' : tp?.skynet ? 'A Skynet Template is read only: Copy into this Recipe to change it here.' : 'Change it on ☰ Menu > Water Profile, or Copy into this Recipe to change it here.'));
   }
   const W = rc.ingredients.waters || [];

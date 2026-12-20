@@ -2502,5 +2502,7 @@
  "The water this beer should be brewed with. Tap Water is the start. A Template for the style, one of your own, or type the numbers here": "L'eau avec laquelle cette bière devrait être brassée. Tap Water est le départ. Un modèle pour le style, un des vôtres, ou tapez les chiffres ici",
  "Tap Water": "Tap Water (eau du robinet)",
  "Update your tap water numbers from the Water Department's report or a Test Kit": "Mettre à jour les chiffres de votre eau du robinet, d'après le rapport du service des eaux ou un kit de test",
- "The HLT the Target water is made in: distilled or RO water and the salts go in it first": "Le HLT où l'eau cible est préparée : l'eau distillée ou osmosée et les sels y vont d'abord"
+ "The HLT the Target water is made in: distilled or RO water and the salts go in it first": "Le HLT où l'eau cible est préparée : l'eau distillée ou osmosée et les sels y vont d'abord",
+ "Skynet_Field {0} (grams in all)": "Skynet_Field {0} (grammes au total)",
+ "Your water with these salts. Close to the Target is good; a mineral above the Target needs more distilled or RO water": "Votre eau avec ces sels. Près de la cible, c'est bien ; un minéral au-dessus de la cible demande plus d'eau distillée ou osmosée"
 }

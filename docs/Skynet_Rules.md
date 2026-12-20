@@ -8198,7 +8198,12 @@ Template (can be many and a way to choose a Template or just do it here (and a p
    HLTs: the brewer picks one, on the Waters tab and on the Recipe Interview's water page (A16, which now asks Your water and Target
    water too). The Waters tab says the plan in words ("HLT 15 gal + Brew Kettle 3.2 gal").
 4. **... to go** boxes: Target minus your water (after the cut), one per mineral. + needs more (brewing salts), - needs less (more
-   distilled or RO). Salt grams are not worked out (yet).
+   distilled or RO).
+5. **Salts** (OakBarn Brewery, 2026-12-20: "Yes, Skynet works out the grams"): for a Target that is not Tap Water, Skynet works out
+   the grams of Gypsum, Calcium Chloride, Epsom Salt and Baking Soda (public/waterbuild.js: what 1 g/L adds from each formula weight;
+   least squares weighted by each mineral's share of the Target, no salt below 0) per gallon or liter, for each vessel of point 3 and in
+   all, and shows the water after the salts. Salts only add: a mineral above the Target needs more distilled or RO water. Skynet_Fields
+   `skn_rcp_Salt_Gypsum`, `_CaCl2`, `_Epsom`, `_Baking_Soda` (grams for the strike + sparge water, 0 with a Tap Water Target).
 Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 

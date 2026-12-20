@@ -2,6 +2,7 @@
 // A Recipe is always kept in kilograms, liters and °C (as BeerXML does). The Default tab says how each amount is shown
 // (Fritz, 2026-10-30): the user only sees the results in their own units.
 
+import { SALT_FIELDS } from './waterbuild.js';
 import { hopStands, standOf, standReady, HOP_STANDS } from './brewcalc.js';
 export const KG_LB = 2.20462262, KG_OZ = 35.27396195, L_GAL = 0.264172052, L_QT = 1.05668821, L_FLOZ = 33.8140227;
 export const cToF = c => c * 9 / 5 + 32, fToC = f => (f - 32) * 5 / 9;
@@ -670,6 +671,7 @@ export const recipeField = name => {
   const ms = MASH_STEP_FIELD.exec(name); if (ms) return [name, `MASH: step ${ms[1]} ${ms[2].toLowerCase()}`, () => null];
   const wf = WATER_FIELDS.find(x => x[0] === name); if (wf) return [name, wf[1], () => null];
   const tf = WATER_TARGET_FIELDS.find(x => x[0] === name); if (tf) return [name, tf[1], () => null];
+  const sf = SALT_FIELDS.find(x => x[0] === name); if (sf) return [name, sf[1], () => null];
   for (const c of [HOP_COUNT, GRAIN_COUNT, FERM_COUNT, ADJ_COUNT, YEAST_COUNT]) if (name === c[0]) return c;
   const g = LINE_FIELD.exec(name), gf = g && LINE_LISTS[g[1].toLowerCase()]().find(x => x[0] === g[3]);
   if (gf) return [name, gf[1].replace(`${g[1]} N`, `${g[1]} ${g[2]}`), gf[2]];

@@ -63,3 +63,21 @@ assert.equal(box.show({ waterTarget: WATER_TAP }, { waterVessels: [[1], [2]] }),
 assert.equal(box.show({ waterTarget: 'skynet-hoppy' }, { waterVessels: [[1]] }), false);
 assert.equal(box.show({ waterTarget: 'skynet-hoppy' }, { waterVessels: [[1], [2]] }), true);
 console.log('watertarget build ok');
+
+// the salts (OakBarn Brewery, 2026-12-20: "Yes, Skynet works out the grams")
+import { SALTS, saltsPerLiter, withSalts, saltGrams, saltFieldValues, SALT_FIELDS } from '../public/waterbuild.js';
+assert.deepEqual(SALTS.map(s => s[0]), ['gypsum', 'cacl2', 'epsom', 'soda']);
+const hop = { ca: 110, mg: 18, na: 15, so4: 250, cl: 50, hco3: 40 };
+const perL = saltsPerLiter({}, hop), got = withSalts({}, perL);
+for (const k of ['ca', 'so4', 'cl']) assert.ok(Math.abs(got[k] - hop[k]) / hop[k] < 0.2, `${k} ${got[k]} near ${hop[k]}`);
+assert.ok(Object.values(perL).every(v => v >= 0), 'no salt below 0');
+assert.deepEqual(saltGrams(saltsPerLiter(hop, hop), 40), { gypsum: 0, cacl2: 0, epsom: 0, soda: 0 }, 'already there: no salts');
+assert.ok(saltsPerLiter({ so4: 400 }, { so4: 50, cl: 50 }).gypsum === 0, 'too much sulfate: salts never take it out');
+for (const [f] of SALT_FIELDS) assert.ok(recipeField(f), f);
+assert.equal(saltFieldValues(null, hop, 40).skn_rcp_Salt_Gypsum, 0);
+const sr = cleanRecipe({ name: 'S', waterTarget: 'skynet-hoppy', strikeLiters: 20, spargeLiters: 25 });
+const sv = recipeValues({ recipe: sr, brewDefaults: {} }, { water: [{ id: 'tap-water', tap: true }, ...list] });
+assert.ok(sv.skn_rcp_Salt_Gypsum > 0 && sv.skn_rcp_Salt_CaCl2 >= 0, 'grams for the strike + sparge water');
+const st = recipeValues({ recipe: cleanRecipe({ name: 'T', strikeLiters: 20 }), brewDefaults: {} }, { water: [{ id: 'tap-water', tap: true }, ...list] });
+assert.equal(st.skn_rcp_Salt_Gypsum, 0, 'Tap Water Target: no salts');
+console.log('watertarget salts ok');
