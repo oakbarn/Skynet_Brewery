@@ -49,10 +49,10 @@ export function copyName(name, taken) {
   const t = new Set([...taken].map(n => n.toLowerCase()));
   for (let i = 1; ; i++) { const n = `Copy${i}_${name}`.slice(0, 60); if (!t.has(n.toLowerCase())) return n; }
 }
-// the name a Template gets when it is put on a Tab: bndl1_Name_TabId, bndl2_ ...
+// the name a Template gets when it is put on a Tab: grp1_Name_TabId, grp2_ ...
 export function bundleName(name, tabId, taken) {
   const t = new Set([...taken].map(n => String(n).toLowerCase()));
-  for (let i = 1; ; i++) { const n = `bndl${i}_${name}_${tabId}`; if (!t.has(n.toLowerCase())) return n; }
+  for (let i = 1; ; i++) { const n = `grp${i}_${name}_${tabId}`; if (!t.has(n.toLowerCase())) return n; }
 }
 
 const text = (v, max = 200) => String(v ?? '').trim().slice(0, max);
