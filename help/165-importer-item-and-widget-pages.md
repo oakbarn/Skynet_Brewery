@@ -40,7 +40,7 @@ the Skynet Widget that does the same job:
 | Toggle Switch | Switch Widget |
 | Button | Button Widget: a Lighted Button that a tap only turns ON; a Process turns it OFF (as in BruControl) |
 | Script | Process Widget ([Help 173](173-process-widget)): shows its Process with Start / Stop; one click starts or stops it |
-| Chart | Graph Widget ([Help 159](159-graph-widget)) |
+| Graph (Chart) | Graph Widget ([Help 159](159-graph-widget)) |
 | Inspector | none: it stays a grey Placeholder |
 
 The first page lists every kind of Skynet Widget and how many of yours become one. Then there is one page for each kind found on

@@ -23,7 +23,7 @@ import { SKYNET_STYLES, KIND_KEYS, styleOf, isSkynetStyle, tabStyleOf, TIMER_FRA
 import { NUM_FORMATS, NUM_FORMAT_DEFAULT, FIXED_PLACES_DEFAULT, CURRENCY_SIGN_DEFAULT, formatNumber } from './numformat.js';
 import { dialSvg, DIAL_DEFAULTS } from './dial.js';
 import { gaugeStyle, DIAL_SHAPES, GAUGE_STYLES, BAR_ORIENTS } from './dial.js';
-import { chartSvg, chartSettings, spanText, CHART_DEFAULTS, CHART_POINTS, CHART_CHANNELS, chKey } from './chart.js';
+import { graphSvg, graphSettings, spanText, GRAPH_DEFAULTS, GRAPH_POINTS, GRAPH_CHANNELS, chKey } from './graph.js';
 import { THEMES, themeOf, applyTheme, rememberTheme, newTabLook } from './themes.js';
 import { FONTS, TB_ALIGNS, textDefaults, FRESH_LABEL, FRESH_TEXT, firstSet, placeWith, tbFontCss, lookSnap } from './textbox.js';
 import { loadSnippet, helpNodes, setHelpLinks, linkify, balloonText, setHoverDelay, HOVER_DELAY_MS, HOVER_DELAY_MAX, greyedName, LANG_KEY, refreshBalloonLang, setLayoutPic } from './hoverhelp.js';
@@ -610,7 +610,7 @@ async function load() {
   api('GET', '/ui/errorlog').then(r => { S.errorOpen = r.open; }).catch(() => { });      // how many are on 🔧 Fix before next Brew Day (Rule 10.13)
   renderBrainNotices(S.brainNotices);
   renderFlameOut(S.flameOut);
-  for (const n of chartData.keys()) if (!S.config.elements.some(e => e.name === n)) chartData.delete(n);      // a Graph that is gone: its readings are let go
+  for (const n of graphData.keys()) if (!S.config.elements.some(e => e.name === n)) graphData.delete(n);      // a Graph that is gone: its readings are let go
   document.body.classList.remove('role-viewer', 'role-operator', 'role-admin');
   document.body.classList.add('role-' + myRole());
   document.body.classList.toggle('touchRun', S.me.role === 'admin' && touchRun());
@@ -3978,7 +3978,7 @@ function fillEl(n, e0) {
       img = v.path_image || e.pathImage || audioPicFor(v.path || e.path); break;      // its one picture (Audio Widget, Panel Update 8); none: its Skynet Audio folder's drawing (Panel Update 9)
     case VIDEO_TYPE: on = !!v.active; text = fillVideo(n, e, v); break;      // the Video Widget (Rule 7.28): its video, not a picture
     case 'label': text = e.hideName ? '' : shownName(e0, v); nm.classList.add('hidden'); break;     // a Label widget's text is its Label: Show label off hides it
-    case 'chart': fillChart(n, e0, editing ? {} : v); break;          // the Chart Widget (Rule 1.26): its line graph, not a text
+    case 'graph': fillGraph(n, e0, editing ? {} : v); break;          // the Graph Widget (Rule 1.26): its line graph, not a text
     case 'manual': fillManual(n, e, v); on = !!v.heat || !!v.pump; text = v.message || ''; break;
     case PROCESS_WIDGET_TYPE: { on = fillProcessWidget(n, e); text = ''; break; }      // the Process Widget (Rule 1.31): its Process, what it does, Start / Stop
     case 'picture':
@@ -4051,7 +4051,7 @@ function fillEl(n, e0) {
     if (gs) { n.style.setProperty('--gFace', gs.face); n.style.setProperty('--gInk', gs.ink); } else { n.style.removeProperty('--gFace'); n.style.removeProperty('--gInk'); } }
   n.classList.toggle('look-dial', dial);
   if (e.look === 'indicator') n.style.setProperty('--ind', on || v.active ? (e.onColor || 'green') : (e.offColor && e.offColor !== 'off' ? e.offColor : 'transparent'));
-  if (e.type === 'chart' || isProcessWidget(e)) { /* drawn by fillChart, fillProcessWidget */ }
+  if (e.type === 'graph' || isProcessWidget(e)) { /* drawn by fillGraph, fillProcessWidget */ }
   else if (dial) {      // the Skynet Dial (Rule 2.40); a probe's Dial reads in the Units (Rule 2.59)
     const dt = e.type === 'temperature' && needsTurn(e.units, showUnits()) ? dialTurn(e) : null, ed = isHeatElem(e) ? { ...e, units: '%' } : dt || e;
     const qt = !dt && e.type === 'analogIn' && qNeedsTurn(e.units, showUnits(), e.metricPressure) ? dialQty(e) : null;      // a pressure or Level Dial too
@@ -4164,29 +4164,29 @@ function fitOneLine(n, vl, text) {
   if (vl.style.fontSize !== base) { vl._fitBase = base; vl._fitPx = vl.style.fontSize; }
   vl._fitKey = key;
 }
-// The Chart Widget (Fritz, 2026-11-08, Rule 1.26): its lines come from the brew database (/ui/chart), fetched again every
+// The Graph Widget (was the Chart Widget) (Fritz, 2026-11-08, Rule 1.26): its lines come from the brew database (/ui/graph), fetched again every
 // Refresh interval seconds; in between the picture is drawn from the readings it already has.
-const chartData = new Map();      // name -> { at, key, series, busy }
+const graphData = new Map();      // name -> { at, key, series, busy }
 // a Hydrometer's line on a Graph: SG, °Plato or °Brix, picked by a click on the Graph (Rule 6.25). Each screen keeps its own pick.
 const GRAV_KEY = 'skynet.graphGravity';
 let gravPick = {}; try { gravPick = JSON.parse(localStorage.getItem(GRAV_KEY) || '{}') || {}; } catch { gravPick = {}; }
-const gravShown = (chart, ch, hy) => GRAVITY_UNITS[gravPick[`${chart}|${ch}`]] ? gravPick[`${chart}|${ch}`] : hy.gravityUnits || 'SG';
+const gravShown = (graph, ch, hy) => GRAVITY_UNITS[gravPick[`${graph}|${ch}`]] ? gravPick[`${graph}|${ch}`] : hy.gravityUnits || 'SG';
 // a Graph's temperature Channels (Rule 2.59): a probe (or a hydrometer's temperature) keeps its readings in its own units, the axis
 // numbers are kept in °C; both are drawn in the Units. { [channel n]: { own, to } }
-function chartTemps(e) {
+function graphTemps(e) {
   const out = {}, to = showUnits(), els = ((draft || S.config).elements || []);
-  for (const n of CHART_CHANNELS) {
+  for (const n of GRAPH_CHANNELS) {
     const it = els.find(x => x.name === e[`ch${n}Element`]);
     if (it?.type === 'temperature') out[n] = { own: it.units || '°F', to };
     else if (it?.type === 'hydrometer' && e[`ch${n}Value`] === 'temperature') out[n] = { own: it.tempUnits || '°F', to };
   }
   return out;
 }
-function fillChart(n, e, v) {
-  const vl = n.querySelector('.vl'); n.classList.add('chartW');
-  const s = chartSettings(e, v), items = s.channels.map(c => c.element).filter(Boolean);
+function fillGraph(n, e, v) {
+  const vl = n.querySelector('.vl'); n.classList.add('graphW');
+  const s = graphSettings(e, v), items = s.channels.map(c => c.element).filter(Boolean);
   const names = s.channels.filter(c => c.element).map(chKey);      // "Name" or "Name|temperature" (a hydrometer's temperature)
-  const key = names.join(',') + '|' + s.spanSeconds, now = Date.now(), d = chartData.get(e.name) || {};
+  const key = names.join(',') + '|' + s.spanSeconds, now = Date.now(), d = graphData.get(e.name) || {};
   const draw = () => {
     const gm = elGeom(e), w = Math.max(80, (gm.w || 400)), hh = Math.max(60, (gm.h || 200) - (n.querySelector('.nm')?.offsetHeight || 0));
     const missing = items.filter(x => !L().elements.some(el => el.name === x));
@@ -4200,12 +4200,12 @@ function fillChart(n, e, v) {
       h('button', { type: 'button', class: gravShown(e.name, c.n, x) === u ? 'on' : '', style: hyd.length > 1 ? `border-color:${c.lineColor}` : '', onclick: ev => {
         ev.stopPropagation(); gravPick[`${e.name}|${c.n}`] = u; try { localStorage.setItem(GRAV_KEY, JSON.stringify(gravPick)); } catch { } draw();
       } }, w)))));
-    vl.innerHTML = chartSvg(e, v, series, { now: d.at || now, w, h: hh, temp: chartTemps(e),
+    vl.innerHTML = graphSvg(e, v, series, { now: d.at || now, w, h: hh, temp: graphTemps(e),
       note: missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '' });
   };
   if (!d.busy && names.length && (d.key !== key || !d.at || now - d.at >= s.refreshInterval * 1000)) {
-    d.busy = true; chartData.set(e.name, d);
-    api('GET', `/ui/chart?names=${encodeURIComponent(names.join(','))}&from=${now - s.spanSeconds * 1000}&to=${now}&points=${CHART_POINTS}`)
+    d.busy = true; graphData.set(e.name, d);
+    api('GET', `/ui/graph?names=${encodeURIComponent(names.join(','))}&from=${now - s.spanSeconds * 1000}&to=${now}&points=${GRAPH_POINTS}`)
       .then(r => { Object.assign(d, { series: r, at: now, key }); }).catch(() => { d.at = now; })
       .finally(() => { d.busy = false; draw(); setTimeout(() => { const m = document.querySelector(`.el[data-name="${CSS.escape(e.name)}"]`); const me = L().elements.find(x => x.name === e.name); if (m && me) fillEl(m, me); }, s.refreshInterval * 1000); });
   }
@@ -7717,7 +7717,7 @@ const ADD_MENU = [
   ['Widgets (app only, no board pin)', [
     ['Picture Widget', 'picture'],
     ['Timer', 'timer'], ['Basic Skynet Alarm (a bell: Back and Fore colors, Set Graphic)', 'alarm', '', { kind: 'general', alarmClass: 'basic' }], ['User Alarm (your own pictures)', 'alarm', '', { kind: 'general', alarmClass: 'user' }], ['Pre-Hop Alarm (a text box on a Skynet watermark)', 'alarm', '', { kind: 'prehop', alarmClass: 'prehop' }], ['Audio Widget (plays one sound file; pauses for alarms; starts hidden)', 'soundPlayer', 'SoundPlayer', { w: 220 }], ['Label', 'label'],
-    ['Graph (a line graph of recorded readings)', 'chart', 'Graph'],
+    ['Graph (a line graph of recorded readings)', 'graph', 'Graph'],
     ['Manual vessel (BrewZilla, DigiBoil: you set it by hand, the panel tells you what)', 'manual', 'Manual', { w: 230, h: 190, units: '°F', volumeUnits: 'gal' }],
     [`${PROCESS_WIDGET_WORD} (shows a Process; one click starts or stops it)`, PROCESS_WIDGET_TYPE, 'Script'],      // Rule 1.31
     [`${VIDEO_WORD} (plays one video file; one click plays or stops it)`, VIDEO_TYPE, 'Video', { w: 320, h: 180, hideName: true }],      // Rule 7.28
@@ -7764,7 +7764,7 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
   if (kind === 'list') { e.w = 200; e.h = 70; e.items = [{ value: 1, text: '' }, { value: 2, text: '' }, { value: 3, text: '' }]; e.initial = '1'; }
   if (type === 'temperature') { e.units = '°F'; e.precision = 1; }
   if (type === 'picture') { e.hideName = true; e.w = 140; e.h = 120; }
-  if (type === 'chart') { e.w = 610; e.h = 190; e.label = 'Graph_' + i; Object.assign(e, { spanSeconds: CHART_DEFAULTS.spanSeconds, refreshInterval: CHART_DEFAULTS.refreshInterval, hGridLines: CHART_DEFAULTS.hGridLines, vGridLines: 0 }); }     // Rule 1.26
+  if (type === 'graph') { e.w = 610; e.h = 190; e.label = 'Graph_' + i; Object.assign(e, { spanSeconds: GRAPH_DEFAULTS.spanSeconds, refreshInterval: GRAPH_DEFAULTS.refreshInterval, hGridLines: GRAPH_DEFAULTS.hGridLines, vGridLines: 0 }); }     // Rule 1.26
   if (type === 'alarm' && e.alarmClass) {       // an Alarm Widget (Fritz, 2026-11-02): a Label from the start (never blank), the Name follows it
     e.w = e.h = 150; e.label = 'Alarm'; e.name = almSuggest(e, e.label);
     if (e.alarmClass === 'basic') Object.assign(e, { backColor: ALM_COLORS.back, foreColor: ALM_COLORS.fore, setGraphic: '', imageOverlay: ALM_DIR + 'Alarm_Active_Red.svg' });
@@ -11262,7 +11262,7 @@ function useValveProfile(e, id) {
 // look is the Tab's own copy (startLook), copied when the Profile was picked: no link to the Tab Profile is left.
 // Something with an ON / OFF state can be an LED or Text; something with a value also a Gauge; with neither, only the colors.
 const hasStateEl = e => isBoolEl(e) || (['gGlobal'].includes(e.type) && ['switch', 'pushbutton', 'momentary', 'bool'].includes(e.kind));
-const hasValueEl = e => !hasStateEl(e) && !['picture', 'label', 'manual', 'chart'].includes(e.type) && !(e.type === 'gGlobal' && ['graphic', 'list', 'longstring'].includes(e.kind));
+const hasValueEl = e => !hasStateEl(e) && !['picture', 'label', 'manual', 'graph'].includes(e.type) && !(e.type === 'gGlobal' && ['graphic', 'list', 'longstring'].includes(e.kind));
 function useTabProfile(e) {
   const p = draft.workspaces.find(w => w.name === e.workspace)?.startLook; if (!p) return;
   for (const k of ['nameColor', 'nameBg', 'nameAlign', 'valueColor', 'valueBg', 'valueAlign']) if (p[k]) e[k] = p[k];
@@ -15077,7 +15077,7 @@ function textWidgetFields() {
     ...wgtPlace(), wgtType('Text')];
 }
 // Graph Widget (was Chart Widget; OakBarn Brewery, 2026-11-08/09, Rule 1.26): a BruControl Chart's properties, in the Widget drill-down look (Rule 18.30)
-const CHART_TIPS = {
+const GRAPH_TIPS = {
   label: 'The title over the graph, for example Conical 5 Day. The ⬢ beside it sets its font, size and colors.',
   name: 'Made from the Label and the Tab: wgt_GPH_ + the Label + the Tab ID. A Process uses it, for example wgt_GPH_Conical_CT.spanseconds = 86400. It must be unique.',
   ch: n => `The Device or Widget whose readings Channel ${n} draws (Channel 1 on the left axis, Channel 2 on the right axis). It must be sent to the database (its Database box), or its line stays empty. The ⬢ beside it sets what it draws (a hydrometer: its gravity or its temperature), Auto scale, the axis lowest and highest, the Line color and the Axis color.`,
@@ -15085,15 +15085,15 @@ const CHART_TIPS = {
   refresh: 'How often the graph is drawn again with the newest readings, in seconds.',
   value: 'What this line draws: the reading the item shows, or for a hydrometer its temperature. A hydrometer\'s temperature is sent to the database beside its gravity while a Graph draws it.',
 };
-const CHART_CH_POP = n => ({ title: `Channel ${n}`, fields: [[`ch${n}Value`, 'Draws', 'sel', [['', 'Its reading (a hydrometer: its gravity)'], ['temperature', 'A hydrometer\'s temperature']], false, false, { tip: CHART_TIPS.value }], [`ch${n}AutoScale`, 'Auto scale (the axis fits the readings)', 'bool', true], [`ch${n}YMin`, 'Axis lowest (Auto scale off)', 'num'], [`ch${n}YMax`, 'Axis highest (Auto scale off)', 'num'],
+const GRAPH_CH_POP = n => ({ title: `Channel ${n}`, fields: [[`ch${n}Value`, 'Draws', 'sel', [['', 'Its reading (a hydrometer: its gravity)'], ['temperature', 'A hydrometer\'s temperature']], false, false, { tip: GRAPH_TIPS.value }], [`ch${n}AutoScale`, 'Auto scale (the axis fits the readings)', 'bool', true], [`ch${n}YMin`, 'Axis lowest (Auto scale off)', 'num'], [`ch${n}YMax`, 'Axis highest (Auto scale off)', 'num'],
   [`ch${n}LineColor`, 'Line color', 'color'], [`ch${n}AxisColor`, 'Axis color', 'color']] });
-const CHART_GRID_POP = { title: 'Grid and time axis', fields: [['hGridLines', 'Grid lines across (0 = none)', 'num'], ['vGridLines', 'Grid lines up and down (0 = none)', 'num'], ['xAxisColor', 'Time axis color', 'color']] };
-function chartWidgetFields() {
-  const T = CHART_TIPS;
+const GRAPH_GRID_POP = { title: 'Grid and time axis', fields: [['hGridLines', 'Grid lines across (0 = none)', 'num'], ['vGridLines', 'Grid lines up and down (0 = none)', 'num'], ['xAxisColor', 'Time axis color', 'color']] };
+function graphWidgetFields() {
+  const T = GRAPH_TIPS;
   return [...wgtHead(T),
-    ['ch1Element', 'Channel 1 (left axis)', 'elem', null, false, false, { tip: T.ch(1), attr: CHART_CH_POP(1) }],
-    ['ch2Element', 'Channel 2 (right axis)', 'elem', null, false, false, { tip: T.ch(2), attr: CHART_CH_POP(2) }],
-    ['spanSeconds', 'Span (seconds)', 'num', null, false, false, { tip: T.span, attr: CHART_GRID_POP }],
+    ['ch1Element', 'Channel 1 (left axis)', 'elem', null, false, false, { tip: T.ch(1), attr: GRAPH_CH_POP(1) }],
+    ['ch2Element', 'Channel 2 (right axis)', 'elem', null, false, false, { tip: T.ch(2), attr: GRAPH_CH_POP(2) }],
+    ['spanSeconds', 'Span (seconds)', 'num', null, false, false, { tip: T.span, attr: GRAPH_GRID_POP }],
     ['refreshInterval', 'Refresh interval (seconds)', 'num', null, false, false, { tip: T.refresh }],
     ...NOGFX_LOOK(),
     ...wgtPlace(), wgtType('Graph')];
@@ -16515,7 +16515,7 @@ function fieldOne([key, label, kind, opts, rerender], obj) {
   if (tb && input) {
     Object.assign(input.dataset, { tk: tb.kind, own: tb.own, shown: v ?? '', kept: obj[key] ?? '', ...(tb.as ? { as: tb.as } : {}) });
     input.title = tb.kind === 'q' ? `In ${qUnitShown(tb.own, showUnits(), tb.as)} (☰ Menu > Settings > Units). Saved in ${tb.own}, the units its sensor keeps.`
-      : obj.type === 'chart' ? `In ${showLetter(showUnits())} (☰ Menu > Settings > Units). Saved in °C.`
+      : obj.type === 'graph' ? `In ${showLetter(showUnits())} (☰ Menu > Settings > Units). Saved in °C.`
       : `In ${showLetter(showUnits())} (☰ Menu > Settings > Units). Saved in ${tb.own}, the units its probe keeps.`;
   }
   const full = kind === 'multi' || kind === 'area' || kind === 'ticks' || kind === 'aiomodels';
@@ -16532,7 +16532,7 @@ function tempBox(key, obj) {
   if (!obj || typeof obj !== 'object') return null;
   let kind, own;
   if (obj.type === 'temperature') { kind = TEMP_PROBE_KEYS[key]; own = obj.units || '°F'; }
-  else if (obj.type === 'chart' && /^ch\dY(Min|Max)$/.test(key)) { if (chartTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
+  else if (obj.type === 'graph' && /^ch\dY(Min|Max)$/.test(key)) { if (graphTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
   else if (QTY_DIAL_KEYS.includes(key) && obj.type === 'analogIn') return qNeedsTurn(obj.units, showUnits(), obj.metricPressure) ? { kind: 'q', own: obj.units, as: obj.metricPressure ?? '' } : null;      // a pressure or Level Dial (Rule 2.59 live side)
   else if (TEMP_HOLD_KEYS[key] && (isHeatElem(obj) || SP_OLD.includes(obj.type) || isFermentor(obj) || isCoolPump(obj) || isGasBurner(obj))) { kind = TEMP_HOLD_KEYS[key]; own = probeOf(obj)?.units; }
   return kind && needsTurn(own, showUnits()) ? { kind, own } : null;
@@ -17755,7 +17755,7 @@ async function editItem(kind, id) {
   const fields0 = kind === 'el' ? it => {
     if (it.type === 'timer' && !skyDev(it)) return [...timerWidgetFields(), wgtType('Timer')];      // the Pump's drill-down look (Rule 18.30)
     if (isDataW(it)) return [...dataWidgetFields(it), dataWidgetType(it)];
-    if (it.type === 'chart') return chartWidgetFields();       // Graph Widget Properties (Rule 1.26)       // Value, Time and DateTime Widget Properties: the Pump's drill-down (Rules 1.23, 18.21), Widget Type last
+    if (it.type === 'graph') return graphWidgetFields();       // Graph Widget Properties (Rule 1.26)       // Value, Time and DateTime Widget Properties: the Pump's drill-down (Rules 1.23, 18.21), Widget Type last
     if (it.type === 'alarm' && it.alarmClass) return alarmWidgetFields(it);      // Database and .API ⬢ on the Active overlay line (Rule 18.50)      // Alarm Widget Properties (Fritz, 2026-11-02)
     const oldF = () => { const f = [...F.common.slice(0, 3), ...fieldsFor(it), ...(isPropValve(it) ? F.propValve.filter(x => x[0] !== 'imageOn' || it.imageOn) : []), ...(isInline(it) && !isProbeTee(it) ? F.inlineSides : []), ...F.common.slice(3)]; return skyDev(it) ? skyDevFields(it, f) : f; };
     if (isVpDrill(it)) return vpPartFields(it, item);      // a Vessel Device's Heating Element or Probe: the same Properties as one of its own
@@ -18009,7 +18009,7 @@ async function editItem(kind, id) {
         const other = hydroClash(work, draft.elements.filter(x => x !== item)); if (other) throw new Error(`${other} already has this ${hydroModel(work).idBy === 'color' ? 'Color' : 'Hardware ID'}. Each Hydrometer needs its own, so Skynet knows which one a reading is from.`);
       }
       work.name = noSpaces(work.name || '');            // no spaces in names: "Test Timer" -> Test_Timer
-      if ((isDrillDev(item) || isDataW(item) || isPicW(item) || item.type === 'chart') && !String(work.label ?? '').trim()) work.label = work.name || item.name;
+      if ((isDrillDev(item) || isDataW(item) || isPicW(item) || item.type === 'graph') && !String(work.label ?? '').trim()) work.label = work.name || item.name;
       if (isGenDrill(item) && !String(work.label ?? '').trim()) work.label = item.label || work.name || item.name;      // every Device (Rule 18.31)     // the Label is never blank (Rule 18.3): a blank one becomes the Name (Rule 1.13)
       // a new Device keeps following the suggested name (Label, Interface, port, type, tab) until a name of its own is typed
       const follow = autoNamed.has(item) && work.name === item.name && (isDevice(work) || !!widgetTypeId(work));      // a new Widget follows its suggestion too (Rule 3.14)

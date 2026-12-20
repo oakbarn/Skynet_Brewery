@@ -180,7 +180,7 @@ Show one value on a Tab (a number, hh:mm:ss, or a date and time); a tap sets it 
 
 Time and DateTime Widgets have **Shows as** (Rule 2.45, Help 176): how the time shows (hh:mm, mm:ss, Date only, Clock with AM / PM ...); a Process sets any format with `.showas`.
 
-### Graph Widget (`chart`, was the Chart Widget; 2026-11-08, renamed 2026-11-09, Rule 1.26, Help 159)
+### Graph Widget (`graph`, was the Chart Widget with type `chart`; 2026-11-08, renamed 2026-11-09, Rule 1.26, Help 159)
 A line graph over time of brew database readings for up to two Devices or Widgets (Channel 1 left axis, Channel 2 right axis). Name `wgt_GPH_Label_TabID` (older ones keep `wgt_CHT_`). Properties (and Process attributes) match a BruControl Chart: Span seconds, Refresh interval, Grid lines across / up and down, Time axis color; per Channel: Device or Widget, Auto scale, Axis lowest / highest, Line color, Axis color. 610 x 190 to start, 1 hour Span. The BruControl Importer makes one from each BruControl Chart. A Hydrometer's line has an SG / °P / °Bx switch on the Graph itself (Rule 6.25, each screen keeps its own pick).
 
 ### Timer Widget (Timer Widget Properties, 2026-10-29, Help 92)

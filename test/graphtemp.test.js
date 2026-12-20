@@ -5,7 +5,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import assert from 'node:assert/strict';
 import { Store } from '../lib/store.js';
 import { Logger } from '../lib/logger.js';
-import { chartSettings, chKey } from '../public/chart.js';
+import { graphSettings, chKey } from '../public/graph.js';
 
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'graphtemp'));
 fs.mkdirSync(path.join(d, 'scripts'));
@@ -13,7 +13,7 @@ const cfg = path.join(d, 'c.json');
 fs.writeFileSync(cfg, JSON.stringify({ elements: [
   { name: 'Tilt_Red', type: 'hydrometer', model: 'tilt', tempUnits: '°F', database: { frequency: 'ondemand' } },
   { name: 'Tilt_Blue', type: 'hydrometer', model: 'tilt', tempUnits: '°F', database: { frequency: 'ondemand' } },
-  { name: 'wgt_GPH_Red_FE', type: 'chart', ch1Element: 'Tilt_Red', ch2Element: 'Tilt_Red', ch2Value: 'temperature' },
+  { name: 'wgt_GPH_Red_FE', type: 'graph', ch1Element: 'Tilt_Red', ch2Element: 'Tilt_Red', ch2Value: 'temperature' },
 ] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 const logger = new Logger(store, path.join(d, 'data', 'brewlog.db'));
@@ -22,10 +22,10 @@ store.setProp('Tilt_Red', 'value', 1.05, 'hw'); store.setProp('Tilt_Red', 'tempe
 store.setProp('Tilt_Blue', 'value', 1.04, 'hw'); store.setProp('Tilt_Blue', 'temperature', 64, 'hw');
 logger.logNow('Tilt_Red'); logger.logNow('Tilt_Blue');
 
-const s = chartSettings(store.get('wgt_GPH_Red_FE'));
+const s = graphSettings(store.get('wgt_GPH_Red_FE'));
 assert.deepEqual(s.channels.map(chKey), ['Tilt_Red', 'Tilt_Red|temperature']);
-assert.equal(chartSettings({ ch1Element: 'X', ch1Value: 'nonsense' }).channels[0].value, '', 'only a known reading');
-const out = logger.chartSeries({ names: s.channels.map(chKey), from: 0, to: Date.now() + 1000 });
+assert.equal(graphSettings({ ch1Element: 'X', ch1Value: 'nonsense' }).channels[0].value, '', 'only a known reading');
+const out = logger.graphSeries({ names: s.channels.map(chKey), from: 0, to: Date.now() + 1000 });
 assert.deepEqual(out.Tilt_Red.map(p => p[1]), [1.05], 'Channel 1: the gravity only');
 assert.deepEqual(out['Tilt_Red|temperature'].map(p => p[1]), [66], 'Channel 2: the temperature sent beside it');
 assert.equal(logger.query({ name: 'Tilt_Blue' }).length, 1, 'a hydrometer no Graph draws the temperature of: gravity only');
@@ -49,7 +49,7 @@ logger.close(); clearTimeout(store._persistTimer);
 <ChartAppearance><HGridLines>2</HGridLines><VGridLines>0</VGridLines></ChartAppearance><RefreshInterval>10</RefreshInterval><SpanSeconds>604800</SpanSeconds></Element>
 </Elements></Workspace></Workspaces></Configuration>`;
   const r = importBruControl(xml, { names: 'skynet' });
-  const ch = r.conv.elements.find(e => e.type === 'chart'), hy = r.conv.elements.find(e => e.type === 'hydrometer');
+  const ch = r.conv.elements.find(e => e.type === 'graph'), hy = r.conv.elements.find(e => e.type === 'hydrometer');
   assert.ok(hy, 'the Tilt is a Hydrometer');
   assert.equal(ch.ch1Element, hy.name); assert.equal(ch.ch2Element, hy.name);
   assert.equal(ch.ch1Value, undefined, 'Index 1: its gravity'); assert.equal(ch.ch1YMin, 1.005); assert.equal(ch.ch1YMax, 1.07);

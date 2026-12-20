@@ -38,7 +38,7 @@ export function elementTopic(e) {
     case 'soundPlayer': return ['alarms-and-sound', 'audio-widget'];
     case 'videoWidget': return ['video-widget'];      // the Video Widget (Rule 7.28, Help 257)
     case 'timer': return ['timer-widget'];
-    case 'chart': return ['graph-widget'];      // the Graph Widget (was Chart), Rule 1.26
+    case 'graph': return ['graph-widget'];      // the Graph Widget (was Chart), Rule 1.26
     case 'valueWidget': case 'timeWidget': case 'dateTimeWidget': return ['value-time-and-datetime-widgets'];     // Rule 1.23 (Fritz, 2026-11-05)      // Timer Widget Properties (Fritz, 2026-10-29)
     case 'codeValueWidget': return ['code-value-widget'];      // Rule 1.27 (OakBarn Brewery, 2026-11-08)
     case 'processWidget': return ['process-widget'];      // Rule 1.31 (OakBarn Brewery, 2026-11-09)
