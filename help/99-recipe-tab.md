@@ -59,7 +59,8 @@ Each box has a colored top that says what kind it is:
 - **Grey**: times and choices (Sparge Type, Sparge Minutes, Boil Minutes, Whirlpool Minutes, Grain Ratio).
   **Boil Minutes** 0 means No Boil. Each kit has its own boil time (some are No Boil), so read the kit; a NEW Can Kit Recipe starts at 0.
 - **Blue**: volumes (Strike Volume, Sparge Volume, PreBoil Volume).
-- **Red**: temperatures (Strike, Grain and Sparge Temperature, Pitch At).
+- **Orange**: temperatures (Strike, Grain and Sparge Temperature, Pitch At, and the mash steps). A temperature is not a must.
+- **Red**: a box you must fill (the Actual AAU of each hop).
 - **Light grey**: worked out by Skynet, not typed: **Grain Wt.**, **1st Mash** and **IBU** come from the Grain, MASH and HOPs tabs.
 
 Most boxes can be changed. **Style** is a dropdown; **Add new ...** adds a style to it.
@@ -240,7 +241,9 @@ For example, on an All In One: Boil, minutes left 45, "Run the wort through the 
 
 Pick the **Mash Profile**: a Skynet Template, one of your own (☰ Menu > Mash Profile), or **the Recipe's own mash** (the mash from the recipe file, or one you type here).
 
-- A picked profile shows read only: each **Step** with its **Temp** and **Time**, then the sparge (type, temperature, batch rest) and the mash out. **⧉ Copy into this Recipe** makes it the Recipe's own mash so you can change it here.
+- A picked profile (a Mash Template) shows read only: each **Step** with its **Temp** and **Time**, then the sparge (type, temperature, batch rest) and the mash out. Its notes are on the line at the bottom. **⧉ Use in this Recipe** makes it the Recipe's own mash so you can change it here.
+- **Create New Template** (at the top, beside the Gristmark icon) makes a Mash Template of your own. It starts as a copy of the one picked, and opens on ☰ Menu > Mash Profile so you can change it.
+- No box on the MASH tab is a must: leave a temperature or time empty if you don't use it.
 - The Recipe's own mash: **Mash Step +** adds a step, **Delete** takes one away, and the sparge boxes are the same as on the Recipe tab.
 - Calculate on the Recipe tab uses the first step for the 1st Mash and the strike water.
 
