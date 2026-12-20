@@ -178,7 +178,7 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
   Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
-  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Charts, Other
+  Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Charts, Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
   the last line: its **Accept ▶** is at the bottom of the screen, under the last table. A blue pop-up says so each time you come to
@@ -238,7 +238,7 @@ The steps are explained one by one below:
      line says how many are left. When they
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
-   Hydrometers, Volume Meters, Floats, Digital Inputs and Other items, one page each, in that order. Each page lists only the items found
+   Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling and Other items, one page each, in that order. Each page lists only the items found
    (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, Label and Show columns, a **Belongs on**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
    defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.

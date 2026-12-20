@@ -50,7 +50,7 @@ Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par
 ## Les pages des éléments {#the-item-pages}
 
 Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
-(PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Other items.**
+(PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling, Other items.**
 
 - Une page liste seulement les éléments trouvés dans votre fichier de configuration : aucune ligne en plus n'est ajoutée ici. Une page où aucun n'est trouvé
   est sautée : Next passe directement à la suivante, et le résumé (Summary) liste les pages sautées (si vous en avez, ils sont faciles à ajouter dans Skynet). Seule la page **Vessels** peut ajouter une cuve que l'Importer a manquée.
@@ -70,6 +70,8 @@ Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Bu
 | Volume Meters | **Device type** (facultatif) : la liste des capteurs analogiques du Panel (Level transmitter 4-20 mA ...) ; **Value at highest signal** (facultatif) |
 | Floats | **Contact** : Normally Closed ou Normally Open (nécessaire). Dans Skynet, un flotteur est un Float / level switch (FULL / LOW), et Normally Closed le rend Active Low |
 | Digital Inputs | **Device type** (nécessaire) : la liste des entrées numériques du Panel (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
+| Ferment Heating | Le chauffage d'un fermenteur (ceinture, bande ou tapis chauffant), nommé pour un fermenteur (Ferm1Heat ...) ou utilisé avec un refroidisseur sur la même sonde. **Primary Control**, comme sur Electric Temperature Control ; il chauffe |
+| Ferment Cooling | Le refroidisseur d'un fermenteur (congélateur, réfrigérateur, vanne de glycol ou refroidisseur), nommé pour un fermenteur (Ferm1Cool ...) ou utilisé avec un chauffage sur la même sonde. **Primary Control**, comme sur Electric Temperature Control ; il refroidit, donc Hysteresis est recommandé. Un chauffage et un refroidisseur sur la même sonde sont menés comme un seul Fermentor Control (**Dead Band**). Le fermenteur auquel chacun appartient se règle dans le Setup Interview |
 | Other items | Rien de plus : Label, Show, Belongs on et Import |
 
 Chaque liste est **la propre liste du Skynet Panel, avec les mêmes mots**, et chaque réponse est réglée sur le Device Skynet, de la même façon

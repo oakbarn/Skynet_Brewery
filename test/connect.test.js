@@ -176,7 +176,14 @@ await import('./chart.test.js');
 {
   const { itemKind, guessPartDetails, cleanPartDetails, PART_PAGES } = await import('../public/importer/connect.js');
   // the new pages (OakBarn Brewery, 2026-11-08): pH, Pressure, Hydrometers, Volume, Floats and Digital Inputs; their order follows the 2026-12-15 markup
-  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'other']);
+  assert.deepEqual(PART_PAGES.map(p => p.kind), ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'other']);
+  // Ferment Heating and Ferment Cooling (OakBarn Brewery markup, 2026-12-20): a fermentor's heater or cooler gets its page, not Other items
+  assert.equal(itemKind({ type: 'digitalOut', name: 'MB_32_DO_COOL_FE', bru: { name: 'Ferm1Cool', display: 'COOL' } }), 'fermcool');
+  assert.equal(itemKind({ type: 'digitalOut', subtype: 'element', name: 'MB_33_DO_HEAT_FE', bru: { name: 'Ferm2Heat', display: 'HEAT' } }), 'fermheat');
+  assert.equal(itemKind({ type: 'digitalOut', name: 'MB_5_DO_X_FE', bru: { name: 'Out5' } }, 'cool'), 'fermcool');      // a Fermentor Control's cooler
+  assert.equal(itemKind({ type: 'digitalOut', name: 'MB_18_DO_Chiller_BH', bru: { name: 'Chiller', display: 'CHILLER' } }), 'other');      // not named for a fermentor
+  assert.equal(itemKind({ type: 'digitalOut', name: 'MB_7_DO_P_FE', bru: { name: 'Ferm1 Glycol Pump' } }), 'pump');      // a pump stays a pump
+  assert.deepEqual(Object.keys(guessPartDetails({ type: 'hysteresis', bru: { name: 'Ferm1Cool' } }, 'fermcool')).sort(), ['methods', 'primary']);
   // no list may stay "Not sure": every list starts at Pick one… (blank, so it must be picked) and every type list has User defined
   for (const p of PART_PAGES) for (const f of p.fields) if (f.list) { assert.equal(f.list[0][0], '', `${p.kind} ${f.k} starts at Pick one`); assert.ok(!f.list.some(([, n]) => /not sure/i.test(n)), `${p.kind} ${f.k} has no Not sure`); }
   // 2026-12-16 (OakBarn Brewery: "Any DDLB in the Importer should match the one in Skynet"): the Panel's own lists
