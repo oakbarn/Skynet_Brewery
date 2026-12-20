@@ -25,7 +25,7 @@ export const RO = 'RO Water';
 export const isSupply = n => [TAP, RO].some(x => String(n ?? '').trim().toLowerCase() === x.toLowerCase());
 
 // a Vessel liquid is filled into or moved from: a Vessel, a Stove Top Vessel or an Ice Water Can, not a chiller, coil or fitting
-export const TANK_TYPES = ['vessel', 'stoveTop', 'stoveTopOut', 'iceCan'];
+export const TANK_TYPES = ['vessel', 'stoveTop', 'stoveTopOut', 'iceCan', 'grant'];      // a Wort Grant is a Vessel (OakBarn Brewery, 2026-12-20, Rule 1.12a): a From or To in Transfers
 export const isTank = g => g?.kind === 'vessel' && TANK_TYPES.includes(g.vesselType ?? 'vessel') && !!g.name;
 export const column = litres => (Number(litres) < LOW_L ? 'low' : 'regular');
 const num = v => (v === '' || v === null || v === undefined ? NaN : Number(v));

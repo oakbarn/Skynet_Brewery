@@ -33,6 +33,8 @@ Un **refroidisseur** (Plate chiller, Counterflow chiller ou Immersion coil) marc
 
 Regrouper (bundle) verrouille une cuve et ses IP ensemble comme un seul bloc, pour que rien ne soit déplacé par accident. Regroupez-la une fois que les IP sont là où vous les voulez.
 
+Une cuve avec seulement des IP, des raccords et des Manual Widgets joints est un **Bundle**. Dès qu'un Device y est joint aussi (une résistance, une sonde, une vanne sur un Port), c'est une **Chimera**, et l'interrupteur dit **Chimera** au lieu de **Bundled**. Ses Properties montrent son **Group Type** ; Skynet le règle d'après les pièces, donc il change tout seul quand une pièce est ajoutée ou retirée. Un Process le lit avec `BK_Vessel.groupType`.
+
 **Pour regrouper (PC ou iPhone) :**
 
 1. Allez sur le Tab de la cuve et choisissez **🛠 Build (Edit layout)**.

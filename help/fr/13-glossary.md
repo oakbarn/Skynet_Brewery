@@ -34,9 +34,11 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 
 **Build Tab (🔨)** (Tab de construction) : le Tab propre où chaque nouveau Device, Widget ou copie de Template est d'abord créé. **✅ Finish Build ...** le déplace vers son Tab. Une construction pas finie est gardée sur le Brain jusqu'à ce que vous la finissiez ou la jetiez. Voir [Build Tab](55-build-tab), et chaque étape en images dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device).
 
-**Bundle** (ensemble) : une cuve verrouillée avec ses IP pour qu'ils bougent comme un seul bloc et ne puissent pas être modifiés tant que vous n'éteignez pas **Bundled**. Voir [Équipement : cuves, refroidisseurs, serpentins et raccords](14-equipment).
+**Bundle** (ensemble) : une cuve verrouillée avec ses IP pour qu'ils bougent comme un seul bloc et ne puissent pas être modifiés tant que vous n'éteignez pas **Bundled**. Avec un Device en plus, c'est une **Chimera**. Voir [Équipement : cuves, refroidisseurs, serpentins et raccords](14-equipment).
 
 ## C {#c}
+
+**Chimera** (Chimère) : un groupe de Devices et de Widgets réunis en un seul, comme une cuve avec sa résistance et sa sonde, ou un refroidisseur avec ses tuyaux et une pompe sur un Port. Un groupe d'une seule sorte (seulement des IP, des raccords et des Manual Widgets, ou seulement des Devices comme un Gas Burner) est un **Bundle**. Skynet décide lequel d'après ses pièces (son **Group Type**, `.groupType` dans un Process). Voir [Équipement : cuves, refroidisseurs, serpentins et raccords](14-equipment).
 
 **Clone** : le même Device montré sur un autre Tab. Ce n'est pas une copie : toucher le Clone, c'est toucher le Device d'origine. Voir [Devices clonés](71-cloned-devices).
 

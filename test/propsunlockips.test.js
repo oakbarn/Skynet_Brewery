@@ -12,7 +12,7 @@ assert.match(fn, /pushUndo\(`unlock \$\{who\}`\); unlockJoins\(now\)/, 'the same
 assert.match(fn, /profileFrozen\(it\)[\s\S]*it\.locked[\s\S]*!n/, 'greyed out for lock_Equipment, a locked item (Rule 2.12) and nothing joined');
 assert.match(fn, /class: 'ttlExtra', 'data-for': '_unlockIps'/, 'in the title line');
 assert.match(app, /propsUnlockIps\(item, \(\) => \{ if \(item\.kind === 'pipe'\) \{ work\.from = item\.from; work\.to = item\.to; \} \}\);[^\n]*\n  let r = await dialog\(/, 'every Properties dialog; a pipe keeps its let-go ends on Save');
-assert.match(app, /propsUnlockIps\(v\);[^\n]*\n  const r = await dialog\(`\$\{v\.label \|\| v\.name\} \(bundled\)`/, 'a bundled vessel too');
+assert.match(app, /propsUnlockIps\(v\);[^\n]*\n  const r = await dialog\(`\$\{v\.label \|\| v\.name\} \(\$\{gType\(v\) \|\| 'Bundle'\}\)`/, 'a bundled vessel too');
 const help = fs.readFileSync(new URL('../help/153-move-alone-swap-put-back.md', import.meta.url), 'utf8');
 const fr = fs.readFileSync(new URL('../help/fr/153-move-alone-swap-put-back.md', import.meta.url), 'utf8');
 assert.match(help, /## Unlock its IPs from Properties/);

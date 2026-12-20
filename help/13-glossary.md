@@ -34,9 +34,11 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 **Build Tab (🔨)**: the clean Tab where every new Device, Widget or copy of a Template is made first. **✅ Finish Build ...** moves it to its Tab. An unfinished Build is kept on the Brain until you finish it or discard it. See [Build Tab](55-build-tab), and every step with pictures in [Step by Step: Add a Device](207-step-by-step-add-a-device).
 
-**Bundle**: a vessel locked together with its IPs so they move as one and can't be edited until you switch **Bundled** off. See [Equipment](14-equipment).
+**Bundle**: a vessel locked together with its IPs so they move as one and can't be edited until you switch **Bundled** off. With a Device in it too it is a **Chimera**. See [Equipment](14-equipment).
 
 ## C
+
+**Chimera**: a group of Devices and Widgets made into one, like a vessel with its heater and probe, or a chiller with its hoses and a pump on a Port. A group of only one kind (only IPs, fittings and Manual Widgets, or only Devices like a Gas Burner) is a **Bundle**. Skynet sets which one it is from its parts (its **Group Type**, `.groupType` in a Process). See [Equipment](14-equipment).
 
 **Clone**: the same Device shown on another Tab. It is not a copy: tapping the Clone is tapping the Device it came from. See [Cloned Devices](71-cloned-devices).
 

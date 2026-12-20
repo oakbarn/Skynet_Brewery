@@ -4,7 +4,7 @@ La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **
 
 | Ligne | Ce qu'il y a dessus |
 |---|---|
-| **1** | Les Devices à gauche (avec **Vessel** juste avant ⧉ Clone Device), les Widgets à droite |
+| **1** | Les Devices à gauche (avec **Vessels and Templates ➕** juste avant ⧉ Clone Device), les Widgets à droite |
 | **2** | Les images : cliquez-en une pour la mettre sur le Build Tab (voir plus bas) |
 | **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
 | **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes et le **?** orange, 👁 Preview, ✅ Finish Build ... |
@@ -58,13 +58,13 @@ Rien d'autre ne s'affiche tant que le Label, l'Interface, le Port et le Tab ne s
 
 Un **Widget** n'existe que dans l'application, sans broche de carte.
 
-- **Select Widget Type** et **Add Widget** marchent comme la paire des Devices : Pictures and text, On-screen controls (interrupteur, minuterie, alarme, lecteur de sons), Vessels, Equipment, Fittings and IPs, variables gGlobal.
+- **Select Widget Type** et **Add Widget** marchent comme la paire des Devices : Pictures and text, On-screen controls (interrupteur, minuterie, alarme, lecteur de sons), Equipment, Fittings and IPs, variables gGlobal.
 - **Picture ➕** et **Text ➕** : un clic chacun.
 - **Manual Valve ➕** : une vanne qu'on tourne à la main. Touchez-la sur le Tab pour la montrer ouverte ou fermée.
 - **Override ➕** ajoute le [Bouton Override](96-override-button) (un par Tab).
 - **Boolean ➕** : d'abord une liste des types ON / OFF, comme la liste Probe : **Switch**, **Push Button**, **Pulse Button** et **LED** (Semi_Widgets_Devices, voir [Semi_Widgets_Devices](112-semi-widgets-devices)). Choisissez-en un et il est fait.
 - **Value ➕**, **Time ➕** et **DateTime ➕** : un clic chacun fait un [Widgets Value, Time et DateTime](134-value-time-and-datetime-widgets).
-- **Vessel** (ligne 1, juste avant ⧉ Clone Device) : **Skynet Vessel Templates (build on them)** (des modèles de cuve Skynet sur lesquels construire), une cuve Integrated (toute prête, voir [Ajouter une cuve](66-add-a-vessel)) ou une cuve manuelle (BrewZilla, DigiBoil).
+- **Vessels and Templates ➕** (ligne 1, juste avant ⧉ Clone Device) : **Vessels** : 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)** (des modèles de cuve Skynet sur lesquels construire), une cuve Integrated (toute prête, voir [Ajouter une cuve](66-add-a-vessel)), une cuve manuelle (BrewZilla, DigiBoil) ou un **Wort Grant** (une cuve avec son Wort In et son Wort Out intégrés). **Skynet Template** : les Equipment Templates Skynet. **User Template** : ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) et vos propres Equipment Templates. Chacun est un Bundle ou une Chimera selon ses pièces (son Group Type, dans ses Properties).
 - **Add equipment ➕** (ligne 2, après Elbows, Tees …) : refroidisseurs, serpentins, filtre à trub, tube RIMS et raccords de tuyauterie.
 
 La ligne 1 est serrée pour que tout tienne sur la ligne du haut dans une fenêtre d'environ 1900 pixels de large (un écran Full HD). Dans une fenêtre plus étroite, les derniers boutons passent sur une seconde ligne ; ils marchent toujours de la même façon.
@@ -94,4 +94,4 @@ Un clic sur une image met cet élément sur le 🔨 Build Tab, comme le choisir 
 
 ## ⧉ Clone Device
 
-**⧉ Clone Device** (ligne 1, après les raccourcis et Vessel) liste les Devices déjà sur un autre Tab, groupés par sorte. Choisissez-en un et son Clone apparaît sur ce Tab. Voir [Devices clonés](71-cloned-devices).
+**⧉ Clone Device** (ligne 1, après les raccourcis et Vessels and Templates ➕) liste les Devices déjà sur un autre Tab, groupés par sorte. Choisissez-en un et son Clone apparaît sur ce Tab. Voir [Devices clonés](71-cloned-devices).
