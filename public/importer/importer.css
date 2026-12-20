@@ -267,3 +267,17 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* the red Safety box at the top of page 2 (OakBarn Brewery markup, 2026-12-19): same look as the Setup Interview's (.setupSafety) */
 .safetyBox { background: #e31b23; color: #fafafa; font-weight: 700; border-radius: 14px; padding: 10px 18px; margin: 14px auto 10px; max-width: 820px; line-height: 1.45; }
 .safetyBox .safetyBig { font-size: 1.45em; }
+/* page 2 "BruControl and Skynet" is wider, with a narrow left card and a wide right card, so there is less scrolling (OakBarn Brewery
+   markup, 2026-12-20) */
+body.widePage2 main { max-width: 1700px; }
+body.widePage2 .cards.sameDiff { grid-template-columns: minmax(320px, 1fr) minmax(420px, 2fr); align-items: start; }
+@media (max-width: 900px) { body.widePage2 .cards.sameDiff { grid-template-columns: 1fr; } }
+.card li .subPara { margin: 8px 0 0; }
+table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
+#wordsDlg { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(1000px, 94vw); box-sizing: border-box; }
+#wordsDlg table.words { width: 100%; }
+#wordsDlg thead th { position: sticky; top: 0; }
+#wordsDlg .wordsScroll { max-height: 60vh; overflow: auto; }
+#wordsDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
+#wordsDlg h2 { margin-top: 0; }
+#wordsDlg td.newWord { color: var(--muted, #9aa4b2); font-style: italic; }

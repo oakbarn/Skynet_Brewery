@@ -50,6 +50,7 @@ function show(n) {
   state.page = n;
   state.reached = Math.max(state.reached ?? 1, n);
   document.body.classList.remove('wideStep');
+  document.body.classList.toggle('widePage2', n === 2);      // page 2 is wider, so less scrolling (OakBarn Brewery markup, 2026-12-20)
   for (const s of document.querySelectorAll('.step')) s.classList.toggle('hidden', s.id !== 'step' + n);
   for (const li of document.querySelectorAll('#steps li')) {
     const k = Number(li.dataset.step);
@@ -226,6 +227,85 @@ $('#leftOffNo').onclick = async () => {
 
 $('#next1').onclick = $('#next1a').onclick = () => show(2);
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
+// 📖 More under "Some new words" (OakBarn Brewery markup, 2026-12-20: "a Button at the bottom for More that will Pop up the whole list"):
+// the rest of the BruControl -> Skynet words, with no repeats of the table on the page ("Take out and do not duplicate entries (Like
+// Timer)"); Skynet items BruControl does not have say NEW in the BruControl column ("put New In Skynet. None in BruControl where
+// appropriate"). The Widgets are OakBarn Brewery's Widget list of 2026-12-20 (spelling corrected). A BruControl Graph is always written
+// "Graph (Chart)". The Value, Text, Time and DateTime Widgets are left out: the table's Inspector row has them.
+const NEW = 'New in Skynet. None in BruControl';
+const ALL_WORDS = [
+  ['Port (a pin number)', 'Port (Pin)'],
+  ['PID, Hysteresis, Duty Cycle, PWM or Deadband Elements on one port', 'One Heating Element with a Method'],
+  ['Cool Pump or Warm Pump run by a temperature', 'One Pump with a Method'],
+  ['Mode of control', 'Method'],
+  ['Enabled (a PID or Hysteresis running)', 'On or Off'],
+  ['Digital Output (DO) pump or motorized valve', 'Pump (DO@Pump) or Valve (DO@Valve_E)'],
+  ['Round or bar gauge', 'Skynet Dial'],
+  ['Digital gauge', 'LCD digits'],
+  ['Property', 'Attribute'],
+  ['Environment pane', 'Default settings'],
+  ['Theme', 'Look'],
+  ['Z Order', 'Layer Order'],
+  ['Toggle Switch', 'Widget: Boolean > Switch (SW)'],
+  [NEW, 'Widget: Boolean > Slider (SLD)'],
+  [NEW, 'Widget: Boolean > Checkbox (CHK)'],
+  ['Button', 'Widget: Boolean > Lighted Button (LTB)'],
+  [NEW, 'Widget: Boolean > Push Button (PB)'],
+  [NEW, 'Widget: Boolean > Pulse Button (PL)'],
+  [NEW, 'Widget: Boolean > LED (LED), Linked'],
+  ['Script element (Start / Stop)', 'Widget: Process > Process Switch (PSW)'],
+  [NEW, 'Widget: Code Value (CV)'],
+  [NEW, 'Widget: Label (LBL)'],
+  [NEW, 'Widget: Picture (PIX)'],
+  [NEW, 'Widget: Audio (AUD)'],
+  [NEW, 'Widget: Video (VID)'],
+  [NEW, 'Widget: Alarms > Basic Skynet Alarm (ALM_SB)'],
+  [NEW, 'Widget: Alarms > Pre-Hop Alarm (ALM_PH)'],
+  [NEW, 'Widget: Alarms > Hop Drop (ALM_HD)'],
+  [NEW, 'Widget: Override Alarm (OVR)'],
+  [NEW, 'Widget: Manual > Valve (MV)'],
+  [NEW, 'Widget: Manual > 3 Way Valve (MV3)'],
+  [NEW, 'Widget: Manual > Pump (MPmp)'],
+  [NEW, 'Widget: Manual > Gas Burner (MGB)'],
+  [NEW, 'Widget: Manual > Gas Igniter (MGI)'],
+  [NEW, 'Widget: Manual > RO Valve (MRO)'],
+  [NEW, 'Widget: Manual > All in One (MAn1)'],
+  [NEW, 'Widget: Manual > Tap Water Source Valve (TWV)'],
+  [NEW, 'Widget: Fitting > Elbow (FE)'],
+  [NEW, 'Widget: Fitting > Tee (FT)'],
+  [NEW, 'Widget: Fitting > Cross (FC)'],
+  [NEW, 'Widget: Fitting > U (FU)'],
+  [NEW, 'Widget: Fitting > Y (FY)'],
+  [NEW, 'Widget: Fitting > Reducer (FR)'],
+  [NEW, 'Widget: Fitting > Check Valve (FCkV)'],
+  [NEW, 'Widget: Fitting > End Cap (FEC)'],
+  [NEW, 'Widget: Fitting > Hose (Hose)'],
+  [NEW, 'Widget: Fitting > Pipe (Pipe)'],
+  [NEW, 'Widget: Fitting > QD Hose (QDH)'],
+  [NEW, 'Widget: Fitting > QD Quick Disconnect IP (FQD)'],
+  [NEW, 'Widget: Fitting > IP (FIP)'],
+  [NEW, 'Widget: Equipment > Chiller > Immersion (ECI)'],
+  [NEW, 'Widget: Equipment > Chiller > Counterflow (ECFC)'],
+  [NEW, 'Widget: Equipment > Chiller > Plate Chiller (ECP)'],
+  [NEW, 'Widget: Equipment > Trub Filter (ETF)'],
+  [NEW, 'Widget: Equipment > Hop Rocket (EHR)'],
+  [NEW, 'Widget: Equipment > Y Strainer (EYS)'],
+  [NEW, 'Widget: Equipment > Bazooka Screen (EBS)'],
+  [NEW, 'Widget: Equipment > Water Filter (EWF)'],
+  [NEW, 'Widget: Equipment > Sparge Arm (ESA)'],
+  [NEW, 'Widget: Equipment > Steam Slayer (ESS)'],
+  [NEW, 'Widget: Vessel > Plain Vessel (VPV)'],
+  [NEW, 'Widget: Vessel > Wort Grant (VWG)'],
+  [NEW, 'Chimera: Vessels'],
+  [NEW, 'Chimera: Skynet Template'],
+  [NEW, 'Chimera: User Template'],
+];
+$('#moreWords').onclick = () => {
+  const body = $('#allWords tbody');
+  if (!body.rows.length) for (const [b, k] of ALL_WORDS) { const tr = body.insertRow(); const c = tr.insertCell(); c.textContent = b; c.classList.toggle('newWord', b === NEW); tr.insertCell().textContent = k; }
+  $('#wordsDlg').showModal(); $('#wordsOk').focus();
+};
+$('#wordsOk').onclick = () => $('#wordsDlg').close();
 $('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); if (state.sel) { const i = state.files.findIndex(f => f.path === state.sel); if (i >= 0) select(i); } };
 for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
 for (const id of ['#next3', '#next3a']) $(id).onclick = next;
