@@ -1,9 +1,33 @@
 {
   "tip": "A plate chiller: wort and cold water pass through thin plates and never mix.",
-  "vesselType": "pchiller", "vtype": "Brazed plate 30", "image": "Images/Skynet/Chillers/plate_chiller.svg",
-  "std": { "type": "MPT", "size": 0.5 },
+  "vesselType": "pchiller",
+  "vtype": "Brazed plate 30",
+  "image": "Images/Skynet/Chillers/plate_chiller.svg",
+  "numPlates": 30,
+  "std": {
+    "type": "MPT",
+    "size": 0.5
+  },
   "ports": {
-    "wortIn": { "installed": true, "position": "Top Left" }, "wortOut": { "installed": true, "position": "Bottom Right" },
-    "waterIn": { "installed": true, "position": "Bottom Left" }, "waterOut": { "installed": true, "position": "Top Right" }
+    "wortIn": {
+      "installed": true,
+      "position": "Top Left",
+      "ipType": "MPT1/2"
+    },
+    "wortOut": {
+      "installed": true,
+      "position": "Bottom Right",
+      "ipType": "MPT1/2"
+    },
+    "waterIn": {
+      "installed": true,
+      "position": "Bottom Left",
+      "ipType": "MPT1/2"
+    },
+    "waterOut": {
+      "installed": true,
+      "position": "Top Right",
+      "ipType": "MPT1/2"
+    }
   }
 }

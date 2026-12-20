@@ -82,7 +82,11 @@ With 4, the second circuit is **In 2** and **Out 2**. Liquid in one circuit neve
 
 On the Skynet counterflow chillers the plain copper ends are the wort and the brass hose fittings the water. A chiller can be piped either way: to swap them, pick other corners for **Wort In**, **Wort Out**, **Water In** and **Water Out** (on the Template, or on the Tab_Vessel in Edit layout).
 
-**Material**: a HERMS coil, an Immersion chiller (Chilling coil) and a Counterflow chiller have a **Material** dropdown: **As drawn** (the Skynet picture as it is), **Copper** or **Stainless (SS)**. A Counterflow chiller can also be a **Hose** (green, with brass ends). The picture is drawn in that color. It is on the Template, the Add box and the Properties.
+**Material**: an Immersion chiller (Chilling coil) is **Copper** or **Stainless (SS)**. A Counterflow chiller is **Copper**, **Stainless (SS)** or **Hose and Copper** (a copper tube inside a hose: drawn green, with brass ends). A HERMS coil has **As drawn** (the Skynet picture as it is), **Copper** or **Stainless (SS)**. The picture is drawn in that color. It is on the Template and the Properties.
+
+**Number of Plates**: a Plate chiller has its number of plates, a whole number. It starts as the number in its Type (Brazed plate 30: 30).
+
+**IP Fitting**: every IP of a chiller has its fitting, with its size (for example MPT1/2, TC1.5 or FGH3/4), from the same list as pipe ends. A pipe or hose end joined there fits it by itself. These say what the chiller is: it still works the same as a pipe.
 
 **HERMS_Coil_Same_Side** and **Immersion_Chiller_Same_Side** have their In and Out IPs on the same side (Top Left and Bottom Left). Any corner, or Left or Right, can be picked for them.
 
