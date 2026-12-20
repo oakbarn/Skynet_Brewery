@@ -42,6 +42,7 @@ export const noNoneTap = el => isHeatElem(el) || (el?.type === 'digitalOut' && e
 // offsetSigns: the signs the predictive text offers after name.prop = ('-' Heat, '+' Cool), or null.
 export const offsetSigns = el => el?.type === 'fermentor' ? { heatoffset: ['-'], cooloffset: ['+'] }
   : el?.type === 'digitalOut' && el.subtype === 'element' ? { onoffset: ['-'] }
+  : isFermChiller(el) ? { onoffset: ['+'] }
   : (el?.type === 'hysteresis' || (el?.type === 'digitalOut' && el.subtype === 'pump' && (!!el.heatMethod || el.typeCode === 'CPMP'))) ? { onoffset: ['-', '+'] } : null;
 // The plain error when a Process (or the .API) gives an Offset the wrong sign, or null: a Heating Element and a Fermentor's Heat only
 // heat (minus), a Fermentor's Cooling only cools (plus).
@@ -51,13 +52,26 @@ export function offsetSignProblem(el, prop, v) {
   // an output brought in to cool (its Offset already plus, the Importer's Direction Cooling, 2026-12-16) keeps cooling
   const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && el.subtype === 'element' && !(Number(el.onOffset) > 0));
   if (heatOnly && n > 0) return `${el.name} heats, so its .${p} has a minus: -${n} turns it On ${n} degrees below the Setpoint (Rule 6.19).`;
+  if (p === 'onoffset' && isFermChiller(el) && n < 0) return `${el.name} is a Ferment Chiller: it cools, so its .onoffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
   if (p === 'cooloffset' && el.type === 'fermentor' && n < 0) return `${el.name}'s Cooling cools, so its .cooloffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
   return null;
 }
 export const isCoolPump = el => el?.type === 'digitalOut' && el.subtype === 'pump' && (!!el.heatMethod || el.typeCode === 'CPMP');
 export const PUMP_METHOD_KEYS = ['onoff', 'hysteresis'];
-// a Device whose control is picked by .method: the Heating Element and the Cool / Warm Pump
-export const isMethodDevice = el => isHeatElem(el) || isCoolPump(el);
+// The Ferment Chiller (OakBarn Brewery, 2026-12-20: "two Glycol Chillers subclasses. One for Manual Glycol Chiller and a Device that is
+// Like a Heater but can be controlled like a freezer (On/Off, Hysteresis)"; "as well as Duty Cycle so A Glycol is on its own"; "A manual
+// Glycol Chiller is a widget. And the device could be controlled or not by duty cycle or Hysteresis with a probe or just On or Off. It
+// could be any"; "Make it a Ferment Chiller as it could be Hysteresis, Duty Cycle, On/off (100% or 0 DC)"; "Otherwise it could have just
+// been a Direct Output"; Rule 6.48). The Ferment Chiller Device is ONE Digital Out on its Port (subtype 'fermChiller'), with Glycol Return and Glycol
+// Out IPs, run by its Method as a Heating Element is: Direct (just On or Off: a chiller with its own thermostat on a switched plug),
+// Hysteresis (its glycol Probe, .input; it only cools, so its Offset is plus: On above the Setpoint) or Duty Cycle. The Manual Glycol
+// Chiller is a Widget with no Port (public/confirm.js).
+export const isFermChiller = el => el?.type === 'digitalOut' && el.subtype === 'fermChiller';
+export const FERM_CHILL_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
+// a Device whose control is picked by .method: the Heating Element, the Cool / Warm Pump and the Ferment Chiller
+export const isMethodDevice = el => isHeatElem(el) || isCoolPump(el) || isFermChiller(el);
+// the methods a Method Device may have at all
+export const methodKeysOf = el => isCoolPump(el) ? PUMP_METHOD_KEYS : isFermChiller(el) ? FERM_CHILL_METHOD_KEYS : HEAT_KEYS;
 // .setpoint is the preferred name of the temperature it holds (OakBarn Brewery, 2026-11-09, Rule 6.19): the same thing as the
 // older .target, which still works for older Processes and BruControl. Read or set either one: both are the one Setpoint.
 // It is on a Heating Element, a Cool / Warm Pump and the older Hysteresis, PID and Deadband Devices (a stepper's .target is
@@ -101,7 +115,7 @@ export const methodLabel = (word, k, use) => word + adviceWords[methodAdvice(k, 
 // why a method is not recommended (the red pop-up), or ''
 export const methodWhy = (k, use) => methodAdvice(k, use) === 'not' ? COOL_SHORT_CYCLE : '';
 // a Heating Element or Cool / Warm Pump set up to cool: its Offset is plus (Rule 6.19: Setpoint + Offset, minus heats, plus cools)
-export const coolsBy = el => Number(el?.onOffset) > 0 ? 'cool' : 'heat';
+export const coolsBy = el => Number(el?.onOffset) > 0 || isFermChiller(el) ? 'cool' : 'heat';      // a Ferment Chiller only cools (Rule 6.48)
 export const methodWords = () => HEAT_METHODS.map(m => m[1]).join(', ');
 // Every Device with more than one method of control (Fritz, 2026-11-07: "for things that have more than on method of control
 // to choose the one you want to use"): a Process picks one with .method. Today that is the Heating Element; a new kind of Device
@@ -111,7 +125,7 @@ export const methodWords = () => HEAT_METHODS.map(m => m[1]).join(', ');
 // the device to switch between methods"): its starting method (heatMethod) and every method ticked in its Build (methodSpot_<key>).
 // Direct (full power, the old On/Off) is always allowed and always has its spot: it is not a choice (Fritz, 2026-11-08: "It should not be a choice.
 // Always displayed").
-export const allowedMethods = el => isMethodDevice(el) ? (isCoolPump(el) ? PUMP_METHOD_KEYS : HEAT_KEYS).filter(k => k === 'onoff' || k === startMethod(el) || el['methodSpot_' + k]) : [];
+export const allowedMethods = el => isMethodDevice(el) ? methodKeysOf(el).filter(k => k === 'onoff' || k === startMethod(el) || el['methodSpot_' + k]) : [];
 export const allowedWords = el => allowedMethods(el).map(heatMethodWord).join(', ');
 // Returns the words .method takes, or null for a Device with only one way of control (one method allowed).
 export const controlMethods = el => { const l = allowedMethods(el); return l.length > 1 ? l.map(heatMethodWord) : null; };

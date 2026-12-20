@@ -4088,6 +4088,9 @@ Special Widget", Help 14).
   never the Chiller.
 - **BruControl Import:** BruControl has no chillers, so nothing is imported as one; the Importer's Build page is the Panel's, so a
   Chiller works the same there.
+- **Wort chillers only** (OakBarn Brewery, 2026-12-20: "A Glycol is on its own"): a **glycol chiller** cools glycol with a compressor
+  and is turned On and Off, so it is not covered by this Rule: it has its own Rule 6.48 (Ferment Chiller Device and Manual Glycol
+  Chiller Widget).
 - **3 Vessel sample** (OakBarn Brewery, 2026-11-15: "Replace with Chiller Widget and no on/off in 3 vessel"; "A Chiller is normally
   manually placed into a Brew Kettle and chilling water (Tap or Chilled Water depending on the User) and the outlet dumped down a drain
   or outside"; "Have the Tap Water valve by Pass the chiller. Have a manual Tap Water Valve go to one side of the chiller and open Hose
@@ -5637,6 +5640,40 @@ per its Product Note: **2.5 A per output, 5 A per driver (4 outputs), 12 A per b
   3. **Not built yet:** the 5 A per driver and 12 A per bank checks wait on the Interface Wiring Map (which Port is on which terminal).
      The **ESP32 UniShield** waits until Skynet has a program that runs an ESP32's own Ports (Recommendation taken). Pure code:
      public/unishield.js.
+
+6.48 **Ferment Chiller and Manual Glycol Chiller** (OakBarn Brewery, 2026-12-20, typos fixed: "I think we need two Glycol Chillers
+subclasses. One for Manual Glycol Chiller and a Device that is like a Heater but can be controlled like a freezer (On/Off,
+Hysteresis)"; "as well as Duty Cycle, so a Glycol is on its own"; "A manual Glycol Chiller is a widget. And the device could be
+controlled or not by duty cycle or Hysteresis with a probe or just On or Off. It could be any"; "Make it a Ferment Chiller as it could
+be Hysteresis, Duty Cycle, On/off (100% or 0 DC). Otherwise it could have just been a Direct Output"; "And if you run into something
+like this in the scripts, give the user a choice on how controlled ... The advantage is we will have a svg of a generic Glycol
+Chiller"; "And that same svg for the widget"; thread "Add Glycol Chiller subclasses", Help 259). A glycol chiller cools a tank of glycol
+with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the same as a pipe) does not cover it.
+- **Ferment Chiller (a Device):** ONE Digital Out Device on its Port (One Port, One Device, Rule 6.1), `subtype: 'fermChiller'`,
+  **Device Type ID FChill** (`MB_D7_DO@FChill_Glycol_FR`). It has a **Method**, as a Heating Element has (Rule 6.19), with its own
+  methods only: **Direct** (just On or Off, 100 % or 0 %: a chiller with its own thermostat on a switched plug), **Hysteresis** (its
+  glycol Temperature Probe, `.input`; it only cools, so its **Offset is always plus**, On above the Setpoint; a minus Offset from a
+  Process is an error) or **Duty Cycle** (marked not recommended, the red short-cycling pop-up once, Rule 6.19 2026-12-16). It starts on
+  Direct with Hysteresis allowed, an Offset of +2 and an **On delay of 300 s** so the compressor never short cycles. A Process uses
+  `.method`, `.setpoint`, `.onoffset`, `.ondelay`, `.dutycycle`, the same words as a Heating Element.
+- **Manual Glycol Chiller (a Widget):** no Port (Rule 1.2): its own thermostat holds the glycol and it is switched by hand. It is a
+  **Confirmation Widget** (Rule 1.28, `.confirmation` on to start, like the Manual Pump): a click or `.state = true` asks the person to do
+  it by hand and press Done. Hidden type `manualGlycol`, **Widget Type ID MGly** (`wgt_MGly_Glycol~1_FR`). It is under Add Widget >
+  Manual (you do it by hand).
+- **One picture for both:** the generic Skynet glycol chiller (Skynet picture 310, Images/Skynet/Chillers/Skynet_Glycol_Chiller.svg, an
+  original drawing of an upright black cabinet with two readouts, a vent grill and casters, no brand), with the Bolt Overlay while On.
+  Both have a **Glycol Return** IP (left) and a **Glycol Out** IP (right); glycol passes through the tank as through a pipe, the pump
+  on its line moves it.
+- **Both programs:** the BruControl Importer makes an output named for a glycol chiller (glycol or chiller in its name, not a fermentor's
+  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller started on the method BruControl ran it by (an output: Direct). Its
+  **Glycol Chillers** item page has a **Comes in as** column, so the user picks how it is controlled: Ferment Chiller Direct, Hysteresis
+  or Duty Cycle, Manual Glycol Chiller (Widget, its Port left free), or a plain output. On Hysteresis with no probe, the probe named for
+  the chiller or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in as a
+  Ferment Chiller on Direct, its ChillerTemp probe beside it.
+- **Setup Interview** (OakBarn Brewery, 2026-12-20, his picture of What each On / Off Port runs: "Here a slot for Glycol Chiller"):
+  the **What each On / Off Port runs** pop-up has a **Glycol Chiller** column. Its tick names the Port's Device a Ferment Chiller
+  (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
+  glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
 
 ## 7. Pictures
@@ -9795,6 +9832,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
+- 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).
 - 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
 - 2026-12-20: Rule 1.26 changed (OakBarn Brewery: "to create one, you clicked “Add Graph” in BruControl"; "when referring to a BruControl Graph use Graph (Chart)"): BruControl calls it a Graph on screen; only its .brucfg file says Chart. The Importer now says **Graph (Chart)** for a BruControl one (page Graphs (Charts), Widgets table row, notes, Help 143, 165 and French); Skynet's own Widget stays a Graph. Rule 3.15 followed: the Graph Widget's hidden type is `graph` (was `chart`), public/graph.js, /ui/graph; a saved Schema's `chart` items change once on load. Help 06 (Log) no longer says graphs on screen are not built. Checked against both programs.

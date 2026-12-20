@@ -309,6 +309,7 @@
   { "id": 306, "file": "Other_Equipment/Skynet_Water_Filter.svg" },
   { "id": 307, "file": "Valves/Motorized_TC15_3Way_L_Valve_Horizontal.svg" },
   { "id": 308, "file": "Alarms/Alarm_Clinking_Mugs.gif" },
-  { "id": 309, "file": "Alarms/Alarm_HopDrop.svg" }
+  { "id": 309, "file": "Alarms/Alarm_HopDrop.svg" },
+  { "id": 310, "file": "Chillers/Skynet_Glycol_Chiller.svg" }
  ]
 }
