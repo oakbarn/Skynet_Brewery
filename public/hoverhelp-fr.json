@@ -2529,5 +2529,6 @@
  "This {0} and its IPs are a {1}: they move as one and can't be edited. Switch off {2} to edit, move or delete them.": "Ce {0} et ses IPs sont un {1} : ils bougent ensemble et ne peuvent pas être modifiés. Coupez {2} pour les modifier, les déplacer ou les supprimer.",
  "Switch, Slider, Checkbox, buttons, LED.": "Interrupteur, curseur, case à cocher, boutons, LED.",
  "Elbows, tees, crosses, reducers, IPs, couplings and caps.": "Coudes, tés, croix, réducteurs, IP, raccords et bouchons.",
- "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer."
+ "Chillers, filters, Sparge Arm, Steam Slayer.": "Refroidisseurs, filtres, bras de rinçage, Steam Slayer.",
+ "The Sparge Return has no Tee and no Temperature Probe: no Port.": "Le Sparge Return n'a ni Tee ni Temperature Probe : pas de Port."
 }
