@@ -1,7 +1,7 @@
 # Alarm Widget
 
 An **Alarm Widget** sounds and shows an alarm on a Tab. It comes in **four subclasses**. You pick one of the first three when you make it, in Edit
-layout with **Select Widget Type > On-screen controls** (it is made on the 🔨 Build Tab first, like every new Widget), and it
+layout with **Widget Type > On-screen controls** (it is made on the 🔨 Build Tab first, like every new Widget), and it
 **can never be changed** to another one:
 
 - **Basic Skynet Alarm**: the Skynet bell picture. You pick its colors and what sits on it.

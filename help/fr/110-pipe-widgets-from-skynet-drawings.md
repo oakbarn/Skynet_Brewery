@@ -45,7 +45,7 @@ Le Tab passe tout seul de l'image ouverte à l'image fermée, et la superpositio
 
 ## Tés avec une sonde de température {#tees-with-a-temperature-probe}
 
-Un té avec une sonde de température dedans est un **Device de température**, pas un Widget de tuyauterie. Ajoutez-en un avec **Probe** dans la barre Edit layout (ou Select Device Type > Probe) :
+Un té avec une sonde de température dedans est un **Device de température**, pas un Widget de tuyauterie. Ajoutez-en un avec **Probe** dans la barre Edit layout (ou Device Type > Probe) :
 
 - **Instrument Tee** ou **Long Tee**, **sonde dans la branche** : la sonde (violette) remplit la branche, donc ses IP sont les viroles de **gauche et de droite**.
 - **Instrument Tee** ou **Long Tee**, **sonde entrant par le bout** : la sonde remplit le bout gauche, donc ses IP sont la **virole de droite et la branche**.

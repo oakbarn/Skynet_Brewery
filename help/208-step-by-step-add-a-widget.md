@@ -14,11 +14,11 @@ Press **☰ Menu** (top right), then **✎ Edit layout**. The Edit layout bar op
 
 ## Step 2. Pick the kind of Widget
 
-On the Edit layout bar, pick the kind in **Select Widget Type** (here **Manual (you do it by hand)**), then pick the Widget in **Add Widget** (here **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
+On the Edit layout bar, pick the kind in **Widget Type** (here **Manual (you do it by hand)**), then pick the Widget in **Add Widget** (here **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
 
 The **➕** buttons on the bar (**Picture ➕**, **Text ➕**, **Manual Valve ➕**, **Value ➕** ...) do the same in one click.
 
-![Select Widget Type and Add Widget](help_pictures/Step_Add_Widget_02_Widget_Type.png)
+![Widget Type and Add Widget](help_pictures/Step_Add_Widget_02_Widget_Type.png)
 
 ## Step 3. It is made, and its Properties open
 
@@ -82,7 +82,7 @@ Press **Exit** to leave Edit layout. The Garden hose is on the Brew House Tab.
 
 What is left to do:
 
-1. **Draw its hose or pipe**: **🛠 Build (Edit layout) > Draw hose** ([Pipes and hoses](24-pipes-and-hoses)).
+1. **Draw its hose or pipe**: **🛠 Build (Edit layout) > 〰 Hose** ([Pipes and hoses](24-pipes-and-hoses)).
 2. **Change it any time**: in Edit layout, double-click it to open its Properties.
 
 ## The Widget Type codes {#widget-type-codes}

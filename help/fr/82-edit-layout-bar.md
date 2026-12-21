@@ -1,24 +1,24 @@
 # Barre Edit layout {#edit-layout-bar}
 
-La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a cinq lignes. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab) (Règle 4.1), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
+La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a cinq lignes, chacune sur une ligne sur un écran de 1920 px. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab) (Règle 4.1), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
 
 | Ligne | Ce qu'il y a dessus |
 |---|---|
-| **1** | Les Devices à gauche (avec **Vessels and Templates ➕** juste avant ⧉ Clone Device), les Widgets à droite |
+| **1** | Les Devices à gauche (avec **Vessel** juste avant ⧉ Clone Device), les Widgets à droite |
 | **2** | Les images : cliquez-en une pour la mettre sur le Build Tab (voir plus bas) |
-| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
-| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes et le **?** orange, 👁 Preview, ✅ Finish Build ... |
-| **5** | Update Schema Version, Save layout, Exit |
+| **3** | 🗑 Delete, ↩ Undo, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, 🔗 Rejoin ends, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes et le **?** orange, 👁 Preview, ✅ Finish Build ..., puis tout à droite Update Schema Version, Save layout, Exit |
+| **5** | L'aide, sur une ligne, seulement quand elle a quelque chose à dire (pointez-la pour tout lire) |
 
 Le **?** orange à côté de 📝 Processes explique dans une fenêtre comment marche Edit layout (glisser, redimensionner, double-cliquer pour les propriétés, verrous, Hidden Tabs, Update Schema Version). **Close** est en haut et en bas.
 
 **Manifold Zoom (Z) :** pointez un tuyau, une vanne ou un raccord d'un manifold et appuyez sur **Z**. La Zoom box s'ouvre sur la zone de travail avec tout le manifold 2,5 fois plus grand, pour joindre les bouts exactement. **Z** ou **Échap** la ferme. Voir [Zoom sur un raccordement](153-move-alone-swap-put-back) et [Raccourcis clavier](113-shortcut-keys).
 
-## Devices : Select Device Type et Add Device {#devices-select-device-type-and-add-device}
+## Devices : Device Type et Add Device {#devices-device-type-and-add-device}
 
 Un **Device** est lié à une broche d'une carte (une Interface).
 
-1. **Select Device Type** liste les grandes sortes :
+1. **Device Type** liste les grandes sortes :
    - **On/Off** : relais, SSR ou contacteur, et les pompes, vannes et résistances qu'on allume et qu'on éteint
    - **Pumps** : on / off, vitesse par PWM, vitesse par 0-10 V (un variateur VFD), pompe de puisard
    - **Valves** : les vannes Skynet, la User Defined Motorized Ball Valve, la Skynet KLD20T Proportional Valve, la User Defined Proportional Valve, la Manual Valve
@@ -33,11 +33,11 @@ Un **Device** est lié à une broche d'une carte (une Interface).
 
 ## Les raccourcis : Pumps, Valves, Probe, Heating Element, PWM {#the-shortcuts-pumps-valves-probe-heating-element-pwm}
 
-Ce sont des raccourcis. Cliquer sur **Pumps** montre seulement la liste des pompes : comme choisir **Pumps** dans Select Device Type puis ouvrir Add Device. Un clic pour ouvrir, un pour choisir.
+Ce sont des raccourcis. Cliquer sur **Pumps** montre seulement la liste des pompes : comme choisir **Pumps** dans Device Type puis ouvrir Add Device. Un clic pour ouvrir, un pour choisir.
 
 **Valves/Equipment** a d'abord les vannes, puis les **Equipment Templates** (en choisir un le met sur le 🔨 Build Tab) et **🔨 Build new Equipment Template**, qui ouvre le 🔨 Build Tab pour un nouvel Equipment Template, comme un Chiller Bundle ([Build Tab](55-build-tab)).
 
-Tant que le 🔨 Build Tab est pour un Template ou un Equipment Profile, les boutons des choses qui ne peuvent pas y aller sont grisés : Select Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value, Time, DateTime, Tab settings, New tab, Hidden Tab, Processes et Update Schema Version.
+Tant que le 🔨 Build Tab est pour un Template ou un Equipment Profile, les boutons des choses qui ne peuvent pas y aller sont grisés : Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value, Time, DateTime, Tab settings, New tab, Hidden Tab, Processes et Update Schema Version.
 
 ## Add Device
 
@@ -58,13 +58,13 @@ Rien d'autre ne s'affiche tant que le Label, l'Interface, le Port et le Tab ne s
 
 Un **Widget** n'existe que dans l'application, sans broche de carte.
 
-- **Select Widget Type** et **Add Widget** marchent comme la paire des Devices : Pictures and text, On-screen controls (interrupteur, minuterie, alarme, lecteur de sons), Equipment, Fittings and IPs, variables gGlobal.
+- **Widget Type** et **Add Widget** marchent comme la paire des Devices : Pictures and text, On-screen controls (interrupteur, minuterie, alarme, lecteur de sons), Equipment, Fittings and IPs, variables gGlobal.
 - **Picture ➕** et **Text ➕** : un clic chacun.
 - **Manual Valve ➕** : une vanne qu'on tourne à la main. Touchez-la sur le Tab pour la montrer ouverte ou fermée.
 - **Override ➕** ajoute le [Bouton Override](96-override-button) (un par Tab).
 - **Boolean ➕** : d'abord une liste des types ON / OFF, comme la liste Probe : **Switch**, **Push Button**, **Pulse Button** et **LED** (Semi_Widgets_Devices, voir [Semi_Widgets_Devices](112-semi-widgets-devices)). Choisissez-en un et il est fait.
 - **Value ➕**, **Time ➕** et **DateTime ➕** : un clic chacun fait un [Widgets Value, Time et DateTime](134-value-time-and-datetime-widgets).
-- **Vessels and Templates ➕** (ligne 1, juste avant ⧉ Clone Device) : **Vessels** : 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)** (des modèles de cuve Skynet sur lesquels construire), une cuve Integrated (toute prête, voir [Ajouter une cuve](66-add-a-vessel)), une cuve manuelle (BrewZilla, DigiBoil) ou un **Wort Grant** (une cuve avec son Wort In et son Wort Out intégrés). **Skynet Template** : les Equipment Templates Skynet. **User Template** : ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) et vos propres Equipment Templates. Chacun est un Bundle ou une Chimera selon ses pièces (son Group Type, dans ses Properties).
+- **Vessel** (ligne 1, juste avant ⧉ Clone Device) : **Vessels** : 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)** (des modèles de cuve Skynet sur lesquels construire), une cuve Integrated (toute prête, voir [Ajouter une cuve](66-add-a-vessel)), une cuve manuelle (BrewZilla, DigiBoil) ou un **Wort Grant** (une cuve avec son Wort In et son Wort Out intégrés). **Skynet Template** : les Equipment Templates Skynet. **User Template** : ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) et vos propres Equipment Templates. Chacun est un Bundle ou une Chimera selon ses pièces (son Group Type, dans ses Properties).
 - **Add equipment ➕** (ligne 2, après Elbows, Tees …) : refroidisseurs, serpentins, filtre à trub, tube RIMS et raccords de tuyauterie.
 
 La ligne 1 est serrée pour que tout tienne sur la ligne du haut dans une fenêtre d'environ 1900 pixels de large (un écran Full HD). Dans une fenêtre plus étroite, les derniers boutons passent sur une seconde ligne ; ils marchent toujours de la même façon.
@@ -85,13 +85,13 @@ Un clic sur une image met cet élément sur le 🔨 Build Tab, comme le choisir 
 
 ## Ligne 3 : tuyaux, raccords, verrous {#row-3-pipes-fittings-locks}
 
-- **🗑 Delete** supprime l'élément choisi sur le Tab, comme la touche Suppr. **↩ Put back** le remet.
+- **🗑 Delete** supprime l'élément choisi sur le Tab, comme la touche Suppr. **↩ Undo** le remet.
 - **↔ Horizontal** et **↕ Vertical** mettent la vanne choisie (une Motorized Valve, une Manual Valve ou un Hose Bib) à l'Horizontale ou à la Verticale. Celle qu'elle a maintenant a un anneau jaune.
 - **◀ Move** et **Move ▶** déplacent la cuve choisie après la cuve suivante de ce côté : les deux échangent leurs places, et leurs pièces les suivent. Une cuve verrouillée reste.
 
 
-**Elbows, Tees …** est à côté de **Draw pipe** et **Draw hose** : un point IP, un tuyau, un té, des coudes, une croix, une vanne manuelle, un manchon ou un bouchon. Le reste de la ligne est décrit dans [Tabs (les écrans de votre brasserie)](02-tabs) et [Le bouton Add du Build Tab](75-build-tab-add-button) (tourner et retourner, poignées).
+**Elbows, Tees …** est à côté de **▬ Pipe** et **〰 Hose** : un point IP, un tuyau, un té, des coudes, une croix, une vanne manuelle, un manchon ou un bouchon. Le reste de la ligne est décrit dans [Tabs (les écrans de votre brasserie)](02-tabs) et [Le bouton Add du Build Tab](75-build-tab-add-button) (tourner et retourner, poignées).
 
 ## ⧉ Clone Device
 
-**⧉ Clone Device** (ligne 1, après les raccourcis et Vessels and Templates ➕) liste les Devices déjà sur un autre Tab, groupés par sorte. Choisissez-en un et son Clone apparaît sur ce Tab. Voir [Devices clonés](71-cloned-devices).
+**⧉ Clone Device** (ligne 1, après les raccourcis et Vessel) liste les Devices déjà sur un autre Tab, groupés par sorte. Choisissez-en un et son Clone apparaît sur ce Tab. Voir [Devices clonés](71-cloned-devices).

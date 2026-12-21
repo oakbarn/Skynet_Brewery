@@ -4,11 +4,11 @@ Three tools on the **Edit layout** bar make building easier: the turn and flip b
 
 ## The Add button
 
-The **➕ Add** box was replaced on 2026-10-28 by the Device and Widget type lists on the Edit layout bar: **Select Device Type**, **Add Device**, and the shortcuts **Pumps**, **Valves**, **Probe**, **Heating Element** and **PWM**. See [Edit layout bar](82-edit-layout-bar).
+The **➕ Add** box was replaced on 2026-10-28 by the Device and Widget type lists on the Edit layout bar: **Device Type**, **Add Device**, and the shortcuts **Pumps**, **Valves**, **Probe**, **Heating Element** and **PWM**. See [Edit layout bar](82-edit-layout-bar).
 
 ## The Add element list (Relay module / SSR ...)
 
-The long **Add element** list is now **Select Device Type** + **Add Device** for Devices and **Select Widget Type** + **Add Widget** for Widgets. See [Edit layout bar](82-edit-layout-bar).
+The long **Add element** list is now **Device Type** + **Add Device** for Devices and **Widget Type** + **Add Widget** for Widgets. See [Edit layout bar](82-edit-layout-bar).
 
 ## Turn and flip a fitting or vessel
 
