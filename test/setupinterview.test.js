@@ -975,6 +975,23 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(S.buildAllClean(undefined, ctx(), a), { how: 'new', name: 'My Brewery', order: ['v1', 'v2', 'v3'], mOrder: [] }, 'a new Schema is the default, Vessel 1 on the left');
   assert.deepEqual(S.buildAllClean({ how: 'add', order: ['v3', 'v9', 'v1'] }, ctx(), a).order, ['v3', 'v1', 'v2'], 'the order kept, gone vessels dropped, new ones added on the right');
   assert.equal(S.buildAllClean({ how: 'x' }, ctx({ defaults: { breweryName: 'Oak' } }), a).name, 'Oak');
+  // the order set before (Order your vessels / the Manifold Grid) comes here (2026-12-21: "Order was set before and it did not come here")
+  { const pa = { ...a, pumpTotal: '2' }, set = { setOrder: { order: ['v3', 'v2', 'v1'], mOrder: ['p2', 'p1'] } };
+    const o = S.buildAllClean({ order: ['v1', 'v2', 'v3'], mOrder: ['p1', 'p2'] }, ctx(set), pa);
+    assert.deepEqual([o.order, o.mOrder], [['v3', 'v2', 'v1'], ['p2', 'p1', 'x1']], 'the grid order wins over the order kept from before; a No pump spot for the third vessel');
+    const moved = S.buildAllClean({ ...o, order: ['v2', 'v3', 'v1'] }, ctx(set), pa);
+    assert.deepEqual(moved.order, ['v2', 'v3', 'v1'], '◀ ▶ on this page win while the grid order stays the same');
+    assert.deepEqual(S.buildAllClean(moved, ctx({ setOrder: { order: ['v1', 'v3', 'v2'] } }), pa).order, ['v1', 'v3', 'v2'], 'a new grid order comes here again');
+    assert.deepEqual(S.buildAllClean(moved, ctx(), pa).order, ['v2', 'v3', 'v1'], 'no order set elsewhere: the page order is kept');
+    assert.deepEqual(S.orderByLabels(['v1', 'v2', 'v3'], t => ({ v1: 'HLT', v2: 'Mash Tun', v3: 'Boil Kettle' })[t], ['boil kettle', 'Mash Tun', 'HLT']), ['v3', 'v2', 'v1'], 'by Label, any case');
+    assert.deepEqual(S.orderByLabels(['v1', 'v2', 'v3'], t => t, ['v3']), ['v3', 'v1', 'v2'], 'a key not in the list keeps its place after');
+    // a spot under every vessel for a pump, and the No pump spots move too (2026-12-21: "allow a spot under any vessel for a pump, able to move the no pump as well")
+    assert.deepEqual(S.pumpSlots(['p1'], 3), ['p1', 'x1', 'x2']); assert.deepEqual(S.pumpSlots([], 3), [], 'no pumps: no spots');
+    assert.deepEqual(S.pumpSlots(['p1', 'p2', 'p3'], 2), ['p1', 'p2', 'p3'], 'more pumps than vessels: no empty spot');
+    assert.ok(S.isNoPump('x2') && !S.isNoPump('p2'));
+    assert.deepEqual(S.buildAllClean({ order: ['v1', 'v2', 'v3'], mOrder: ['x1', 'p1', 'x2'] }, ctx(), { ...a, pumpTotal: '1' }).mOrder, ['x1', 'p1', 'x2'], 'the pump kept under the second vessel');
+    assert.deepEqual(S.pumpSlotsFromCols([3, 13, 28], [['p2', 10], ['p1', 25]]), ['x1', 'p2', 'p1'], 'each grid pump under its nearest vessel');
+    assert.deepEqual(S.pumpSlotsFromCols([3, 13, 28], [['p1', 12], ['p2', 14]]), ['x1', 'p1', 'p2'], 'a taken spot passes to the next free one'); }
   // the new Schema's name, asked in a pop-up on 🔨 Save and Build all (2026-12-12)
   assert.equal(S.buildNameStart('Oak', ['Three Vessel']), 'Oak', 'a free name is kept');
   assert.equal(S.buildNameStart('Oak', ['oak', 'Oak #2']), 'Oak #3', 'a taken name gets the first free #n');
