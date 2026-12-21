@@ -1104,6 +1104,42 @@ function ifsTable() {
     return `<tr><td>${esc(d.name)}</td><td class="hhId">${esc(id)}</td><td>${esc(state.ifNames?.[d.name] ?? skynetIfaceName(d.name, id))}</td></tr>`; }).join('')}</table>`;
 }
 setIfsPic(ifsTable);
+// The picture at the bottom of the Floats page (OakBarn Brewery, 2026-12-20, his Floats page picture: "a Graphic at the bottom showing
+// Normally Open and Normally Closed action of a float"; then his own two drawings "Float N0-open" and "Float N0-Closed"): drawn the way he
+// drew it, a round float on the waves with a bar on its stem; the bar bridges the two contacts (red) or stands away from them (black).
+// Normally Open: the contacts are above the bar, so the floated float lifts the bar onto them. Normally Closed: the contacts are under
+// the bar, so the bar rests on them while the float is down and is lifted off when it floats. Same words as the Contact column's Hover Help
+const floatPot = (x, up, made, nc) => {
+  const lvl = up ? 136 : 170, cy = lvl, by = cy - 68, c = made ? '#e8242a' : '#111', y0 = 66;
+  const cTop = nc ? 112 : 56, tip = nc ? 'M58 112 v-4 h4 v4 M108 112 v-4 h4 v4' : 'M58 62 v6 h4 v-6 M108 62 v6 h4 v-6';
+  const wave = yy => `M0 ${yy} q10.6 -6 21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0`;
+  return `<g transform="translate(${x} 14)">
+    <text x="85" y="58" text-anchor="middle" class="fpSmall">${up ? 'Full: the float is floated' : 'Low: the float is down'}</text>
+    <g transform="translate(0 ${y0})">
+      <rect width="170" height="200" fill="#0aa3e6"/>
+      <rect x="0" y="${lvl}" width="170" height="${200 - lvl}" fill="#1b8fd2"/>
+      <circle cx="85" cy="${cy}" r="22" fill="#c0c0c0" stroke="#000" stroke-width="3.5"/>
+      <path d="${wave(lvl)}" fill="none" stroke="#f3e6c0" stroke-width="3"/>
+      <path d="${wave(lvl + 18)}" fill="none" stroke="#f3e6c0" stroke-width="2.5" opacity="0.85"/>
+            <line x1="85" y1="${cy - 23}" x2="85" y2="${by + 6}" stroke="#000" stroke-width="5"/>
+      <rect x="56" y="${by}" width="58" height="6" fill="${c}"/>
+      <rect x="18" y="${cTop}" width="44" height="6" fill="${c}"/><rect x="108" y="${cTop}" width="44" height="6" fill="${c}"/>
+      <path d="${tip}" fill="${c}"/>
+    </g>
+    <text x="85" y="290" text-anchor="middle" font-weight="600" style="fill:${made ? 'var(--bad)' : 'var(--muted)'}">${made ? 'Contact made' : 'Contact open'}</text>
+  </g>`;
+};
+const floatSide = (x, name, line, madeUp) => `<g transform="translate(${x} 0)">
+    <rect x="6" y="4" width="388" height="308" rx="10" fill="none" stroke="var(--line)"/>
+    <text x="200" y="26" text-anchor="middle" font-weight="700" font-size="16">${name}</text>
+    <text x="200" y="44" text-anchor="middle" class="fpSmall">${line}</text>
+    ${floatPot(20, false, !madeUp, !madeUp)}${floatPot(210, true, madeUp, !madeUp)}
+  </g>`;
+const FLOAT_PICTURE = `<div class="card floatPic"><h2>Normally Open and Normally Closed</h2>
+  <svg viewBox="0 0 820 318" role="img" aria-label="A Normally Open float contact is made when the float is floated; a Normally Closed float contact is made when the float is no longer floated">
+    ${floatSide(0, 'Normally Open', 'The contact is made when the float is floated.', true)}
+    ${floatSide(420, 'Normally Closed', 'The contact is made when the float is no longer floated.', false)}
+  </svg></div>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
@@ -1172,7 +1208,7 @@ function partsPage(box) {
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
-        </table></div>` : ''}</div>`;
+        </table></div>` : ''}</div>${page.kind === 'float' ? FLOAT_PICTURE : ''}`;
     return p;
   };
   let p = draw();
