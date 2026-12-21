@@ -1104,36 +1104,38 @@ function ifsTable() {
 }
 setIfsPic(ifsTable);
 // The picture at the bottom of the Floats page (OakBarn Brewery, 2026-12-20, his Floats page picture: "a Graphic at the bottom showing
-// Normally Open and Normally Closed action of a float"): each Contact drawn with its float down (not floated) and up (floated), the
-// switch under each pot shown open or made, the same words as the Contact column's Hover Help
-const floatPot = (x, up, made) => {
-  const lvl = up ? 92 : 168, fy = up ? 82 : 150, c = made ? 'var(--ok)' : 'var(--muted)';
+// Normally Open and Normally Closed action of a float"; then his own two drawings "Float N0-open" and "Float N0-Closed"): drawn the way he
+// drew it, a round float on the waves with a bar on its stem; the bar bridges the two contacts (red) or stands away from them (black).
+// Normally Open: the contacts are above the bar, so the floated float lifts the bar onto them. Normally Closed: the contacts are under
+// the bar, so the bar rests on them while the float is down and is lifted off when it floats. Same words as the Contact column's Hover Help
+const floatPot = (x, up, made, nc) => {
+  const lvl = up ? 136 : 170, cy = lvl, by = cy - 68, c = made ? '#e8242a' : '#111', y0 = 66;
+  const cTop = nc ? 112 : 56, tip = nc ? 'M58 112 v-4 h4 v4 M108 112 v-4 h4 v4' : 'M58 62 v6 h4 v-6 M108 62 v6 h4 v-6';
+  const wave = yy => `M0 ${yy} q10.6 -6 21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0`;
   return `<g transform="translate(${x} 14)">
     <text x="85" y="58" text-anchor="middle" class="fpSmall">${up ? 'Full: the float is floated' : 'Low: the float is down'}</text>
-    <rect x="31" y="${lvl}" width="108" height="${190 - lvl}" fill="var(--flow)" opacity="0.35"/>
-    <line x1="31" y1="${lvl}" x2="139" y2="${lvl}" stroke="var(--flow)" stroke-width="2"/>
-    <path d="M30 68 V190 H140 V68" fill="none" stroke="var(--text)" stroke-width="3"/>
-    <line x1="70" y1="68" x2="100" y2="68" stroke="var(--text)" stroke-width="3"/>
-    <line x1="85" y1="68" x2="85" y2="172" stroke="var(--text)" stroke-width="3"/>
-    <rect x="71" y="${fy}" width="28" height="20" rx="6" fill="#e8913a" stroke="#8a4a10" stroke-width="1.5"/>
-    <path d="M114 ${up ? 98 : 164} v${up ? -14 : 14}" stroke="var(--text)" stroke-width="2" marker-end="url(#fpArrow)"/>
-    <line x1="40" y1="232" x2="64" y2="232" stroke="${c}" stroke-width="3"/>
-    <line x1="106" y1="232" x2="130" y2="232" stroke="${c}" stroke-width="3"/>
-    <circle cx="66" cy="232" r="4" fill="var(--panel)" stroke="${c}" stroke-width="2.5"/>
-    <circle cx="104" cy="232" r="4" fill="var(--panel)" stroke="${c}" stroke-width="2.5"/>
-    ${made ? `<line x1="66" y1="232" x2="104" y2="232" stroke="${c}" stroke-width="3"/>` : `<line x1="66" y1="232" x2="100" y2="212" stroke="${c}" stroke-width="3"/>`}
-    <text x="85" y="262" text-anchor="middle" font-weight="600" style="fill:${c}">${made ? 'Contact made' : 'Contact open'}</text>
+    <g transform="translate(0 ${y0})">
+      <rect width="170" height="200" fill="#0aa3e6"/>
+      <rect x="0" y="${lvl}" width="170" height="${200 - lvl}" fill="#1b8fd2"/>
+      <circle cx="85" cy="${cy}" r="22" fill="#c0c0c0" stroke="#000" stroke-width="3.5"/>
+      <path d="${wave(lvl)}" fill="none" stroke="#f3e6c0" stroke-width="3"/>
+      <path d="${wave(lvl + 18)}" fill="none" stroke="#f3e6c0" stroke-width="2.5" opacity="0.85"/>
+            <line x1="85" y1="${cy - 23}" x2="85" y2="${by + 6}" stroke="#000" stroke-width="5"/>
+      <rect x="56" y="${by}" width="58" height="6" fill="${c}"/>
+      <rect x="18" y="${cTop}" width="44" height="6" fill="${c}"/><rect x="108" y="${cTop}" width="44" height="6" fill="${c}"/>
+      <path d="${tip}" fill="${c}"/>
+    </g>
+    <text x="85" y="290" text-anchor="middle" font-weight="600" style="fill:${made ? 'var(--bad)' : 'var(--muted)'}">${made ? 'Contact made' : 'Contact open'}</text>
   </g>`;
 };
 const floatSide = (x, name, line, madeUp) => `<g transform="translate(${x} 0)">
-    <rect x="6" y="4" width="388" height="304" rx="10" fill="none" stroke="var(--line)"/>
+    <rect x="6" y="4" width="388" height="308" rx="10" fill="none" stroke="var(--line)"/>
     <text x="200" y="26" text-anchor="middle" font-weight="700" font-size="16">${name}</text>
     <text x="200" y="44" text-anchor="middle" class="fpSmall">${line}</text>
-    ${floatPot(20, false, !madeUp)}${floatPot(210, true, madeUp)}
+    ${floatPot(20, false, !madeUp, !madeUp)}${floatPot(210, true, madeUp, !madeUp)}
   </g>`;
 const FLOAT_PICTURE = `<div class="card floatPic"><h2>Normally Open and Normally Closed</h2>
-  <svg viewBox="0 0 820 314" role="img" aria-label="A Normally Open float contact is made when the float is floated; a Normally Closed float contact is made when the float is no longer floated">
-    <defs><marker id="fpArrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--text)"/></marker></defs>
+  <svg viewBox="0 0 820 318" role="img" aria-label="A Normally Open float contact is made when the float is floated; a Normally Closed float contact is made when the float is no longer floated">
     ${floatSide(0, 'Normally Open', 'The contact is made when the float is floated.', true)}
     ${floatSide(420, 'Normally Closed', 'The contact is made when the float is no longer floated.', false)}
   </svg></div>`;
