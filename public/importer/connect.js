@@ -195,7 +195,7 @@ PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
-const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
+export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
 export function itemKind(e, ferm = '') {
   if (!e) return 'other';

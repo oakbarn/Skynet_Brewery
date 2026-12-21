@@ -3,7 +3,7 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, FERMW, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
@@ -630,7 +630,7 @@ function vesselsHtml() {
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
-      `<select class="vd" data-v="${esc(v.key)}" data-k="side" title="Hot Side: brewing vessels. Cold Side: a Fermenter, which has its own questions"><option value="hot"${v.side !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`,
+      sideSelect(v.side, `class="vd" data-v="${esc(v.key)}" data-k="side"`),
       `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Delete this vessel (the guess was wrong)" aria-label="Delete ${esc(v.name)}">✖</button>`,
       `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="volume" min="0" step="any" value="${esc(v.details?.volume ?? '')}" title="How much it holds, in ${state.units === 'Metric' ? 'Liters' : 'Gallons'}. Skynet works out the exact size in the Setup Interview" aria-label="${esc(v.name)} volume">`].map(c => `<td>${c}</td>`).join('')}
       ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermenter: its own questions come in the Setup Interview</td>`
@@ -819,7 +819,10 @@ const picksSent = () => {
   // Comes in as on the Glycol Chillers page (Rule 6.48): how each one is controlled; the names are made again
   const chillerAs = {};
   for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as;
-  return { labels, shows, styles, links, skips, burnerAs, chillerAs };
+  // Hot Side or Cold Side of every Device on a Port (Review page, 2026-12-21): the pick, else the first guess, so each has one
+  const sides = {};
+  for (const e of state.r?.portItems ?? []) if (e.bruId) sides[e.bruId] = sideOf(e);
+  return { labels, shows, styles, links, skips, burnerAs, chillerAs, sides };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1022,6 +1025,59 @@ function widgetsPage(box) {
 const ifOn = d => !state.keepIfs || state.keepIfs.has(d);      // an Interface left unticked on the first step: its items are left out
 const kindOfItem = e => state.kindOf?.[itemKey(e)] ?? e.kind;
 const pageItems = kind => { const keep = state.keepTabs ?? new Set(state.r.tabs.map(t => t.name)); return (state.r.portItems ?? []).filter(e => kindOfItem(e) === kind && keep.has(e.tab) && ifOn(e.device)); };
+// ---- Review (OakBarn Brewery, 2026-12-21): after Assign, every Device found on a Port (Interfaces and Tabs being imported), in
+// Interface and Port order, with the category (item page) it is on now. Belongs on moves it to another page; the row stays where it
+// is so the list does not jump, and a row moved away from the import's own guess says what it was. Do Not Import as on Assign.
+const reviewItems = () => {
+  const keep = state.keepTabs ?? new Set(state.r.tabs.map(t => t.name)), ifs = (state.r.interfaces ?? []).map(d => d.name);
+  return (state.r.portItems ?? []).filter(e => keep.has(e.tab) && ifOn(e.device))
+    .sort((a, b) => ((ifs.indexOf(a.device) + 1 || 999) - (ifs.indexOf(b.device) + 1 || 999)) || String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
+};
+// Hot Side (Brewery) or Cold Side (Fermentation) (OakBarn Brewery, 2026-12-21: "2 tickboxes. Hotside (Brewery) and Coldside
+// (Fermentation)", "each device gets one, and only one box can be checked"): the brewer's pick, else a first guess, a fermentor's
+// heater or cooler, a glycol chiller, a hydrometer or a Device named for a fermentor is Cold Side, all others Hot Side
+// one drop-down, the same words as the Vessels page's Side (OakBarn Brewery, 2026-12-21: "either make the Hot Side Cold Side a DDLB in
+// both or both Tick Marks"): only one can be picked, so a drop-down on both
+const SIDE_TIP = 'Hot Side: the brewery (the brewing vessels and the brew day). Cold Side: fermentation (the Fermenters).';
+const sideSelect = (v, attrs) => `<select ${attrs} title="${esc(SIDE_TIP)}"><option value="hot"${v !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`;
+const COLD_KINDS = ['fermheat', 'fermcool', 'gchiller', 'hydro'];
+const sideOf = e => { const p = state.itemPicks?.[itemKey(e)]?.side; return p === 'hot' || p === 'cold' ? p : (COLD_KINDS.includes(kindOfItem(e)) || e.fermSide || e.ferm || FERMW.test(`${e.bru} ${e.display ?? ''}`) ? 'cold' : 'hot'); };
+const pageTitleOf = kind => PART_PAGES.find(pg => pg.kind === kind)?.title ?? 'Other items';
+function reviewCounts(list) {
+  const n = {}; for (const e of list) if (!skipOf(e)) n[kindOfItem(e)] = (n[kindOfItem(e)] ?? 0) + 1;
+  const parts = PART_PAGES.filter(pg => n[pg.kind]).map(pg => `${esc(pg.title)} <b>${n[pg.kind]}</b>`);
+  const out = list.filter(skipOf).length;
+  return `${parts.join(' · ') || 'None'}${out ? ` · <span class="muted">Not imported <b>${out}</b></span>` : ''}`;
+}
+function reviewPage(box) {
+  const list = reviewItems();
+  const was = e => kindOfItem(e) !== e.kind ? `<span class="small muted reviewWas" title="The category the import gave it">was ${esc(pageTitleOf(e.kind))}</span>` : '';
+  box.innerHTML = `<div class="card"><p>Every Device found on your Interface Ports, by Interface and Port, with the category (page) it is on now.
+      Look them over. If one is in the wrong category, pick the right one in <b>Belongs on</b>: it moves to that page, and it is asked about there.
+      Tick <b>Do Not Import</b> to leave a Device out of the import altogether. Then press <b>Next</b>.</p>
+      <p class="reviewCounts">${reviewCounts(list)}</p>
+      ${list.length ? `<div class="vesWrap"><table class="itemTable reviewTable"><tr><th>#</th><th>Interface</th><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th><th title="${esc(SIDE_TIP)}">Side</th><th title="Ticked: this Device is left out of the import altogether">Do Not Import</th></tr>
+      ${list.map((e, n) => row([`${n + 1}`, esc(e.device), esc(e.port), esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this Device belongs on: pick another to move it there" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === kindOfItem(e) ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select> <span class="wasBox">${was(e)}</span>`,
+        sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`),
+        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this Device is not imported" aria-label="Do not import ${esc(e.bru)}">`], ['n', '', 'n', '', '', '', '', 'c'])).join('')}</table></div>`
+      : '<p>No Devices were found on your Interface Ports. Press <b>Next</b>.</p>'}</div>`;
+  const byKey = new Map(list.map(e => [itemKey(e), e]));
+  box.onchange = ev => {
+    const t = ev.target;
+    if (t.classList.contains('noImport')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).skip = t.checked; }
+    else if (t.classList.contains('sideSel')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).side = t.value === 'cold' ? 'cold' : 'hot'; }
+    else if (t.classList.contains('pBelongs')) {
+      const e = byKey.get(t.dataset.i); if (!e) return;
+      state.kindOf ??= {};
+      if (t.value === e.kind) delete state.kindOf[t.dataset.i]; else state.kindOf[t.dataset.i] = t.value;
+      const w = t.parentElement.querySelector('.wasBox'); if (w) w.innerHTML = was(e);
+    } else return;
+    box.querySelector('.reviewCounts').innerHTML = reviewCounts(list);
+    saveProgress(); drawJump5();      // a page may now have Devices, or none (its step shows or goes)
+  };
+  state.accept = forward;
+}
 function partState(page) {
   state.parts ??= {};
   const found = pageItems(page.kind);
@@ -1283,7 +1339,10 @@ function steps() {
   // need to go into a sandbox as we will use them later in Skynet or a separate program to transfer the BruControl Workspaces and Scripts
   // to Skynet"): the second row (Skip, Tabs, Inspectors, Switches, Timers, Alarms, Summary) is no longer walked. Their code stays for that
   // later use (Skynet_Private Sandbox/Importer/Later_Pages.md); what they would have set keeps the Importer's first guesses
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...parts, ...graphs, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
+  // Review (OakBarn Brewery, 2026-12-21: "after this dialog [Assign] we need to list all the Devices found with their assigned category
+  // for a user to look over and re assign as needed"): every Device on a Port, always shown, right after Assign
+  const review = (state.r?.portItems ?? []).length ? [['review']] : [];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...review, ...parts, ...graphs, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
 }
 const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
@@ -1302,7 +1361,7 @@ function goStep(n) {
 const forward = () => goStep(stepAt() + 1);
 // The small steps of Boards and Tabs, at the top of the page, to jump to (OakBarn Brewery, 2026-11-08): any step already reached
 const stepName = ([s, i]) => s === 'if' ? 'Interfaces' : s === 'id' ? 'IDs' : s === 'tabs' ? 'Tabs' : s === 'widgets' ? (i ? pageWord(widgetPages()[i - 1]) : 'Widgets')
-  : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'skip' ? 'Skip'
+  : s === 'items' ? 'Interface/Ports' : s === 'parts' ? PART_PAGES[i].title : s === 'vessels' ? 'Vessels' : s === 'assign' ? 'Assign' : s === 'review' ? 'Review' : s === 'skip' ? 'Skip'
   : s === 'graphs' ? pageWord('Graphs') : s === 'skynet' ? 'Skynet' : s === 'voices' ? 'Voice Commands' : 'Summary';
 function drawJump5() {
   const nav = $('#jump5'); if (!nav) return;
@@ -1332,13 +1391,14 @@ function esp32Note(list) {
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Graphs' ? 'Your Graphs (Charts)' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
+  : which === 'review' ? 'Review: every Device and its category'
   : which === 'skip' ? 'Skip' : which === 'skynet' ? 'Skynet' : which === 'voices' ? 'Voice Commands: what you say to Alexa, Google Home or Siri' : which === 'graphs' ? 'Your Graphs (Charts)' : which === 'sum' ? 'Summary'
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
   state.sub5 = which; state.voicesBad = false; state.blankCheck = null;
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
-  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'voices'].includes(which));      // the wide tables get the whole window
+  document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'review', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
   for (const id of ['#next5', '#next5a']) { $(id).classList.toggle('hidden', which === 'busy'); $(id).textContent = which === 'sum' ? 'Export ▶' : ACCEPTS.includes(which) && !NEXT_ONLY.includes(which) && !(which === 'widgets' && (!(state.wPage ?? 0) || widgetPages()[state.wPage - 1] === 'Inspectors')) ? 'Accept ▶' : 'Next ▶'; }      // the first Widgets page only informs, and the Inspectors page may be skipped: Next
   // Skip ▶ (OakBarn Brewery markup, 2026-12-15: "All the Dialogs on the second line get a Skip button except Summary where the skip
@@ -1466,6 +1526,7 @@ function sub5(which) {
     state.accept = forward;
     return;
   }
+  if (which === 'review') { reviewPage(box); return; }
   // the Skip page (OakBarn Brewery markup, 2026-12-15: "Create a SKIP Dialog ... it basically explains that all the next dialogs can be
   // skipped"); its words are to come
   // Voice Commands (OakBarn Brewery markup, 2026-12-18: "Check for Duplicate Labels and allow right here a different Voice Command or a
@@ -1642,8 +1703,8 @@ function voicesPage(box) {
 }
 // what the Export sends: each imported item's Voice Command by its key ('' = none)
 const voicesSent = () => Object.fromEntries(voiceItems().filter(e => typeof pickOf(e)?.voiceOn === 'boolean').map(e => [itemKey(e), pickOf(e).voiceOn ? cleanApiName(voiceOf(e)) : '']));
-const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels', 'assign', 'skip', 'graphs', 'skynet'];
-const NEXT_ONLY = ['assign', 'skip', 'graphs', 'skynet'];
+const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels', 'assign', 'review', 'skip', 'graphs', 'skynet'];
+const NEXT_ONLY = ['assign', 'review', 'skip', 'graphs', 'skynet'];
 // the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
 // built so just add a slot for the text"); until then a short stand-in
 // his words, word for word, spelling corrected (OakBarn Brewery, 2026-12-16)
@@ -1784,6 +1845,12 @@ async function clearPage() {
         if (state.kindOf) delete state.kindOf[k];
         if (state.itemPicks?.[k]) delete state.itemPicks[k].skip;
       }
+    }
+    // Review: every Device goes back to the category the import gave it, and its Do Not Import tick is taken off
+    if (s === 'review') for (const e of reviewItems()) {
+      const k = itemKey(e);
+      if (state.kindOf) delete state.kindOf[k];
+      if (state.itemPicks?.[k]) { delete state.itemPicks[k].skip; delete state.itemPicks[k].side; }
     }
     if (s === 'vessels' && state.connect?.parts) { state.connect.parts.vessels = structuredClone(state.firstVessels ?? []); state.connect.vv = (state.connect.vv ?? 0) + 1; }
     if (s === 'id' && state.ids) { state.ids = null; saveProgress(); return convert({ to: 'id' }); }
