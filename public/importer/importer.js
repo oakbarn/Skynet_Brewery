@@ -1107,9 +1107,10 @@ setIfsPic(ifsTable);
 // Normally Open and Normally Closed action of a float"; then his own two drawings "Float N0-open" and "Float N0-Closed"): drawn the way he
 // drew it, a round float on the waves with a bar on its stem; the bar bridges the two contacts (red) or stands away from them (black).
 // Normally Open: the contacts are above the bar, so the floated float lifts the bar onto them. Normally Closed: the contacts are under
-// the bar, so the bar rests on them while the float is down and is lifted off when it floats. Same words as the Contact column's Hover Help
+// the bar, so the bar rests on them while the float is down and is lifted off when it floats. The Normally Closed Full picture has the water
+// above the float (OakBarn Brewery, 2026-12-21: "In the normally closed the water could go above the float") Same words as the Contact column's Hover Help
 const floatPot = (x, up, made, nc) => {
-  const lvl = up ? 136 : 170, cy = lvl, by = cy - 68, c = made ? '#e8242a' : '#111', y0 = 66;
+  const cy = up ? 136 : 170, lvl = nc && up ? 100 : cy, by = cy - 68, c = made ? '#e8242a' : '#111', y0 = 66;
   const cTop = nc ? 112 : 56, tip = nc ? 'M58 112 v-4 h4 v4 M108 112 v-4 h4 v4' : 'M58 62 v6 h4 v-6 M108 62 v6 h4 v-6';
   const wave = yy => `M0 ${yy} q10.6 -6 21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0`;
   return `<g transform="translate(${x} 14)">
