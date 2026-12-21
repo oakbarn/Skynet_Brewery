@@ -19,7 +19,20 @@ export const APPLIANCES = {
     valves: [['spigot', 'Spigot (the silver BSP outlet valve)', 'outlet'], ['pumpOut', 'Pump out valve (on the out side of its pump)', 'outlet2']],
     screen: { onOff: true, run: true },
   },
+  // the BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "we can make the steps more specific"; "User Choice as the Rapt is subscription based";
+  // "The Rapt as I see it is of little added value"): set by hand too, on its own controller (Select to Target, Up or Down, Play/Pause
+  // heats, the Pump button) or, if the brewer picks it on its Controls, in the RAPT Portal's Manual Control. On the Brewzilla to start.
+  brewzilla4: {
+    name: 'BrewZilla Gen 4',
+    switches: [['pump', 'Pump button'], ['heat', 'Play/Pause (heating)']],
+    valves: [['spigot', 'Spigot (the silver BSP outlet valve)', 'outlet'], ['pumpOut', 'Pump out valve (on the out side of its pump)', 'outlet2']],
+    screen: { onOff: false, run: false },
+    rapt: true,
+  },
 };
+// where a brewer sets an appliance that has the RAPT Portal (its Controls' setBy): on the appliance itself (to start) or in the RAPT Portal
+export const SET_BY = [['unit', 'On the BrewZilla controller'], ['rapt', 'In the RAPT Portal (Manual Control)']];
+export const setByOf = el => APPLIANCES[el?.appliance]?.rapt && el?.setBy === 'rapt' ? 'rapt' : 'unit';
 export const isAppliance = k => Object.prototype.hasOwnProperty.call(APPLIANCES, k ?? '');
 // the things on it a Process can ask for by hand (the screen's On/Off button is .power on the Brewzilla)
 export const isHandProp = (app, prop) => {
@@ -51,9 +64,10 @@ export function setpointWords(value, units) {
   return isF(units) ? `${r1(v)} °F (that is ${r1(fToC(v))} °C)` : `${r1(v)} °C`;
 }
 // what the pop-up says when a Process asks for something by hand. label: the vessel's name on the Tab.
-export function handAsk(app, label, prop, value, units) {
+export function handAsk(app, label, prop, value, units, setBy = 'unit') {
   const a = APPLIANCES[app], who = label || a?.name || 'it';
   const p = String(prop).toLowerCase();
+  if (a?.rapt) return gen4Ask(who, p, value, units, setBy);
   if (p === 'setpoint') {
     const v = Number(value);
     const lines = [`Set the ${who} temperature set point to ${setpointWords(v, units)}.`];
@@ -62,4 +76,14 @@ export function handAsk(app, label, prop, value, units) {
   }
   if (p === 'run') return value ? `Press Run on the ${who} screen.` : `Stop the ${who}: press Run on its screen again.`;
   return `Turn the ${who} ${handWords(app, p)} ${value ? 'ON' : 'OFF'}.`;
+}
+// the BrewZilla Gen 4 words (its controller, from the RAPT BrewZilla guide: Select until Target, Up or Down, Play/Pause heats, the Pump
+// button; or the RAPT Portal: the BrewZilla's Manual Control, Target, ENABLE HEATING, ENABLE PUMP)
+function gen4Ask(who, p, value, units, setBy) {
+  const rapt = setBy === 'rapt', v = Number(value);
+  if (p === 'setpoint') return rapt ? `In the RAPT Portal, open the ${who} Manual Control and set Target to ${setpointWords(v, units)}.`
+    : `On the ${who} controller, press Select until Target is highlighted, then Up or Down to ${setpointWords(v, units)}.`;
+  if (p === 'pump') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE PUMP ${value ? 'ON' : 'OFF'}.` : `Press the Pump button on the ${who} controller to turn the pump ${value ? 'ON' : 'OFF'}.`;
+  if (p === 'heat') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE HEATING ${value ? 'ON' : 'OFF'}.` : `Press Play/Pause on the ${who} controller to turn the heating ${value ? 'ON' : 'OFF'}.`;
+  return `Turn the ${who} ${p} ${value ? 'ON' : 'OFF'}.`;
 }
