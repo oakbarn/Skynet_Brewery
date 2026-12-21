@@ -21,6 +21,9 @@ Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais Br
 un bouton **Launch Skynet** : il ouvre le Skynet Panel (pour faire le tour, ou pour monter une nouvelle brasserie avec le Setup
 Interview) et ferme l'Importer. Vous pouvez relancer l'Importer à tout moment depuis son raccourci.
 
+La première fois que l'Importer s'ouvre sur un ordinateur, la fenêtre rouge **Safety First!** s'affiche sur cette page. Cliquez sur
+**✔ Acknowledge**. Elle ne s'affiche plus sur cet ordinateur.
+
 ## Page 2 : BruControl et Skynet {#page-2-brucontrol-and-skynet}
 
 En haut, un encadré rouge **Safety First!** : c'est vous, et non Skynet, qui êtes toujours le premier responsable de la sécurité et du

@@ -7,6 +7,7 @@ import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
 import { raise as raiseOnTop } from './ontop.js';
+import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
@@ -20825,6 +20826,19 @@ async function sampleCards(box, after) {
       toast(`Loaded "${r.sample}"` + (bad ? `. ${bad} process(es) need a look on the Processes page` : ''), bad > 0);
     }) }, S.config.sample === sm.id ? 'Load again' : 'Load this one')));
 }
+// Safety First on the first screen of Skynet (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the first
+// screen of the Importer and the first Screen of Skynet"; "A little bit of Nanny but a little bit of insurance"): every person who signs
+// in sees it once, before anything else; only ✔ Acknowledge closes it, and the Brain keeps the date with that user (public/safetyfirst.js)
+function safetyFirst() {
+  if (S.safetyAck) return Promise.resolve();
+  return new Promise(done => {
+    const box = h('div', { class: 'bluePopBox safetyPop' }), ack = h('button', { type: 'button', onclick: () => {
+      box.remove(); S.safetyAck = new Date().toISOString(); api('POST', '/auth/safety').catch(() => { }); done(); } }, '✔ Acknowledge');
+    box.append(h('div', { class: 'boilAskNotice bad', role: 'alert' }, h('div', { class: 'boilAskText' },
+      h('div', {}, SAFETY_TEXT, ' ', h('span', { class: 'safetyBig' }, SAFETY_BIG)), h('div', { class: 'boilAskAck' }, ack))));
+    document.body.append(box); raiseOnTop(box); ack.focus();
+  });
+}
 async function firstRunSamples() {
   if (!can('admin')) return;
   // the Setup Interview (Rule 2.75) pops up each time Skynet is opened until it is complete (✔ Finish)
@@ -29209,7 +29223,7 @@ function fromImporterNote() {
   toast('Launched from Skynet Importer');
 }
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 

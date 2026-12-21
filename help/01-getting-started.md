@@ -12,6 +12,10 @@ The Pi keeps everything: the layout of your screens, your processes, pictures, s
 
 The very first time, the panel asks you to **create the admin account**. That only works from a phone or computer on your home network.
 
+The first time each person signs in, a red **Safety First!** pop-up shows: you, and not Skynet, are always the Main Safety and Control.
+Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of your brewery. Click
+**✔ Acknowledge**. It does not show again for that person.
+
 ## Finding your way
 
 The buttons along the top are the main screens:

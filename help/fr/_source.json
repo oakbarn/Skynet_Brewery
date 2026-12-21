@@ -1,6 +1,6 @@
 {
  "00-tailscale-windows": "528288d5b649fc14",
- "01-getting-started": "65025965f755c100",
+ "01-getting-started": "c1bf9481509d964c",
  "02-tabs": "3a2bd380ad43fa1a",
  "03-devices": "a9fa4471ca33c425",
  "04-variables": "7490ca85607afe2d",
@@ -137,7 +137,7 @@
  "140-label-cannot-be-blank": "3721558bcd97df3c",
  "141-tap-water-valve": "57e6a62ebdcbf773",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
- "143-brucontrol-importer": "8e169d328d420aa5",
+ "143-brucontrol-importer": "e0865fe40b83085b",
  "144-api-name-for-voice-commands": "d9290b62014e74f3",
  "145-make-a-gglobal-in-a-process": "abf436f722fda316",
  "146-valve-tees-and-supply-manifolds": "07e4485ab0ad3870",

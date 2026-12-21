@@ -9,6 +9,7 @@ import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
+import { SAFETY_TEXT, SAFETY_BIG } from '../safetyfirst.js';
 import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
@@ -204,6 +205,16 @@ async function init() {
     }
   } catch { /* nothing kept */ }
   show(1);
+  if (state.start && !state.start.safetyAck) await safetyFirst();
+}
+// Safety First on the first screen until acknowledged (OakBarn Brewery, 2026-12-21); only ✔ Acknowledge closes it (not Esc)
+function safetyFirst() {
+  return new Promise(ok => {
+    const d = $('#safetyDlg'); $('#safetyText').textContent = SAFETY_TEXT; $('#safetyBig').textContent = SAFETY_BIG;
+    d.oncancel = e => e.preventDefault();
+    $('#safetyAck').onclick = () => { api('POST', '/api/safety').catch(() => { }); d.close(); ok(); };
+    d.showModal(); $('#safetyAck').focus();
+  });
 }
 $('#leftOffYes').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
