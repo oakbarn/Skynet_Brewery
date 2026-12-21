@@ -83,7 +83,7 @@ console.log('importmodel ok');
   assert.equal(c.v2Box.igniter, 'hand'); assert.equal(c.v2Box.outlet, 'low');
   assert.equal(S.vesselBoxClean({ igniter: 'hand' })?.igniter ?? 'hand', 'hand');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /POT_IGNITER\.filter\(\(\[k\]\) => k !== 'none' && k !== 'hand'\)/, 'no Igniter Device of that Type');
+  assert.ok(!/\['hand', /.test(app.match(/const IGNITER_TYPES = \[[^\n]*/)[0]), 'no Igniter Device of that Type (Rule 6.49: only Electronic and Pilot pictures)');
   console.log('Hand Lit tests passed');
 }
 // How is Fermentor n cooled? for an imported fermentor (OakBarn Brewery, 2026-12-18, his 4.25 picture): a Heat and a Cool on one probe

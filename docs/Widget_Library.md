@@ -509,6 +509,8 @@ Every IP is the center of a ferrule's outer face, or the center of the opening o
 | Elbow_Front | 90° elbow seen from the front (Fritz's drawing) | center of the front opening, Bottom |
 | Tee | Normal Tee (Fritz's drawing 2026-11-04, 160 x 102) | Left, Right, Bottom (branch) |
 | Instrument_Tee (160 x 69) | Tee with a short branch (redrawn 2026-11-04 in the style of Fritz's new Tee) | Left, Right, Bottom (branch) |
+| Long_Tee_Thermowell (160 x 102) | Long Tee with an open Thermowell in the branch, no probe (2026-12-21, OakBarn Brewery has one) | Left, Right |
+| Instrument_Tee_Thermowell (160 x 69) | Instrument Tee with an open Thermowell in the branch, no probe (2026-12-21) | Left, Right |
 | Cross (100 x 100) | Cross, two tees in one (new 2026-11-04) | Left, Right, Bottom, Top |
 | Reducer_2_1_Concentric (TC 2) | Reducer to 1, both ends on one center line | Left (big), Right (small) |
 | Reducer_2_1_Eccentric (TC 2) | Reducer to 1, flat along the bottom | Left (big), Right (small, low) |

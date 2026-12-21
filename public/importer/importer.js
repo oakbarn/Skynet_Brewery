@@ -3,12 +3,13 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
+import { SAFETY_TEXT, SAFETY_BIG } from '../safetyfirst.js';
 import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
@@ -205,6 +206,16 @@ async function init() {
     }
   } catch { /* nothing kept */ }
   show(1);
+  if (state.start && !state.start.safetyAck) await safetyFirst();
+}
+// Safety First on the first screen until acknowledged (OakBarn Brewery, 2026-12-21); only ✔ Acknowledge closes it (not Esc)
+function safetyFirst() {
+  return new Promise(ok => {
+    const d = $('#safetyDlg'); $('#safetyText').textContent = SAFETY_TEXT; $('#safetyBig').textContent = SAFETY_BIG;
+    d.oncancel = e => e.preventDefault();
+    $('#safetyAck').onclick = () => { api('POST', '/api/safety').catch(() => { }); d.close(); ok(); };
+    d.showModal(); $('#safetyAck').focus();
+  });
 }
 $('#leftOffYes').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
@@ -823,7 +834,7 @@ const picksSent = () => {
   for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
   // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
   const burnerAs = {};
-  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (d?.as === 'element') burnerAs[k] = 'element';
+  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (BURNER_AS_KEYS.includes(d?.as)) burnerAs[k] = d.as;      // the Gas Burner's Method or Integrated (Rule 6.49)
   // Comes in as on the Glycol Chillers page (Rule 6.48): how each one is controlled; the names are made again
   const chillerAs = {};
   for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as;

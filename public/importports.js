@@ -469,7 +469,7 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   e.device = it.iface;
   if (it.probeIndex) { e.probeIndex = it.probeIndex; e.owCircuit = it.owCircuit || 1; delete e.channel; }
   else { e.channel = it.port; delete e.probeIndex; }
-  const label = (typeof own === 'string' && own.trim() ? own : (it.display || it.name || '')).slice(0, 40);
+  const label = (typeof own === 'string' && own.trim() ? own : (it.lbl || it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
   // the Importer's hidden mark: a Voice Command it numbered or could not sort out (Rule 6.18), for the user to fix once Use Voice Commands is Yes
@@ -506,7 +506,9 @@ export function kindGuesses(items, roles = {}, kinds = {}) {
 // A Label is never blank (Rule 18.15; OakBarn Brewery, 2026-12-17: "many of the labels did not import"): no Display Name (or one the same as
 // the name), or a blank Label kept from an earlier Save, starts on the imported Name
 const ownLabel = (it, labels) => typeof labels?.[it.key] === 'string' && tidyLabel(labels[it.key]) ? labels[it.key] : null;
-export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel(it.display || it.name || '').slice(0, 40);
+// The Label set in the Importer (its Skynet Label, kept as .lbl) comes first (OakBarn Brewery, 2026-12-21: "Skynet Labels did not come over
+// as I set in Importer but as they were before I changed any"); a file with none starts on the Display Name, else the Name
+export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel(it.lbl || it.display || it.name || '').slice(0, 40);
 // its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
 export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);

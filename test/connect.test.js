@@ -198,9 +198,12 @@ await import('./graph.test.js');
   assert.deepEqual(guessPartDetails(pump, 'pump'), {});
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'pump').fields, []);
   assert.ok(!PART_PAGES.find(p => p.kind === 'pump').methods && !PART_PAGES.find(p => p.kind === 'burner').methods);
-  // 2026-12-19 (OakBarn Brewery: "And a method to change it to a gas valve"): only Comes in as, right of the Port; a Gas Valve to start
+  // 2026-12-19 (OakBarn Brewery: "And a method to change it to a gas valve"): only Comes in as, right of the Port
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'burner').fields.map(f => f.k), ['as'], 'Gas Burners: only Comes in as right of the Port');
-  assert.equal(guessPartDetails({ type: 'hysteresis', bru: { name: 'HLT GAS Cntl' } }, 'burner').as, 'valve');
+  // 2026-12-21 (Rule 6.49): every Comes in as is the one Gas Burner, by its Method; it starts on the way BruControl ran it
+  assert.equal(guessPartDetails({ type: 'hysteresis', bru: { name: 'HLT GAS Cntl' } }, 'burner').as, 'hysteresis');
+  assert.equal(guessPartDetails({ type: 'pid', bru: { name: 'BK Gas PID' } }, 'burner').as, 'hysteresis', 'no PID for gas: Hysteresis');
+  assert.equal(guessPartDetails({ type: 'digitalOut', bru: { name: 'BK Gas' } }, 'burner').as, 'onoff');
   assert.equal(itemKind({ type: 'digitalOut', subtype: 'valve', gasBurner: true, label: 'HLT Fire', bru: { name: 'X' } }), 'burner', 'a Gas Valve stays a Gas Burner whatever its Label');
   assert.equal(PART_PAGES.find(p => p.kind === 'heater').title, 'Electric Temperature Control');
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'heater').fields.map(f => f.k), ['source'], 'no Watts or Volts');

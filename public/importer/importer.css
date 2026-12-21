@@ -284,6 +284,9 @@ table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 #wordsDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 #wordsDlg h2 { margin-top: 0; }
 #wordsDlg td.newWord { color: var(--muted, #9aa4b2); font-style: italic; }
+/* the Safety First pop-up (OakBarn Brewery, 2026-12-21): the red box of page 2, with ✔ Acknowledge under it */
+#safetyDlg { max-width: 720px; }
+#safetyDlg .safetyBox { margin: 4px 0 14px; }
 /* the Normally Open / Normally Closed picture at the bottom of the Floats page */
 .floatPic svg { display: block; width: 100%; max-width: 820px; height: auto; }
 .floatPic svg text { fill: var(--text); font-family: var(--font); font-size: 13px; }
