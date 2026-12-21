@@ -5132,7 +5132,7 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    dark). Nothing is asked when nothing is brewing.
 2. **Off before it stops:** however Skynet is closed (☰ Menu, the window's X, Ctrl+C, Windows shutting down or restarting), every
    output is turned Off first. A power cut or a crash is covered by each board's Lost link (Rule 6.3).
-3. **Nothing comes back On by itself:** after a restart everything starts Off and no Process carries on where it was (a Process set
+3. **Nothing comes back On by itself** (one exception, 2026-12-21: a running Fermentation Schedule, Rule 16.20)**:** after a restart everything starts Off and no Process carries on where it was (a Process set
    to start when the panel starts still starts from its top). Woken from sleep during a brew, everything is set Off and every
    Process is stopped, so a board that talks again is never told to turn something back On.
    **The Resume button** (OakBarn Brewery, 2026-11-12: "Resume Button"): for **15 minutes after the stop**, the notice has
@@ -7950,6 +7950,56 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
   Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
   shipped before is replaced by the sample's once; one the brewer changed is left alone.
 
+16.20 **The Fermentation Schedule per fermentor and the Fermentor Status** (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule
+per fermentor that begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status
+attribute for a fermenter. OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize,
+Ready", typos fixed). Every fermentor (a vessel whose Type is Fermenter) runs on its own, at the same time as the other fermentors and
+the next Hot Side brew (2026-12-20).
+- **The Status:** `Fermentor_1.status` is read and set in a Process, and kept with the fermentor in the Schema, so a restart keeps
+  it. A fermentor with none yet is Ready. Who sets each one: Ready, Clean and Sanitize by the brewer; OG Sample (the wort is in),
+  Oxygenating (Aerate) and Yeast (Pitch) by Transfer to Fermentor; Fermenting, Lagering and Conditioning by the schedule's rows
+  (Rule 17.29); FG Sample (take the FG), Dirty (bottled or kegged, the fermentor is empty: its temperature control goes Off) and Clean
+  (the schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
+- **Which fermentor:** the Process command `pick_fermentor` asks which fermentor the wort goes into: the Ready ones are the
+  buttons; with none Ready, every fermentor with its Status (one warning, the brewer picks, Rule 10.14). The one picked gets its OWN
+  COPY of the Recipe's Fermentation Schedule (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load
+  another Recipe without touching it. `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema:
+  nothing is asked and the Brew Day goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a
+  BrewDay_Flow on a Brain still as shipped gets them once (lib/flowcatchup.js).
+- **Restarts: the Fermentation Rule** (OakBarn Brewery, 2026-12-21, his answer to Rule 6.31.3: "Data is kept on a recurring basis as to
+  the timing and updated and the Backup is maybe every 5 minutes and there are two copies that rotate so if a shut down happens you
+  will have a backup if the shutdown occurs in the middle of a Backup. But only two copies of a Backup and not a big data file. If a
+  Shutdown occurred, the Fermentation starts at the point + any elapsed time as the backup has a datetime stamp and the restart can
+  know the current datetime so the fermentation can update and do things if required"): two small backups that take turns about
+  every 5 minutes, each with its date-time stamp; after a restart each schedule goes on at its point plus the elapsed time and its
+  fermentor control comes back On. This is the one exception to Rule 6.31.3 (the Hot Side still starts Off). **The clock**
+  (2026-12-21: "If the Brain has no internet connection can it not get it from the Computer that accesses the Program and get a
+  confirmation from the user?"): a Pi has no battery clock, so when the Brain's clock is earlier than the backup or more than 2
+  minutes from a screen's clock, the first screen shows one pop-up to use that computer's time (Skynet keeps the difference; the
+  computer's own clock is never changed); until then each schedule holds its stage. **Help and one pop-up** (2026-12-21: "I think
+  that a user would get that router back fairly quickly but put a detailed explanation in Help. and maybe a Blue Popup when building
+  a Fermentation Tab with Acknowledgement once."): Help 100 explains it in detail, and building a Fermentation Tab shows one blue
+  pop-up with Acknowledge, once per Schema (brewDefaults.fermNoticeSeen). Built (lib/fermbackup.js): data/ferment_backup_1.json and
+  _2.json, each with its stamp (Skynet's clock) and a check number (a cut-off file is not used; the next write goes to the older or bad
+  one, chosen by the stamp inside, not the file time); a batch the Schema lost comes back from the newest good one; a clock earlier
+  than the last backup (more than 1 minute) or more than a year later holds every schedule and an Alarm asks to check it (Done goes
+  on); no backup is written while the clock is in doubt. A screen more than 2 minutes from Skynet's clock, with beer in a fermentor,
+  gets the Use this computer's time? pop-up once each time Skynet is opened (data/ferment_clock.json keeps the offset).
+- **Running it** (built 2026-12-21): Skynet makes each fermentor its own Process `Ferment_<fermentor>` (lib/fermrun.js, once, when the
+  Brain starts, a Schema or sample is loaded, or a layout is saved; one the brewer changed is never written over): `ferment_schedule
+  "Fermentor_1"`, then FG Sample, bottle or keg, Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
+  starts it with `start_fermentor` once the airlock is on (3 Vessel sample after Airlock, Brewzilla sample after Yeast; the Ferment
+  template does the same when `skn_Fermentor` is set, else its old steps); the fermentor picked goes on to each step the Brew Day
+  starts. Each row: its Status, then its temperature on the fermentor's Fermentor Control and On (the one built into it, or the one
+  the Setup Interview built for it, `fermentor:`), else an Alarm asks to set it by hand, once per row. Rows run by Skynet's clock: a
+  row starts when the one before ends; no Days = holds until Override; Override ends the row it is on (`ends`). After its last row the
+  last temperature is held until Dirty. On the Fermentation Tab, once each (marks fermDisplay, fermAlarm): a schedule display Text
+  Widget beside each fermentor (`wgt_TXT_<Label>~Schedule_<Tab ID>`), an Override for its own Process only, and a User Alarm
+  **Fermentors** that shows the Process alarms (a plain ask with no such Alarm is skipped, Rule 16.5, and a fermentor must not skip its
+  FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
+  Status, shared motorized gear between fermentors.
+- **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -8479,6 +8529,16 @@ Template (can be many and a way to choose a Template or just do it here (and a p
    the pot. The Brewzilla sample's fill words say the strike water is in already.
 Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
+17.29 **The Ferment tab: the Fermentation Schedule** (OakBarn Brewery, 2026-12-21, Rule 16.20): a Recipe daughter tab on every
+Level, after Yeast. One row per stage, top to bottom, no more than 20: Name, the Status it gives the fermentor (Fermenting, Lagering or
+Conditioning; a row named Lager or Cold Crash starts on Lagering, Condition on Conditioning), Temperature (orange, kept in °C, Rule
+2.59) and Days (empty = it lasts until the brewer ends it), with ▲ ▼ to move a row and 🗑 Delete. Filled from: the Recipe Interview's
+Primary, Secondary (when Yes) and Cold crash answers; a BeerXML file's PRIMARY_, SECONDARY_ and TERTIARY_ AGE and TEMP (only as many
+as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_A_PRIM_, F_A_SEC_, F_A_TERT_ DAYS and TEMP, each with
+days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
+Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
+BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
@@ -9948,6 +10008,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
+  rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
+  Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.
+- 2026-12-21: Added Rule 16.20 (Fermentation Schedule per fermentor, Fermentor Status, pick_fermentor / fermentor_status, the Fermentation restart Rule and the clock from a screen) and Rule 17.29 (the Recipe Ferment tab); Rule 6.31.3 got its one exception (OakBarn Brewery, 2026-12-21).
 - 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
 - 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.

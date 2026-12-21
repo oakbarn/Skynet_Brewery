@@ -48,6 +48,8 @@ import { addNewBrewDay } from './lib/newbrewday.js';
 import { voiceCurtain, voiceOnSave } from './lib/voicecurtain.js';
 import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
 import { catchUpFlow } from './lib/flowcatchup.js';
+import { addFermentProcesses } from './lib/fermrun.js';      // one Process and one schedule display per fermentor (Rule 16.20)
+import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, runningFermentors, clockSuspect, readOffset, writeOffset, clockApart } from './lib/fermbackup.js';
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
@@ -282,6 +284,9 @@ const catchUpNewBrewDay = () => {
   try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
   // the Hop Drop Alarm (Rule 7.12, lib/processwidgets.js): a Hop Alarm made before it becomes one, once per Schema
   try { const hd = catchUpHopDrop(store); if (hd.length) { console.log(`Hop Drop Alarms: ${hd.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Hop Drop Alarms not set: ${e.message}`); }
+  // the Fermentation Schedule (Rule 16.20, lib/fermrun.js): each fermentor's own Process and its schedule display, once
+  try { const fr = addFermentProcesses(store, engine, store.config.brewDefaults?.units === 'Metric', engine.skyNow()); if (fr.processes.length || fr.displays.length) { console.log(`Fermentation Schedule: ${[...fr.processes, ...fr.displays].join(', ')}`); try { broadcast('config', {}); } catch { } } }
+  catch (e) { console.error(`Fermentation Schedule Processes not added: ${e.message}`); }
   // Use Voice Commands = No (Rule 6.18, lib/voicecurtain.js): every Voice Command kept Unique behind the curtain
   try { const v = voiceCurtain(store); if (v.length) { console.log(`Voice Commands set behind the curtain: ${v.length}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
 };
@@ -411,6 +416,19 @@ engine.on('timerStart', ({ name, process }) => {
 });
 if (schemas.ensure()) console.log(`Your setup is now the Schema "${store.config.schema.name}" (config/schemas)`);
 catchUpNewBrewDay();      // New Brew Day for the Schema loaded now (Rule 16.16)
+// The Fermentation Rule (Rule 16.20, lib/fermbackup.js): Skynet's clock offset, a batch the Schema lost back from the newest good backup,
+// and the clock checked against that backup's date and time (a clock earlier than it is wrong: every schedule holds until it is checked)
+const fermBackup = IMPORT_BUILD || STANDBY ? null : readFermBackup(DATA);
+if (!IMPORT_BUILD && !STANDBY) {
+  engine.fermClock.offset = readOffset(DATA);
+  try { const back = restoreBatches(store.config, fermBackup); if (back.length) { store.writeConfig(); console.log(`Fermentation Schedule back from its backup: ${back.join(', ')}`); } } catch (e) { console.error(`Fermentation backup not read: ${e.message}`); }
+  if (runningFermentors(store.config).length) engine.fermClock.suspect = clockSuspect(engine.skyNow(), fermBackup?.stamp);
+  if (engine.fermClock.suspect) console.log(`Fermentation Schedule: the clock reads ${engine.fermClock.suspect}; every schedule holds until it is checked`);
+  // every 5 minutes, one small backup, taking turns between two files
+  const fermEvery = setInterval(() => { try { if (!engine.fermClock.suspect && (store.config.graphics ?? []).some(g => g.fermBatch || g.fermStatus)) writeBackup(DATA, store.config, engine.skyNow()); } catch (e) { console.error(`Fermentation backup not written: ${e.message}`); } }, BACKUP_MS);
+  fermEvery.unref?.();
+}
+engine.on('fermClock', () => { try { broadcast('fermClock', { suspect: engine.fermClock.suspect }); } catch { } });
 // no daily backup: a Schema is backed up every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
 
 // ---------------- live updates to browsers (Server-Sent Events) ----------------
@@ -632,7 +650,8 @@ function setBuildDraft(v) {
 }
 function needRole(p, m) {
   if (p === '/ui/set' || p === '/ui/brain/notice' || p === '/ui/flameout/close' || p === '/ui/brain/resume' || p === '/ui/sound/finished' || p === '/ui/hose' || p === '/ui/chiller' || p === '/ui/hold' || p === '/ui/valve/confirm' || p === '/ui/reading' || p === '/ui/override' || p === '/ui/brewprocess/start' || p === '/ui/stopall' || p === '/ui/emergencyoff' || p === '/ui/import/beerxml' || p.startsWith('/ui/recipe') || p === '/ui/log/sets' || /^\/ui\/log\/now\//.test(p) || /^\/ui\/scripts\/[^/]+\/(start|stop|restart|restartstep|resume)$/.test(p) || p === '/ui/errorstop/close' || p === '/ui/errorstop/hold' || p.startsWith('/ui/errorlog')) return 'operator';
-  if (p === '/ui/boiltemp/test') return 'operator';      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
+  if (p === '/ui/boiltemp/test') return 'operator';
+  if (p === '/ui/clock' || p === '/ui/clock/use') return 'operator';      // Use this computer's time (Rule 16.20): a brewer      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
   if (/^\/ui\/equipment\/[a-z0-9-]+\/lock$/.test(p)) return 'operator';      // brewers lock and unlock the Equipment Profile
@@ -1085,6 +1104,8 @@ async function route(req, res) {
     if (clones.size) for (const g of body.graphics ?? store.config.graphics) renameGraphicRefs(g, clones);
     store.saveLayout({ ...body, renames });
     if ('buildDraft' in body) setBuildDraft(body.buildDraft);      // an unfinished Build is kept, never run (Rule 4.1)
+    // a fermentor just built onto a Tab (Finish Build, the Setup Interview): its own Process, display, Override and the Tab's Alarm, once (Rule 16.20)
+    if (body.graphics || body.elements) try { const fr = addFermentProcesses(store, engine, store.config.brewDefaults?.units === 'Metric', engine.skyNow()); if (fr.processes.length || fr.displays.length) setTimeout(() => { try { broadcast('config', {}); } catch { } }, 50); } catch (e) { console.error(`Fermentation Schedule Processes not added: ${e.message}`); }
     if (body.devices) { store.config.devices = body.devices.map(d => ({ ...d })); store.writeConfig(); hw.restart(); }
     const out = { ok: true };
     if (renames.size) {
@@ -1468,6 +1489,19 @@ async function route(req, res) {
   }
   // the Recipe tab opened from a Process's Recipe ask holds that Process until ✔ Done on Recipe Steps (Rule 17.27, 2026-12-18)
   if (p === '/ui/recipe/hold' && m === 'POST') { const b = await jsonBody(req); return ok(res, { held: engine.recipeHold(b.process, true) }); }
+  // the clock (Rule 16.20): a screen gives its time; more than 2 minutes from Skynet's, its pop-up asks Use this computer's time?
+  if (p === '/ui/clock' && m === 'POST') {
+    const b = await jsonBody(req).catch(() => ({})), sky = engine.skyNow(), fer = (store.config.graphics ?? []).some(g => g.fermBatch);
+    return ok(res, { brain: sky, apart: fer && clockApart(b?.now, sky), suspect: engine.fermClock.suspect || '' });
+  }
+  if (p === '/ui/clock/use' && m === 'POST') {
+    const b = await jsonBody(req).catch(() => ({})), at = +b?.now;
+    if (!Number.isFinite(at)) return fail(res, 400, 'No time was given');
+    engine.fermClock.offset = Math.round(at - (engine.skyNow() - engine.fermClock.offset)); writeOffset(DATA, engine.fermClock.offset);
+    engine.fermClockOk();
+    engine.print('system', `Skynet's clock now follows a screen's time: ${new Date(engine.skyNow()).toLocaleString()} (the computer's own clock is not changed)`);
+    return ok(res, { brain: engine.skyNow() });
+  }
   if (p === '/ui/recipe/done' && m === 'POST') { const b = await jsonBody(req); return ok(res, { done: engine.recipeHold(b.process, false) }); }
   // NEW (Rule 17.11): the Level picked comes with it (the NEW box or the No Recipe Found pop-up, Rule 16.14)
   if (p === '/ui/recipe/new' && m === 'POST') {
@@ -2038,6 +2072,11 @@ server.listen(PORT, () => {
   if (STANDBY) console.log('Standby: no board, no Process, no MQTT.');
   if (auth.needsSetup()) console.log('No users yet: open the panel from a computer or phone on your home network to create the admin account.');
   if (!STANDBY) for (const n of store.config.autostart ?? []) { try { engine.start(n, 'autostart'); } catch (e) { console.error(e.message); } }
+  // the one exception to Rule 6.31.3 (OakBarn Brewery, 2026-12-21): a running Fermentation Schedule starts again by itself, where it is now
+  if (!STANDBY && !IMPORT_BUILD) for (const { g, process: n } of runningFermentors(store.config)) {
+    if (engine.running.has(n) || !engine.exists(n)) continue;
+    try { engine.start(n, 'restart'); engine.print(n, `Restarted after the Brain started: ${g.label || g.name}'s Fermentation Schedule goes on where it is now`); } catch (e) { console.error(e.message); }
+  }
   // Windows: the panel opens in its own clean window, whatever .bat started it (Rule 2.36, lib/appwindow.js)
   // started again by Standby or Start (SKYNET_RESTARTED): the window is already open, and its page reconnects by itself
   if (CLOSABLE && !IMPORT_BUILD && !RESTARTED) { const how = openAppWindow(`http://localhost:${PORT}`, { port: PORT }); if (how !== 'none') console.log(how === 'app' ? 'Opened the panel in its own window.' : 'Opened the panel in your default browser.'); }

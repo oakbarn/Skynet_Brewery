@@ -66,6 +66,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
+import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
 import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -715,7 +716,8 @@ function connect() {
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
-  es.addEventListener('config', () => { if (!editing) load(); });
+  es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
+  es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
   es.addEventListener('devices', e => { S.devices = JSON.parse(e.data); renderDevices(); });
   es.addEventListener('sim', e => { S.sim = JSON.parse(e.data); renderSimBar(); });
   es.addEventListener('closing', e => { es.close(); const d = JSON.parse(e.data); d.moving ? showMoving(d.service) : showClosed(d.by, d.poweroff); });
@@ -9063,7 +9065,7 @@ async function buildBrewery(a, how) {
         const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || `Fermentor_${n}`;
         let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
         const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
-        stackNew(g); draft.graphics.push(g); made.push(label);
+        stackNew(g); draft.graphics.push(g); made.push(label); fermGeo[t].name = name;
       }
       y += Math.max(200, FERM_H + 40);
     } }
@@ -9109,7 +9111,8 @@ async function buildBrewery(a, how) {
     const cool = devs[`${t}_${ck}`], probe = own ? devs[`${t}_chamberProbe`] : devs[`${t}_probe`]; if (!cool || cool.external || !probe || !fermSkyOn(a, n)) continue;
     const heat = fermDeadBand(a, n) ? devs[`${t}_${hk}`] : null;
     const u = under[t] ??= fermRow(t), label = `${targetWords(t)} ${word}`;
-    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
+    // fermentor: the fermentor it runs, so its Fermentation Schedule sets this control (Rule 16.20)
+    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...(fermGeo[t]?.name ? { fermentor: fermGeo[t].name } : {}), ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
     let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
@@ -20976,6 +20979,44 @@ function safetyFirst({ every = false } = {}) {
     document.body.append(box); raiseOnTop(box); ack.focus();
   });
 }
+// The Fermentation Schedule and the clock (Rule 16.20; OakBarn Brewery, 2026-12-21: "If the Brain has no internet connection can it not
+// get it from the Computer that accesses the Program and get a confirmation from the user?"): with beer in a fermentor, this screen's time
+// is checked against Skynet's; more than 2 minutes apart, one pop-up asks Use this computer's time? (Skynet keeps the difference, it never
+// sets the computer's own clock). Asked once each time Skynet is opened, and again when the Brain says its clock looks wrong.
+async function fermClockCheck(again = false) {
+  if (!can('operator') || (fermClockCheck.asked && !again) || fermClockCheck.open) return;
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && g.fermBatch)) return;
+  let st; try { st = await api('POST', '/ui/clock', { now: Date.now() }); } catch { return; }
+  if (!st?.apart && !st?.suspect) return;
+  fermClockCheck.asked = true; fermClockCheck.open = true;
+  const when = ms => new Date(ms).toLocaleString();
+  try {
+    const use = await setupPop('blue', 'Use this computer\'s time?', [['Use this computer\'s time', true, 'primary'], ['Keep the Brain\'s time', false]],
+      { paras: [`The Brain's clock says ${when(st.brain)}. This computer says ${when(Date.now())}.`, ...(st.suspect ? [`The Brain's clock looks wrong: it reads ${st.suspect}. Every Fermentation Schedule holds where it is until the clock is right.`] : []),
+        'The Fermentation Schedules run by this time. Pick the one that is right. Skynet never changes the computer\'s own clock.'] });
+    if (use) { await api('POST', '/ui/clock/use', { now: Date.now() }); toast('The Fermentation Schedules now follow this computer\'s time'); }
+  } catch (e) { toast(e.message, true); }
+  finally { fermClockCheck.open = false; }
+}
+// once, when a Fermentation Tab is first built (OakBarn Brewery, 2026-12-21: "put a detailed explanation in Help. and maybe a Blue Popup
+// when building a Fermentation Tab with Acknowledgement once"): what a power cut, the backups and the clock mean for a fermentation
+async function fermTabNotice() {
+  if (!can('admin') || S.config?.brewDefaults?.fermNoticeSeen || fermTabNotice.open) return;
+  const builtTabs = new Set((S.config?.workspaces ?? []).filter(w => !w.build).map(w => w.name));
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && builtTabs.has(g.workspace))) return;
+  fermTabNotice.open = true;
+  try {
+    await setupPop('blue', 'Your fermentors each run their own Fermentation Schedule.', [['✔ Acknowledge', true, 'primary']], { paras: [
+      'Every 5 minutes the Brain keeps a small backup of each schedule, in two files that take turns. After a power cut the schedules start again by themselves, at the row they are in now, the time the power was off counted.',
+      'This needs the right time. A Raspberry Pi has no battery clock: with no internet when it starts (the router is down too), its clock can be wrong. Then every schedule holds where it is, and an Alarm asks you to check the date and time. Opening Skynet on a computer or phone with the right time offers Use this computer\'s time.',
+      'Keep the Fermentors Alarm on the Fermentation Tab: it asks for the FG, the bottling and the clean. Help, Brew Process, Power cuts, backups and the clock has the details.'] });
+    const bd = { ...(S.config.brewDefaults || {}), fermNoticeSeen: new Date().toISOString() };
+    await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd;
+  } catch (e) { toast(e.message, true); }
+  finally { fermTabNotice.open = false; }
+}
+// one after the other, never two pop-ups on top of each other
+const fermPops = () => fermTabNotice().then(() => fermClockCheck()).catch(() => { });
 async function firstRunSamples() {
   if (!can('admin')) return;
   // a new file from the Importer (Import\\import.json newer than the one the interview last started from) opens a fresh Setup Interview
@@ -28031,6 +28072,7 @@ const RC_DAUGHTERS = [
   ['grain', 'Grain', 'Add, Edit or Delete Grains. The Total weight of all Grains is used to calculate the Grain Weight for this Brew.'],
   ['fermentables', 'Fermentable', 'Add, Edit or Delete the other Fermentables: Adjuncts, Extracts, Sugars, Fruit and Juice.'],
   ['yeast', 'Yeast', 'Add, Edit or Delete Yeasts and Yeast Starters'],
+  ['ferment', 'Ferment', 'The Fermentation Schedule: each stage, its temperature and how many days'],
   ['adjuncts', 'Adjuncts', 'Add, Edit or Delete Adjuncts such as Whirlfloc, Yeast Nutrient or Gypsum.'],
   ['waters', 'Waters', 'Water Profile'],
   ['mash', 'MASH', 'Mash and Sparge Profile'],
@@ -28922,6 +28964,32 @@ function rcSteps(pane, rc, changed) {
     pane.append(line);
   });
 }
+// ---- The Ferment tab: the Fermentation Schedule (Rule 17.29; OakBarn Brewery, 2026-12-21: "A Fermentation Schedule per fermentor that
+// begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"). One row per stage, no more than 20: Name,
+// the Status it gives the fermentor (Fermenting, Lagering or Conditioning), Temperature (kept in °C) and Days (empty = it holds until the
+// brewer ends it). A Recipe with no rows starts with the Interview's Primary, Secondary and Cold crash answers, or one Primary row.
+function rcFerment(pane, rc, u, changed) {
+  if (!Array.isArray(rc.ferment) || !rc.ferment.length) rc.ferment = recipeFermRows(rc);
+  const all = rc.ferment, op = can('operator'), c = { onChange: changed, ro: !op }, TT = TU(u.tempUnit);
+  const tmp = { d: 1, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), ...c };
+  const add = guard(() => { if (all.length >= FERM_ROWS_MAX) return toast(`No more than ${FERM_ROWS_MAX} rows`); const last = all[all.length - 1]; all.push({ name: '', status: 'fermenting', tempC: last?.tempC ?? null, days: null }); changed(); renderMenuPane(); });
+  const del = (x, n) => guard(() => { if (!confirm(`Delete row ${n}${x.name ? ` (${x.name})` : ''}?`)) return; all.splice(all.indexOf(x), 1); changed(); renderMenuPane(); });
+  const move = (i, d) => guard(() => { const j = i + d; if (j < 0 || j >= all.length) return; [all[i], all[j]] = [all[j], all[i]]; changed(); renderMenuPane(); });
+  const total = fermRowsDays(all);
+  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Ferment'), op ? h('button', { class: 'hopAdd', onclick: add, title: 'Add a row at the bottom' }, 'Row ', h('b', {}, '+')) : ''),
+    h('p', { class: 'muted' }, `The Fermentation Schedule, top to bottom. It starts when the wort goes into a fermentor and each fermentor keeps its own copy. ${total ? `${rcRound(total, 1)} days in all.` : ''}`));
+  if (!all.length) pane.append(h('p', { class: 'muted' }, 'No rows. Press Row + to add one, for example: Primary, Fermenting, 66 °F, 14 days.'));
+  all.forEach((x, i) => {
+    const n = i + 1, line = h('div', { class: 'rcRow hopLine' });
+    line.append(rcBox('g', `Row ${n}`, rcInput(x, 'name', { kind: 'text', ...c }), { wide: true, tip: 'The name of this stage, for example Primary, Diacetyl Rest or Cold Crash' }),
+      rcBox('g', 'Status', rcInput(x, 'status', { kind: 'sel', ro: !op, list: FERM_ROW_STATUSES.map(k => [k, fermStatusWord(k)]), onChange: changed }), { wide: true, tip: 'What the fermentor\'s Status shows during this stage' }),
+      rcBox('t', 'Temperature', rcInput(x, 'tempC', tmp), { unit: TT, tip: 'The fermentor is held at this temperature' }),
+      rcBox('g', 'Days', rcInput(x, 'days', { d: 1, ...c }), { unit: 'days', tip: 'How long this stage lasts. Empty: it lasts until you end it' }));
+    if (op) line.append(h('button', { onclick: move(i, -1), title: 'Move this row up', ...(i ? {} : { disabled: true }) }, '▲'), h('button', { onclick: move(i, 1), title: 'Move this row down', ...(i < all.length - 1 ? {} : { disabled: true }) }, '▼'),
+      h('button', { class: 'hopDel', onclick: del(x, n), title: `Delete row ${n}` }, '🗑 Delete'));
+    pane.append(line);
+  });
+}
 // a Daughter Tab. Fritz sends the fields and layout of each later; until then each shows what the Recipe holds for it
 function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   const back = h('button', { onclick: () => { rcSub = 'recipe'; renderMenuPane(); } }, '◀ Back to the Recipe tab');
@@ -28935,6 +29003,7 @@ function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   if (k === 'yeast') { top(); rcYeast(pane, rc, u, changed); bottom(); return; }
   if (k === 'waters') { top(); rcWaters(pane, rc, u, changed); bottom(); return; }
   if (k === 'steps') { top(); rcSteps(pane, rc, changed); bottom(); return; }
+  if (k === 'ferment') { top(); rcFerment(pane, rc, u, changed); bottom(); return; }
   if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
   // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
   const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
@@ -29387,7 +29456,7 @@ function fromImporterNote() {
   toast('Launched from Skynet Importer');
 }
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); fermPops(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 
