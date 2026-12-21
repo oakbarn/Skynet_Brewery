@@ -31,6 +31,10 @@ The Process waits until you press **✔ Done**. If it is already set that way, t
 
 `open_valve` and `close_valve` work for **any** valve: a Manual one asks you and waits, a motorized one is switched at once.
 
+## BrewZilla Gen 4
+
+The BrewZilla Gen 4 is set by hand too. Skynet does not need the RAPT app. On its Controls, **Set it by** picks where the pop-ups send you: **On the BrewZilla controller** (the default) tells you which buttons to press, and **In the RAPT Portal (Manual Control)** tells you what to set in the Portal instead.
+
 ## °F and °C
 
 Both screens go back to **°C** every time they are turned off. When your panel works in °F, the pop-up gives the set point in °C as well, so you can set it straight away, or switch the screen to °F first.

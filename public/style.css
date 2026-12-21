@@ -2729,3 +2729,9 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .safetyPop .boilAskNotice { font-weight: 700; line-height: 1.45; border-radius: 14px; }
 .safetyPop .boilAskNotice.bad { background: #e31b23; }
 .safetyPop .safetyBig, .setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }
+
+/* the Pump boxes of the Setup Interview (Default Pump and Pump n): wide enough for the longest pump name, with the same gray ▼ as every
+   drop down (OakBarn Brewery, 2026-12-21, his 5.1 picture: "Make Pump DDLB Wider and add the grey down arrow") */
+.setupPumpDd { position: relative; display: inline-block; vertical-align: middle; }
+.setupPumpDd > input.setupPumpName { width: 25em; padding-right: 2em; cursor: pointer; }
+.setupPumpDd::after { content: '▼'; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-size: .8em; color: var(--muted); pointer-events: none; }

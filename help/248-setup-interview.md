@@ -191,18 +191,20 @@ changed there (◀ Back and Next ▶ still go through them). To start over, the 
 the Brewery, Manifold and Interface answers start over, blank, for a new Brewery Schema. Your Schemas stay as they are. Every other step
 (Units, Brewer Type, Other Defaults, Recipe Defaults, Help Language) can always be changed.
 
-**🔄 Start Over and Import File.** To start clean with a new file from the Importer (or the same one again), click **🔄 Start Over and
+**🔄 Start Over and Import File.** To go on with a new file from the Importer (or the same one again), click **🔄 Start Over and
 Import File**. It is on the **Plan** page when .brucfg Import is ticked, and on the **How many Interfaces** page, whenever the Import folder
-(C:\Brewing\Import) has the Importer's file. One red warning says you will lose all your answers: **◀ Keep my answers** (or ✕) changes
-nothing; **🔄 Start Over** empties every answer of the Setup Interview, the import picks with them, and the interview starts fresh on
-1. Units with the Importer's newest file (on the Plan page, .brucfg Import starts ticked). Your Schemas and Tabs stay as they are, and so do
-the Default settings the interview does not ask, your Airport and Elevation and the Help Language.
+(C:\Brewing\Import) has the Importer's file. You do not start the whole interview over: only your answers from this point on are emptied.
+One red warning says so: **◀ Keep my answers** (or ✕) changes nothing; **🔄 Start Over** empties the answers after this point (the import
+picks with them) and goes on with the Importer's newest file. On the **Plan** page, Units, Brewer Type and the Plan (.brucfg Import) stay,
+and the interview goes on to the next page. On **How many Interfaces**, every answer before that page stays, and the page opens again, so
+the new file's Interfaces come in. Your Schemas and Tabs stay as they are, and so do the Default settings the interview does not ask, your
+Airport and Elevation and the Help Language.
 
 **A new file from the Importer.** Each time Skynet opens (from the Importer's **Launch Skynet** or from the shortcut) and the Importer has
-exported a new file since the last one, the Setup Interview opens fresh with it, on 1. Units. If you have answered questions and have not
-finished the interview, a red warning asks first: **◀ Keep my answers** (or ✕) leaves the interview as it is; **🔄 Start Over** empties
-the answers. If the interview was finished, or has no answers yet, it opens fresh with no warning. Your Schemas and Tabs stay, so a second
-config file (one for the Hot Side, one for fermentation) becomes its own Schema with **Save and Build all**. Each new file is asked about once.
+exported a new file since the last one, the Setup Interview opens on the **Plan** page with .brucfg Import ticked. Units and Brewer Type
+stay; the Plan page and every answer after it are emptied. If you have answered questions and have not finished the interview, a red
+warning asks first: **◀ Keep my answers** (or ✕) leaves the interview as it is; **🔄 Start Over** empties them. If the interview was
+finished, or has no answers yet, there is no warning. Your Schemas and Tabs stay. Each new file is asked about once.
 
 **The Brewery Build.** The Brewery answers (Number of Hot Side Vessels, How is the vessel heated?, Single Vessel Brewer and the ones
 after them) are also kept together as your **Brewery Build**, with the Brewer Level they give. Only the answers that fit go in: with

@@ -437,12 +437,14 @@ export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outl
 // have IPs in the spigot outlets, the Brewzilla has a QD on the Pump Outlet Hose end"): an exception to "no Vessel Templates" (Rule 2.75).
 // One click picks it; Build it from parts asks the parts as for any vessel. Manual uses the hand-set Templates where Skynet has them
 // (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
-export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
-export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
+// BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "Since I have access to a Brewzilla 3.11 and a Brewzilla 4, we can make the steps more specific"):
+// its own hand-set Template (Rule 5.39), set on its controller or in the RAPT Portal
+export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
+export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', brewzilla4: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
 const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
   clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
-  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', brewzilla4: 'Kettle_Brewzilla_Gen4', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', brewzilla4: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
@@ -506,7 +508,7 @@ export function aioSizeOf(m, k, units) {
   return { vheight: one(z.height), diameter: one(z.dia) };
 }
 // its built-in pump (16. Pump), a Manual Pump: one All in One by its picture (a BrewZilla or Grainfather has one), else its box's 16. Pump
-export const AIO_PUMP_LIKES = ['brewzilla', 'grainfather'];
+export const AIO_PUMP_LIKES = ['brewzilla', 'brewzilla4', 'grainfather'];
 export const AIO_PUMP_MODEL = 'Pump_KegLand_MKII_Poly_Center_Inlet';
 // a list saved before 16. Pump (no pump box): Skynet's own All in One with that id, else by its picture
 export const aioHasPump = m => typeof m?.pump === 'boolean' ? m.pump : !!AIO_MODELS.find(x => x.id === m?.id)?.pump || AIO_PUMP_LIKES.includes(m?.like);
@@ -2514,10 +2516,27 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
 export const startOverDefaults = (bd, list = SETUP_QUESTIONS) => { const keys = setupAnswerKeys(list), out = {};
   for (const [k, v] of Object.entries(bd || {})) if (!keys.has(k)) out[k] = v;
   return out; };
-// the one warning (his words)
-export const START_OVER_WARN = 'Start Over and Import File? You will lose all your answers.';
-export const START_OVER_PARAS = ['Every answer in the Setup Interview is emptied, and the Interview starts fresh with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
-export const START_OVER_TIP = 'Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.';
+// ... from a page on (OakBarn Brewery, 2026-12-21, his Plan page picture: "Answers from this Point On. No Need to start the entire interview
+// over. Just go the next dialog after getting rid of answers past here"): the answers of the questions up to and including keepThrough (its
+// id, in the interview's order) stay, with their green marks and setupDone; every answer after it, and the import picks, Build and Finish,
+// are taken off. keepThrough null: none stay (as startOverDefaults)
+export function startOverFrom(bd, keepThrough, list = SETUP_QUESTIONS) {
+  const i = keepThrough == null ? -1 : list.findIndex(q => q.id === keepThrough);
+  if (i < 0) return startOverDefaults(bd, list);
+  const kept = list.slice(0, i + 1), keepKeys = setupAnswerKeys(kept), ids = new Set(kept.map(q => q.id));
+  for (const k of START_OVER_EXTRA) keepKeys.delete(k);
+  const out = startOverDefaults(bd, list);
+  for (const [k, v] of Object.entries(bd || {})) if (keepKeys.has(k)) out[k] = v;
+  if (Array.isArray(bd?.setupAnswered)) out.setupAnswered = bd.setupAnswered.filter(id => ids.has(id));
+  if (bd?.setupDone) out.setupDone = true;
+  return out;
+}
+// the question before an id (the last one kept when a page itself is done again), null at the first
+export const questionBefore = (id, list = SETUP_QUESTIONS) => { const i = list.findIndex(q => q.id === id); return i > 0 ? list[i - 1].id : null; };
+// the one warning (his words, 2026-12-18; "from this point on", 2026-12-21)
+export const START_OVER_WARN = 'Start Over and Import File? You will lose your answers from this point on.';
+export const START_OVER_PARAS = ['Your answers before this point stay. Every answer after it is emptied, and the Interview goes on from here with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
+export const START_OVER_TIP = 'Empty your answers from this point on and go on with the newest file from the Importer.';
 
 // ---- a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21: "if a user creates a import and exports it to
 // Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for
@@ -2532,9 +2551,9 @@ export const hasSetupAnswers = bd => !!bd?.setupFinished || !!bd?.setupDone || (
 // what a new file does: 'empty' (no answers yet: the interview opens as it would), 'fresh' (finished, its answers saved: emptied with no
 // pop-up), 'warn' (answers not finished: the red warning first)
 export const newImportMode = bd => !hasSetupAnswers(bd) ? 'empty' : bd.setupFinished ? 'fresh' : 'warn';
-export const NEW_IMPORT_WARN = 'A new file from the Importer is here. Start a fresh Setup Interview with it? You will lose all your answers.';
-export const NEW_IMPORT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. A fresh Setup Interview starts with it, and every answer in the Setup Interview is emptied. Your Schemas and Tabs stay as they are: Save and Build all makes a new Schema for this file.`,
-  '◀ Keep my answers keeps the Setup Interview as it is. 🔄 Start Over and Import File on the Plan page starts it fresh later.'];
+export const NEW_IMPORT_WARN = 'A new file from the Importer is here. Go on with it from the Plan page? You will lose your answers from the Plan page on.';
+export const NEW_IMPORT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. Your answers before the Plan page (Units and Brewer Type) stay. The Plan page and every answer after it are emptied, and the Setup Interview opens on the Plan page with .brucfg Import ticked. Your Schemas and Tabs stay as they are.`,
+  '◀ Keep my answers keeps the Setup Interview as it is. 🔄 Start Over and Import File on the Plan page does it later.'];
 
 // ---- green (answered) questions (OakBarn Brewery, 2026-11-26: "Complete do not get focus on Open. Focus in Numeric Order."). A question
 // is green once Next was pressed on it (Skip leaves it not green). The green ones are kept in brewDefaults.setupAnswered, so the
