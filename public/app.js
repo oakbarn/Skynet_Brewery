@@ -8828,6 +8828,7 @@ async function buildBrewery(a, how) {
   const leftOut = await buildPortCheck(a, devs, list); portQuiet = true;
   const placed = new Set(), made = [], under = {}, fails = [...leftOut.map(n => `${n}: left out on its Port pop-up; add it on the Build Tab.`)], vMade = [], pMade = [];
   let gridAfter = null;      // the Manifold Grid's valves and pumps that need a Port (Rule 5.48)
+  const onVessel = [];       // the Burner Lit Alarms put on their vessels, with the vessel
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
   // an All in One's built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), from its
   // Template or built from the answers (Robobrew, Braumeister ...)
@@ -8848,7 +8849,7 @@ async function buildBrewery(a, how) {
     const tn = aioTemplateOf(a, tg), tt = tn && tplOf('vessel', tn);
     if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(plainLetters(String(a[tg + 'Label'] ?? '').trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') || AIO_PICKS.find(([k]) => k === (tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg)))?.[1].replace(/\s+/g, '') || 'AllInOne'));
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
-      left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
+      left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
       // its built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), unless its own
       // Controls already have a Pump switch (the hand-set 65 L Brewzilla, Rule 5.39)
       if (!APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) aioPumpPut(g, tg);
@@ -8878,7 +8879,7 @@ async function buildBrewery(a, how) {
       for (const e of draft.elements) if (!wasEl.has(e)) e.x = (+e.x || 0) + dx;      // the Devices in its chains (a Sparge Return probe, a Motorized valve)
       for (const x of draft.graphics) if (isQd(x)) qdOnto(x);
       left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
-    made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200 };
+    made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
     aioPumpPut(g, tg);      // an All in One with no Template (Robobrew, Braumeister ...)
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
@@ -8997,7 +8998,9 @@ async function buildBrewery(a, how) {
     // its Burner Lit Alarm (OakBarn Brewery, 2026-12-07: "A warning pops up (with sound so use a real alarm widget.) This must be
     // acknowledged to check the Burner is lit"): a Basic Skynet Alarm in the Widget Reservation Area, made active by the Brain 10 s after
     // the burner turns on (lib/burnerlight.js), sounding until acknowledged
-    if (x.k === 'burner') e.litAlarm = burnerLitAlarm(e, wsT, `${targetLabel(a, x.t)} Burner Lit?`).name;
+    // on its own vessel (OakBarn Brewery, 2026-12-21, his Build Tab markup: "HLT Safety Alarm on HLT or the Burner"; "Mash Safety Alarm On
+    // Mash Tun or the Burner")
+    if (x.k === 'burner') { const al = burnerLitAlarm(e, wsT, `${targetLabel(a, x.t)} Burner Lit?`, u.g); e.litAlarm = al.name; if (u.g) onVessel.push([al, u.g]); }
   }
   // a way of cooling under Skynet Control (a Peltier, a Fermentation Chamber, a Glycol Coil or Jacket): its Fermentor Control on its Method of
   // Control (OakBarn Brewery, 2026-12-07, his "For Fermentor Temp Control" picture): Hysteresis cools only, one Port; Dead Band (2 Ports)
@@ -9018,21 +9021,27 @@ async function buildBrewery(a, how) {
   }
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
-  const manualCtl = (t, words, note) => {
+  const manualCtl = (t, words, note, gas = false) => {
     const u = under[t] ??= t[0] === 'f' ? fermRow(t) : { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
     const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) };
-    // a Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
-    if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
+    // a gas burner lit and turned by hand: a Burner under its vessel, its flames on once it is turned ON (after its confirmation), as a
+    // Skynet Gas Burner (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Manual Burner Should look like a Burner and Be under the
+    // Vessel. When ON it should have flames after confirmation")
+    if (t[0] !== 'f' && gas && !u.burner) { const bw = Math.min(200, u.w || 200);
+      Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
+    // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
+    else if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
-    if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' ')); }
+    if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat)); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
     reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false; }
+  for (const [al, g] of onVessel) Object.assign(al, litAlarmSpot(g, al.workspace, +al.w || 150));      // under its vessel's readouts, now they are in place
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
@@ -9610,6 +9619,7 @@ function mgFromAnswers(side = 'hot') {
   return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps });
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
+const MG_PLACE_ROW = 170;      // the Setup Interview grid's rows on the Build Tab: room for a 150 px pump
 function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already built (Save and Build all), moved to the P circles in order
   const P0 = mgPlan(m, { cell: MG.build, x0: 0, y0: 0 });
   // under the vessels already on the Tab, in the Manifold Area
@@ -9617,7 +9627,10 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   const yTop = Math.max(BUILD_AREAS.manifold.y, ...vessels.map(g => (+g.y || 0) + (+g.h || 0) + 220));
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
   const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
-  const bt = draft.workspaces.find(w => w.name === ws); if (bt) { // as big as the points used, not the whole grid (the grid is 32 wide now)
+  // a grid with lines: the Tab as big as the points used, not the whole grid (the grid is 32 wide now). One that only places (the Setup
+  // Interview's) is sized to what it placed, at the end: its columns are spread by the vessels, not one grid step each, so a 5000 px wide
+  // Tab made everything look small (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Why is every thing so small?")
+  const bt = draft.workspaces.find(w => w.name === ws), placing = !P.runs.length; if (bt && !placing) {
     const cMax = Math.max(0, ...m.nodes.map(n => n.c), ...P.points.map(p => p.c)), rMax = Math.max(0, ...m.nodes.map(n => n.r), ...P.points.map(p => p.r));
     bt.width = Math.max(+bt.width || 1600, x0 + cMax * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + rMax * MG.build + 300); }
   const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
@@ -9678,7 +9691,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     let it;
     if (n.code === 'MV') {
       const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
-      it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, label: label(n), ...(level ? {} : { rotate: 90 }) };
+      it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { rotate: 90 }) };
       centerOn(it, at); draft.graphics.push(it); giveName(it, draft.graphics);
     } else if (n.code === 'EV') {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
@@ -9703,14 +9716,15 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     if (c <= anchors[0][0]) return anchors[0][1] + (c - anchors[0][0]) * slope(anchors[0], anchors[1]);
     if (c >= anchors[N - 1][0]) return anchors[N - 1][1] + (c - anchors[N - 1][0]) * slope(anchors[N - 2], anchors[N - 1]);
     const i = anchors.findIndex(q => q[0] >= c); return anchors[i - 1][1] + (c - anchors[i - 1][0]) * slope(anchors[i - 1], anchors[i]); };
-  const rMin = Math.min(...m.nodes.filter(q => mgKind(q.code) !== 'vessel').map(q => q.r), 99);
-  const at = n => [Math.max(BUILD_AREAS.manifold.x, Math.round(xOf(n.c))), y0 + Math.max(0, n.r - rMin) * 90];
+  // up and down: each row used one under the other, rows left empty on the grid take no room
+  const rowsUsed = [...new Set(m.nodes.filter(q => mgKind(q.code) !== 'vessel').map(q => q.r))].sort((p, q) => p - q);
+  const at = n => [Math.max(BUILD_AREAS.manifold.x, Math.round(xOf(n.c))), y0 + Math.max(0, rowsUsed.indexOf(n.r)) * MG_PLACE_ROW];
   let pi = 0;
   for (const n of m.nodes.filter(q => !mgLinesOf(m, q.id).length).sort((a, b) => a.c - b.c || a.r - b.r)) {
     if (n.code === 'P' && pumps[pi]) { centerOn(pumps[pi++], at(n)); out.items++; continue; }      // the pump already built goes to its place
     const level = n.dir === 'H';
     if (n.code === 'MV') { const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
-      const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, label: label(n), ...(level ? {} : { rotate: 90 }) };
+      const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { rotate: 90 }) };
       centerOn(it, at(n)); draft.graphics.push(it); giveName(it, draft.graphics); out.items++; }
     else if (n.code === 'EV' || n.code === 'P') {
       const e = n.code === 'EV' ? { ...(skyDevPreset(MBV_TPL) || clone(PRESETS.valve)), name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') }
@@ -9785,6 +9799,9 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
       if (own) { const pp = draft.graphics.filter(q => q.kind === 'pipe' && q.workspace === ws && (q.from === own.id || q.to === own.id)); if (pp.length === 2) { /* the coupling stays: it joins the two pipes */ } }
     });
   }
+  // the placing grid: the Tab as big as what is on it, no bigger than it was unless something is past its edge
+  if (bt && placing) { const b = itemsBox([...draft.graphics.filter(g => g.workspace === ws), ...draft.elements.filter(e => e.workspace === ws)]);
+    if (b) { bt.width = Math.max(+bt.width || 1600, Math.round(b[2] + FIT_MARGIN)); bt.height = Math.max(+bt.height || 900, Math.round(b[3] + FIT_MARGIN)); } }
   return out;
   // an open run end that was taken away: the new pipe's end is a fresh coupling on that spot, joined to the run's last pipe
   function joinOpen(t) {
@@ -9848,8 +9865,18 @@ async function gridPortsDlg(list, start = new Map()) {
 const HOVER_DEMO_WORDS = 'Hover with the mouse over the label and Hover Help may pop up.';
 // a gas burner's Burner Lit Alarm (Rule 2.75): a Basic Skynet Alarm, hidden until the Brain makes it active, its sound looping until it
 // is acknowledged; returns it
-function burnerLitAlarm(burner, ws, label) {
-  const al = { type: 'alarm', alarmClass: 'basic', kind: 'general', label, workspace: ws, w: 150, h: 150, x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws),
+// on its vessel when it has one (Save and Build all): centered across it, under the vessel's readouts at its top (OakBarn Brewery,
+// 2026-12-21, his Build Tab markup: "HLT Safety Alarm on HLT or the Burner"), else in the Widget Reservation Area
+const MANUAL_BURNER_HEATS = ['gasburner', 'turkeyfryer', 'gasstove'];      // a gas heat lit and turned by hand: drawn as a Burner (2026-12-21)
+function litAlarmSpot(g, ws, side) {
+  const gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200, gh = +g.h || 300;
+  const top = Math.max(gy + Math.round(gh * 0.3), ...draft.elements.filter(e => e.workspace === ws && e.type !== 'alarm' && (+e.x || 0) < gx + gw && (+e.x || 0) + (+e.w || 0) > gx && (+e.y || 0) >= gy && (+e.y || 0) < gy + gh / 2)
+    .map(e => (+e.y || 0) + (+e.h || 0) + 15));
+  return { x: Math.round(gx + (gw - side) / 2), y: Math.min(top, gy + gh - side) };
+}
+function burnerLitAlarm(burner, ws, label, vessel = null) {
+  const side = vessel ? Math.min(150, Math.round((+vessel.w || 200) / 2)) : 150, at = vessel ? litAlarmSpot(vessel, ws, side) : { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) };
+  const al = { type: 'alarm', alarmClass: 'basic', kind: 'general', label, workspace: ws, w: side, h: side, ...at,
     backColor: ALM_COLORS.back, foreColor: ALM_COLORS.fore, setGraphic: '', imageOverlay: ALM_DIR + 'Alarm_Active_Red.svg', sound: 'sounds/alarm_beep.wav', loop: true, litFor: burner.name };
   const base = 'skn_ALM_' + (plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || 'Burner_Lit');      // a Skynet alarm (skn_, Rule 3.20)
   al.name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === al.name.toLowerCase()); i++) al.name = `${base}_${i}`; keepOnBuild(al); stackNew(al); draft.elements.push(al); return al;
@@ -12138,6 +12165,10 @@ function underTick(p) {
   return p;
 }
 const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';
+// on a Tangential Inlet an "Elbow with ..." Manual valve is built like the Outlet's: the front Elbow valve picture right on its IP, no Elbow
+// out the side and no pipe (OakBarn Brewery, 2026-12-21, his Build Tab markup: "This should be on the Tangentaial Ip and look similar to the
+// Outlet"; picked "Change the Rule")
+const TANG_ELBOW_AS = { elbowMball: 'mballElbow', elbowBfly: 'bflyElbow' };
 // "Elbow with ..." (OakBarn Brewery, 2026-12-03, his valve drop down picture: "Elbow with Manual Ball Valve had the Elbow on the IP then the
 // Valve in Vertical"): the Elbow on the IP, the Manual Valve after it, up and down (its level picture turned)
 const POT_ELBOW_MV = { elbowMball: POT_MV_SIDE, elbowBfly: 'Images/Skynet/Valves/Valve_Manual_Butterfly_ClosedV_R.svg' };      // the butterfly's own up and down picture
@@ -12198,7 +12229,8 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     // the Additional IPs too, each with its Fitting, the same way as the Drain (OakBarn Brewery, 2026-12-13: "replace with fitting")
     const fits = [['outlet', w.outletValve, !!openings.outlet], ['tangential', w.tangentialValve, !!openings.tangential],
       ...Object.keys(w.extras || {}).map(k => ['x' + k, w.extraFits?.[k] || '', !!vbIpOf(g, 'x' + k)])];
-    for (const [k, fit, has] of fits) {
+    for (const [k, f0, has] of fits) {
+      const fit = k === 'tangential' ? TANG_ELBOW_AS[f0] || f0 : f0;      // on the Tangential Inlet, Elbow with ... is the Outlet's look (2026-12-21)
       if (has && fit === 'endcap') { potEndCap(g, k); (g.vbChains ||= {})[k] = []; continue; }      // a fitting, closed
       // a Quick Disconnect on the end (the Setup Interview's QD Check Box, OakBarn Brewery, 2026-11-29): on the valve's end, or on the
       // opening itself when it has no valve
@@ -12516,7 +12548,8 @@ function potLook(w, mode, PW = 240) {
       if (mode === 'pipes' && v !== 'endcap') { if (p.part === 'outlet' && w.base) bar(x, y, PW + 2 * M, y);      // on a cook top or Turkey Fryer: out to the side
         else if (p.part === 'outlet') bar(x, y, x, PH + M + 12); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
       if (v === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));
-      else { pic(POT_MV[v] || VP_PICS.valveF, x, y, 30, 30, p.name); end(x, /Elbow|^elbow/.test(v) ? y + 15 : y, `${p.name}: valve end`); }      // with an Elbow its end points down
+      else { const vv = p.part === 'tangential' ? TANG_ELBOW_AS[v] || v : v;      // the Tangential's Elbow with ... drawn as built (2026-12-21)
+        pic(POT_MV[vv] || VP_PICS.valveF, x, y, 30, 30, p.name); end(x, /Elbow|^elbow/.test(vv) ? y + 15 : y, `${p.name}: valve end`); }      // with an Elbow its end points down
     } else if (p.part === 'sparge') {
       if (mode === 'pipes') bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y);
       // its Tee with Temperature Probe on the IP, then its Inlet Shutoff out the side (OakBarn Brewery, 2026-11-30, his picture: 11A and
