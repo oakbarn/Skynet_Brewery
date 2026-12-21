@@ -21644,7 +21644,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
             for (const n of PUMP_NUMS) if (!d[`p${n}Model`] && !d[`p${n}Type`]) { a[`p${n}Type`] = ty; a[`p${n}Model`] = k; }
             S.config.brewDefaults = { ...d, pumpModel: k, pumpType: ty }; draw(); }, PUMP_PICS, 'Choose the Default Pump', 'Click the picture of the pump most of yours are. Every new pump starts on it.');
           body.append(h('p', { class: 'setupHead2' }, 'Default Pump'), h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
-            h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: list.find(([, k]) => k === defaultPumpOf(d))?.[0] || '', title: 'The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.', onclick: pick }), ' ',
+            h('span', { class: 'setupPumpDd' }, h('input', { type: 'text', readonly: true, class: 'setupPumpName', value: list.find(([, k]) => k === defaultPumpOf(d))?.[0] || '', title: 'The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.', onclick: pick })), ' ',
             h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the Default Pump from the pictures', onclick: pick }, '🖼 Choose'))); }
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
@@ -21789,7 +21789,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
               // selection from the red octagon on 5.2 and other Pump Dialogs")
               const pick = () => pumpPicPop(list, a[mk], k => { a[mk] = k; ticked.set(mk, k); skipped.delete(mk); persist(); draw(); });
               return h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
-                h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: list.find(([, k]) => k === a[mk])?.[0] || '(not set)', title: 'The pump that matches this one. Click to choose it from the pictures.', onclick: pick }), ' ',
+                h('span', { class: 'setupPumpDd' }, h('input', { type: 'text', readonly: true, class: 'setupPumpName', value: list.find(([, k]) => k === a[mk])?.[0] || '(not set)', title: 'The pump that matches this one. Click to choose it from the pictures.', onclick: pick })), ' ',
                 h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the pump from the pictures of the Pump Type ticked', onclick: pick }, '🖼 Choose')); })() : '',
             // words under the Tick Boxes for one answer (the Raspberry Pi Brain: a Hydrometer can connect to it, OakBarn Brewery, 2026-11-30)
             q.onPick?.[on] ? h('p', { class: 'setupAfter' }, q.onPick[on]) : '',
