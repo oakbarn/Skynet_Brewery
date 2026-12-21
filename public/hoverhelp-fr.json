@@ -2537,5 +2537,11 @@
  "Manual Glycol Chiller": "Refroidisseur de glycol manuel",
  "A glycol chiller with its own thermostat, plugged into a wall outlet and switched by hand: no Interface or Port turns it.": "Un refroidisseur de glycol avec son propre thermostat, branché sur une prise murale et allumé à la main : aucune Interface ni aucun Port ne le commande.",
  "One chiller, one Device. Direct just turns it On or Off (100 % or 0 %: a chiller with its own thermostat on a switched plug). Hysteresis cools by its Probe: On above the Setpoint by the Offset, Off at it. Duty Cycle runs it for a % of each cycle. A Process changes it with .method.": "Un refroidisseur, un Appareil. Direct le met simplement en marche ou à l'arrêt (100 % ou 0 % : un refroidisseur avec son propre thermostat sur une prise commandée). Hystérésis refroidit selon sa Sonde : en marche au-dessus du Point de consigne de la valeur du Décalage, à l'arrêt à celui-ci. Cycle de service le fait marcher un % de chaque cycle. Un Processus le change avec .method.",
- "Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)": "Refroidisseur de fermentation (un refroidisseur de glycol ; sa Méthode : Direct marche / arrêt, Hystérésis ou Cycle de service)"
+ "Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)": "Refroidisseur de fermentation (un refroidisseur de glycol ; sa Méthode : Direct marche / arrêt, Hystérésis ou Cycle de service)",
+ "The weight now on the Scale, in {0}.": "Le poids posé sur la balance, en {0}.",
+ "Sets zero at what is on it now. Empty the Scale first.": "Met le zéro sur ce qui est posé maintenant. Videz d'abord la balance.",
+ "Pressure, level, pH, flow, Scale.": "Pression, niveau, pH, débit, balance.",
+ "Weight and volume, HX711 load cells.": "Poids et volume, cellules de charge HX711.",
+ "The Port wired to the HX711 board's DT (data) pin.": "Le Port câblé à la broche DT (données) de la carte HX711.",
+ "The Port wired to the HX711 board's SCK (clock) pin, on the same Interface. No other Device can take it.": "Le Port câblé à la broche SCK (horloge) de la carte HX711, sur la même Interface. Aucun autre Device ne peut le prendre."
 }

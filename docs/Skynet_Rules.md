@@ -5683,6 +5683,20 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
 
+6.49 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
+device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
+under a Device Type called Weight.
+- **Named Scale everywhere Devices are listed:** Select Device Type > **Scale (weight and volume, HX711 load cells)**, **Sensors
+  (pressure, level, pH, flow, Scale)** and Add Device's **Devices: Scale (HX711 load cells)** group. The row is **Scale: load cells on
+  an HX711 board (weighs a vessel: weight and volume)**.
+- **One HX711 board per Scale, two Ports:** the **DT Port** in Available Ports beside its Interface (it goes in the Name) and **3. SCK
+  Port** on the line below, from the same Interface's Available Ports. Both are taken, so no other Device is offered either one (Rule
+  6.1). ➕ Add Device waits until the SCK Port is picked. The same two boxes are in its Properties.
+- **Tare and Calibrate in one Skynet pop-up** (no browser box): a click on the Scale on its Tab shows what it reads, **⚖ Tare (zero)**,
+  and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
+  stray Enter never sets zero.
+- The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
+
 ## 7. Pictures
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
@@ -11101,3 +11115,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Added Rule 6.49 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")

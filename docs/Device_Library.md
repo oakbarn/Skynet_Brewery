@@ -429,11 +429,11 @@ Since Rule 5.30 (2026-11-05): the same size as the TC Pipe Fittings Widget tee o
 - **Settings:** Interface, Pulse pin, Pulses per unit (from the data sheet; starts 1703 per gal), Units, Decimals (starts 2), Simulator settings.
 - Gives a running total and a rate per minute. Board sends `P <pin> <count>`.
 
-### 4.15 Vessel scale (load cells on HX711)
-- **Add menu:** Devices: weight > Vessel scale.
+### 4.15 Scale (load cells on HX711)
+- **Add menu:** Select Device Type > Scale (also in Sensors and in Add Device) > Scale: load cells on an HX711 board (Rule 6.49).
 - **Type ID:** Scale.
-- **Port:** HX711 DT pin(s); several boards on one vessel are typed with commas (for example 26, 28). The first one goes in the name.
-- **Settings:** Interface, DT pin(s), Calibration counts per lb / kg (tap the scale > Calibrate), Weight units (lb, kg), Volume units (gal, L), Liquid specific gravity (water 1.000) or take it from another item, Weight offset, Auto tare (zero itself when empty and steady; on by default), Counts as empty below (default 0.05 gal or 0.2 L), Steady for (seconds, default 10), Decimals, Simulator settings, Raw reading now.
+- **Ports:** one HX711 board per Scale: DT Port (in the name) and SCK Port, both from Available Ports on the same Interface; no other Device can take either.
+- **Settings:** Interface, DT Port, SCK Port, Calibration counts per lb / kg (click the Scale on its Tab: ⚖ Tare (zero), then a known weight and Calibrate, in one Skynet pop-up), Weight units (lb, kg), Volume units (gal, L), Liquid specific gravity (water 1.000) or take it from another item, Weight offset, Auto tare (zero itself when empty and steady; on by default), Counts as empty below (default 0.05 gal or 0.2 L), Steady for (seconds, default 10), Decimals, Simulator settings, Raw reading now.
 - Volume = weight / (water density x specific gravity).
 
 ### 4.16 Stepper motor
