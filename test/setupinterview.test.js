@@ -1975,6 +1975,22 @@ console.log('setup interview Other General Type tests passed');
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /if \(fresh\) at = 0;/);
   console.log('start over and import ok'); }
+// a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21): newer than the one last seen; the red warning
+// only with answers not finished ("A but only if the Schema was not finished and saved"); importSeen is not an answer, Start Over keeps it
+{ const { importIsNew, newImportMode, hasSetupAnswers, startOverDefaults, NEW_IMPORT_WARN } = await import('../public/setupinterview.js');
+  assert.equal(importIsNew(null, undefined), false); assert.equal(importIsNew(1000, undefined), true); assert.equal(importIsNew(1000, 999), true);
+  assert.equal(importIsNew(1000, 1000), false); assert.equal(importIsNew(1000, 2000), false);
+  assert.equal(newImportMode({ units: 'US', hoverDelay: 600 }), 'empty'); assert.equal(hasSetupAnswers({ units: 'US' }), false);
+  assert.equal(newImportMode({ setupAnswered: ['units'] }), 'warn'); assert.equal(newImportMode({ setupAnswered: [] }), 'empty');
+  assert.equal(newImportMode({ setupAnswered: ['units'], setupDone: true, setupFinished: true }), 'fresh');
+  assert.deepEqual(startOverDefaults({ importSeen: 5, setupAnswered: ['units'] }), { importSeen: 5 });
+  assert.match(NEW_IMPORT_WARN, /You will lose all your answers\.$/);
+  const appSrc3 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(appSrc3, /if \(await newImportFresh\(\)\) return;\n.*\n  if \(setupNeeded\(S\.config\)\)/);
+  assert.match(appSrc3, /importSeen: ctx\.importLatestMs/);
+  const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.match(srv, /latest: path\.join\(def, IMPORT_LATEST\), latestMs,/);
+  console.log('new import file opens a fresh interview ok'); }
 // Recipe Defaults (OakBarn Brewery, 2026-12-19): his words under the first page's list, Gristmark's icon in them; 9.3 has no "liters inside" line
 { const r = SETUP_QUESTIONS.find(q => q.id === '_recipes'), b = SETUP_QUESTIONS.find(q => q.id === 'batch');
   assert.equal(r.notes.length, 6); assert.match(r.notes[0], /Gristmark \{gristmark\}, BeerSmith/); assert.equal(r.notes[5], 'Don\'t Worry. Be Happy.');
