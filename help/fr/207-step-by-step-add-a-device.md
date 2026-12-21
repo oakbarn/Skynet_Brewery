@@ -14,11 +14,11 @@ Appuyez sur **☰ Menu** (en haut à droite), puis sur **✎ Edit layout**. La b
 
 ## Étape 2. Choisir le type de Device {#step-2-pick-the-kind-of-device}
 
-Sur la barre Edit layout, choisissez le type dans **Select Device Type** (ici **Pumps**), puis le Device dans **Add Device** (ici **Pump, on / off (relay or SSR)**).
+Sur la barre Edit layout, choisissez le type dans **Device Type** (ici **Pumps**), puis le Device dans **Add Device** (ici **Pump, on / off (relay or SSR)**).
 
 Les listes raccourcis à côté (**Pumps**, **Valves/Equipment**, **Probe**, **Heating Element**, **PWM**) font la même chose en un seul choix.
 
-![Select Device Type et Add Device](help_pictures/Step_Add_Device_02_Device_Type.png)
+![Device Type et Add Device](help_pictures/Step_Add_Device_02_Device_Type.png)
 
 Le **🔨 Build Tab** s'ouvre tout seul. Tout ce qui est nouveau y est d'abord créé, loin d'un Tab chargé (voir [Build Tab](55-build-tab)).
 
@@ -96,7 +96,7 @@ Appuyez sur **Exit** pour quitter Edit layout. La Wort pump est sur le Tab Brew 
 
 Ce qu'il reste à faire :
 
-1. **Tracer ses tuyaux ou ses tuyaux souples** : **🛠 Build (Edit layout) > Draw pipe** ([Tuyaux et tuyaux souples](24-pipes-and-hoses)).
+1. **Tracer ses tuyaux ou ses tuyaux souples** : **🛠 Build (Edit layout) > ▬ Pipe** ([Tuyaux et tuyaux souples](24-pipes-and-hoses)).
 2. **La changer quand vous voulez** : dans Edit layout, double-cliquez dessus pour ouvrir ses Properties.
 
 ## Si vous vous êtes arrêté avant Finish Build {#if-you-stopped-before-finish-build}

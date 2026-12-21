@@ -8,7 +8,7 @@ it brings house water into your brewery.
 
 ## Add one
 
-In **Edit layout**, use **Select Device Type > Valves > Tap Water Valve**, or **Select Widget Type > Semi_Widgets_Devices >
+In **Edit layout**, use **Device Type > Valves > Tap Water Valve**, or **Widget Type > Semi_Widgets_Devices >
 Tap Water Valve**. It lands on the Tab you are on, named **ManualValve_1** (ManualValve_2 ...), with the Label **tap_water_1**
 (tap_water_2 ...). Change the Label in its Properties if you like (Skynet Rule 18.15: it can never be blank).
 

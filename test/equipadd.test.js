@@ -24,10 +24,10 @@ assert.match(app, /spargeArm: 'SpargeArm'/, 'named SpargeArm_1 ...');
 // the Add equipment list: the equipment, then the three pieces and the Open IP
 assert.match(app, /const EQUIP_PIECES = \[\['Sparge Arm', 'Sparge_Arm'\], \['Steam Slayer', 'Steam_Slayer'\], \['Steam Slayer with Reducer \(2\.0 TC\)', 'Steam_Slayer_Reducer'\]\];/);
 assert.match(app, /\.\.\.EQUIP_PIECES\.filter\(\(\[, n\]\) => tplOf\('fitting', n\)\)\.map\(\(\[t, n\]\) => \[t, \(\) => addTcFit\(n\)\]\), \['Open IP', \(\) => addIpFit\('point'\)\]\];/);      // the Manifold Grid is a Chimera now (Rule 1.12a)
-// Vessels and Templates ➕ (OakBarn Brewery, 2026-12-20): Vessels (with the Wort Grant), Skynet Template, User Template (the Manifold from a grid)
+// Vessel (OakBarn Brewery, 2026-12-20): Vessels (with the Wort Grant), Skynet Template, User Template (the Manifold from a grid)
 assert.match(app, /const TPL_GROUPS = \(\) => \[\['Vessels', \[\.\.\.VESSEL_ROWS, GRANT_ROW\]\],/);
 assert.match(app, /\['User Template', \[\['▦ Manifold from a grid/);
-assert.match(app, /fillPick\(\$\('#vesselPick'\), 'Vessels and Templates ➕', TPL_GROUPS\(\)\);/);
+assert.match(app, /fillPick\(\$\('#vesselPick'\), 'Vessel', TPL_GROUPS\(\)\);/);
 assert.ok(!/\['vessels', 'Vessels', VESSEL_ROWS\]/.test(app), 'no Vessels in Add Widget');
 for (const n of ['Sparge_Arm', 'Steam_Slayer', 'Steam_Slayer_Reducer']) assert.ok(fs.existsSync(path.join(ROOT, 'templates', 'fitting', n + '.json')), n);
 console.log('equipadd ok');

@@ -20,18 +20,18 @@ Appuyez sur le **cercle bleu avec les outils jaunes** (un marteau et une pioche 
 
 | Bouton | Ce qu'il fait |
 |---|---|
-| **Select Device Type**, **Add Device** | Choisissez un type de Device (On/Off, Pumps, Valves, Probe ...), puis choisissez-en un dans **Add Device**. Il est d'abord créé sur le **Build Tab**. Voir [Barre Edit layout](82-edit-layout-bar). |
+| **Device Type**, **Add Device** | Choisissez un type de Device (On/Off, Pumps, Valves, Probe ...), puis choisissez-en un dans **Add Device**. Il est d'abord créé sur le **Build Tab**. Voir [Barre Edit layout](82-edit-layout-bar). |
 | **Pumps**, **Valves**, **Probe**, **Heating Element**, **PWM** | Raccourcis : un clic n'affiche que la liste de ce type. |
 | **⧉ Clone Device** | Affiche aussi sur ce Tab un Device d'un autre Tab. Voir [Devices clonés](71-cloned-devices). |
-| **Select Widget Type**, **Add Widget** | La même chose pour les Widgets : images et textes, commandes à l'écran, cuves, équipements, raccords, variables. |
+| **Widget Type**, **Add Widget** | La même chose pour les Widgets : images et textes, commandes à l'écran, cuves, équipements, raccords, variables. |
 | **Picture ➕**, **Text ➕**, **Manual Valve ➕** | Un clic chacun. Il est d'abord créé sur le **Build Tab**. |
 | **Vessel** | Un Widget de cuve (Vessel Widget), une cuve intégrée (Integrated) ou une cuve manuelle. |
 | **Add equipment ➕** | D'abord par leur nom : refroidisseur à contre-courant (Counterflow), à plaques (Plate), à immersion (Immersion), filtre à trub, Hop Rocket, Y Strainer (crépine en Y), Bazooka Screen (dans la cuve, son IP sur l'IP de sortie), filtre à eau et **Wort Grant** (cuve tampon de moût), chacun avec ses IP (un refroidisseur à immersion en cuivre est l'ancien Copper Coil). Puis le HERMS coil, le tube RIMS, cuves Stove Top, bac d'eau glacée (Ice Water Can), **Sparge Arm** (bras de rinçage), **Steam Slayer** (seul, ou avec son réducteur 2.0 TC) et **Open IP** (IP ouvert). Le Sparge Arm va dans la cuve : posez son IP sur l'IP Sparge de la cuve. |
 | **Les images** (ligne 2) | Un clic met cet élément sur le **Build Tab** : vannes, Hose Bib, Brew Pump, RIMS Tube, Flow Meter, Tee, Elbow, puis les éléments par défaut (Temperature Probe, Thermowell, Heating Element, Gas Burner, Check Valve, Counterflow et Plate Chiller, Sparge Arm). Voir [Barre Edit layout](82-edit-layout-bar). |
 | **🗑 Delete**, **↔ Horizontal**, **↕ Vertical**, **◀ Move**, **Move ▶** | Supprimer l'élément choisi ; mettre la vanne choisie à l'Horizontale ou à la Verticale ; échanger la cuve choisie avec la cuve suivante de ce côté. |
-| **Elbows, Tees …** | Un point d'écoulement ou un raccord de tuyau (voir plus bas), à côté de Draw pipe et Draw hose. |
-| **Draw pipe** | Cliquez des points sur le Tab ; double-cliquez ou appuyez sur Entrée pour finir, Échap pour annuler. Sur un téléphone, utilisez **Finish pipe**. |
-| **Draw hose** | Comme un tuyau rigide, mais il se courbe en arcs doux. Les bouts libres reçoivent un raccord. Voir [Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses). |
+| **Elbows, Tees …** | Un point d'écoulement ou un raccord de tuyau (voir plus bas), à côté de ▬ Pipe et 〰 Hose. |
+| **▬ Pipe** | Cliquez des points sur le Tab ; double-cliquez ou appuyez sur Entrée pour finir, Échap pour annuler. Sur un téléphone, utilisez **Finish pipe**. |
+| **〰 Hose** | Comme un tuyau rigide, mais il se courbe en arcs doux. Les bouts libres reçoivent un raccord. Voir [Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses). |
 | **🔒 Lock** | Verrouille l'élément choisi pour qu'il ne puisse pas être déplacé ni redimensionné. Le bouton indique alors **🔓 Unlock** : appuyez dessus pour déverrouiller. Les propriétés de chaque élément ont aussi une petite icône **Lock position** : 🔓 veut dire déverrouillé, 🔒 veut dire verrouillé. Cliquez dessus pour changer, puis Save. |
 | **🔒 Lock All** | Verrouille en place tous les éléments de ce Tab d'un seul coup. C'est une action, pas un interrupteur : ensuite, vous pouvez déverrouiller des éléments un par un avec **🔓 Unlock**. Voir [Verrouiller des éléments en place](56-locking). |
 | **🔓 Unlock All** | Déverrouille tous les éléments de ce Tab d'un seul coup. C'est aussi une action, pas un interrupteur. |
@@ -57,7 +57,7 @@ Une minuterie affiche hh:mm:ss avec quatre boutons : **▶** démarrer, **■** 
 ## Tuyaux et écoulement {#pipes-and-flow}
 
 1. Placez un **IP** (Initial Point, point de départ) là où un écoulement commence ou finit : une sortie de pompe, un port de cuve, une vidange.
-2. Appuyez sur **Draw pipe**, cliquez sur l'IP de départ, cliquez sur les coudes, puis cliquez sur l'IP d'arrivée.
+2. Appuyez sur **▬ Pipe**, cliquez sur l'IP de départ, cliquez sur les coudes, puis cliquez sur l'IP d'arrivée.
 3. Les pompes viennent avec des IP **IN** et **OUT** ; une vanne a un IP à chaque bout.
 
 Les IP ne s'affichent que tant que **Edit layout** est actif.

@@ -87,7 +87,7 @@ The key shows a different sign on European keyboards, so Help names it by where 
 | **H** | Flips the picked fitting left to right (Edit layout, Rule 5.5); in the Zoom box also a picked valve |
 | **Shift + H** | Switches a picked valve's Orientation Horizontal / Vertical (Edit layout, Zoom box, Rule 5.5) |
 | **V** | Flips the picked fitting top to bottom (Edit layout, Rule 5.5); in the Zoom box also a picked valve |
-| **Ctrl + Z  (⌘ + Z)** | Put back the last move (Edit layout); undo typing in a box |
+| **Ctrl + Z  (⌘ + Z)** | Undo the last move (Edit layout, ↩ Undo); undo typing in a box |
 | **Ctrl + Y  (⌘ + Y)** | Redo typing in a box (Rule 2.32) |
 | **Ctrl + B  (⌘ + B)** | Bold code \b ... \b in a text box (Rule 2.32) |
 | **Ctrl + Shift + D  (⌘ + Shift + D)** | Types °F or °C in a text box (Rule 2.32) |

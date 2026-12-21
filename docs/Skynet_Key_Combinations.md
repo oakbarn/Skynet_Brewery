@@ -177,7 +177,7 @@ The same table as a spreadsheet: [Skynet_Key_Combinations.csv](Skynet_Key_Combin
 | **R** |  |  |  |  | In use | Turns the picked fitting a quarter turn right; **Shift + R** left (Edit layout, Rule 5.5) | Not in a text box or dialog; only with a fitting that can turn picked. |  |
 | **H** |  |  |  |  | In use | Flips the picked fitting left to right (Edit layout, Rule 5.5); in the Zoom box also a picked valve (its Flip Horizontal). **Shift + H**: switches a picked valve's Orientation Horizontal / Vertical (Zoom box) | Not in a text box or dialog. |  |
 | **V** |  |  |  |  | In use | Flips the picked fitting top to bottom (Edit layout, Rule 5.5); in the Zoom box also a picked valve (its Flip Vertical) | Not in a text box or dialog. |  |
-| **Ctrl + Z  (⌘ + Z)** |  |  |  |  | In use | Put back the last move (Edit layout); undo typing in a box |  |  |
+| **Ctrl + Z  (⌘ + Z)** |  |  |  |  | In use | Undo the last move (Edit layout, ↩ Undo); undo typing in a box |  |  |
 | **Ctrl + Y  (⌘ + Y)** |  |  |  |  | In use | Redo typing in a box (Rule 2.32) | Ctrl + Shift + Z redoes too (browser). |  |
 | **Ctrl + B  (⌘ + B)** |  |  |  |  | In use | Bold code \b ... \b in a text box (Rule 2.32) |  |  |
 | **Ctrl + Shift + D  (⌘ + Shift + D)** |  |  |  |  | In use | Types °F or °C in a text box (Rule 2.32) |  |  |

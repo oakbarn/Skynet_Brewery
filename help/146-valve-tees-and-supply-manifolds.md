@@ -32,7 +32,7 @@ Pipes and hoses join there. Liquid goes any way through the tees; a **closed val
 ## Add one
 
 In **Edit layout**, open **Elbows, Tees …** and pick one from **Valve Tees and Supply Manifolds**, or use
-**Select Device Type > Valves**. Each fitting has two rows: **..., Manual valves** (every valve starts Manual) and
+**Device Type > Valves**. Each fitting has two rows: **..., Manual valves** (every valve starts Manual) and
 **..., Motorized valves** (every valve starts Motorized).
 
 The **Add box** works like a Pump's (Skynet Rule 18.29). Hover the name of any field for its help.

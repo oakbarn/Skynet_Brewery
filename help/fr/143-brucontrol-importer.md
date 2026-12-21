@@ -325,7 +325,7 @@ MD, puis ME). Un Tab laissé décoché n'a pas de page. **◀ Previous Tab** et 
 - **Before you build: the choices on a Build Tab** : ce que fait la barre Edit layout, ligne par ligne, et
   **❓ Show every Build Tab choice and its hover help**, une fenêtre avec chaque choix et le hover help qu'il montre dans le panneau.
 - **Build your manifold as it really is** : ajoutez les pièces que vous tournez ou déplacez à la main : **Manual Valve ➕**, **Elbows, Tees ...** reliés avec
-  **Draw pipe** ou **Draw hose**, **Draw QD hose**, et les pompes manuelles (elles deviennent des Confirmation Widgets, [aide 162](162-confirmation-widgets)).
+  **▬ Pipe** ou **〰 Hose**, **Draw QD hose**, et les pompes manuelles (elles deviennent des Confirmation Widgets, [aide 162](162-confirmation-widgets)).
 - **🔨 Open the Build Tab for** ce Tab : le **propre Build Tab du Skynet Panel**, sur ce Tab, dans sa propre fenêtre. C'est le même panneau
   avec lequel vous construisez tous les jours. Seules deux choses sont différentes : **aucune carte n'est connectée**, et **les Processes sont grisés** (vos Scripts
   deviennent des Processes dans une étape future de l'Importer).
