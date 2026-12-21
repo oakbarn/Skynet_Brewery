@@ -54,8 +54,10 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   const at = s => { const k = now.indexOf(s); assert.ok(k >= 0, `missing: ${s}`); return k; };
   assert.ok(at('[Fill_HLT]') < at('[Heat_Strike_Start]') && at('[Heat_Strike_Start]') < at('[Start_Brew_Day]') && at('[Start_Brew_Day]') < at('[Heat_Strike_Water]') && at('[Heat_Strike_Water]') < at('[Strike_Water_Ready]'), 'steps 3, 4, 5-6, 7 in order');
   assert.ok(at('wait_until gT_Heat_Strike_At') > at('[Heat_Strike_Start]') && at('wait_until gT_Heat_Strike_At') < at('[Start_Brew_Day]'), 'the delayed heat start');
-  assert.ok(at('HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp') < at('[Start_Brew_Day]'), 'heating starts before the brewer starts the brew');
-  assert.equal(now.indexOf('start "wgt_TMR_Brew~day_BH"'), now.lastIndexOf('start "wgt_TMR_Brew~day_BH"'), 'the Brew day timer starts once');
+  assert.ok(at('skn_HLT_1.setpoint = skn_rcp_Strike_Temp') < at('[Start_Brew_Day]'), 'heating starts before the brewer starts the brew');
+  const ag = now.slice(0, now.indexOf('[Extract]'));      // the All Grain way (the Extract way starts it at its own Start Brew Day)
+  assert.equal(ag.indexOf('start "wgt_TMR_Brew~day_BH"'), ag.lastIndexOf('start "wgt_TMR_Brew~day_BH"'), 'the Brew day timer starts once');
+  assert.equal(now.split('start "wgt_TMR_Brew~day_BH"').length, 3, 'and once on the Extract way');
   assert.ok(at('start "wgt_TMR_Brew~day_BH"') > at('[Start_Brew_Day]') && at('start "wgt_TMR_Brew~day_BH"') < at('[Heat_Strike_Water]'), 'the Brew day timer starts at Start_Brew_Day');
   const sp = at('.setpoint = skn_rcp_Sparge_Temp');
   assert.equal(sp, now.lastIndexOf('.setpoint = skn_rcp_Sparge_Temp'), 'the sparge set point once');
@@ -74,5 +76,12 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   assert.ok(!mine.includes('Standard Brew Day steps') && (wrote === null || wrote.includes('print "mine"')), 'a changed one is not replaced (only its exact-line fixes)');
   }
   assert.deepEqual(catchUpFlow({ exists: () => true, read: () => now, write: () => assert.fail('wrote'), check: () => ({ errors: [] }) }), [], 'the new one needs nothing');
+  // the Brewzilla 3 sample's own, as shipped before the All in One steps (2026-12-21), gets the Brewzilla sample's new one
+  let bz = null; try { bz = execSync('git show 766176a9:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  if (bz) {
+    let wrote = null; const bzNow = fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 'utf8');
+    assert.equal(catchUpFlow({ exists: () => true, read: () => bz, write: (n, t) => { wrote = t; }, check: () => ({ errors: [] }) }).at(-1), 'Standard Brew Day steps');
+    assert.equal(wrote, bzNow, 'the Brewzilla gets its own sample, not the 3 Vessel one');
+  }
 }
 console.log('flow catch-up tests passed');

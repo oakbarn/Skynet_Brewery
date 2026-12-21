@@ -1325,7 +1325,9 @@ async function route(req, res) {
     if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
     const def = importFolder(ROOT), dir = url.searchParams.get('dir');
     const folder = dir ? path.resolve(dir.trim()) : def;
-    return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), sep: path.sep });
+    // latestMs: the time of the Importer's newest file (Import\\import.json), so the Panel can tell a new export from one already used (2026-12-21)
+    let latestMs = null; try { latestMs = fs.statSync(path.join(def, IMPORT_LATEST)).mtimeMs; } catch { }
+    return ok(res, { ...listJsonFiles(folder), defaultFolder: def, latest: path.join(def, IMPORT_LATEST), latestMs, sep: path.sep });
   }
   // the Setup Interview's .brucfg Import Tick Box with no Importer's file yet starts the Importer program (importer.js, Rule 15.4) on this
   // computer (OakBarn Brewery, 2026-12-14, his Brewer Type 3.2 picture: "If checked, launches the Importer program and close this one"; one
