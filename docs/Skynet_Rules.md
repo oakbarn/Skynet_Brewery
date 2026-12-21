@@ -4388,6 +4388,11 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
 - ESP32: USB best, Ethernet good, WiFi good **as long as no heating is on a pin**.
 - Heating on Ethernet or WiFi is allowed, with a warning. A lost link turns the board's outputs off
   after a set delay.
+  **CHANGED 2026-12-21** (OakBarn Brewery: "change both Rules, but only for fermentation"): **one exception, Fermentation only.** A
+  fermentor hold that the Brain has handed to an ESP32 (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md) keeps holding that
+  fermentor's temperature (heat and cool Hysteresis, and its schedule kept in the ESP32's own flash) when the link is lost. Every other
+  output on that board still turns off after the Lost Comm delay. The hold needs the fermentor's probe and its heat and cool outputs on
+  that same ESP32. The Brain takes it back when the link returns.
 - **Lost Comm (s) is a must-fill box on the Interface dialog** (named Lost Link until OakBarn Brewery, 2026-11-15: "Lost Link (s)
   Change to Lost Comm") (OakBarn Brewery, 2026-11-14: "Make it a Mandatory Field on a New
   Interface, edited on the Interface Dialog. Set all Interfaces and existing Templates to the recommended setting"): 3 to 600
@@ -4396,6 +4401,10 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
 
 6.4 **Switching Schemas turns every output off** before and after the switch (manual valves are
 not touched), and warns if Processes are running. (2026-10-21, PR #66)
+**CHANGED 2026-12-21** (OakBarn Brewery: "change both Rules, but only for fermentation"; so a Fermentation Schema can be stopped, a Hot
+Side brew done, and the Fermentation restarted at the end with the temperatures kept): **one exception, Fermentation only.** A fermentor
+hold handed to an ESP32 (Rule 6.3) keeps running through a Schema switch. A plain Off from the Brain (Everything off, a Schema switch
+with no hold handed over) always wins: the hold runs only after the Brain has sent the separate hold message for that fermentor.
 
 6.5 **Never run real JavaScript inside a Process.** C-style spellings (`;`, `{ }`, `++`) are fine.
 (2026-10-21, PR #58)
@@ -5235,6 +5244,30 @@ method: while its pin is on), the Brain watches its probe about once a second:
 - **Not a UL safety** (OakBarn Brewery, 2026-11-15: "it is not a UL Safety and should not be relied on. Monitor the Burner."): the
   Flame Out's Properties note, its balloon, the burner pop-up and Help 197 say "This is not a UL listed safety and should not be relied on. Always monitor the burner." (the same words
   in the BruControl Import's burner question).
+
+6.34 **Skynet ESP32 firmware and Load firmware** (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it",
+"B" (yes, and a Load firmware page), "And the way to add the ESP to the available interfaces"; step 1 of Plans/Skynet_Firmware_Plan.md;
+Help 260):
+- **firmware/ESP32_Skynet** runs an ESP32 on its own (no Mega behind it). **No pin lists**: a pin gets its job from the Brain (DO / PWM
+  / AO make it an output, remembered and set Off at every start; CFG DI, CFG FLOW, CFG OW, CFG RTD, CFG TC), like the Pi GPIO program.
+  GPIO 6-11 and 1, 3 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
+  DO 1 drives the pin LOW (as the Mega and the Pi); the Olimex ESP32-EVB's two relays switch On with HIGH and the firmware knows it.
+  Not in it yet: stepper motors and HX711 load cells (a plain ERR says so).
+- **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
+  (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
+  board keeps it and restarts once when it changes (an ESP32-EVB starts its Ethernet and keeps the Ethernet pins).
+- **WiFi**: set over the USB cable by Load firmware (`WIFI <name hex> <password hex> [fixed address]`), or with a phone on the board's
+  own **Skynet-Setup-XXXX** WiFi (made when no WiFi is set, or none found for 2 minutes). The password is never shown or logged.
+  A UDP "SKYNET?" on port 4101 is answered (for a later Search button).
+- **⚡ Load firmware** (☰ Menu > Interfaces, Admin only): Board, USB Port, WiFi name, password, Fixed address (the suggested one, Rule
+  18.39), and on an ESP32-EVB a Fixed Ethernet address. The Brain writes the four firmware files with esptool-js (Espressif's loader),
+  reads each one back (MD5), restarts the board, then sets its board and WiFi. A USB Port used by an Interface that is On is refused.
+  Only the plain ESP32 chip is loaded (an S2, S3, C3 ... is refused with why). When done, **➕ Add as an Interface** opens Add
+  Interface with the Board, the Connection (Ethernet, WiFi or USB) and the address or USB Port filled in.
+- **Board list**: **Olimex ESP32-EVB** (Rev K, WROOM): Relay 1 (GPIO32), Relay 2 (GPIO33), Button BUT1 (GPIO34), Ethernet built in;
+  its Ethernet pins (0, 18, 19, 21, 22, 23, 25, 26, 27) are never offered; CAN (5, 35), IR (12, 39) and the start-up pins last.
+- GitHub builds the firmware files on every change to its code (.github/workflows/esp32-firmware.yml, ESP32 Dev Module, PSRAM off),
+  so every Setup carries the firmware that matches the code. Tested here on a pretend board only: the first real test is the brewer's.
 
 6.35 **Every standard Arduino board; the Mega is the standard; 3.3 V warnings** (OakBarn Brewery, 2026-11-19: "I want all standard
 Arduino Boards added. Brew Control had a lot but no Opta which I have and would like to intergrate"; "I also have a Grandcentral";
@@ -11307,3 +11340,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 2.75 note CHANGED (OakBarn Brewery, his Plan page picture: "Answers from this Point On. No Need to start the entire interview over. Just go the next dialog after getting rid of answers past here"): 🔄 Start Over and Import File empties only the answers from this point on (startOverFrom: answers, green marks and setupDone of the questions before it stay; later answers, import picks, Brewery Build and Finish go). Plan page: Units, Brewer Type and the Plan (.brucfg Import) stay, it goes on to the next page. How many Interfaces: answers before that page stay, the page opens again so the new file's Interfaces come in. Warning: "Start Over and Import File? You will lose your answers from this point on." A new Importer file (Panel open) now keeps Units and Brewer Type and opens on the Plan page with .brucfg Import ticked (was: everything emptied, 1. Units). Reopening after Start Over does not show Safety First again (to the person the interview never closed). Help 248 (and French). Panel only.
 - 2026-12-21: Rule 5.39 amended (OakBarn Brewery: "User Choice as the Rapt is subscription based"): the BrewZilla Gen 4 is a hand-set appliance with a Set it by choice, on the unit (default) or in the RAPT Portal.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "make hot spot bigger"): on the Manifold Grid (Setup Interview and Build Tab) a click anywhere in a grey dot's square of the grid counts as a click on that dot, and a green ring shows the dot under the mouse; the dot itself stays small. Help 254.
+- 2026-12-21: Rule 6.34 added (OakBarn Brewery: "I found my esp 32 and would just like to connect it", picked "Yes, and a Load firmware page"): the Skynet ESP32 firmware, ⚡ Load firmware on the Interfaces page, ➕ Add as an Interface, and the Olimex ESP32-EVB in the Board list (Help 260).
+- 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).

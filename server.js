@@ -40,7 +40,8 @@ import { Logger, LOG_MODES } from './lib/logger.js';
 import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi.js';
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
-import { Hardware } from './lib/hardware.js';
+import { Hardware, loadSerial } from './lib/hardware.js';
+import { loadFirmware, firmwareFiles } from './lib/espflash.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
@@ -181,6 +182,7 @@ const typeAtProcesses = map => { const r = renameInProcesses(engine, map); if (r
 if (store.loadRenames?.size) typeAtProcesses(store.loadRenames);
 store.on('loadRenames', typeAtProcesses);
 engine.giveKeys();            // every Process has its hidden key (lib/keys.js)
+let fwJob = null;      // Load firmware (Rule 6.34): the one board being loaded now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
 const auth = new Auth(DATA);
@@ -653,6 +655,7 @@ function needRole(p, m) {
   if (p === '/ui/boiltemp/test') return 'operator';
   if (p === '/ui/clock' || p === '/ui/clock/use') return 'operator';      // Use this computer's time (Rule 16.20): a brewer      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
+  if (p.startsWith('/ui/firmware')) return 'admin';      // Load firmware (Rule 6.34): writes a board's program
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
   if (/^\/ui\/equipment\/[a-z0-9-]+\/lock$/.test(p)) return 'operator';      // brewers lock and unlock the Equipment Profile
   if (p === '/ui/tab/lock') return 'operator';      // brewers lock and unlock the equipment on a Tab (Rule 2.62)
@@ -1612,6 +1615,34 @@ async function route(req, res) {
     }
   }
   if (p === '/ui/ports' && m === 'GET') return ok(res, { ...(await hw.listPorts()), platform: process.platform });      // win32: a USB Port is COM and its number
+  // Load firmware (Rule 6.34, Help 259): the Skynet ESP32 firmware onto a board on this Brain's USB, then its board kind and WiFi
+  if (p === '/ui/firmware' && m === 'GET') {
+    let version = ''; try { version = firmwareFiles().version; } catch { /* no firmware files */ }
+    let loader = true; try { await import('esptool-js'); } catch { loader = false; }
+    let ports; try { ports = await hw.listPorts(); } catch (e) { ports = { installed: true, ports: [], note: String(e.message || e) }; }      // a Brain that can't list its USB Ports: none found
+    return ok(res, { ...ports, platform: process.platform, version, loader, job: fwJob && { ...fwJob, lines: fwJob.lines.slice(-200) } });
+  }
+  if (p === '/ui/firmware/load' && m === 'POST') {
+    if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
+    const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = ['esp32', 'esp32evb'].includes(b.board) ? b.board : '';
+    if (!board) return fail(res, 400, 'Pick the board');
+    if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
+    const usedBy = (store.config.devices ?? []).find(d => d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());
+    if (usedBy) return fail(res, 409, `That USB Port is used by Interface ${usedBy.name}. Turn ${usedBy.name} Off on the Devices page first, then load the firmware.`);
+    const sp = await loadSerial();
+    if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
+    const info = (await sp.SerialPort.list().catch(() => [])).find(x => x.path === portPath);
+    const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
+    fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '' };
+    const job = fwJob;
+    console.log(`Load firmware: ${board} on ${portPath} (by ${job.by})`);
+    loadFirmware({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: board === 'esp32evb' ? String(b.ethIp ?? '').trim() : '',
+      progress: (t, pc) => { if (t) job.lines.push(t); if (pc != null) job.percent = pc; } })
+      .then(r => { job.result = r; job.percent = 100; job.lines.push('Done.'); })
+      .catch(e => { job.error = String(e?.message || e); job.lines.push('Stopped: ' + job.error); console.error('Load firmware: ' + job.error); })
+      .finally(() => { job.running = false; });
+    return ok(res, { started: true });
+  }
   // Board Talk (Rule 6.27): the lines to and from a board, sending one, and Pause communications
   if (p === '/ui/boardtalk' && m === 'GET') { try { return ok(res, hw.talkSince(String(url.searchParams.get('name') ?? ''), Number(url.searchParams.get('after')) || 0)); } catch (e) { return fail(res, 400, e.message); } }
   if (p === '/ui/boardtalk' && m === 'POST') {

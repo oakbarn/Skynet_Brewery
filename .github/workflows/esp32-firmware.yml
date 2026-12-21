@@ -1,0 +1,54 @@
+# Skynet ESP32 firmware (Rule 6.34): builds firmware/ESP32_Skynet into the four files the Panel's Load firmware page writes onto a board
+# (firmware/ESP32_Skynet/bin), and puts them back on the same branch, so every Setup carries the firmware that matches the code.
+# Runs when the firmware's code changes on any branch, or by hand. Board: ESP32 Dev Module, PSRAM off (WROVER boards too).
+name: ESP32 firmware
+
+on:
+  push:
+    paths:
+      - firmware/ESP32_Skynet/*.cpp
+      - firmware/ESP32_Skynet/*.ino
+      - .github/workflows/esp32-firmware.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: esp32-firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Get the ESP32 core and the libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.13
+          arduino-cli lib install OneWire DallasTemperature "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
+      - name: Build
+        run: |
+          arduino-cli compile -b esp32:esp32:esp32:PSRAM=disabled --output-dir out firmware/ESP32_Skynet
+          B=firmware/ESP32_Skynet/bin
+          cp out/ESP32_Skynet.ino.bootloader.bin $B/bootloader.bin
+          cp out/ESP32_Skynet.ino.partitions.bin $B/partitions.bin
+          cp out/ESP32_Skynet.ino.bin $B/ESP32_Skynet.bin
+          cp "$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)" $B/boot_app0.bin
+          # the firmware's version, from the code, into flash.json
+          V=$(grep -oP 'FIRMWARE = "\K[^"]+' firmware/ESP32_Skynet/ESP32_Skynet.cpp)
+          node -e "const f='$B/flash.json',j=JSON.parse(require('fs').readFileSync(f));j.firmware='$V';require('fs').writeFileSync(f,JSON.stringify(j,null,1)+'\n')"
+          ls -la $B
+      - name: Put the files on this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add firmware/ESP32_Skynet/bin
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "ESP32 firmware files built from the code [skip ci]"
+          git push

@@ -18,6 +18,7 @@
 //   eth     its Ethernet choice's words      noEthernet  no Ethernet choice      wifi  the words of its WiFi choice, when only some have WiFi
 //   shield  an Ethernet connection is an Ethernet shield or module on D10 (Rule 6.10 then covers it)
 //   label   how a Port is shown: D5, GPIO17, Relay 1
+//   skynetFw runs the Skynet ESP32 firmware (firmware/ESP32_Skynet): pins set by the Brain, CFG BOARD and CFG FLOW sent, Load firmware page
 //   opta    the Arduino Opta: Ports by name (Relay 1-4, I1-I8), relays On/Off (PWM with one warning), inputs digital or 0-10 V (Rule 6.36)
 // Pin numbers are the Arduino ones printed on the board. Where a board's own maker lists PWM or interrupt pins, those are used.
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
@@ -71,11 +72,23 @@ export const BOARD_INFO = {
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
-  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, pins: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
+  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, pins: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
     pwm: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
     spi: ['18', '19', '23'], onewire: '4', i2c: ['21', '22'], analog: ['A0', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 36, A3: 39, A4: 32, A5: 33, A6: 34, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '15', '16', '17'], usb: ['1', '3'],
     avoidWhy: { 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
+  // Olimex ESP32-EVB (Rev K, ESP32-WROOM-32; OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it"). Olimex's and
+  // Espressif's pin map (the esp32-evb board files): two relays on GPIO32 and GPIO33 (they switch ON with HIGH; the Skynet firmware knows),
+  // button BUT1 on GPIO34, Ethernet (LAN8710) on GPIO0, 18, 19, 21, 22, 23, 25, 26, 27 (never offered), microSD on GPIO2, 14, 15 (SD cards are
+  // not used, Rule 6.11, so they are free; GPIO14, 15 and 2 are also the UEXT SPI the RTD and thermocouple boards use), CAN on GPIO5 and 35,
+  // IR on GPIO12 and 39, UEXT I2C on GPIO13 and 16, UEXT serial on GPIO4 and 36, GPIO17 on UEXT. A WROOM module: GPIO16 and GPIO17 are safe.
+  esp32evb: { name: 'Olimex ESP32-EVB', volts: 3.3, family: 'wifi', strict: true, eth: 'Ethernet (built in)', skynetFw: true,
+    pins: ['32', '33', '4', '13', '16', '17', '2', '5', '12', '14', '15', '34', '35', '36', '39'],
+    pwm: ['4', '13', '16', '17', '2', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '5', '12', '14', '15', '35', '36', '39'],
+    spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
+    inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
+    avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
+    label: p => ({ 32: 'Relay 1 (GPIO32)', 33: 'Relay 2 (GPIO33)', 34: 'Button BUT1 (GPIO34)' }[p] || `GPIO${p}`) },
   esp8266: { name: 'ESP8266 (NodeMCU, Wemos D1)', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, pins: ['16', '5', '4', '0', '2', '14', '12', '13', '15'],
     pwm: ['5', '4', '0', '2', '14', '12', '13', '15'], counter: ['5', '4', '0', '2', '14', '12', '13', '15'], spi: ['12', '13', '14'], onewire: '2', i2c: ['4', '5'], analog: 1,
     pwmAll: true, avoid: ['0', '2', '15'], usb: ['1', '3'],      // pwmAll: its PWM is made by the program on every pin but GPIO16, so no pin is kept for it
@@ -89,7 +102,7 @@ export const BOARD_INFO = {
   pi: { name: 'Raspberry Pi', volts: 3.3, family: 'pi', pins: range(2, 27), pwm: range(2, 27), truePwm: ['12', '13', '18', '19'], counter: range(2, 27), spi: ['7', '8', '9', '10', '11'], onewire: '4', i2c: ['2', '3'], analog: 0, usb: [], label: p => `GPIO${p}` },
 };
 // The Board list, in this order: the Mega first (the board most brewers have), the other Arduino boards, then the ESP and Pi boards
-export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp8266', 'pi'];
+export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp32evb', 'esp8266', 'pi'];
 // the analog Ports of a board, A0 first ('A0', 'A1' ...)
 export const analogPins = b => Array.isArray(b?.analog) ? b.analog : Array.from({ length: b?.analog || 0 }, (_, i) => 'A' + i);
 // how an analog Port is shown, on one line (OakBarn Brewery, 2026-11-30: "Try to keep to 1 Line A0/54"): "A3/57" on a Mega (BruControl's
@@ -103,7 +116,7 @@ export function analogLabel(p, b) {
 }
 // BruControl's board type names (its Interface "Type") to a Skynet board, for the BruControl Import ('' = not known: the Interface
 // pop-up asks for it). Most exact first.
-export const BRU_BOARD_NAMES = [[/nano.*esp32/i, 'nanoEsp32'], [/grand\s*central/i, 'grandCentral'], [/feather/i, 'featherM0'], [/esp\s*8266|esp8285|nodemcu|wemos|sonoff/i, 'esp8266'],
+export const BRU_BOARD_NAMES = [[/nano.*esp32/i, 'nanoEsp32'], [/esp32.?evb/i, 'esp32evb'], [/grand\s*central/i, 'grandCentral'], [/feather/i, 'featherM0'], [/esp\s*8266|esp8285|nodemcu|wemos|sonoff/i, 'esp8266'],
   [/esp|m5stack/i, 'esp32'], [/mega/i, 'mega'], [/\bdue\b/i, 'due'], [/giga/i, 'giga'], [/uno.*r4|r4.*(minima|wifi)/i, 'unoR4'], [/\buno\b/i, 'uno'],
   [/nano.*every/i, 'nanoEvery'], [/nano/i, 'nano'], [/leonardo/i, 'leonardo'], [/\bmicro\b/i, 'micro']];
 export const boardFromBru = type => BRU_BOARD_NAMES.find(([re]) => re.test(String(type ?? '')))?.[1] ?? '';

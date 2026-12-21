@@ -1,0 +1,118 @@
+// Load firmware (Rule 6.34): the Brain writes the Skynet ESP32 firmware with esptool-js through its USB port, checks every file on the
+// board (MD5), resets it, then sets its board kind and WiFi over the same cable. Tested here against a pretend ESP32: its ROM loader,
+// the loader's stub, its flash, and then the Skynet firmware answering lines.
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { EventEmitter } from 'node:events';
+import { firmwareFiles, loadFirmware, wifiLine, NodeSerialPort } from '../lib/espflash.js';
+import { BOARD_INFO } from '../public/boards.js';
+import { connChoices } from '../public/links.js';
+
+let esptool;
+try { esptool = await import('esptool-js'); } catch { console.log('espflash: esptool-js not installed, loader part skipped'); }
+
+// ---- a pretend ESP32 on a USB port ----
+const flash = new Map();                 // address -> bytes written
+let mode = 'rom', rtsHigh = false, board = 'esp32', wifiSet = null;
+const u32 = (b, o) => b.readUInt32LE(o);
+function slip(buf) {
+  const o = [0xc0];
+  for (const c of buf) { if (c === 0xc0) o.push(0xdb, 0xdc); else if (c === 0xdb) o.push(0xdb, 0xdd); else o.push(c); }
+  o.push(0xc0); return Buffer.from(o);
+}
+class FakePort extends EventEmitter {
+  constructor({ path }) { super(); this.path = path; this.isOpen = false; this.inPkt = null; this.text = ''; this.defl = null; }
+  open(cb) { this.isOpen = true; setImmediate(() => cb(null)); }
+  close(cb) { this.isOpen = false; this.emit('close'); setImmediate(() => cb?.(null)); }
+  update(o, cb) { setImmediate(() => cb(null)); }
+  drain(cb) { setImmediate(cb); }
+  set(o, cb) {
+    // EN (RTS) held, then let go: the board restarts; after the stub has written the flash it starts the firmware
+    if (o.rts === true) rtsHigh = true;
+    else if (o.rts === false && rtsHigh) { rtsHigh = false; if (mode === 'stub') mode = 'app'; }
+    setImmediate(() => cb?.(null));
+  }
+  answer(op, val = 0, data = Buffer.alloc(0)) {
+    const status = Buffer.from(mode === 'rom' ? [0, 0, 0, 0] : [0, 0]);
+    const body = Buffer.concat([data, status]);
+    const h = Buffer.alloc(8); h[0] = 1; h[1] = op; h.writeUInt16LE(body.length, 2); h.writeUInt32LE(val >>> 0, 4);
+    this.emit('data', slip(Buffer.concat([h, body])));
+  }
+  packet(p) {
+    const op = p[1], d = p.subarray(8);
+    if (op === 0x08) { for (let i = 0; i < 8; i++) this.answer(0x08, mode === 'rom' ? 0x20120707 : 0); return; }
+    if (op === 0x0a) {      // READ_REG
+      const a = u32(d, 0);
+      return this.answer(0x0a, a === 0x40001000 ? 0x00f01d83 : 0);
+    }
+    if (op === 0x14) { const h = Buffer.alloc(8); h[0] = 1; h[1] = 0x14; h.writeUInt16LE(4, 2); this.emit('data', slip(Buffer.concat([h, Buffer.from([1, 5, 0, 0])]))); return; }   // not on an ESP32 ROM
+    if (op === 0x06 && mode === 'rom') { this.answer(0x06); mode = 'stub'; setTimeout(() => this.emit('data', slip(Buffer.from('OHAI'))), 20); return; }
+    if (op === 0x10) { this.defl = { at: u32(d, 12), parts: [] }; return this.answer(0x10); }
+    if (op === 0x11) { this.defl.parts.push(Buffer.from(d.subarray(16, 16 + u32(d, 0)))); return this.answer(0x11); }
+    if (op === 0x12) { flash.set(this.defl.at, zlib.inflateSync(Buffer.concat(this.defl.parts))); return this.answer(0x12); }
+    if (op === 0x13) {      // SPI_FLASH_MD5 of what was written there
+      const at = u32(d, 0), size = u32(d, 4), b = flash.get(at)?.subarray(0, size) ?? Buffer.alloc(size, 0xff);
+      return this.answer(0x13, 0, crypto.createHash('md5').update(b).digest());
+    }
+    this.answer(op);
+  }
+  line(l) {
+    const say = s => setTimeout(() => this.emit('data', Buffer.from(s + '\r\n')), 5);
+    if (l === 'HELLO') say(`HELLO ESP32-ABCD ${firmwareFiles().version}`);
+    else if (l.startsWith('CFG BOARD ')) { const b = l.slice(10); if (b !== board) { board = b; say(`BOARD ${b} (restarting to use it)`); } }
+    else if (l.startsWith('WIFI ')) { const [, s, pw, ip] = l.split(' '); wifiSet = { ssid: Buffer.from(s, 'hex').toString(), pass: Buffer.from(pw, 'hex').toString(), ip }; say(`WIFI OK ${ip || '192.168.1.77'}`); }
+    else if (l === 'NET') say(`NET ${wifiSet ? (wifiSet.ip || '192.168.1.77') + ' WIFI' : 'none'}`);
+  }
+  write(buf, cb) {
+    if (mode === 'app') {
+      this.text += Buffer.from(buf).toString('latin1');
+      let i; while ((i = this.text.indexOf('\n')) >= 0) { this.line(this.text.slice(0, i).trim()); this.text = this.text.slice(i + 1); }
+    } else {
+      for (const c of Buffer.from(buf)) {
+        if (c === 0xc0) { if (this.inPkt?.length) { const p = Buffer.from(this.inPkt.filter(x => x !== null)); this.inPkt = null; this.packet(p); } else this.inPkt = []; continue; }
+        if (!this.inPkt) continue;
+        if (this.esc) { this.inPkt.push(c === 0xdc ? 0xc0 : 0xdb); this.esc = false; } else if (c === 0xdb) this.esc = true; else this.inPkt.push(c);
+      }
+    }
+    setImmediate(() => cb?.(null));
+  }
+}
+
+// the WiFi line: name and password as hex, so spaces and any letter go through
+assert.equal(wifiLine('My Net', 'p w', '192.168.1.60'), `WIFI ${Buffer.from('My Net').toString('hex')} ${Buffer.from('p w').toString('hex')} 192.168.1.60`);
+assert.equal(wifiLine('a', ''), 'WIFI 61 ');
+
+// the firmware files are there, in their places in the flash
+const fw = firmwareFiles();
+assert.deepEqual(fw.files.map(f => f.address), [0x1000, 0x8000, 0xe000, 0x10000]);
+assert.ok(fw.files[3].data.length > 500000 && fw.files[3].data[0] === 0xe9, 'the app image starts with the ESP image byte');
+assert.equal(fw.files[0].data[0], 0xe9, 'and so does the bootloader');
+
+// the Web Serial stand-in
+const ns = new NodeSerialPort(FakePort, 'COM9');
+await ns.open({ baudRate: 115200 });
+assert.ok(ns.readable && ns.writable, 'readable and writable');
+await ns.setSignals({ dataTerminalReady: false, requestToSend: false });
+await ns.close();
+
+if (esptool) {
+  const said = [];
+  const r = await loadFirmware({ SerialPort: FakePort, portPath: 'COM9', board: 'esp32evb', wifi: { ssid: 'Brew House', password: 'hops 123', fixed: '192.168.1.61' }, progress: (t) => t && said.push(t), esptool });
+  assert.equal(r.chip && typeof r.chip, 'string');
+  for (const f of fw.files) assert.ok(flash.get(f.address)?.subarray(0, f.data.length).equals(Buffer.from(f.data)), `the file at 0x${f.address.toString(16)} is on the board`);
+  assert.equal(board, "esp32evb", "the board was told it is an Olimex ESP32-EVB");
+  assert.deepEqual(wifiSet, { ssid: 'Brew House', pass: 'hops 123', ip: '192.168.1.61' }, 'and its WiFi, with the fixed address');
+  assert.equal(r.net, '192.168.1.61'); assert.equal(r.via, 'wifi'); assert.match(r.wifi, /^WIFI OK/);
+  assert.match(r.hello, /^ESP32-ABCD esp32-/);
+  assert.ok(said.some(t => /Writing the Skynet firmware/.test(t)));
+  assert.ok(!said.some(t => /hops 123|686f707320313233/.test(t)), 'the WiFi password is never shown');
+}
+
+// the Olimex ESP32-EVB board: relays by name, Ethernet pins never offered, Ethernet built in
+const evb = BOARD_INFO.esp32evb;
+assert.equal(evb.label('32'), 'Relay 1 (GPIO32)'); assert.equal(evb.label('33'), 'Relay 2 (GPIO33)');
+for (const p of ['0', '18', '19', '21', '22', '23', '25', '26', '27', '1', '3']) assert.ok(!evb.pins.includes(p), `GPIO${p} is not offered on the EVB`);
+assert.ok(connChoices('esp32evb').some(([c, l]) => c === 'ethernet' && /built in/.test(l)));
+assert.ok(BOARD_INFO.esp32.skynetFw && evb.skynetFw);
+console.log('espflash ok');

@@ -2736,3 +2736,10 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .setupPumpDd { position: relative; display: inline-block; vertical-align: middle; }
 .setupPumpDd > input.setupPumpName { width: 25em; padding-right: 2em; cursor: pointer; }
 .setupPumpDd::after { content: '▼'; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-size: .8em; color: var(--muted); pointer-events: none; }
+/* ⚡ Load firmware (Rule 6.34): one box per line, the name beside its box */
+.fwRow { display: grid; grid-template-columns: 12em minmax(0, 22em); align-items: center; gap: .5em; margin: .35em 0; }
+.fwRow select, .fwRow input, .fwRow .pwWrap { width: 100%; box-sizing: border-box; }
+.miniBody h4 { margin: .9em 0 .2em; }
+.fwBar { width: 22em; vertical-align: middle; }
+.fwLog { max-height: 16em; overflow: auto; white-space: pre-wrap; font-size: .85em; }
+.fwForm { display: block; min-width: 34em; }
