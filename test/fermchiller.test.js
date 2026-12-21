@@ -74,6 +74,7 @@ assert.deepEqual(CHILLER_AS_KEYS, ['onoff', 'hysteresis', 'dutyCycle'], 'it has 
 assert.equal(CHILLER_AS[1][1], 'On/Off (Glycol Chiller Controlled Externally)');
 assert.ok(CHILLER_AS.slice(2).every(([, w]) => /Skynet Controlled/.test(w)));
 assert.match(read('public/importer/importer.css'), /\.itemTable\.partTable td select\.pf \{ max-width: none; \}/, 'a picked choice is never cut off');
+assert.match(read('public/importer/importer.css'), /\.itemTable td:has\(select\), \.ifTable td:has\(select\), \.vesTable td:has\(select\), \.tabTable td:has\(select\) \{ max-width: none;/, 'a column with a list is as wide as its longest choice ("make wider so DDLB does not hide things")');
 assert.ok(PART_PAGES.some(p => p.kind === 'gchiller' && p.fields[0].list === CHILLER_AS));
 assert.equal(itemKind({ type: 'digitalOut', subtype: 'fermChiller', name: 'x' }), 'gchiller');
 assert.equal(guessPartDetails({ type: 'digitalOut', subtype: 'fermChiller', heatMethod: 'onoff', name: 'x' }, 'gchiller').as, 'onoff');
