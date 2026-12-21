@@ -18,7 +18,7 @@ const elements = [
   { name: 'led_Hold', type: 'led', deviceControlled: 'pb_Hold' },
   { name: 'led_Plain', type: 'led' },
   { name: 'HLT_Element', type: 'digitalOut', subtype: 'element', device: 'sim', channel: 9 },
-  { name: 'BK_Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, device: 'sim', channel: 10 },
+  { name: 'BK_Burner', type: 'digitalOut', subtype: 'valve', gasValve: 'solenoid', typeCode: 'Valve_Sgas', device: 'sim', channel: 10 },
   { name: 'HLT_PID', type: 'pid', device: 'sim', channel: 11 },
   { name: 'wgt_PSW_Mash_BH', type: 'processWidget', process: 'Mash' },
   { name: 'led_Mash', type: 'led', deviceControlled: 'wgt_PSW_Mash_BH' },

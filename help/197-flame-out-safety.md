@@ -20,9 +20,16 @@ gas indoors without fresh air, and never leave a lit burner alone.
 
 ## Which burners have it
 
-- A **Heating Element** with **Gas burner** switched On in its Properties (a burner on a gas valve). The Schema Builder's gas
-  burners have it On.
-- A **Solenoid Gas Valve** (Device Type DO@Valve_Sgas). Pick its **Temperature Probe** in its Properties, so it knows what to watch.
+- Every **Gas Burner** (Device Type DO@Valve_Sgas). A Gas Burner is one Skynet Bundle, never taken apart: its **Burner kind**
+  (Separate parts, or Integrated (Control and Ignition)), its **Gas Valve Type**, its **Igniter** and its **Method** (Direct,
+  Hysteresis or Duty Cycle) are all in its own Properties. Pick its **Temperature Probe** there, so Flame Out knows what to watch: the
+  probe controls the burner on Hysteresis and is read only on the other Methods, and Flame Out watches it on every Method.
+- The flame safety is picked **once**, in the **Igniter** list: Pilot, Thermocouple gas valve safety (UL or CSA listed); Pilot,
+  Flame-out cutoff (not listed); Pilot (No Safety); Electronic, Flame-out cutoff (not listed); Electronic (No Safety); or Hand Lit
+  (No Safety).
+- Its Properties say: **You, the end user, are solely responsible for the safety of this burner and for its wear and tear.**
+- With an **Electronic** igniter, Hysteresis and Duty Cycle relight the burner every time the valve opens. Skynet warns once when you
+  pick that: each relight is a safety risk and wears the igniter, and a wider band means fewer relights. A Pilot gets no warning.
 
 ## Its Properties
 
