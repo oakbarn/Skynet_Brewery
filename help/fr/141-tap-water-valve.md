@@ -8,7 +8,7 @@ il amène l'eau de la maison dans votre brasserie.
 
 ## En ajouter un {#add-one}
 
-En **Edit layout**, utilisez **Select Device Type > Valves > Tap Water Valve**, ou **Select Widget Type > Semi_Widgets_Devices >
+En **Edit layout**, utilisez **Device Type > Valves > Tap Water Valve**, ou **Widget Type > Semi_Widgets_Devices >
 Tap Water Valve**. Il arrive sur le Tab où vous êtes, nommé **ManualValve_1** (ManualValve_2 ...), avec le Label **tap_water_1**
 (tap_water_2 ...). Changez le Label dans ses Properties si vous voulez (Règle Skynet 18.15 : il ne peut jamais être vide).
 

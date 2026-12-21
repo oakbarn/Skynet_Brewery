@@ -10,7 +10,7 @@ Les tuyaux sont dessinés comme on assemble un vrai tuyau rigide, et les bouillo
 
 ## Tracer un tuyau {#drawing-a-pipe}
 
-1. En Edit layout, appuyez sur **Draw pipe**.
+1. En Edit layout, appuyez sur **▬ Pipe**.
 2. Double-cliquez (ou touchez) là où le tuyau commence : sur un IP, ou n'importe où.
 3. Déplacez la souris. Le tuyau suit la plus proche des directions permises (en largeur, en hauteur, ou l'un des quatre 45).
 4. Double-cliquez (ou touchez) le bout. Il ne se joint à l'IP qui s'y trouve que si cet IP est aligné avec le départ.

@@ -37,7 +37,7 @@ The SSR's **1** and **2** switch only the **Hot** wire to the pump or element; G
 
 ## Step 5. Add the Device in Skynet
 
-Add a **Heating Element** (Select Device Type: **Heating Element**, for example **Heating Element: HYS (Target and Offset)**) or a **Pump** on Port **D23**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device).
+Add a **Heating Element** (Device Type: **Heating Element**, for example **Heating Element: HYS (Target and Offset)**) or a **Pump** on Port **D23**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device).
 
 ## Step 6. Why not a True PWM Port
 

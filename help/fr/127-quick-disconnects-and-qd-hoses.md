@@ -20,7 +20,7 @@ l'éclaboussure d'eau. Un flexible dessus dont l'autre bout est libre jaillit pa
 
 ## Le flexible Quick Disconnect {#the-quick-disconnect-hose}
 
-1. En **Edit layout**, appuyez sur **Draw QD hose** (ligne 2 de la barre Edit layout, à côté de Draw hose).
+1. En **Edit layout**, appuyez sur **Draw QD hose** (ligne 2 de la barre Edit layout, à côté de 〰 Hose).
 2. Cliquez sur l'**IP de la pompe** d'où pend le flexible (son entrée ou sa sortie). Ce bout reste en place.
 3. Cliquez sur quelques points par où le flexible se courbe, puis cliquez là où va son autre bout : un IP, un Quick Disconnect, ou
    le **tiers du haut d'une cuve**. Double-cliquez (ou Entrée) pour laisser le bout libre.

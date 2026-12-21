@@ -17,7 +17,7 @@ La boucle la plus simple : une pompe de puisard (sump pump) est posée dans le b
 revient du chiller dans le bac. Sur le Tab :
 
 1. Ajoutez l'**Ice Water Can**.
-2. Ajoutez une **Sump Pump by hand** (Select Widget Type > Semi_Widgets_Devices, aide 162) et tirez-la **dans le bac**, en bas.
+2. Ajoutez une **Sump Pump by hand** (Widget Type > Semi_Widgets_Devices, aide 162) et tirez-la **dans le bac**, en bas.
    Son entrée est sa crépine, posée dans l'eau, donc rien n'est raccordé à son entrée.
 3. Tracez un flexible de la sortie de la pompe au Water In du chiller.
 4. Tracez un **flexible Quick Disconnect** depuis le Water Out du chiller et posez son bout dans le **tiers du haut** du bac. Il
@@ -40,7 +40,7 @@ Sur le Tab :
    côté d'un refroidisseur à plaques est son propre chemin et ne se mélange jamais avec l'autre (Règle 5.41), donc peu importe que ce
    côté s'appelle Wort.
 3. Tracez un flexible du Wort Out du **Plate Chiller 1** au Water In du **Plate Chiller 2**.
-4. Placez un **IP** simple là où l'eau perdue sort (Select Widget Type > IPs, couplings and caps), donnez-lui le Label **Lawn**, et
+4. Placez un **IP** simple là où l'eau perdue sort (Widget Type > IPs, couplings and caps), donnez-lui le Label **Lawn**, et
    tracez un flexible du Water Out du **Plate Chiller 2** jusqu'à lui. Chaque bout de flexible est posé sur un IP.
 5. Raccordez le moût par le Wort In et le Wort Out du **Plate Chiller 2** comme d'habitude, depuis la pompe de votre cuve.
 

@@ -62,7 +62,7 @@ Then the **New Schema Interview** opens (Step 6).
 
 What is left to do:
 
-1. **Draw the pipes** the way yours are: **🛠 Build (Edit layout) > Draw pipe** ([Pipes and hoses](24-pipes-and-hoses)).
+1. **Draw the pipes** the way yours are: **🛠 Build (Edit layout) > ▬ Pipe** ([Pipes and hoses](24-pipes-and-hoses)).
 2. **Check each job** of the Brew Day in **☰ Menu > Brew Process** ([Brew Process](100-brew-process)).
 3. Try a whole Brew Day in the Simulator with **▶ Start Brew Day**.
 

@@ -160,7 +160,7 @@ An immersion chiller with everything that goes with it can be **one Equipment Te
 
 1. On the Edit layout bar pick **Valves/Equipment > 🔨 Build new Equipment Template**. The 🔨 Build Tab opens for a Template, and the
    buttons for things that can't go in one (Widgets, Picture, Text, Tab settings, New tab, Hidden Tab, Processes) are greyed out.
-2. Put on it **one immersion chiller** (Add equipment ➕ > Chilling coil, 2 IPs), and what goes with it: its **hoses** (Draw hose or
+2. Put on it **one immersion chiller** (Add equipment ➕ > Chilling coil, 2 IPs), and what goes with it: its **hoses** (〰 Hose or
    Draw QD hose: the supply hose to its In and the waste hose from its Out), an **Ice Water Can**, a **Sump Pump** (Pumps > Sump Pump
    by hand, or a sump pump Device on a controlled wall outlet) and any **IPs** they need.
 3. Press **✅ Finish Build ...**: **As a Template** is first. Give it a name (for example Ice_Bath_Chiller) and press **Save as Template**.

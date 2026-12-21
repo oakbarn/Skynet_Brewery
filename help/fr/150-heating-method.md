@@ -20,7 +20,7 @@ pendant le brassage, d'un clic ou depuis un Process (Règle Skynet 6.19).
 
 ## En ajouter une : choisir sa méthode {#adding-one-pick-its-method}
 
-**Select Device Type > Heating Element** (ou la liste Heating Element de la barre Edit layout) a une ligne pour chaque méthode :
+**Device Type > Heating Element** (ou la liste Heating Element de la barre Edit layout) a une ligne pour chaque méthode :
 **Heating Element: DO On/Off**, **PWM**, **DutyC**, **HYS**, **PID**, **Precise** et **Deadband**, puis **RIMs Tube** et **Vessel Device
 Template**. Chaque ligne crée la même résistance chauffante **unique** ; la ligne choisit seulement la méthode avec laquelle elle démarre.
 Après la fenêtre Add, ses Properties s'ouvrent avec les **Settings** de cette méthode par-dessus, pour la régler d'abord. Elle peut

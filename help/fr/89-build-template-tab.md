@@ -8,7 +8,7 @@ La liste en haut montre chaque Device Template, par exemple Skynet Motorized Bal
 Orientations : Vertical Left, Vertical Right et Front.
 
 - **➕ New Template** en fait un vide. Donnez-lui un nom avec des lettres, des chiffres, _ et -, sans espaces.
-- **⧉ Clone** fait une copie de celui qui est affiché.
+- **⧉ Clone Device** fait une copie de celui qui est affiché.
 
 ## Les réglages du Template {#the-template-s-settings}
 
