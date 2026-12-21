@@ -20494,7 +20494,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
       // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
       ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
-      // an ESP32's module (OakBarn Brewery, 2026-12-17): WROOM, WROVER (GPIO16 and GPIO17 not offered) or Not sure (one warning)
+      // an ESP32's module (OakBarn Brewery, 2026-12-17): WROOM, WROVER (GPIO16 and GPIO17 not offered) or Unknown (one warning)
       ...(o.board === 'esp32' ? [['module', 'ESP32 Module', 'sel', ESP32_MODULES, true, false, { tip: MODULE_TIP }]] : []),
       ['connection', 'Connection', 'sel', conns, true, false, { tip: IFACE_TIP.connection + (rt.text ? '\nThis connection: ' + rt.text : '') }],
       // while the Simulator runs nothing goes to the board: the real USB Port (or address) is kept for Real boards and may be changed (entry 29 Part 2)
