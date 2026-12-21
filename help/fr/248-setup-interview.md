@@ -208,6 +208,13 @@ l’import, et l’interview repart à neuf sur 1. Units avec le fichier le plus
 coché). Vos Schemas et vos Tabs restent tels quels, de même que les Default settings que l’interview ne demande pas, votre Airport et votre
 Elevation, et la Help Language.
 
+**Un nouveau fichier de l’Importer.** Chaque fois que Skynet s’ouvre (par **Launch Skynet** de l’Importer ou par le raccourci) et que
+l’Importer a exporté un nouveau fichier depuis le dernier, le Setup Interview s’ouvre à neuf avec ce fichier, sur 1. Units. Si vous avez
+répondu à des questions sans avoir fini l’interview, un avertissement rouge demande d’abord : **◀ Keep my answers** (ou ✕) laisse
+l’interview telle quelle ; **🔄 Start Over** vide les réponses. Si l’interview était finie, ou n’a encore aucune réponse, elle s’ouvre à
+neuf sans avertissement. Vos Schemas et vos Tabs restent, donc un deuxième fichier de configuration (un pour le Hot Side, un pour la
+fermentation) devient son propre Schema avec **Save and Build all**. Chaque nouveau fichier n’est demandé qu’une fois.
+
 **Le Brewery Build.** Les réponses Brewery (Number of Hot Side Vessels, How is the vessel heated?, Choose the pot et celles qui
 suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Brewer Level qu’elles donnent. Seules les réponses qui
 vont ensemble y entrent : avec trois cuves, How is the vessel heated? (une question pour une seule cuve) est laissée de côté. À la
