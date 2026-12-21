@@ -321,7 +321,7 @@ MD, then ME). A Tab you left unticked has no page. **◀ Previous Tab** and **Ne
 - **Before you build: the choices on a Build Tab**: what the Edit layout bar does, row by row, and
   **❓ Show every Build Tab choice and its hover help**, a pop-up with each choice and the hover help it shows in the Panel.
 - **Build your manifold as it really is**: add the parts you turn or move by hand: **Manual Valve ➕**, **Elbows, Tees ...** joined with
-  **Draw pipe** or **Draw hose**, **Draw QD hose**, and manual pumps (they become Confirmation Widgets, [Help 162](162-confirmation-widgets)).
+  **▬ Pipe** or **〰 Hose**, **Draw QD hose**, and manual pumps (they become Confirmation Widgets, [Help 162](162-confirmation-widgets)).
 - **🔨 Open the Build Tab for** that Tab: the **Skynet Panel's own Build Tab**, on that Tab, in its own window. It is the same Panel
   you build with every day. Only two things are different: **no board is connected**, and **Processes are greyed out** (your Scripts
   become Processes in a later Importer step).

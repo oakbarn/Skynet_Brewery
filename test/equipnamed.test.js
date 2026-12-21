@@ -1,4 +1,4 @@
-// Chillers, filters, strainers and the Wort Grant on Add equipment ➕ and Select Widget Type > Equipment (Rule 5.50; OakBarn Brewery,
+// Chillers, filters, strainers and the Wort Grant on Add equipment ➕ and Widget Type > Equipment (Rule 5.50; OakBarn Brewery,
 // 2026-12-13: "No way to add a chiller on the build tab", "so also a Trub Filter, wort Grant", "a stand alone Copper Coil and
 // Counterflow. Y stainer, Hop Rocket, Bazooka Screen", "Water filter", "With IPs if they need them")
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ const ids = fs.readFileSync(path.join(ROOT, 'lib', 'skynetpicids.json'), 'utf8')
 const named = [...app.match(/const EQUIP_NAMED = \[([\s\S]*?)\]\];/)[1].matchAll(/\['([^']+)', '(\w+)'/g)].map(m => [m[1], m[2]]);
 for (const n of ['Counterflow chiller', 'Plate chiller', 'Immersion chiller', 'Trub filter',
   'Hop Rocket (inline hop filter)', 'Y Strainer', 'Bazooka Screen', 'Water filter']) assert.ok(named.some(r => r[0] === n), n);
-// the Wort Grant is a Vessel now (OakBarn Brewery, 2026-12-20, Rule 1.12a): in Vessels and Templates ➕, a From or To in Transfers
+// the Wort Grant is a Vessel now (OakBarn Brewery, 2026-12-20, Rule 1.12a): in Vessel, a From or To in Transfers
 assert.ok(!named.some(r => r[1] === 'Wort_Grant'), 'not in Add equipment');
 assert.match(app, /const GRANT_ROW = \['Wort Grant \(a Vessel, its Wort In and Wort Out built in\)', \(\) => \{ const t = tplOf\('vessel', 'Wort_Grant'\);/);
 for (const [, t] of named) { const j = tpl(t); assert.ok(fs.existsSync(path.join(ROOT, 'media', j.image)), `${t} picture`); assert.ok(j.tip, `${t} Hover Help`); }

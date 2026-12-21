@@ -14,11 +14,11 @@ Appuyez sur **☰ Menu** (en haut à droite), puis sur **✎ Edit layout**. La b
 
 ## Étape 2. Choisir le type de Widget {#step-2-pick-the-kind-of-widget}
 
-Sur la barre Edit layout, choisissez le type dans **Select Widget Type** (ici **Manual (you do it by hand)**), puis le Widget dans **Add Widget** (ici **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
+Sur la barre Edit layout, choisissez le type dans **Widget Type** (ici **Manual (you do it by hand)**), puis le Widget dans **Add Widget** (ici **Tap Water Source Valve (TWV): household hose bib Manual Valve Widget**).
 
 Les boutons **➕** de la barre (**Picture ➕**, **Text ➕**, **Manual Valve ➕**, **Value ➕** ...) font la même chose en un clic.
 
-![Select Widget Type et Add Widget](help_pictures/Step_Add_Widget_02_Widget_Type.png)
+![Widget Type et Add Widget](help_pictures/Step_Add_Widget_02_Widget_Type.png)
 
 ## Étape 3. Il est créé, et ses Properties s'ouvrent {#step-3-it-is-made-and-its-properties-open}
 
@@ -82,7 +82,7 @@ Appuyez sur **Exit** pour quitter Edit layout. Le Garden hose est sur le Tab Bre
 
 Ce qu'il reste à faire :
 
-1. **Tracer son tuyau souple ou son tuyau** : **🛠 Build (Edit layout) > Draw hose** ([Tuyaux et tuyaux souples](24-pipes-and-hoses)).
+1. **Tracer son tuyau souple ou son tuyau** : **🛠 Build (Edit layout) > 〰 Hose** ([Tuyaux et tuyaux souples](24-pipes-and-hoses)).
 2. **Le changer quand vous voulez** : dans Edit layout, double-cliquez dessus pour ouvrir ses Properties.
 
 ## Les codes de type des Widgets {#widget-type-codes}

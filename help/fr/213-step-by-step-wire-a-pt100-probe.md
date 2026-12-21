@@ -39,7 +39,7 @@ Une sonde 3 fils a deux fils de la même couleur et un d'une autre couleur. Mett
 
 ## Étape 6. Ajouter le Device dans Skynet {#step-6-add-the-device-in-skynet}
 
-Ajoutez une sonde (Select Device Type : **Probe (temperature)** > **PT100 RTD (MAX31865 board)**) avec son Port CS **D48**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Dans ses Properties, **Probe wires** vaut **3** et **Board reference resistor** vaut **430**.
+Ajoutez une sonde (Device Type : **Probe (temperature)** > **PT100 RTD (MAX31865 board)**) avec son Port CS **D48**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Dans ses Properties, **Probe wires** vaut **3** et **Board reference resistor** vaut **430**.
 
 ## Étape 7. Vérifier {#step-7-check-it}
 

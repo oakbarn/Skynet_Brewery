@@ -35,7 +35,7 @@ Widget. Il commence activé pour les Manual Valves, les Manual Pumps et les flex
 
 La plupart des brasseurs mettent une **pompe de puisard** (sump pump) en marche en la branchant ou en allumant sa prise à la main : pas
 de relais ni de SSR. Dans Skynet c'est une **Manual Pump** avec l'image Sump pump (Règle Skynet 5.15a). Pour en ajouter une, choisissez
-**Sump Pump by hand** dans Select Widget Type > Semi_Widgets_Devices (ou Select Device Type > Pumps). C'est la même chose que choisir
+**Sump Pump by hand** dans Widget Type > Semi_Widgets_Devices (ou Device Type > Pumps). C'est la même chose que choisir
 Manual Pump, puis Sump pump à l'étape 2. Son Label commence à **Sump 1**, donc son nom est `wgt_MPmp_Sump~1_BR` sur le Tab Brew.
 
 Un clic dessus (ou une ligne de Process comme `wgt_MPmp_Sump~1_BR.state = true`) vous demande de la mettre en marche à la main. Elle

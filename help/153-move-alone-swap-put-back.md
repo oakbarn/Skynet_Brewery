@@ -1,4 +1,4 @@
-# Moving something without its pipes, swapping a pump, and Put back
+# Moving something without its pipes, swapping a pump, and Undo
 
 (Skynet Rule 5.37.)
 
@@ -30,7 +30,7 @@ Tee's IP:
 1. In **Edit layout**, double-click the Tee (or the hose) to open its Properties.
 2. Press **🔓 Unlock its IPs** (on the hose: **🔓 Unlock its ends**). Every pipe or hose end on it lets go at once and stays where it
    is, as an open end, and Properties saves and closes by itself (one click).
-3. Drag the open end where you want it. **↩ Put back** (Ctrl+Z) joins it again.
+3. Drag the open end where you want it. **↩ Undo** (Ctrl+Z) joins it again.
 
 Beside it, **↔ Move with pipes** is the pop-up's other choice: press it (Properties saves and closes by itself), then grab the item and it moves **with everything
 joined to it** (as Shift + drag), without the pop-up. It is not on a Pipe or Hose, and it is grey when a 🔒 locked pipe or fitting would have to move with it.
@@ -39,13 +39,13 @@ joined to it** (as Shift + drag), without the pop-up. It is not on a Pipe or Hos
 to it** through its pipes (fittings, valves, pumps and the pipes between them), with no pop-up. Pipes that run to a vessel stay on the
 vessel and get longer or shorter; move sideways and a straight one gets a jog with two bends, so it stays joined. A note then names
 those pipes and warns that more pipes or fittings (elbows) may be needed there; its **⟲ Revert** button puts the move back, as
-↩ Put back (Ctrl+Z) does.
+↩ Undo (Ctrl+Z) does.
 
 **🔓 Unlock one IP ▾** (on a Pipe or Hose: **🔓 Unlock one end ▾**) is there when 2 or more pipe ends are joined to it. Pick one IP
-in the list and only that pipe end lets go; the others stay joined. Properties saves and closes by itself, and **↩ Put back**
+in the list and only that pipe end lets go; the others stay joined. Properties saves and closes by itself, and **↩ Undo**
 (Ctrl+Z) joins it again.
 
-**🔓 Unlock Outlet** is there on a piece of a combo built on a vessel: a valve with an elbow, or a valve with a tee (such as a Sparge Return combo), joined straight on each other. Only the pipe or hose on the combo's outlet end lets go; the combo stays on its vessel. Properties saves and closes by itself, and **↩ Put back** (Ctrl+Z) joins it again.
+**🔓 Unlock Outlet** is there on a piece of a combo built on a vessel: a valve with an elbow, or a valve with a tee (such as a Sparge Return combo), joined straight on each other. Only the pipe or hose on the combo's outlet end lets go; the combo stays on its vessel. Properties saves and closes by itself, and **↩ Undo** (Ctrl+Z) joins it again.
 
 The buttons are grey when nothing is joined to it, when the item is 🔒 locked (unlock it first) or when the equipment on its Tab is
 locked (lock_Equipment). Rest the mouse on it to see why.
@@ -77,7 +77,7 @@ on to what is on its other end (a tee slides along its level pipes, the pipe up 
 in it takes the whole move at the bend, and a hose just bends. If that would break a join, the second IP is tried onto the first instead. If neither works, nothing moves and a
 message says it can't be done automatically: do it by hand, deleting or adding pipes, fittings or joins. Two IPs already
 joined by a pipe, even a very short one, are already joined: flow goes through that pipe, so nothing changes. **Cancel trace** or
-**Esc** takes the trace away, and ↩ Put back (Ctrl+Z) undoes an Auto configure.
+**Esc** takes the trace away, and ↩ Undo (Ctrl+Z) undoes an Auto configure.
 
 ## Making a pipe shorter or longer, and redrawing a hose
 
@@ -93,14 +93,14 @@ A pipe or hose can change after it is saved, once its ends are let go:
 **Adding or taking away a bend point on a hose.** In **Edit layout**, an unlocked hose has a small hollow ring halfway between each two
 of its points. Click a ring and a new bend point (a round handle) is made right there; keep the button down and drag it to shape the
 hose. Two quick clicks on a bend point take it away, and the hose runs on through the points either side. Its ends do not move, and a
-🔒 locked hose has no rings. **↩ Put back** (Ctrl+Z) undoes each one, and **Save layout** keeps the new shape. A pipe has no rings: it
+🔒 locked hose has no rings. **↩ Undo** (Ctrl+Z) undoes each one, and **Save layout** keeps the new shape. A pipe has no rings: it
 stays straight and turns only at fittings (Rule 5.19).
 3. Drop the end on an IP (within 14 pixels) and it joins that IP. Dropped anywhere else, it stays an open end.
 
 A let-go end can be grabbed even where it sits on a pump, valve or vessel IP. On a fitting (a tee, an elbow, any fitting) the
 fitting wins: pressing on it grabs the fitting, not a coupling or let-go end lying on top of it. Grab the coupling or end off
-the fitting instead. An end whose elbow, tee or Device was deleted is left a **plain end**: it shows the small red dot of an open IP, and the dot drags it. Drag it or draw a pipe to an IP and it joins there. Or drop a valve, pump or fitting with no pipes on it so one of its IPs is on or near the red dot: it slides onto the end and joins it, and the dot turns green. Red dots left over from before go when Edit layout opens. To delete a pipe with an open end, press its red dot and then the **Delete** key: the pipe goes with its dot. ↩ Put back (Ctrl+Z) brings it back. Two quick clicks on a red dot open its Properties, and their 🗑 Delete does the same (in the Zoom box a double-click starts a trace instead). An end that is still joined, a 🔒 locked pipe or hose,
-and an end on a 🔒 locked IP (one set to No Unlock too) do not move. **↩ Put back** (Ctrl+Z) undoes each drag, and **Save layout**
+the fitting instead. An end whose elbow, tee or Device was deleted is left a **plain end**: it shows the small red dot of an open IP, and the dot drags it. Drag it or draw a pipe to an IP and it joins there. Or drop a valve, pump or fitting with no pipes on it so one of its IPs is on or near the red dot: it slides onto the end and joins it, and the dot turns green. Red dots left over from before go when Edit layout opens. To delete a pipe with an open end, press its red dot and then the **Delete** key: the pipe goes with its dot. ↩ Undo (Ctrl+Z) brings it back. Two quick clicks on a red dot open its Properties, and their 🗑 Delete does the same (in the Zoom box a double-click starts a trace instead). An end that is still joined, a 🔒 locked pipe or hose,
+and an end on a 🔒 locked IP (one set to No Unlock too) do not move. **↩ Undo** (Ctrl+Z) undoes each drag, and **Save layout**
 keeps the new length or shape.
 
 ## Putting a new pump in place of an old one
@@ -114,9 +114,9 @@ place, its **inlet** goes on the spot where the old pump's inlet was and its **o
 whichever side the old pump faced), and the pipes join it. Every Skynet pump has its IPs in the same spots (the Pump Standard,
 Rule 5.27), so two pumps of the same size line up. A valve or Manual Valve with no pipes slides onto its open ends the same way.
 
-## ↩ Put back (Ctrl+Z)
+## ↩ Undo (Ctrl+Z)
 
-**↩ Put back** on the Edit layout bar (or **Ctrl+Z**) undoes the last move, resize, unlock, swap or **delete** (a Device, Widget, pipe or anything deleted from its Properties: no "Delete this item?" box asks first), so pipes and fittings go back
+**↩ Undo** on the Edit layout bar (or **Ctrl+Z**) undoes the last move, resize, unlock, swap or **delete** (a Device, Widget, pipe or anything deleted from its Properties: no "Delete this item?" box asks first), so pipes and fittings go back
 where they were. Press it again to go back further (up to 30 steps). Rest the mouse on it to see what it will put back. It starts
 fresh each time you open Edit layout. Other changes made in a Properties dialog are not in it; **Exit** without saving still undoes
 everything since the last Save layout.
