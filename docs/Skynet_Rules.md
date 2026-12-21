@@ -2473,7 +2473,7 @@ it can be read across the brewery. ✕ before a click closes the button without 
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
 longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window or of
-the box it scrolls in (with no room on its right it grows to the left, over its label; 2026-12-07: "Why is there a scroll Bar?"); when the
+the box it scrolls in (with no room on its right it grows to the left, over its label, which its solid back color hides, Rule 2.88; 2026-12-07: "Why is there a scroll Bar?"); when the
 focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
 Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
 button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
@@ -2599,6 +2599,17 @@ its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"
 acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
 that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
 the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
+
+2.88 **A field is never see-through: it always has a solid Back Color** (OakBarn Brewery, 2026-12-21: "Fields should never be
+transparent. They should have a Back Color", his picture of a red 10B. Igniter dropdown on Choose with its label showing through it).
+Every field (a typing box, a dropdown, a text area) in the Panel, its dialogs and pages, the Setup Interview and the Importer has a
+solid back color: never transparent, none, or a color with see-through (alpha under 1), and never faded with opacity. Nothing behind a
+field may show through it, also when a dropdown grows over its own label (Rule 2.79). **A must field's red** (Choose, None: Rule
+2.81) is the same red mixed into the box color, solid. **A greyed field** (read only, not used, an item not imported) shows its words
+dim (the Look's label color) on its solid box; the whole box is never faded. Only two fields take the solid color of the box they
+sit in: the Process editor's typing layer (over its colored words) and a Set Value typed inside a Widget's Value box on a Tab (the
+Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
+style.css and the Importer's styles, and fields styled in code.
 
 ## 3. Names and file names
 
