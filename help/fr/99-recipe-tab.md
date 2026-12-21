@@ -149,6 +149,7 @@ Les boutons sous les cases ouvrent les Daughter Tabs. **◀ Back to the Recipe t
 - **Grain** : ajouter, modifier ou supprimer des grains. Leur poids total est le Grain Wt.
 - **Fermentable** : ajouter, modifier ou supprimer les autres fermentescibles : adjuvants, extraits, sucres, fruits et jus.
 - **Yeast** : ajouter, modifier ou supprimer des levures et des levains.
+- **Ferment** : le programme de fermentation (voir **L'onglet Ferment**).
 - **Adjuncts** : ajouter, modifier ou supprimer des adjuvants comme le Whirlfloc, un nutriment pour levure ou le gypse (BeerSmith les appelle Misc).
 - **Waters** : le profil d'eau.
 - **MASH** : le profil d'empâtage et de rinçage (Mash and Sparge Profile).
@@ -156,7 +157,7 @@ Les boutons sous les cases ouvrent les Daughter Tabs. **◀ Back to the Recipe t
 
 Tous les boutons des Daughter Tabs ont la même taille.
 
-Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, MASH et Waters sont construits (plus bas). Les cases propres aux autres onglets viendront ensuite. En attendant, chacun montre ce que la recette contient pour lui, et Waters et MASH ont les listes de profils.
+Les onglets Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Ferment, Adjuncts, MASH et Waters sont construits (plus bas). Les cases propres aux autres onglets viendront ensuite. En attendant, chacun montre ce que la recette contient pour lui, et Waters et MASH ont les listes de profils.
 
 ## L'onglet Hops {#the-hops-tab}
 
@@ -216,6 +217,17 @@ Une ligne pour chaque levure, sans limite. **Yeast +** met une nouvelle ligne en
 - **▸ More** ouvre le reste sous la ligne : **Lab**, **Product ID** (par exemple US-05 de Fermentis), **Type** (Ale, Lager, Wheat, Wine, Champagne), **Flocculation** (Low, Medium, High, Very High), **Starter** (un interrupteur, avec un **Starter Size** facultatif), **Times Cultured**, **Mfg Date** (la date de fabrication sur le sachet) et **Notes**.
 
 Un import remplit ce que le fichier contient. Une levure BeerSmith .bsmx est un nombre de Packs. Une levure BeerXML est en grammes (un poids) ou en millilitres (un volume), sauf si le fichier montre « pkg », ce qui donne des Packs.
+
+## L'onglet Ferment {#the-ferment-tab}
+
+Le programme de fermentation (Fermentation Schedule) : chaque étape de la fermentation, de haut en bas. Il commence quand le moût entre dans un fermenteur, et chaque fermenteur garde sa propre copie, pour que le jour de brassage suivant puisse utiliser une autre recette (voir [Le processus de brassage](100-brew-process)). **Row +** met une nouvelle ligne en bas, **▲** et **▼** déplacent une ligne, **Delete** en retire une. Pas plus de 20 lignes.
+
+- **Row N** : le nom de l'étape, par exemple Primary, Diacetyl Rest, Secondary ou Cold Crash.
+- **Status** : ce que montre le statut du fermenteur pendant cette étape : **Fermenting**, **Lagering** ou **Conditioning**.
+- **Temperature** : le fermenteur est tenu à cette température, affichée dans les Units.
+- **Days** : combien de temps dure l'étape. Laissez vide pour une étape qui dure jusqu'à ce que vous l'arrêtiez.
+
+Les réponses Primary, Secondary et Cold crash de l'entretien de recette (Recipe Interview) la remplissent. Un fichier BeerXML ou BeerSmith la remplit avec ses étapes de fermentation, chacune avec ses jours. La garde en bouteille n'est pas dans le fermenteur, ce n'est donc pas une ligne. Une recette sans ligne commence avec une ligne Primary à la température de fermentation.
 
 ## L'onglet Adjuncts {#the-adjuncts-tab}
 

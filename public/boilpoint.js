@@ -14,6 +14,8 @@ export const SKN_GLOBALS = [
   ['skn_Air_Pressure', 'the air pressure at the brewery now, in hPa'],
   // Rule 1.35 (OakBarn Brewery, 2026-11-26): which Process started this one, so a shared Process needs no code in a gGlobal
   ['skn_Started_By', 'the name of the Process that started this one with start (blank when a person, a button or the Brain started it)'],
+  // Rule 16.20 (OakBarn Brewery, 2026-12-21): the fermentor the wort went into, so the next step knows it
+  ['skn_Fermentor', 'the fermentor picked with pick_fermentor in this Brew Day (blank when none was picked)'],
 ];
 const SKN = new Map(SKN_GLOBALS.map(([n]) => [n.toLowerCase(), n]));
 export const isSknGlobal = name => SKN.has(String(name ?? '').toLowerCase());

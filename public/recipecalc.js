@@ -247,13 +247,13 @@ const MASH_BOXES = ['skn_rcp_Total_Grain_Weight', 'skn_rcp_First_Mash_Temp', 'sk
   'skn_rcp_Sparge_Type', 'skn_rcp_Sparge_Minutes', 'skn_rcp_Sparge_Temp', 'skn_rcp_Grain_Ratio'];
 export const RECIPE_LEVELS = [
   { level: 1, name: '1 Can Kit', title: 'Level 1: Extract Can Kit', type: 'Extract', about: 'For a beginner brewer: a can of hopped malt extract, often with sugar or dry malt extract, then the yeast. No grain and no hops to add.',
-    tabs: ['fermentables', 'yeast', 'adjuncts', 'waters', 'steps'], hide: [...MASH_BOXES, 'skn_rcp_IBU', 'skn_rcp_Whirlpool_Minutes'], fermTypes: ['extract', 'dry extract'] },
+    tabs: ['fermentables', 'yeast', 'ferment', 'adjuncts', 'waters', 'steps'], hide: [...MASH_BOXES, 'skn_rcp_IBU', 'skn_rcp_Whirlpool_Minutes'], fermTypes: ['extract', 'dry extract'] },
   { level: 2, name: '2 Extract', title: 'Level 2: Extract', type: 'Extract', about: 'Malt extract (liquid or dry) boiled with your own hops. No grain.',
-    tabs: ['hops', 'posthops', 'drops', 'fermentables', 'yeast', 'adjuncts', 'waters', 'steps'], hide: MASH_BOXES, fermTypes: ['extract', 'dry extract'] },
+    tabs: ['hops', 'posthops', 'drops', 'fermentables', 'yeast', 'ferment', 'adjuncts', 'waters', 'steps'], hide: MASH_BOXES, fermTypes: ['extract', 'dry extract'] },
   { level: 3, name: '3 Partial Grain', title: 'Level 3: Extract with Partial Grain and Hops', type: 'Partial Mash', about: 'Malt extract plus some grain mashed or steeped in a small amount of water, and your own hops.',
-    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
+    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'ferment', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
   { level: 4, name: '4 All Grain', title: 'Level 4: All Grain', type: 'All Grain', about: 'All the sugar comes from mashed grain, then the sparge, the boil and your own hops.',
-    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
+    tabs: ['hops', 'posthops', 'drops', 'grain', 'fermentables', 'yeast', 'ferment', 'adjuncts', 'waters', 'mash', 'steps'], hide: [], fermTypes: BEERXML_FERM_TYPES },
 ];
 // Brewer Type (OakBarn Brewery, 2026-11-25, "No Recipe Found": "Choice default is set by brewer Type from Skynet Settings"): what this
 // brewery usually brews, on ☰ Menu > Default settings (Rule 2.42). It picks the first choice of the No Recipe Found pop-up (Rule 16.14),
