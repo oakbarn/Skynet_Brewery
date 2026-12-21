@@ -8,6 +8,8 @@ recipe_steps "Transfer to Fermentor", "start"
 step "Let the trub settle"
 ask "Let the hops and trub settle in the middle of the kettle for about 15 minutes. Press Done when it has settled."
 step "Fermenters ready"
+// which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
+pick_fermentor
 ask "Sanitize the fermenter, close its hand valves, and hook a sanitized hose from the kettle (or chiller) to it. Press Done when it is ready."
 @if Transfer_Pump
 ask "Set the valves from the kettle to the fermenter. Press Done when they are set."
@@ -19,11 +21,14 @@ ask "Move the wort into the fermenter (about " + skn_rcp_Batch_Volume + " " + sk
 @end
 close_all_valves
 hop_alert "Fermenter"
+fermentor_status "OG Sample"
 step "Gravity reading"
 ask "Take a gravity reading of the wort (the OG) and write it down. Press Done when you have it."
 step "Aerate"
+fermentor_status "Oxygenating"
 ask "Oxygenate the wort, or shake the fermenter, to get air into it for the yeast. Press Done when it is aerated."
 step "Pitch the yeast"
+fermentor_status "Yeast"
 ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
 step "Airlock or blow off"
 ask "Put the airlock (or a blow off tube) on the fermenter. Press Done when it is on."
