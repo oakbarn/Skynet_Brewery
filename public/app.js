@@ -81,7 +81,7 @@ import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
+import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, spargeTeeProbe, spargeTeeLong, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -7081,7 +7081,7 @@ function autoFit(g) {
 // ended on its IPs. A pipe drawn to the bend of one (where its pipes' center lines meet) turns it back into a joint, so an elbow
 // can become a tee. They are also added by hand (Add Widget > TC Pipe Fittings, and Elbows, Tees ... on the Edit layout bar).
 const TC_FIT_TPL = { elbow90: 'Elbow_90', elbow45: 'Elbow_45', tee: 'Tee', cross: 'Cross' };
-const TC_FIT_ADD = ['Elbow_90', 'Elbow_45', 'Tee', 'Instrument_Tee', 'Cross', 'U_Bend', 'Reducer', 'Reducer_2_1_Concentric', 'Reducer_2_1_Eccentric', 'Check_Valve', 'Priming_Tee', 'Sight_Glass', 'Sight_Glass_Caged', 'End_Cap', 'Elbow_Front', 'Reducer_2_1_Front'];
+const TC_FIT_ADD = ['Elbow_90', 'Elbow_45', 'Tee', 'Instrument_Tee', 'Long_Tee_Thermowell', 'Instrument_Tee_Thermowell', 'Cross', 'U_Bend', 'Reducer', 'Reducer_2_1_Concentric', 'Reducer_2_1_Eccentric', 'Check_Valve', 'Priming_Tee', 'Sight_Glass', 'Sight_Glass_Caged', 'End_Cap', 'Elbow_Front', 'Reducer_2_1_Front'];
 const isTcFit = g => isPlainUnit(g);
 // A placed fitting keeps its own copy of what its Template said about its shape (Rule 2.62: "Templates are only for a Placement on a Tab
 // for Building and nothing else"): the bend, how thick its body is drawn, its size and whether it stands upright. g.fit is copied from
@@ -12048,7 +12048,7 @@ function ivVesselFields(w) {
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', [['', 'Choose'], ...POT_SPARGE_SHUT], false, false, { tip: 'The shutoff on the Sparge Return inlet. A must: pick one ((none) if it has none).' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
-    ...(on('sparge') && on('spargeTee') ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
+    ...(on('sparge') && spargeTeeProbe(w.spargeTee) ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
     ...two(tk(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { enterSkip: true, tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }]), ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { enterSkip: true, tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)
@@ -12163,7 +12163,8 @@ function potElbowValve(g, k, mv) {
 const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, elbowMball: POT_MV_SIDE, motor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg', elbowMotor: 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront.svg' };
 // the Tee on the as Built picture: its probe in the branch (the short side) (OakBarn Brewery, 2026-12-03, his 4.14 picture)
 const SPARGE_MOTOR_SIDE = { h: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg', v: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg' };
-const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Branch.svg' };
+const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Branch.svg',
+  instrumentWell: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Thermowell_Branch.svg', longWell: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Thermowell_Branch.svg' };
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
   try {
@@ -12264,7 +12265,11 @@ function potSpargeBuild(g, w) {
   if (elbow) put('elbow', { fitH: EL });
   if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out < 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle away from the vessel (OakBarn Brewery, 2026-12-06: "The Ball Valve Handle is on the wrong side", after it was turned toward the vessel)
-  if (w.spargeTee && w.spargeTee !== 'none') {
+  // a Tee with only a Thermowell (no probe, OakBarn Brewery, 2026-12-21): the TC Pipe Fittings Widget with its Thermowell drawn in the branch, that end closed
+  if (w.spargeTee && w.spargeTee !== 'none' && !spargeTeeProbe(w.spargeTee)) {
+    const lg = spargeTeeLong(w.spargeTee);
+    put(lg ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0], fitW: TW, image: SPARGE_TEE_BRANCH[w.spargeTee], shut: 'branch1' });
+  } else if (w.spargeTee && w.spargeTee !== 'none') {
     const kind = w.spargeTee === 'long' ? 'Long_Branch' : 'Instrument_Branch', t = PROBE_TEES[kind], rot = elbow ? (out > 0 ? 270 : 90) : 0;
     const th = Math.round(TW * t.size[1] / t.size[0]);
     const pr = potChainDev(g, w, 'spargeProbe', { subtype: 'probeTee', probeTee: kind, backpath: t.img, background: 1, rot, w: rot ? th : TW, h: rot ? TW : th });
@@ -12535,7 +12540,7 @@ function potLook(w, mode, PW = 240) {
       // a Motorized Ball Valve seen from the side, its pipe in the run (its front picture looks down the pipe, so the ends could not line
       // up): its ferrules 40.7 units across, scaled to the Elbow's; 150 long, 300 across
       const ML = 150 * (56 * EL / 100) / 40.7, MA = 2 * ML;
-      const long = w.spargeTee === 'long', TW = 210 * SC, TH = (long ? 134 : 91.2) * SC, TY = long ? 0.216 : 0.318, teeSrc = SPARGE_TEE_BRANCH[w.spargeTee];
+      const long = spargeTeeLong(w.spargeTee), TW = 210 * SC, TH = (long ? 134 : 91.2) * SC, TY = long ? 0.216 : 0.318, teeSrc = SPARGE_TEE_BRANCH[w.spargeTee];
       if (/^elbow/.test(w.spargeShut)) {
         // Elbow with ...: the Elbow on the IP turned down, the valve under it, then the Tee, its run up and down, its branch straight out
         const ix = wall, eTop = y - 0.29 * EL, cx = out > 0 ? ix + 0.71 * EL : ix - 0.71 * EL;
