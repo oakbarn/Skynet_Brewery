@@ -5606,10 +5606,14 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    - The Importer's Interfaces page and the left box of its ID page explain WROOM and WROVER when any Interface is an ESP32, naming the
      ones already known to be WROOM.
    - **ESP32 Module on the Interface** (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even shown"): an
-     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Not sure** (the
+     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Unknown** (the
      start: GPIO16 and GPIO17 offered last with the one warning), **WROOM** (no warning) or **WROVER** (GPIO16 and GPIO17 are not offered
      in any Port list, and typed or old ones are refused with why). Picking WROVER while Devices are on GPIO16 or GPIO17 gives one warning
      naming them; they keep their Ports until moved. The Importer's WROOM mark shows as WROOM here.
+     The Importer's ID page has the same **ESP32 Module** drop-down on each ESP32 row (OakBarn Brewery, 2026-12-20: "add a ddlb for WROOM
+     or WROVER and set WROOM For any know one (used port 16 or 17 in BruControl. If Not used Unkown"; "so 1 of 3 choices and we need to set
+     that also in Skynet Panel"): it starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else Unknown; the pick
+     goes in the file and the Setup Interview and Panel keep it. "Not sure" was renamed **Unknown** in both programs.
    - The ID page has a **Skynet Interface Name** column: the name the Interface gets in the Skynet Panel, changeable. It starts as the
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
