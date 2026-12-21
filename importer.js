@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { CHILLER_AS_KEYS } from './public/importer/connect.js';
@@ -447,7 +447,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, voices, voiceUse } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, ifModules, voices, voiceUse } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -490,6 +490,8 @@ async function api(req, res, p, q) {
     vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
     fermControls(out.vessels, out.schema.elements, fermentorNumbers);      // a Heat and a Cool on one probe: Dead Band (2026-12-18)
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
+    // the ESP32 Module picks from the ID page (OakBarn Brewery, 2026-12-20), by the name in the config file, before the renames
+    applyModules(out.schema.devices, ifModules);
     // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
     if (ifNames && typeof ifNames === 'object') {
       const names = out.schema.devices.map(d => String(ifNames[d.name] ?? d.name).trim());

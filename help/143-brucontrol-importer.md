@@ -215,8 +215,10 @@ The steps are explained one by one below:
    gets `_2` before its Tab ID, so every name is unique. The Importer chose the IDs for you; you may change them (up to 4 letters,
    **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
-   BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. The WROOM or WROVER note
-   is in the left box too. **Accept ▶** uses them in every name and goes on.
+   BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. Each **ESP32** also has an
+   **ESP32 Module** drop-down: **Unknown**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO16 or GPIO17
+   in BruControl, else on Unknown; the Setup Interview and the Skynet Panel keep your pick (the same pick is on the Interface there). The
+   WROOM or WROVER note is in the left box too. **Accept ▶** uses them in every name and goes on.
 3. **Your Tabs (workspaces).** One row per Tab: its ID, its **Items** and a column for each kind of **Placeholder** found
    (Timers, Counter Devices ...) and an **Import Tab** box. A Tab with items starts ticked, an empty Tab starts unticked; you can tick
    or untick any of them, and an unticked Tab is not imported, with everything on it. A note beside the table explains that the first Schema

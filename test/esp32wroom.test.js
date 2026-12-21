@@ -83,3 +83,32 @@ console.log('esp32 module tests passed');
   assert.equal(busCheck({ type: 'digitalOut', device: 'BR_Skynet', channel: '17', name: 'g' }, [], stand)?.warn, undefined, 'imported WROOM: no warning');
   assert.equal(busCheck({ type: 'digitalOut', device: 'LR', channel: '17', name: 'g' }, [], stand)?.warn, WROVER, 'unknown module: one warning');
 }
+
+// The Importer's ID page: an ESP32 Module drop-down per ESP32 row, the same three words as the Panel (OakBarn Brewery, 2026-12-20: "add a
+// ddlb for WROOM or WROVER and set WROOM For any know one (used port 16 or 17 in BruControl. If Not used Unkown"; "so 1 of 3 choices and
+// we need to set that also in Skynet Panel")
+{
+  const { ESP32_MODULES } = await import('../public/boards.js');
+  const { applyModules } = await import('../lib/importer.js');
+  assert.deepEqual(ESP32_MODULES.map(([, t]) => t), ['Unknown', 'WROOM', 'WROVER']);
+  const devs = [{ name: 'BruControl', board: 'esp32', module: 'WROOM' }, { name: 'Tilt', board: 'esp32' }, { name: 'LR', board: 'esp32' }, { name: 'M', board: 'mega' }];
+  applyModules(devs, { BruControl: '', Tilt: 'WROVER', M: 'WROOM', LR: 'junk' });
+  assert.equal(devs[0].module, undefined, 'Unknown picked: no module');
+  assert.equal(devs[1].module, 'WROVER');
+  assert.equal(devs[2].module, undefined, 'a word that is not a pick is left alone');
+  assert.equal(devs[3].module, undefined, 'only an ESP32');
+  applyModules(devs, { LR: 'WROOM' }); assert.equal(devs[2].module, 'WROOM');
+  // the Setup Interview keeps WROVER from the file too (not only WROOM)
+  assert.equal(ifaceFromFile({ name: 'Tilt', id: 'TI', board: 'esp32', connection: 'esp32', module: 'WROVER' }).module, 'WROVER');
+  assert.equal(ifaceFromFile({ name: 'Tilt', id: 'TI', board: 'esp32', connection: 'esp32', module: 'WROOM' }).module, 'WROOM');
+  assert.equal(ifaceFromFile({ name: 'Tilt', id: 'TI', board: 'esp32', connection: 'esp32' }).module, undefined);
+  // the page: the drop-down, its start (WROOM when the Importer marked it, else Unknown), kept, sent with the Export, and applied by the server
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8'), srv = readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.match(page, /import \{ ESP32_MODULES, MODULE_TIP \} from '\.\.\/boards\.js';/);
+  assert.match(page, /const moduleOfIf = d => d\.board !== 'esp32' \? '' : \(state\.ifModules \?\? \{\}\)\[d\.name\] \?\? \(d\.module === 'WROOM' \? 'WROOM' : ''\);/);
+  assert.match(page, /<select class="ifModule"/);
+  assert.match(page, /ifModules: state\.ifModules \?\? null/);
+  assert.match(page, /ifModules: Object\.fromEntries\(state\.r\.interfaces\.filter\(d => d\.board === 'esp32'\)\.map\(d => \[d\.name, moduleOfIf\(d\)\]\)\)/);
+  assert.ok(srv.indexOf('applyModules(out.schema.devices, ifModules);') > 0 && srv.indexOf('applyModules(out.schema.devices, ifModules);') < srv.indexOf('renameInterfaces(out, ifNames);'), 'picks applied by the config name, before the renames');
+}
