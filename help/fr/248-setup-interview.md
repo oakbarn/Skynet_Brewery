@@ -200,20 +200,22 @@ pas être changées là (◀ Back et Next ▶ passent toujours par elles). Pour 
 Brewery Schema** : les réponses Brewery, Manifold et Interface recommencent, vides, pour un nouveau Brewery Schema. Vos Schemas restent tels
 quels. Toutes les autres étapes (Units, Brewer Type, Other Defaults, Recipe Defaults, Help Language) peuvent toujours être changées.
 
-**🔄 Start Over and Import File.** Pour repartir à neuf avec un nouveau fichier de l’Importer (ou le même à nouveau), cliquez sur
+**🔄 Start Over and Import File.** Pour continuer avec un nouveau fichier de l’Importer (ou le même à nouveau), cliquez sur
 **🔄 Start Over and Import File**. Il est sur la page **Plan** quand .brucfg Import est coché, et sur la page **How many Interfaces**, chaque
-fois que le dossier Import (C:\Brewing\Import) contient le fichier de l’Importer. Un seul avertissement rouge dit que vous perdrez toutes vos
-réponses : **◀ Keep my answers** (ou ✕) ne change rien ; **🔄 Start Over** vide toutes les réponses du Setup Interview, avec les choix de
-l’import, et l’interview repart à neuf sur 1. Units avec le fichier le plus récent de l’Importer (sur la page Plan, .brucfg Import commence
-coché). Vos Schemas et vos Tabs restent tels quels, de même que les Default settings que l’interview ne demande pas, votre Airport et votre
+fois que le dossier Import (C:\Brewing\Import) contient le fichier de l’Importer. Vous ne recommencez pas toute l’interview : seules vos
+réponses à partir de ce point sont vidées. Un seul avertissement rouge le dit : **◀ Keep my answers** (ou ✕) ne change rien ;
+**🔄 Start Over** vide les réponses après ce point (avec les choix de l’import) et continue avec le fichier le plus récent de l’Importer.
+Sur la page **Plan**, Units, Brewer Type et le Plan (.brucfg Import) restent, et l’interview passe à la page suivante. Sur **How many
+Interfaces**, toutes les réponses avant cette page restent, et la page s’ouvre à nouveau, pour que les Interfaces du nouveau fichier
+arrivent. Vos Schemas et vos Tabs restent tels quels, de même que les Default settings que l’interview ne demande pas, votre Airport et votre
 Elevation, et la Help Language.
 
 **Un nouveau fichier de l’Importer.** Chaque fois que Skynet s’ouvre (par **Launch Skynet** de l’Importer ou par le raccourci) et que
-l’Importer a exporté un nouveau fichier depuis le dernier, le Setup Interview s’ouvre à neuf avec ce fichier, sur 1. Units. Si vous avez
-répondu à des questions sans avoir fini l’interview, un avertissement rouge demande d’abord : **◀ Keep my answers** (ou ✕) laisse
-l’interview telle quelle ; **🔄 Start Over** vide les réponses. Si l’interview était finie, ou n’a encore aucune réponse, elle s’ouvre à
-neuf sans avertissement. Vos Schemas et vos Tabs restent, donc un deuxième fichier de configuration (un pour le Hot Side, un pour la
-fermentation) devient son propre Schema avec **Save and Build all**. Chaque nouveau fichier n’est demandé qu’une fois.
+l’Importer a exporté un nouveau fichier depuis le dernier, le Setup Interview s’ouvre sur la page **Plan** avec .brucfg Import coché. Units
+et Brewer Type restent ; la page Plan et toutes les réponses qui suivent sont vidées. Si vous avez répondu à des questions sans avoir fini
+l’interview, un avertissement rouge demande d’abord : **◀ Keep my answers** (ou ✕) laisse l’interview telle quelle ; **🔄 Start Over** les
+vide. Si l’interview était finie, ou n’a encore aucune réponse, il n’y a pas d’avertissement. Vos Schemas et vos Tabs restent. Chaque nouveau
+fichier n’est demandé qu’une fois.
 
 **Le Brewery Build.** Les réponses Brewery (Number of Hot Side Vessels, How is the vessel heated?, Choose the pot et celles qui
 suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Brewer Level qu’elles donnent. Seules les réponses qui
