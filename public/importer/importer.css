@@ -196,15 +196,16 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .colNote { font-weight: normal; font-size: 0.8em; line-height: 1.2; min-width: 7em; max-width: 12em; color: var(--muted, #aaa); }
 .wideNote { max-width: none; }
 /* the Import tick: an unticked item is left out, so its row is dimmed (the tick itself stays bright) */
-.itemTable tr:has(.itemImport:not(:checked)) td { opacity: 0.5; }
-.itemTable tr:has(.itemImport:not(:checked)) td:has(.itemImport) { opacity: 1; }
+/* its words and boxes dim, every box keeps its solid back color (Rule 2.88: a field is never see-through); only pictures fade */
+.itemTable tr:has(.itemImport:not(:checked)) td, .itemTable tr:has(.itemImport:not(:checked)) td :is(input, select, textarea) { color: var(--muted); }
+.itemTable tr:has(.itemImport:not(:checked)) td :is(img, svg) { opacity: 0.5; }
 .colArrow { display: block; color: #e0403a; font-size: 1.4em; line-height: 1; margin-top: 2px; }
 .noteRow { display: flex; gap: 16px; align-items: flex-start; }
 .noteRow .tabNote { flex: 1 1 auto; }
 .tickSample { flex: 0 0 auto; }
 
 /* a box this type does not use (Rule 18.33): greyed */
-.partTable .pf:disabled { opacity: 0.35; }
+.partTable .pf:disabled { color: var(--muted); }      /* dim words on a solid box (Rule 2.88) */
 
 /* the one-program-at-a-time caveat on the Names page (OakBarn Brewery, 2026-12-15: "Big Red Caveat") */
 .bigCaveat { color: var(--bad); font-weight: 700; font-size: 1.15rem; margin-top: 0; }
