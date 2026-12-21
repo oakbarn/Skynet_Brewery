@@ -2551,5 +2551,14 @@
  "Pressure, level, pH, flow, Scale.": "Pression, niveau, pH, débit, balance.",
  "Weight and volume, HX711 load cells.": "Poids et volume, cellules de charge HX711.",
  "The Port wired to the HX711 board's DT (data) pin.": "Le Port câblé à la broche DT (données) de la carte HX711.",
- "The Port wired to the HX711 board's SCK (clock) pin, on the same Interface. No other Device can take it.": "Le Port câblé à la broche SCK (horloge) de la carte HX711, sur la même Interface. Aucun autre Device ne peut le prendre."
+ "The Port wired to the HX711 board's SCK (clock) pin, on the same Interface. No other Device can take it.": "Le Port câblé à la broche SCK (horloge) de la carte HX711, sur la même Interface. Aucun autre Device ne peut le prendre.",
+ "The ESP32 board you have. An Olimex ESP32-EVB has Ethernet and two relays. For any other ESP32 board, pick ESP32.": "Votre carte ESP32. Une Olimex ESP32-EVB a l'Ethernet et deux relais. Pour toute autre carte ESP32, choisissez ESP32.",
+ "The USB Port the board is plugged into, on this Brain. Not in the list? Plug it in, then pick Look again.": "Le port USB où la carte est branchée, sur ce Brain. Absent de la liste ? Branchez-la, puis choisissez Chercher à nouveau.",
+ "The name of the WiFi the board joins (2.4 GHz only). Leave it blank to use USB, or Ethernet on an ESP32-EVB.": "Le nom du WiFi que la carte rejoint (2,4 GHz seulement). Laissez vide pour utiliser l'USB, ou l'Ethernet sur une ESP32-EVB.",
+ "The password of that WiFi. It is sent to the board over the USB cable and kept only on the board.": "Le mot de passe de ce WiFi. Il est envoyé à la carte par le câble USB et gardé seulement sur la carte.",
+ "An address that never changes, so Skynet always finds the board. Leave it as suggested, or blank to let the router pick one.": "Une adresse qui ne change jamais, pour que Skynet trouve toujours la carte. Laissez celle proposée, ou vide pour que le routeur en choisisse une.",
+ "An Ethernet address that never changes. Leave it blank to let the router pick one. Plug the Ethernet cable in first.": "Une adresse Ethernet qui ne change jamais. Laissez vide pour que le routeur en choisisse une. Branchez d'abord le câble Ethernet.",
+ "Write the firmware onto the board": "Écrire le firmware sur la carte",
+ "Opens Add Interface with this board filled in": "Ouvre Ajouter une Interface avec cette carte déjà remplie",
+ "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface."
 }

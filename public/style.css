@@ -2723,3 +2723,10 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .safetyPop .boilAskNotice { font-weight: 700; line-height: 1.45; border-radius: 14px; }
 .safetyPop .boilAskNotice.bad { background: #e31b23; }
 .safetyPop .safetyBig, .setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }
+/* ⚡ Load firmware (Rule 6.34): one box per line, the name beside its box */
+.fwRow { display: grid; grid-template-columns: 12em minmax(0, 22em); align-items: center; gap: .5em; margin: .35em 0; }
+.fwRow select, .fwRow input, .fwRow .pwWrap { width: 100%; box-sizing: border-box; }
+.miniBody h4 { margin: .9em 0 .2em; }
+.fwBar { width: 22em; vertical-align: middle; }
+.fwLog { max-height: 16em; overflow: auto; white-space: pre-wrap; font-size: .85em; }
+.fwForm { display: block; min-width: 34em; }
