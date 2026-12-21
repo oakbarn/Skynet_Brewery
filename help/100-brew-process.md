@@ -167,6 +167,34 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
+**Extract and Partial Grain** (Recipe Levels 1 to 3) skip the strike, the mash, the runnings and the sparge. The boil water goes straight into the kettle, you tap the lamp to start the Brew day timer, and a **Partial Grain** steeps its grain in a bag at the first mash step temperature for its time (a plain Extract skips the steep). Then the kettle heats near a boil, the heat goes off while you stir the extract in, and the boil goes on as always.
+
+**All in One** (the Brewzilla 3 sample): there is no strike transfer and no wort transfer, and no second Vorlauf because the pump recirculates the mash. Fill it with all the water and mix it, then move everything but the strike water to the pot where you heat the sparge water: an All in One's sparge water is always heated somewhere else. Once the mash has begun, it asks you to start heating that sparge water. Then come the Airlock and Clean, as on the 3 Vessel.
+
+### Your vessels by their job
+
+A Brew Day names each vessel by its job and a number, so the same steps fit your brewery:
+
+| Name | What it is |
+|---|---|
+| `skn_HLT_1` | your first vessel whose General Type is HLT (`skn_HLT_2` the second ...) |
+| `skn_Mash~Tun_1` | your first Mash Tun |
+| `skn_Brew~Kettle_1` | your first Brew Kettle |
+| `skn_All_In_One` | true when one vessel is an All in One. An All in One is all three: `skn_HLT_1`, `skn_Mash~Tun_1` and `skn_Brew~Kettle_1` |
+
+Each one has:
+
+| | |
+|---|---|
+| `.heat` | how it is heated: Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit, Manual (it heats itself and you set it by hand, like a Brewzilla), or None |
+| `.control` | Skynet (its heater is on an Interface Port), Manual (you heat it), or None |
+| `.label` | its Label on the Tab |
+| `.temp` | its temperature probe's reading, or NULL when it has none |
+| `.setpoint`, `.heater` | set its heater: `skn_HLT_1.setpoint = skn_rcp_Strike_Temp`, then `skn_HLT_1.heater = on`. When nothing on a Port heats it, a pop-up asks you, by its own name: "Set the temperature on your Grainfather to 152.1 °F." A Brewzilla or DigiBoil names its own buttons. |
+| `.pump` | an All in One's own pump, by hand |
+
+The 3 Vessel Brew Day uses them: before a gas burner is turned on, a **Hand Lit** burner asks you to have the lighter ready and a **Pilot** asks you to check the pilot is lit. With no probe in a vessel, a pop-up asks you to click when it is at the temperature.
+
 ### Fly sparge
 
 When the Recipe's **Sparge Type** is **Fly**, the **Mash** Brew Process Template fly sparges instead of a batch sparge. Pick the jobs you have on the Brew Process screen:

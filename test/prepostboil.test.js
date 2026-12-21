@@ -83,7 +83,7 @@ for (const f of ['Chill/Skynet_Chill', 'Whirlpool_and_Chill/Skynet_Whirlpool_and
   assert.match(T(`templates/process/${f}.txt`), new RegExp(`wait \\{\\{Wort_Probe\\}\\} <= skn_rcp_Hop_Stand_${k}_Temp[\\s\\S]*?hop_alert "Hop Stand ${k}"[\\s\\S]*?skn_Whirlpool_Timer = skn_rcp_Hop_Stand_${k}_Minutes \\* 60\\n  start skn_Whirlpool_Timer\\n  wait skn_Whirlpool_Timer <= 00:00:00`));
 assert.match(T('templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt'), /close_all_valves\nhop_alert "Fermenter"/);
 const flow = T('samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt');
-assert.match(flow, /wait HLT_Vessel\.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp\n[^\n]*\nhop_alert "Pre Boil"/);
+assert.match(flow, /wait skn_HLT_1\.temp >= skn_rcp_Strike_Temp\nendif\n[^\n]*\nhop_alert "Pre Boil"/);
 assert.match(flow, /wgt_SW_Advance_BH\.visible = false\nhop_alert "Mash"\nvVStep = skn_rcp_Mash_Step_1_Time/);
 assert.match(flow, /vSHops = skn_rcp_First_Wort_Hops\nhop_alert "1st Wort"\n\[First_Wort_Hops\]/);
 assert.match(T('templates/process/Mash/Skynet_Mash.txt'), /hop_alert "1st Wort"\nask "Put any first wort hops in the boil kettle now/, 'before the First Run');

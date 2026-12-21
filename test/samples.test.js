@@ -189,6 +189,17 @@ for (const id of ['three-vessel-one-pump']) {
   assert.ok(r.asked.some(a => /^Fill the Hot liquor tank with [\d.]+ gal of tap water by hand/.test(a)), `tap water by hand (${r.asked})`);
   console.log('three-vessel-one-pump: no Tap Water row, filled by hand');
 }
+// Extract and Partial Grain on the 3 Vessel (OakBarn Brewery, 2026-12-20/21, Rule 16.1): no strike, mash, runnings or sparge; the water goes
+// in the kettle; a Partial Grain steeps (step 10), a plain Extract does not; then the boil as always. The heat goes by the vessel roles (Rule 1.18).
+for (const [kind, type, steeps] of [['Extract', 'Extract', false], ['Partial Grain', 'Partial Mash', true]]) {
+  const r = await brewDay('three-vessel-one-pump', store => { fast(store); Object.assign(store.config.recipe, { type, volumes: { batchLiters: 19, boilLiters: 24 }, mash: { steps: [{ name: 'Steep', tempC: 66, min: 2 }] } }); });
+  for (const st of [100, 332, 338, 400, 480, 600, 612, 700, 999]) assert.ok(r.seen.includes(st), `3 Vessel ${kind}: never reached step ${st} (${r.seen})`);
+  for (const st of [104, 150, 300, 304]) assert.ok(!r.seen.includes(st), `3 Vessel ${kind}: no strike, grain, runnings or sparge (${r.seen})`);
+  assert.equal(r.seen.includes(334), steeps, `3 Vessel ${kind}: steeps only with steeping grain (${r.seen})`);
+  assert.ok(r.asked.some(a => a.startsWith('Tap Water to Boil kettle: the flow ran')), `3 Vessel ${kind}: the kettle filled by time (${r.asked})`);
+  assert.ok(r.labels.includes('Boiling'), `3 Vessel ${kind}: Step timer said Boiling`);
+  console.log(`three-vessel-one-pump ${kind}: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps`);
+}
 // ---- Brewzilla 3 (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No Automation everything manual but add the Water Tab and associated from
 // 3 vessel"): every Brewzilla setting is a pop-up with Done; All Grain mashes in the basket, an extract brew goes straight to the boil
 { const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'sample_schemas', 'brewzilla-3', 'config.json'), 'utf8'));
@@ -197,10 +208,15 @@ for (const id of ['three-vessel-one-pump']) {
   assert.ok(!c.elements.some(e => e.type === 'temperature' || e.subtype === 'element' || e.subtype === 'pump'), 'no automation on the Brewzilla');
   for (const n of ['BM_31_DO@Valve_E_Firehose~Valve_WA', 'BM_33_DO@Valve_E_Manifold~Valve_WA']) assert.ok(c.elements.some(e => e.name === n), `the Water Tab valve ${n}`); }
 const extract = store => { fast(store); Object.assign(store.config.recipe, { name: 'Sample Hefeweizen', type: 'Extract', mash: { steps: [{ name: 'Mash In', tempC: 66.7, min: 60 }] } }); };
-for (const [kind, tweak, must] of [['All Grain', fast, [100, 102, 104, 150, 230, 300, 400, 480, 500, 600, 602, 604, 700, 702, 999]], ['Extract', extract, [100, 102, 320, 322, 400, 480, 500, 600, 999]]]) {
+const partial = store => { extract(store); store.config.recipe.type = 'Partial Mash'; store.config.recipe.mash.steps[0].min = 2; };
+// the standard Brew Day steps on an All in One (Rule 16.1, 2026-12-21): Start of Brew Day (120), the sparge water heated elsewhere once the
+// mash begins (160), a Steep only for a Partial Grain (316), the Airlock (612) before Clean
+for (const [kind, tweak, must] of [['All Grain', fast, [100, 102, 104, 120, 150, 160, 230, 300, 400, 480, 500, 600, 602, 604, 612, 700, 702, 999]], ['Extract', extract, [100, 102, 120, 320, 322, 400, 480, 500, 600, 612, 999]], ['Partial Grain', partial, [100, 120, 316, 318, 320, 322, 400, 612, 999]]]) {
   const r = await brewDay('brewzilla-3', tweak);
   for (const st of must) assert.ok(r.seen.includes(st), `brewzilla-3 ${kind}: never reached step ${st} (${r.seen})`);
-  if (kind === 'Extract') assert.ok(!r.seen.includes(150), 'an extract brew has no dough in');
+  if (kind !== 'All Grain') assert.ok(!r.seen.includes(150) && !r.seen.includes(160), 'an extract brew has no dough in and no sparge');
+  if (kind === 'Extract') assert.ok(!r.seen.includes(316), 'a plain Extract does not steep');
+  if (kind === 'All Grain') assert.ok(r.labels.includes('Heating Sparge Water') && !r.seen.includes(316), 'All Grain heats the sparge water elsewhere, no steep');
   assert.ok(r.asked.some(t => /Set the Brewzilla 65 L temperature set point/.test(t)), `brewzilla-3 ${kind}: the set point pop-up (${r.asked})`);
   assert.ok(r.asked.some(t => /Heater 1 switch ON/.test(t)), `brewzilla-3 ${kind}: the heater pop-up`);
   assert.ok(r.labels.includes('Boiling'), `brewzilla-3 ${kind}: Step timer said Boiling`);
