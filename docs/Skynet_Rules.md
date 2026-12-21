@@ -2570,6 +2570,18 @@ Skynet; the mark is only a warning, no pop-up (one warning only). Left out: IP m
 BruControl Import with an item under another shows the mark the first time its Tab is opened in Edit layout. In code:
 `public/hiddenmark.js` (`hiddenOnes`), `markHidden` in `drawWs`. Help 114. **Both programs:** Panel only (the Importer has no Tabs to draw).
 
+2.87 **Safety First pop-up on the first screen** (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the
+first screen of the Importer and the first Screen of Skynet. Leave it on page 2 of the Importer as just text on the dialog as it is now.
+A little bit of Nanny but a little bit of insurance"; his one exception to "one warning only, no nanny pop-ups"). The red Safety box
+("You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party
+for the Safety and Control of YOUR Brewery. Safety First!") pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
+nothing). **Skynet Panel:** the first time each person signs in, before anything else (also before the Setup Interview); the Brain keeps
+the date with that user (`safetyAck`), so it never shows again for them. **Setup Interview:** also each time the interview opens on
+its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"), on top of it, except right after it was just
+acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
+that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
+the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -4598,7 +4610,8 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   reserved ones). Blank = none, with one warning. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none
   (it can be given one). Help 02, 251. Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
 
-6.19 **One Heating Element, the heating method picked** (Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
+6.19 **One Heating Element, the heating method picked** (2026-12-21: a gas burner is no longer a Heating Element; it is the Gas Burner
+of Rule 6.49, with Direct, Hysteresis or Duty Cycle only. Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
 select the heating method via process or on the Device when clicked"). One physical heating element is **one Device**: a Heating
 Element (a Digital Out with Kind = element, on its own or built into a Vessel Device, RIMS tube or Integrated kettle). How it heats
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
@@ -5141,7 +5154,8 @@ is only a browser showing it.
 5. **Both programs:** the BruControl Import also runs in the Background with no black window, and its own Close Importer button stops
    it. It controls nothing, so it has no Standby. Help 95.
 
-6.33 **Flame Out safety for gas burners** (OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
+6.33 **Flame Out safety for gas burners** (CHANGED 2026-12-21: a gas burner is now the one Gas Burner Device of Rule 6.49, and the Flame
+safety pick is folded into its Igniter list, asked once; OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
 while a Gas Burner is on"; 2026-11-14: "Yes to both", "Also in Skynet have the software backup of decreasing Temp (with smoothing for
 false feedback)"). A **gas burner** is a Heating Element with **Gas burner** switched On (a burner on a gas valve) or a **Solenoid Gas
 Valve** (DO@Valve_Sgas, with its Temperature Probe picked). While its gas valve is **really open** (Direct: while On; a control
@@ -5611,10 +5625,14 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    - The Importer's Interfaces page and the left box of its ID page explain WROOM and WROVER when any Interface is an ESP32, naming the
      ones already known to be WROOM.
    - **ESP32 Module on the Interface** (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even shown"): an
-     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Not sure** (the
+     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Unknown** (the
      start: GPIO16 and GPIO17 offered last with the one warning), **WROOM** (no warning) or **WROVER** (GPIO16 and GPIO17 are not offered
      in any Port list, and typed or old ones are refused with why). Picking WROVER while Devices are on GPIO16 or GPIO17 gives one warning
      naming them; they keep their Ports until moved. The Importer's WROOM mark shows as WROOM here.
+     The Importer's ID page has the same **ESP32 Module** drop-down on each ESP32 row (OakBarn Brewery, 2026-12-20: "add a ddlb for WROOM
+     or WROVER and set WROOM For any know one (used port 16 or 17 in BruControl. If Not used Unkown"; "so 1 of 3 choices and we need to set
+     that also in Skynet Panel"): it starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else Unknown; the pick
+     goes in the file and the Setup Interview and Panel keep it. "Not sure" was renamed **Unknown** in both programs.
    - The ID page has a **Skynet Interface Name** column: the name the Interface gets in the Skynet Panel, changeable. It starts as the
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
@@ -5670,16 +5688,50 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   Both have a **Glycol Return** IP (left) and a **Glycol Out** IP (right); glycol passes through the tank as through a pipe, the pump
   on its line moves it.
 - **Both programs:** the BruControl Importer makes an output named for a glycol chiller (glycol or chiller in its name, not a fermentor's
-  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller started on the method BruControl ran it by (an output: Direct). Its
-  **Glycol Chillers** item page has a **Comes in as** column, so the user picks how it is controlled: Ferment Chiller Direct, Hysteresis
-  or Duty Cycle, Manual Glycol Chiller (Widget, its Port left free), or a plain output. On Hysteresis with no probe, the probe named for
-  the chiller or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in as a
-  Ferment Chiller on Direct, its ChillerTemp probe beside it.
+  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller on its Port, started on the method BruControl ran it by (an output:
+  On/Off). Its **Glycol Chillers** item page has a **Comes in as** column with three choices (OakBarn Brewery, 2026-12-21, his markup:
+  "Since this has a Port, Manual is out. And Ferment Chiller: Direct (Just On and Off) is the same as Plain Output. And Hysteresis and
+  Duty Cycle need to be Skynet Controlled"): **On/Off (Glycol Chiller Controlled Externally)**, **Hysteresis (Skynet Controlled, by its
+  glycol probe)** and **Duty Cycle (Skynet Controlled, not recommended)**. The Manual Glycol Chiller Widget is never an import choice: an
+  imported item has a Port. The picked choice always shows whole in its box. On Hysteresis with no probe, the probe named for the chiller
+  or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in On/Off, its ChillerTemp
+  probe beside it.
 - **Setup Interview** (OakBarn Brewery, 2026-12-20, his picture of What each On / Off Port runs: "Here a slot for Glycol Chiller"):
   the **What each On / Off Port runs** pop-up has a **Glycol Chiller** column. Its tick names the Port's Device a Ferment Chiller
   (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
   glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
+
+6.49 **The Gas Burner: one Skynet Bundle that is never un-bundled** (OakBarn Brewery, 2026-12-20 and 2026-12-21, typos fixed: his
+outline "Gas Burner Element (Heating Gas)" with Method, Igniter, Gas Valve and Temperature Probe; "HIDE other if integrated"; "Ask only
+once"; "I think that Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go"; thread "Build the
+Gas Burner as one locked Bundle"). It **replaces** the Gas Valve (the Burner) and the Heating Element with its Gas burner switch: there
+is now **one** Gas Burner Device.
+- **What it is:** a Digital Out on its gas valve Port (DO@Valve_Sgas, Rule 6.1), `gasValve` set. It is a **Bundle** (Rule 1.12a: Devices
+  only), made by Skynet; its Properties show **Group Type: Bundle (Skynet made: never un-bundled)**. Its built-in Igniter (when it has
+  one) keeps its own Port and Properties, `.burnerOf` = the burner's Name. Dialog title: **Gas Burner**.
+- **First pick, Burner kind:** **Separate parts** or **Integrated (Control and Ignition)**. **Integrated** = the burner controls and
+  lights itself: Skynet only turns it On and Off, so the Gas Valve, Igniter and Method rows are **hidden** (its Method is Direct).
+- **Method** (`.method`, the same words as Rule 6.19): **Direct (On / Off)**, **Hysteresis** or **Duty Cycle**. No PID, Deadband,
+  Precise or PWM for gas: an old one, or one from BruControl, becomes Hysteresis (its settings kept).
+- **Igniter** (`ignition`): Pilot, Thermocouple gas valve safety (UL or CSA listed); Pilot, Flame-out cutoff (not listed); Pilot (No
+  Safety); Electronic, Flame-out cutoff (not listed); Electronic (No Safety); or Hand Lit (No Safety). This ONE list carries the flame safety too (Rule 6.33 is asked here,
+  once). Only an **Electronic** igniter is a Device on a Port that Skynet sparks.
+- **Gas Valve Type:** **Gas Solenoid Valve (Normally Closed)**, **Thermocouple Combination Gas Valve (24 VAC or 24 VDC)** or
+  **Motorized Gas Ball Valve** (kept so no user is restricted), each with what it opens on. Old Standing Pilot and Millivolt valve types
+  become the Thermocouple Combination valve with a Pilot.
+- **Temperature Probe:** one probe. It **controls** the burner on Hysteresis and is **read only** on the other Methods; Flame Out (Rule
+  6.33) watches it on every Method.
+- **On the page** (never only in a balloon): "You, the end user, are solely responsible for the safety of this burner and for its wear
+  and tear." **One warning pop-up only** when Hysteresis or Duty Cycle is picked with an Electronic igniter: each opening relights the
+  burner (a safety risk and wear on the igniter; a wider band means fewer relights); Use it anyway or Go back. No warning with a Pilot.
+- **The Brain:** an Electronic igniter sparks at every opening of the valve (Direct: when turned On; other Methods: when the valve's
+  pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
+- **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
+  Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
+  comes in as one Gas Burner.
+- **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
+  2026-12-05: no old ways kept for existing items).
 
 ## 7. Pictures
 
@@ -7383,6 +7435,25 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   ticked. Esc does nothing and OK stays greyed until every name has one ticked. The others are left out: Import tick off and locked on
   their page, a red note under the Label with **Change** (the dialog again). Hidden (or Hidden Locked) items are not left out for being
   hidden.
+- **Review page, right after Assign** (OakBarn Brewery, 2026-12-21, typos fixed: "after this dialog we need to list all the Devices
+  found with their assigned category for a user to look over and re-assign as needed"; "2 tick boxes, Hot Side (Brewery) and Cold
+  Side (Fermentation)"; "each Device gets one, and only one box can be checked"; "pre-fill them but a User can change"): every Device
+  on a Port of the Interfaces and Tabs being imported, in Interface and Port order, with its **Belongs on** (the page it is on now; picking
+  another moves it there, the row stays put and says what it was), **Side** (one drop-down, Hot Side / Cold Side (Fermenter), the same
+  one as the Vessels page, and also on Interface/Ports beside Skynet type, the same value on both pages, Fritz: "either make the Hot Side Cold Side a DDLB in both or both Tick Marks"; first guess Cold Side for Ferment Heating, Ferment Cooling, Glycol Chillers, Hydrometers, a Fermentor Control's heater or
+  cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
+  table. **Likely not used** (Fritz: "If not used in a Script and likely not wired (if an on-board LED), have Do Not Import clicked with
+  an explanation, not used"): a Device no Script names (comments do not count; a Heating Element made of several, none of its parts), that
+  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN) or was turned off in BruControl (the Element or its Port Enabled false), starts
+  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI.
+  **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
+  types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
+  every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
+  Importer guess (pump, valve, heater, gas valve, glycol chiller) is dropped and its suggested Skynet name is made again with the plain
+  type. Only a plain type its BruControl Port can be is offered; the others are greyed with the reason (Digital Output: any output Port;
+  PWM Output: a PWM or PID Port; Digital Input: a Digital In or Counter Port; Analog Input: an Analog In Port).
+  The side goes into the import file as `brewSide` ('hot' / 'cold') on each Device. Restore Page to Import puts every Device back
+  on the import's own page, with its first-guess side and Do Not Import off.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
@@ -9837,9 +9908,15 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
+- 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
+- 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
+- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas, Equipment Profiles and User Templates converted when read.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
+- 2026-12-21: Rule 6.48 Both programs bullet changed (OakBarn Brewery markup: "Since this has a Port, Manual is out"): the Importer's Glycol Chillers Comes in as list is On/Off (Glycol Chiller Controlled Externally), Hysteresis and Duty Cycle (Skynet Controlled); Manual Glycol Chiller and Plain output removed; the box shows the whole choice.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).
+- 2026-12-21: Rule 15.4 (OakBarn Brewery, his Floats page picture: "a Graphic at the bottom showing Normally Open and Normally Closed action of a float"): the Importer's Floats page ends with a picture of each Contact, drawn like his own two drawings (a round float on the waves, a bar on its stem bridging the two contacts in red or standing away in black), the float down and floated (Normally Open: made when the float is floated; Normally Closed: made when the float is no longer floated), the same words as the Contact column's Hover Help. Checked against both programs: Importer only.
 - 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
 - 2026-12-20: Rule 1.26 changed (OakBarn Brewery: "to create one, you clicked “Add Graph” in BruControl"; "when referring to a BruControl Graph use Graph (Chart)"): BruControl calls it a Graph on screen; only its .brucfg file says Chart. The Importer now says **Graph (Chart)** for a BruControl one (page Graphs (Charts), Widgets table row, notes, Help 143, 165 and French); Skynet's own Widget stays a Graph. Rule 3.15 followed: the Graph Widget's hidden type is `graph` (was `chart`), public/graph.js, /ui/graph; a saved Schema's `chart` items change once on load. Help 06 (Log) no longer says graphs on screen are not built. Checked against both programs.
 - 2026-12-20: Rule 7.12 changed (OakBarn Brewery: "Since the Hop Drop Alarms are sort of a Skynet Thing, they could be their own subclass"; "Go with your recommendation. The Picture change can take place where the Voice is set now"; "The sound is already done"): the Alarm Widget has four subclasses; the new **Hop Drop Alarm** is made by Skynet for the Recipe's hop alerts, Kind always Hop, one Skynet picture (309) to start, each alert's own picture picked on the Drops tab (Rule 17.5), no new sound setting. Rules 17.4, 17.5 and 7.21 follow. Saved Schemas' Hop Alarms become Hop Drop Alarms once (hopDropAlarms mark); the 3 Vessel 1 Pump sample ships one. Help 107, 99 (and French). Checked against both programs: the Importer's Build page is the Panel's; it makes no Hop Alarms.
@@ -11099,3 +11176,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery's markup: "able to move to different tab in same position, if conflict move Right or Left till open, shortest way"): a picked valve or pump moves to the other grid tab with the tab click. Help 254 (and French).
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "Order was set before and it did not come here"): Save and Build your Brewery's vessel and pump order starts from the Manifold Grid / Order your vessels order; the Pumps row has a No pump spot under every vessel without a pump, moved like a pump. Help 248 (and French).
+- 2026-12-21: Rule 19.13 / 5.25 note (OakBarn Brewery's list for the vessel box 11B. Temperature Probe: "(None), Instrument Tee (with Probe), Long Tee (With Probe), Instrument Tee (Thermowell No Probe), Long Tee (Thermowell No Probe)"; "and able to add an open thermowell Tee (OakBarn has this)"): 11B has those five (keys none, instrument, long, instrumentWell, longWell; "With Probe" written the same on both). A Thermowell No Probe Tee is a fitting only: no 11C. Sparge Probe, no row on Match each Device to a Port, built on the Build Tab as the TC Pipe Fittings Widget with its Thermowell drawn in the branch (that end closed). New TC Pipe Fittings Templates Long_Tee_Thermowell and Instrument_Tee_Thermowell (pictures 311, 312) in Add Widget > TC Pipe Fittings and Elbows, Tees .... Help 248, 124 (and French). Checked against both programs: the Importer has no Sparge Return Tee.

@@ -10,6 +10,7 @@ tuyaux qui y sont joints (**Autosize to pipe**). Un TC Pipe Fitting n'a pas de s
 | Elbow 45 | 2 (un vers la droite, un vers le bas et la gauche à 45 degrés) |
 | Tee (le té normal, long) | 3 (gauche, droite et la branche) |
 | Instrument Tee (une courte branche) | 3 |
+| Long Tee Thermowell, Instrument Tee Thermowell (un Thermowell ouvert dans la branche, sans sonde) | 2 (gauche et droite) |
 | Cross | 4 |
 | U Bend, réductions, clapet anti-retour, End Cap, vues de face | comme dessiné |
 
