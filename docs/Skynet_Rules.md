@@ -7383,7 +7383,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   Side (Fermentation)"; "each Device gets one, and only one box can be checked"; "pre-fill them but a User can change"): every Device
   on a Port of the Interfaces and Tabs being imported, in Interface and Port order, with its **Belongs on** (the page it is on now; picking
   another moves it there, the row stays put and says what it was), **Side** (one drop-down, Hot Side / Cold Side (Fermenter), the same
-  one as the Vessels page, Fritz: "either make the Hot Side Cold Side a DDLB in both or both Tick Marks"; first guess Cold Side for Ferment Heating, Ferment Cooling, Glycol Chillers, Hydrometers, a Fermentor Control's heater or
+  one as the Vessels page, and also on Interface/Ports beside Skynet type, the same value on both pages, Fritz: "either make the Hot Side Cold Side a DDLB in both or both Tick Marks"; first guess Cold Side for Ferment Heating, Ferment Cooling, Glycol Chillers, Hydrometers, a Fermentor Control's heater or
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
   table. The side goes into the import file as `brewSide` ('hot' / 'cold') on each Device. Restore Page to Import puts every Device back
   on the import's own page, with its first-guess side and Do Not Import off.

@@ -786,7 +786,7 @@ const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? 
 // the tick box, the Label box and the Show box, the same on every page
 function pickInput(ev) {
   const t = ev.target, k = t.dataset?.item;
-  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink')) return false;
+  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink, .sideSel')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
   const p = state.itemPicks[k] ??= { label: e ? shownName(e) : '' };
@@ -796,6 +796,7 @@ function pickInput(ev) {
   }
   if (t.classList.contains('itemLabel')) { p.label = t.value; if (t.value.trim()) t.classList.remove('blankLabel'); }
   if (t.classList.contains('itemShow')) p.show = t.checked;
+  if (t.classList.contains('sideSel')) p.side = t.value === 'cold' ? 'cold' : 'hot';      // the same Side as on the Review page (2026-12-21)
   if (t.classList.contains('itemStyle')) p.style = t.value;      // the name column follows its kind letters
   if (t.classList.contains('itemLink')) p.link = t.value;
   // every name column again: a Label typed here can change another item's _2 (two items with the same suggested name)
@@ -887,9 +888,9 @@ function itemsHtml(r) {
     ${r.interfaces.filter(d => ifOn(d.name)).map(d => {
       const list = all.filter(e => e.device === d.name).sort((a, b) => String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
-        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th>${nameHeads}<th>Tab</th></tr>
+        ${list.length ? `<div class="vesWrap"><table class="itemTable"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th><th title="${esc(SIDE_TIP)}">Side</th>${nameHeads}<th>Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
-          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), nameCell(e), importCell(e, out), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
+          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`), nameCell(e), importCell(e, out), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
     }).join('')}`;
 }
@@ -1065,8 +1066,10 @@ function reviewPage(box) {
   const byKey = new Map(list.map(e => [itemKey(e), e]));
   box.onchange = ev => {
     const t = ev.target;
-    if (t.classList.contains('noImport')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).skip = t.checked; }
-    else if (t.classList.contains('sideSel')) { state.itemPicks ??= {}; (state.itemPicks[t.dataset.item] ??= { label: '' }).side = t.value === 'cold' ? 'cold' : 'hot'; }
+    // a new pick starts with the Display Name as its Label, as on the other pages (a blank one would empty the Label)
+    const pick = () => { state.itemPicks ??= {}; const e = byKey.get(t.dataset.item); return state.itemPicks[t.dataset.item] ??= { label: e ? shownName(e) : '' }; };
+    if (t.classList.contains('noImport')) pick().skip = t.checked;
+    else if (t.classList.contains('sideSel')) pick().side = t.value === 'cold' ? 'cold' : 'hot';
     else if (t.classList.contains('pBelongs')) {
       const e = byKey.get(t.dataset.i); if (!e) return;
       state.kindOf ??= {};
