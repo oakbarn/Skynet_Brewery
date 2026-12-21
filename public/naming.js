@@ -358,7 +358,7 @@ export function portKeys(el) {
   if (!el.device && !(el.type === 'temperature' && (!el.sensor || el.sensor === 'ds18b20'))) return [];
   if (el.type === 'temperature' && (!el.sensor || el.sensor === 'ds18b20')) return el.probeIndex ? [`${el.device ?? ''}|${oneWirePort(el.probeIndex, owCircuitOf(el)) || el.probeIndex}`] : [];      // one Device per 1-Wire Index (Rule 6.37)
   if (el.type === 'analogIn' && el.adc === 'ads1115') return el.channel === undefined || el.channel === '' ? [] : [`${el.device}|ADS${el.channel}`];
-  const pins = el.type === 'scale' ? String(el.channel ?? '').split(',') : el.type === 'stepper' ? [el.channel, el.dirPin, el.enablePin, el.pin2, el.pin3, el.pin4, el.homePin]
+  const pins = el.type === 'scale' ? [...String(el.channel ?? '').split(','), el.sckPin] : el.type === 'stepper' ? [el.channel, el.dirPin, el.enablePin, el.pin2, el.pin3, el.pin4, el.homePin]
     : hasDualThrow(el) ? [el.channel, el.dualThrowChannel] : [el.channel];      // Dual Throw (Rule 6.22): its second Port is taken too
   return [...new Set(pins.map(pinKey).filter(Boolean))].map(p => `${el.device}|${p}`);
 }

@@ -59,7 +59,7 @@ console.log('elemdialog tests passed');
   assert.deepEqual(e, { target: 152, onOffset: -1 }, 'the shown method\'s typed boxes only; a heating Offset has a minus (Rule 6.19)');
   const e2 = {}; save({ heatMethod: 'onoff' }, e2); assert.deepEqual(e2, {}, 'Direct has nothing to set');
   assert.ok(app.includes('...(elem ? addMethodFields() : []),') && app.includes('addMethodSave(work, e); }'), 'on the Add dialog, saved with it');
-  assert.ok(app.includes('...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...hmSets, ...(tab ? [tab] : [])'), 'Voice Command, Primary Heating Method, Interface, its settings, then Tab');
+  assert.ok(app.includes('...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...(sck ? [sck] : []), ...hmSets, ...(tab ? [tab] : [])'), 'Voice Command, Primary Heating Method, Interface, the SCK Port of a Scale (Rule 6.50), its settings, then Tab');
   console.log('heating method settings on Add tests passed');
 }
 

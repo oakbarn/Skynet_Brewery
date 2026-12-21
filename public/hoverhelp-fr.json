@@ -2553,5 +2553,11 @@
  "How long this stage lasts. Empty: it lasts until you end it": "Combien de temps dure cette étape. Vide : elle dure jusqu'à ce que vous l'arrêtiez",
  "Move this row up": "Monter cette ligne",
  "Move this row down": "Descendre cette ligne",
- "Delete row {0}": "Supprimer la ligne {0}"
+ "Delete row {0}": "Supprimer la ligne {0}",
+ "The weight now on the Scale, in {0}.": "Le poids posé sur la balance, en {0}.",
+ "Sets zero at what is on it now. Empty the Scale first.": "Met le zéro sur ce qui est posé maintenant. Videz d'abord la balance.",
+ "Pressure, level, pH, flow, Scale.": "Pression, niveau, pH, débit, balance.",
+ "Weight and volume, HX711 load cells.": "Poids et volume, cellules de charge HX711.",
+ "The Port wired to the HX711 board's DT (data) pin.": "Le Port câblé à la broche DT (données) de la carte HX711.",
+ "The Port wired to the HX711 board's SCK (clock) pin, on the same Interface. No other Device can take it.": "Le Port câblé à la broche SCK (horloge) de la carte HX711, sur la même Interface. Aucun autre Device ne peut le prendre."
 }

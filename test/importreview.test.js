@@ -39,7 +39,8 @@ assert.ok(BOARD_LED.test('BoardLED') && BOARD_LED.test('Onboard LED') && BOARD_L
 const sc = [{ name: 'S1', text: 'HLT_Pump state = on\n// BoardLED state = on' }];
 assert.deepEqual(unusedOf({ bru: { name: 'BoardLED' } }, sc), { unused: 'led' }, 'a comment does not count as a use');
 assert.deepEqual(unusedOf({ bru: { name: 'HLT_Pump' }, enabled: false }, sc), {}, 'used by a Script: never');
-assert.deepEqual(unusedOf({ bru: { name: 'Old', off: true } }, sc), { unused: 'off' });
+assert.deepEqual(unusedOf({ bru: { name: 'Old', off: true } }, sc), {}, 'turned off but on a Tab: still imported (2026-12-21)');
+assert.deepEqual(unusedOf({ bru: { name: 'Hydrometer 1' }, enabled: false }, sc), {});
 assert.deepEqual(unusedOf({ bru: { name: 'Fan' } }, sc), {});
 assert.match(imp, /typeof pickOf\(e\)\?\.skip === 'boolean' \? pickOf\(e\)\.skip : !!e\.unused/);
 // ---- the plain Panel types on Belongs on (2026-12-21, he picked "Plain Panel types")
