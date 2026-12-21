@@ -128,14 +128,16 @@ export const BURNER_AS_TIP = 'What it becomes in Skynet.\nGas Valve: the Gas Val
   + 'Heating Element (Gas burner): keeps the way BruControl ran it (for example Hysteresis on its probe).';
 // Glycol Chillers (OakBarn Brewery, 2026-12-20: "if you run into something like this in the scripts, give the user a choice on how
 // controlled"; Rule 6.48): an output named for a glycol chiller (Abenaki's "Chiller", a Script turns it on for the whole fermentation)
-// comes in as the Ferment Chiller Device run by the method picked here, or as the Manual Glycol Chiller Widget (no Port: its own
-// thermostat, switched by hand), or stays a plain output. Every choice is the Skynet Panel's own words.
-export const CHILLER_AS = [['', 'Choose'], ['onoff', 'Ferment Chiller: Direct (just On or Off)'], ['hysteresis', 'Ferment Chiller: Hysteresis (by its glycol probe)'],
-  ['dutyCycle', 'Ferment Chiller: Duty Cycle (not recommended)'], ['manual', 'Manual Glycol Chiller (Widget, no Port)'], ['plain', 'Plain output (Relay module / SSR / contactor)']];
+// comes in as the Ferment Chiller Device on its Port, run by the way picked here. OakBarn Brewery, 2026-12-21, his markup: "Since this
+// has a Port, Manual is out. And Ferment Chiller: Direct (Just On and Off) is the same as Plain Output. And Hysteresis and Duty Cycle
+// need to be Skynet Controlled": "On/Off (Glycol Chiller Controlled Externally)"
+export const CHILLER_AS = [['', 'Choose'], ['onoff', 'On/Off (Glycol Chiller Controlled Externally)'], ['hysteresis', 'Hysteresis (Skynet Controlled, by its glycol probe)'],
+  ['dutyCycle', 'Duty Cycle (Skynet Controlled, not recommended)']];
 export const CHILLER_AS_KEYS = CHILLER_AS.map(([k]) => k).filter(Boolean);
-export const CHILLER_AS_TIP = 'What it becomes in Skynet.\nFerment Chiller: one Device on its Port with the glycol chiller picture, run by the method picked (Direct just turns it On or Off, '
-  + 'the way a Script that turns it on for the whole fermentation ran it). Any other method can be picked later in Skynet with one click.\n'
-  + 'Manual Glycol Chiller: its own thermostat holds the glycol and you switch it by hand; it is a Widget, so its Port is left free.\nPlain output: a plain Relay module / SSR / contactor output, as it was.';
+export const CHILLER_AS_TIP = 'What it becomes in Skynet: a Ferment Chiller on its Port, with the glycol chiller picture.\n'
+  + 'On/Off: the glycol chiller\'s own thermostat holds the glycol; Skynet only turns its Port On or Off (the way a Script that turns it on for the whole fermentation ran it).\n'
+  + 'Hysteresis or Duty Cycle: Skynet runs it. Hysteresis turns it On and Off by its glycol probe; Duty Cycle is not recommended, as it short cycles a compressor.\n'
+  + 'Another way can be picked later in Skynet with one click.';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
@@ -250,7 +252,7 @@ export function itemKind(e, ferm = '') {
 // the first guesses for an item's details (each one can be changed)
 export function guessPartDetails(e, kind) {
   const t = textOf(e);
-  if (kind === 'gchiller') return { as: e.chillerBru || (e.subtype === 'fermChiller' ? startMethodOf(e) : 'plain') };
+  if (kind === 'gchiller') return { as: e.chillerBru || (e.subtype === 'fermChiller' ? startMethodOf(e) : 'onoff') };
   if (kind === 'pump') return {};      // nothing on the Pumps page reaches Skynet, so nothing is asked (OakBarn Brewery, 2026-12-16)
   if (kind === 'fermheat' || kind === 'fermcool') { const g = guessPartDetails(e, 'heater'); return { methods: g.methods, primary: g.primary }; }
   if (kind === 'heater') {
