@@ -251,7 +251,11 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .dupNote { color: #ff8a80; font-size: 12px; max-width: 26em; white-space: normal; margin-top: 2px; }
 #sameDlg { background: var(--panel); color: inherit; border: 2px solid var(--bad, #c62828); border-radius: 10px; width: min(1500px, 96vw); max-width: 96vw; box-sizing: border-box; }
 #sameDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
-#sameDlg h2 { margin-top: 0; color: var(--bad, #c62828); }
+#sameDlg { padding: 0 16px 16px; }
+/* the title and ✔ OK stay at the top while the rest scrolls under them (OakBarn Brewery, 2026-12-21: "OK also at top of screen locked") */
+#sameDlg .sameHead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; background: var(--panel); padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+#sameDlg .sameHead .spacer { flex: 1; }
+#sameDlg h2 { margin: 0; color: var(--bad, #c62828); }
 #sameDlg table { margin: 4px 0 12px; width: 100%; border-collapse: collapse; table-layout: fixed; }
 #sameDlg th, #sameDlg td { border: 1px solid #555; padding: 4px 8px; text-align: left; }
 #sameDlg th:first-child, #sameDlg td:first-child { width: 4.5em; text-align: center; }
