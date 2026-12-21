@@ -1079,7 +1079,12 @@ export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n 
 // vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
 // says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
 // the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
-export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+// Not a Manifold valve (OakBarn Brewery, 2026-12-20, his Ports for the new Manifold picture: Valve 1 and Valve 2 with no Port; "These should have
+// been on the fermentor tab"): a gas valve (HLT GAS Cntl) is its vessel's Gas Burner Valve, and an item named for a fermentor (Ferm2Cool) is that
+// fermentor's Glycol Valve or Heat, each on its own row of Match each Device to a Port
+const FERM_NAMED = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?[1-9](?![0-9])/i;
+export const notManifoldValve = it => !!it?.gas || FERM_NAMED.test(`${it?.name ?? ''} ${it?.display ?? ''}`);
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type) && !notManifoldValve(it));
 export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
 export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
   // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
