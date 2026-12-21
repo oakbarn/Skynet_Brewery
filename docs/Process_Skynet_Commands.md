@@ -55,6 +55,8 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | Word | What it is | Rule |
 |---|---|---|
 | `skn_Air_Pressure` | R. Air pressure at the brewery now (hPa). | 1.18 |
+| `skn_HLT_1`, `skn_Mash~Tun_1`, `skn_Brew~Kettle_1` (`_2` ...) | The vessels by their job (an All in One is all three `_1`). R: `.heat` (Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit, Manual, None), `.control` (Skynet, Manual, None), `.label`, `.temp` (NULL with no probe). Set: `.setpoint`, `.heater`, `.pump`; with nothing on a Port, a pop-up asks a person. | 1.18 |
+| `skn_All_In_One` | R. true when one vessel is an All in One. | 1.18 |
 | `skn_Started_By` | R. The name of the Process that started this one with `start`; blank when a person, a button or the Brain started it. | 1.35 |
 | `skn_Boil_Temp` | R. The temperature water boils at here and now (°C inside a Process; your Units in a message). | 1.18 |
 | `skn_Boil_Temp_C` | R. The same, in °C. | 1.18 |
