@@ -7444,8 +7444,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
   table. **Likely not used** (Fritz: "If not used in a Script and likely not wired (if an on-board LED), have Do Not Import clicked with
   an explanation, not used"): a Device no Script names (comments do not count; a Heating Element made of several, none of its parts), that
-  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN) or was turned off in BruControl (the Element or its Port Enabled false), starts
-  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI.
+  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN), starts
+  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI. A Device turned off in BruControl
+  is NOT left out (Fritz, 2026-12-21: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they
+  could be set to view with the show all"): it is on a Tab, shown or hidden, so it is kept.
   **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
   types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
   every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
@@ -9908,6 +9910,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
 - 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
 - 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
