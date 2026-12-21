@@ -80,7 +80,7 @@ import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a 
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
 import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANIFOLDS, MANIFOLD_KINDS, nsDefault, startAnswers, planSchema, generalPick } from './schemabuild.js';
-import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
+import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appliance.js';
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
@@ -5035,8 +5035,15 @@ async function applianceDialog(t) {
     ...(a.screen.onOff ? [[`Screen On/Off button: turned ${v.power ? 'OFF' : 'ON'}`, 'sw:power']] : []),
     ...(a.screen.run ? [[v.run ? 'Pressed Run to stop it' : 'Pressed Run', 'sw:run']] : []),
     ...avValves(t).map(([x, words]) => [`${words.replace(/ \(.*$/, '')}: ${isOn(x.name) ? 'closed' : 'opened'}`, 'mv:' + x.name]),
-    [`Set point: changed (${u})`, 'setpoint'], ['Enter the temperature its screen shows', 'reading']]);
+    [`Set point: changed (${u})`, 'setpoint'], ['Enter the temperature its screen shows', 'reading'],
+    ...(a.rapt && can('operator') ? [[`Set it by: ${SET_BY.find(([k]) => k === setByOf(t))[1]} (change)`, 'setby']] : [])]);
   if (!r) return;
+  if (r === 'setby') {      // where the Brew Day asks you to set it (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based")
+    const k = await choose(`${title}: where do you set it?`, SET_BY.map(([key, words]) => [words, key]));
+    if (!k) return;
+    try { await saveElements(S.config.elements.map(x => x.name === t.name ? { ...x, setBy: k } : x)); toast(`${title}: set ${SET_BY.find(([key]) => key === k)[1].replace(/^./, c => c.toLowerCase())}`); } catch (e) { toast(e.message, true); }
+    return;
+  }
   if (r.startsWith('sw:')) { const k = r.slice(3); return setProp(t.name, k, !v[k]); }
   if (r.startsWith('mv:')) { const x = r.slice(3); return setProp(x, 'state', !isOn(x)); }
   const x = parseFloat(prompt(r === 'setpoint' ? `New set point of the ${title} in ${u}${/c/i.test(u.replace(/[^A-Za-z]/g, '')) ? '' : ' (its screen may show °C: type the °F number here)'}:`

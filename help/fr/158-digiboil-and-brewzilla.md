@@ -31,6 +31,10 @@ Le Process attend que vous appuyiez sur **✔ Done**. Si c'est déjà réglé ai
 
 `open_valve` et `close_valve` marchent pour **toute** vanne : une manuelle vous demande et attend, une motorisée est commandée tout de suite.
 
+## BrewZilla Gen 4 {#brewzilla-gen-4}
+
+La BrewZilla Gen 4 se règle aussi à la main. Skynet n'a pas besoin de l'appli RAPT. Sur ses Controls, **Set it by** choisit où les fenêtres vous envoient : **On the BrewZilla controller** (par défaut) vous dit quels boutons presser, et **In the RAPT Portal (Manual Control)** vous dit quoi régler dans le Portal.
+
 ## °F et °C {#f-and-c}
 
 Les deux écrans repassent en **°C** chaque fois qu'on les éteint. Quand votre panneau travaille en °F, la fenêtre donne aussi la consigne en °C, pour que vous la régliez tout de suite, ou passiez d'abord l'écran en °F.

@@ -437,12 +437,14 @@ export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outl
 // have IPs in the spigot outlets, the Brewzilla has a QD on the Pump Outlet Hose end"): an exception to "no Vessel Templates" (Rule 2.75).
 // One click picks it; Build it from parts asks the parts as for any vessel. Manual uses the hand-set Templates where Skynet has them
 // (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
-export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
-export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
+// BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "Since I have access to a Brewzilla 3.11 and a Brewzilla 4, we can make the steps more specific"):
+// its own hand-set Template (Rule 5.39), set on its controller or in the RAPT Portal
+export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
+export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', brewzilla4: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
 const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
   clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
-  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', brewzilla4: 'Kettle_Brewzilla_Gen4', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', brewzilla4: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
@@ -506,7 +508,7 @@ export function aioSizeOf(m, k, units) {
   return { vheight: one(z.height), diameter: one(z.dia) };
 }
 // its built-in pump (16. Pump), a Manual Pump: one All in One by its picture (a BrewZilla or Grainfather has one), else its box's 16. Pump
-export const AIO_PUMP_LIKES = ['brewzilla', 'grainfather'];
+export const AIO_PUMP_LIKES = ['brewzilla', 'brewzilla4', 'grainfather'];
 export const AIO_PUMP_MODEL = 'Pump_KegLand_MKII_Poly_Center_Inlet';
 // a list saved before 16. Pump (no pump box): Skynet's own All in One with that id, else by its picture
 export const aioHasPump = m => typeof m?.pump === 'boolean' ? m.pump : !!AIO_MODELS.find(x => x.id === m?.id)?.pump || AIO_PUMP_LIKES.includes(m?.like);
