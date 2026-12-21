@@ -32,6 +32,7 @@
 import { GAS_VALVE_TYPES, GAS_VALVE_POWER, IGNITER_10B, INTEGRATED, ignitionKey, burnerPicsOf } from './gasburner.js';
 import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf } from './vesselpot.js';
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
+import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
@@ -1981,7 +1982,7 @@ export const SETUP_QUESTIONS = [
     choices: WATER_PICKS, noWhy: true,
     // his words on the page under the Tick Boxes, spelling corrected (OakBarn Brewery, 2026-12-19, his 5.6 picture): first the red Safety
     // box, then what each choice means
-    safety: { text: 'You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery.', big: 'Safety First!' },
+    safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
     belowTicks: [
       'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
       'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',

@@ -2717,3 +2717,7 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 #editBar .buildPic { padding: 2px 4px; min-width: 82px; }
 #editBar .buildPic .mgToolPic { width: 70px; height: 40px; }
 #editBar #barH.on, #editBar #barV.on { outline: 2px solid #f2c94c; }
+/* Safety First on the first screen of Skynet (OakBarn Brewery, 2026-12-21): the red box of the Setup Interview's Water page, with ✔ Acknowledge */
+.safetyPop .boilAskNotice { font-weight: 700; line-height: 1.45; border-radius: 14px; }
+.safetyPop .boilAskNotice.bad { background: #e31b23; }
+.safetyPop .safetyBig, .setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }

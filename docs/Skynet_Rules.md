@@ -2570,6 +2570,18 @@ Skynet; the mark is only a warning, no pop-up (one warning only). Left out: IP m
 BruControl Import with an item under another shows the mark the first time its Tab is opened in Edit layout. In code:
 `public/hiddenmark.js` (`hiddenOnes`), `markHidden` in `drawWs`. Help 114. **Both programs:** Panel only (the Importer has no Tabs to draw).
 
+2.87 **Safety First pop-up on the first screen** (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the
+first screen of the Importer and the first Screen of Skynet. Leave it on page 2 of the Importer as just text on the dialog as it is now.
+A little bit of Nanny but a little bit of insurance"; his one exception to "one warning only, no nanny pop-ups"). The red Safety box
+("You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party
+for the Safety and Control of YOUR Brewery. Safety First!") pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
+nothing). **Skynet Panel:** the first time each person signs in, before anything else (also before the Setup Interview); the Brain keeps
+the date with that user (`safetyAck`), so it never shows again for them. **Setup Interview:** also each time the interview opens on
+its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"), on top of it, except right after it was just
+acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
+that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
+the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -9891,6 +9903,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
+- 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
 - 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
 - 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas, Equipment Profiles and User Templates converted when read.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
