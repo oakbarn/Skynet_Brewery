@@ -7,7 +7,7 @@ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'
 
 test('Igniter (built in) has ✏ Open to the Igniter, and the Igniter has ✏ Open back to its Burner', () => {
   assert.match(app, /'Igniter \(built in\)', 'ro', [^\n]*open: igniterOpen\(ig\)/);
-  assert.equal((app.match(/open: igniterOpen\(ig\)/g) || []).length, 2);
+  assert.equal((app.match(/open: igniterOpen\(ig\)/g) || []).length, 1, 'one Igniter (built in) row: on the Gas Burner (Rule 6.49)');
   assert.match(app, /'Built into the Burner', 'ro', [^\n]*open: \{ go: \(\) => editItem\('el', it\.burnerOf\)/);
   assert.match(app, /if \(x\?\.open && out\[1\]\) out\[1\] = h\('div', \{ class: 'nameRow' \}/);
   assert.match(app, /function openFromDlg\(go, what\) \{[\s\S]{0,400}comeBack\(go, back\)/);      // the Gas Valve comes back (Rule 4.7)

@@ -39,7 +39,7 @@ Tank, regulator, flame safety, solenoid and burner: **have a Licensed Plumber or
 
 ## Step 5. Add the Device in Skynet
 
-Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): the gas solenoid as a **Heating Element** with **Gas burner** On (it then has Flame Out, see [Flame out safety](197-flame-out-safety)) on **D26**, and the igniter on **D27**.
+Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): the gas solenoid as a **Gas Burner** (Burner kind Separate parts, Gas Valve Type Gas Solenoid Valve, Igniter Electronic; it has Flame Out, see [Flame out safety](197-flame-out-safety)) on **D26**, and its built-in igniter on **D27**.
 
 ## Step 6. Check it
 
