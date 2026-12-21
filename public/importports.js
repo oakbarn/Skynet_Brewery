@@ -8,7 +8,7 @@
 // Nothing else of the file is used. The Setup Interview's Match each Device to a Port page uses it (public/app.js, ivImportPorts).
 // Pure functions: used by public/app.js, server.js and test/importports.test.js.
 import { BOARDS, connChoices } from './links.js';
-import { wroomOf, ESP32_WROOM } from './boards.js';
+import { moduleOf } from './boards.js';
 import { wiringKind } from './wiring.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
 import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
@@ -33,7 +33,7 @@ export function ifaceFromFile(d) {
   const conn = connChoices(board).some(([c]) => c === d?.connection) ? d.connection : connChoices(board)[0][0];
   const usb = conn === 'serial' && /^(COM\d+|\/dev\/\S+)$/i.test(str(d?.port)) ? str(d.port) : '';
   return { name: str(d?.name), id: str(d?.id).toUpperCase(), board, connection: conn, port: usb, host: conn === 'serial' ? '' : str(d?.host),
-    ...(wroomOf({ ...d, board }) ? { module: ESP32_WROOM } : {}) };      // an ESP32 that ran a Device on GPIO16 or GPIO17 in BruControl (boards.js)
+    ...(moduleOf({ ...d, board }) ? { module: d.module } : {}) };      // an ESP32's module from the Importer's ID page: WROOM (also when it ran a Device on GPIO16 or GPIO17 in BruControl) or WROVER
 }
 
 // What the file holds: { ifaces: [Interface], items: [{ key, name, display, type, iface, port, probeIndex, owCircuit, also }] }, one item per

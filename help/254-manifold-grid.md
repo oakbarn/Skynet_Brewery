@@ -46,6 +46,10 @@ their own grid, with each fermentor on the top row by its Label, ready for its o
 works on the tab you are on). **🔨 Build** (or 🔨 Save and Build all) builds the Hot Side on the 🔨 Build Tab and the Fermentors'
 manifold on the Fermentor Tab, under the fermentors; the Ports pop-up then lists the valves and pumps of both.
 
+**Moving a circle to the other tab:** click a valve or pump to pick it (a yellow ring), then click the other tab. It goes to the
+same spot on that grid. If that spot is taken, it goes to the nearest open dot on the same row, Right or Left, whichever is closer
+(Right when both are as close). A vessel stays on its own tab.
+
 ## The circles
 
 | Code | What it builds |

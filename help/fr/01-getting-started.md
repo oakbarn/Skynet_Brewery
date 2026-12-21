@@ -12,6 +12,10 @@ Le Pi garde tout : la disposition de vos écrans, vos Processes, vos images, vos
 
 La toute première fois, le panel vous demande de **créer le compte administrateur** (admin). Cela ne marche que depuis un téléphone ou un ordinateur de votre réseau domestique.
 
+La première fois que chaque personne se connecte, une fenêtre rouge **Safety First!** s'affiche : c'est vous, et non Skynet, qui êtes
+toujours le premier responsable de la sécurité et du contrôle. Skynet peut aider dans certains cas, mais vous restez le seul responsable
+de la sécurité et du contrôle de votre brasserie. Cliquez sur **✔ Acknowledge**. Elle ne s'affiche plus pour cette personne.
+
 ## S'y retrouver {#finding-your-way}
 
 Les boutons en haut sont les écrans principaux :

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { checkOfficial, repair, makeList, coreFiles, fingerprint, setReadOnly, canLock, LIST_FILE, OFFICIAL_REPO, RETIRED, moveRetired } from '../lib/official.js';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-official-'));
@@ -120,6 +121,23 @@ assert.deepEqual(moveRetired(root, list).moved, [], 'nothing left to move');
 put('lib/gstandard.js', 'still used\n');
 assert.deepEqual(moveRetired(root, { ...list, 'lib/gstandard.js': 'x' }).moved, [], 'a file this version lists stays');
 assert.ok(RETIRED.every(f => !fs.existsSync(path.join(process.cwd(), f))), 'every retired file is really gone from the repo');
+
+// A core file removed or renamed without adding it to RETIRED stays on every Brain after a Setup and shows as "1 added program
+// file" (OakBarn Brewery, 2026-12-21: public/chart.js renamed public/graph.js). skynet_files.json in the repo is the list of the last
+// merge, so a pull request that drops a file from it must name that file in RETIRED.
+{
+  const repo = process.cwd();
+  const lastList = JSON.parse(fs.readFileSync(path.join(repo, LIST_FILE), 'utf8')).files;
+  const gone = Object.keys(lastList).filter(f => !fs.existsSync(path.join(repo, f)) && !RETIRED.includes(f));
+  assert.deepEqual(gone, [], `core files removed or renamed since the last merge must be added to RETIRED in lib/official.js: ${gone.join(', ')}`);
+  // with the git history (a developer's copy; GitHub's test run has only the last commit): every core file ever removed or
+  // renamed since the Official check began (2026-11-12)
+  let log = '';
+  try { log = execFileSync('git', ['log', '--since=2026-11-12', '--diff-filter=DR', '--name-status', '--format=', '--', 'server.js', 'importer.js', 'package.json', 'lib', 'public', 'templates', 'firmware', 'install', 'samples'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* no git */ }
+  const old = [...new Set(log.split('\n').map(l => l.split('\t')[1]).filter(Boolean))];
+  const missed = old.filter(f => !fs.existsSync(path.join(repo, f)) && !RETIRED.includes(f));
+  assert.deepEqual(missed, [], `core files removed or renamed in the git history must be added to RETIRED in lib/official.js: ${missed.join(', ')}`);
+}
 
 fs.rmSync(root, { recursive: true, force: true });
 console.log('official tests passed');

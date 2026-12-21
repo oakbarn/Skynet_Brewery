@@ -9,6 +9,8 @@
 // a UL or CSA listed thermocouple gas valve is the real flame safety). Shared by the Brain (lib/flamewatch.js), the Panel and the
 // BruControl Importer, so all three mean the same thing.
 
+import { flameSafetyOf } from './gasburner.js';
+
 // The gas warning (Rule 6.20, the gas half; OakBarn Brewery, 2026-11-14: "Text is good"): shown first, in red bold under the red triangle, wherever Skynet talks about gas.
 export const GAS_WARNING = '⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.';
 // The honest line under it: what the Flame Out safety is not
@@ -25,9 +27,10 @@ export const TRIP_TEXT = 'Burner may be out: check the flame. Gas is turned off.
 // Flame safety: what shuts the gas if the flame goes out (the brewer picks it; Skynet cannot check it)
 export const FLAME_SAFETY = [['none', 'None (plain solenoid valve)'], ['thermocouple', 'Thermocouple gas valve (UL or CSA listed)'], ['cutoff', 'Flame-out cutoff (K-type thermocouple and controller, not listed)']];
 
-// A gas burner: a Heating Element with Gas burner switched on, or a Solenoid Gas Valve (DO@Valve_Sgas)
+// A gas burner: the Gas Burner Device (DO@Valve_Sgas, Rule 6.49, public/gasburner.js). A Heating Element with Gas burner On, saved
+// before it, is changed into one when the Schema loads.
 export const isSgasValve = el => el?.type === 'digitalOut' && (el.typeCode === 'Valve_Sgas' || !!el.gasValve);      // any Gas Valve: it IS the Burner (Rule 2.75; 2026-12-10, one with DO@Valve_E never lit its Igniter)
-export const isGasBurner = el => (el?.type === 'digitalOut' && el.subtype === 'element' && el.gasBurner === true) || isSgasValve(el);
+export const isGasBurner = el => isSgasValve(el);
 
 // The starting numbers (OakBarn Brewery, 2026-11-14: "Yes"): in °F; with a °C probe the degrees are the same amount of heat in °C
 export const FLAME_DEFAULTS_F = { flameMinutes: 5, flameRise: 1, flameDrop: 1, flamePause: 10, flameSmooth: 30, flameBoil: 212 };
@@ -42,7 +45,7 @@ const isC = units => /c/i.test(String(units ?? '°F'));
 export function flameSettings(el, units) {
   const d = isC(units) ? FLAME_DEFAULTS_C : FLAME_DEFAULTS_F, s = {};
   for (const k of Object.keys(d)) { const v = Number(el?.[k]); s[k] = el?.[k] === '' || el?.[k] == null || !Number.isFinite(v) || v < 0 ? d[k] : v; }
-  s.safety = ['thermocouple', 'cutoff'].includes(el?.flameSafety) ? el.flameSafety : 'none';
+  s.safety = el?.ignition || el?.burnerKind ? flameSafetyOf(el) : ['thermocouple', 'cutoff'].includes(el?.flameSafety) ? el.flameSafety : 'none';      // asked once, on its Igniter (Rule 6.49)
   s.on = !(el?.flameOut === false || /^off$/i.test(String(el?.flameOut ?? '')));      // On to start for every gas burner
   s.c = isC(units);
   return s;

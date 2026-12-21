@@ -5,7 +5,7 @@ import { EventEmitter } from 'node:events';
 import { BurnerLight, LIGHT_MS } from '../lib/burnerlight.js';
 
 const els = {
-  Burner: { name: 'Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, flameIgniter: 'Ign', litAlarm: 'Lit' },
+  Burner: { name: 'Burner', type: 'digitalOut', subtype: 'valve', gasValve: 'solenoid', typeCode: 'Valve_Sgas', burnerKind: 'separate', ignition: 'elec', flameIgniter: 'Ign', litAlarm: 'Lit' },
   Ign: { name: 'Ign', type: 'digitalOut' }, Lit: { name: 'Lit', type: 'alarm', alarmClass: 'basic' }
 };
 const vals = {};

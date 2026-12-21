@@ -11,10 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem } from './lib/importer.js';
+import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
-import { CHILLER_AS_KEYS } from './public/importer/connect.js';
+import { CHILLER_AS_KEYS, BURNER_AS_KEYS, GENERIC_TYPE } from './public/importer/connect.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
 import { startBrain, brainJob } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
@@ -290,8 +290,10 @@ async function api(req, res, p, q) {
   if (p === '/api/start' && m === 'GET') {
     // Always Documents\BruControl first (Fritz, 2026-11-06); the person points elsewhere when their config is not there
     const home = CANDIDATES[0] ?? '';
-    return json(res, 200, { version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '' });
+    return json(res, 200, { version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
   }
+  // the Safety First pop-up was acknowledged on this computer (OakBarn Brewery, 2026-12-21): kept with its date, never asked again
+  if (p === '/api/safety' && m === 'POST') { settings.safetyAck = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }
   // an outside link (an AI site, a Help link) opens in the default browser, not in the Importer's own clean window (public/extlinks.js);
   // the Importer only listens on this computer, so the page is always on it
   if (p === '/api/openlink' && m === 'POST') { let url = ''; try { url = String((await body(req))?.url ?? ''); } catch { /* nothing to open */ } return json(res, 200, { opened: openInDefaultBrowser(url) }); }
@@ -330,7 +332,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, burnerAs, chillerAs } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, burnerAs, chillerAs, sides, generic } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -361,9 +363,13 @@ async function api(req, res, p, q) {
       // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
       skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
       // what each gas burner comes in as on the Gas Burners page (2026-12-19): only 'element' is sent, a Gas Valve is the start
-      burnerAs: burnerAs && typeof burnerAs === 'object' ? Object.fromEntries(Object.entries(burnerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && v === 'element').slice(0, 500)) : {},
+      burnerAs: burnerAs && typeof burnerAs === 'object' ? Object.fromEntries(Object.entries(burnerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && BURNER_AS_KEYS.includes(v)).slice(0, 500)) : {},
       // how each glycol chiller comes in on the Glycol Chillers page (Rule 6.48): a Ferment Chiller by a method, a Manual one, or a plain output
-      chillerAs: chillerAs && typeof chillerAs === 'object' ? Object.fromEntries(Object.entries(chillerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && CHILLER_AS_KEYS.includes(v)).slice(0, 500)) : {} });
+      chillerAs: chillerAs && typeof chillerAs === 'object' ? Object.fromEntries(Object.entries(chillerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && CHILLER_AS_KEYS.includes(v)).slice(0, 500)) : {},
+      // Hot Side (Brewery) or Cold Side (Fermentation) of each Device, from the Review page (2026-12-21), by BruControl element ID
+      sides: sides && typeof sides === 'object' ? Object.fromEntries(Object.entries(sides).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'hot' || v === 'cold')).slice(0, 5000)) : {},
+      // the plain Panel type an item was put on (Belongs on, 2026-12-21), by BruControl element ID
+      generic: generic && typeof generic === 'object' ? Object.fromEntries(Object.entries(generic).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && Object.hasOwn(GENERIC_TYPE, v)).slice(0, 5000)) : {} });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found
     const bt = findBruControlTheme([...CANDIDATES, path.dirname(file)]);
     const look = themeOf(bruThemeToLook(bt?.theme));
@@ -445,7 +451,7 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, voices, voiceUse } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, ifModules, voices, voiceUse } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
@@ -488,6 +494,8 @@ async function api(req, res, p, q) {
     vesselProbeTypes(out.vessels, out.schema.elements, out.itemDetails);
     fermControls(out.vessels, out.schema.elements, fermentorNumbers);      // a Heat and a Cool on one probe: Dead Band (2026-12-18)
     if (out.vessels.length) out.warnings = [...out.warnings, `${out.vessels.length} vessel(s) found: ${out.vessels.map(v => `${v.label}${v.source === 'scripts' ? ' (only named in the Scripts, nothing on a Port)' : ''}${v.retired ? ' (Retired)' : ''}`).join(', ')}.`];
+    // the ESP32 Module picks from the ID page (OakBarn Brewery, 2026-12-20), by the name in the config file, before the renames
+    applyModules(out.schema.devices, ifModules);
     // the Skynet Interface Names from the ID page (OakBarn Brewery markup, 2026-12-17); a name the Panel would refuse stops the Export with why
     if (ifNames && typeof ifNames === 'object') {
       const names = out.schema.devices.map(d => String(ifNames[d.name] ?? d.name).trim());
@@ -574,7 +582,7 @@ const server = http.createServer(async (req, res) => {
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js', '/gasburner.js', '/safetyfirst.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });

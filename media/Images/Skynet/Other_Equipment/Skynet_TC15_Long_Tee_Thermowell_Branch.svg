@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 134">
+  <!-- Skynet Long Tee with a Thermowell (stainless) in the branch and no Temperature Probe in it (2026-12-21): a fitting only. The Thermowell fills the branch, so the IPs are the two ends of the run -->
+  <g stroke="#505050" stroke-width="1.6" stroke-linejoin="round" fill="#808080">
+    <path d="M16.5 9.8 H193.5 V48.2 H134.9 A10.7 10.7 0 0 0 124.2 58.9 V117.5 H85.8 V58.9 A10.7 10.7 0 0 0 75.1 48.2 H16.5 Z"/>
+    <rect x="1" y="1" width="16.5" height="56" rx="5"/>
+    <rect x="192.5" y="1" width="16.5" height="56" rx="5"/>
+    <rect x="77" y="116.5" width="56" height="16.5" rx="5"/>
+  </g>
+  <rect x="97.4" y="25.5" width="15.2" height="105" fill="#d4d7db" stroke="#505050" stroke-width="1.2"/>
+</svg>
