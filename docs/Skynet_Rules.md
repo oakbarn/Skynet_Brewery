@@ -5606,10 +5606,14 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    - The Importer's Interfaces page and the left box of its ID page explain WROOM and WROVER when any Interface is an ESP32, naming the
      ones already known to be WROOM.
    - **ESP32 Module on the Interface** (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even shown"): an
-     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Not sure** (the
+     ESP32 Interface (Add Interface, its Properties, the Setup Interview's Interface page) has an **ESP32 Module** pick: **Unknown** (the
      start: GPIO16 and GPIO17 offered last with the one warning), **WROOM** (no warning) or **WROVER** (GPIO16 and GPIO17 are not offered
      in any Port list, and typed or old ones are refused with why). Picking WROVER while Devices are on GPIO16 or GPIO17 gives one warning
      naming them; they keep their Ports until moved. The Importer's WROOM mark shows as WROOM here.
+     The Importer's ID page has the same **ESP32 Module** drop-down on each ESP32 row (OakBarn Brewery, 2026-12-20: "add a ddlb for WROOM
+     or WROVER and set WROOM For any know one (used port 16 or 17 in BruControl. If Not used Unkown"; "so 1 of 3 choices and we need to set
+     that also in Skynet Panel"): it starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else Unknown; the pick
+     goes in the file and the Setup Interview and Panel keep it. "Not sure" was renamed **Unknown** in both programs.
    - The ID page has a **Skynet Interface Name** column: the name the Interface gets in the Skynet Panel, changeable. It starts as the
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
@@ -5665,11 +5669,14 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   Both have a **Glycol Return** IP (left) and a **Glycol Out** IP (right); glycol passes through the tank as through a pipe, the pump
   on its line moves it.
 - **Both programs:** the BruControl Importer makes an output named for a glycol chiller (glycol or chiller in its name, not a fermentor's
-  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller started on the method BruControl ran it by (an output: Direct). Its
-  **Glycol Chillers** item page has a **Comes in as** column, so the user picks how it is controlled: Ferment Chiller Direct, Hysteresis
-  or Duty Cycle, Manual Glycol Chiller (Widget, its Port left free), or a plain output. On Hysteresis with no probe, the probe named for
-  the chiller or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in as a
-  Ferment Chiller on Direct, its ChillerTemp probe beside it.
+  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller on its Port, started on the method BruControl ran it by (an output:
+  On/Off). Its **Glycol Chillers** item page has a **Comes in as** column with three choices (OakBarn Brewery, 2026-12-21, his markup:
+  "Since this has a Port, Manual is out. And Ferment Chiller: Direct (Just On and Off) is the same as Plain Output. And Hysteresis and
+  Duty Cycle need to be Skynet Controlled"): **On/Off (Glycol Chiller Controlled Externally)**, **Hysteresis (Skynet Controlled, by its
+  glycol probe)** and **Duty Cycle (Skynet Controlled, not recommended)**. The Manual Glycol Chiller Widget is never an import choice: an
+  imported item has a Port. The picked choice always shows whole in its box. On Hysteresis with no probe, the probe named for the chiller
+  or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in On/Off, its ChillerTemp
+  probe beside it.
 - **Setup Interview** (OakBarn Brewery, 2026-12-20, his picture of What each On / Off Port runs: "Here a slot for Glycol Chiller"):
   the **What each On / Off Port runs** pop-up has a **Glycol Chiller** column. Its tick names the Port's Device a Ferment Chiller
   (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
@@ -9833,6 +9840,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
+- 2026-12-21: Rule 6.48 Both programs bullet changed (OakBarn Brewery markup: "Since this has a Port, Manual is out"): the Importer's Glycol Chillers Comes in as list is On/Off (Glycol Chiller Controlled Externally), Hysteresis and Duty Cycle (Skynet Controlled); Manual Glycol Chiller and Plain output removed; the box shows the whole choice.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).
 - 2026-12-21: Rule 15.4 (OakBarn Brewery, his Floats page picture: "a Graphic at the bottom showing Normally Open and Normally Closed action of a float"): the Importer's Floats page ends with a picture of each Contact, drawn like his own two drawings (a round float on the waves, a bar on its stem bridging the two contacts in red or standing away in black), the float down and floated (Normally Open: made when the float is floated; Normally Closed: made when the float is no longer floated), the same words as the Contact column's Hover Help. Checked against both programs: Importer only.
