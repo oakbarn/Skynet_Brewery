@@ -78,8 +78,8 @@ eng.write('t_bad', '//t\nnew string vSx\nvSx = "Boiling"\nFermentor_1.status = v
 assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
 assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status changes nothing');
 // ---- the Brew Day asks which fermentor, and its Status follows the wort (the samples, and a Brain's shipped BrewDay_Flow caught up once)
-{ const { fixFlowText } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
-  for (const [f, n] of [['processes/BrewDay_Flow.txt', 5], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 4]]) {
+{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
+  for (const [f] of [['processes/BrewDay_Flow.txt'], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt']]) {
     const t = fs.readFileSync(f, 'utf8');
     assert.equal((t.match(/^pick_fermentor$/mg) ?? []).length, 1, `${f}: asks once`);
     assert.ok(t.indexOf('pick_fermentor') < t.indexOf('fermentor_status "OG Sample"'), `${f}: picked before the wort is in`);
@@ -87,8 +87,12 @@ assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status change
     assert.ok(t.indexOf('fermentor_status "Yeast"') < t.indexOf('start_fermentor') && t.indexOf('start_fermentor') < t.indexOf('recipe_steps "Clean", "start"'), `${f}: once the yeast is in, before the Clean`);
     assert.deepEqual(fixFlowText(t).done, [], `${f}: fixed once only`);
     assert.equal(eng.check(t).errors.filter(e => /fermentor/i.test(e.msg)).length, 0, f);
-    let was = null; try { was = execSync(`git show 7be11e48:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
-    if (was) { const x = fixFlowText(was); assert.equal(x.done.length, n, `${f}: ${x.done}`); assert.equal(x.text, t, `${f}: a Brain's shipped one becomes the sample's`); }
+    // shipped before the schedule (7be11e48) and with the vessel roles (33c982b7, PR 944)
+    for (const c of ['7be11e48', '33c982b7']) { let was = null; try { was = execSync(`git show ${c}:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+    if (was) {      // a Brain's shipped one becomes the sample's (fixed, or replaced by the sample when Skynet shipped it as it was)
+      let out = was; const fake = { exists: () => true, read: () => was, write: (_, x) => { out = x; }, check: () => ({ errors: [] }), backup() { } };
+      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`); assert.equal(out.replace(/\r\n/g, '\n'), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
+    } }
   }
   for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt', 'templates/process/Ferment/Skynet_Ferment.txt'])
     assert.match(fs.readFileSync(f, 'utf8'), /fermentor_status "/, f);
