@@ -766,7 +766,7 @@ function sameNames(force = false) {
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
-      $('#sameOk').disabled = left > 0;
+      for (const b of d.querySelectorAll('.sameOkBtn')) b.disabled = left > 0;
       $('#sameLeft').textContent = left ? `${left} name${left === 1 ? '' : 's'} still need${left === 1 ? 's' : ''} one ticked. OK goes on when each has one.` : '';
     };
     // the Skynet side may be changed here: a Label typed is the item's Label on its page too, and its Skynet name follows
@@ -785,7 +785,7 @@ function sameNames(force = false) {
       check();
     };
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
-    $('#sameOk').onclick = () => {
+    for (const b of d.querySelectorAll('.sameOkBtn')) b.onclick = () => {
       state.samePick = pick; state.itemPicks ??= {};
       for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
       saveProgress(); d.close(); done();
