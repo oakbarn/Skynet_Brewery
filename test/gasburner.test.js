@@ -96,4 +96,16 @@ assert.match(app, /\.\.\.\(integ \? \[\] : \[\['gasValve', 'Gas Valve Type'/, 'I
 assert.match(app, /if \(relightNeeded\(e\) && !\(await relightAsk\(e, heatMethodKey\(e\.heatMethod\)\)\)\) e\.heatMethod = 'onoff';/);
 assert.doesNotMatch(app, /\['gasBurner', 'Gas burner', 'bool'/, 'no Gas burner switch on a Heating Element');
 assert.doesNotMatch(app, /\['flameSafety', 'Flame safety', 'sel'/, 'the flame safety is asked once, on the Igniter');
+// an Equipment Profile and a User Template saved before Rule 6.49 are brought up on read too, at any depth
+{
+  const prof = { slots: [{ device: { type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'pid', name: 'BK_Burner' } }],
+    elements: [{ type: 'digitalOut', subtype: 'valve', gasValve: 'standingPilot', name: 'HLT_Burner' }, { type: 'digitalOut', subtype: 'pump', name: 'P1' }] };
+  assert.equal(G.burnersDeep(prof), true);
+  const a = prof.slots[0].device, b = prof.elements[0];
+  assert.equal(a.subtype, 'valve'); assert.equal(a.typeCode, 'Valve_Sgas'); assert.equal(a.heatMethod, 'hysteresis'); assert.equal(a.gasBurner, undefined);
+  assert.equal(b.gasValve, 'thermocouple'); assert.equal(b.ignition, 'pilotTc');
+  assert.equal(prof.elements[1].subtype, 'pump');
+  assert.equal(G.burnersDeep(prof), false, 'once only');
+  for (const f of ['lib/equipment.js', 'lib/templates.js']) assert.match(fs.readFileSync(f, 'utf8'), /groupKeys\(o\); burnersDeep\(o\); return o;/, f);
+}
 console.log('gas burner tests passed');

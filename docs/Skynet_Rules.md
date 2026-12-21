@@ -5706,8 +5706,8 @@ is now **one** Gas Burner Device.
 - **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
   Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
   comes in as one Gas Burner.
-- **Saved Schemas** are brought up to this Rule once, on load (no old ways kept before Production). Equipment profiles and User
-  Templates are not changed.
+- **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
+  2026-12-05: no old ways kept for existing items).
 
 ## 7. Pictures
 
@@ -9865,7 +9865,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas converted once on load.
+- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas, Equipment Profiles and User Templates converted when read.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).

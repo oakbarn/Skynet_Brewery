@@ -118,3 +118,19 @@ export function burnersToday(elements, pics = BURNER_PICS) {
   for (const el of elements) if (burnerToday(el, by, pics)) changed = true;
   return changed;
 }
+
+// an Equipment Profile or User Template saved before Rule 6.49 (lib/equipment.js, lib/templates.js): every gas burner in it, at any
+// depth, is brought up the same way as a Schema's, when the file is read (new standards everywhere, no old ways kept)
+export function burnersDeep(obj, pics = BURNER_PICS) {
+  let changed = false;
+  const seen = new Set();
+  const walk = o => {
+    if (!o || typeof o !== 'object' || seen.has(o)) return;
+    seen.add(o);
+    if (Array.isArray(o)) { if (o.some(x => x?.type === 'digitalOut') && burnersToday(o, pics)) changed = true; o.forEach(walk); return; }
+    if (o.type === 'digitalOut' && (o.gasBurner === true || o.gasValve || o.typeCode === 'Valve_Sgas') && burnerToday(o, () => null, pics)) changed = true;
+    for (const v of Object.values(o)) walk(v);
+  };
+  walk(obj);
+  return changed;
+}
