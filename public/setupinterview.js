@@ -2519,6 +2519,23 @@ export const START_OVER_WARN = 'Start Over and Import File? You will lose all yo
 export const START_OVER_PARAS = ['Every answer in the Setup Interview is emptied, and the Interview starts fresh with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
 export const START_OVER_TIP = 'Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.';
 
+// ---- a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21: "if a user creates a import and exports it to
+// Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for
+// hotside, one for fermentation and would want to import different schema into Skynet"). Each time the Panel opens (Launch Skynet or the
+// shortcut), the Importer's newest file (Import\import.json) is newer than the one the interview last started from (brewDefaults.importSeen,
+// its time): it is new. importSeen is not an answer, so Start Over keeps it.
+// latestMs: the time of import.json (null: no file); seen: brewDefaults.importSeen
+export const importIsNew = (latestMs, seen) => Number.isFinite(latestMs) && latestMs > 0 && !(Number(seen) >= latestMs);
+// the Setup Interview has answers to lose: a question was answered (its green list) or it was finished (some Default settings share a
+// question's name, so a value alone is no sign the interview was used)
+export const hasSetupAnswers = bd => !!bd?.setupFinished || !!bd?.setupDone || (Array.isArray(bd?.setupAnswered) && bd.setupAnswered.length > 0);
+// what a new file does: 'empty' (no answers yet: the interview opens as it would), 'fresh' (finished, its answers saved: emptied with no
+// pop-up), 'warn' (answers not finished: the red warning first)
+export const newImportMode = bd => !hasSetupAnswers(bd) ? 'empty' : bd.setupFinished ? 'fresh' : 'warn';
+export const NEW_IMPORT_WARN = 'A new file from the Importer is here. Start a fresh Setup Interview with it? You will lose all your answers.';
+export const NEW_IMPORT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. A fresh Setup Interview starts with it, and every answer in the Setup Interview is emptied. Your Schemas and Tabs stay as they are: Save and Build all makes a new Schema for this file.`,
+  '◀ Keep my answers keeps the Setup Interview as it is. 🔄 Start Over and Import File on the Plan page starts it fresh later.'];
+
 // ---- green (answered) questions (OakBarn Brewery, 2026-11-26: "Complete do not get focus on Open. Focus in Numeric Order."). A question
 // is green once Next was pressed on it (Skip leaves it not green). The green ones are kept in brewDefaults.setupAnswered, so the
 // interview opens again on the first question that is not green; Next and Skip always go to the very next question (2026-11-27: "No auto
