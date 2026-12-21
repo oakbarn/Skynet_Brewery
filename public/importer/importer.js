@@ -12,6 +12,7 @@ import { glossBold, GLOSSARY } from './glossary.js';
 import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
+import { ESP32_MODULES, MODULE_TIP } from '../boards.js';      // the ESP32 Module pick, the same three words as the Panel's Interface
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from '../apiname.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -537,9 +538,9 @@ async function convert(again = null) {
   const names = d ? (d.names === 'bru' ? 'bru' : 'skynet') : again ? state.names : await namesChoice();
   state.names = names;
   if (!again || d) {
-    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
+    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
-      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
+      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, ifModules: d.ifModules && typeof d.ifModules === 'object' ? d.ifModules : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
@@ -569,7 +570,7 @@ function saveProgress() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
-    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
+    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
       itemPicks: state.itemPicks, samePick: state.samePick ?? null, voiceUse: state.voiceUse ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
@@ -1103,6 +1104,42 @@ function ifsTable() {
     return `<tr><td>${esc(d.name)}</td><td class="hhId">${esc(id)}</td><td>${esc(state.ifNames?.[d.name] ?? skynetIfaceName(d.name, id))}</td></tr>`; }).join('')}</table>`;
 }
 setIfsPic(ifsTable);
+// The picture at the bottom of the Floats page (OakBarn Brewery, 2026-12-20, his Floats page picture: "a Graphic at the bottom showing
+// Normally Open and Normally Closed action of a float"; then his own two drawings "Float N0-open" and "Float N0-Closed"): drawn the way he
+// drew it, a round float on the waves with a bar on its stem; the bar bridges the two contacts (red) or stands away from them (black).
+// Normally Open: the contacts are above the bar, so the floated float lifts the bar onto them. Normally Closed: the contacts are under
+// the bar, so the bar rests on them while the float is down and is lifted off when it floats. Same words as the Contact column's Hover Help
+const floatPot = (x, up, made, nc) => {
+  const lvl = up ? 136 : 170, cy = lvl, by = cy - 68, c = made ? '#e8242a' : '#111', y0 = 66;
+  const cTop = nc ? 112 : 56, tip = nc ? 'M58 112 v-4 h4 v4 M108 112 v-4 h4 v4' : 'M58 62 v6 h4 v-6 M108 62 v6 h4 v-6';
+  const wave = yy => `M0 ${yy} q10.6 -6 21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0 t21.25 0`;
+  return `<g transform="translate(${x} 14)">
+    <text x="85" y="58" text-anchor="middle" class="fpSmall">${up ? 'Full: the float is floated' : 'Low: the float is down'}</text>
+    <g transform="translate(0 ${y0})">
+      <rect width="170" height="200" fill="#0aa3e6"/>
+      <rect x="0" y="${lvl}" width="170" height="${200 - lvl}" fill="#1b8fd2"/>
+      <circle cx="85" cy="${cy}" r="22" fill="#c0c0c0" stroke="#000" stroke-width="3.5"/>
+      <path d="${wave(lvl)}" fill="none" stroke="#f3e6c0" stroke-width="3"/>
+      <path d="${wave(lvl + 18)}" fill="none" stroke="#f3e6c0" stroke-width="2.5" opacity="0.85"/>
+            <line x1="85" y1="${cy - 23}" x2="85" y2="${by + 6}" stroke="#000" stroke-width="5"/>
+      <rect x="56" y="${by}" width="58" height="6" fill="${c}"/>
+      <rect x="18" y="${cTop}" width="44" height="6" fill="${c}"/><rect x="108" y="${cTop}" width="44" height="6" fill="${c}"/>
+      <path d="${tip}" fill="${c}"/>
+    </g>
+    <text x="85" y="290" text-anchor="middle" font-weight="600" style="fill:${made ? 'var(--bad)' : 'var(--muted)'}">${made ? 'Contact made' : 'Contact open'}</text>
+  </g>`;
+};
+const floatSide = (x, name, line, madeUp) => `<g transform="translate(${x} 0)">
+    <rect x="6" y="4" width="388" height="308" rx="10" fill="none" stroke="var(--line)"/>
+    <text x="200" y="26" text-anchor="middle" font-weight="700" font-size="16">${name}</text>
+    <text x="200" y="44" text-anchor="middle" class="fpSmall">${line}</text>
+    ${floatPot(20, false, !madeUp, !madeUp)}${floatPot(210, true, madeUp, !madeUp)}
+  </g>`;
+const FLOAT_PICTURE = `<div class="card floatPic"><h2>Normally Open and Normally Closed</h2>
+  <svg viewBox="0 0 820 318" role="img" aria-label="A Normally Open float contact is made when the float is floated; a Normally Closed float contact is made when the float is no longer floated">
+    ${floatSide(0, 'Normally Open', 'The contact is made when the float is floated.', true)}
+    ${floatSide(420, 'Normally Closed', 'The contact is made when the float is no longer floated.', false)}
+  </svg></div>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
@@ -1171,7 +1208,7 @@ function partsPage(box) {
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
-        </table></div>` : ''}</div>`;
+        </table></div>` : ''}</div>${page.kind === 'float' ? FLOAT_PICTURE : ''}`;
     return p;
   };
   let p = draw();
@@ -1319,7 +1356,11 @@ $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) re
 // ESP32 boards: WROOM or WROVER (OakBarn Brewery, 2026-12-17: "a warning about ports 16 and 17 and WROOM?", and his markup of the ID page:
 // "the WROOM and WROVER in the LEFT Explanations if ESP_32 Are the type of any of the BruControl Interfaces"). Shown on the Interfaces page
 // and in the left box of the ID page. A board that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM (module WROOM).
-function esp32Note(list) {
+// The ESP32 Module drop-down on the ID page (OakBarn Brewery, 2026-12-20: "add a ddlb for WROOM or WROVER and set WROOM For any know one
+// (used port 16 or 17 in BruControl. If Not used Unkown"): Unknown (one warning on GPIO16 / GPIO17 in Skynet), WROOM (no warning) or WROVER
+// (GPIO16 and GPIO17 not offered), the same three as the Panel's Interface (boards.js). It starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else on Unknown.
+const moduleOfIf = d => d.board !== 'esp32' ? '' : (state.ifModules ?? {})[d.name] ?? (d.module === 'WROOM' ? 'WROOM' : '');
+function esp32Note(list, picks = false) {
   const esp = list.filter(d => d.board === 'esp32'); if (!esp.length) return '';
   const known = esp.filter(d => d.module === 'WROOM'), rest = esp.filter(d => d.module !== 'WROOM');
   const names = l => l.map(d => `<b>${esc(d.name)}</b>`).join(', ');
@@ -1327,7 +1368,8 @@ function esp32Note(list) {
     <ul><li><b>WROOM</b>: GPIO16 and GPIO17 are normal Ports, safe to use.</li>
       <li><b>WROVER</b>: inside the module, GPIO16 and GPIO17 run its extra memory (PSRAM). A Device on them will not work, and may make the board crash or act oddly.</li></ul>
     ${known.length ? `<p>${names(known)} already ran a Device on GPIO16 or GPIO17 in BruControl, so ${known.length === 1 ? 'it is a WROOM' : 'they are WROOMs'}: Skynet gives no warning for those two Ports on ${known.length === 1 ? 'it' : 'them'}.</p>` : ''}
-    ${rest.length ? `<p>${names(rest)}: when you put a Device on GPIO16 or GPIO17 in Skynet, you get one warning to check the module first.</p>` : ''}</div>`;
+    ${rest.length ? `<p>${names(rest)}: when you put a Device on GPIO16 or GPIO17 in Skynet, you get one warning to check the module first.</p>` : ''}
+    ${picks ? '<p>Set the <b>ESP32 Module</b> column if you know it: <b>WROOM</b> gives no warning, <b>WROVER</b> keeps GPIO16 and GPIO17 off the Port lists, <b>Unknown</b> gives the one warning.</p>' : ''}</div>`;
 }
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Graphs' ? 'Your Graphs (Charts)' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
@@ -1371,11 +1413,13 @@ function sub5(which) {
     // the Skynet Interface Name column (OakBarn Brewery markup, 2026-12-17): the name the Interface has in the Skynet Panel; one called
     // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
     state.ifNames ??= {};
+    state.ifModules ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
-    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th></tr>
+    const espOn = on.some(d => d.board === 'esp32'), modCell = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) => `<option value="${v}"${moduleOfIf(d) === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
-        `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`])).join('')}</table>
-      <p class="small" id="idNote"></p>${esp32Note(on)}</div>
+        `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`, ...(espOn ? [modCell(d)] : [])])).join('')}</table>
+      <p class="small" id="idNote"></p>${esp32Note(on, espOn)}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
         four letters or numbers (Rule 3.2). The ID becomes the first part of the <b>suggested Skynet name</b> of every Device on that board, so you can tell at a
         glance which board a Device is wired to.</p>
@@ -1408,6 +1452,7 @@ function sub5(which) {
         if (nm && !(e.target.dataset.name in state.ifNames)) nm.value = skynetIfaceName(e.target.dataset.name, e.target.value);
       }
       if (e.target.classList.contains('ifName')) { state.ifNames[e.target.dataset.name] = e.target.value; saveProgress(); }
+      if (e.target.classList.contains('ifModule')) { state.ifModules[e.target.dataset.name] = e.target.value; saveProgress(); }
       check();
     };
     check();
@@ -1415,6 +1460,7 @@ function sub5(which) {
       const ids = {}; let changed = false;
       for (const i of box.querySelectorAll('.ifId')) { const v = i.value.trim().toUpperCase(); ids[i.dataset.name] = v; if (v !== r.interfaces.find(d => d.name === i.dataset.name)?.id) changed = true; }
       for (const i of box.querySelectorAll('.ifName')) state.ifNames[i.dataset.name] = i.value.trim();
+      for (const i of box.querySelectorAll('.ifModule')) state.ifModules[i.dataset.name] = i.value;
       state.wPage = 0;      // the next page is Widgets (the page order of 2026-12-15)
       if (changed) { state.ids = ids; convert({ to: 'widgets' }); } else sub5('widgets');
     };
@@ -1705,6 +1751,7 @@ $('#saveBtn').onclick = async () => {
     const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
+      ifModules: Object.fromEntries(state.r.interfaces.filter(d => d.board === 'esp32').map(d => [d.name, moduleOfIf(d)])),
       keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave(), ...(state.voiceUse === false ? {} : { voices: voicesSent() }), ...(typeof state.voiceUse === 'boolean' ? { voiceUse: state.voiceUse } : {}) });
     const box = $('#saveResult');
     box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
@@ -1797,7 +1844,7 @@ async function restartFresh() {
   clearTimeout(saveTimer);
   // only the config file being worked on (OakBarn Brewery, 2026-11-09: "Clear and Start Fresh, Only on the one you are working On")
   if (state.sel) await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
-  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, itemPicks: null, parts: null, kindOf: null,
+  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, itemPicks: null, parts: null, kindOf: null,
     partPage: 0, wPage: 0, max5: 0, sub5: null, savedConnect: null, sentSig: null, buildPage: 0, reached: 1, firstVessels: null });
   resetConnect(null);
   $('#resume').classList.add('hidden'); $('#peek').classList.add('hidden'); $('#saveResult').classList.add('hidden');

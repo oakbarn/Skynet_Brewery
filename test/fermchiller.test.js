@@ -70,11 +70,14 @@ assert.match(app, /isGlycol|isFermChiller\(it\) \? glycolMethodFields\(it\)/);
 
 // ---- the Importer: Abenaki's Chiller (a plain output a Script turns on) is a Ferment Chiller on Direct; the Glycol Chillers page
 // gives the choice of how it is controlled
-assert.deepEqual(CHILLER_AS_KEYS, ['onoff', 'hysteresis', 'dutyCycle', 'manual', 'plain']);
+assert.deepEqual(CHILLER_AS_KEYS, ['onoff', 'hysteresis', 'dutyCycle'], 'it has a Port: no Manual; On/Off is the plain output (OakBarn Brewery markup)');
+assert.equal(CHILLER_AS[1][1], 'On/Off (Glycol Chiller Controlled Externally)');
+assert.ok(CHILLER_AS.slice(2).every(([, w]) => /Skynet Controlled/.test(w)));
+assert.match(read('public/importer/importer.css'), /\.itemTable\.partTable td select\.pf \{ max-width: none; \}/, 'a picked choice is never cut off');
 assert.ok(PART_PAGES.some(p => p.kind === 'gchiller' && p.fields[0].list === CHILLER_AS));
 assert.equal(itemKind({ type: 'digitalOut', subtype: 'fermChiller', name: 'x' }), 'gchiller');
 assert.equal(guessPartDetails({ type: 'digitalOut', subtype: 'fermChiller', heatMethod: 'onoff', name: 'x' }, 'gchiller').as, 'onoff');
-assert.deepEqual(cleanPartDetails('gchiller', { as: 'manual', junk: 1 }), { as: 'manual' });
+assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', junk: 1 }), { as: 'hysteresis' });
 assert.match(read('importer.js'), /chillerAs: chillerAs && typeof chillerAs === 'object'/);
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>BR</Name><Interface>Serial</Interface><Ports>
 <DevicePort i:type="AnalogInPort"><ID>t1</ID><Number>54</Number></DevicePort>
@@ -94,8 +97,8 @@ const c0 = ch({});
   const hy = ch({ chillerAs: { e1: 'hysteresis' } }); assert.equal(hy.heatMethod, 'hysteresis');
   assert.equal(hy.input, els({}).find(e => e.bru?.name === 'ChillerTemp')?.name, 'the probe named for the chiller is its probe');
   assert.match(c0.name, /^BR_18_DO@FChill_/);
-  const m = ch({ chillerAs: { e1: 'manual' } }); assert.equal(m.type, 'manualGlycol'); assert.equal(m.device, undefined); assert.match(m.name, /^wgt_MGly_/);
-  assert.equal(ch({ chillerAs: { e1: 'plain' } }).subtype, undefined);
+  const m = ch({ chillerAs: { e1: 'manual' } }); assert.equal(m.type, 'digitalOut'); assert.equal(m.subtype, 'fermChiller'); assert.equal(m.heatMethod, 'onoff', 'an old Manual or Plain pick comes in On/Off');
+  assert.equal(ch({ chillerAs: { e1: 'dutyCycle' } }).heatMethod, 'dutyCycle');
 }
 
 // ---- Setup Interview "What each On / Off Port runs": a Glycol Chiller column (OakBarn Brewery: "Here a slot for Glycol Chiller")
