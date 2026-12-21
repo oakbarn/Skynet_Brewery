@@ -62,6 +62,7 @@ test('a valve on a Hose turn is fine; the circles with a problem are named and r
 test('the picture has every circle and line', () => {
   const m = mgNew(); const a = mgAddNode(m, 'EV', 0, 0), b = mgAddNode(m, 'MV', 2, 0); mgAddLine(m, a.id, b.id);
   const s = mgSvg(m); assert.match(s, /data-node="1"/); assert.match(s, />EV</); assert.match(s, /data-line="3"/);
+  assert.match(s, /<g class="mgSpot" data-c="0" data-r="0"><rect x="6" y="6" width="48" height="48" fill="transparent"\/>/, "a grey dot is clicked anywhere in its square");
 });
 import { mgToFile, mgFromFile } from '../public/manifoldgrid.js';
 test('the file: written and read back the same; an outside AI\'s ```json fence and small mistakes are handled', () => {

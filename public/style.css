@@ -54,7 +54,9 @@ main { padding: 10px 14px; }
 #ws.editing { touch-action: none; }
 /* Build Tab Preview: drawn as on Brew Day; nothing on it, and nothing on the Edit layout bar but Preview and Save Build, can be pressed */
 #ws.preview { pointer-events: none; }
-body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#cancelLayout):not(.spacer):not(#editHint) { opacity: .4; pointer-events: none; }
+body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#cancelLayout):not(.spacer):not(#editHint) { pointer-events: none; }
+body.previewing #editBar .editRow > :not(#previewBuild):not(#saveBuild):not(#cancelLayout):not(.spacer):not(#editHint):not(input, select, textarea) { opacity: .4; }
+body.previewing #editBar .editRow > :is(input, select, textarea) { color: var(--muted); }      /* a dropdown dims its words, its box stays solid (Rule 2.88) */
 #ws.editing { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 20px 20px; }
 .pipes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pipeL { pointer-events: none; }     /* one pipe or hose in its own layer (Layer Order, Rule 1.29): only its own lines take clicks */
@@ -819,13 +821,15 @@ body.simOn.simBarHidden .menuBtn::after { content: '🧪'; font-size: .85em; mar
 .brainNotice .errFixRow label { font-weight: bold; white-space: nowrap; }
 .brainNotice .errFixRow .errFixLine { flex: 1; min-width: 220px; font-family: Consolas, "Courier New", monospace; padding: 4px 6px; background: #fafafa; color: #1a1a1a; border: 1px solid #888; border-radius: 4px; }
 .dlgHead { font-weight: 600; margin-top: .6em; padding-bottom: .15em; border-bottom: 1px solid rgba(128,128,128,.35); }
-:is(#dlgBody, .ivDevBody) label.greyed, :is(#dlgBody, .ivDevBody) label.greyed + * { opacity: 0.45; }
-:is(#dlgBody, .ivDevBody) label.greyed + .fldIcons { opacity: 1; } :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child { opacity: 0.45; }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */
+:is(#dlgBody, .ivDevBody) label.greyed, :is(#dlgBody, .ivDevBody) label.greyed + :not(input, select, textarea) { opacity: 0.45; }
+:is(#dlgBody, .ivDevBody) label.greyed + .fldIcons { opacity: 1; } :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child:not(input, select, textarea) { opacity: 0.45; }
+/* a greyed field keeps its solid back color: only its words are dim (Rule 2.88: a field is never see-through) */
+:is(#dlgBody, .ivDevBody) label.greyed + :is(input, select, textarea), :is(#dlgBody, .ivDevBody) label.greyed + .fldIcons > :first-child:is(input, select, textarea) { color: var(--muted); }      /* a greyed out field whose ⬢ still opens (the Probe type, Rule 18.26) */
 /* a locked name and its ✏ Change name button; the Name Change pop-up (Fritz, 2026-10-27) */
 .nameRow { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .nameRow input { flex: 1; min-width: 0; }
 .nameRow .nameBtn { flex: none; white-space: nowrap; }
-input.lockedName { opacity: 0.75; cursor: default; }
+input.lockedName { color: var(--muted); cursor: default; }      /* greyed words on a solid box: a field is never see-through (Rule 2.88) */
 /* a locked Name box (Rule 18.45, OakBarn Brewery, 2026-11-24: "The inner blue focus ring should be red"): it can not be typed in, so
    its focus ring is red and its name starts with the ⛔; a click asks to open ✏ Change name */
 input.lockedName[readonly] { cursor: pointer; }
@@ -868,7 +872,7 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 .constRows { display: grid; grid-template-columns: auto auto 1fr; gap: 2px 12px; max-height: 60vh; overflow: auto; margin: 8px 0; }
 .constGroup { grid-column: 1 / -1; font-weight: bold; margin-top: 8px; }
 .constRow { display: contents; cursor: pointer; }
-.constRow:hover > * { background: var(--hover, rgba(127, 127, 127, .15)); }
+.constRow:hover > :is(span, code) { background: var(--hover, rgba(127, 127, 127, .15)); }
 .constVal { text-align: right; font-variant-numeric: tabular-nums; }
 #constFind { width: 100%; box-sizing: border-box; }
 #problems li.warn { color: var(--warn, #b8860b); }
@@ -1249,11 +1253,12 @@ dialog.imgOpenDlg h3 { margin: 0; }
 .rc-c .rcBoxHead { background: #8c8c8c; color: #fafafa; }
 .rc-s .rcBoxHead { background: #b87a5a; color: #111; }
 .rcBoxVal { display: flex; align-items: center; gap: 4px; padding: 6px 8px; flex: 1; }
-.rcBoxVal input, .rcBoxVal select { width: 4.5em; flex: 1; min-width: 0; font-size: 1.25em; border: none; background: transparent; color: #111; padding: 2px 0; }
+.rcBoxVal input, .rcBoxVal select { width: 4.5em; flex: 1; min-width: 0; font-size: 1.25em; border: none; background: #f2f2f2; color: #111; padding: 2px 0; }      /* the box's own grey, solid (Rule 2.88) */
 .rcWideBox .rcBoxVal input { font-size: 1.45em; width: 100%; }
 .rcWideBox .rcBoxVal select { width: 100%; }
 .rc-c .rcBoxVal input { color: #888; font-family: Georgia, serif; }
 .rc-c { background: #c8c8c8; }
+.rc-c .rcBoxVal input, .rc-c .rcBoxVal select { background: #c8c8c8; }
 .rcUnit { color: #666; font-size: .85em; flex: none; }
 .rcResizeTick { display: flex; align-items: center; gap: 3px; flex: none; font-size: .8em; color: #333; cursor: pointer; white-space: nowrap; }
 .rcResizeTick input { width: auto; flex: none; font-size: 1em; }
@@ -1413,12 +1418,12 @@ dialog.reportDlg { max-width: 560px; }
 dialog.reviewWire { max-width: 460px; }
 .reviewRow { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .reviewRow > span { min-width: 110px; }
-.reviewRow select { flex: 1; opacity: .6; }
+.reviewRow select { flex: 1; color: var(--muted); }      /* greyed words, solid box (Rule 2.88) */
 .reviewSay { white-space: pre-line; font-weight: 700; margin: 12px 0; }
 .pumpPickList { display: flex; flex-direction: column; gap: 4px; max-height: 70vh; overflow-y: auto; }
 .pumpPickRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 4px 10px; }
 .pumpPickRow img { width: 72px; height: 48px; object-fit: contain; flex: none; }
-input.roField { opacity: .6; }
+input.roField { color: var(--muted); }      /* greyed words, solid box (Rule 2.88) */
 /* Rule 18.16 (Fritz, 2026-11-04): a short field name; hover or tap it for its tip */
 label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline dotted rgba(127,127,127,.6); text-underline-offset: 3px; }
 /* Rule 2.38 (Fritz, 2026-11-06): hover help, shown while the mouse rests on a field's name (public/hoverhelp.js) */
@@ -1774,9 +1779,9 @@ dialog select:disabled:not(fieldset:disabled *), #menuPane select:disabled:not(f
 .gpick .gpickFolder { order: 4; flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-size: .9em; }
 .gpick .gpickFolder.hidden { display: none; }
 .gpick .gpickFolderBox { flex: 1; min-width: 0; padding: 2px 6px; }
-.gpick .gpickFolderBox:disabled { opacity: .65; }
+.gpick .gpickFolderBox:disabled { color: var(--muted); }      /* greyed words, solid box (Rule 2.88) */
 .mdDefaults { border: 1px solid var(--line, #8884); border-radius: 6px; padding: 6px 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 4px 12px; }
-.mdDefaults input:disabled { opacity: .65; }
+.mdDefaults input:disabled { color: var(--muted); }      /* greyed words, solid box (Rule 2.88) */
 /* The printable list of Skynet Picture numbers (Rule 7.22, public/picids.html) */
 body.picIdsPage main { max-width: 900px; margin: 0 auto; padding: 12px 16px; }
 .picIdsBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -2251,7 +2256,7 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg .setupCalc { font-weight: 600; margin: 6px 0 10px 8px; }
 .setupDlg .setupSizeBox { display: flex; align-items: center; gap: 8px; }
 .setupDlg .setupSizeBox input { width: 5.5em; min-width: 0; }      /* small boxes, no up and down arrows (text boxes) */
-.setupDlg .setupSizeBox input.setupWorkedOut { opacity: .75; cursor: default; }      /* worked out, read only (the Dead Space volume) */
+.setupDlg .setupSizeBox input.setupWorkedOut { color: var(--muted); cursor: default; }      /* worked out, read only (the Dead Space volume) */
 .setupDlg input.setupNumBox { width: 3.5em; min-width: 3.5em; field-sizing: content; padding-inline: 6px; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows; a longer one (18.93 liters) grows to show all of it (2026-12-19) */
 .setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
@@ -2377,7 +2382,7 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 /* choose() with same: the buttons the same width, one line each (OakBarn Brewery, 2026-11-30: "Make them all the same width and one line only") */
 .vdBtns.vdSame { display: grid; grid-template-columns: max-content; justify-content: center; gap: 10px; }
 .vdBtns.vdSame button.big { white-space: nowrap; width: 100%; }
-input.apiSameOn { opacity: .75; cursor: not-allowed; }      /* Voice Command is the same as the Label (ticked) */
+input.apiSameOn { color: var(--muted); cursor: not-allowed; }      /* Voice Command is the same as the Label (ticked) */
 .setupDevList td.setupDevLabel { font-weight: 700; }      /* the vessel's or pump's Label (2026-11-30) */
 #dlg .dlgBar .dlgOwner { font-size: 1.25em; margin-left: 6px; white-space: nowrap; }      /* whose Device it is (Setup Interview ⚙ Set, 2026-11-30) */
 input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: middle; accent-color: #2e8b57; cursor: pointer; }      /* a Tick Box field (2026-11-30) */
@@ -2511,7 +2516,8 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .procPick td:first-child { white-space: nowrap; padding-right: 8px; }
 .procPick .procPickSel { width: 13em; min-width: 0; max-width: 13em; }      /* a set width, so the three columns fit the dialog (804 test 4.42) */
 .setupDlg.setupSame:has(.procPick) { width: min(900px, calc(100vw - 32px)); }      /* Brewing Processes as wide as a vessel box, so the HLT column is never cut off (OakBarn Brewery, 2026-12-14, 804 test 4.42: "make wider so DDLB not cut off") */
-select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: rgba(211, 47, 47, .28) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
+select.valveNoneSel { border: 2px solid #d32f2f !important; background-color: color-mix(in srgb, #d32f2f 28%, var(--panel2)) !important;      /* the same red, solid: nothing shows through it (Rule 2.88) */
+   box-shadow: 0 0 0 3px rgba(211, 47, 47, .45), 0 0 10px rgba(211, 47, 47, .7); animation: valveNoneGlow 1.6s ease-in-out infinite; }
 @keyframes valveNoneGlow { 50% { box-shadow: 0 0 0 3px rgba(211, 47, 47, .2), 0 0 4px rgba(211, 47, 47, .3); } }
 /* the Setup Interview's Heating Element: the red ⚙ beside its Temperature Probe opens the probe's own Set dialog (OakBarn Brewery, 2026-12-04) */
 /* Rule 2.79 (OakBarn Brewery, 2026-12-05: "Limit DDLB to One Line"): every dropdown is one line; with the focus it grows to show its
@@ -2631,6 +2637,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgPic svg { width: 100%; height: auto; display: block; cursor: crosshair; }
 .mgDlg > .mgPic svg { height: 100%; }      /* fits its box, the grid's shape kept (preserveAspectRatio meet) */
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }
+.mgDlg .mgSpot:hover .mgRing { stroke: #2ecc71; }      /* the grey dot a click lands on: its whole square is the hot spot */
 .mgPic .mgRubber { stroke: #f2c94c; stroke-width: 4; stroke-dasharray: 8 6; pointer-events: none; }      /* the Pipe or Hose being drawn follows the mouse */
 .mgNote { margin: 4px 0; }
 .mgNote.mgStep { font-size: 1.1em; font-weight: 600; color: #f2c94c; }      /* what to click next, over the grid (804 test: "How do you add a Pipe") */
@@ -2723,6 +2730,12 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .safetyPop .boilAskNotice { font-weight: 700; line-height: 1.45; border-radius: 14px; }
 .safetyPop .boilAskNotice.bad { background: #e31b23; }
 .safetyPop .safetyBig, .setupDlg .setupSafety .setupSafetyBig { font-size: 1.45em; }
+
+/* the Pump boxes of the Setup Interview (Default Pump and Pump n): wide enough for the longest pump name, with the same gray ▼ as every
+   drop down (OakBarn Brewery, 2026-12-21, his 5.1 picture: "Make Pump DDLB Wider and add the grey down arrow") */
+.setupPumpDd { position: relative; display: inline-block; vertical-align: middle; }
+.setupPumpDd > input.setupPumpName { width: 25em; padding-right: 2em; cursor: pointer; }
+.setupPumpDd::after { content: '▼'; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-size: .8em; color: var(--muted); pointer-events: none; }
 /* ⚡ Load firmware (Rule 6.34): one box per line, the name beside its box */
 .fwRow { display: grid; grid-template-columns: 12em minmax(0, 22em); align-items: center; gap: .5em; margin: .35em 0; }
 .fwRow select, .fwRow input, .fwRow .pwWrap { width: 100%; box-sizing: border-box; }

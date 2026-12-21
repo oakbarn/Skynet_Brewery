@@ -1,0 +1,39 @@
+{
+  "tip": "A BrewZilla Gen 4: it heats and pumps by itself, set on its controller or in the RAPT Portal.",
+  "vesselType": "vessel",
+  "units": "Metric",
+  "vtype": "All In One",
+  "image": "Images/Skynet/Vessels/Vessel_Brewzilla.svg",
+  "heatKind": "other",
+  "otherHeat": "Its own heater, pump and controller (set by hand, or in the RAPT Portal)",
+  "appliance": "brewzilla4",
+  "volume": 65.1091,
+  "std": {
+    "type": "BSPMRc",
+    "size": 0.5
+  },
+  "size": [
+    180,
+    350
+  ],
+  "ports": {
+    "outlet": {
+      "installed": true,
+      "position": "Center Bottom",
+      "label": "BSP spigot"
+    },
+    "outlet2": {
+      "installed": true,
+      "position": "Brewzilla Pump Out",
+      "label": "Pump out"
+    }
+  },
+  "notes": "A BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21, Rule 5.39): it heats and pumps itself and Skynet does not switch any of it. Built in: its Pump button, its heating (Play/Pause) and Target set point (a Manual vessel Widget, Brewzilla_Controls), the silver BSP spigot on its outlet (Brewzilla_Spigot) and the Manual valve on the out side of its pump (Brewzilla_Pump_Out). A Process sets them and a pop-up asks you to do it by hand: on its controller, or in the RAPT Portal if you pick that on its Controls.",
+  "hoses": [
+    {
+      "port": "outlet2",
+      "qd": true,
+      "label": "Pump Out Hose"
+    }
+  ]
+}

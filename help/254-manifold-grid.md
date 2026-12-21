@@ -80,7 +80,7 @@ open, then the grid comes back with your drawing kept. The Manifold Grid uses th
 **One thing is picked at a time**: **⚙ Properties**, a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
 something else, and the yellow line over the grid says what to click next.
 
-1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more.
+1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more. You do not have to hit the dot itself: a click anywhere near it counts, and a green ring shows which dot it is.
 2. **Move a circle**: click it (it gets a yellow ring), then click another grey dot: it moves there, its lines with it. Click it
    again to take the yellow ring off. (Not while ▬ Pipe or 〰 Hose is picked: then clicks are for lines.) Picking a picture or a tool above
    also takes the yellow ring off, so the next click puts the picture and never moves the circle.
