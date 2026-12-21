@@ -2473,7 +2473,7 @@ it can be read across the brewery. ✕ before a click closes the button without 
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
 longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window or of
-the box it scrolls in (with no room on its right it grows to the left, over its label; 2026-12-07: "Why is there a scroll Bar?"); when the
+the box it scrolls in (with no room on its right it grows to the left, over its label, which its solid back color hides, Rule 2.88; 2026-12-07: "Why is there a scroll Bar?"); when the
 focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
 Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
 button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
@@ -2599,6 +2599,17 @@ its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"
 acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
 that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
 the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
+
+2.88 **A field is never see-through: it always has a solid Back Color** (OakBarn Brewery, 2026-12-21: "Fields should never be
+transparent. They should have a Back Color", his picture of a red 10B. Igniter dropdown on Choose with its label showing through it).
+Every field (a typing box, a dropdown, a text area) in the Panel, its dialogs and pages, the Setup Interview and the Importer has a
+solid back color: never transparent, none, or a color with see-through (alpha under 1), and never faded with opacity. Nothing behind a
+field may show through it, also when a dropdown grows over its own label (Rule 2.79). **A must field's red** (Choose, None: Rule
+2.81) is the same red mixed into the box color, solid. **A greyed field** (read only, not used, an item not imported) shows its words
+dim (the Look's label color) on its solid box; the whole box is never faded. Only two fields take the solid color of the box they
+sit in: the Process editor's typing layer (over its colored words) and a Set Value typed inside a Widget's Value box on a Tab (the
+Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
+style.css and the Importer's styles, and fields styled in code.
 
 ## 3. Names and file names
 
@@ -4021,6 +4032,10 @@ Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
   does no Brew Process heating job. The OakBarn Template uses the DigiBoil and the 65 L Brewzilla this way. The older
   Kettle_DigiBoil_Electric and Kettle_Brewzilla_Electric Templates stay for brewers who switch theirs from Skynet.
 - Older Manual vessel Widgets (no appliance) work as before: no pop-up.
+- **BrewZilla Gen 4** (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based"; "The Rapt as I see it is of
+  little added value"): a third hand-set appliance (`brewzilla4`, Template Kettle_Brewzilla_Gen4, Setup Interview All in One
+  picture BrewZilla Gen 4). Skynet does not talk to RAPT. Each one has **Set it by**: *On the BrewZilla controller* (the default) or
+  *In the RAPT Portal (Manual Control)*; the pop-ups name the buttons or the Portal for that choice. Change it on its Controls.
 - **BruControl Import:** checked, not changed. BruControl has no DigiBoil or Brewzilla items; its Manual valves import as before.
 
 5.40 **IP Type: the connector on each end of a pipe or hose** (OakBarn Brewery, 2026-11-14: "Need 2 additional Defaults with
@@ -5132,7 +5147,7 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    dark). Nothing is asked when nothing is brewing.
 2. **Off before it stops:** however Skynet is closed (☰ Menu, the window's X, Ctrl+C, Windows shutting down or restarting), every
    output is turned Off first. A power cut or a crash is covered by each board's Lost link (Rule 6.3).
-3. **Nothing comes back On by itself:** after a restart everything starts Off and no Process carries on where it was (a Process set
+3. **Nothing comes back On by itself** (one exception, 2026-12-21: a running Fermentation Schedule, Rule 16.20)**:** after a restart everything starts Off and no Process carries on where it was (a Process set
    to start when the panel starts still starts from its top). Woken from sleep during a brew, everything is set Off and every
    Process is stopped, so a board that talks again is never told to turn something back On.
    **The Resume button** (OakBarn Brewery, 2026-11-12: "Resume Button"): for **15 minutes after the stop**, the notice has
@@ -7950,6 +7965,56 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
   Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
   shipped before is replaced by the sample's once; one the brewer changed is left alone.
 
+16.20 **The Fermentation Schedule per fermentor and the Fermentor Status** (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule
+per fermentor that begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status
+attribute for a fermenter. OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize,
+Ready", typos fixed). Every fermentor (a vessel whose Type is Fermenter) runs on its own, at the same time as the other fermentors and
+the next Hot Side brew (2026-12-20).
+- **The Status:** `Fermentor_1.status` is read and set in a Process, and kept with the fermentor in the Schema, so a restart keeps
+  it. A fermentor with none yet is Ready. Who sets each one: Ready, Clean and Sanitize by the brewer; OG Sample (the wort is in),
+  Oxygenating (Aerate) and Yeast (Pitch) by Transfer to Fermentor; Fermenting, Lagering and Conditioning by the schedule's rows
+  (Rule 17.29); FG Sample (take the FG), Dirty (bottled or kegged, the fermentor is empty: its temperature control goes Off) and Clean
+  (the schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
+- **Which fermentor:** the Process command `pick_fermentor` asks which fermentor the wort goes into: the Ready ones are the
+  buttons; with none Ready, every fermentor with its Status (one warning, the brewer picks, Rule 10.14). The one picked gets its OWN
+  COPY of the Recipe's Fermentation Schedule (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load
+  another Recipe without touching it. `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema:
+  nothing is asked and the Brew Day goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a
+  BrewDay_Flow on a Brain still as shipped gets them once (lib/flowcatchup.js).
+- **Restarts: the Fermentation Rule** (OakBarn Brewery, 2026-12-21, his answer to Rule 6.31.3: "Data is kept on a recurring basis as to
+  the timing and updated and the Backup is maybe every 5 minutes and there are two copies that rotate so if a shut down happens you
+  will have a backup if the shutdown occurs in the middle of a Backup. But only two copies of a Backup and not a big data file. If a
+  Shutdown occurred, the Fermentation starts at the point + any elapsed time as the backup has a datetime stamp and the restart can
+  know the current datetime so the fermentation can update and do things if required"): two small backups that take turns about
+  every 5 minutes, each with its date-time stamp; after a restart each schedule goes on at its point plus the elapsed time and its
+  fermentor control comes back On. This is the one exception to Rule 6.31.3 (the Hot Side still starts Off). **The clock**
+  (2026-12-21: "If the Brain has no internet connection can it not get it from the Computer that accesses the Program and get a
+  confirmation from the user?"): a Pi has no battery clock, so when the Brain's clock is earlier than the backup or more than 2
+  minutes from a screen's clock, the first screen shows one pop-up to use that computer's time (Skynet keeps the difference; the
+  computer's own clock is never changed); until then each schedule holds its stage. **Help and one pop-up** (2026-12-21: "I think
+  that a user would get that router back fairly quickly but put a detailed explanation in Help. and maybe a Blue Popup when building
+  a Fermentation Tab with Acknowledgement once."): Help 100 explains it in detail, and building a Fermentation Tab shows one blue
+  pop-up with Acknowledge, once per Schema (brewDefaults.fermNoticeSeen). Built (lib/fermbackup.js): data/ferment_backup_1.json and
+  _2.json, each with its stamp (Skynet's clock) and a check number (a cut-off file is not used; the next write goes to the older or bad
+  one, chosen by the stamp inside, not the file time); a batch the Schema lost comes back from the newest good one; a clock earlier
+  than the last backup (more than 1 minute) or more than a year later holds every schedule and an Alarm asks to check it (Done goes
+  on); no backup is written while the clock is in doubt. A screen more than 2 minutes from Skynet's clock, with beer in a fermentor,
+  gets the Use this computer's time? pop-up once each time Skynet is opened (data/ferment_clock.json keeps the offset).
+- **Running it** (built 2026-12-21): Skynet makes each fermentor its own Process `Ferment_<fermentor>` (lib/fermrun.js, once, when the
+  Brain starts, a Schema or sample is loaded, or a layout is saved; one the brewer changed is never written over): `ferment_schedule
+  "Fermentor_1"`, then FG Sample, bottle or keg, Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
+  starts it with `start_fermentor` once the airlock is on (3 Vessel sample after Airlock, Brewzilla sample after Yeast; the Ferment
+  template does the same when `skn_Fermentor` is set, else its old steps); the fermentor picked goes on to each step the Brew Day
+  starts. Each row: its Status, then its temperature on the fermentor's Fermentor Control and On (the one built into it, or the one
+  the Setup Interview built for it, `fermentor:`), else an Alarm asks to set it by hand, once per row. Rows run by Skynet's clock: a
+  row starts when the one before ends; no Days = holds until Override; Override ends the row it is on (`ends`). After its last row the
+  last temperature is held until Dirty. On the Fermentation Tab, once each (marks fermDisplay, fermAlarm): a schedule display Text
+  Widget beside each fermentor (`wgt_TXT_<Label>~Schedule_<Tab ID>`), an Override for its own Process only, and a User Alarm
+  **Fermentors** that shows the Process alarms (a plain ask with no such Alarm is skipped, Rule 16.5, and a fermentor must not skip its
+  FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
+  Status, shared motorized gear between fermentors.
+- **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -8479,6 +8544,16 @@ Template (can be many and a way to choose a Template or just do it here (and a p
    the pot. The Brewzilla sample's fill words say the strike water is in already.
 Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
+17.29 **The Ferment tab: the Fermentation Schedule** (OakBarn Brewery, 2026-12-21, Rule 16.20): a Recipe daughter tab on every
+Level, after Yeast. One row per stage, top to bottom, no more than 20: Name, the Status it gives the fermentor (Fermenting, Lagering or
+Conditioning; a row named Lager or Cold Crash starts on Lagering, Condition on Conditioning), Temperature (orange, kept in °C, Rule
+2.59) and Days (empty = it lasts until the brewer ends it), with ▲ ▼ to move a row and 🗑 Delete. Filled from: the Recipe Interview's
+Primary, Secondary (when Yes) and Cold crash answers; a BeerXML file's PRIMARY_, SECONDARY_ and TERTIARY_ AGE and TEMP (only as many
+as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_A_PRIM_, F_A_SEC_, F_A_TERT_ DAYS and TEMP, each with
+days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
+Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
+BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
@@ -9948,6 +10023,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
+  rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
+  Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.
+- 2026-12-21: Added Rule 16.20 (Fermentation Schedule per fermentor, Fermentor Status, pick_fermentor / fermentor_status, the Fermentation restart Rule and the clock from a screen) and Rule 17.29 (the Recipe Ferment tab); Rule 6.31.3 got its one exception (OakBarn Brewery, 2026-12-21).
 - 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
 - 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
@@ -11225,4 +11304,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 2.75 note (OakBarn Brewery: "if a user creates a import and exports it to Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for hotside, one for fermentation and would want to import different schema into Skynet"; picked "Any open with a newer file" and "A but only if the Schema was not finished and saved"): each time the Panel opens (Launch Skynet or the shortcut) and the Importer's newest file (Import\import.json) is newer than the one last seen (brewDefaults.importSeen, not an answer, so Start Over keeps it), the Setup Interview opens fresh with it on 1. Units. Answers and not finished (✔ Finish or Save and Build all): the same one red warning first (◀ Keep my answers / 🔄 Start Over); finished, the answers are emptied with no pop-up; no answers yet, it simply opens. Each new file is asked about once; 🔄 Start Over and Import File also marks it seen. Schemas and Tabs stay, so each config file becomes its own Schema. Help 248 (and French). Checked against both programs: Panel only; the Importer's file is not changed.
 - 2026-12-21: Rule 2.17 changed (OakBarn Brewery: "OK also at top of screen locked", "Keep Both Change the Rule"): a long pop-up that scrolls keeps its buttons at the bottom as well as frozen at the top. First: the Importer's same-name-twice pop-up (PR 941).
 - 2026-12-21: Rule 1.18 amended (OakBarn Brewery: vessel roles skn_HLT_1, skn_Mash~Tun_1, skn_Brew~Kettle_1 with a number, an All in One all three, branches for how burners are lit and Skynet or Manual; picked A, read while the Process runs) and Rule 16.1 amended (the Extract way with a Steep only for a Partial Grain in the 3 Vessel Brew Day; the All in One way in the Brewzilla 3 sample: steps 8, 13, 15 skipped, sparge water heated elsewhere, Start Brew Day, Airlock). Help 100 (and French).
+- 2026-12-21: Rule 2.75 note CHANGED (OakBarn Brewery, his Plan page picture: "Answers from this Point On. No Need to start the entire interview over. Just go the next dialog after getting rid of answers past here"): 🔄 Start Over and Import File empties only the answers from this point on (startOverFrom: answers, green marks and setupDone of the questions before it stay; later answers, import picks, Brewery Build and Finish go). Plan page: Units, Brewer Type and the Plan (.brucfg Import) stay, it goes on to the next page. How many Interfaces: answers before that page stay, the page opens again so the new file's Interfaces come in. Warning: "Start Over and Import File? You will lose your answers from this point on." A new Importer file (Panel open) now keeps Units and Brewer Type and opens on the Plan page with .brucfg Import ticked (was: everything emptied, 1. Units). Reopening after Start Over does not show Safety First again (to the person the interview never closed). Help 248 (and French). Panel only.
+- 2026-12-21: Rule 5.39 amended (OakBarn Brewery: "User Choice as the Rapt is subscription based"): the BrewZilla Gen 4 is a hand-set appliance with a Set it by choice, on the unit (default) or in the RAPT Portal.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "make hot spot bigger"): on the Manifold Grid (Setup Interview and Build Tab) a click anywhere in a grey dot's square of the grid counts as a click on that dot, and a green ring shows the dot under the mouse; the dot itself stays small. Help 254.

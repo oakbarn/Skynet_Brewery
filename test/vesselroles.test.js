@@ -59,6 +59,15 @@ const gf = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g'
   assert.equal(r.out[0], 'Hot liquor tank'); }
 { const r = await run(bz, 'skn_Brew~Kettle_1.setpoint = 66.7\nskn_Brew~Kettle_1.heater = on');
   assert.ok(r.asked.some(a => /Set the Brewzilla .*temperature set point/.test(a)) && r.asked.some(a => /Heater 2 switch ON/.test(a)), `the Brewzilla's own buttons (${r.asked})`); }
+// the BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based"): its controller's buttons to start,
+// the RAPT Portal's Manual Control when picked on its Controls
+for (const [setBy, set, heat] of [[undefined, /On the Brewzilla controller, press Select until Target is highlighted, then Up or Down to/, /Press Play\/Pause on the Brewzilla controller to turn the heating ON/],
+  ['rapt', /In the RAPT Portal, open the Brewzilla Manual Control and set Target to/, /RAPT Portal Manual Control of the Brewzilla, turn ENABLE HEATING ON/]]) {
+  const g4 = JSON.parse(JSON.stringify(bz)); const c = g4.elements.find(e => e.name === 'Brewzilla_Controls'); c.appliance = 'brewzilla4'; c.label = 'Brewzilla'; if (setBy) c.setBy = setBy;
+  const r = await run(g4, 'skn_Brew~Kettle_1.setpoint = 66.7\nskn_Brew~Kettle_1.heater = on\nskn_Brew~Kettle_1.pump = on');
+  assert.ok(r.asked.some(x => set.test(x)) && r.asked.some(x => heat.test(x)), `Gen 4 ${setBy || 'unit'} (${r.asked})`);
+  assert.equal(r.asked.length, 3, `set point, heating and pump, nothing else (${r.asked})`);
+}
 // read only, and no such vessel
 { const r = await run(three, 'skn_HLT_1.heat = "Electric"');
   assert.match(r.errors[0]?.msg ?? '', /read only/); }

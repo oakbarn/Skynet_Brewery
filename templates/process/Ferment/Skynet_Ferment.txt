@@ -5,26 +5,36 @@
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Ferment", "start"
-// the Brew Day pitched the yeast in Transfer to Fermentor; a Fermentor started on its own (by a person) pitches it here
-if skn_Started_By == ""
-  step "Pitch the yeast"
-  ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
-endif
-step "Hold the fermentation temperature"
+// a fermentor was picked at the Transfer (pick_fermentor): it runs its own Fermentation Schedule, Ferment_<fermentor> (Rule 16.20)
+if skn_Fermentor != ""
+  start_fermentor
+else
+  // the Brew Day pitched the yeast in Transfer to Fermentor; a Fermentor started on its own (by a person) pitches it here
+  if skn_Started_By == ""
+    step "Pitch the yeast"
+    ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
+  endif
+  step "Hold the fermentation temperature"
+  fermentor_status "Fermenting"
 @if Ferment_Heater
 {{Ferment_Heater}}.setpoint = skn_rcp_Ferment_Temp
 {{Ferment_Heater}} = on
 @end
-unlock_Equipment
-print "Brewing done: " + skn_rcp_Name + " is fermenting"
-step "Final gravity"
-ask "When fermenting is done, take a gravity reading (the FG) and write it down. Press Done when you have it."
-step "Bottle or keg"
-ask "Bottle or keg " + skn_rcp_Name + ". Press Done when it is all bottled or kegged."
+  unlock_Equipment
+  print "Brewing done: " + skn_rcp_Name + " is fermenting"
+  step "Final gravity"
+  fermentor_status "FG Sample"
+  ask "When fermenting is done, take a gravity reading (the FG) and write it down. Press Done when you have it."
+  step "Bottle or keg"
+  ask "Bottle or keg " + skn_rcp_Name + ". Press Done when it is all bottled or kegged."
 @if Ferment_Heater
 {{Ferment_Heater}} = off
 @end
-step "Clean the fermenter"
-ask "Clean, rinse and dry the fermenter, so it is ready for the next brew. Press Done when it is clean."
-print "Fermenter clean: " + skn_rcp_Name + " is done"
+  // bottled or kegged: the fermentor is empty (Rule 16.20)
+  fermentor_status "Dirty"
+  step "Clean the fermenter"
+  ask "Clean, rinse and dry the fermenter, so it is ready for the next brew. Press Done when it is clean."
+  fermentor_status "Clean"
+  print "Fermenter clean: " + skn_rcp_Name + " is done"
+endif
 recipe_steps "Ferment", "end"

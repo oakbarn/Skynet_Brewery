@@ -45,7 +45,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -66,6 +66,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
+import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
 import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -79,7 +80,7 @@ import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a 
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
 import { GENERAL_TYPES, GENERAL_TEMPLATE, HEATS, RECIRCS, CHILLERS, VALVES, MANIFOLDS, MANIFOLD_KINDS, nsDefault, startAnswers, planSchema, generalPick } from './schemabuild.js';
-import { APPLIANCES, isAppliance, setpointWords } from './appliance.js';
+import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appliance.js';
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
@@ -715,7 +716,8 @@ function connect() {
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
-  es.addEventListener('config', () => { if (!editing) load(); });
+  es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
+  es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
   es.addEventListener('devices', e => { S.devices = JSON.parse(e.data); renderDevices(); });
   es.addEventListener('sim', e => { S.sim = JSON.parse(e.data); renderSimBar(); });
   es.addEventListener('closing', e => { es.close(); const d = JSON.parse(e.data); d.moving ? showMoving(d.service) : showClosed(d.by, d.poweroff); });
@@ -5033,8 +5035,15 @@ async function applianceDialog(t) {
     ...(a.screen.onOff ? [[`Screen On/Off button: turned ${v.power ? 'OFF' : 'ON'}`, 'sw:power']] : []),
     ...(a.screen.run ? [[v.run ? 'Pressed Run to stop it' : 'Pressed Run', 'sw:run']] : []),
     ...avValves(t).map(([x, words]) => [`${words.replace(/ \(.*$/, '')}: ${isOn(x.name) ? 'closed' : 'opened'}`, 'mv:' + x.name]),
-    [`Set point: changed (${u})`, 'setpoint'], ['Enter the temperature its screen shows', 'reading']]);
+    [`Set point: changed (${u})`, 'setpoint'], ['Enter the temperature its screen shows', 'reading'],
+    ...(a.rapt && can('operator') ? [[`Set it by: ${SET_BY.find(([k]) => k === setByOf(t))[1]} (change)`, 'setby']] : [])]);
   if (!r) return;
+  if (r === 'setby') {      // where the Brew Day asks you to set it (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based")
+    const k = await choose(`${title}: where do you set it?`, SET_BY.map(([key, words]) => [words, key]));
+    if (!k) return;
+    try { await saveElements(S.config.elements.map(x => x.name === t.name ? { ...x, setBy: k } : x)); toast(`${title}: set ${SET_BY.find(([key]) => key === k)[1].replace(/^./, c => c.toLowerCase())}`); } catch (e) { toast(e.message, true); }
+    return;
+  }
   if (r.startsWith('sw:')) { const k = r.slice(3); return setProp(t.name, k, !v[k]); }
   if (r.startsWith('mv:')) { const x = r.slice(3); return setProp(x, 'state', !isOn(x)); }
   const x = parseFloat(prompt(r === 'setpoint' ? `New set point of the ${title} in ${u}${/c/i.test(u.replace(/[^A-Za-z]/g, '')) ? '' : ' (its screen may show °C: type the °F number here)'}:`
@@ -9063,7 +9072,7 @@ async function buildBrewery(a, how) {
         const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || `Fermentor_${n}`;
         let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
         const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
-        stackNew(g); draft.graphics.push(g); made.push(label);
+        stackNew(g); draft.graphics.push(g); made.push(label); fermGeo[t].name = name;
       }
       y += Math.max(200, FERM_H + 40);
     } }
@@ -9109,7 +9118,8 @@ async function buildBrewery(a, how) {
     const cool = devs[`${t}_${ck}`], probe = own ? devs[`${t}_chamberProbe`] : devs[`${t}_probe`]; if (!cool || cool.external || !probe || !fermSkyOn(a, n)) continue;
     const heat = fermDeadBand(a, n) ? devs[`${t}_${hk}`] : null;
     const u = under[t] ??= fermRow(t), label = `${targetWords(t)} ${word}`;
-    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
+    // fermentor: the fermentor it runs, so its Fermentation Schedule sets this control (Rule 16.20)
+    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...(fermGeo[t]?.name ? { fermentor: fermGeo[t].name } : {}), ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
     let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
@@ -20976,6 +20986,44 @@ function safetyFirst({ every = false } = {}) {
     document.body.append(box); raiseOnTop(box); ack.focus();
   });
 }
+// The Fermentation Schedule and the clock (Rule 16.20; OakBarn Brewery, 2026-12-21: "If the Brain has no internet connection can it not
+// get it from the Computer that accesses the Program and get a confirmation from the user?"): with beer in a fermentor, this screen's time
+// is checked against Skynet's; more than 2 minutes apart, one pop-up asks Use this computer's time? (Skynet keeps the difference, it never
+// sets the computer's own clock). Asked once each time Skynet is opened, and again when the Brain says its clock looks wrong.
+async function fermClockCheck(again = false) {
+  if (!can('operator') || (fermClockCheck.asked && !again) || fermClockCheck.open) return;
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && g.fermBatch)) return;
+  let st; try { st = await api('POST', '/ui/clock', { now: Date.now() }); } catch { return; }
+  if (!st?.apart && !st?.suspect) return;
+  fermClockCheck.asked = true; fermClockCheck.open = true;
+  const when = ms => new Date(ms).toLocaleString();
+  try {
+    const use = await setupPop('blue', 'Use this computer\'s time?', [['Use this computer\'s time', true, 'primary'], ['Keep the Brain\'s time', false]],
+      { paras: [`The Brain's clock says ${when(st.brain)}. This computer says ${when(Date.now())}.`, ...(st.suspect ? [`The Brain's clock looks wrong: it reads ${st.suspect}. Every Fermentation Schedule holds where it is until the clock is right.`] : []),
+        'The Fermentation Schedules run by this time. Pick the one that is right. Skynet never changes the computer\'s own clock.'] });
+    if (use) { await api('POST', '/ui/clock/use', { now: Date.now() }); toast('The Fermentation Schedules now follow this computer\'s time'); }
+  } catch (e) { toast(e.message, true); }
+  finally { fermClockCheck.open = false; }
+}
+// once, when a Fermentation Tab is first built (OakBarn Brewery, 2026-12-21: "put a detailed explanation in Help. and maybe a Blue Popup
+// when building a Fermentation Tab with Acknowledgement once"): what a power cut, the backups and the clock mean for a fermentation
+async function fermTabNotice() {
+  if (!can('admin') || S.config?.brewDefaults?.fermNoticeSeen || fermTabNotice.open) return;
+  const builtTabs = new Set((S.config?.workspaces ?? []).filter(w => !w.build).map(w => w.name));
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && builtTabs.has(g.workspace))) return;
+  fermTabNotice.open = true;
+  try {
+    await setupPop('blue', 'Your fermentors each run their own Fermentation Schedule.', [['✔ Acknowledge', true, 'primary']], { paras: [
+      'Every 5 minutes the Brain keeps a small backup of each schedule, in two files that take turns. After a power cut the schedules start again by themselves, at the row they are in now, the time the power was off counted.',
+      'This needs the right time. A Raspberry Pi has no battery clock: with no internet when it starts (the router is down too), its clock can be wrong. Then every schedule holds where it is, and an Alarm asks you to check the date and time. Opening Skynet on a computer or phone with the right time offers Use this computer\'s time.',
+      'Keep the Fermentors Alarm on the Fermentation Tab: it asks for the FG, the bottling and the clean. Help, Brew Process, Power cuts, backups and the clock has the details.'] });
+    const bd = { ...(S.config.brewDefaults || {}), fermNoticeSeen: new Date().toISOString() };
+    await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd;
+  } catch (e) { toast(e.message, true); }
+  finally { fermTabNotice.open = false; }
+}
+// one after the other, never two pop-ups on top of each other
+const fermPops = () => fermTabNotice().then(() => fermClockCheck()).catch(() => { });
 async function firstRunSamples() {
   if (!can('admin')) return;
   // a new file from the Importer (Import\\import.json newer than the one the interview last started from) opens a fresh Setup Interview
@@ -21001,13 +21049,13 @@ async function newImportFresh() {
   const mode = newImportMode(bd);
   const when = new Date(f.latestMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   const over = mode === 'fresh' || (mode === 'warn' && await setupPop('red', NEW_IMPORT_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: NEW_IMPORT_PARAS(when) }));
-  const next = over ? { ...startOverDefaults(bd), importSeen: f.latestMs, brewPending: null } : { ...bd, importSeen: f.latestMs };
+  const next = over ? { ...startOverFrom(bd, questionBefore('potKind')), importSeen: f.latestMs, brewPending: null } : { ...bd, importSeen: f.latestMs };
   try { await api('PUT', '/ui/settings', { brewDefaults: next }); } catch (e) { toast(e.message, true); return false; }
   delete next.brewPending; S.config.brewDefaults = next;
   if (!over && mode === 'warn') return false;      // ◀ Keep my answers: as it was
   if (mode === 'fresh') { showBreweryName(); renderWs(); }
-  setTimeout(() => toast('A new file from the Importer: the Setup Interview starts fresh with it.'), 300);      // while the interview is open
-  await setupInterview(mode === 'empty' ? { first: true } : { fresh: true });
+  setTimeout(() => toast('A new file from the Importer: the Setup Interview goes on with it from the Plan page.'), 300);      // while the interview is open
+  await setupInterview(mode === 'empty' ? { first: true } : { fresh: { at: 'potKind' } });
   return true;
 }
 async function openSamples() {
@@ -21328,7 +21376,7 @@ function iotReadMe(after) {
 }
 // the fields of a page someone could fill in: shown, not greyed out (the Next ▶ and other buttons are not fields)
 const fillableIn = box => [...box.querySelectorAll('input, select, textarea')].filter(x => !x.disabled && x.type !== 'hidden' && !x.readOnly && x.offsetParent !== null);
-async function setupInterview({ first = false, fresh = false } = {}) {
+async function setupInterview({ first = false, fresh = false, again = false } = {}) {
   if (!can('admin')) return;
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
@@ -21358,7 +21406,10 @@ async function setupInterview({ first = false, fresh = false } = {}) {
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
-  if (fresh) at = 0;      // just started over (🔄 Start Over and Import File): it opens on 1. Units, not the Welcome pages again
+  // just started over (🔄 Start Over and Import File, or a new file from the Importer): it opens on the page it was started from ({ at }) or
+  // the page after it ({ after }), not the Welcome pages again; fresh true: 1. Units
+  if (fresh) { const sq = shownQuestions(a, ctx), id = fresh.at || fresh.after, i = id ? sq.findIndex(x => x.id === id) : -1;
+    at = i < 0 ? 0 : Math.min(i + (fresh.after ? 1 : 0), sq.length - 1); }
   // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
   // (only once ✔ Finish was pressed: Close part way keeps them open)
   let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false, gridBack = null;      // gridBack: the vessel ➕ Build a vessel is on
@@ -21644,7 +21695,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
             for (const n of PUMP_NUMS) if (!d[`p${n}Model`] && !d[`p${n}Type`]) { a[`p${n}Type`] = ty; a[`p${n}Model`] = k; }
             S.config.brewDefaults = { ...d, pumpModel: k, pumpType: ty }; draw(); }, PUMP_PICS, 'Choose the Default Pump', 'Click the picture of the pump most of yours are. Every new pump starts on it.');
           body.append(h('p', { class: 'setupHead2' }, 'Default Pump'), h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
-            h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: list.find(([, k]) => k === defaultPumpOf(d))?.[0] || '', title: 'The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.', onclick: pick }), ' ',
+            h('span', { class: 'setupPumpDd' }, h('input', { type: 'text', readonly: true, class: 'setupPumpName', value: list.find(([, k]) => k === defaultPumpOf(d))?.[0] || '', title: 'The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.', onclick: pick })), ' ',
             h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the Default Pump from the pictures', onclick: pick }, '🖼 Choose'))); }
         if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
@@ -21789,7 +21840,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
               // selection from the red octagon on 5.2 and other Pump Dialogs")
               const pick = () => pumpPicPop(list, a[mk], k => { a[mk] = k; ticked.set(mk, k); skipped.delete(mk); persist(); draw(); });
               return h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
-                h('input', { type: 'text', readonly: true, class: 'setupPumpName', style: 'width:16em;cursor:pointer', value: list.find(([, k]) => k === a[mk])?.[0] || '(not set)', title: 'The pump that matches this one. Click to choose it from the pictures.', onclick: pick }), ' ',
+                h('span', { class: 'setupPumpDd' }, h('input', { type: 'text', readonly: true, class: 'setupPumpName', value: list.find(([, k]) => k === a[mk])?.[0] || '(not set)', title: 'The pump that matches this one. Click to choose it from the pictures.', onclick: pick })), ' ',
                 h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the pump from the pictures of the Pump Type ticked', onclick: pick }, '🖼 Choose')); })() : '',
             // words under the Tick Boxes for one answer (the Raspberry Pi Brain: a Hydrometer can connect to it, OakBarn Brewery, 2026-11-30)
             q.onPick?.[on] ? h('p', { class: 'setupAfter' }, q.onPick[on]) : '',
@@ -22504,7 +22555,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       // Importer's file (OakBarn Brewery, 2026-12-18: "Kiss Start Over and Import File the a warning you will lose all your answers then
       // if ok start fresh")
       if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
-        'data-help': START_OVER_TIP, onclick: () => startOver() }, '🔄 Start Over and Import File')));
+        'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File')));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
@@ -22562,18 +22613,23 @@ async function setupInterview({ first = false, fresh = false } = {}) {
       if (fsky && !fermFilled.has(fsky.n) && Object.keys(fsky.fill).length) { fermFilled.add(fsky.n); Object.assign(a, fsky.fill); persist(); setTimeout(draw, 0); }
       else if (fsky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', fsky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(fsky) }); }, 120); }
       return r; };
-    // 🔄 Start Over and Import File: one warning, then every answer is emptied (saved on the Brain at once) and the interview opens again,
-    // fresh, on the Importer's newest file; ◀ Keep my answers (or ✕) changes nothing
-    const startOver = guard(async () => {
+    // 🔄 Start Over and Import File: one warning, then the answers from this point on are emptied (saved on the Brain at once) and the
+    // interview goes on with the Importer's newest file (OakBarn Brewery, 2026-12-21: "Answers from this Point On. No Need to start the
+    // entire interview over. Just go the next dialog after getting rid of answers past here"): on the Plan page, Units, Brewer Type and the
+    // Plan stay and it opens on the next page; on How many Interfaces, the answers before it stay and it opens there again, so the new file's
+    // Interfaces come in. ◀ Keep my answers (or ✕) changes nothing
+    const startOver = guard(async (from) => {
       if (!await setupPop('red', START_OVER_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: START_OVER_PARAS })) return;
       await saving.catch(() => { });
-      const fresh = { ...startOverDefaults(S.config.brewDefaults || ctx.defaults), ...(ctx.importLatestMs ? { importSeen: ctx.importLatestMs } : {}), brewPending: null };      // null: the Brain lets go of the Brew Processes waiting to be built
+      const plan = from === 'potKind', keepThrough = plan ? 'potKind' : questionBefore(from);
+      const fresh = { ...startOverFrom(S.config.brewDefaults || ctx.defaults, keepThrough), ...(ctx.importLatestMs ? { importSeen: ctx.importLatestMs } : {}), brewPending: null };      // null: the Brain lets go of the Brew Processes waiting to be built
+      if (plan) { fresh.potKind = a.potKind || 'import'; fresh.setupAnswered = [...new Set([...(fresh.setupAnswered || []), 'potKind'])]; }      // the Plan on screen (.brucfg Import) is kept, green
       await api('PUT', '/ui/settings', { brewDefaults: fresh }); delete fresh.brewPending; S.config.brewDefaults = fresh;
       showBreweryName(); renderWs();
       if (song) freeAudio(song); d.close(); d.remove();
-      res(setupInterview({ fresh: true }));
+      res(setupInterview({ fresh: plan ? { after: 'potKind' } : { at: from }, again: true }));
       // the note once the page has its message box back (it was on this dialog, which is gone)
-      setTimeout(() => toast('All your answers are emptied: the Setup Interview starts fresh with the newest file from the Importer.'), 300);
+      setTimeout(() => toast('Your answers from this point on are emptied: the Setup Interview goes on with the newest file from the Importer.'), 300);
     });
     // 🆕 Start a new Brewery Schema: the Brewery, Manifold and Interface answers start over (blank), saved at once; the rest stay
     const newBrewery = async () => {
@@ -22709,7 +22765,9 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     d.addEventListener('close', () => pin.disconnect());
     d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body, foot); d._btnOrder = true;
     draw(); d.showModal();
-    safetyFirst({ every: true });      // page 1 of the interview: the Safety First pop-up on top, each time (Rule 2.87)
+    // page 1 of the interview: the Safety First pop-up on top, each time (Rule 2.87); not when 🔄 Start Over and Import File just reopened it
+    // mid-way (again: to the person it never closed)
+    if (!again) safetyFirst({ every: true });
   });
 }
 
@@ -28031,6 +28089,7 @@ const RC_DAUGHTERS = [
   ['grain', 'Grain', 'Add, Edit or Delete Grains. The Total weight of all Grains is used to calculate the Grain Weight for this Brew.'],
   ['fermentables', 'Fermentable', 'Add, Edit or Delete the other Fermentables: Adjuncts, Extracts, Sugars, Fruit and Juice.'],
   ['yeast', 'Yeast', 'Add, Edit or Delete Yeasts and Yeast Starters'],
+  ['ferment', 'Ferment', 'The Fermentation Schedule: each stage, its temperature and how many days'],
   ['adjuncts', 'Adjuncts', 'Add, Edit or Delete Adjuncts such as Whirlfloc, Yeast Nutrient or Gypsum.'],
   ['waters', 'Waters', 'Water Profile'],
   ['mash', 'MASH', 'Mash and Sparge Profile'],
@@ -28922,6 +28981,32 @@ function rcSteps(pane, rc, changed) {
     pane.append(line);
   });
 }
+// ---- The Ferment tab: the Fermentation Schedule (Rule 17.29; OakBarn Brewery, 2026-12-21: "A Fermentation Schedule per fermentor that
+// begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"). One row per stage, no more than 20: Name,
+// the Status it gives the fermentor (Fermenting, Lagering or Conditioning), Temperature (kept in °C) and Days (empty = it holds until the
+// brewer ends it). A Recipe with no rows starts with the Interview's Primary, Secondary and Cold crash answers, or one Primary row.
+function rcFerment(pane, rc, u, changed) {
+  if (!Array.isArray(rc.ferment) || !rc.ferment.length) rc.ferment = recipeFermRows(rc);
+  const all = rc.ferment, op = can('operator'), c = { onChange: changed, ro: !op }, TT = TU(u.tempUnit);
+  const tmp = { d: 1, to: v => cTo(v, u.tempUnit), from: v => toC(v, u.tempUnit), ...c };
+  const add = guard(() => { if (all.length >= FERM_ROWS_MAX) return toast(`No more than ${FERM_ROWS_MAX} rows`); const last = all[all.length - 1]; all.push({ name: '', status: 'fermenting', tempC: last?.tempC ?? null, days: null }); changed(); renderMenuPane(); });
+  const del = (x, n) => guard(() => { if (!confirm(`Delete row ${n}${x.name ? ` (${x.name})` : ''}?`)) return; all.splice(all.indexOf(x), 1); changed(); renderMenuPane(); });
+  const move = (i, d) => guard(() => { const j = i + d; if (j < 0 || j >= all.length) return; [all[i], all[j]] = [all[j], all[i]]; changed(); renderMenuPane(); });
+  const total = fermRowsDays(all);
+  pane.append(h('div', { class: 'hopHead' }, h('h2', {}, 'Ferment'), op ? h('button', { class: 'hopAdd', onclick: add, title: 'Add a row at the bottom' }, 'Row ', h('b', {}, '+')) : ''),
+    h('p', { class: 'muted' }, `The Fermentation Schedule, top to bottom. It starts when the wort goes into a fermentor and each fermentor keeps its own copy. ${total ? `${rcRound(total, 1)} days in all.` : ''}`));
+  if (!all.length) pane.append(h('p', { class: 'muted' }, 'No rows. Press Row + to add one, for example: Primary, Fermenting, 66 °F, 14 days.'));
+  all.forEach((x, i) => {
+    const n = i + 1, line = h('div', { class: 'rcRow hopLine' });
+    line.append(rcBox('g', `Row ${n}`, rcInput(x, 'name', { kind: 'text', ...c }), { wide: true, tip: 'The name of this stage, for example Primary, Diacetyl Rest or Cold Crash' }),
+      rcBox('g', 'Status', rcInput(x, 'status', { kind: 'sel', ro: !op, list: FERM_ROW_STATUSES.map(k => [k, fermStatusWord(k)]), onChange: changed }), { wide: true, tip: 'What the fermentor\'s Status shows during this stage' }),
+      rcBox('t', 'Temperature', rcInput(x, 'tempC', tmp), { unit: TT, tip: 'The fermentor is held at this temperature' }),
+      rcBox('g', 'Days', rcInput(x, 'days', { d: 1, ...c }), { unit: 'days', tip: 'How long this stage lasts. Empty: it lasts until you end it' }));
+    if (op) line.append(h('button', { onclick: move(i, -1), title: 'Move this row up', ...(i ? {} : { disabled: true }) }, '▲'), h('button', { onclick: move(i, 1), title: 'Move this row down', ...(i < all.length - 1 ? {} : { disabled: true }) }, '▼'),
+      h('button', { class: 'hopDel', onclick: del(x, n), title: `Delete row ${n}` }, '🗑 Delete'));
+    pane.append(line);
+  });
+}
 // a Daughter Tab. Fritz sends the fields and layout of each later; until then each shows what the Recipe holds for it
 function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   const back = h('button', { onclick: () => { rcSub = 'recipe'; renderMenuPane(); } }, '◀ Back to the Recipe tab');
@@ -28935,6 +29020,7 @@ function rcDaughter(pane, rc, u, changed, [k, t, about]) {
   if (k === 'yeast') { top(); rcYeast(pane, rc, u, changed); bottom(); return; }
   if (k === 'waters') { top(); rcWaters(pane, rc, u, changed); bottom(); return; }
   if (k === 'steps') { top(); rcSteps(pane, rc, changed); bottom(); return; }
+  if (k === 'ferment') { top(); rcFerment(pane, rc, u, changed); bottom(); return; }
   if (k === 'grain' || k === 'fermentables') { top(); rcFerms(pane, rc, u, changed, k === 'grain'); bottom(); return; }
   // Drops is read only: Back goes to the Hops page ("Drops is read only and needs a Back that returns to the Hop Page"), Next goes on
   const toHops = () => levelShowsTab(rc, 'hops') ? h('button', { title: 'Back to the Hops tab', onclick: () => { rcSub = 'hops'; renderMenuPane(); } }, '◀ Back') : back;
@@ -29387,7 +29473,7 @@ function fromImporterNote() {
   toast('Launched from Skynet Importer');
 }
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); fermPops(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 
