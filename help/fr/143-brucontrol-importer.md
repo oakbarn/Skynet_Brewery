@@ -190,7 +190,7 @@ Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en 
 Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
-  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), **Review** (chaque Device trouvé sur les Ports de vos Interfaces, par Interface et par Port, avec la catégorie où il est maintenant : relisez-les et choisissez-en une autre dans **Belongs on** si l'une est fausse ; son **Side**, **Hot Side** (la brasserie) ou **Cold Side (Fermenter)** (la fermentation), rempli pour vous et modifiable, la même liste que sur les pages Vessels et Interface/Ports, toujours la même valeur ; **Do Not Import** le laisse de côté ; un Device qu'aucun Script n'utilise et qui est la LED de la carte, ou qui était désactivé dans BruControl, commence avec **Do Not Import** coché et une note qui dit pourquoi). **Belongs on** propose aussi les types simples **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** et **PWM Output** : un Device mis là arrive comme ce Device simple (seuls les types que son Port peut être sont proposés). Puis Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
@@ -216,8 +216,10 @@ Les étapes sont expliquées une par une ci-dessous :
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
    **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
    le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
-   BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. La note WROOM ou WROVER est aussi dans la
-   case de gauche. **Accept ▶** les utilise dans chaque nom et continue.
+   BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. Chaque **ESP32** a aussi une liste
+   **ESP32 Module** : **Unknown**, **WROOM** ou **WROVER**. Elle commence sur WROOM quand la carte avait un Device sur GPIO16 ou GPIO17 dans
+   BruControl, sinon sur Unknown ; le Setup Interview et le Skynet Panel gardent votre choix (le même choix est sur l'Interface). La note
+   WROOM ou WROVER est aussi dans la case de gauche. **Accept ▶** les utilise dans chaque nom et continue.
 3. **Vos Tabs (workspaces).** Une ligne par Tab : son ID, ses **Items** et une colonne pour chaque sorte de **Placeholder** trouvée
    (Timers, Counter Devices ...) et une case **Import Tab**. Un Tab avec des éléments commence coché, un Tab vide commence décoché ; vous pouvez cocher
    ou décocher n'importe lequel, et un Tab décoché n'est pas importé, avec tout ce qu'il contient. Une note à côté du tableau explique que le premier Schema
