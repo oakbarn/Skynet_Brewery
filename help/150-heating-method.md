@@ -20,7 +20,7 @@ while brewing, with a click or from a Process (Skynet Rule 6.19).
 
 ## Adding one: pick its method
 
-**Select Device Type > Heating Element** (or the Heating Element list on the Edit layout bar) has one row for each method:
+**Device Type > Heating Element** (or the Heating Element list on the Edit layout bar) has one row for each method:
 **Heating Element: DO On/Off**, **PWM**, **DutyC**, **HYS**, **PID**, **Precise** and **Deadband**, then **RIMs Tube** and **Vessel Device
 Template**. Every row makes the same **one** Heating Element; the row only picks the method it starts with. After the Add box, its
 Properties open with that method's **Settings** on top, so you set it up first. It can still use the other methods later.

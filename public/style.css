@@ -32,14 +32,16 @@ main { padding: 10px 14px; }
 .view.active { display: block; }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .bar.edit { background: var(--panel); border: 1px dashed var(--accent); border-radius: 8px; padding: 6px 8px; }
+#editBar { row-gap: 4px; }     /* the menu area small (2026-12-21, Rule 4.5) */
 /* the Edit layout bar's three rows (Fritz, 2026-10-28): Devices and Widgets, then drawing and Tab tools, then hint and Save */
 #editBar .editRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 100%; }
 #editBar .editGap { width: 4px; }
-#editBar .editRow:first-child { gap: 3px; }     /* row 1 is long: tighter, so it all stays on the top line on a wide screen (Fritz, 2026-11-03 and 2026-11-05) */
-#editBar .editRow:first-child > button { padding: 5px 6px; }
-#editBar .editRow:first-child > select { padding: 4px 3px; }
+#editBar .editRow:not(.buildPics) { gap: 2px; }     /* the rows are long: tight, so each stays on one line on a 1920 px screen and the menu area stays small (2026-11-03, 2026-11-05, 2026-12-21; Rule 4.5) */
+#editBar .editRow:not(.buildPics) > button, #editBar .editRow:not(.buildPics) > .turnBar > button { padding: 4px 4px; }
+#editBar .editRow:not(.buildPics) > select { padding: 3px 2px; }
 #editBar .editRow:first-child .plus { font-size: .85em; }
-#editBar #editHint { flex: 1 1 20em; }
+#editBar .hintRow:has(#editHint:empty) { display: none; }     /* the hint: one line only while it has something to say; the whole text is its hover */
+#editBar #editHint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #editBar select { width: auto; max-width: 12em; flex: 0 0 auto; field-sizing: content; }     /* as wide as its name (Chrome, Edge), at most 12em */
 #editBar .plus { color: #d21; font-weight: bold; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }

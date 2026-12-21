@@ -1827,7 +1827,7 @@ function drawBuildPages() {
     <p>Press the yellow <b>Edit layout</b> button (next to Menu) to see them. The top row <b>adds things</b>: <b>Add Device</b> and its
       shortcuts (<b>Pumps</b>, <b>Valves</b>, <b>Probe</b>, <b>Heating Element</b>, <b>PWM</b>) for things wired to a board, a <b>Vessel</b>,
       a <b>Clone</b> of a Device on another Tab, and <b>Add Widget</b>, <b>Picture</b>, <b>Text</b>, <b>Manual Valve</b>, <b>Value</b>,
-      <b>Time</b> and more for things on the screen only. The second row <b>joins and arranges</b>: <b>Draw pipe</b>, <b>Draw hose</b>,
+      <b>Time</b> and more for things on the screen only. The second row <b>joins and arranges</b>: <b>▬ Pipe</b>, <b>〰 Hose</b>,
       <b>Draw QD hose</b>, <b>Elbows, Tees ...</b>, <b>Add equipment</b> (chillers, coils, RIMS tube), <b>Put back</b>, <b>Lock</b>, and
       <b>Tab settings</b>. A new thing is made on the 🔨 <b>Build Tab</b> first; <b>Save Build</b> puts it on this Tab. <b>Save layout</b>
       keeps your work. Double-click anything for its Properties.</p>
@@ -1836,7 +1836,7 @@ function drawBuildPages() {
     <p>BruControl only had the parts wired to a board. <b>You can (and should) build your manifold the way it is in your brewery</b>,
       and add the parts you turn or move by hand:</p>
     <ul><li><b>Manual valves</b>: <b>Manual Valve ➕</b> (a ball or butterfly valve you turn by hand).</li>
-      <li><b>Tees and elbows</b>: <b>Elbows, Tees ...</b>, then join them with <b>Draw pipe</b> or <b>Draw hose</b>.</li>
+      <li><b>Tees and elbows</b>: <b>Elbows, Tees ...</b>, then join them with <b>▬ Pipe</b> or <b>〰 Hose</b>.</li>
       <li><b>Quick Disconnect hoses</b>: <b>Draw QD hose</b>; the free end is moved to a vessel or another QD.</li>
       <li><b>Manual pumps</b> and other things done by hand: these become <b>Confirmation Widgets</b> (Skynet Rule 1.28, Help 162): Skynet
         asks you to do it by hand and confirm. They are coming in the Panel; for now add the pump with <b>Pumps</b> and leave its board

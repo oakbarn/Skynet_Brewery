@@ -1,24 +1,24 @@
 # Edit layout bar
 
-The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has five rows. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first (Rule 4.1), and **✅ Finish Build ...** then puts it on the Tab picked for it.
+The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has five rows, each one line on a 1920 px wide screen. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first (Rule 4.1), and **✅ Finish Build ...** then puts it on the Tab picked for it.
 
 | Row | What is on it |
 |---|---|
-| **1** | Devices on the left (with **Vessels and Templates ➕** just before ⧉ Clone Device), Widgets on the right |
+| **1** | Devices on the left (with **Vessel** just before ⧉ Clone Device), Widgets on the right |
 | **2** | The pictures: click one to put it on the Build Tab (see below) |
-| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, Draw pipe, Draw hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
-| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes and the orange **?**, 👁 Preview, ✅ Finish Build ... |
-| **5** | Update Schema Version, Save layout, Exit |
+| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes and the orange **?**, 👁 Preview, ✅ Finish Build ..., then at the right end Update Schema Version, Save layout, Exit |
+| **5** | The hint, one line, only while it has something to say (point at it to read all of it) |
 
 The **orange ?** beside 📝 Processes pops up how Edit layout works (drag, resize, double-click for properties, locks, Hidden Tabs, Update Schema Version). **Close** is at the top and the bottom.
 
 **Manifold Zoom (Z):** point at a pipe, valve or fitting of a manifold and press **Z**. The Zoom box opens over the work area with the whole manifold 2.5 times bigger, so you can join ends exactly. **Z** or **Esc** closes it. See [Zoom in on a join](153-move-alone-swap-put-back) and [Shortcut keys](113-shortcut-keys).
 
-## Devices: Select Device Type and Add Device
+## Devices: Device Type and Add Device
 
 A **Device** is tied to a pin on a board (an Interface).
 
-1. **Select Device Type** lists the major kinds:
+1. **Device Type** lists the major kinds:
    - **On/Off**: relay, SSR or contactor, and the Pumps, Valves and heating elements that are switched on and off
    - **Pumps**: on / off, speed by PWM, speed by 0-10 V (a VFD), sump pump
    - **Valves**: the Skynet valves, the User Defined Motorized Ball Valve, the Skynet KLD20T Proportional Valve, the User Defined Proportional Valve, the Manual Valve
@@ -33,11 +33,11 @@ A **Device** is tied to a pin on a board (an Interface).
 
 ## The shortcuts: Pumps, Valves, Probe, Heating Element, PWM
 
-These are short cuts. Clicking **Pumps** shows only the pump list: the same as picking **Pumps** in Select Device Type and then opening Add Device. One click to open, one to pick.
+These are short cuts. Clicking **Pumps** shows only the pump list: the same as picking **Pumps** in Device Type and then opening Add Device. One click to open, one to pick.
 
 **Valves/Equipment** has the Valves first, then the **Equipment Templates** (picking one puts it on the 🔨 Build Tab) and **🔨 Build new Equipment Template**, which opens the 🔨 Build Tab for a new Equipment Template, such as a Chiller Bundle ([Build Tab](55-build-tab)).
 
-While the 🔨 Build Tab is for a Template or an Equipment Profile, the buttons for things that can't go in one are greyed out: Select Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value, Time, DateTime, Tab settings, New tab, Hidden Tab, Processes and Update Schema Version.
+While the 🔨 Build Tab is for a Template or an Equipment Profile, the buttons for things that can't go in one are greyed out: Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value, Time, DateTime, Tab settings, New tab, Hidden Tab, Processes and Update Schema Version.
 
 ## Add Device
 
@@ -58,13 +58,13 @@ Nothing else shows until the Label, Interface, Port and Tab are filled in (the L
 
 A **Widget** lives only in the app, with no board pin.
 
-- **Select Widget Type** and **Add Widget** work like the Device pair: Pictures and text, On-screen controls (switch, timer, alarm, Audio Widget), Equipment, Fittings and IPs, gGlobal variables.
+- **Widget Type** and **Add Widget** work like the Device pair: Pictures and text, On-screen controls (switch, timer, alarm, Audio Widget), Equipment, Fittings and IPs, gGlobal variables.
 - **Picture ➕** and **Text ➕**: one click each.
 - **Manual Valve ➕**: a valve turned by hand. Tap it on the Tab to show open or closed.
 - **Override ➕** adds the [Override button](96-override-button) (one per Tab).
 - **Boolean ➕**: a list of the ON / OFF types first, like the Probe list: **Switch**, **Push Button**, **Pulse Button** and **LED** (Semi_Widgets_Devices, see [Semi_Widgets_Devices](112-semi-widgets-devices)). Pick one and it is made.
 - **Value ➕**, **Time ➕** and **DateTime ➕**: one click each makes a [Value, Time or DateTime Widget](134-value-time-and-datetime-widgets).
-- **Vessels and Templates ➕** (row 1, just before ⧉ Clone Device): **Vessels**: 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)**, an Integrated vessel (ready-made, see [Add a Vessel](66-add-a-vessel)), a manual vessel (BrewZilla, DigiBoil) or a **Wort Grant** (a Vessel with its Wort In and Wort Out built in). **Skynet Template**: the Skynet Equipment Templates. **User Template**: ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) and your own Equipment Templates. Each one is a Bundle or a Chimera by its parts (its Group Type, in its Properties).
+- **Vessel** (row 1, just before ⧉ Clone Device): **Vessels**: 🔨 Build a Vessel, **Skynet Vessel Templates (build on them)**, an Integrated vessel (ready-made, see [Add a Vessel](66-add-a-vessel)), a manual vessel (BrewZilla, DigiBoil) or a **Wort Grant** (a Vessel with its Wort In and Wort Out built in). **Skynet Template**: the Skynet Equipment Templates. **User Template**: ▦ Manifold from a grid ([Manifold Grid](254-manifold-grid)) and your own Equipment Templates. Each one is a Bundle or a Chimera by its parts (its Group Type, in its Properties).
 - **Add equipment ➕** (row 2, after Elbows, Tees …): chillers, coils, trub filter, RIMS tube and pipe fittings.
 
 Row 1 is tight so it all fits on the top line in a window about 1900 pixels wide (a full HD screen). In a narrower window the last buttons drop to a second line; they still work the same.
@@ -90,8 +90,8 @@ One click on a picture puts that item on the 🔨 Build Tab, the same as picking
 - **◀ Move** and **Move ▶** move the picked vessel past the next vessel on that side: the two swap places, and their parts go with them. A locked vessel stays.
 
 
-**Elbows, Tees …** sits beside **Draw pipe** and **Draw hose**: an IP point, a pipe, a tee, elbows, a cross, a manual valve, a coupling or a cap. The rest of the row is described in [Tabs](02-tabs) and [Build Tab Add button](75-build-tab-add-button) (turn and flip, grab points).
+**Elbows, Tees …** sits beside **▬ Pipe** and **〰 Hose**: an IP point, a pipe, a tee, elbows, a cross, a manual valve, a coupling or a cap. The rest of the row is described in [Tabs](02-tabs) and [Build Tab Add button](75-build-tab-add-button) (turn and flip, grab points).
 
 ## ⧉ Clone Device
 
-**⧉ Clone Device** (row 1, after the shortcuts and Vessels and Templates ➕) lists the Devices already on another Tab, grouped by kind. Pick one and its Clone appears on this Tab. See [Cloned Devices](71-cloned-devices).
+**⧉ Clone Device** (row 1, after the shortcuts and Vessel) lists the Devices already on another Tab, grouped by kind. Pick one and its Clone appears on this Tab. See [Cloned Devices](71-cloned-devices).

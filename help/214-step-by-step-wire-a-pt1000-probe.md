@@ -39,7 +39,7 @@ A 3 wire probe has two wires of the same color and one of another color. Put the
 
 ## Step 6. Add the Device in Skynet
 
-Add a probe (Select Device Type: **Probe (temperature)** > **PT1000 RTD (MAX31865 board)**) with its CS Port **D48**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). In its Properties, **Probe wires** is **3** and **Board reference resistor** is **4300**.
+Add a probe (Device Type: **Probe (temperature)** > **PT1000 RTD (MAX31865 board)**) with its CS Port **D48**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). In its Properties, **Probe wires** is **3** and **Board reference resistor** is **4300**.
 
 ## Step 7. Check it
 

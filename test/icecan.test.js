@@ -19,8 +19,8 @@ assert.equal(flowKey(ICECAN_FLOW), 'blue', 'its water starts Blue (cold)');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 // the Sump Pump by hand: its own row in the Widget list and the Pumps list, the Manual Pump with the Sump pump picture in one step
 assert.match(app, /const SUMP_BY_HAND_ROW = \['Sump Pump by hand[^\]]*\(\) => addManualPump\('sump'\)\]/, 'Sump Pump by hand row');
-assert.match(app, /SUMP, MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW\]\]/, 'in Select Device Type > Pumps');
-assert.match(app, /\[withCode\(SUMP_BY_HAND_ROW\[0\], WIDGET_TYPE_IDS\.manualPump\), SUMP_BY_HAND_ROW\[1\]\]/, 'in Select Widget Type > Manual');
+assert.match(app, /SUMP, MANUAL_PUMP_ROW, SUMP_BY_HAND_ROW\]\]/, 'in Device Type > Pumps');
+assert.match(app, /\[withCode\(SUMP_BY_HAND_ROW\[0\], WIDGET_TYPE_IDS\.manualPump\), SUMP_BY_HAND_ROW\[1\]\]/, 'in Widget Type > Manual');
 assert.match(app, /async function addManualPump\(pick\) \{\n  tabForNew\(\);\n  const k = pick \|\| await pickModel\(/, 'a picked pump skips step 2');
 assert.match(app, /const word = sump \? 'Sump ' : 'Pump '/, 'a Sump pump\'s Label starts Sump 1');
 // the Ice Water Can

@@ -62,7 +62,7 @@ Puis la **New Schema Interview** s'ouvre (Étape 6).
 
 Ce qu'il reste à faire :
 
-1. **Dessiner les tuyaux** comme sont les vôtres : **🛠 Build (Edit layout) > Draw pipe** ([Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses)).
+1. **Dessiner les tuyaux** comme sont les vôtres : **🛠 Build (Edit layout) > ▬ Pipe** ([Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses)).
 2. **Vérifier chaque tâche** du Brew Day dans **☰ Menu > Brew Process** ([Processus de brassage](100-brew-process)).
 3. Essayer tout un Brew Day dans le simulateur avec **▶ Start Brew Day**.
 

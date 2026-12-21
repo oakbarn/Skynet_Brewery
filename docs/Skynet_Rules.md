@@ -139,7 +139,7 @@ Template"; "a Manifold from Grid is a User Template"; "Some Skynet Templates wil
 - **Vessel has 2 subclasses: Plain Vessel and Wort Grant.** The Wort Grant (kind `grant`, its Wort In and Wort Out built in by its Skynet
   Template) is a Vessel: a From or To in Transfers and the Water tabs, and **WG** on the Manifold Grid. A user can always build their own
   Grant from the Plain Vessel.
-- The Edit layout bar's **Vessels and Templates ➕** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
+- The Edit layout bar's **Vessel** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
   Templates, Integrated vessel, Manual vessel, Wort Grant), **Skynet Template** (the Skynet Equipment Templates) and **User Template**
   (▦ Manifold from a grid and the user's own Equipment Templates). Vessels and the Manifold from a grid are no longer in Add Widget or Add
   equipment ➕. Help 13, 14, 82, 254 (and French).
@@ -2878,7 +2878,7 @@ and the rest go to the Tab picked in Save Build."
   Build for an Equipment Template.
 - **The bar while a Build is for a Template or an Equipment Profile** (the markup): while the 🔨 Build Tab is for a Template (Build
   new Equipment Template, a Clone of a Template, or 📁 Templates picked in a Tab list) or for an Equipment Profile (the Interview's
-  🔨 Build), what can't go in one is greyed out: Select Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
+  🔨 Build), what can't go in one is greyed out: Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
   Time, DateTime, Tab settings, New tab, Hidden Tab, Processes and Update Schema Version, and "Add Widget" in the hint under the bar.
   Finish Build ... then shows **As a Template** first.
 *Replaced (2026-11-12):* "Every new Widget or copy of a Template is made on the 🔨 Build Tab first, then sent to a Tab. A new Device goes
@@ -2894,7 +2894,7 @@ Suggested Name made with it. Cancel in Tab settings makes no Tab and goes back t
 *Exception:* **New tab > Copy of a whole Tab** (Rule 4.8) puts everything it copies, new Widgets too, straight on the new Tab, never
 on the Build Tab first (OakBarn Brewery, 2026-11-19, picked "Change the Rules").
 
-*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with Draw pipe or Draw hose; it is never made on the Build
+*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with ▬ Pipe or 〰 Hose; it is never made on the Build
 Tab first (Rule 5.21).
 
 - **Exception (2026-11-24, Rule 5.25):** a TC Pipe Fitting picked while the Zoom box is open goes in the middle of the Zoom box, on
@@ -2977,18 +2977,24 @@ are all the same standard Timer, each used for something else (OakBarn Brewery: 
 things. Added by Process Editor"). Help 71, 92.
 
 4.5 **The Edit layout bar has five rows** (Fritz's layout, 2026-10-28; OakBarn Brewery's Build Tab menu markup, 2026-12-19; Help 82):
-- **Row 1, Devices:** **Select Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
+- **Row 1, Devices:** **Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
   PWM / Analog out, Inputs, Probe, Sensors, Motors, Weight) and **Add Device** (only that kind's Devices;
   a Pump, Valve or on/off heating element is in On/Off too; Heating Element: PWM and the Proportional Valves are in PWM / Analog out
   too, OakBarn Brewery 2026-11-17, Panel Updates Sandbox entry 1). Then the shortcuts **Pumps**, **Valves**,
   **Probe**, **Heating Element** and **PWM**: one click shows only that kind's list, the same as picking
   the kind and then Add Device. Then **Vessel** and **⧉ Clone Device** (a list of the Devices on other Tabs) (Fritz,
   2026-11-05: "place vessel before clone").
-- **Row 1, Widgets:** **Select Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
+- **Row 1, Widgets:** **Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
   **Override ➕**, **Boolean ➕** (a list of the types first, like Probe: Switch, Push Button, Pulse Button, LED, the
   ON / OFF Semi_Widgets_Devices of Rule 1.20), **Value ➕**, **Time ➕**, **DateTime ➕** (one click each, Rule 1.23)
   (Fritz, 2026-11-05). Row 1 is made tight so it all fits on the top line in a full HD (1920 wide) window; a narrower
-  window wraps the last ones.
+  window wraps the last ones. **The menu area is small** (OakBarn Brewery, 2026-12-21, his picture of the bar on one line: "This
+  should be all on One Line", "The whole menu area is much smaller"): short names **Device Type** and **Widget Type** (were Select
+  Device Type / Select Widget Type), **Vessel** (was Vessels and Templates ➕), **▬ Pipe** and **〰 Hose** (were Draw pipe / Draw
+  hose); every row tight so each stays on one line at 1920 px; Update Schema Version, Save layout and Exit sit at the right end of
+  the Tab settings row; the hint is one line under it, only while it has something to say, its whole text as its hover. The
+  turn and flip buttons still show only while a fitting or vessel is picked. Hover help still says what each does. Never drop a
+  button to make room.
 - **Row 2, the pictures** (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's picture row, "We will fill the
   empty ellipses with Default items like Probes, Thermowell, etc."; "use your list of 8 and draw a small image"): one click on a
   picture puts that item on the 🔨 Build Tab, the same as its Add list. Vertical and Horizontal Motorized Valve, Vertical and Horizontal
@@ -2997,13 +3003,13 @@ things. Added by Process Editor"). Help 71, 92.
   Counterflow Chiller, Plate Chiller, Sparge Arm. Each shows its Skynet picture in a red-ringed circle.
 - **Row 3:** **🗑 Delete** (the picked item, the same as the Delete key), **↔ Horizontal** and **↕ Vertical** (the picked valve's
   Orientation; the one it has is ringed), **◀ Move** and **Move ▶** (the picked vessel swaps places with the next vessel on that side,
-  its parts with it; not a locked one), Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
+  its parts with it; not a locked one), ▬ Pipe, 〰 Hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
   **Add equipment ➕**, Rejoin ends, ↩ Put back (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
   Unlock All, Suggested Names.
 - **Row 4:** Tab settings, New tab, **👻 Hidden Tab**, Hidden Tabs, Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes and
   the **orange ?** (a pop-up with how Edit layout works), Preview, Finish Build.
 - **Row 5:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning still shows here.
-*Replaced (2026-12-19):* row 2 held Draw pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
+*Replaced (2026-12-19):* row 2 held ▬ Pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
 To Build Tab, Templates, Processes, Preview, Finish Build; row 3 Update Schema Version, Save layout, Exit.
 *Replaced:* the ➕ Add box of PR #117 (2026-10-27). *Replaced (2026-11-05):* row 1 Widgets ended with **Add equipment ➕** and
 **Vessel** at the far right (2026-11-03).
@@ -3197,15 +3203,15 @@ to the state asked for" (2026-10-28).
 5.15a **The Manual Pump Widget** (OakBarn Brewery, 2026-11-08: "If we have not done so, create Manual Pump Wizard. The same types
 as Pump Devices."). A pump plugged into a wall outlet and switched by hand: **no Interface or Port** turns it, so it is a Widget
 (Rule 1.2, type `manualPump`, name `wgt_MPmp_Label_TabID`, Rule 3.14) and a **Confirmation Widget** (Rule 1.28, .confirmation on to
-start). It is added from **Select Device Type > Pumps** and **Select Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
+start). It is added from **Device Type > Pumps** and **Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
 from **the same list as Add Pump** (the March, Chugger, Riptide, Topsflo and KegLand drawings), or the Sump pump. It has a Pump
 Device's drawing, inlet and outlet IPs, Cover, Overlay and Orientation, and its Properties are a Pump Device's (Rule 18.21) without
 Interface and Port. `.state` (true = ON) is its value: a click, or a Process line such as `wgt_MPmp_Pump~1_BR.state = true`, asks for
 it to be turned on by hand, and it shows ON after Done. The BruControl Import will make one for each extra Pump slot (Rule 15.4).
 (thread "Build Confirmation Widgets in the Panel", Help 162)
 - **Sump Pump by hand** (OakBarn Brewery, 2026-11-15: "most brewers just use them by plugging them in and not controlled by the
-  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Select Widget Type >
-  Semi_Widgets_Devices** and **Select Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
+  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Widget Type >
+  Semi_Widgets_Devices** and **Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
   (the same as Manual Pump, then Sump pump in step 2); its Label starts **Sump 1** (`wgt_MPmp_Sump~1_BR`). Put inside an Ice Water
   Can, it draws the can's water (Rule 19.8). (thread "Add a manual Sump Pump widget", Help 162 and 201)
 
@@ -3283,7 +3289,7 @@ let-go end is grabbed only off a fitting; on a pump, valve or vessel IP it still
 to a pipe or hose shows **no dot** (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose"; it was green from 2026-11-23); an open one (nothing joined) stays **red**. Picked, a joined IP shows its circle and name. Device, valve and Widget IPs alike. (Help 13)
 
 5.21 **Pipe and Hose Widgets and Flow Colors** (Fritz, 2026-11-03, thread "Add flow colors to pipe and hose Widgets", Help 116):
-- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **Draw pipe** or **Draw hose** on the
+- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **▬ Pipe** or **〰 Hose** on the
   Edit layout bar (the Layout Menu), right on its Tab (see the exception under Rule 4.1).
 - **Flow Color** on a pipe or hose (`.flow_Color`, `.flow` the same), on a Tab (**tab.flow_Color**, Tab settings) and on a Vessel (**Out
   flow color**). **None is the default** for each. The choices: None, **Tap** (Blue), **Strike** (Red), **Mash** (Brown), **Boil**
@@ -3682,7 +3688,7 @@ hose outlet; thread "Add hose bib Manual Valve Widget", Help 141).
   ball valve, so Rule 5.24's two IPs do not apply; with one IP it does not cut a pipe it is dropped on (Rule 5.26).
 - **Open, it is a tap water source**: flow pushes out of its hose outlet with no pump, tap water Blue (Rule 5.21). Closed, it
   blocks the hose on it.
-- Added from Select Device Type > Valves and Select Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
+- Added from Device Type > Valves and Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
   Picture on any Manual Valve. Name ManualValve_n; its **Label** starts filled in as **tap_water_n** (Rule 18.15).
 - Autosize to pipe as every Manual Valve (Rule 5.29 does not cover Manual Valves).
   *Changed (Rule 18.45, 2026-11-18):* it is a **Hose Bib**, sized by hand like a Pump, with its own short Hose or Pipe to its one IP.
@@ -3739,7 +3745,7 @@ supply manifolds", Help 146).
   picture follows (Manual ball valve or Motorized ball valve) and stays on the same spot.
 - **A click on a valve on its Tab opens or closes it** (operators and admins). Open: the bolt (Motorized) or the small green open dot (Manual).
   Processes use the valve's own name (`<name>.state = true`); Motorized valves are on the Close all / Open all valve lists (Rule 6.15).
-- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Select Device Type > **Valves**: six rows,
+- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Device Type > **Valves**: six rows,
   each fitting with all its valves Manual or all Motorized to start. Its **Add box and Properties are the Pump's drill-down**
   (Rule 18.29). It starts on the 🔨 Build Tab with its valves, and Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1); its Properties open.
 - **Names and Labels:** the fitting is ValveTee_n, Manifold2_n or Manifold3_n; its **Label** starts as **valve_tee_n**, **manifold_2_n**
@@ -4205,7 +4211,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
   with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
   it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
-- **Opened from both places** ("Both"): Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
+- **Opened from both places** ("Both"): Edit layout > Vessel > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
 - **The Setup Interview's grid only places** (OakBarn Brewery, 2026-12-19: "This will only be for the initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here, only placing in the general area and imported devices and added manual valves"; "or extra motorized valves"; replaces drawing on the Interview's grid): nothing at the top but **✔ Placement Good** ("So only thing at top is a placement good button"; Delete, Ctrl+Z, H and V as keys); a circle is moved or turned H or V, nothing more ("Leave the Port and everything else for later on the Build Tab. Placement Only": a double-click opens nothing; Label, Interface and Port are set on the Build Tab); a circle with no line is not a problem there. 🔨 Save and Build all puts each valve and pump on the 🔨 Build Tab at its approximate place ("Then Open a Normal build tab with everything placed in apx position and vessels to size"): the vessels left to right in the grid's order (over the Save and Build page's own order), each at its size; a column between two vessel circles sits that far between the two built vessels; rows 90 px apart under the vessels; the Interview's pumps already built move to the P circles; no pipe (a valve Vertical unless set ↔); the pipes are drawn on the Build Tab. The Build Tab's Add equipment ➕ grid still draws (my reading).
 - **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
@@ -4288,10 +4294,10 @@ three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more posit
 the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
 chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
 have those widgets"; "With IPs if they need them").
-- **Picking a Type opens its Add list.** Select Device Type and Select Widget Type only narrowed the Add list beside them, so picking
+- **Picking a Type opens its Add list.** Device Type and Widget Type only narrowed the Add list beside them, so picking
   Equipment (chillers, coils, filters) seemed to do nothing. Now the Add Device or Add Widget list opens at once; where a browser cannot
   open a list by itself, that list gets the focus and a short note says to pick there.
-- **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
+- **Add equipment ➕ (and Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
   Plate chiller, Immersion chiller (also with In and Out on one side), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
   Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The Copper Coil row and the blank kinds are gone (Rule 19.10).
 - **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
@@ -4599,7 +4605,7 @@ Element (a Digital Out with Kind = element, on its own or built into a Vessel De
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
 off (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct").
 - **Adding one: a row for each method** (OakBarn Brewery's markup "Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4;
-  built 2026-11-17, "Ok lets get all the decided ones done first"). Select Device Type > Heating Element (and the Edit layout bar's
+  built 2026-11-17, "Ok lets get all the decided ones done first"). Device Type > Heating Element (and the Edit layout bar's
   Heating Element list) has the header Hover Help "Heating Element. Direct On/Off, PWM, Duty Cycle, Hysteresis, and PID are control
   Methods of a Heating Element. These are all a single Element Device that can use any of the Methods, but choosing Duty Cycle one
   creates a Heating Element Device that first presents the Duty Cycle Attributes." and the rows **Heating Element: DO On/Off (relay,
@@ -11092,3 +11098,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Rule 4.5: Edit layout menu area made small from the picture sent (OakBarn Brewery: "This should be all on One Line", "The whole menu area is much smaller"): Device Type, Widget Type, Vessel, ▬ Pipe, 〰 Hose; rows tight, one line each at 1920 px; Save layout row joined to the Tab settings row; hint one line. Every button kept.

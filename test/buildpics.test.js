@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const at = id => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
-// the order of his markup: the pictures, then Delete, Horizontal, Vertical, Move, Move, Draw pipe ...; Tab settings starts the next row
+// the order of his markup: the pictures, then Delete, Horizontal, Vertical, Move, Move, ▬ Pipe ...; Tab settings starts the next row
 const order = ['buildPics', 'barDel', 'barH', 'barV', 'barLeft', 'barRight', 'drawPipe', 'drawHose', 'drawQdHose', 'addIpType', 'addVesselType', 'rejoinEnds', 'undoMove', 'lockItem', 'sugAllNames', 'wsProps', 'addWs', 'addHiddenWs', 'hiddenWsList', 'buildTab', 'itemToBuild', 'tplOpen', 'procTab', 'editInfo'];
 for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) < at(order[i]), `${order[i - 1]} before ${order[i]}`);
 const between = html.slice(at('sugAllNames'), at('wsProps'));

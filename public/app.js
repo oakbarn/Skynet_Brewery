@@ -1464,7 +1464,7 @@ function mfFlow(g, k) {
   const e = mfEl(g, k);
   return e && isOn(e.name) ? null : { closed: true };
 }
-// Edit layout bar > Elbows, Tees … (and Select Device Type > Valves): the Pump's drill-down Add box (Fritz, 2026-11-06: "The long
+// Edit layout bar > Elbows, Tees … (and Device Type > Valves): the Pump's drill-down Add box (Fritz, 2026-11-06: "The long
 // tees with valves ... need their property dialog and the Build look and feel like the Pump Drill down", Rules 18.13-18.21).
 // 1 Label (filled in, valve_tee_n ...), 2 Interface, 3 each Valve (Manual or Motorized, a Motorized one with its Port on the same
 // line), 4 Tab, then the Name, the Graphic, its Path, Orientation with Flip, X, Y, Width, Height and the Device Type. ➕ Add Device can
@@ -6196,6 +6196,8 @@ function editInfoPopup() {
   document.body.append(d); d.showModal();
 }
 $('#editInfo').addEventListener('click', editInfoPopup);
+// the hint is one line on the Edit layout bar (2026-12-21, Rule 4.5): its whole text is its hover
+new MutationObserver(() => { const e = $('#editHint'); e.title = e.textContent; }).observe($('#editHint'), { childList: true, characterData: true, subtree: true });
 $('#undoMove').addEventListener('click', undoLast);
 $('#rejoinEnds').addEventListener('click', rejoinAll);
 // Ctrl+Z in Edit layout puts back the last move, unlock or swap (Rule 5.37); in a text box it stays the browser's own undo
@@ -6953,7 +6955,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && drawHose) { ev.preventDefault(); finishPipe(); }   // without preventDefault the same Enter press hits the properties dialog and presses Delete
   if (ev.key === 'Escape') stopDrawing();
 });
-// any other button or drop down of Edit layout lets go of Draw pipe / Draw hose (the button itself starts a new one)
+// any other button or drop down of Edit layout lets go of ▬ Pipe / 〰 Hose (the button itself starts a new one)
 document.addEventListener('pointerdown', ev => { if (!drawAgain) return; const b = ev.target?.closest?.('#editBar button, #editBar select, .menuBtn, .tabs button');
   if (b && b.id !== drawAgain && b.id !== 'finishPipe') stopDrawing(); }, true);
 // Touch screens have no double-click: hold a finger on an item for 0.6 s to open its properties
@@ -7409,7 +7411,7 @@ function drawStraight(ev, picked) {
   if (e.id && e.id === drawFrom) return;
   drawPts.push(e.c); finishPipe(e.id || undefined);
 }
-// Draw pipe, Draw hose and Draw QD hose stay on after each one is drawn, until something else is picked (OakBarn Brewery, 2026-12-07:
+// ▬ Pipe, 〰 Hose and Draw QD hose stay on after each one is drawn, until something else is picked (OakBarn Brewery, 2026-12-07:
 // "have the draw pipe and draw hose to be the until something else is chosen ... Double Click start IP of next Pipe ... until something
 // like Add Hose or any thing else in the menu"): drawAgain is the button that is on; Esc, Exit or any other button lets go of it
 let drawAgain = null;
@@ -8045,7 +8047,7 @@ function skyDevFields(it, f) {
   return out;
 }
 // ---- The Edit layout bar's type lists (Fritz, 2026-10-28). Devices on the left, Widgets on the right:
-// Select Device Type (the major types) -> Add Device (only that type's Devices; every Device when no type is picked). Pumps,
+// Device Type (the major types) -> Add Device (only that type's Devices; every Device when no type is picked). Pumps,
 // Valves, Probe, Heating Element and PWM are shortcuts: one click shows only that type's list, the same as picking the type and
 // then Add Device. Picking a row makes it on the 🔨 Build Tab (Rule 4.1). A Pump, Valve or on / off heating element is also
 // On/Off, so it is in that list too. The Widgets side works the same way.
@@ -8134,15 +8136,15 @@ const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterfl
   ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
   ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],      // no Copper Coil row: it is the Immersion chiller in Copper (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil", Rule 19.10)
   ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
-  ['Water filter', 'Water_Filter']];      // the Wort Grant is a Vessel now (Vessels and Templates ➕, Rule 1.12a)
+  ['Water filter', 'Water_Filter']];      // the Wort Grant is a Vessel now (Vessel, Rule 1.12a)
 // The blank kinds (a chiller, a coil, a trub filter or a Wort Grant where every type and picture is set by hand) are not on the list
 // (OakBarn Brewery, 2026-12-20: "I think we need to get rid of those"; Rule 19.10): the named Skynet Templates above are them. One
 // already on a Tab stays and works as it is.
 const EQUIP_BLANK = ['pchiller', 'ccoil', 'trub', 'grant'];
 const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
   ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !EQUIP_BLANK.includes(k) && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
-  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];      // the Manifold from a grid is a User Template now (Vessels and Templates ➕, Rule 1.12a)
-// Vessels and Templates ➕ (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but a
+  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];      // the Manifold from a grid is a User Template now (Vessel, Rule 1.12a)
+// Vessel (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but a
 // chimera"; "Chimera: Vessels, Chimera: Skynet Template, Chimera: User Template"; "a Manifold from Grid is a User Template"; "Some Skynet
 // Templates will be either a Bundle or Chimera based on the mixed rule"; the list named Vessels and Templates: "Yes"; Rule 1.12a): out of
 // Add Widget and Add equipment. Each item's Bundle or Chimera is its Group Type, in its Properties.
@@ -8174,7 +8176,7 @@ function fillAddType() {
   if (!ADD_MENU.some(([g]) => g.startsWith('gGlobal'))) ADD_MENU.push(vars('gGlobal', S.gKinds));
   const dev = DEV_TYPES(), wgt = WGT_TYPES();
   const types = (sel, head, list) => { const v = sel.value; sel.replaceChildren(h('option', { value: '' }, head), ...list.map(([k, t]) => h('option', { value: k }, t))); sel.value = v; };
-  types($('#devKind'), 'Select Device Type', dev); types($('#wgtKind'), 'Select Widget Type', wgt);
+  types($('#devKind'), 'Device Type', dev); types($('#wgtKind'), 'Widget Type', wgt);
   const adds = (sel, head, list, k) => fillPick(sel, head, k ? [['', list.find(x => x[0] === k)?.[2] || []]] : list.map(([, t, rows]) => [t, rows]));
   adds($('#devAdd'), 'Add Device', dev, $('#devKind').value); adds($('#wgtAdd'), 'Add Widget', wgt, $('#wgtKind').value);
   for (const s of $$('#editBar select[data-dev]')) fillPick(s, s.dataset.head, [['', dev.find(x => x[0] === s.dataset.dev)[2]]]);
@@ -8182,7 +8184,7 @@ function fillAddType() {
   // and Build new to the DDLB LIst"): the Valves, then the Equipment Templates, then 🔨 Build new Equipment Template
   { const s = $('#editBar select[data-dev="valves"]'); if (s) fillPick(s, s.dataset.head, [['Valves', dev.find(x => x[0] === 'valves')[2]], ['Equipment Templates', equipTemplateRows()], ['Build new', [['🔨 Build new Equipment Template', buildNewEquipment]]]]); }
   fillPick($('#addBoolean'), 'Boolean ➕', [['', amGroup('Boolean Widgets').map(r => [r[0], () => addThing(r[1], r[2], r[3])])]]);     // Rule 4.5: the list first, like Probe
-  fillPick($('#vesselPick'), 'Vessels and Templates ➕', TPL_GROUPS());
+  fillPick($('#vesselPick'), 'Vessel', TPL_GROUPS());
   fillPick($('#addVesselType'), 'Add equipment ➕', [['', EQUIP_ROWS()]]);
   fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
   fillClones(); fillBuildPics();
@@ -8264,7 +8266,7 @@ $('#barDel').onclick = () => deletePicked();
 $('#barH').onclick = () => barSetOrient('h'); $('#barV').onclick = () => barSetOrient('v');
 $('#barLeft').onclick = () => barMoveVessel(-1); $('#barRight').onclick = () => barMoveVessel(1);
 fillBuildPics();
-// Value ➕, Time ➕, DateTime ➕ (Rule 4.5, Fritz 2026-11-05): one click, the same as Select Widget Type > Value, Time and DateTime Widgets
+// Value ➕, Time ➕, DateTime ➕ (Rule 4.5, Fritz 2026-11-05): one click, the same as Widget Type > Value, Time and DateTime Widgets
 for (const [id, t] of [['#addValueW', 'valueWidget'], ['#addCodeValueW', 'codeValueWidget'], ['#addTimeW', 'timeWidget'], ['#addDateTimeW', 'dateTimeWidget']]) $(id).onclick = guard(() => addThing(t, 'w_' + (DATA_W[t].lbl ?? DATA_W[t].word)));
 // ⧉ Clone Device (Fritz, 2026-10-27): the only way to make a Clone. It works on any Tab, the Build Tab too. The list holds the
 // Devices already placed on a Tab (not the ones on this Tab), grouped by type: Pumps, Valves ... Picking one puts its Clone on
@@ -9527,7 +9529,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     belowSafeBar(btns); const reBtns = () => { if (!dlg.open) return removeEventListener('resize', reBtns); belowSafeBar(btns); }; addEventListener('resize', reBtns);
   });
 }
-// Vessels and Templates ➕ > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
+// Vessel > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
 async function addManifoldGrid() {
   const m = await manifoldGridDialog(); if (!m) return;
   if (!editing) setEditing(true);
@@ -11633,7 +11635,7 @@ async function addVessel(how) {      // how: 'widget' or 'integrated' (the Vesse
   const k = await pickVessel('Add a Vessel: pick an Integrated one', [
     { head: 'Skynet Integrated Vessels', note: 'Their Devices are built in: the New Device box asks the Interface and Ports.', items: TPL.vessel.filter(isIntegratedVessel).map(t => icon(t)), empty: 'No Skynet Integrated Vessels yet.' },
     { head: 'User Bundled Templates', note: 'Your own, each built on a Skynet Vessel Widget.', items: user.map(t => icon(t, `${t.name}, built on ${t.base}`)),
-      empty: 'None yet. To make one: Vessels and Templates ➕ > Skynet Vessel Templates, pick a Skynet Vessel Widget, add and Bundle what it needs on the 🔨 Build Tab, then ✅ Finish Build ... > As a Template.' }]);
+      empty: 'None yet. To make one: Vessel > Skynet Vessel Templates, pick a Skynet Vessel Widget, add and Bundle what it needs on the 🔨 Build Tab, then ✅ Finish Build ... > As a Template.' }]);
   if (k === undefined) return;
   const t = tplOf('vessel', k);
   return isIntegratedVessel(t) ? newIntegratedDevice(t.name) : vesselToBuild(t);
@@ -13268,7 +13270,7 @@ function toBuild() {
 }
 $('#buildTab').onclick = () => toBuild();
 $('#saveBuild').onclick = guard(saveBuild);
-const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Vessels and Templates ➕, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
+const BUILD_HINT = '🔨 Build Tab: every new thing starts here (Add Device, Add Widget, Vessel, Add equipment, fittings, pipes); a Device or Widget added while another Tab is open in Edit layout goes on that Tab. The faint 🗺 Watermark is the Tab it goes to: its spot here is its spot there. 👁 Preview shows how it looks on Brew Day. Then press ✅ Finish Build ... to put it on its Tab or save it as a Template.';
 function setPreview(on) {
   if (on && !toBuild()) return;
   previewing = !!on && !!buildWs(); sel = null; drag = null;
@@ -13622,7 +13624,7 @@ async function saveBuildTemplate({ name, skynet }) {
     const user = TPL.locked || !skynet, on = vesselBase(tplOf('vessel', g.template), TPL.vessel);
     delete t.base;
     if (user && g.vesselType === 'vessel') {
-      if (!on) throw new Error('A User Bundled vessel Template must be built on a Skynet Vessel Widget: Vessels and Templates ➕ > Skynet Vessel Templates, pick a Skynet Vessel Widget, build and Bundle it on the Build Tab, then save it here.');
+      if (!on) throw new Error('A User Bundled vessel Template must be built on a Skynet Vessel Widget: Vessel > Skynet Vessel Templates, pick a Skynet Vessel Widget, build and Bundle it on the Build Tab, then save it here.');
       t.base = on;
     }
     for (const k of ['vtype', 'otherType', 'units', 'volume', 'deadspace', 'safeVolume', 'extraTrub', 'maxVolume', 'minVolume', 'heatKind', 'otherHeat', 'std', 'notes', 'integrated', 'appliance', 'sizeMethod', 'diameter', 'vheight', 'material', 'numPlates']) if (g[k] !== undefined && g[k] !== '') t[k] = clone(g[k]); else delete t[k];
@@ -23269,7 +23271,7 @@ async function newSchemaFromTemplate(name) {
     (plan.equipment.length ? `, ${plan.equipment.map(x => x.label).join(', ')}` : '') + (plan.manifold ? `, a ${MANIFOLDS[plan.manifold.template]}` : '') + '. ' : '') +
     (fV.length ? `On the ${plan.fTab} Tab: ${fV.map(v => v.label).join(', ')}.` : ''), 'note'],
     ['_d', `Devices on ${plan.devices[0].name}, each on its next free Port (change one in its Properties):\n` + rows.join('; ') + '.', 'note'],
-    ['_p', 'Then the Brew Process is set up with these Devices and the Brew Day is built. Pipes are not drawn: pipe the equipment the way yours is (Edit layout > Draw pipe).', 'note']], {}) !== 'ok') return;
+    ['_p', 'Then the Brew Process is set up with these Devices and the Brew Day is built. Pipes are not drawn: pipe the equipment the way yours is (Edit layout > ▬ Pipe).', 'note']], {}) !== 'ok') return;
   // make the Schema, on the real Interface (or the pretend Mega), in Simulator Mode
   const r = await api('POST', '/ui/schemas', { name, empty: true, iface: iface?.name || '', ...(iface ? {} : { pretend: plan.devices[0] }) });
   await afterSchemaSwitch(`Schema "${name}" made and loaded`);
@@ -25382,7 +25384,7 @@ function renderBuildTemplateTab(box) {
     const r = await api('POST', '/ui/templates/device', { name, from });
     setTPL(r); btPick = r.made; renderMenuPane(); toast(`Made ${r.made}`);
   };
-  box.append(h('div', { class: 'bar' }, pick, h('button', { onclick: guard(() => mk(null)) }, '➕ New Template'), btPick ? h('button', { onclick: guard(() => mk(btPick)) }, '⧉ Clone') : ''));
+  box.append(h('div', { class: 'bar' }, pick, h('button', { onclick: guard(() => mk(null)) }, '➕ New Template'), btPick ? h('button', { onclick: guard(() => mk(btPick)) }, '⧉ Clone Device') : ''));
   const t = list.find(x => x.name === btPick);
   if (!t) return box.append(h('p', { class: 'muted' }, 'No Device Templates yet.'));
   const masters = list.filter(x => !x.master && x.name !== t.name);
@@ -25952,7 +25954,7 @@ async function eqInterview(pre = {}) {
         `Vessels: ${a.vessels.map(v => v.label + (v.pick === IV_BUILD ? ' (🔨 built after)' : '')).join(', ')}.`,
         rows.length ? `Pumps and Motorized Valves on ${a.iface}: ${rows.join('; ')}.` : 'No pumps or motorized valves.',
         a.manual.length ? `Manual Valves: ${a.manual.map(m => m.label).join(', ')}.` : '',
-        '🔨 Build puts them all on the 🔨 Build Tab. Then press ✅ Finish Build ... > Move to Tab, and Save layout. Pipes are not drawn: pipe them the way yours are (Draw pipe).'].filter(Boolean).join('\n'), 'note']], {}, p.length > 0]; }];
+        '🔨 Build puts them all on the 🔨 Build Tab. Then press ✅ Finish Build ... > Move to Tab, and Save layout. Pipes are not drawn: pipe them the way yours are (▬ Pipe).'].filter(Boolean).join('\n'), 'note']], {}, p.length > 0]; }];
   const keep = (i, o) => {     // what each page's answers become
     if (i === 0) { a.name = String(o.name ?? '').trim(); a.tab = o.tab; a.newTab = String(o.newTab ?? '').trim(); a.iface = o.iface || ''; }
     if (i === 1) { const n = +o.nV || 1; a.vessels = ivResize(a.vessels, n, () => ({ type: 'Brew Kettle', pick: '', label: '' })); }
@@ -26825,7 +26827,7 @@ window.addEventListener('pointerup', async () => {
 // ---- What a Build is for, and the Edit layout bar while building a Template or a Profile (OakBarn Brewery, 2026-11-17, markup:
 // "Method to change the Menu Bar when the Build is for a Vessel Template, And Equipment Profile, An Equiment Template"). While the
 // 🔨 Build Tab is for a Template (Build new Equipment Template, a Clone of a Template, or 📁 Templates picked in a Tab list) or for an
-// Equipment Profile (its Interview's 🔨 Build), what can't go in one is greyed out: Select Widget Type, Add Widget, Picture, Text,
+// Equipment Profile (its Interview's 🔨 Build), what can't go in one is greyed out: Widget Type, Add Widget, Picture, Text,
 // Override, Boolean, Value, Code Value, Time, DateTime, Tab settings, New tab, the Hidden tab, Processes and Update Version. A
 // Template or Profile holds real world hardware only (Rule 19.6).
 const TPL_GREY = ['#wgtKind', '#wgtAdd', '#addImg', '#addText', '#addOverride', '#addBoolean', '#addValueW', '#addCodeValueW', '#addTimeW', '#addDateTimeW', '#wsProps', '#addWs', '#addHiddenWs', '#procTab', '#updateVersion'];
@@ -26857,7 +26859,7 @@ function buildNewEquipment() {
   const b = toBuild(); if (!b) return;
   b.forTpl = 'equip';
   markBuildFor();
-  toast('🔨 Build Tab: build the Equipment Template here. For a Chiller Bundle: Add equipment ➕ > an Immersion chiller, then its hoses (Draw hose or Draw QD hose), and if you want an Ice Water Can and a Sump Pump. Then ✅ Finish Build ... > As a Template.', false, 12000);
+  toast('🔨 Build Tab: build the Equipment Template here. For a Chiller Bundle: Add equipment ➕ > an Immersion chiller, then its hoses (〰 Hose or Draw QD hose), and if you want an Ice Water Can and a Sump Pump. Then ✅ Finish Build ... > As a Template.', false, 12000);
 }
 // the Equipment Templates in Valves/Equipment: each one is put on the Build Tab (a Chiller Bundle with all of its pieces)
 const equipTemplateRows = cls => (TPL?.vessel || []).filter(t => t.vesselType && t.vesselType !== 'vessel' && (!cls || t.cls === cls))
@@ -27203,7 +27205,7 @@ async function newTemplate(kind, { from, body, std, init, what = TEMPLATE_KINDS[
   if (!ok) return null;
   const name = (w.name || '').trim(), bad = nameProblem(name); if (bad) throw new Error(bad);
   if (kind === 'vessel' && !from && !init?.vesselType && (TPL.locked || !w.skynet))      // Fritz, 2026-10-23: no blank User vessel Templates
-    throw new Error('A User Bundled vessel Template is always built on a Skynet Vessel Widget. Vessels and Templates ➕ > Skynet Vessel Templates, pick one, build and Bundle it on the Build Tab, then ✅ Finish Build ... > As a Template.');
+    throw new Error('A User Bundled vessel Template is always built on a Skynet Vessel Widget. Vessel > Skynet Vessel Templates, pick one, build and Bundle it on the Build Tab, then ✅ Finish Build ... > As a Template.');
   let r = await api('POST', `/ui/templates/${kind}`, { name, from, skynet: TPL.locked ? false : !!w.skynet });
   if (body || std || init) r = await api('PUT', `/ui/templates/${kind}/${name}`, { ...(init || {}), ...(body || {}), ...(std && !body ? { std } : {}), name });   // a clone gets the settings showing in the pop-up
   setTPL(r);

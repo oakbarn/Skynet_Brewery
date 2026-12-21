@@ -7,7 +7,7 @@ When a pipe flows, and which way: Skynet does this in the Background and needs n
 
 ## Making a Pipe or Hose
 
-A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **Draw pipe** or **Draw hose**
+A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **▬ Pipe** or **〰 Hose**
 on the Edit layout bar, right on the Tab where it goes (not on the Build Tab first).
 
 ## Where the color comes from

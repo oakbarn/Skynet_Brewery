@@ -34,7 +34,7 @@ Wire the probe's other wire to the Mega's **GND**.
 
 ## Step 5. Add the Device in Skynet
 
-Add a probe (Select Device Type: **Probe (temperature)**): pick **NTC thermistor 10K, Beta 3950 (analog pin)**, or the **BCS-462 type, Beta 3977** row if that is your probe, on Port **A0**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). In its Properties, **Series resistor** is 10000 and **Wiring** is **toGround** (the probe goes to GND, as in this guide).
+Add a probe (Device Type: **Probe (temperature)**): pick **NTC thermistor 10K, Beta 3950 (analog pin)**, or the **BCS-462 type, Beta 3977** row if that is your probe, on Port **A0**, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). In its Properties, **Series resistor** is 10000 and **Wiring** is **toGround** (the probe goes to GND, as in this guide).
 
 ## Step 6. Check it
 

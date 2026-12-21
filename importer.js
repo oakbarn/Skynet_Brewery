@@ -66,7 +66,7 @@ async function startBuild() {
   throw new Error('The Build page did not start. Close the Importer and try again.');
 }
 // the Edit layout bar of the Panel's Build Tab, each choice with its own hover help (the Panel's text, so they always match)
-const BAR_NAMES = { devKind: 'Select Device Type', devAdd: 'Add Device', vesselPick: 'Vessel', cloneDev: '⧉ Clone Device', wgtKind: 'Select Widget Type',
+const BAR_NAMES = { devKind: 'Device Type', devAdd: 'Add Device', vesselPick: 'Vessel', cloneDev: '⧉ Clone Device', wgtKind: 'Widget Type',
   wgtAdd: 'Add Widget', addBoolean: 'Boolean ➕', addIpType: 'Elbows, Tees ...', addVesselType: 'Add equipment ➕' };
 function buildButtons() {
   let html = ''; try { html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8'); } catch { return []; }

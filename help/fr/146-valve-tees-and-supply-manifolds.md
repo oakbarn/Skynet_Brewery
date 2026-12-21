@@ -32,7 +32,7 @@ Les tuyaux et les flexibles s'y joignent. Le liquide passe dans tous les sens da
 ## En ajouter un {#add-one}
 
 En **Edit layout**, ouvrez **Elbows, Tees …** et choisissez-en un dans **Valve Tees and Supply Manifolds**, ou utilisez
-**Select Device Type > Valves**. Chaque raccord a deux lignes : **..., Manual valves** (toutes les vannes commencent manuelles) et
+**Device Type > Valves**. Chaque raccord a deux lignes : **..., Manual valves** (toutes les vannes commencent manuelles) et
 **..., Motorized valves** (toutes les vannes commencent motorisées).
 
 La **case d'ajout** marche comme celle d'une pompe (Règle Skynet 18.29). Posez la souris sur le nom de n'importe quel champ pour son aide.

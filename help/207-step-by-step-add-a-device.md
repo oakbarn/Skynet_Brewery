@@ -14,11 +14,11 @@ Press **☰ Menu** (top right), then **✎ Edit layout**. The Edit layout bar op
 
 ## Step 2. Pick the kind of Device
 
-On the Edit layout bar, pick the kind in **Select Device Type** (here **Pumps**), then pick the Device in **Add Device** (here **Pump, on / off (relay or SSR)**).
+On the Edit layout bar, pick the kind in **Device Type** (here **Pumps**), then pick the Device in **Add Device** (here **Pump, on / off (relay or SSR)**).
 
 The shortcut lists next to it (**Pumps**, **Valves/Equipment**, **Probe**, **Heating Element**, **PWM**) do the same in one pick.
 
-![Select Device Type and Add Device](help_pictures/Step_Add_Device_02_Device_Type.png)
+![Device Type and Add Device](help_pictures/Step_Add_Device_02_Device_Type.png)
 
 The **🔨 Build Tab** opens by itself. Everything new is made there first, away from a busy Tab (see [Build Tab](55-build-tab)).
 
@@ -96,7 +96,7 @@ Press **Exit** to leave Edit layout. The Wort pump is on the Brew House Tab.
 
 What is left to do:
 
-1. **Draw its pipes or hoses**: **🛠 Build (Edit layout) > Draw pipe** ([Pipes and hoses](24-pipes-and-hoses)).
+1. **Draw its pipes or hoses**: **🛠 Build (Edit layout) > ▬ Pipe** ([Pipes and hoses](24-pipes-and-hoses)).
 2. **Change it any time**: in Edit layout, double-click it to open its Properties.
 
 ## If you stopped before Finish Build

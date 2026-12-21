@@ -8,7 +8,7 @@ Quatre Pipes sur un même point font une croix.
 
 ## L'ouvrir {#opening-it}
 
-- **Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid (circles and lines) ...**
+- **Edit layout > Vessel > User Template > ▦ Manifold from a grid (circles and lines) ...**
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all le construit)
 
 La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un ou l'autre endroit.

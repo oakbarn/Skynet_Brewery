@@ -8,7 +8,7 @@ The dropdown at the top lists every Device Template, for example Skynet Motorize
 Orientations: Vertical Left, Vertical Right and Front.
 
 - **➕ New Template** makes an empty one. Give it a name with letters, digits, _ and -, and no spaces.
-- **⧉ Clone** makes a copy of the one showing.
+- **⧉ Clone Device** makes a copy of the one showing.
 
 ## The Template's settings
 
