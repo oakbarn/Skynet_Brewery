@@ -123,9 +123,17 @@ const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?
 // Flow Meter, that field cannot become blank ... Volts, Amps, Watts might be good info for a User to look at, but they do not affect the
 // Program or an Arduino"): a box the program or the board needs is mandatory; handy information is optional. A box needed by some types
 // only has need(row): true = mandatory (blank = a pop-up, fill it or leave the page), false = greyed (notUsed says why), undefined = no type yet.
-export const BURNER_AS = [['', 'Choose'], ['valve', 'Gas Valve (the Burner)'], ['element', 'Heating Element (Gas burner)']];
-export const BURNER_AS_TIP = 'What it becomes in Skynet.\nGas Valve: the Gas Valve is the Burner, with its Igniter built in. It is opened and closed; a Process turns it On and Off.\n'
-  + 'Heating Element (Gas burner): keeps the way BruControl ran it (for example Hysteresis on its probe).';
+// Comes in as (Rule 6.49): every choice is the ONE Gas Burner Device (OakBarn Brewery, 2026-12-21: "Gas Burner as sort of a bundled Skynet
+// Device type (that cannot be un bundled"), by its Method: Direct, Hysteresis or Duty Cycle (no PID or Deadband for gas: a BruControl PID or
+// Deadband burner starts on Hysteresis, the nearest), or Integrated (Control and Ignition), which lights and runs itself
+export const BURNER_AS = [['', 'Choose'], ['onoff', 'Gas Burner: Direct (On / Off)'], ['hysteresis', 'Gas Burner: Hysteresis (by its probe)'], ['dutyCycle', 'Gas Burner: Duty Cycle'],
+  ['integrated', 'Gas Burner: Integrated (Control and Ignition)']];
+export const BURNER_AS_KEYS = BURNER_AS.map(([k]) => k).filter(Boolean);
+export const BURNER_AS_TIP = 'What it becomes in Skynet: always one Gas Burner on its Port (its Gas Valve, with its Igniter built in), run by the Method picked.\n'
+  + 'Direct: open or shut, by a click or a Process. Hysteresis: on below the Setpoint by its probe, off at it. Duty Cycle: on for a % of each cycle.\n'
+  + 'Integrated: a burner with its own control and ignition; its Port only turns it On and Off.\nIt starts on the way BruControl ran it (a PID or Deadband starts on Hysteresis).';
+// a BruControl method as a Gas Burner's (PID, Deadband, Precise, PWM: Hysteresis)
+export const burnerAsOf = m => ['onoff', 'hysteresis', 'dutyCycle'].includes(m) ? m : m ? 'hysteresis' : 'onoff';
 // Glycol Chillers (OakBarn Brewery, 2026-12-20: "if you run into something like this in the scripts, give the user a choice on how
 // controlled"; Rule 6.48): an output named for a glycol chiller (Abenaki's "Chiller", a Script turns it on for the whole fermentation)
 // comes in as the Ferment Chiller Device run by the method picked here, or as the Manual Glycol Chiller Widget (no Port: its own
@@ -145,9 +153,8 @@ export const PART_PAGES = [
   // the Importer page only; the Panel's Heating Element Device keeps its name
   { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
     { k: 'source', name: 'Direction', list: PANEL_DIRECTIONS }] },
-  // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, the Gas Valve IS the Burner, with its Igniter built in
-  // Comes in as (OakBarn Brewery, 2026-12-19: "And a method to change it to a gas valve", "They are likely valves"): a Gas Valve to start
-  // (DO@Valve_Sgas, the Burner), or a Heating Element with Gas burner On, which keeps BruControl's method (Hysteresis ...)
+  // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, one Gas Burner Device (Rule 6.49), its Igniter built in
+  // Comes in as: its Method, or Integrated (BURNER_AS above)
   { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [
     { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
@@ -248,7 +255,7 @@ export function guessPartDetails(e, kind) {
   }
   if (kind === 'burner') {
     const start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
-    return { as: e.subtype === 'element' ? 'element' : 'valve', gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
+    return { as: burnerAsOf(start), gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
       igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
   if (kind === 'probe') {      // the Panel's Probe Type this item already has (BruControl's probe kind), else by its name

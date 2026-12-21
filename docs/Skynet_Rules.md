@@ -4593,7 +4593,8 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   reserved ones). Blank = none, with one warning. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none
   (it can be given one). Help 02, 251. Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
 
-6.19 **One Heating Element, the heating method picked** (Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
+6.19 **One Heating Element, the heating method picked** (2026-12-21: a gas burner is no longer a Heating Element; it is the Gas Burner
+of Rule 6.49, with Direct, Hysteresis or Duty Cycle only. Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
 select the heating method via process or on the Device when clicked"). One physical heating element is **one Device**: a Heating
 Element (a Digital Out with Kind = element, on its own or built into a Vessel Device, RIMS tube or Integrated kettle). How it heats
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
@@ -5136,7 +5137,8 @@ is only a browser showing it.
 5. **Both programs:** the BruControl Import also runs in the Background with no black window, and its own Close Importer button stops
    it. It controls nothing, so it has no Standby. Help 95.
 
-6.33 **Flame Out safety for gas burners** (OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
+6.33 **Flame Out safety for gas burners** (CHANGED 2026-12-21: a gas burner is now the one Gas Burner Device of Rule 6.49, and the Flame
+safety pick is folded into its Igniter list, asked once; OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
 while a Gas Burner is on"; 2026-11-14: "Yes to both", "Also in Skynet have the software backup of decreasing Temp (with smoothing for
 false feedback)"). A **gas burner** is a Heating Element with **Gas burner** switched On (a burner on a gas valve) or a **Solenoid Gas
 Valve** (DO@Valve_Sgas, with its Temperature Probe picked). While its gas valve is **really open** (Direct: while On; a control
@@ -5675,6 +5677,37 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
   glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
+
+6.49 **The Gas Burner: one Skynet Bundle that is never un-bundled** (OakBarn Brewery, 2026-12-20 and 2026-12-21, typos fixed: his
+outline "Gas Burner Element (Heating Gas)" with Method, Igniter, Gas Valve and Temperature Probe; "HIDE other if integrated"; "Ask only
+once"; "I think that Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go"; thread "Build the
+Gas Burner as one locked Bundle"). It **replaces** the Gas Valve (the Burner) and the Heating Element with its Gas burner switch: there
+is now **one** Gas Burner Device.
+- **What it is:** a Digital Out on its gas valve Port (DO@Valve_Sgas, Rule 6.1), `gasValve` set. It is a **Bundle** (Rule 1.12a: Devices
+  only), made by Skynet; its Properties show **Group Type: Bundle (Skynet made: never un-bundled)**. Its built-in Igniter (when it has
+  one) keeps its own Port and Properties, `.burnerOf` = the burner's Name. Dialog title: **Gas Burner**.
+- **First pick, Burner kind:** **Separate parts** or **Integrated (Control and Ignition)**. **Integrated** = the burner controls and
+  lights itself: Skynet only turns it On and Off, so the Gas Valve, Igniter and Method rows are **hidden** (its Method is Direct).
+- **Method** (`.method`, the same words as Rule 6.19): **Direct (On / Off)**, **Hysteresis** or **Duty Cycle**. No PID, Deadband,
+  Precise or PWM for gas: an old one, or one from BruControl, becomes Hysteresis (its settings kept).
+- **Igniter** (`ignition`): Pilot, Thermocouple gas valve safety (UL or CSA listed); Pilot, Flame-out cutoff (not listed); Pilot (No
+  Safety); Electronic, Flame-out cutoff (not listed); Electronic (No Safety); or Hand Lit (No Safety). This ONE list carries the flame safety too (Rule 6.33 is asked here,
+  once). Only an **Electronic** igniter is a Device on a Port that Skynet sparks.
+- **Gas Valve Type:** **Gas Solenoid Valve (Normally Closed)**, **Thermocouple Combination Gas Valve (24 VAC or 24 VDC)** or
+  **Motorized Gas Ball Valve** (kept so no user is restricted), each with what it opens on. Old Standing Pilot and Millivolt valve types
+  become the Thermocouple Combination valve with a Pilot.
+- **Temperature Probe:** one probe. It **controls** the burner on Hysteresis and is **read only** on the other Methods; Flame Out (Rule
+  6.33) watches it on every Method.
+- **On the page** (never only in a balloon): "You, the end user, are solely responsible for the safety of this burner and for its wear
+  and tear." **One warning pop-up only** when Hysteresis or Duty Cycle is picked with an Electronic igniter: each opening relights the
+  burner (a safety risk and wear on the igniter; a wider band means fewer relights); Use it anyway or Go back. No warning with a Pilot.
+- **The Brain:** an Electronic igniter sparks at every opening of the valve (Direct: when turned On; other Methods: when the valve's
+  pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
+- **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
+  Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
+  comes in as one Gas Burner.
+- **Saved Schemas** are brought up to this Rule once, on load (no old ways kept before Production). Equipment profiles and User
+  Templates are not changed.
 
 ## 7. Pictures
 
@@ -9832,6 +9865,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas converted once on load.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).

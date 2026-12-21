@@ -39,7 +39,7 @@ Bouteille, détendeur, sécurité de flamme, électrovanne et brûleur : **faite
 
 ## Étape 5. Ajouter le Device dans Skynet {#step-5-add-the-device-in-skynet}
 
-Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : l'électrovanne gaz comme un **Heating Element** avec **Gas burner** sur On (il a alors le Flame Out, voir [Flame out safety](197-flame-out-safety)) sur **D26**, et l'allumeur sur **D27**.
+Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : l'électrovanne gaz comme un **Gas Burner** (Burner kind Separate parts, Gas Valve Type Gas Solenoid Valve, Igniter Electronic ; il a le Flame Out, voir [Flame out safety](197-flame-out-safety)) sur **D26**, et son allumeur intégré sur **D27**.
 
 ## Étape 6. Vérifier {#step-6-check-it}
 
