@@ -64,4 +64,9 @@ jobs:
           git add firmware/ESP32_Skynet/bin
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "ESP32 firmware files built from the code [skip ci]"
-          git push
+          # another workflow (Panel version) can push to the branch at the same time: take its commit first, then push
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
