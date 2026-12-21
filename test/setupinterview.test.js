@@ -714,7 +714,8 @@ console.log('setup interview: Bottom Heater and element place ok');
   // 2026-11-29: the Grainfather, Brewzilla and DigiBoil pictures as Vessel Templates (Rule 2.75 exception)
   for (const h of m.AIO_HEATS) { const ids = shown(h, 'brewzilla'); assert.ok(ids.includes('vesselAio') && !ids.includes('vesselParts') && !ids.includes('vesselSize') && !ids.includes('vesselBuilt'), h + ': a picture, no parts or size'); }
   assert.ok(!shown('gasstove').includes('vesselAio'));
-  assert.deepEqual(m.AIO_PICKS.map(([k]) => k), ['brewzilla', 'grainfather', 'digiboil', 'build']);
+  assert.deepEqual(m.AIO_PICKS.map(([k]) => k), ['brewzilla', 'brewzilla4', 'grainfather', 'digiboil', 'build']);
+  assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'brewzilla4' }), 'Kettle_Brewzilla_Gen4', 'the BrewZilla Gen 4 has its own hand-set Template');
   assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiomanual', vesselAio: 'brewzilla' }), 'Kettle_Brewzilla_65L');
   assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiocontrol', vesselAio: 'digiboil' }), 'Kettle_DigiBoil_Electric');
   assert.equal(m.aioTemplateOf({ vesselCount: '1', vesselHeat: 'aiocontrol', vesselAio: 'build' }), '');

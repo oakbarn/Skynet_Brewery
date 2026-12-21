@@ -149,6 +149,7 @@ The buttons under the boxes open the Daughter Tabs. **◀ Back to the Recipe tab
 - **Grain**: add, edit or delete grains. Their total weight is the Grain Wt.
 - **Fermentable**: add, edit or delete the other fermentables: adjuncts, extracts, sugars, fruit and juice.
 - **Yeast**: add, edit or delete yeasts and yeast starters.
+- **Ferment**: the Fermentation Schedule (see **The Ferment tab**).
 - **Adjuncts**: add, edit or delete adjuncts such as Whirlfloc, yeast nutrient or gypsum (BeerSmith calls them Misc).
 - **Waters**: the Water Profile.
 - **MASH**: the Mash and Sparge Profile.
@@ -156,7 +157,7 @@ The buttons under the boxes open the Daughter Tabs. **◀ Back to the Recipe tab
 
 Every Daughter Tab button is the same size.
 
-The Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Adjuncts, MASH and Waters tabs are built (below). The other tabs' own boxes come next. Until then each shows what the Recipe holds for it, and Waters and MASH have the profile dropdowns.
+The Hops, Pre and Post Boil Hops, Grain, Fermentable, Yeast, Ferment, Adjuncts, MASH and Waters tabs are built (below). The other tabs' own boxes come next. Until then each shows what the Recipe holds for it, and Waters and MASH have the profile dropdowns.
 
 ## The Hops tab
 
@@ -216,6 +217,17 @@ One line for each yeast, with no limit. **Yeast +** puts a new line at the botto
 - **▸ More** opens the rest under the line: **Lab**, **Product ID** (for example US-05 from Fermentis), **Type** (Ale, Lager, Wheat, Wine, Champagne), **Flocculation** (Low, Medium, High, Very High), **Starter** (a switch, with an optional **Starter Size**), **Times Cultured**, **Mfg Date** (the manufacture date on the pack) and **Notes**.
 
 An import fills in what the file has. A BeerSmith .bsmx yeast is a count of Packs. A BeerXML yeast is in grams (a weight) or milliliters (a volume), unless the file shows "pkg", which gives Packs.
+
+## The Ferment tab
+
+The Fermentation Schedule: each stage of the fermentation, top to bottom. It starts when the wort goes into a fermentor, and each fermentor keeps its own copy, so the next Brew Day can use another Recipe (see [The Brew Process](100-brew-process)). **Row +** puts a new row at the bottom, **▲** and **▼** move a row, **Delete** takes one away. No more than 20 rows.
+
+- **Row N**: the name of the stage, for example Primary, Diacetyl Rest, Secondary or Cold Crash.
+- **Status**: what the fermentor's Status shows during this stage: **Fermenting**, **Lagering** or **Conditioning**.
+- **Temperature**: the fermentor is held at this temperature, shown in the Units.
+- **Days**: how long the stage lasts. Leave it empty for a stage that lasts until you end it.
+
+The Recipe Interview's Primary, Secondary and Cold crash answers fill it in. A BeerXML or BeerSmith file fills it from its fermentation stages, each one with days. Bottle aging is not in the fermentor, so it is not a row. A Recipe with none starts with one Primary row at the Ferment temperature.
 
 ## The Adjuncts tab
 
