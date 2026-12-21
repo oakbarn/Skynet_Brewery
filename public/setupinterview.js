@@ -30,8 +30,9 @@
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { GAS_VALVE_TYPES, GAS_VALVE_POWER, IGNITER_10B, INTEGRATED, ignitionKey, burnerPicsOf } from './gasburner.js';
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf } from './vesselpot.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe } from './vesselpot.js';
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
+import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
@@ -1081,7 +1082,12 @@ export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n 
 // vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
 // says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
 // the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
-export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+// Not a Manifold valve (OakBarn Brewery, 2026-12-20, his Ports for the new Manifold picture: Valve 1 and Valve 2 with no Port; "These should have
+// been on the fermentor tab"): a gas valve (HLT GAS Cntl) is its vessel's Gas Burner Valve, and an item named for a fermentor (Ferm2Cool) is that
+// fermentor's Glycol Valve or Heat, each on its own row of Match each Device to a Port
+const FERM_NAMED = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?[1-9](?![0-9])/i;
+export const notManifoldValve = it => !!it?.gas || FERM_NAMED.test(`${it?.name ?? ''} ${it?.display ?? ''}`);
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type) && !notManifoldValve(it));
 export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
 export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
   // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
@@ -1507,7 +1513,7 @@ function portNeedsAny(a, t) {
   if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
-  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
+  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && spargeTeeProbe(w.spargeTee)) put('spargeProbe');
     // a Motorized Ball Valve on the Sparge Return (11A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
     if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
     /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
@@ -1645,10 +1651,32 @@ export const buildTargets = a => { const n = vesselCountOf(a?.vesselCount); retu
 export const BUILD_SPOT_DEV = { element1: 'element', element2: 'element2', probe: 'probe' };
 // order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
 // the left to right order"); Vessel 1 on the left to start
-export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
+// The order set before wins (OakBarn Brewery, 2026-12-21: "Order was set before and it did not come here"): ctx.setOrder = { order, mOrder }
+// is the order of the Order your vessels pop-up / the Manifold Grid (app.js setOrderOf). It is used whenever it differs from the one seen
+// last time (v.seen), so a later change there comes here too; ◀ ▶ on this page win until the grid's order changes again.
+export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), m = pumpSlots(manifoldItems(a ?? ctx?.defaults), all.length), pref = ctx?.setOrder || {}, seen = { ...(v?.seen || {}) };
+  const pick = (key, list) => { const was = Array.isArray(v?.[key]) ? v[key].filter(t => list.includes(t)) : [], want = Array.isArray(pref[key]) ? pref[key].filter(t => list.includes(t)) : [];
+    const sig = want.join(','); if (want.length > 1 && sig !== seen[key]) { seen[key] = sig; return [...new Set([...want, ...list])]; }
+    return [...new Set([...was, ...list])]; };
+  const order = pick('order', all), mOrder = pick('mOrder', m);
   // always a new Schema from the Setup Interview (OakBarn Brewery, 2026-11-30, his picture: only the name of the new Schema)
   return { how: 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
-    order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
+    order, mOrder, ...(Object.keys(seen).length ? { seen } : {}) }; };
+// the Pumps row of Save and Build has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup: "allow a spot under any
+// vessel for a pump, able to move the no pump as well"): the pumps, then one empty spot (x1, x2 ...) for each vessel with no pump yet.
+// An empty spot moves with ◀ ▶ like a pump; on the Build Tab the n-th spot sits under the n-th vessel. No pumps: no spots at all.
+export const NO_PUMP_WORD = 'No pump';
+export const isNoPump = k => /^x\d+$/.test(String(k));
+export const pumpSlots = (pumps, nVessels) => pumps.length ? [...pumps, ...Array.from({ length: Math.max(0, nVessels - pumps.length) }, (_, i) => `x${i + 1}`)] : [];
+// the grid's pumps put in the spot of the vessel they sit nearest to (vCols: the vessels' columns left to right; pumps: [key, col] left
+// to right); a taken spot passes to the next free one; empty spots fill the rest
+export const pumpSlotsFromCols = (vCols, pumps) => { const n = Math.max(vCols.length, pumps.length), out = Array(n).fill(null);
+  for (const [k, c] of pumps) { let i = vCols.length ? vCols.reduce((b, vc, j) => Math.abs(vc - c) < Math.abs(vCols[b] - c) ? j : b, 0) : 0;
+    for (let t = 0; t < n && out[i] !== null; t++) i = (i + 1) % n; out[i] = k; }
+  let x = 0; return out.map(k => k ?? `x${++x}`); };
+// a list of keys in the order of their Labels (labels left to right, any case); keys whose Label is not there keep their place at the end
+export const orderByLabels = (keys, labelOf, labels = []) => { const o = labels.map(x => String(x ?? '').trim().toLowerCase()), at = k => { const i = o.indexOf(String(labelOf(k) ?? '').trim().toLowerCase()); return i < 0 ? 1e3 : i; };
+  return keys.map((k, i) => [k, i]).sort((p, q) => at(p[0]) - at(q[0]) || p[1] - q[1]).map(([k]) => k); };
 // 🔨 Save and Build all asks the new Schema's name in a pop-up (OakBarn Brewery, 2026-12-12: "It is not asking me the name of the
 // Schema at the end of the interview"; Rule 2.75). The box starts on the name kept from last time (else the brewery's name, else My
 // Brewery), or the first free "<name> #2", "#3" ... when a Schema already has it (the Name #2 rule, Rule 9.13).
@@ -1981,7 +2009,7 @@ export const SETUP_QUESTIONS = [
     choices: WATER_PICKS, noWhy: true,
     // his words on the page under the Tick Boxes, spelling corrected (OakBarn Brewery, 2026-12-19, his 5.6 picture): first the red Safety
     // box, then what each choice means
-    safety: { text: 'You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery.', big: 'Safety First!' },
+    safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
     belowTicks: [
       'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
       'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',

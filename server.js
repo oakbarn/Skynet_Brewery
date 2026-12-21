@@ -761,6 +761,8 @@ async function route(req, res) {
     if (p === '/auth/login' && m === 'POST') { const { name, password } = await jsonBody(req); return gate(auth.login(name, password, ip)); }
     if (p === '/auth/logout' && m === 'POST') { auth.logout(token); dropEndedSessions(); addCookie(res, auth.clearCookie()); return ok(res); }
     if (!me) return fail(res, 401, 'Please sign in');
+    // the Safety First pop-up acknowledged by this person (OakBarn Brewery, 2026-12-21), kept with the date
+    if (p === '/auth/safety' && m === 'POST') { auth.ackSafety(me.name); return ok(res); }
     if (p === '/auth/password' && m === 'POST') {
       const { current, password } = await jsonBody(req);
       try { auth.login(me.name, current, ip); } catch { return fail(res, 400, 'Your current password is wrong'); }
@@ -904,7 +906,7 @@ async function route(req, res) {
   }
   if (p === '/ui/state' && m === 'GET') {
     const config = me.role === 'admin' ? browserConfig() : { ...browserConfig(), apiKey: undefined };
-    return ok(res, { me, importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
+    return ok(res, { me, safetyAck: IMPORT_BUILD ? 'import' : auth.safetyAck(me.name), importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
   }
   // a brewer closed a Brain notice (Rule 6.31): it goes away on every screen
   // PID Auto-tune (Rule 6.39, Help 237): admins start or stop it on a Heating Element; it runs on the Brain (lib/control.js)

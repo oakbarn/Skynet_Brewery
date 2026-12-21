@@ -369,3 +369,21 @@ console.log('importports on/off order tests passed');
   assert.deepEqual(blank, [{ label: 'red  pump', voice: 'red pump', keptBy: 'Red Pump' }]);
   console.log('importer Voice Commands ok');
 }
+// The Label set in the Importer comes over to the Names pop-up (OakBarn Brewery, 2026-12-21: "Skynet Labels did not come over as I set in
+// Importer but as they were before I changed any"): the file's element .label is the Importer's Skynet Label; .bru keeps BruControl's own
+{ const { portsFromFile, startLabel, startVoice, startFromItem } = await import('../public/importports.js');
+  const file = { devices: [{ name: 'BR', type: 'arduino-mega' }], elements: [
+    { name: 'BR_2_TEMP@RTD_Mash~Tun~Temperature_BD', label: 'Mash Tun Temperature', type: 'temperature', sensor: 'pt100', device: 'BR', channel: 2, bru: { name: 'Mash Tun Temp', display: 'Mash Tun Temp' } },
+    { name: 'BR_17_DO@Valve_Sgas_HLT~Burner_BD', label: 'HLT Burner', type: 'digitalOut', device: 'BR', channel: '17', bru: { name: 'HLT GAS Cntl', display: null } },
+    { name: 'BR1w1_1_Control~Box~Temperature_BD', label: 'Control Box Temperature', type: 'temperature', device: 'BR', probeIndex: 1, bru: { name: 'Cntl Box Temp', display: null } },
+    { name: 'BR_25_DO@Pump_PUMP~1_BD', label: '', type: 'digitalOut', device: 'BR', channel: '25', bru: { name: 'PUMP 1', display: 'P One' } }] };
+  const { items } = portsFromFile(file), by = n => items.find(it => it.name === n);
+  assert.equal(startLabel(by('Mash Tun Temp')), 'Mash Tun Temperature', 'the Importer\'s Label, not the BruControl Display Name');
+  assert.equal(startLabel(by('HLT GAS Cntl')), 'HLT Burner', 'the Importer\'s Label, not the BruControl Name');
+  assert.equal(startLabel(by('Cntl Box Temp')), 'Control Box Temperature', 'a 1-Wire probe too');
+  assert.equal(startLabel(by('PUMP 1')), 'P One', 'no Importer Label: the Display Name as before');
+  assert.equal(startLabel(by('HLT GAS Cntl'), { [by('HLT GAS Cntl').key]: 'Mine' }), 'Mine', 'a Label typed on the Names pop-up still wins');
+  assert.equal(startVoice(by('Mash Tun Temp')), 'Mash Tun Temperature', 'the Voice Command follows the Importer\'s Label');
+  assert.equal(startFromItem({}, by('HLT GAS Cntl'))._ivBox.label, 'HLT Burner', 'a Device matched to it with no Names Save gets the Importer\'s Label');
+  console.log('importer Labels carried into the Interview ok');
+}

@@ -111,7 +111,12 @@ export const POT_GAS_WARNING = '⚠ Gas can kill or cause a fire. Follow every g
 export const POT_SPARGE = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 // with an Elbow too (OakBarn Brewery, 2026-11-30, his picture: "2 more choices in addition to above for 11a")
 export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve']];      // the Elbow on the IP, the valve under it (2026-12-03)
-export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee'], ['long', 'Long Tee']];
+// 11B. Temperature Probe (OakBarn Brewery, 2026-12-21, his list): a Tee with a probe in it, or a Tee with only a Thermowell (a fitting, no
+// probe, no Port, so no row on Match each Device to a Port)
+export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee (With Probe)'], ['long', 'Long Tee (With Probe)'],
+  ['instrumentWell', 'Instrument Tee (Thermowell No Probe)'], ['longWell', 'Long Tee (Thermowell No Probe)']];
+export const spargeTeeProbe = k => k === 'instrument' || k === 'long';      // a probe in it: a Device
+export const spargeTeeLong = k => k === 'long' || k === 'longWell';
 // HERMS Coil (Immersion) (2026-11-27): its metal, then where its Inlet and Outlet are; on one side, is the Inlet High or Low
 // Drop In: a coil set into the vessel from the top, like a chilling coil, both ends up over the rim, no holes in the wall (OakBarn Brewery,
 // 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in")
