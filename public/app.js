@@ -66,7 +66,7 @@ import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMut
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
-import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays } from './fermschedule.js';
+import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
 import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -716,7 +716,8 @@ function connect() {
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
-  es.addEventListener('config', () => { if (!editing) load(); });
+  es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
+  es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
   es.addEventListener('devices', e => { S.devices = JSON.parse(e.data); renderDevices(); });
   es.addEventListener('sim', e => { S.sim = JSON.parse(e.data); renderSimBar(); });
   es.addEventListener('closing', e => { es.close(); const d = JSON.parse(e.data); d.moving ? showMoving(d.service) : showClosed(d.by, d.poweroff); });
@@ -9064,7 +9065,7 @@ async function buildBrewery(a, how) {
         const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || `Fermentor_${n}`;
         let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
         const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
-        stackNew(g); draft.graphics.push(g); made.push(label);
+        stackNew(g); draft.graphics.push(g); made.push(label); fermGeo[t].name = name;
       }
       y += Math.max(200, FERM_H + 40);
     } }
@@ -9110,7 +9111,8 @@ async function buildBrewery(a, how) {
     const cool = devs[`${t}_${ck}`], probe = own ? devs[`${t}_chamberProbe`] : devs[`${t}_probe`]; if (!cool || cool.external || !probe || !fermSkyOn(a, n)) continue;
     const heat = fermDeadBand(a, n) ? devs[`${t}_${hk}`] : null;
     const u = under[t] ??= fermRow(t), label = `${targetWords(t)} ${word}`;
-    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
+    // fermentor: the fermentor it runs, so its Fermentation Schedule sets this control (Rule 16.20)
+    const e = { type: FERM_TYPE, label, workspace: tabOf(cool, t), input: probe.name, heat: heat?.name ?? '', cool: cool.name, mode: 'auto', ...(fermGeo[t]?.name ? { fermentor: fermGeo[t].name } : {}), ...Object.fromEntries(FERM_SETTINGS.map(([, k, , d]) => [k, d])),
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
     let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
@@ -20977,6 +20979,44 @@ function safetyFirst({ every = false } = {}) {
     document.body.append(box); raiseOnTop(box); ack.focus();
   });
 }
+// The Fermentation Schedule and the clock (Rule 16.20; OakBarn Brewery, 2026-12-21: "If the Brain has no internet connection can it not
+// get it from the Computer that accesses the Program and get a confirmation from the user?"): with beer in a fermentor, this screen's time
+// is checked against Skynet's; more than 2 minutes apart, one pop-up asks Use this computer's time? (Skynet keeps the difference, it never
+// sets the computer's own clock). Asked once each time Skynet is opened, and again when the Brain says its clock looks wrong.
+async function fermClockCheck(again = false) {
+  if (!can('operator') || (fermClockCheck.asked && !again) || fermClockCheck.open) return;
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && g.fermBatch)) return;
+  let st; try { st = await api('POST', '/ui/clock', { now: Date.now() }); } catch { return; }
+  if (!st?.apart && !st?.suspect) return;
+  fermClockCheck.asked = true; fermClockCheck.open = true;
+  const when = ms => new Date(ms).toLocaleString();
+  try {
+    const use = await setupPop('blue', 'Use this computer\'s time?', [['Use this computer\'s time', true, 'primary'], ['Keep the Brain\'s time', false]],
+      { paras: [`The Brain's clock says ${when(st.brain)}. This computer says ${when(Date.now())}.`, ...(st.suspect ? [`The Brain's clock looks wrong: it reads ${st.suspect}. Every Fermentation Schedule holds where it is until the clock is right.`] : []),
+        'The Fermentation Schedules run by this time. Pick the one that is right. Skynet never changes the computer\'s own clock.'] });
+    if (use) { await api('POST', '/ui/clock/use', { now: Date.now() }); toast('The Fermentation Schedules now follow this computer\'s time'); }
+  } catch (e) { toast(e.message, true); }
+  finally { fermClockCheck.open = false; }
+}
+// once, when a Fermentation Tab is first built (OakBarn Brewery, 2026-12-21: "put a detailed explanation in Help. and maybe a Blue Popup
+// when building a Fermentation Tab with Acknowledgement once"): what a power cut, the backups and the clock mean for a fermentation
+async function fermTabNotice() {
+  if (!can('admin') || S.config?.brewDefaults?.fermNoticeSeen || fermTabNotice.open) return;
+  const builtTabs = new Set((S.config?.workspaces ?? []).filter(w => !w.build).map(w => w.name));
+  if (!(S.config?.graphics ?? []).some(g => isFermenterVessel(g) && builtTabs.has(g.workspace))) return;
+  fermTabNotice.open = true;
+  try {
+    await setupPop('blue', 'Your fermentors each run their own Fermentation Schedule.', [['✔ Acknowledge', true, 'primary']], { paras: [
+      'Every 5 minutes the Brain keeps a small backup of each schedule, in two files that take turns. After a power cut the schedules start again by themselves, at the row they are in now, the time the power was off counted.',
+      'This needs the right time. A Raspberry Pi has no battery clock: with no internet when it starts (the router is down too), its clock can be wrong. Then every schedule holds where it is, and an Alarm asks you to check the date and time. Opening Skynet on a computer or phone with the right time offers Use this computer\'s time.',
+      'Keep the Fermentors Alarm on the Fermentation Tab: it asks for the FG, the bottling and the clean. Help, Brew Process, Power cuts, backups and the clock has the details.'] });
+    const bd = { ...(S.config.brewDefaults || {}), fermNoticeSeen: new Date().toISOString() };
+    await api('PUT', '/ui/settings', { brewDefaults: bd }); S.config.brewDefaults = bd;
+  } catch (e) { toast(e.message, true); }
+  finally { fermTabNotice.open = false; }
+}
+// one after the other, never two pop-ups on top of each other
+const fermPops = () => fermTabNotice().then(() => fermClockCheck()).catch(() => { });
 async function firstRunSamples() {
   if (!can('admin')) return;
   // the Setup Interview (Rule 2.75) pops up each time Skynet is opened until it is complete (✔ Finish)
@@ -29392,7 +29432,7 @@ function fromImporterNote() {
   toast('Launched from Skynet Importer');
 }
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); fermPops(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 

@@ -1047,6 +1047,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 613
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Transfer to Fermentor", "end"
+//the fermentor runs its own Fermentation Schedule from now on, on its own (Rule 16.20)
+start_fermentor
 recipe_steps "Clean", "start"
 [Clean_PBW]
 step 1.00033 "Clean_PBW"

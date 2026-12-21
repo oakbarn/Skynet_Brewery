@@ -79,10 +79,13 @@ assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 
 assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status changes nothing');
 // ---- the Brew Day asks which fermentor, and its Status follows the wort (the samples, and a Brain's shipped BrewDay_Flow caught up once)
 { const { fixFlowText } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
-  for (const [f, n] of [['processes/BrewDay_Flow.txt', 4], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 3]]) {
+  for (const [f, n] of [['processes/BrewDay_Flow.txt', 5], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 4]]) {
     const t = fs.readFileSync(f, 'utf8');
     assert.equal((t.match(/^pick_fermentor$/mg) ?? []).length, 1, `${f}: asks once`);
     assert.ok(t.indexOf('pick_fermentor') < t.indexOf('fermentor_status "OG Sample"'), `${f}: picked before the wort is in`);
+    assert.equal((t.match(/^start_fermentor$/mg) ?? []).length, 1, `${f}: the fermentor's own Process starts once`);
+    assert.ok(t.indexOf('fermentor_status "Yeast"') < t.indexOf('start_fermentor') && t.indexOf('start_fermentor') < t.indexOf('recipe_steps "Clean", "start"'), `${f}: once the yeast is in, before the Clean`);
+    assert.deepEqual(fixFlowText(t).done, [], `${f}: fixed once only`);
     assert.equal(eng.check(t).errors.filter(e => /fermentor/i.test(e.msg)).length, 0, f);
     let was = null; try { was = execSync(`git show 7be11e48:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
     if (was) { const x = fixFlowText(was); assert.equal(x.done.length, n, `${f}: ${x.done}`); assert.equal(x.text, t, `${f}: a Brain's shipped one becomes the sample's`); }

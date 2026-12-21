@@ -453,6 +453,8 @@ wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
 fermentor_status "Yeast"
+//the fermentor runs its own Fermentation Schedule from now on, on its own (Rule 16.20)
+start_fermentor
 recipe_steps "Clean", "start"
 [Clean_PBW]
 step 1.00025 "Clean_PBW"

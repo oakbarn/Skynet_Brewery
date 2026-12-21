@@ -85,3 +85,49 @@ export function recipeFermRows(r) {
   return nn(r?.pitchTempC) !== null ? [row('Primary', r.pitchTempC, null, 'fermenting')] : [];
 }
 export const fermRowsDays = rows => (rows ?? []).reduce((a, x) => a + (nn(x.days) ?? 0), 0);
+
+// ---- running the schedule (Rule 16.20) ----
+// Each fermentor runs its own Process, Ferment_<fermentor name>, made by Skynet for it (lib/fermrun.js). It runs the fermentor's own
+// copy of the schedule (its fermBatch) by the clock: a row starts when the one before it ends, so after a shutdown it goes on at the
+// row it is in now, the time it was off counted (OakBarn Brewery, 2026-12-21: "the Fermentation starts at the point + any elapsed time").
+// The batch: { recipe, yeast, filledAt, rows, startedAt (when the schedule began), ends: { row: when it was ended early } }
+export const DAY_MS = 86400000;
+export const FERM_PROC_PREFIX = 'Ferment_';
+export const fermProcName = g => FERM_PROC_PREFIX + String(g?.name ?? g ?? '');
+// where the schedule is at time now: { i (the row, rows.length when all are done), start, end (null = it holds until ended), done }
+export function schedulePoint(batch, now) {
+  const rows = batch?.rows ?? [];
+  let t = +batch?.startedAt || 0;
+  for (let i = 0; i < rows.length; i++) {
+    const own = nn(batch.ends?.[i]), d = nn(rows[i].days);
+    const end = own !== null ? Math.max(own, t) : d === null ? null : t + d * DAY_MS;
+    if (end === null || now < end) return { i, start: t, end, done: false };
+    t = end;
+  }
+  return { i: rows.length, start: t, end: null, done: true };
+}
+// a temperature kept in °C, in the panel's units
+export const fermTempWords = (c, metric) => nn(c) === null ? '(no temperature)' : `${Math.round((metric ? +c : +c * 9 / 5 + 32) * 10) / 10} ${metric ? '°C' : '°F'}`;
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const two = n => String(n).padStart(2, '0');
+export const fermWhen = ms => { const d = new Date(ms); return `${DAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+const daysWords = n => { const r = Math.round(n * 10) / 10; return `${r} day${r === 1 ? '' : 's'}`; };
+// The words on the fermentor's schedule display (a Text Widget on its Fermentation Tab), one line each
+export function scheduleText(g, now, metric, note = '') {
+  const b = g?.fermBatch, who = g?.label || g?.name || 'Fermentor', st = fermStatusWord(fermentorStatus(g));
+  if (!b) return `${who}: ${st}. No beer in it.`;
+  const out = [`${who}: ${b.recipe || 'a brew'}${b.yeast ? ` (${b.yeast})` : ''}`, `Status: ${st}`];
+  if (!b.startedAt) { out.push(`Filled ${fermWhen(b.filledAt)}. The schedule starts when the airlock is on.`); return out.join('\n'); }
+  const rows = b.rows ?? [], p = schedulePoint(b, now);
+  if (!rows.length) out.push('No schedule rows: the Recipe\'s Ferment tab has none.');
+  else if (p.done) out.push(`Schedule done ${fermWhen(p.start)}: take the FG, then bottle or keg.`);
+  else {
+    const r = rows[p.i], day = Math.floor((now - p.start) / DAY_MS) + 1;
+    out.push(`Row ${p.i + 1} of ${rows.length}: ${r.name || 'Stage'} at ${fermTempWords(r.tempC, metric)}`);
+    out.push(p.end === null ? `Day ${day}. It holds until you end it (Override).` : `Day ${day} of ${Math.max(1, Math.ceil((p.end - p.start) / DAY_MS))}, ${daysWords((p.end - now) / DAY_MS)} left, ends ${fermWhen(p.end)}`);
+    const nx = rows[p.i + 1];
+    if (nx) out.push(`Next: ${nx.name || 'Stage'} at ${fermTempWords(nx.tempC, metric)}${nn(nx.days) === null ? ', until you end it' : ` for ${daysWords(+nx.days)}`}`);
+  }
+  if (note) out.push(note);
+  return out.join('\n');
+}

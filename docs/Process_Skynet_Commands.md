@@ -29,6 +29,8 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | `open_all_valves` | `open_all_valves` | Opens every valve On Open List (never tap water). Then, only if the Schema has a Manual valve, one pop-up "Have you opened all Manual Valves?" and waits. | 6.15 |
 | `open_valve` | `open_valve DigiBoil_Spigot` | Opens one valve. A Manual one asks a person and waits. | 5.39 |
 | `pick_fermentor` | `pick_fermentor` | Asks which fermentor the wort goes into: the fermentors whose Status is Ready are the buttons (none Ready: every fermentor, with its Status). The one picked gets its own copy of the Recipe's Fermentation Schedule (the Ferment tab), so the next Brew Day can load another Recipe. No fermentor in the Schema: nothing is asked, the Process goes on. | 16.20, Help 100 |
+| `start_fermentor` | `start_fermentor` | Starts the Process of the fermentor picked with `pick_fermentor` (`Ferment_Fermentor_1`, made by Skynet for each fermentor) and its Fermentation Schedule begins now. The Hot Side goes on; the fermentor runs on its own. No fermentor picked, or no beer in it: the log says so and the Process goes on (Rule 16.20). |
+| `ferment_schedule` | `ferment_schedule "Fermentor_1"` | Runs that fermentor's own copy of the Fermentation Schedule by the clock: each row sets its Status, then its temperature on the fermentor's Fermentor Control (On), or an Alarm asks to set it by hand. A row with Days ends when they are up; one with no Days holds until Override; Override ends the row it is on. After a power cut it goes on at the row it is in now, the time off counted. No beer in the fermentor: the Process ends there (Rule 16.20). |
 | `fermentor_status` | `fermentor_status "OG Sample"` | Sets the Status of the fermentor this Process picked with `pick_fermentor`: Ready, OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize. None picked: nothing is set, the Process goes on. | 16.20, Help 100 |
 | `place_Chiller` | `place_Chiller = Immersion_Chiller, BK_Vessel` | Draws a Chiller Template (an immersion chiller) in a Vessel with its hoses. Only the drawing changes; the Process goes straight on. | 5.42, Help 200 |
 | `recipe_steps` | `recipe_steps "Boil", "start"` / `recipe_steps "Boil", "end"` | Shows the Recipe's own extra steps (the Recipe Steps tab) for that major step, at its start or end: one pop-up with Done each, in order. None, or no Recipe: nothing shows, the Process goes on. Every Skynet Process Template has one at its start and end. A step with minutes left in the boil is a boil alert instead (start_hop_alerts). | 17.24, Help 99 |
@@ -58,6 +60,7 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 |---|---|---|
 | `skn_Air_Pressure` | R. Air pressure at the brewery now (hPa). | 1.18 |
 | `skn_Started_By` | R. The name of the Process that started this one with `start`; blank when a person, a button or the Brain started it. | 1.35 |
+| `skn_Fermentor` | R. The fermentor picked with `pick_fermentor` in this Brew Day (it goes on to each step the Brew Day starts); blank when none was picked. | 16.20 |
 | `skn_Boil_Temp` | R. The temperature water boils at here and now (°C inside a Process; your Units in a message). | 1.18 |
 | `skn_Boil_Temp_C` | R. The same, in °C. | 1.18 |
 | `skn_Boil_Temp_F` | R. The same, in °F. | 1.18 |

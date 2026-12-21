@@ -7943,7 +7943,8 @@ the next Hot Side brew (2026-12-20).
 - **The Status:** `Fermentor_1.status` is read and set in a Process, and kept with the fermentor in the Schema, so a restart keeps
   it. A fermentor with none yet is Ready. Who sets each one: Ready, Clean and Sanitize by the brewer; OG Sample (the wort is in),
   Oxygenating (Aerate) and Yeast (Pitch) by Transfer to Fermentor; Fermenting, Lagering and Conditioning by the schedule's rows
-  (Rule 17.29); FG Sample (take the FG) and Dirty (bottled or kegged, the fermentor is empty) by the Ferment step.
+  (Rule 17.29); FG Sample (take the FG), Dirty (bottled or kegged, the fermentor is empty: its temperature control goes Off) and Clean
+  (the schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
 - **Which fermentor:** the Process command `pick_fermentor` asks which fermentor the wort goes into: the Ready ones are the
   buttons; with none Ready, every fermentor with its Status (one warning, the brewer picks, Rule 10.14). The one picked gets its OWN
   COPY of the Recipe's Fermentation Schedule (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load
@@ -7963,8 +7964,25 @@ the next Hot Side brew (2026-12-20).
   computer's own clock is never changed); until then each schedule holds its stage. **Help and one pop-up** (2026-12-21: "I think
   that a user would get that router back fairly quickly but put a detailed explanation in Help. and maybe a Blue Popup when building
   a Fermentation Tab with Acknowledgement once."): Help 100 explains it in detail, and building a Fermentation Tab shows one blue
-  pop-up with Acknowledge, once per Schema. *Not built yet:* the Help section and the pop-up, the canned Process per
-  fermentor that runs the rows, the backups and the clock pop-up, and the Fermentation Tab display (next PR).
+  pop-up with Acknowledge, once per Schema (brewDefaults.fermNoticeSeen). Built (lib/fermbackup.js): data/ferment_backup_1.json and
+  _2.json, each with its stamp (Skynet's clock) and a check number (a cut-off file is not used; the next write goes to the older or bad
+  one, chosen by the stamp inside, not the file time); a batch the Schema lost comes back from the newest good one; a clock earlier
+  than the last backup (more than 1 minute) or more than a year later holds every schedule and an Alarm asks to check it (Done goes
+  on); no backup is written while the clock is in doubt. A screen more than 2 minutes from Skynet's clock, with beer in a fermentor,
+  gets the Use this computer's time? pop-up once each time Skynet is opened (data/ferment_clock.json keeps the offset).
+- **Running it** (built 2026-12-21): Skynet makes each fermentor its own Process `Ferment_<fermentor>` (lib/fermrun.js, once, when the
+  Brain starts, a Schema or sample is loaded, or a layout is saved; one the brewer changed is never written over): `ferment_schedule
+  "Fermentor_1"`, then FG Sample, bottle or keg, Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
+  starts it with `start_fermentor` once the airlock is on (3 Vessel sample after Airlock, Brewzilla sample after Yeast; the Ferment
+  template does the same when `skn_Fermentor` is set, else its old steps); the fermentor picked goes on to each step the Brew Day
+  starts. Each row: its Status, then its temperature on the fermentor's Fermentor Control and On (the one built into it, or the one
+  the Setup Interview built for it, `fermentor:`), else an Alarm asks to set it by hand, once per row. Rows run by Skynet's clock: a
+  row starts when the one before ends; no Days = holds until Override; Override ends the row it is on (`ends`). After its last row the
+  last temperature is held until Dirty. On the Fermentation Tab, once each (marks fermDisplay, fermAlarm): a schedule display Text
+  Widget beside each fermentor (`wgt_TXT_<Label>~Schedule_<Tab ID>`), an Override for its own Process only, and a User Alarm
+  **Fermentors** that shows the Process alarms (a plain ask with no such Alarm is skipped, Rule 16.5, and a fermentor must not skip its
+  FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
+  Status, shared motorized gear between fermentors.
 - **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
 
 ## 17. Recipes
@@ -9975,6 +9993,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
+  rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
+  Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.
 - 2026-12-21: Added Rule 16.20 (Fermentation Schedule per fermentor, Fermentor Status, pick_fermentor / fermentor_status, the Fermentation restart Rule and the clock from a screen) and Rule 17.29 (the Recipe Ferment tab); Rule 6.31.3 got its one exception (OakBarn Brewery, 2026-12-21).
 - 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
