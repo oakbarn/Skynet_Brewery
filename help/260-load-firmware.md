@@ -7,8 +7,17 @@ Boards it works on:
 
 - **ESP32**: an ESP32 DevKit and most ESP32 boards (the plain ESP32 chip, WROOM or WROVER module).
 - **Olimex ESP32-EVB**: Ethernet built in, two relays (**Relay 1** and **Relay 2**) and button **BUT1**.
+- **ESP32-S2**, **ESP32-S3**, **ESP32-C3** and **ESP32-C6**: boards with a newer chip. The chip's name is printed on the metal
+  cover of its module (for example ESP32-S3-WROOM-1 or ESP32-C3-MINI-1). These connect by WiFi or USB (no Ethernet).
 
-The newer chips (ESP32-S2, ESP32-S3, ESP32-C3 and others) are not covered yet. Skynet tells you if the board has one.
+Skynet reads the chip before it writes anything. If it is not the Board you picked, it stops and tells you which Board to pick.
+
+## Why not the ESP32-H2
+
+The **ESP32-H2** has no WiFi. It has only Bluetooth LE, Zigbee and Thread. Skynet talks to its boards over USB, WiFi or Ethernet,
+and has no Bluetooth link to a board. Bluetooth also reaches only about 10 m (30 ft) indoors, less through walls, steel kettles or
+a fridge. So Skynet does not use the ESP32-H2, and the Load stops with the reason if the board has one. Any WiFi ESP32 costs about
+the same and reaches wherever your WiFi does.
 
 ## Put the firmware on the board
 
@@ -28,6 +37,12 @@ Then add its Devices on the **Build Tab**, the same as on any Interface. On an O
 If the Load stops with **Failed to connect**, hold the board's **BOOT** button down, press **Load** again, and let go when the bar
 starts to move. An Olimex ESP32-EVB does not need this.
 
+Many boards with a newer chip have a USB socket wired straight to the chip (often marked **USB**, the other one **UART** or
+**COM**). Either socket works on an ESP32-S3, ESP32-C3 or ESP32-C6. Its USB Port can get a new name after the board restarts:
+Skynet finds it again by itself. On an **ESP32-S2** use the **UART** socket. An ESP32-S2 board with only one USB socket (a Lolin
+S2 Mini, for example): hold **BOOT** while you plug it in, pick **🔄 Look again**, load it, then press its **RST** button and set
+its WiFi with **Skynet-Setup** (below).
+
 ## WiFi without a USB cable
 
 A board with the Skynet firmware and no WiFi set makes its own WiFi, named **Skynet-Setup-** and four letters. Join it with a
@@ -40,6 +55,26 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
 - If the Brain is quiet for the Interface's **Lost Comm** time, the board turns every output **Off**.
 - The pins get their jobs from the Brain each time it connects. Loading the firmware again keeps the board's WiFi.
 
+## 1-Wire temperature probes (DS18B20)
+
+Add a **➕ New 1-Wire circuit** on the Interface. Its usual pin is offered first. Each probe has three wires:
+
+- **Red**: 3.3 V (never 5 V on an ESP32 board).
+- **Black**: GND.
+- **Yellow** (data): the circuit's pin. Add one 4.7 kΩ resistor from the data pin to 3.3 V, one for each circuit, not one per
+  probe.
+
+On an **Olimex ESP32-EVB** the easiest place is its **UEXT** connector (10 pins in two rows; pin 1 is marked on the board):
+
+| UEXT pin | What it is | Probe wire |
+|---|---|---|
+| 1 | 3.3 V | Red, and one end of the 4.7 kΩ resistor |
+| 2 | GND | Black |
+| 3 | GPIO4 (the usual 1-Wire pin) | Yellow, and the other end of the resistor |
+
+The board keeps running from its LiPo battery when the power goes off, so the probe keeps reading. The heaters and coolers stop
+anyway, because they need the power too.
+
 ## Ports
 
 - **ESP32**: GPIO 2, 4, 5, 12-19, 21-23, 25-27, 32 and 33. GPIO 34, 35, 36 and 39 are inputs only. GPIO 6-11 (the board's own
@@ -48,4 +83,11 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
   only. The Ethernet's pins are never offered. GPIO 5 and 35 are its CAN port, and 12 and 39 its IR parts: they are offered last.
 - **Analog**: A0 (GPIO36), A3 (GPIO39), A4 (GPIO32), A5 (GPIO33), A6 (GPIO34), A7 (GPIO35). These are the only analog pins that
   read while WiFi is on. They read 0 to 3.3 V.
+- **ESP32-S2**: GPIO 0-18, 21 and 33-42; GPIO 46 is an input only. Analog A0-A7 = GPIO 1-8.
+- **ESP32-S3**: GPIO 0-18, 21, 38-42 and 46-48. GPIO 33-37 are never offered (the memory on most S3 modules). Analog A0-A7 =
+  GPIO 1-8.
+- **ESP32-C3**: GPIO 0-10. Analog A0-A4 = GPIO 0-4.
+- **ESP32-C6**: GPIO 0-11, 14, 15 and 18-23. GPIO 10, 11 and 14 are missing on some C6 chips, so they are offered last. Analog
+  A0-A6 = GPIO 0-6.
+- On the newer chips the flash memory pins, the USB pins and the UART pins are never offered, and start-up pins are offered last.
 - **Not in the ESP32 firmware yet**: stepper motors and load cells (HX711). Use a Mega for them.

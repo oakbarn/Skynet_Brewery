@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { EventEmitter } from 'node:events';
-import { firmwareFiles, loadFirmware, wifiLine, NodeSerialPort } from '../lib/espflash.js';
+import { firmwareFiles, loadFirmware, wifiLine, NodeSerialPort, FW_CHIPS, fwDir, chipProblem } from '../lib/espflash.js';
 import { BOARD_INFO } from '../public/boards.js';
 import { connChoices } from '../public/links.js';
 
@@ -115,4 +115,36 @@ assert.equal(evb.label('32'), 'Relay 1 (GPIO32)'); assert.equal(evb.label('33'),
 for (const p of ['0', '18', '19', '21', '22', '23', '25', '26', '27', '1', '3']) assert.ok(!evb.pins.includes(p), `GPIO${p} is not offered on the EVB`);
 assert.ok(connChoices('esp32evb').some(([c, l]) => c === 'ethernet' && /built in/.test(l)));
 assert.ok(BOARD_INFO.esp32.skynetFw && evb.skynetFw);
+// the newer chips (S2, S3, C3, C6): each its own files, the bootloader where that chip starts (0x1000 on the ESP32 and S2, 0 on the rest)
+for (const [b, want] of [['esp32', 0x1000], ['esp32s2', 0x1000], ['esp32s3', 0], ['esp32c3', 0], ['esp32c6', 0]]) {
+  const f = firmwareFiles(fwDir(b));
+  assert.equal(f.files.length, 4, `${b}: four files`);
+  assert.equal(f.files[0].address, want, `${b}: bootloader address`);
+  assert.deepEqual(f.files.slice(1).map(x => x.address), [0x8000, 0xe000, 0x10000]);
+  assert.ok(f.files.every(x => x.data.length > 0) && f.files[3].data.length > 500000, `${b}: the program is there`);
+  // the program's image header names the chip (byte 12-13: chip id 0 ESP32, 2 S2, 9 S3, 5 C3, 13 C6)
+  assert.equal(f.files[3].data[12] | (f.files[3].data[13] << 8), { esp32: 0, esp32s2: 2, esp32s3: 9, esp32c3: 5, esp32c6: 13 }[b], `${b}: built for that chip`);
+  assert.ok(BOARD_INFO[b].skynetFw, `${b}: in the Board list with the Skynet firmware`);
+}
+assert.equal(fwDir('esp32evb'), fwDir('esp32'), 'the EVB uses the ESP32 files');
+// the chip check: right chip, wrong Board (says which to pick), the H2 (refused with why), something else
+assert.equal(chipProblem('esp32s3', 'ESP32-S3'), '');
+assert.equal(chipProblem('esp32evb', 'ESP32'), '');
+assert.match(chipProblem('esp32', 'ESP32-C3'), /Pick ESP32-C3 in Board/);
+assert.match(chipProblem('esp32c6', 'ESP32-H2'), /no WiFi.*Bluetooth LE, Zigbee and Thread/);
+assert.match(chipProblem('esp32', 'ESP32-P4'), /is for the ESP32, ESP32-S2, ESP32-S3, ESP32-C3 and ESP32-C6/);
+assert.ok(!('esp32h2' in FW_CHIPS) && !BOARD_INFO.esp32h2, 'no ESP32-H2 Board');
+// nothing is written when the chip is not the Board picked
+{
+  let wrote = false;
+  const fake = { Transport: class { constructor() {} async disconnect() {} async setDTR() {} async setRTS() {} },
+    ESPLoader: class { constructor() { this.chip = { CHIP_NAME: 'ESP32-H2' }; } async main() { return 'ESP32-H2 (revision v0.1)'; } async writeFlash() { wrote = true; } } };
+  await assert.rejects(loadFirmware({ SerialPort: FakePort, portPath: 'COM9', board: 'esp32c6', esptool: fake }), /no WiFi/);
+  assert.ok(!wrote, 'an H2 gets nothing written');
+}
+// the newer boards' Ports: never USB, UART0 or flash pins; analog only on ADC1
+const never = { esp32s2: ['19', '20', '43', '44', '26', '32', '45'], esp32s3: ['19', '20', '43', '44', '26', '33', '37', '45'], esp32c3: ['18', '19', '20', '21', '11', '12', '17'], esp32c6: ['12', '13', '16', '17', '24', '30'] };
+for (const [b, l] of Object.entries(never)) for (const p of l) assert.ok(!BOARD_INFO[b].pins.includes(p), `${b}: GPIO${p} never offered`);
+assert.deepEqual(Object.values(BOARD_INFO.esp32c3.aGpio), [0, 1, 2, 3, 4], 'C3 analog: ADC1 only (GPIO5 is ADC2)');
+for (const b of Object.keys(never)) assert.ok(!connChoices(b).some(([c]) => c === 'ethernet'), `${b}: no Ethernet choice`);
 console.log('espflash ok');

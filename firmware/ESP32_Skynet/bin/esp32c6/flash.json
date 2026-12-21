@@ -1,0 +1,24 @@
+{
+ "note": "Built by .github/workflows/esp32-firmware.yml from ESP32_Skynet.cpp for the esp32c6 (core esp32 3.3.13). The Panel's Load firmware page writes these four files to the board.",
+ "core": "esp32:esp32@3.3.13",
+ "fqbn": "esp32:esp32:esp32c6:CDCOnBoot=cdc",
+ "files": [
+  {
+   "file": "bootloader.bin",
+   "address": 0
+  },
+  {
+   "file": "partitions.bin",
+   "address": 32768
+  },
+  {
+   "file": "boot_app0.bin",
+   "address": 57344
+  },
+  {
+   "file": "ESP32_Skynet.bin",
+   "address": 65536
+  }
+ ],
+ "firmware": "esp32-1.0"
+}

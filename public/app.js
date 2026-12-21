@@ -20745,11 +20745,13 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
 }
 $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
 // ---- ⚡ Load firmware (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it", then "And the way to add the ESP
-// to the available interfaces"; Rule 6.34, Help 259). The Skynet ESP32 firmware goes onto a board plugged into the Brain's USB, with its
+// to the available interfaces"; Rule 6.34, Help 260). The Skynet ESP32 firmware goes onto a board plugged into the Brain's USB, with its
 // WiFi, and then ➕ Add as an Interface opens Add Interface already filled in. No Arduino IDE, nothing typed into the firmware.
-const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB']];
+// The newer chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"): the S2, S3, C3 and C6 each have
+// their own files; the chip is checked before anything is written. The ESP32-H2 is refused (no WiFi; OakBarn Brewery: "H2 Chips are out").
+const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6']];
 const FW_TIP = {
-  board: 'The ESP32 board you have. An Olimex ESP32-EVB has Ethernet and two relays. For any other ESP32 board, pick ESP32.',
+  board: 'The ESP32 board you have. An Olimex ESP32-EVB has Ethernet and two relays. A board with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. Skynet checks the chip before it writes anything.',
   port: 'The USB Port the board is plugged into, on this Brain. Not in the list? Plug it in, then pick Look again.',
   ssid: 'The name of the WiFi the board joins (2.4 GHz only). Leave it blank to use USB, or Ethernet on an ESP32-EVB.',
   password: 'The password of that WiFi. It is sent to the board over the USB cable and kept only on the board.',

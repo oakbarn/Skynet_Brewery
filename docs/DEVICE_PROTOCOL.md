@@ -80,7 +80,7 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 - **No pin lists**, like the Pi program: `DO`, `PWM` or `AO` on a pin makes it an output (remembered, Off at every start); `CFG DI`,
   `CFG FLOW <pin> S`, `CFG OW`, `CFG RTD`, `CFG TC` give a pin its other jobs. A MAX31856 is used when it answers, else a MAX31855 (K only).
 - **Analog**: `A <n> <0-1023>` every second for A0 (GPIO36), A3 (39), A4 (32), A5 (33), A6 (34), A7 (35), unless the pin has another job.
-- `CFG BOARD <esp32|esp32evb>`: sent by the Brain after every connect. The board keeps it and restarts once when it changes.
+- `CFG BOARD <esp32|esp32evb|esp32s2|esp32s3|esp32c3|esp32c6>`: sent by the Brain after every connect. The board keeps it and restarts once when it changes. A Board that is not its chip gets `ERR CFG BOARD ...` naming the chip. The same firmware is built for the ESP32, S2, S3, C3 and C6 (not the H2: no WiFi).
 - `NET`: the board answers `NET <address|none> [ETH|WIFI]` (also after `HELLO`).
 - `WIFI <name as hex> <password as hex> [fixed address]`: joins that WiFi and keeps it; answers `WIFI OK <address>` or `WIFI FAIL <why>`.
 - `ETHIP <fixed address|DHCP>` (ESP32-EVB): its Ethernet address; the board restarts to use it.

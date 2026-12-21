@@ -89,6 +89,27 @@ export const BOARD_INFO = {
     inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
     avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
     label: p => ({ 32: 'Relay 1 (GPIO32)', 33: 'Relay 2 (GPIO33)', 34: 'Button BUT1 (GPIO34)' }[p] || `GPIO${p}`) },
+  // The newer ESP32 chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"). One Skynet firmware,
+  // built for each chip. Ports from Espressif's datasheets and the Arduino ESP32 core's pin maps (variants/esp32xx/pins_arduino.h): never the
+  // flash pins, the USB pins (USB D- / D+) or UART0 (the USB link on boards with a USB-serial chip); analog only on ADC1 (ADC2 stops while WiFi
+  // is on). The ESP32-H2 is left out: no WiFi (Bluetooth LE, Zigbee and Thread only), Help 260.
+  esp32s2: { name: 'ESP32-S2', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+    pins: [...range(0, 18), '21', ...range(33, 42), '46'], pwm: [...range(0, 18), '21', ...range(33, 42)], counter: [...range(0, 18), '21', ...range(33, 42), '46'],
+    spi: ['36', '37', '35'], onewire: '4', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 1, A1: 2, A2: 3, A3: 4, A4: 5, A5: 6, A6: 7, A7: 8 },
+    inputOnly: ['46'], avoid: ['0', '46'], usb: ['19', '20', '43', '44'], label: p => `GPIO${p}` },
+  esp32s3: { name: 'ESP32-S3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+    pins: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'], pwm: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'], counter: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'],
+    spi: ['12', '13', '11'], onewire: '4', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 1, A1: 2, A2: 3, A3: 4, A4: 5, A5: 6, A6: 7, A7: 8 },
+    avoid: ['0', '3', '46', '48'], avoidWhy: { 48: 'the colour LED on many boards' }, usb: ['19', '20', '43', '44'], label: p => `GPIO${p}` },
+  esp32c3: { name: 'ESP32-C3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+    pins: range(0, 10), pwm: range(0, 10), counter: range(0, 10),
+    spi: ['4', '5', '6'], onewire: '10', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4'], aGpio: { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4 },
+    avoid: ['2', '8', '9'], avoidWhy: { 8: 'start-up pin, and the LED on many boards', 9: 'start-up pin, and the BOOT button' }, usb: ['18', '19', '20', '21'], label: p => `GPIO${p}` },
+  esp32c6: { name: 'ESP32-C6', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+    pins: [...range(0, 11), '14', '15', ...range(18, 23)], pwm: [...range(0, 11), '14', '15', ...range(18, 23)], counter: [...range(0, 11), '14', '15', ...range(18, 23)],
+    spi: ['21', '20', '19'], onewire: '18', i2c: ['23', '22'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'], aGpio: { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4, A5: 5, A6: 6 },
+    avoid: ['4', '5', '8', '9', '15', '10', '11', '14'], avoidWhy: { 9: 'start-up pin, and the BOOT button', 10: 'missing on some ESP32-C6 chips', 11: 'missing on some ESP32-C6 chips', 14: 'missing on some ESP32-C6 chips' },
+    usb: ['12', '13', '16', '17'], label: p => `GPIO${p}` },
   esp8266: { name: 'ESP8266 (NodeMCU, Wemos D1)', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, pins: ['16', '5', '4', '0', '2', '14', '12', '13', '15'],
     pwm: ['5', '4', '0', '2', '14', '12', '13', '15'], counter: ['5', '4', '0', '2', '14', '12', '13', '15'], spi: ['12', '13', '14'], onewire: '2', i2c: ['4', '5'], analog: 1,
     pwmAll: true, avoid: ['0', '2', '15'], usb: ['1', '3'],      // pwmAll: its PWM is made by the program on every pin but GPIO16, so no pin is kept for it
@@ -102,7 +123,7 @@ export const BOARD_INFO = {
   pi: { name: 'Raspberry Pi', volts: 3.3, family: 'pi', pins: range(2, 27), pwm: range(2, 27), truePwm: ['12', '13', '18', '19'], counter: range(2, 27), spi: ['7', '8', '9', '10', '11'], onewire: '4', i2c: ['2', '3'], analog: 0, usb: [], label: p => `GPIO${p}` },
 };
 // The Board list, in this order: the Mega first (the board most brewers have), the other Arduino boards, then the ESP and Pi boards
-export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp32evb', 'esp8266', 'pi'];
+export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp32evb', 'esp32s2', 'esp32s3', 'esp32c3', 'esp32c6', 'esp8266', 'pi'];
 // the analog Ports of a board, A0 first ('A0', 'A1' ...)
 export const analogPins = b => Array.isArray(b?.analog) ? b.analog : Array.from({ length: b?.analog || 0 }, (_, i) => 'A' + i);
 // how an analog Port is shown, on one line (OakBarn Brewery, 2026-11-30: "Try to keep to 1 Line A0/54"): "A3/57" on a Mega (BruControl's

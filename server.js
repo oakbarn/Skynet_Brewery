@@ -41,7 +41,7 @@ import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
-import { loadFirmware, firmwareFiles } from './lib/espflash.js';
+import { loadFirmware, firmwareFiles, FW_CHIPS } from './lib/espflash.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
@@ -1615,7 +1615,7 @@ async function route(req, res) {
     }
   }
   if (p === '/ui/ports' && m === 'GET') return ok(res, { ...(await hw.listPorts()), platform: process.platform });      // win32: a USB Port is COM and its number
-  // Load firmware (Rule 6.34, Help 259): the Skynet ESP32 firmware onto a board on this Brain's USB, then its board kind and WiFi
+  // Load firmware (Rule 6.34, Help 260): the Skynet ESP32 firmware onto a board on this Brain's USB, then its board kind and WiFi
   if (p === '/ui/firmware' && m === 'GET') {
     let version = ''; try { version = firmwareFiles().version; } catch { /* no firmware files */ }
     let loader = true; try { await import('esptool-js'); } catch { loader = false; }
@@ -1624,7 +1624,7 @@ async function route(req, res) {
   }
   if (p === '/ui/firmware/load' && m === 'POST') {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
-    const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = ['esp32', 'esp32evb'].includes(b.board) ? b.board : '';
+    const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = Object.hasOwn(FW_CHIPS, b.board) ? b.board : '';
     if (!board) return fail(res, 400, 'Pick the board');
     if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
     const usedBy = (store.config.devices ?? []).find(d => d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());

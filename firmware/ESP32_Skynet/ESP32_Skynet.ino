@@ -2,10 +2,12 @@
 // MIT License Granted - Copyright (c) OakBarn Brewery 2026
 //
 // Brewers never open this file: the Panel loads the ready-made firmware onto the board over USB (☰ Menu > Interfaces > ⚡ Load
-// firmware, Help 259) and sets the board's WiFi at the same time. It is here so anyone can read it or build it themselves:
+// firmware, Help 260) and sets the board's WiFi at the same time. It is here so anyone can read it or build it themselves:
 //   Arduino IDE: Tools > Board > esp32 > ESP32 Dev Module, Tools > PSRAM > Disabled (WROVER boards too: PSRAM uses GPIO16/17).
+//   Newer chips: Board ESP32S2 / ESP32S3 / ESP32C3 / ESP32C6 Dev Module; on the S3, C3 and C6 also USB CDC On Boot > Enabled
+//   (and on the S3 USB Mode > Hardware CDC and JTAG), so it talks on the chip's own USB port too. Not the ESP32-H2: no WiFi.
 //   Libraries: OneWire, DallasTemperature, Adafruit MAX31865, Adafruit MAX31856, Adafruit MAX31855 (and Adafruit BusIO).
-//   GitHub builds it on every change (.github/workflows/esp32-firmware.yml) into firmware/ESP32_Skynet/ESP32_Skynet.bin.
+//   GitHub builds it on every change (.github/workflows/esp32-firmware.yml) into firmware/ESP32_Skynet/bin (bin/<chip>/ for the newer chips).
 //
 // No pin lists. A pin gets its job from the Brain (the Pi GPIO program works the same way):
 //   DO / PWM / AO on a pin makes it an output, remembered in the board's flash and set OFF every time the board starts.
