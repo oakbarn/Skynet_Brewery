@@ -911,6 +911,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
+//which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
+pick_fermentor
 send_db "wgt_VAL_Post~boil~volume_RE"
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -943,6 +945,7 @@ wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 603
 hop_alert "Fermenter"
+fermentor_status "OG Sample"
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -979,6 +982,7 @@ send_db "wgt_VAL_Into~fermenter_RE"
 [Aerate]
 step 1.00030 "Aerate"
 gV_Brew_Status = 608
+fermentor_status "Oxygenating"
 vSMsg = "Aerate the wort in the fermenter."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -997,6 +1001,7 @@ wgt_SW_Advance_BH.visible = false
 [Pitch_Yeast]
 step 1.00031 "Pitch_Yeast"
 gV_Brew_Status = 610
+fermentor_status "Yeast"
 vSYeast = skn_rcp_Yeast_Name
 if skn_rcp_Yeast_Count >= 2
 	vSYeast = vSYeast + ", " + skn_rcp_Yeast_2_Name

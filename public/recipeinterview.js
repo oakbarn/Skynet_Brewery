@@ -22,6 +22,7 @@
 // (6 or fewer choices are one-click boxes, more a dropdown, Rule 2.6). Amounts are typed in the brewer's Units and kept metric (Rule
 // 2.59). A box whose Recipe field does not exist yet is kept in the Recipe's `interview` part, so no answer is ever lost.
 import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
+import { fermRowsFromInterview } from './fermschedule.js';
 // the Target water pick's Tap Water (the Recipe keeps it as '')
 export const WATER_TAP = 'tap';
 
@@ -308,5 +309,7 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   const rsteps = rows('recipeSteps').map(x => { const left = x.when === 'left' && num(x.min) !== null; return { what: String(x.name).trim(), step: left ? 'Boil' : x.step || 'Boil', when: left ? 'left' : x.when === 'end' ? 'end' : 'start', min: left ? num(x.min) : null }; });
   if (rsteps.length) r.recipeSteps = rsteps;
   r.interview = iv;
+  // the Fermentation Schedule (Rule 17.29): Primary, Secondary (Yes) and Cold crash become the Ferment tab's rows
+  { const fr = fermRowsFromInterview(iv); if (fr.length) r.ferment = fr; }
   return r;
 }

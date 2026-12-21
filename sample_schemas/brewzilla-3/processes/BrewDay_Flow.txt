@@ -415,6 +415,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
 remove_Chiller = Brewzilla
+//which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
+pick_fermentor
 open_valve Brewzilla_Spigot
 [Transfer_To_Fermenter]
 step 1.00023 "Transfer_To_Fermenter"
@@ -432,6 +434,7 @@ wait gV_Brew_Status == 603
 wgt_SW_Advance_BH.visible = false
 close_valve Brewzilla_Spigot
 hop_alert "Fermenter"
+fermentor_status "OG Sample"
 recipe_steps "Transfer to Fermentor", "end"
 [OG_Readings]
 step 1.00024 "OG_Readings"
@@ -449,6 +452,7 @@ wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
+fermentor_status "Yeast"
 recipe_steps "Clean", "start"
 [Clean_PBW]
 step 1.00025 "Clean_PBW"

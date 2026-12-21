@@ -187,6 +187,17 @@ The 3 Vessel sample's own Brew Day still batch sparges.
 
 The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day you already have, still the way Skynet shipped it, gets these steps once when Skynet starts or the Schema is loaded. One you changed is left as it is.
 
+## Which fermentor, and its Status
+
+Each fermentor (a vessel whose Type is Fermenter) has a **Status**: **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** or **Sanitize**. A fermentor with none yet is Ready.
+
+- When the transfer starts, a pop-up asks **Which fermentor does the wort go into?** The fermentors that are Ready are the buttons. With none Ready, every fermentor is there with its Status, and you pick.
+- The fermentor you pick gets its own copy of the Recipe's Fermentation Schedule (the Recipe's **Ferment** tab), so the next Brew Day can load another Recipe without changing it.
+- Its Status follows the wort: **OG Sample** when the wort is in, **Oxygenating** while you aerate, **Yeast** when you pitch. The Ferment step sets **Fermenting**, **FG Sample**, **Dirty** once it is bottled or kegged, and **Clean**.
+- In a Process: `Fermentor_1.status` reads it, `Fermentor_1.status = "Clean"` sets it. `pick_fermentor` asks which fermentor, and `fermentor_status "OG Sample"` sets the Status of the one picked. A Schema with no fermentor is not asked.
+
+A Brew Day you already have, still the way Skynet shipped it, gets these lines once when Skynet starts or the Schema is loaded. Coming next: each fermentor runs its schedule on its own, and the Fermentation Tab shows it.
+
 ## New Process commands
 
 | Command | What it does |

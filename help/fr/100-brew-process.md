@@ -187,6 +187,17 @@ Le Brew Day de l'échantillon 3 Vessel fait toujours un rinçage par lots.
 
 Les houblons viennent de la recette comme alertes de houblonnage, à part des étapes. Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces étapes une fois, quand Skynet démarre ou que le Schema est chargé. Un que vous avez changé reste tel quel.
 
+## Quel fermenteur, et son statut {#which-fermentor-and-its-status}
+
+Chaque fermenteur (un récipient dont le Type est Fermenter) a un **Status** : **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** ou **Sanitize**. Un fermenteur qui n'en a pas encore est Ready.
+
+- Quand le transfert commence, une fenêtre demande **Which fermentor does the wort go into?** Les fermenteurs Ready sont les boutons. S'il n'y en a aucun Ready, chaque fermenteur est là avec son statut, et vous choisissez.
+- Le fermenteur choisi reçoit sa propre copie du programme de fermentation de la recette (l'onglet **Ferment** de la recette), pour que le jour de brassage suivant puisse charger une autre recette sans le changer.
+- Son statut suit le moût : **OG Sample** quand le moût est dedans, **Oxygenating** pendant l'aération, **Yeast** à l'ensemencement. L'étape Ferment met **Fermenting**, **FG Sample**, **Dirty** une fois mis en bouteilles ou en fût, et **Clean**.
+- Dans un Process : `Fermentor_1.status` le lit, `Fermentor_1.status = "Clean"` le change. `pick_fermentor` demande quel fermenteur, et `fermentor_status "OG Sample"` change le statut de celui choisi. Un Schema sans fermenteur ne pose pas la question.
+
+Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces lignes une fois au démarrage de Skynet ou au chargement du Schema. À venir : chaque fermenteur suit son programme tout seul, et l'onglet de fermentation le montre.
+
 ## Nouvelles commandes de Process {#new-process-commands}
 
 | Commande | Ce qu'elle fait |
