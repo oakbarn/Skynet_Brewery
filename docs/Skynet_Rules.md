@@ -5669,11 +5669,14 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   Both have a **Glycol Return** IP (left) and a **Glycol Out** IP (right); glycol passes through the tank as through a pipe, the pump
   on its line moves it.
 - **Both programs:** the BruControl Importer makes an output named for a glycol chiller (glycol or chiller in its name, not a fermentor's
-  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller started on the method BruControl ran it by (an output: Direct). Its
-  **Glycol Chillers** item page has a **Comes in as** column, so the user picks how it is controlled: Ferment Chiller Direct, Hysteresis
-  or Duty Cycle, Manual Glycol Chiller (Widget, its Port left free), or a plain output. On Hysteresis with no probe, the probe named for
-  the chiller or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in as a
-  Ferment Chiller on Direct, its ChillerTemp probe beside it.
+  own cooler, a valve, a pump or a wort chiller) a Ferment Chiller on its Port, started on the method BruControl ran it by (an output:
+  On/Off). Its **Glycol Chillers** item page has a **Comes in as** column with three choices (OakBarn Brewery, 2026-12-21, his markup:
+  "Since this has a Port, Manual is out. And Ferment Chiller: Direct (Just On and Off) is the same as Plain Output. And Hysteresis and
+  Duty Cycle need to be Skynet Controlled"): **On/Off (Glycol Chiller Controlled Externally)**, **Hysteresis (Skynet Controlled, by its
+  glycol probe)** and **Duty Cycle (Skynet Controlled, not recommended)**. The Manual Glycol Chiller Widget is never an import choice: an
+  imported item has a Port. The picked choice always shows whole in its box. On Hysteresis with no probe, the probe named for the chiller
+  or the glycol becomes its probe. Abenaki's "Chiller" (a Script turns it on for the whole fermentation) comes in On/Off, its ChillerTemp
+  probe beside it.
 - **Setup Interview** (OakBarn Brewery, 2026-12-20, his picture of What each On / Off Port runs: "Here a slot for Glycol Chiller"):
   the **What each On / Off Port runs** pop-up has a **Glycol Chiller** column. Its tick names the Port's Device a Ferment Chiller
   (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
@@ -9837,6 +9840,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
+- 2026-12-21: Rule 6.48 Both programs bullet changed (OakBarn Brewery markup: "Since this has a Port, Manual is out"): the Importer's Glycol Chillers Comes in as list is On/Off (Glycol Chiller Controlled Externally), Hysteresis and Duty Cycle (Skynet Controlled); Manual Glycol Chiller and Plain output removed; the box shows the whole choice.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).
 - 2026-12-20: Added Rule 1.12a Bundle and Chimera (OakBarn Brewery: "Vessels are in a different category as they are not widgets or devices but a chimera"; "add a Device like a Pump and it is a Chimera"; "Vessel 2 subclasses. Plain Vessel and Wort Grant"): `.groupType` Bundle / Chimera from the parts (read only, empty on a plain vessel), the switch says Bundled or Chimera, Wort Grant is a Vessel (Transfers, Water tabs, Manifold Grid WG), Vessels and Templates ➕ list (Vessels, Skynet Template, User Template with the Manifold from a grid). Rule 5.50 follows (the Wort Grant left Add equipment). Help 13, 14, 82, 254, 66 (and French). Checked against both programs: the Importer builds no vessels or groups (Rule 6.46), nothing changes there.
