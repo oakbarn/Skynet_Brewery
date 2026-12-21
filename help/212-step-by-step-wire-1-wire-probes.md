@@ -41,7 +41,7 @@ Run **one cable from probe to probe** (a daisy chain), and join each probe to it
 
 ## Step 4. Add each probe in Skynet
 
-Add a probe (Select Device Type: **Probe (temperature)** > **DS18B20 (OneWire, waterproof probe)**) for each one, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). Skynet finds each probe by its own number.
+Add a probe (Device Type: **Probe (temperature)** > **DS18B20 (OneWire, waterproof probe)**) for each one, as in [Step by Step: Add a Device](207-step-by-step-add-a-device). Skynet finds each probe by its own number.
 
 ## Step 5. Tell them apart
 

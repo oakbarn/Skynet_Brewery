@@ -7,7 +7,7 @@ Quand un tuyau a du passage, et dans quel sens : Skynet le fait en arrière-plan
 
 ## Faire un tuyau ou un flexible {#making-a-pipe-or-hose}
 
-Un tuyau ou un flexible est un Widget, mais il **n'est pas dans la liste des Widgets**. Le seul moyen d'en faire un est **Draw pipe** ou **Draw hose**
+Un tuyau ou un flexible est un Widget, mais il **n'est pas dans la liste des Widgets**. Le seul moyen d'en faire un est **▬ Pipe** ou **〰 Hose**
 dans la barre Edit layout, directement sur le Tab où il va (pas d'abord sur le Build Tab).
 
 ## D'où vient la couleur {#where-the-color-comes-from}

@@ -1,7 +1,7 @@
 # Widget Alarm {#alarm-widget}
 
 Un **Alarm Widget** fait sonner et montre une alarme sur un Tab. Il existe en **quatre sous-classes**. Vous choisissez l'une des trois premières quand vous le faites, en Edit
-layout avec **Select Widget Type > On-screen controls** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget), et il
+layout avec **Widget Type > On-screen controls** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget), et il
 **ne peut jamais être changé** pour une autre :
 
 - **Basic Skynet Alarm** : l'image de cloche Skynet. Vous choisissez ses couleurs et ce qui est posé dessus.

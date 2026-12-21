@@ -45,7 +45,7 @@ The Tab swaps between the open and the closed picture by itself, and the green o
 
 ## Tees with a Temperature Probe
 
-A tee with a Temperature Probe in it is a **Temperature Device**, not a pipe Widget. Add one with **Probe** on the Edit layout bar (or Select Device Type > Probe):
+A tee with a Temperature Probe in it is a **Temperature Device**, not a pipe Widget. Add one with **Probe** on the Edit layout bar (or Device Type > Probe):
 
 - **Instrument Tee** or **Long Tee**, **probe in the branch**: the probe (purple) fills the branch, so its IPs are the **left and right** ferrules.
 - **Instrument Tee** or **Long Tee**, **probe in from the end**: the probe fills the left end, so its IPs are the **right ferrule and the branch**.

@@ -20,7 +20,7 @@ the water splash. A hose on it whose other end is loose sprays out of that end.
 
 ## The Quick Disconnect hose
 
-1. In **Edit layout**, press **Draw QD hose** (row 2 of the Edit layout bar, beside Draw hose).
+1. In **Edit layout**, press **Draw QD hose** (row 2 of the Edit layout bar, beside 〰 Hose).
 2. Click the **pump IP** the hose hangs from (its inlet or outlet). This end stays put.
 3. Click a few points for the hose to bend through, then click where its other end goes: an IP, a Quick Disconnect, or
    the **top third of a vessel**. Double-click (or Enter) to leave the end loose.
