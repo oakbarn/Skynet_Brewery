@@ -848,6 +848,9 @@ nothing), 💾 Save (saves and closes), ✖ Close (a dialog with nothing to save
 first), ✔ OK (closes a message). (2026-10-27, thread "Add hidden keys so names can change") The **Add Device** box
 uses **➕ Add Device** in place of Save. (2026-10-28) Where they go: at the top, frozen, with no bottom row, on every dialog
 changed since 2026-11-14 (Rule 2.51); a dialog not yet changed keeps them at the top and at the bottom until it is.
+**Long pop-ups keep both** (OakBarn Brewery, 2026-12-21, on the Importer pop-up "A BruControl glitch: the same name twice":
+"OK also at top of screen locked", then "Keep Both Change the Rule"): a long pop-up whose content scrolls has its buttons
+(✔ OK) frozen at the top **and** keeps the same buttons at the bottom; both act the same and go grey together.
 
 2.18 **Skynet Standard: Show label.** Every dialog that has a Label also has a **Show label**
 switch with it (Devices, Widgets, the New Device dialog, vessels, Tab_Vessels, Tab_Fittings,
@@ -5739,6 +5742,20 @@ is now **one** Gas Burner Device.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
 
+6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
+device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
+under a Device Type called Weight.
+- **Named Scale everywhere Devices are listed:** Select Device Type > **Scale (weight and volume, HX711 load cells)**, **Sensors
+  (pressure, level, pH, flow, Scale)** and Add Device's **Devices: Scale (HX711 load cells)** group. The row is **Scale: load cells on
+  an HX711 board (weighs a vessel: weight and volume)**.
+- **One HX711 board per Scale, two Ports:** the **DT Port** in Available Ports beside its Interface (it goes in the Name) and **3. SCK
+  Port** on the line below, from the same Interface's Available Ports. Both are taken, so no other Device is offered either one (Rule
+  6.1). ➕ Add Device waits until the SCK Port is picked. The same two boxes are in its Properties.
+- **Tare and Calibrate in one Skynet pop-up** (no browser box): a click on the Scale on its Tab shows what it reads, **⚖ Tare (zero)**,
+  and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
+  stray Enter never sets zero.
+- The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
+
 ## 7. Pictures
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
@@ -7450,8 +7467,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
   table. **Likely not used** (Fritz: "If not used in a Script and likely not wired (if an on-board LED), have Do Not Import clicked with
   an explanation, not used"): a Device no Script names (comments do not count; a Heating Element made of several, none of its parts), that
-  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN) or was turned off in BruControl (the Element or its Port Enabled false), starts
-  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI.
+  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN), starts
+  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI. A Device turned off in BruControl
+  is NOT left out (Fritz, 2026-12-21: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they
+  could be set to view with the show all"): it is on a Tab, shown or hidden, so it is kept.
   **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
   types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
   every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
@@ -9914,6 +9933,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
 - 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
 - 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
@@ -11180,6 +11200,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Added Rule 6.50 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")
 - 2026-12-21: Rule 4.5: Edit layout menu area made small from the picture sent (OakBarn Brewery: "This should be all on One Line", "The whole menu area is much smaller"): Device Type, Widget Type, Vessel, ▬ Pipe, 〰 Hose, ↩ Undo (was ↩ Put back, now beside Delete: "OK Undo"); rows tight, one line each at 1920 px; Save layout row joined to the Tab settings row; hint one line. Every button kept.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery's markup: "able to move to different tab in same position, if conflict move Right or Left till open, shortest way"): a picked valve or pump moves to the other grid tab with the tab click. Help 254 (and French).
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "Order was set before and it did not come here"): Save and Build your Brewery's vessel and pump order starts from the Manifold Grid / Order your vessels order; the Pumps row has a No pump spot under every vessel without a pump, moved like a pump. Help 248 (and French).
@@ -11187,3 +11208,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 2.75 note (OakBarn Brewery, his Fermentor 2 Glycol Valve markup: "I thought this would be Ferment 2 Cool? Not listed. AND ALSO IF NOT LISTED, WHERE IS DISCARD?"): on Match each Device to a Port an imported item named for a fermentor (Ferm2Cool) is picked and listed first for that fermentor's row of its sort, even when Vessel parts left it on None; another fermentor's item goes under Other free Ports that fit; a Glycol Chiller is never a fermentor's cooling valve. 🚫 Leave it out (no Port) is now always the last choice of ⚙ Set's 2. Imported Port. Help 248 (and French). Setup Interview only.
 - 2026-12-21: Rule 6.46 pt 14 note (OakBarn Brewery, his Ports for the new Manifold picture, Valve 1 and Valve 2 with no Port: "These should have been on the fermentor tab but also were Ferment Cool 1 and Ferment Cool 2"): the Importer's motorized valve count and the Manifold Grid from the import leave out a gas valve (its vessel's Gas Burner Valve, HLT GAS Cntl) and an item named for a fermentor (Ferm2Cool: that fermentor's Glycol Valve, on the Fermentor Tab); each has its own row on Match each Device to a Port. Help 248 (and French).
 - 2026-12-21: Rule 2.75 note (OakBarn Brewery: "if a user creates a import and exports it to Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for hotside, one for fermentation and would want to import different schema into Skynet"; picked "Any open with a newer file" and "A but only if the Schema was not finished and saved"): each time the Panel opens (Launch Skynet or the shortcut) and the Importer's newest file (Import\import.json) is newer than the one last seen (brewDefaults.importSeen, not an answer, so Start Over keeps it), the Setup Interview opens fresh with it on 1. Units. Answers and not finished (✔ Finish or Save and Build all): the same one red warning first (◀ Keep my answers / 🔄 Start Over); finished, the answers are emptied with no pop-up; no answers yet, it simply opens. Each new file is asked about once; 🔄 Start Over and Import File also marks it seen. Schemas and Tabs stay, so each config file becomes its own Schema. Help 248 (and French). Checked against both programs: Panel only; the Importer's file is not changed.
+- 2026-12-21: Rule 2.17 changed (OakBarn Brewery: "OK also at top of screen locked", "Keep Both Change the Rule"): a long pop-up that scrolls keeps its buttons at the bottom as well as frozen at the top. First: the Importer's same-name-twice pop-up (PR 941).

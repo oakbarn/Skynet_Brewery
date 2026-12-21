@@ -693,7 +693,7 @@ const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span c
 // an item the import found likely not used (no Script names it, an on-board LED or turned off in BruControl) starts left out until the
 // brewer ticks it in (OakBarn Brewery, 2026-12-21)
 const skipOf = e => (typeof pickOf(e)?.skip === 'boolean' ? pickOf(e).skip : !!e.unused) || sameOut(e);
-const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s own LED (likely not wired)', off: 'Not used: no Script uses it, and it was turned off in BruControl' };
+const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s own LED (likely not wired)' };
 const unusedNote = e => e.unused && UNUSED_WORDS[e.unused] ? `<div class="small muted unusedNote">${esc(UNUSED_WORDS[e.unused])}</div>` : '';      // left out: Import unticked, or the one not picked of two with the same BruControl name
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
@@ -766,7 +766,7 @@ function sameNames(force = false) {
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
-      $('#sameOk').disabled = left > 0;
+      for (const b of d.querySelectorAll('.sameOkBtn')) b.disabled = left > 0;
       $('#sameLeft').textContent = left ? `${left} name${left === 1 ? '' : 's'} still need${left === 1 ? 's' : ''} one ticked. OK goes on when each has one.` : '';
     };
     // the Skynet side may be changed here: a Label typed is the item's Label on its page too, and its Skynet name follows
@@ -785,7 +785,7 @@ function sameNames(force = false) {
       check();
     };
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
-    $('#sameOk').onclick = () => {
+    for (const b of d.querySelectorAll('.sameOkBtn')) b.onclick = () => {
       state.samePick = pick; state.itemPicks ??= {};
       for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
       saveProgress(); d.close(); done();

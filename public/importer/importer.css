@@ -213,6 +213,10 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable td { max-width: 17em; overflow-wrap: anywhere; }
 .itemTable td:last-child { overflow-wrap: normal; }      /* the Tab name breaks only between words (2026-12-21: the Side column made the table wider) */
 .itemTable td select { max-width: 100%; }
+/* a list is never hidden (OakBarn Brewery, 2026-12-21, Glycol Chillers Comes in as: "make wider so DDLB does not hide things"): a column with a
+   list in it is as wide as the list's longest choice, on every Importer page, so the list never runs over the column beside it */
+.itemTable td:has(select), .ifTable td:has(select), .vesTable td:has(select), .tabTable td:has(select) { max-width: none; overflow-wrap: normal; }
+.itemTable td select, .ifTable td select, .vesTable td select, .tabTable td select, .vesTable select, .cnStep select { max-width: none; }
 .itemTable code.nmLabel { word-break: break-all; }
 /* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
 .reviewAll { border-left: 4px solid var(--warn); padding-left: 10px; }
@@ -247,7 +251,11 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .dupNote { color: #ff8a80; font-size: 12px; max-width: 26em; white-space: normal; margin-top: 2px; }
 #sameDlg { background: var(--panel); color: inherit; border: 2px solid var(--bad, #c62828); border-radius: 10px; width: min(1500px, 96vw); max-width: 96vw; box-sizing: border-box; }
 #sameDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
-#sameDlg h2 { margin-top: 0; color: var(--bad, #c62828); }
+#sameDlg { padding: 0 16px 16px; }
+/* the title and ✔ OK stay at the top while the rest scrolls under them (OakBarn Brewery, 2026-12-21: "OK also at top of screen locked") */
+#sameDlg .sameHead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; background: var(--panel); padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+#sameDlg .sameHead .spacer { flex: 1; }
+#sameDlg h2 { margin: 0; color: var(--bad, #c62828); }
 #sameDlg table { margin: 4px 0 12px; width: 100%; border-collapse: collapse; table-layout: fixed; }
 #sameDlg th, #sameDlg td { border: 1px solid #555; padding: 4px 8px; text-align: left; }
 #sameDlg th:first-child, #sameDlg td:first-child { width: 4.5em; text-align: center; }
