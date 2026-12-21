@@ -16,30 +16,92 @@
 
 const char* FIRMWARE = "esp32-1.0";
 const uint16_t PORT = 4100, FIND_PORT = 4101;
-String boardKind;                                        // "esp32" (a DevKit and most ESP32 boards) or "esp32evb" (Olimex ESP32-EVB), sent by the Brain (CFG BOARD)
+// One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
+#if CONFIG_IDF_TARGET_ESP32
+const char* CHIP = "esp32";
+#elif CONFIG_IDF_TARGET_ESP32S2
+const char* CHIP = "esp32s2";
+#elif CONFIG_IDF_TARGET_ESP32S3
+const char* CHIP = "esp32s3";
+#elif CONFIG_IDF_TARGET_ESP32C3
+const char* CHIP = "esp32c3";
+#elif CONFIG_IDF_TARGET_ESP32C6
+const char* CHIP = "esp32c6";
+#else
+#error "Skynet: this chip is not supported (the ESP32-H2 has no WiFi)"
+#endif
+String boardKind;                                        // the Interface's Board, sent by the Brain (CFG BOARD): "esp32" / "esp32evb" (Olimex ESP32-EVB) on an ESP32, else the chip's own name
 bool evb() { return boardKind == "esp32evb"; }
+bool boardOk(const String& b) { return !strcmp(CHIP, "esp32") ? (b == "esp32" || b == "esp32evb") : b == CHIP; }
 const bool RELAY_ACTIVE_LOW = true;                      // DO 1 drives the pin LOW, the same as the Mega and the Pi (most relay boards);
                                                          // a board whose relays switch ON with HIGH uses Invert on the Device
 String deviceName;
 unsigned long watchdogMs = 10000;                        // the panel sends CFG WD <s> S
 
 // ---- pins ----
+// OUT_OK: pins that may be outputs (and inputs). IN_ONLY: inputs only. ANALOG_GPIO: A0..A7 (ADC1 only: ADC2 stops while WiFi is on; 255 = none).
+// Left out on every chip: the flash memory pins, the USB pins and the UART0 pins (the USB link on boards with a USB-serial chip).
+#if CONFIG_IDF_TARGET_ESP32
 const uint8_t OUT_OK[] = {0, 2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
 const uint8_t IN_ONLY[] = {34, 35, 36, 39};              // inputs only, and no pull-up inside
-const uint8_t ANALOG_GPIO[8] = {36, 255, 255, 39, 32, 33, 34, 35};   // A0..A7 (ADC1 channels; A1 and A2 are not brought out)
+const uint8_t ANALOG_GPIO[8] = {36, 255, 255, 39, 32, 33, 34, 35};   // A1 and A2 are not brought out
+const uint8_t UART_TX = 1, UART_RX = 3, USB_DM = 255, USB_DP = 255;
+#elif CONFIG_IDF_TARGET_ESP32S2
+// 22-25 do not exist, 26-32 flash, 45 sets the flash voltage at start, 46 input only; 19/20 USB, 43/44 UART0
+const uint8_t OUT_OK[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42};
+const uint8_t IN_ONLY[] = {46};
+const uint8_t ANALOG_GPIO[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+const uint8_t UART_TX = 43, UART_RX = 44, USB_DM = 19, USB_DP = 20;
+#elif CONFIG_IDF_TARGET_ESP32S3
+// 22-25 do not exist, 26-32 flash, 33-37 memory (PSRAM) on most S3 modules, 45 flash voltage; 19/20 USB, 43/44 UART0
+const uint8_t OUT_OK[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 38, 39, 40, 41, 42, 46, 47, 48};
+const uint8_t IN_ONLY[] = {255};
+const uint8_t ANALOG_GPIO[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+const uint8_t UART_TX = 43, UART_RX = 44, USB_DM = 19, USB_DP = 20;
+#elif CONFIG_IDF_TARGET_ESP32C3
+// 11-17 flash, 18/19 USB, 20/21 UART0; A5 (GPIO5) is ADC2, so not read
+const uint8_t OUT_OK[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+const uint8_t IN_ONLY[] = {255};
+const uint8_t ANALOG_GPIO[8] = {0, 1, 2, 3, 4, 255, 255, 255};
+const uint8_t UART_TX = 21, UART_RX = 20, USB_DM = 18, USB_DP = 19;
+#elif CONFIG_IDF_TARGET_ESP32C6
+// 24-30 flash, 12/13 USB, 16/17 UART0
+const uint8_t OUT_OK[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 18, 19, 20, 21, 22, 23};
+const uint8_t IN_ONLY[] = {255};
+const uint8_t ANALOG_GPIO[8] = {0, 1, 2, 3, 4, 5, 6, 255};
+const uint8_t UART_TX = 16, UART_RX = 17, USB_DM = 12, USB_DP = 13;
+#endif
+const int MAX_GPIO = 49;
 bool inList(const uint8_t* l, uint8_t n, int p) { for (uint8_t i = 0; i < n; i++) if (l[i] == p) return true; return false; }
 // Olimex ESP32-EVB: its Ethernet chip (LAN8710) uses these pins, and its two relays (GPIO32, GPIO33) switch ON with HIGH
 const uint8_t EVB_ETH[] = {0, 18, 19, 21, 22, 23, 25, 26, 27};
 bool ethPin(int p) { return evb() && inList(EVB_ETH, sizeof(EVB_ETH), p); }
 bool canOut(int p) { return inList(OUT_OK, sizeof(OUT_OK), p) && !ethPin(p); }
 bool canIn(int p) { return canOut(p) || inList(IN_ONLY, sizeof(IN_ONLY), p); }
+#if CONFIG_ETH_USE_ESP32_EMAC
 bool ethUp() { return evb() && ETH.linkUp() && ETH.localIP() != IPAddress(0, 0, 0, 0); }
+#else
+bool ethUp() { return false; }                           // the newer chips have no Ethernet inside
+#endif
 const char* whyNot(int p) {
-  if (p == 1 || p == 3) return "is the USB link (TX0 / RX0)";
+  if (p == UART_TX || p == UART_RX) return "is the USB link (TX0 / RX0)";
+  if (p == USB_DM || p == USB_DP) return "is the USB link (USB D- / D+)";
   if (ethPin(p)) return "is used by the board's Ethernet";
+#if CONFIG_IDF_TARGET_ESP32
   if (p >= 6 && p <= 11) return "is used by the board's own flash memory";
-  if (inList(IN_ONLY, sizeof(IN_ONLY), p)) return "is an input only (GPIO34-39)";
-  return "is not a GPIO on an ESP32";
+#elif CONFIG_IDF_TARGET_ESP32S2 || CONFIG_IDF_TARGET_ESP32S3
+  if (p >= 26 && p <= 32) return "is used by the board's own flash memory";
+  if (p == 45) return "sets the flash memory voltage when the board starts";
+#if CONFIG_IDF_TARGET_ESP32S3
+  if (p >= 33 && p <= 37) return "is used by the memory (PSRAM) on most ESP32-S3 modules";
+#endif
+#elif CONFIG_IDF_TARGET_ESP32C3
+  if (p >= 11 && p <= 17) return "is used by the board's own flash memory";
+#elif CONFIG_IDF_TARGET_ESP32C6
+  if (p >= 24 && p <= 30) return "is used by the board's own flash memory";
+#endif
+  if (inList(IN_ONLY, sizeof(IN_ONLY), p)) return "is an input only";
+  return "is not a GPIO on this chip";
 }
 
 uint64_t outs = 0, pwms = 0, ins = 0, taken = 0;         // bit n = GPIO n; taken = any job (analog is skipped there)
@@ -49,7 +111,7 @@ Preferences prefs;
 bool activeLow(int p) { return !(evb() && (p == 32 || p == 33)); }
 void writeOut(int p, bool on) { digitalWrite(p, (on ^ activeLow(p)) ? HIGH : LOW); }
 void allOff() {
-  for (int p = 0; p < 40; p++) {
+  for (int p = 0; p < MAX_GPIO; p++) {
     if (outs & BIT(p)) writeOut(p, false);
     if (pwms & BIT(p)) analogWrite(p, 0);
   }
@@ -59,8 +121,13 @@ void remember() { prefs.putULong64("outs", outs); prefs.putULong64("pwms", pwms)
 // ---- the links ----
 WiFiServer server(PORT);
 WiFiClient client;
-String usbLine, netLine;
-void out(const String& s) { Serial.println(s); if (client && client.connected()) client.println(s); }
+String usbLine, uartLine, netLine;
+void out(const String& s) {
+  Serial.println(s);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial0.println(s);
+#endif
+  if (client && client.connected()) client.println(s); }
 void say(const char* cmd, int pin, long v) { out(String(cmd) + ' ' + pin + ' ' + v); }
 
 // ---- inputs ----
@@ -184,6 +251,7 @@ String netText() { return "NET " + ipText() + (ethUp() ? " ETH" : WiFi.status() 
 
 // Ethernet (Olimex ESP32-EVB): on by itself when the cable is in. A fixed address is set like the WiFi one: ETHIP <address|DHCP>
 void startEth() {
+#if CONFIG_ETH_USE_ESP32_EMAC
   if (!evb()) return;
   delay(2000);                                           // Olimex: wait before starting the Ethernet chip, or it can fail after a reset ("init phy failed")
   ETH.begin(ETH_PHY_LAN8720, 0, 23, 18, -1, ETH_CLOCK_GPIO0_IN);
@@ -191,6 +259,7 @@ void startEth() {
   if (ip.fromString(prefs.getString("eip", "")) && gw.fromString(prefs.getString("egw", "")) && mask.fromString(prefs.getString("emask", ""))) {
     d.fromString(prefs.getString("edns", "")); ETH.config(ip, gw, mask, d);
   }
+#endif
 }
 
 bool joinWifi(const String& ssid, const String& pass, const String& fixed, String& why) {
@@ -279,9 +348,9 @@ void handle(String cmd) {
   if (cmd == "PING") return;
   if (cmd == "HELLO") { out("HELLO " + deviceName + ' ' + FIRMWARE); out(netText()); reportInputs(); reportFast(); return; }
   if (cmd == "NET") { out(netText()); return; }
-  if (cmd.startsWith("CFG BOARD ")) {                   // CFG BOARD <esp32|esp32evb>: which ESP32 board this is (the Interface's Board)
+  if (cmd.startsWith("CFG BOARD ")) {                   // CFG BOARD <board>: which board this is (the Interface's Board)
     String b = cmd.substring(10); b.trim(); b.toLowerCase();
-    if (b != "esp32" && b != "esp32evb") { out("ERR CFG BOARD " + b + ": not an ESP32 board this firmware knows"); return; }
+    if (!boardOk(b)) { out("ERR CFG BOARD " + b + ": this board's chip is an " + String(CHIP) + ", so pick that Board on the Interface"); return; }
     if (b == boardKind) return;
     prefs.putString("board", b);
     allOff(); out("BOARD " + b + " (restarting to use it)");
@@ -294,7 +363,9 @@ void handle(String cmd) {
     if (!a.length() || a.equalsIgnoreCase("DHCP")) { prefs.remove("eip"); out("ETHIP OK DHCP (restarting)"); delay(300); ESP.restart(); }
     if (!ip.fromString(a)) { out("ETHIP FAIL not an address: " + a); return; }
     if (!ethUp()) { out("ETHIP FAIL plug in the Ethernet cable first"); return; }
+#if CONFIG_ETH_USE_ESP32_EMAC
     prefs.putString("egw", ETH.gatewayIP().toString()); prefs.putString("emask", ETH.subnetMask().toString()); prefs.putString("edns", ETH.dnsIP().toString());
+#endif
     prefs.putString("eip", a);
     out("ETHIP OK " + a + " (restarting)"); delay(300); ESP.restart();
   }
@@ -352,19 +423,23 @@ void readLink(Stream& s, String& buf) {
 
 void setup() {
   prefs.begin("skynet", false);
-  boardKind = prefs.getString("board", "esp32");
+  boardKind = prefs.getString("board", CHIP);
+  if (!boardOk(boardKind)) boardKind = CHIP;
   outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0);
-  outs &= ~(BIT(1) | BIT(3)); pwms &= ~(BIT(1) | BIT(3));
-  for (int p = 0; p < 40; p++) {                         // outputs used before: OFF at once
+  outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));
+  for (int p = 0; p < MAX_GPIO; p++) {                         // outputs used before: OFF at once
     if ((outs & BIT(p)) && canOut(p)) { writeOut(p, false); pinMode(p, OUTPUT); writeOut(p, false); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
   Serial.begin(115200);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial0.begin(115200);                                 // the newer chips: Serial is the chip's own USB port, Serial0 the USB-serial chip (boards may have either or both)
+#endif
   uint64_t mac = ESP.getEfuseMac();
   char id[5]; snprintf(id, sizeof id, "%04X", (unsigned)((mac >> 32) & 0xFFFF));
   deviceName = String("ESP32-") + id;
   analogReadResolution(12);
-  if (evb()) SPI.begin(14, 15, 2); else SPI.begin(18, 19, 23);   // RTD / thermocouple boards (the EVB: its UEXT SPI pins)
+  if (evb()) SPI.begin(14, 15, 2); else SPI.begin(SCK, MISO, MOSI);   // RTD / thermocouple boards (the EVB: its UEXT SPI pins; else the chip's usual SPI pins)
   startEth();
   startWifi();
   server.begin(); server.setNoDelay(true);
@@ -380,6 +455,9 @@ void loop() {
     client = server.accept(); client.setNoDelay(true); netLine = "";
   }
   readLink(Serial, usbLine);
+#if ARDUINO_USB_CDC_ON_BOOT
+  readLink(Serial0, uartLine);
+#endif
   if (client && client.connected()) readLink(client, netLine);
   if (setupMode) { dns.processNextRequest(); web.handleClient(); }
   else if (netUp()) wifiSince = millis();

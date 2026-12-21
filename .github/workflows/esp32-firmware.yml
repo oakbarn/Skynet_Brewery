@@ -1,6 +1,6 @@
-# Skynet ESP32 firmware (Rule 6.34): builds firmware/ESP32_Skynet into the four files the Panel's Load firmware page writes onto a board
+# Skynet ESP32 firmware (Rule 6.34): builds firmware/ESP32_Skynet, for each chip, into the four files the Panel's Load firmware page writes onto a board
 # (firmware/ESP32_Skynet/bin), and puts them back on the same branch, so every Setup carries the firmware that matches the code.
-# Runs when the firmware's code changes on any branch, or by hand. Board: ESP32 Dev Module, PSRAM off (WROVER boards too).
+# Runs when the firmware's code changes on any branch, or by hand. Chips: ESP32 (Dev Module, PSRAM off: WROVER boards too), ESP32-S2, S3, C3, C6 (Help 260). Not the ESP32-H2: no WiFi.
 name: ESP32 firmware
 
 on:
@@ -34,16 +34,29 @@ jobs:
           arduino-cli lib install OneWire DallasTemperature "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
       - name: Build
         run: |
-          arduino-cli compile -b esp32:esp32:esp32:PSRAM=disabled --output-dir out firmware/ESP32_Skynet
-          B=firmware/ESP32_Skynet/bin
-          cp out/ESP32_Skynet.ino.bootloader.bin $B/bootloader.bin
-          cp out/ESP32_Skynet.ino.partitions.bin $B/partitions.bin
-          cp out/ESP32_Skynet.ino.bin $B/ESP32_Skynet.bin
-          cp "$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)" $B/boot_app0.bin
-          # the firmware's version, from the code, into flash.json
+          BA="$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)"
           V=$(grep -oP 'FIRMWARE = "\K[^"]+' firmware/ESP32_Skynet/ESP32_Skynet.cpp)
-          node -e "const f='$B/flash.json',j=JSON.parse(require('fs').readFileSync(f));j.firmware='$V';require('fs').writeFileSync(f,JSON.stringify(j,null,1)+'\n')"
-          ls -la $B
+          # each chip: its board options and the folder of its files (the plain ESP32 in bin/, the newer chips in bin/<chip>/)
+          # the S3, C3 and C6 also talk on the chip's own USB port (CDC on boot); the S2 talks on its USB-serial chip
+          while read -r FQBN DIR; do
+            rm -rf out
+            arduino-cli compile -b "$FQBN" --output-dir out firmware/ESP32_Skynet
+            B=firmware/ESP32_Skynet/bin$DIR
+            mkdir -p $B
+            cp out/ESP32_Skynet.ino.bootloader.bin $B/bootloader.bin
+            cp out/ESP32_Skynet.ino.partitions.bin $B/partitions.bin
+            cp out/ESP32_Skynet.ino.bin $B/ESP32_Skynet.bin
+            cp "$BA" $B/boot_app0.bin
+            # the firmware's version, from the code, into flash.json
+            node -e "const f='$B/flash.json',j=JSON.parse(require('fs').readFileSync(f));j.firmware='$V';require('fs').writeFileSync(f,JSON.stringify(j,null,1)+'\n')"
+            ls -la $B
+          done <<'LIST'
+          esp32:esp32:esp32:PSRAM=disabled
+          esp32:esp32:esp32s2:CDCOnBoot=default,PSRAM=disabled /esp32s2
+          esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,PSRAM=disabled /esp32s3
+          esp32:esp32:esp32c3:CDCOnBoot=cdc /esp32c3
+          esp32:esp32:esp32c6:CDCOnBoot=cdc /esp32c6
+          LIST
       - name: Put the files on this branch
         run: |
           git config user.name "github-actions[bot]"

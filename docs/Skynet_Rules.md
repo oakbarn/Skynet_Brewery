@@ -5262,12 +5262,21 @@ Help 260):
 - **⚡ Load firmware** (☰ Menu > Interfaces, Admin only): Board, USB Port, WiFi name, password, Fixed address (the suggested one, Rule
   18.39), and on an ESP32-EVB a Fixed Ethernet address. The Brain writes the four firmware files with esptool-js (Espressif's loader),
   reads each one back (MD5), restarts the board, then sets its board and WiFi. A USB Port used by an Interface that is On is refused.
-  Only the plain ESP32 chip is loaded (an S2, S3, C3 ... is refused with why). When done, **➕ Add as an Interface** opens Add
+  The chip is read first (see the newer chips below). When done, **➕ Add as an Interface** opens Add
   Interface with the Board, the Connection (Ethernet, WiFi or USB) and the address or USB Port filled in.
 - **Board list**: **Olimex ESP32-EVB** (Rev K, WROOM): Relay 1 (GPIO32), Relay 2 (GPIO33), Button BUT1 (GPIO34), Ethernet built in;
   its Ethernet pins (0, 18, 19, 21, 22, 23, 25, 26, 27) are never offered; CAN (5, 35), IR (12, 39) and the start-up pins last.
-- GitHub builds the firmware files on every change to its code (.github/workflows/esp32-firmware.yml, ESP32 Dev Module, PSRAM off),
+- GitHub builds the firmware files for every chip on every change to its code (.github/workflows/esp32-firmware.yml; ESP32 Dev Module, PSRAM off),
   so every Setup carries the firmware that matches the code. Tested here on a pretend board only: the first real test is the brewer's.
+- **The newer chips** (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"): the same firmware is
+  built for the **ESP32-S2, ESP32-S3, ESP32-C3 and ESP32-C6**, each with its own files (bin/<chip>/) and its own Board. Ports from
+  Espressif's datasheets and the Arduino ESP32 core's pin maps: never the flash pins, the USB pins (USB D- / D+) or UART0; analog only
+  on ADC1; no Ethernet. The S3, C3 and C6 talk on the chip's own USB port too (CDC on boot); the S2 on its USB-serial chip. Load
+  firmware reads the chip before writing: a chip that is not the Board picked stops with the Board to pick; a board on the chip's own
+  USB that comes back under another port name is found again.
+- **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
+  Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
+  refuses it with that reason; Help 260 says why.
 
 6.35 **Every standard Arduino board; the Mega is the standard; 3.3 V warnings** (OakBarn Brewery, 2026-11-19: "I want all standard
 Arduino Boards added. Brew Control had a lot but no Opta which I have and would like to intergrate"; "I also have a Grandcentral";
@@ -11341,4 +11350,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 5.39 amended (OakBarn Brewery: "User Choice as the Rapt is subscription based"): the BrewZilla Gen 4 is a hand-set appliance with a Set it by choice, on the unit (default) or in the RAPT Portal.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "make hot spot bigger"): on the Manifold Grid (Setup Interview and Build Tab) a click anywhere in a grey dot's square of the grid counts as a click on that dot, and a green ring shows the dot under the mouse; the dot itself stays small. Help 254.
 - 2026-12-21: Rule 6.34 added (OakBarn Brewery: "I found my esp 32 and would just like to connect it", picked "Yes, and a Load firmware page"): the Skynet ESP32 firmware, ⚡ Load firmware on the Interfaces page, ➕ Add as an Interface, and the Olimex ESP32-EVB in the Board list (Help 260).
+- 2026-12-21: Rule 6.34 newer chips bullet (OakBarn Brewery: "Find out what those newer boards need and update the esp-32"; "H2 Chips are out but we need to explain that in Help"): ESP32-S2, S3, C3 and C6 Boards and firmware; ESP32-H2 refused with why (Help 260).
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).
