@@ -1,3 +1,4 @@
+import { IGNITER_10B } from './gasburner.js';
 // ---- The Stainless Pot Vessel Builder (2026-11-27, Rule 19.13, Help 166). Every vessel, in the Setup Interview and in Add a Vessel on
 // the 🔨 Build Tab, is built from one plain stainless pot ("build from a single stainless pot with graphic proportional to the H & D";
 // "make it a plain vessel and we will add every IP and Other Devices. The real first question needs to be the Height and Diameter").
@@ -101,15 +102,21 @@ export const isHeaterPlace = k => HEATER_ORDER.includes(k);
 // a second Heating Element starts at the same height on the other side
 export const heaterOther = k => { const m = /^([bf])(.*?)([lrc])$/.exec(k || ''); if (!m) return 'bmll'; const o = `${m[1]}${m[2]}${m[3] === 'l' ? 'r' : 'l'}`; return isHeaterPlace(o) ? o : 'bmll'; };
 export const POT_GAS = [['ng', 'Natural Gas'], ['hplp', 'High Pressure Propane'], ['lplp', 'Low Pressure Propane']];
-export const POT_IGNITER = [['none', '(none)'], ['flat', 'Flat Plate (no Safety)'], ['pilotValve', 'Pilot with Valve Control'], ['pilot', 'Pilot Light (No Safety)'],
-  ['hand', 'Hand Lit (No Safety)']];      // lit by hand with a match or lighter, no Igniter on a Port (OakBarn Brewery, 2026-12-18)
+// the 10B. Igniter: the Gas Burner's ONE Igniter and flame safety list, with Integrated (Control and Ignition) in it (Rule 6.49,
+// public/gasburner.js); Hand Lit (No Safety): lit by hand with a match or lighter, no Igniter on a Port (OakBarn Brewery, 2026-12-18)
+export const POT_IGNITER = [['none', '(none)'], ...IGNITER_10B];
 // "Big Warning on Gas to follow all safety precautions. And they are responsible for all Safety when using Gas. It can Kill or cause a
 // Fire" (2026-11-27, "I think that is good"), then the gas warning of 2026-11-14 (public/flameout.js)
 export const POT_GAS_WARNING = '⚠ Gas can kill or cause a fire. Follow every gas safety precaution. You are responsible for all safety when using gas. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.';
 export const POT_SPARGE = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 // with an Elbow too (OakBarn Brewery, 2026-11-30, his picture: "2 more choices in addition to above for 11a")
 export const POT_SPARGE_SHUT = [['none', '(none)'], ['mball', 'Manual Ball Valve'], ['motor', 'Motorized Ball Valve'], ['elbowMball', 'Elbow with Manual Ball Valve'], ['elbowMotor', 'Elbow with Motorized Ball Valve']];      // the Elbow on the IP, the valve under it (2026-12-03)
-export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee'], ['long', 'Long Tee']];
+// 11B. Temperature Probe (OakBarn Brewery, 2026-12-21, his list): a Tee with a probe in it, or a Tee with only a Thermowell (a fitting, no
+// probe, no Port, so no row on Match each Device to a Port)
+export const POT_SPARGE_TEE = [['none', '(none)'], ['instrument', 'Instrument Tee (With Probe)'], ['long', 'Long Tee (With Probe)'],
+  ['instrumentWell', 'Instrument Tee (Thermowell No Probe)'], ['longWell', 'Long Tee (Thermowell No Probe)']];
+export const spargeTeeProbe = k => k === 'instrument' || k === 'long';      // a probe in it: a Device
+export const spargeTeeLong = k => k === 'long' || k === 'longWell';
 // HERMS Coil (Immersion) (2026-11-27): its metal, then where its Inlet and Outlet are; on one side, is the Inlet High or Low
 // Drop In: a coil set into the vessel from the top, like a chilling coil, both ends up over the rim, no holes in the wall (OakBarn Brewery,
 // 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in")

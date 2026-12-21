@@ -12,7 +12,8 @@ assert.match(GAS_WARNING, /^⚠ Gas can explode or kill\. OakBarn Brewery and Sk
 assert.equal(TRIP_TEXT, 'Burner may be out: check the flame. Gas is turned off.');
 assert.deepEqual(flameWord('On'), { on: true }); assert.deepEqual(flameWord(false), { on: false });
 assert.deepEqual(flameWord('pause 10'), { pause: 10 }); assert.deepEqual(flameWord('Pause', 7), { pause: 7 }); assert.equal(flameWord('maybe'), null);
-assert.ok(isGasBurner({ type: 'digitalOut', subtype: 'element', gasBurner: true }));
+assert.ok(isGasBurner({ type: 'digitalOut', subtype: 'valve', gasValve: 'solenoid' }), 'the Gas Burner (Rule 6.49)');
+assert.ok(!isGasBurner({ type: 'digitalOut', subtype: 'element', gasBurner: true }), 'a Heating Element with Gas burner On is changed into a Gas Burner when it loads');
 assert.ok(!isGasBurner({ type: 'digitalOut', subtype: 'element' }), 'an electric element is not');
 assert.ok(isGasBurner({ type: 'digitalOut', typeCode: 'Valve_Sgas' }), 'a Solenoid Gas Valve is');
 {

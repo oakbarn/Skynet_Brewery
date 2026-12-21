@@ -134,7 +134,7 @@ What each ID means:
 | 10KNTC | 10K NTC thermistor (BCS-462 / BruControl type) | Valve_E | Electric Valve (motorized ball valve, low temperature; was E_L_Vlv) |
 | 5KNTC | 5K NTC thermistor | M_H_Vlv | High Temperature Manual Valve |
 | 50KNTC | 50K NTC thermistor | Valve_E_H | High Temperature Electric Valve |
-| 100KNT | 100K NTC thermistor (3D printer type) | Valve_Sgas | Solenoid Gas Valve |
+| 100KNT | 100K NTC thermistor (3D printer type) | Valve_Sgas | Gas Burner (Rule 6.49) |
 | NTC | NTC thermistor, other size | Mtr | Motor |
 | LM35 | LM35 analog temperature sensor | LED | LED |
 | TMP36 | TMP36 analog temperature sensor | Light | Light |
@@ -209,6 +209,15 @@ What each ID means:
   - On the Close all valves list / On the Open all valves list (Rule 6.15): on / on to start. A tap water valve is always on
     Close all and never on Open all (no switches shown); a Manual valve is on neither.
 - Valves have no inlet / outlet side. Starts as OPEN / CLOSED, tap = toggle.
+
+### 4.3e Gas Burner (Skynet Bundle, Rule 6.49)
+- **Add menu:** Build Tab list: Gas Burner. **Type ID:** Valve_Sgas (`BM_45_DO@Valve_Sgas_Kettle~burner_BH`), a Digital Out on its gas valve Port.
+- ONE Skynet-made **Bundle** (Rule 1.12a), never un-bundled: replaces the old Gas Valve (the Burner) and the Heating Element Gas burner switch.
+- **Burner kind:** Separate parts, or Integrated (Control and Ignition), which hides the rows below and runs Direct only.
+- **Gas Valve Type:** Gas Solenoid Valve (Normally Closed), Thermocouple Combination Gas Valve (24 VAC or 24 VDC) or Motorized Gas Ball Valve; Opens on.
+- **Igniter** (with its flame safety, asked once): Pilot with Thermocouple gas valve, Pilot with Flame-out cutoff, Pilot, Electronic with Flame-out cutoff, Electronic, Hand Lit. Electronic = a built-in Igniter Device on its own Port (`.burnerOf`).
+- **Method:** Direct (On / Off), Hysteresis or Duty Cycle. **Temperature Probe:** controls it on Hysteresis, read only otherwise; Flame Out (Rule 6.33) always watches it.
+- Gas Type, Flame Out, Burner Lit alarm and Burner Voice Command as before. The caveat line is on its Properties page.
 
 ### 4.3a Skynet Motorized Ball Valve Device (Skynet Template, Rules 5.16 and 5.17)
 - **Add menu:** Valves (and On/Off) on the Edit layout bar, at the top: **Motorized Ball Valve, open / closed (relay)**, then

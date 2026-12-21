@@ -90,6 +90,23 @@ export function mgAddNode(m, code, c, r) {
 export function mgDelNode(m, id) {
   m.nodes = m.nodes.filter(n => n.id !== id); m.lines = m.lines.filter(l => l.a !== id && l.b !== id);
 }
+// a picked circle moved to the other grid (Hot Side <-> Fermentors) (OakBarn Brewery, 2026-12-21, his markup: "able to move to different
+// tab in same position, if conflict move Right or Left till open, shortest way"): the same point there, else the nearest free point on
+// that row, Right first when both sides are as near. Its own lines stay behind (they go with it nowhere). A vessel stays on its grid.
+// Returns the circle on the other grid, or { error }.
+export function mgMoveToGrid(from, to, id) {
+  const n = from.nodes.find(x => x.id === id); if (!n) return { error: 'Pick a circle first.' };
+  if (mgKind(n.code) === 'vessel') return { error: 'A vessel stays on its own grid.' };
+  const free = c => c >= 0 && c < MG.cols && !mgNodeAt(to, c, n.r) && !mgCornerAt(to, c, n.r);
+  let c = null;
+  for (let d = 0; d < MG.cols && c === null; d++) { if (free(n.c + d)) c = n.c + d; else if (free(n.c - d)) c = n.c - d; }
+  if (c === null) return { error: 'That row is full on the other grid.' };
+  const top = Math.max(0, ...to.nodes.map(x => x.id)); if (!(to.next > top)) to.next = top + 1;
+  const { id: _old, c: _c, ...keep } = n;
+  const q = { ...keep, id: to.next++, c }; to.nodes.push(q);
+  mgDelNode(from, id);
+  return q;
+}
 export function mgDelLine(m, id) { m.lines = m.lines.filter(l => l.id !== id); }
 // a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid"): its lines leave it
 // that way (a line that has to turn turns after it), and a line through it the other way is a problem. '' = by its lines.

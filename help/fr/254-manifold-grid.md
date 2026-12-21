@@ -50,6 +50,10 @@ Chaque onglet garde son propre dessin (↶ Undo agit sur l'onglet où vous êtes
 chaud sur le 🔨 Build Tab et le manifold des fermenteurs sur le Fermentor Tab, sous les fermenteurs ; la fenêtre des ports liste ensuite
 les vannes et pompes des deux.
 
+**Déplacer un cercle vers l'autre onglet :** cliquez une vanne ou une pompe pour la choisir (un anneau jaune), puis cliquez l'autre onglet.
+Elle va au même endroit sur cette grille. Si cet endroit est pris, elle va au point libre le plus proche sur la même rangée, à droite
+ou à gauche, le plus court (à droite quand les deux sont aussi proches). Une cuve reste sur son propre onglet.
+
 ## Les cercles {#the-circles}
 
 | Code | Ce qu'il construit |

@@ -17,6 +17,9 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
+The first time the Importer opens on a computer, the red **Safety First!** pop-up shows over this page. Click **✔ Acknowledge**. It does
+not show again on that computer.
+
 **Not importing from BruControl?** You don't need the Importer to use Skynet. The box under the welcome has a **Launch Skynet**
 button: it opens the Skynet Panel (to look around, or to set up a new brewery with the Setup Interview) and closes the Importer.
 You can start the Importer again any time from its shortcut.
