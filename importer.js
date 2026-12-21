@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
-import { CHILLER_AS_KEYS, GENERIC_TYPE } from './public/importer/connect.js';
+import { CHILLER_AS_KEYS, BURNER_AS_KEYS, GENERIC_TYPE } from './public/importer/connect.js';
 import { openAppWindow, closeAppWindow, importerProfileDir, openInDefaultBrowser } from './lib/appwindow.js';
 import { startBrain, brainJob } from './lib/startbrain.js';
 import { readVersion } from './lib/version.js';
@@ -361,7 +361,7 @@ async function api(req, res, p, q) {
       // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
       skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
       // what each gas burner comes in as on the Gas Burners page (2026-12-19): only 'element' is sent, a Gas Valve is the start
-      burnerAs: burnerAs && typeof burnerAs === 'object' ? Object.fromEntries(Object.entries(burnerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && v === 'element').slice(0, 500)) : {},
+      burnerAs: burnerAs && typeof burnerAs === 'object' ? Object.fromEntries(Object.entries(burnerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && BURNER_AS_KEYS.includes(v)).slice(0, 500)) : {},
       // how each glycol chiller comes in on the Glycol Chillers page (Rule 6.48): a Ferment Chiller by a method, a Manual one, or a plain output
       chillerAs: chillerAs && typeof chillerAs === 'object' ? Object.fromEntries(Object.entries(chillerAs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && CHILLER_AS_KEYS.includes(v)).slice(0, 500)) : {},
       // Hot Side (Brewery) or Cold Side (Fermentation) of each Device, from the Review page (2026-12-21), by BruControl element ID
@@ -580,7 +580,7 @@ const server = http.createServer(async (req, res) => {
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js', '/gasburner.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });

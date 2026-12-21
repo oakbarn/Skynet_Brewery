@@ -4593,7 +4593,8 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   reserved ones). Blank = none, with one warning. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none
   (it can be given one). Help 02, 251. Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
 
-6.19 **One Heating Element, the heating method picked** (Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
+6.19 **One Heating Element, the heating method picked** (2026-12-21: a gas burner is no longer a Heating Element; it is the Gas Burner
+of Rule 6.49, with Direct, Hysteresis or Duty Cycle only. Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
 select the heating method via process or on the Device when clicked"). One physical heating element is **one Device**: a Heating
 Element (a Digital Out with Kind = element, on its own or built into a Vessel Device, RIMS tube or Integrated kettle). How it heats
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
@@ -5136,7 +5137,8 @@ is only a browser showing it.
 5. **Both programs:** the BruControl Import also runs in the Background with no black window, and its own Close Importer button stops
    it. It controls nothing, so it has no Standby. Help 95.
 
-6.33 **Flame Out safety for gas burners** (OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
+6.33 **Flame Out safety for gas burners** (CHANGED 2026-12-21: a gas burner is now the one Gas Burner Device of Rule 6.49, and the Flame
+safety pick is folded into its Igniter list, asked once; OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
 while a Gas Burner is on"; 2026-11-14: "Yes to both", "Also in Skynet have the software backup of decreasing Temp (with smoothing for
 false feedback)"). A **gas burner** is a Heating Element with **Gas burner** switched On (a burner on a gas valve) or a **Solenoid Gas
 Valve** (DO@Valve_Sgas, with its Temperature Probe picked). While its gas valve is **really open** (Direct: while On; a control
@@ -5683,7 +5685,38 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
 
-6.49 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
+6.49 **The Gas Burner: one Skynet Bundle that is never un-bundled** (OakBarn Brewery, 2026-12-20 and 2026-12-21, typos fixed: his
+outline "Gas Burner Element (Heating Gas)" with Method, Igniter, Gas Valve and Temperature Probe; "HIDE other if integrated"; "Ask only
+once"; "I think that Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go"; thread "Build the
+Gas Burner as one locked Bundle"). It **replaces** the Gas Valve (the Burner) and the Heating Element with its Gas burner switch: there
+is now **one** Gas Burner Device.
+- **What it is:** a Digital Out on its gas valve Port (DO@Valve_Sgas, Rule 6.1), `gasValve` set. It is a **Bundle** (Rule 1.12a: Devices
+  only), made by Skynet; its Properties show **Group Type: Bundle (Skynet made: never un-bundled)**. Its built-in Igniter (when it has
+  one) keeps its own Port and Properties, `.burnerOf` = the burner's Name. Dialog title: **Gas Burner**.
+- **First pick, Burner kind:** **Separate parts** or **Integrated (Control and Ignition)**. **Integrated** = the burner controls and
+  lights itself: Skynet only turns it On and Off, so the Gas Valve, Igniter and Method rows are **hidden** (its Method is Direct).
+- **Method** (`.method`, the same words as Rule 6.19): **Direct (On / Off)**, **Hysteresis** or **Duty Cycle**. No PID, Deadband,
+  Precise or PWM for gas: an old one, or one from BruControl, becomes Hysteresis (its settings kept).
+- **Igniter** (`ignition`): Pilot, Thermocouple gas valve safety (UL or CSA listed); Pilot, Flame-out cutoff (not listed); Pilot (No
+  Safety); Electronic, Flame-out cutoff (not listed); Electronic (No Safety); or Hand Lit (No Safety). This ONE list carries the flame safety too (Rule 6.33 is asked here,
+  once). Only an **Electronic** igniter is a Device on a Port that Skynet sparks.
+- **Gas Valve Type:** **Gas Solenoid Valve (Normally Closed)**, **Thermocouple Combination Gas Valve (24 VAC or 24 VDC)** or
+  **Motorized Gas Ball Valve** (kept so no user is restricted), each with what it opens on. Old Standing Pilot and Millivolt valve types
+  become the Thermocouple Combination valve with a Pilot.
+- **Temperature Probe:** one probe. It **controls** the burner on Hysteresis and is **read only** on the other Methods; Flame Out (Rule
+  6.33) watches it on every Method.
+- **On the page** (never only in a balloon): "You, the end user, are solely responsible for the safety of this burner and for its wear
+  and tear." **One warning pop-up only** when Hysteresis or Duty Cycle is picked with an Electronic igniter: each opening relights the
+  burner (a safety risk and wear on the igniter; a wider band means fewer relights); Use it anyway or Go back. No warning with a Pilot.
+- **The Brain:** an Electronic igniter sparks at every opening of the valve (Direct: when turned On; other Methods: when the valve's
+  pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
+- **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
+  Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
+  comes in as one Gas Burner.
+- **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
+  2026-12-05: no old ways kept for existing items).
+
+6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
 device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
 under a Device Type called Weight.
 - **Named Scale everywhere Devices are listed:** Select Device Type > **Scale (weight and volume, HX711 load cells)**, **Sensors
@@ -9873,6 +9906,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
+- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas, Equipment Profiles and User Templates converted when read.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-21: Rule 6.48 Both programs bullet changed (OakBarn Brewery markup: "Since this has a Port, Manual is out"): the Importer's Glycol Chillers Comes in as list is On/Off (Glycol Chiller Controlled Externally), Hysteresis and Duty Cycle (Skynet Controlled); Manual Glycol Chiller and Plain output removed; the box shows the whole choice.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
@@ -11135,4 +11169,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
-- 2026-12-21: Added Rule 6.49 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")
+- 2026-12-21: Added Rule 6.50 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")

@@ -1,4 +1,4 @@
-// The Scale (OakBarn Brewery, 2026-12-21: "Use the (HX711). I just never saw a Scale Device as a Choice"; Rule 6.49): named Scale wherever
+// The Scale (OakBarn Brewery, 2026-12-21: "Use the (HX711). I just never saw a Scale Device as a Choice"; Rule 6.50): named Scale wherever
 // Devices are listed, DT and SCK Ports from Available Ports (both taken), Tare and Calibrate in one Skynet pop-up (no browser box).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

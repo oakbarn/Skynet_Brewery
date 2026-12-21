@@ -20,9 +20,18 @@ Ne brassez jamais au gaz à l'intérieur sans air frais, et ne laissez jamais un
 
 ## Quels brûleurs l'ont {#which-burners-have-it}
 
-- Un **élément chauffant** avec **Gas burner** activé dans ses Properties (un brûleur sur une vanne de gaz). Les brûleurs à gaz du
-  Schema Builder l'ont activé.
-- Une **électrovanne de gaz** (Device Type DO@Valve_Sgas). Choisissez sa **Temperature Probe** dans ses Properties, pour qu'elle sache quoi surveiller.
+- Chaque **Gas Burner** (Device Type DO@Valve_Sgas). Un Gas Burner est un seul Bundle Skynet, jamais séparé : son **Burner kind**
+  (Separate parts, ou Integrated (Control and Ignition)), son **Gas Valve Type**, son **Igniter** et sa **Method** (Direct,
+  Hysteresis ou Duty Cycle) sont tous dans ses propres Properties. Choisissez-y sa **Temperature Probe**, pour que le Flame Out sache
+  quoi surveiller : la sonde commande le brûleur en Hysteresis et n'est que lue avec les autres Methods, et le Flame Out la surveille
+  avec chaque Method.
+- La sécurité de flamme se choisit **une seule fois**, dans la liste **Igniter** : Pilot, Thermocouple gas valve safety (UL or CSA
+  listed) ; Pilot, Flame-out cutoff (not listed) ; Pilot (No Safety) ; Electronic, Flame-out cutoff (not listed) ; Electronic (No
+  Safety) ; ou Hand Lit (No Safety).
+- Ses Properties disent : **Vous, l'utilisateur final, êtes seul responsable de la sécurité de ce brûleur et de son usure.**
+- Avec un allumeur **Electronic**, Hysteresis et Duty Cycle rallument le brûleur à chaque ouverture de la vanne. Skynet avertit une
+  fois quand vous le choisissez : chaque rallumage est un risque pour la sécurité et use l'allumeur, et une bande plus large donne
+  moins de rallumages. Un Pilot n'a pas d'avertissement.
 
 ## Ses Properties {#its-properties}
 
