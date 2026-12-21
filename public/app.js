@@ -5126,13 +5126,24 @@ function timerSetDialog(t) {
 }
 
 // Scale: Tare (zero it now) or calibrate with a known weight
-async function scaleDialog(t, title) {
-  const r = await choose(title, [['Tare (zero)', 'tare'], ['Calibrate…', 'cal']]);
-  if (r === 'tare') return setProp(t.name, 'tare', true);
-  if (r === 'cal') {
-    const w = parseFloat(prompt(`1. Tare the empty scale first.\n2. Put a known weight on it.\n3. Enter that weight in ${t.weightUnits || 'lb'}:`) || '');
-    if (w > 0) { await setProp(t.name, 'calibrate', w); toast('Scale calibrated'); }
-  }
+// a Scale's pop-up on the Tab (Rule 6.50): what it reads now, ⚖ Tare, and Calibrate with a known weight, all in one Skynet pop-up (no
+// browser box). The known weight is typed in the Scale's own Weight units, the units it keeps its calibration in (Rule 2.59).
+function scaleDialog(t, title) {
+  const v = S.values[t.name] || {}, u = t.weightUnits || 'lb';
+  const d = $('#valDlg'); d.innerHTML = '';
+  const inp = h('input', { class: 'vdInput', inputmode: 'decimal', placeholder: u, 'data-help': `The weight now on the Scale, in ${u}.` });
+  const cal = async () => {
+    const w = parseFloat(inp.value);
+    if (!(w > 0)) return toast(`Type the known weight in ${u}`, true);
+    d.close(); await setProp(t.name, 'calibrate', w); toast('Scale calibrated');
+  };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') cal(); });
+  d.append(h('div', { class: 'vdTitle' }, `${title}: ${qtyTxt(t, v.value, u)} · ${qtyTxt(t, v.volume, t.volumeUnits || 'gal')}`),
+    h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', 'data-help': 'Sets zero at what is on it now. Empty the Scale first.', onclick: async () => { d.close(); await setProp(t.name, 'tare', true); toast('Scale set to zero'); } }, '⚖ Tare (zero)')),
+    h('div', { class: 'vdText', style: 'margin:10px 0 4px' }, `Calibrate: Tare it empty first, put a known weight on it, then type that weight (${u}).`),
+    h('div', { class: 'vdRow' }, inp, h('button', { type: 'button', class: 'primary', onclick: cal }, 'Calibrate')),
+    h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => d.close() }, 'Cancel')));
+  d.showModal(); setTimeout(() => inp.focus(), 50);      // a stray Enter never sets zero
 }
 
 // Stepper: move it from the screen (the same properties a Process sets)
@@ -7756,6 +7767,8 @@ const PRESETS = {
 })();
 
 // What can be added. Devices sit on a pin of a hobby board (Arduino, ESP32, Raspberry Pi); Widgets live only in the app.
+// the one Scale row (Rule 6.50): in the Add Device list, Select Device Type > Scale, and Sensors too
+const SCALE_ROW = ['Scale: load cells on an HX711 board (weighs a vessel: weight and volume)', 'scale', 'Scale', { weightUnits: 'kg', volumeUnits: 'L', specificGravity: 1, autoTare: true, precision: 2 }];      // new items start in metric (Rule 2.59)
 const ADD_MENU = [
   ['Devices: outputs (board pin)', [
     ['Relay module / SSR / contactor (on-off)', 'digitalOut', 'DO'],
@@ -7800,9 +7813,9 @@ const ADD_MENU = [
   // which of its settings it uses (the rest are greyed out); on a virtual port 200, 201 ...
   ['Devices: hydrometers (Tilt, iSpindel, RAPT Pill ...)', HYDRO_MODEL_KEYS.map(k => [`${HYDRO_MODELS[k].label} hydrometer (${HYDRO_MODELS[k].conns.map(c => HYDRO_CONNECTIONS[c].replace(/[:(].*$/, '').trim()).join(' or ')})`, 'hydrometer', 'Hydro',
     { model: k, connection: HYDRO_MODELS[k].conns[0], gravityUnits: 'SG', tempUnits: '°C', precision: HYDRO_MODELS[k].decimals, avgWeight: HYDRO_MODELS[k].smooth, ...(HYDRO_MODELS[k].conns[0] === 'bluetooth' ? {} : { api: 'get' }) }])],
-  ['Devices: weight', [
-    ['Vessel scale: load cells on an HX711 board (weight and volume)', 'scale', 'Scale', { weightUnits: 'kg', volumeUnits: 'L', specificGravity: 1, autoTare: true, precision: 2 }],      // new items start in metric (Rule 2.59)
-  ]],
+  // the Scale (OakBarn Brewery, 2026-12-21: "Use the (HX711)  I just never saw a Scale Device as a Choice"; Rule 6.50): named Scale
+  // wherever Devices are listed, its DT and SCK Ports picked from Available Ports
+  ['Devices: Scale (HX711 load cells)', [SCALE_ROW]],
   // Semi_Widgets_Devices (Fritz, 2026-11-02, Rule 1.20): Widgets with an ON / OFF state that can switch a Device (device_controlled)
   [`Boolean Widgets (a Widget with an ON / OFF state; with a Linked Device it acts like a Clone of it)`, [
     ['Switch (slide ON, slide OFF)', 'switch', 'sw_'], ['Slider (a sliding ON / OFF switch)', 'switch', 'sw_', { boolStyle: 'slider' }],
@@ -8166,9 +8179,9 @@ const DEV_TYPES = () => [
     ...SKY_DEV_ROWS('analogOut'), am('➕ New User Defined Proportional Valve')]],
   ['inputs', 'Inputs (switches, buttons)', amGroup('Devices: digital inputs')],
   ['probe', 'Probe (temperature)', [...amGroup('Devices: temperature'), ...amGroup('Devices: Skynet').filter(r => ['thermowell', 'probeTee'].includes(r[1]))]],
-  ['sensors', 'Sensors (pressure, level, pH, flow)', amGroup('Devices: analog sensors')],
+  ['sensors', 'Sensors (pressure, level, pH, flow, Scale)', [...amGroup('Devices: analog sensors'), SCALE_ROW]],
   ['motors', 'Motors', amGroup('Devices: motors')],
-  ['weight', 'Weight', amGroup('Devices: weight')],
+  ['weight', 'Scale (weight and volume, HX711 load cells)', amGroup('Devices: Scale')],
   ['hydro', 'Hydrometers (Tilt, iSpindel, RAPT Pill …)', amGroup('Devices: hydrometers')],
 ].map(([k, t, rows]) => [k, t, rows.filter(Boolean).map(r => [r[0], typeof r[1] === 'function' ? r[1] : () => addThing(r[1], r[2], r[3], r[0])])]);
 // The Add Widget list in the groups of the Widget list (OakBarn Brewery, 2026-12-20: Widget:Boolean > Switch (SW) ... Widget:Vessel >
@@ -8634,7 +8647,10 @@ const NAME_VALVE_TIP = ['This is how the Device (or a Widget) is referred to as 
   'From the above BM_15_DO@Valve_E_Mash~Valve_BH Skynet knows that the Device Mash Valve is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Valve_E Type (an electric valve), labeled as Mash Valve, and finally on Tab BH (Brew House Tab).',
   'And do not worry about such a convoluted name when coding a Process as it will be selectable in a choice in a List Box. You will quickly find it useful. Because of Predictive Text, if you use the Suggested name, type in BM in the List Box and your choices are limited only to those devices on the BM: Brewery Mega Arduino.',
   'In Skynet a name can be changed quite easily. Besides a normal edit Field where you can use your own free form name, there is a Button where all Names can be converted to a Suggested Name, if you have not chosen to use Suggested Name earlier. Important: Clicking the 🏷 Suggested Names > 💾 Convert Button will change all the names to the Suggested Name. Names can still be edited individually (💾 Update to Suggested changes one name). It is highly recommended to use the Skynet Suggested Name as certain features work best as they were set up to use that format. The features still exist, but may be worthless if the Names vary from the Suggested Name Format.'].join('\n\n');
-const portTip = e => isPumpDev(e) ? DEVICE_TIPS.port + '\n\nBM_⟦15⟧_DO@Pump_Red~Pump_BH\n\nSuggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Pump_Red~Pump_BH Skynet knows that the Device Red Pump is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Pump Type, labeled as Red Pump, and finally on Tab BH (Brew House Tab).' : isMbvDev(e) ? DEVICE_TIPS.port + '\n\nBM_⟦15⟧_DO@Valve_E_Mash~Valve_BH\n\nSuggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Valve_E_Mash~Valve_BH Skynet knows that the Device Mash Valve is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Valve_E Type (an electric valve), labeled as Mash Valve, and finally on Tab BH (Brew House Tab).' : DEVICE_TIPS.port;
+// a Scale's two Ports (Rule 6.50): DT in the Available Ports beside its Interface, SCK on the line below; both on the same Interface
+const SCALE_DT_TIP = 'The Port wired to the HX711 board\'s DT (data) pin.'
+const SCALE_SCK_TIP = 'The Port wired to the HX711 board\'s SCK (clock) pin, on the same Interface. No other Device can take it.'
+const portTip = e => isPumpDev(e) ? DEVICE_TIPS.port + '\n\nBM_⟦15⟧_DO@Pump_Red~Pump_BH\n\nSuggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Pump_Red~Pump_BH Skynet knows that the Device Red Pump is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Pump Type, labeled as Red Pump, and finally on Tab BH (Brew House Tab).' : isMbvDev(e) ? DEVICE_TIPS.port + '\n\nBM_⟦15⟧_DO@Valve_E_Mash~Valve_BH\n\nSuggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Valve_E_Mash~Valve_BH Skynet knows that the Device Mash Valve is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Valve_E Type (an electric valve), labeled as Mash Valve, and finally on Tab BH (Brew House Tab).' : e?.type === 'scale' ? SCALE_DT_TIP : DEVICE_TIPS.port;
 const devTypeTip = e => isPumpDev(e) && !isPwmDev(e) ? DEVTYPE_PUMP_TIP : isMbvDev(e) ? DEVTYPE_VALVE_TIP : typeTip(e);
 // the ➕ Add Device button's first line while it waits for the Port (its balloon then is the Port's own, Rule 18.35)
 const PICK_PORT_WHY = 'Pick the Port first (Available Ports)';
@@ -10402,12 +10418,11 @@ async function newDeviceDialog(e, hint, what) {
   const devs = S.config.devices || [];
   const ADD_WORD = ivDevice ? '💾 Save' : '➕ Add Device';      // the Setup Interview's ⚙ Set: Save goes back to its list
   if (e.type === 'hydrometer' && (e.channel === undefined || e.channel === '')) e.channel = hydroPorts({ ...e, device: e.device ?? defaultIface(devs) })[0]?.[0];      // the next free virtual port (Rule 6.2)
-  const work = { label: '', device: e.device ?? defaultIface(devs), channel: e.channel, probeIndex: e.probeIndex, owCircuit: e.owCircuit, typeCode: e.typeCode || defaultCode(e, hint), workspace: e.workspace, type: e.type, sensor: e.sensor, adc: e.adc };
+  const work = { label: '', device: e.device ?? defaultIface(devs), channel: e.channel, ...(e.type === 'scale' ? { sckPin: e.sckPin } : {}), probeIndex: e.probeIndex, owCircuit: e.owCircuit, typeCode: e.typeCode || defaultCode(e, hint), workspace: e.workspace, type: e.type, sensor: e.sensor, adc: e.adc };
   const pr = isProbeDev(e);      // a Temperature Probe: the Pump's drill-down (Fritz, 2026-11-05, Rule 18.26)
   if (pr) for (const k of PROBE_SETTING_KEYS) if (e[k] !== undefined) work[k] = e[k];
   const port = pr ? probePort(e) : isOneWire(e) ? ['probeIndex', '1-Wire Index', 'probe']
     : e.type === 'analogIn' && e.adc === 'ads1115' ? ['channel', 'ADS1115 channel (0-3)', 'num']
-      : e.type === 'scale' ? ['channel', 'HX711 DT pin(s), comma between several boards (e.g. 26, 28)', 'text']
         : e.type === 'hydrometer' ? ['channel', 'Port (virtual: 200, 201 …)', 'sel', hydroPorts(e)]
         : ['channel', e.type === 'stepper' ? 'STEP pin (the other pins are set in its properties)' : 'Port (pin, e.g. 25 or A5)', 'pin', PIN_LIST[e.type] || (ANALOG_TEMP.includes(e.sensor) ? 'analog' : 'digital')];
   // Fritz, 2026-10-28: the Add Device box asks 1 Interface, 2 Available Pin, 3 Suggested Name, 4 Label (or Show label off), then
@@ -10442,6 +10457,7 @@ async function newDeviceDialog(e, hint, what) {
     ...(ivPorts ? [['_ivPort', 'Imported Port', 'sel', [['', 'Select Port…'], ...[...new Set(ivPorts.opts.map(o => o.group))].map(g => ({ group: g, items: ivPorts.opts.filter(o => o.group === g).map(o => [o.key, o.text]) })), [IV_LEAVE_OUT, IV_LEAVE_WORDS]], false, false, { tip: IV_PORT_TIP }]] : []),
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
+    ...(e.type === 'scale' ? [['sckPin', n() + 'SCK Port', 'pinsel', 'digital', false, false, { tip: SCALE_SCK_TIP }]] : []),      // a Scale's clock Port (Rule 6.50)
     ...(elem ? addMethodFields() : []),      // the Primary Heating Method's settings, a line below the Port (OakBarn Brewery, 2026-12-04)
     // a probe of the Setup Interview: its Device Type is a drop down of the probe types (OakBarn Brewery, 2026-11-30: "Make DDLB")
     ...(ivDevice && e.type === 'temperature' ? [['_probeKind', 'Device Type', 'sel', tempKinds().map(([k, l, x]) => [k, `${shownType({ ...x, type: 'temperature' })}   ${probeShort(l, x)}`]), false, false, { tip: PROBE_KIND_TIP_OF() }]] : []),
@@ -10533,14 +10549,15 @@ async function newDeviceDialog(e, hint, what) {
     const w = { ...work }; try { readFields(w, body); } catch { }
     const xt = ext && !!w.external;      // Externally Controlled: no Interface or Port to wait for
     const lab = !!String(w.label || '').trim(), rest = xt ? !!w.workspace : !!w.device && w[port[0]] !== undefined && String(w[port[0]]).trim() !== '' && !!w.workspace;
-    const conf = xt || !dd || (!!wireKey(w) && confirmed === wireKey(w)), ok = lab && rest && conf;
+    const sckOk = e.type !== 'scale' || !!String(w.sckPin ?? '').trim();      // a Scale needs both of its Ports (Rule 6.50)
+    const conf = xt || !dd || (!!wireKey(w) && confirmed === wireKey(w)), ok = lab && rest && conf && sckOk;
     for (const x of body.querySelectorAll('.wiredStep')) x.classList.toggle('hidden', xt);
     if (ext) for (const l of body.querySelectorAll('.tipLbl, label')) { const m = /^(\d+)\. (Tab|Name)$/.exec(l.textContent.trim()); if (m) l.textContent = `${m[2] === 'Tab' ? (xt ? 2 : 3) : (xt ? 3 : 4)}. ${m[2]}`; }      // no 2. Interface while it is hidden
     // Fritz, 2026-11-04: "Add Device button does not work". A greyed out button said nothing on a phone (no hover), so the button
     // stays pressable, looks waiting, and pressing it says what is still missing.
     const why = ok ? '' : !lab ? 'Type a Label first (1. Label)' : xt ? 'Pick the Tab first (3. Tab)' : !w.device ? 'Pick the Interface first (2. Interface)'
       : !wireKey(w) ? (portSel && portSel.options.length < 2 ? 'This Interface has no free Port for this Device: pick another Interface, or free a Port' : PICK_PORT_WHY)
-        : !conf ? CONFIRM_WHY : 'Pick the Tab first (3. Tab)';
+        : !conf ? CONFIRM_WHY : !sckOk ? 'Pick the SCK Port (3. SCK Port)' : 'Pick the Tab first (3. Tab)';
     // its Hover Help: the same words; waiting for the Port, OakBarn Brewery's longer help below them (2026-11-12)
     // its Hover Help (OakBarn Brewery, 2026-11-12, Dialog 1 #2: "The Hover Help for the Add Device should be the same with Just that the
     // Label or Port needs to be set first"): the line that says what is missing, a blank line, then that box's own balloon
@@ -10875,7 +10892,7 @@ async function newDeviceDialog(e, hint, what) {
         const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
-        for (const k of ['label', 'hideName', 'device', 'channel', 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
+        for (const k of ['label', 'hideName', 'device', 'channel', ...(e.type === 'scale' ? ['sckPin'] : []), 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
         if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
           if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
@@ -14061,7 +14078,8 @@ const F = {
   pwmOut: [['device', 'Device', 'dev'], ['channel', 'PWM pin (Mega: 2-13, 44-46)', 'pin', 'pwm'], ['initial', 'Start value (%)', 'num'], ['precision', 'Decimals', 'num'], VOLT_FIELD()],
   analogOut: [['device', 'Device', 'dev'], ['channel', 'PWM pin feeding the 0-10 V / 4-20 mA module', 'pin', 'pwm'], ['signal', 'Signal', 'sel', ['0-10V', '4-20mA', '0-5V']],
     ['rangeLow', 'Value at lowest signal (0 V / 4 mA)', 'num'], ['rangeHigh', 'Value at highest signal (10 V / 20 mA)', 'num'], ['units', 'Units', 'gpick', 'units'], ['precision', 'Decimals', 'num']],
-  scale: [['device', 'Device', 'dev'], ['channel', 'HX711 DT pin(s), comma between several boards on one vessel (e.g. 26, 28)', 'text'],
+  // one HX711 board per Scale, its DT and SCK Ports from the Available Ports (OakBarn Brewery, 2026-12-21, Rule 6.50)
+  scale: [['device', 'Device', 'dev'], ['channel', 'DT Port', 'pin', 'digital'], ['sckPin', 'SCK Port', 'pinsel', 'digital', false, false, { tip: SCALE_SCK_TIP }],
     ['countsPerUnit', 'Calibration: counts per lb / kg (tap the scale > Calibrate to measure it)', 'num'],
     ['weightUnits', 'Weight units', 'sel', ['lb', 'kg'], false, false, { tip: QTY_UNITS_TIP }], ['volumeUnits', 'Volume units', 'sel', ['gal', 'L'], false, false, { tip: QTY_UNITS_TIP }],
     ['specificGravity', 'Liquid specific gravity (water = 1.000, wort e.g. 1.050)', 'num'], ['sgFrom', 'Or take the gravity from (e.g. a variable with the OG)', 'elem'],
@@ -15730,6 +15748,7 @@ function deviceModel(it, item, list) {
   // Method above its Interface, and that method's settings a line below the Port (OakBarn Brewery, 2026-12-04, his Heating Element markup)
   const voice = take(f => f[0] === 'apiName'), hmeth = isHeatElem(it) ? take(f => f[0] === 'heatMethod' && /^Primary/.test(lbl(f))) : null;
   const hmSets = takeAll(f => /^_hm_/.test(f[0]));
+  const sck = take(f => f[0] === 'sckPin');      // a Scale's SCK Port: the line under its Interface and DT Port (Rule 6.50)
   const iface = take(f => f[0] === 'device'), port = iface?.[6]?.with ? null : take(f => f[0] === 'channel');
   const tab = take(f => f[0] === 'workspace' || /^3\. Built into/.test(lbl(f)));
   const layer = take(f => f[0] === 'layer' || /Layer$/.test(lbl(f)) || f[0] === 'vdevLayer');
@@ -15760,7 +15779,7 @@ function deviceModel(it, item, list) {
   const ifaceRow = iface && port ? opt(iface, { with: port }) : iface;
   const typeRow = type && (wgt || type[2] === 'sel') ? type : type ? ( ['typeCode', 'Device Type', 'ro', type[3] ?? shownType(it), false, false, type[6] || {}]) : wgt ? null : ['typeCode', 'Device Type', 'ro', shownType(it), false, false, { tip: typeTip(it), ...aft }];
   return [...title, ...(state ? [state] : []),
-    ...(label ? [label] : []), ...(lv ? [lv] : []), ...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...hmSets, ...(tab ? [tab] : []), ...(layer ? [layer] : []),
+    ...(label ? [label] : []), ...(lv ? [lv] : []), ...(voice ? [voice] : []), ...(hmeth ? [hmeth] : []), ...(ifaceRow ? [ifaceRow] : []), ...(sck ? [sck] : []), ...hmSets, ...(tab ? [tab] : []), ...(layer ? [layer] : []),
     ...(name ? [name] : []), ...chg, ...(sug ? [sug] : []), ...prof,
     graphic, ...look, ...orient, ...(hose ? [hose] : []),
     ...(cover ? [cover] : tap ? [opt(tap, {})] : []),
