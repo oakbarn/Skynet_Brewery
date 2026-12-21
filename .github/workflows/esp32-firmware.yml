@@ -31,7 +31,10 @@ jobs:
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.13
-          arduino-cli lib install OneWire DallasTemperature "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
+          # OneWire from its source at a fixed commit: the 2.3.8 release does not build for the ESP32-C6 (fixed after it)
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli lib install --git-url https://github.com/PaulStoffregen/OneWire.git#800f26f3ee6eb446a72e013785cac3700e54cc13
+          arduino-cli lib install DallasTemperature "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
       - name: Build
         run: |
           BA="$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)"
