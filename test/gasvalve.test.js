@@ -8,17 +8,18 @@ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'
 
 test('gas valve types come from real valves, each with a power it opens on', () => {
   const powers = GAS_VALVE_POWER.map(([k]) => k);
-  assert.ok(GAS_VALVE_TYPES.length >= 4);
-  assert.match(GAS_VALVE_TYPES[0][1], /Solenoid/);
+  // the Gas Burner (Rule 6.49): Solenoid, Thermocouple combination valve (24 VAC or 24 VDC), and the Motorized Gas Ball Valve kept
+  assert.deepEqual(GAS_VALVE_TYPES.map(([k]) => k), ['solenoid', 'thermocouple', 'ballValve']);
+  assert.match(GAS_VALVE_TYPES[0][1], /Solenoid/); assert.match(GAS_VALVE_TYPES[1][1], /Thermocouple Combination.*24 VAC or 24 VDC/);
   assert.ok(GAS_VALVE_TYPES.some(([, w]) => /Ball Valve/.test(w)));
   for (const [, , p] of GAS_VALVE_TYPES) assert.ok(powers.includes(p), p);
 });
 
-test('the Gas Burner Valve asks its type first, then shows the warning, On / Off only, user_GV Label', () => {
-  assert.match(app, /x\.k === 'burner'[\s\S]{0,200}chooseDrop\(`Type of Gas Valve/);
+test('the Gas Burner: its kind, Igniter and Method from its vessel box, then the warning, user_GV Label', () => {
+  assert.match(app, /x\.k === 'burner'\) \{[\s\S]{0,300}burnerFromBox\(e, a, x\.t\)/);
   assert.match(app, /e\.gasValve \? \[\['_gasWarn', POT_GAS_WARNING, 'warn'\]\]/);
   assert.match(app, /it\.gasValve \? \[\['toggle', 'On \/ Off'\]\]/);
-  assert.match(app, /'GasValveNew', \.\.\.clone\(PRESETS\.valve\), gasValve: kind/);
+  assert.match(app, /'GasValveNew', \.\.\.clone\(PRESETS\.valve\), typeCode: 'Valve_Sgas', gasValve: 'solenoid'/);
   assert.match(app, /autoLabel\(e\.gasValve \? 'user_GV' : 'mBV'\)/);
   assert.match(app, /if \(e\.gasValve\) \{[^}]*e\.tap = 'toggle'/);
 });
@@ -49,8 +50,7 @@ test('the Probe and Gas Valve type buttons: short, one line, the same width, the
   assert.match(app, /select\[data-k="probeType"\]/);
   const css0 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(css0, /--hhBg: #fffbe0; --hhInk: #000;/); assert.match(css0, /dialog\.tipDlg \{ background: var\(--hhBg\); color: var\(--hhInk\);/, 'the Help on screen: black on tan, like the Hover Help');
-  assert.match(app, /chooseDrop\(`Type of Gas Valve: \$\{title\}`, GAS_VALVE_TYPES\.map\(\(\[k, w\]\) => \[shortWords\(w\), k, GAS_VALVE_TIPS\[k\]\]\)\)/, 'a drop down (2026-12-06)');
-  for (const k of GAS_VALVE_TYPES.map(([k]) => k)) assert.match(app, new RegExp(`\\n  ${k}: '`), 'a tip for ' + k);
+  assert.match(app, /\['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES\.map/, 'a drop down on the Burner (Rule 6.49)');
   const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.vdBtns\.vdSame \{ display: grid; grid-template-columns: max-content;/);
   assert.match(css, /\.vdBtns\.vdSame button\.big \{ white-space: nowrap; width: 100%; \}/);
@@ -114,14 +114,14 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
     assert.equal(SKYNET_PICTURES.get(n.toLowerCase()), 'Other_Equipment', n + ' is a Skynet picture');
     assert.ok(fs.existsSync(new URL('../media/Images/Skynet/Other_Equipment/' + n, import.meta.url)), n + ' is there');
   }
-  assert.ok(app.includes("const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none' && k !== 'hand');"), 'the vessel\'s 10B. Igniter words');
-  assert.ok(app.includes("[e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }"), 'an Igniter of the interview gets its type and the drawing of that type; on the Gas Burner picture its Pilot Light (2026-12-06)');
-  assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve] && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner, on its jet (2026-12-07)');
+  assert.ok(app.includes("const IGNITER_TYPES = [['flat', 'Electronic (Flat Plate)'], ['pilot', 'Pilot Light'], ['pilotValve', 'Pilot with Valve Control']];"), 'the Igniter Device by its picture (Rule 6.49)');
+  assert.ok(app.includes("if (x.k === 'igniter') { e.igniter = 'flat'; [e.imageOff, e.imageOn] = IGNITER_BURNER.flat.pics; }"), 'an Igniter of the interview is Electronic, on the Gas Burner\'s jet (Rule 6.49)');
+  assert.ok(app.includes("else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }"), 'the Igniter is built into its Burner');
   assert.ok(app.includes("digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'Igniter Type on its Properties');
   assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
   assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');
   assert.ok(app.includes("await choose(IGNITER_LEAVE, [['Back', 'back'], ['Change groups', 'change']], 'back', true)) !== 'change') { gs.value = g; return; }"), 'leaving it: one warning, Back or Change groups');
-  assert.ok(app.includes("if (!GAS_BURNER_PICS[e.gasValve]) [e.imageOff, e.imageOn] = [BURNER_OFF, BURNER_ON];") && !app.includes('follow: dv.name'), 'the Gas Burner Valve IS the Burner (no picture that follows it, 2026-12-07)');
+  assert.ok(app.includes("if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); burnerPicsFit(e);") && !app.includes('follow: dv.name'), 'the Gas Burner IS the Burner picture (no picture that follows it, 2026-12-07)');
   assert.ok(!app.includes('and Igniter (${word(POT_IGNITER, w.igniter)}): come in the next update'), 'no longer "next update"');
 });
 
@@ -135,7 +135,7 @@ test('the Gas Burner combo: its Igniter built in', () => {
   assert.ok(app.includes("is built into the Burner ${bHost.label || bHost.name}, so it can't be taken out of it."), 'not deleted alone');
   assert.ok(app.includes('!(item.gasValve && e.burnerOf === item.name)'), 'deleted with its Burner');
   assert.equal((app.match(/seatIgniters\(draft\)/g) || []).length, 3, 'Edit layout open, the build and Save layout'); assert.ok(app.includes('  seatIgniters(L());'), 'and every Tab drawn');
-  assert.ok(app.includes('[e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];'), 'a new Gas Burner Valve shows the Burner');
+  assert.ok(app.includes('[e.imageOff, e.imageOn] = burnerPicsOf(e);'), 'a new Gas Burner shows the Burner by its kind and Igniter');
 });
 
 // An Elbow or Tee flips and turns in its Properties too (OakBarn Brewery, 2026-12-08: "Need to be able to flip both Horizontal and Vertical

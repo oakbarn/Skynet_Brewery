@@ -41,7 +41,7 @@ export const noNoneTap = el => isHeatElem(el) || (el?.type === 'digitalOut' && e
 // HLT.onoffset = -1 heats (On 1 degree below the Setpoint) and +1 cools (On 1 degree above); a Fermentor's .heatoffset is -1, its .cooloffset 1.
 // offsetSigns: the signs the predictive text offers after name.prop = ('-' Heat, '+' Cool), or null.
 export const offsetSigns = el => el?.type === 'fermentor' ? { heatoffset: ['-'], cooloffset: ['+'] }
-  : el?.type === 'digitalOut' && el.subtype === 'element' ? { onoffset: ['-'] }
+  : el?.type === 'digitalOut' && (el.subtype === 'element' || isBurnerDev(el)) ? { onoffset: ['-'] }
   : isFermChiller(el) ? { onoffset: ['+'] }
   : (el?.type === 'hysteresis' || (el?.type === 'digitalOut' && el.subtype === 'pump' && (!!el.heatMethod || el.typeCode === 'CPMP'))) ? { onoffset: ['-', '+'] } : null;
 // The plain error when a Process (or the .API) gives an Offset the wrong sign, or null: a Heating Element and a Fermentor's Heat only
@@ -50,7 +50,7 @@ export function offsetSignProblem(el, prop, v) {
   const p = String(prop).toLowerCase(), n = Number(v);
   if (!el || !Number.isFinite(n) || n === 0) return null;
   // an output brought in to cool (its Offset already plus, the Importer's Direction Cooling, 2026-12-16) keeps cooling
-  const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && el.subtype === 'element' && !(Number(el.onOffset) > 0));
+  const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && (el.subtype === 'element' || isBurnerDev(el)) && !(Number(el.onOffset) > 0));
   if (heatOnly && n > 0) return `${el.name} heats, so its .${p} has a minus: -${n} turns it On ${n} degrees below the Setpoint (Rule 6.19).`;
   if (p === 'onoffset' && isFermChiller(el) && n < 0) return `${el.name} is a Ferment Chiller: it cools, so its .onoffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
   if (p === 'cooloffset' && el.type === 'fermentor' && n < 0) return `${el.name}'s Cooling cools, so its .cooloffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
@@ -68,10 +68,15 @@ export const PUMP_METHOD_KEYS = ['onoff', 'hysteresis'];
 // Chiller is a Widget with no Port (public/confirm.js).
 export const isFermChiller = el => el?.type === 'digitalOut' && el.subtype === 'fermChiller';
 export const FERM_CHILL_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
-// a Device whose control is picked by .method: the Heating Element, the Cool / Warm Pump and the Ferment Chiller
-export const isMethodDevice = el => isHeatElem(el) || isCoolPump(el) || isFermChiller(el);
+// The Gas Burner (OakBarn Brewery, 2026-12-21, Rule 6.49, public/gasburner.js): its Gas Valve is ONE Digital Out on its Port with a Method
+// too (Direct On/Off, Hysteresis, Duty Cycle; no PID or Deadband), run as a Heating Element is. Integrated (Control and Ignition) is Direct only.
+export const isBurnerDev = el => el?.type === 'digitalOut' && (el.typeCode === 'Valve_Sgas' || !!el.gasValve);
+export const GAS_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
+// a Device whose control is picked by .method: the Heating Element, the Cool / Warm Pump, the Ferment Chiller and the Gas Burner
+export const isMethodDevice = el => isHeatElem(el) || isCoolPump(el) || isFermChiller(el) || isBurnerDev(el);
 // the methods a Method Device may have at all
-export const methodKeysOf = el => isCoolPump(el) ? PUMP_METHOD_KEYS : isFermChiller(el) ? FERM_CHILL_METHOD_KEYS : HEAT_KEYS;
+export const methodKeysOf = el => isCoolPump(el) ? PUMP_METHOD_KEYS : isFermChiller(el) ? FERM_CHILL_METHOD_KEYS
+  : isBurnerDev(el) ? (el.burnerKind === 'integrated' ? ['onoff'] : GAS_METHOD_KEYS) : HEAT_KEYS;
 // .setpoint is the preferred name of the temperature it holds (OakBarn Brewery, 2026-11-09, Rule 6.19): the same thing as the
 // older .target, which still works for older Processes and BruControl. Read or set either one: both are the one Setpoint.
 // It is on a Heating Element, a Cool / Warm Pump and the older Hysteresis, PID and Deadband Devices (a stepper's .target is
