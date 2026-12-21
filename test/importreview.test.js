@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importBruControl } from '../lib/bruimport.js';
-import { FERMW } from '../public/importer/connect.js';
+import { importBruControl, unusedOf, BOARD_LED } from '../lib/bruimport.js';
+import { FERMW, PART_PAGES, genericFits, GENERIC_TYPE } from '../public/importer/connect.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -15,7 +15,7 @@ assert.match(imp, /\.\.\.assign, \.\.\.review, \.\.\.parts/);
 assert.match(imp, /which === 'review' \? 'Review: every Device and its category'/);
 assert.match(imp, /class="sideSel"/);
 assert.match(imp, /sideSelect\(v\.side, `class="vd"/);      // the Vessels page uses the same drop-down
-assert.match(imp, /return \{ labels, shows, styles, links, skips, burnerAs, chillerAs, sides \}/);
+assert.match(imp, /return \{ labels, shows, styles, links, skips, burnerAs, chillerAs, sides, generic \}/);
 assert.match(imp, /<th>Skynet type<\/th><th title="\$\{esc\(SIDE_TIP\)\}">Side<\/th>/);      // and on Interface/Ports
 assert.match(imp, /\.itemLink, \.sideSel'/);
 // the server passes only hot / cold on
@@ -34,4 +34,21 @@ const els = importBruControl(xml, { names: 'skynet', ids: { Brewery: 'BR' }, sid
 assert.equal(els.find(e => e.bru?.id === 'e1')?.brewSide, 'hot');
 assert.equal(els.find(e => e.bru?.id === 'e2')?.brewSide, 'cold');
 assert.equal(importBruControl(xml, { names: 'skynet', ids: { Brewery: 'BR' }, sides: { e1: 'both' } }).conv.elements.find(e => e.bru?.id === 'e1')?.brewSide, undefined);
+// ---- likely not used (2026-12-21): no Script names it, and an on-board LED or turned off -> starts on Do Not Import
+assert.ok(BOARD_LED.test('BoardLED') && BOARD_LED.test('Onboard LED') && BOARD_LED.test('LED_BUILTIN') && !BOARD_LED.test('Mash LED'));
+const sc = [{ name: 'S1', text: 'HLT_Pump state = on\n// BoardLED state = on' }];
+assert.deepEqual(unusedOf({ bru: { name: 'BoardLED' } }, sc), { unused: 'led' }, 'a comment does not count as a use');
+assert.deepEqual(unusedOf({ bru: { name: 'HLT_Pump' }, enabled: false }, sc), {}, 'used by a Script: never');
+assert.deepEqual(unusedOf({ bru: { name: 'Old', off: true } }, sc), { unused: 'off' });
+assert.deepEqual(unusedOf({ bru: { name: 'Fan' } }, sc), {});
+assert.match(imp, /typeof pickOf\(e\)\?\.skip === 'boolean' \? pickOf\(e\)\.skip : !!e\.unused/);
+// ---- the plain Panel types on Belongs on (2026-12-21, he picked "Plain Panel types")
+for (const k of ['gdo', 'gdi', 'gai', 'gpwm']) assert.ok(PART_PAGES.some(p => p.kind === k), k);
+assert.equal(PART_PAGES.at(-1).kind, 'other');
+assert.ok(genericFits('gdo', 'HysteresisPort') && !genericFits('gdo', 'AnalogInPort') && genericFits('pump', 'AnalogInPort'));
+const pr = importBruControl(xml, { names: 'skynet', ids: { Brewery: 'BR' }, generic: { e1: 'gdo' } });
+const p1 = pr.conv.elements.find(e => e.bru?.id === 'e1');
+assert.equal(p1.type, 'digitalOut'); assert.equal(p1.subtype, undefined); assert.ok(p1.plainType); assert.doesNotMatch(p1.name, /Pump/i.test(p1.label) ? /@Pump/ : /^$/);
+assert.equal(importBruControl(xml, { names: 'skynet', ids: { Brewery: 'BR' }, generic: { e1: 'gai' } }).conv.elements.find(e => e.bru?.id === 'e1').type, 'digitalOut', 'an output Port cannot become an Analog Input');
+assert.ok(pr.report.portItems.every(i => 'portKind' in i));
 console.log('importreview ok');

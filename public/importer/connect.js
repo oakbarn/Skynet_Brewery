@@ -187,10 +187,26 @@ export const PART_PAGES = [
   { kind: 'fermcool', title: 'Ferment Cooling', one: 'Fermentor cooler', methods: true, fields: [] },
   { kind: 'gchiller', title: 'Glycol Chillers', one: 'Glycol chiller', fields: [
     { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP }] },
+  // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
+  // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
+  // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs on greys out the ones that do not fit
+  { kind: 'gdo', title: 'Digital Output (Relay / SSR)', one: 'Digital Output', fields: [], generic: 'digitalOut' },
+  { kind: 'gdi', title: 'Digital Input', one: 'Digital Input', fields: [], generic: 'digitalIn' },
+  { kind: 'gai', title: 'Analog Input', one: 'Analog Input', fields: [], generic: 'analogIn' },
+  { kind: 'gpwm', title: 'PWM Output', one: 'PWM Output', fields: [], generic: 'pwmOut' },
   // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
+// the BruControl Port kinds each plain Panel type fits: any output pin can switch On / Off; a PWM output needs a PWM pin
+export const GENERIC_PORTS = {
+  gdo: ['DigitalOutPort', 'HysteresisPort', 'DutyCyclePort', 'PIDPort', 'PWMOutPort'],
+  gdi: ['DigitalInPort', 'CounterPort'],
+  gai: ['AnalogInPort'],
+  gpwm: ['PWMOutPort', 'PIDPort'] };
+export const GENERIC_TYPE = { gdo: 'digitalOut', gdi: 'digitalIn', gai: 'analogIn', gpwm: 'pwmOut' };
+// true when the item's Port can be that page (every page but the four plain types fits any Port)
+export const genericFits = (kind, portKind) => !GENERIC_PORTS[kind] || GENERIC_PORTS[kind].includes(portKind);
 PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;

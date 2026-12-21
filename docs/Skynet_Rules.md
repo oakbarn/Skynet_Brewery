@@ -7385,7 +7385,17 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   another moves it there, the row stays put and says what it was), **Side** (one drop-down, Hot Side / Cold Side (Fermenter), the same
   one as the Vessels page, and also on Interface/Ports beside Skynet type, the same value on both pages, Fritz: "either make the Hot Side Cold Side a DDLB in both or both Tick Marks"; first guess Cold Side for Ferment Heating, Ferment Cooling, Glycol Chillers, Hydrometers, a Fermentor Control's heater or
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
-  table. The side goes into the import file as `brewSide` ('hot' / 'cold') on each Device. Restore Page to Import puts every Device back
+  table. **Likely not used** (Fritz: "If not used in a Script and likely not wired (if an on-board LED), have Do Not Import clicked with
+  an explanation, not used"): a Device no Script names (comments do not count; a Heating Element made of several, none of its parts), that
+  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN) or was turned off in BruControl (the Element or its Port Enabled false), starts
+  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI.
+  **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
+  types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
+  every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
+  Importer guess (pump, valve, heater, gas valve, glycol chiller) is dropped and its suggested Skynet name is made again with the plain
+  type. Only a plain type its BruControl Port can be is offered; the others are greyed with the reason (Digital Output: any output Port;
+  PWM Output: a PWM or PID Port; Digital Input: a Digital In or Counter Port; Analog Input: an Analog In Port).
+  The side goes into the import file as `brewSide` ('hot' / 'cold') on each Device. Restore Page to Import puts every Device back
   on the import's own page, with its first-guess side and Do Not Import off.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
@@ -9841,7 +9851,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side ticks, one per Device, pre-filled): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
+- 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).

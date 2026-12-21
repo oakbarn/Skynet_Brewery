@@ -3,7 +3,7 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, FERMW, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
@@ -678,7 +678,11 @@ const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span c
 // The cells every item line has (OakBarn Brewery, 2026-11-08: "Pumps (and all items) get the Display Name / tick / Label (and Show)
 // treatment"): Display Name, the Label box (starts as the Display Name, 2026-12-17; the tick box that copied it is gone), and Show.
 // The Import tick is its own column, right of the Skynet Name (importCell; OakBarn Brewery, 2026-12-15).
-const skipOf = e => pickOf(e)?.skip === true || sameOut(e);      // left out: Import unticked, or the one not picked of two with the same BruControl name
+// an item the import found likely not used (no Script names it, an on-board LED or turned off in BruControl) starts left out until the
+// brewer ticks it in (OakBarn Brewery, 2026-12-21)
+const skipOf = e => (typeof pickOf(e)?.skip === 'boolean' ? pickOf(e).skip : !!e.unused) || sameOut(e);
+const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s own LED (likely not wired)', off: 'Not used: no Script uses it, and it was turned off in BruControl' };
+const unusedNote = e => e.unused && UNUSED_WORDS[e.unused] ? `<div class="small muted unusedNote">${esc(UNUSED_WORDS[e.unused])}</div>` : '';      // left out: Import unticked, or the one not picked of two with the same BruControl name
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
   return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
@@ -700,7 +704,7 @@ const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
 // the Import tick (OakBarn Brewery, 2026-12-15: "If it is unticked on the Import, then it is totally left out of the .json"), ticked to start
-const importCell = (e, out = false) => { const same = sameOut(e); return `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out || same ? '' : ' checked'}${out || same ? ' disabled' : ''} title="${same ? 'Not imported: another item has the same BruControl name, and only one can be imported (Change under its Label)' : 'Ticked: this item is imported. Untick it to leave it out.'}" aria-label="Import ${esc(e.bru)}">`; };
+const importCell = (e, out = false) => { const same = sameOut(e); return `<input type="checkbox" class="itemImport" data-item="${esc(itemKey(e))}"${skipOf(e) || out || same ? '' : ' checked'}${out || same ? ' disabled' : ''} title="${same ? 'Not imported: another item has the same BruControl name, and only one can be imported (Change under its Label)' : 'Ticked: this item is imported. Untick it to leave it out.'}" aria-label="Import ${esc(e.bru)}">${unusedNote(e)}`; };
 // TWO ITEMS WITH THE SAME NAME (OakBarn Brewery, 2026-12-18: "That is a glitch in BruControl and needs to be flagged as such in the Skynet
 // import. If two items have the exact same name, we can only import one. If they are layered on top of one another, then the top one get
 // imported and the other gets flagged and a Dialog need to appear to let the user sort it out. So we enforce the rule in Skynet before the
@@ -812,6 +816,8 @@ const picksSent = () => {
     if (typeof p.label === 'string') { if (p.label.trim()) labels[k] = p.label.trim(); else delete labels[k]; } if (typeof p.show === 'boolean') shows[k] = p.show;
     if (p.style) styles[k] = p.style; if (p.link) links[k] = p.link; if (p.skip === true) skips.push(k);
   }
+  // likely not used, with no pick yet: left out to start (2026-12-21)
+  for (const e of state.r?.portItems ?? []) if (e.unused && e.bruId && typeof pickOf(e)?.skip !== 'boolean' && !skips.includes(e.bruId)) skips.push(e.bruId);
   // the one not picked of two items with the same BruControl name is always left out, whatever else was cleared
   for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
   // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
@@ -823,7 +829,10 @@ const picksSent = () => {
   // Hot Side or Cold Side of every Device on a Port (Review page, 2026-12-21): the pick, else the first guess, so each has one
   const sides = {};
   for (const e of state.r?.portItems ?? []) if (e.bruId) sides[e.bruId] = sideOf(e);
-  return { labels, shows, styles, links, skips, burnerAs, chillerAs, sides };
+  // the plain Panel type an item was put on with Belongs on (2026-12-21): it comes in as that plain Device
+  const generic = {};
+  for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && GENERIC_PORTS[k] && genericFits(k, e.portKind)) generic[e.bruId] = k; }
+  return { labels, shows, styles, links, skips, burnerAs, chillerAs, sides, generic };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1043,6 +1052,12 @@ const SIDE_TIP = 'Hot Side: the brewery (the brewing vessels and the brew day). 
 const sideSelect = (v, attrs) => `<select ${attrs} title="${esc(SIDE_TIP)}"><option value="hot"${v !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`;
 const COLD_KINDS = ['fermheat', 'fermcool', 'gchiller', 'hydro'];
 const sideOf = e => { const p = state.itemPicks?.[itemKey(e)]?.side; return p === 'hot' || p === 'cold' ? p : (COLD_KINDS.includes(kindOfItem(e)) || e.fermSide || e.ferm || FERMW.test(`${e.bru} ${e.display ?? ''}`) ? 'cold' : 'hot'); };
+// Belongs on: every page, the plain Panel types too (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including
+// generic ones"); a plain type the item's Port cannot be (an input can't be an output) is greyed out with the reason
+const PORT_WORDS = { DigitalOutPort: 'a Digital Output', DigitalInPort: 'a Digital Input', AnalogInPort: 'an Analog Input', PWMOutPort: 'a PWM Output', HysteresisPort: 'a Hysteresis output',
+  DutyCyclePort: 'a Duty Cycle output', PIDPort: 'a PID output', CounterPort: 'a Counter (pulse) input', OWTempPort: 'a 1-Wire probe', SPISensorPort: 'an SPI probe', HydrometerPort: 'a hydrometer' };
+const belongsOptions = (e, sel) => PART_PAGES.map(pg => { const fits = genericFits(pg.kind, e.portKind);
+  return `<option value="${pg.kind}"${pg.kind === sel ? ' selected' : ''}${fits ? '' : ` disabled title="${esc(`Its Port is ${PORT_WORDS[e.portKind] ?? 'another kind'} in BruControl, so it cannot be this`)}"`}>${esc(pg.title)}</option>`; }).join('');
 const pageTitleOf = kind => PART_PAGES.find(pg => pg.kind === kind)?.title ?? 'Other items';
 function reviewCounts(list) {
   const n = {}; for (const e of list) if (!skipOf(e)) n[kindOfItem(e)] = (n[kindOfItem(e)] ?? 0) + 1;
@@ -1059,9 +1074,9 @@ function reviewPage(box) {
       <p class="reviewCounts">${reviewCounts(list)}</p>
       ${list.length ? `<div class="vesWrap"><table class="itemTable reviewTable"><tr><th>#</th><th>Interface</th><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th><th title="${esc(SIDE_TIP)}">Side</th><th title="Ticked: this Device is left out of the import altogether">Do Not Import</th></tr>
       ${list.map((e, n) => row([`${n + 1}`, esc(e.device), esc(e.port), esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
-        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this Device belongs on: pick another to move it there" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === kindOfItem(e) ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select> <span class="wasBox">${was(e)}</span>`,
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this Device belongs on: pick another to move it there" aria-label="Belongs on">${belongsOptions(e, kindOfItem(e))}</select> <span class="wasBox">${was(e)}</span>`,
         sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`),
-        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this Device is not imported" aria-label="Do not import ${esc(e.bru)}">`], ['n', '', 'n', '', '', '', '', 'c'])).join('')}</table></div>`
+        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this Device is not imported" aria-label="Do not import ${esc(e.bru)}">${unusedNote(e)}`], ['n', '', 'n', '', '', '', '', 'c'])).join('')}</table></div>`
       : '<p>No Devices were found on your Interface Ports. Press <b>Next</b>.</p>'}</div>`;
   const byKey = new Map(list.map(e => [itemKey(e), e]));
   box.onchange = ev => {
@@ -1210,7 +1225,7 @@ const BURNERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
 function partsPage(box) {
   const page = PART_PAGES[state.partPage ?? 0];
   const ifName = n => state.r.interfaces.find(d => d.name === n);
-  const belongs = e => `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: pick another to move it there" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === page.kind ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`;
+  const belongs = e => `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: pick another to move it there" aria-label="Belongs on">${belongsOptions(e, page.kind)}</select>`;
   const draw = () => {
     const { p, found } = partState(page);
     // no extra lines (OakBarn Brewery, 2026-12-15: "when none found, easy to add in Skynet. Take out the ability to add any extra
@@ -1516,8 +1531,8 @@ function sub5(which) {
         to leave an item out of the import altogether.</p>
       <div class="tabRow">${list.length ? `<table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Belongs on</th><th title="Ticked: this item is left out of the import altogether">Do Not Import</th></tr>
       ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.noDisplay ? `<span class="noDisplay">${esc(e.bru)}</span>` : esc(shownName(e)),
-        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: it moves there as soon as you pick it" aria-label="Belongs on">${PART_PAGES.map(pg => `<option value="${pg.kind}"${pg.kind === 'other' ? ' selected' : ''}>${esc(pg.title)}</option>`).join('')}</select>`,
-        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this item is not imported" aria-label="Do not import ${esc(e.bru)}">`], ['n', '', '', '', 'c'])).join('')}</table>`
+        `<select class="pBelongs" data-i="${esc(itemKey(e))}" title="The page this item belongs on: it moves there as soon as you pick it" aria-label="Belongs on">${belongsOptions(e, 'other')}</select>`,
+        `<input type="checkbox" class="noImport" data-item="${esc(itemKey(e))}"${skipOf(e) ? ' checked' : ''} title="Ticked: this item is not imported" aria-label="Do not import ${esc(e.bru)}">${unusedNote(e)}`], ['n', '', '', '', 'c'])).join('')}</table>`
         : '<p>Skynet knew every item. Press <b>Next</b>.</p>'}${note}</div></div>`;
     box.onchange = e => {
       const t = e.target;
