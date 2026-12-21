@@ -82,7 +82,7 @@ import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './de
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
 import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls } from './vesselpot.js';
-import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
+import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -9169,8 +9169,8 @@ const MG_TIPS = {
   dir: 'Set the valve picked Horizontal (↔) or Vertical (↕): its lines leave it that way. Press it again to let its lines decide. The H and V keys do the same.',
   placed: 'The places are good: keep them. Save and Build all puts each one there on the Build Tab, where you draw the pipes.',
   fill: 'Fill the grid from your Setup Interview answers: the vessels spread over the top row, the Manual Valves two under each vessel from the left, the Motorized Valves under them (an imported one under its own vessel), and the pumps near the bottom. Then draw the lines.',
-  sideHot: 'The Hot Side grid: your vessels, pumps and valves for the brew day.',
-  sideFerm: 'The Fermentors grid: your fermentors have their own manifold. It is built on the Fermentor Tab.',
+  sideHot: 'The Hot Side grid: your vessels, pumps and valves for the brew day. A valve or pump picked moves there with the click.',
+  sideFerm: 'The Fermentors grid: your fermentors have their own manifold. It is built on the Fermentor Tab. A valve or pump picked moves there with the click.',
   imp: 'Put the motorized valves and pumps of the Importer\'s file on the grid, where they sat on their Tab, and each vessel over its Temperature Probe. Each one keeps its Label and starts on its own Interface and Port after 🔨 Build. Then draw the lines.',
 };
 // Double-click a Motorized Valve or Pump circle: its Interface and Port right then (OakBarn Brewery, 2026-12-14: "If I add a Device Type,
@@ -9478,7 +9478,14 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       m = mgFromAnswers(side); pick = from = null; draw(); }) }, '🪄 Fill from my answers');
     // the Hot Side and Fermentors tabs (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab"): each its own grid
     const sideBtn = (k, w) => h('button', { type: 'button', class: 'mgSide', 'data-help': MG_TIPS[k === 'hot' ? 'sideHot' : 'sideFerm'], onclick: () => {
-      if (k === side) return; stopLine(); grids[side] = m; side = k; m = grids[k]; hist.length = 0; last = snap(); pick = from = null; showBad = false;
+      if (k === side) return; stopLine();
+      // a circle picked goes with the click to the other tab (OakBarn Brewery, 2026-12-21, his markup: "able to move to different tab in
+      // same position, if conflict move Right or Left till open, shortest way"): the same point there, else the nearest free one on its row
+      const moving = pick?.node && m.nodes.find(n => n.id === pick.node && mgKind(n.code) !== 'vessel');
+      let moved = null;
+      if (moving) { const r = mgMoveToGrid(m, grids[k], moving.id); if (r.error) toast(r.error, true); else moved = r; }
+      grids[side] = m; side = k; m = grids[k]; hist.length = 0; last = snap(); pick = moved ? { node: moved.id } : null; from = null; showBad = false;
+      if (moved) { grids.hot && grids.ferm && mgKeep(grids.hot, grids.ferm).catch(() => { }); toast(`${mgLabel(m, moved) || 'The circle'} moved to the ${k === 'hot' ? 'Hot Side' : 'Fermentors'} grid.`, false, 3000); }
       wgtList = mgVesselPicks(side); sides.forEach(b => b.classList.toggle('on', b.dataset.side === side));
       fromImp.hidden = side !== 'hot' || !gridItems(ipNow()).length; impF.hidden = side !== 'hot' || !importer || !!importPortsClean(ipNow());
       drawTools(); draw(); } }, w);
