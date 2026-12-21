@@ -115,6 +115,6 @@ ses Processes la trouvent toujours :
 - Les pièces construites sur ses ouvertures (vanne, coude, Sparge Return, Steam Slayer) sont construites à nouveau d'après les réponses.
 - Sa Temperature Probe, ses Heating Elements, ses Level or Float switches, la sonde du Sparge Return et ses vannes motorisées reviennent avec
   leur propre Name, Label, Interface, Port et réglages. Celui qui n'a pas de place dans les nouvelles réponses est nommé dans le message.
-- **↩ Put back** (Ctrl+Z) remet la cuve comme elle était.
+- **↩ Undo** (Ctrl+Z) remet la cuve comme elle était.
 
 Puis **✅ Finish Build ... > Move to Tab** la remet sur son Tab.

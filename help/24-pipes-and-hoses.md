@@ -19,7 +19,7 @@ In Skynet Panel you can easily add interactive **Pipes**, **Hoses**, **Pumps** a
 
 A red pipe end (what it was joined to is gone) is in the join area too, as "The open end of" that pipe: pick it and the new pipe joins it. The numbers go from the closest IP to the farthest. The bend of a fitting is offered only when no IP is in the join area.
 
-**🔗 Rejoin ends.** Pipes that came apart by accident join again with one click: every let-go pipe or hose end within 25 px of an IP joins that IP, and two let-go ends within 25 px of each other join each other. When the IP is a little off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **↩ Put back** undoes it. Dragging a let-go end onto an IP joins it the same way.
+**🔗 Rejoin ends.** Pipes that came apart by accident join again with one click: every let-go pipe or hose end within 25 px of an IP joins that IP, and two let-go ends within 25 px of each other join each other. When the IP is a little off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **↩ Undo** undoes it. Dragging a let-go end onto an IP joins it the same way.
 
 ## Hoses
 
@@ -84,7 +84,7 @@ A new pipe or hose is kept as soon as you finish drawing it: no Properties pop-u
 
 Delete a pipe or hose from its Properties (🗑 Delete), or grab it in Edit layout: the **Move** pop-up has a red **🗑 Delete Pipe**
 (or **Delete Hose**) button. Its own IPs go with it: a coupling or IP point on one of its ends is deleted too when nothing else is on
-it (no other pipe, Quick Disconnect or End Cap, and not an opening on a vessel). **↩ Put back** (Ctrl+Z) brings it back.
+it (no other pipe, Quick Disconnect or End Cap, and not an opening on a vessel). **↩ Undo** (Ctrl+Z) brings it back.
 
 ## Fittings on a pipe
 

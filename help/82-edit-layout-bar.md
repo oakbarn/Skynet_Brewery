@@ -6,7 +6,7 @@ The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) 
 |---|---|
 | **1** | Devices on the left (with **Vessel** just before ⧉ Clone Device), Widgets on the right |
 | **2** | The pictures: click one to put it on the Build Tab (see below) |
-| **3** | 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, ↩ Put back, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **3** | 🗑 Delete, ↩ Undo, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, 🔗 Rejoin ends, the turn buttons, 🔒 Lock, Lock All, Unlock All, Suggested Names |
 | **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes and the orange **?**, 👁 Preview, ✅ Finish Build ..., then at the right end Update Schema Version, Save layout, Exit |
 | **5** | The hint, one line, only while it has something to say (point at it to read all of it) |
 
@@ -85,7 +85,7 @@ One click on a picture puts that item on the 🔨 Build Tab, the same as picking
 
 ## Row 3: pipes, fittings, locks
 
-- **🗑 Delete** deletes the item picked on the Tab, the same as the Delete key. **↩ Put back** brings it back.
+- **🗑 Delete** deletes the item picked on the Tab, the same as the Delete key. **↩ Undo** brings it back.
 - **↔ Horizontal** and **↕ Vertical** set the picked valve (a Motorized Valve, a Manual Valve or a Hose Bib) Horizontal or Vertical. The one it is now has a yellow ring.
 - **◀ Move** and **Move ▶** move the picked vessel past the next vessel on that side: the two swap places, and their parts go with them. A locked vessel stays.
 

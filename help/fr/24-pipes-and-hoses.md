@@ -20,7 +20,7 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 
 Un bout de tuyau rouge (ce à quoi il était joint n'existe plus) est aussi dans la zone de jonction, comme « The open end of » ce tuyau : choisissez-le et le nouveau tuyau s'y joint. Les numéros vont de l'IP le plus proche au plus éloigné. Le coude d'un raccord n'est proposé que si aucun IP n'est dans la zone de jonction.
 
-**🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Put back** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
+**🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Undo** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
 
 ## Tuyaux souples (Hoses) {#hoses}
 
@@ -86,7 +86,7 @@ Un nouveau tuyau rigide ou souple est gardé dès que vous finissez de le tracer
 Supprimez un tuyau rigide ou souple depuis ses Properties (🗑 Delete), ou attrapez-le dans Edit layout : la fenêtre **Move** a un
 bouton rouge **🗑 Delete Pipe** (ou **Delete Hose**). Ses propres IP partent avec lui : un raccord (coupling) ou un point IP à l'un de
 ses bouts est supprimé aussi quand rien d'autre n'y est (pas d'autre tuyau, de Quick Disconnect ni d'End Cap, et pas une ouverture
-de cuve). **↩ Put back** (Ctrl+Z) le remet.
+de cuve). **↩ Undo** (Ctrl+Z) le remet.
 
 ## Raccords sur un tuyau {#fittings-on-a-pipe}
 

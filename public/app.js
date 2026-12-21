@@ -3258,7 +3258,7 @@ function splitPipeFor(it) {
   // middle can sit nearer a pipe above it (OakBarn Brewery, 2026-12-08: "Place Valve Here but jumps to" the pipe above)
   const mid = [(ports[0].c[0] + ports[1].c[0]) / 2, (ports[0].c[1] + ports[1].c[1]) / 2];
   // still joined to its own pipes and dropped on another pipe: it lets go of them (their ends stay, red), then cuts the pipe it is on
-  // (OakBarn Brewery, 2026-11-24: "Still cannot join a Pump to a pipe"; Rule 5.26); ↩ Put back (Ctrl+Z) undoes the move
+  // (OakBarn Brewery, 2026-11-24: "Still cannot join a Pump to a pipe"; Rule 5.26); ↩ Undo (Ctrl+Z) undoes the move
   const own = [...ports.map(q => q.id), ...(mv ? [it.id] : [])].flatMap(id => pipesOn(id, ws));
   let best = null, why = null;
   for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.straight && !p.hose && p.workspace === ws && (p.points || []).length === 2 && !p.locked && !own.includes(p))) {
@@ -3277,7 +3277,7 @@ function splitPipeFor(it) {
   if (!best) return why;
   let letGo = 0; if (own.length) { const j = grabJoins(it); unlockJoins(j); letGo = j.length; }
   const r = applySplit(it, best.p, best.plan, mv ? (it.name || 'the Manual Valve') : it.name, '5.26');
-  if (r.ok && letGo) r.text += ` Its old pipe end${letGo > 1 ? 's' : ''} let go (red). ↩ Put back (Ctrl+Z) undoes it.`;
+  if (r.ok && letGo) r.text += ` Its old pipe end${letGo > 1 ? 's' : ''} let go (red). ↩ Undo (Ctrl+Z) undoes it.`;
   return r;
 }
 // put the item into the pipe as splitAt planned: move it onto the pipe's line, put in the joints (they become elbows) and the pieces
@@ -5542,7 +5542,7 @@ const REJOIN_PX = 25;
 // a pipe end joined to nothing else: on no IP, or on its own coupling
 const freeEnd = (p, id) => !id || !ipPoint(id, p.workspace) || !!ownCoupling(id, p);
 // 🔗 Rejoin ends (OakBarn Brewery, 2026-12-10: "These pipes got unjoined by accident so I would like to easily reconnect the IPs"): every
-// let-go pipe or hose end within 25 px of an IP joins it, and two let-go ends within 25 px of each other join each other. ↩ Put back undoes it.
+// let-go pipe or hose end within 25 px of an IP joins it, and two let-go ends within 25 px of each other join each other. ↩ Undo undoes it.
 function rejoinAll() {
   if (!draft) return;
   pushUndo('rejoin ends');
@@ -5560,7 +5560,7 @@ function rejoinAll() {
     used.add(a); used.add(b); n++;
   }
   renderWs();
-  if (n) undoNote(`🔗 ${n} pipe end${n === 1 ? '' : 's'} joined again.`, () => undoLast(), 8000, '↩ Put back'); else { undoList.pop(); toast('No let-go pipe end is within 25 px of an IP or another end.', false, 4000); }
+  if (n) undoNote(`🔗 ${n} pipe end${n === 1 ? '' : 's'} joined again.`, () => undoLast(), 8000, '↩ Undo'); else { undoList.pop(); toast('No let-go pipe end is within 25 px of an IP or another end.', false, 4000); }
 }
 function rejoinEnds(only = null, one = null, end = null) {
   if (!draft) return 0;
@@ -5601,7 +5601,7 @@ function rejoinEnds(only = null, one = null, end = null) {
 // want to, and maybe a way to restore back to any pipe movements"; "Not only the Pipes but locked fitting as well").
 // The first time something with pipes joined to it is dragged in Edit layout, it stays put and a pop-up asks: move it with its pipes
 // (as before, Rule 5.19), 🔓 Unlock its IPs (its pipe ends let go and stay where they are, so it moves alone, even when a locked pipe
-// or fitting is joined to it), or 🔁 Swap places with another pump or valve (it takes the other's place and pipes). ↩ Put back
+// or fitting is joined to it), or 🔁 Swap places with another pump or valve (it takes the other's place and pipes). ↩ Undo
 // (Ctrl+Z) undoes the last move, unlock or swap. Dropped with an IP on an open pipe end, the pipe joins it again at once.
 const grabWith = new Set();      // items the user said to move with their pipes (until Edit layout is left)
 let grabNoAsk = false;           // "Don't ask again until I leave Edit layout"
@@ -5639,7 +5639,7 @@ function unlockJoins(joins) {
 // 🔓 Unlock its IPs in Properties (OakBarn Brewery, 2026-11-21: "Need unlock IPs on property dialog for things that have IPs";
 // Rule 5.37): an IP has no dialog of its own (Rule 2.9), so the Properties of anything with IPs (a Device, Widget, Manual Valve,
 // fitting or vessel) have the grab pop-up's 🔓 Unlock its IPs in the title line, and a Pipe or Hose has 🔓 Unlock its ends. It does
-// the same at once: each pipe end on it lets go where it is (an open end), so it then moves alone. ↩ Put back (Ctrl+Z) joins them
+// the same at once: each pipe end on it lets go where it is (an open end), so it then moves alone. ↩ Undo (Ctrl+Z) joins them
 // again. Greyed out when nothing is joined, or when it is 🔒 locked (Rule 2.12) or on a Tab whose equipment is locked.
 // onLetGo(): after the ends let go (a pipe's own Properties keep its new ends when saved)
 function propsUnlockIps(it, onLetGo) {
@@ -5651,14 +5651,14 @@ function propsUnlockIps(it, onLetGo) {
     : !n ? (pipe ? 'Neither end is joined to anything.' : 'No pipe or hose is joined to its IPs.') : '';
   const tip = (pipe ? `Its ${n === 1 ? 'end lets' : 'ends let'} go of what ${n === 1 ? 'it is' : 'they are'} joined to and stay open, so the ${it.hose ? 'hose' : 'pipe'} moves alone.`
     : `The ${n === 1 ? 'pipe end' : n + ' pipe ends'} on its IPs let go and stay where they are (open ends), so it moves alone and the pipes and fittings stay.`)
-    + ' It happens at once; ↩ Put back (Ctrl+Z) joins them again (Rule 5.37).' + (why ? `\n\nNot now: ${why}` : '');
+    + ' It happens at once; ↩ Undo (Ctrl+Z) joins them again (Rule 5.37).' + (why ? `\n\nNot now: ${why}` : '');
   const b = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': tip, disabled: !!why || null }, word);
   b.onclick = ev => {
     ev.preventDefault(); if (b.disabled) return;
     const now = grabJoins(it); if (!now.length) return;
     pushUndo(`unlock ${who}`); unlockJoins(now); grabWith.delete(it.id || it.name); onLetGo?.(); renderWs();
     b.disabled = true; b.textContent = pipe ? '🔓 Ends let go' : '🔓 IPs let go';
-    toast(`🔓 ${who}: ${now.length} ${pipe ? 'end' : 'pipe end'}${now.length > 1 ? 's' : ''} let go. Grab it and move it alone. ↩ Put back (Ctrl+Z) joins ${now.length > 1 ? 'them' : 'it'} again.`, false, 7000);
+    toast(`🔓 ${who}: ${now.length} ${pipe ? 'end' : 'pipe end'}${now.length > 1 ? 's' : ''} let go. Grab it and move it alone. ↩ Undo (Ctrl+Z) joins ${now.length > 1 ? 'them' : 'it'} again.`, false, 7000);
     propsDone();
   };
   // one click (OakBarn Brewery, 2026-11-23: "Why do I have to close or save after unlocking. Two Clicks? Why"; Rule 2.44): the button
@@ -5679,7 +5679,7 @@ function propsUnlockIps(it, onLetGo) {
   // dropdown of each joined IP (a pipe or hose: each joined end); the one picked lets go alone, the same way, at once. Only with 2 or more.
   const ipName = new Map(allIps(it.workspace || wsName).map(q => [q.id, String(q.label || q.id).replace(who + ' ', '')])), pname = p => p.label || p.name || (p.hose ? 'hose' : 'pipe');
   const one = n < 2 ? null : h('select', { class: 'propsUnlockIps propsUnlockOne tipLbl', disabled: !!why || null,
-    'data-help': 'Let go of just one: pick it and only its pipe end lets go where it is (an open end); the others stay joined. ↩ Put back (Ctrl+Z) joins it again.' + (why ? `\n\nNot now: ${why}` : '') },
+    'data-help': 'Let go of just one: pick it and only its pipe end lets go where it is (an open end); the others stay joined. ↩ Undo (Ctrl+Z) joins it again.' + (why ? `\n\nNot now: ${why}` : '') },
     h('option', { value: '' }, pipe ? '🔓 Unlock one end ▾' : '🔓 Unlock one IP ▾'),
     ...joins.map((j, i) => h('option', { value: String(i) }, pipe ? `${j.k === 'from' ? 'Start' : 'End'}: ${ipName.get(j.p[j.k]) || j.p[j.k]}` : `${ipName.get(j.p[j.k]) || j.p[j.k]} (${pname(j.p)})`)));
   if (one) one.onchange = () => {
@@ -5687,7 +5687,7 @@ function propsUnlockIps(it, onLetGo) {
     const label = one.selectedOptions[0].textContent;
     pushUndo(`unlock ${label}`); unlockJoins([j]); grabWith.delete(it.id || it.name); onLetGo?.(); renderWs();
     one.disabled = b.disabled = true; if (w) w.disabled = true;
-    toast(`🔓 ${who}: ${label} let go. The other ${n - 1 > 1 ? n - 1 + ' stay' : 'one stays'} joined. ↩ Put back (Ctrl+Z) joins it again.`, false, 7000);
+    toast(`🔓 ${who}: ${label} let go. The other ${n - 1 > 1 ? n - 1 + ' stay' : 'one stays'} joined. ↩ Undo (Ctrl+Z) joins it again.`, false, 7000);
     propsDone();
   };
   // 🔓 Unlock Outlet (OakBarn Brewery, 2026-12-07: "a Combo Widget like this with a Valve and an Elbow only need One IP Released and that
@@ -5696,13 +5696,13 @@ function propsUnlockIps(it, onLetGo) {
   // ends on the combo's outlet let go; the combo stays on its vessel
   const co = pipe || (it.kind === 'vessel' && !isUnit(it)) ? null : comboOf(it);      // a vessel itself is not a piece of a combo
   const out = co && co.onVessel && co.parts.length >= 2 ? h('button', { type: 'button', class: 'propsUnlockIps propsUnlockOutlet tipLbl', disabled: !!why || !co.outs.length || null,
-    'data-help': 'Only the pipe or hose on the outlet end of this combo (its valve and elbow or tee on the vessel) lets go where it is (an open end); the combo stays on its vessel. ↩ Put back (Ctrl+Z) joins it again.' + (why ? `\n\nNot now: ${why}` : !co.outs.length ? '\n\nNot now: nothing is joined to its outlet.' : '') }, '🔓 Unlock Outlet') : null;
+    'data-help': 'Only the pipe or hose on the outlet end of this combo (its valve and elbow or tee on the vessel) lets go where it is (an open end); the combo stays on its vessel. ↩ Undo (Ctrl+Z) joins it again.' + (why ? `\n\nNot now: ${why}` : !co.outs.length ? '\n\nNot now: nothing is joined to its outlet.' : '') }, '🔓 Unlock Outlet') : null;
   if (out) out.onclick = ev => {
     ev.preventDefault(); if (out.disabled) return;
     const now = comboOf(it).outs; if (!now.length) return;
     pushUndo(`unlock outlet of ${who}`); unlockJoins(now); onLetGo?.(); renderWs();
     out.disabled = b.disabled = true; if (w) w.disabled = true; if (one) one.disabled = true; out.textContent = '🔓 Outlet let go';
-    toast(`🔓 ${who}: the outlet let go (${now.length} pipe end${now.length > 1 ? 's' : ''}). ↩ Put back (Ctrl+Z) joins ${now.length > 1 ? 'them' : 'it'} again.`, false, 7000);
+    toast(`🔓 ${who}: the outlet let go (${now.length} pipe end${now.length > 1 ? 's' : ''}). ↩ Undo (Ctrl+Z) joins ${now.length > 1 ? 'them' : 'it'} again.`, false, 7000);
     propsDone();
   };
   const b0 = b.onclick; b.onclick = ev => { b0(ev); if (b.disabled) { if (w) w.disabled = true; if (one) one.disabled = true; if (out) out.disabled = true; } };
@@ -5898,14 +5898,14 @@ function updUndoBtn() {
   const b = $('#undoMove'); if (!b) return;
   const last = undoList[undoList.length - 1];
   b.disabled = !last;
-  b.title = last ? `↩ Put back: undo the last change (${last.why}). Ctrl+Z does it too. Up to ${UNDO_MAX} steps.` : '↩ Put back: undoes the last move, unlock or swap (Ctrl+Z). Nothing to put back yet.';
+  b.title = last ? `↩ Undo: undo the last change (${last.why}). Ctrl+Z does it too. Up to ${UNDO_MAX} steps.` : '↩ Undo: undoes the last move, unlock or swap (Ctrl+Z). Nothing to put back yet.';
 }
 function undoLast() {
   if (!editing || drag || drawPts) return;
   const u = undoList.pop(); if (!u) { updUndoBtn(); return toast('Nothing to put back yet', true); }
   draft = u.d; sel = null;
   if (u.ws !== wsName && draft.workspaces.some(w => w.name === u.ws)) { wsName = u.ws; renderTabs(); }
-  renderWs(); updUndoBtn(); toast(`↩ Put back: ${u.why}`);
+  renderWs(); updUndoBtn(); toast(`↩ Undo: ${u.why}`);
 }
 // the pop-up. it = what was grabbed; locked = the locked things that stop it moving with its pipes
 function grabPopup(it, locked = []) {
@@ -5915,17 +5915,17 @@ function grabPopup(it, locked = []) {
   const close = () => d.close();
   const btn = (text, title, fn, cls = 'big') => h('button', { type: 'button', class: cls, title, onclick: () => { fn(); close(); } }, text);
   const unlock = btn(it.kind === 'pipe' ? '🔓 Unlock its ends' : '🔓 Unlock its IPs', it.kind === 'pipe' ? (it.hose ? 'Its ends let go of what they are joined to and stay open, so the hose moves alone. Then grab it again, or drag an open end to redraw where the hose goes.' : 'Its ends let go of what they are joined to and stay open, so the pipe moves alone. Then grab it again, or drag an open end to make the pipe shorter or longer.')
-    : 'Its pipe ends let go and stay where they are (open ends), so it moves alone and the pipes and fittings stay. Then grab it again and move it. ↩ Put back (Ctrl+Z) joins them again.', () => {
+    : 'Its pipe ends let go and stay where they are (open ends), so it moves alone and the pipes and fittings stay. Then grab it again and move it. ↩ Undo (Ctrl+Z) joins them again.', () => {
     pushUndo(`unlock ${who}`); unlockJoins(joins); grabWith.delete(it.id || it.name); renderWs();
-    toast(it.kind === 'pipe' ? `🔓 ${who}: ${joins.length} end${joins.length > 1 ? 's' : ''} let go. Grab it again and move it, or drag an open end to ${it.hose ? 'redraw where the hose goes' : 'make the pipe shorter or longer'}. An end dropped on an IP joins it; ↩ Put back (Ctrl+Z) undoes it.`
-      : `🔓 ${who}: ${joins.length} pipe end${joins.length > 1 ? 's' : ''} let go. Grab it again and move it. Drop an IP back on an open end to join it again; ↩ Put back (Ctrl+Z) undoes it.`, false, 7000);
+    toast(it.kind === 'pipe' ? `🔓 ${who}: ${joins.length} end${joins.length > 1 ? 's' : ''} let go. Grab it again and move it, or drag an open end to ${it.hose ? 'redraw where the hose goes' : 'make the pipe shorter or longer'}. An end dropped on an IP joins it; ↩ Undo (Ctrl+Z) undoes it.`
+      : `🔓 ${who}: ${joins.length} pipe end${joins.length > 1 ? 's' : ''} let go. Grab it again and move it. Drop an IP back on an open end to join it again; ↩ Undo (Ctrl+Z) undoes it.`, false, 7000);
   }, 'big primary');
   // a pipe or hose: 🗑 Delete Pipe / Delete Hose, red (OakBarn Brewery, 2026-11-14: "Add Delete Button to Hose and Pipe Disconnect
-  // Dialog"); its own IPs go with it, and ↩ Put back (Ctrl+Z) brings it back
+  // Dialog"); its own IPs go with it, and ↩ Undo (Ctrl+Z) brings it back
   const what = it.hose ? 'Hose' : 'Pipe';
-  const delBtn = it.kind !== 'pipe' ? null : btn(`🗑 Delete ${what}`, `Delete ${who} and its own IPs (a coupling or IP on its end with nothing else on it). ↩ Put back (Ctrl+Z) brings it back.`, () => {
+  const delBtn = it.kind !== 'pipe' ? null : btn(`🗑 Delete ${what}`, `Delete ${who} and its own IPs (a coupling or IP on its end with nothing else on it). ↩ Undo (Ctrl+Z) brings it back.`, () => {
     pushUndo(`delete ${who}`); const n = deletePipe(it); sel = null; renderWs();
-    toast(`🗑 ${who} deleted${n ? ` with ${n === 1 ? 'its IP' : 'its ' + n + ' IPs'}` : ''}. ↩ Put back (Ctrl+Z) brings it back.`, false, 3000);
+    toast(`🗑 ${who} deleted${n ? ` with ${n === 1 ? 'its IP' : 'its ' + n + ' IPs'}` : ''}. ↩ Undo (Ctrl+Z) brings it back.`, false, 3000);
   }, 'big danger');
   const withBtn = locked.length || it.kind === 'pipe' ? null : btn('Move it with its pipes', 'Everything joined to it moves along: its pipes and hoses, and the fittings, valves and pumps on them, and on from there. A pipe to a vessel stays on the vessel and gets longer or shorter. Then grab it again.', () => {
     grabWith.add(it.id || it.name); toast(`Grab ${who} again and move it with its pipes.`);
@@ -5937,7 +5937,7 @@ function grabPopup(it, locked = []) {
     const o = others[+pick.value]; if (!o) return;
     const off = offEnds();
     pushUndo(`swap ${swapLabel(it)} and ${swapLabel(o)}`); swapPlaces(it, o); close(); renderWs(); letGoBentEnds(off);
-    toast(`🔁 ${swapLabel(o)} is now where ${swapLabel(it)} was, on its pipes. ↩ Put back (Ctrl+Z) undoes it.`, false, 7000);
+    toast(`🔁 ${swapLabel(o)} is now where ${swapLabel(it)} was, on its pipes. ↩ Undo (Ctrl+Z) undoes it.`, false, 7000);
   };
   const ask = h('input', { type: 'checkbox' });
   ask.onchange = () => { grabNoAsk = ask.checked; };
@@ -6146,7 +6146,7 @@ function setEditing(on) {
   // ID (tabIdOf reads L()), and L() is the draft once editing is on, which is not made yet. A graphic with no name stopped Edit layout.
   if (on) nameAll(S.config.graphics);
   editing = on; sel = null; drawPts = null; drawCursor = null; drawFrom = null; drawAgain = null;
-  undoList = []; grabWith.clear(); grabNoAsk = false; updUndoBtn();      // ↩ Put back and the grab pop-up start fresh (Rule 5.37)
+  undoList = []; grabWith.clear(); grabNoAsk = false; updUndoBtn();      // ↩ Undo and the grab pop-up start fresh (Rule 5.37)
   draft = on ? clone(S.config) : null;
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
   // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1); right after Save layout it says Saved, not "is back"
@@ -6275,7 +6275,7 @@ function zoomOpen() {
     h('button', { type: 'button', title: 'Close the zoom box (Esc)', onclick: ev => { ev.stopPropagation(); zoomClose(); } }, '✕'));      // OakBarn Brewery, 2026-11-23: "have a close button upper right corner"
   // 🔗 Trace (OakBarn Brewery, 2026-11-23: "ONLY INSIDE the Z Dialog, a double click on a red IP starts the Trace to another Ip. Trace
   // would be red line. The a button to autoconfigure"): the red line and its two buttons, shown only while there is a trace
-  const auto = h('button', { type: 'button', class: 'zAuto', title: 'Move the IP the trace starts on onto the IP it ends on and join them; everything joined behind it moves along (↩ Put back undoes it)', onclick: ev => { ev.stopPropagation(); zoomAuto(); } }, '🔧 Auto configure');
+  const auto = h('button', { type: 'button', class: 'zAuto', title: 'Move the IP the trace starts on onto the IP it ends on and join them; everything joined behind it moves along (↩ Undo undoes it)', onclick: ev => { ev.stopPropagation(); zoomAuto(); } }, '🔧 Auto configure');
   const drop = h('button', { type: 'button', class: 'zDrop', title: 'Take the red trace away', onclick: ev => { ev.stopPropagation(); zoomTraceEnd(); } }, 'Cancel trace');
   auto.hidden = drop.hidden = true; title.lastChild.before(auto, drop);
   // ⟲ 90 ⟳ 90 Flip H Flip V in the box (OakBarn Brewery, 2026-11-24: "No way to orient"): they show while a fitting that can turn
@@ -6434,7 +6434,7 @@ function zoomTraceShow() {
 // across it to what is on its other end (a fitting, valve, pump ...), and so on back; a hose just bends; any other pipe moves whole.
 // So an elbow moved down and right shortens the pipe under it, and the tee under that pipe slides right along its level pipes.
 // Nothing moves when the trace back would have to move the IP it ends on, a vessel or something locked, a pipe would get too short,
-// or two ways back disagree (a loop): one toast says which. ↩ Put back (Ctrl+Z) undoes it.
+// or two ways back disagree (a loop): one toast says which. ↩ Undo (Ctrl+Z) undoes it.
 function zoomMover(id) {           // what moves when this IP moves: an open pipe end is its own coupling, anything else its owner
   const g = draft.graphics.find(x => x.id === id && x.kind === 'ip' && x.fitting === 'coupling');
   if (g) return g;
@@ -6527,7 +6527,7 @@ function zoomAuto() {
   for (const id of [tr.a.id, tr.b.id]) { const g = draft.graphics.find(x => x.id === id && x.kind === 'ip' && x.fitting === 'coupling' && x.autoFit); if (g && pipesOn(g.id, g.workspace).length >= 2) autoFit(g); }
   renderWs();
   const n = t.moves.size - 1, [m1, m2] = t === one ? [tr.a.label, tr.b.label] : [tr.b.label, tr.a.label];
-  toast(`🔗 ${m1} moved onto ${m2} and joined it${n ? `; ${n} joined thing${n > 1 ? 's' : ''} behind it moved along and their pipes got longer or shorter` : ''}. ↩ Put back (Ctrl+Z) undoes it.`, false, 6000);
+  toast(`🔗 ${m1} moved onto ${m2} and joined it${n ? `; ${n} joined thing${n > 1 ? 's' : ''} behind it moved along and their pipes got longer or shorter` : ''}. ↩ Undo (Ctrl+Z) undoes it.`, false, 6000);
   zoomTraceEnd(); zoomDraw(true);
 }
 // Move around inside the zoom box (OakBarn Brewery, 2026-11-24: "I want to be able to move the Inside of the scroll pattern to a different
@@ -6595,7 +6595,7 @@ document.addEventListener('keydown', ev => {
 });
 
 // 🗑 The Delete key deletes the item picked in Edit layout (OakBarn Brewery, 2026-11-24: "If something has the focus can we delete it with
-// the delete key?"; Rule 2.64): the same as Delete in its Properties, no "Delete this item?" box, ↩ Put back (Ctrl+Z) brings it back.
+// the delete key?"; Rule 2.64): the same as Delete in its Properties, no "Delete this item?" box, ↩ Undo (Ctrl+Z) brings it back.
 // Never while typing in a box or with a dialog open; a locked item (or equipment under lock_Equipment) stays, with one toast.
 document.addEventListener('keydown', ev => {
   // a Mac's "delete" key sends Backspace (OakBarn Brewery, 2026-11-24: "And a Mac or Linux and Pi?"), so Backspace does it too
@@ -6665,7 +6665,7 @@ $('#ws').addEventListener('pointerdown', ev => {
     sel = { kind: 'gfx', id: cp.id }; drag = { mode: 'point', item: cp, i: cp.from === cg.id ? 0 : cp.points.length - 1 }; ev.preventDefault(); return;
   }
   // a hose's add ring: a new bend point right there, held by the pointer so it drags at once (OakBarn Brewery, 2026-12-06: "I want a
-  // means to add a pivot point on an existing hose"). ↩ Put back (Ctrl+Z) takes it away again.
+  // means to add a pivot point on an existing hose"). ↩ Undo (Ctrl+Z) takes it away again.
   const addRing = ev.target.closest('circle.addBend'), ah = addRing && !noMove() && findItem('gfx', addRing.dataset.gid);
   if (ah && ah.hose && !ah.locked) {
     const at = +addRing.dataset.at;
@@ -6762,7 +6762,7 @@ $('#ws').addEventListener('pointermove', ev => {
   // a click or double-click that wobbles a few pixels is not a drag (Fritz, 2026-11-05: opening an IP moved it off its pipes)
   if (!drag.moved && downAt && drag.mode !== 'point' && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) < DRAG_DEAD_PX) return;
   if (!drag.moved && drag.ask) { const it = drag.item; drag = null; cancelLongPress(); grabPopup(it); return; }    // Rule 5.37: ask first, it stays put
-  if (!drag.moved) pushUndo(`${drag.mode === 'resize' ? 'resize' : 'move'} ${lockName(drag.item)}`);     // ↩ Put back (Rule 5.37)
+  if (!drag.moved) pushUndo(`${drag.mode === 'resize' ? 'resize' : 'move'} ${lockName(drag.item)}`);     // ↩ Undo (Rule 5.37)
   if (!drag.moved) drag.offBefore = offEnds();      // pipe ends already off their IPs before this drag are not this drag's doing
   drag.moved = true;
   const p = canvasPt(ev), dx = p[0] - drag.start?.[0], dy = p[1] - drag.start?.[1];
@@ -6898,7 +6898,7 @@ window.addEventListener('pointerup', () => {
   if (drag?.mode === 'pipe' && drag.moved) dropPipe(drag);
   if (drag?.mode === 'resize' && drag.moved && isSized(drag.item)) { vSizeTab(draft.workspaces.find(w => w.name === drag.item.workspace), true); renderWs(); }    // the Master Vessel Sizer: every Vessel on the Tab follows
   if (drag?.moved && ['move', 'resize', 'pipe', 'group'].includes(drag.mode)) letGoBentEnds(drag.offBefore);
-  // the clean up says so, and ⟲ Revert puts the move back, as ↩ Put back (Ctrl+Z) does (OakBarn Brewery, 2026-11-24: "the clean up
+  // the clean up says so, and ⟲ Revert puts the move back, as ↩ Undo (Ctrl+Z) does (OakBarn Brewery, 2026-11-24: "the clean up
   // would have to Warn that additional pipes or fittings may be needed. and a way to Undo, but something like Revert rather than Undo")
   if (drag?.mode === 'group' && drag.moved && drag.jogged?.length) {
     const names = drag.jogged.map(p => p.label || p.name).slice(0, 4).join(', ') + (drag.jogged.length > 4 ? ` and ${drag.jogged.length - 4} more` : '');
@@ -6906,10 +6906,10 @@ window.addEventListener('pointerup', () => {
   }     // Rule 5.19: a pipe never bends to follow (first, so a valve moved off its pipes can cut the pipe it is dropped on)
   if (drag?.mode === 'move' && drag.moved && !drag.item?.kind) { const w = wellOnIp(drag.item); if (w) { renderWs(); toast(w.text, !w.ok, 6000); } }   // a thermowell or probe on an IP: Rule 5.30
   let endJoined = 0;
-  if (drag?.mode === 'move' && drag.moved) { const ids = new Set(grabIpIds(drag.item)), took = ids.size && freeIpsTake(drag.item), snap = ids.size && !took && snapOpenEnd(drag.item), n = ids.size ? rejoinLetGo(drag.item) + rejoinEnds(ids) : 0; endJoined = n; if (n || took || snap) renderWs(); if ((took || snap) && n) toast(`🔗 ${lockName(drag.item)} joined ${n} open pipe end${n > 1 ? 's' : ''}${took ? ' where the last one let go' : ''}. ↩ Put back (Ctrl+Z) undoes it.`); }    // its IP dropped on an open pipe end (a red dot) joins it (Rule 5.37)
+  if (drag?.mode === 'move' && drag.moved) { const ids = new Set(grabIpIds(drag.item)), took = ids.size && freeIpsTake(drag.item), snap = ids.size && !took && snapOpenEnd(drag.item), n = ids.size ? rejoinLetGo(drag.item) + rejoinEnds(ids) : 0; endJoined = n; if (n || took || snap) renderWs(); if ((took || snap) && n) toast(`🔗 ${lockName(drag.item)} joined ${n} open pipe end${n > 1 ? 's' : ''}${took ? ' where the last one let go' : ''}. ↩ Undo (Ctrl+Z) undoes it.`); }    // its IP dropped on an open pipe end (a red dot) joins it (Rule 5.37)
   if (drag?.mode === 'move' && drag.moved && !endJoined) {
     const j = ipOnIpJoin(drag.item);      // its IP dropped right on another IP: joined IP to IP (Rule 5.26)
-    if (j) { renderWs(); toast(`🔗 ${lockName(drag.item)} joined ${j} IP to IP. ↩ Put back (Ctrl+Z) undoes it.`, false, 6000); }
+    if (j) { renderWs(); toast(`🔗 ${lockName(drag.item)} joined ${j} IP to IP. ↩ Undo (Ctrl+Z) undoes it.`, false, 6000); }
     else { const r = splitPipeFor(drag.item); if (r) { if (r.ok) renderWs(); toast(r.text, !r.ok, 6000); } }   // put on a pipe: Rule 5.26
   }
   if (drag?.mode === 'point' && drag.moved && isQdHose(drag.item) && drag.i === drag.item.points.length - 1) {     // a QD hose's free end (Rule 5.28)
@@ -11742,7 +11742,7 @@ async function vesselQuestions(g0) {
       const dp = dialog(`📋 ${g.label || g.name}: the interview questions`, x => [
         ['_vq', old ? 'This vessel was made before the interview questions. They start with what Skynet reads off it: check its Height and Diameter. 🔨 Rebuild makes it a Stainless Pot vessel with these answers.'
           : 'Change any answer, add an Outlet, a Tangential Inlet, a Sparge Return ... 🔨 Rebuild builds the vessel again with them.', 'note'],
-        ['_vq2', 'Its Devices keep their Name, Interface and Port. Every pipe or hose joined to it lets go where it is (an open end): join them again after. It goes on the 🔨 Build Tab at the same spot; ✅ Finish Build ... > Move to Tab puts it back. ↩ Put back (Ctrl+Z) undoes it.', 'note'],
+        ['_vq2', 'Its Devices keep their Name, Interface and Port. Every pipe or hose joined to it lets go where it is (an open end): join them again after. It goes on the 🔨 Build Tab at the same spot; ✅ Finish Build ... > Move to Tab puts it back. ↩ Undo (Ctrl+Z) undoes it.', 'note'],
         ...potFields(x)], w, false, ['vessel-device-builder']), db = $('#dlgBody');
       const pl = () => placeLock(db); if (db) { pl(); db.addEventListener('change', pl); }
       const r = await dp; db?.removeEventListener('change', pl);
@@ -11811,7 +11811,7 @@ function vesselRebuild(g, w, t) {
   }
   renderTabs(); renderWs();
   toast(`📋 ${n.label || n.name} is built again on the 🔨 Build Tab, at the same spot. Join its pipes again, then ✅ Finish Build ... > Move to Tab.`
-    + (left.length ? ` Not built back (no place for it in the answers): ${left.map(e => e.name).join(', ')}. ↩ Put back (Ctrl+Z) brings the vessel back as it was.` : ''), !!left.length, 12000);
+    + (left.length ? ` Not built back (no place for it in the answers): ${left.map(e => e.name).join(', ')}. ↩ Undo (Ctrl+Z) brings the vessel back as it was.` : ''), !!left.length, 12000);
   return true;
 }
 // ☰ Menu > 🔨 Add Vessel (OakBarn Brewery, 2026-12-07: "But an Add Vessel on the Menu for a new one"): the same questions, for a new vessel
@@ -17795,7 +17795,7 @@ function openTabProps(name) {
 const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', [VIDEO_TYPE]: 'Video', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
 const elTitle = e => `${TYPE_TITLE[e.type] || e.type[0].toUpperCase() + e.type.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2')} ${isDevice(e) ? 'Device' : 'Widget'}`;
 TYPE_TITLE[PROCESS_WIDGET_TYPE] = PROCESS_WIDGET_WORD.replace(/ Widget$/, '');      // "Process Widget Properties" (Rule 1.31)
-// 🗑 Delete an item (Properties Delete, and the Delete key in Edit layout): no "Delete this item?" box, ↩ Put back (Ctrl+Z) brings it back
+// 🗑 Delete an item (Properties Delete, and the Delete key in Edit layout): no "Delete this item?" box, ↩ Undo (Ctrl+Z) brings it back
 async function deleteItem(kind, item) {
   // a red dot (the coupling on one open pipe end): its pipe goes with it, since the end would show the same red dot (Rule 5.37)
   if (kind === 'gfx' && item.kind === 'ip' && item.fitting === 'coupling' && !item.port && !item.attachTo) {
@@ -17821,7 +17821,7 @@ async function deleteItem(kind, item) {
     if (pick !== 'all') { promoteClone(item, kids.find(g => g.id === pick)); sel = null; renderWs(); return; }
   }
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
-  // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Put back (Ctrl+Z) brings it back
+  // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Undo (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
   if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it
   else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);      // a comment once hid this line (PR 722): nothing on a Tab but Devices and Widgets was deleted
@@ -17845,7 +17845,7 @@ async function deleteItem(kind, item) {
     if (gone.includes(g.to)) { delete g.to; if (dot && g.kind === 'pipe') g.plainTo = true; }
   }
   openLostEnds(draft);       // the pipe ends that were on it are plain ends now: no dot, no ring (Rule 5.37)
-  sel = null; renderWs(); toast(`🗑 ${delWho} deleted. ↩ Put back (Ctrl+Z) brings it back.`, false, 3000);
+  sel = null; renderWs(); toast(`🗑 ${delWho} deleted. ↩ Undo (Ctrl+Z) brings it back.`, false, 3000);
 }
 async function editItem(kind, id) {
   const item = findItem(kind, id); if (!item) return;
@@ -29044,7 +29044,7 @@ $('#cfgBackups').onclick = guard(async () => {
     }) }, 'Open'),
     h('button', { class: 'primary', onclick: guard(async ev => {
       ev.preventDefault();
-      if (!await skyConfirm(`Put back the config from ${new Date(b.time).toLocaleString()}?\n\nRunning Processes are stopped and the boards reconnect. The current file is copied to config/backups first.`, { ok: '↩ Put back' })) return;
+      if (!await skyConfirm(`Put back the config from ${new Date(b.time).toLocaleString()}?\n\nRunning Processes are stopped and the boards reconnect. The current file is copied to config/backups first.`, { ok: '↩ Undo' })) return;
       const r = await api('POST', `/ui/config/backups/${encodeURIComponent(b.name)}/restore`);
       setCfgText(r.text); $('#cfgBackupDlg').close();
       $('#cfgBackupNote').textContent = `Restored ${b.name}. The file it replaced was copied to config/backups/${r.backup}`;

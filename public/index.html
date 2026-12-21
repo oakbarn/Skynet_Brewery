@@ -116,7 +116,8 @@
       </div>
       <div id="buildPics" class="editRow buildPics" title="The Skynet pictures: click one to put it on the Build Tab"></div>
       <div class="editRow">
-      <button id="barDel" disabled title="Delete the item picked on the Tab (the same as the Delete key). ↩ Put back brings it back.">🗑 Delete</button>
+      <button id="barDel" disabled title="Delete the item picked on the Tab (the same as the Delete key). ↩ Undo brings it back.">🗑 Delete</button>
+      <button id="undoMove" disabled title="↩ Undo: undoes the last move, unlock or swap (Ctrl+Z). Up to 30 steps.">↩ Undo</button>
       <button id="barH" disabled title="Set the picked valve Horizontal">↔ Horizontal</button>
       <button id="barV" disabled title="Set the picked valve Vertical">↕ Vertical</button>
       <button id="barLeft" disabled title="Move the picked vessel to the left, past the next vessel (they swap places)">◀ Move</button>
@@ -127,8 +128,7 @@
       <select id="addIpType" class="typePick" title="Fittings and IPs: an IP point, a tee, elbows, a cross, a coupling or a cap. Pick one and it is made on the 🔨 Build Tab"></select>
       <select id="addVesselType" class="typePick" title="Equipment Widgets: chillers, coils, filters, strainers, Wort Grant, RIMS tube, Sparge Arm, Steam Slayer, Open IP"></select>
       <button id="finishPipe" class="primary hidden">Finish pipe</button>
-      <button id="rejoinEnds" title="Rejoin ends: every let-go pipe or hose end within 25 px of an IP, or of another let-go end, is joined to it. ↩ Put back undoes it.">🔗 Rejoin ends</button>
-      <button id="undoMove" disabled title="↩ Put back: undoes the last move, unlock or swap (Ctrl+Z). Up to 30 steps.">↩ Put back</button>
+      <button id="rejoinEnds" title="Rejoin ends: every let-go pipe or hose end within 25 px of an IP, or of another let-go end, is joined to it. ↩ Undo undoes it.">🔗 Rejoin ends</button>
       <span id="turnBar" class="turnBar hidden" title="Turn or flip the picked fitting or vessel. Its IPs and what is joined to it follow.">
         <button id="turnFlipH" class="flip" title="Flip Horizontal (mirror left and right)">⇆ Flip H</button>
         <button id="turnFlipV" class="flip" title="Flip Vertical (mirror top and bottom)">⇅ Flip V</button>

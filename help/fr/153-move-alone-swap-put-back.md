@@ -1,4 +1,4 @@
-# Déplacer quelque chose sans ses tuyaux, échanger une pompe, et Put back {#moving-something-without-its-pipes-swapping-a-pump-and-put-back}
+# Déplacer quelque chose sans ses tuyaux, échanger une pompe, et Undo {#moving-something-without-its-pipes-swapping-a-pump-and-undo}
 
 (Règle Skynet 5.37.)
 
@@ -30,7 +30,7 @@ quelque chose sans que vous le vouliez, par exemple un tuyau souple qui s'est ac
 1. En **Edit layout**, double-cliquez sur le Tee (ou sur le tuyau souple) pour ouvrir ses Properties.
 2. Appuyez sur **🔓 Unlock its IPs** (sur le tuyau souple : **🔓 Unlock its ends**). Chaque bout de tuyau dessus se détache tout de
    suite et reste où il est, comme un bout ouvert, et les Properties s'enregistrent et se ferment toutes seules (un seul clic).
-3. Traînez le bout ouvert où vous le voulez. **↩ Put back** (Ctrl+Z) le joint de nouveau.
+3. Traînez le bout ouvert où vous le voulez. **↩ Undo** (Ctrl+Z) le joint de nouveau.
 
 À côté, **↔ Move with pipes** est l'autre choix de la fenêtre : appuyez dessus (les Properties s'enregistrent et se ferment toutes seules), puis attrapez l'objet et il bouge
 **avec tout ce qui y est joint** (comme Shift + glisser), sans la fenêtre. Il n'est pas sur un Pipe ou un Hose, et il est gris quand un tuyau ou raccord 🔒 verrouillé devrait bouger avec lui.
@@ -39,13 +39,13 @@ quelque chose sans que vous le vouliez, par exemple un tuyau souple qui s'est ac
 **tout ce qui y est joint** par ses tuyaux (raccords, vannes, pompes et les tuyaux entre eux), sans fenêtre. Les tuyaux qui vont à une cuve
 restent sur la cuve et s'allongent ou se raccourcissent ; déplacé de côté, un tuyau droit reçoit un décalage avec deux coudes, et reste
 joint. Une note nomme alors ces tuyaux et prévient que d'autres tuyaux ou raccords (coudes) peuvent y être nécessaires ; son bouton
-**⟲ Revert** remet le déplacement, comme ↩ Put back (Ctrl+Z).
+**⟲ Revert** remet le déplacement, comme ↩ Undo (Ctrl+Z).
 
 **🔓 Unlock one IP ▾** (sur un Pipe ou un Hose : **🔓 Unlock one end ▾**) est là quand 2 bouts de tuyau ou plus y sont joints.
 Choisissez un IP dans la liste et seul ce bout de tuyau se détache ; les autres restent joints. Les Properties s'enregistrent et se
-ferment toutes seules, et **↩ Put back** (Ctrl+Z) le rejoint.
+ferment toutes seules, et **↩ Undo** (Ctrl+Z) le rejoint.
 
-**🔓 Unlock Outlet** est là sur une pièce d'un combo construit sur une cuve : une vanne avec un coude, ou une vanne avec un té (comme un combo Sparge Return), jointes directement l'une sur l'autre. Seul le tuyau rigide ou souple sur la sortie du combo se détache ; le combo reste sur sa cuve. Les Properties s'enregistrent et se ferment toutes seules, et **↩ Put back** (Ctrl+Z) le rejoint.
+**🔓 Unlock Outlet** est là sur une pièce d'un combo construit sur une cuve : une vanne avec un coude, ou une vanne avec un té (comme un combo Sparge Return), jointes directement l'une sur l'autre. Seul le tuyau rigide ou souple sur la sortie du combo se détache ; le combo reste sur sa cuve. Les Properties s'enregistrent et se ferment toutes seules, et **↩ Undo** (Ctrl+Z) le rejoint.
 
 Les boutons sont gris quand rien n'y est joint, quand l'objet est 🔒 verrouillé (déverrouillez-le d'abord) ou quand l'équipement de son
 Tab est verrouillé (lock_Equipment). Posez la souris dessus pour voir pourquoi.
@@ -79,7 +79,7 @@ long de ses tuyaux à niveau, le tuyau qui monte à un coude se raccourcit), et 
 défaisait un raccord, le second IP est essayé sur le premier. Si aucun ne marche, rien ne bouge et un message dit que cela ne
 peut pas se faire automatiquement : faites-le à la main, en supprimant ou en ajoutant des tuyaux, des raccords ou des joints.
 Deux IP déjà joints par un tuyau, même très court, sont déjà joints : le débit passe par ce tuyau, donc rien ne change.
-**Cancel trace** ou **Échap** enlève le tracé, et ↩ Put back (Ctrl+Z) annule un Auto configure.
+**Cancel trace** ou **Échap** enlève le tracé, et ↩ Undo (Ctrl+Z) annule un Auto configure.
 
 ## Rendre un tuyau plus court ou plus long, et redessiner un tuyau souple {#making-a-pipe-shorter-or-longer-and-redrawing-a-hose}
 
@@ -96,14 +96,14 @@ Un tuyau (pipe) ou un tuyau souple (hose) peut changer après avoir été enregi
 mi-chemin entre chaque paire de ses points. Cliquez sur un anneau et un nouveau point de courbe (une poignée ronde) est créé juste là ;
 gardez le bouton enfoncé et traînez-le pour donner sa forme au tuyau souple. Deux clics rapides sur un point de courbe l'enlèvent, et le
 tuyau souple passe alors droit par les points de chaque côté. Ses bouts ne bougent pas, et un tuyau souple 🔒 verrouillé n'a pas
-d'anneaux. **↩ Put back** (Ctrl+Z) annule chaque changement, et **Save layout** garde la nouvelle forme. Un tuyau (pipe) n'a pas
+d'anneaux. **↩ Undo** (Ctrl+Z) annule chaque changement, et **Save layout** garde la nouvelle forme. Un tuyau (pipe) n'a pas
 d'anneaux : il reste droit et ne tourne qu'aux raccords (Règle 5.19).
 3. Lâchez le bout sur un IP (à moins de 14 pixels) et il se joint à cet IP. Lâché ailleurs, il reste un bout ouvert.
 
 Un bout détaché peut être attrapé même là où il est posé sur un IP de pompe, de vanne ou de cuve. Sur un raccord (un té, un coude,
 tout raccord), le raccord gagne : appuyer dessus attrape le raccord, pas un raccord d'about (coupling) ni un bout détaché posé
-par-dessus. Attrapez le coupling ou le bout à côté du raccord. Un bout dont le coude, le té ou le Device a été supprimé reste un **bout simple** : il montre le petit point rouge d'un IP ouvert, et ce point le fait glisser. Faites-le glisser ou tracez un tuyau jusqu'à un IP et il s'y joint. Ou posez une vanne, une pompe ou un raccord sans tuyau dessus avec un de ses IPs sur le point rouge ou tout près : il glisse sur le bout et s'y joint, et le point devient vert. Les points rouges restés d'avant s'en vont à l'ouverture d'Edit layout. Pour supprimer un tuyau avec un bout ouvert, appuyez sur son point rouge puis sur la touche **Suppr** (Delete) : le tuyau s'en va avec son point. ↩ Put back (Ctrl+Z) le remet. Deux clics rapides sur un point rouge ouvrent ses Properties, dont le 🗑 Delete fait de même (dans la fenêtre Zoom, un double-clic commence plutôt un tracé). Un bout encore joint, un tuyau ou tuyau souple 🔒 verrouillé,
-et un bout sur un IP 🔒 verrouillé (aussi un IP réglé sur No Unlock) ne bougent pas. **↩ Put back** (Ctrl+Z) annule chaque glissement, et **Save layout**
+par-dessus. Attrapez le coupling ou le bout à côté du raccord. Un bout dont le coude, le té ou le Device a été supprimé reste un **bout simple** : il montre le petit point rouge d'un IP ouvert, et ce point le fait glisser. Faites-le glisser ou tracez un tuyau jusqu'à un IP et il s'y joint. Ou posez une vanne, une pompe ou un raccord sans tuyau dessus avec un de ses IPs sur le point rouge ou tout près : il glisse sur le bout et s'y joint, et le point devient vert. Les points rouges restés d'avant s'en vont à l'ouverture d'Edit layout. Pour supprimer un tuyau avec un bout ouvert, appuyez sur son point rouge puis sur la touche **Suppr** (Delete) : le tuyau s'en va avec son point. ↩ Undo (Ctrl+Z) le remet. Deux clics rapides sur un point rouge ouvrent ses Properties, dont le 🗑 Delete fait de même (dans la fenêtre Zoom, un double-clic commence plutôt un tracé). Un bout encore joint, un tuyau ou tuyau souple 🔒 verrouillé,
+et un bout sur un IP 🔒 verrouillé (aussi un IP réglé sur No Unlock) ne bougent pas. **↩ Undo** (Ctrl+Z) annule chaque glissement, et **Save layout**
 garde la nouvelle longueur ou forme.
 
 ## Mettre une nouvelle pompe à la place d'une ancienne {#putting-a-new-pump-in-place-of-an-old-one}
@@ -117,9 +117,9 @@ sur l'endroit où était l'entrée de l'ancienne pompe et sa **sortie** là où 
 et les tuyaux se joignent à elle. Chaque pompe Skynet a ses IP aux mêmes endroits (le Pump Standard, Règle 5.27), donc deux pompes de même taille
 s'alignent. Une vanne ou une Manual Valve sans tuyau glisse sur ses bouts ouverts de la même façon.
 
-## ↩ Put back (Ctrl+Z)
+## ↩ Undo (Ctrl+Z)
 
-**↩ Put back** sur la barre Edit layout (ou **Ctrl+Z**) annule le dernier déplacement, redimensionnement, déverrouillage, échange ou **suppression** (un Device, un Widget, un tuyau ou tout ce qui est supprimé depuis ses Properties : aucune fenêtre « Delete this item? » ne demande d'abord), pour que les tuyaux et raccords reviennent
+**↩ Undo** sur la barre Edit layout (ou **Ctrl+Z**) annule le dernier déplacement, redimensionnement, déverrouillage, échange ou **suppression** (un Device, un Widget, un tuyau ou tout ce qui est supprimé depuis ses Properties : aucune fenêtre « Delete this item? » ne demande d'abord), pour que les tuyaux et raccords reviennent
 là où ils étaient. Appuyez de nouveau pour revenir plus loin (jusqu'à 30 étapes). Posez la souris dessus pour voir ce qu'il va remettre. Il repart
 à zéro chaque fois que vous ouvrez Edit layout. Les autres changements faits dans une fenêtre Properties n'y sont pas ; **Exit** sans enregistrer annule quand même
 tout depuis le dernier Save layout.
