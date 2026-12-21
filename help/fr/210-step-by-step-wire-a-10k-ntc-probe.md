@@ -34,7 +34,7 @@ Câblez l'autre fil de la sonde au **GND** du Mega.
 
 ## Étape 5. Ajouter le Device dans Skynet {#step-5-add-the-device-in-skynet}
 
-Ajoutez une sonde (Select Device Type : **Probe (temperature)**) : choisissez **NTC thermistor 10K, Beta 3950 (analog pin)**, ou la ligne **BCS-462 type, Beta 3977** si c'est votre sonde, sur le Port **A0**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Dans ses Properties, **Series resistor** vaut 10000 et **Wiring** vaut **toGround** (la sonde va au GND, comme dans ce guide).
+Ajoutez une sonde (Device Type : **Probe (temperature)**) : choisissez **NTC thermistor 10K, Beta 3950 (analog pin)**, ou la ligne **BCS-462 type, Beta 3977** si c'est votre sonde, sur le Port **A0**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Dans ses Properties, **Series resistor** vaut 10000 et **Wiring** vaut **toGround** (la sonde va au GND, comme dans ce guide).
 
 ## Étape 6. Vérifier {#step-6-check-it}
 

@@ -8,9 +8,9 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 
 ## Tuyaux rigides (Pipes) {#pipes}
 
-1. Choisissez **🛠 Build (Edit layout)** et appuyez sur **Draw pipe**.
+1. Choisissez **🛠 Build (Edit layout)** et appuyez sur **▬ Pipe**.
 2. Double-cliquez (ou touchez) le début, puis double-cliquez (ou touchez) la fin. Un tuyau est un seul morceau droit qui ne va qu'à l'**horizontale, à la verticale ou à 45 degrés** ; il ne tourne qu'à un raccord (un coude, un té ou une croix), que Skynet met là où deux tuyaux se rejoignent. Voir [Angles des tuyaux et bouilloires debout](105-pipe-angles-and-upright-kettles).
-3. **Draw pipe reste actif** : double-cliquez le début du tuyau suivant, puis sa fin, et ainsi de suite. Il reste actif jusqu'à ce que vous choisissiez autre chose (Draw hose, Add equipment, tout autre bouton ou le Menu), appuyiez sur Échap ou quittiez Edit layout.
+3. **▬ Pipe reste actif** : double-cliquez le début du tuyau suivant, puis sa fin, et ainsi de suite. Il reste actif jusqu'à ce que vous choisissiez autre chose (〰 Hose, Add equipment, tout autre bouton ou le Menu), appuyiez sur Échap ou quittiez Edit layout.
 4. Double-cliquez sur un tuyau pour ouvrir ses réglages.
 
 **Le début fixe le niveau.** Finissez un tuyau sur le bout ouvert d'un tuyau vertical, à 40 degrés ou moins du niveau, et le nouveau tuyau est tracé à niveau, à la hauteur de son début. Le bout ouvert du tuyau vertical glisse le long de sa propre ligne pour le rejoindre, et les deux se joignent avec un coude.
@@ -20,14 +20,14 @@ Les **IP** (les points de raccordement ronds sur les pompes, les vannes, les cuv
 
 Un bout de tuyau rouge (ce à quoi il était joint n'existe plus) est aussi dans la zone de jonction, comme « The open end of » ce tuyau : choisissez-le et le nouveau tuyau s'y joint. Les numéros vont de l'IP le plus proche au plus éloigné. Le coude d'un raccord n'est proposé que si aucun IP n'est dans la zone de jonction.
 
-**🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Put back** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
+**🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Undo** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
 
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.
 
-1. Appuyez sur **Draw hose**.
-2. Cliquez sur l'IP de départ (ou n'importe quel endroit), cliquez quelques points par où le tuyau doit passer, puis cliquez sur l'IP d'arrivée. Double-cliquez ou appuyez sur Entrée pour finir. **Draw hose reste actif** pour le tuyau souple suivant (Draw QD hose aussi), jusqu'à ce que vous choisissiez autre chose, appuyiez sur Échap ou quittiez Edit layout.
+1. Appuyez sur **〰 Hose**.
+2. Cliquez sur l'IP de départ (ou n'importe quel endroit), cliquez quelques points par où le tuyau doit passer, puis cliquez sur l'IP d'arrivée. Double-cliquez ou appuyez sur Entrée pour finir. **〰 Hose reste actif** pour le tuyau souple suivant (Draw QD hose aussi), jusqu'à ce que vous choisissiez autre chose, appuyiez sur Échap ou quittiez Edit layout.
 3. Un bout de tuyau souple qui n'est pas sur un IP reçoit un **raccord** (coupling), donc un tuyau souple a toujours un IP à chaque bout. Un autre tuyau peut être relié à ce raccord plus tard.
 
 Un raccord qui n'a qu'un seul tuyau souple est un bout ouvert : quand l'écoulement l'atteint, il s'affiche en train de couler (comme un tuyau qui verse dans un fermenteur). Faites glisser les points d'un tuyau souple dans Edit layout pour changer sa courbe.
@@ -86,7 +86,7 @@ Un nouveau tuyau rigide ou souple est gardé dès que vous finissez de le tracer
 Supprimez un tuyau rigide ou souple depuis ses Properties (🗑 Delete), ou attrapez-le dans Edit layout : la fenêtre **Move** a un
 bouton rouge **🗑 Delete Pipe** (ou **Delete Hose**). Ses propres IP partent avec lui : un raccord (coupling) ou un point IP à l'un de
 ses bouts est supprimé aussi quand rien d'autre n'y est (pas d'autre tuyau, de Quick Disconnect ni d'End Cap, et pas une ouverture
-de cuve). **↩ Put back** (Ctrl+Z) le remet.
+de cuve). **↩ Undo** (Ctrl+Z) le remet.
 
 ## Raccords sur un tuyau {#fittings-on-a-pipe}
 

@@ -139,7 +139,7 @@ Template"; "a Manifold from Grid is a User Template"; "Some Skynet Templates wil
 - **Vessel has 2 subclasses: Plain Vessel and Wort Grant.** The Wort Grant (kind `grant`, its Wort In and Wort Out built in by its Skynet
   Template) is a Vessel: a From or To in Transfers and the Water tabs, and **WG** on the Manifold Grid. A user can always build their own
   Grant from the Plain Vessel.
-- The Edit layout bar's **Vessels and Templates ➕** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
+- The Edit layout bar's **Vessel** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
   Templates, Integrated vessel, Manual vessel, Wort Grant), **Skynet Template** (the Skynet Equipment Templates) and **User Template**
   (▦ Manifold from a grid and the user's own Equipment Templates). Vessels and the Manifold from a grid are no longer in Add Widget or Add
   equipment ➕. Help 13, 14, 82, 254 (and French).
@@ -1675,7 +1675,7 @@ for a big delete or change. They all ask in **one shared Skynet box** (public/sk
   in use, a Help page, media files; Throw away the Build Tab; Replace in many Processes; Remove a user, an Approved Device, the
   Patron code; Turn Approved Devices Off; Make a new recovery code; the BruControl Import; Switch / load a Schema; Simulator or Real
   boards; Move in (Brain Move); Save the config file and Put back an old one. The small "leave without saving?" questions stay as
-  they are. *Not* an item on a Tab (OakBarn Brewery, 2026-11-23): its Properties Delete goes at once and ↩ Put back (Ctrl+Z)
+  they are. *Not* an item on a Tab (OakBarn Brewery, 2026-11-23): its Properties Delete goes at once and ↩ Undo (Ctrl+Z)
   brings it back (Rule 5.37). The **Delete key** (or **Backspace**, the Mac's "delete" key; 2026-11-24) does the same for the item picked in Edit layout (OakBarn Brewery, 2026-11-24: "If
   something has the focus can we delete it with the delete key?"): never while typing in a box or with a dialog open; a locked item
   (or equipment under lock_Equipment) stays, with one toast.
@@ -1764,7 +1764,7 @@ blank space"):
   Setup exe. They are not Image Library pictures and are not picked by a user.
 - **Undo, Save and Close under it:** in the Process Editor they are at the right of the second row. On a Tab they are **blank until
   needed** (OakBarn Brewery, 2026-11-23: "Blank until needed. That is the Anti Clutterin action"): outside Edit layout there is nothing
-  to undo, save or close, so nothing shows there. In Edit layout they are **↩ Put back**, **Save layout** and **Exit** on the Edit
+  to undo, save or close, so nothing shows there. In Edit layout they are **↩ Undo**, **Save layout** and **Exit** on the Edit
   layout bar. This is a choice for this place only, not a rule to hide every unused button: "Anti clutter does not mean to always
   remove un used buttons. Tab by Tab choice and what is clutter" (OakBarn Brewery, 2026-11-23).
 Help 40, 21. Panel only: the BruControl Import has its own pages.
@@ -1877,7 +1877,7 @@ shortcut is added there too.
 
 2.74 **Notes stay 2 seconds** (OakBarn Brewery, 2026-11-24: "Nanny state up too long. Needs to be quick, maybe 3 seconds and then
 gone"; "All nanny pop-ups 3 seconds"; then "Change Blue and Red Nanny to 2 seconds"). Every short note that pops up at the bottom of
-the Panel ("… deleted. ↩ Put back (Ctrl+Z) brings it back.", "Moved to …", "Saved" …), blue or red (an error), in the Panel and the
+the Panel ("… deleted. ↩ Undo (Ctrl+Z) brings it back.", "Moved to …", "Saved" …), blue or red (an error), in the Panel and the
 BruControl Import program, stays **2 seconds**, then goes by itself, however long its words are. A new note never asks for another
 time. The same for the small red **⚠** box in a dialog (Rule 18.28, was 5 seconds) and the **Hold the left button a moment, then
 drag** hint on a Quick Disconnect hose end (was 3) (OakBarn Brewery, 2026-11-25: "Blue and Red notes need to be 2 seconds. Even 3
@@ -2890,7 +2890,7 @@ and the rest go to the Tab picked in Save Build."
   Build for an Equipment Template.
 - **The bar while a Build is for a Template or an Equipment Profile** (the markup): while the 🔨 Build Tab is for a Template (Build
   new Equipment Template, a Clone of a Template, or 📁 Templates picked in a Tab list) or for an Equipment Profile (the Interview's
-  🔨 Build), what can't go in one is greyed out: Select Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
+  🔨 Build), what can't go in one is greyed out: Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
   Time, DateTime, Tab settings, New tab, Hidden Tab, Processes and Update Schema Version, and "Add Widget" in the hint under the bar.
   Finish Build ... then shows **As a Template** first.
 *Replaced (2026-11-12):* "Every new Widget or copy of a Template is made on the 🔨 Build Tab first, then sent to a Tab. A new Device goes
@@ -2906,7 +2906,7 @@ Suggested Name made with it. Cancel in Tab settings makes no Tab and goes back t
 *Exception:* **New tab > Copy of a whole Tab** (Rule 4.8) puts everything it copies, new Widgets too, straight on the new Tab, never
 on the Build Tab first (OakBarn Brewery, 2026-11-19, picked "Change the Rules").
 
-*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with Draw pipe or Draw hose; it is never made on the Build
+*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with ▬ Pipe or 〰 Hose; it is never made on the Build
 Tab first (Rule 5.21).
 
 - **Exception (2026-11-24, Rule 5.25):** a TC Pipe Fitting picked while the Zoom box is open goes in the middle of the Zoom box, on
@@ -2989,18 +2989,24 @@ are all the same standard Timer, each used for something else (OakBarn Brewery: 
 things. Added by Process Editor"). Help 71, 92.
 
 4.5 **The Edit layout bar has five rows** (Fritz's layout, 2026-10-28; OakBarn Brewery's Build Tab menu markup, 2026-12-19; Help 82):
-- **Row 1, Devices:** **Select Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
+- **Row 1, Devices:** **Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
   PWM / Analog out, Inputs, Probe, Sensors, Motors, Weight) and **Add Device** (only that kind's Devices;
   a Pump, Valve or on/off heating element is in On/Off too; Heating Element: PWM and the Proportional Valves are in PWM / Analog out
   too, OakBarn Brewery 2026-11-17, Panel Updates Sandbox entry 1). Then the shortcuts **Pumps**, **Valves**,
   **Probe**, **Heating Element** and **PWM**: one click shows only that kind's list, the same as picking
   the kind and then Add Device. Then **Vessel** and **⧉ Clone Device** (a list of the Devices on other Tabs) (Fritz,
   2026-11-05: "place vessel before clone").
-- **Row 1, Widgets:** **Select Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
+- **Row 1, Widgets:** **Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
   **Override ➕**, **Boolean ➕** (a list of the types first, like Probe: Switch, Push Button, Pulse Button, LED, the
   ON / OFF Semi_Widgets_Devices of Rule 1.20), **Value ➕**, **Time ➕**, **DateTime ➕** (one click each, Rule 1.23)
   (Fritz, 2026-11-05). Row 1 is made tight so it all fits on the top line in a full HD (1920 wide) window; a narrower
-  window wraps the last ones.
+  window wraps the last ones. **The menu area is small** (OakBarn Brewery, 2026-12-21, his picture of the bar on one line: "This
+  should be all on One Line", "The whole menu area is much smaller"): short names **Device Type** and **Widget Type** (were Select
+  Device Type / Select Widget Type), **Vessel** (was Vessels and Templates ➕), **▬ Pipe** and **〰 Hose** (were Draw pipe / Draw
+  hose); **↩ Undo** (was ↩ Put back, same job, Ctrl+Z) sits right after 🗑 Delete ("OK Undo"); every row tight so each stays on one line at 1920 px; Update Schema Version, Save layout and Exit sit at the right end of
+  the Tab settings row; the hint is one line under it, only while it has something to say, its whole text as its hover. The
+  turn and flip buttons still show only while a fitting or vessel is picked. Hover help still says what each does. Never drop a
+  button to make room.
 - **Row 2, the pictures** (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's picture row, "We will fill the
   empty ellipses with Default items like Probes, Thermowell, etc."; "use your list of 8 and draw a small image"): one click on a
   picture puts that item on the 🔨 Build Tab, the same as its Add list. Vertical and Horizontal Motorized Valve, Vertical and Horizontal
@@ -3009,13 +3015,13 @@ things. Added by Process Editor"). Help 71, 92.
   Counterflow Chiller, Plate Chiller, Sparge Arm. Each shows its Skynet picture in a red-ringed circle.
 - **Row 3:** **🗑 Delete** (the picked item, the same as the Delete key), **↔ Horizontal** and **↕ Vertical** (the picked valve's
   Orientation; the one it has is ringed), **◀ Move** and **Move ▶** (the picked vessel swaps places with the next vessel on that side,
-  its parts with it; not a locked one), Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
-  **Add equipment ➕**, Rejoin ends, ↩ Put back (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
+  its parts with it; not a locked one), ▬ Pipe, 〰 Hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
+  **Add equipment ➕**, Rejoin ends, ↩ Undo (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
   Unlock All, Suggested Names.
 - **Row 4:** Tab settings, New tab, **👻 Hidden Tab**, Hidden Tabs, Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes and
   the **orange ?** (a pop-up with how Edit layout works), Preview, Finish Build.
 - **Row 5:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning still shows here.
-*Replaced (2026-12-19):* row 2 held Draw pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
+*Replaced (2026-12-19):* row 2 held ▬ Pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
 To Build Tab, Templates, Processes, Preview, Finish Build; row 3 Update Schema Version, Save layout, Exit.
 *Replaced:* the ➕ Add box of PR #117 (2026-10-27). *Replaced (2026-11-05):* row 1 Widgets ended with **Add equipment ➕** and
 **Vessel** at the far right (2026-11-03).
@@ -3209,15 +3215,15 @@ to the state asked for" (2026-10-28).
 5.15a **The Manual Pump Widget** (OakBarn Brewery, 2026-11-08: "If we have not done so, create Manual Pump Wizard. The same types
 as Pump Devices."). A pump plugged into a wall outlet and switched by hand: **no Interface or Port** turns it, so it is a Widget
 (Rule 1.2, type `manualPump`, name `wgt_MPmp_Label_TabID`, Rule 3.14) and a **Confirmation Widget** (Rule 1.28, .confirmation on to
-start). It is added from **Select Device Type > Pumps** and **Select Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
+start). It is added from **Device Type > Pumps** and **Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
 from **the same list as Add Pump** (the March, Chugger, Riptide, Topsflo and KegLand drawings), or the Sump pump. It has a Pump
 Device's drawing, inlet and outlet IPs, Cover, Overlay and Orientation, and its Properties are a Pump Device's (Rule 18.21) without
 Interface and Port. `.state` (true = ON) is its value: a click, or a Process line such as `wgt_MPmp_Pump~1_BR.state = true`, asks for
 it to be turned on by hand, and it shows ON after Done. The BruControl Import will make one for each extra Pump slot (Rule 15.4).
 (thread "Build Confirmation Widgets in the Panel", Help 162)
 - **Sump Pump by hand** (OakBarn Brewery, 2026-11-15: "most brewers just use them by plugging them in and not controlled by the
-  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Select Widget Type >
-  Semi_Widgets_Devices** and **Select Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
+  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Widget Type >
+  Semi_Widgets_Devices** and **Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
   (the same as Manual Pump, then Sump pump in step 2); its Label starts **Sump 1** (`wgt_MPmp_Sump~1_BR`). Put inside an Ice Water
   Can, it draws the can's water (Rule 19.8). (thread "Add a manual Sump Pump widget", Help 162 and 201)
 
@@ -3267,7 +3273,7 @@ joined by elbows when a Schema loads (Rule 15.2); the samples and the default Sc
   drag, and only the pipe ends a drag pulls off let go (an end already off its IP stays joined, so moving one thing never cuts a pipe
   somewhere else on the Tab).
 - **Move it alone** (Fritz, 2026-11-07, Rule 5.37): grabbing something with pipes on it first asks whether to move it with its pipes
-  (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Put back (Ctrl+Z) undoes a move.
+  (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Undo (Ctrl+Z) undoes a move.
 
 5.20 **Where the IPs go** (Fritz, 2026-11-02, with two drawings): on every Device and Widget an IP sits at **the center of
 the opening**. On a TC pipe Widget (elbows, tees, reducers ...) and on any Device or Widget with TC ferrules, that is **the
@@ -3295,7 +3301,7 @@ let-go end is grabbed only off a fitting; on a pump, valve or vessel IP it still
 to a pipe or hose shows **no dot** (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose"; it was green from 2026-11-23); an open one (nothing joined) stays **red**. Picked, a joined IP shows its circle and name. Device, valve and Widget IPs alike. (Help 13)
 
 5.21 **Pipe and Hose Widgets and Flow Colors** (Fritz, 2026-11-03, thread "Add flow colors to pipe and hose Widgets", Help 116):
-- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **Draw pipe** or **Draw hose** on the
+- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **▬ Pipe** or **〰 Hose** on the
   Edit layout bar (the Layout Menu), right on its Tab (see the exception under Rule 4.1).
 - **Flow Color** on a pipe or hose (`.flow_Color`, `.flow` the same), on a Tab (**tab.flow_Color**, Tab settings) and on a Vessel (**Out
   flow color**). **None is the default** for each. The choices: None, **Tap** (Blue), **Strike** (Red), **Mash** (Brown), **Boil**
@@ -3425,14 +3431,14 @@ straight Horizontal or Vertical pipe (or added right on one):
   to choose which side its inlet is on.
 - **Still joined to its own pipes** (2026-11-25, OakBarn Brewery: "Still cannot join a Pump to a pipe"; "A, the way it was before with
   just red IPs"): a pump or valve still joined to its pipes and dropped on another pipe lets go of its old pipes (their ends stay
-  where they were, as open ends with a red dot) and then cuts the pipe it is dropped on. ↩ Put back (Ctrl+Z) undoes it.
+  where they were, as open ends with a red dot) and then cuts the pipe it is dropped on. ↩ Undo (Ctrl+Z) undoes it.
 - Nothing is cut when the item is Locked, the pipe is a hose or a 45 degree pipe, a 45 degree valve, a front
   view valve, or when there is not enough pipe left to go round or to put it in; a message says why. Undo by Exit without saving.
 - **IP on IP: joined with no pipe** (2026-11-24, OakBarn Brewery: "I put the Valve Red Dot on top the Pump red dot and got a message.
   This is how real life the valves are on the Pump"): a Device or Manual Valve with no pipes on it, let go with one of its open IPs
   within 25 px of an open IP of something else (a pump, valve, fitting or vessel port), slides so the two sit on one spot and they
   are joined IP to IP by a pipe of no length (nothing is drawn; flow goes through it as through every join). Its other IPs that
-  then sit on an open IP join too. It is then not put into a pipe it lies over. ↩ Put back (Ctrl+Z) undoes it. (Help 125)
+  then sit on an open IP join too. It is then not put into a pipe it lies over. ↩ Undo (Ctrl+Z) undoes it. (Help 125)
   The join goes as soon as the two IPs are no longer on one spot (one is moved off, unlocked or deleted), so both are open (red) again
   (2026-11-24, OakBarn Brewery: "Both should have been red"; "The Pump IPs"). A piece built on a vessel's wall (a Steam Slayer: its
   join is in its own picture, its IP on the wall, the vessel's IP inside) keeps how far apart the two IPs are on its join, so the join
@@ -3694,7 +3700,7 @@ hose outlet; thread "Add hose bib Manual Valve Widget", Help 141).
   ball valve, so Rule 5.24's two IPs do not apply; with one IP it does not cut a pipe it is dropped on (Rule 5.26).
 - **Open, it is a tap water source**: flow pushes out of its hose outlet with no pump, tap water Blue (Rule 5.21). Closed, it
   blocks the hose on it.
-- Added from Select Device Type > Valves and Select Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
+- Added from Device Type > Valves and Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
   Picture on any Manual Valve. Name ManualValve_n; its **Label** starts filled in as **tap_water_n** (Rule 18.15).
 - Autosize to pipe as every Manual Valve (Rule 5.29 does not cover Manual Valves).
   *Changed (Rule 18.45, 2026-11-18):* it is a **Hose Bib**, sized by hand like a Pump, with its own short Hose or Pipe to its one IP.
@@ -3751,7 +3757,7 @@ supply manifolds", Help 146).
   picture follows (Manual ball valve or Motorized ball valve) and stays on the same spot.
 - **A click on a valve on its Tab opens or closes it** (operators and admins). Open: the bolt (Motorized) or the small green open dot (Manual).
   Processes use the valve's own name (`<name>.state = true`); Motorized valves are on the Close all / Open all valve lists (Rule 6.15).
-- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Select Device Type > **Valves**: six rows,
+- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Device Type > **Valves**: six rows,
   each fitting with all its valves Manual or all Motorized to start. Its **Add box and Properties are the Pump's drill-down**
   (Rule 18.29). It starts on the 🔨 Build Tab with its valves, and Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1); its Properties open.
 - **Names and Labels:** the fitting is ValveTee_n, Manifold2_n or Manifold3_n; its **Label** starts as **valve_tee_n**, **manifold_2_n**
@@ -3820,7 +3826,7 @@ pipe on Save", Help 87).
   short note says how many pipes changed. Changing it back cascades back the same way. *Was (2026-11-16):* "Nothing cascades along
   the line yet".
 
-5.37 **Grab pop-up: move it alone (🔓 Unlock its IPs), Swap places, and ↩ Put back** (Fritz, 2026-11-07: "I tried to replace the
+5.37 **Grab pop-up: move it alone (🔓 Unlock its IPs), Swap places, and ↩ Undo** (Fritz, 2026-11-07: "I tried to replace the
 Pump in the 3 vessel with a Blichmann Pump I added and it was not easy and never succeeded as the pipes followed the old pump. When we
 grab a Device or Widget, maybe a Pop up to Unlock IPs so it moves independently of its pipes"; "That would apply to any Device, Pipe,
 Fitting or Widget, but the Option to Unlock as the user may not want to, and maybe a way to restore back to any pipe movements";
@@ -3837,15 +3843,15 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   joined to it through its pipes** (fittings, valves, pumps and the pipes between them) together, with no pop-up. A pipe that runs to
   a vessel (or to something locked) keeps its end on the vessel and gets longer or shorter; moved across its line, a straight one gets
   a jog in its middle (two bends), so it still runs level and upright and stays joined; a note then names those pipes, warns that more
-  pipes or fittings (elbows) may be needed there, and its **⟲ Revert** button puts the move back (the same as ↩ Put back; OakBarn
+  pipes or fittings (elbows) may be needed there, and its **⟲ Revert** button puts the move back (the same as ↩ Undo; OakBarn
   Brewery: "the clean up would have to Warn that additional pipes or fittings may be needed ... something like Revert rather than
-  Undo, but same as Undo"). ↩ Put back (Ctrl+Z) undoes the move. Shift +
+  Undo, but same as Undo"). ↩ Undo (Ctrl+Z) undoes the move. Shift +
   left click is free on Windows, Mac, Linux and the Pi (Rule 2.73).
 - **🔓 Unlock its IPs in Properties** (OakBarn Brewery, 2026-11-21: "Need unlock IPs on property dialog for things that have IPs";
   "The hose got connected to a Tee IP and I could not unlock"): an IP has no dialog of its own (Rule 2.9), so the title line of the
   Properties of anything with IPs (Device, Widget, Manual Valve, Hose Bib, fitting, vessel, a bundled vessel too) has **🔓 Unlock its
   IPs**, and a Pipe or Hose has **🔓 Unlock its ends**. It does what the pop-up's button does, at once: each pipe or hose end on it
-  lets go where it is (an open end); ↩ Put back (Ctrl+Z) joins them again. It is greyed out when nothing is joined, when the item is
+  lets go where it is (an open end); ↩ Undo (Ctrl+Z) joins them again. It is greyed out when nothing is joined, when the item is
   🔒 locked (Rule 2.12: unlock it first) or when its Tab's equipment is locked (lock_Equipment). (Help 153)
   *Added (OakBarn Brewery, 2026-11-23: "The Unlock IPs on the dialog is good but add Move with Pipes option"):* beside it,
   **↔ Move with pipes** (not on a Pipe or Hose) is the pop-up's other choice: the next drag moves the item with its pipes (Rule 5.19)
@@ -3887,7 +3893,7 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   **A red dot can be deleted** (2026-11-24, OakBarn Brewery: "trying to get the properties up so I can delete these coupling"): press
   it, then the Delete key, or two quick presses outside the Zoom box for its Properties and 🗑 Delete. *Changed (2026-11-24, OakBarn
   Brewery: "Used Delete and the Delete key. Pop-up says deleted but it is still there"):* the pipe (or hose) with that open end goes with
-  the dot, since a plain end shows the same red dot; ↩ Put back (Ctrl+Z) brings it back. *Was:* the dot goes, its pipe stays, the end
+  the dot, since a plain end shows the same red dot; ↩ Undo (Ctrl+Z) brings it back. *Was:* the dot goes, its pipe stays, the end
   left plain.
   **Auto configure joins IP to IP** (2026-11-24, OakBarn Brewery: "why is the red dot not green on the elbow and valve?"): two IPs of
   things (not open pipe ends) brought onto one spot are joined by a pipe of no length (Rule 5.26), so both turn green.
@@ -3899,12 +3905,12 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   a pipe"): in Edit layout a plain end has the same small red dot as an open IP (Rule 5.20; it is the end's drag handle). A valve, pump,
   fitting or other item with no pipes on it, let go with one of its IPs within 25 px of a red dot (a plain end or an open end's coupling),
   slides the last few pixels so that IP sits on the end, and the end joins it (the dot turns green); it is then not put into a pipe it
-  lies over. ↩ Put back (Ctrl+Z) undoes it.
+  lies over. ↩ Undo (Ctrl+Z) undoes it.
   would break a join (it reaches the second IP, a vessel or something locked, a pipe gets too short, or two ways back disagree),
   the second IP is tried onto the first. If neither works, nothing moves and one toast says it can't be done automatically without
   breaking a join or adding a pipe, hose or fitting, so do it by hand (delete or add pipes, fittings or joins). Nothing is ever
   added or deleted by it. Two IPs already joined by a pipe (a short one between them too) are left as they are, with a toast
-  that says so: every join is a pipe, and taking it away would break the join (2026-11-24). **Cancel trace** or Esc takes the trace away; ↩ Put back (Ctrl+Z) undoes it. (Help 153)
+  that says so: every join is a pipe, and taking it away would break the join (2026-11-24). **Cancel trace** or Esc takes the trace away; ↩ Undo (Ctrl+Z) undoes it. (Help 153)
 - **Locked pipes and fittings:** an item that could not move because a locked pipe or fitting would move with it (the 🔒 toast)
   gets the pop-up instead, with Unlock its IPs only: it moves alone and the locked things stay where they are.
 - **🔁 Swap places with...** (pumps, valves, Proportional Valves and Manual Valves): the other one of the same kind (any Tab, the
@@ -3918,15 +3924,15 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   Manual Valve with no pipes on it, dropped with one of its IPs within 30 pixels of a let-go open end, slides that last bit so the IP
   is on it. A pump's Inlet and Outlet then each go on whichever of its 8 IPs (Rule 5.27) is where the old one's Inlet and Outlet
   were, so a new pump takes a Left (flipped) pump's pipes too; a Hose Bib's one IP the same (Rule 18.48). Then they join. No pop-up.
-- **↩ Put back** on the Edit layout bar, and **Ctrl+Z** (not in a text box): undoes the last move, resize, unlock, swap or **delete**
+- **↩ Undo** on the Edit layout bar, and **Ctrl+Z** (not in a text box): undoes the last move, resize, unlock, swap or **delete**
   (OakBarn Brewery, 2026-11-23: "Could a simple CTRL + Z restore a Delete ?": an item deleted from its Properties, with no "Delete
   this item?" box), up to 30 steps, back to how pipes, fittings and items were. It starts fresh each time Edit layout opens. Other
   Properties changes are not in it;
   Exit without saving still undoes everything since the last Save layout.
-  The "… deleted. ↩ Put back (Ctrl+Z) brings it back." note stays 2 seconds, then goes (Rule 2.74; 2026-11-24, OakBarn Brewery: "Nanny state
+  The "… deleted. ↩ Undo (Ctrl+Z) brings it back." note stays 2 seconds, then goes (Rule 2.74; 2026-11-24, OakBarn Brewery: "Nanny state
   up too long. Needs to be quick, maybe 3 seconds and then gone").
 - **🗑 Delete Pipe / Delete Hose** (OakBarn Brewery, 2026-11-14: "Add Delete Button to Hose and Pipe Disconnect Dialog"): the
-  pop-up of a pipe or hose has a red Delete button beside 🔓 Unlock its ends; ↩ Put back (Ctrl+Z) brings it back. Its top is frozen
+  pop-up of a pipe or hose has a red Delete button beside 🔓 Unlock its ends; ↩ Undo (Ctrl+Z) brings it back. Its top is frozen
   and it has no bottom row (Rule 2.51).
 - **Shorten a let-go pipe** (OakBarn Brewery, 2026-11-14: "After a Pipe is disconnected to Move, able to Shorten"): a pipe end
   that 🔓 Unlock its ends let go (an open coupling) can be dragged along the pipe's own line to make it shorter or longer (never off
@@ -3939,14 +3945,14 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   bends). The let-go end can be grabbed even where it sits on a pump, valve, vessel or fitting IP: it comes first. Dropped within 14
   pixels of an IP, that end joins it at once (only that end; the other stays as it is); anywhere else it stays open. Skynet does
   this in the Background and needs no user input. Nothing else changes: an end still joined, a 🔒 locked pipe or hose, and an end
-  whose IP is 🔒 locked (No Unlock too, Rule 2.12) do not move. ↩ Put back (Ctrl+Z) undoes each drag; Save layout keeps it.
+  whose IP is 🔒 locked (No Unlock too, Rule 2.12) do not move. ↩ Undo (Ctrl+Z) undoes each drag; Save layout keeps it.
   *Added (OakBarn Brewery, 2026-11-23: "Tried to grab this and it ask me to unlock? It is not connected"):* an end with a **red ring**
   (on no IP, because what it was joined to is gone) is a let-go end too: it can be grabbed (no pop-up), it gets its coupling when
   grabbed, and dropped on an IP it joins it. Fittings still win (Rule 5.20).
   *Added (OakBarn Brewery, 2026-12-06: "I want a means to add a pivot point on an existing hose"):* an unlocked hose has a small
   hollow **ring halfway between each two of its points**. One click on a ring makes a new bend point there, held by the button so it
   drags at once (no pop-up, no key). **Two quick clicks on a bend point take it away.** The hose's ends stay as they are; a 🔒 locked
-  hose (Rule 2.12), a Water Supply (Rule 6.15) and a phone or tablet get no rings. ↩ Put back (Ctrl+Z) undoes each one. Pipes get
+  hose (Rule 2.12), a Water Supply (Rule 6.15) and a phone or tablet get no rings. ↩ Undo (Ctrl+Z) undoes each one. Pipes get
   none: they never bend (Rule 5.19).
   **Both programs:** the BruControl Import's Build page is the Panel's Edit layout, so it works the same there.
 - **Deleting a pipe or hose takes its own IPs with it** (OakBarn Brewery, 2026-11-14: "I deleted a Pipe but the IPs where still on
@@ -3971,7 +3977,7 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   to is gone) or a plain end is a numbered choice in the join area ("The open end of" the pipe), closest first; picking it joins it (its
   coupling is made). The bend of a TC Pipe Fitting is offered only when no real IP is in the area. A red end dragged onto an IP joins it;
   when the IP is off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **🔗 Rejoin ends** (Edit layout
-  bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Put back undoes it. Help 24.
+  bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Undo undoes it. Help 24.
 5.39 **Hand-set appliance vessels: the DigiBoil and the 65 L Brewzilla** (Fritz, 2026-11-07: "a DigiBoil Widget Vessel. It has its
 own Heating but no control from Skynet at all"; "The 65 L Brewzilla Widget has 4 switches one Intergrated Bottom Drain Pump, 3
 Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
@@ -4217,7 +4223,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
   with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
   it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
-- **Opened from both places** ("Both"): Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
+- **Opened from both places** ("Both"): Edit layout > Vessel > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
 - **The Setup Interview's grid only places** (OakBarn Brewery, 2026-12-19: "This will only be for the initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here, only placing in the general area and imported devices and added manual valves"; "or extra motorized valves"; replaces drawing on the Interview's grid): nothing at the top but **✔ Placement Good** ("So only thing at top is a placement good button"; Delete, Ctrl+Z, H and V as keys); a circle is moved or turned H or V, nothing more ("Leave the Port and everything else for later on the Build Tab. Placement Only": a double-click opens nothing; Label, Interface and Port are set on the Build Tab); a circle with no line is not a problem there. 🔨 Save and Build all puts each valve and pump on the 🔨 Build Tab at its approximate place ("Then Open a Normal build tab with everything placed in apx position and vessels to size"): the vessels left to right in the grid's order (over the Save and Build page's own order), each at its size; a column between two vessel circles sits that far between the two built vessels; rows 90 px apart under the vessels; the Interview's pumps already built move to the P circles; no pipe (a valve Vertical unless set ↔); the pipes are drawn on the Build Tab. The Build Tab's Add equipment ➕ grid still draws (my reading).
 - **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
@@ -4305,10 +4311,10 @@ three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more posit
 the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
 chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
 have those widgets"; "With IPs if they need them").
-- **Picking a Type opens its Add list.** Select Device Type and Select Widget Type only narrowed the Add list beside them, so picking
+- **Picking a Type opens its Add list.** Device Type and Widget Type only narrowed the Add list beside them, so picking
   Equipment (chillers, coils, filters) seemed to do nothing. Now the Add Device or Add Widget list opens at once; where a browser cannot
   open a list by itself, that list gets the focus and a short note says to pick there.
-- **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
+- **Add equipment ➕ (and Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
   Plate chiller, Immersion chiller (also with In and Out on one side), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
   Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The Copper Coil row and the blank kinds are gone (Rule 19.10).
 - **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
@@ -4617,7 +4623,7 @@ Element (a Digital Out with Kind = element, on its own or built into a Vessel De
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
 off (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct").
 - **Adding one: a row for each method** (OakBarn Brewery's markup "Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4;
-  built 2026-11-17, "Ok lets get all the decided ones done first"). Select Device Type > Heating Element (and the Edit layout bar's
+  built 2026-11-17, "Ok lets get all the decided ones done first"). Device Type > Heating Element (and the Edit layout bar's
   Heating Element list) has the header Hover Help "Heating Element. Direct On/Off, PWM, Duty Cycle, Hysteresis, and PID are control
   Methods of a Heating Element. These are all a single Element Device that can use any of the Methods, but choosing Duty Cycle one
   creates a Heating Element Device that first presents the Duty Cycle Attributes." and the rows **Heating Element: DO On/Off (relay,
@@ -8758,7 +8764,7 @@ States the Label Cannot be Blank. Dialog self distructs after 5 seconds"; OakBar
   Hose, top or bottom) always works, in every dialog, even while the Label, the Port or any needed box (Rule 18.33) is blank. Both
   programs. *Changed (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a simple
   CTRL + Z restore a Delete ?"):* an item's Properties Delete no longer asks "Delete this item?": it goes at once, a toast says so,
-  and **↩ Put back** (Ctrl+Z) brings it back (Rule 5.37). A Device with Clones still offers its choices (Rule 4.4).
+  and **↩ Undo** (Ctrl+Z) brings it back (Rule 5.37). A Device with Clones still offers its choices (Rule 4.4).
 - **The same for a Port** when the Device needs one (Fritz: "If the device needs a Port, the same Rule for a Port"): Save / ➕ Add
   waits for it with **"⚠ The Port cannot be blank."**, and a blank Port never keeps the focus ("If Port is Nul, it does not retain
   focus ... this allows for an Interface Change").
@@ -9898,7 +9904,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    every pipe or hose joined to it lets go where it is (an open end); the pieces built on its openings (valve, elbow, Sparge Return,
    Steam Slayer) are built again from the answers; its Temperature Probe, Heating Elements and Level or Float switches, and its
    Sparge Return probe and Motorized valves, go back with their own Name, Label, Interface, Port and settings. Port and Interface
-   are never asked. A Device with no place in the new answers is named in the toast; ↩ Put back (Ctrl+Z) undoes it all. ✅ Finish
+   are never asked. A Device with no place in the new answers is named in the toast; ↩ Undo (Ctrl+Z) undoes it all. ✅ Finish
    Build ... > Move to Tab puts it back on its Tab. **☰ Menu > 🔨 Add Vessel** opens the same questions for a new vessel (🔨 Build a
    Vessel).
    The questions start in the **Default settings Units** (OakBarn Brewery, 2026-12-07: "In a rebuild it should be in the default format
@@ -11174,6 +11180,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Rule 4.5: Edit layout menu area made small from the picture sent (OakBarn Brewery: "This should be all on One Line", "The whole menu area is much smaller"): Device Type, Widget Type, Vessel, ▬ Pipe, 〰 Hose, ↩ Undo (was ↩ Put back, now beside Delete: "OK Undo"); rows tight, one line each at 1920 px; Save layout row joined to the Tab settings row; hint one line. Every button kept.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery's markup: "able to move to different tab in same position, if conflict move Right or Left till open, shortest way"): a picked valve or pump moves to the other grid tab with the tab click. Help 254 (and French).
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "Order was set before and it did not come here"): Save and Build your Brewery's vessel and pump order starts from the Manifold Grid / Order your vessels order; the Pumps row has a No pump spot under every vessel without a pump, moved like a pump. Help 248 (and French).
 - 2026-12-21: Rule 19.13 / 5.25 note (OakBarn Brewery's list for the vessel box 11B. Temperature Probe: "(None), Instrument Tee (with Probe), Long Tee (With Probe), Instrument Tee (Thermowell No Probe), Long Tee (Thermowell No Probe)"; "and able to add an open thermowell Tee (OakBarn has this)"): 11B has those five (keys none, instrument, long, instrumentWell, longWell; "With Probe" written the same on both). A Thermowell No Probe Tee is a fitting only: no 11C. Sparge Probe, no row on Match each Device to a Port, built on the Build Tab as the TC Pipe Fittings Widget with its Thermowell drawn in the branch (that end closed). New TC Pipe Fittings Templates Long_Tee_Thermowell and Instrument_Tee_Thermowell (pictures 311, 312) in Add Widget > TC Pipe Fittings and Elbows, Tees .... Help 248, 124 (and French). Checked against both programs: the Importer has no Sparge Return Tee.

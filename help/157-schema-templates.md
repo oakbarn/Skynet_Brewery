@@ -35,7 +35,7 @@ Every question starts with Skynet's own answer (for example the 3 Vessel, an Imm
 
 The last page lists what goes on each Tab and every Device with its name and Port. Press **Save**: the Schema is made and loaded, and the Brew Day is built.
 
-Pipes are not drawn: pipe the equipment the way yours really is (Edit layout > Draw pipe).
+Pipes are not drawn: pipe the equipment the way yours really is (Edit layout > ▬ Pipe).
 
 ## Pick a job by clicking it
 

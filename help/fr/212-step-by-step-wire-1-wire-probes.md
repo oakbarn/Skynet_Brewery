@@ -41,7 +41,7 @@ Tirez **un seul câble de sonde en sonde** (en chaîne), et reliez chaque sonde 
 
 ## Étape 4. Ajouter chaque sonde dans Skynet {#step-4-add-each-probe-in-skynet}
 
-Ajoutez une sonde (Select Device Type : **Probe (temperature)** > **DS18B20 (OneWire, waterproof probe)**) pour chacune, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Skynet trouve chaque sonde par son propre numéro.
+Ajoutez une sonde (Device Type : **Probe (temperature)** > **DS18B20 (OneWire, waterproof probe)**) pour chacune, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device). Skynet trouve chaque sonde par son propre numéro.
 
 ## Étape 5. Les distinguer {#step-5-tell-them-apart}
 

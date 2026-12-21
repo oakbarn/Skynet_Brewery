@@ -112,6 +112,6 @@ its Processes still find it:
 - Its Temperature and Heater readouts are the 3 Vessel sample's style and size, on any Build.
 - Its Temperature Probe, Heating Elements, Level or Float switches, Sparge Return probe and Motorized valves go back with their own
   Name, Label, Interface, Port and settings. One that has no place in the new answers is named in the message.
-- **↩ Put back** (Ctrl+Z) brings the vessel back as it was.
+- **↩ Undo** (Ctrl+Z) brings the vessel back as it was.
 
 Then **✅ Finish Build ... > Move to Tab** puts it back on its Tab.

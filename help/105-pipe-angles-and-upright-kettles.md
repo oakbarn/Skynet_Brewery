@@ -10,7 +10,7 @@ pipes are drawn the way real hard pipe is put together, and kettles always stand
 
 ## Drawing a pipe
 
-1. In Edit layout press **Draw pipe**.
+1. In Edit layout press **▬ Pipe**.
 2. Double-click (or tap) where the pipe starts: on an IP, or anywhere.
 3. Move the mouse. The pipe follows the nearest of the allowed directions (across, up and down, or one of the four 45s).
 4. Double-click (or tap) the end. It joins the IP there only when that IP is in line with the start.

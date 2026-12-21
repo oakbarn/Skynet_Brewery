@@ -19,7 +19,7 @@ The cursor goes back to the Label so you can type one. The pop-up goes away by i
 - **✖ Cancel** is always "hot": it works even while the Label is blank, so you can always leave the dialog. (If you changed
   something, it still asks first.) **Esc** works the same way.
 - **🗑 Delete** is "hot" too: it works even while the Label, the Port or any needed box is blank (it does not ask first:
-  the item goes at once, and **↩ Put back** (Ctrl+Z) brings it back).
+  the item goes at once, and **↩ Undo** (Ctrl+Z) brings it back).
 
 ## The Port too
 

@@ -6,7 +6,7 @@ pipe ends) and **no Toggle** (a tap opens the box where you set its %). (Skynet 
 
 ## Adding a PWM or Analog output
 
-1. In Edit layout, click **PWM** (or **Select Device Type > PWM / Analog out**) and pick **PWM output**, **Analog output 0-10 V**
+1. In Edit layout, click **PWM** (or **Device Type > PWM / Analog out**) and pick **PWM output**, **Analog output 0-10 V**
    or **Analog output 4-20 mA**. The **Pump speed** rows in the Pumps list open the same box.
    The same list also has **Heating Element: PWM** and the **Proportional Valves**, the same rows as in the Heating Element and Valves lists.
 2. The Add box opens titled **Add PWM Output** or **Add Analog Output**. Its **Label** is already filled in: **PWM_1** for a PWM output, **4_20_1** for a 4-20 mA Analog output, **0_10_1** for a 0-10 V one

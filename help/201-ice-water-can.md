@@ -17,7 +17,7 @@ The simplest loop: a sump pump sits in the can, its hose runs to the chiller, an
 the can. On the Tab:
 
 1. Add the **Ice Water Can**.
-2. Add a **Sump Pump by hand** (Select Widget Type > Semi_Widgets_Devices, Help 162) and drag it **inside the can**, low down.
+2. Add a **Sump Pump by hand** (Widget Type > Semi_Widgets_Devices, Help 162) and drag it **inside the can**, low down.
    Its inlet is its screen, sitting in the water, so nothing is joined to its inlet.
 3. Draw a hose from the pump's outlet to the chiller's Water In.
 4. Draw a **Quick Disconnect hose** from the chiller's Water Out and drop its end in the **top third** of the can. It hangs over
@@ -39,7 +39,7 @@ On the Tab:
 2. Add a **Tap Water Valve** (Help 31) and draw a hose from it to **Plate Chiller 1**'s other side (Wort In). Each side of a
    plate chiller is its own path and never mixes with the other (Rule 5.41), so it does not matter that this side is named Wort.
 3. Draw a hose from **Plate Chiller 1**'s Wort Out to **Plate Chiller 2**'s Water In.
-4. Put a plain **IP** where the waste water leaves (Select Widget Type > IPs, couplings and caps), give it the Label **Lawn**, and
+4. Put a plain **IP** where the waste water leaves (Widget Type > IPs, couplings and caps), give it the Label **Lawn**, and
    draw a hose from **Plate Chiller 2**'s Water Out to it. Every hose end sits on an IP.
 5. Pipe the wort through **Plate Chiller 2**'s Wort In and Wort Out as usual, from your kettle's pump.
 

@@ -77,6 +77,6 @@ The older **Valve type Manual** on a valve Device still works as before (pop-up 
 
 ## The Manual Pump Widget
 
-A **Manual Pump** (2026-11-08, Skynet Rule 5.15a) is a pump plugged into a wall outlet, that you switch by hand: no Interface or Port turns it. Add one from **Select Device Type > Pumps** or **Select Widget Type > Semi_Widgets_Devices**, then pick the pump from the same list as **Add Pump** (or the Sump pump). It looks and joins pipes like a Pump Device (the same drawing, inlet and outlet IPs, Cover and Overlay). Its name is **wgt_MPmp_** + Label + Tab ID, for example `wgt_MPmp_Pump~1_BH`.
+A **Manual Pump** (2026-11-08, Skynet Rule 5.15a) is a pump plugged into a wall outlet, that you switch by hand: no Interface or Port turns it. Add one from **Device Type > Pumps** or **Widget Type > Semi_Widgets_Devices**, then pick the pump from the same list as **Add Pump** (or the Sump pump). It looks and joins pipes like a Pump Device (the same drawing, inlet and outlet IPs, Cover and Overlay). Its name is **wgt_MPmp_** + Label + Tab ID, for example `wgt_MPmp_Pump~1_BH`.
 
 It is a Confirmation Widget too: a click on it, or a Process line such as `wgt_MPmp_Pump~1_BH.state = true`, shows **✋ TURN ON Pump 1 by hand, then press Done**. Switch the pump on, press **Done**, and it shows ON (a Process waits until then).
