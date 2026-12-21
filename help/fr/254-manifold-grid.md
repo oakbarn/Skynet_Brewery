@@ -86,7 +86,7 @@ une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre d
 que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit quoi cliquer ensuite.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point gris de la grille pour l'y poser. Continuez à cliquer pour en poser
-   d'autres.
+   d'autres. Inutile de viser le point lui-même : un clic tout près compte, et un anneau vert montre quel point c'est.
 2. **Déplacer un cercle** : cliquez-le (il prend un anneau jaune), puis cliquez un autre point gris : il s'y déplace, avec ses lignes.
    Cliquez-le de nouveau pour enlever l'anneau jaune. (Pas quand ▬ Pipe ou 〰 Hose est choisi : les clics servent alors aux lignes.)
    Choisir une image ou un outil en haut enlève aussi l'anneau jaune : le clic suivant pose l'image et ne déplace jamais le cercle.
