@@ -1646,10 +1646,32 @@ export const buildTargets = a => { const n = vesselCountOf(a?.vesselCount); retu
 export const BUILD_SPOT_DEV = { element1: 'element', element2: 'element2', probe: 'probe' };
 // order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
 // the left to right order"); Vessel 1 on the left to start
-export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
+// The order set before wins (OakBarn Brewery, 2026-12-21: "Order was set before and it did not come here"): ctx.setOrder = { order, mOrder }
+// is the order of the Order your vessels pop-up / the Manifold Grid (app.js setOrderOf). It is used whenever it differs from the one seen
+// last time (v.seen), so a later change there comes here too; ◀ ▶ on this page win until the grid's order changes again.
+export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), m = pumpSlots(manifoldItems(a ?? ctx?.defaults), all.length), pref = ctx?.setOrder || {}, seen = { ...(v?.seen || {}) };
+  const pick = (key, list) => { const was = Array.isArray(v?.[key]) ? v[key].filter(t => list.includes(t)) : [], want = Array.isArray(pref[key]) ? pref[key].filter(t => list.includes(t)) : [];
+    const sig = want.join(','); if (want.length > 1 && sig !== seen[key]) { seen[key] = sig; return [...new Set([...want, ...list])]; }
+    return [...new Set([...was, ...list])]; };
+  const order = pick('order', all), mOrder = pick('mOrder', m);
   // always a new Schema from the Setup Interview (OakBarn Brewery, 2026-11-30, his picture: only the name of the new Schema)
   return { how: 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
-    order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
+    order, mOrder, ...(Object.keys(seen).length ? { seen } : {}) }; };
+// the Pumps row of Save and Build has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup: "allow a spot under any
+// vessel for a pump, able to move the no pump as well"): the pumps, then one empty spot (x1, x2 ...) for each vessel with no pump yet.
+// An empty spot moves with ◀ ▶ like a pump; on the Build Tab the n-th spot sits under the n-th vessel. No pumps: no spots at all.
+export const NO_PUMP_WORD = 'No pump';
+export const isNoPump = k => /^x\d+$/.test(String(k));
+export const pumpSlots = (pumps, nVessels) => pumps.length ? [...pumps, ...Array.from({ length: Math.max(0, nVessels - pumps.length) }, (_, i) => `x${i + 1}`)] : [];
+// the grid's pumps put in the spot of the vessel they sit nearest to (vCols: the vessels' columns left to right; pumps: [key, col] left
+// to right); a taken spot passes to the next free one; empty spots fill the rest
+export const pumpSlotsFromCols = (vCols, pumps) => { const n = Math.max(vCols.length, pumps.length), out = Array(n).fill(null);
+  for (const [k, c] of pumps) { let i = vCols.length ? vCols.reduce((b, vc, j) => Math.abs(vc - c) < Math.abs(vCols[b] - c) ? j : b, 0) : 0;
+    for (let t = 0; t < n && out[i] !== null; t++) i = (i + 1) % n; out[i] = k; }
+  let x = 0; return out.map(k => k ?? `x${++x}`); };
+// a list of keys in the order of their Labels (labels left to right, any case); keys whose Label is not there keep their place at the end
+export const orderByLabels = (keys, labelOf, labels = []) => { const o = labels.map(x => String(x ?? '').trim().toLowerCase()), at = k => { const i = o.indexOf(String(labelOf(k) ?? '').trim().toLowerCase()); return i < 0 ? 1e3 : i; };
+  return keys.map((k, i) => [k, i]).sort((p, q) => at(p[0]) - at(q[0]) || p[1] - q[1]).map(([k]) => k); };
 // 🔨 Save and Build all asks the new Schema's name in a pop-up (OakBarn Brewery, 2026-12-12: "It is not asking me the name of the
 // Schema at the end of the interview"; Rule 2.75). The box starts on the name kept from last time (else the brewery's name, else My
 // Brewery), or the first free "<name> #2", "#3" ... when a Schema already has it (the Name #2 rule, Rule 9.13).
