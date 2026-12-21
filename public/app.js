@@ -20828,12 +20828,14 @@ async function sampleCards(box, after) {
 }
 // Safety First on the first screen of Skynet (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the first
 // screen of the Importer and the first Screen of Skynet"; "A little bit of Nanny but a little bit of insurance"): every person who signs
-// in sees it once, before anything else; only ✔ Acknowledge closes it, and the Brain keeps the date with that user (public/safetyfirst.js)
-function safetyFirst() {
-  if (S.safetyAck) return Promise.resolve();
+// in sees it once, before anything else; only ✔ Acknowledge closes it, and the Brain keeps the date with that user (public/safetyfirst.js).
+// It also shows each time the Setup Interview opens on its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"),
+// but not right after it was just acknowledged on sign-in (safetyFirst.just)
+function safetyFirst({ every = false } = {}) {
+  if (every ? safetyFirst.just : S.safetyAck) { safetyFirst.just = false; return Promise.resolve(); }
   return new Promise(done => {
     const box = h('div', { class: 'bluePopBox safetyPop' }), ack = h('button', { type: 'button', onclick: () => {
-      box.remove(); S.safetyAck = new Date().toISOString(); api('POST', '/auth/safety').catch(() => { }); done(); } }, '✔ Acknowledge');
+      box.remove(); if (!S.safetyAck) safetyFirst.just = true; S.safetyAck = new Date().toISOString(); api('POST', '/auth/safety').catch(() => { }); done(); } }, '✔ Acknowledge');
     box.append(h('div', { class: 'boilAskNotice bad', role: 'alert' }, h('div', { class: 'boilAskText' },
       h('div', {}, SAFETY_TEXT, ' ', h('span', { class: 'safetyBig' }, SAFETY_BIG)), h('div', { class: 'boilAskAck' }, ack))));
     document.body.append(box); raiseOnTop(box); ack.focus();
@@ -22546,6 +22548,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     d.addEventListener('close', () => pin.disconnect());
     d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body, foot); d._btnOrder = true;
     draw(); d.showModal();
+    safetyFirst({ every: true });      // page 1 of the interview: the Safety First pop-up on top, each time (Rule 2.87)
   });
 }
 

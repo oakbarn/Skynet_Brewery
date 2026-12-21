@@ -94,6 +94,9 @@ petit écran. En dessous, la page explique ce qu’est l’entretien : rien n’
 tout moment dans **☰ Menu > Default settings**, et vous pouvez relancer l’entretien depuis ☰ Menu. Son **◀ Back** porte le ⛔ (rien n’est avant elle). **◀ Back** sur la
 première question revient à l’écran Let's get to the Interview.
 
+À chaque ouverture de l’entretien, la fenêtre rouge **Safety First!** s’affiche par-dessus la page Welcome : c’est vous, et non Skynet,
+qui êtes toujours le premier responsable de la sécurité et du contrôle. Cliquez sur **✔ Acknowledge** pour continuer.
+
 ## Les questions {#the-questions}
 
 | Étape | Question | Ce qu’elle règle | Réponse de Skynet |

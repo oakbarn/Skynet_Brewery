@@ -2576,7 +2576,9 @@ A little bit of Nanny but a little bit of insurance"; his one exception to "one 
 ("You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party
 for the Safety and Control of YOUR Brewery. Safety First!") pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
 nothing). **Skynet Panel:** the first time each person signs in, before anything else (also before the Setup Interview); the Brain keeps
-the date with that user (`safetyAck`), so it never shows again for them. **Importer:** on the Welcome page the first time it opens on
+the date with that user (`safetyAck`), so it never shows again for them. **Setup Interview:** also each time the interview opens on
+its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"), on top of it, except right after it was just
+acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
 that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
 the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
 
@@ -9843,6 +9845,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
+- 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
 - 2026-12-20: Rule 1.12a and Rule 3.15 (OakBarn Brewery: "REname yes"): the hidden key `bundled` is now `grouped` and the joined-part names start `grp1_` (were `bndl1_`); saved Schemas, Equipment Profiles, User Templates and Processes are changed over once when read (lib/groupkeys.js). Help 50 and 87 (and French).

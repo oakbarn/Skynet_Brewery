@@ -86,6 +86,9 @@ written in stone, every answer can be changed any time on **☰ Menu > Default s
 ☰ Menu. Its **◀ Back** has the ⛔ (nothing is before it). **◀ Back** on the first
 question comes back to the Let's get to the Interview screen.
 
+Each time the interview opens, the red **Safety First!** pop-up shows on top of the Welcome page: you, and not Skynet, are always the
+Main Safety and Control. Click **✔ Acknowledge** to go on.
+
 ## The questions
 
 | Step | Question | What it sets | Skynet's answer |
