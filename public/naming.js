@@ -523,8 +523,18 @@ const keepsFew = (P, list) => !(P.pwmAll && list === P.pwm) && !P.pins.filter(p 
 export const isPwmPin = (p, board) => { const P = pinProfile(board); return (keepsFew(P, P.pwm) && P.pwm.includes(String(p))) || !!P.truePwm?.includes(String(p)); };
 export const pinProfile = board => PROFILES[board] || PROFILES.mega;
 // a WROVER ESP32 (its Interface's ESP32 Module, OakBarn Brewery 2026-12-17): GPIO16 and GPIO17 are not its Ports at all, so never offered
-const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device), P = pinProfile(boardOf(d));
+// an ESP32 not on WiFi or Ethernet: GPIO3 is its USB receive line, so not a Port (netOnly; OakBarn Brewery 2026-11-14)
+const onNet = d => ['ethernet', 'esp32'].includes(linkOf(d));
+const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device); let P = pinProfile(boardOf(d));
+  if (P.netOnly?.length && !onNet(d)) P = { ...P, usbHides: P.netOnly, pins: P.pins.filter(p => !P.netOnly.includes(p)), avoid: P.avoid.filter(p => !P.netOnly.includes(p)) };
   return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
+// A plain message when Interface d is (or is being changed to) USB and a Device on it uses a WiFi/Ethernet-only Port (an ESP32's GPIO3), or null
+export function usbPinError(d, elements) {
+  const P = d && pinProfile(boardOf(d));
+  if (!P?.netOnly?.length || onNet(d)) return null;
+  const on = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).some(p => P.netOnly.includes(p))).map(e => e.name);
+  return on.length ? `${d.name} can't be on USB while GPIO${P.netOnly[0]} is in use: it is the USB receive line. Move ${on.join(', ')} (and the wiring) to another free Port first, then change ${d.name} to USB.` : null;
+}
 // can this Device's Port make true PWM? (a Mega: D2-D13, D44-D46; a Pi: every pin). A PWM Pump on another pin runs On/Off only.
 export const canTruePwm = (el, devices) => profileOf(el, devices).pwm.includes(String(el?.channel ?? ''));
 // How a pin is shown in the pin picker: D5 (PWM) on a Mega, GPIO17 on a Pi, A3 = pin 57 (BruControl) for Mega analog pins.
@@ -552,6 +562,7 @@ function boardDeviceError(el, mine, P) {
   const name = BOARD_INFO[P.board]?.name || P.board, an = analogPins(P);
   const off = mine.find(p => !/^ADS\d$/.test(p) && !P.pins.includes(p) && !an.some(a => a === p || String(54 + +a.slice(1)) === p));
   if (off !== undefined && P.wrover && WROVER_PINS.includes(off)) return WROVER_REFUSED(off);
+  if (off !== undefined && P.usbHides?.includes(off)) return `GPIO${off} is the USB receive line of an ${name}, so it is a Port only when the Interface is on WiFi or Ethernet. Pick another Port, or change the Interface to WiFi or Ethernet.`;
   if (off !== undefined) return `${/^\d+$/.test(off) ? P.label(off).replace(/ \(.*$/, '') : off} is not a Port you can use on an ${name}. Pick one from the Port list.`;
   const ro = OUTPUT_TYPES.includes(el.type) && mine.find(p => P.inputOnly.includes(p));
   if (ro) return `${P.label(ro)} on an ${name} can only read (an input). Put this output on another Port.`;

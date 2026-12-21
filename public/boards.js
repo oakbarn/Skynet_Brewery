@@ -19,6 +19,7 @@
 //   shield  an Ethernet connection is an Ethernet shield or module on D10 (Rule 6.10 then covers it)
 //   label   how a Port is shown: D5, GPIO17, Relay 1
 //   skynetFw runs the Skynet ESP32 firmware (firmware/ESP32_Skynet): pins set by the Brain, CFG BOARD and CFG FLOW sent, Load firmware page
+//   netOnly  Ports offered only when the Interface is on WiFi or Ethernet (an ESP32's GPIO3 is its USB receive line)
 //   opta    the Arduino Opta: Ports by name (Relay 1-4, I1-I8), relays On/Off (PWM with one warning), inputs digital or 0-10 V (Rule 6.36)
 // Pin numbers are the Arduino ones printed on the board. Where a board's own maker lists PWM or interrupt pins, those are used.
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
@@ -72,22 +73,25 @@ export const BOARD_INFO = {
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
-  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, pins: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
-    pwm: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
+  // GPIO0 and GPIO3 as BruControl's ESP32 wiring map (FW46) has them (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for
+  // the same use): GPIO0 is a start-up pin (the BOOT button), offered last; GPIO3 is the USB receive line, so only on WiFi or Ethernet (netOnly,
+  // OakBarn Brewery 2026-11-14: "a USB ESP32 never lists pin 3", like D10 on an Ethernet Mega, Rule 6.10)
+  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, pins: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
+    pwm: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'], netOnly: ['3'],
     spi: ['18', '19', '23'], onewire: '4', i2c: ['21', '22'], analog: ['A0', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 36, A3: 39, A4: 32, A5: 33, A6: 34, A7: 35 },
-    inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '15', '16', '17'], usb: ['1', '3'],
-    avoidWhy: { 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
+    inputOnly: ['34', '35', '36', '39'], avoid: ['0', '2', '3', '5', '12', '15', '16', '17'], usb: ['1', '3'],
+    avoidWhy: { 0: 'start-up pin, and the BOOT button', 3: 'the USB link: WiFi or Ethernet only', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
   // Olimex ESP32-EVB (Rev K, ESP32-WROOM-32; OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it"). Olimex's and
   // Espressif's pin map (the esp32-evb board files): two relays on GPIO32 and GPIO33 (they switch ON with HIGH; the Skynet firmware knows),
   // button BUT1 on GPIO34, Ethernet (LAN8710) on GPIO0, 18, 19, 21, 22, 23, 25, 26, 27 (never offered), microSD on GPIO2, 14, 15 (SD cards are
   // not used, Rule 6.11, so they are free; GPIO14, 15 and 2 are also the UEXT SPI the RTD and thermocouple boards use), CAN on GPIO5 and 35,
   // IR on GPIO12 and 39, UEXT I2C on GPIO13 and 16, UEXT serial on GPIO4 and 36, GPIO17 on UEXT. A WROOM module: GPIO16 and GPIO17 are safe.
   esp32evb: { name: 'Olimex ESP32-EVB', volts: 3.3, family: 'wifi', strict: true, eth: 'Ethernet (built in)', skynetFw: true,
-    pins: ['32', '33', '4', '13', '16', '17', '2', '5', '12', '14', '15', '34', '35', '36', '39'],
-    pwm: ['4', '13', '16', '17', '2', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '5', '12', '14', '15', '35', '36', '39'],
+    pins: ['32', '33', '4', '13', '16', '17', '2', '3', '5', '12', '14', '15', '34', '35', '36', '39'], netOnly: ['3'],
+    pwm: ['4', '13', '16', '17', '2', '3', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '3', '5', '12', '14', '15', '35', '36', '39'],
     spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
-    inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
-    avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
+    inputOnly: ['34', '35', '36', '39'], avoid: ['2', '3', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
+    avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 3: 'the USB link: Ethernet or WiFi only', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
     label: p => ({ 32: 'Relay 1 (GPIO32)', 33: 'Relay 2 (GPIO33)', 34: 'Button BUT1 (GPIO34)' }[p] || `GPIO${p}`) },
   // The newer ESP32 chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"). One Skynet firmware,
   // built for each chip. Ports from Espressif's datasheets and the Arduino ESP32 core's pin maps (variants/esp32xx/pins_arduino.h): never the

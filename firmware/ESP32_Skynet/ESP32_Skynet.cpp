@@ -42,7 +42,7 @@ unsigned long watchdogMs = 10000;                        // the panel sends CFG 
 // OUT_OK: pins that may be outputs (and inputs). IN_ONLY: inputs only. ANALOG_GPIO: A0..A7 (ADC1 only: ADC2 stops while WiFi is on; 255 = none).
 // Left out on every chip: the flash memory pins, the USB pins and the UART0 pins (the USB link on boards with a USB-serial chip).
 #if CONFIG_IDF_TARGET_ESP32
-const uint8_t OUT_OK[] = {0, 2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
+const uint8_t OUT_OK[] = {0, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};   // 3: the USB receive line, only when the Brain is on WiFi / Ethernet
 const uint8_t IN_ONLY[] = {34, 35, 36, 39};              // inputs only, and no pull-up inside
 const uint8_t ANALOG_GPIO[8] = {36, 255, 255, 39, 32, 33, 34, 35};   // A1 and A2 are not brought out
 const uint8_t UART_TX = 1, UART_RX = 3, USB_DM = 255, USB_DP = 255;
@@ -72,6 +72,16 @@ const uint8_t ANALOG_GPIO[8] = {0, 1, 2, 3, 4, 5, 6, 255};
 const uint8_t UART_TX = 16, UART_RX = 17, USB_DM = 12, USB_DP = 13;
 #endif
 const int MAX_GPIO = 49;
+// The plain ESP32: GPIO3 (RX0) may be a Port when the Brain talks over WiFi or Ethernet (as BruControl allows). The Panel never offers it on a
+// USB Interface. When the Brain gives it a job, USB listening stops (the chip's own loader still works for Load firmware). It is never set up
+// at start: it waits for the Brain, so USB works until then.
+#if CONFIG_IDF_TARGET_ESP32
+const bool RX_PIN_OK = true;
+#else
+const bool RX_PIN_OK = false;
+#endif
+bool usbRxOff = false;
+void freeRxPin(int p) { if (RX_PIN_OK && p == UART_RX && !usbRxOff) { usbRxOff = true; Serial.flush(); Serial.end(); } }   // USB stops: the Brain is on the network
 bool inList(const uint8_t* l, uint8_t n, int p) { for (uint8_t i = 0; i < n; i++) if (l[i] == p) return true; return false; }
 // Olimex ESP32-EVB: its Ethernet chip (LAN8710) uses these pins, and its two relays (GPIO32, GPIO33) switch ON with HIGH
 const uint8_t EVB_ETH[] = {0, 18, 19, 21, 22, 23, 25, 26, 27};
@@ -84,7 +94,7 @@ bool ethUp() { return evb() && ETH.linkUp() && ETH.localIP() != IPAddress(0, 0, 
 bool ethUp() { return false; }                           // the newer chips have no Ethernet inside
 #endif
 const char* whyNot(int p) {
-  if (p == UART_TX || p == UART_RX) return "is the USB link (TX0 / RX0)";
+  if (p == UART_TX || (p == UART_RX && !RX_PIN_OK)) return "is the USB link (TX0 / RX0)";
   if (p == USB_DM || p == USB_DP) return "is the USB link (USB D- / D+)";
   if (ethPin(p)) return "is used by the board's Ethernet";
 #if CONFIG_IDF_TARGET_ESP32
@@ -123,7 +133,7 @@ WiFiServer server(PORT);
 WiFiClient client;
 String usbLine, uartLine, netLine;
 void out(const String& s) {
-  Serial.println(s);
+  if (!usbRxOff) Serial.println(s);
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial0.println(s);
 #endif
@@ -174,6 +184,7 @@ void sendTemps() {                                       // T <ROM id> <°F> <1-
 // a pin may have only one job (Rule 6.1): refuse a second one
 bool claim(int p, const char* job, bool output) {
   if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
+  freeRxPin(p);
   return true;
 }
 
@@ -388,6 +399,7 @@ void handle(String cmd) {
     int pin = cmd.substring(s1 + 1, s2).toInt(); long v = cmd.substring(s2 + 1).toInt();
     if (!canOut(pin)) { out(String("ERR GPIO") + pin + " " + whyNot(pin) + ", so it cannot be an output"); return; }
     if ((ins | (taken & ~(outs | pwms))) & BIT(pin)) { out(String("ERR GPIO") + pin + " already has another job"); return; }
+    freeRxPin(pin);
     if (op == "DO") {
       if (pwms & BIT(pin)) { analogWrite(pin, 0); pwms &= ~BIT(pin); }
       if (!(outs & BIT(pin))) { pinMode(pin, OUTPUT); outs |= BIT(pin); remember(); }
@@ -426,7 +438,7 @@ void setup() {
   boardKind = prefs.getString("board", CHIP);
   if (!boardOk(boardKind)) boardKind = CHIP;
   outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0);
-  outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));
+  outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));   // GPIO3 waits for the Brain (USB works until then)
   for (int p = 0; p < MAX_GPIO; p++) {                         // outputs used before: OFF at once
     if ((outs & BIT(p)) && canOut(p)) { writeOut(p, false); pinMode(p, OUTPUT); writeOut(p, false); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
@@ -454,7 +466,7 @@ void loop() {
     if (client && client.connected()) client.stop();
     client = server.accept(); client.setNoDelay(true); netLine = "";
   }
-  readLink(Serial, usbLine);
+  if (!usbRxOff) readLink(Serial, usbLine);
 #if ARDUINO_USB_CDC_ON_BOOT
   readLink(Serial0, uartLine);
 #endif
