@@ -1969,13 +1969,32 @@ console.log('setup interview Other General Type tests passed');
     hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true };
   assert.deepEqual(startOverDefaults(bd), { hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true });
   for (const k of ['airport', 'elevation', 'helpLang']) assert.ok(setupAnswerKeys().has(k), k);      // never in brewDefaults: the Boil Temperature and this browser keep them
-  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose all your answers.');
+  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose your answers from this point on.');
   const appSrc2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc2, /'🔄 Start Over and Import File'/);
   assert.match(appSrc2, /setupPop\('red', START_OVER_WARN, \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
   assert.match(appSrc2, /brewPending: null/);
-  assert.match(appSrc2, /if \(fresh\) at = 0;/);
+  assert.match(appSrc2, /res\(setupInterview\(\{ fresh: plan \? \{ after: 'potKind' \} : \{ at: from \}, again: true \}\)\)/);
   console.log('start over and import ok'); }
+// ... from this point on (OakBarn Brewery, 2026-12-21, his Plan page picture: "Answers from this Point On. No Need to start the entire
+// interview over"): the answers up to and including the page stay (with their green marks), the rest go
+{ const { startOverFrom, questionBefore, SETUP_QUESTIONS: QS } = await import('../public/setupinterview.js');
+  const ids = QS.map(q => q.id), pk = ids.indexOf('potKind'), ic = ids.indexOf('interfaceCount');
+  assert.ok(ids.indexOf('units') < pk && ids.indexOf('brewerType') < pk && pk < ids.indexOf('vesselCount') && ids.indexOf('vesselCount') < ic);
+  const bd = { units: 'US', brewerType: 'allgrain', potKind: 'import', vesselCount: '3', v1Label: 'HLT', interfaceCount: 2, importPorts: { items: [1] },
+    setupAnswered: ['units', 'brewerType', 'potKind', 'vesselCount', 'interfaceCount'], setupDone: true, setupFinished: true, breweryBuild: {}, hoverDelay: 600, importSeen: 7 };
+  assert.deepEqual(startOverFrom(bd, 'potKind'), { units: 'US', brewerType: 'allgrain', potKind: 'import', setupAnswered: ['units', 'brewerType', 'potKind'], setupDone: true, hoverDelay: 600, importSeen: 7 });
+  const atIf = startOverFrom(bd, questionBefore('interfaceCount'));
+  assert.equal(atIf.vesselCount, '3'); assert.equal(atIf.v1Label, 'HLT'); assert.equal(atIf.interfaceCount, undefined); assert.equal(atIf.importPorts, undefined);
+  assert.equal(atIf.setupFinished, undefined); assert.ok(!atIf.setupAnswered.includes('interfaceCount'));
+  assert.equal(questionBefore(ids[0]), null);
+  const before = startOverFrom(bd, questionBefore('potKind'));
+  assert.equal(before.potKind, undefined); assert.equal(before.brewerType, 'allgrain');
+  const appSrc4 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(appSrc4, /onclick: \(\) => startOver\(q\.id\)/);
+  assert.match(appSrc4, /startOverFrom\(bd, questionBefore\('potKind'\)\)/);
+  assert.match(appSrc4, /\{ fresh: \{ at: 'potKind' \} \}/);
+  console.log('start over from this point on ok'); }
 // a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21): newer than the one last seen; the red warning
 // only with answers not finished ("A but only if the Schema was not finished and saved"); importSeen is not an answer, Start Over keeps it
 { const { importIsNew, newImportMode, hasSetupAnswers, startOverDefaults, NEW_IMPORT_WARN } = await import('../public/setupinterview.js');
@@ -1985,7 +2004,8 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(newImportMode({ setupAnswered: ['units'] }), 'warn'); assert.equal(newImportMode({ setupAnswered: [] }), 'empty');
   assert.equal(newImportMode({ setupAnswered: ['units'], setupDone: true, setupFinished: true }), 'fresh');
   assert.deepEqual(startOverDefaults({ importSeen: 5, setupAnswered: ['units'] }), { importSeen: 5 });
-  assert.match(NEW_IMPORT_WARN, /You will lose all your answers\.$/);
+  assert.match(NEW_IMPORT_WARN, /from the Plan page on\.$/);
+
   const appSrc3 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc3, /if \(await newImportFresh\(\)\) return;\n.*\n  if \(setupNeeded\(S\.config\)\)/);
   assert.match(appSrc3, /importSeen: ctx\.importLatestMs/);
