@@ -895,6 +895,10 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(!S.devicesLeft(lo).some(x => x.id === 'v1_spargeProbe'), 'left out counts as done');
     assert.deepEqual(S.devPortsBuilt(lo.devicePorts, lo), {}, 'and is not built');
     assert.match(S.devPortWords({ leftOut: true }), /^Left out \(no Port\)/); }
+  // 11B. a Tee with only a Thermowell (2026-12-21): a fitting, no probe row
+  { const sp = { ...a, v1Parts: { probe: 'fmlc', element: 'bmlr', sparge: 'fhl' } };
+    for (const k of ['instrumentWell', 'longWell']) assert.ok(!S.deviceList({ ...sp, v1Box: { spargeTee: k } }).some(x => x.id === 'v1_spargeProbe'), `${k}: no probe row`);
+    assert.ok(S.deviceList({ ...sp, v1Box: { spargeTee: 'long' } }).some(x => x.id === 'v1_spargeProbe'), 'Long Tee (With Probe): its row'); }
   assert.deepEqual(S.portNeeds({ ...a, vesselCount: '1', vesselHeat: 'bottom', vesselParts: {} }, 'vessel').map(([k]) => k), ['probe', 'element']);
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier' }, 'f1').map(([k]) => k), [], 'on its own controller: a Manual control Widget, not on the Interface list (2026-12-06)');
   assert.deepEqual(S.portNeeds({ ...a, f1Cool: 'peltier', f1Skynet: true }, 'f1').map(([k]) => k), ['probe', 'peltier', 'peltierHeat'], 'under Skynet Control: on the list, Dead Band (2026-12-07)');
@@ -1208,7 +1212,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /else if \(sv\) \{ part\(sv, VL, VL, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* VL; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
   assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, out > 0 \? 0 : 1, TY, xx, y, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
   // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
-  assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg' \}/);
+  assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg',\n  instrumentWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Thermowell_Branch\.svg', longWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Thermowell_Branch\.svg' \}/);
   assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/, 'run up and down, the branch out from the vessel');
   assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');

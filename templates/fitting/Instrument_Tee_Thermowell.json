@@ -1,0 +1,34 @@
+{
+  "std": {
+    "type": "TC",
+    "size": 1.5
+  },
+  "fittings": [
+    {
+      "kind": "tee",
+      "thermowell": true,
+      "thermowellPos": "short"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    },
+    {
+      "kind": "none"
+    }
+  ],
+  "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Thermowell_Branch.svg",
+  "size": [
+    160,
+    69
+  ],
+  "body": 0.183,
+  "ipPos": {
+    "start": "0,0.318",
+    "end": "1,0.318"
+  },
+  "bend": "0.5,0.318",
+  "notes": "An Instrument Tee with an open Thermowell in its branch and no Temperature Probe (OakBarn Brewery, 2026-12-21: \"able to add an open thermowell Tee\"). The Thermowell closes the branch: openings at the left and the right, each IP the center of its ferrule's outer face. A probe can go in it later. A TC Pipe Fittings Widget."
+}
