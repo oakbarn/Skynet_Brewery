@@ -17,6 +17,9 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
+The first time the Importer opens on a computer, the red **Safety First!** pop-up shows over this page. Click **✔ Acknowledge**. It does
+not show again on that computer.
+
 **Not importing from BruControl?** You don't need the Importer to use Skynet. The box under the welcome has a **Launch Skynet**
 button: it opens the Skynet Panel (to look around, or to set up a new brewery with the Setup Interview) and closes the Importer.
 You can start the Importer again any time from its shortcut.
@@ -186,7 +189,7 @@ Then you confirm what comes in, in small steps. A bar **frozen at the top** of t
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), **Review** (every Device found on your Interface Ports, by Interface and Port, with the category it is on now: look them over and pick another in **Belongs on** if one is wrong; its **Side**, **Hot Side** (the brewery) or **Cold Side (Fermenter)** (fermentation), filled in for you and yours to change, the same drop-down as on the Vessels page and on Interface/Ports, kept in step; **Do Not Import** leaves one out; a Device no Script uses that is the board's own LED or was turned off in BruControl starts with **Do Not Import** ticked and a note why). **Belongs on** also lists the plain types **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** and **PWM Output**: a Device put there comes in as that plain Device (only the types its Port can be are offered). Then Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to

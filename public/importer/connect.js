@@ -123,9 +123,17 @@ const findKind = (kinds, test) => kinds.find(k => test(k[3] ?? {}, k[0]))?.[0] ?
 // Flow Meter, that field cannot become blank ... Volts, Amps, Watts might be good info for a User to look at, but they do not affect the
 // Program or an Arduino"): a box the program or the board needs is mandatory; handy information is optional. A box needed by some types
 // only has need(row): true = mandatory (blank = a pop-up, fill it or leave the page), false = greyed (notUsed says why), undefined = no type yet.
-export const BURNER_AS = [['', 'Choose'], ['valve', 'Gas Valve (the Burner)'], ['element', 'Heating Element (Gas burner)']];
-export const BURNER_AS_TIP = 'What it becomes in Skynet.\nGas Valve: the Gas Valve is the Burner, with its Igniter built in. It is opened and closed; a Process turns it On and Off.\n'
-  + 'Heating Element (Gas burner): keeps the way BruControl ran it (for example Hysteresis on its probe).';
+// Comes in as (Rule 6.49): every choice is the ONE Gas Burner Device (OakBarn Brewery, 2026-12-21: "Gas Burner as sort of a bundled Skynet
+// Device type (that cannot be un bundled"), by its Method: Direct, Hysteresis or Duty Cycle (no PID or Deadband for gas: a BruControl PID or
+// Deadband burner starts on Hysteresis, the nearest), or Integrated (Control and Ignition), which lights and runs itself
+export const BURNER_AS = [['', 'Choose'], ['onoff', 'Gas Burner: Direct (On / Off)'], ['hysteresis', 'Gas Burner: Hysteresis (by its probe)'], ['dutyCycle', 'Gas Burner: Duty Cycle'],
+  ['integrated', 'Gas Burner: Integrated (Control and Ignition)']];
+export const BURNER_AS_KEYS = BURNER_AS.map(([k]) => k).filter(Boolean);
+export const BURNER_AS_TIP = 'What it becomes in Skynet: always one Gas Burner on its Port (its Gas Valve, with its Igniter built in), run by the Method picked.\n'
+  + 'Direct: open or shut, by a click or a Process. Hysteresis: on below the Setpoint by its probe, off at it. Duty Cycle: on for a % of each cycle.\n'
+  + 'Integrated: a burner with its own control and ignition; its Port only turns it On and Off.\nIt starts on the way BruControl ran it (a PID or Deadband starts on Hysteresis).';
+// a BruControl method as a Gas Burner's (PID, Deadband, Precise, PWM: Hysteresis)
+export const burnerAsOf = m => ['onoff', 'hysteresis', 'dutyCycle'].includes(m) ? m : m ? 'hysteresis' : 'onoff';
 // Glycol Chillers (OakBarn Brewery, 2026-12-20: "if you run into something like this in the scripts, give the user a choice on how
 // controlled"; Rule 6.48): an output named for a glycol chiller (Abenaki's "Chiller", a Script turns it on for the whole fermentation)
 // comes in as the Ferment Chiller Device on its Port, run by the way picked here. OakBarn Brewery, 2026-12-21, his markup: "Since this
@@ -147,9 +155,8 @@ export const PART_PAGES = [
   // the Importer page only; the Panel's Heating Element Device keeps its name
   { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
     { k: 'source', name: 'Direction', list: PANEL_DIRECTIONS }] },
-  // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, the Gas Valve IS the Burner, with its Igniter built in
-  // Comes in as (OakBarn Brewery, 2026-12-19: "And a method to change it to a gas valve", "They are likely valves"): a Gas Valve to start
-  // (DO@Valve_Sgas, the Burner), or a Heating Element with Gas burner On, which keeps BruControl's method (Hysteresis ...)
+  // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, one Gas Burner Device (Rule 6.49), its Igniter built in
+  // Comes in as: its Method, or Integrated (BURNER_AS above)
   { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [
     { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
@@ -189,15 +196,31 @@ export const PART_PAGES = [
   { kind: 'fermcool', title: 'Ferment Cooling', one: 'Fermentor cooler', methods: true, fields: [] },
   { kind: 'gchiller', title: 'Glycol Chillers', one: 'Glycol chiller', fields: [
     { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP }] },
+  // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
+  // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
+  // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs on greys out the ones that do not fit
+  { kind: 'gdo', title: 'Digital Output (Relay / SSR)', one: 'Digital Output', fields: [], generic: 'digitalOut' },
+  { kind: 'gdi', title: 'Digital Input', one: 'Digital Input', fields: [], generic: 'digitalIn' },
+  { kind: 'gai', title: 'Analog Input', one: 'Analog Input', fields: [], generic: 'analogIn' },
+  { kind: 'gpwm', title: 'PWM Output', one: 'PWM Output', fields: [], generic: 'pwmOut' },
   // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
+// the BruControl Port kinds each plain Panel type fits: any output pin can switch On / Off; a PWM output needs a PWM pin
+export const GENERIC_PORTS = {
+  gdo: ['DigitalOutPort', 'HysteresisPort', 'DutyCyclePort', 'PIDPort', 'PWMOutPort'],
+  gdi: ['DigitalInPort', 'CounterPort'],
+  gai: ['AnalogInPort'],
+  gpwm: ['PWMOutPort', 'PIDPort'] };
+export const GENERIC_TYPE = { gdo: 'digitalOut', gdi: 'digitalIn', gai: 'analogIn', gpwm: 'pwmOut' };
+// true when the item's Port can be that page (every page but the four plain types fits any Port)
+export const genericFits = (kind, portKind) => !GENERIC_PORTS[kind] || GENERIC_PORTS[kind].includes(portKind);
 PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind));
 // the kind of an item on a board port, for the item pages
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
-const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
+export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
 export function itemKind(e, ferm = '') {
   if (!e) return 'other';
@@ -250,7 +273,7 @@ export function guessPartDetails(e, kind) {
   }
   if (kind === 'burner') {
     const start = e.heatMethod || (HEAT_TYPES.has(e.type) ? e.type : 'onoff');
-    return { as: e.subtype === 'element' ? 'element' : 'valve', gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
+    return { as: burnerAsOf(start), gas: /natural|(^|[^a-z])ng([^a-z]|$)/i.test(t) ? 'ng' : /low ?pressure|lp ?reg/i.test(t) ? 'lplp' : /propane|high ?pressure/i.test(t) ? 'hplp' : '',
       igniter: '', flameOut: '', methods: [...new Set(['onoff', start])], primary: start };
   }
   if (kind === 'probe') {      // the Panel's Probe Type this item already has (BruControl's probe kind), else by its name

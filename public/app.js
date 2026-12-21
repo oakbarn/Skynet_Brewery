@@ -7,6 +7,7 @@ import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
 import { raise as raiseOnTop } from './ontop.js';
+import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
 import { attachAutofill } from './autofill.js';
@@ -36,14 +37,15 @@ import { IP_SIZES, ipTypePick, defaultIpType, pumpIpType, ipFamily, ipFits, ipTy
 import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, factsOf, factLines, powerOf, useOf, isDcPower, powerText, selfPrimeOf } from './pumps.js';
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
 import { tuneHighestDefault } from './autotune.js';
+import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday } from './gasburner.js';      // the Gas Burner (Rule 6.49)
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { isFermChiller, FERM_CHILL_METHOD_KEYS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
+import { isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, GAS_BURNER_PICS, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP , mfValvesOf } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, burnerPicsOfBox, igniterOnPort, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP , mfValvesOf } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -1981,13 +1983,87 @@ function seatIgniter(ig, b) {
   Object.assign(ig, { workspace: b.workspace, x: Math.round((+r.x || 0) + bw * f.x), y: Math.round((+r.y || 0) + bw * f.y), w: Math.max(6, Math.round(bw * f.w)), h: Math.max(10, Math.round(bw * f.h)), hideName: true, hideValue: true });
   if (!ig.imageOn || IGNITER_PICS.has(ig.imageOn)) [ig.imageOff, ig.imageOn] = t.pics;      // its Igniter Type picks its pictures (a picture of the user's own stays)
 }
-// a Gas Burner Valve (the Burner, Rule 2.75): its Type and what opens it, as in its Add box, and the Igniter built into it
+// The Gas Burner (OakBarn Brewery, 2026-12-21: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un bundled", Rule 6.49,
+// public/gasburner.js): ONE Skynet Bundle of Devices, never un-bundled: its Gas Valve (this Device, on its Port), its Igniter (an Electronic
+// one is built in, on a Port of its own) and its Temperature Probe. First pick Burner kind: Integrated (Control and Ignition) hides the
+// Method, Igniter and Gas Valve rows ("HIDE other if integrated"). The Igniter is ONE list with its flame safety ("Ask only once").
+const GB_TIPS = {
+  kind: 'Separate parts: a gas valve on a Port, an igniter and a Method that Skynet runs. Integrated (Control and Ignition): a burner with its own control and ignition; its Port only turns it On and Off.',
+  gasValve: 'The kind of gas valve it is, as on the real valve. A Thermocouple combination valve opens on 24 VAC or 24 VDC and shuts the gas by itself if its pilot goes out.',
+  gasPower: 'The power that opens the valve, as on its label.',
+  ignition: 'What lights the burner, and its flame safety (what shuts the gas by itself if the flame goes out). A Pilot stays lit, so it has no Port. An Electronic igniter is on a Port of its own and sparks each time the gas opens. A Thermocouple gas valve (UL or CSA listed) is the real flame safety; a Flame-out cutoff made from parts is not listed and not recommended.',
+  method: 'Direct: open or shut, by a click or a Process. Hysteresis: on below the Setpoint by its probe, off at it. Duty Cycle: on for a % of each cycle. A Process changes it with .method.',
+  probe: 'The probe in the pot this burner heats. In Hysteresis it controls the burner; in the other Methods it is only read. Flame Out watches it in every Method.',
+  addIg: 'An Electronic igniter needs its Igniter on a Port. Press ✏ Open to add it to this Burner.',
+  group: 'A Gas Burner is a Bundle of Devices: its Gas Valve, its Igniter and its Temperature Probe. Skynet makes it, and it can never be taken apart. Delete the Burner to delete its built-in Igniter too.',
+};
+const gasMethodRows = () => HEAT_METHODS.filter(([k]) => GAS_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, `${w} (${d})`]);
 function gasBurnerRows(it) {
-  const ig = burnerIgniter(it, (draft || S.config).elements);
-  return [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
-    ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }],
-    ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, open: igniterOpen(ig) }]] : [])];
+  const els = (draft || S.config).elements, ig = burnerIgniter(it, els), integ = isIntegratedBurner(it);
+  it.burnerKind ||= 'separate'; it.ignition = ignitionOf(it);
+  const m = integ ? 'onoff' : GAS_METHOD_KEYS.includes(startMethod(it)) ? startMethod(it) : 'onoff';
+  const temps = [['', '(none)'], ...els.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
+  if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
+  const set = k => HEAT_SETTINGS[k].map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (- heats: On below the Setpoint)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key] } : {}]);
+  return [['_burnCaveat', BURNER_CAVEAT, 'note', null, false, false, { keep: true }],
+    ['_burnGroup', 'Group Type', 'ro', 'Bundle (Skynet made: never un-bundled)', false, false, { tip: GB_TIPS.group }],
+    ['burnerKind', 'Burner kind', 'sel', BURNER_KINDS, true, false, { tip: GB_TIPS.kind }],
+    ...(integ ? [] : [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), true, false, { tip: GB_TIPS.gasValve }],
+      ['gasPower', 'Opens on', 'sel', gasPowersOf(it.gasValve), false, false, { tip: GB_TIPS.gasPower }],
+      ['ignition', 'Igniter', 'sel', IGNITIONS.map(([k, w]) => [k, w]), true, false, { tip: GB_TIPS.ignition }],
+      ['heatMethod', 'Method', 'sel', gasMethodRows(), true, false, { tip: GB_TIPS.method }]]),
+    ['input', `Temperature Probe (${probeControls(m) ? 'controls it' : 'read only'})`, 'sel', temps, m === 'hysteresis', false, { tip: GB_TIPS.probe }],
+    ...(m === 'hysteresis' ? [...set('hysteresis'), PREDICTIVE_FIELD()] : m === 'dutyCycle' ? set('dutyCycle') : []),
+    ...(integ ? [] : [['methodSpot_hysteresis', 'Hysteresis allowed too (a one-click spot on the Tab)', 'bool', null, false, false, { tip: DEVICE_TIPS.methodSpot }],
+      ['methodSpot_dutyCycle', 'Duty Cycle allowed too (a one-click spot on the Tab)', 'bool', null, false, false, { tip: DEVICE_TIPS.methodSpot }]]),
+    ...(ig ? [['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, open: igniterOpen(ig) }]]
+      : needsIgniterDevice(it) && draft ? [['_bIgAdd', 'Igniter (built in)', 'ro', 'None yet: an Electronic igniter needs one on a Port', false, false, { tip: GB_TIPS.addIg, open: { go: () => addBurnerIgniter(it), what: 'the Igniter\'s Add box', tip: GB_TIPS.addIg } }]] : []),
+    ...flameFields(it)];
 }
+// the Igniter built into a Burner (an Electronic igniter, Rule 6.49): its Add box, then it sits on the burner's front center jet
+async function addBurnerIgniter(e) {
+  const free = b => { let i = 1; while (draft.elements.some(x => x.name === b + i)) i++; return b + i; };
+  const ig = { name: free('IgniterNew'), type: 'digitalOut', igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'bolt', workspace: e.workspace, x: e.x, y: e.y, w: 150, h: 150,
+    ...(String(e.label ?? '').trim() ? { _labelStart: true, _ivBox: { label: `${String(e.label).replace(/\s*(Gas Valve|Burner)$/i, '')} Igniter` } } : {}), _title: 'Igniter' };
+  [ig.imageOff, ig.imageOn] = IGNITER_BURNER.flat.pics;
+  const ok = await newDeviceDialog(ig, 'Igniter', 'Igniter'); delete ig._labelStart; delete ig._ivBox;
+  if (!ok) return false;
+  delete ig._title; e.flameIgniter = ig.name;
+  if (igniterAlone(ig)) { ig.x = (+e.x || 0) + (+e.w || 200) + 30; ig.y = +e.y || 0; } else { ig.burnerOf = e.name; seatIgniter(ig, e); }
+  draft.elements.push(ig); renderWs?.();
+  return true;
+}
+// a Setup Interview Gas Burner from its vessel's box (Rule 6.49): 10B. Igniter (Integrated is one of its choices) and the Method
+function burnerFromBox(e, a, t) {
+  let w = {}; try { w = interviewPot(a, t); } catch { }
+  const k = ignitionKey(w.igniter);
+  e.burnerKind = k === INTEGRATED ? 'integrated' : 'separate';
+  if (k !== INTEGRATED) e.ignition = k || ignitionOf(e);
+  e.heatMethod = e.burnerKind === 'integrated' ? 'onoff' : GAS_METHOD_KEYS.includes(w.heaterMethod) ? w.heaterMethod : GAS_METHOD_KEYS.includes(e.heatMethod) ? e.heatMethod : 'onoff';
+  if (e.heatMethod !== 'onoff') e['methodSpot_' + e.heatMethod] = true;
+  return e;
+}
+const IGNITER_10B_TIP = 'What lights the burner, and its flame safety. A must: pick one. Integrated (Control and Ignition): a burner with its own control and ignition, so it has no Method or Igniter here. A Pilot stays lit (no Port). An Electronic igniter is on a Port of its own. Lit with a match or lighter: Hand Lit (No Safety).';
+// the Burner's pictures follow its kind and Igniter (a picture of the user's own stays)
+const burnerPicsFit = e => { if (!e.imageOff || BURNER_PIC_SET.has(e.imageOff)) [e.imageOff, e.imageOn] = burnerPicsOf(e); };
+// The ONE warning (OakBarn Brewery, 2026-12-21): Duty Cycle or Hysteresis with an Electronic igniter relights the burner by itself, over
+// and over. Asked once for each Burner and Method; Go back puts the Method before back. No warning with a Pilot.
+const relightWarned = new WeakMap();
+function relightAsk(el, k) {
+  (relightWarned.get(el) ?? relightWarned.set(el, new Set()).get(el)).add(k);
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = '';
+    const close = v => { d.close(); d.classList.remove('vdRed'); res(v); };
+    const back = h('button', { type: 'button', class: 'big', onclick: () => close(false) }, 'Go back');
+    d.append(h('div', { class: 'vdTitle' }, `⚠ ${heatMethodWord(k)} relights the burner`), h('div', { class: 'vdText', style: 'white-space:pre-line;max-width:440px;margin:8px 0 12px' }, `${RELIGHT_WARNING}\n${BURNER_CAVEAT}`),
+      h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(true) }, 'Use it anyway'), back));
+    d.classList.add('vdRed'); d.oncancel = () => { d.classList.remove('vdRed'); res(false); };
+    d.showModal(); back.focus();
+  });
+}
+const boxRelightNeeded = w => { const k = heatMethodKey(w?.heaterMethod), b = { burnerKind: ignitionKey(w?.igniter) === INTEGRATED ? 'integrated' : 'separate', ignition: ignitionKey(w?.igniter) };
+  return relightWarns(k, b) && !relightWarned.get(w)?.has(k); };
+const relightNeeded = el => { const k = heatMethodKey(el?.heatMethod); return isBurnerDev(el) && relightWarns(k, el) && !relightWarned.get(el)?.has(k); };
 // every built-in Igniter back on its Burner (Edit layout opens, a Burner moved or resized, Save layout)
 function seatIgniters(d) {
   for (const ig of d.elements.filter(e => e.igniter && igniterAlone(e) && (!e.imageOn || IGNITER_PICS.has(e.imageOn)))) [ig.imageOff, ig.imageOn] = igniterPics(ig);      // Stand Alone: its own pictures (a picture of the user's own stays)
@@ -1998,8 +2074,9 @@ function seatIgniterNode(b) {
   const ig = burnerIgniter(b, draft.elements); if (!ig) return;
   seatIgniter(ig, b); const n = $(`#ws .el[data-name="${CSS.escape(ig.name)}"]`); if (n) place(n, elGeom(ig));
 }
-// the kinds of Igniter, the same words as the vessel's 10B. Igniter (no "(none)": a Device that is an Igniter is one)
-const IGNITER_TYPES = POT_IGNITER.filter(([k]) => k !== 'none' && k !== 'hand');      // Hand Lit (No Safety) has no Igniter Device
+// the kinds of Igniter Device, by its picture: an Electronic igniter (the Flat Plate) or a Pilot Light (Rule 6.49: only an Electronic one is
+// made on a Port today; a Pilot one saved before keeps its picture)
+const IGNITER_TYPES = [['flat', 'Electronic (Flat Plate)'], ['pilot', 'Pilot Light'], ['pilotValve', 'Pilot with Valve Control']];
 const BURNER_PART_TIP = 'The Igniter is built into its Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open, or double-click it on the burner, for its own settings.';
 const BURNER_OF_TIP = 'The Igniter is built into this Burner: it sits on the burner and moves, sizes and deletes with it. It keeps its own Port. Press ✏ Open for the Burner\'s settings.';
 const igniterOpen = ig => ({ go: () => editItem('el', ig.name), what: `the Properties of ${ig.label || ig.name}`, tip: 'Opens the Igniter\'s own settings. When you close them, the Gas Valve comes back.' });
@@ -7829,28 +7906,25 @@ async function addThing(pick, prefix, extra, what) {      // what: the list line
   if (vbAfterAdd) return vbAfterAdd(e);       // added from the Vessel Builder's Heater or Probe picker: built into its vessel
   renderWs(); editItem('el', e.name);
 }
-// a Gas Burner Valve from the Build Tab (2026-12-08): its Type of Gas Valve first, its Add box, then its Igniter's Add box (not for a valve with
-// its own pilot), the Igniter built into the Burner like the Setup Interview's (Rule 2.75)
+// the Gas Burner from the Build Tab (Rule 6.49): Burner kind first (Integrated or Separate parts), then its Add box (its Gas Valve, Igniter
+// and Method; Integrated has none of them), then, for an Electronic igniter, the Igniter's Add box: it is built into the Burner, which is ONE
+// Skynet Bundle that is never un-bundled. The ONE relight warning for Duty Cycle or Hysteresis with an Electronic igniter.
 async function addGasBurner() {
   tabForNew();
-  const kind = await chooseDrop('Type of Gas Valve', GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]])); if (kind === undefined) return;
-  const g = GAS_VALVE_TYPES.find(([k]) => k === kind), D = TD(), free = b => { let i = 1; while (draft.elements.some(x => x.name === b + i)) i++; return b + i; };
-  const e = { name: free('GasValveNew'), ...clone(PRESETS.valve), gasValve: kind, gasPower: g[2], tap: 'toggle', workspace: wsName, x: D.x, y: D.y, w: 200, h: 200, hideValue: true, _title: `Gas Burner Valve: ${shortWords(g[1])}` };
-  [e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];
+  const kind = await choose('Burner kind', BURNER_KINDS.map(([k, w]) => [w, k, GB_TIPS.kind]), undefined, true); if (kind === undefined) return;
+  const D = TD(), free = b => { let i = 1; while (draft.elements.some(x => x.name === b + i)) i++; return b + i; };
+  const igStart = ignitionKey(S.config.brewDefaults?.defIgniter);
+  const e = { name: free('GasValveNew'), ...clone(PRESETS.valve), typeCode: 'Valve_Sgas', gasValve: 'solenoid', gasPower: '12vdc', burnerKind: kind, ignition: igStart && igStart !== INTEGRATED ? igStart : 'elec', heatMethod: 'onoff',
+    tap: 'toggle', workspace: wsName, x: D.x, y: D.y, w: 200, h: 200, hideValue: true, _title: kind === 'integrated' ? 'Gas Burner: Integrated (Control and Ignition)' : 'Gas Burner' };
+  [e.imageOff, e.imageOn] = burnerPicsOf(e);
   centerNew(e);
   if (!(await newDeviceDialog(e, 'GasValve', e._title))) return; delete e._title;
+  burnerPicsFit(e);
   useTabProfile(e);
   placeNew(e); if (!e._keepXY) { centerNew(e); stackNew(e); } delete e._keepXY;
   draft.elements.push(e);
-  if (!GAS_BURNER_PICS[kind]) {
-    const ig = { name: free('IgniterNew'), type: 'digitalOut', igniter: IGNITER_TYPES[0][0], igniterLook: 'integrated', igniterGlow: 'bolt', workspace: e.workspace, x: e.x, y: e.y, w: 150, h: 150,
-      ...(String(e.label ?? '').trim() ? { _labelStart: true, _ivBox: { label: `${String(e.label).replace(/\s*Gas Valve$/i, '')} Igniter` } } : {}), _title: 'Igniter' };
-    [ig.imageOff, ig.imageOn] = IGNITER_BURNER[ig.igniter].pics;
-    const okIg = await newDeviceDialog(ig, 'Igniter', 'Igniter'); delete ig._labelStart; delete ig._ivBox;
-    if (okIg) { delete ig._title; e.flameIgniter = ig.name;
-      if (igniterAlone(ig)) { ig.x = (+e.x || 0) + (+e.w || 200) + 30; ig.y = +e.y || 0; } else { ig.burnerOf = e.name; seatIgniter(ig, e); }
-      draft.elements.push(ig); }
-  }
+  if (relightNeeded(e) && !(await relightAsk(e, heatMethodKey(e.heatMethod)))) e.heatMethod = 'onoff';
+  if (needsIgniterDevice(e)) await addBurnerIgniter(e);
   // its Burner Lit Alarm, as the Setup Interview's burners have (OakBarn Brewery, 2026-12-10: "This alarm should display anytime a burner is lit")
   if (!e.litAlarm) e.litAlarm = burnerLitAlarm(e, e.workspace, `${String(e.label ?? '').replace(/\s*Gas Valve$/i, '').trim() || 'Burner'} Burner Lit?`).name;
   sel = { kind: 'el', id: e.name }; renderWs(); editItem('el', e.name);
@@ -8075,7 +8149,7 @@ const DEV_TYPES = () => [
   ['valves', 'Valves', [MBV, ...SKY_DEV_ROWS(),
     // the Gas Valve on the Build Tab too, as in the Setup Interview (OakBarn Brewery, 2026-12-08: "list Gas Valve and it creates a Burner and
     // Igniter"; the same creation flow on both, 2026-11-28): the Gas Valve IS the Burner, its Igniter built in
-    ['Gas Valve (makes the Burner and its Igniter)', 'gasBurner', 'GasValve'], am('➕ New User Defined Proportional Valve'), ['Manual Valve (Widget, no pin: only a click opens or closes it)', () => addIpFit('manualValve')],
+    ['Gas Burner (one Bundle: its Gas Valve, Igniter and Method; or Integrated)', 'gasBurner', 'GasValve'], am('➕ New User Defined Proportional Valve'), ['Manual Valve (Widget, no pin: only a click opens or closes it)', () => addIpFit('manualValve')],
     ['Tap Water Valve (household hose bib: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'tap')],
     ...MF_ROWS()]],      // Valve Tees and Supply Manifolds (Rule 5.35): also in Elbows, Tees … on the Edit layout bar
   // OakBarn Brewery's markup ("Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4): each row makes ONE Heating Element that
@@ -8987,10 +9061,11 @@ async function buildBrewery(a, how) {
     const e = clone(dv); e.workspace = wsT;
     // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
     // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
-    if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); if (!GAS_BURNER_PICS[e.gasValve]) [e.imageOff, e.imageOn] = [BURNER_OFF, BURNER_ON];
+    if (x.k === 'burner') burnerFromBox(e, a, x.t);      // its Burner kind, Igniter and Method from its vessel's box (Rule 6.49)
+    if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); burnerPicsFit(e);
       Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = e; u.y += bw - 10; }
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
-    else if (x.k === 'igniter' && u.burner && !GAS_BURNER_PICS[u.burner.gasValve] && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
+    else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
     else if (x.k === 'igniter' && u.burner && igniterAlone(e)) { u.burner.flameIgniter = e.name; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }      // Stand Alone: beside its Burner, still its Flame Out igniter
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
@@ -10155,20 +10230,16 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       e = ivPumpStart(a, x.t.slice(1)); e._title = `${title}: ${e._title}`;
     } else if (x.kind === 'element') { e = { name: 'H_ElementNew', ...clone(PRESETS.element), imageOff: ELEM_OFF, imageOn: ELEM_ON, _title: title, ...(link ? { input: IV_VESSEL_PROBE } : {}) };      // on its vessel's probe
       try { const m = interviewPot(a, x.t)[x.k === 'element2' ? 'heater2Method' : 'heaterMethod']; if (VESSEL_HEAT_METHODS.some(([k]) => k === m)) e.heatMethod = m; } catch { } }      // the Method on its vessel's box (2026-12-06)
-    else if (x.k === 'burner') {      // the Gas Burner Valve: built from the real valve, picked first (OakBarn Brewery, 2026-11-30)
-      const kind = await chooseDrop(`Type of Gas Valve: ${title}`, GAS_VALVE_TYPES.map(([k, w]) => [shortWords(w), k, GAS_VALVE_TIPS[k]]));      // a drop down (OakBarn Brewery, 2026-12-06: "Change to DDLB")
-      if (kind === undefined) return null;
-      const g = GAS_VALVE_TYPES.find(([k]) => k === kind);
-      e = { name: 'GasValveNew', ...clone(PRESETS.valve), gasValve: kind, gasPower: g[2], tap: 'toggle', _title: `${title}: ${shortWords(g[1])}`, w: 200, h: 200 };
-      // the valve IS the Burner: a Standing Pilot or Electronic Ignition valve shows its own burner, the others the Gas Burner with its Igniter
-      // built in (OakBarn Brewery, 2026-12-04: "Also set the Burner Graphic"; 2026-12-07: "a sort of a combo device like a Vessel")
-      [e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];
+    else if (x.k === 'burner') {      // the Gas Burner (Rule 6.49): its Burner kind, Igniter and Method come from its vessel's box (10B. Igniter, Method)
+      e = { name: 'GasValveNew', ...clone(PRESETS.valve), typeCode: 'Valve_Sgas', gasValve: 'solenoid', gasPower: '12vdc', tap: 'toggle', w: 200, h: 200 };
+      burnerFromBox(e, a, x.t); [e.imageOff, e.imageOn] = burnerPicsOf(e);
+      e._title = `${title}: ${isIntegratedBurner(e) ? 'Integrated (Control and Ignition)' : 'Gas Burner'}`;
     } else if (x.kind === 'valve') e = { name: 'ValveNew', ...clone(PRESETS.valve) };
     else e = { ...(EXT_KINDS.includes(x.k) ? { external: false } : {}),      // only on this list under Skynet Control (his 4.25 picture; External = a Widget, 2026-12-06)
       name: 'DO_New', type: 'digitalOut', w: 150, h: 150, imageOn: 'Images/Skynet/Lights_LEDs/led_green.svg', imageOff: 'Images/Skynet/Lights_LEDs/led_red.svg', label: x.words.replace(/\s+/g, '') };
     // an Igniter: the kind picked for the vessel (10B. Igniter) goes with it (OakBarn Brewery, 2026-12-04: "there was a previous question as to
     // type of igniter. It is not on the Digital Output Device property sheet but should be")
-    if (x.k === 'igniter') { let t = ''; try { t = interviewPot(a, x.t).igniter; } catch { } e.igniter = IGNITER_TYPES.some(([k]) => k === t) ? t : IGNITER_TYPES[0][0]; [e.imageOff, e.imageOn] = GAS_BURNER_PICS[a?.devicePorts?.[`${x.t}_burner`]?.gasValve] ? IGNITER_PIC[e.igniter] : IGNITER_BURNER[e.igniter].pics; }      // on the Gas Burner picture: its Pilot Light
+    if (x.k === 'igniter') { e.igniter = 'flat'; [e.imageOff, e.imageOn] = IGNITER_BURNER.flat.pics; }      // only an Electronic igniter is on a Port (Rule 6.49): on the Gas Burner's front center jet
     e.device = ifaces[0]?.name;
     // its Label starts from its vessel's Label: "Big Mac Heater", "Big Mac Temperature" (OakBarn Brewery, 2026-12-06, his pictures: "Label
     // Defaulted to Vessel Label and Heater. User can Change"; "Default Label for any Temperature Probe Associated With Vessel")
@@ -10345,8 +10416,11 @@ async function newDeviceDialog(e, hint, what) {
     // a Heating Element: the method it starts in, the same list as on the Tab where it switches on the fly; Hysteresis to start (OakBarn
     // Brewery, 2026-11-30: "Primary Heating Method. Use the same ellipses that are on the tab when you can switch on the fly. Have
     // Hysteresis as the default")
-    ...(e.gasValve ? [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: 'The kind of gas valve it is, as on the real valve.' }],
-      ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: 'The power that opens the valve, as on its label.' }]] : []),
+    // the Gas Burner (Rule 6.49): its caveat line, then (Separate parts) its Gas Valve Type, Opens on, Igniter and Method; Integrated hides them
+    ...(e.gasValve ? [['_burnCaveat', BURNER_CAVEAT, 'note', null, false, false, { keep: true }], ...(isIntegratedBurner(e) ? [] : [['gasValve', 'Gas Valve Type', 'sel', GAS_VALVE_TYPES.map(([k, w]) => [k, shortWords(w)]), false, false, { tip: GB_TIPS.gasValve }],
+      ['gasPower', 'Opens on', 'sel', GAS_VALVE_POWER, false, false, { tip: GB_TIPS.gasPower }],
+      ['ignition', 'Igniter', 'sel', IGNITIONS.map(([k, w]) => [k, w]), false, false, { tip: GB_TIPS.ignition }],
+      ['heatMethod', 'Method', 'sel', gasMethodRows(), false, false, { tip: GB_TIPS.method }]])] : []),
     ...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }],
       ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW(),
       // its Graphic is active: a click opens its two Pictures (OakBarn Brewery, 2026-12-06, his Igniter picture: "Should be active")
@@ -10377,7 +10451,7 @@ async function newDeviceDialog(e, hint, what) {
   // Fritz, 2026-11-05 (Rule 18.15 changed): some Devices start with their Label filled in as Type_n, n the next number not used yet
   // (a Motorized Ball Valve: mBV_1, mBV_2 ...); it can be changed, never left blank, and the focus starts on the next empty field
   if (mbv && !String(work.label ?? '').trim()) work.label = autoLabel(e.gasValve ? 'user_GV' : 'mBV');      // a Gas Valve: user_GV_1 (OakBarn Brewery, 2026-11-30: "label will start with user_")
-  if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '' });
+  if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '', ignition: ignitionOf(e), heatMethod: GAS_METHOD_KEYS.includes(e.heatMethod) ? e.heatMethod : 'onoff' });
   if (e.igniter) { const [off, on] = igniterPics({ igniter: e.igniter, igniterLook: e.igniterLook || 'integrated' });      // no pictures yet (the Setup Interview's Igniter): its Type's, as the Graphic (OakBarn Brewery, 2026-12-08, his Add Device: Igniter picture: "Graphic is integrated Burner pix")
     Object.assign(work, { igniter: e.igniter, igniterLook: e.igniterLook || 'integrated', igniterGlow: e.igniterGlow || 'bolt', imageOff: e.imageOff || off, imageOn: e.imageOn || on }); }      // its pictures show on its Graphic
   { const hm = heatMode(e); if (hm != null && !String(work.label ?? '').trim()) work.label = autoLabel(hm ? 'hE_' + hm : 'hE'); }     // a Heating Element: hE_1 (its method can change, Rule 6.19); the old control Devices hE_PID_1 ...
@@ -10769,6 +10843,8 @@ async function newDeviceDialog(e, hint, what) {
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
         if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
           if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
+        if (e.gasValve && !isIntegratedBurner(e)) { e.ignition = ignitionKey(work.ignition) || ignitionOf(e); e.heatMethod = GAS_METHOD_KEYS.includes(work.heatMethod) ? work.heatMethod : 'onoff'; if (e.heatMethod !== 'onoff') e['methodSpot_' + e.heatMethod] = true; }      // the Gas Burner's Igniter and Method (Rule 6.49)
+        if (e.gasValve && isIntegratedBurner(e)) e.heatMethod = 'onoff';
         if (e.gasValve) { e.gasValve = work.gasValve || e.gasValve; e.gasPower = work.gasPower || e.gasPower; e.tap = 'toggle'; const bv = cleanApiName(work.burnerVoice);
           if (bv && !voiceOn()) e.burnerVoice = bv; else if (bv) { const bad = apiNameProblem(bv); if (bad) throw new Error(bad); const other = apiNameOwner(apiNameItems(draft || S.config), bv, e) || (apiNameOwner([{ name: e.name, apiName: work.apiName }], bv, null));
             if (other) throw new Error(`Burner Voice Command "${bv}" is already used by ${other.name}: a Voice Command must be Unique`); e.burnerVoice = bv; } else delete e.burnerVoice; }      // a Gas Valve: On / Off only
@@ -11917,14 +11993,6 @@ const CHAMBER_TEMP_TIP = 'A probe type: the chamber\'s own probe, and Skynet run
 const EXT_CTL_TIP = 'Ticked: it has its own controller and is set by hand. It leaves this list and is built as a Manual control Widget, not a Device. Not ticked: Skynet runs it from a Port (a Peltier from two: Peltier Cool and Peltier Heat).';
 // its Name with no Interface or Port: Ext_Label_TabID, unique
 const extSuggestion = (w, self) => uniqueName(noSpaces(`Ext_${String(w.label ?? '').trim()}_${tabIdOf(w.workspace) || ''}`).replace(/_+$/, ''), n => nameTaken(n, self), tabIdOf(w.workspace));
-// the Gas Valve kinds in short words; the rest in its Hover Help
-const GAS_VALVE_TIPS = {
-  solenoid: 'A gas solenoid valve, normally closed: it opens only while it has power.',
-  standingPilot: 'A standing pilot combination gas valve: a pilot flame and its thermocouple keep it safe.',
-  millivolt: 'A millivolt standing pilot gas valve: powered by its own pilot, no power supply needed.',
-  ignition: 'An electronic ignition gas valve: a spark or a hot surface lights the pilot.',
-  ballValve: 'A motorized ball valve made for gas.',
-};
 // the vessel box's Hover Help (OakBarn Brewery, 2026-12-02, his 4.5 picture: "Lots of Hover Help missing"): a place on the vessel shows the
 // Vessel Layout picture rather than repeating the choices on the screen
 setLayoutPic(() => vesselLayoutSvg({}));
@@ -12044,7 +12112,10 @@ function ivVesselFields(w) {
         on('heater2') ? ['heater2Ht', `10D. Heater 2 Height (${u})`, 'num', null, false, false, { tip: 'How high the second element is, from the bottom.' }] : null),
       tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]))),
-    ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The gas the burner runs on. A must: pick one.' }], ['igniter', '10B. Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))], false, false, { tip: 'What lights the burner. A must: pick one. Lit with a match or lighter: Hand Lit (No Safety).' }])] : []),
+    ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The gas the burner runs on. A must: pick one.' }], ['igniter', '10B. Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))], true, false, { tip: IGNITER_10B_TIP }]),
+      // the Gas Burner's Method (Rule 6.49): Direct, Hysteresis or Duty Cycle; none with Integrated, which runs itself
+      ...(ignitionKey(w.igniter) === INTEGRATED ? [] : [(w.heaterMethod = GAS_METHOD_KEYS.includes(w.heaterMethod) ? w.heaterMethod : 'onoff', ['heaterMethod', 'Method', 'sel', gasMethodRows(), true, false, { tip: GB_TIPS.method }])]),
+      ['_burnCaveat', BURNER_CAVEAT, 'note', null, false, false, { keep: true }]] : []),
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', [['', 'Choose'], ...POT_SPARGE_SHUT], false, false, { tip: 'The shutoff on the Sparge Return inlet. A must: pick one ((none) if it has none).' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
@@ -14768,7 +14839,6 @@ async function tuneDialog(name) {
 // Flame Out safety for gas burners (OakBarn Brewery, 2026-11-14, Rule 6.33, Help 197). A Heating Element on a gas valve has Gas burner
 // switched On; a Solenoid Gas Valve is always a gas burner. The gas warning (Rule 6.20) starts the section's balloon, in red.
 const FLAME_TIPS = {
-  gasBurner: 'Gas burner: this Heating Element opens a gas valve (a burner), not an electric element. On, it gets the Flame Out safety. Example: the Kettle burner on a propane valve.',
   head: GAS_WARNING + '\nFlame Out safety: while the gas is on, Skynet watches the temperature of the pot. A lit burner makes the pot get hotter. If the temperature falls, or does not rise after some minutes of burning, the flame is probably out: Skynet shuts the gas, turns the igniter Off, sounds an alarm on every screen and shows "Burner may be out: check the flame. Gas is turned off." Nothing turns back on by itself. Skynet does not see the flame: this is a backup, not a flame safety device. This is not a UL listed safety and should not be relied on. Always monitor the burner.',
   flameSafety: 'Flame safety: what shuts the gas by itself if the flame goes out. Thermocouple gas valve (UL or CSA listed): a pilot flame heats a thermocouple; if the pilot goes out, the valve shuts all the gas with no help from Skynet. That is the real flame safety, and Skynet\'s Flame Out is its backup. These valves are made for low-pressure gas (propane about 11 inches of water column), and most brewing burners use a high-pressure regulator, so have a licensed gas professional match the valve and the burner. Three ways (Help 197): 1. high pressure with a 24 V solenoid only: None, the cheapest and the least safe; 2. low pressure with a 24 VAC VR8200 type valve: the best safety for the money, but it heats more slowly; 3. high pressure with a high-pressure thermocouple safety pilot valve (for example BASO H19, costly) and a 24 V solenoid. Recommended: a UL or CSA listed way (2 or 3). Flame-out cutoff: for a cutoff made from parts (a K-type thermocouple and a temperature controller), for information only, not listed and not recommended. None: a plain solenoid valve; Skynet\'s Flame Out is the only guard, so stay with the burner. Skynet cannot check which one you have.',
   flameOut: 'Flame Out: On (the start) watches this burner while its gas is on. Off for a burner with nothing to watch. A Process can pause it: Kettle_burner.flameout = pause 10.',
@@ -14783,25 +14853,19 @@ const FLAME_TIPS = {
   litAlarm: 'Burner Lit Alarm: the Alarm Widget that sounds 10 seconds after the burner turns on, until it is acknowledged, so you check that it is lit. None: no alarm.',
 };
 function flameFields(it, x = {}) {
+  // only the Gas Burner (Rule 6.49): a Heating Element has no Gas burner switch any more; its Probe, Igniter and flame safety are on the
+  // Burner's own rows (gasBurnerRows), asked once
+  if (!isGasBurner(it)) return [];
   const els = (draft || S.config).elements, T = FLAME_TIPS;
-  const out = isHeatElem(it) ? [['gasBurner', 'Gas burner', 'bool', null, true, false, { tip: T.gasBurner, ...x }]] : [];
-  const bvRow = it.gasValve || isGasBurner(it) ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]] : [];
-  const ig = burnerIgniter(it, els); if (ig) bvRow.push(['_bIg', 'Igniter (built in)', 'ro', `${ig.label || ig.name} (${ig.name})`, false, false, { tip: BURNER_PART_TIP, ...x, open: igniterOpen(ig) }]);      // the Gas Burner combo (Rule 2.75)      // 2026-12-06
-  if (!isGasBurner(it)) return [...out, ...bvRow];
+  const bvRow = [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP, ...x }]];
   const probe = els.find(e => e.name === it.input), s = flameSettings(it, probe?.units), tc = needsTurn(probe?.units, showUnits()) ? showUnits() === 'Metric' : s.c, u = tc ? '°C' : '°F', d = tc ? FLAME_DEFAULTS_C : FLAME_DEFAULTS_F;      // in the Units (Rule 2.59)
-  const temps = [['', '(none)'], ...els.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
-  if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
-  const igniters = [['', 'None'], ...els.filter(e => e.type === 'digitalOut' && e.typeCode === 'Ignit' && e.name !== it.name).map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
-  if (it.flameIgniter && !igniters.some(t => t[0] === it.flameIgniter)) igniters.push([it.flameIgniter, it.flameIgniter]);
   const alarms = [['', 'None'], ...els.filter(e => e.type === 'alarm' && e.alarmClass).map(e => [e.name, e.label && e.label !== e.name ? `${e.label} (${e.name})` : e.name]).sort((a, b) => a[1].localeCompare(b[1]))];
   if (it.litAlarm && !alarms.some(t => t[0] === it.litAlarm)) alarms.push([it.litAlarm, it.litAlarm]);
   const num = (k, label) => [k, label, 'num', null, false, false, { tip: T[k], def: d[k] }];
-  return [...out,
+  return [
     ['_flameHead', 'Flame Out safety', 'head', null, false, false, { tip: T.head, ...x }],
-    ['flameSafety', 'Flame safety', 'sel', FLAME_SAFETY, true, false, { tip: T.flameSafety, ...x }],
     ['_flameNote', `⚠ Flame Out: ${NOT_UL} ` + (s.safety === 'thermocouple' ? BACKUP_NOTE : s.safety === 'cutoff' ? CUTOFF_NOTE.replace(/^⚠ /, '') : HELPER_NOTE), 'note', null, false, false, x],
-    ...(isHeatElem(it) ? [] : [['input', 'Temperature Probe', 'sel', temps, true, false, { tip: T.input, ...x }]]),
-    ['flameOut', 'Flame Out', 'sel', [['on', 'On'], ['off', 'Off']], false, false, { tip: T.flameOut, with: [['flameIgniter', 'Igniter', 'sel', igniters, false, false, { tip: T.flameIgniter }]], ...x }],
+    ['flameOut', 'Flame Out', 'sel', [['on', 'On'], ['off', 'Off']], false, false, { tip: T.flameOut, ...x }],
     ['litAlarm', 'Burner Lit Alarm', 'sel', alarms, false, false, { tip: T.litAlarm, ...x }],      // Rule 2.75 (2026-12-07)
     ...bvRow,
     ['flameMinutes', 'No rise (minutes)', 'num', null, false, false, { tip: T.flameMinutes, def: d.flameMinutes, with: [num('flameRise', `Rise (${u})`), num('flameDrop', `Drop (${u})`)], ...x }],
@@ -14878,7 +14942,7 @@ function autoLabel(type) {
   const used = [...(L0.elements || []), ...(L0.graphics || [])].map(x => re.exec(String(x.label ?? '').trim())).filter(Boolean).map(m => +m[1]);
   return `${type}_${used.length ? Math.max(...used) + 1 : 1}`;
 }
-const mbvTitle = e => e?.gasValve ? e._title || 'Gas Valve' : e?.template ? 'Skynet Motorized Ball Valve' : 'User Defined Motorized Ball Valve';
+const mbvTitle = e => e?.gasValve ? e._title || 'Gas Burner' : e?.template ? 'Skynet Motorized Ball Valve' : 'User Defined Motorized Ball Valve';
 const drillTitle = e => isPumpDev(e) ? pumpModelOf(e) || 'Pump Device Properties' : isProbeDev(e) ? probeTitle(e) : isPwmDev(e) ? `${TYPE_TITLE[e.type]} Device Properties` : isElemDev(e) ? elemTitle(e) : mbvTitle(e);
 // OakBarn Brewery, 2026-11-18 (Rule 18.43): Horizontal or Vertical; the 45s show only on a valve that already sits that way (Never Take Away)
 // OakBarn Brewery, 2026-11-19 (Panel Updates 6): four looks from one picture (USER_LOOK). Plain Vertical (the picture as drawn, upright)
@@ -16989,7 +17053,7 @@ function bindForm(body, fields, obj, onChange) {
       if (obj[k] === undefined) delete obj[k];
       build();
     } else if (t.dataset?.rerender) {
-      const was = obj.heatMethod;
+      const was = obj.heatMethod, wasBox = obj.heaterMethod;
       try { readFields(obj, body); } catch { }
       // a method not recommended for cooling (OakBarn Brewery, 2026-12-16): the red short-cycling pop-up, once for each Device and method
       // (one warning only); "Go back" puts the method before back
@@ -16997,6 +17061,18 @@ function bindForm(body, fields, obj, onChange) {
         const k = heatMethodKey(obj.heatMethod);
         coolWarnAsk(obj, k).then(keep => { if (!keep) { obj.heatMethod = was; build(); } });
       }
+      // the Gas Burner's ONE relight warning (Rule 6.49): Duty Cycle or Hysteresis with an Electronic igniter; Go back puts the Method before back
+      if (['heatMethod', 'ignition', 'burnerKind'].includes(t.dataset.k) && relightNeeded(obj)) {
+        const k = heatMethodKey(obj.heatMethod), by = t.dataset.k;
+        relightAsk(obj, k).then(keep => { if (!keep) { obj.heatMethod = by === 'heatMethod' ? was : 'onoff'; build(); } });
+      }
+      // the same warning on a vessel's box with a Gas Burner (10B. Igniter and its Method)
+      if (['heaterMethod', 'igniter'].includes(t.dataset.k) && obj.heat === 'gas' && boxRelightNeeded(obj)) {
+        const k = heatMethodKey(obj.heaterMethod), by = t.dataset.k;
+        relightAsk(obj, k).then(keep => { if (!keep) { obj.heaterMethod = by === 'heaterMethod' ? wasBox : 'onoff'; build(); } });
+      }
+      if (t.dataset.k === 'burnerKind' && isBurnerDev(obj)) { if (isIntegratedBurner(obj)) obj.heatMethod = 'onoff'; burnerPicsFit(obj); }
+      if (t.dataset.k === 'ignition' && isBurnerDev(obj)) burnerPicsFit(obj);
       // a new Current Method keeps the one before in use (its Use Method On, Rule 6.19), so it stays in the list and its balloon stays
       if (t.dataset.k === 'heatMethod' && isHeatElem(obj) && was && was !== obj.heatMethod && heatMethodKey(was) !== 'onoff') obj['methodSpot_' + heatMethodKey(was)] = true;
       // picking a Hardware Controller sets the Offset and the On delay to its values (OakBarn Brewery, 2026-11-10, Rule 6.29: Optical SSR
@@ -20830,6 +20906,21 @@ async function sampleCards(box, after) {
       toast(`Loaded "${r.sample}"` + (bad ? `. ${bad} process(es) need a look on the Processes page` : ''), bad > 0);
     }) }, S.config.sample === sm.id ? 'Load again' : 'Load this one')));
 }
+// Safety First on the first screen of Skynet (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the first
+// screen of the Importer and the first Screen of Skynet"; "A little bit of Nanny but a little bit of insurance"): every person who signs
+// in sees it once, before anything else; only ✔ Acknowledge closes it, and the Brain keeps the date with that user (public/safetyfirst.js).
+// It also shows each time the Setup Interview opens on its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"),
+// but not right after it was just acknowledged on sign-in (safetyFirst.just)
+function safetyFirst({ every = false } = {}) {
+  if (every ? safetyFirst.just : S.safetyAck) { safetyFirst.just = false; return Promise.resolve(); }
+  return new Promise(done => {
+    const box = h('div', { class: 'bluePopBox safetyPop' }), ack = h('button', { type: 'button', onclick: () => {
+      box.remove(); if (!S.safetyAck) safetyFirst.just = true; S.safetyAck = new Date().toISOString(); api('POST', '/auth/safety').catch(() => { }); done(); } }, '✔ Acknowledge');
+    box.append(h('div', { class: 'boilAskNotice bad', role: 'alert' }, h('div', { class: 'boilAskText' },
+      h('div', {}, SAFETY_TEXT, ' ', h('span', { class: 'safetyBig' }, SAFETY_BIG)), h('div', { class: 'boilAskAck' }, ack))));
+    document.body.append(box); raiseOnTop(box); ack.focus();
+  });
+}
 async function firstRunSamples() {
   if (!can('admin')) return;
   // the Setup Interview (Rule 2.75) pops up each time Skynet is opened until it is complete (✔ Finish)
@@ -22537,6 +22628,7 @@ async function setupInterview({ first = false, fresh = false } = {}) {
     d.addEventListener('close', () => pin.disconnect());
     d.append(h('div', { class: 'setupHead' }, bar, title, stripBox), body, foot); d._btnOrder = true;
     draw(); d.showModal();
+    safetyFirst({ every: true });      // page 1 of the interview: the Safety First pop-up on top, each time (Rule 2.87)
   });
 }
 
@@ -29214,7 +29306,7 @@ function fromImporterNote() {
   toast('Launched from Skynet Importer');
 }
 watchButtons();      // every dialog's Cancel, Save, Close, Delete and OK get their icon (public/buttons.js)
-load().then(() => { soundOnStart(); connect(); setView('workspace'); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
+load().then(async () => { soundOnStart(); connect(); setView('workspace'); await safetyFirst(); firstRunSamples(); checkUpdate(); fromImporterNote(); }).catch(e => toast('Cannot reach the server: ' + e.message, true));
 
 
 

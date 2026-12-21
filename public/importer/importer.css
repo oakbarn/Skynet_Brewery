@@ -211,6 +211,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* no sideways scroll bar on the Importer tables (Rule 2.84; OakBarn Brewery, 2026-12-16): long BruControl names, Display Names and
    Skynet Names wrap inside their column, and a list is never wider than its column */
 .itemTable td { max-width: 17em; overflow-wrap: anywhere; }
+.itemTable td:last-child { overflow-wrap: normal; }      /* the Tab name breaks only between words (2026-12-21: the Side column made the table wider) */
 .itemTable td select { max-width: 100%; }
 .itemTable code.nmLabel { word-break: break-all; }
 /* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
@@ -283,3 +284,10 @@ table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 #wordsDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 #wordsDlg h2 { margin-top: 0; }
 #wordsDlg td.newWord { color: var(--muted, #9aa4b2); font-style: italic; }
+/* the Safety First pop-up (OakBarn Brewery, 2026-12-21): the red box of page 2, with ✔ Acknowledge under it */
+#safetyDlg { max-width: 720px; }
+#safetyDlg .safetyBox { margin: 4px 0 14px; }
+/* the Normally Open / Normally Closed picture at the bottom of the Floats page */
+.floatPic svg { display: block; width: 100%; max-width: 820px; height: auto; }
+.floatPic svg text { fill: var(--text); font-family: var(--font); font-size: 13px; }
+.floatPic svg text.fpSmall { fill: var(--muted); font-size: 12px; }

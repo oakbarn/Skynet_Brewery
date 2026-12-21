@@ -205,8 +205,10 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
       const g = { v1Label: 'BK', v1Heat: 'gasburner' }, w0 = ip(g, 'v1', false);
       assert.equal(w0.gas, '', 'no Default: 10A starts on Choose'); assert.equal(w0.igniter, '', 'no Default: 10B starts on Choose');
       const wd = ip({ ...g, defGas: 'ng', defIgniter: 'flat' }, 'v1', false);
-      assert.equal(wd.gas, 'ng'); assert.equal(wd.igniter, 'flat');
-      assert.deepEqual(vd({ ...wd }, wd), { gas: 'ng', igniter: 'flat' }, 'a pick equal to the Default is kept on the box'); }
+      assert.equal(wd.gas, 'ng'); assert.equal(wd.igniter, 'elec', 'an older Default Flat Plate is Electronic (No Safety), Rule 6.49');
+      assert.deepEqual(vd({ ...wd }, wd), { gas: 'ng', igniter: 'elec' }, 'a pick equal to the Default is kept on the box');
+      assert.deepEqual(bm({ heat: 'gas', gas: 'lplp', igniter: 'integrated' }), [], 'Integrated is a 10B pick');
+      assert.deepEqual(bm({ heat: 'gas', gas: 'lplp', igniter: 'flat' }), [], 'an older 10B pick still counts'); }
     // an Additional IP's Fitting (2026-12-13, his picture: "get rid of 14c and replace with fitting"): a must, as the Drain Valve; an End
     // Cap or an Open Fitting ticked starts on End Cap (closed) or Open IP; one added on the box starts on Choose
     const ok = { outletValve: 'bflyElbow', tangentialValve: 'mballElbow', probeType: 'PT100' };
@@ -875,6 +877,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // ✋ on Match each Device to a Port (2026-12-17): Lit by Hand drops only the Igniter, No Probe the probe, Manual the whole burner
   assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: S.HAND_LIT } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], 'Pilot Light (No Safety): no Igniter row');
   assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: 'flat' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'Flat Plate keeps its Igniter');
+  // the Gas Burner (Rule 6.49): only an Electronic igniter is on a Port; a Pilot stays lit, Integrated lights itself
+  for (const k of ['elec', 'elecCut']) assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: k } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], k);
+  for (const k of ['pilotTc', 'pilotCut', 'pilot', 'hand', 'integrated']) assert.deepEqual(S.deviceList({ ...a, v2Box: { igniter: k } }).filter(x => x.t === 'v2').map(x => x.k), ['burner'], k);
   assert.deepEqual(S.deviceList({ ...a, v2Skynet: false }).filter(x => x.t === 'v2').map(x => x.k), [], 'Manual: no burner rows');
   assert.deepEqual(S.deviceList({ ...a, v2Parts: { probe: 'fmlc' } }).filter(x => x.t === 'v2').map(x => x.k), ['probe', 'burner', 'igniter']);
   assert.deepEqual(S.deviceList({ ...a, v2Parts: {}, v2Box: { tempKind: 'none' } }).filter(x => x.t === 'v2').map(x => x.k), ['burner', 'igniter'], 'No Probe on a gas vessel');
@@ -957,18 +962,17 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(document\.querySelector\('dialog\.setupDlg\[open\]'\)\) return;/, 'never two Setup Interviews stacked');
   console.log('setup interview: Sample Manifold fittings ok'); }
 
-// ---- The Type of Gas Valve sets the burner's picture (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture)
+// ---- The burner's picture by its 10B. Igniter (Rule 6.49; the Type of Gas Valve set it before, 2026-12-04)
 { const S = await import('../public/setupinterview.js'), fs = await import('node:fs');
   const a = { vesselCount: '2', v1Heat: 'gasburner', v2Heat: 'element', automation: 'wired' };
-  assert.deepEqual(S.portNeeds(a, 'v1').map(([k]) => k), ['burner', 'igniter'], 'a Gas Solenoid to start: its Igniter its own Device');
-  for (const g of ['solenoid', 'ballValve']) assert.ok(S.portNeeds({ ...a, devicePorts: { v1_burner: { gasValve: g } } }, 'v1').some(([k]) => k === 'igniter'), g);
-  for (const g of ['standingPilot', 'millivolt', 'ignition']) { assert.ok(!S.portNeeds({ ...a, devicePorts: { v1_burner: { gasValve: g } } }, 'v1').some(([k]) => k === 'igniter'), g + ': lights itself');
-    for (const f of S.GAS_BURNER_PICS[g]) assert.ok(fs.existsSync(new URL('../media/' + f, import.meta.url)), f); }
-  assert.ok(!S.GAS_BURNER_PICS.solenoid && !S.GAS_BURNER_PICS.ballValve, 'those two: the valve and the burner picture');
+  assert.deepEqual(S.portNeeds(a, 'v1').map(([k]) => k), ['burner', 'igniter'], '10B not picked yet: its Igniter row shows');
+  for (const k of ['pilotTc', 'integrated', 'elec', 'hand']) for (const f of S.burnerPicsOfBox(k)) assert.ok(fs.existsSync(new URL('../media/' + f, import.meta.url)), f);
+  assert.match(S.burnerPicsOfBox('pilot')[0], /Burner_Pilot_Off/); assert.match(S.burnerPicsOfBox('integrated')[0], /Burner_Ignition_Off/); assert.match(S.burnerPicsOfBox('elec')[0], /Burner No Flame/);
+  assert.deepEqual(S.GAS_VALVE_TYPES.map(([k]) => k), ['solenoid', 'thermocouple', 'ballValve']);
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.ok(app.includes('[e.imageOff, e.imageOn] = GAS_BURNER_PICS[kind] || [BURNER_OFF, BURNER_ON];'), 'the valve is the burner picture, every Type (the Burner combo, 2026-12-07)');
+  assert.ok(app.includes('burnerFromBox(e, a, x.t); [e.imageOff, e.imageOn] = burnerPicsOf(e);'), 'the Match page Burner: kind, Igniter, Method and picture from its box');
   assert.ok(!app.includes('follow: dv.name'), 'no second burner picture');
-  console.log('setup interview: Gas Valve sets the burner picture ok'); }
+  console.log('setup interview: the 10B Igniter sets the burner picture ok'); }
 
 // ---- 🔨 Save and Build all (OakBarn Brewery, 2026-11-28): the vessels left to right, a new Schema (most common) or this one, by button
 { const S = await import('../public/setupinterview.js');
@@ -1716,7 +1720,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.ok(boxShowsT({ heat: 'gas' }, 'gas') && !boxShowsT({ heat: 'element' }, 'gas'), '10A only with a Gas Burner');
   // his Vessel # 3 HLT picture (2026-12-13): 3A always, then 10. How Heated and its Method
   assert.equal(BOX_FOCUS.find(([k]) => k === 'outletValve')[3], true, '3A in the order even when picked');
-  assert.ok(boxShowsT({ heat: 'none' }, 'heat') && boxShowsT({ heat: 'element' }, 'heaterMethod') && !boxShowsT({ heat: 'none' }, 'heaterMethod') && !boxShowsT({ heat: 'gas' }, 'heaterMethod'), '10 always, its Method with an element');
+  assert.ok(boxShowsT({ heat: 'none' }, 'heat') && boxShowsT({ heat: 'element' }, 'heaterMethod') && !boxShowsT({ heat: 'none' }, 'heaterMethod') && boxShowsT({ heat: 'gas' }, 'heaterMethod') && !boxShowsT({ heat: 'gas', igniter: 'integrated' }, 'heaterMethod'), '10 always, its Method with an element or a Gas Burner (not Integrated, Rule 6.49)');
 }
 
 // the premade Brew Processes in the interview (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior
