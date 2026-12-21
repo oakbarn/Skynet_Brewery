@@ -863,6 +863,9 @@ nothing), 💾 Save (saves and closes), ✖ Close (a dialog with nothing to save
 first), ✔ OK (closes a message). (2026-10-27, thread "Add hidden keys so names can change") The **Add Device** box
 uses **➕ Add Device** in place of Save. (2026-10-28) Where they go: at the top, frozen, with no bottom row, on every dialog
 changed since 2026-11-14 (Rule 2.51); a dialog not yet changed keeps them at the top and at the bottom until it is.
+**Long pop-ups keep both** (OakBarn Brewery, 2026-12-21, on the Importer pop-up "A BruControl glitch: the same name twice":
+"OK also at top of screen locked", then "Keep Both Change the Rule"): a long pop-up whose content scrolls has its buttons
+(✔ OK) frozen at the top **and** keeps the same buttons at the bottom; both act the same and go grey together.
 
 2.18 **Skynet Standard: Show label.** Every dialog that has a Label also has a **Show label**
 switch with it (Devices, Widgets, the New Device dialog, vessels, Tab_Vessels, Tab_Fittings,
@@ -5753,6 +5756,20 @@ is now **one** Gas Burner Device.
   comes in as one Gas Burner.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
+
+6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
+device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
+under a Device Type called Weight.
+- **Named Scale everywhere Devices are listed:** Select Device Type > **Scale (weight and volume, HX711 load cells)**, **Sensors
+  (pressure, level, pH, flow, Scale)** and Add Device's **Devices: Scale (HX711 load cells)** group. The row is **Scale: load cells on
+  an HX711 board (weighs a vessel: weight and volume)**.
+- **One HX711 board per Scale, two Ports:** the **DT Port** in Available Ports beside its Interface (it goes in the Name) and **3. SCK
+  Port** on the line below, from the same Interface's Available Ports. Both are taken, so no other Device is offered either one (Rule
+  6.1). ➕ Add Device waits until the SCK Port is picked. The same two boxes are in its Properties.
+- **Tare and Calibrate in one Skynet pop-up** (no browser box): a click on the Scale on its Tab shows what it reads, **⚖ Tare (zero)**,
+  and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
+  stray Enter never sets zero.
+- The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
 
 ## 7. Pictures
 
@@ -11195,10 +11212,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Added Rule 6.50 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")
 - 2026-12-21: Rule 4.5: Edit layout menu area made small from the picture sent (OakBarn Brewery: "This should be all on One Line", "The whole menu area is much smaller"): Device Type, Widget Type, Vessel, ▬ Pipe, 〰 Hose, ↩ Undo (was ↩ Put back, now beside Delete: "OK Undo"); rows tight, one line each at 1920 px; Save layout row joined to the Tab settings row; hint one line. Every button kept.
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery's markup: "able to move to different tab in same position, if conflict move Right or Left till open, shortest way"): a picked valve or pump moves to the other grid tab with the tab click. Help 254 (and French).
 - 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "Order was set before and it did not come here"): Save and Build your Brewery's vessel and pump order starts from the Manifold Grid / Order your vessels order; the Pumps row has a No pump spot under every vessel without a pump, moved like a pump. Help 248 (and French).
 - 2026-12-21: Rule 19.13 / 5.25 note (OakBarn Brewery's list for the vessel box 11B. Temperature Probe: "(None), Instrument Tee (with Probe), Long Tee (With Probe), Instrument Tee (Thermowell No Probe), Long Tee (Thermowell No Probe)"; "and able to add an open thermowell Tee (OakBarn has this)"): 11B has those five (keys none, instrument, long, instrumentWell, longWell; "With Probe" written the same on both). A Thermowell No Probe Tee is a fitting only: no 11C. Sparge Probe, no row on Match each Device to a Port, built on the Build Tab as the TC Pipe Fittings Widget with its Thermowell drawn in the branch (that end closed). New TC Pipe Fittings Templates Long_Tee_Thermowell and Instrument_Tee_Thermowell (pictures 311, 312) in Add Widget > TC Pipe Fittings and Elbows, Tees .... Help 248, 124 (and French). Checked against both programs: the Importer has no Sparge Return Tee.
 - 2026-12-21: Rule 2.75 note (OakBarn Brewery, his Fermentor 2 Glycol Valve markup: "I thought this would be Ferment 2 Cool? Not listed. AND ALSO IF NOT LISTED, WHERE IS DISCARD?"): on Match each Device to a Port an imported item named for a fermentor (Ferm2Cool) is picked and listed first for that fermentor's row of its sort, even when Vessel parts left it on None; another fermentor's item goes under Other free Ports that fit; a Glycol Chiller is never a fermentor's cooling valve. 🚫 Leave it out (no Port) is now always the last choice of ⚙ Set's 2. Imported Port. Help 248 (and French). Setup Interview only.
 - 2026-12-21: Rule 6.46 pt 14 note (OakBarn Brewery, his Ports for the new Manifold picture, Valve 1 and Valve 2 with no Port: "These should have been on the fermentor tab but also were Ferment Cool 1 and Ferment Cool 2"): the Importer's motorized valve count and the Manifold Grid from the import leave out a gas valve (its vessel's Gas Burner Valve, HLT GAS Cntl) and an item named for a fermentor (Ferm2Cool: that fermentor's Glycol Valve, on the Fermentor Tab); each has its own row on Match each Device to a Port. Help 248 (and French).
+- 2026-12-21: Rule 2.17 changed (OakBarn Brewery: "OK also at top of screen locked", "Keep Both Change the Rule"): a long pop-up that scrolls keeps its buttons at the bottom as well as frozen at the top. First: the Importer's same-name-twice pop-up (PR 941).
 - 2026-12-21: Rule 1.18 amended (OakBarn Brewery: vessel roles skn_HLT_1, skn_Mash~Tun_1, skn_Brew~Kettle_1 with a number, an All in One all three, branches for how burners are lit and Skynet or Manual; picked A, read while the Process runs) and Rule 16.1 amended (the Extract way with a Steep only for a Partial Grain in the 3 Vessel Brew Day; the All in One way in the Brewzilla 3 sample: steps 8, 13, 15 skipped, sparge water heated elsewhere, Start Brew Day, Airlock). Help 100 (and French).

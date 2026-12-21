@@ -30,11 +30,11 @@ Câblez la cellule (ou la carte de jonction) sur **E+**, **E-**, **A-**, **A+** 
 
 ## Étape 4. Ajouter le Device dans Skynet {#step-4-add-the-device-in-skynet}
 
-Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : choisissez **Weight** > **Vessel scale: load cells on an HX711 board (weight and volume)** avec DT **D34** et SCK **D35**.
+Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : choisissez **Select Device Type** > **Scale** (aussi dans **Sensors** et dans **Add Device**) > **Scale: load cells on an HX711 board**. Prenez **D34** dans **Available Ports** (le Port DT) et **D35** dans **3. SCK Port**. Aucun autre Device ne peut prendre ces Ports.
 
 ## Étape 5. Vérifier {#step-5-check-it}
 
-À vide, faites son zéro (tare). Puis posez un poids connu et réglez le facteur jusqu'à ce qu'il lise juste.
+Cliquez sur la balance sur son onglet. À vide, cliquez sur **⚖ Tare (zero)**. Puis posez un poids connu, tapez ce poids dans la case (dans les Weight units de la balance) et cliquez sur **Calibrate**. Skynet calcule ses counts par lb ou kg.
 
 ## Autres cartes {#other-boards}
 
