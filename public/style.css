@@ -2637,6 +2637,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgPic svg { width: 100%; height: auto; display: block; cursor: crosshair; }
 .mgDlg > .mgPic svg { height: 100%; }      /* fits its box, the grid's shape kept (preserveAspectRatio meet) */
 .mgPic [data-node], .mgPic [data-line] { cursor: pointer; }
+.mgDlg .mgSpot:hover .mgRing { stroke: #2ecc71; }      /* the grey dot a click lands on: its whole square is the hot spot */
 .mgPic .mgRubber { stroke: #f2c94c; stroke-width: 4; stroke-dasharray: 8 6; pointer-events: none; }      /* the Pipe or Hose being drawn follows the mouse */
 .mgNote { margin: 4px 0; }
 .mgNote.mgStep { font-size: 1.1em; font-weight: 600; color: #f2c94c; }      /* what to click next, over the grid (804 test: "How do you add a Pipe") */

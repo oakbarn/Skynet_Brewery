@@ -252,7 +252,9 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
     `<rect width="${W}" height="${H}" fill="#2b2b2b"/>`];
-  for (let c = 0; c < MG.cols; c++) for (let r = 0; r < MG.rows; r++) o.push(`<circle data-c="${c}" data-r="${r}" cx="${X(c)}" cy="${Y(r)}" r="3" fill="#6b7178"/>`);
+  // each grey dot answers a click anywhere in its own square of the grid, and a green ring shows under the mouse (OakBarn Brewery,
+  // 2026-12-21: "make hot spot bigger"); the dot itself stays small, circles and lines stay on top
+  for (let c = 0; c < MG.cols; c++) for (let r = 0; r < MG.rows; r++) o.push(`<g class="mgSpot" data-c="${c}" data-r="${r}"><rect x="${X(c) - C / 2}" y="${Y(r) - C / 2}" width="${C}" height="${C}" fill="transparent"/><circle cx="${X(c)}" cy="${Y(r)}" r="3" fill="#6b7178"/><circle class="mgRing" cx="${X(c)}" cy="${Y(r)}" r="${C / 2 - 4}" fill="none" stroke="none" stroke-width="3" pointer-events="none"/></g>`);
   for (const l of m.lines) {
     const p = mgRoute(m, l).map(([c, r]) => `${X(c)},${Y(r)}`).join(' '), on = sel?.line === l.id;
     // a Hose line: green and dashed (Pipe or Hose, OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them")
