@@ -10211,7 +10211,7 @@ async function ivImportMore(keep, ifaces) {
   return keep;
 }
 // an item of the file in a list: PUMP 1 (Display Name: Wort Pump), Pump Output, BR Port 25
-const IV_PORT_TIP = 'The Ports from the Importer\'s file that fit this Device. Picking one sets its Interface and Port. Select Port… picks any other free Port.';
+const IV_PORT_TIP = 'The Ports from the Importer\'s file that fit this Device. Picking one sets its Interface and Port. Select Port… picks any other free Port. 🚫 Leave it out (no Port) keeps it out of the build: add it on the Build Tab later.';
 const ivItemWords = (it, ifaces) => { const d = ifaces.find(i => i.name === it.iface);
   return `${it.name}${it.also?.length ? ` + ${it.also.map(x => x.name).join(' + ')}` : ''}${it.display ? ` (Display Name: ${it.display})` : ''}, ${shownType({ type: it.type, sensor: it.sensor })}, ${d?.id || it.iface} ${itemPortWords(it)}`; };
 // ✔ Confirm (OakBarn Brewery, 2026-12-13: "should not most of them been set already from the import file. Maybe just a quick confirm unless
@@ -10297,7 +10297,8 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       // as on the Match page: only the ones that can do this job (2026-12-18: "DDLB choices should only include possible choices"); the
       // other free Ports that fit only when none of its own sort is left
       const what = x.words.replace(/ \d+$/, ''), nb = best.length ? opts.length : 0;
-      if (opts.length) e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
+      // with none that fits, the drop down is still there for 🚫 Leave it out (OakBarn Brewery, 2026-12-20: "IF NOT LISTED, WHERE IS DISCARD?")
+      e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
   if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
@@ -10436,7 +10437,7 @@ async function newDeviceDialog(e, hint, what) {
     // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01)
     ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     ...(e.gasValve ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP }]] : []),      // a Gas Valve's Burner (2026-12-06)
-    ...(ivPorts ? [['_ivPort', 'Imported Port', 'sel', [['', 'Select Port…'], ...[...new Set(ivPorts.opts.map(o => o.group))].map(g => ({ group: g, items: ivPorts.opts.filter(o => o.group === g).map(o => [o.key, o.text]) }))], false, false, { tip: IV_PORT_TIP }]] : []),
+    ...(ivPorts ? [['_ivPort', 'Imported Port', 'sel', [['', 'Select Port…'], ...[...new Set(ivPorts.opts.map(o => o.group))].map(g => ({ group: g, items: ivPorts.opts.filter(o => o.group === g).map(o => [o.key, o.text]) })), [IV_LEAVE_OUT, IV_LEAVE_WORDS]], false, false, { tip: IV_PORT_TIP }]] : []),
     ['device', n() + 'Interface', 'dev', 'addnewid', false, false, { tip: ifaceTip(e), wired: true, ...(pinPort ? { with: [...portF.slice(0, 4), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: pr && isOneWire(e) ? T.pNum : portTip(e) }] } : {}) }],
     ...(pinPort ? [] : [[...portF.slice(0, 1), n() + portF[1], ...portF.slice(2), ...(portF.length < 4 ? [undefined] : []), false, false, { tip: T.port, wired: true }]]),
     ...(elem ? addMethodFields() : []),      // the Primary Heating Method's settings, a line below the Port (OakBarn Brewery, 2026-12-04)
@@ -10644,6 +10645,8 @@ async function newDeviceDialog(e, hint, what) {
       // the Imported Port drop down: one of the file's Ports sets the Interface and Port (already wired, no Review) and hides that line;
       // Select Port… shows it, to pick any free Port as usual
       const ivPortSync = first => { const s = body.querySelector('select[data-k="_ivPort"]'); if (!s) return;
+        // 🚫 Leave it out (no Port): not built, the row counts as done (added on the Build Tab later), as on the row's own drop down
+        if (!first && s.value === IV_LEAVE_OUT) { ivLeftOut = true; return $('#dlg').close('leaveOut'); }
         const o = ivPorts.opts.find(p => p.key === s.value), dv = body.querySelector('[data-k="device"]'), ps = body.querySelector(`[data-k="${port[0]}"]`), pair = dv?.closest('.fldPair');
         for (const r of [pair, pair?.previousElementSibling]) if (r) r.style.display = o ? 'none' : '';
         // an imported probe of another type than the box (a 1-Wire picked in a PT100 box): the box opens again as that type, on that Port,
@@ -22200,7 +22203,9 @@ async function setupInterview({ first = false, fresh = false } = {}) {
             // a Peltier's External Control is its Skynet Control? on the cooled page, the other way round: a change here changes it there
             if (e && x.k === 'chamber' && e.external) a[x.t + 'Skynet'] = false;      // External Control ticked here: a Manual control Widget, off the list
             if (e && x.k === 'peltier') { a[x.t + 'Skynet'] = !e.external; if (a[x.t + 'Skynet'] !== PELTIER_SKYNET_START) S.config.brewDefaults = { ...(S.config.brewDefaults || {}), [x.t + 'Skynet']: a[x.t + 'Skynet'] }; else if (S.config.brewDefaults) delete S.config.brewDefaults[x.t + 'Skynet']; }
-            if (e) { v[x.id] = e; keepBd({ devicePorts: devPortsClean(v, a), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) }, 'the Device');
+            // 🚫 Leave it out in ⚙ Set's Imported Port: its pick goes and Skynet never fills the row again, kept in the same one save
+            const outIp = e?.leftOut && ip?.items?.length ? { ...ip, picks: Object.fromEntries(Object.entries(ip.picks || {}).filter(([id]) => id !== x.id)), none: [...new Set([...(ip.none || []), x.id])] } : null;
+            if (e) { v[x.id] = e; keepBd({ devicePorts: devPortsClean(v, a), ...(outIp ? { importPorts: outIp } : {}), ...Object.fromEntries(IFACE_NUMS.filter(i => a[`iface${i}`]).map(i => [`iface${i}`, ifaceClean(a[`iface${i}`])])) }, 'the Device');
               toast(e.leftOut ? `${x.owner}: ${x.words} is left out (no Port): add it on the Build Tab later.` : `Saved: ${e.name}`);
               // its Existing Port follows the Port it was saved on: one of the file's (picked in ⚙ Set's Imported Port), else none
               if (ip?.items?.length && !e.leftOut) { const o = itemOfPort(importPortOptions(keptItems(ip)), e), picks = { ...(ip.picks || {}) }, by = o && Object.entries(picks).find(([id, k]) => k === o.key && id !== x.id);

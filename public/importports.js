@@ -298,7 +298,10 @@ export function rolePicks(a, list, ip, used = null) {
     if (picks[x.id] || (ip?.none || []).includes(x.id)) continue;
     // a fermentor's Device (2026-12-18): the rows ticked Fermentors for it; a heat Port takes the Heat, a cooling Port the Cool
     if (/^f\d+$/.test(x.t)) {
-      const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && roles[it.key] === 'fv' && mineOf(it, x.t) && itemFits(x.kind === 'probe' ? 'probe' : 'relay', it));      // a glycol valve takes a Cool output or its Hysteresis
+      // also an item named for this fermentor that is no hot side vessel's part (OakBarn Brewery, 2026-12-20, his Fermentor 2 Glycol Valve:
+      // "I thought this would be Ferment 2 Cool?"): a Cool output can't be ticked on Vessel parts, so Ferm2Cool stays None there
+      const ownByName = it => fermNumOf(it) === +x.t.slice(1) && [undefined, 'none', 'other'].includes(roles[it.key]) && ip?.kinds?.[it.key] !== DISCARD;
+      const fit = (ip?.items || []).filter(it => !taken.has(it.key) && (!used || used.has(it.iface)) && ((roles[it.key] === 'fv' && mineOf(it, x.t)) || ownByName(it)) && itemFits(x.kind === 'probe' ? 'probe' : 'relay', it));      // a glycol valve takes a Cool output or its Hysteresis
       const best = FERM_HEAT_KS.includes(x.k) ? fit.filter(it => it.type !== 'temperature' && isHeatWord(it) && !isCoolWord(it))
         : FERM_COOL_KS.includes(x.k) ? fit.filter(it => it.type !== 'temperature' && isCoolWord(it) && !isHeatWord(it)) : fit.filter(it => it.type === 'temperature');
       if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
@@ -339,11 +342,12 @@ const FERM_NUM = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]
 export function fermGuesses(items, roles = {}, a = null) {
   const fs = fermentorsOf(a), out = { roles: {}, vessels: {} }; if (!fs.length) return out;
   for (const it of vesselPartItems(items)) { if (!vesselTickable(it) || (roles[it.key] && roles[it.key] !== 'none')) continue;
-    const ns = [...new Set([...`${it.name ?? ''} ${it.display ?? ''}`.matchAll(FERM_NUM)].map(m => +m[1]))];
-    if (ns.length !== 1 || ns[0] > fs.length) continue;
-    out.roles[it.key] = 'fv'; if (fs.length > 1) out.vessels[it.key] = `f${ns[0]}`; }
+    const n = fermNumOf(it); if (!n || n > fs.length) continue;
+    out.roles[it.key] = 'fv'; if (fs.length > 1) out.vessels[it.key] = `f${n}`; }
   return out;
 }
+// the one fermentor number an item's name or Display Name gives (Ferm2Cool: 2), else 0
+export const fermNumOf = it => { const ns = [...new Set([...`${it?.name ?? ''} ${it?.display ?? ''}`.matchAll(FERM_NUM)].map(m => +m[1]))]; return ns.length === 1 ? ns[0] : 0; };
 // a fermentor Device's kind by its key: a heat Port, a cooling Port, or a probe
 const FERM_HEAT_KS = ['fermHeat', 'chamberHeat', 'peltierHeat'], FERM_COOL_KS = ['glycol', 'chamber', 'peltier'];
 const fwords = it => words(it).replace(/(\d)([A-Za-z])/g, '$1 $2');      // Ferm1Cool: Ferm1 Cool
@@ -527,8 +531,15 @@ export function matchChoices(x, items, taken = new Map(), here = new Set(), kind
   const sort = x?.k === 'igniter' ? isIgniter : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
     : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
     : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
+  // a fermentor's row (OakBarn Brewery, 2026-12-20, his Fermentor 2 Glycol Valve): a cooling row's own sort is a Cool output (or a valve),
+  // a heat row's a Heat output (a Glycol Chiller is its own Device, Rule 6.48, never a fermentor's valve); an item named for another
+  // fermentor (Ferm1Cool on Fermentor 2) is never of its own sort
+  const fn = /^f\d+$/.test(x?.t ?? '') ? +x.t.slice(1) : 0, out = it => it.type !== 'temperature';
+  const fsort = !fn ? sort : FERM_COOL_KS.includes(x?.k) ? (it => out(it) && !isHeatWord(it) && kd(it) !== 'gchiller' && it.subtype !== 'fermChiller' && (isCoolWord(it) || sort(it)))
+    : FERM_HEAT_KS.includes(x?.k) ? (it => out(it) && !isCoolWord(it) && (isHeatWord(it) || isHeater(it))) : sort;
+  const own = it => fsort(it) && (!fn || [0, fn].includes(fermNumOf(it)));
   const sc = matchScore(x), ranked = fit.filter(isFree).map((it, i) => ({ it, i, s: sc(it) })).sort((p, q) => q.s[0] - p.s[0] || q.s[1] - p.s[1] || p.i - q.i).map(o => o.it);
-  return { best: ranked.filter(sort), free: ranked.filter(it => !sort(it)), busy: fit.filter(it => !isFree(it)), rest, score: sc };
+  return { best: ranked.filter(own), free: ranked.filter(it => !own(it)), busy: fit.filter(it => !isFree(it)), rest, score: sc };
 }
 // how well an item's words fit a row: [the vessel's (or pump's) Label words and the row's own words (Sparge Return ...) it has, minus the
 // words of its Display Name (else its name) that are in neither]. Brew Kettle °F fits Brew Kettle's probe better than Brew Kettle Out °F
@@ -536,8 +547,9 @@ const MATCH_PLAIN = new Set(['temperature', 'temp', 'probe', 'sensor', '°f', '�
 // A number standing on its own in the Label counts as a word too (OakBarn Brewery, 2026-12-16: "Pump 1 = ? How about Pump 1! How was that
 // not matched"): Pump 1 fits PUMP 1 better than PUMP 2 (a number inside a name, B1 or the Port in MB_36_..., is not one)
 const numWords = s => (s.replace(/[_~.-]+/g, ' ').match(/(?<![\w])\d+(?![\w])/g) || []).map(n => `#${+n}`);
-const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...numWords(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w))]);
-  return it => { const all = new Set([...tokens(str(it.name)), ...tokens(str(it.display)), ...numWords(str(it.name)), ...numWords(str(it.display))]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+// A fermentor's number counts the same way (Ferm2Cool, FV 2: #2 for Fermentor 2, whatever its Label is)
+const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...numWords(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w)), ...(/^f\d+$/.test(x?.t ?? '') ? [`#${+x.t.slice(1)}`] : [])]);
+  return it => { const fnum = fermNumOf(it), all = new Set([...tokens(str(it.name)), ...tokens(str(it.display)), ...numWords(str(it.name)), ...numWords(str(it.display)), ...(fnum ? [`#${fnum}`] : [])]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
     return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
 // Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
 // free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
@@ -568,7 +580,9 @@ export const gridKindOf = (it, kinds = {}) => {
   const k = kinds[it?.key] || (it?.subtype === 'valve' ? 'valve' : it?.subtype === 'pump' ? 'pump' : '');
   return ['digitalOut', 'pwmOut'].includes(it?.type) && (k === 'valve' || k === 'pump') ? k : '';
 };
-export const gridItems = ip => keptItems(ip).filter(it => gridKindOf(it, ip?.kinds || {}));
+// a gas valve (its vessel's Gas Burner Valve) or an item named for a fermentor (its Glycol Valve, on the Fermentor Tab) is never a Manifold circle
+// (OakBarn Brewery, 2026-12-20: "These should have been on the fermentor tab but also were Ferment Cool 1 and Ferment Cool 2")
+export const gridItems = ip => keptItems(ip).filter(it => gridKindOf(it, ip?.kinds || {}) && !it.gas && !fermNumOf(it));
 export function gridFromImport(ip, { top = 2 } = {}) {
   const list = gridItems(ip), labels = ip?.labels || {}, kinds = ip?.kinds || {};
   const count = {}; for (const it of list) if (it.at) count[it.at.ws] = (count[it.at.ws] || 0) + 1;
