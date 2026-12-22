@@ -552,6 +552,7 @@ function boardDeviceError(el, mine, P) {
   const name = BOARD_INFO[P.board]?.name || P.board, an = analogPins(P);
   const off = mine.find(p => !/^ADS\d$/.test(p) && !P.pins.includes(p) && !an.some(a => a === p || String(54 + +a.slice(1)) === p));
   if (off !== undefined && P.wrover && WROVER_PINS.includes(off)) return WROVER_REFUSED(off);
+  if (off !== undefined && P.noPortWhy?.[off]) return P.noPortWhy[off];
   if (off !== undefined) return `${/^\d+$/.test(off) ? P.label(off).replace(/ \(.*$/, '') : off} is not a Port you can use on an ${name}. Pick one from the Port list.`;
   const ro = OUTPUT_TYPES.includes(el.type) && mine.find(p => P.inputOnly.includes(p));
   if (ro) return `${P.label(ro)} on an ${name} can only read (an input). Put this output on another Port.`;
