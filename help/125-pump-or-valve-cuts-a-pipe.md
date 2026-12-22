@@ -32,12 +32,12 @@ The pipe is made **shorter** and the pump or valve is joined in with **both of i
 
 Drop a pump or valve that has no pipes on it with one of its red IP dots right on a red IP dot of something else (a pump, valve,
 fitting or vessel port), as a valve sits on a pump in real life. It slides so the two dots sit on one spot and they join, IP to IP,
-with no pipe between; both dots turn green. It is not put into a pipe it lies over. ↩ Put back (Ctrl+Z) undoes it. Move either one off (or unlock or delete it) and the join goes: both dots are red again.
+with no pipe between; both dots turn green. It is not put into a pipe it lies over. ↩ Undo (Ctrl+Z) undoes it. Move either one off (or unlock or delete it) and the join goes: both dots are red again.
 
 ## A pump or valve still on its pipes
 
 Drop a pump or valve that is still joined to its pipes on another pipe: it lets go of its old pipes, and their ends stay where
-they were as open ends, each with a red dot. Then it cuts the pipe you dropped it on. ↩ Put back (Ctrl+Z) undoes it.
+they were as open ends, each with a red dot. Then it cuts the pipe you dropped it on. ↩ Undo (Ctrl+Z) undoes it.
 
 ## When nothing is cut
 

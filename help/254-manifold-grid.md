@@ -7,7 +7,7 @@ shows a Tee, so you can see them on the grid. Four Pipes on one point make a Cro
 
 ## Opening it
 
-- **Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid (circles and lines) ...**
+- **Edit layout > Vessel > User Template > ▦ Manifold from a grid (circles and lines) ...**
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all builds it)
 
 The grid is kept: it opens again the way you left it, from either place.
@@ -46,6 +46,10 @@ their own grid, with each fermentor on the top row by its Label, ready for its o
 works on the tab you are on). **🔨 Build** (or 🔨 Save and Build all) builds the Hot Side on the 🔨 Build Tab and the Fermentors'
 manifold on the Fermentor Tab, under the fermentors; the Ports pop-up then lists the valves and pumps of both.
 
+**Moving a circle to the other tab:** click a valve or pump to pick it (a yellow ring), then click the other tab. It goes to the
+same spot on that grid. If that spot is taken, it goes to the nearest open dot on the same row, Right or Left, whichever is closer
+(Right when both are as close). A vessel stays on its own tab.
+
 ## The circles
 
 | Code | What it builds |
@@ -76,7 +80,7 @@ open, then the grid comes back with your drawing kept. The Manifold Grid uses th
 **One thing is picked at a time**: **⚙ Properties**, a picture, **▬ Pipe** or **〰 Hose**, outlined in yellow. It stays picked until you pick
 something else, and the yellow line over the grid says what to click next.
 
-1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more.
+1. Click a picture (or pick from a list), then click a grey dot of the grid to put it there. Keep clicking to put more. You do not have to hit the dot itself: a click anywhere near it counts, and a green ring shows which dot it is.
 2. **Move a circle**: click it (it gets a yellow ring), then click another grey dot: it moves there, its lines with it. Click it
    again to take the yellow ring off. (Not while ▬ Pipe or 〰 Hose is picked: then clicks are for lines.) Picking a picture or a tool above
    also takes the yellow ring off, so the next click puts the picture and never moves the circle.

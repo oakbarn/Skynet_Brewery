@@ -35,7 +35,7 @@ Chaque question commence avec la réponse de Skynet (par exemple le 3 Vessel, un
 
 La dernière page liste ce qui va sur chaque Tab et chaque Device avec son nom et son Port. Appuyez sur **Save** : le Schema est créé et chargé, et le Brew Day est construit.
 
-Les tuyaux ne sont pas dessinés : reliez le matériel comme le vôtre l'est vraiment (Edit layout > Draw pipe).
+Les tuyaux ne sont pas dessinés : reliez le matériel comme le vôtre l'est vraiment (Edit layout > ▬ Pipe).
 
 ## Choisir une tâche en cliquant dessus {#pick-a-job-by-clicking-it}
 

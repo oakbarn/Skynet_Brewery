@@ -10,6 +10,10 @@
 //Water: fill the Brewzilla from the Water Tab (Fire Hose or Manifold Supply buttons, automated valves) or by hand.
 //All Grain (Recipe Level 4): mash in the grain basket, lift it and sparge. Can Kit, Extract and Partial Grain (Levels 1 to 3): heat
 //the water, steep and stir the extract in, then the boil.
+//An All in One (OakBarn Brewery, 2026-12-20/21): no Transfer Strike and no Transfer Wort (Brew Day steps 8, 13 and 15 skipped), and no
+//second Vorlauf (the pump recycles the mash). All the water is mixed in it, and everything but the strike water goes to the pot that
+//heats the sparge water: an All in One's sparge water is always heated somewhere else. A Partial Grain steeps its grain (step 10);
+//a plain Extract does not.
 //Testing switch on: every minute runs as one second.
 step 1.00000 "Start"
 new string vSMsg
@@ -24,8 +28,9 @@ if wgt_SW_Testing_BH == true
 endif
 stop "BrewDay_Stop"
 start "looper_Advance_Switch"
+//the Brew day timer starts at Start_Brew_Day (Brew Day step 6), once the Brewzilla is filled
+stop "wgt_TMR_Brew~day_BH"
 wgt_TMR_Brew~day_BH = 00:00:00
-start "wgt_TMR_Brew~day_BH"
 wgt_TMR_Step~timer_BH.label = ""
 stop_hop_alerts
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
@@ -57,7 +62,7 @@ close_valve Brewzilla_Pump_Out
 if skn_rcp_Level < 4
 	vSMsg = "Fill the Brewzilla with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water: use a Fire Hose or Manifold button on the Water Tab, or fill it by hand. Enter the volume on the Reporting Tab."
 else
-	vSMsg = "Put the grain basket in. Fill the Brewzilla with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water: use a Fire Hose or Manifold button on the Water Tab, or fill it by hand. Enter the strike volume on the Reporting Tab."
+	vSMsg = "Fill the Brewzilla with all the water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge (a Fire Hose or Manifold button on the Water Tab, or by hand), and mix it. Then move the " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " of sparge water to the pot where you heat it, and put the grain basket in. Enter the strike volume on the Reporting Tab."
 endif
 //Rule 17.28: a Target water that is not Tap Water was built at Set Waters, so the strike water is in the Brewzilla already
 if skn_rcp_Water_Built == true
@@ -78,6 +83,24 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 103
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Strike~volume_RE"
+[Start_Brew_Day]
+step 1.00027 "Start_Brew_Day"
+//Brew Day steps 5 and 6 (OakBarn Brewery, 2026-12-19: "Morning Of Brew Day or Start of Actual Brew", "Start Brew Day Clock"):
+//the brewer says the brew starts now, and the Brew day timer starts
+gV_Brew_Status = 120
+vSMsg = "The Brewzilla is filled. Click when you are here and ready to brew: the Brew day timer starts."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Start of Brew Day"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Start Brew Day?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 121
+wgt_SW_Advance_BH.visible = false
+wgt_TMR_Brew~day_BH = 00:00:00
+start "wgt_TMR_Brew~day_BH"
 if skn_rcp_Level < 4
 	goto "Extract"
 endif
@@ -126,6 +149,21 @@ wgt_SW_Advance_BH.visible = false
 recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
 Brewzilla_Controls.pump = on
+[Heat_Sparge_Water]
+step 1.00028 "Heat_Sparge_Water"
+//Brew Day step 12 (OakBarn Brewery, 2026-12-20: "After the Mash Begins"; "All In Ones require Sparge Water to be heated elsewhere")
+gV_Brew_Status = 160
+vSMsg = "The mash has begun. Start heating the sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " to " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + ", in its own pot. Click when it is heating."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Heating Sparge Water"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Sparge Water Heating?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 161
+wgt_SW_Advance_BH.visible = false
 [Mash_Step_1]
 step 1.00005 "Mash Step 1"
 if skn_rcp_Mash_Step_1_Time == 00:00:00
@@ -254,6 +292,55 @@ send_db "wgt_VAL_Pre~boil~gravity_RE"
 goto "Boil"
 [Extract]
 step 1.00013 "Extract"
+if skn_rcp_Level != 3
+	goto "Extract_Heat"
+endif
+[Steep]
+step 1.00029 "Steep"
+//Brew Day step 10 for a Partial Grain (Recipe Level 3; OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls for steeping
+//grains"): steep the grain in a bag at the first mash step temperature for its time. A plain Extract skips it.
+recipe_steps "Mash", "start"
+Brewzilla_Controls.power = on
+Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_1_Temp
+Brewzilla_Controls.heat = on
+Brewzilla_Controls.heat2 = on
+Brewzilla_Controls.run = on
+gV_Brew_Status = 316
+vSMsg = "Heating to steep the grain at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ". When the Brewzilla screen shows it, put the steeping grain in, in its bag, and click: the steep timer starts."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Heating to Steep"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Grain Bag In?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 317
+wgt_SW_Advance_BH.visible = false
+stop "wgt_TMR_Step~timer_BH"
+vSMsg = "Steeping the grain at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+wgt_TMR_Step~timer_BH.label = "Steeping"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Steeping"
+vVStep = skn_rcp_Mash_Step_1_Time
+vVStep = vVStep / 60 * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+gV_Brew_Status = 318
+vSMsg = "Steep done. Lift the grain bag out and let it drain (do not squeeze it). Click when it is out."
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Grain Bag Out?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 319
+wgt_SW_Advance_BH.visible = false
+recipe_steps "Mash", "end"
+[Extract_Heat]
+step 1.00030 "Extract_Heat"
 //Extract: no mash steps in the Recipe. Heat the water, then stir the extract in off the heat (Rule 17.23 Add at: a later addition is a boil alert)
 Brewzilla_Controls.power = on
 Brewzilla_Controls.setpoint = 100
@@ -264,7 +351,7 @@ Brewzilla_Controls.run = on
 [Heat_For_Extract]
 step 1.00014 "Heat_For_Extract"
 gV_Brew_Status = 320
-vSMsg = "Extract brew: heating the water. Steep any steeping grains in a bag first, as the Recipe says, then take them out. Click when the water is near a boil."
+vSMsg = "Extract brew: heating the water. Click when it is near a boil."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -415,6 +502,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
 remove_Chiller = Brewzilla
+//which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
+pick_fermentor
 open_valve Brewzilla_Spigot
 [Transfer_To_Fermenter]
 step 1.00023 "Transfer_To_Fermenter"
@@ -432,6 +521,7 @@ wait gV_Brew_Status == 603
 wgt_SW_Advance_BH.visible = false
 close_valve Brewzilla_Spigot
 hop_alert "Fermenter"
+fermentor_status "OG Sample"
 recipe_steps "Transfer to Fermentor", "end"
 [OG_Readings]
 step 1.00024 "OG_Readings"
@@ -449,6 +539,24 @@ wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
+fermentor_status "Yeast"
+[Airlock]
+step 1.00031 "Airlock"
+//Brew Day step 23 (OakBarn Brewery, 2026-12-19: "Airlock or Blow Off"), then Clean (Rule 16.1: Clean is the last step of the Hot Side)
+gV_Brew_Status = 612
+vSMsg = "Put the airlock (or a blow off tube) on the fermenter. Click when it is on."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Airlock"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Airlock On?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 613
+wgt_SW_Advance_BH.visible = false
+//the fermentor runs its own Fermentation Schedule from now on, on its own (Rule 16.20)
+start_fermentor
 recipe_steps "Clean", "start"
 [Clean_PBW]
 step 1.00025 "Clean_PBW"

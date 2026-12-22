@@ -80,7 +80,7 @@ A pipe fitting turned by hand and a pseudo Device (Rule 5.15, Help 87). Name Man
 In a Process: `ManualValve_1.state = true` (or `ManualValve_1 = true`) does not change it at once. With .confirmation on (2026-11-08) it shows the pop-up "OPEN ... by hand" with **Done** on every screen and the Process waits; Done opens it. With .confirmation off it shows "✋ OPEN ... by hand, then click it on the ... Tab to confirm" at the top of every screen, the valve blinks, and the Process waits until it is clicked to that state. Reading it (`if ManualValve_1 == true`) works as for any Device.
 
 #### Tap Water Valve (a Manual Valve Widget, Rule 5.33, Help 141)
-A brass household hose bib with a green cross handle (Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg). Added as **Tap Water Valve** from Select Device Type > Valves or Select Widget Type > Semi_Widgets_Devices, or by picking its Picture on a Manual Valve. Name ManualValve_n, Label starts as **tap_water_n**.
+A brass household hose bib with a green cross handle (Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg). Added as **Tap Water Valve** from Device Type > Valves or Widget Type > Semi_Widgets_Devices, or by picking its Picture on a Manual Valve. Name ManualValve_n, Label starts as **tap_water_n**.
 
 | Setting | Notes |
 |---|---|
@@ -95,7 +95,7 @@ The same generic Skynet glycol chiller picture as the Ferment Chiller Device (pi
 (left) and **Glycol Out** IP (right). A Confirmation Widget (`.confirmation` on): a click or `.state = true` asks for it by hand, then Done.
 
 ### Manual Pump Widget (`manualPump`, 2026-11-08, Rules 1.28 and 5.15a, Help 162)
-A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Select Device Type > Pumps or Select Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MPmp_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
+A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Device Type > Pumps or Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MPmp_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
 **Sump Pump by hand** (2026-11-15, Help 162): its own row in the same two lists, a Manual Pump with the Sump pump picture made in one step; its Label starts Sump 1 (`wgt_MPmp_Sump~1_BR`). Inside an Ice Water Can it draws the can's water.
 
 | Setting | Notes |
@@ -109,7 +109,7 @@ A pump plugged into a wall outlet and switched **by hand**: no Interface or Port
 **Snap to align** (2026-10-28, Help 86): in Edit layout, anything with IPs that is dragged so one of its IPs comes within 10 px of another IP on the Tab jumps so the two sit exactly on each other (hold Alt to place it without the jump). On Skynet valve pictures (motorized ball, manual ball, butterfly, gas solenoid) the two IPs sit on the picture's pipe ends, not the middle of the box's sides.
 
 ### Pipe and Hose
-Drawn between IPs with **Draw pipe** or **Draw hose** on the Edit layout bar (the only way to make one; not in the Widget List, Rule 5.21).
+Drawn between IPs with **▬ Pipe** or **〰 Hose** on the Edit layout bar (the only way to make one; not in the Widget List, Rule 5.21).
 When a pump or powered valve on it is on, flow runs from the source, through the pump, into the Pipe or Hose.
 
 | Setting | Choices / notes |
@@ -509,6 +509,8 @@ Every IP is the center of a ferrule's outer face, or the center of the opening o
 | Elbow_Front | 90° elbow seen from the front (Fritz's drawing) | center of the front opening, Bottom |
 | Tee | Normal Tee (Fritz's drawing 2026-11-04, 160 x 102) | Left, Right, Bottom (branch) |
 | Instrument_Tee (160 x 69) | Tee with a short branch (redrawn 2026-11-04 in the style of Fritz's new Tee) | Left, Right, Bottom (branch) |
+| Long_Tee_Thermowell (160 x 102) | Long Tee with an open Thermowell in the branch, no probe (2026-12-21, OakBarn Brewery has one) | Left, Right |
+| Instrument_Tee_Thermowell (160 x 69) | Instrument Tee with an open Thermowell in the branch, no probe (2026-12-21) | Left, Right |
 | Cross (100 x 100) | Cross, two tees in one (new 2026-11-04) | Left, Right, Bottom, Top |
 | Reducer_2_1_Concentric (TC 2) | Reducer to 1, both ends on one center line | Left (big), Right (small) |
 | Reducer_2_1_Eccentric (TC 2) | Reducer to 1, flat along the bottom | Left (big), Right (small, low) |

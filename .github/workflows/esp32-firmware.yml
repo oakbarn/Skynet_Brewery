@@ -1,0 +1,77 @@
+# Skynet ESP32 firmware (Rule 6.34): builds firmware/ESP32_Skynet, for each chip, into the four files the Panel's Load firmware page writes onto a board
+# (firmware/ESP32_Skynet/bin), and puts them back on the same branch, so every Setup carries the firmware that matches the code.
+# Runs when the firmware's code changes on any branch, or by hand. Chips: ESP32 (Dev Module, PSRAM off: WROVER boards too), ESP32-S2, S3, C3, C6 (Help 260). Not the ESP32-H2: no WiFi.
+name: ESP32 firmware
+
+on:
+  push:
+    paths:
+      - firmware/ESP32_Skynet/*.cpp
+      - firmware/ESP32_Skynet/*.ino
+      - .github/workflows/esp32-firmware.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: esp32-firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Get the ESP32 core and the libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.13
+          # OneWire from its source at a fixed commit: the 2.3.8 release does not build for the ESP32-C6 (fixed after it)
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli lib install --git-url https://github.com/PaulStoffregen/OneWire.git#800f26f3ee6eb446a72e013785cac3700e54cc13
+          arduino-cli lib install --no-deps DallasTemperature
+          arduino-cli lib install "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
+          arduino-cli lib list | grep -i onewire
+      - name: Build
+        run: |
+          BA="$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)"
+          V=$(grep -oP 'FIRMWARE = "\K[^"]+' firmware/ESP32_Skynet/ESP32_Skynet.cpp)
+          # each chip: its board options and the folder of its files (the plain ESP32 in bin/, the newer chips in bin/<chip>/)
+          # the S3, C3 and C6 also talk on the chip's own USB port (CDC on boot); the S2 talks on its USB-serial chip
+          while read -r FQBN DIR; do
+            rm -rf out
+            arduino-cli compile -b "$FQBN" --output-dir out firmware/ESP32_Skynet
+            B=firmware/ESP32_Skynet/bin$DIR
+            mkdir -p $B
+            cp out/ESP32_Skynet.ino.bootloader.bin $B/bootloader.bin
+            cp out/ESP32_Skynet.ino.partitions.bin $B/partitions.bin
+            cp out/ESP32_Skynet.ino.bin $B/ESP32_Skynet.bin
+            cp "$BA" $B/boot_app0.bin
+            # the firmware's version, from the code, into flash.json
+            node -e "const f='$B/flash.json',j=JSON.parse(require('fs').readFileSync(f));j.firmware='$V';require('fs').writeFileSync(f,JSON.stringify(j,null,1)+'\n')"
+            ls -la $B
+          done <<'LIST'
+          esp32:esp32:esp32:PSRAM=disabled
+          esp32:esp32:esp32s2:CDCOnBoot=default,PSRAM=disabled /esp32s2
+          esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,PSRAM=disabled /esp32s3
+          esp32:esp32:esp32c3:CDCOnBoot=cdc /esp32c3
+          esp32:esp32:esp32c6:CDCOnBoot=cdc /esp32c6
+          LIST
+      - name: Put the files on this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add firmware/ESP32_Skynet/bin
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "ESP32 firmware files built from the code [skip ci]"
+          # another workflow (Panel version) can push to the branch at the same time: take its commit first, then push
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

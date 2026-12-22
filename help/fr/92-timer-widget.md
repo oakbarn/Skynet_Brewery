@@ -1,6 +1,6 @@
 # Widget Timer {#timer-widget}
 
-Un **Timer Widget** (minuterie) compte vers le haut ou vers le bas en heures, minutes et secondes. Ajoutez-en un en Edit layout avec **Select Widget Type > Timer** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget). Double-cliquez dessus en Edit layout pour ouvrir ses **Timer Widget Properties**, du même aspect que celles de la pompe (Règle Skynet 18.30). **Un Widget Timer n'a pas d'images.**
+Un **Timer Widget** (minuterie) compte vers le haut ou vers le bas en heures, minutes et secondes. Ajoutez-en un en Edit layout avec **Widget Type > Timer** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget). Double-cliquez dessus en Edit layout pour ouvrir ses **Timer Widget Properties**, du même aspect que celles de la pompe (Règle Skynet 18.30). **Un Widget Timer n'a pas d'images.**
 
 ## Styles
 

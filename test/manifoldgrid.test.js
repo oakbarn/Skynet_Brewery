@@ -62,6 +62,7 @@ test('a valve on a Hose turn is fine; the circles with a problem are named and r
 test('the picture has every circle and line', () => {
   const m = mgNew(); const a = mgAddNode(m, 'EV', 0, 0), b = mgAddNode(m, 'MV', 2, 0); mgAddLine(m, a.id, b.id);
   const s = mgSvg(m); assert.match(s, /data-node="1"/); assert.match(s, />EV</); assert.match(s, /data-line="3"/);
+  assert.match(s, /<g class="mgSpot" data-c="0" data-r="0"><rect x="6" y="6" width="48" height="48" fill="transparent"\/>/, "a grey dot is clicked anywhere in its square");
 });
 import { mgToFile, mgFromFile } from '../public/manifoldgrid.js';
 test('the file: written and read back the same; an outside AI\'s ```json fence and small mistakes are handled', () => {
@@ -162,4 +163,19 @@ test('an Elbow Skynet put in goes again when its Pipes run straight', () => {
 test('too many valves stay on the same row', () => {
   const m = mgPrefill({ vessels: [{ code: 'HLT' }, { code: 'MT' }, { code: 'BK' }], manual: 9, motor: Array.from({ length: 8 }, () => ({})) });
   assert.ok(m.nodes.filter(x => x.code === 'MV').every(x => x.r === 3)); assert.ok(m.nodes.filter(x => x.code === 'EV').every(x => x.r === 6));
+});
+// a picked circle goes to the other tab's grid (OakBarn Brewery, 2026-12-21: "able to move to different tab in same position, if conflict
+// move Right or Left till open, shortest way")
+test('a circle moves to the other grid at the same point, else the nearest free one on its row', async () => {
+  const { mgMoveToGrid } = await import('../public/manifoldgrid.js');
+  const hot = mgNew(), ferm = mgNew();
+  const ev = mgAddNode(hot, 'EV', 4, 6); ev.label = 'Glycol'; ev.dir = 'V';
+  const q = mgMoveToGrid(hot, ferm, ev.id);
+  assert.deepEqual([q.code, q.c, q.r, q.label, q.dir], ['EV', 4, 6, 'Glycol', 'V']); assert.equal(hot.nodes.length, 0);
+  // taken: one to the Left is nearer than the Right
+  mgAddNode(ferm, 'MV', 10, 3); mgAddNode(ferm, 'MV', 11, 3); mgAddNode(ferm, 'MV', 12, 3); const mv = mgAddNode(hot, 'MV', 11, 3);
+  assert.equal(mgMoveToGrid(hot, ferm, mv.id).c, 13);      // 12 and 10 taken: Right 13 and Left 9 both 2 away, Right first
+  mgAddNode(ferm, 'P', 5, 10); mgAddNode(ferm, 'P', 6, 10); const p = mgAddNode(hot, 'P', 5, 10);
+  assert.equal(mgMoveToGrid(hot, ferm, p.id).c, 4);      // Right is 2 away (7), Left 1 (4)
+  const bk = mgAddNode(hot, 'BK', 3, 0); assert.ok(mgMoveToGrid(hot, ferm, bk.id).error, 'a vessel stays');
 });

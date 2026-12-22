@@ -592,10 +592,14 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
   </section>
 </main>
 
+<!-- the Safety First pop-up on the first screen, until it is acknowledged (OakBarn Brewery, 2026-12-21: "A little bit of Nanny but a little
+     bit of insurance"); the words come from public/safetyfirst.js -->
+<dialog id="safetyDlg" class="safetyDlg"><div class="safetyBox" role="alert"><span id="safetyText"></span> <span class="safetyBig" id="safetyBig"></span></div>
+  <div class="buttons"><span class="spacer"></span><button class="primary" id="safetyAck">✔ Acknowledge</button></div></dialog>
 <dialog id="ask"><h2 id="askTitle"></h2><div id="askText"></div>
   <div class="buttons"><button id="askYes"></button><button id="askMid" class="hidden"></button><span class="spacer"></span><button class="primary" id="askNo" autofocus></button></div></dialog>
-<dialog id="sameDlg"><h2>A BruControl glitch: the same name twice</h2><div id="sameText"></div>
-  <div class="buttons"><span class="spacer"></span><button class="primary" id="sameOk">✔ OK</button></div></dialog>
+<dialog id="sameDlg"><div class="sameHead"><h2>A BruControl glitch: the same name twice</h2><span class="spacer"></span><button class="primary sameOkBtn" id="sameOkTop">✔ OK</button></div><div id="sameText"></div>
+  <div class="buttons"><span class="spacer"></span><button class="primary sameOkBtn" id="sameOk">✔ OK</button></div></dialog>
 <!-- the rest of the BruControl -> Skynet word list (no repeats of the table), opened by 📖 More under "Some new words" on page 2 (OakBarn Brewery markup, 2026-12-20) -->
 <dialog id="wordsDlg"><h2>More BruControl and Skynet words</h2>
   <p>The rest of the BruControl words and what they are in Skynet, besides the ones in the table on the page, and the Skynet Widgets that

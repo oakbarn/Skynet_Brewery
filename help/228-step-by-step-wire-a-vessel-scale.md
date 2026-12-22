@@ -30,11 +30,11 @@ Wire the cell (or the combinator board) to **E+**, **E-**, **A-**, **A+**: often
 
 ## Step 4. Add the Device in Skynet
 
-Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick **Weight** > **Vessel scale: load cells on an HX711 board (weight and volume)** with DT **D34** and SCK **D35**.
+Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick **Select Device Type** > **Scale** (it is also in **Sensors** and in **Add Device**) > **Scale: load cells on an HX711 board**. Pick **D34** in **Available Ports** (the DT Port) and **D35** in **3. SCK Port**. No other Device can take either Port.
 
 ## Step 5. Check it
 
-Empty, set its zero (tare). Then put a known weight on it and set the factor until it reads right.
+Click the Scale on its Tab. With it empty, click **⚖ Tare (zero)**. Then put a known weight on it, type that weight in the box (in the Scale's own Weight units) and click **Calibrate**. Skynet works out its counts per lb or kg.
 
 ## Other boards
 

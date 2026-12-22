@@ -10,6 +10,7 @@ the pipes joined to it (**Autosize to pipe**). A TC Pipe Fitting has no flow dir
 | Elbow 45 | 2 (one to the right, one down and to the left at 45 degrees) |
 | Tee (the normal, long tee) | 3 (left, right and the branch) |
 | Instrument Tee (a short branch) | 3 |
+| Long Tee Thermowell, Instrument Tee Thermowell (an open Thermowell in the branch, no probe) | 2 (left and right) |
 | Cross | 4 |
 | U Bend, Reducers, Check Valve, End Cap, Front views | as drawn |
 

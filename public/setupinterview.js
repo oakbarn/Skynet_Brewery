@@ -29,8 +29,10 @@
 
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf } from './vesselpot.js';
+import { GAS_VALVE_TYPES, GAS_VALVE_POWER, IGNITER_10B, INTEGRATED, ignitionKey, burnerPicsOf } from './gasburner.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe } from './vesselpot.js';
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
+import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { vbUserType } from './vesselbuilder.js';
 import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
@@ -435,12 +437,14 @@ export const SIMPLE_POTS = [['plain', 'Plain Pot'], ['outlet', 'Pot with an Outl
 // have IPs in the spigot outlets, the Brewzilla has a QD on the Pump Outlet Hose end"): an exception to "no Vessel Templates" (Rule 2.75).
 // One click picks it; Build it from parts asks the parts as for any vessel. Manual uses the hand-set Templates where Skynet has them
 // (Rule 5.39: its switches, screen and valves come with it); Controllable the electric ones (its element and probe go on the Ports list).
-export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
-export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
+// BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "Since I have access to a Brewzilla 3.11 and a Brewzilla 4, we can make the steps more specific"):
+// its own hand-set Template (Rule 5.39), set on its controller or in the RAPT Portal
+export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['build', 'Build it from parts']];
+export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', brewzilla4: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
 const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
   clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
-  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
+export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', brewzilla4: 'Kettle_Brewzilla_Gen4', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+  aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', brewzilla4: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
   : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
@@ -504,7 +508,7 @@ export function aioSizeOf(m, k, units) {
   return { vheight: one(z.height), diameter: one(z.dia) };
 }
 // its built-in pump (16. Pump), a Manual Pump: one All in One by its picture (a BrewZilla or Grainfather has one), else its box's 16. Pump
-export const AIO_PUMP_LIKES = ['brewzilla', 'grainfather'];
+export const AIO_PUMP_LIKES = ['brewzilla', 'brewzilla4', 'grainfather'];
 export const AIO_PUMP_MODEL = 'Pump_KegLand_MKII_Poly_Center_Inlet';
 // a list saved before 16. Pump (no pump box): Skynet's own All in One with that id, else by its picture
 export const aioHasPump = m => typeof m?.pump === 'boolean' ? m.pump : !!AIO_MODELS.find(x => x.id === m?.id)?.pump || AIO_PUMP_LIKES.includes(m?.like);
@@ -540,6 +544,7 @@ export function vesselBoxClean(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const o = {};
   for (const k of VESSEL_BOX_KEYS) if (v[k] !== undefined && v[k] !== null && ['string', 'number', 'boolean'].includes(typeof v[k])) o[k] = v[k];
+  if (o.igniter) o.igniter = ignitionKey(o.igniter) || o.igniter;      // the 10B. Igniter of before the Gas Burner (Rule 6.49): Flat Plate is Electronic ...
   for (const k of VESSEL_BOX_MAPS) if (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k])) o[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => ['string', 'boolean'].includes(typeof x)));
   return Object.keys(o).length ? o : null;
 }
@@ -651,7 +656,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   const electric = heat === 'element' || heat === 'bottom' || heat === 'aio' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
     outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
-    ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), gas: ['ng', 'hplp', 'lplp'].includes(a?.defGas) ? a.defGas : '', igniter: IGNITER_PICKS.includes(a?.defIgniter) ? a.defIgniter : '',      // 10A and 10B start on Default settings' Gas Defaults, else Choose (OakBarn Brewery, 2026-12-18)
+    ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), gas: ['ng', 'hplp', 'lplp'].includes(a?.defGas) ? a.defGas : '', igniter: IGNITER_PICKS.includes(ignitionKey(a?.defIgniter)) ? ignitionKey(a.defIgniter) : '',      // 10A and 10B start on Default settings' Gas Defaults, else Choose (OakBarn Brewery, 2026-12-18)
     tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none', spargeShut: '',      // 11A. Sparge Return starts on Choose, a must with a Sparge Arm (OakBarn Brewery, 2026-12-19)
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
     heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: isHeaterPlace(p.element || (!electric && p.element2)) ? (p.element || p.element2) : 'bmlr',      // where its parts page put it (2026-12-14)
@@ -1079,7 +1084,12 @@ export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n 
 // vessels' own valves in the Interview are Manual Valves, so every imported motorized valve is a Manifold valve. The Motorized Valves page
 // says how many it found and asks How many additional Motorized Valves? (the total kept = imported + additional), Does it have valves in
 // the Manifold? starts on Yes, and How are the Motorized Valves operated? on 3 Wire on/off (2 Ports) when every one has its own Close Port
-export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type));
+// Not a Manifold valve (OakBarn Brewery, 2026-12-20, his Ports for the new Manifold picture: Valve 1 and Valve 2 with no Port; "These should have
+// been on the fermentor tab"): a gas valve (HLT GAS Cntl) is its vessel's Gas Burner Valve, and an item named for a fermentor (Ferm2Cool) is that
+// fermentor's Glycol Valve or Heat, each on its own row of Match each Device to a Port
+const FERM_NAMED = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?[1-9](?![0-9])/i;
+export const notManifoldValve = it => !!it?.gas || FERM_NAMED.test(`${it?.name ?? ''} ${it?.display ?? ''}`);
+export const importValveItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'valve' && ['digitalOut', 'pwmOut'].includes(it.type) && !notManifoldValve(it));
 export const importValveLabel = it => String(it?.lbl || it?.display || it?.name || '').trim().slice(0, 40);
 export const importValveWords = items => { const n = importValveItems(items).length; if (!n) return '';
   // his words (OakBarn Brewery, 2026-12-19, his 5.12 picture, spelling corrected)
@@ -1440,34 +1450,23 @@ export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1
 // The Interfaces set up so far (named), each cleaned
 export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(a?.automation) ? []
   : IFACE_NUMS.slice(0, ic).map(i => ifaceClean(a?.[`iface${i}`])).filter(o => o.name); };
-// the Gas Burner Valve, built from the real valve it is (OakBarn Brewery, 2026-11-30: "This is a gas valve. Make the user Build his valve
-// from an Interview. Built off the real Physical Valve (solenoid, Ball valve, Other types of gas valves get from the internet)"): the
-// kinds sold for gas burners, [key, words, the power it usually opens on]
-export const GAS_VALVE_TYPES = [['solenoid', 'Gas Solenoid Valve (Normally Closed)', '12vdc'], ['standingPilot', 'Standing Pilot Combination Gas Valve (thermocouple pilot)', '24vac'],
-  ['millivolt', 'Millivolt Standing Pilot Gas Valve (powered by its pilot)', 'mv'], ['ignition', 'Electronic Ignition Gas Valve (spark or hot surface pilot)', '24vac'],
-  ['ballValve', 'Motorized Gas Ball Valve', '12vdc']];
-// what opens it, as on its label
-// the burner's picture by the Type of Gas Valve (OakBarn Brewery, 2026-12-04, his Type of Gas Valve picture: "Also set the Burner Graphic"):
-// a Gas Solenoid or Motorized Gas Ball Valve: the valve AND the burner picture (a Clone that follows it), the Igniter a Device of its own;
-// a Standing Pilot (both kinds): the burner picture is the valve, with its pilot light; Electronic Ignition: the burner with its ignition built in
-export const GAS_SELF_LIT = ['standingPilot', 'millivolt', 'ignition'];
-// the 10B. Igniter a brewer lights by hand: a Pilot with no Safety (✋ Lit by Hand on Match each Device to a Port)
+// The Gas Burner (Rule 6.49, public/gasburner.js): its Gas Valve Types, its powers and its 10B. Igniter list (Integrated in it, a tick
+// choice, never a follow-up question), the same words as the Build Tab
+export { GAS_VALVE_TYPES, GAS_VALVE_POWER };
+// a 10B. Igniter with no Igniter on a Port: a Pilot (it stays lit), Hand Lit, Integrated (it lights itself). Only an Electronic igniter has one
 export const HAND_LIT = 'hand';
-// lit by hand, no Igniter on a Port: Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18: "add a choice in the DDLB for Igniter: Hand Lit
-// (No Safety)") and Pilot Light (No Safety)
+// lit by hand, no Igniter on a Port (✋ Lit by Hand on Match each Device to a Port): Pilot (No Safety) and Hand Lit (No Safety)
 export const HAND_LITS = [HAND_LIT, 'pilot'];
-// the 10B. Igniter picks: every kind but (none); with a Gas Burner 10A. Gas and 10B. Igniter are a must, Choose until picked (OakBarn
-// Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory"); a burner lit by hand is Hand Lit (No Safety)
-export const IGNITER_PICKS = ['flat', 'pilotValve', 'pilot', 'hand'];
-export const GAS_BURNER_PICS = { standingPilot: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
-  millivolt: ['Images/Skynet/Other_Equipment/Burner_Pilot_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Pilot_On.svg'],
-  ignition: ['Images/Skynet/Other_Equipment/Burner_Ignition_Off.svg', 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg'] };
-export const GAS_VALVE_POWER = [['12vdc', '12V DC'], ['24vdc', '24V DC'], ['24vac', '24V AC'], ['120vac', '120V AC'], ['mv', 'Millivolt (thermopile)']];
+export const igniterOnPort = k => ['elec', 'elecCut'].includes(ignitionKey(k));
+// the 10B. Igniter picks: every one is a pick (OakBarn Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory")
+export const IGNITER_PICKS = IGNITER_10B.map(([k]) => k);
+// the burner's picture by its 10B. Igniter (a Pilot burner shows its pilot, Integrated its own ignition)
+export const burnerPicsOfBox = k => burnerPicsOf({ burnerKind: ignitionKey(k) === INTEGRATED ? 'integrated' : 'separate', ignition: ignitionKey(k) });
 // what each Device is: kind (element, probe, valve, relay) and its words
 // heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
-  burner: ['valve', 'Gas Burner Valve'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], fermHeat: ['relay', 'Fermentor Heat'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
+  burner: ['valve', 'Gas Burner'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], fermHeat: ['relay', 'Fermentor Heat'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
   spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'] };
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
@@ -1510,13 +1509,13 @@ function portNeedsAny(a, t) {
   // 10B. Igniter Pilot Light (No Safety) is lit by hand (✋ Lit by Hand, OakBarn Brewery, 2026-12-17: "What about a manual no safety pilot"): no Igniter
   // Device, no Port; the Burner Lit? Alarm asks the brewer to light it
   const box = a?.[t + 'Box'] || {};
-  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); if (!GAS_SELF_LIT.includes(a?.devicePorts?.[`${t}_burner`]?.gasValve) && !HAND_LITS.includes(box.igniter)) put('igniter'); }
+  if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); const ig = box.igniter ?? (() => { try { return interviewPot(a, t).igniter; } catch { return ''; } })(); if (!ig || igniterOnPort(ig)) put('igniter'); }      // only an Electronic igniter is on a Port (Rule 6.49); not picked yet: its row shows
   if (sky && parts.element2) put('element2');
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
   if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
   // portion to set port")
-  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && w.spargeTee && w.spargeTee !== 'none') put('spargeProbe');
+  try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && spargeTeeProbe(w.spargeTee)) put('spargeProbe');
     // a Motorized Ball Valve on the Sparge Return (11A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
     if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
     /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
@@ -1654,10 +1653,32 @@ export const buildTargets = a => { const n = vesselCountOf(a?.vesselCount); retu
 export const BUILD_SPOT_DEV = { element1: 'element', element2: 'element2', probe: 'probe' };
 // order: the vessels left to right on the Build Tab (OakBarn Brewery, 2026-11-28: "After all Ports are saved, list the vessels and set
 // the left to right order"); Vessel 1 on the left to start
-export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), was = Array.isArray(v?.order) ? v.order.filter(t => all.includes(t)) : [];
+// The order set before wins (OakBarn Brewery, 2026-12-21: "Order was set before and it did not come here"): ctx.setOrder = { order, mOrder }
+// is the order of the Order your vessels pop-up / the Manifold Grid (app.js setOrderOf). It is used whenever it differs from the one seen
+// last time (v.seen), so a later change there comes here too; ◀ ▶ on this page win until the grid's order changes again.
+export const buildAllClean = (v, ctx, a) => { const all = buildTargets(a ?? ctx?.defaults), m = pumpSlots(manifoldItems(a ?? ctx?.defaults), all.length), pref = ctx?.setOrder || {}, seen = { ...(v?.seen || {}) };
+  const pick = (key, list) => { const was = Array.isArray(v?.[key]) ? v[key].filter(t => list.includes(t)) : [], want = Array.isArray(pref[key]) ? pref[key].filter(t => list.includes(t)) : [];
+    const sig = want.join(','); if (want.length > 1 && sig !== seen[key]) { seen[key] = sig; return [...new Set([...want, ...list])]; }
+    return [...new Set([...was, ...list])]; };
+  const order = pick('order', all), mOrder = pick('mOrder', m);
   // always a new Schema from the Setup Interview (OakBarn Brewery, 2026-11-30, his picture: only the name of the new Schema)
   return { how: 'new', name: String(v?.name ?? '').trim() || String(ctx?.defaults?.breweryName ?? '').trim() || 'My Brewery',
-    order: [...new Set([...was, ...all])], mOrder: (m => [...new Set([...(Array.isArray(v?.mOrder) ? v.mOrder.filter(k => m.includes(k)) : []), ...m])])(manifoldItems(a ?? ctx?.defaults)) }; };
+    order, mOrder, ...(Object.keys(seen).length ? { seen } : {}) }; };
+// the Pumps row of Save and Build has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup: "allow a spot under any
+// vessel for a pump, able to move the no pump as well"): the pumps, then one empty spot (x1, x2 ...) for each vessel with no pump yet.
+// An empty spot moves with ◀ ▶ like a pump; on the Build Tab the n-th spot sits under the n-th vessel. No pumps: no spots at all.
+export const NO_PUMP_WORD = 'No pump';
+export const isNoPump = k => /^x\d+$/.test(String(k));
+export const pumpSlots = (pumps, nVessels) => pumps.length ? [...pumps, ...Array.from({ length: Math.max(0, nVessels - pumps.length) }, (_, i) => `x${i + 1}`)] : [];
+// the grid's pumps put in the spot of the vessel they sit nearest to (vCols: the vessels' columns left to right; pumps: [key, col] left
+// to right); a taken spot passes to the next free one; empty spots fill the rest
+export const pumpSlotsFromCols = (vCols, pumps) => { const n = Math.max(vCols.length, pumps.length), out = Array(n).fill(null);
+  for (const [k, c] of pumps) { let i = vCols.length ? vCols.reduce((b, vc, j) => Math.abs(vc - c) < Math.abs(vCols[b] - c) ? j : b, 0) : 0;
+    for (let t = 0; t < n && out[i] !== null; t++) i = (i + 1) % n; out[i] = k; }
+  let x = 0; return out.map(k => k ?? `x${++x}`); };
+// a list of keys in the order of their Labels (labels left to right, any case); keys whose Label is not there keep their place at the end
+export const orderByLabels = (keys, labelOf, labels = []) => { const o = labels.map(x => String(x ?? '').trim().toLowerCase()), at = k => { const i = o.indexOf(String(labelOf(k) ?? '').trim().toLowerCase()); return i < 0 ? 1e3 : i; };
+  return keys.map((k, i) => [k, i]).sort((p, q) => at(p[0]) - at(q[0]) || p[1] - q[1]).map(([k]) => k); };
 // 🔨 Save and Build all asks the new Schema's name in a pop-up (OakBarn Brewery, 2026-12-12: "It is not asking me the name of the
 // Schema at the end of the interview"; Rule 2.75). The box starts on the name kept from last time (else the brewery's name, else My
 // Brewery), or the first free "<name> #2", "#3" ... when a Schema already has it (the Name #2 rule, Rule 9.13).
@@ -1990,7 +2011,7 @@ export const SETUP_QUESTIONS = [
     choices: WATER_PICKS, noWhy: true,
     // his words on the page under the Tick Boxes, spelling corrected (OakBarn Brewery, 2026-12-19, his 5.6 picture): first the red Safety
     // box, then what each choice means
-    safety: { text: 'You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control of YOUR Brewery.', big: 'Safety First!' },
+    safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
     belowTicks: [
       'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
       'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
@@ -2325,9 +2346,9 @@ const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 const AIO_SHOWS = (w, k) => k === 'aioVol' || k === 'outletValve' ? true : PROCESS_ROLES.some(([f]) => f === k) ? w.skynet !== false && aioRolesOf(w).some(([f]) => f === k) : false;
 export const boxShows = (w, k) => !w || w.simplePot ? false : w.aio ? AIO_SHOWS(w, k) : k === 'aioVol' || PROCESS_ROLES.some(([f]) => f === k) ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
-  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' || k === 'igniter' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && w.heat !== 'gas' : /^x[ptcl]\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
+  : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' || k === 'igniter' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && !(w.heat === 'gas' && ignitionKey(w.igniter) === INTEGRATED) : /^x[ptcl]\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
   : k === 'falseBottom';      // the False Bottom: on a Mash Tun's box only (the page knows)
-export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : /^xc\d$/.test(k) ? !extraFitOf(w, +k[2]) : k === 'igniter' ? !IGNITER_PICKS.includes(w.igniter) : !w[k]));      // 4: an Electronic probe needs its type
+export const boxMustMissing = w => BOX_FOCUS.filter(([k, , must]) => must && boxShows(w, k) && (k === '_probe4' ? w.tempKind === 'electronic' && !w.probeType : /^xc\d$/.test(k) ? !extraFitOf(w, +k[2]) : k === 'igniter' ? !IGNITER_PICKS.includes(ignitionKey(w.igniter)) : !w[k]));      // 4: an Electronic probe needs its type
 // a typed answer that is no good (null: fine)
 export function answerError(q, v, a) {
   // a vessel's Label is a must before Next ▶ (OakBarn Brewery, 2026-12-04: "On the vessel Build make the Label mandatory before Next"):
@@ -2495,10 +2516,44 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
 export const startOverDefaults = (bd, list = SETUP_QUESTIONS) => { const keys = setupAnswerKeys(list), out = {};
   for (const [k, v] of Object.entries(bd || {})) if (!keys.has(k)) out[k] = v;
   return out; };
-// the one warning (his words)
-export const START_OVER_WARN = 'Start Over and Import File? You will lose all your answers.';
-export const START_OVER_PARAS = ['Every answer in the Setup Interview is emptied, and the Interview starts fresh with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
-export const START_OVER_TIP = 'Empty all your answers and start the Setup Interview fresh with the newest file from the Importer.';
+// ... from a page on (OakBarn Brewery, 2026-12-21, his Plan page picture: "Answers from this Point On. No Need to start the entire interview
+// over. Just go the next dialog after getting rid of answers past here"): the answers of the questions up to and including keepThrough (its
+// id, in the interview's order) stay, with their green marks and setupDone; every answer after it, and the import picks, Build and Finish,
+// are taken off. keepThrough null: none stay (as startOverDefaults)
+export function startOverFrom(bd, keepThrough, list = SETUP_QUESTIONS) {
+  const i = keepThrough == null ? -1 : list.findIndex(q => q.id === keepThrough);
+  if (i < 0) return startOverDefaults(bd, list);
+  const kept = list.slice(0, i + 1), keepKeys = setupAnswerKeys(kept), ids = new Set(kept.map(q => q.id));
+  for (const k of START_OVER_EXTRA) keepKeys.delete(k);
+  const out = startOverDefaults(bd, list);
+  for (const [k, v] of Object.entries(bd || {})) if (keepKeys.has(k)) out[k] = v;
+  if (Array.isArray(bd?.setupAnswered)) out.setupAnswered = bd.setupAnswered.filter(id => ids.has(id));
+  if (bd?.setupDone) out.setupDone = true;
+  return out;
+}
+// the question before an id (the last one kept when a page itself is done again), null at the first
+export const questionBefore = (id, list = SETUP_QUESTIONS) => { const i = list.findIndex(q => q.id === id); return i > 0 ? list[i - 1].id : null; };
+// the one warning (his words, 2026-12-18; "from this point on", 2026-12-21)
+export const START_OVER_WARN = 'Start Over and Import File? You will lose your answers from this point on.';
+export const START_OVER_PARAS = ['Your answers before this point stay. Every answer after it is emptied, and the Interview goes on from here with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
+export const START_OVER_TIP = 'Empty your answers from this point on and go on with the newest file from the Importer.';
+
+// ---- a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21: "if a user creates a import and exports it to
+// Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for
+// hotside, one for fermentation and would want to import different schema into Skynet"). Each time the Panel opens (Launch Skynet or the
+// shortcut), the Importer's newest file (Import\import.json) is newer than the one the interview last started from (brewDefaults.importSeen,
+// its time): it is new. importSeen is not an answer, so Start Over keeps it.
+// latestMs: the time of import.json (null: no file); seen: brewDefaults.importSeen
+export const importIsNew = (latestMs, seen) => Number.isFinite(latestMs) && latestMs > 0 && !(Number(seen) >= latestMs);
+// the Setup Interview has answers to lose: a question was answered (its green list) or it was finished (some Default settings share a
+// question's name, so a value alone is no sign the interview was used)
+export const hasSetupAnswers = bd => !!bd?.setupFinished || !!bd?.setupDone || (Array.isArray(bd?.setupAnswered) && bd.setupAnswered.length > 0);
+// what a new file does: 'empty' (no answers yet: the interview opens as it would), 'fresh' (finished, its answers saved: emptied with no
+// pop-up), 'warn' (answers not finished: the red warning first)
+export const newImportMode = bd => !hasSetupAnswers(bd) ? 'empty' : bd.setupFinished ? 'fresh' : 'warn';
+export const NEW_IMPORT_WARN = 'A new file from the Importer is here. Go on with it from the Plan page? You will lose your answers from the Plan page on.';
+export const NEW_IMPORT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. Your answers before the Plan page (Units and Brewer Type) stay. The Plan page and every answer after it are emptied, and the Setup Interview opens on the Plan page with .brucfg Import ticked. Your Schemas and Tabs stay as they are.`,
+  '◀ Keep my answers keeps the Setup Interview as it is. 🔄 Start Over and Import File on the Plan page does it later.'];
 
 // ---- green (answered) questions (OakBarn Brewery, 2026-11-26: "Complete do not get focus on Open. Focus in Numeric Order."). A question
 // is green once Next was pressed on it (Skip leaves it not green). The green ones are kept in brewDefaults.setupAnswered, so the

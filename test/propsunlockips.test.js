@@ -8,7 +8,7 @@ const fn = app.slice(app.indexOf('function propsUnlockIps('), app.indexOf('// an
 assert.ok(fn.length > 100, 'propsUnlockIps is there');
 assert.match(fn, /it\.kind === 'pipe' \|\| grabIpIds\(it\)\.length/, 'only on things with IPs, and pipes / hoses');
 assert.match(fn, /'🔓 Unlock its ends' : '🔓 Unlock its IPs'/, 'the same words as the grab pop-up');
-assert.match(fn, /pushUndo\(`unlock \$\{who\}`\); unlockJoins\(now\)/, 'the same unlock, and ↩ Put back undoes it');
+assert.match(fn, /pushUndo\(`unlock \$\{who\}`\); unlockJoins\(now\)/, 'the same unlock, and ↩ Undo undoes it');
 assert.match(fn, /profileFrozen\(it\)[\s\S]*it\.locked[\s\S]*!n/, 'greyed out for lock_Equipment, a locked item (Rule 2.12) and nothing joined');
 assert.match(fn, /class: 'ttlExtra', 'data-for': '_unlockIps'/, 'in the title line');
 assert.match(app, /propsUnlockIps\(item, \(\) => \{ if \(item\.kind === 'pipe'\) \{ work\.from = item\.from; work\.to = item\.to; \} \}\);[^\n]*\n  let r = await dialog\(/, 'every Properties dialog; a pipe keeps its let-go ends on Save');
@@ -58,7 +58,7 @@ assert.match(app, /if \(jp\) return toast\(`🔗 \$\{tr\.a\.label\} and \$\{tr\.
 assert.match(app, /pushUndo\(`auto configure \$\{tr\.a\.label\}`\);/, 'Put back undoes it');
 assert.match(app, /if \(zoomBox && ev\.key === 'Escape'\) \{ if \(zoomBox\.trace\) zoomTraceEnd\(\); else zoomClose\(\); return; \}/, 'Esc stops the trace first');
 console.log('zoom trace ok');
-// Delete with no "Delete this item?" box; ↩ Put back (Ctrl+Z) brings it back (OakBarn Brewery, 2026-11-23)
+// Delete with no "Delete this item?" box; ↩ Undo (Ctrl+Z) brings it back (OakBarn Brewery, 2026-11-23)
 assert.ok(!app.includes("skyConfirm('Delete this item?'"), 'no nanny box on an item\'s Properties Delete');
 assert.match(app, /const delWho = item\.label \|\| item\.name \|\| lockName\(item\); pushUndo\(`delete \$\{delWho\}`\);/, 'Put back has it');
 assert.match(app, /if \(r === 'delete'\) return deleteItem\(kind, item\);/, 'Properties Delete and the Delete key share one delete');

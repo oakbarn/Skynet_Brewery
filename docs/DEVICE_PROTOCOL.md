@@ -71,6 +71,22 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 - **ADS1115** on I2C (GPIO 2, 3), found by itself at address 0x48. **HX711** load cells: pairs of DT and SCK pins in `settings.json` (`"hx711": {"5": 6}`).
 - **Not on a Pi:** stepper motors (the Pi can't time steps exactly; put the motor on a Mega or ESP32) and analog pins (a Pi has none; use an ADS1115). The panel refuses these on a Pi Interface.
 
+## Skynet ESP32 firmware
+
+`firmware/ESP32_Skynet` runs an ESP32 on its own (Rule 6.34, Help 260). It is put on the board from the Panel: **☰ Menu > Interfaces >
+⚡ Load firmware** (no Arduino IDE). It speaks this same protocol over USB (115200) and TCP port 4100 at once, and answers
+`HELLO ESP32-XXXX esp32-1.0`. Boards: an ESP32 (DevKit and most ESP32 boards) and the Olimex ESP32-EVB (Ethernet built in).
+
+- **No pin lists**, like the Pi program: `DO`, `PWM` or `AO` on a pin makes it an output (remembered, Off at every start); `CFG DI`,
+  `CFG FLOW <pin> S`, `CFG OW`, `CFG RTD`, `CFG TC` give a pin its other jobs. A MAX31856 is used when it answers, else a MAX31855 (K only).
+- **Analog**: `A <n> <0-1023>` every second for A0 (GPIO36), A3 (39), A4 (32), A5 (33), A6 (34), A7 (35), unless the pin has another job.
+- `CFG BOARD <esp32|esp32evb|esp32s2|esp32s3|esp32c3|esp32c6>`: sent by the Brain after every connect. The board keeps it and restarts once when it changes. A Board that is not its chip gets `ERR CFG BOARD ...` naming the chip. The same firmware is built for the ESP32, S2, S3, C3 and C6 (not the H2: no WiFi).
+- `NET`: the board answers `NET <address|none> [ETH|WIFI]` (also after `HELLO`).
+- `WIFI <name as hex> <password as hex> [fixed address]`: joins that WiFi and keeps it; answers `WIFI OK <address>` or `WIFI FAIL <why>`.
+- `ETHIP <fixed address|DHCP>` (ESP32-EVB): its Ethernet address; the board restarts to use it.
+- UDP port 4101: `SKYNET?` is answered with `SKYNET <name> <address> <firmware>`.
+- Not in it yet: steppers and HX711 load cells (answered with `ERR`).
+
 ## Element settings that use the protocol
 
 ## Boards

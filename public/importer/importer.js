@@ -3,12 +3,13 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
-import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
 import { PROCESS_WIDGET_WORD } from '../processwidget.js';
 import { glossBold, GLOSSARY } from './glossary.js';
+import { SAFETY_TEXT, SAFETY_BIG } from '../safetyfirst.js';
 import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
 import { skynetIfaceName } from './ifacename.js';
@@ -205,6 +206,16 @@ async function init() {
     }
   } catch { /* nothing kept */ }
   show(1);
+  if (state.start && !state.start.safetyAck) await safetyFirst();
+}
+// Safety First on the first screen until acknowledged (OakBarn Brewery, 2026-12-21); only ✔ Acknowledge closes it (not Esc)
+function safetyFirst() {
+  return new Promise(ok => {
+    const d = $('#safetyDlg'); $('#safetyText').textContent = SAFETY_TEXT; $('#safetyBig').textContent = SAFETY_BIG;
+    d.oncancel = e => e.preventDefault();
+    $('#safetyAck').onclick = () => { api('POST', '/api/safety').catch(() => { }); d.close(); ok(); };
+    d.showModal(); $('#safetyAck').focus();
+  });
 }
 $('#leftOffYes').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
@@ -682,7 +693,7 @@ const nmLabel = (e, label) => label?.trim() ? esc(nameWith(e, label)) : `<span c
 // an item the import found likely not used (no Script names it, an on-board LED or turned off in BruControl) starts left out until the
 // brewer ticks it in (OakBarn Brewery, 2026-12-21)
 const skipOf = e => (typeof pickOf(e)?.skip === 'boolean' ? pickOf(e).skip : !!e.unused) || sameOut(e);
-const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s own LED (likely not wired)', off: 'Not used: no Script uses it, and it was turned off in BruControl' };
+const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s own LED (likely not wired)' };
 const unusedNote = e => e.unused && UNUSED_WORDS[e.unused] ? `<div class="small muted unusedNote">${esc(UNUSED_WORDS[e.unused])}</div>` : '';      // left out: Import unticked, or the one not picked of two with the same BruControl name
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
@@ -755,7 +766,7 @@ function sameNames(force = false) {
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
-      $('#sameOk').disabled = left > 0;
+      for (const b of d.querySelectorAll('.sameOkBtn')) b.disabled = left > 0;
       $('#sameLeft').textContent = left ? `${left} name${left === 1 ? '' : 's'} still need${left === 1 ? 's' : ''} one ticked. OK goes on when each has one.` : '';
     };
     // the Skynet side may be changed here: a Label typed is the item's Label on its page too, and its Skynet name follows
@@ -774,7 +785,7 @@ function sameNames(force = false) {
       check();
     };
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
-    $('#sameOk').onclick = () => {
+    for (const b of d.querySelectorAll('.sameOkBtn')) b.onclick = () => {
       state.samePick = pick; state.itemPicks ??= {};
       for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
       saveProgress(); d.close(); done();
@@ -823,7 +834,7 @@ const picksSent = () => {
   for (const g of sameGroups()) for (const i of g.items) if (state.samePick?.[g.name] && state.samePick[g.name] !== i.bruId && !skips.includes(i.bruId)) skips.push(i.bruId);
   // Comes in as on the Gas Burners page (2026-12-19): a Gas Valve to start; a Heating Element (Gas burner) is sent, so the names are made again
   const burnerAs = {};
-  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (d?.as === 'element') burnerAs[k] = 'element';
+  for (const [k, d] of Object.entries(state.parts?.burner?.items ?? {})) if (BURNER_AS_KEYS.includes(d?.as)) burnerAs[k] = d.as;      // the Gas Burner's Method or Integrated (Rule 6.49)
   // Comes in as on the Glycol Chillers page (Rule 6.48): how each one is controlled; the names are made again
   const chillerAs = {};
   for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as;
@@ -1959,7 +1970,7 @@ function drawBuildPages() {
     <p>Press the yellow <b>Edit layout</b> button (next to Menu) to see them. The top row <b>adds things</b>: <b>Add Device</b> and its
       shortcuts (<b>Pumps</b>, <b>Valves</b>, <b>Probe</b>, <b>Heating Element</b>, <b>PWM</b>) for things wired to a board, a <b>Vessel</b>,
       a <b>Clone</b> of a Device on another Tab, and <b>Add Widget</b>, <b>Picture</b>, <b>Text</b>, <b>Manual Valve</b>, <b>Value</b>,
-      <b>Time</b> and more for things on the screen only. The second row <b>joins and arranges</b>: <b>Draw pipe</b>, <b>Draw hose</b>,
+      <b>Time</b> and more for things on the screen only. The second row <b>joins and arranges</b>: <b>▬ Pipe</b>, <b>〰 Hose</b>,
       <b>Draw QD hose</b>, <b>Elbows, Tees ...</b>, <b>Add equipment</b> (chillers, coils, RIMS tube), <b>Put back</b>, <b>Lock</b>, and
       <b>Tab settings</b>. A new thing is made on the 🔨 <b>Build Tab</b> first; <b>Save Build</b> puts it on this Tab. <b>Save layout</b>
       keeps your work. Double-click anything for its Properties.</p>
@@ -1968,7 +1979,7 @@ function drawBuildPages() {
     <p>BruControl only had the parts wired to a board. <b>You can (and should) build your manifold the way it is in your brewery</b>,
       and add the parts you turn or move by hand:</p>
     <ul><li><b>Manual valves</b>: <b>Manual Valve ➕</b> (a ball or butterfly valve you turn by hand).</li>
-      <li><b>Tees and elbows</b>: <b>Elbows, Tees ...</b>, then join them with <b>Draw pipe</b> or <b>Draw hose</b>.</li>
+      <li><b>Tees and elbows</b>: <b>Elbows, Tees ...</b>, then join them with <b>▬ Pipe</b> or <b>〰 Hose</b>.</li>
       <li><b>Quick Disconnect hoses</b>: <b>Draw QD hose</b>; the free end is moved to a vessel or another QD.</li>
       <li><b>Manual pumps</b> and other things done by hand: these become <b>Confirmation Widgets</b> (Skynet Rule 1.28, Help 162): Skynet
         asks you to do it by hand and confirm. They are coming in the Panel; for now add the pump with <b>Pumps</b> and leave its board

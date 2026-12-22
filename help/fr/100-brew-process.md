@@ -167,6 +167,34 @@ Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet
 8. Whirlpool et refroidissement, le transfert au fermenteur, la densité initiale, l'aération, la levure, puis **Airlock** (un barboteur ou un tube de débordement).
 9. **Clean** et **Rinse** : la dernière étape du Hot Side.
 
+**Extrait et Partial Grain** (niveaux de recette 1 à 3) sautent l'empâtage, les jus et le rinçage. L'eau d'ébullition va directement dans la bouilloire, vous touchez la lampe pour lancer la minuterie **Brew day**, et un **Partial Grain** fait infuser son grain dans un sac à la température du premier palier, pour sa durée (un extrait simple saute l'infusion). Puis la bouilloire chauffe près de l'ébullition, la chauffe s'arrête pendant que vous incorporez l'extrait, et l'ébullition continue comme toujours.
+
+**Tout-en-un** (l'échantillon Brewzilla 3) : pas de transfert de l'eau d'empâtage ni du moût, et pas de second Vorlauf car la pompe fait recirculer la maische. Remplissez-le avec toute l'eau et mélangez, puis versez tout sauf l'eau d'empâtage dans la casserole où vous chauffez l'eau de rinçage : l'eau de rinçage d'un tout-en-un est toujours chauffée ailleurs. Une fois l'empâtage commencé, il vous demande de lancer la chauffe de cette eau. Puis viennent Airlock et Clean, comme sur le 3 Vessel.
+
+### Vos cuves par leur rôle {#your-vessels-by-their-job}
+
+Un jour de brassage nomme chaque cuve par son rôle et un numéro, pour que les mêmes étapes conviennent à votre brasserie :
+
+| Nom | Ce que c'est |
+|---|---|
+| `skn_HLT_1` | votre première cuve de General Type HLT (`skn_HLT_2` la deuxième ...) |
+| `skn_Mash~Tun_1` | votre première cuve d'empâtage (Mash Tun) |
+| `skn_Brew~Kettle_1` | votre première bouilloire (Brew Kettle) |
+| `skn_All_In_One` | vrai quand une cuve est un tout-en-un. Un tout-en-un est les trois : `skn_HLT_1`, `skn_Mash~Tun_1` et `skn_Brew~Kettle_1` |
+
+Chacun a :
+
+| | |
+|---|---|
+| `.heat` | sa chauffe : Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit, Manual (il chauffe seul et vous le réglez à la main, comme un Brewzilla), ou None |
+| `.control` | Skynet (sa chauffe est sur un port d'interface), Manual (vous le chauffez), ou None |
+| `.label` | son Label sur l'onglet |
+| `.temp` | la lecture de sa sonde, ou NULL s'il n'en a pas |
+| `.setpoint`, `.heater` | règlent sa chauffe : `skn_HLT_1.setpoint = skn_rcp_Strike_Temp`, puis `skn_HLT_1.heater = on`. Si rien sur un port ne le chauffe, une fenêtre vous le demande, par son nom : « Set the temperature on your Grainfather to 152.1 °F. » Un Brewzilla ou un DigiBoil nomme ses propres boutons. |
+| `.pump` | la pompe d'un tout-en-un, à la main |
+
+Le jour de brassage 3 Vessel les utilise : avant d'allumer un brûleur à gaz, un brûleur **Hand Lit** vous demande d'avoir le briquet prêt et un **Pilot** vous demande de vérifier que la veilleuse est allumée. Sans sonde dans une cuve, une fenêtre vous demande de cliquer quand elle est à la température.
+
 ### Rinçage continu (Fly sparge) {#fly-sparge}
 
 Quand le **Sparge Type** de la recette est **Fly**, le Brew Process Template **Mash** fait un rinçage continu au lieu d'un rinçage par lots. Choisissez les travaux que vous avez sur l'écran Brew Process :
@@ -186,6 +214,43 @@ Skynet vérifie toutes les 2 secondes. Appuyez sur **Override** quand la cuve d'
 Le Brew Day de l'échantillon 3 Vessel fait toujours un rinçage par lots.
 
 Les houblons viennent de la recette comme alertes de houblonnage, à part des étapes. Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces étapes une fois, quand Skynet démarre ou que le Schema est chargé. Un que vous avez changé reste tel quel.
+
+## Quel fermenteur, et son statut {#which-fermentor-and-its-status}
+
+Chaque fermenteur (un récipient dont le Type est Fermenter) a un **Status** : **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** ou **Sanitize**. Un fermenteur qui n'en a pas encore est Ready.
+
+- Quand le transfert commence, une fenêtre demande **Which fermentor does the wort go into?** Les fermenteurs Ready sont les boutons. S'il n'y en a aucun Ready, chaque fermenteur est là avec son statut, et vous choisissez.
+- Le fermenteur choisi reçoit sa propre copie du programme de fermentation de la recette (l'onglet **Ferment** de la recette), pour que le jour de brassage suivant puisse charger une autre recette sans le changer.
+- Son statut suit le moût : **OG Sample** quand le moût est dedans, **Oxygenating** pendant l'aération, **Yeast** à l'ensemencement. Ensuite le programme du fermenteur met **Fermenting**, **Lagering** ou **Conditioning** pour chaque ligne, **FG Sample**, **Dirty** une fois mis en bouteilles ou en fût (son contrôle de température s'éteint), et **Clean** (le programme est terminé).
+- Dans un Process : `Fermentor_1.status` le lit, `Fermentor_1.status = "Clean"` le change. `pick_fermentor` demande quel fermenteur, et `fermentor_status "OG Sample"` change le statut de celui choisi. `skn_Fermentor` est le fermenteur choisi. Un Schema sans fermenteur ne pose pas la question.
+
+Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces lignes une fois au démarrage de Skynet ou au chargement du Schema.
+
+## Chaque fermenteur suit son propre programme {#each-fermentor-runs-its-own-schedule}
+
+Chaque fermenteur a son propre Process, **Ferment_Fermentor_1** et ainsi de suite, fait par Skynet. Il tourne en même temps que les autres fermenteurs et que le jour de brassage suivant.
+
+- **Il démarre** quand le barboteur est en place (`start_fermentor`). Le côté chaud passe au nettoyage ; le fermenteur tourne seul à partir de là.
+- **Chaque ligne** de son programme met son statut, puis sa température sur le Fermentor Control du fermenteur, et l'allume. Un fermenteur sans Fermentor Control reçoit un rappel à la place : **Set Fermentor 1 to 66.2 °F for Primary**, une fois par ligne.
+- **Selon l'horloge :** une ligne avec des jours (Days) finit quand ses jours sont écoulés, et la ligne suivante commence. Une ligne sans jours attend que vous appuyiez sur son **Override**. Override finit aussi une ligne plus tôt.
+- **Quand la dernière ligne finit**, la dernière température est gardée pendant que vous prenez la FG et mettez en bouteilles ou en fût. Ensuite **Dirty** (son contrôle s'éteint), le nettoyage, et **Clean** : le programme est terminé.
+- **Sur l'onglet de fermentation**, Skynet met trois choses pour vous, une fois : un affichage à côté de chaque fermenteur (la recette, le statut, la ligne en cours, les jours qui restent et la ligne suivante), un bouton **Override** en dessous qui ne fait avancer que ce fermenteur, et une Alarm **Fermentors** qui montre la FG, la mise en bouteilles, le nettoyage et les rappels. Si vous en supprimez une, elle n'est pas remise. Gardez l'Alarm Fermentors : sans Alarm qui montre les alarmes de Process, ces questions sont sautées.
+- Un Process que vous avez changé n'est jamais remplacé.
+
+## Coupures de courant, sauvegardes et l'horloge {#power-cuts-backups-and-the-clock}
+
+Une fermentation dure des jours ou des semaines, donc une coupure de courant arrivera un jour. Skynet est fait pour ne pas perdre votre place.
+
+- **Deux petites sauvegardes.** Toutes les 5 minutes, le Brain écrit un petit fichier avec le programme, le statut et la date et l'heure de chaque fermenteur, en alternant entre deux fichiers (**ferment_backup_1.json** et **ferment_backup_2.json** dans le dossier data). Si le courant coupe pendant l'écriture de l'un, l'autre est toujours entier. Chaque fichier a un nombre de contrôle, donc un fichier coupé n'est jamais utilisé.
+- **Quand le courant revient**, les programmes qui tournaient redémarrent tout seuls. C'est la seule exception à « rien ne se rallume après un redémarrage » : le contrôle de température du fermenteur est rallumé à la ligne où il en est **maintenant**. Le temps où le Brain était éteint compte. S'il a été éteint 3 jours et qu'une ligne a fini pendant ce temps, il passe directement à la ligne suivante.
+- **Un programme réglé à la main** (sans Fermentor Control) ne redemande pas une ligne que vous avez déjà réglée.
+
+**L'horloge.** Tout ce qui précède se fie à l'horloge du Brain. Un Raspberry Pi n'a pas d'horloge à pile : il prend l'heure sur Internet au démarrage. Sans Internet (le routeur est en panne aussi), il démarre à peu près à l'heure où il a été éteint, donc les jours où il était éteint sont perdus.
+
+- Au démarrage, le Brain compare son horloge avec la date et l'heure de la dernière sauvegarde. Une horloge qui indique **plus tôt** que la dernière sauvegarde, ou plus d'un an plus tard, est fausse. Alors chaque programme **attend où il en est**, et l'Alarm Fermentors vous demande de vérifier la date et l'heure. Rien n'avance avant que vous appuyiez sur Done.
+- **Use this computer's time.** Quand vous ouvrez Skynet sur un ordinateur ou un téléphone dont l'heure est à plus de 2 minutes de celle du Brain, et qu'un fermenteur contient de la bière, une fenêtre demande **Use this computer's time?** Choisissez-le, et les programmes suivent cette heure. Skynet garde l'écart pour lui ; il ne change jamais l'horloge de l'ordinateur. Choisissez **Keep the Brain's time** quand le Brain a raison.
+- **Le routeur revient** le plus souvent en quelques minutes, et le Pi règle alors son horloge sur Internet tout seul. Si vous aviez choisi Use this computer's time avant, vérifiez l'heure encore une fois quand le routeur est revenu.
+- Un Brain Windows ou Mac garde son heure avec son horloge à pile, donc ceci concerne surtout un Pi.
 
 ## Nouvelles commandes de Process {#new-process-commands}
 

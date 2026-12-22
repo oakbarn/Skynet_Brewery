@@ -8,8 +8,8 @@ const flow = fs.readFileSync('processes/BrewDay_Flow.txt', 'utf8');
 const a = flow.indexOf('[Heat_Strike_Start]'), b = flow.indexOf('[Start_Brew_Day]');
 assert.ok(a > 0 && b > a, 'Heat_Strike_Start comes before Start_Brew_Day');
 // the step alone: the panel words and the HLT element become prints
-const part = flow.slice(a, b).split('\n').filter(l => !/^\s*wgt_/.test(l)).map(l => l.replace(/^HLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH = on$/, 'print "heat on"')
-  .replace(/^HLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH\.setpoint = .*$/, '')).join('\n');
+const part = flow.slice(a, b).split('\n').filter(l => !/^\s*wgt_/.test(l)).map(l => l.replace(/^skn_HLT_1\.heater = on$/, 'print "heat on"')
+  .replace(/^skn_HLT_1\.setpoint = .*$/, '')).join('\n');
 const run = async answer => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skb-'));
   fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [] }));

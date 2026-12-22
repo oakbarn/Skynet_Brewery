@@ -90,6 +90,23 @@ export function mgAddNode(m, code, c, r) {
 export function mgDelNode(m, id) {
   m.nodes = m.nodes.filter(n => n.id !== id); m.lines = m.lines.filter(l => l.a !== id && l.b !== id);
 }
+// a picked circle moved to the other grid (Hot Side <-> Fermentors) (OakBarn Brewery, 2026-12-21, his markup: "able to move to different
+// tab in same position, if conflict move Right or Left till open, shortest way"): the same point there, else the nearest free point on
+// that row, Right first when both sides are as near. Its own lines stay behind (they go with it nowhere). A vessel stays on its grid.
+// Returns the circle on the other grid, or { error }.
+export function mgMoveToGrid(from, to, id) {
+  const n = from.nodes.find(x => x.id === id); if (!n) return { error: 'Pick a circle first.' };
+  if (mgKind(n.code) === 'vessel') return { error: 'A vessel stays on its own grid.' };
+  const free = c => c >= 0 && c < MG.cols && !mgNodeAt(to, c, n.r) && !mgCornerAt(to, c, n.r);
+  let c = null;
+  for (let d = 0; d < MG.cols && c === null; d++) { if (free(n.c + d)) c = n.c + d; else if (free(n.c - d)) c = n.c - d; }
+  if (c === null) return { error: 'That row is full on the other grid.' };
+  const top = Math.max(0, ...to.nodes.map(x => x.id)); if (!(to.next > top)) to.next = top + 1;
+  const { id: _old, c: _c, ...keep } = n;
+  const q = { ...keep, id: to.next++, c }; to.nodes.push(q);
+  mgDelNode(from, id);
+  return q;
+}
 export function mgDelLine(m, id) { m.lines = m.lines.filter(l => l.id !== id); }
 // a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid"): its lines leave it
 // that way (a line that has to turn turns after it), and a line through it the other way is a problem. '' = by its lines.
@@ -235,7 +252,9 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" font-family="Segoe UI, Arial, sans-serif">`,
     `<rect width="${W}" height="${H}" fill="#2b2b2b"/>`];
-  for (let c = 0; c < MG.cols; c++) for (let r = 0; r < MG.rows; r++) o.push(`<circle data-c="${c}" data-r="${r}" cx="${X(c)}" cy="${Y(r)}" r="3" fill="#6b7178"/>`);
+  // each grey dot answers a click anywhere in its own square of the grid, and a green ring shows under the mouse (OakBarn Brewery,
+  // 2026-12-21: "make hot spot bigger"); the dot itself stays small, circles and lines stay on top
+  for (let c = 0; c < MG.cols; c++) for (let r = 0; r < MG.rows; r++) o.push(`<g class="mgSpot" data-c="${c}" data-r="${r}"><rect x="${X(c) - C / 2}" y="${Y(r) - C / 2}" width="${C}" height="${C}" fill="transparent"/><circle cx="${X(c)}" cy="${Y(r)}" r="3" fill="#6b7178"/><circle class="mgRing" cx="${X(c)}" cy="${Y(r)}" r="${C / 2 - 4}" fill="none" stroke="none" stroke-width="3" pointer-events="none"/></g>`);
   for (const l of m.lines) {
     const p = mgRoute(m, l).map(([c, r]) => `${X(c)},${Y(r)}`).join(' '), on = sel?.line === l.id;
     // a Hose line: green and dashed (Pipe or Hose, OakBarn Brewery, 2026-12-14: "Lines as Pipes or Hose. Toggle between them")

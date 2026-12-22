@@ -11,6 +11,11 @@
 //the Motorized out valves do the switching. The Kettle Manual Ball Valve on its Left Tangential (Kettle in) is opened the same way
 //the first time wort goes to the kettle. The HLT in Ball Valve (HLT Right Tangential) is hosed to the Motorized To HLT valve on a Tee
 //of the pump outlet manifold; Brew Day never pumps into the HLT, so To HLT stays closed.
+//The vessels are their Skynet roles (Rule 1.18): skn_HLT_1, skn_Mash~Tun_1 and skn_Brew~Kettle_1 are the vessels with that General Type,
+//so the same lines heat an electric element, a Gas Burner, or ask a person when nothing on a Port heats it. With no probe in a
+//vessel, a pop-up asks you to click when it is there.
+//Can Kit, Extract and Partial Grain (Recipe Levels 1 to 3) skip the strike, mash, runnings and sparge: the water goes in the kettle,
+//a Partial Grain steeps its grain there, then the extract is stirred in and the boil goes on as always.
 step 1.00000 "Start"
 new string vSMsg
 new string vSHops
@@ -46,8 +51,8 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
-HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
-BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+skn_HLT_1.heater = off
+skn_Brew~Kettle_1.heater = off
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
 [Check_Recipe]
 step 1.00001 "Check_Recipe"
@@ -77,6 +82,12 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 101
 wgt_SW_Advance_BH.visible = false
 recipe_steps "PreBrew", "end"
+//Can Kit, Extract and Partial Grain (Recipe Levels 1 to 3): no strike, mash, runnings or sparge (Brew Day steps 7, 8, 13, 14 and 15
+//skipped); a Partial Grain steeps its grain (step 10 as a Steep, OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls
+//for steeping grains"), a plain Extract skips it
+if skn_rcp_Level < 4
+	goto "Extract"
+endif
 recipe_steps "Heat Strike", "start"
 [Fill_HLT]
 step 1.00002 "Fill_HLT"
@@ -132,8 +143,15 @@ if gT_Heat_Strike_At != 00:00:00
 	wgt_TXT_Step~Next_BH.backcolor = ""
 	wgt_TXT_Step~Next_BH.forecolor = ""
 endif
-HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Strike_Temp
-HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
+skn_HLT_1.setpoint = skn_rcp_Strike_Temp
+//how its burner is lit (Rule 1.18 .heat): a Hand Lit burner is lit by a person as the gas opens, a Pilot must be lit first
+if skn_HLT_1.heat == "Gas Hand Lit"
+	ask "Hand Lit burner under the " + skn_HLT_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+endif
+if skn_HLT_1.heat == "Gas Pilot"
+	ask "Check that the pilot under the " + skn_HLT_1.label + " is lit, then press Done."
+endif
+skn_HLT_1.heater = on
 [Start_Brew_Day]
 step 1.00004 "Start_Brew_Day"
 //Brew Day steps 5 and 6 (OakBarn Brewery, 2026-12-19: "Morning Of Brew Day or Start of Actual Brew", "Start Brew Day Clock"):
@@ -176,7 +194,11 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Heating Strike Water. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
-wait HLT_Vessel.BM1w1_1_HLT_BH >= skn_rcp_Strike_Temp
+if skn_HLT_1.temp == NULL
+	ask "Heating the strike water to " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ": click Done when the " + skn_HLT_1.label + " is there."
+else
+	wait skn_HLT_1.temp >= skn_rcp_Strike_Temp
+endif
 //Rule 17.20: the Pre Boil hops (All Grain): get them ready
 hop_alert "Pre Boil"
 //the wait is over: the Step text gets its colors and words back
@@ -191,7 +213,10 @@ recipe_steps "Strike", "start"
 [Strike_Water_Ready]
 step 1.00006 "Strike_Water_Ready"
 gV_Brew_Status = 104
-vSMsg = "HLT at " + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + ". The pump moves the strike water to the mash tun."
+vSMsg = "HLT at " + skn_rcp_Strike_Temp + " " + skn_rcp_Temp_Units + ". The pump moves the strike water to the mash tun."
+if skn_HLT_1.temp != NULL
+	vSMsg = "HLT at " + skn_HLT_1.temp + " " + skn_rcp_Temp_Units + ". The pump moves the strike water to the mash tun."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -271,7 +296,7 @@ wait gV_Brew_Status == 151
 wgt_SW_Advance_BH.visible = false
 //Brew Day step 12 (OakBarn Brewery, 2026-12-20: "After the Mash Begins. Additional water may be needed after adding the Grain."):
 //the HLT stays at the strike temperature until the grain is in, then heats the sparge water while the mash runs
-HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = skn_rcp_Sparge_Temp
+skn_HLT_1.setpoint = skn_rcp_Sparge_Temp
 recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
 BM_22_DO@Pump_Pump_BH = false
@@ -566,7 +591,7 @@ BM_29_DO@Valve_E_To~fermenter_BH = false
 [Transfer_Sparge_Water]
 step 1.00018 "Transfer_Sparge_Water"
 gV_Brew_Status = 304
-vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + HLT_Vessel.BM1w1_1_HLT_BH + " " + skn_rcp_Temp_Units + "), into the mash tun by time. Measure it when asked, then stir."
+vSMsg = "Sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " (" + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + "), into the mash tun by time. Measure it when asked, then stir."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -598,7 +623,7 @@ BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
-HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = off
+skn_HLT_1.heater = off
 [Settle_Mash]
 step 1.00019 "Settle_Mash"
 gV_Brew_Status = 306
@@ -660,6 +685,173 @@ BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 recipe_steps "Mash", "end"
 recipe_steps "Boil", "start"
+goto "Pre_Boil_Readings"
+[Extract]
+step 1.00040 "Extract"
+//Brew Day step 3 for an extract brew: the boil water straight into the kettle (by hand when it has no Tap Water row)
+gV_Brew_Status = 330
+vSMsg = "Extract brew: filling the kettle with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.visible = true
+wgt_TMR_Step~timer_BH.label = "Filling the Kettle"
+wgt_SW_Advance_BH.visible = false
+wgt_TXT_Step~Next_BH = "Filling the Kettle"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Filling the Kettle. Click Override to advance early."
+if skn_rcp_Water_Built == false
+	transfer "Tap Water to Boil kettle", skn_rcp_Boil_Volume
+endif
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+wgt_TXT_Step~Text~Top_BH = vSMsg
+[Extract_Start_Brew_Day]
+step 1.00041 "Extract_Start_Brew_Day"
+//Brew Day steps 5 and 6: the brewer says the brew starts, and the Brew day timer starts
+gV_Brew_Status = 332
+vSMsg = "The kettle has the water. Click when you are here and ready to brew: the Brew day timer starts."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Start of Brew Day"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Start Brew Day?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 333
+wgt_SW_Advance_BH.visible = false
+wgt_TMR_Brew~day_BH = 00:00:00
+start "wgt_TMR_Brew~day_BH"
+recipe_steps "Heat Strike", "end"
+if skn_rcp_Level != 3
+	goto "Heat_For_Extract"
+endif
+[Steep]
+step 1.00042 "Steep"
+//Brew Day step 10 for a Partial Grain (Recipe Level 3): steep the grain in a bag at the first mash step temperature for its time
+recipe_steps "Mash", "start"
+skn_Brew~Kettle_1.setpoint = skn_rcp_Mash_Step_1_Temp
+//how its burner is lit (Rule 1.18 .heat): a Hand Lit burner is lit by a person as the gas opens, a Pilot must be lit first
+if skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+	ask "Hand Lit burner under the " + skn_Brew~Kettle_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+endif
+if skn_Brew~Kettle_1.heat == "Gas Pilot"
+	ask "Check that the pilot under the " + skn_Brew~Kettle_1.label + " is lit, then press Done."
+endif
+skn_Brew~Kettle_1.heater = on
+gV_Brew_Status = 334
+vSMsg = "Heating the kettle to steep the grain at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Heating to Steep"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_SW_Advance_BH.visible = false
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Heating to steep at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + ": click Done when the " + skn_Brew~Kettle_1.label + " is there."
+else
+	wait skn_Brew~Kettle_1.temp >= skn_rcp_Mash_Step_1_Temp
+endif
+vSMsg = "Put the steeping grain in, in its bag. Click when it is in: the steep timer starts."
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Grain Bag In?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 335
+wgt_SW_Advance_BH.visible = false
+stop "wgt_TMR_Step~timer_BH"
+vSMsg = "Steeping the grain at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+wgt_TMR_Step~timer_BH.label = "Steeping"
+wgt_TXT_Step~Next_BH = "Steeping"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
+wgt_TXT_Step~Text~Top_BH = "Waiting on Steeping. Click Override to advance early."
+vVStep = skn_rcp_Mash_Step_1_Time
+vVStep = vVStep / 60 * vVScale
+vT_Step = vVStep
+wgt_TMR_Step~timer_BH.countdown = true
+wgt_TMR_Step~timer_BH = vT_Step
+start "wgt_TMR_Step~timer_BH"
+wait wgt_TMR_Step~timer_BH <= 00:00:00
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+gV_Brew_Status = 336
+vSMsg = "Steep done. Lift the grain bag out and let it drain (do not squeeze it). Click when it is out."
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Grain Bag Out?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 337
+wgt_SW_Advance_BH.visible = false
+recipe_steps "Mash", "end"
+[Heat_For_Extract]
+step 1.00043 "Heat_For_Extract"
+//heat the water near a boil, then off the heat so the extract does not scorch on the bottom
+skn_Brew~Kettle_1.setpoint = 101.7
+//how its burner is lit (Rule 1.18 .heat): a Hand Lit burner is lit by a person as the gas opens, a Pilot must be lit first
+if skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+	ask "Hand Lit burner under the " + skn_Brew~Kettle_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+endif
+if skn_Brew~Kettle_1.heat == "Gas Pilot"
+	ask "Check that the pilot under the " + skn_Brew~Kettle_1.label + " is lit, then press Done."
+endif
+skn_Brew~Kettle_1.heater = on
+vSMsg = "Heating the kettle near a boil for the extract."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Heating for the Extract"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Wait.  Will Auto Advance"
+wgt_TXT_Step~Next_BH.backcolor = "#2e86de"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.visible = false
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Heating near a boil for the extract: click Done when the " + skn_Brew~Kettle_1.label + " is there."
+else
+	wait skn_Brew~Kettle_1.temp >= 93
+endif
+wgt_TXT_Step~Text~Top_BH.backcolor = ""
+wgt_TXT_Step~Text~Top_BH.forecolor = ""
+wgt_TXT_Step~Next_BH.backcolor = ""
+wgt_TXT_Step~Next_BH.forecolor = ""
+skn_Brew~Kettle_1.heater = off
+[Add_Extract]
+step 1.00044 "Add_Extract"
+gV_Brew_Status = 338
+vSMsg = "Heat off. Stir the extract in, no clumps. Only the extract the Recipe adds now: a late addition gets its own alert in the boil. Click when it is in."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Adding the Extract"
+wgt_TXT_Step~Text~Top_BH = vSMsg
+wgt_TXT_Step~Next_BH = "Extract In?"
+wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
+wgt_TXT_Step~Next_BH.forecolor = "#111111"
+wgt_SW_Advance_BH.forecolor = "Green"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 339
+wgt_SW_Advance_BH.visible = false
+recipe_steps "Boil", "start"
 [Pre_Boil_Readings]
 step 1.00021 "Pre_Boil_Readings"
 gV_Brew_Status = 310
@@ -680,8 +872,15 @@ wait gV_Brew_Status == 311
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Pre~boil~volume_RE"
 send_db "wgt_VAL_Pre~boil~gravity_RE"
-BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH.setpoint = 101.7
-BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = on
+skn_Brew~Kettle_1.setpoint = 101.7
+//how its burner is lit (Rule 1.18 .heat): a Hand Lit burner is lit by a person as the gas opens, a Pilot must be lit first
+if skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+	ask "Hand Lit burner under the " + skn_Brew~Kettle_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+endif
+if skn_Brew~Kettle_1.heat == "Gas Pilot"
+	ask "Check that the pilot under the " + skn_Brew~Kettle_1.label + " is lit, then press Done."
+endif
+skn_Brew~Kettle_1.heater = on
 vSMsg = "Heating the kettle to a boil."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -697,7 +896,11 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Heating to a Boil. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
-wait BK_Vessel.BM1w1_3_Kettle_BH >= 99.4
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Heating to a boil: click Done when the " + skn_Brew~Kettle_1.label + " is there."
+else
+	wait skn_Brew~Kettle_1.temp >= 99.4
+endif
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
@@ -771,7 +974,7 @@ sleep 1500
 stop_hop_alerts
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = false
-BK_Vessel.BM_9_DO@H_Element_Kettle~element_BH = off
+skn_Brew~Kettle_1.heater = off
 start "wgt_ALM~SB_Step~alarm_BH"
 [End_Of_Boil]
 step 1.00025 "End_Of_Boil"
@@ -874,7 +1077,11 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Chilling. Click Advance without waiting to go on early."
 wgt_SW_Advance_BH.visible = false
-wait BK_Vessel.BM1w1_3_Kettle_BH <= skn_rcp_Ferment_Temp
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Chilling to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ": click Done when the " + skn_Brew~Kettle_1.label + " is there."
+else
+	wait skn_Brew~Kettle_1.temp <= skn_rcp_Ferment_Temp
+endif
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
@@ -895,7 +1102,10 @@ recipe_steps "Transfer to Fermentor", "start"
 [Ready_To_Transfer]
 step 1.00027 "Ready_To_Transfer"
 gV_Brew_Status = 600
-vSMsg = "Chilled to " + BK_Vessel.BM1w1_3_Kettle_BH + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+vSMsg = "Chilled to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+if skn_Brew~Kettle_1.temp != NULL
+	vSMsg = "Chilled to " + skn_Brew~Kettle_1.temp + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -911,6 +1121,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 601
 wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
+//which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
+pick_fermentor
 send_db "wgt_VAL_Post~boil~volume_RE"
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -943,6 +1155,7 @@ wgt_SW_Advance_BH.forecolor = "Red"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 603
 hop_alert "Fermenter"
+fermentor_status "OG Sample"
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -979,6 +1192,7 @@ send_db "wgt_VAL_Into~fermenter_RE"
 [Aerate]
 step 1.00030 "Aerate"
 gV_Brew_Status = 608
+fermentor_status "Oxygenating"
 vSMsg = "Aerate the wort in the fermenter."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -997,6 +1211,7 @@ wgt_SW_Advance_BH.visible = false
 [Pitch_Yeast]
 step 1.00031 "Pitch_Yeast"
 gV_Brew_Status = 610
+fermentor_status "Yeast"
 vSYeast = skn_rcp_Yeast_Name
 if skn_rcp_Yeast_Count >= 2
 	vSYeast = vSYeast + ", " + skn_rcp_Yeast_2_Name
@@ -1042,6 +1257,8 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 613
 wgt_SW_Advance_BH.visible = false
 recipe_steps "Transfer to Fermentor", "end"
+//the fermentor runs its own Fermentation Schedule from now on, on its own (Rule 16.20)
+start_fermentor
 recipe_steps "Clean", "start"
 [Clean_PBW]
 step 1.00033 "Clean_PBW"

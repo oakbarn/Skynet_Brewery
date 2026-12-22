@@ -37,7 +37,7 @@ Les bornes **1** et **2** du SSR ne commutent que le fil de **phase** vers la po
 
 ## Étape 5. Ajouter le Device dans Skynet {#step-5-add-the-device-in-skynet}
 
-Ajoutez un **Heating Element** (Select Device Type : **Heating Element**, par exemple **Heating Element: HYS (Target and Offset)**) ou une **Pump** sur le Port **D23**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device).
+Ajoutez un **Heating Element** (Device Type : **Heating Element**, par exemple **Heating Element: HYS (Target and Offset)**) ou une **Pump** sur le Port **D23**, comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device).
 
 ## Étape 6. Pourquoi pas un True PWM Port {#step-6-why-not-a-true-pwm-port}
 

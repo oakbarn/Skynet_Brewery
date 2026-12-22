@@ -139,7 +139,7 @@ Template"; "a Manifold from Grid is a User Template"; "Some Skynet Templates wil
 - **Vessel has 2 subclasses: Plain Vessel and Wort Grant.** The Wort Grant (kind `grant`, its Wort In and Wort Out built in by its Skynet
   Template) is a Vessel: a From or To in Transfers and the Water tabs, and **WG** on the Manifold Grid. A user can always build their own
   Grant from the Plain Vessel.
-- The Edit layout bar's **Vessels and Templates ➕** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
+- The Edit layout bar's **Vessel** list (it replaced the Vessel list) has **Vessels** (🔨 Build a Vessel, Skynet Vessel
   Templates, Integrated vessel, Manual vessel, Wort Grant), **Skynet Template** (the Skynet Equipment Templates) and **User Template**
   (▦ Manifold from a grid and the user's own Equipment Templates). Vessels and the Manifold from a grid are no longer in Add Widget or Add
   equipment ➕. Help 13, 14, 82, 254 (and French).
@@ -212,6 +212,21 @@ Interview fills it from the vessel the probe is on. **`wait_boil`** waits, like 
 inside like an offset (x 1.8, no 32, Rule 2.59), so `wait_boil -1` replaces `wait BK_Temp >= skn_Boil_Temp - 1`. With no Boil Probe
 the editor gives one warning and the line stops the Process when it runs. The `wait_boil = 211` form is not built. Panel only (the
 BruControl Import brings in no Boil Probe; a Process it converts keeps its own wait).
+**Vessel roles** (OakBarn Brewery, 2026-12-21, typos fixed: "we assign the Mash, HLT and Brew Kettle to the position with a number at the
+end"; "skn_Brew~Kettle_1 ... if there was more than a single Brew Kettle, the second one became skn_Brew~Kettle_2"; "there needs to be
+branches in the Brew Process for how Burners are lit and whether Skynet controlled or Manual and take the appropriate Section and skip
+any that do not apply for any vessels"; he picked A: read while the Process runs): **`skn_HLT_1`**, **`skn_Mash~Tun_1`** and
+**`skn_Brew~Kettle_1`** (then `_2`, `_3` ...) are the vessels whose General Type is HLT, Mash Tun or Brew Kettle, numbered in the order
+they are on the Tabs (`~` is the space, as in every name). An **All in One** is all three `_1`, and **`skn_All_In_One`** is true when
+there is one. Read only: **`.heat`** (Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit from the Gas Burner's Igniter,
+Rule 6.49; Manual when it heats itself and is set by hand, a Brewzilla, DigiBoil or Grainfather; None when it is not heated or there is
+no such vessel), **`.control`** (Skynet when its heater is on an Interface Port, Manual when a person heats it, None), **`.label`**, and
+**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
+All in One's own pump). Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
+buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
+that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
+stops the Process when it is set. The Brew Day reads them (Rule 16.1), so one Process fits any brewery and a changed vessel needs no new
+build. Not built yet: Brewzilla 4 wording (Brewzilla 3.1 is the 65 L hand-set one), roles for pumps and valves. Help 100.
 
 1.19 **gGlobal Kinds** (Fritz, 2026-11-02). A gGlobal is a **variable with a global scope** that every Process can use. It is
 **not a Widget** (a Text, Picture, Value, Time or DateTime Widget shows things on a Tab), and its properties and attributes are only
@@ -848,6 +863,9 @@ nothing), 💾 Save (saves and closes), ✖ Close (a dialog with nothing to save
 first), ✔ OK (closes a message). (2026-10-27, thread "Add hidden keys so names can change") The **Add Device** box
 uses **➕ Add Device** in place of Save. (2026-10-28) Where they go: at the top, frozen, with no bottom row, on every dialog
 changed since 2026-11-14 (Rule 2.51); a dialog not yet changed keeps them at the top and at the bottom until it is.
+**Long pop-ups keep both** (OakBarn Brewery, 2026-12-21, on the Importer pop-up "A BruControl glitch: the same name twice":
+"OK also at top of screen locked", then "Keep Both Change the Rule"): a long pop-up whose content scrolls has its buttons
+(✔ OK) frozen at the top **and** keeps the same buttons at the bottom; both act the same and go grey together.
 
 2.18 **Skynet Standard: Show label.** Every dialog that has a Label also has a **Show label**
 switch with it (Devices, Widgets, the New Device dialog, vessels, Tab_Vessels, Tab_Fittings,
@@ -1675,7 +1693,7 @@ for a big delete or change. They all ask in **one shared Skynet box** (public/sk
   in use, a Help page, media files; Throw away the Build Tab; Replace in many Processes; Remove a user, an Approved Device, the
   Patron code; Turn Approved Devices Off; Make a new recovery code; the BruControl Import; Switch / load a Schema; Simulator or Real
   boards; Move in (Brain Move); Save the config file and Put back an old one. The small "leave without saving?" questions stay as
-  they are. *Not* an item on a Tab (OakBarn Brewery, 2026-11-23): its Properties Delete goes at once and ↩ Put back (Ctrl+Z)
+  they are. *Not* an item on a Tab (OakBarn Brewery, 2026-11-23): its Properties Delete goes at once and ↩ Undo (Ctrl+Z)
   brings it back (Rule 5.37). The **Delete key** (or **Backspace**, the Mac's "delete" key; 2026-11-24) does the same for the item picked in Edit layout (OakBarn Brewery, 2026-11-24: "If
   something has the focus can we delete it with the delete key?"): never while typing in a box or with a dialog open; a locked item
   (or equipment under lock_Equipment) stays, with one toast.
@@ -1764,7 +1782,7 @@ blank space"):
   Setup exe. They are not Image Library pictures and are not picked by a user.
 - **Undo, Save and Close under it:** in the Process Editor they are at the right of the second row. On a Tab they are **blank until
   needed** (OakBarn Brewery, 2026-11-23: "Blank until needed. That is the Anti Clutterin action"): outside Edit layout there is nothing
-  to undo, save or close, so nothing shows there. In Edit layout they are **↩ Put back**, **Save layout** and **Exit** on the Edit
+  to undo, save or close, so nothing shows there. In Edit layout they are **↩ Undo**, **Save layout** and **Exit** on the Edit
   layout bar. This is a choice for this place only, not a rule to hide every unused button: "Anti clutter does not mean to always
   remove un used buttons. Tab by Tab choice and what is clutter" (OakBarn Brewery, 2026-11-23).
 Help 40, 21. Panel only: the BruControl Import has its own pages.
@@ -1877,7 +1895,7 @@ shortcut is added there too.
 
 2.74 **Notes stay 2 seconds** (OakBarn Brewery, 2026-11-24: "Nanny state up too long. Needs to be quick, maybe 3 seconds and then
 gone"; "All nanny pop-ups 3 seconds"; then "Change Blue and Red Nanny to 2 seconds"). Every short note that pops up at the bottom of
-the Panel ("… deleted. ↩ Put back (Ctrl+Z) brings it back.", "Moved to …", "Saved" …), blue or red (an error), in the Panel and the
+the Panel ("… deleted. ↩ Undo (Ctrl+Z) brings it back.", "Moved to …", "Saved" …), blue or red (an error), in the Panel and the
 BruControl Import program, stays **2 seconds**, then goes by itself, however long its words are. A new note never asks for another
 time. The same for the small red **⚠** box in a dialog (Rule 18.28, was 5 seconds) and the **Hold the left button a moment, then
 drag** hint on a Quick Disconnect hose end (was 3) (OakBarn Brewery, 2026-11-25: "Blue and Red notes need to be 2 seconds. Even 3
@@ -2355,7 +2373,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   to be able to correct here"; the three ✋ choices: "yes that seems KISS"): a vessel row not saved yet has a ✋ beside ⚙ Set. Heating
   Element or Gas Burner Valve: **✋ Manual** = that vessel's Skynet Control? unticked (heat rows leave). Igniter: **✋ Lit by Hand** drop down = 10B.
   Igniter Hand Lit (No Safety) or Pilot Light (No Safety) (CHANGED 2026-12-18, was one button for Pilot (no Safety); OakBarn Brewery: "what about Pilot Light (No Safety) as well. DDLB?"), no Igniter Device or Port; the Burner Lit? Alarm asks the brewer to light it. Temperature Probe: **✋ No
-  Probe** = its Temperature unticked (no probe, no Port). Sparge Return Temperature Probe: **✋ No Probe** = that vessel's 11B. Temperature Probe (none): no Tee, no probe, no Port (ADDED 2026-12-20, OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"). **🚫 Leave it out (no Port)** (ADDED 2026-12-20, OakBarn Brewery: "give a means for no port when one not found", picked: leave it out of the build, "in the DDLB"): the last choice of a row's Existing Port drop down, and of ⚙ Set's Available Ports when that Interface has no free Port; the row counts as done, the Device is not built (add it on the Build Tab later); ✎ Change opens ⚙ Set fresh. **➕ Add a new** Temperature Probe asks the Type of Temperature Probe again, starting on Skynet's pick ("if adding a new Port the type of device as well because it might be totally wrong"). One Yes / No each; written to the vessel's own answers, so Back shows the same.
+  Probe** = its Temperature unticked (no probe, no Port). Sparge Return Temperature Probe: **✋ No Probe** = that vessel's 11B. Temperature Probe (none): no Tee, no probe, no Port (ADDED 2026-12-20, OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"). **🚫 Leave it out (no Port)** (ADDED 2026-12-20, OakBarn Brewery: "give a means for no port when one not found", picked: leave it out of the build, "in the DDLB"): the last choice of a row's Existing Port drop down, and of ⚙ Set's Available Ports when that Interface has no free Port, and always the last choice of ⚙ Set's 2. Imported Port (CHANGED 2026-12-21, OakBarn Brewery, his Fermentor 2 Glycol Valve: "IF NOT LISTED, WHERE IS DISCARD?"); the row counts as done, the Device is not built (add it on the Build Tab later); ✎ Change opens ⚙ Set fresh. **A fermentor's rows** (ADDED 2026-12-21, OakBarn Brewery: "I thought this would be Ferment 2 Cool?"): an imported item whose name gives a fermentor number (Ferm2Cool, FV 2, Fermenter 2 ...) belongs to that fermentor: Skynet picks it for that fermentor's row of its sort (a Cool output for the Glycol Valve, Chamber Cooling or Peltier Cool; a Heat output for the Heat row; a probe for the probe), even when Vessel parts left it on None, and lists it first; an item named for another fermentor goes under Other free Ports that fit. A Glycol Chiller (Rule 6.48) is never a fermentor's cooling valve. **➕ Add a new** Temperature Probe asks the Type of Temperature Probe again, starting on Skynet's pick ("if adding a new Port the type of device as well because it might be totally wrong"). One Yes / No each; written to the vessel's own answers, so Back shows the same.
   10B. Igniter Pilot Light (No Safety) or Hand Lit (No Safety) (ADDED 2026-12-18, OakBarn Brewery: "add a choice in the DDLB for Igniter: Hand
   Lit (No Safety)"; lit by hand with a match or lighter; a burner the import's Scripts say is lit by hand starts on it) picked in the
   vessel box also drops the Igniter row.
@@ -2459,7 +2477,7 @@ it can be read across the brewery. ✕ before a click closes the button without 
 they have the focus to a larger size that can display the entire choice inside a one line DDLB. Return to a smaller size when focus is
 lost. Limit DDLB to One Line"). A dropdown (DDLB) never wraps to a second line. Clicked or tabbed into, it grows wide enough to show its
 longest choice on one line, drawn over what is beside it (nothing on the page moves), never past the right edge of the window or of
-the box it scrolls in (with no room on its right it grows to the left, over its label; 2026-12-07: "Why is there a scroll Bar?"); when the
+the box it scrolls in (with no room on its right it grows to the left, over its label, which its solid back color hides, Rule 2.88; 2026-12-07: "Why is there a scroll Bar?"); when the
 focus leaves it goes back to its own size. **Enter in a dropdown goes to the next field; it does not open the choices** (OakBarn
 Brewery, 2026-12-06: "In a DDLB, Enter should go to the next field, not bring up choices"); from the last field it goes to the main
 button (Next, Save, OK). A click, the arrow keys and Alt+Down still open or change the list. In the whole Panel and its Help
@@ -2573,6 +2591,29 @@ Skynet; the mark is only a warning, no pop-up (one warning only). Left out: IP m
 (small, on pipes), pipes and hoses, and items with Visible off. Not shown on Brew Day (outside Edit layout) or in 👁 Preview. A
 BruControl Import with an item under another shows the mark the first time its Tab is opened in Edit layout. In code:
 `public/hiddenmark.js` (`hiddenOnes`), `markHidden` in `drawWs`. Help 114. **Both programs:** Panel only (the Importer has no Tabs to draw).
+
+2.87 **Safety First pop-up on the first screen** (OakBarn Brewery, 2026-12-21: "Have this Pop Up With an Acknowledgement both on the
+first screen of the Importer and the first Screen of Skynet. Leave it on page 2 of the Importer as just text on the dialog as it is now.
+A little bit of Nanny but a little bit of insurance"; his one exception to "one warning only, no nanny pop-ups"). The red Safety box
+("You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party
+for the Safety and Control of YOUR Brewery. Safety First!") pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
+nothing). **Skynet Panel:** the first time each person signs in, before anything else (also before the Setup Interview); the Brain keeps
+the date with that user (`safetyAck`), so it never shows again for them. **Setup Interview:** also each time the interview opens on
+its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"), on top of it, except right after it was just
+acknowledged at sign-in (no second one back to back). **Importer:** on the Welcome page the first time it opens on
+that computer; the date is kept in the Importer's settings. Page 2 of the Importer keeps the box as plain text (Rule 15.4), and so does
+the Setup Interview's Water page (Rule 16.15). One source for the words: `public/safetyfirst.js`. Help 1 and 143. **Both programs.**
+
+2.88 **A field is never see-through: it always has a solid Back Color** (OakBarn Brewery, 2026-12-21: "Fields should never be
+transparent. They should have a Back Color", his picture of a red 10B. Igniter dropdown on Choose with its label showing through it).
+Every field (a typing box, a dropdown, a text area) in the Panel, its dialogs and pages, the Setup Interview and the Importer has a
+solid back color: never transparent, none, or a color with see-through (alpha under 1), and never faded with opacity. Nothing behind a
+field may show through it, also when a dropdown grows over its own label (Rule 2.79). **A must field's red** (Choose, None: Rule
+2.81) is the same red mixed into the box color, solid. **A greyed field** (read only, not used, an item not imported) shows its words
+dim (the Look's label color) on its solid box; the whole box is never faded. Only two fields take the solid color of the box they
+sit in: the Process editor's typing layer (over its colored words) and a Set Value typed inside a Widget's Value box on a Tab (the
+Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
+style.css and the Importer's styles, and fields styled in code.
 
 ## 3. Names and file names
 
@@ -2882,7 +2923,7 @@ and the rest go to the Tab picked in Save Build."
   Build for an Equipment Template.
 - **The bar while a Build is for a Template or an Equipment Profile** (the markup): while the 🔨 Build Tab is for a Template (Build
   new Equipment Template, a Clone of a Template, or 📁 Templates picked in a Tab list) or for an Equipment Profile (the Interview's
-  🔨 Build), what can't go in one is greyed out: Select Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
+  🔨 Build), what can't go in one is greyed out: Widget Type, Add Widget, Picture, Text, Override, Boolean, Value, Code Value,
   Time, DateTime, Tab settings, New tab, Hidden Tab, Processes and Update Schema Version, and "Add Widget" in the hint under the bar.
   Finish Build ... then shows **As a Template** first.
 *Replaced (2026-11-12):* "Every new Widget or copy of a Template is made on the 🔨 Build Tab first, then sent to a Tab. A new Device goes
@@ -2898,7 +2939,7 @@ Suggested Name made with it. Cancel in Tab settings makes no Tab and goes back t
 *Exception:* **New tab > Copy of a whole Tab** (Rule 4.8) puts everything it copies, new Widgets too, straight on the new Tab, never
 on the Build Tab first (OakBarn Brewery, 2026-11-19, picked "Change the Rules").
 
-*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with Draw pipe or Draw hose; it is never made on the Build
+*Exception (Fritz, 2026-11-03):* a **Pipe or Hose** is drawn right on its Tab with ▬ Pipe or 〰 Hose; it is never made on the Build
 Tab first (Rule 5.21).
 
 - **Exception (2026-11-24, Rule 5.25):** a TC Pipe Fitting picked while the Zoom box is open goes in the middle of the Zoom box, on
@@ -2981,18 +3022,24 @@ are all the same standard Timer, each used for something else (OakBarn Brewery: 
 things. Added by Process Editor"). Help 71, 92.
 
 4.5 **The Edit layout bar has five rows** (Fritz's layout, 2026-10-28; OakBarn Brewery's Build Tab menu markup, 2026-12-19; Help 82):
-- **Row 1, Devices:** **Select Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
+- **Row 1, Devices:** **Device Type** (the major kinds: On/Off, Pumps, Valves, Heating Element,
   PWM / Analog out, Inputs, Probe, Sensors, Motors, Weight) and **Add Device** (only that kind's Devices;
   a Pump, Valve or on/off heating element is in On/Off too; Heating Element: PWM and the Proportional Valves are in PWM / Analog out
   too, OakBarn Brewery 2026-11-17, Panel Updates Sandbox entry 1). Then the shortcuts **Pumps**, **Valves**,
   **Probe**, **Heating Element** and **PWM**: one click shows only that kind's list, the same as picking
   the kind and then Add Device. Then **Vessel** and **⧉ Clone Device** (a list of the Devices on other Tabs) (Fritz,
   2026-11-05: "place vessel before clone").
-- **Row 1, Widgets:** **Select Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
+- **Row 1, Widgets:** **Widget Type** and **Add Widget**, **Picture ➕**, **Text ➕**, **Manual Valve ➕**,
   **Override ➕**, **Boolean ➕** (a list of the types first, like Probe: Switch, Push Button, Pulse Button, LED, the
   ON / OFF Semi_Widgets_Devices of Rule 1.20), **Value ➕**, **Time ➕**, **DateTime ➕** (one click each, Rule 1.23)
   (Fritz, 2026-11-05). Row 1 is made tight so it all fits on the top line in a full HD (1920 wide) window; a narrower
-  window wraps the last ones.
+  window wraps the last ones. **The menu area is small** (OakBarn Brewery, 2026-12-21, his picture of the bar on one line: "This
+  should be all on One Line", "The whole menu area is much smaller"): short names **Device Type** and **Widget Type** (were Select
+  Device Type / Select Widget Type), **Vessel** (was Vessels and Templates ➕), **▬ Pipe** and **〰 Hose** (were Draw pipe / Draw
+  hose); **↩ Undo** (was ↩ Put back, same job, Ctrl+Z) sits right after 🗑 Delete ("OK Undo"); every row tight so each stays on one line at 1920 px; Update Schema Version, Save layout and Exit sit at the right end of
+  the Tab settings row; the hint is one line under it, only while it has something to say, its whole text as its hover. The
+  turn and flip buttons still show only while a fitting or vessel is picked. Hover help still says what each does. Never drop a
+  button to make room.
 - **Row 2, the pictures** (OakBarn Brewery, 2026-12-19, his Build Tab menu markup: the Manifold Grid's picture row, "We will fill the
   empty ellipses with Default items like Probes, Thermowell, etc."; "use your list of 8 and draw a small image"): one click on a
   picture puts that item on the 🔨 Build Tab, the same as its Add list. Vertical and Horizontal Motorized Valve, Vertical and Horizontal
@@ -3001,13 +3048,13 @@ things. Added by Process Editor"). Help 71, 92.
   Counterflow Chiller, Plate Chiller, Sparge Arm. Each shows its Skynet picture in a red-ringed circle.
 - **Row 3:** **🗑 Delete** (the picked item, the same as the Delete key), **↔ Horizontal** and **↕ Vertical** (the picked valve's
   Orientation; the one it has is ringed), **◀ Move** and **Move ▶** (the picked vessel swaps places with the next vessel on that side,
-  its parts with it; not a locked one), Draw pipe, Draw hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
-  **Add equipment ➕**, Rejoin ends, ↩ Put back (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
+  its parts with it; not a locked one), ▬ Pipe, 〰 Hose, **Draw QD hose** (Rule 5.28), **Elbows, Tees …** (fittings and IPs),
+  **Add equipment ➕**, Rejoin ends, ↩ Undo (it is the Undo, so no second Undo button), the turn buttons, Lock, Lock All,
   Unlock All, Suggested Names.
 - **Row 4:** Tab settings, New tab, **👻 Hidden Tab**, Hidden Tabs, Build Tab, To Build Tab, **📁 Templates** (Rule 4.10), Processes and
   the **orange ?** (a pop-up with how Edit layout works), Preview, Finish Build.
 - **Row 5:** **Update Schema Version** (was Update Version), Save layout, Exit. A locked Equipment Profile warning still shows here.
-*Replaced (2026-12-19):* row 2 held Draw pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
+*Replaced (2026-12-19):* row 2 held ▬ Pipe ... Lock All, Unlock All, Tab settings, New tab, 👻 Hidden Tab and its orange ?, Build Tab,
 To Build Tab, Templates, Processes, Preview, Finish Build; row 3 Update Schema Version, Save layout, Exit.
 *Replaced:* the ➕ Add box of PR #117 (2026-10-27). *Replaced (2026-11-05):* row 1 Widgets ended with **Add equipment ➕** and
 **Vessel** at the far right (2026-11-03).
@@ -3201,15 +3248,15 @@ to the state asked for" (2026-10-28).
 5.15a **The Manual Pump Widget** (OakBarn Brewery, 2026-11-08: "If we have not done so, create Manual Pump Wizard. The same types
 as Pump Devices."). A pump plugged into a wall outlet and switched by hand: **no Interface or Port** turns it, so it is a Widget
 (Rule 1.2, type `manualPump`, name `wgt_MPmp_Label_TabID`, Rule 3.14) and a **Confirmation Widget** (Rule 1.28, .confirmation on to
-start). It is added from **Select Device Type > Pumps** and **Select Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
+start). It is added from **Device Type > Pumps** and **Widget Type > Semi_Widgets_Devices**; step 2 picks the pump
 from **the same list as Add Pump** (the March, Chugger, Riptide, Topsflo and KegLand drawings), or the Sump pump. It has a Pump
 Device's drawing, inlet and outlet IPs, Cover, Overlay and Orientation, and its Properties are a Pump Device's (Rule 18.21) without
 Interface and Port. `.state` (true = ON) is its value: a click, or a Process line such as `wgt_MPmp_Pump~1_BR.state = true`, asks for
 it to be turned on by hand, and it shows ON after Done. The BruControl Import will make one for each extra Pump slot (Rule 15.4).
 (thread "Build Confirmation Widgets in the Panel", Help 162)
 - **Sump Pump by hand** (OakBarn Brewery, 2026-11-15: "most brewers just use them by plugging them in and not controlled by the
-  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Select Widget Type >
-  Semi_Widgets_Devices** and **Select Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
+  Skynet"; "WE simply turn on the power manually as it is not bis an SSR"): its own row in **Widget Type >
+  Semi_Widgets_Devices** and **Device Type > Pumps**, so it is easy to find. It is a Manual Pump with the Sump pump picture
   (the same as Manual Pump, then Sump pump in step 2); its Label starts **Sump 1** (`wgt_MPmp_Sump~1_BR`). Put inside an Ice Water
   Can, it draws the can's water (Rule 19.8). (thread "Add a manual Sump Pump widget", Help 162 and 201)
 
@@ -3259,7 +3306,7 @@ joined by elbows when a Schema loads (Rule 15.2); the samples and the default Sc
   drag, and only the pipe ends a drag pulls off let go (an end already off its IP stays joined, so moving one thing never cuts a pipe
   somewhere else on the Tab).
 - **Move it alone** (Fritz, 2026-11-07, Rule 5.37): grabbing something with pipes on it first asks whether to move it with its pipes
-  (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Put back (Ctrl+Z) undoes a move.
+  (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Undo (Ctrl+Z) undoes a move.
 
 5.20 **Where the IPs go** (Fritz, 2026-11-02, with two drawings): on every Device and Widget an IP sits at **the center of
 the opening**. On a TC pipe Widget (elbows, tees, reducers ...) and on any Device or Widget with TC ferrules, that is **the
@@ -3287,7 +3334,7 @@ let-go end is grabbed only off a fitting; on a pump, valve or vessel IP it still
 to a pipe or hose shows **no dot** (OakBarn Brewery, 2026-12-07: "Actually remove all Green IPs. They really serve no purpose"; it was green from 2026-11-23); an open one (nothing joined) stays **red**. Picked, a joined IP shows its circle and name. Device, valve and Widget IPs alike. (Help 13)
 
 5.21 **Pipe and Hose Widgets and Flow Colors** (Fritz, 2026-11-03, thread "Add flow colors to pipe and hose Widgets", Help 116):
-- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **Draw pipe** or **Draw hose** on the
+- A Pipe or Hose is a Widget, but it is **not in the Widget List**. The only way to make one is **▬ Pipe** or **〰 Hose** on the
   Edit layout bar (the Layout Menu), right on its Tab (see the exception under Rule 4.1).
 - **Flow Color** on a pipe or hose (`.flow_Color`, `.flow` the same), on a Tab (**tab.flow_Color**, Tab settings) and on a Vessel (**Out
   flow color**). **None is the default** for each. The choices: None, **Tap** (Blue), **Strike** (Red), **Mash** (Brown), **Boil**
@@ -3417,14 +3464,14 @@ straight Horizontal or Vertical pipe (or added right on one):
   to choose which side its inlet is on.
 - **Still joined to its own pipes** (2026-11-25, OakBarn Brewery: "Still cannot join a Pump to a pipe"; "A, the way it was before with
   just red IPs"): a pump or valve still joined to its pipes and dropped on another pipe lets go of its old pipes (their ends stay
-  where they were, as open ends with a red dot) and then cuts the pipe it is dropped on. ↩ Put back (Ctrl+Z) undoes it.
+  where they were, as open ends with a red dot) and then cuts the pipe it is dropped on. ↩ Undo (Ctrl+Z) undoes it.
 - Nothing is cut when the item is Locked, the pipe is a hose or a 45 degree pipe, a 45 degree valve, a front
   view valve, or when there is not enough pipe left to go round or to put it in; a message says why. Undo by Exit without saving.
 - **IP on IP: joined with no pipe** (2026-11-24, OakBarn Brewery: "I put the Valve Red Dot on top the Pump red dot and got a message.
   This is how real life the valves are on the Pump"): a Device or Manual Valve with no pipes on it, let go with one of its open IPs
   within 25 px of an open IP of something else (a pump, valve, fitting or vessel port), slides so the two sit on one spot and they
   are joined IP to IP by a pipe of no length (nothing is drawn; flow goes through it as through every join). Its other IPs that
-  then sit on an open IP join too. It is then not put into a pipe it lies over. ↩ Put back (Ctrl+Z) undoes it. (Help 125)
+  then sit on an open IP join too. It is then not put into a pipe it lies over. ↩ Undo (Ctrl+Z) undoes it. (Help 125)
   The join goes as soon as the two IPs are no longer on one spot (one is moved off, unlocked or deleted), so both are open (red) again
   (2026-11-24, OakBarn Brewery: "Both should have been red"; "The Pump IPs"). A piece built on a vessel's wall (a Steam Slayer: its
   join is in its own picture, its IP on the wall, the vessel's IP inside) keeps how far apart the two IPs are on its join, so the join
@@ -3686,7 +3733,7 @@ hose outlet; thread "Add hose bib Manual Valve Widget", Help 141).
   ball valve, so Rule 5.24's two IPs do not apply; with one IP it does not cut a pipe it is dropped on (Rule 5.26).
 - **Open, it is a tap water source**: flow pushes out of its hose outlet with no pump, tap water Blue (Rule 5.21). Closed, it
   blocks the hose on it.
-- Added from Select Device Type > Valves and Select Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
+- Added from Device Type > Valves and Widget Type > Semi_Widgets_Devices (**Tap Water Valve**), or by picking its
   Picture on any Manual Valve. Name ManualValve_n; its **Label** starts filled in as **tap_water_n** (Rule 18.15).
 - Autosize to pipe as every Manual Valve (Rule 5.29 does not cover Manual Valves).
   *Changed (Rule 18.45, 2026-11-18):* it is a **Hose Bib**, sized by hand like a Pump, with its own short Hose or Pipe to its one IP.
@@ -3743,7 +3790,7 @@ supply manifolds", Help 146).
   picture follows (Manual ball valve or Motorized ball valve) and stays on the same spot.
 - **A click on a valve on its Tab opens or closes it** (operators and admins). Open: the bolt (Motorized) or the small green open dot (Manual).
   Processes use the valve's own name (`<name>.state = true`); Motorized valves are on the Close all / Open all valve lists (Rule 6.15).
-- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Select Device Type > **Valves**: six rows,
+- **Added from** Edit layout bar > **Elbows, Tees …** > Valve Tees and Supply Manifolds, or Device Type > **Valves**: six rows,
   each fitting with all its valves Manual or all Motorized to start. Its **Add box and Properties are the Pump's drill-down**
   (Rule 18.29). It starts on the 🔨 Build Tab with its valves, and Finish Build ... moves it to the Tab picked in the Add box (Rule 4.1); its Properties open.
 - **Names and Labels:** the fitting is ValveTee_n, Manifold2_n or Manifold3_n; its **Label** starts as **valve_tee_n**, **manifold_2_n**
@@ -3812,7 +3859,7 @@ pipe on Save", Help 87).
   short note says how many pipes changed. Changing it back cascades back the same way. *Was (2026-11-16):* "Nothing cascades along
   the line yet".
 
-5.37 **Grab pop-up: move it alone (🔓 Unlock its IPs), Swap places, and ↩ Put back** (Fritz, 2026-11-07: "I tried to replace the
+5.37 **Grab pop-up: move it alone (🔓 Unlock its IPs), Swap places, and ↩ Undo** (Fritz, 2026-11-07: "I tried to replace the
 Pump in the 3 vessel with a Blichmann Pump I added and it was not easy and never succeeded as the pipes followed the old pump. When we
 grab a Device or Widget, maybe a Pop up to Unlock IPs so it moves independently of its pipes"; "That would apply to any Device, Pipe,
 Fitting or Widget, but the Option to Unlock as the user may not want to, and maybe a way to restore back to any pipe movements";
@@ -3829,15 +3876,15 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   joined to it through its pipes** (fittings, valves, pumps and the pipes between them) together, with no pop-up. A pipe that runs to
   a vessel (or to something locked) keeps its end on the vessel and gets longer or shorter; moved across its line, a straight one gets
   a jog in its middle (two bends), so it still runs level and upright and stays joined; a note then names those pipes, warns that more
-  pipes or fittings (elbows) may be needed there, and its **⟲ Revert** button puts the move back (the same as ↩ Put back; OakBarn
+  pipes or fittings (elbows) may be needed there, and its **⟲ Revert** button puts the move back (the same as ↩ Undo; OakBarn
   Brewery: "the clean up would have to Warn that additional pipes or fittings may be needed ... something like Revert rather than
-  Undo, but same as Undo"). ↩ Put back (Ctrl+Z) undoes the move. Shift +
+  Undo, but same as Undo"). ↩ Undo (Ctrl+Z) undoes the move. Shift +
   left click is free on Windows, Mac, Linux and the Pi (Rule 2.73).
 - **🔓 Unlock its IPs in Properties** (OakBarn Brewery, 2026-11-21: "Need unlock IPs on property dialog for things that have IPs";
   "The hose got connected to a Tee IP and I could not unlock"): an IP has no dialog of its own (Rule 2.9), so the title line of the
   Properties of anything with IPs (Device, Widget, Manual Valve, Hose Bib, fitting, vessel, a bundled vessel too) has **🔓 Unlock its
   IPs**, and a Pipe or Hose has **🔓 Unlock its ends**. It does what the pop-up's button does, at once: each pipe or hose end on it
-  lets go where it is (an open end); ↩ Put back (Ctrl+Z) joins them again. It is greyed out when nothing is joined, when the item is
+  lets go where it is (an open end); ↩ Undo (Ctrl+Z) joins them again. It is greyed out when nothing is joined, when the item is
   🔒 locked (Rule 2.12: unlock it first) or when its Tab's equipment is locked (lock_Equipment). (Help 153)
   *Added (OakBarn Brewery, 2026-11-23: "The Unlock IPs on the dialog is good but add Move with Pipes option"):* beside it,
   **↔ Move with pipes** (not on a Pipe or Hose) is the pop-up's other choice: the next drag moves the item with its pipes (Rule 5.19)
@@ -3879,7 +3926,7 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   **A red dot can be deleted** (2026-11-24, OakBarn Brewery: "trying to get the properties up so I can delete these coupling"): press
   it, then the Delete key, or two quick presses outside the Zoom box for its Properties and 🗑 Delete. *Changed (2026-11-24, OakBarn
   Brewery: "Used Delete and the Delete key. Pop-up says deleted but it is still there"):* the pipe (or hose) with that open end goes with
-  the dot, since a plain end shows the same red dot; ↩ Put back (Ctrl+Z) brings it back. *Was:* the dot goes, its pipe stays, the end
+  the dot, since a plain end shows the same red dot; ↩ Undo (Ctrl+Z) brings it back. *Was:* the dot goes, its pipe stays, the end
   left plain.
   **Auto configure joins IP to IP** (2026-11-24, OakBarn Brewery: "why is the red dot not green on the elbow and valve?"): two IPs of
   things (not open pipe ends) brought onto one spot are joined by a pipe of no length (Rule 5.26), so both turn green.
@@ -3891,12 +3938,12 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   a pipe"): in Edit layout a plain end has the same small red dot as an open IP (Rule 5.20; it is the end's drag handle). A valve, pump,
   fitting or other item with no pipes on it, let go with one of its IPs within 25 px of a red dot (a plain end or an open end's coupling),
   slides the last few pixels so that IP sits on the end, and the end joins it (the dot turns green); it is then not put into a pipe it
-  lies over. ↩ Put back (Ctrl+Z) undoes it.
+  lies over. ↩ Undo (Ctrl+Z) undoes it.
   would break a join (it reaches the second IP, a vessel or something locked, a pipe gets too short, or two ways back disagree),
   the second IP is tried onto the first. If neither works, nothing moves and one toast says it can't be done automatically without
   breaking a join or adding a pipe, hose or fitting, so do it by hand (delete or add pipes, fittings or joins). Nothing is ever
   added or deleted by it. Two IPs already joined by a pipe (a short one between them too) are left as they are, with a toast
-  that says so: every join is a pipe, and taking it away would break the join (2026-11-24). **Cancel trace** or Esc takes the trace away; ↩ Put back (Ctrl+Z) undoes it. (Help 153)
+  that says so: every join is a pipe, and taking it away would break the join (2026-11-24). **Cancel trace** or Esc takes the trace away; ↩ Undo (Ctrl+Z) undoes it. (Help 153)
 - **Locked pipes and fittings:** an item that could not move because a locked pipe or fitting would move with it (the 🔒 toast)
   gets the pop-up instead, with Unlock its IPs only: it moves alone and the locked things stay where they are.
 - **🔁 Swap places with...** (pumps, valves, Proportional Valves and Manual Valves): the other one of the same kind (any Tab, the
@@ -3910,15 +3957,15 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   Manual Valve with no pipes on it, dropped with one of its IPs within 30 pixels of a let-go open end, slides that last bit so the IP
   is on it. A pump's Inlet and Outlet then each go on whichever of its 8 IPs (Rule 5.27) is where the old one's Inlet and Outlet
   were, so a new pump takes a Left (flipped) pump's pipes too; a Hose Bib's one IP the same (Rule 18.48). Then they join. No pop-up.
-- **↩ Put back** on the Edit layout bar, and **Ctrl+Z** (not in a text box): undoes the last move, resize, unlock, swap or **delete**
+- **↩ Undo** on the Edit layout bar, and **Ctrl+Z** (not in a text box): undoes the last move, resize, unlock, swap or **delete**
   (OakBarn Brewery, 2026-11-23: "Could a simple CTRL + Z restore a Delete ?": an item deleted from its Properties, with no "Delete
   this item?" box), up to 30 steps, back to how pipes, fittings and items were. It starts fresh each time Edit layout opens. Other
   Properties changes are not in it;
   Exit without saving still undoes everything since the last Save layout.
-  The "… deleted. ↩ Put back (Ctrl+Z) brings it back." note stays 2 seconds, then goes (Rule 2.74; 2026-11-24, OakBarn Brewery: "Nanny state
+  The "… deleted. ↩ Undo (Ctrl+Z) brings it back." note stays 2 seconds, then goes (Rule 2.74; 2026-11-24, OakBarn Brewery: "Nanny state
   up too long. Needs to be quick, maybe 3 seconds and then gone").
 - **🗑 Delete Pipe / Delete Hose** (OakBarn Brewery, 2026-11-14: "Add Delete Button to Hose and Pipe Disconnect Dialog"): the
-  pop-up of a pipe or hose has a red Delete button beside 🔓 Unlock its ends; ↩ Put back (Ctrl+Z) brings it back. Its top is frozen
+  pop-up of a pipe or hose has a red Delete button beside 🔓 Unlock its ends; ↩ Undo (Ctrl+Z) brings it back. Its top is frozen
   and it has no bottom row (Rule 2.51).
 - **Shorten a let-go pipe** (OakBarn Brewery, 2026-11-14: "After a Pipe is disconnected to Move, able to Shorten"): a pipe end
   that 🔓 Unlock its ends let go (an open coupling) can be dragged along the pipe's own line to make it shorter or longer (never off
@@ -3931,14 +3978,14 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   bends). The let-go end can be grabbed even where it sits on a pump, valve, vessel or fitting IP: it comes first. Dropped within 14
   pixels of an IP, that end joins it at once (only that end; the other stays as it is); anywhere else it stays open. Skynet does
   this in the Background and needs no user input. Nothing else changes: an end still joined, a 🔒 locked pipe or hose, and an end
-  whose IP is 🔒 locked (No Unlock too, Rule 2.12) do not move. ↩ Put back (Ctrl+Z) undoes each drag; Save layout keeps it.
+  whose IP is 🔒 locked (No Unlock too, Rule 2.12) do not move. ↩ Undo (Ctrl+Z) undoes each drag; Save layout keeps it.
   *Added (OakBarn Brewery, 2026-11-23: "Tried to grab this and it ask me to unlock? It is not connected"):* an end with a **red ring**
   (on no IP, because what it was joined to is gone) is a let-go end too: it can be grabbed (no pop-up), it gets its coupling when
   grabbed, and dropped on an IP it joins it. Fittings still win (Rule 5.20).
   *Added (OakBarn Brewery, 2026-12-06: "I want a means to add a pivot point on an existing hose"):* an unlocked hose has a small
   hollow **ring halfway between each two of its points**. One click on a ring makes a new bend point there, held by the button so it
   drags at once (no pop-up, no key). **Two quick clicks on a bend point take it away.** The hose's ends stay as they are; a 🔒 locked
-  hose (Rule 2.12), a Water Supply (Rule 6.15) and a phone or tablet get no rings. ↩ Put back (Ctrl+Z) undoes each one. Pipes get
+  hose (Rule 2.12), a Water Supply (Rule 6.15) and a phone or tablet get no rings. ↩ Undo (Ctrl+Z) undoes each one. Pipes get
   none: they never bend (Rule 5.19).
   **Both programs:** the BruControl Import's Build page is the Panel's Edit layout, so it works the same there.
 - **Deleting a pipe or hose takes its own IPs with it** (OakBarn Brewery, 2026-11-14: "I deleted a Pipe but the IPs where still on
@@ -3963,7 +4010,7 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   to is gone) or a plain end is a numbered choice in the join area ("The open end of" the pipe), closest first; picking it joins it (its
   coupling is made). The bend of a TC Pipe Fitting is offered only when no real IP is in the area. A red end dragged onto an IP joins it;
   when the IP is off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **🔗 Rejoin ends** (Edit layout
-  bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Put back undoes it. Help 24.
+  bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Undo undoes it. Help 24.
 5.39 **Hand-set appliance vessels: the DigiBoil and the 65 L Brewzilla** (Fritz, 2026-11-07: "a DigiBoil Widget Vessel. It has its
 own Heating but no control from Skynet at all"; "The 65 L Brewzilla Widget has 4 switches one Intergrated Bottom Drain Pump, 3
 Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
@@ -3989,6 +4036,10 @@ Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
   does no Brew Process heating job. The OakBarn Template uses the DigiBoil and the 65 L Brewzilla this way. The older
   Kettle_DigiBoil_Electric and Kettle_Brewzilla_Electric Templates stay for brewers who switch theirs from Skynet.
 - Older Manual vessel Widgets (no appliance) work as before: no pop-up.
+- **BrewZilla Gen 4** (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based"; "The Rapt as I see it is of
+  little added value"): a third hand-set appliance (`brewzilla4`, Template Kettle_Brewzilla_Gen4, Setup Interview All in One
+  picture BrewZilla Gen 4). Skynet does not talk to RAPT. Each one has **Set it by**: *On the BrewZilla controller* (the default) or
+  *In the RAPT Portal (Manual Control)*; the pop-ups name the buttons or the Portal for that choice. Change it on its Controls.
 - **BruControl Import:** checked, not changed. BruControl has no DigiBoil or Brewzilla items; its Manual valves import as before.
 
 5.40 **IP Type: the connector on each end of a pipe or hose** (OakBarn Brewery, 2026-11-14: "Need 2 additional Defaults with
@@ -4209,7 +4260,7 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Tee is installed"): a Pipe that turns gets an Elbow circle at its turn by itself, a Joint where Pipes turn shows as an Elbow and one
   with three Pipes as a Tee (Hoses bend: none). One Skynet put in follows its lines: a third Pipe makes it a Tee, straight Pipes take
   it away and join them again (public/manifoldgrid.js mgFitTurns). 🔨 Build is the same as before.
-- **Opened from both places** ("Both"): Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
+- **Opened from both places** ("Both"): Edit layout > Vessel > User Template > ▦ Manifold from a grid, and the Setup Interview's Draw my Own
   (🔨 Save and Build all builds it). The last grid is kept on the Brain (brewDefaults.mfGrid) and opens again as it was left.
 - **The Setup Interview's grid only places** (OakBarn Brewery, 2026-12-19: "This will only be for the initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here, only placing in the general area and imported devices and added manual valves"; "or extra motorized valves"; replaces drawing on the Interview's grid): nothing at the top but **✔ Placement Good** ("So only thing at top is a placement good button"; Delete, Ctrl+Z, H and V as keys); a circle is moved or turned H or V, nothing more ("Leave the Port and everything else for later on the Build Tab. Placement Only": a double-click opens nothing; Label, Interface and Port are set on the Build Tab); a circle with no line is not a problem there. 🔨 Save and Build all puts each valve and pump on the 🔨 Build Tab at its approximate place ("Then Open a Normal build tab with everything placed in apx position and vessels to size"): the vessels left to right in the grid's order (over the Save and Build page's own order), each at its size; a column between two vessel circles sits that far between the two built vessels; rows 90 px apart under the vessels; the Interview's pumps already built move to the P circles; no pipe (a valve Vertical unless set ↔); the pipes are drawn on the Build Tab. The Build Tab's Add equipment ➕ grid still draws (my reading).
 - **Filled from the answers** (OakBarn Brewery, 2026-12-19, his Manifold Grid picture, typos fixed: "Populate the grid based on the
@@ -4223,6 +4274,11 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   on row 10, one at the left under each vessel, with their Labels. **Order your vessels** comes first when the Hot Side is filled with two or more vessels (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can shift the vessels prior to opening the easy build tab"): the vessels in a row with ◀ ▶, ✔ OK keeps the order (brewDefaults.mfVesselOrder, by Label). **🪄 Fill from my answers** does it again any time (asks first when
   something is drawn; ↶ Undo brings it back). A grid already drawn is never filled by itself. Recommendation taken (my reading):
   Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
+- **Save and Build starts from the order already set** (OakBarn Brewery, 2026-12-21, typos fixed: "Order was set before and it did not come here"): the Top Vessel Section and the Manifold Section of Save and Build your Brewery start in the order set before: the vessels and pumps left to right as placed on the Manifold Grid (Draw my Own), else the vessels of the Order your vessels pop-up. When that order changes there later, it comes to Save and Build again; ◀ ▶ there win until it does. A built pump goes to the grid circle with its Label. The Pumps row has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup, typos fixed: "allow a spot under any vessel for a pump, able to move the No pump as well"): fewer pumps than vessels adds No pump spots that move with ◀ ▶ like a pump; the n-th spot is built under the n-th vessel; a grid pump starts in the spot of its nearest vessel.
+- **A circle moves to the other tab** (OakBarn Brewery, 2026-12-21, his markup on the Interview's grid: "able to move to different tab in
+  same position, if conflict move Right or Left till open, shortest way"): with a valve or pump picked, a click on the other tab (🔥 Hot
+  Side / 🧊 Fermentors) moves it there, same point; a taken point = the nearest free point on its row, Right first on a tie; its lines
+  stay behind; a vessel never moves (mgMoveToGrid).
 - **Hot Side and Fermentors** (OakBarn Brewery, 2026-12-19: "If there are fermentors, create a Fermentor tab and fermentor Build like
   this and Populate with fermentors"; replaces the 2026-12-14 ONE Fermentors circle on the Hot Side grid): the grid is the Hot Side
   only; with fermentors (Setup Interview or on a Tab) it gets two tabs, 🔥 Hot Side and 🧊 Fermentors, each its own grid (the
@@ -4292,10 +4348,10 @@ three ends (Rule 5.36). Recommendation taken: L-port first; a T-port (more posit
 the build tab"; "The choice now says chillers, coils, filters and it does nothing, so also a Trub Filter, wort Grant"; "we have plate
 chillers so also a stand alone Copper Coil and Counterflow. Y strainer, Hop Rocket, Bazooka Screen"; "Water filter if Skynet does not
 have those widgets"; "With IPs if they need them").
-- **Picking a Type opens its Add list.** Select Device Type and Select Widget Type only narrowed the Add list beside them, so picking
+- **Picking a Type opens its Add list.** Device Type and Widget Type only narrowed the Add list beside them, so picking
   Equipment (chillers, coils, filters) seemed to do nothing. Now the Add Device or Add Widget list opens at once; where a browser cannot
   open a list by itself, that list gets the focus and a short note says to pick there.
-- **Add equipment ➕ (and Select Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
+- **Add equipment ➕ (and Widget Type > Equipment) lists them by name first:** Counterflow chiller (also small, and copper),
   Plate chiller, Immersion chiller (also with In and Out on one side), Trub filter, Hop Rocket (inline hop filter), Y Strainer, Bazooka Screen and Water filter (the Wort Grant is a Vessel since 2026-12-20, Rule 1.12a). Each is its Skynet
   Equipment Template, made on the 🔨 Build Tab (Rule 4.1). The Copper Coil row and the blank kinds are gone (Rule 19.10).
 - **New, each with its IPs:** Wort Grant (new kind: Wort In at the top, Wort Out low on the side; flow passes through like a pipe,
@@ -4336,6 +4392,11 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
 - ESP32: USB best, Ethernet good, WiFi good **as long as no heating is on a pin**.
 - Heating on Ethernet or WiFi is allowed, with a warning. A lost link turns the board's outputs off
   after a set delay.
+  **CHANGED 2026-12-21** (OakBarn Brewery: "change both Rules, but only for fermentation"): **one exception, Fermentation only.** A
+  fermentor hold that the Brain has handed to an ESP32 (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md) keeps holding that
+  fermentor's temperature (heat and cool Hysteresis, and its schedule kept in the ESP32's own flash) when the link is lost. Every other
+  output on that board still turns off after the Lost Comm delay. The hold needs the fermentor's probe and its heat and cool outputs on
+  that same ESP32. The Brain takes it back when the link returns.
 - **Lost Comm (s) is a must-fill box on the Interface dialog** (named Lost Link until OakBarn Brewery, 2026-11-15: "Lost Link (s)
   Change to Lost Comm") (OakBarn Brewery, 2026-11-14: "Make it a Mandatory Field on a New
   Interface, edited on the Interface Dialog. Set all Interfaces and existing Templates to the recommended setting"): 3 to 600
@@ -4344,6 +4405,10 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
 
 6.4 **Switching Schemas turns every output off** before and after the switch (manual valves are
 not touched), and warns if Processes are running. (2026-10-21, PR #66)
+**CHANGED 2026-12-21** (OakBarn Brewery: "change both Rules, but only for fermentation"; so a Fermentation Schema can be stopped, a Hot
+Side brew done, and the Fermentation restarted at the end with the temperatures kept): **one exception, Fermentation only.** A fermentor
+hold handed to an ESP32 (Rule 6.3) keeps running through a Schema switch. A plain Off from the Brain (Everything off, a Schema switch
+with no hold handed over) always wins: the hold runs only after the Brain has sent the separate hold message for that fermentor.
 
 6.5 **Never run real JavaScript inside a Process.** C-style spellings (`;`, `{ }`, `++`) are fine.
 (2026-10-21, PR #58)
@@ -4597,13 +4662,14 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   reserved ones). Blank = none, with one warning. The 🔨 Build Tab and the Templates Tab have none; a Hidden_ Tab starts with none
   (it can be given one). Help 02, 251. Both programs: the BruControl Import has no MQTT or voice; nothing changes there.
 
-6.19 **One Heating Element, the heating method picked** (Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
+6.19 **One Heating Element, the heating method picked** (2026-12-21: a gas burner is no longer a Heating Element; it is the Gas Burner
+of Rule 6.49, with Direct, Hysteresis or Duty Cycle only. Fritz, 2026-11-07: "The way I want to handle this is ONE device, but a to
 select the heating method via process or on the Device when clicked"). One physical heating element is **one Device**: a Heating
 Element (a Digital Out with Kind = element, on its own or built into a Vessel Device, RIMS tube or Integrated kettle). How it heats
 is its **heating method**: **Direct**, **PWM**, **Duty Cycle**, **Hysteresis**, **PID**, **Deadband** or **Precise**. **Direct** is full on or
 off (OakBarn Brewery, 2026-11-09: "On/Off Change to Direct").
 - **Adding one: a row for each method** (OakBarn Brewery's markup "Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4;
-  built 2026-11-17, "Ok lets get all the decided ones done first"). Select Device Type > Heating Element (and the Edit layout bar's
+  built 2026-11-17, "Ok lets get all the decided ones done first"). Device Type > Heating Element (and the Edit layout bar's
   Heating Element list) has the header Hover Help "Heating Element. Direct On/Off, PWM, Duty Cycle, Hysteresis, and PID are control
   Methods of a Heating Element. These are all a single Element Device that can use any of the Methods, but choosing Duty Cycle one
   creates a Heating Element Device that first presents the Duty Cycle Attributes." and the rows **Heating Element: DO On/Off (relay,
@@ -5094,7 +5160,7 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    dark). Nothing is asked when nothing is brewing.
 2. **Off before it stops:** however Skynet is closed (☰ Menu, the window's X, Ctrl+C, Windows shutting down or restarting), every
    output is turned Off first. A power cut or a crash is covered by each board's Lost link (Rule 6.3).
-3. **Nothing comes back On by itself:** after a restart everything starts Off and no Process carries on where it was (a Process set
+3. **Nothing comes back On by itself** (one exception, 2026-12-21: a running Fermentation Schedule, Rule 16.20)**:** after a restart everything starts Off and no Process carries on where it was (a Process set
    to start when the panel starts still starts from its top). Woken from sleep during a brew, everything is set Off and every
    Process is stopped, so a board that talks again is never told to turn something back On.
    **The Resume button** (OakBarn Brewery, 2026-11-12: "Resume Button"): for **15 minutes after the stop**, the notice has
@@ -5140,7 +5206,8 @@ is only a browser showing it.
 5. **Both programs:** the BruControl Import also runs in the Background with no black window, and its own Close Importer button stops
    it. It controls nothing, so it has no Standby. Help 95.
 
-6.33 **Flame Out safety for gas burners** (OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
+6.33 **Flame Out safety for gas burners** (CHANGED 2026-12-21: a gas burner is now the one Gas Burner Device of Rule 6.49, and the Flame
+safety pick is folded into its Igniter list, asked once; OakBarn Brewery, 2026-11-13: "WE could have a sfety built in if the temperature decrease
 while a Gas Burner is on"; 2026-11-14: "Yes to both", "Also in Skynet have the software backup of decreasing Temp (with smoothing for
 false feedback)"). A **gas burner** is a Heating Element with **Gas burner** switched On (a burner on a gas valve) or a **Solenoid Gas
 Valve** (DO@Valve_Sgas, with its Temperature Probe picked). While its gas valve is **really open** (Direct: while On; a control
@@ -5181,6 +5248,39 @@ method: while its pin is on), the Brain watches its probe about once a second:
 - **Not a UL safety** (OakBarn Brewery, 2026-11-15: "it is not a UL Safety and should not be relied on. Monitor the Burner."): the
   Flame Out's Properties note, its balloon, the burner pop-up and Help 197 say "This is not a UL listed safety and should not be relied on. Always monitor the burner." (the same words
   in the BruControl Import's burner question).
+
+6.34 **Skynet ESP32 firmware and Load firmware** (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it",
+"B" (yes, and a Load firmware page), "And the way to add the ESP to the available interfaces"; step 1 of Plans/Skynet_Firmware_Plan.md;
+Help 260):
+- **firmware/ESP32_Skynet** runs an ESP32 on its own (no Mega behind it). **No pin lists**: a pin gets its job from the Brain (DO / PWM
+  / AO make it an output, remembered and set Off at every start; CFG DI, CFG FLOW, CFG OW, CFG RTD, CFG TC), like the Pi GPIO program.
+  GPIO 6-11 and 1, 3 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
+  DO 1 drives the pin LOW (as the Mega and the Pi); the Olimex ESP32-EVB's two relays switch On with HIGH and the firmware knows it.
+  Not in it yet: stepper motors and HX711 load cells (a plain ERR says so).
+- **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
+  (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
+  board keeps it and restarts once when it changes (an ESP32-EVB starts its Ethernet and keeps the Ethernet pins).
+- **WiFi**: set over the USB cable by Load firmware (`WIFI <name hex> <password hex> [fixed address]`), or with a phone on the board's
+  own **Skynet-Setup-XXXX** WiFi (made when no WiFi is set, or none found for 2 minutes). The password is never shown or logged.
+  A UDP "SKYNET?" on port 4101 is answered (for a later Search button).
+- **⚡ Load firmware** (☰ Menu > Interfaces, Admin only): Board, USB Port, WiFi name, password, Fixed address (the suggested one, Rule
+  18.39), and on an ESP32-EVB a Fixed Ethernet address. The Brain writes the four firmware files with esptool-js (Espressif's loader),
+  reads each one back (MD5), restarts the board, then sets its board and WiFi. A USB Port used by an Interface that is On is refused.
+  The chip is read first (see the newer chips below). When done, **➕ Add as an Interface** opens Add
+  Interface with the Board, the Connection (Ethernet, WiFi or USB) and the address or USB Port filled in.
+- **Board list**: **Olimex ESP32-EVB** (Rev K, WROOM): Relay 1 (GPIO32), Relay 2 (GPIO33), Button BUT1 (GPIO34), Ethernet built in;
+  its Ethernet pins (0, 18, 19, 21, 22, 23, 25, 26, 27) are never offered; CAN (5, 35), IR (12, 39) and the start-up pins last.
+- GitHub builds the firmware files for every chip on every change to its code (.github/workflows/esp32-firmware.yml; ESP32 Dev Module, PSRAM off),
+  so every Setup carries the firmware that matches the code. Tested here on a pretend board only: the first real test is the brewer's.
+- **The newer chips** (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"): the same firmware is
+  built for the **ESP32-S2, ESP32-S3, ESP32-C3 and ESP32-C6**, each with its own files (bin/<chip>/) and its own Board. Ports from
+  Espressif's datasheets and the Arduino ESP32 core's pin maps: never the flash pins, the USB pins (USB D- / D+) or UART0; analog only
+  on ADC1; no Ethernet. The S3, C3 and C6 talk on the chip's own USB port too (CDC on boot); the S2 on its USB-serial chip. Load
+  firmware reads the chip before writing: a chip that is not the Board picked stops with the Board to pick; a board on the chip's own
+  USB that comes back under another port name is found again.
+- **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
+  Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
+  refuses it with that reason; Help 260 says why.
 
 6.35 **Every standard Arduino board; the Mega is the standard; 3.3 V warnings** (OakBarn Brewery, 2026-11-19: "I want all standard
 Arduino Boards added. Brew Control had a lot but no Opta which I have and would like to intergrate"; "I also have a Grandcentral";
@@ -5686,6 +5786,51 @@ with a compressor. It is **not a wort chiller**: Rule 5.41 (a Chiller is the sam
   (Suggested Name ..._DO@FChill_...). Skynet ticks it (shaded) for an item the Importer already made a Ferment Chiller, or one with
   glycol or chiller in its name that is not a pump, a valve or a wort chiller (plate, counterflow, immersion).
 
+
+6.49 **The Gas Burner: one Skynet Bundle that is never un-bundled** (OakBarn Brewery, 2026-12-20 and 2026-12-21, typos fixed: his
+outline "Gas Burner Element (Heating Gas)" with Method, Igniter, Gas Valve and Temperature Probe; "HIDE other if integrated"; "Ask only
+once"; "I think that Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go"; thread "Build the
+Gas Burner as one locked Bundle"). It **replaces** the Gas Valve (the Burner) and the Heating Element with its Gas burner switch: there
+is now **one** Gas Burner Device.
+- **What it is:** a Digital Out on its gas valve Port (DO@Valve_Sgas, Rule 6.1), `gasValve` set. It is a **Bundle** (Rule 1.12a: Devices
+  only), made by Skynet; its Properties show **Group Type: Bundle (Skynet made: never un-bundled)**. Its built-in Igniter (when it has
+  one) keeps its own Port and Properties, `.burnerOf` = the burner's Name. Dialog title: **Gas Burner**.
+- **First pick, Burner kind:** **Separate parts** or **Integrated (Control and Ignition)**. **Integrated** = the burner controls and
+  lights itself: Skynet only turns it On and Off, so the Gas Valve, Igniter and Method rows are **hidden** (its Method is Direct).
+- **Method** (`.method`, the same words as Rule 6.19): **Direct (On / Off)**, **Hysteresis** or **Duty Cycle**. No PID, Deadband,
+  Precise or PWM for gas: an old one, or one from BruControl, becomes Hysteresis (its settings kept).
+- **Igniter** (`ignition`): Pilot, Thermocouple gas valve safety (UL or CSA listed); Pilot, Flame-out cutoff (not listed); Pilot (No
+  Safety); Electronic, Flame-out cutoff (not listed); Electronic (No Safety); or Hand Lit (No Safety). This ONE list carries the flame safety too (Rule 6.33 is asked here,
+  once). Only an **Electronic** igniter is a Device on a Port that Skynet sparks.
+- **Gas Valve Type:** **Gas Solenoid Valve (Normally Closed)**, **Thermocouple Combination Gas Valve (24 VAC or 24 VDC)** or
+  **Motorized Gas Ball Valve** (kept so no user is restricted), each with what it opens on. Old Standing Pilot and Millivolt valve types
+  become the Thermocouple Combination valve with a Pilot.
+- **Temperature Probe:** one probe. It **controls** the burner on Hysteresis and is **read only** on the other Methods; Flame Out (Rule
+  6.33) watches it on every Method.
+- **On the page** (never only in a balloon): "You, the end user, are solely responsible for the safety of this burner and for its wear
+  and tear." **One warning pop-up only** when Hysteresis or Duty Cycle is picked with an Electronic igniter: each opening relights the
+  burner (a safety risk and wear on the igniter; a wider band means fewer relights); Use it anyway or Go back. No warning with a Pilot.
+- **The Brain:** an Electronic igniter sparks at every opening of the valve (Direct: when turned On; other Methods: when the valve's
+  pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
+- **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
+  Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
+  comes in as one Gas Burner.
+- **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
+  2026-12-05: no old ways kept for existing items).
+
+6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
+device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
+under a Device Type called Weight.
+- **Named Scale everywhere Devices are listed:** Select Device Type > **Scale (weight and volume, HX711 load cells)**, **Sensors
+  (pressure, level, pH, flow, Scale)** and Add Device's **Devices: Scale (HX711 load cells)** group. The row is **Scale: load cells on
+  an HX711 board (weighs a vessel: weight and volume)**.
+- **One HX711 board per Scale, two Ports:** the **DT Port** in Available Ports beside its Interface (it goes in the Name) and **3. SCK
+  Port** on the line below, from the same Interface's Available Ports. Both are taken, so no other Device is offered either one (Rule
+  6.1). ➕ Add Device waits until the SCK Port is picked. The same two boxes are in its Properties.
+- **Tare and Calibrate in one Skynet pop-up** (no browser box): a click on the Scale on its Tab shows what it reads, **⚖ Tare (zero)**,
+  and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
+  stray Enter never sets zero.
+- The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
 
 ## 7. Pictures
 
@@ -7398,8 +7543,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
   table. **Likely not used** (Fritz: "If not used in a Script and likely not wired (if an on-board LED), have Do Not Import clicked with
   an explanation, not used"): a Device no Script names (comments do not count; a Heating Element made of several, none of its parts), that
-  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN) or was turned off in BruControl (the Element or its Port Enabled false), starts
-  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI.
+  is an on-board LED (BoardLED, Onboard LED, LED_BUILTIN), starts
+  with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI. A Device turned off in BruControl
+  is NOT left out (Fritz, 2026-12-21: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they
+  could be set to view with the show all"): it is on a Tab, shown or hidden, so it is kept.
   **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
   types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
   every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
@@ -7469,7 +7616,7 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
 
 16.1 **The Standard Skynet Brew Process** (Fritz, 2026-10-30; changed 2026-11-07): a brew day is a **list of premade major
 steps**, each with its own minor steps (`step "..."`). The list is not a fixed count: Skynet can add or drop steps later. Today it
-is, in this order: **PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean, Ferment**. **Clean is the last step of each side** (changed 2026-12-20, OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): the Hot Side Clean comes once the wort is in the fermenter, and when there is a Fermentor Process, its own Clean comes after Kegging or Bottling. Transfer to Fermentor takes the OG, aerates, pitches the yeast and puts the airlock on; Ferment holds the temperature, takes the final gravity, bottles or kegs, then cleans the fermenter (a Fermentor started on its own by a person pitches the yeast first). **Standard Brew Day steps** (OakBarn Brewery, 2026-12-19 Brew Steps list; 2026-12-20 answers): the 3 Vessel 1 Pump sample's BrewDay_Flow runs Check Recipe, Fill HLT, **Heat Strike Start** (a pop-up: Done heats now, a typed time of day waits until then, electric only; Override starts now), **Start Brew Day** (a person says the brew starts; the Brew day timer starts there, not at the top), Heat Strike Water (on at once when already hot), strike, Add Grain, Vorlauf, the mash (the HLT heats the sparge water only once the grain is in: "Additional water may be needed after adding the Grain"), the runnings and sparge, the boil (at 15 minutes left: sanitize the chiller and get the fermenter ready), whirlpool and chill, transfer, OG, aerate, pitch, **Airlock**, then Clean. **Fly sparge** (OakBarn Brewery, 2026-12-20: "I think most people set up fly sparging with a float ... Use both 2 pump and Float. That is where a Wort Grant would also be handy"): when the Recipe's Sparge Type is Fly, the Skynet_Mash Template fly sparges. Its jobs: Sparge_Pump (a pump or valve for the sparge water into the mash tun), Sparge_Float (the mash tun float), Wort_Pump (the wort to the boil kettle) and Grant_Float (the Wort Grant float). Float way: the sparge water runs while the mash tun float is not made and stops when it is; with a Wort Grant float the wort pump runs only while that float is made. 2 pump way (no float picked): both pumps run and the brewer balances them with the hand valves. It checks every 2 seconds and the Override ("Press when the boil kettle has ...") ends it; both are then off. A Batch sparge is as before. A second Vorlauf before the first runnings only when the mash is not recycled (pump, HERMS, RIMS and All In One recycle). Hops come from the Recipe, apart from the steps. A BrewDay_Flow still exactly as Skynet shipped it before gets the new steps once (lib/flowcatchup.js). Not built yet: Extract and All In One skips inside the 3 Vessel BrewDay_Flow (the Brew Process Templates already branch), Fly sparge in the 3 Vessel BrewDay_Flow (the sample keeps its batch sparge), the fermentor pick with one Fermenting Process per fermentor, Fermentor Status. **Every Recipe Level, one Process** (OakBarn Brewery, 2026-12-08: "a novice Brewer could grow with
+is, in this order: **PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean, Ferment**. **Clean is the last step of each side** (changed 2026-12-20, OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): the Hot Side Clean comes once the wort is in the fermenter, and when there is a Fermentor Process, its own Clean comes after Kegging or Bottling. Transfer to Fermentor takes the OG, aerates, pitches the yeast and puts the airlock on; Ferment holds the temperature, takes the final gravity, bottles or kegs, then cleans the fermenter (a Fermentor started on its own by a person pitches the yeast first). **Standard Brew Day steps** (OakBarn Brewery, 2026-12-19 Brew Steps list; 2026-12-20 answers): the 3 Vessel 1 Pump sample's BrewDay_Flow runs Check Recipe, Fill HLT, **Heat Strike Start** (a pop-up: Done heats now, a typed time of day waits until then, electric only; Override starts now), **Start Brew Day** (a person says the brew starts; the Brew day timer starts there, not at the top), Heat Strike Water (on at once when already hot), strike, Add Grain, Vorlauf, the mash (the HLT heats the sparge water only once the grain is in: "Additional water may be needed after adding the Grain"), the runnings and sparge, the boil (at 15 minutes left: sanitize the chiller and get the fermenter ready), whirlpool and chill, transfer, OG, aerate, pitch, **Airlock**, then Clean. **Fly sparge** (OakBarn Brewery, 2026-12-20: "I think most people set up fly sparging with a float ... Use both 2 pump and Float. That is where a Wort Grant would also be handy"): when the Recipe's Sparge Type is Fly, the Skynet_Mash Template fly sparges. Its jobs: Sparge_Pump (a pump or valve for the sparge water into the mash tun), Sparge_Float (the mash tun float), Wort_Pump (the wort to the boil kettle) and Grant_Float (the Wort Grant float). Float way: the sparge water runs while the mash tun float is not made and stops when it is; with a Wort Grant float the wort pump runs only while that float is made. 2 pump way (no float picked): both pumps run and the brewer balances them with the hand valves. It checks every 2 seconds and the Override ("Press when the boil kettle has ...") ends it; both are then off. A Batch sparge is as before. A second Vorlauf before the first runnings only when the mash is not recycled (pump, HERMS, RIMS and All In One recycle). Hops come from the Recipe, apart from the steps. A BrewDay_Flow still exactly as Skynet shipped it before gets the new steps once (lib/flowcatchup.js). **Extract** (OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls for steeping grains"): the 3 Vessel BrewDay_Flow sends a Recipe Level 1 to 3 to its Extract steps: the boil water into the kettle, Start Brew Day, a **Steep** only for a Partial Grain (Level 3: the first mash step's temperature and time, grain in a bag), heat near a boil, heat off and stir the extract in, then the boil as always (no strike, mash, runnings or sparge). Its heat goes by the vessel roles (Rule 1.18): a Hand Lit gas burner asks for the lighter first, a Pilot asks to check the pilot is lit, and a vessel with no probe asks a person to click when it is there. **All In One** (OakBarn Brewery, 2026-12-20: "All In One skip these as well"; 2026-12-21: "Brewzilla and All In One should be mostly the same"): the Brewzilla 3 sample is the All in One way: no Transfer Strike and no Transfer Wort (steps 8, 13, 15), no second Vorlauf (its pump recycles the mash); all the water is mixed in it and all but the strike moved to the pot that heats the sparge water ("All In Ones require Sparge Water to be heated elsewhere"), heated once the mash begins; Start Brew Day, a Steep only for a Partial Grain, and the Airlock as on the 3 Vessel. A Brewzilla BrewDay_Flow still as Skynet shipped it gets the Brewzilla sample's new one once. Not built yet: Fly sparge in the 3 Vessel BrewDay_Flow (the sample keeps its batch sparge), No Boil in the BrewDay_Flows, Heat Strike Start (delay) on a hand-set All in One, the fermentor pick with one Fermenting Process per fermentor, Fermentor Status. **Every Recipe Level, one Process** (OakBarn Brewery, 2026-12-08: "a novice Brewer could grow with
 same equipment without a big change"; "We write the Process so they Branch depending on recipe level"): Heat Strike, Strike, Mash, Boil,
 Whirlpool and Chill and Chill branch on `skn_rcp_Level` and `skn_rcp_No_Boil` (the Recipe's **No Boil** Tick Box, any Level:
 OakBarn Brewery: "So No Boil which would be No Boil Kits, Some Recipe or Mead, but would come from the recipe"; "So we likely need a no
@@ -7863,6 +8010,56 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
   .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
   Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
   shipped before is replaced by the sample's once; one the brewer changed is left alone.
+
+16.20 **The Fermentation Schedule per fermentor and the Fermentor Status** (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule
+per fermentor that begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status
+attribute for a fermenter. OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize,
+Ready", typos fixed). Every fermentor (a vessel whose Type is Fermenter) runs on its own, at the same time as the other fermentors and
+the next Hot Side brew (2026-12-20).
+- **The Status:** `Fermentor_1.status` is read and set in a Process, and kept with the fermentor in the Schema, so a restart keeps
+  it. A fermentor with none yet is Ready. Who sets each one: Ready, Clean and Sanitize by the brewer; OG Sample (the wort is in),
+  Oxygenating (Aerate) and Yeast (Pitch) by Transfer to Fermentor; Fermenting, Lagering and Conditioning by the schedule's rows
+  (Rule 17.29); FG Sample (take the FG), Dirty (bottled or kegged, the fermentor is empty: its temperature control goes Off) and Clean
+  (the schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
+- **Which fermentor:** the Process command `pick_fermentor` asks which fermentor the wort goes into: the Ready ones are the
+  buttons; with none Ready, every fermentor with its Status (one warning, the brewer picks, Rule 10.14). The one picked gets its OWN
+  COPY of the Recipe's Fermentation Schedule (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load
+  another Recipe without touching it. `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema:
+  nothing is asked and the Brew Day goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a
+  BrewDay_Flow on a Brain still as shipped gets them once (lib/flowcatchup.js).
+- **Restarts: the Fermentation Rule** (OakBarn Brewery, 2026-12-21, his answer to Rule 6.31.3: "Data is kept on a recurring basis as to
+  the timing and updated and the Backup is maybe every 5 minutes and there are two copies that rotate so if a shut down happens you
+  will have a backup if the shutdown occurs in the middle of a Backup. But only two copies of a Backup and not a big data file. If a
+  Shutdown occurred, the Fermentation starts at the point + any elapsed time as the backup has a datetime stamp and the restart can
+  know the current datetime so the fermentation can update and do things if required"): two small backups that take turns about
+  every 5 minutes, each with its date-time stamp; after a restart each schedule goes on at its point plus the elapsed time and its
+  fermentor control comes back On. This is the one exception to Rule 6.31.3 (the Hot Side still starts Off). **The clock**
+  (2026-12-21: "If the Brain has no internet connection can it not get it from the Computer that accesses the Program and get a
+  confirmation from the user?"): a Pi has no battery clock, so when the Brain's clock is earlier than the backup or more than 2
+  minutes from a screen's clock, the first screen shows one pop-up to use that computer's time (Skynet keeps the difference; the
+  computer's own clock is never changed); until then each schedule holds its stage. **Help and one pop-up** (2026-12-21: "I think
+  that a user would get that router back fairly quickly but put a detailed explanation in Help. and maybe a Blue Popup when building
+  a Fermentation Tab with Acknowledgement once."): Help 100 explains it in detail, and building a Fermentation Tab shows one blue
+  pop-up with Acknowledge, once per Schema (brewDefaults.fermNoticeSeen). Built (lib/fermbackup.js): data/ferment_backup_1.json and
+  _2.json, each with its stamp (Skynet's clock) and a check number (a cut-off file is not used; the next write goes to the older or bad
+  one, chosen by the stamp inside, not the file time); a batch the Schema lost comes back from the newest good one; a clock earlier
+  than the last backup (more than 1 minute) or more than a year later holds every schedule and an Alarm asks to check it (Done goes
+  on); no backup is written while the clock is in doubt. A screen more than 2 minutes from Skynet's clock, with beer in a fermentor,
+  gets the Use this computer's time? pop-up once each time Skynet is opened (data/ferment_clock.json keeps the offset).
+- **Running it** (built 2026-12-21): Skynet makes each fermentor its own Process `Ferment_<fermentor>` (lib/fermrun.js, once, when the
+  Brain starts, a Schema or sample is loaded, or a layout is saved; one the brewer changed is never written over): `ferment_schedule
+  "Fermentor_1"`, then FG Sample, bottle or keg, Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
+  starts it with `start_fermentor` once the airlock is on (3 Vessel sample after Airlock, Brewzilla sample after Yeast; the Ferment
+  template does the same when `skn_Fermentor` is set, else its old steps); the fermentor picked goes on to each step the Brew Day
+  starts. Each row: its Status, then its temperature on the fermentor's Fermentor Control and On (the one built into it, or the one
+  the Setup Interview built for it, `fermentor:`), else an Alarm asks to set it by hand, once per row. Rows run by Skynet's clock: a
+  row starts when the one before ends; no Days = holds until Override; Override ends the row it is on (`ends`). After its last row the
+  last temperature is held until Dirty. On the Fermentation Tab, once each (marks fermDisplay, fermAlarm): a schedule display Text
+  Widget beside each fermentor (`wgt_TXT_<Label>~Schedule_<Tab ID>`), an Override for its own Process only, and a User Alarm
+  **Fermentors** that shows the Process alarms (a plain ask with no such Alarm is skipped, Rule 16.5, and a fermentor must not skip its
+  FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
+  Status, shared motorized gear between fermentors.
+- **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
 
 ## 17. Recipes
 
@@ -8394,6 +8591,16 @@ Template (can be many and a way to choose a Template or just do it here (and a p
 Skynet_Fields `skn_rcp_Water_Target`, `skn_rcp_Target_Ca`, `_Mg`, `_Na`, `_SO4`, `_Cl`, `_HCO3`, `skn_rcp_Target_SO4_Cl` (Tap Water's numbers when none is picked).
 Help 99. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
+17.29 **The Ferment tab: the Fermentation Schedule** (OakBarn Brewery, 2026-12-21, Rule 16.20): a Recipe daughter tab on every
+Level, after Yeast. One row per stage, top to bottom, no more than 20: Name, the Status it gives the fermentor (Fermenting, Lagering or
+Conditioning; a row named Lager or Cold Crash starts on Lagering, Condition on Conditioning), Temperature (orange, kept in °C, Rule
+2.59) and Days (empty = it lasts until the brewer ends it), with ▲ ▼ to move a row and 🗑 Delete. Filled from: the Recipe Interview's
+Primary, Secondary (when Yes) and Cold crash answers; a BeerXML file's PRIMARY_, SECONDARY_ and TERTIARY_ AGE and TEMP (only as many
+as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_A_PRIM_, F_A_SEC_, F_A_TERT_ DAYS and TEMP, each with
+days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
+Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
+BruControl Import has no Recipes; nothing changes there.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -8712,7 +8919,7 @@ States the Label Cannot be Blank. Dialog self distructs after 5 seconds"; OakBar
   Hose, top or bottom) always works, in every dialog, even while the Label, the Port or any needed box (Rule 18.33) is blank. Both
   programs. *Changed (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a simple
   CTRL + Z restore a Delete ?"):* an item's Properties Delete no longer asks "Delete this item?": it goes at once, a toast says so,
-  and **↩ Put back** (Ctrl+Z) brings it back (Rule 5.37). A Device with Clones still offers its choices (Rule 4.4).
+  and **↩ Undo** (Ctrl+Z) brings it back (Rule 5.37). A Device with Clones still offers its choices (Rule 4.4).
 - **The same for a Port** when the Device needs one (Fritz: "If the device needs a Port, the same Rule for a Port"): Save / ➕ Add
   waits for it with **"⚠ The Port cannot be blank."**, and a blank Port never keeps the focus ("If Port is Nul, it does not retain
   focus ... this allows for an Interface Change").
@@ -9852,7 +10059,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    every pipe or hose joined to it lets go where it is (an open end); the pieces built on its openings (valve, elbow, Sparge Return,
    Steam Slayer) are built again from the answers; its Temperature Probe, Heating Elements and Level or Float switches, and its
    Sparge Return probe and Motorized valves, go back with their own Name, Label, Interface, Port and settings. Port and Interface
-   are never asked. A Device with no place in the new answers is named in the toast; ↩ Put back (Ctrl+Z) undoes it all. ✅ Finish
+   are never asked. A Device with no place in the new answers is named in the toast; ↩ Undo (Ctrl+Z) undoes it all. ✅ Finish
    Build ... > Move to Tab puts it back on its Tab. **☰ Menu > 🔨 Add Vessel** opens the same questions for a new vessel (🔨 Build a
    Vessel).
    The questions start in the **Default settings Units** (OakBarn Brewery, 2026-12-07: "In a rebuild it should be in the default format
@@ -9862,7 +10069,15 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
+  rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
+  Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.
+- 2026-12-21: Added Rule 16.20 (Fermentation Schedule per fermentor, Fermentor Status, pick_fermentor / fermentor_status, the Fermentation restart Rule and the clock from a screen) and Rule 17.29 (the Recipe Ferment tab); Rule 6.31.3 got its one exception (OakBarn Brewery, 2026-12-21).
+- 2026-12-21: Rule 15.4 Review bullet changed (OakBarn Brewery: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they could be set to view with the show all"): only an on-board LED no Script uses starts on Do Not Import; a Device turned off in BruControl is kept (every Device is on a Tab, shown or hidden). Help 143 (and French). Importer only.
+- 2026-12-21: Rule 2.87 added (OakBarn Brewery: "Have this Pop Up With an Acknowledgement both on the first screen of the Importer and the first Screen of Skynet ... A little bit of Nanny but a little bit of insurance"): the Safety First box pops up with ✔ Acknowledge on the first screen of the Panel (once per person) and of the Importer (once per computer); page 2 and the Water page keep it as text. Help 1 and 143 (and French). Checked against both programs: both changed.
+- 2026-12-21: Rule 2.87 (OakBarn Brewery: "Nanny on Page 1 of the interview open"): the Safety First pop-up also shows each time the Setup Interview opens on page 1 (not right after a sign-in Acknowledge). Help 248 (and French). Panel only.
 - 2026-12-21: Rule 15.4 bullet added (OakBarn Brewery: "after this dialog we need to list all the Devices found with their assigned category for a user to look over and re-assign as needed"; Hot Side / Cold Side, one per Device, pre-filled; likely-unused Devices start on Do Not Import; plain Panel types on Belongs on): the Importer's **Review** page after Assign. Help 143 (and French). Checked against both programs: Importer only for now; the Panel does not yet use `brewSide` (no Device has a side in the Panel). (thread "Add an all-Devices review page after Assign")
+- 2026-12-21: Added Rule 6.49 The Gas Burner (OakBarn Brewery: "Gas Burner as sort of a bundled Skynet Device type (that cannot be un-bundled) is the way to go", "HIDE other if integrated", "Ask only once"): one Skynet Bundle replaces the Gas Valve (the Burner) and the Heating Element Gas burner switch; Burner kind first (Integrated hides the rest), Method Direct / Hysteresis / Duty Cycle, one Igniter list with the flame safety, Gas Valve Type (Solenoid, Thermocouple Combination 24 VAC or 24 VDC, Motorized Gas Ball Valve), one probe, the caveat on the page, one relight warning (Electronic with Hysteresis or Duty Cycle). Rules 6.19 and 6.33 changed; Setup Interview 10B and the Importer Comes in as follow it; saved Schemas, Equipment Profiles and User Templates converted when read.
 - 2026-12-20: Added Rule 6.48 Ferment Chiller and Manual Glycol Chiller (OakBarn Brewery: "two Glycol Chillers subclasses", "A manual Glycol Chiller is a widget", "Make it a Ferment Chiller", "give the user a choice on how controlled", "that same svg for the widget"): the Ferment Chiller Device (FChill, Direct / Hysteresis / Duty Cycle, plus Offset, 300 s On delay), the Manual Glycol Chiller Widget (MGly, Confirmation), one generic glycol chiller picture (310), Glycol Return / Glycol Out IPs; the Importer's Glycol Chillers page (Comes in as). Rule 5.41 changed: it covers wort chillers only. Help 259 (and French). Checked against both programs.
 - 2026-12-21: Rule 6.48 Both programs bullet changed (OakBarn Brewery markup: "Since this has a Port, Manual is out"): the Importer's Glycol Chillers Comes in as list is On/Off (Glycol Chiller Controlled Externally), Hysteresis and Duty Cycle (Skynet Controlled); Manual Glycol Chiller and Plain output removed; the box shows the whole choice.
 - 2026-12-20: Rule 6.48 Setup Interview bullet (OakBarn Brewery: "Here a slot for Glycol Chiller"): What each On / Off Port runs has a Glycol Chiller column (DO@FChill). Help 259 (and French).
@@ -11127,3 +11342,19 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-20: Rule 2.38 Hover Help: a button title moved into its hover help follows later changes: a new title replaces it, an empty one clears it (OakBarn Brewery: the Importer Accept said "Fill in the boxes marked in red first" on a page with none, kept from an earlier page). Panel and Importer (shared public/hoverhelp.js).
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "By mistake I added an instrument Tee and there was not one, so either I can delete it or wire a probe"): on Match each Device to a Port the Sparge Return Temperature Probe row gets **✋ No Probe** beside ⚙ Set: one Yes / No, sets that vessel's 11B. Temperature Probe to (none), so the Tee and the row leave. Changing 11B on the vessel's own page still does the same. Help 248 (and French). Checked against both programs: Setup Interview only; the Importer has no Sparge Return Tee.
 - 2026-12-20: Rule 2.75 note (OakBarn Brewery: "give a means for no port when one not found"; picked A, leave it out of the build; "in the DDLB and if adding a new Port the type of device as well because it might be totally wrong"): Match each Device to a Port gets 🚫 Leave it out (no Port) in the row's Existing Port drop down and in ⚙ Set's Available Ports when no Port is free; left out = done on the list, not built, not in the Importer hand-off devices. ➕ Add a new Temperature Probe asks its Type again. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Added Rule 6.50 (OakBarn Brewery: "I also want to add a scale device"; "Use the (HX711). I just never saw a Scale Device as a Choice"): the HX711 Scale is named Scale in Select Device Type, Sensors and Add Device (it was under Weight); DT Port and SCK Port both from Available Ports and both taken (SCK was not asked before); Tare and Calibrate in one Skynet pop-up instead of a browser box. Help 228 (and French), Device Library 4.15. Checked against both programs: the Importer makes no Scales, so nothing changes there. (thread "Add a Scale Device")
+- 2026-12-21: Rule 4.5: Edit layout menu area made small from the picture sent (OakBarn Brewery: "This should be all on One Line", "The whole menu area is much smaller"): Device Type, Widget Type, Vessel, ▬ Pipe, 〰 Hose, ↩ Undo (was ↩ Put back, now beside Delete: "OK Undo"); rows tight, one line each at 1920 px; Save layout row joined to the Tab settings row; hint one line. Every button kept.
+- 2026-12-21: Rule 5.48 amended (OakBarn Brewery's markup: "able to move to different tab in same position, if conflict move Right or Left till open, shortest way"): a picked valve or pump moves to the other grid tab with the tab click. Help 254 (and French).
+- 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "Order was set before and it did not come here"): Save and Build your Brewery's vessel and pump order starts from the Manifold Grid / Order your vessels order; the Pumps row has a No pump spot under every vessel without a pump, moved like a pump. Help 248 (and French).
+- 2026-12-21: Rule 19.13 / 5.25 note (OakBarn Brewery's list for the vessel box 11B. Temperature Probe: "(None), Instrument Tee (with Probe), Long Tee (With Probe), Instrument Tee (Thermowell No Probe), Long Tee (Thermowell No Probe)"; "and able to add an open thermowell Tee (OakBarn has this)"): 11B has those five (keys none, instrument, long, instrumentWell, longWell; "With Probe" written the same on both). A Thermowell No Probe Tee is a fitting only: no 11C. Sparge Probe, no row on Match each Device to a Port, built on the Build Tab as the TC Pipe Fittings Widget with its Thermowell drawn in the branch (that end closed). New TC Pipe Fittings Templates Long_Tee_Thermowell and Instrument_Tee_Thermowell (pictures 311, 312) in Add Widget > TC Pipe Fittings and Elbows, Tees .... Help 248, 124 (and French). Checked against both programs: the Importer has no Sparge Return Tee.
+- 2026-12-21: Rule 2.75 note (OakBarn Brewery, his Fermentor 2 Glycol Valve markup: "I thought this would be Ferment 2 Cool? Not listed. AND ALSO IF NOT LISTED, WHERE IS DISCARD?"): on Match each Device to a Port an imported item named for a fermentor (Ferm2Cool) is picked and listed first for that fermentor's row of its sort, even when Vessel parts left it on None; another fermentor's item goes under Other free Ports that fit; a Glycol Chiller is never a fermentor's cooling valve. 🚫 Leave it out (no Port) is now always the last choice of ⚙ Set's 2. Imported Port. Help 248 (and French). Setup Interview only.
+- 2026-12-21: Rule 6.46 pt 14 note (OakBarn Brewery, his Ports for the new Manifold picture, Valve 1 and Valve 2 with no Port: "These should have been on the fermentor tab but also were Ferment Cool 1 and Ferment Cool 2"): the Importer's motorized valve count and the Manifold Grid from the import leave out a gas valve (its vessel's Gas Burner Valve, HLT GAS Cntl) and an item named for a fermentor (Ferm2Cool: that fermentor's Glycol Valve, on the Fermentor Tab); each has its own row on Match each Device to a Port. Help 248 (and French).
+- 2026-12-21: Rule 2.75 note (OakBarn Brewery: "if a user creates a import and exports it to Skynet Panel, Skynet Panel should open with a Fresh Interview"; "A User may have more than a single configuration (.brucfg) one for hotside, one for fermentation and would want to import different schema into Skynet"; picked "Any open with a newer file" and "A but only if the Schema was not finished and saved"): each time the Panel opens (Launch Skynet or the shortcut) and the Importer's newest file (Import\import.json) is newer than the one last seen (brewDefaults.importSeen, not an answer, so Start Over keeps it), the Setup Interview opens fresh with it on 1. Units. Answers and not finished (✔ Finish or Save and Build all): the same one red warning first (◀ Keep my answers / 🔄 Start Over); finished, the answers are emptied with no pop-up; no answers yet, it simply opens. Each new file is asked about once; 🔄 Start Over and Import File also marks it seen. Schemas and Tabs stay, so each config file becomes its own Schema. Help 248 (and French). Checked against both programs: Panel only; the Importer's file is not changed.
+- 2026-12-21: Rule 2.17 changed (OakBarn Brewery: "OK also at top of screen locked", "Keep Both Change the Rule"): a long pop-up that scrolls keeps its buttons at the bottom as well as frozen at the top. First: the Importer's same-name-twice pop-up (PR 941).
+- 2026-12-21: Rule 1.18 amended (OakBarn Brewery: vessel roles skn_HLT_1, skn_Mash~Tun_1, skn_Brew~Kettle_1 with a number, an All in One all three, branches for how burners are lit and Skynet or Manual; picked A, read while the Process runs) and Rule 16.1 amended (the Extract way with a Steep only for a Partial Grain in the 3 Vessel Brew Day; the All in One way in the Brewzilla 3 sample: steps 8, 13, 15 skipped, sparge water heated elsewhere, Start Brew Day, Airlock). Help 100 (and French).
+- 2026-12-21: Rule 2.75 note CHANGED (OakBarn Brewery, his Plan page picture: "Answers from this Point On. No Need to start the entire interview over. Just go the next dialog after getting rid of answers past here"): 🔄 Start Over and Import File empties only the answers from this point on (startOverFrom: answers, green marks and setupDone of the questions before it stay; later answers, import picks, Brewery Build and Finish go). Plan page: Units, Brewer Type and the Plan (.brucfg Import) stay, it goes on to the next page. How many Interfaces: answers before that page stay, the page opens again so the new file's Interfaces come in. Warning: "Start Over and Import File? You will lose your answers from this point on." A new Importer file (Panel open) now keeps Units and Brewer Type and opens on the Plan page with .brucfg Import ticked (was: everything emptied, 1. Units). Reopening after Start Over does not show Safety First again (to the person the interview never closed). Help 248 (and French). Panel only.
+- 2026-12-21: Rule 5.39 amended (OakBarn Brewery: "User Choice as the Rapt is subscription based"): the BrewZilla Gen 4 is a hand-set appliance with a Set it by choice, on the unit (default) or in the RAPT Portal.
+- 2026-12-21: Rule 5.48 amended (OakBarn Brewery: "make hot spot bigger"): on the Manifold Grid (Setup Interview and Build Tab) a click anywhere in a grey dot's square of the grid counts as a click on that dot, and a green ring shows the dot under the mouse; the dot itself stays small. Help 254.
+- 2026-12-21: Rule 6.34 added (OakBarn Brewery: "I found my esp 32 and would just like to connect it", picked "Yes, and a Load firmware page"): the Skynet ESP32 firmware, ⚡ Load firmware on the Interfaces page, ➕ Add as an Interface, and the Olimex ESP32-EVB in the Board list (Help 260).
+- 2026-12-21: Rule 6.34 newer chips bullet (OakBarn Brewery: "Find out what those newer boards need and update the esp-32"; "H2 Chips are out but we need to explain that in Help"): ESP32-S2, S3, C3 and C6 Boards and firmware; ESP32-H2 refused with why (Help 260).
+- 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).

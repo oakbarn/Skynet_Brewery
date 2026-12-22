@@ -134,7 +134,7 @@ What each ID means:
 | 10KNTC | 10K NTC thermistor (BCS-462 / BruControl type) | Valve_E | Electric Valve (motorized ball valve, low temperature; was E_L_Vlv) |
 | 5KNTC | 5K NTC thermistor | M_H_Vlv | High Temperature Manual Valve |
 | 50KNTC | 50K NTC thermistor | Valve_E_H | High Temperature Electric Valve |
-| 100KNT | 100K NTC thermistor (3D printer type) | Valve_Sgas | Solenoid Gas Valve |
+| 100KNT | 100K NTC thermistor (3D printer type) | Valve_Sgas | Gas Burner (Rule 6.49) |
 | NTC | NTC thermistor, other size | Mtr | Motor |
 | LM35 | LM35 analog temperature sensor | LED | LED |
 | TMP36 | TMP36 analog temperature sensor | Light | Light |
@@ -209,6 +209,15 @@ What each ID means:
   - On the Close all valves list / On the Open all valves list (Rule 6.15): on / on to start. A tap water valve is always on
     Close all and never on Open all (no switches shown); a Manual valve is on neither.
 - Valves have no inlet / outlet side. Starts as OPEN / CLOSED, tap = toggle.
+
+### 4.3e Gas Burner (Skynet Bundle, Rule 6.49)
+- **Add menu:** Build Tab list: Gas Burner. **Type ID:** Valve_Sgas (`BM_45_DO@Valve_Sgas_Kettle~burner_BH`), a Digital Out on its gas valve Port.
+- ONE Skynet-made **Bundle** (Rule 1.12a), never un-bundled: replaces the old Gas Valve (the Burner) and the Heating Element Gas burner switch.
+- **Burner kind:** Separate parts, or Integrated (Control and Ignition), which hides the rows below and runs Direct only.
+- **Gas Valve Type:** Gas Solenoid Valve (Normally Closed), Thermocouple Combination Gas Valve (24 VAC or 24 VDC) or Motorized Gas Ball Valve; Opens on.
+- **Igniter** (with its flame safety, asked once): Pilot with Thermocouple gas valve, Pilot with Flame-out cutoff, Pilot, Electronic with Flame-out cutoff, Electronic, Hand Lit. Electronic = a built-in Igniter Device on its own Port (`.burnerOf`).
+- **Method:** Direct (On / Off), Hysteresis or Duty Cycle. **Temperature Probe:** controls it on Hysteresis, read only otherwise; Flame Out (Rule 6.33) always watches it.
+- Gas Type, Flame Out, Burner Lit alarm and Burner Voice Command as before. The caveat line is on its Properties page.
 
 ### 4.3a Skynet Motorized Ball Valve Device (Skynet Template, Rules 5.16 and 5.17)
 - **Add menu:** Valves (and On/Off) on the Edit layout bar, at the top: **Motorized Ball Valve, open / closed (relay)**, then
@@ -429,11 +438,11 @@ Since Rule 5.30 (2026-11-05): the same size as the TC Pipe Fittings Widget tee o
 - **Settings:** Interface, Pulse pin, Pulses per unit (from the data sheet; starts 1703 per gal), Units, Decimals (starts 2), Simulator settings.
 - Gives a running total and a rate per minute. Board sends `P <pin> <count>`.
 
-### 4.15 Vessel scale (load cells on HX711)
-- **Add menu:** Devices: weight > Vessel scale.
+### 4.15 Scale (load cells on HX711)
+- **Add menu:** Select Device Type > Scale (also in Sensors and in Add Device) > Scale: load cells on an HX711 board (Rule 6.50).
 - **Type ID:** Scale.
-- **Port:** HX711 DT pin(s); several boards on one vessel are typed with commas (for example 26, 28). The first one goes in the name.
-- **Settings:** Interface, DT pin(s), Calibration counts per lb / kg (tap the scale > Calibrate), Weight units (lb, kg), Volume units (gal, L), Liquid specific gravity (water 1.000) or take it from another item, Weight offset, Auto tare (zero itself when empty and steady; on by default), Counts as empty below (default 0.05 gal or 0.2 L), Steady for (seconds, default 10), Decimals, Simulator settings, Raw reading now.
+- **Ports:** one HX711 board per Scale: DT Port (in the name) and SCK Port, both from Available Ports on the same Interface; no other Device can take either.
+- **Settings:** Interface, DT Port, SCK Port, Calibration counts per lb / kg (click the Scale on its Tab: ⚖ Tare (zero), then a known weight and Calibrate, in one Skynet pop-up), Weight units (lb, kg), Volume units (gal, L), Liquid specific gravity (water 1.000) or take it from another item, Weight offset, Auto tare (zero itself when empty and steady; on by default), Counts as empty below (default 0.05 gal or 0.2 L), Steady for (seconds, default 10), Decimals, Simulator settings, Raw reading now.
 - Volume = weight / (water density x specific gravity).
 
 ### 4.16 Stepper motor
@@ -535,7 +544,7 @@ Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 - The **RIMS tube** (5.1) is a small Vessel Device Template whose Element and Probe are already set and locked (Fritz, 2026-11-05).
 
 ### 5.4 Valve Tee and Supply Manifolds (Skynet Rule 5.35)
-- **Add menu:** Edit layout bar > Elbows, Tees … > Valve Tees and Supply Manifolds, or Select Device Type > Valves. Six rows: **Long Tee with a Valve**, **Double Supply Manifold** and **Triple Supply Manifold**, each with all its valves **Manual** or all **Motorized** to start. Templates: Valve_Tee, Supply_Manifold_2, Supply_Manifold_3 (Bundled Fitting Templates).
+- **Add menu:** Edit layout bar > Elbows, Tees … > Valve Tees and Supply Manifolds, or Device Type > Valves. Six rows: **Long Tee with a Valve**, **Double Supply Manifold** and **Triple Supply Manifold**, each with all its valves **Manual** or all **Motorized** to start. Templates: Valve_Tee, Supply_Manifold_2, Supply_Manifold_3 (Bundled Fitting Templates).
 - **Pictures:** Skynet_TC15_Valve_Tee.svg, Skynet_TC15_Supply_Manifold_2.svg, Skynet_TC15_Supply_Manifold_3.svg (Fritz's Long Tees joined end to end); the panel draws each valve on its branch, Manual or Motorized, with TC 1.5 ferrules that match the tee ends (top one clamped to the branch, bottom one the IP); no picture file.
 - **IPs:** only the two open ends of the joined tees and the far end of each valve (3, 4 or 5). A closed valve shuts its IP.
 - **Built-in Devices:** one valve per tee, a Digital Output with Kind = valve. **Manual** = Valve type Manual (no Port; a Process shows a pop-up and waits for Done), Type ID M_L_Vlv. **Motorized** = Valve type Electro_Mechanical, Type ID Valve_E, on a Port of the fitting's one **Interface**. Two valves can't share a Port.

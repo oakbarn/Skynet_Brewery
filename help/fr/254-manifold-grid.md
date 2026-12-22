@@ -8,7 +8,7 @@ Quatre Pipes sur un même point font une croix.
 
 ## L'ouvrir {#opening-it}
 
-- **Edit layout > Vessels and Templates ➕ > User Template > ▦ Manifold from a grid (circles and lines) ...**
+- **Edit layout > Vessel > User Template > ▦ Manifold from a grid (circles and lines) ...**
 - **Setup Interview > Manifold > Pre-Made Manifolds > Draw my Own > ▦ Draw it on the Manifold Grid…** (🔨 Save and Build all le construit)
 
 La grille est gardée : elle se rouvre comme vous l'avez laissée, depuis l'un ou l'autre endroit.
@@ -50,6 +50,10 @@ Chaque onglet garde son propre dessin (↶ Undo agit sur l'onglet où vous êtes
 chaud sur le 🔨 Build Tab et le manifold des fermenteurs sur le Fermentor Tab, sous les fermenteurs ; la fenêtre des ports liste ensuite
 les vannes et pompes des deux.
 
+**Déplacer un cercle vers l'autre onglet :** cliquez une vanne ou une pompe pour la choisir (un anneau jaune), puis cliquez l'autre onglet.
+Elle va au même endroit sur cette grille. Si cet endroit est pris, elle va au point libre le plus proche sur la même rangée, à droite
+ou à gauche, le plus court (à droite quand les deux sont aussi proches). Une cuve reste sur son propre onglet.
+
 ## Les cercles {#the-circles}
 
 | Code | Ce qu'il construit |
@@ -82,7 +86,7 @@ une cuve côté chaud : ses pages s'ouvrent, puis la grille revient avec votre d
 que vous choisissiez autre chose, et la ligne jaune au-dessus de la grille dit quoi cliquer ensuite.
 
 1. Cliquez une image (ou choisissez dans une liste), puis un point gris de la grille pour l'y poser. Continuez à cliquer pour en poser
-   d'autres.
+   d'autres. Inutile de viser le point lui-même : un clic tout près compte, et un anneau vert montre quel point c'est.
 2. **Déplacer un cercle** : cliquez-le (il prend un anneau jaune), puis cliquez un autre point gris : il s'y déplace, avec ses lignes.
    Cliquez-le de nouveau pour enlever l'anneau jaune. (Pas quand ▬ Pipe ou 〰 Hose est choisi : les clics servent alors aux lignes.)
    Choisir une image ou un outil en haut enlève aussi l'anneau jaune : le clic suivant pose l'image et ne déplace jamais le cercle.

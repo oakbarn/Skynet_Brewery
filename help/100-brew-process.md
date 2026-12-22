@@ -167,6 +167,34 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
+**Extract and Partial Grain** (Recipe Levels 1 to 3) skip the strike, the mash, the runnings and the sparge. The boil water goes straight into the kettle, you tap the lamp to start the Brew day timer, and a **Partial Grain** steeps its grain in a bag at the first mash step temperature for its time (a plain Extract skips the steep). Then the kettle heats near a boil, the heat goes off while you stir the extract in, and the boil goes on as always.
+
+**All in One** (the Brewzilla 3 sample): there is no strike transfer and no wort transfer, and no second Vorlauf because the pump recirculates the mash. Fill it with all the water and mix it, then move everything but the strike water to the pot where you heat the sparge water: an All in One's sparge water is always heated somewhere else. Once the mash has begun, it asks you to start heating that sparge water. Then come the Airlock and Clean, as on the 3 Vessel.
+
+### Your vessels by their job
+
+A Brew Day names each vessel by its job and a number, so the same steps fit your brewery:
+
+| Name | What it is |
+|---|---|
+| `skn_HLT_1` | your first vessel whose General Type is HLT (`skn_HLT_2` the second ...) |
+| `skn_Mash~Tun_1` | your first Mash Tun |
+| `skn_Brew~Kettle_1` | your first Brew Kettle |
+| `skn_All_In_One` | true when one vessel is an All in One. An All in One is all three: `skn_HLT_1`, `skn_Mash~Tun_1` and `skn_Brew~Kettle_1` |
+
+Each one has:
+
+| | |
+|---|---|
+| `.heat` | how it is heated: Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit, Manual (it heats itself and you set it by hand, like a Brewzilla), or None |
+| `.control` | Skynet (its heater is on an Interface Port), Manual (you heat it), or None |
+| `.label` | its Label on the Tab |
+| `.temp` | its temperature probe's reading, or NULL when it has none |
+| `.setpoint`, `.heater` | set its heater: `skn_HLT_1.setpoint = skn_rcp_Strike_Temp`, then `skn_HLT_1.heater = on`. When nothing on a Port heats it, a pop-up asks you, by its own name: "Set the temperature on your Grainfather to 152.1 °F." A Brewzilla or DigiBoil names its own buttons. |
+| `.pump` | an All in One's own pump, by hand |
+
+The 3 Vessel Brew Day uses them: before a gas burner is turned on, a **Hand Lit** burner asks you to have the lighter ready and a **Pilot** asks you to check the pilot is lit. With no probe in a vessel, a pop-up asks you to click when it is at the temperature.
+
 ### Fly sparge
 
 When the Recipe's **Sparge Type** is **Fly**, the **Mash** Brew Process Template fly sparges instead of a batch sparge. Pick the jobs you have on the Brew Process screen:
@@ -186,6 +214,43 @@ Skynet checks every 2 seconds. Press **Override** when the boil kettle has the R
 The 3 Vessel sample's own Brew Day still batch sparges.
 
 The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day you already have, still the way Skynet shipped it, gets these steps once when Skynet starts or the Schema is loaded. One you changed is left as it is.
+
+## Which fermentor, and its Status
+
+Each fermentor (a vessel whose Type is Fermenter) has a **Status**: **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** or **Sanitize**. A fermentor with none yet is Ready.
+
+- When the transfer starts, a pop-up asks **Which fermentor does the wort go into?** The fermentors that are Ready are the buttons. With none Ready, every fermentor is there with its Status, and you pick.
+- The fermentor you pick gets its own copy of the Recipe's Fermentation Schedule (the Recipe's **Ferment** tab), so the next Brew Day can load another Recipe without changing it.
+- Its Status follows the wort: **OG Sample** when the wort is in, **Oxygenating** while you aerate, **Yeast** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Lagering** or **Conditioning** for each row, **FG Sample**, **Dirty** once it is bottled or kegged (its temperature control goes Off), and **Clean** (the schedule has ended).
+- In a Process: `Fermentor_1.status` reads it, `Fermentor_1.status = "Clean"` sets it. `pick_fermentor` asks which fermentor, and `fermentor_status "OG Sample"` sets the Status of the one picked. `skn_Fermentor` is the fermentor picked. A Schema with no fermentor is not asked.
+
+A Brew Day you already have, still the way Skynet shipped it, gets these lines once when Skynet starts or the Schema is loaded.
+
+## Each fermentor runs its own schedule
+
+Every fermentor has its own Process, **Ferment_Fermentor_1** and so on, made by Skynet. It runs at the same time as the other fermentors and as the next Brew Day.
+
+- **It starts** when the airlock is on (`start_fermentor`). The Hot Side goes on to Clean; the fermentor runs by itself from then on.
+- **Each row** of its schedule sets its Status, then its temperature on the fermentor's Fermentor Control, and turns it On. A fermentor with no Fermentor Control gets a reminder instead: **Set Fermentor 1 to 66.2 °F for Primary**, once per row.
+- **By the clock:** a row with Days ends when its days are up, and the next row starts. A row with no Days holds until you press its **Override**. Override also ends a row early.
+- **When the last row ends**, the last temperature is held while you take the FG and bottle or keg. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
+- **On the Fermentation Tab**, Skynet puts three things for you, once: a display beside each fermentor (the Recipe, the Status, the row it is on, the days left and the next row), an **Override** button under it that moves only that fermentor, and a **Fermentors** Alarm that shows the FG, the bottling, the clean and the reminders. Delete one and it is not put back. Keep the Fermentors Alarm: with no Alarm showing the Process alarms, those questions are skipped.
+- A Process you changed is never written over.
+
+## Power cuts, backups and the clock
+
+A fermentation runs for days or weeks, so a power cut is likely sometime. Skynet is made so it does not lose your place.
+
+- **Two small backups.** Every 5 minutes the Brain writes one small file with each fermentor's schedule, Status and the date and time, taking turns between two files (**ferment_backup_1.json** and **ferment_backup_2.json** in the data folder). If the power goes off in the middle of writing one, the other one is still whole. Each file has a check number, so a cut-off file is never used.
+- **When the power comes back**, the schedules that were running start again by themselves. This is the one exception to "nothing comes back On after a restart": the fermentor's temperature control is turned On again at the row it is in **now**. The time the Brain was off counts. If it was off for 3 days and a row ended during that time, it goes straight on to the next row.
+- **A schedule set by hand** (no Fermentor Control) is not asked again for a row you already set.
+
+**The clock.** Everything above trusts the Brain's clock. A Raspberry Pi has no battery clock: it gets the time from the internet when it starts. With no internet (the router is down too), it starts at about the time it was shut down, so the days it was off are lost.
+
+- When the Brain starts, it compares its clock with the date and time in the last backup. A clock that reads **earlier** than the last backup, or more than a year later, is wrong. Then every schedule **holds where it is**, and the Fermentors Alarm asks you to check the date and time. Nothing moves on until you press Done.
+- **Use this computer's time.** When you open Skynet on a computer or phone whose time is more than 2 minutes away from the Brain's, and a fermentor has beer in it, a pop-up asks **Use this computer's time?** Pick it, and the schedules follow that time. Skynet keeps the difference for itself; it never changes the computer's own clock. Pick **Keep the Brain's time** when the Brain is right.
+- **The router comes back** most often within a few minutes, and the Pi then sets its clock from the internet by itself. If you picked Use this computer's time before that, check the time once more after the router is back.
+- A Windows or Mac Brain keeps its own time with its battery clock, so this is mostly for a Pi.
 
 ## New Process commands
 

@@ -1,0 +1,104 @@
+// MIT License Granted
+// Copyright (c) OakBarn Brewery 2026
+// Skynet vessel roles (OakBarn Brewery, 2026-12-21, Rule 1.18; thread "Add Extract and All in One paths to Brew Day"): "we assign the Mash,
+// HLT and Brew Kettle to the position with a number at the end"; "skn_Brew~Kettle_1 ... if there was more than a single Brew Kettle, the
+// second one became skn_Brew~Kettle_2"; "there needs to be branches in the Brew Process for how Burners are lit and whether Skynet
+// controlled or Manual and take the appropriate Section and skip any that do not apply for any vessels". He picked A: the roles are read
+// while the Process runs, so ONE Brew Day Process fits any brewery and a vessel change needs no new build.
+//
+// skn_HLT_1, skn_Mash~Tun_1, skn_Brew~Kettle_1 (then _2, _3 ...) are the vessels with that General Type (vtype), numbered in the order
+// they are on the Tabs. An All in One is all three _1 (one pot does every job). A Process reads:
+//   .heat     how it is heated: Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit, Manual (it heats itself, set by
+//             hand: a Brewzilla, a DigiBoil, a Grainfather ...), or None (not heated, or no such vessel)
+//   .control  Skynet (its heater is on an Interface Port), Manual (a person heats it), or None (not heated, or no such vessel)
+//   .label    its Label on the Tab ("" when there is none)
+//   .temp     its temperature probe's reading (NULL when it has no probe)
+// and sets:
+//   .setpoint = 66     its heater's Setpoint; no heater on a Port: a pop-up asks a person to set it (a Brewzilla or DigiBoil says which
+//                      button, Rule 5.39; any other vessel names itself: "Set the strike temperature on your Grainfather")
+//   .heater = on       its heater on or off, the same way (a gas burner lights as it always does, Rule 2.75)
+//   .pump = on         an All in One's own pump, by hand
+// skn_All_In_One is true when one vessel is the Brew Kettle and the Mash Tun (an All in One).
+// Pure functions: used by the Brain (lib/engine.js) and the Process editor's words.
+
+import { isBurnerDev } from './heatmethod.js';
+import { igniterKind } from './gasburner.js';
+import { isAppliance, APPLIANCES } from './appliance.js';
+
+// [the name's role word, the vtype it means]
+export const ROLES = [['HLT', 'HLT'], ['Mash~Tun', 'Mash Tun'], ['Brew~Kettle', 'Brew Kettle']];
+export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump'];
+export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp'];
+export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
+const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
+export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());
+export const AIO_NAME = 'skn_All_In_One';
+export const isAioName = n => String(n ?? '').toLowerCase() === AIO_NAME.toLowerCase();
+
+// skn_Brew~Kettle_2 -> { role: 'Brew~Kettle', vtype: 'Brew Kettle', n: 2, name: 'skn_Brew~Kettle_2' }; anything else -> null
+export function roleOf(name) {
+  const m = RX.exec(String(name ?? '').trim());
+  if (!m || +m[2] < 1) return null;
+  const r = ROLES.find(([w]) => w.toLowerCase() === m[1].toLowerCase());
+  return { role: r[0], vtype: r[1], n: +m[2], name: `skn_${r[0]}_${+m[2]}` };
+}
+export const isRoleName = n => !!roleOf(n);
+
+const vesselsOf = cfg => (cfg?.graphics || []).filter(g => g?.kind === 'vessel');
+// the vessels with that role, in Tab order (an All in One counts for all three)
+export function roleVessels(cfg, vtype) {
+  return vesselsOf(cfg).filter(v => v.vtype === vtype || isAioType(v.vtype));
+}
+export function roleVessel(cfg, name) {
+  const r = roleOf(name);
+  return r ? roleVessels(cfg, r.vtype)[r.n - 1] || null : null;
+}
+export const allInOne = cfg => vesselsOf(cfg).some(v => isAioType(v.vtype));
+
+const HEAT_TYPES = ['pid', 'hysteresis', 'dutyCycle', 'deadband'];
+const isElectric = e => e?.type === 'digitalOut' && e.subtype === 'element' || HEAT_TYPES.includes(e?.type);
+// the Devices built into a vessel
+const builtIn = (cfg, v) => (cfg?.elements || []).filter(e => e && v && e.integratedIn === v.id);
+// its heater: a hand-set appliance (Brewzilla, DigiBoil), a Gas Burner, or a Heating Element built into it
+export function roleHeater(cfg, v) {
+  const els = builtIn(cfg, v);
+  return els.find(e => e.type === 'manual' && isAppliance(e.appliance)) || els.find(isBurnerDev) || els.find(isElectric) || null;
+}
+export const roleProbe = (cfg, v) => builtIn(cfg, v).find(e => e.type === 'temperature') || null;
+
+const GAS_WORDS = { integrated: 'Gas Integrated', electronic: 'Gas Electronic', pilot: 'Gas Pilot', hand: 'Gas Hand Lit' };
+// .heat: how the vessel is heated
+export function heatOf(cfg, v) {
+  if (!v) return 'None';
+  const h = roleHeater(cfg, v);
+  if (h?.type === 'manual') return 'Manual';
+  if (h && isBurnerDev(h)) return GAS_WORDS[igniterKind(h)] || 'Gas Electronic';
+  if (h) return 'Electric';
+  // an All in One with no heater on a Port heats itself, set by hand
+  return isAioType(v.vtype) || isAppliance(v.appliance) ? 'Manual' : 'None';
+}
+// .control: Skynet when its heater is on an Interface Port, Manual when a person heats it
+export function controlOf(cfg, v) {
+  if (!v || heatOf(cfg, v) === 'None') return 'None';
+  const h = roleHeater(cfg, v);
+  return h && h.type !== 'manual' ? 'Skynet' : 'Manual';
+}
+export const labelOf = v => v ? String(v.label || v.name || '') : '';
+// the model words for a hand ask: the appliance's own name, else the vessel's Label
+export const modelOf = (cfg, v) => { const h = roleHeater(cfg, v); return h?.type === 'manual' && APPLIANCES[h.appliance] ? (v?.label || APPLIANCES[h.appliance].name) : labelOf(v) || 'vessel'; };
+
+// what a pop-up asks when nothing on a Port can do it (the generic step, OakBarn Brewery: "all other would have a Step that says Strike
+// Temperature Set on your Grainfather")
+export function roleAsk(who, prop, value, shownTemp) {
+  const p = String(prop).toLowerCase();
+  if (p === 'setpoint') return `Set the temperature on your ${who} to ${shownTemp}.`;
+  if (p === 'pump') return value ? `Turn the pump on your ${who} ON.` : `Turn the pump on your ${who} OFF.`;
+  return value ? `Turn the heat on your ${who} ON.` : `Turn the heat on your ${who} OFF.`;
+}
+// the hand-set props an appliance's .heater = on / off turns (Brewzilla: power, both heaters, Run; DigiBoil: power and heater)
+export function applianceHeatProps(app, on) {
+  const a = APPLIANCES[app]; if (!a) return [];
+  const sw = a.switches.map(([k]) => k).filter(k => /^heat\d*$/.test(k) && k !== 'heat3');
+  if (!on) return sw;
+  return [...(a.switches.some(([k]) => k === 'power') || a.screen.onOff ? ['power'] : []), ...sw, ...(a.screen.run ? ['run'] : [])];
+}
