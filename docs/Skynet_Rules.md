@@ -7268,8 +7268,12 @@ every Patron payment goes to one collecting account and a Prime Developer runs a
 (Option A). The Patron accounts and percents are changed only by the Prime Developers as a group, on
 GitHub, and **every** Prime Developer must approve (100%). Rule 12.2 covers Buy a Beer only. (Fritz, 2026-11-02, thread "Expand Buy a Beer and Patron support")
 The Beer money pop-up's left button is **Become a Patron** (was "Already donated"): it opens the Patron page on oakbarnbrewery.com
-and waits longer before asking again. **Buy Fritz a beer** also hides it for 180 days; a Patron never sees it
-(OakBarn Brewery: "If a patron then the popup goes away. If they click to buy a Beer, then disappears for 180 days"). The Beer money settings are NOT shown in Settings (OakBarn Brewery, 2026-12-07: "All of
+and hides it for 60 days. **Buy Fritz a beer** also hides it for 60 days; a Patron never sees it while the Patron code is good
+(it comes back after the code's end date). Everyone else sees it only **when a Brew starts, at most once a month**; the Brew goes
+on while it shows (OakBarn Brewery, 2026-12-22: "and maybe under $10, every Month when you start a Brew"; "Maybe hide to 60 days
+then once a month"; "No Nanny for 6 months with the code").
+*Replaced:* "If they click to buy a Beer, then disappears for 180 days"; Become a Patron "waits longer before asking again";
+shown about once a month whenever no Brew is running (OakBarn Brewery, 2026-12-07). The Beer money settings are NOT shown in Settings (OakBarn Brewery, 2026-12-07: "All of
 this should not be visible to a user"); they are built in. (OakBarn Brewery, 2026-12-07, his Beer money pictures)
 Buy Fritz a beer opens OakBarn Brewery's PayPal **Donate button** (hosted_button_id P89REAV28LFF6, lib/donation.js), so no email
 address is in the link. (OakBarn Brewery, 2026-12-07, his PayPal button code) **🍺 Buy Fritz a beer** also heads the ☰ Menu for
@@ -7281,7 +7285,13 @@ have any patron e mails on them"):
 - A Patron gets a **Patron code** from OakBarn Brewery; an Admin pastes it in **Settings > Patron**. The Brain checks OakBarn Brewery's
   signature (lib/patron.js holds only the public half of the key; the private half never goes on GitHub or a Brain;
   tools/patron-code.js makes codes) and unlocks the Patron perks until the code's end date.
-- A Patron code holds only the name to show, the level and the end date: **never an email address**. Patron emails (New Releases and
+- **Dated codes** (OakBarn Brewery, 2026-12-22: "We need a code that is date related so I can send a code to a user who sends in
+  $10"; "I am not too worried about user honesty. A thief is a Thief"; "we could add the code for years and only $10 get the code
+  thank you page"): a code may also have a **start date** and then works only from that day. The Patron thank-you page on
+  oakbarnbrewery.com (reached only from the $10 Patron PayPal button) holds one shared code per month, made ahead for years: name
+  **Skynet Patron**, from the 1st of its month to the end of the 6th month after. A code read ahead of time does nothing until
+  its own month. A Patron with no Brewery Name typed sees **Skynet Panel** on the Menu Bar.
+- A Patron code holds only the name to show, the level, the end date and maybe a start date: **never an email address**. Patron emails (New Releases and
   the like, with their tick boxes) are OakBarn Brewery's own system outside Skynet; no Brain holds them.
 - **Patron: $10 every 6 months** (Rule 12.3). Perks: **Request a Feature** (☰ Menu > ⭐ Request a Feature, sent from the Brain's own
   email account to support@oakbarnbrewery.com, or the user's mail program), **Email alert for new Releases** (outside Skynet), **Send

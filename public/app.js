@@ -14062,7 +14062,7 @@ const BREWERY_NAME = 'OakBarn Brewery';
 // settings (empty: the name on the Patron code, then OakBarn Brewery); everyone else sees Skynet Panel. The same name is the Copyright and
 // "Created by" of a new Process (item 5).
 const NOT_PATRON_NAME = 'Skynet Panel';
-const breweryName = () => S.patron?.brewery ? (S.config?.brewDefaults?.breweryName || S.patron.name || BREWERY_NAME) : NOT_PATRON_NAME;
+const breweryName = () => S.patron?.brewery ? (S.config?.brewDefaults?.breweryName || S.patron.name || NOT_PATRON_NAME) : NOT_PATRON_NAME;
 function showBreweryName() { for (const el of document.querySelectorAll('#barBrewery, .barBreweryCopy')) el.textContent = breweryName(); }
 function showMenuBar(on) {
   document.body.classList.toggle('hideMenuBar', menuBarHides());
@@ -23270,6 +23270,7 @@ async function renderPatron() {
   // a Patron code saved or taken away: the Brewery Name perk follows at once (Panel Update 10, item 4)
   api('GET', '/ui/state').then(x => { S.patron = x.patron; showBreweryName(); }).catch(() => { });
   if (st.active) box.append(h('p', {}, '⭐ ', h('b', {}, `${st.levelName}`), ` for ${st.name || 'this Brain'}, until ${st.expires}. Thank you for helping Skynet grow!`));
+  else if (st.hasCode && st.ok && st.notYet) box.append(h('p', { class: 'bad' }, `The Patron code starts on ${st.starts}.`));
   else if (st.hasCode && st.ok) box.append(h('p', { class: 'bad' }, `The Patron code ended on ${st.expires}. Renew on oakbarnbrewery.com, then paste the new code here.`));
   else if (st.hasCode) box.append(h('p', { class: 'bad' }, st.error));
   else box.append(h('p', { class: 'muted' }, 'Skynet is free. A Patron helps pay for it, and gets a few extras:'));
@@ -23277,10 +23278,10 @@ async function renderPatron() {
   if (!st.active) box.append(h('p', {}, h('a', { href: PATRON_PAGE, target: '_blank', rel: 'noopener' }, 'Become a Patron on oakbarnbrewery.com'), h('span', { class: 'muted' }, ' (coming soon)')));
   if (!can('admin')) return;
   const inp = h('input', { placeholder: 'SKYPATRON1....', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
-  box.append(h('label', {}, 'Patron code (from the email OakBarn Brewery sent you)', inp),
+  box.append(h('label', {}, 'Patron code (from OakBarn Brewery)', inp),
     h('div', { class: 'bar' }, h('button', { class: 'primary', onclick: guard(async () => { await api('PUT', '/ui/patron', { code: inp.value }); toast('Thank you! The Patron perks are unlocked.'); renderPatron(); }) }, 'Save Patron code'),
       st.hasCode ? h('button', { class: 'danger', onclick: guard(async () => { if (!await skyConfirm('Remove the Patron code from this Brain? The Patron perks lock again.', { ok: '🗑 Remove' })) return; await api('DELETE', '/ui/patron'); renderPatron(); }) }, 'Remove Patron code') : ''),
-    h('p', { class: 'muted' }, 'The code holds only the name to show, the level and the end date: never an email address. Patron emails come from OakBarn Brewery, never from your Brain.'));
+    h('p', { class: 'muted' }, 'The code holds only the name to show, the level and its dates: never an email address. Patron emails come from OakBarn Brewery, never from your Brain.'));
 }
 // a pop-up with a title, any content, ✖ Close at the top and an optional main button; resolves true when the main button is pressed
 function infoPop(title, body, okText) {
@@ -23464,10 +23465,12 @@ $('#saveSettings').onclick = guard(async () => { await savePanelForm(); await lo
 
 // ---------------------------------------------------------------- beer money pop-up
 // Each browser remembers when to ask next (localStorage). A first visit waits one full interval,
-// so new users are not asked straight away.
+// so new users are not asked straight away. It asks only when a Brew starts, at most once a month; Buy Fritz a beer or Become a
+// Patron hides it for 60 days (OakBarn Brewery, 2026-12-22: "and maybe under $10, every Month when you start a Brew"; "Maybe hide
+// to 60 days then once a month"; Rule 12.3). The pop-up never holds up the Brew.
 const DONATE_KEY = 'brewpanel.donateNext', DAY = 86400000;
 const DONATE_MSG = 'Enjoying the Skynet Panel? It is free and built in spare time between brew days. If it has made brewing a bit easier for you, a few dollars of beer money for Fritz is always appreciated. Cheers!';
-const donation = () => ({ enabled: true, message: '', button: '', everyDays: 30, donatedDays: 180, ...(S.config.donation || {}), link: S.donateLink });   // the link is fixed on the server (lib/donation.js)
+const donation = () => ({ enabled: true, message: '', button: '', ...(S.config.donation || {}), everyDays: 30, donatedDays: 60, link: S.donateLink });   // the waits are built in (Rule 12.3)   // the link is fixed on the server (lib/donation.js)
 const donateGet = () => { try { return Number(localStorage.getItem(DONATE_KEY)) || 0; } catch { return -1; } };
 const donateSnooze = days => { try { localStorage.setItem(DONATE_KEY, String(Date.now() + days * DAY)); } catch { } };
 // a brew is under way if any Process is running other than the ones that start with the server (loggers and the like)
@@ -23477,22 +23480,26 @@ function showDonate(preview) {
   $('#donateText').textContent = d.message.trim() || DONATE_MSG;
   $('#donateGo').textContent = d.button.trim() || 'Buy Fritz a beer';
   const close = days => { if (!preview) donateSnooze(days); dlg.close(); };
-  $('#donateGo').onclick = () => { openLink(d.link); close(d.donatedDays); };   // Buy Fritz a beer: gone for 180 days
+  $('#donateGo').onclick = () => { openLink(d.link); close(d.donatedDays); };   // Buy Fritz a beer: gone for 60 days
   $('#donateLater').onclick = () => close(d.everyDays);
   $('#donateDone').onclick = () => { openLink(PATRON_PAGE); close(d.donatedDays); toast('Thank you, cheers! 🍺'); };   // Become a Patron: the Patron page, then the longer wait
   dlg.oncancel = e => { e.preventDefault(); close(d.everyDays); };   // Esc counts as "Maybe later"
   dlg.showModal();
 }
+let donateWasBrewing = null, donateDue = false;
 function maybeDonate() {
-  const d = donation(), next = donateGet();
+  const d = donation(), next = donateGet(), now = brewing();
+  const started = donateWasBrewing === false && now; donateWasBrewing = now;
   if (!d.enabled || next < 0) return;                                    // turned off, or this browser cannot remember
-  if (S.patron?.active) return;                                          // a Patron never sees it
+  if (S.patron?.active) return;                                          // a Patron never sees it (until the code's end date)
   if (!next) return donateSnooze(d.everyDays);                           // first visit: start the clock
-  if (Date.now() < next) return;
-  if (brewing() || editing || document.hidden || $('dialog[open]')) return;   // try again at the next check
+  if (started && Date.now() >= next) donateDue = true;                   // a Brew just started and a month has gone by
+  if (!now) donateDue = false;                                           // the Brew ended before it could show: wait for the next one
+  if (!donateDue || editing || document.hidden || $('dialog[open]')) return;   // try again at the next check
+  donateDue = false;
   showDonate(false);
 }
-setTimeout(() => { if (S) { maybeDonate(); setInterval(maybeDonate, 5 * 60000); } }, 30000);
+setTimeout(() => { if (S) { maybeDonate(); setInterval(maybeDonate, 10000); } }, 30000);
 
 // The Beer money settings are not on Settings (OakBarn Brewery, 2026-12-07: "All of this should not be visible to a user"); defaults above.
 

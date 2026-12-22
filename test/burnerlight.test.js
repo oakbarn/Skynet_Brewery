@@ -61,7 +61,7 @@ assert.match(app, /item\('🔨 Add Vessel', guard\(menuAddVessel\)/, '☰ Menu >
 const idx = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 assert.match(idx, /<button id="donateDone">Become a Patron<\/button>/, 'Beer money pop-up has Become a Patron');
 assert.doesNotMatch(idx, /Already donated|donateSettings|fritz\.range/, 'no Already donated, no Beer money settings on Settings');
-assert.match(app, /\$\('#donateGo'\)\.onclick = \(\) => \{ openLink\(d\.link\); close\(d\.donatedDays\)/, 'Buy Fritz a beer: gone for 180 days');
+assert.match(app, /\$\('#donateGo'\)\.onclick = \(\) => \{ openLink\(d\.link\); close\(d\.donatedDays\)/, 'Buy Fritz a beer: gone for 60 days');
 assert.match(app, /if \(S\.patron\?\.active\) return;/, 'a Patron never sees it');
 assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PAGE\)/, 'Become a Patron opens the Patron page');
 // Buy Fritz a beer goes to OakBarn Brewery's PayPal Donate button (hosted_button_id, no email in the link)

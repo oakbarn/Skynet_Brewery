@@ -627,7 +627,7 @@ function cleanDonation(d = {}) {
   return {
     enabled: d.enabled !== false,
     message: String(d.message ?? '').slice(0, 1000), button: String(d.button ?? '').slice(0, 60),
-    everyDays: days(d.everyDays, 30), donatedDays: days(d.donatedDays, 180),
+    everyDays: days(d.everyDays, 30), donatedDays: days(d.donatedDays, 60),
   };
 }
 

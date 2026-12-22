@@ -2,8 +2,10 @@
 //   node tools/patron-code.js --new-key <folder>                     makes a new key pair: the private key goes in <folder>,
 //                                                                     the public key is printed (paste it into lib/patron.js)
 //   node tools/patron-code.js --key <private.pem> "Name" 2027-05-15   prints a Patron code for "Name", good until that day
+//   node tools/patron-code.js --key <private.pem> "Name" 2027-07-31 patron 2027-01-01
+//                                                                     same, but the code works only from 2027-01-01
 //   node tools/patron-code.js --check <code>                          says what a code holds
-// A Patron code holds only the name to show, the level and the end date (never an email address).
+// A Patron code holds only the name to show, the level, the end date and maybe a start date (never an email address).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -19,8 +21,8 @@ if (a[0] === '--new-key') {
   fs.writeFileSync(f, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
   console.log(`Private key: ${f}\nKeep it safe and never put it on GitHub.\nPublic key for lib/patron.js PATRON_PUBLIC_KEY:\n${publicKey.export({ type: 'spki', format: 'der' }).toString('base64')}`);
 } else if (a[0] === '--key') {
-  const [, keyFile, name, expires, level = 'patron'] = a;
-  console.log(makeCode({ name, expires, level, privateKeyPem: fs.readFileSync(keyFile, 'utf8') }));
+  const [, keyFile, name, expires, level = 'patron', starts] = a;
+  console.log(makeCode({ name, expires, level, starts, privateKeyPem: fs.readFileSync(keyFile, 'utf8') }));
 } else if (a[0] === '--check') {
   console.log(readCode(a[1]));
 } else {

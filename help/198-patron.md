@@ -15,7 +15,7 @@ The levels and the extras may change as OakBarn Brewery sees how they work.
 
 ## Your Patron code
 
-When you become a Patron, OakBarn Brewery emails you a **Patron code**. It starts with `SKYPATRON1.` and is one long line.
+When you become a Patron, the Patron thank-you page on oakbarnbrewery.com shows your **Patron code** (or OakBarn Brewery emails it to you). It starts with `SKYPATRON1.` and is one long line. It works for about 6 months.
 
 1. Open **Settings > Patron** (an Admin).
 2. Paste the whole code in **Patron code** and tap **Save Patron code**.
@@ -23,11 +23,11 @@ When you become a Patron, OakBarn Brewery emails you a **Patron code**. It start
 
 Renewing? Paste the new code the same way. **Remove Patron code** locks the extras again.
 
-Your Brain checks that the code really comes from OakBarn Brewery: a code that was made up, or with one letter changed, is refused.
+Your Brain checks that the code really comes from OakBarn Brewery: a code that was made up, or with one letter changed, is refused. A code with a start date works only from that day.
 
 ## Your email address stays with you
 
-A Patron code holds only the name to show, the level and the end date: **never an email address**. Patron emails are sent by OakBarn Brewery from outside Skynet, so your Brain never holds them. OakBarn Brewery never sells or shares an email address, never sends spam, and **never emails you about your password** (see [Login, users and passwords](10-login)).
+A Patron code holds only the name to show, the level, the end date and sometimes a start date: **never an email address**. Patron emails are sent by OakBarn Brewery from outside Skynet, so your Brain never holds them. OakBarn Brewery never sells or shares an email address, never sends spam, and **never emails you about your password** (see [Login, users and passwords](10-login)).
 
 ## Request a Feature
 

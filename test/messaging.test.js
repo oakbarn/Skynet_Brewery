@@ -186,6 +186,13 @@ if (cert) {
   assert.ok(!readCode(`${pre}.${flip(data, 5)}.${sig}`, Date.now(), pub).ok, 'a changed letter in the data fails');
   assert.ok(!readCode(code, Date.now(), PATRON_PUBLIC_KEY).ok, 'a code signed with another key fails');
   assert.ok(!readCode('hello').ok);
+  // a code with a start date (monthly codes on the Patron thank-you page) does nothing before its own month
+  const monthly = makeCode({ name: 'Skynet Patron', expires: '2027-07-31', starts: '2027-01-01', privateKeyPem: pem });
+  assert.ok(!readCode(monthly, Date.parse('2026-12-31T12:00:00'), pub).active, 'not active before its start date');
+  assert.ok(readCode(monthly, Date.parse('2026-12-31T12:00:00'), pub).notYet);
+  assert.ok(readCode(monthly, Date.parse('2027-01-01T08:00:00'), pub).active, 'active from its start date');
+  assert.ok(!readCode(monthly, Date.parse('2027-08-01T08:00:00'), pub).active, 'ended after its end date');
+  assert.equal(readCode(monthly, Date.now(), pub).starts, '2027-01-01');
   const pd = fs.mkdtempSync(path.join(os.tmpdir(), 'bpp')), pt = new Patron(pd);
   assert.ok(!pt.has('feature'));
   assert.throws(() => pt.set('nope'), /not a Patron code/);
