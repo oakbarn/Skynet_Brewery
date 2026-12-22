@@ -59,6 +59,13 @@ régler un nouveau après avoir changé de routeur.
 - Toutes les sorties sont **Off** quand la carte démarre.
 - Si le Brain se tait pendant le temps **Lost Comm** de l'Interface, la carte met toutes les sorties sur **Off**.
 - Les broches reçoivent leur rôle du Brain à chaque connexion. Recharger le firmware garde le WiFi de la carte.
+- **Journal de fermentation :** un ESP32 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si la connexion
+  avec le Brain est perdue, tant que l'ESP32 est alimenté. Il utilise la mémoire de la carte (aucune carte SD nécessaire). Toutes les
+  sondes de la carte sont enregistrées. Quand le Brain revient, il prend les relevés dans sa base de données (les Graphes et les
+  fichiers Log les montrent) et la carte efface son journal. Après une coupure de courant, la carte repart de la dernière heure
+  enregistrée (elle garde deux copies de la date et de l'heure) ; le Brain remet la bonne heure à la reconnexion. Les relevés d'avant
+  une deuxième coupure sont gardés avec une heure estimée. Une carte avec le premier firmware Skynet (esp32-1.0) doit être rechargée
+  pour cela.
 
 ## Sondes de température 1-Wire (DS18B20) {#1-wire-temperature-probes-ds18b20}
 

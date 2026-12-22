@@ -99,10 +99,10 @@
 <circle cx="74" cy="751" r="18" fill="#0d47a1"/>
 <text x="74" y="759" font-size="24" text-anchor="middle" fill="#fafafa" font-weight="bold">i</text>
 <text x="104" y="759" font-size="20" text-anchor="start" fill="#0d47a1" font-weight="bold">How it works</text>
-<text x="62" y="797" font-size="17" text-anchor="start" fill="#222">•  The Mega turns D22 On by pulling it LOW, which is what most relay boards want.</text>
+<text x="62" y="797" font-size="17" text-anchor="start" fill="#222">•  Skynet turns D22 On by putting it HIGH. A Low Level Trigger board: pick Active Low.</text>
 <text x="62" y="823" font-size="17" text-anchor="start" fill="#222">•  On: the relay closes COM to NO, and the load gets power.</text>
 <text x="62" y="849" font-size="17" text-anchor="start" fill="#222">•  Off: COM goes back to NC, so the load is off.</text>
-<text x="62" y="875" font-size="17" text-anchor="start" fill="#222">•  Relay works backwards (On when it should be Off)? Set Invert On.</text>
+<text x="62" y="875" font-size="17" text-anchor="start" fill="#222">•  Works backwards (On when it should be Off)? Pick the other one, Active High or Low.</text>
 <rect x="940" y="715" width="520" height="190" rx="12" fill="#fff8db" stroke="#e0b400" stroke-width="2.5"/>
 <path d="M974 731 L996 769 L952 769 Z" fill="#f5c400" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="974" y="764" font-size="22" text-anchor="middle" fill="#222" font-weight="bold">!</text>

@@ -54,6 +54,12 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
 - Every output is **Off** when the board starts.
 - If the Brain is quiet for the Interface's **Lost Comm** time, the board turns every output **Off**.
 - The pins get their jobs from the Brain each time it connects. Loading the firmware again keeps the board's WiFi.
+- **Fermentation log:** an ESP32 will log fermentation every 15 minutes for a minimum of one month if the connection to the Brain is
+  lost, as long as the ESP32 is powered. It uses the board's own memory (no SD card needed). Every probe on the board is logged. When
+  the Brain is back, it takes the readings into its database (Graphs and Log files show them) and the board clears its log. After a
+  power cut the board goes on from the last time it saved (it keeps two copies of the date and time); the Brain sets the right time when
+  it reconnects. Readings from before a second power cut are kept with an estimated time. A board with the first Skynet firmware (esp32-1.0)
+  needs the firmware loaded again for this.
 
 ## 1-Wire temperature probes (DS18B20)
 

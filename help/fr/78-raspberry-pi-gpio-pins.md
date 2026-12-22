@@ -54,7 +54,7 @@ Le panel les refuse sur une Interface Pi et dit pourquoi.
 | Réglage | Ce qu'il fait |
 |---|---|
 | `name` | Le nom affiché sur la page Devices |
-| `relay_active_low` | `true` (comme le Mega) : ON met la broche à LOW, ce qui convient à la plupart des cartes relais. `false` pour les cartes qui s'allument sur HIGH. |
+| `relay_active_low` | `false` (High = On, comme toutes les cartes Skynet). Laissez `false` : pour une carte relais qui s'allume sur LOW, choisissez plutôt **Active Low** sur le Port de ce Device. |
 | `tc_chip` | `max31856` (tout type de thermocouple) ou `max31855` (type K seulement) |
 | `hx711` | Capteurs de poids : les broches DT et SCK de chaque carte, par ex. `{"5": 6, "13": 19}`. Le Port de la balance est la broche DT. |
 | `pins` | Vide = les GPIO 2-27 peuvent être utilisées ; ou une liste des seules broches permises, si un HAT en utilise certaines |

@@ -18,7 +18,7 @@ The example board is the **Arduino Mega 2560**, the standard Skynet board. Other
 
 ## Step 1. The LED
 
-Wire the Mega's **5V** to the **330 ohm** resistor, the resistor to the LED's **long** leg, and the LED's **short** leg to **D41**. The Mega turns a Port On by pulling it LOW, so the LED lights when the Device is On.
+Wire Port **D41** to the **330 ohm** resistor, the resistor to the LED's **long** leg, and the LED's **short** leg to the Mega's **GND**. Skynet turns a Port On by putting it HIGH (Active High), so the LED lights when the Device is On.
 
 ## Step 2. The fan or buzzer
 

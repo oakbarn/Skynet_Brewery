@@ -160,10 +160,10 @@ adding pins to the lists at the top of the sketch and uploading it again.
 
 ### How to wire it
 
-- **Plain LED (On/Off):** **5V** → 330 ohm → LED **long** leg. LED **short** leg → the Mega pin.
-  Why this way round: the Skynet sketch switches an output **On by pulling the pin LOW**, the same as most relay boards
-  (`RELAY_ACTIVE_LOW = true`). Wired this way, the LED lights when Skynet says **On**, and the same settings work on the
-  real relay boards later. (Wired pin → LED → GND, it would light when the Device is Off.)
+- **Plain LED (On/Off):** the Mega pin → 330 ohm → LED **long** leg. LED **short** leg → **GND**.
+  Why this way round: Skynet switches an output **On by putting the pin HIGH** (Active High, the standard on every
+  board). Wired this way, the LED lights when Skynet says **On**. A relay board that switches On with LOW gets
+  **Active Low** on its Port.
 - **RGB LED (PWM):** longest leg → **GND**. Each color leg → its own 220 ohm → its PWM pin (D44, D45, D46). PWM is not
   turned around, so 0 % = dark, 100 % = full bright.
 - **Push button:** one leg → the pin, the other → GND. No resistor (the sketch turns on the pin's own pull-up).

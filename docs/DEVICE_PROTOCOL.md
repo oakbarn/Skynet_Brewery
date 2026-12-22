@@ -17,6 +17,7 @@ Connections are ranked by board (Help page 69, `public/links.js`). Arduino Mega:
 | `HELLO` | Sent after connecting. The device answers `HELLO <name> <firmware>` and reports all its inputs. |
 | `PING` | Sent every 2 seconds. **If the device hears nothing for the lost link delay (default 10 seconds) it must turn every output OFF** (safety if the PC, cable or WiFi fails). |
 | `CFG WD <seconds> S` | The lost link delay, 3 to 600 seconds. Sent first after every connect. |
+| `CFG INV <pin> <0\|1>` | Skynet boards (Mega, ESP32, Pi): 1 = that output is **Active Low**. `DO 1` = HIGH on every board (Rule 6.53); the Brain's `DO` already carries Active Low, and the board keeps this so its **all Off** (lost link, start-up) writes each pin's real Off level. Sent before the `DO` lines after every connect. |
 | `DO <pin> <0\|1>` | Set a digital output. The device answers with the same line to confirm. |
 | `PWM <pin> <0-255>` | Set a PWM output (pwmOut elements show 0-100 %; also PID elements with "PWM output" on). The device answers with the same line. |
 | `AO <pin> <0-1000>` | Set an analog output, in tenths of a percent of full scale (0 = 0 V / 4 mA, 1000 = 10 V / 20 mA). The Mega drives a PWM-to-0-10 V or 4-20 mA module from a PWM pin. |
@@ -64,7 +65,7 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 
 - **Pins** are GPIO (BCM) numbers 2-27 (`GPIO17` and `17` are the same pin). There are no pin lists to edit: a pin becomes an output, PWM / analog output, input or flow meter when the panel first uses it. Output pins are remembered (`pins.json`) and set OFF when the program starts.
 - **Lost link:** no word from the panel for the `CFG WD` delay turns every output OFF, the same as a Mega.
-- **Outputs:** `DO`, `PWM` and `AO` (PWM at 490 Hz on any pin, into a PWM-to-0-10 V module for `AO`). `relay_active_low` in `settings.json` (on by default, like the Mega) makes `DO 1` drive the pin LOW.
+- **Outputs:** `DO`, `PWM` and `AO` (PWM at 490 Hz on any pin, into a PWM-to-0-10 V module for `AO`). `DO 1` drives the pin HIGH, the same as every board (Rule 6.53); `relay_active_low` in `settings.json` is `false` and stays so.
 - **Inputs:** `CFG DI` (pull-up or none, debounce), `CFG FLOW` (pulse counter, any pin).
 - **DS18B20** through the Linux 1-Wire driver on GPIO 4, reported by the same 16-hex-digit ROM id as a Mega.
 - **RTD (MAX31865) and thermocouple (MAX31856, or MAX31855 with `"tc_chip": "max31855"`)** boards on SPI (GPIO 9, 10, 11; GPIO 7 and 8 are kept by the SPI driver), chip-select on any free GPIO.
@@ -75,7 +76,7 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 
 `firmware/ESP32_Skynet` runs an ESP32 on its own (Rule 6.34, Help 260). It is put on the board from the Panel: **☰ Menu > Interfaces >
 ⚡ Load firmware** (no Arduino IDE). It speaks this same protocol over USB (115200) and TCP port 4100 at once, and answers
-`HELLO ESP32-XXXX esp32-1.0`. Boards: an ESP32 (DevKit and most ESP32 boards) and the Olimex ESP32-EVB (Ethernet built in).
+`HELLO ESP32-XXXX esp32-1.1`. Boards: an ESP32 (DevKit and most ESP32 boards) and the Olimex ESP32-EVB (Ethernet built in).
 
 - **No pin lists**, like the Pi program: `DO`, `PWM` or `AO` on a pin makes it an output (remembered, Off at every start); `CFG DI`,
   `CFG FLOW <pin> S`, `CFG OW`, `CFG RTD`, `CFG TC` give a pin its other jobs. A MAX31856 is used when it answers, else a MAX31855 (K only).
@@ -85,6 +86,13 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 - `WIFI <name as hex> <password as hex> [fixed address]`: joins that WiFi and keeps it; answers `WIFI OK <address>` or `WIFI FAIL <why>`.
 - `ETHIP <fixed address|DHCP>` (ESP32-EVB): its Ethernet address; the board restarts to use it.
 - UDP port 4101: `SKYNET?` is answered with `SKYNET <name> <address> <firmware>`.
+- **Fermentation log** (esp32-1.1): `CFG TIME <Unix seconds>` sets the board's clock (sent by the Brain after every connect, then
+  `LOG?`). While the Brain is away (the lost link delay has passed) the board writes every probe to its own flash every 15 minutes,
+  two 256 KB files taking turns (16,000 readings or more: a month of 5 probes). The clock is saved in two copies that take turns; after a
+  power cut with no Brain the board goes on from the newest good copy and marks those readings as estimated. `LOG?` is answered with
+  `LOG <Unix s> <0|1 estimated> T <ROM id> <°F>`, `LOG ... RTD <chip-select> <raw>`, `LOG ... TC <chip-select> <°C>` lines (the
+  readings since a power cut moved to the Brain's clock), then `LOG END <count>`; the Brain puts them in the brew database under
+  their Devices (never twice) and only then sends `LOG CLEAR` (answered `LOG CLEARED`).
 - Not in it yet: steppers and HX711 load cells (answered with `ERR`).
 
 ## Element settings that use the protocol
