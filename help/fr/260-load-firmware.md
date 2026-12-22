@@ -83,8 +83,10 @@ refroidisseurs s'arrêtent quand même, car ils ont besoin du courant eux aussi.
 
 ## Ports
 
-- **ESP32** : GPIO 2, 4, 5, 12-19, 21-23, 25-27, 32 et 33. GPIO 34, 35, 36 et 39 sont des entrées seulement. GPIO 6-11 (la mémoire
-  de la carte) et GPIO 1 et 3 (USB) ne sont jamais proposés.
+- **ESP32** : GPIO 0, 2, 4, 5, 12-19, 21-23, 25-27, 32 et 33. GPIO 34, 35, 36 et 39 sont des entrées seulement. GPIO 6-11 (la mémoire
+  de la carte) et GPIO 1 et 3 (USB) ne sont jamais proposés. GPIO 0 est la broche du bouton BOOT, il est donc proposé en dernier.
+- **GPIO 3 n'est jamais utilisé**, sur aucune connexion : c'est la ligne de réception de l'USB. Un Device importé sur GPIO 3 est
+  signalé au Save and Build all, pour que vous le déplaciez, avec son fil, sur un autre Port libre.
 - **Olimex ESP32-EVB** : Relay 1, Relay 2, et GPIO 2, 4, 5, 12-17 sur son connecteur 40 broches ; GPIO 34 (BUT1), 35, 36 et 39 sont des
   entrées seulement. Les broches de l'Ethernet ne sont jamais proposées. GPIO 5 et 35 sont son port CAN, et 12 et 39 ses pièces IR :
   ils sont proposés en dernier.

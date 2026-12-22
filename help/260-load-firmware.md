@@ -77,8 +77,10 @@ anyway, because they need the power too.
 
 ## Ports
 
-- **ESP32**: GPIO 2, 4, 5, 12-19, 21-23, 25-27, 32 and 33. GPIO 34, 35, 36 and 39 are inputs only. GPIO 6-11 (the board's own
-  memory) and GPIO 1 and 3 (USB) are never offered.
+- **ESP32**: GPIO 0, 2, 4, 5, 12-19, 21-23, 25-27, 32 and 33. GPIO 34, 35, 36 and 39 are inputs only. GPIO 6-11 (the board's own
+  memory) and GPIO 1 and 3 (USB) are never offered. GPIO 0 is the BOOT button's pin, so it is offered last.
+- **GPIO 3 is never used**, on any connection: it is the USB receive line. An imported Device on GPIO 3 is shown when you Save and
+  Build all, so you can move it and its wire to another free Port.
 - **Olimex ESP32-EVB**: Relay 1, Relay 2, and GPIO 2, 4, 5, 12-17 on its 40-pin header; GPIO 34 (BUT1), 35, 36 and 39 are inputs
   only. The Ethernet's pins are never offered. GPIO 5 and 35 are its CAN port, and 12 and 39 its IR parts: they are offered last.
 - **Analog**: A0 (GPIO36), A3 (GPIO39), A4 (GPIO32), A5 (GPIO33), A6 (GPIO34), A7 (GPIO35). These are the only analog pins that
