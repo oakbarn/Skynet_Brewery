@@ -858,9 +858,11 @@ function boolCells(e) {
 // No box may be blank (OakBarn Brewery, 2026-11-08: "Fields cannot be blank"), and no last-minute warning (2026-12-18: "Names Must be
 // unique and Voice Commands must be unique. We need no last minute warnings"; the "Some boxes are blank" pop-up at Accept is gone): the
 // blank boxes are marked red as the page opens and as you type, Accept stays greyed while any is blank, and a red line says how many
-function markBlanks(box, { labelsOptional = false } = {}) {
-  // an item left out (Import unticked) needs no Label; on the second-row Widget pages a blank Label is allowed (the Display Name is used)
-  const labels = labelsOptional ? [] : [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
+// No Label may be blank on any Importer page (OakBarn Brewery markup, 2026-12-22: "Labels get Focus on every Importer Dialog and Blanks
+// not allowed"; the Widget pages no longer let a Label stay blank)
+function markBlanks(box) {
+  // an item left out (Import unticked) needs no Label
+  const labels = [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
   const fields = [...box.querySelectorAll('.pf:not(.pName):not([data-optional]), .pfUser, .pName')].filter(b => !b.disabled && !String(b.value).trim());
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
@@ -872,9 +874,20 @@ function markBlanks(box, { labelsOptional = false } = {}) {
   return bad;
 }
 // the page's check, run as it opens and after every change on it
-function watchBlanks(box, opts) { state.blankCheck = () => markBlanks(box, opts); state.blankCheck(); }
+function watchBlanks(box) { state.blankCheck = () => markBlanks(box); state.blankCheck(); }
 for (const ev of ['input', 'change']) $('#convBody').addEventListener(ev, () => setTimeout(() => state.blankCheck?.()));      // after the page's own handler (it may draw the page again)
-function noBlanks(box, opts) { const bad = markBlanks(box, opts); if (bad.length) { bad[0].focus(); return false; } return true; }
+function noBlanks(box) { const bad = markBlanks(box); if (bad.length) { bad[0].focus(); return false; } return true; }
+// The Label gets the focus as every Importer page opens (OakBarn Brewery markup, 2026-12-22, his Your Pumps page with the first Label
+// box outlined: "Labels get Focus on every Importer Dialog"): the first blank Label of an item being imported, else the first Label.
+// The page is not scrolled to it, so its words at the top stay in view. A pop-up open over the page gives it the focus when it closes.
+function focusLabel() {
+  const labels = [...$('#convBody').querySelectorAll('.itemLabel:not([data-out])')].filter(b => visible(b) && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
+  const b = labels.find(x => !x.value.trim()) ?? labels[0];
+  if (!b) return;
+  const open = document.querySelector('dialog[open]');
+  if (open) { open.addEventListener('close', () => setTimeout(() => { if (b.isConnected && !document.querySelector('dialog[open]')) b.focus({ preventScroll: true }); }), { once: true }); return; }
+  b.focus({ preventScroll: true });
+}
 function itemsHtml(r) {
   const keep = state.keepTabs ?? new Set(r.tabs.map(t => t.name));
   const all = r.portItems ?? [];
@@ -1017,7 +1030,7 @@ function widgetsPage(box) {
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
     : `<div class="card"><p>Your BruControl <b>${esc(pageWord(page))}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
       <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
-      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label (or press <b>Skip</b> on the pop-up to use the Display Name). Then <b>Accept</b>.</p>
+      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label: none may be blank. Then <b>Accept</b>.</p>
       
       ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
@@ -1026,10 +1039,9 @@ function widgetsPage(box) {
     <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
-  // the first row's Labels must be filled in (Graphs); on the second row they may stay blank (the Display Name is used)
-  const blankOpts = page === 'Graphs' ? {} : { labelsOptional: true };
-  watchBlanks(box, blankOpts);
-  state.accept = () => { if (noBlanks(box, blankOpts)) forward(); };
+  // every Label must be filled in, on every Widget page too (2026-12-22)
+  watchBlanks(box);
+  state.accept = () => { if (noBlanks(box)) forward(); };
   // Skip ▶ on the Inspectors page (OakBarn Brewery markup, 2026-12-15: "You can totally skip Inspectors"): every Inspector is left out,
   // then on to the Summary like every Skip
   if (page === 'Inspectors') $('#skip5a').onclick = () => {
@@ -1370,8 +1382,8 @@ function partsPage(box) {
     await ask(t.dataset.f === 'color' ? 'Pick a Color' : 'This box is needed', `<p>${esc(t.dataset.blank)}</p><p>Fill it in, or leave the page with Back.</p>`, 'OK', null);
     if (t.isConnected) t.focus();
   };
-  watchBlanks(box, {});
-  state.accept = () => { if (noBlanks(box, {})) forward(); };      // first row: every Label filled in
+  watchBlanks(box);
+  state.accept = () => { if (noBlanks(box)) forward(); };      // first row: every Label filled in
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
 function partsToSave() {
@@ -1482,6 +1494,7 @@ function sub5(which) {
   drawJump5(); pageTools();
   if (which === 'busy') return;
   saveProgress();
+  setTimeout(focusLabel);      // after the page is drawn: its first Label has the focus
   const r = state.r, box = $('#convBody');
   if (which === 'if') {
     // the Import box (OakBarn Brewery, 2026-11-08): an Interface with items starts ticked, an empty one unticked; any can be changed.
@@ -1567,8 +1580,8 @@ function sub5(which) {
     state.itemPicks ??= {};
     box.oninput = box.onchange = pickInput;
     // Accept: no Label may be blank (on the Tabs being imported); then the names are made again with the Labels
-    watchBlanks(box, {});
-    state.accept = () => { if (noBlanks(box, {})) forward(); };
+    watchBlanks(box);
+    state.accept = () => { if (noBlanks(box)) forward(); };
     return;
   }
   if (which === 'widgets') { widgetsPage(box); return; }
