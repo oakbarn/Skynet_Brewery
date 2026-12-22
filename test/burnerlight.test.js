@@ -37,7 +37,11 @@ void bl;
 
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
 assert.match(srv, /new BurnerLight\(\{ store/, 'the Brain runs it');
-assert.match(app, /if \(x\.k === 'burner'\) e\.litAlarm = burnerLitAlarm\(/, 'Save and Build all gives each burner its Burner Lit Alarm');
+assert.match(app, /if \(x\.k === 'burner'\) \{ const al = burnerLitAlarm\(e, wsT, [^\n]*, u\.g\); e\.litAlarm = al\.name;/, 'Save and Build all gives each burner its Burner Lit Alarm, on its own vessel');
+// on its own vessel, under the vessel's readouts (OakBarn Brewery, 2026-12-21, his Build Tab markup)
+assert.match(app, /for \(const \[al, g\] of onVessel\) Object\.assign\(al, litAlarmSpot\(g, al\.workspace/, 'each Burner Lit Alarm is put on its vessel once the readouts are in place');
+// a gas burner lit and turned by hand is drawn as a Burner under its vessel, its flames on when ON
+assert.match(app, /if \(t\[0\] !== 'f' && gas && !u\.burner\) \{[^\n]*\n\s*Object\.assign\(w, \{ imageOff: BURNER_OFF, imageOn: BURNER_ON/, 'a hand gas burner is a Burner picture with flames when ON');
 assert.match(app, /IGNITE_MS = 10000, FLAME_AT_MS = 8000/, 'the bolt 10 s, the flames from 8 s');
 assert.match(app, /\n  else if \(item\.kind === 'pipe'\) deletePipe\(item\); else draft\.graphics = draft\.graphics\.filter\(g => g !== item\);/, 'Delete takes pipes, hoses, fittings and vessels off the Tab (not hidden in a comment)');
 assert.match(app, /ovl = lit && !isGasBurner\(e\) &&/, 'a gas burner never draws its On Overlay: the flames show it is on');
