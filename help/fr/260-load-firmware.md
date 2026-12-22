@@ -13,7 +13,7 @@ Cartes prises en charge :
   le capot métallique de son module (par exemple ESP32-S3-WROOM-1 ou ESP32-C3-MINI-1). Elles se connectent par WiFi ou USB (pas
   d'Ethernet).
 
-- **Arduino Mega 2560**, **Adafruit Grand Central M4** et **ESP8266** (NodeMCU ou D1 Mini) : voir plus bas.
+- **Arduino Mega 2560**, **Adafruit Grand Central M4**, **ESP8266** (NodeMCU ou D1 Mini) et **Adafruit Feather M0 (WiFi)** : voir plus bas.
 
 Skynet lit la puce avant d'écrire quoi que ce soit. Si ce n'est pas la carte choisie dans Board, il s'arrête et vous dit laquelle
 choisir.
@@ -91,6 +91,19 @@ repères **D0-D8**.
 - **Ports** : D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) et D8 (GPIO15).
   D3, D4 et D8 décident du démarrage de la carte, donc ils sont proposés en dernier. D0 n'a pas de PWM et ne peut pas compter un
   débitmètre. Le seul Port analogique est **A0** (0 à 3,3 V sur une NodeMCU ou une D1 Mini).
+- Ses broches acceptent **3,3 V au plus**.
+- Pas de journal de fermentation sur cette carte : seule une ESP32 en tient un.
+
+## Adafruit Feather M0 (WiFi) {#adafruit-feather-m0-wifi}
+
+Choisissez **Adafruit Feather M0 (WiFi)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes (Règle Skynet 6.54),
+installé comme sur une Grand Central : Skynet la redémarre lui-même dans son bootloader et retrouve son port USB. Si le Load dit que la
+carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voyant rouge pulse), puis appuyez de nouveau sur **⚡ Load**.
+
+- **WiFi** : la Feather M0 **WiFi** l'a intégré (sa puce ATWINC1500). Tapez le **WiFi name** et le **WiFi password**, ou laissez-les vides
+  pour l'USB. Une Feather M0 sans la puce WiFi marche par USB seulement.
+- **Ports** : D0, D1, D5, D6 et D9-D13, et les Ports analogiques **A0-A5**. Les broches de la puce WiFi (D2, D4, D7, D8) ne sont
+  jamais proposées.
 - Ses broches acceptent **3,3 V au plus**.
 - Pas de journal de fermentation sur cette carte : seule une ESP32 en tient un.
 

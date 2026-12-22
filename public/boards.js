@@ -84,7 +84,7 @@ export const BOARD_INFO = {
     // comment before 2026-12-13, so any Port pick on a Grand Central failed: "Cannot read properties of undefined")
     counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'], spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
-  featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
+  featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', skynetFw: true, fwUntested: true, pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
   // GPIO0 as BruControl's ESP32 wiring map (FW46) has it (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for the same use):
   // a start-up pin (the BOOT button), offered last. GPIO3 never (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): it is the

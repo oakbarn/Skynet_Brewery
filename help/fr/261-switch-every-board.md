@@ -16,7 +16,7 @@ Chaque Interface du Schema est listée avec où elle en est :
 - **⛔ No Skynet firmware** : il n'y a pas encore de firmware Skynet pour cette carte. Alors **rien n'est changé**, pas même les
   autres cartes.
 
-Le firmware Skynet est prêt pour les cartes ESP32, l'Arduino Mega 2560, l'Adafruit Grand Central M4 et l'ESP8266 (Aide : Load firmware). Le
+Le firmware Skynet est prêt pour les cartes ESP32, l'Arduino Mega 2560, l'Adafruit Grand Central M4, l'ESP8266 et l'Adafruit Feather M0 (Aide : Load firmware). Le
 firmware Skynet n'a encore été testé sur aucune vraie carte : la page le dit. Testez chaque sortie sans
 rien de branché avant de l'utiliser.
 

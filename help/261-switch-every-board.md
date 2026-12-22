@@ -14,7 +14,7 @@ Every Interface of the Schema is listed with where it stands:
 - **– Skipped**: a Raspberry Pi has no firmware to replace.
 - **⛔ No Skynet firmware**: there is no Skynet firmware for this board yet. Then **nothing is switched**, not even the other boards.
 
-The Skynet firmware is ready for the ESP32 boards, the Arduino Mega 2560, the Adafruit Grand Central M4 and the ESP8266 (Help: Load firmware).
+The Skynet firmware is ready for the ESP32 boards, the Arduino Mega 2560, the Adafruit Grand Central M4, the ESP8266 and the Adafruit Feather M0 (Help: Load firmware).
 None of the Skynet firmware has been tested on real boards yet: the page says so. Test every output with nothing
 connected before you use it.
 
