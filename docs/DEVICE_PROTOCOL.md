@@ -95,6 +95,23 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
   their Devices (never twice) and only then sends `LOG CLEAR` (answered `LOG CLEARED`).
 - Not in it yet: steppers and HX711 load cells (answered with `ERR`).
 
+## Skynet board firmware (Mega 2560, Grand Central M4, ESP8266, Feather M0)
+
+`firmware/Skynet_Board` is one program for the Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 (NodeMCU, D1 Mini) and Adafruit
+Feather M0 (Rule 6.54, Help 260). The Panel loads the Mega and the Grand Central today (through their own bootloaders, lib/boardflash.js);
+the ESP8266 and Feather M0 come next. It speaks the protocol above over USB (115200) and TCP port 4100, and answers
+`HELLO <MEGA|GC|ESP8266|M0>-XXXX <mega|gc|esp8266|m0>-<version>`. Like the ESP32 firmware: no pin lists, `CFG BOARD`, `NET`, UDP 4101,
+`CFG INV`, all Off on start and on a lost link. A pin is claimed by its first job; a second job on it is answered `ERR <pin> <why>`.
+
+- `CFG HX <DT pin> <SCK pin>`: one HX711 board of a Scale (up to 4); the Brain sends one line per DT pin, the SCK pin shared. It reports `W <DT pin> <raw>`.
+- `CFG ADS 0 S`: start I2C and an ADS1115 at 0x48 (sent only when an analog input uses one: starting I2C pulls its pins up). It reports `ADS <channel 0-3> <raw>`.
+- `A <n> <0-1023>` for the analog pins with no other job (Mega A0-A15; Grand Central A0-A15, read at 10 bits).
+- `ETHIP DHCP | ETHIP <address> [gateway] [mask] | ETHIP OFF` (Mega, Grand Central): starts the Ethernet shield now and keeps it on the
+  board (never started by itself). Refused with `ETHIP FAIL pin <n> ...` while a Device holds D10 (and D50-D52 on a Mega). `ETHIP OK <address>`.
+- `WIFI <name as hex> <password as hex> [fixed address]` (ESP8266, Feather M0), and a Skynet-Setup hotspot page when no WiFi is set.
+- `CFG TIME` is taken and ignored; `LOG?` is answered `LOG END 0` (no fermentation log on these boards).
+- SD card: on a Mega or Grand Central with nothing on D4, the card is checked once at start (Rule 6.11).
+
 ## Element settings that use the protocol
 
 ## Boards

@@ -5906,6 +5906,31 @@ if any, Not Available"):
 - Bench tests before production, on one Active High board and one Active Low relay board: On, Off, power-up (stays Off),
   Brain lost (goes Off after the lost link delay) and reconnect (comes back as the Brain says).
 
+6.54 **Skynet firmware for the Arduino Mega 2560 and the Adafruit Grand Central M4; the untested-hardware mark** (OakBarn
+  Brewery, 2026-12-22: "work on Firmware for any Board allowed by BruControl", "lets get the Mega and Grandcentral Firmware in
+  place ... WE are close to startinging real Hardware testing", "I need the Grand Central and Mega Both to test", and for the
+  Feather M0 "write the firmware for it, but with the Caveat that the hardware has not been tested"):
+- One **Skynet board firmware** (firmware/Skynet_Board) is built for the Mega 2560, Grand Central M4, ESP8266 and Feather M0,
+  like the ESP32 firmware (Rule 6.34): pins get their jobs from the Brain (DO/PWM/AO, CFG DI/FLOW/OW/RTD/TC/HX/ADS/STEP),
+  TCP 4100 and UDP find 4101, CFG BOARD, HELLO `<PREFIX>-XXXX <board>-<version>`, all Off on start and on lost link at each
+  pin's real Off level (Rule 6.53). The CI workflow board-firmware.yml rebuilds the files into firmware/Skynet_Board/bin/.
+- The Load firmware page and the 🔁 switch (Rule 6.52) load the **Mega** through its own STK500v2 bootloader (signature
+  checked, every page read back) and the **Grand Central** through its SAM-BA bootloader (1200 baud touch, CRC checked); the
+  bootloaders are never written. The backup reads the whole program memory (Mega 248 KB, Grand Central 1008 KB).
+- No WiFi on the Mega and Grand Central: an **Ethernet shield** only when the user ticks it (ETHIP over USB, kept on the
+  board). It is never started by itself, because that would drive D10 and the SPI pins and could click a relay. It is
+  refused while a Device holds D10 (and D50-D52 on a Mega). RTD boards on D50-D52 of a Grand Central use software SPI, so
+  BruControl's wiring stays (no rewiring).
+- I2C (an ADS1115) is only started when a Device needs it (CFG ADS): starting it pulls the I2C pins up, which would turn an
+  Active High relay On.
+- **Untested-hardware mark** (`fwUntested` per board in public/boards.js): "This firmware has not been tested on a real
+  <board>. Test every output with nothing connected before you use it." It shows where the board is picked on the Load
+  firmware page, before the load on the 🔁 switch, after the load, and in Help 260. It is taken off a board only when that
+  board's bench test passes (the Rule 6.53 list, plus: Load from the Panel, Backup, and putting the old firmware back).
+  Every board with Skynet firmware starts with it: the ESP32 boards too (ESP32, EVB, S2, S3, C3, C6), since none has run on
+  real hardware yet.
+- Help 260 (Load firmware) and 261 (switch). The ESP8266 and Feather M0 join with their own loaders.
+
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
 
@@ -10176,6 +10201,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-22: Added Rule 6.54 (OakBarn Brewery: "lets get the Mega and Grandcentral Firmware in place", "I need the Grand Central and Mega Both to test", "write the firmware for it, but with the Caveat that the hardware has not been tested"): one Skynet board firmware for Mega, Grand Central, ESP8266, Feather M0; Panel loads the Mega (STK500v2) and Grand Central (SAM-BA) over USB with a backup; Ethernet shield only when ticked; untested-hardware mark per board (fwUntested). Help 260, 261 (and French). Also the Importer's caveat "This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked." (Welcome and file pages, Help 143; always shown: a .brucfg does not name its firmware).
 - 2026-12-22: Rule 11.3 exception (OakBarn Brewery: "A One exception"): the Switch every board page (Rule 6.52) shows his sentence naming BruControl's firmware and its Firmware Tool; nowhere else in the Panel, not Help 261. Checked against both programs: Panel switch page only.
 - 2026-12-22: Rule 6.52 bullet (OakBarn Brewery: "But in BruContol the output is set to low if it is, so skynet would be set to low as well?"; "High is standard"): the Importer brings BruControl's Active Low in as Active Low on an output (none = Active High) and as Invert on an input, so every pin is switched as it was; the Active Low cooler trick gets the other setting. Help 143 (and French). Checked against both programs: Importer only; HIGH = On in the board programs and Panel is Rule 6.53.
 - 2026-12-22: Rule 6.9 import exception (OakBarn Brewery: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an exception to the rule, and only during the Import"): an imported RTD keeps its CS pin. Help 46 (and French). Checked against both programs: the Importer marks the RTD, the Panel honours it.

@@ -41,6 +41,9 @@
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
     never changed, so you can keep brewing with BruControl until your boards get the Skynet firmware.</p>
+    <!-- the firmware the Importer was made for (OakBarn Brewery, 2026-12-22: "add a Caveat on the BruControl Import Firmware 46 and earlier").
+         A .brucfg file does not say which firmware its boards run, so this always shows. -->
+    <p class="fwCaveat">⚠ This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked.</p>
     <div class="card resume hidden" id="leftOff"><p><b>You were part way through importing <span id="leftOffFile"></span></b> <span id="leftOffWhen" class="small muted"></span>.</p>
       <p>Go to where you left off with all your answers, <b>Next</b> to review your answers from the first page, or start over: starting over deletes the answers kept for that file.</p>
       <div class="buttons"><button class="primary" id="leftOffYes">▶ Go to where I left off</button><button id="leftOffReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="leftOffNo">Start over</button></div></div>
@@ -381,6 +384,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     <p class="lead">BruControl saves its whole setup in one config file that ends in <code>.brucfg</code>. Pick the one you want to bring into Skynet.
     A BruControl backup (a file that ends in <code>.bak</code>, like <code>default.brucfg.20260615.bak</code>) is the same file inside, so you can pick one of those too.
     <b>One config file makes one Schema.</b> If you have more than one, import each one on its own; they are never combined.</p>
+    <p class="fwCaveat">⚠ This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked.</p>
     <p class="muted">The list shows BruControl's backups (<code>.bak</code>) from <code>Documents\BruControl\Config Backup</code> first, newest first,
     then the config files (<code>.brucfg</code>) in <code>Documents\BruControl</code>. The file you pick is only read and is never changed.</p>
 

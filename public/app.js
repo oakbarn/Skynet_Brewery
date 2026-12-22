@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -20877,9 +20877,15 @@ $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
 // WiFi, and then ➕ Add as an Interface opens Add Interface already filled in. No Arduino IDE, nothing typed into the firmware.
 // The newer chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"): the S2, S3, C3 and C6 each have
 // their own files; the chip is checked before anything is written. The ESP32-H2 is refused (no WiFi; OakBarn Brewery: "H2 Chips are out").
-const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6']];
+// The Arduino Mega 2560 and the Adafruit Grand Central M4 (OakBarn Brewery, 2026-12-22: "lets get the Mega and Grandcentral Firmware in place",
+// "I need the Grand Central and Mega Both to test"; Rule 6.54): the Skynet board firmware (firmware/Skynet_Board), loaded through each
+// board's own bootloader, with an Ethernet shield as their network. Untested on real boards: the words show when one is picked.
+const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6'],
+  ['mega', 'Arduino Mega 2560'], ['grandCentral', 'Adafruit Grand Central M4']];
+const FW_ETH_SHIELD = ['mega', 'grandCentral'];   // their network is an Ethernet shield (no WiFi)
 const FW_TIP = {
-  board: 'The ESP32 board you have. An Olimex ESP32-EVB has Ethernet and two relays. A board with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. Skynet checks the chip before it writes anything.',
+  board: 'The board you have. An Olimex ESP32-EVB has Ethernet and two relays. An ESP32 with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. Skynet checks the board before it writes anything.',
+  shield: 'Tick it when an Ethernet shield sits on the board and its cable is plugged in. Leave it off to use the USB cable only.',
   port: 'The USB Port the board is plugged into, on this Brain. Not in the list? Plug it in, then pick Look again.',
   ssid: 'The name of the WiFi the board joins (2.4 GHz only). Leave it blank to use USB, or Ethernet on an ESP32-EVB.',
   password: 'The password of that WiFi. It is sent to the board over the USB cable and kept only on the board.',
@@ -20889,10 +20895,11 @@ const FW_TIP = {
 async function loadFirmwareDialog() {
   if (!can('admin')) { toast('Only an admin can load firmware', true); return; }
   let st = await api('GET', '/ui/firmware');
-  if (!st.version) return bluePopup('No firmware here', ['The Skynet ESP32 firmware files are missing from this Brain. Run the Skynet Setup again.'], 'bad');
-  if (!st.installed || !st.loader) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
+  const verOf = b => st.versions?.[b] ?? (b.startsWith('esp32') ? st.version : '');
+  if (!FW_BOARDS.some(([b]) => verOf(b))) return bluePopup('No firmware here', ['The Skynet firmware files are missing from this Brain. Run the Skynet Setup again.'], 'bad');
+  if (!st.installed) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   const win = st.platform === 'win32';
-  const w = { board: 'esp32', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '' };
+  const w = { board: 'esp32', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '', shield: false };
   const free = freeUsbPort(st.ports, S.config.devices); if (free) w.port = free;
   let els = {};
   const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
@@ -20904,17 +20911,23 @@ async function loadFirmwareDialog() {
     els.password = h('input', { type: 'password', value: w.password, autocomplete: 'new-password' });
     els.fixed = h('input', { type: 'text', value: w.fixed, placeholder: 'blank = the router picks', spellcheck: 'false' });
     els.ethIp = h('input', { type: 'text', value: w.ethIp, placeholder: 'blank = the router picks', spellcheck: 'false' });
-    const evb = w.board === 'esp32evb';
+    els.shield = h('input', { type: 'checkbox', ...(w.shield ? { checked: true } : {}) });
+    const evb = w.board === 'esp32evb', shieldBoard = FW_ETH_SHIELD.includes(w.board), ver = verOf(w.board), untested = fwUntestedWords(w.board);
+    const bname = BOARD_INFO[w.board]?.name ?? 'ESP32';
+    els.shield.onchange = () => { read(); body.replaceChildren(); draw(body); };
     els.board.onchange = () => { read(); body.replaceChildren(); draw(body); };
     els.port.onchange = async () => { if (els.port.value !== USB_LOOK) return; read(); st = await api('GET', '/ui/firmware'); body.replaceChildren(); draw(body); toast(st.ports.length ? `Found ${st.ports.length} USB Port${st.ports.length === 1 ? '' : 's'} on this Brain` : 'No USB Port found on this Brain: plug the board in, then Look again', !st.ports.length); };
     body.append(h('div', { class: 'fwForm' },
-      h('p', {}, `Plug the board into this Brain's USB. The Skynet ESP32 firmware (${st.version}) is written onto it, checked, and the board starts with it. It takes about a minute. Anything else on the board is replaced.`),
-      lbl('Board', FW_TIP.board, els.board), lbl('USB Port', FW_TIP.port, els.port),
-      h('h4', {}, 'WiFi (optional)'), lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Fixed address', FW_TIP.fixed, els.fixed),
-      ...(evb ? [h('h4', {}, 'Ethernet'), h('p', { class: 'muted' }, 'Plug the Ethernet cable in. The board uses it by itself.'), lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])));
+      ver ? h('p', {}, `Plug the board into this Brain's USB. The Skynet firmware for the ${bname} (${ver}) is written onto it, checked, and the board starts with it. It takes about a minute${w.board === 'mega' ? ' or two' : ''}. Anything else on the board is replaced.`)
+        : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
+      lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
+      ...(shieldBoard
+        ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
+        : [h('h4', {}, 'WiFi (optional)'), lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Fixed address', FW_TIP.fixed, els.fixed),
+          ...(evb ? [h('h4', {}, 'Ethernet'), h('p', { class: 'muted' }, 'Plug the Ethernet cable in. The board uses it by itself.'), lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])])));
     addEyes(body);
   };
-  const read = () => { for (const k of Object.keys(els)) w[k] = els[k].value; };
+  const read = () => { for (const k of Object.keys(els)) w[k] = els[k].type === 'checkbox' ? els[k].checked : els[k].value; };
   for (;;) {
     const r = await layerDialog('⚡ Load firmware', body => {
       draw(body);
@@ -20922,9 +20935,14 @@ async function loadFirmwareDialog() {
     });
     if (r !== 'ok') return;
     read();
+    if (!verOf(w.board)) { toast(`The Skynet firmware for the ${BOARD_INFO[w.board]?.name ?? w.board} is missing from this Brain`, true); continue; }
+    if (w.board.startsWith('esp32') && !st.loader) { toast('The ESP32 loader is missing from this Brain. Run the Skynet Setup again with the internet on.', true); continue; }
     if (!w.port || w.port === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+    const shield = FW_ETH_SHIELD.includes(w.board);
     try {
-      await api('POST', '/ui/firmware/load', { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: w.ethIp });
+      await api('POST', '/ui/firmware/load', shield
+        ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '' }
+        : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: w.ethIp });
       break;
     } catch (e) { toast(e.message, true); }
   }
@@ -20946,13 +20964,15 @@ async function loadFirmwareDialog() {
     return;
   }
   const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : 'esp32') : 'serial';
-  const name = String(r.hello ?? '').split(' ')[0] || 'ESP32';
+  const name = String(r.hello ?? '').split(' ')[0] || BOARD_INFO[w.board]?.name || 'ESP32';
+  const untested = fwUntestedWords(w.board);
   after.replaceChildren(
     h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`),
-    h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.'),
+    h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.'),
+    ...(untested ? [h('p', { class: 'bad' }, '⚠ ' + untested)] : []),
     h('button', { type: 'button', class: 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
       closeIt?.(); await watching;
-      const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: comPath(w.port, win) } : { host: r.net }) });
+      const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) });
       if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
     }) }, '➕ Add as an Interface'));
 }
@@ -20971,6 +20991,9 @@ const SW_TIP = {
   save: 'Saves every board\'s settings as a text file on this computer.',
   backup: 'Copies the board\'s whole program memory into the Brain\'s data folder before the Skynet firmware is loaded. It is tried, but not guaranteed.',
 };
+// the Ethernet address a board keeps after the switch: an Olimex ESP32-EVB when no WiFi is given, a Mega or Grand Central on its Ethernet
+// shield ('DHCP' when it had no fixed address); '' = no Ethernet
+const swEthIp = (dev, ssid) => (dev.board === 'esp32evb' && !ssid ? (dev.host || '') : FW_ETH_SHIELD.includes(dev.board) && dev.connection === 'ethernet' ? (dev.host || 'DHCP') : '');
 const SW_STATE = { ready: '○ To switch', done: '✔ Done', skip: '– Skipped', noFw: '⛔ No Skynet firmware' };
 async function switchBoardsDialog() {
   if (!can('admin')) { toast('Only an admin can switch the boards', true); return; }
@@ -20986,7 +21009,10 @@ async function switchBoardsDialog() {
   }
   if (!st.loader) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   let go = await layerDialog('🔁 Switch every board to the Skynet firmware', body => {
-    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', {}, 'Stop every Process first. The boards marked To switch are done one after the other.')));
+    // the boards whose Skynet firmware has not run on a real board yet: their words, once per kind of board
+    const untested = [...new Set(st.rows.filter(r => r.state === 'ready').map(r => S.config.devices.find(d => d.name === r.name)?.board))].map(fwUntestedWords).filter(Boolean);
+    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
+      h('p', {}, 'Stop every Process first. The boards marked To switch are done one after the other.')));
     const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Write down each board\'s settings'; }
   });
   if (go !== 'ok') return;
@@ -21014,7 +21040,8 @@ async function switchBoardsDialog() {
     els.password = h('input', { type: 'password', autocomplete: 'new-password' });
     els.backup = h('input', { type: 'checkbox', checked: true });
     const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
-    body.append(h('div', { class: 'fwForm' }, h('p', {}, 'Each board joins this WiFi and keeps the address it has now, so Skynet finds it where it was.'),
+    body.append(h('div', { class: 'fwForm' }, h('p', {}, 'Each board joins this WiFi and keeps the address it has now, so Skynet finds it where it was.' +
+      (st.rows.some(r => r.state === 'ready' && FW_ETH_SHIELD.includes(S.config.devices.find(d => d.name === r.name)?.board)) ? ' A Mega or Grand Central has no WiFi: it keeps its Ethernet shield, or USB.' : '')),
       lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Back up each board first', SW_TIP.backup, els.backup)));
     addEyes(body);
     const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Switch the first board'; }
@@ -21034,7 +21061,9 @@ async function switchBoardsDialog() {
         const draw = () => {
           sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch'); body.replaceChildren(); draw(); };
+          const untested = fwUntestedWords(dev.board);
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
+            ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []),
             h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
         };
         draw();
@@ -21044,7 +21073,7 @@ async function switchBoardsDialog() {
       port = comPath(sel?.value, win);
       if (!port || sel?.value === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
       try {
-        await api('POST', '/ui/fwswitch/board', { name: row.name, port, backup: w.backup, ssid: w.ssid, password: w.password, fixed: w.ssid ? (dev.host || '') : '', ethIp: dev.board === 'esp32evb' && !w.ssid ? (dev.host || '') : '' });
+        await api('POST', '/ui/fwswitch/board', { name: row.name, port, backup: w.backup, ssid: w.ssid, password: w.password, fixed: w.ssid ? (dev.host || '') : '', ethIp: swEthIp(dev, w.ssid) });
         break;
       } catch (e) { toast(e.message, true); }
     }

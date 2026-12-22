@@ -14,8 +14,9 @@ Every Interface of the Schema is listed with where it stands:
 - **– Skipped**: a Raspberry Pi has no firmware to replace.
 - **⛔ No Skynet firmware**: there is no Skynet firmware for this board yet. Then **nothing is switched**, not even the other boards.
 
-Today the Skynet firmware is ready for the ESP32 boards (Help: Load firmware). The Arduino Mega and the Adafruit Grand Central come
-next.
+The Skynet firmware is ready for the ESP32 boards, the Arduino Mega 2560 and the Adafruit Grand Central M4 (Help: Load firmware).
+None of the Skynet firmware has been tested on real boards yet: the page says so. Test every output with nothing
+connected before you use it.
 
 ## 2. Write down each board's settings
 
@@ -26,7 +27,8 @@ Press **📄 Save them as a file** to keep them in a text file, and write down e
 ## 3. The WiFi
 
 Type the **WiFi name** and **WiFi password** once: every board joins it and keeps the address it has now, so Skynet finds it where
-it was. Leave them blank for boards on USB, or on Ethernet (an Olimex ESP32-EVB keeps its Ethernet address).
+it was. Leave them blank for boards on USB, or on Ethernet (an Olimex ESP32-EVB keeps its Ethernet address). A Mega or Grand Central has
+no WiFi: on an Ethernet shield it keeps its Ethernet address, otherwise it works over USB.
 
 **Back up each board first** is ticked to start.
 
