@@ -7,7 +7,7 @@ import { rowProblem } from '../public/wiring.js';
 import { importPortsClean } from '../public/importports.js';
 
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-const src = app.slice(app.indexOf('function importedPort('), app.indexOf('async function buildPortCheck('));
+const src = app.slice(app.indexOf('function importedItem('), app.indexOf('async function buildPortCheck('));
 const S = { config: { brewDefaults: { importPorts: { file: 'import.json', items: [{ key: 'BR_Skynet|17', name: 'HLT GAS Cntl', type: 'digitalOut', iface: 'BR_Skynet', port: '17' }] } } } };
 const { quietOnImported } = new Function('S', 'importPortsClean', 'lowVoltWarning', 'isLinkLaterWarning', src + '; return { importedPort, quietOnImported };')(S, importPortsClean, lowVoltWarning, isLinkLaterWarning);
 

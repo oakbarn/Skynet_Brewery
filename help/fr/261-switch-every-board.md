@@ -1,0 +1,64 @@
+# Switch every board : le firmware Skynet sur chaque carte {#switch-every-board-to-the-skynet-firmware}
+
+Skynet fait marcher une brasserie seulement quand **chaque** carte du Schema a le **firmware Skynet** (son programme). C'est toutes
+ou aucune (Règle Skynet 6.52) : une brasserie avec des cartes sur un autre programme, ce sont deux systèmes, et un Process ne peut
+pas faire marcher les deux.
+
+Ouvrez **☰ Menu > Interfaces** et appuyez sur **🔁 Switch every board…**.
+
+## 1. La vérification {#1-the-check}
+
+Chaque Interface du Schema est listée avec où elle en est :
+
+- **○ To switch** : elle peut recevoir le firmware Skynet maintenant.
+- **✔ Done** : elle l'a déjà.
+- **– Skipped** : un Raspberry Pi n'a pas de firmware à remplacer.
+- **⛔ No Skynet firmware** : il n'y a pas encore de firmware Skynet pour cette carte. Alors **rien n'est changé**, pas même les
+  autres cartes.
+
+Aujourd'hui le firmware Skynet est prêt pour les cartes ESP32 (Aide : Load firmware). L'Arduino Mega et l'Adafruit Grand Central
+viennent ensuite.
+
+## 2. Notez les réglages de chaque carte {#2-write-down-each-board-s-settings}
+
+Une carte perd ses réglages quand son firmware est remplacé. La page montre l'Interface, la carte, la connexion et l'adresse de
+chaque carte. Appuyez sur **📄 Save them as a file** pour les garder dans un fichier texte, et notez aussi le nom et le mot de passe
+du WiFi de chaque carte. Cochez **I have written down every board's settings** : **Next** reste ⛔ tant que ce n'est pas coché.
+
+## 3. Le WiFi {#3-the-wifi}
+
+Tapez le **WiFi name** et le **WiFi password** une fois : chaque carte s'y connecte et garde l'adresse qu'elle a maintenant, donc
+Skynet la trouve là où elle était. Laissez-les vides pour les cartes en USB ou en Ethernet (une Olimex ESP32-EVB garde son adresse
+Ethernet).
+
+**Back up each board first** est coché au départ.
+
+## 4. Une carte à la fois {#4-one-board-at-a-time}
+
+Arrêtez d'abord chaque Process. Pour chaque carte : branchez-la sur l'USB du Brain avec un câble qui transporte les données,
+choisissez son **USB Port** et appuyez sur **⚡ Switch**.
+
+1. **La sauvegarde.** Skynet essaiera d'abord de sauvegarder l'ancien firmware de la carte, mais ce n'est pas garanti. Il lit toute la
+   mémoire programme de la carte et vérifie la copie avec la carte elle-même. La copie est gardée sur le Brain, dans son dossier de
+   données (**firmware-backups**), et n'est jamais montrée ni partagée : elle peut contenir le mot de passe WiFi de la carte.
+2. **Si la sauvegarde n'a pas marché**, vous choisissez : **⚡ Load without a backup**, ou **✋ Stop** (rien n'est écrit sur la carte).
+3. **Le chargement.** Le firmware Skynet est écrit, vérifié et démarré (environ une minute), puis la carte rejoint le WiFi.
+4. **L'Interface suit** : sa nouvelle adresse (sur le port 4100) ou son USB Port. Ses Devices et ses Ports restent comme avant : Skynet ne demande aucun
+   recâblage. La seule exception est un Device sur IO3 d'un ESP32, qui passe sur un autre Port.
+
+Si une carte ne peut pas être chargée, le passage s'arrête et le dit. Ne brassez pas tant que chaque carte n'a pas le firmware
+Skynet : ouvrez de nouveau **🔁 Switch every board…** et il continue avec les cartes qui restent.
+
+## Revenir en arrière {#going-back}
+
+Une fois qu'une carte a le firmware Skynet, le programme qu'elle avait avant ne peut plus l'utiliser. Revenir en arrière est
+possible, mais demande des étapes : remettez l'ancien firmware avec l'outil de firmware de ce programme, puis réglez de nouveau chaque
+carte avec les réglages notés.
+
+Ou gardez les anciennes cartes telles quelles : achetez de nouvelles cartes pour Skynet, mettez-y le firmware Skynet et câblez-les à la
+place des anciennes. Revenir en arrière, c'est alors changer de cartes, ce qui est facile sur une Mega avec un shield à bornier à vis.
+
+- **N'ayez jamais les deux jeux de cartes câblés au même équipement et alimentés.** Deux systèmes pourraient se disputer un même
+  chauffage ou une même vanne.
+- Une nouvelle carte a besoin de sa propre adresse réseau libre, ou de l'adresse de l'ancienne carte pendant que celle-ci est éteinte.
+- Toutes ou aucune reste vrai : chaque carte que Skynet utilise a le firmware Skynet.

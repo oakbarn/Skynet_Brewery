@@ -19,6 +19,8 @@ assert.equal(r.ifaces.length, 3);
 assert.deepEqual(r.ifaces[0], { name: 'Brew Board', id: 'BR', board: 'esp32', connection: 'esp32', port: '', host: '192.168.1.50' }, 'a network Interface keeps its address, no USB Port');
 assert.deepEqual(r.ifaces[1], { name: 'Mega 1', id: 'MB', board: 'mega', connection: 'serial', port: 'COM4', host: '' }, 'USB keeps its COM port, ID in capitals');
 assert.equal(r.ifaces[2].board, 'mega', 'an unknown board starts on Mega');
+assert.equal(portsFromFile({ elements: [{ name: 'Inv', type: 'digitalOut', device: 'Mega 1', channel: 30, activeLow: true }], devices: file.schema.devices }).items[0].invert, true, 'BruControl Active Low comes in as Invert');
+assert.equal(r.items[0].invert, undefined);
 assert.equal(r.items.length, 3, 'only items on a Port or 1-Wire Index of an Interface in the file (no Hydrometer, Widget or lost Interface)');
 assert.deepEqual(r.items.map(i => [i.name, i.display, i.type]), [['PUMP 1', '', 'digitalOut'], ['HLT T', 'HLT Temp', 'temperature'], ['MB_17_Hys_HLT_BD', 'HLT Heat', 'hysteresis']]);
 assert.equal(itemPortWords(r.items[0]), 'Port 25');

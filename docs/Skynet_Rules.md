@@ -4428,6 +4428,10 @@ board) may ONLY use **D14-D17, D22-D39, D41-D43, D47-D49 or D53** for its CS pin
 PWM, counter, SPI (50-52), OneWire (40) or Ethernet shield (4, 10) pins. The pin list offers only
 these, and the panel refuses any other pin. Thermocouples are not covered (yet).
 (2026-10-27, thread "Limit RTD CS pins on the Mega")
+**Import exception** (OakBarn Brewery, 2026-12-22: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an
+exception to the rule, and only during the Import"): an RTD that comes in from the Importer's file keeps the CS pin it came with
+(.importedCs), for good: building, opening or saving it later never refuses that pin. Moved to another pin, or a new RTD: the Rule
+again. Help 46.
 
 6.10 **Pin D10 on an Ethernet Mega:** the Ethernet shield uses pin D10, and a pin is hard wired to its
 equipment, so moving it is real work. On a Mega on Ethernet no Device may use D10 (the pin list
@@ -6301,6 +6305,33 @@ can make a video widget and maybe have the Sound Icon turn on both Sound and Vid
   a Tab that already has a boil video gets none. Swap the video in its Properties for your own.
 **Both programs:** BruControl had no video, so the Importer has nothing to convert. Help 257.
 
+6.52 **Switch every board to the Skynet firmware: all or none** (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue.
+So all Boards get the skynet firmware", "Can the Brain store the existing firmware of a board before overwriteing?", "State Skynet
+will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu > Interfaces > **🔁 Switch every board…** (Admin only):
+- **All or none.** Every Interface of the Schema is listed. One board with no Skynet firmware (today: every board but the ESP32 ones,
+  Rule 6.34) = nothing is switched. A Raspberry Pi has no firmware to replace and is skipped. A board already on the Skynet firmware
+  is Done.
+- **Write down first.** Each board's settings (Interface, Board, Connection, address) are shown and can be saved as a text file; the
+  Tick Box "I have written down every board's settings" is a must before Next.
+- **One board at a time, over USB.** Skynet attempts a backup of the board's whole program memory first, checked against the board's
+  own MD5, but it is not guaranteed. A backup that does not work is said, and the user picks Load without a backup or Stop (Rule
+  10.14). A backup stays in the Brain's data folder (firmware-backups), is never shown in the Panel, never in a Schema file and never
+  on GitHub: it can hold the board's WiFi password.
+- **The Interface follows** the board: its address keeps, on port 4100 (or its USB Port). Its Devices and Ports stay as they were
+  (Skynet requires no rewiring; the only exception is a Device on IO3 of an ESP32, OakBarn Brewery 2026-12-22: "Add That Caveat to
+  the No Need to Rewire and only give a Popup in the Importer if it finds that [IO3] is used on an ESP-32. Start with and embarassement
+  smilly face": the Importer's "😳 Well, this is embarrassing" pop-up names every such Device, once per config file).
+- A load that fails stops the switch; the boards done stay Done, and opening the switch again goes on with the rest. No Process may
+  run while a board is switched.
+- **Going back** takes steps (the Importer and its Help list them, Rule 11.3; the switch page names BruControl's Firmware Tool in one sentence, the Rule 11.3 exception of 2026-12-22). Or new boards get the Skynet firmware and the old ones
+  are kept as they are: never both sets wired to the same equipment and powered.
+- **Active Low comes in as Active Low** (OakBarn Brewery, 2026-12-22: "But in BruContol the output is set to low if it is, so skynet would
+  be set to low as well?" and "High is standard"): On drives the pin HIGH in both programs (Rule 6.53), so the Importer sets an output
+  with BruControl's Active Low ticked to Active Low and one without it to Active High, and ticks Invert on an input with Active Low; every
+  pin is switched as it was. A cooler made from a heating control turned round with Active Low gets the other setting, so its pin still
+  runs the chiller as it did.
+- Next: the Mega's Skynet firmware with the pins set by the Brain and its own USB loader, then the Grand Central. Help 261.
+
 ## 8. Sign-in and roles
 
 8.1 **Roles:** viewer, operator, admin. Any new screen that changes things is Admin-only or
@@ -6939,6 +6970,10 @@ Help").
     only when the Import folder holds an Importer's file, his import words (they say ".brucfg" and "your brewing program", never the
     program's name); (2) that Tick Box, ticked with no Importer's file yet, **starts the Importer program** from the Panel and closes the
     interview (POST /ui/importer/start, admin only: the Brain starts it in the Background and the Panel's own browser opens it in a new tab, on the Brain computer only, as it answers only there). Nothing else in the Panel names the program or opens the Importer.
+    *Exception 2026-12-22* (OakBarn Brewery, the firmware switch: "State Skynet will attempt to backup the BruControl firmware, but not
+    guarenteed. But the firmware can still be updated back to BruControl using BruControls Firmware tool"; picked "A One exception"):
+    the 🔁 Switch every board page (Rule 6.52) shows his one sentence, "Skynet will attempt to back up the BruControl firmware, but this
+    is not guaranteed. You can still put BruControl's firmware back with BruControl's own Firmware Tool." Nowhere else, not its Help 261.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
     sections, no BruControl words for things, no history of how BruControl did it.
   - **The Importer's own Help pages** (Help 143 and 165) stay in `help/` for the Importer but are **not listed or searched in the
@@ -10137,6 +10172,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-22: Rule 11.3 exception (OakBarn Brewery: "A One exception"): the Switch every board page (Rule 6.52) shows his sentence naming BruControl's firmware and its Firmware Tool; nowhere else in the Panel, not Help 261. Checked against both programs: Panel switch page only.
+- 2026-12-22: Rule 6.52 bullet (OakBarn Brewery: "But in BruContol the output is set to low if it is, so skynet would be set to low as well?"; "High is standard"): the Importer brings BruControl's Active Low in as Active Low on an output (none = Active High) and as Invert on an input, so every pin is switched as it was; the Active Low cooler trick gets the other setting. Help 143 (and French). Checked against both programs: Importer only; HIGH = On in the board programs and Panel is Rule 6.53.
+- 2026-12-22: Rule 6.9 import exception (OakBarn Brewery: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an exception to the rule, and only during the Import"): an imported RTD keeps its CS pin. Help 46 (and French). Checked against both programs: the Importer marks the RTD, the Panel honours it.
+- 2026-12-22: Added Rule 6.52 (OakBarn Brewery: "it need to be an all or none issue. So all Boards get the skynet firmware"): 🔁 Switch every board on the Interfaces page, all or none, settings written down first, a backup tried on each board (not guaranteed, the user picks when it fails), one board at a time over USB, the Interface follows. The Importer's "side by side" words rewritten (OakBarn Brewery: "while it is possible to revert to BruControl, Steps need to be taken to do that"), with the steps, the new-boards way and "Skynet requires no rewiring". Help 261 (and French), Help 143 (and French). Checked against both programs: the Panel gets the switch, the Importer gets the new words.
 - 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
   rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
   Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.

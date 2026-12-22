@@ -170,10 +170,40 @@ reçoit son nom Skynet) :
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
   caractères qu'un nom ne peut pas avoir changent quand même.
 
-**BruControl and Skynet :** Skynet ne change rien dans BruControl. Il lit seulement le fichier `.brucfg` ou `.bak` que vous lui
-indiquez, donc BruControl continue de fonctionner comme avant, même après l'installation et l'utilisation du Skynet Panel, car aucun
-câblage n'a été changé. Tant que la méthode de connexion aux Interfaces est la même, Skynet et BruControl peuvent vivre côte à côte,
-**mais n'en utilisez qu'un à la fois !**
+**BruControl and Skynet :** l'Importer ne change rien dans BruControl. Il lit seulement le fichier `.brucfg` ou `.bak` que vous lui
+indiquez, donc BruControl continue de fonctionner comme avant, jusqu'à ce que vos cartes reçoivent le firmware Skynet. Pour faire
+marcher votre brasserie, Skynet a besoin de son propre firmware sur **chaque** carte : toutes ou aucune. Une fois qu'une carte a le
+firmware Skynet, BruControl ne peut plus l'utiliser.
+
+**Revenir à BruControl est possible, mais il faut suivre ces étapes :**
+
+1. Dans Skynet, arrêtez chaque Process, mettez chaque sortie sur Off et fermez Skynet.
+2. Branchez chaque carte sur l'USB de l'ordinateur, une à la fois.
+3. Remettez-y le firmware de BruControl avec le propre outil Firmware Tool de BruControl.
+4. Réglez de nouveau chaque carte (son adresse réseau, le nom et le mot de passe du WiFi) avec les réglages des cartes notés avant le
+   passage.
+5. Ouvrez BruControl avec votre fichier de configuration et vérifiez que chaque Interface se connecte.
+6. Testez chaque sortie avant de brasser.
+
+Skynet ne demande aucun recâblage. Tout changement de câblage que vous faites touche à la fois Skynet et BruControl : si vous avez
+déplacé un fil, changez son Port dans BruControl pour qu'il corresponde. La seule exception est un Device sur IO3 d'un ESP32 : Skynet
+n'utilise pas IO3, donc ce fil passe sur un autre Port (l'Importer le dit dans une fenêtre quand votre fichier en a un).
+
+Chaque Port est commuté comme il l'était dans BruControl. Une sortie avec Active Low coché arrive réglée sur Active Low, et une
+sortie sans Active Low arrive en Active High. Une entrée (un interrupteur ou un flotteur) avec Active Low coché arrive avec Invert
+coché.
+
+Skynet essaiera de sauvegarder le firmware BruControl avant de charger le sien, mais ce n'est pas garanti. Gardez une copie du
+Firmware Tool de BruControl.
+
+**Ou utilisez de nouvelles cartes pour Skynet.** Achetez de nouvelles cartes, mettez-y le firmware Skynet et gardez vos cartes
+BruControl telles quelles. Revenir en arrière, c'est alors changer de cartes : facile sur une Mega avec un shield à bornier à vis, où
+seuls les fils passent d'une carte à l'autre.
+
+- **N'ayez jamais les deux jeux de cartes câblés au même équipement et alimentés.** Deux systèmes pourraient se disputer un même
+  chauffage ou une même vanne.
+- Une nouvelle carte a besoin de sa propre adresse réseau libre, ou de l'adresse de l'ancienne carte pendant que celle-ci est éteinte.
+- Toutes ou aucune reste vrai : chaque carte que Skynet utilise a le firmware Skynet.
 
 **Images et sons :** les chemins des images et les sons sont importés, et les fichiers restent où ils étaient, donc BruControl
 continue de marcher normalement. Une copie de chacun est aussi toujours faite (ce n'est pas une question) : chaque image est copiée dans `media\Images\User` et chaque son
@@ -199,7 +229,7 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
   jusqu'à la dernière ligne : son **Accept ▶** est en bas de l'écran, sous le dernier tableau. Une fenêtre bleue le rappelle chaque fois que vous
   arrivez sur cette page (une dernière revue : changez un Label ici, corrigez un détail sur sa propre page avec les noms de page bleus en haut), avec **✔ Acknowledge**.
-- **Skynet**, la dernière page : pourquoi essayer d'abord la façon Skynet, comment Skynet et BruControl peuvent vivre côte à côte (un seul à la fois),
+- **Skynet**, la dernière page : pourquoi essayer d'abord la façon Skynet, que revenir à BruControl demande des étapes (ou un changement de cartes),
   et que toutes vos autres données BruControl (Workspaces, Scripts) sont gardées dans le fichier d'import, pour les amener plus tard. **Next ▶** exporte le fichier.
   Les pages Tabs, Inspectors, Switches, Timers et Alarms et le Summary ne sont pas demandés pour l'instant : ces éléments gardent les premières
   suppositions de l'Importer, et le Display Name sert de Label.

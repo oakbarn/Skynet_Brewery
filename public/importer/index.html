@@ -40,7 +40,7 @@
     <h1>Welcome, BruControl brewer</h1>
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
-    never changed, so you can keep brewing with BruControl until you are ready.</p>
+    never changed, so you can keep brewing with BruControl until your boards get the Skynet firmware.</p>
     <div class="card resume hidden" id="leftOff"><p><b>You were part way through importing <span id="leftOffFile"></span></b> <span id="leftOffWhen" class="small muted"></span>.</p>
       <p>Go to where you left off with all your answers, <b>Next</b> to review your answers from the first page, or start over: starting over deletes the answers kept for that file.</p>
       <div class="buttons"><button class="primary" id="leftOffYes">▶ Go to where I left off</button><button id="leftOffReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="leftOffNo">Start over</button></div></div>
@@ -419,7 +419,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
   <section class="step hidden" id="step4">
     <div class="buttons top"><button id="back4a">◀ Back</button><span class="spacer"></span><button class="primary" id="next4a">Next ▶</button></div>
     <h1>Names</h1>
-    <p class="lead">You picked <b id="chosen"></b>. How your items should be named in Skynet, and how BruControl and Skynet live side by side.</p>
+    <p class="lead">You picked <b id="chosen"></b>. How your items should be named in Skynet, and what changes for BruControl when your boards get the Skynet firmware.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
       <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
@@ -443,13 +443,36 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
       <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p>
     </div>
     <!-- OakBarn Brewery markup, 2026-12-15 (typos corrected): "Change this to BruControl and Skynet ... (Big Red Caveat)" -->
+    <!-- 2026-12-22 (OakBarn Brewery): "while it is possible to revert to BruControl, Steps need to be taken to do that"; and new boards for Skynet, old ones kept (Rule 6.52) -->
     <h2>BruControl and Skynet</h2>
     <div class="card">
-      <p>Skynet changes <b>nothing at all</b> in BruControl. It only reads the <code>.brucfg</code> or <code>.bak</code> file that you point to.
-        BruControl will continue to work as it did before. In fact, it will still work after installing and using the Skynet Panel, as no
-        wiring was changed.</p>
-      <p>As long as the connection method to the Interfaces is the same, Skynet and BruControl can live side by side,</p>
-      <p class="bigCaveat">but only use one at a time!</p>
+      <p>The Importer changes <b>nothing at all</b> in BruControl. It only reads the <code>.brucfg</code> or <code>.bak</code> file that you
+        point to, so BruControl keeps working as it did before, until your boards get the Skynet firmware.</p>
+      <p>To run your brewery, Skynet needs its own firmware on <b>every</b> board: all of them or none. Once a board has the Skynet
+        firmware, BruControl can't use it.</p>
+      <p class="bigCaveat">Going back to BruControl is possible, but steps need to be taken to do that:</p>
+      <ol class="small backSteps">
+        <li>In Skynet, stop every Process, turn every output Off and close Skynet.</li>
+        <li>Plug each board into this computer's USB, one at a time.</li>
+        <li>Put BruControl's firmware back on it with BruControl's own Firmware Tool.</li>
+        <li>Set each board up again (its network address, WiFi name and password) from the board settings you wrote down before the
+          switch.</li>
+        <li>Open BruControl with your config file and check that every Interface connects.</li>
+        <li>Test every output before you brew.</li>
+      </ol>
+      <p class="small">Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a
+        wire, change its Port in BruControl to match. The only exception is a Device on IO3 of an ESP32: Skynet doesn't use IO3, so that wire
+        moves to another Port.</p>
+      <p class="small">Skynet will attempt to back up the BruControl firmware before it loads its own, but this is not guaranteed. Keep a
+        copy of BruControl's Firmware Tool.</p>
+      <p><b>Or use new boards for Skynet.</b> Buy new boards, put the Skynet firmware on them, and keep your BruControl boards just as they
+        are. Going back is then a swap of boards: easy on a Mega with a screw shield, where only the wires move from one board to the
+        other.</p>
+      <ul class="small">
+        <li><b>Never have both sets of boards wired to the same equipment and powered.</b> Two systems could fight over one heater or valve.</li>
+        <li>A new board needs a free network address of its own, or the old board's address while the old board is off.</li>
+        <li>All or none still holds: every board Skynet uses has the Skynet firmware.</li>
+      </ul>
       <p><b>Pictures and sounds:</b> the picture paths and sounds are imported. <b>The files stay where they were</b>, and they are also
         copied into one folder with subfolders.</p>
       <p class="small">Every picture is copied into <code>media\Images\User</code> and every sound into <code>media\sounds\User</code> of the
