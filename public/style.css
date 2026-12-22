@@ -2743,3 +2743,7 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .fwBar { width: 22em; vertical-align: middle; }
 .fwLog { max-height: 16em; overflow: auto; white-space: pre-wrap; font-size: .85em; }
 .fwForm { display: block; min-width: 34em; }
+/* Move Devices to switch the connection (Rule 6.51): the wiring and SD card reminders stand out */
+dialog.linkMovePop .linkMoveWire, dialog.linkMovePop .linkMoveSd { font-weight: 600; color: var(--bad); }
+dialog.linkMovePop .reviewRow { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 6px 0; }
+dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }

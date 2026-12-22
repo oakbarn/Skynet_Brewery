@@ -50,4 +50,5 @@ Pin **D4** is the SD card pin of the Ethernet shield (Skynet Rule 6.11). **SD Ca
 
 - You can still use D4 for a Device on a Mega (or any board that takes an Ethernet shield), but the panel warns you first. Press **OK** to use it anyway or **Cancel** to pick another pin. In the pin list D4 is tagged **SD card pin**.
 - The Ethernet sketch (firmware 0.5) keeps the SD slot switched off and checks it every 10 seconds. If a card is in the slot, every open panel shows **"SD Card Not Supported. Remove the SD Card!"** and the board's row on the **Devices** page shows it in red until the card is out.
+- When a Device is wired to D4 (D4 in the sketch's output pins), the sketch drives D4 for that Device and does not check the slot, because asking the card would switch the Device. Make sure the slot is empty.
 

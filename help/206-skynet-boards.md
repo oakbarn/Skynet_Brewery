@@ -28,16 +28,22 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 | Raspberry Pi | **3.3 V** | GPIO 2-27 | every Port (hardware PWM: GPIO 12, 13, 18, 19) | every Port | none (use an ADS1115) | Ethernet, WiFi |
 
 - **The Port list offers only the Ports the board has.** A Port the board does not have is refused. On an ESP32, GPIO 6-11 are the board's own memory and are never offered, and GPIO 34, 35, 36 and 39 can only read (inputs), so an output can't use them.
-- **Ports shared with Ethernet, WiFi, USB or an SD card always say so.** In the Port list they read, for example, **SPI: shared with
-  the Ethernet shield and RTD boards** (D11-D13 on an Uno, D50-D52 on a Mega), **WiFi bridge (Serial1): not on WiFi** (D18 and D19 on a
+- **Ports shared with Ethernet, WiFi, USB or an SD card always say so.** In the Port list they read, for example, **SPI: not on
+  Ethernet; shared with RTD boards** (D11-D13 on an Uno, D50-D52 on a Mega), **WiFi bridge (Serial1): not on WiFi** (D18 and D19 on a
   Mega) or **microSD slot** (an Olimex ESP32-EVB). A Port that can't work on the Interface's connection is not offered at all: a
-  Mega's D18 and D19 when it is on WiFi through an ESP32 bridge, or an ESP32's Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) when it is
-  on Ethernet. While a Device uses one of them, the Interface can't be changed to that connection. Ports a board can never use (USB,
-  flash memory) are **Not Available**.
+  Mega's D18 and D19 when it is on WiFi through an ESP32 bridge; on Ethernet, the SPI pins of a board with an Ethernet shield (and an
+  input on a Mega's D53); an ESP32's Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) when it is on Ethernet. Picking one of these Ports on
+  another connection gives one warning, so you know before you wire to it. Ports a board can never use (USB, flash memory) are **Not
+  Available**.
+- **Changing the connection later** (for example a Mega set up on USB that gets an Ethernet shield): if Devices use Ports the new
+  connection can't, Skynet does not refuse. A pop-up lists each of them with the free Ports it fits; pick one for each and press
+  **Move and switch**. Skynet moves them, then switches the Interface. Move each wire on the board to its new Port too. Going to
+  Ethernet it also says: **Ensure there is no SD card in the slot. If there is one, remove it.** With no Device in the way the switch
+  just happens.
 - **Start-up pins come last.** On an ESP32 (GPIO 0, 2, 5, 12, 15) and an ESP8266 (GPIO 0, 2, 15) some Ports decide how the board starts. Skynet offers them last.
 - **Uno R4: 8 mA per Port.** A Port of an Uno R4 gives at most 8 mA (an Uno R3 or a Mega gives 20 mA). Use a relay module or an SSR that has its own driver; never wire a bare relay coil or a bright LED straight to the Port.
 - **Ethernet uses D10.** On a board connected by an Ethernet shield or module, D10 is the shield's and is not offered. On a Mega not on Ethernet, D10 is offered in orange with *Reserved for Ethernet: see Help*, and picking it gives one warning (Rule 6.10).
-- **D4 is the SD card pin** of an Ethernet shield. On every board that takes a shield, D4 reads *SD card pin* and picking it gives one warning: **SD Card Not Supported. Never insert an SD Card!** (Rule 6.11)
+- **D4 is the SD card pin** of an Ethernet shield. On every board that takes a shield, D4 reads *SD card pin* and picking it gives one warning: **SD Card Not Supported. Never insert an SD Card!** Leave the SD card out: it could interfere with the connection to the Brain. Skynet has no code to read or write an SD card, so it is of NO use in Skynet on a Mega. D4 still works for a Device on Ethernet (load the new Mega program). Whenever a Mega is added or imported, one pop-up reminds you to remove any SD card from its shield. (Rule 6.11)
 - **Leonardo and Micro: A6-A11 are also D4, D6, D8, D9, D10, D12.** One pin, two names: a Device on A6 takes D4, so D4 is no longer offered (and the other way round).
 - **Grand Central: one flow meter per interrupt.** Its 16 counter Ports each have their own interrupt, so every flow meter can run at once.
 - **Nano ESP32:** D1 gives little current (a resistor is in its line), so it is offered last for outputs. A4-A7 can't read while the board's WiFi is on: on WiFi, picking one gives one warning.
