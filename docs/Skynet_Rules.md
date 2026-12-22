@@ -7255,8 +7255,9 @@ a few BruControl friends. (2026-10-04)
 *Replaced in part:* "never make the repo public" (2026-10-04). On 2026-10-22 Fritz said "Public is
 fine" for the GitHub repo, which the Get Skynet pictures feature needs.
 
-12.2 **Beer money donations can go to at most 2 PayPal accounts.** It is **locked now with only Fritz's
-PayPal account**, in one file (lib/donation.js, owned by @oakbarn). It is unlocked only when Fritz gives the
+12.2 **Beer money donations can go to at most 2 PayPal accounts.** It is **locked now with only the Oakbarn Brewery and Apiary
+business PayPal account** (changed 2026-12-22, Fritz picked "Change the Rule"; it was Fritz's own PayPal account, button
+P89REAV28LFF6), in one file (lib/donation.js, owned by @oakbarn). It is unlocked only when Fritz gives the
 second PayPal account (that may never happen); once that account is added it is locked again. Nobody can
 add, change or delete a PayPal account from the panel, and the Prime Developers cannot either. (Fritz,
 2026-11-02, thread "Expand Buy a Beer and Patron support")
@@ -7275,7 +7276,7 @@ then once a month"; "No Nanny for 6 months with the code").
 *Replaced:* "If they click to buy a Beer, then disappears for 180 days"; Become a Patron "waits longer before asking again";
 shown about once a month whenever no Brew is running (OakBarn Brewery, 2026-12-07). The Beer money settings are NOT shown in Settings (OakBarn Brewery, 2026-12-07: "All of
 this should not be visible to a user"); they are built in. (OakBarn Brewery, 2026-12-07, his Beer money pictures)
-Buy Fritz a beer opens OakBarn Brewery's PayPal **Donate button** (hosted_button_id P89REAV28LFF6, lib/donation.js), so no email
+Buy Fritz a beer opens OakBarn Brewery's PayPal **Donate button** (hosted_button_id RHJHUA657P7X4, the Oakbarn Brewery and Apiary business account, lib/donation.js), so no email
 address is in the link. (OakBarn Brewery, 2026-12-07, his PayPal button code) **🍺 Buy Fritz a beer** also heads the ☰ Menu for
 everyone ("we could put the button at the top of the Hamburger menu also").
 

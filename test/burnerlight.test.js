@@ -67,7 +67,7 @@ assert.match(app, /\$\('#donateDone'\)\.onclick = \(\) => \{ openLink\(PATRON_PA
 // Buy Fritz a beer goes to OakBarn Brewery's PayPal Donate button (hosted_button_id, no email in the link)
 const { DONATE_LINK } = await import('../lib/donation.js');
 assert.match(app, /const list = \$\('#menuList'\); list\.innerHTML = '';\n  \/\/[^\n]*\n  list\.append\(h\('button'[^\n]*openLink\(S\.donateLink\)/, '🍺 Buy Fritz a beer heads the ☰ Menu');
-assert.equal(DONATE_LINK, 'https://www.paypal.com/donate/?hosted_button_id=P89REAV28LFF6');
+assert.equal(DONATE_LINK, 'https://www.paypal.com/donate/?hosted_button_id=RHJHUA657P7X4');
 // Rebuild of the 3 Vessel Mash tun (2026-12-07): Units turn the lengths, start on the Default Units; chains sized by the Tab's fittings; readouts sample size
 assert.match(app, /function potUnitsTurn\(w\)/, 'a Units change turns Height and Diameter');
 assert.match(app, /w\._u = w\.units; w\.units = showUnits\(\);/, 'the questions start in the Default settings Units');
