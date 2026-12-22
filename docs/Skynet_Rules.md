@@ -6770,13 +6770,19 @@ Skynet picture, sound and Sample Schema. So the **Skynet Media Setup .exe and th
 and **Sample Schemas zip** stay on every Release for Mac, Linux, Raspberry Pi and by hand; the Media zip is still made new only when
 media changed (Rule 9.21). Both programs (the Importer is not in this Setup, Rule 15.4; nothing changes there). (Help 183, 184)
 
-9.23 **Only the newest two Releases stay on GitHub** (OakBarn Brewery, 2026-11-18: "we need to clean that every 25"; "Ok if it can
-do that only keep the last one and the new one"). After every merge, once the new Release is made and virus checked, the release
-workflow (.github/workflows/panel-version.yml, job keep-newest) deletes every older Panel version Release, so the Releases page has the
-new one and the one before it. Only published Releases count: a Release the Virus check hid as a Draft (Rule 9.11) is never counted
-or deleted, so the last good one always stays. The **tags stay**, so the Official Skynet check (Rule 9.14) still works for an older
-install; only the Release pages and their downloads go. The Skynet-Sounds Release (Rule 7.20) is never touched. The number kept is
-KEEP in that job. Both programs (the Importer is not in this Setup, Rule 15.4; nothing changes there). (Help 19)
+9.23 **Every build is a Pre-release; only the newest two Pre-releases stay; a Release goes public only when Fritz says so**
+(OakBarn Brewery, 2026-11-18: "we need to clean that every 25"; "Ok if it can do that only keep the last one and the new one";
+changed 2026-12-22: "Yes we keep it pre release until I say so"). Every merge makes its Release as a **Pre-release** (a test
+build). A Release becomes **public** only when Fritz edits it on GitHub: untick "Set as a pre-release", tick "Set as the latest
+release". The ".../releases/latest" links (Setups, install scripts, Help 19, the website) then open that public Release; before
+the first one they open the Releases list. After every merge, once the new Release is made and virus checked, the release
+workflow (.github/workflows/panel-version.yml, job keep-newest) deletes every older Panel version **Pre-release**, so the newest
+two stay. **Never deleted:** a public Release, a Pre-release whose title starts with **Keep** (a build handed to a tester), and a
+Release the Virus check hid as a Draft (Rule 9.11). The **tags stay**, so the Official Skynet check (Rule 9.14) still works for an
+older install; only the Release pages and their downloads go. The Skynet-Sounds Release (Rule 7.20) is never touched. The number
+kept is KEEP in that job. **⬆ Update available** (lib/version.js) reads the Releases: once a public Release exists, only public
+Releases count, so a brewer is never told to update to a test build; before that, the newest Pre-release counts. Both programs
+(the Importer is in the same Setup, Rule 15.4; nothing else changes there). (Help 19)
 
 9.24 **The Skynet Language Fonts: an add-only Setup of their own** (OakBarn Brewery, 2026-11-20, Panel Updates entry 45: "if you
 clone the checked install and only add the font package, the second exe has been checked already"; "Ok then add Chinese, Japanesse,
@@ -10657,6 +10663,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-11-18: Rule 6.18 changed (OakBarn Brewery: "in the next PR add Voice Command must be Unique"): API_Name is Unique across every Device and Widget, Hose Bibs too; a Voice Command falls back to the Label only when no other shared item has it, else to the Name; a Hose Bib with .API on is shared with MQTT and voice. Help 144 (and French). Checked against both programs: the BruControl Import has no MQTT or voice; its Build page uses the same API_Name check.
 - 2026-11-18: Added Rule 18.49 (OakBarn Brewery, PDF "Panel Update Final 3"): the Hose Bib's IP may be on any of its 8 spots (the wall side too) and its Graphic follows the joined pipe or hose; the Pump's Orientation shows Horizontal greyed out with Left / Right beside it (the Hose Bib's look); the Hose Bib gets the Pump's Overlay and an Outlet IP Fitting (MGH3/4 to start); new End Fitting family Garden Hose thread, FGH3/4 and MGH3/4. Then (OakBarn Brewery's pick, "B and Model is only left out"): the Hose Bib's Cover with Toggle (On/Off or Push Button), Database and .API (asked for from outside it is asked by hand, as by a Process line, Rule 5.15) and Inlet IP Fitting (information only); no Model. Rules 5.33, 18.45 and 18.48 marked. Help 115, 141, 148 (and French). Checked against both programs: the BruControl Import's Build page shares the dialogs and the End Fittings (lib/store.js uses the same iptype.js); BruControl has no fittings to import.
 - 2026-11-18: Rule 9.20 changed (OakBarn Brewery: "On a Full Install, add question about Back up if previous installtion installed and ask Abort and get Just Update or Install with Backup Yes or Install No Backup"): the Full Setup's warning page on an existing install has two round buttons, 1 Install with no backup (already picked: "I do not generally want a backup for a Full install") and 2 Install and back up my old folders first (the old move to Skynet_Backups); Get the Update Setup and Close and Do Not Install stay. install/windows/SkynetBrewer.nsi, Help 19 and 183 (and French), README, install/ReadMe.txt. Both programs: the Importer is in the same Setup; nothing else changes for it.
+- 2026-12-22: Rule 9.23 CHANGED (OakBarn Brewery: "Yes we keep it pre release until I say so"): every merge makes a Pre-release; only Pre-releases are cleaned (newest two kept); a public Release or a Pre-release titled "Keep ..." is never deleted; ⬆ Update available counts only public Releases once one exists. panel-version.yml, lib/version.js, Help 19 (and French).
 - 2026-11-18: Added Rule 9.23 (OakBarn Brewery: "we need to clean that every 25"; "Ok if it can do that only keep the last one and the new one"): after every merge the release workflow deletes all but the newest two published Panel version Releases; tags, Drafts and the Skynet-Sounds Release stay. .github/workflows/panel-version.yml, Help 19 (and French). Both programs: same Setup, nothing else changes.
 
 - 2026-11-18: Added Rule 18.48 (OakBarn Brewery, PDF "Panel Update Final 2": "Fix these on this Dialog"; "Do this now"): the Hose Bib Widget and Straight Manual Valve dialogs get 2. Tab (Layer Order under it, 3. Name); the Hose Bib has no Picture box and no IP box, its IP spot is set by the pipe or hose joined to it (the nearest of its spots, the Pump's way, Rule 5.27); Orientation with Left / Right short as on the Pump, Hose or Pipe under it. The Blichmann RipTide and the Hose Bib Widget dialogs together are the Model. Rules 18.45 and 18.47 marked. Help 87, 141, 148 (and French). Checked against both programs: the BruControl Import's Build page shares these dialogs and pipe drawing; it imports no Hose Bib spot, so nothing else changes there.

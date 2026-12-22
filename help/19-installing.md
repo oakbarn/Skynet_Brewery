@@ -13,7 +13,7 @@ The Skynet Panel runs on **Windows, Mac, Linux or a Raspberry Pi**. Each release
 
 Every way needs **Node.js** (free, from <https://nodejs.org>). The installers get it for you, or tell you how. On Windows, `Skynet_Brewer.bat` and `Skynet_First_Install.bat` also install it by themselves when it is missing.
 
-**Where to get it:** <https://github.com/oakbarn/skynet_brewery/releases/latest> always has the newest version. Scroll to **Assets** and click a file to download it. No GitHub account is needed. The [Releases](https://github.com/oakbarn/skynet_brewery/releases) list keeps only the newest version and the one before it.
+**Where to get it:** <https://github.com/oakbarn/skynet_brewery/releases/latest> always has the newest public version. Scroll to **Assets** and click a file to download it. No GitHub account is needed. Every new build starts as a **Pre-release** (a test version) and becomes public only when OakBarn Brewery says so. Before the first public version, the link opens the [Releases](https://github.com/oakbarn/skynet_brewery/releases) list of test versions. That list keeps only the newest two test versions; public versions always stay. **⬆ Update available** tells you only about a newer public version (before the first one, a newer test version).
 
 Every version on that page is an **Official Skynet update**: once installed, Skynet checks on every start that its program files are still the ones OakBarn Brewery sent, and shows **✓ Official** on the Menu Bar. See [Official Skynet updates](191-official-skynet-updates).
 

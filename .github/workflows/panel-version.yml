@@ -4,6 +4,9 @@
 # Someone else's copy (a fork) says their user name, for example PR3_brewer42-v.yyyymmdd_hh_mm.
 # It writes version.json at the top of the panel (the panel shows it on the Menu Bar and in ☰ Menu > About),
 # commits it back to the branch, and makes a GitHub tag and Release with the same name.
+# Every Release made here is a Pre-release (a test build; Rule 9.23, OakBarn Brewery 2026-12-22: "Yes we keep it pre release
+# until I say so"). A Release becomes public only when OakBarn Brewery edits it on GitHub, unticks "Set as a pre-release" and
+# ticks "Set as the latest release". The ".../releases/latest" links and the website then point at that public one.
 # The Release carries the Windows installer (Skynet_Panel_Update_<version>.exe), the Full installer with every Skynet picture
 # and sound inside (Skynet_Panel_Full_Setup_<version>.exe, Rule 9.20), the panel zip, the add-only Skynet Media Setup
 # .exe and zip (pictures and sounds, Rule 9.12), the add-only Sample Schemas Setup .exe and zip (Rule 9.13) and the install files,
@@ -230,7 +233,7 @@ jobs:
           NOTES
           # the Language Fonts (Rule 9.24) are on the Release only when they were made (tools/build-release.sh needs npm for them)
           FONT_FILES=$(ls release/Skynet_Language_Fonts_* 2>/dev/null || true)
-          gh release create "$VERSION" --title "$VERSION" --notes-file notes.md --generate-notes --latest $FONT_FILES \
+          gh release create "$VERSION" --title "$VERSION" --notes-file notes.md --generate-notes --prerelease --latest=false $FONT_FILES \
             release/Skynet_Panel_Update_*.exe release/Skynet_Panel_Full_Setup_*.exe release/Skynet_BrewPanel_*.zip release/Skynet_Media_*.zip \
             release/Skynet_Sample_Schemas_*.zip release/ReadMe.txt \
             "release/Install Skynet Panel.command" release/install-skynet-panel.sh release/Skynet_Brewer.bat \
@@ -355,8 +358,10 @@ jobs:
 
   # ---- Keep only the newest Releases (Rule 9.23; OakBarn Brewery, 2026-11-18: "we need to clean that every 25";
   # "Ok if it can do that only keep the last one and the new one"). ----
-  # After the new Release is made and checked, every older Panel version Release is deleted, so the Releases page shows
+  # After the new Release is made and checked, every older Panel version Pre-release is deleted, so the Releases page shows
   # only the new one and the one before it. KEEP below is that number; change it to keep more.
+  # Never deleted here (Rule 9.23, 2026-12-22): a public Release (not a Pre-release), and a Pre-release whose title starts with
+  # "Keep" (a build handed to a tester: edit the Release on GitHub and put Keep in front of its title).
   # Only published Releases count: a Release the Virus check turned into a Draft is never counted and never deleted here,
   # so the last good one always stays. Only tags that start with "PR<number>_" or "Skynet-v." are touched (the Releases this
   # workflow makes); the Skynet-Sounds Release (Rule 7.20) and any other Release are never touched.
@@ -377,9 +382,9 @@ jobs:
           set -euo pipefail
           R="repos/$GITHUB_REPOSITORY/releases"
           gh api "$R?per_page=100" --paginate \
-            --jq '.[] | select(.draft | not) | select(.tag_name | test("^(PR[0-9]+_|Skynet-v\\.)")) | "\(.created_at) \(.id) \(.tag_name)"' \
+            --jq '.[] | select(.draft | not) | select(.prerelease) | select((.name // "") | test("^\\s*keep"; "i") | not) | select(.tag_name | test("^(PR[0-9]+_|Skynet-v\\.)")) | "\(.created_at) \(.id) \(.tag_name)"' \
             | sort -r > all.txt
-          echo "$(wc -l < all.txt) Panel version Releases; keeping the newest $KEEP:"
+          echo "$(wc -l < all.txt) Panel version Pre-releases (public and Keep Releases are never counted or deleted); keeping the newest $KEEP:"
           head -n "$KEEP" all.txt | awk '{print "  keep " $3}'
           tail -n +"$((KEEP+1))" all.txt | while read -r when id tag; do
             gh api -X DELETE "$R/$id" && echo "  deleted $tag"

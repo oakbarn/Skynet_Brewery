@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { readVersion, VersionCheck } from '../lib/version.js';
+import { readVersion, VersionCheck, newestRelease } from '../lib/version.js';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-ver-'));
 fs.mkdirSync(path.join(root, 'lib'));
@@ -18,9 +18,9 @@ const v = readVersion(root);
 assert.equal(v.version, 'Skynet-v.20261021_16_00');
 assert.equal(v.commit, 'abcdef1');
 
-const gh = (version, status = 200) => async url => {
-  assert.equal(url, 'https://raw.githubusercontent.com/oakbarn/Skynet_Brewery/claude/project-thread-vzxi0a/version.json');
-  return { ok: status === 200, status, text: async () => JSON.stringify({ version }) };
+const gh = (version, status = 200, more = []) => async url => {
+  assert.equal(url, 'https://api.github.com/repos/oakbarn/Skynet_Brewery/releases?per_page=30');
+  return { ok: status === 200, status, text: async () => JSON.stringify([...more, { tag_name: version, prerelease: true, draft: false }]) };
 };
 assert.equal((await new VersionCheck(v, gh('Skynet-v.20261021_16_00')).latest()).state, 'current');
 const old = await new VersionCheck(v, gh('Skynet-v.20261022_08_15')).latest();
@@ -51,6 +51,20 @@ assert.equal(readVersion(root).version, '', 'a wrong ending is ignored');
 stamp('bad name!-v.20261021_16_00');
 assert.equal(readVersion(root).version, '', 'only GitHub user name characters');
 stamp('Skynet-v.20261021_16_00');
+
+// Releases (Rule 9.23): test builds are Pre-releases; once a public Release exists, only public ones count
+const rel = (t, pre = true, draft = false) => ({ tag_name: t, prerelease: pre, draft });
+assert.equal(newestRelease([]), null);
+assert.equal(newestRelease([rel('Skynet-Sounds', false), rel('Skynet-Music-Pack', false)]), null, 'media Releases are not versions');
+assert.deepEqual(newestRelease([rel('PR2_Skynet-v.20261222_10_00'), rel('PR1_Skynet-v.20261221_10_00')]), { version: 'PR2_Skynet-v.20261222_10_00', merged: '', test: true }, 'no public Release yet: newest test build');
+assert.equal(newestRelease([rel('PR9_Skynet-v.20270105_10_00'), rel('PR5_Skynet-v.20270101_10_00', false), rel('PR3_Skynet-v.20261230_10_00', false)]).version, 'PR5_Skynet-v.20270101_10_00', 'a public Release wins over newer test builds');
+assert.equal(newestRelease([rel('PR9_Skynet-v.20270105_10_00', false, true), rel('PR5_Skynet-v.20270101_10_00')]).version, 'PR5_Skynet-v.20270101_10_00', 'a Draft never counts');
+const pubOld = await new VersionCheck(v, gh('PR9_Skynet-v.20270105_10_00', 200, [rel('Skynet-v.20261021_16_00', false)])).latest();
+assert.equal(pubOld.state, 'current', 'a newer test build does not ask a brewer on the public version to update');
+const pubNew = await new VersionCheck(v, gh('PR9_Skynet-v.20270105_10_00', 200, [rel('PR5_Skynet-v.20270101_10_00', false)])).latest();
+assert.equal(pubNew.state, 'old');
+assert.match(pubNew.text, /newer version is on GitHub: PR5_/);
+assert.match(old.text, /test version \(Pre-release\)/);
 
 // whether the program files are the official ones: test/official.test.js (Rule 9.14)
 
