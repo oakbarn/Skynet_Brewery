@@ -2571,5 +2571,12 @@
  "Opens Add Interface with this board filled in": "Ouvre Ajouter une Interface avec cette carte déjà remplie",
  "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface.",
  "Leave this Device out of the build: no Port, nothing built for it. Add it on the Build Tab later, or ⚙ Set it here again.": "Laisser ce Device hors de la construction : pas de Port, rien n'est construit pour lui. Ajoutez-le plus tard sur le Build Tab, ou refaites ⚙ Set ici.",
- "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit."
+ "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit.",
+ "Tick once every board's settings are written down or saved as a file. They are needed to go back to the old firmware.": "Cochez une fois les réglages de chaque carte notés ou enregistrés dans un fichier. Ils sont nécessaires pour revenir à l'ancien firmware.",
+ "Saves every board's settings as a text file on this computer.": "Enregistre les réglages de chaque carte dans un fichier texte sur cet ordinateur.",
+ "Copies the board's whole program memory into the Brain's data folder before the Skynet firmware is loaded. It is tried, but not guaranteed.": "Copie toute la mémoire programme de la carte dans le dossier de données du Brain avant de charger le firmware Skynet. C'est tenté, mais pas garanti.",
+ "Write down each board's settings": "Notez les réglages de chaque carte",
+ "Switch the first board": "Passer la première carte",
+ "Back up this board, then load the Skynet firmware": "Sauvegarder cette carte, puis charger le firmware Skynet",
+ "Every board of this Schema gets the Skynet firmware, or none does: one at a time over USB, each backed up first when it can be.": "Toutes les cartes de ce Schema reçoivent le firmware Skynet, ou aucune : une à la fois par USB, chacune sauvegardée d'abord quand c'est possible."
 }

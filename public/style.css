@@ -2743,3 +2743,8 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .fwBar { width: 22em; vertical-align: middle; }
 .fwLog { max-height: 16em; overflow: auto; white-space: pre-wrap; font-size: .85em; }
 .fwForm { display: block; min-width: 34em; }
+.swTable { border-collapse: collapse; margin: .5em 0; }
+.swTable th, .swTable td { text-align: left; padding: .2em .6em; border-bottom: 1px solid var(--line, #555); }
+.swTable .sw_noFw td:nth-child(3) { color: var(--bad); font-weight: 700; }
+.swTable .sw_done td:nth-child(3) { color: var(--good, #2a2); }
+.swTick { grid-template-columns: auto 1fr; }

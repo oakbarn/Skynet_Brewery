@@ -43,7 +43,7 @@ import { isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, HE
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
-import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
+import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
 import { useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
@@ -8865,15 +8865,20 @@ function buildPortPop(dv, problem, ports, board) {
 }
 // The 3.3 V warning (Rule 6.35) is not given for a Port the Importer's file had used on that same board: the brewer's relay or SSR already
 // switched from it in BruControl, so the warning tells nothing new (OakBarn Brewery, 2026-12-20: "yes skip"). Other warnings stay.
-function importedPort(dv) {
+function importedItem(dv) {
   const ip = importPortsClean(S.config.brewDefaults?.importPorts), ch = String(dv?.channel ?? '');
-  return ch !== '' && (ip?.items || []).some(it => it.iface === dv.device && String(it.port) === ch);
+  return ch === '' ? null : (ip?.items || []).find(it => it.iface === dv.device && String(it.port) === ch) ?? null;
 }
+const importedPort = dv => !!importedItem(dv);
 function quietOnImported(dv, pr, ifs) { return pr?.warn && !pr.error && pr.warn === lowVoltWarning(dv, ifs) && importedPort(dv) ? null : pr; }
 async function buildPortCheck(a, devs, list) {
   const ifs = S.config.devices || [], out = [], keep = {};
   for (const x of list) {
     const dv = devs[x.id]; if (!dv?.device || dv.external || !ifs.some(d => d.name === dv.device)) continue;
+    // an RTD on the select pin the Importer's file had it on keeps that pin (Rule 6.9 import exception)
+    if (isRtd(dv) && importedPort(dv) && dv.importedCs === undefined) dv.importedCs = String(dv.channel);
+    // the pin driven the way the old program drove it (Active Low carried over by the Importer as Invert, Rule 6.52): nothing is rewired
+    if (dv.activeLow === undefined && importedItem(dv)?.invert) dv.activeLow = true;
     const others = () => Object.values(devs).filter(o => o !== dv && o.device);
     let pr = quietOnImported(dv, rowProblem(dv, others(), ifs), ifs);
     while (pr && (pr.error || pr.warn) && !/^Pick its/.test(pr.error || '')) {
@@ -20880,6 +20885,133 @@ async function loadFirmwareDialog() {
     }) }, '➕ Add as an Interface'));
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
+// ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all
+// Boards get the skynet firmware", "Can the Brain store the existing firmware of a board before overwriteing?", "State Skynet will attempt
+// to backup the ... firmware, but not guarenteed"; Rule 6.52, Help 261; lib/fwswitch.js). 1. every board of the Schema is checked: one with
+// no Skynet firmware = nothing starts. 2. each board's settings are written down (Next ⛔ until ticked). 3. one WiFi for every board.
+// 4. one board at a time over USB: a backup is tried, the user picks when it fails, the firmware is loaded, the Interface follows.
+const SW_TIP = {
+  wrote: 'Tick once every board\'s settings are written down or saved as a file. They are needed to go back to the old firmware.',
+  save: 'Saves every board\'s settings as a text file on this computer.',
+  backup: 'Copies the board\'s whole program memory into the Brain\'s data folder before the Skynet firmware is loaded. It is tried, but not guaranteed.',
+};
+const SW_STATE = { ready: '○ To switch', done: '✔ Done', skip: '– Skipped', noFw: '⛔ No Skynet firmware' };
+async function switchBoardsDialog() {
+  if (!can('admin')) { toast('Only an admin can switch the boards', true); return; }
+  let st = await api('GET', '/ui/fwswitch');
+  const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
+    ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, SW_STATE[r.state] ?? r.state), h('td', { class: 'muted' }, r.state === 'ready' ? '' : r.why))));
+  const intro = h('p', {}, 'Every board of this Schema gets the Skynet firmware, or none does. Each board is switched in turn over a USB cable to this Brain. ' +
+    'Skynet will attempt to back up each board\'s old firmware first, but this is not guaranteed. Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+  // 1. the check
+  if (!st.check.canStart) {
+    await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    return;
+  }
+  if (!st.loader) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
+  let go = await layerDialog('🔁 Switch every board to the Skynet firmware', body => {
+    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', {}, 'Stop every Process first. The boards marked To switch are done one after the other.')));
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Write down each board\'s settings'; }
+  });
+  if (go !== 'ok') return;
+  // 2. write down each board's settings (a must)
+  let wrote;
+  go = await layerDialog('📝 Write down each board\'s settings', body => {
+    wrote = h('input', { type: 'checkbox' });
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary');
+    const tick = () => { if (b) { b.disabled = !wrote.checked; b.textContent = wrote.checked ? 'Next ▶' : '⛔ Next ▶'; } };
+    wrote.onchange = tick;
+    body.append(h('div', { class: 'fwForm' },
+      h('p', {}, 'A board loses these settings when its firmware is replaced. Write them down, with each board\'s WiFi name and password, before you go on.'),
+      h('table', { class: 'swTable' }, h('tr', {}, ...['Interface', 'Board', 'Connection', 'Address', ''].map(t => h('th', {}, t))),
+        ...st.settings.map(r => h('tr', {}, h('td', {}, r.name), h('td', {}, r.board), h('td', {}, r.connection), h('td', {}, r.where || '(none)'), h('td', { class: 'muted' }, r.extra)))),
+      h('p', {}, h('a', { href: '/ui/fwswitch/settings.txt', download: '', 'data-help': SW_TIP.save }, '📄 Save them as a file')),
+      h('label', { class: 'fwRow swTick', 'data-help': SW_TIP.wrote }, wrote, ' I have written down every board\'s settings')));
+    tick();
+  });
+  if (go !== 'ok' || !wrote?.checked) return;
+  // 3. one WiFi for every board (blank = USB, or Ethernet on an Olimex ESP32-EVB)
+  const win = st.platform === 'win32', w = { ssid: '', password: '', backup: true };
+  let els = {};
+  go = await layerDialog('📶 WiFi for the boards', body => {
+    els.ssid = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' });
+    els.password = h('input', { type: 'password', autocomplete: 'new-password' });
+    els.backup = h('input', { type: 'checkbox', checked: true });
+    const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
+    body.append(h('div', { class: 'fwForm' }, h('p', {}, 'Each board joins this WiFi and keeps the address it has now, so Skynet finds it where it was.'),
+      lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Back up each board first', SW_TIP.backup, els.backup)));
+    addEyes(body);
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Switch the first board'; }
+  });
+  if (go !== 'ok') return;
+  w.ssid = els.ssid.value; w.password = els.password.value; w.backup = els.backup.checked;
+  // 4. one board at a time
+  const todo = st.rows.filter(r => r.state === 'ready');
+  let n = 0;
+  for (const row of todo) {
+    n++;
+    const dev = S.config.devices.find(d => d.name === row.name) || {};
+    let port = freeUsbPort(st.ports, S.config.devices.filter(d => d.name !== row.name)) || '';
+    for (;;) {
+      let sel;
+      const r = await layerDialog(`🔁 Board ${n} of ${todo.length}: ${row.name}`, body => {
+        const draw = () => {
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch'); body.replaceChildren(); draw(); };
+          body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
+            h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
+        };
+        draw();
+        const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = '⚡ Switch'; b.title = 'Back up this board, then load the Skynet firmware'; }
+      });
+      if (r !== 'ok') return switchStopped(n - 1, todo.length);
+      port = comPath(sel?.value, win);
+      if (!port || sel?.value === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+      try {
+        await api('POST', '/ui/fwswitch/board', { name: row.name, port, backup: w.backup, ssid: w.ssid, password: w.password, fixed: w.ssid ? (dev.host || '') : '', ethIp: dev.board === 'esp32evb' && !w.ssid ? (dev.host || '') : '' });
+        break;
+      } catch (e) { toast(e.message, true); }
+    }
+    const job = await switchWatch(row.name);
+    if (!job || job.error || job.step === 'stopped') return switchStopped(n - 1, todo.length, job);
+    await load();
+  }
+  w.password = '';
+  bluePopup('✔ Every board has the Skynet firmware', [`${todo.length} board${todo.length === 1 ? '' : 's'} switched. Their Interfaces have the new addresses. Check each one on the Devices page.`]);
+}
+// The progress of one board, until it is done: the bar, the board's words, and the question when the backup did not work
+async function switchWatch(name) {
+  let job = null, asked = '';
+  const bar = h('progress', { max: 100, value: 0, class: 'fwBar' }), pc = h('b', {}, '0 %'), step = h('p', {}), log = h('pre', { class: 'fwLog' }), ask = h('div', {});
+  let closeIt = null;
+  const watching = layerDialog(`⚡ Switching ${name}`, body => { body.append(step, h('p', {}, bar, ' ', pc), ask, log); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
+  for (;;) {
+    await new Promise(res => setTimeout(res, 700));
+    try { job = (await api('GET', '/ui/fwswitch')).job; } catch { continue; }
+    if (!job) break;
+    bar.value = job.percent; pc.textContent = `${job.percent} %`;
+    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
+    log.textContent = job.lines.filter(l => !/^Writing at 0x|^Read /.test(l)).slice(-12).join('\n');
+    if (job.step === 'ask' && job.ask && asked !== job.ask) {
+      asked = job.ask;
+      const answer = go => guard(async () => { await api('POST', '/ui/fwswitch/answer', { go }); ask.replaceChildren(); })();
+      ask.replaceChildren(h('p', { class: 'bad' }, `⚠ The backup of ${name} did not work: ${job.ask}`),
+        h('p', {}, 'You pick: load the Skynet firmware without a backup, or stop here (nothing is written to the board).'),
+        h('button', { type: 'button', class: 'primary', onclick: () => answer(true) }, '⚡ Load without a backup'), ' ',
+        h('button', { type: 'button', onclick: () => answer(false) }, '✋ Stop'));
+    }
+    if (!job.running) break;
+  }
+  closeIt?.(); await watching;
+  return job;
+}
+function switchStopped(doneNow, all, job) {
+  const lines = [];
+  if (job?.error) lines.push('⚠ ' + job.error, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then open Switch every board again.');
+  lines.push(`${doneNow} of ${all} board${all === 1 ? '' : 's'} switched in this run. Don't brew until every board has the Skynet firmware: open 🔁 Switch every board again and it goes on with the boards still to do.`);
+  bluePopup('The switch stopped', lines, 'bad');
+}
+$('#switchFwBtn').onclick = guard(() => switchBoardsDialog());
 // ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 // 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
 // its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a

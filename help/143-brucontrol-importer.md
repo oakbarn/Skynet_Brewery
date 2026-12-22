@@ -167,9 +167,35 @@ gets its Skynet name):
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
   characters a name may not have still change.
 
-**BruControl and Skynet:** Skynet changes nothing in BruControl. It only reads the `.brucfg` or `.bak` file that you point to, so
-BruControl continues to work as it did before, even after you install and use the Skynet Panel, as no wiring was changed. As long as
-the connection method to the Interfaces is the same, Skynet and BruControl can live side by side, **but only use one at a time!**
+**BruControl and Skynet:** the Importer changes nothing in BruControl. It only reads the `.brucfg` or `.bak` file that you point
+to, so BruControl keeps working as it did before, until your boards get the Skynet firmware. To run your brewery, Skynet needs its own
+firmware on **every** board: all of them or none. Once a board has the Skynet firmware, BruControl can't use it.
+
+**Going back to BruControl is possible, but steps need to be taken to do that:**
+
+1. In Skynet, stop every Process, turn every output Off and close Skynet.
+2. Plug each board into the computer's USB, one at a time.
+3. Put BruControl's firmware back on it with BruControl's own Firmware Tool.
+4. Set each board up again (its network address, WiFi name and password) from the board settings you wrote down before the switch.
+5. Open BruControl with your config file and check that every Interface connects.
+6. Test every output before you brew.
+
+Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a wire,
+change its Port in BruControl to match. The only exception is a Device on IO3 of an ESP32: Skynet doesn't use IO3, so that wire
+moves to another Port (the Importer says so in a pop-up when your file has one).
+
+Every Port is switched the same way it was in BruControl. An output with Active Low ticked comes in set to Active Low, and one
+without it comes in as Active High. An input (a switch or a float) with Active Low ticked comes in with Invert ticked.
+
+Skynet will attempt to back up the BruControl firmware before it loads its own, but this is not guaranteed. Keep a copy of
+BruControl's Firmware Tool.
+
+**Or use new boards for Skynet.** Buy new boards, put the Skynet firmware on them, and keep your BruControl boards just as they are.
+Going back is then a swap of boards: easy on a Mega with a screw shield, where only the wires move from one board to the other.
+
+- **Never have both sets of boards wired to the same equipment and powered.** Two systems could fight over one heater or valve.
+- A new board needs a free network address of its own, or the old board's address while the old board is off.
+- All or none still holds: every board Skynet uses has the Skynet firmware.
 
 **Pictures and sounds:** the picture paths and sounds are imported, and the files stay where they were, so BruControl
 continues to work normally. A copy of each one is always made too (it is not a question): every picture is copied into `media\Images\User` and every sound
@@ -195,7 +221,7 @@ A step in **blue** (underlined) is one you have already reached: click it to go 
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
   the last line: its **Accept ▶** is at the bottom of the screen, under the last table. A blue pop-up says so each time you come to
   this page (a final review: change a Label here, fix a detail on its own page with the blue page names at the top), with **✔ Acknowledge**.
-- **Skynet**, the last page: why to try the Skynet Way first, how Skynet and BruControl can live side by side (one at a time), and that
+- **Skynet**, the last page: why to try the Skynet Way first, that going back to BruControl takes steps (or a swap to new boards), and that
   all your other BruControl data (Workspaces, Scripts) is saved in the import file, to bring over later. **Next ▶** exports the file.
   The Tabs, Inspectors, Switches, Timers and Alarms pages and the Summary are not asked now: those items keep the Importer's first
   guesses, and the Display Name is used for their Label.
