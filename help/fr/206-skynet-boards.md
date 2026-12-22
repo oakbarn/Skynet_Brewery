@@ -28,6 +28,12 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 | Raspberry Pi | **3,3 V** | GPIO 2-27 | tous les Ports (PWM matériel : GPIO 12, 13, 18, 19) | tous les Ports | aucun (utilisez un ADS1115) | Ethernet, WiFi |
 
 - **La liste des Ports ne propose que les Ports que la carte possède.** Un Port que la carte n'a pas est refusé. Sur un ESP32, les GPIO 6-11 sont la mémoire de la carte et ne sont jamais proposés, et les GPIO 34, 35, 36 et 39 ne peuvent que lire (entrées) : une sortie ne peut pas les utiliser.
+- **Les Ports partagés avec l'Ethernet, le WiFi, l'USB ou une carte SD le disent toujours.** Dans la liste des Ports ils indiquent,
+  par exemple, **SPI: shared with the Ethernet shield and RTD boards** (D11-D13 sur un Uno, D50-D52 sur un Mega), **WiFi bridge
+  (Serial1): not on WiFi** (D18 et D19 sur un Mega) ou **microSD slot** (une Olimex ESP32-EVB). Un Port qui ne peut pas marcher avec la
+  connexion de l'Interface n'est pas proposé du tout : D18 et D19 d'un Mega en WiFi par un pont ESP32, ou les broches Ethernet d'un ESP32
+  (GPIO 19, 21, 22, 25, 26, 27) en Ethernet. Tant qu'un Device en utilise un, l'Interface ne peut pas passer à cette connexion. Les
+  Ports qu'une carte ne peut jamais utiliser (USB, mémoire flash) sont **Not Available**.
 - **Les broches de démarrage viennent en dernier.** Sur un ESP32 (GPIO 0, 2, 5, 12, 15) et un ESP8266 (GPIO 0, 2, 15), certains Ports décident de la façon dont la carte démarre. Skynet les propose en dernier.
 - **Uno R4 : 8 mA par Port.** Un Port d'un Uno R4 donne au plus 8 mA (un Uno R3 ou un Mega donne 20 mA). Utilisez un module relais ou un SSR qui a son propre circuit de commande ; ne branchez jamais une bobine de relais nue ou une LED puissante directement sur le Port.
 - **L'Ethernet utilise D10.** Sur une carte connectée par un shield ou un module Ethernet, D10 est au shield et n'est pas proposé. Sur un Mega qui n'est pas en Ethernet, D10 est proposé en orange avec *Reserved for Ethernet: see Help*, et le choisir donne un avertissement (Règle 6.10).

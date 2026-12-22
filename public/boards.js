@@ -19,6 +19,10 @@
 //   shield  an Ethernet connection is an Ethernet shield or module on D10 (Rule 6.10 then covers it)
 //   label   how a Port is shown: D5, GPIO17, Relay 1
 //   skynetFw runs the Skynet ESP32 firmware (firmware/ESP32_Skynet): pins set by the Brain, CFG BOARD and CFG FLOW sent, Load firmware page
+//   sharedWith a caveat shown beside a Port shared with Ethernet, WiFi, USB or an SD card ({ 18: 'Serial1: ...' }); OakBarn Brewery,
+//            2026-12-22: "Ethernet, Wifi, USB, and SD cards should always have a Caveat"
+//   linkPins Ports that can't work on a connection ({ esp32: ['18', '19'] }): never offered, refused, and the Interface can't change to that
+//            connection while a Device uses one (OakBarn Brewery, 2026-12-22: "PIns that cannot work, do not even offer them")
 //   noPortWhy why a Port the board has is never used ({ 3: ... } on an ESP32: its USB receive line), said when one is picked or imported
 //   opta    the Arduino Opta: Ports by name (Relay 1-4, I1-I8), relays On/Off (PWM with one warning), inputs digital or 0-10 V (Rule 6.36)
 // Pin numbers are the Arduino ones printed on the board. Where a board's own maker lists PWM or interrupt pins, those are used.
@@ -40,6 +44,7 @@ export const WROVER = 'GPIO16 and GPIO17: check the name printed on the metal co
 // WROOM boards"). Such an Interface gets no GPIO16 / GPIO17 warning.
 export const ESP32_WROOM = 'WROOM', ESP32_WROVER = 'WROVER';
 export const WROVER_PINS = ['16', '17'];
+const ETH_RMII = 'Ethernet: not on an Ethernet connection', ETH_MAYBE = 'Ethernet on some boards: check yours';
 // An ESP32's GPIO3 (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): BruControl allows it, Skynet never uses it
 const USB_RX = 'GPIO3 is the ESP32\'s USB receive line (RX0), so Skynet never uses it, on any connection. Move this Device and its wire to another free Port.';
 export const wroomOf = d => d?.board === 'esp32' && d?.module === ESP32_WROOM;
@@ -55,7 +60,10 @@ export const WROVER_REFUSED = p => `GPIO${p} runs the extra memory (PSRAM) of th
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
   mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
-    counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D },
+    counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
+    // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
+    sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only with an Ethernet shield or RTD boards' },
+    linkPins: { esp32: ['18', '19'] } },
   uno: { name: 'Arduino Uno R3', volts: 5, family: 'arduino', shield: true, ...UNO_SHAPE, analog: 6, a0: 14 },
   unoR4: { name: 'Arduino Uno R4 (Minima or WiFi)', volts: 5, family: 'arduino', shield: true, wifi: 'WiFi (Uno R4 WiFi only)', ...UNO_SHAPE, pins: range(0, 13), counter: ['0', '1', '2', '3', '8'], usb: [], analog: 6, a0: 14 },      // Arduino's Uno R4 Minima and WiFi pinouts: D0-D3, D8 are interrupts on both, each its own
   nano: { name: 'Arduino Nano', volts: 5, family: 'arduino', shield: true, eth: 'Ethernet (W5500 module, CS on D10)', ...UNO_SHAPE, analog: 8, a0: 14 },
@@ -82,6 +90,9 @@ export const BOARD_INFO = {
     pwm: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
     spi: ['18', '19', '23'], onewire: '4', i2c: ['21', '22'], analog: ['A0', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 36, A3: 39, A4: 32, A5: 33, A6: 34, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['0', '2', '5', '12', '15', '16', '17'], usb: ['1', '3'],
+    // an ESP32 with an Ethernet port (WT32-ETH01, Olimex ...): its LAN8720 uses the fixed RMII pins; the clock and control pins differ by board
+    linkPins: { ethernet: ['19', '21', '22', '25', '26', '27'] },
+    sharedWith: { 19: ETH_RMII, 21: ETH_RMII, 22: ETH_RMII, 25: ETH_RMII, 26: ETH_RMII, 27: ETH_RMII, 0: ETH_MAYBE, 18: ETH_MAYBE, 23: ETH_MAYBE },
     avoidWhy: { 0: 'start-up pin, and the BOOT button', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
   // Olimex ESP32-EVB (Rev K, ESP32-WROOM-32; OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it"). Olimex's and
   // Espressif's pin map (the esp32-evb board files): two relays on GPIO32 and GPIO33 (they switch ON with HIGH; the Skynet firmware knows),
@@ -93,6 +104,7 @@ export const BOARD_INFO = {
     pwm: ['4', '13', '16', '17', '2', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '5', '12', '14', '15', '35', '36', '39'],
     spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
+    sharedWith: { 2: 'microSD slot (SD cards are not used)', 14: 'microSD slot (SD cards are not used)', 15: 'microSD slot (SD cards are not used)' },
     avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
     label: p => ({ 32: 'Relay 1 (GPIO32)', 33: 'Relay 2 (GPIO33)', 34: 'Button BUT1 (GPIO34)' }[p] || `GPIO${p}`) },
   // The newer ESP32 chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"). One Skynet firmware,

@@ -145,7 +145,7 @@ assert.equal(busCheck({ ...pump, channel: 22 }, []), null);
 const plain = ['14', '15', '16', '17', ...Array.from({ length: 32 }, (_, i) => String(22 + i))].filter(p => !['40', '44', '45', '46', '50', '51', '52'].includes(p));
 const full = plain.map((p, i) => ({ name: 'R' + i, type: 'digitalOut', device: 'MEGA', channel: p }));
 assert.equal(busCheck({ ...pump, channel: 5 }, full), null, 'no plain pin left: no heads-up');
-assert.deepEqual([2, 5, 18, 22, 51, 40].map(pinTag), ['Best for True PWM + Counter: see Help', 'Best for True PWM: see Help', 'Counter', '', 'SPI, for RTD boards', 'OneWire probes']);
+assert.deepEqual([2, 5, 18, 22, 51, 40].map(pinTag), ['Best for True PWM + Counter: see Help', 'Best for True PWM: see Help', 'Counter, WiFi bridge (Serial1): not on WiFi', '', 'SPI: shared with the Ethernet shield and RTD boards', 'OneWire probes']);   // Rule 6.51 caveats
 // the Port list in the New Device box: free pins that fit, best first
 assert.deepEqual(freePins({ name: 'N', type: 'digitalOut', device: 'MEGA' }, [pump]).slice(0, 3), ['14', '15', '16'], 'plain pins first');
 assert.ok(!freePins({ name: 'N', type: 'digitalOut', device: 'MEGA' }, [rtd]).includes('51'), 'SPI pins gone while an RTD is there');
