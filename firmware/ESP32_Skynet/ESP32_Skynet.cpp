@@ -7,6 +7,7 @@
 #include <DNSServer.h>
 #include <WiFiUdp.h>
 #include <Preferences.h>
+#include <LittleFS.h>
 #include <SPI.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
@@ -14,7 +15,7 @@
 #include <Adafruit_MAX31856.h>
 #include <Adafruit_MAX31855.h>
 
-const char* FIRMWARE = "esp32-1.0";
+const char* FIRMWARE = "esp32-1.1";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR)
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -33,8 +34,7 @@ const char* CHIP = "esp32c6";
 String boardKind;                                        // the Interface's Board, sent by the Brain (CFG BOARD): "esp32" / "esp32evb" (Olimex ESP32-EVB) on an ESP32, else the chip's own name
 bool evb() { return boardKind == "esp32evb"; }
 bool boardOk(const String& b) { return !strcmp(CHIP, "esp32") ? (b == "esp32" || b == "esp32evb") : b == CHIP; }
-const bool RELAY_ACTIVE_LOW = true;                      // DO 1 drives the pin LOW, the same as the Mega and the Pi (most relay boards);
-                                                         // a board whose relays switch ON with HIGH uses Invert on the Device
+// High = On (Skynet standard, every board): DO 1 drives the pin HIGH. A relay board that switches ON with LOW uses Invert on the Device.
 String deviceName;
 unsigned long watchdogMs = 10000;                        // the panel sends CFG WD <s> S
 
@@ -104,19 +104,18 @@ const char* whyNot(int p) {
   return "is not a GPIO on this chip";
 }
 
-uint64_t outs = 0, pwms = 0, ins = 0, taken = 0;         // bit n = GPIO n; taken = any job (analog is skipped there)
+uint64_t outs = 0, pwms = 0, ins = 0, taken = 0, inv = 0;   // inv: Invert on that output (CFG INV): its Off level is the other one         // bit n = GPIO n; taken = any job (analog is skipped there)
 #define BIT(p) (1ULL << (p))
 Preferences prefs;
 
-bool activeLow(int p) { return !(evb() && (p == 32 || p == 33)); }
-void writeOut(int p, bool on) { digitalWrite(p, (on ^ activeLow(p)) ? HIGH : LOW); }
+void writeOut(int p, bool on) { digitalWrite(p, on ? HIGH : LOW); }   // High = On; Invert is already in the Brain's DO
 void allOff() {
   for (int p = 0; p < MAX_GPIO; p++) {
-    if (outs & BIT(p)) writeOut(p, false);
+    if (outs & BIT(p)) writeOut(p, inv & BIT(p));      // the Brain's Off: DO 0, or DO 1 on an inverted pin
     if (pwms & BIT(p)) analogWrite(p, 0);
   }
 }
-void remember() { prefs.putULong64("outs", outs); prefs.putULong64("pwms", pwms); }
+void remember() { prefs.putULong64("outs", outs); prefs.putULong64("pwms", pwms); prefs.putULong64("inv", inv); }
 
 // ---- the links ----
 WiFiServer server(PORT);
@@ -171,6 +170,93 @@ void sendTemps() {                                       // T <ROM id> <°F> <1-
   }
 }
 
+// ---- the fermentation log (OakBarn Brewery, 2026-12-22: "state that an ESP-32 will log Fermentation every 15 minutes for a minimum of
+// one month if the connection is lost to the Brain as long as the ESP-32 is Powered"; "store date time in 2 sequence, and reset when re
+// connected") ----
+// While the Brain is away (the lost link delay has passed), every probe on this board is written to the board's own flash every 15
+// minutes: 1-Wire probes (°F) and RTD / thermocouple boards. Two files take turns, 256 KB each, so at least 16,000 readings (a month of
+// 5 probes) are always kept. The date and time come from the Brain (CFG TIME); the board saves it in two copies that take turns (one is
+// always whole if the power fails while saving one) and, after a power cut with no Brain, goes on from the newest good copy; those
+// readings are marked as estimated times. When the Brain is back it asks for the log (LOG?), sets the clock again (the readings since
+// the power cut are moved by the difference) and only when it has every reading clears the log (LOG CLEAR).
+const unsigned long LOG_EVERY_MS = 15UL * 60UL * 1000UL;
+const size_t LOG_HALF = 256UL * 1024UL;                  // bytes per file
+struct LogRec { uint32_t t; uint8_t kind; uint8_t boot; int16_t v; uint8_t id[8]; };   // 16 bytes; kind: 'T', 'R', 'C' (+128 = estimated time)
+bool fsOk = false;
+uint8_t bootNo = 0;
+uint32_t epochAt = 0; unsigned long millisAt = 0;        // the date and time (Unix seconds) at millis() = millisAt; 0 = not known
+bool clockEst = true;                                    // this boot's time is a guess (from a saved copy, or none)
+int32_t corr = 0;                                        // seconds to add to this boot's estimated readings (found when the Brain sets the clock)
+bool haveCorr = false;
+unsigned long lastLog = 0, lastSave = 0; bool logging = false;
+uint32_t timeNow() { return epochAt + (millis() - millisAt) / 1000UL; }
+struct TimeCopy { uint32_t seq, t, check; };
+uint32_t timeSeq = 0;
+void saveTime() {                                        // two copies that take turns ("2 sequence")
+  TimeCopy c = { ++timeSeq, timeNow(), 0 }; c.check = c.seq ^ c.t ^ 0x5A5A1234UL;
+  prefs.putBytes((timeSeq & 1) ? "tA" : "tB", &c, sizeof c);
+}
+void loadTime() {
+  TimeCopy a = {0, 0, 1}, b = {0, 0, 1}, *best = nullptr;
+  prefs.getBytes("tA", &a, sizeof a); prefs.getBytes("tB", &b, sizeof b);
+  bool okA = a.check == (a.seq ^ a.t ^ 0x5A5A1234UL) && a.seq, okB = b.check == (b.seq ^ b.t ^ 0x5A5A1234UL) && b.seq;
+  if (okA) best = &a;
+  if (okB && (!best || b.seq > best->seq)) best = &b;
+  if (best) { timeSeq = best->seq; epochAt = best->t; millisAt = millis(); }
+  clockEst = true;
+}
+const char* logFile(uint8_t i) { return i ? "/flogB" : "/flogA"; }
+uint8_t logNow() { return prefs.getUChar("flog", 0); }
+void logWrite(char kind, const uint8_t* id, long v) {      // v: tenths of a degree, or an RTD board's raw count
+  if (!fsOk) return;
+  uint8_t i = logNow();
+  File f = LittleFS.open(logFile(i), "a");
+  if (f && f.size() + sizeof(LogRec) > LOG_HALF) { f.close(); i ^= 1; prefs.putUChar("flog", i); f = LittleFS.open(logFile(i), "w"); }   // the other file starts over
+  if (!f) return;
+  LogRec r; r.t = timeNow(); r.kind = (uint8_t)kind | (clockEst ? 128 : 0); r.boot = bootNo;
+  r.v = (int16_t)constrain(v, -32768L, 32767L); memcpy(r.id, id, 8);
+  f.write((const uint8_t*)&r, sizeof r); f.close();
+}
+void logProbes() {
+  DeviceAddress a; uint8_t id[8];
+  for (uint8_t c = 0; c < nOw; c++) {
+    uint8_t n = owProbes[c]->getDeviceCount();
+    for (uint8_t i = 0; i < n; i++) { if (!owProbes[c]->getAddress(a, i)) continue; float f = owProbes[c]->getTempF(a); if (f > -100) logWrite('T', a, lroundf(f * 10.0f)); }
+  }
+  for (uint8_t i = 0; i < nRtd; i++) { uint16_t raw = rtd[i]->readRTD(); if (rtd[i]->readFault()) { rtd[i]->clearFault(); continue; } memset(id, 0, 8); id[0] = rtdCs[i]; logWrite('R', id, raw & 0x7FFF); }
+  for (uint8_t i = 0; i < nTc; i++) {
+    double c; bool bad;
+    if (tcs[i].a) { c = tcs[i].a->readThermocoupleTemperature(); bad = tcs[i].a->readFault(); } else { c = tcs[i].b->readCelsius(); bad = isnan(c); }
+    if (!bad) { memset(id, 0, 8); id[0] = tcs[i].cs; logWrite('C', id, lround(c * 10.0)); }
+  }
+}
+// LOG <Unix seconds> <0|1 estimated> T <ROM id> <°F> | RTD <chip-select> <raw> | TC <chip-select> <°C>, then LOG END <count>
+void sendLog() {
+  uint32_t n = 0;
+  for (uint8_t k = 0; k < 2 && fsOk; k++) {
+    File f = LittleFS.open(logFile(logNow() ^ 1 ^ k), "r");      // the older file first
+    if (!f) continue;
+    LogRec r;
+    while (f.read((uint8_t*)&r, sizeof r) == sizeof r) {
+      bool est = r.kind & 128; char kind = r.kind & 127; uint32_t t = r.t;
+      if (est && r.boot == bootNo && haveCorr) { t += corr; est = false; }      // this boot's guess, put right by the Brain's clock
+      String s = String("LOG ") + t + ' ' + (est ? 1 : 0) + ' ';
+      if (kind == 'T') { s += "T "; for (uint8_t b = 0; b < 8; b++) { if (r.id[b] < 16) s += '0'; s += String(r.id[b], HEX); } s.toUpperCase(); s += ' ' + String(r.v / 10.0f, 1); }
+      else if (kind == 'R') s += String("RTD ") + r.id[0] + ' ' + (uint16_t)r.v;
+      else s += String("TC ") + r.id[0] + ' ' + String(r.v / 10.0f, 1);
+      out(s); n++;
+      if ((n & 31) == 0) delay(2);
+    }
+    f.close();
+  }
+  out(String("LOG END ") + n);
+}
+void clearLog() { if (fsOk) { LittleFS.remove("/flogA"); LittleFS.remove("/flogB"); prefs.putUChar("flog", 0); } haveCorr = false; out("LOG CLEARED"); }
+void setClock(uint32_t t) {                              // CFG TIME <Unix seconds>: the Brain's clock
+  if (clockEst && !haveCorr) { corr = (int32_t)(t - timeNow()); haveCorr = true; }
+  epochAt = t; millisAt = millis(); clockEst = false; saveTime();
+}
+
 // a pin may have only one job (Rule 6.1): refuse a second one
 bool claim(int p, const char* job, bool output) {
   if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
@@ -182,6 +268,8 @@ String fromHex(const String& h) { String s; for (unsigned i = 0; i + 1 < h.lengt
 
 void configure(const String& kind, int pin, const String& v) {
   if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }
+  if (kind == "INV") { if (pin >= 0 && pin < MAX_GPIO) { uint64_t was = inv; if (v == "1") inv |= BIT(pin); else inv &= ~BIT(pin); if (inv != was) remember(); } return; }   // CFG INV <pin> <0|1>
+  if (kind == "TIME") { if (pin > 0) setClock((uint32_t)pin); return; }
   if (kind == "DI") {                                    // CFG DI <pin> <PULLUP|NOPULL> <ms>
     if (!claim(pin, "an input", false)) return;
     bool pull = !v.startsWith("NOPULL");
@@ -348,6 +436,8 @@ void handle(String cmd) {
   if (cmd == "PING") return;
   if (cmd == "HELLO") { out("HELLO " + deviceName + ' ' + FIRMWARE); out(netText()); reportInputs(); reportFast(); return; }
   if (cmd == "NET") { out(netText()); return; }
+  if (cmd == "LOG?") { sendLog(); return; }
+  if (cmd == "LOG CLEAR") { clearLog(); return; }
   if (cmd.startsWith("CFG BOARD ")) {                   // CFG BOARD <board>: which board this is (the Interface's Board)
     String b = cmd.substring(10); b.trim(); b.toLowerCase();
     if (!boardOk(b)) { out("ERR CFG BOARD " + b + ": this board's chip is an " + String(CHIP) + ", so pick that Board on the Interface"); return; }
@@ -424,11 +514,14 @@ void readLink(Stream& s, String& buf) {
 void setup() {
   prefs.begin("skynet", false);
   boardKind = prefs.getString("board", CHIP);
+  bootNo = prefs.getUChar("boot", 0) + 1; prefs.putUChar("boot", bootNo);
+  loadTime();
+  fsOk = LittleFS.begin(true);                           // the fermentation log
   if (!boardOk(boardKind)) boardKind = CHIP;
-  outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0);
+  outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0); inv = prefs.getULong64("inv", 0);
   outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));
   for (int p = 0; p < MAX_GPIO; p++) {                         // outputs used before: OFF at once
-    if ((outs & BIT(p)) && canOut(p)) { writeOut(p, false); pinMode(p, OUTPUT); writeOut(p, false); taken |= BIT(p); }
+    if ((outs & BIT(p)) && canOut(p)) { bool off = inv & BIT(p); writeOut(p, off); pinMode(p, OUTPUT); writeOut(p, off); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
   Serial.begin(115200);
@@ -469,6 +562,9 @@ void loop() {
   }
   unsigned long now = millis();
   if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; out("ERR watchdog: no messages, all outputs OFF"); }
+  if (watchdogTripped && (!logging || now - lastLog >= LOG_EVERY_MS)) { logging = true; lastLog = now; logProbes(); }   // the Brain is away: log
+  if (!watchdogTripped) logging = false;
+  if (epochAt && now - lastSave >= LOG_EVERY_MS) { lastSave = now; saveTime(); }   // the clock's two copies kept fresh
   for (uint8_t i = 0; i < nIn; i++) {
     int v = digitalRead(inp[i].pin) == LOW ? 1 : 0;
     if (v != inp[i].cand) { inp[i].cand = v; inp[i].since = now; }

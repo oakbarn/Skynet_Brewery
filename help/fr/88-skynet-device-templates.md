@@ -33,7 +33,7 @@ Si quelque chose essaie d'en changer un, le Brain le remet quand la disposition 
 ### Ce que vous pouvez régler {#what-you-can-set}
 
 - **Name, Label, Show label, Tab, X, Y, Width, Height, Lock, Visible**, et les réglages de la case de texte.
-- **Interface et Pin**, Invert, One-shot.
+- **Interface et Pin**, Active High / Active Low, One-shot.
 - **Orientation** : Horizontal, Vertical Left ou Vertical Right (Front ou 45 degrees seulement sur une vanne déjà posée ainsi). L'image et ses IP suivent.
 - **Flip Horizontal** et **Flip Vertical** : des interrupteurs qui font un miroir de l'image et de ses IP.
 - **Tap water valve** (vanne d'eau du robinet) : désactivé par défaut. Activé, **Tap Water flows** demande dans quel sens va l'eau, toujours du côté robinet vers le côté sortie :

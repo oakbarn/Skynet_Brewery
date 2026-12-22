@@ -64,7 +64,7 @@ try {
   const ask = async (line, re) => { got = []; sock.write(line + '\n'); assert.ok(await until(() => got.some(l => re.test(l))), `${line} -> ${re}, got ${JSON.stringify(got)}`); };
   await ask('HELLO', /^HELLO \S+ pi-0\.1$/);
   await ask('DO 17 1', /^DO 17 1$/);
-  assert.match(err, /pin 17 = 0/, 'relay boards switch ON with LOW');
+  assert.match(err, /pin 17 = 1/, 'High = On on every board (Rule 6.53)');
   await ask('PWM 18 128', /^PWM 18 128$/);
   await ask('AO 19 500', /^AO 19 500$/);
   await ask('PWM 17 10', /^ERR pin 17 is already an output$/);
@@ -80,7 +80,7 @@ try {
   sock.write('CFG WD 3 S\n');
   err = '';
   assert.ok(await until(() => /lost link/.test(err), 5000), 'quiet for 3 s: lost link');
-  assert.match(err, /pin 17 = 1/, 'lost link: the relay goes OFF');
+  assert.match(err, /pin 17 = 0/, 'lost link: the relay goes OFF');
   assert.match(err, /pin 18 pwm 0%/, 'lost link: PWM goes to 0');
   await ask('PING', /^ERR watchdog cleared$/);
   sock.destroy();

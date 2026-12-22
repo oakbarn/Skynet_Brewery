@@ -59,7 +59,7 @@ Câblez le fil commun au **-V** de l'alimentation. Câblez le fil **Open** par u
 
 ### 2 fils, retour par ressort {#2-wires-spring-return}
 
-Câblez-la comme aux étapes 1 à 4, avec ses deux fils à la place des fils d'alimentation et de commande. Si son étiquette dit **normalement ouverte** (le courant la ferme), activez **Invert / active low** dans ses ⬢ Pin attributes, pour que On reste ouvert.
+Câblez-la comme aux étapes 1 à 4, avec ses deux fils à la place des fils d'alimentation et de commande. Si son étiquette dit **normalement ouverte** (le courant la ferme), choisissez **Active Low** dans ses ⬢ Pin attributes, pour que On reste ouvert.
 
 ### 2 fils, inversion de polarité : un relais avec contacts NC et NO {#2-wires-reverse-polarity-a-relay-with-nc-and-no-contacts}
 
@@ -75,7 +75,7 @@ Une **carte pont en H** (un canal moteur, comme un L298N ou un DRV8871) inverse 
 
 - **Pas encore testé sur du vrai matériel :** cette méthode suit les fiches techniques des cartes ; Skynet n'a pas encore commandé une vanne avec.
 - **Choisissez une carte pour la tension de votre vanne.** Pour une vanne 12 V ou 24 V : une carte **L298N** (jusqu'à environ 35 V, 2 A) ou une carte **DRV8871** (jusqu'à 45 V, 3,6 A). Une carte **DRV8833** ne va que jusqu'à environ 10 V : pas pour une vanne 12 V ou 24 V.
-- **Un pont en H s'allume avec HIGH** (la plupart des cartes relais s'allument avec LOW) : activez **Invert / active low** dans ses ⬢ Pin attributes, pour que D24 allumé mette le + sur OUT1.
+- **Un pont en H s'allume avec HIGH**, comme Skynet : laissez les deux Ports sur **Active High**, pour que D24 allumé mette le + sur OUT1.
 - **L298N :** laissez son cavalier **ENA** en place (il allume le canal). Elle perd environ 2 V, donc une vanne 12 V reçoit environ 10 V ; la plupart des vannes 9-24 V s'en accommodent. En 24 V, retirez son cavalier **5V** et alimentez sa broche **+5V** par le 5 V de la Mega.
 - **Votre vanne n'a pas de fins de course ?** Réglez son **Run time** (voir [Dual throw](167-dual-throw)), pour que les deux Ports s'éteignent après chaque mouvement.
 

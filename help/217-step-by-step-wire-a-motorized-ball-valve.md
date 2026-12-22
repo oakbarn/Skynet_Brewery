@@ -59,7 +59,7 @@ Wire the common wire to the supply's **-V**. Wire the **Open** wire through one 
 
 ### 2 wires, spring return
 
-Wire it as in Steps 1 to 4, with its two wires in place of the power and control wires. If its label says **normally open** (power closes it), turn on **Invert / active low** in its ⬢ Pin attributes, so On is still open.
+Wire it as in Steps 1 to 4, with its two wires in place of the power and control wires. If its label says **normally open** (power closes it), pick **Active Low** in its ⬢ Pin attributes, so On is still open.
 
 ### 2 wires, reverse polarity: a relay with NC and NO contacts
 
@@ -75,7 +75,7 @@ An **H-bridge board** (one motor channel, such as an L298N or DRV8871) swaps the
 
 - **Not yet tested on real hardware:** this way follows the boards' data sheets; Skynet has not yet run a valve on one.
 - **Pick a board for your valve's volts.** For a 12 V or 24 V valve: an **L298N** board (up to about 35 V, 2 A) or a **DRV8871** board (up to 45 V, 3.6 A). A **DRV8833** board is only for up to about 10 V: not for a 12 V or 24 V valve.
-- **An H-bridge turns on with HIGH** (most relay boards turn on with LOW): turn on **Invert / active low** in its ⬢ Pin attributes, so D24 on puts + on OUT1.
+- **An H-bridge turns on with HIGH**, the same as Skynet: leave both Ports on **Active High**, so D24 on puts + on OUT1.
 - **L298N:** leave its **ENA** jumper on (it turns the channel on). It loses about 2 V, so a 12 V valve gets about 10 V; most 9-24 V valves are fine with that. On 24 V, take off its **5V** jumper and feed its **+5V** pin from the Mega's 5 V.
 - **No limit switches in your valve?** Set its **Run time** (see [Dual throw](167-dual-throw)), so both Ports go off after each move.
 

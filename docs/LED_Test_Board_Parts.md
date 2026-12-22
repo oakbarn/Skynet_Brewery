@@ -35,10 +35,10 @@ and the 4.7K ohm resistor.
 
 ## How it is wired
 
-- **LED (On/Off):** **5V** (the red + row of the breadboard, joined to the Mega's 5V pin) → 220 ohm resistor → LED
-  **long leg** (+). LED **short leg** (−) → the Mega pin. Skynet's Mega sketch switches an output **On by pulling the pin
-  LOW**, like most relay boards (`RELAY_ACTIVE_LOW = true`), so wired this way the LED lights when the Device is **On**.
-  (Wired pin → LED → GND, it would light when the Device is Off.)
+- **LED (On/Off):** the Mega pin → 220 ohm resistor → LED **long leg** (+). LED **short leg** (−) → **GND** (the blue
+  − row of the breadboard, joined to the Mega's GND). Skynet switches an output **On by putting the pin HIGH** (Active
+  High, the standard on every board), so wired this way the LED lights when the Device is **On**. To try an Active Low
+  relay board later, pick **Active Low** on that Port.
 - **RGB LED (common cathode):** the **longest leg** → GND. Each of the other three legs (red, green, blue) → its own
   220 ohm resistor → its own **PWM** pin.
 - **Push button:** one leg → the Mega pin, the other leg → GND. No resistor needed: Skynet's Mega code turns on the

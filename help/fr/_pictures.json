@@ -582,5 +582,13 @@
  "🐞 Report a Bug": "🐞 Report a Bug",
  "🔧 Fix before next Brew Day": "🔧 Fix before next Brew Day",
  "🧪 Switch to Simulator": "🧪 Switch to Simulator",
- "🧭 Setup Interview": "🧭 Setup Interview"
+ "🧭 Setup Interview": "🧭 Setup Interview",
+ "On = D41 goes HIGH: the LED lights": "On = D41 passe à HIGH : la LED s'allume",
+ "•  Skynet turns D22 On by putting it HIGH. A Low Level Trigger board: pick Active Low.": "•  Skynet met D22 On en le mettant à HIGH. Une carte Low Level Trigger : choisissez Active Low.",
+ "•  Works backwards (On when it should be Off)? Pick the other one, Active High or Low.": "•  À l'envers (On quand il devrait être Off) ? Choisissez l'autre, Active High ou Low.",
+ "Port D23 > SSR input 3 (+)  ·  Mega GND > SSR input 4 (-)  ·  On = the Port goes HIGH": "Port D23 > entrée 3 (+) du SSR  ·  GND du Mega > entrée 4 (-) du SSR  ·  On = le Port passe à HIGH",
+ "•  Port D23 goes to input 3 (+); input 4 (-) goes to the Mega's GND.": "•  Le Port D23 va à l'entrée 3 (+) ; l'entrée 4 (-) va au GND du Mega.",
+ "•  On: the Mega puts D23 HIGH, current flows and the SSR closes.": "•  On : le Mega met D23 à HIGH, le courant passe et le SSR se ferme.",
+ "•  Off: D23 is LOW, no current flows and the SSR is open.": "•  Off : D23 est à LOW, aucun courant ne passe et le SSR est ouvert.",
+ "5V to (+) and the Port to (-) runs": "5V au (+) et le Port au (-) marche"
 }

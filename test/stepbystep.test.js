@@ -69,9 +69,9 @@ for (const [f, pic] of [['209-step-by-step-wire-a-dac', 'DAC'], ['210-step-by-st
   assert.doesNotMatch(g, /Fritz|BruControl/, 'Rules 11.3 and 11.5');
   assert.match(read(`help/fr/${f}.md`), /Vous êtes responsable de votre propre sécurité/, f + ' in French (Rule 11.11)');
 }
-// the SSR guide wires the Mega's active-low Ports the right way round: 5V to the SSR's +, the Port to its -
-assert.match(read('help/211-step-by-step-wire-an-ssr.md'), /\*\*5V\*\* to the SSR's \*\*3 \(\+\)\*\*[\s\S]*Port \*\*D23\*\* to the SSR's \*\*4 \(-\)\*\*/);
-assert.match(read('firmware/Mega_BrewPanel/Mega_BrewPanel.ino'), /const bool RELAY_ACTIVE_LOW = true;/, 'the Mega turns a Port On by pulling it LOW');
+// the SSR guide wires High = On Ports the right way round (Rule 6.53): the Port to the SSR's +, GND to its -
+assert.match(read('help/211-step-by-step-wire-an-ssr.md'), /Port \*\*D23\*\* to the SSR's \*\*3 \(\+\)\*\*[\s\S]*\*\*GND\*\* to the SSR's \*\*4 \(-\)\*\*/);
+assert.match(read('firmware/Mega_BrewPanel/Mega_BrewPanel.ino'), /digitalWrite\(pin, on \? HIGH : LOW\)/, 'the Mega turns a Port On by putting it HIGH (Rule 6.53)');
 // the gas guide puts the gas warning first, on the page and on its drawing
 assert.match(read('help/219-step-by-step-wire-a-gas-solenoid-and-igniter.md').split('## You need')[0], /⚠ Gas can explode or kill\./, 'the gas guide warns about gas first');
 assert.match(fs.readFileSync(new URL('../media/help_pictures/Step_Wire_Gas_01_Wiring.svg', import.meta.url), 'utf8'), /Gas can explode or kill/);
