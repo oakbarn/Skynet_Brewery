@@ -42,6 +42,7 @@ import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { loadFirmware, firmwareFiles, FW_CHIPS } from './lib/espflash.js';
+import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, backupEsp32, switchBoard, afterSwitch } from './lib/fwswitch.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
@@ -183,6 +184,7 @@ if (store.loadRenames?.size) typeAtProcesses(store.loadRenames);
 store.on('loadRenames', typeAtProcesses);
 engine.giveKeys();            // every Process has its hidden key (lib/keys.js)
 let fwJob = null;      // Load firmware (Rule 6.34): the one board being loaded now, or the last one
+let swJob = null;      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
 hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
@@ -657,6 +659,7 @@ function needRole(p, m) {
   if (p === '/ui/clock' || p === '/ui/clock/use') return 'operator';      // Use this computer's time (Rule 16.20): a brewer      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
   if (p.startsWith('/ui/firmware')) return 'admin';      // Load firmware (Rule 6.34): writes a board's program
+  if (p.startsWith('/ui/fwswitch')) return 'admin';      // Switch every board to the Skynet firmware (Rule 6.52): backs up and writes boards' programs
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
   if (/^\/ui\/equipment\/[a-z0-9-]+\/lock$/.test(p)) return 'operator';      // brewers lock and unlock the Equipment Profile
   if (p === '/ui/tab/lock') return 'operator';      // brewers lock and unlock the equipment on a Tab (Rule 2.62)
@@ -1642,6 +1645,71 @@ async function route(req, res) {
       .then(r => { job.result = r; job.percent = 100; job.lines.push('Done.'); })
       .catch(e => { job.error = String(e?.message || e); job.lines.push('Stopped: ' + job.error); console.error('Load firmware: ' + job.error); })
       .finally(() => { job.running = false; });
+    return ok(res, { started: true });
+  }
+  // Switch every board to the Skynet firmware, all or none (Rule 6.52, Help 261; lib/fwswitch.js): the check, the settings to write down,
+  // then one board at a time: try a backup, the user picks when it fails, load, the Interface follows
+  if (p === '/ui/fwswitch' && m === 'GET') {
+    const live = Object.fromEntries(hw.list().map(d => [d.name, d.info]));
+    const rows = switchRows(store.config.devices ?? [], store.config.fwSwitch?.done ?? [], live);
+    let loader = true; try { await import('esptool-js'); } catch { loader = false; }
+    let ports; try { ports = await hw.listPorts(); } catch (e) { ports = { installed: true, ports: [], note: String(e.message || e) }; }
+    return ok(res, { ...ports, platform: process.platform, loader, rows, check: switchCheck(rows), settings: settingsRows(store.config.devices ?? []),
+      backups: listFwBackups(DATA), job: swJob && { ...swJob, lines: swJob.lines.slice(-200), answer: undefined } });
+  }
+  if (p === '/ui/fwswitch/settings.txt' && m === 'GET') {
+    const now = new Date();
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${settingsFileName(now)}"` });
+    return res.end(settingsText(settingsRows(store.config.devices ?? []), now));
+  }
+  if (p === '/ui/fwswitch/answer' && m === 'POST') {      // a backup that did not work: load anyway (go) or stop
+    const b = await jsonBody(req);
+    if (!swJob?.ask || !swJob.answer) return fail(res, 409, 'Nothing is waiting for an answer.');
+    const a = swJob.answer; swJob.ask = ''; swJob.answer = null; a(!!b.go);
+    return ok(res);
+  }
+  if (p === '/ui/fwswitch/board' && m === 'POST') {
+    if (swJob?.running || fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
+    const b = await jsonBody(req), name = String(b.name ?? ''), portPath = String(b.port ?? '').trim();
+    const live = Object.fromEntries(hw.list().map(d => [d.name, d.info]));
+    const rows = switchRows(store.config.devices ?? [], store.config.fwSwitch?.done ?? [], live), chk = switchCheck(rows);
+    if (!chk.canStart) return fail(res, 409, chk.why);
+    const row = rows.find(r => r.name === name);
+    if (!row || row.state !== 'ready') return fail(res, 400, row ? `${name}: ${row.why}` : 'Pick a board to switch');
+    if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
+    const run = engine.list().filter(x => x.state === 'running').map(x => x.name);
+    if (run.length) return fail(res, 409, `Stop every Process first (running now: ${run.join(', ')}). A board can't be switched while a Process runs.`);
+    const other = (store.config.devices ?? []).find(d => d.name !== name && d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());
+    if (other) return fail(res, 409, `That USB Port is used by Interface ${other.name}. Plug ${name} into its own USB Port.`);
+    const sp = await loadSerial();
+    if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
+    const dev = store.config.devices.find(d => d.name === name);
+    // the board's link is turned off while it is switched, so the Brain does not hold its USB Port or send it lines
+    const wasEnabled = dev.enabled !== false; dev.enabled = false; store.writeConfig(); hw.restart();
+    const info = (await sp.SerialPort.list().catch(() => [])).find(x => x.path === portPath);
+    const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
+    swJob = { running: true, name, port: portPath, board: dev.board, step: 'backup', percent: 0, lines: [], result: null, error: '', ask: '', answer: null, backupDir: '', backupError: '', by: me?.name ?? '' };
+    const job = swJob;
+    console.log(`Switch to the Skynet firmware: ${name} (${dev.board}) on ${portPath} (by ${job.by})`);
+    switchBoard({ dev, dataDir: DATA, doBackup: b.backup !== false, backup: backupEsp32, load: loadFirmware,
+      SerialPort: sp.SerialPort, portPath, portInfo: info, wifi, ethIp: dev.board === 'esp32evb' ? String(b.ethIp ?? '').trim() : '',
+      askGoOn: why => new Promise(res2 => { job.step = 'ask'; job.ask = why; job.answer = go => { job.step = go ? 'load' : 'stopped'; res2(go); }; }),
+      progress: (t, pc) => { if (t) { job.lines.push(t); if (/^Loading the Skynet firmware/.test(t)) job.step = 'load'; } if (pc != null) job.percent = pc; } })
+      .then(r => {
+        job.backupDir = r.backupDir ? path.basename(r.backupDir) : ''; job.backupError = r.backupError;
+        if (r.stopped) { job.lines.push('Stopped: nothing was written to the board.'); return; }
+        job.result = r.result; job.percent = 100; job.step = 'done'; job.lines.push('Done.');
+        const i = store.config.devices.findIndex(d => d.name === name);
+        if (i >= 0) store.config.devices[i] = afterSwitch(store.config.devices[i], r.result, portPath);
+        const fs2 = store.config.fwSwitch ?? { done: [] };
+        store.config.fwSwitch = { ...fs2, done: [...new Set([...(fs2.done ?? []), name])] };
+      })
+      .catch(e => { job.error = String(e?.message || e); job.step = 'failed'; job.lines.push('Stopped: ' + job.error); console.error(`Switch to the Skynet firmware: ${name}: ${job.error}`); })
+      .finally(() => {
+        job.running = false; job.ask = ''; job.answer = null;
+        const d = store.config.devices.find(x => x.name === name); if (d && wasEnabled) delete d.enabled;
+        store.writeConfig(); hw.restart(); broadcast('config', {});
+      });
     return ok(res, { started: true });
   }
   // Board Talk (Rule 6.27): the lines to and from a board, sending one, and Pause communications

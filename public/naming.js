@@ -397,6 +397,10 @@ const onMega = (el, devices) => boardOf((devices ?? []).find(d => d.name === el.
 export function rtdPinError(el, devices) {
   if (!isRtd(el) || !el.device || !onMega(el, devices)) return null;
   const cs = pinKey(el.channel); if (!cs) return null;
+  // the import exception (OakBarn Brewery, 2026-12-22: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an exception
+  // to the rule, and only during the Import"): an RTD that came in from the Importer's file keeps the select pin it came with, for good.
+  // Moved to another pin, or new: the Rule again.
+  if (el.importedCs !== undefined && pinKey(el.importedCs) === cs) return null;
   return RTD_CS_PINS.includes(cs) ? null : `${el.name && el.name !== '\0new' ? el.name + ': p' : 'P'}in ${/^\d+$/.test(cs) ? 'D' + cs : cs} can't be the chip-select (CS) pin of an RTD board on an Arduino Mega. Use ${RTD_CS_TEXT} (Skynet Rule 6.9).`;
 }
 // Fritz, 2026-10-27 (Skynet Rule 6.10): the Ethernet shield on a Mega uses pin D10. A Device on an Ethernet Mega can't use D10, and a

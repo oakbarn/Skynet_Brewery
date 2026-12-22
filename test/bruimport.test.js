@@ -150,5 +150,34 @@ console.log('bruimport tests passed');
   assert.equal(q.conv.elements.find(e => e.bru?.name === 'alm_Hops').sound, link, 'the link is kept');
   assert.ok(!moved.includes(link), '... and never copied'); }
 
+// Active Low (OakBarn Brewery, 2026-12-22: "High is standard"): On is HIGH in both programs, so BruControl's Active Low = Invert, for
+// outputs and inputs alike; a Port without it gets no Invert. The cooler made from a heating control with Active Low (a brewer's trick) cools
+// in Skynet, so its Invert goes the other way and its pin still runs the chiller as it did. The EVB's relays need no flip.
+{
+  const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>Main</Name><Interface>Serial</Interface><Ports>
+<DevicePort i:type="DigitalOutPort"><ID>d1</ID><Number>30</Number><ActiveLow>true</ActiveLow></DevicePort>
+<DevicePort i:type="DigitalOutPort"><ID>d2</ID><Number>31</Number><ActiveLow>false</ActiveLow></DevicePort>
+<DevicePort i:type="DigitalInPort"><ID>d3</ID><Number>32</Number><ActiveLow>true</ActiveLow></DevicePort>
+<DevicePort i:type="DigitalOutPort"><ID>d4</ID><Number>33</Number></DevicePort></Ports></Device></Devices>
+<Workspaces><Workspace><Name>Brew</Name><Elements>
+<Element i:type="DeviceElement"><ID>e1</ID><Name>Relay Low</Name><PortID>d1</PortID><X>0</X><Y>0</Y><Width>100</Width><Height>60</Height></Element>
+<Element i:type="DeviceElement"><ID>e2</ID><Name>Relay High</Name><PortID>d2</PortID><X>0</X><Y>100</Y><Width>100</Width><Height>60</Height></Element>
+<Element i:type="DeviceElement"><ID>e3</ID><Name>Float</Name><PortID>d3</PortID><X>0</X><Y>200</Y><Width>100</Width><Height>60</Height></Element>
+<Element i:type="DeviceElement"><ID>e4</ID><Name>Plain</Name><PortID>d4</PortID><X>0</X><Y>300</Y><Width>100</Width><Height>60</Height></Element>
+</Elements></Workspace></Workspaces></Configuration>`;
+  const r = importBruControl(xml), by = n => r.conv.elements.find(e => e.bru?.name === n);
+  assert.equal(by('Relay Low').activeLow, true, 'Active Low = Invert');
+  assert.equal(by('Relay High').activeLow, undefined, 'no Active Low = no Invert');
+  assert.equal(by('Float').activeLow, true, 'an input the same');
+  assert.equal(by('Plain').activeLow, undefined);
+  assert.ok(r.conv.elements.every(e => e.bruActiveLow === undefined), 'the working mark is not kept');
+  const { coolFromHeat } = await import('../lib/bruimport.js');
+  const trick = { type: 'hysteresis', onOffset: -1, bruActiveLow: true, activeLow: true }; coolFromHeat(trick);
+  assert.equal(trick.activeLow, undefined, 'the Active Low trick: the cooler drives its pin as before with no Invert');
+  const plain = { type: 'hysteresis', onOffset: -1, bruActiveLow: false }; coolFromHeat(plain); assert.equal(plain.activeLow, true);
+  const cooler = { type: 'hysteresis', onOffset: 2, bruActiveLow: true, activeLow: true }; coolFromHeat(cooler);
+  assert.equal(cooler.activeLow, true, 'a real cooler (plus Offset) keeps it');
+}
+
 // the Process Widget (Rule 1.31): its own checks, run from here
 await import('./processwidget.test.js');

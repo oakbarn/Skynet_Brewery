@@ -1,0 +1,59 @@
+# Switch every board to the Skynet firmware
+
+Skynet runs a brewery only when **every** board of the Schema has the **Skynet firmware** (its program). It is all of them or none
+(Skynet Rule 6.52): a brewery with some boards on another program is two systems, and one Process can't run both.
+
+Open **☰ Menu > Interfaces** and press **🔁 Switch every board…**.
+
+## 1. The check
+
+Every Interface of the Schema is listed with where it stands:
+
+- **○ To switch**: it can get the Skynet firmware now.
+- **✔ Done**: it already has it.
+- **– Skipped**: a Raspberry Pi has no firmware to replace.
+- **⛔ No Skynet firmware**: there is no Skynet firmware for this board yet. Then **nothing is switched**, not even the other boards.
+
+Today the Skynet firmware is ready for the ESP32 boards (Help: Load firmware). The Arduino Mega and the Adafruit Grand Central come
+next.
+
+## 2. Write down each board's settings
+
+A board loses its settings when its firmware is replaced. The page shows each board's Interface, Board, Connection and address.
+Press **📄 Save them as a file** to keep them in a text file, and write down each board's WiFi name and password too. Tick
+**I have written down every board's settings**: **Next** stays ⛔ until it is ticked.
+
+## 3. The WiFi
+
+Type the **WiFi name** and **WiFi password** once: every board joins it and keeps the address it has now, so Skynet finds it where
+it was. Leave them blank for boards on USB, or on Ethernet (an Olimex ESP32-EVB keeps its Ethernet address).
+
+**Back up each board first** is ticked to start.
+
+## 4. One board at a time
+
+Stop every Process first. For each board: plug it into the Brain's USB with a cable that carries data, pick its **USB Port** and
+press **⚡ Switch**.
+
+1. **The backup.** Skynet will attempt to back up the board's old firmware first, but this is not guaranteed. It reads the board's
+   whole program memory and checks the copy against the board itself. The copy is kept on the Brain, in its data folder
+   (**firmware-backups**), and is never shown or shared: it can hold the board's WiFi password.
+2. **If the backup did not work**, you pick: **⚡ Load without a backup**, or **✋ Stop** (nothing is written to the board).
+3. **The load.** The Skynet firmware is written, checked and started (about a minute), then the board joins the WiFi.
+4. **The Interface follows**: its new address (on port 4100) or its USB Port. Its Devices and Ports stay as they were: Skynet requires no rewiring. The only
+   exception is a Device on IO3 of an ESP32, which moves to another Port.
+
+If a board can't be loaded, the switch stops and says so. Don't brew until every board has the Skynet firmware: open
+**🔁 Switch every board…** again and it goes on with the boards still to do.
+
+## Going back
+
+Once a board has the Skynet firmware, the program it ran before can no longer use it. Going back is possible, but it takes steps: put
+the old firmware back with that program's own firmware tool, then set each board up again from the settings you wrote down.
+
+Or keep the old boards as they are: buy new boards for Skynet, put the Skynet firmware on them, and wire them in place of the old
+ones. Going back is then a swap of boards, which is easy on a Mega with a screw shield.
+
+- **Never have both sets of boards wired to the same equipment and powered.** Two systems could fight over one heater or valve.
+- A new board needs a free network address of its own, or the old board's address while the old board is off.
+- All or none still holds: every board Skynet uses has the Skynet firmware.

@@ -483,6 +483,22 @@ function ask3(title, html, yes, mid, no) {
     d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
+// A Device on IO3 (GPIO3) of an ESP32 (OakBarn Brewery, 2026-12-22: "Add That Caveat to the No Need to Rewire and only give a Popup in the
+// Importer if it finds that [IO3] is used on an ESP-32. Start with and embarassement smilly face. Other wise leave as no rewiring required"):
+// Skynet never uses GPIO3 on a classic ESP32 (its USB receive line, Rule 6.34), so that one wire moves. One pop-up names every such Device,
+// once per config file.
+export const io3Devices = conv => {
+  const esp = new Set((conv?.devices ?? []).filter(d => d.board === 'esp32' || d.board === 'esp32evb').map(d => d.name));
+  return (conv?.elements ?? []).filter(e => esp.has(e.device) && String(e.channel ?? '').trim() === '3');
+};
+async function io3Pop() {
+  const l = io3Devices(state.r?.conv);
+  if (!l.length || state.io3Shown === state.sel) return;
+  state.io3Shown = state.sel;
+  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on IO3 of <b>${esc(e.device)}</b>.</li>`).join('');
+  await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
+    <p>Skynet doesn't use IO3 on an ESP32, because the USB cable needs it. Please move ${l.length === 1 ? 'that wire' : 'those wires'} to another Port.</p>`);
+}
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {
   return new Promise(ok => {
@@ -570,6 +586,7 @@ async function convert(again = null) {
     state.r = r; exampleName();
     // two items with the same BruControl name: the brewer picks the one imported before any page (a BruControl glitch, 2026-12-18)
     await sameNames();
+    await io3Pop();
     const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : ['skip', 'tabs', 'sum'].includes(d.sub5) ? 'skynet' : 'if') : again?.to ?? 'if';      // a page no longer walked: the last page
     sub5(to);
   } catch (e) { state.converted = false; box.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
@@ -1795,11 +1812,12 @@ const ACCEPTS = ['id', 'tabs', 'widgets', 'items', 'voices', 'parts', 'vessels',
 const NEXT_ONLY = ['assign', 'review', 'skip', 'graphs', 'skynet'];
 // the Skip page's words: the slot for OakBarn Brewery's text (2026-12-15: "I will provide the text for the skip dialog later after it is
 // built so just add a slot for the text"); until then a short stand-in
-// his words, word for word, spelling corrected (OakBarn Brewery, 2026-12-16)
+// his words, word for word, spelling corrected (OakBarn Brewery, 2026-12-16); the side by side sentences rewritten (OakBarn Brewery, 2026-12-22:
+// "all reference to run BruControl Side by side need to be rewritten so that while it is possible to revert to BruControl, Steps need to be taken")
 const SKYNET_TEXT = `<p>Since Skynet has pre-built Processes (BruControl Scripts) that can do things BruControl did not do or were difficult to do,
-  you need to try the Skynet Way first. You can run both Skynet and BruControl on the same computer, but do not do it at the same time. As long
-  as the Interfaces are connected in the same method in both Skynet and BruControl, choosing which program to use on a Brew Day is up to you.
-  Hopefully, with all the improvements in Skynet, it will become your preferred one. The hardware that you can purchase from BruControl will
+  you need to try the Skynet Way first. You can have both Skynet and BruControl on the same computer. Once your boards have the Skynet firmware,
+  BruControl can't use them: going back to BruControl is possible, but steps need to be taken to do that (they are on the BruControl and
+  Skynet page). Or buy new boards for Skynet and keep your BruControl boards as they are, so going back is a swap of boards. Hopefully, with all the improvements in Skynet, it will become your preferred one. The hardware that you can purchase from BruControl will
   continue to work and generally any additional equipment hardware from BruControl would work as well. Skynet does treat electric heating
   elements somewhat differently in that there is a single Port instance in Skynet where you could have several in BruControl. You have the same
   control in Skynet, just a different way of accessing the method (Hysteresis, Duty Cycle, PID...). If after trying the Skynet way, you can bring
