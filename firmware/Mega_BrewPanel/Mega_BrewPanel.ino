@@ -15,6 +15,7 @@
 #define USE_HX711 0                                      // 1 = load cells (vessel scales) on HX711 boards
 #define USE_STEPPER 0                                    // 1 = stepper motors (A4988 / DRV8825 / TMC / TB6600 driver, or ULN2003 board); set up in the panel
 
+#include <EEPROM.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #if USE_RTD
@@ -157,6 +158,14 @@ bool isOutput(int pin) {
 }
 
 void writeOut(int pin, bool on) { digitalWrite(pin, (on ^ RELAY_ACTIVE_LOW) ? HIGH : LOW); }
+// Invert (a relay or SSR that switches ON with HIGH): the Brain tells each output pin with CFG INV <pin> <0|1> and the Mega keeps it in
+// EEPROM, so "all Off" (lost link, start-up) writes each pin's real Off level. A pin the Brain never told about stays an input (high
+// impedance: an SSR reads Off) until the Brain sets it up. EEPROM bytes 0-8: told; 16-24: inverted (one bit per pin 0-69).
+bool eeBit(int base, int pin) { return pin >= 0 && pin < 72 && (EEPROM.read(base + pin / 8) >> (pin % 8)) & 1; }
+void eeSet(int base, int pin, bool on) { if (pin < 0 || pin >= 72) return; uint8_t b = EEPROM.read(base + pin / 8), n = on ? b | (1 << (pin % 8)) : b & ~(1 << (pin % 8)); if (n != b) EEPROM.update(base + pin / 8, n); }
+bool told(int pin) { return eeBit(0, pin); }
+bool inverted(int pin) { return eeBit(16, pin); }
+void outOff(int pin) { writeOut(pin, inverted(pin)); }     // the Brain's Off: DO 0, or DO 1 on an inverted pin
 
 #if USE_STEPPER
 void halt(Motor& m) { m.m->setCurrentPosition(m.m->currentPosition()); m.mode = 0; }   // stop this instant (no slowing down)
@@ -166,7 +175,7 @@ void allOff() {
 #if USE_STEPPER
   for (uint8_t i = 0; i < nMotor; i++) halt(motor[i]);
 #endif
-  for (uint8_t i = 0; i < N_OUT; i++) if (isOutput(OUTPUT_PINS[i])) writeOut(OUTPUT_PINS[i], false);
+  for (uint8_t i = 0; i < N_OUT; i++) if (isOutput(OUTPUT_PINS[i]) && told(OUTPUT_PINS[i])) outOff(OUTPUT_PINS[i]);
   for (uint8_t i = 0; i < N_PWM; i++) analogWrite(PWM_PINS[i], 0);
   for (uint8_t i = 0; i < N_AO; i++) analogWrite(AO_PINS[i], 0);
 }
@@ -298,6 +307,7 @@ void runMotors() {
 void configure(String kind, int pin, String v) {
   int i;
   if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }   // CFG WD <seconds> S: the lost link delay
+  if (kind == "INV") { if (isOutput(pin)) { eeSet(0, pin, true); eeSet(16, pin, v == "1"); } return; }   // CFG INV <pin> <0|1>: Invert on that output
   if (kind == "OW" && (i = indexOf(ONEWIRE_PINS, N_OW, pin)) >= 0) {   // CFG OW <pin> <9-12 bits>: one 1-Wire circuit's resolution
     probes[i]->setResolution(constrain(v.toInt(), 9, 12));
     return;
@@ -350,7 +360,7 @@ void handle(String cmd) {
     int sp = cmd.indexOf(' ', 3);
     int pin = cmd.substring(3, sp).toInt(); int v = cmd.substring(sp + 1).toInt();
     if (!isOutput(pin)) { LINK.print("ERR pin "); LINK.print(pin); LINK.println(" is not in OUTPUT_PINS"); return; }
-    writeOut(pin, v == 1);
+    writeOut(pin, v == 1); pinMode(pin, OUTPUT);
     LINK.print("DO "); LINK.print(pin); LINK.print(' '); LINK.println(v == 1 ? 1 : 0);
     return;
   }
@@ -392,7 +402,8 @@ void sendTemps() {                                       // T <ROM id> <temp F> 
 }
 
 void setup() {
-  for (uint8_t i = 0; i < N_OUT; i++) if (isOutput(OUTPUT_PINS[i])) { pinMode(OUTPUT_PINS[i], OUTPUT); writeOut(OUTPUT_PINS[i], false); }
+  if (EEPROM.read(32) != 0x5A) { for (int b = 0; b < 25; b++) EEPROM.update(b, 0); EEPROM.update(32, 0x5A); }   // a new Mega (EEPROM reads 0xFF): no pin told yet
+  for (uint8_t i = 0; i < N_OUT; i++) if (isOutput(OUTPUT_PINS[i]) && told(OUTPUT_PINS[i])) { outOff(OUTPUT_PINS[i]); pinMode(OUTPUT_PINS[i], OUTPUT); outOff(OUTPUT_PINS[i]); }   // its real Off level; a pin never set up stays an input
   for (uint8_t i = 0; i < N_IN; i++) { pinMode(INPUT_PINS[i], INPUT_PULLUP); lastIn[i] = -1; candIn[i] = -1; debounceMs[i] = 20; }
   for (uint8_t i = 0; i < N_PWM; i++) { pinMode(PWM_PINS[i], OUTPUT); analogWrite(PWM_PINS[i], 0); }
   for (uint8_t i = 0; i < N_AO; i++) { pinMode(AO_PINS[i], OUTPUT); analogWrite(AO_PINS[i], 0); }

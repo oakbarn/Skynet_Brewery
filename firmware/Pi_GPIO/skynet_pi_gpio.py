@@ -261,6 +261,7 @@ class Board:
             if glob.glob('/sys/bus/w1/devices/w1_bus_master*'):
                 self.blocked[int(settings['onewire_pin'])] = '1-Wire (DS18B20 probes)'
         self.outs, self.pwms, self.aos, self.ins, self.flows = {}, {}, {}, {}, {}
+        self.inv = set()                                # output pins with Invert (CFG INV), kept in pins.json
         self.rtds, self.tcs, self.hx = {}, {}, {}
         self.spi = self.ads = None
         self.lock = threading.RLock()
@@ -277,6 +278,7 @@ class Board:
                 saved = json.load(f)
         except Exception:
             saved = {}
+        self.inv = {int(p) for p in saved.get('inverted', [])}
         for pin in saved.get('outputs', []):
             self._claim_out(int(pin), save=False)
         for pin in saved.get('pwm', []):
@@ -296,12 +298,13 @@ class Board:
     def _save(self):
         try:
             with open(self.state_file, 'w') as f:
-                json.dump({'outputs': sorted(self.outs), 'pwm': sorted(set(self.pwms) | set(self.aos))}, f)
+                json.dump({'outputs': sorted(self.outs), 'pwm': sorted(set(self.pwms) | set(self.aos)), 'inverted': sorted(self.inv)}, f)
         except Exception as e:
             log(f'could not save {self.state_file}: {e}')
 
-    def _off_level(self):
-        return 1 if self.s['relay_active_low'] else 0
+    def _off_level(self, pin=None):
+        """The pin's Off level: the Brain's DO 0, or DO 1 on a pin with Invert (CFG INV <pin> 1, a relay or SSR that is ON with HIGH)."""
+        return (1 if self.s['relay_active_low'] else 0) ^ (1 if pin in self.inv else 0)
 
     def check_pin(self, pin, what):
         """None when the pin may be used for this, otherwise the ERR text."""
@@ -321,8 +324,8 @@ class Board:
     def _claim_out(self, pin, save=True):
         if pin in self.outs:
             return
-        self.pins.output(pin, self._off_level())
-        self.outs[pin] = 0
+        self.pins.output(pin, self._off_level(pin))
+        self.outs[pin] = 1 if pin in self.inv else 0
         if save:
             self._save()
 
@@ -341,7 +344,7 @@ class Board:
             return f'ERR {err}'
         self._claim_out(pin)
         self.outs[pin] = 1 if on else 0
-        self.pins.write(pin, self._off_level() ^ (1 if on else 0))
+        self.pins.write(pin, self._off_level() ^ (1 if on else 0))      # the Brain's DO already carries Invert
         return f'DO {pin} {self.outs[pin]}'
 
     def pwm(self, pin, value, ao=False):
@@ -363,8 +366,8 @@ class Board:
     def all_off(self):
         with self.lock:
             for pin in self.outs:
-                self.outs[pin] = 0
-                self.pins.write(pin, self._off_level())
+                self.outs[pin] = 1 if pin in self.inv else 0
+                self.pins.write(pin, self._off_level(pin))
             for d in (self.pwms, self.aos):
                 for pin in d:
                     d[pin] = 0
@@ -597,6 +600,14 @@ class Server:
                     kind = p[1].upper()
                     if kind == 'WD':
                         b.watchdog_s = max(3, min(600, num(2)))
+                        return
+                    if kind == 'INV':                 # CFG INV <pin> <0|1>: Invert on that output, so all Off writes its real Off level
+                        pin = num(2)
+                        with b.lock:
+                            was = set(b.inv)
+                            (b.inv.add if len(p) > 3 and p[3] == '1' else b.inv.discard)(pin)
+                            if b.inv != was:
+                                b._save()
                         return
                     if kind == 'DI':
                         r = b.cfg_di(num(2), p[3].upper() if len(p) > 3 else 'PULLUP', num(4) if len(p) > 4 else 20)

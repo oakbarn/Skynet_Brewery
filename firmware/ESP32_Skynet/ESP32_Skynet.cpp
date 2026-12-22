@@ -105,7 +105,7 @@ const char* whyNot(int p) {
   return "is not a GPIO on this chip";
 }
 
-uint64_t outs = 0, pwms = 0, ins = 0, taken = 0;         // bit n = GPIO n; taken = any job (analog is skipped there)
+uint64_t outs = 0, pwms = 0, ins = 0, taken = 0, inv = 0;   // inv: Invert on that output (CFG INV): its Off level is the other one         // bit n = GPIO n; taken = any job (analog is skipped there)
 #define BIT(p) (1ULL << (p))
 Preferences prefs;
 
@@ -113,11 +113,11 @@ bool activeLow(int p) { return !(evb() && (p == 32 || p == 33)); }
 void writeOut(int p, bool on) { digitalWrite(p, (on ^ activeLow(p)) ? HIGH : LOW); }
 void allOff() {
   for (int p = 0; p < MAX_GPIO; p++) {
-    if (outs & BIT(p)) writeOut(p, false);
+    if (outs & BIT(p)) writeOut(p, inv & BIT(p));      // the Brain's Off: DO 0, or DO 1 on an inverted pin
     if (pwms & BIT(p)) analogWrite(p, 0);
   }
 }
-void remember() { prefs.putULong64("outs", outs); prefs.putULong64("pwms", pwms); }
+void remember() { prefs.putULong64("outs", outs); prefs.putULong64("pwms", pwms); prefs.putULong64("inv", inv); }
 
 // ---- the links ----
 WiFiServer server(PORT);
@@ -270,6 +270,7 @@ String fromHex(const String& h) { String s; for (unsigned i = 0; i + 1 < h.lengt
 
 void configure(const String& kind, int pin, const String& v) {
   if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }
+  if (kind == "INV") { if (pin >= 0 && pin < MAX_GPIO) { uint64_t was = inv; if (v == "1") inv |= BIT(pin); else inv &= ~BIT(pin); if (inv != was) remember(); } return; }   // CFG INV <pin> <0|1>
   if (kind == "TIME") { if (pin > 0) setClock((uint32_t)pin); return; }
   if (kind == "DI") {                                    // CFG DI <pin> <PULLUP|NOPULL> <ms>
     if (!claim(pin, "an input", false)) return;
@@ -519,10 +520,10 @@ void setup() {
   loadTime();
   fsOk = LittleFS.begin(true);                           // the fermentation log
   if (!boardOk(boardKind)) boardKind = CHIP;
-  outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0);
+  outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0); inv = prefs.getULong64("inv", 0);
   outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));
   for (int p = 0; p < MAX_GPIO; p++) {                         // outputs used before: OFF at once
-    if ((outs & BIT(p)) && canOut(p)) { writeOut(p, false); pinMode(p, OUTPUT); writeOut(p, false); taken |= BIT(p); }
+    if ((outs & BIT(p)) && canOut(p)) { bool off = inv & BIT(p); writeOut(p, off); pinMode(p, OUTPUT); writeOut(p, off); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
   Serial.begin(115200);
