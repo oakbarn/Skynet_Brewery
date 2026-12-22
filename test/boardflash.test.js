@@ -149,8 +149,8 @@ class FakeSam extends EventEmitter {
 }
 
 // ---- the dispatcher ----
-assert.deepEqual(LOADABLE.slice(-3), ['mega', 'grandCentral', 'esp8266']);
-assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp8266') && canLoad('esp32') && !canLoad('uno'));
+assert.deepEqual(LOADABLE.slice(-4), ['mega', 'grandCentral', 'esp8266', 'featherM0']);
+assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp8266') && canLoad('featherM0') && canLoad('esp32') && !canLoad('uno'));
 assert.deepEqual(SWITCH_READY, LOADABLE, 'the all or none switch takes every loadable board');
 assert.deepEqual(NO_WIFI, ['mega', 'grandCentral']);
 for (const b of Object.keys(BOARD_FW)) {
@@ -198,6 +198,13 @@ assert.ok(code.includes(`FIRMWARE = "${versionOf('mega')}"`) && code.includes(`F
   assert.deepEqual(said.slice(0, 3), ['HELLO', 'CFG BOARD esp8266', 'WIFI ...']);
   assert.equal(e.net, '192.168.1.70'); assert.equal(e.via, 'wifi');
   assert.equal((await backupBoard({ board: 'esp8266', backupEsp32: async a => ({ chip: 'ESP8266', board: a.board }) })).board, 'esp8266', 'the ESP32 backup reads an ESP8266 too');
+  // the Feather M0: SAM-BA like the Grand Central, then its WiFi (the ATWINC1500)
+  let m0 = null; said.length = 0;
+  const talkM0 = async (SP, p, steps) => { const o = {}; for (const s of steps) { said.push(s.line.replace(/^WIFI .*/, 'WIFI ...')); o[s.key] = /^HELLO/.test(s.line) ? 'HELLO M0-00BB m0-1.0' : /^WIFI/.test(s.line) ? 'WIFI OK 192.168.1.71' : /^NET/.test(s.line) ? 'NET 192.168.1.71 WIFI' : null; } return o; };
+  const f = await loadBoard({ board: 'featherM0', SerialPort: { list: async () => [{ path: 'COM11', vendorId: '239A' }] }, portPath: 'COM10', wifi: { ssid: 'Brewery', password: 'x' }, talkTo: talkM0, writeSam: async a => { m0 = a; } });
+  assert.equal(m0.board, 'featherM0'); assert.equal(f.port, 'COM11', 'found again by its Adafruit USB id after the restart');
+  assert.deepEqual(said.slice(0, 3), ['HELLO', 'CFG BOARD featherM0', 'WIFI ...']); assert.equal(f.net, '192.168.1.71');
+  assert.equal((await backupBoard({ board: 'featherM0', backupSam: async a => ({ board: a.board }) })).board, 'featherM0');
   // backups go to each board's own loader
   assert.equal((await backupBoard({ board: 'mega', backupMega: async () => ({ chip: 'm' }) })).chip, 'm');
   assert.equal((await backupBoard({ board: 'grandCentral', backupSam: async () => ({ chip: 'g' }) })).chip, 'g');
@@ -223,6 +230,7 @@ assert.match(app, /\['mega', 'Arduino Mega 2560'\], \['grandCentral', 'Adafruit 
 assert.equal(analogIndex('67', 'grandCentral'), 0); assert.equal(analogIndex('74', 'grandCentral'), 7);
 assert.equal(analogIndex('54', 'grandCentral'), 8); assert.equal(analogIndex('61', 'grandCentral'), 15);
 assert.equal(analogIndex('A3', 'grandCentral'), 3);
+assert.equal(analogIndex('14', 'featherM0'), 0); assert.equal(analogIndex('19', 'featherM0'), 5);
 assert.equal(analogIndex('54'), 0, 'a Mega keeps A0 = 54'); assert.equal(analogIndex('69', 'mega'), 15);
 
 // ---- the Brain's lines to a Grand Central: a Scale's HX711 boards, an ADS1115, and its analog numbers coming back ----

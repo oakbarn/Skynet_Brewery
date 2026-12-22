@@ -429,6 +429,7 @@ void ethCommand(String a) {
 // ---- WiFi (ESP8266, Feather M0 WiFi): WIFI <name hex> <password hex> [fixed address], or the Skynet-Setup WiFi page ----
 #if SK_WIFI
 bool setupMode = false; unsigned long wifiSince = 0;
+bool noWifiChip = false;                                 // a Feather M0 with no ATWINC1500: USB only, no Skynet-Setup WiFi
 bool wifiUp() { return WiFi.status() == WL_CONNECTED; }
 String ipText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
 String netText() { return "NET " + ipText() + (wifiUp() ? " WIFI" : ""); }
@@ -472,7 +473,7 @@ void startWifi() {
   WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true); WiFi.setSleepMode(WIFI_NONE_SLEEP);
 #else
   WiFi.setPins(8, 7, 4, 2);                              // the Feather M0 WiFi's ATWINC1500
-  if (WiFi.status() == WL_NO_SHIELD) { L.println("ERR no WiFi chip found (a Feather M0 without WiFi?)"); return; }
+  if (WiFi.status() == WL_NO_SHIELD) { noWifiChip = true; L.println("ERR no WiFi chip found (a Feather M0 without WiFi?): it works over USB"); return; }
 #endif
   if (!S.ssid[0]) return;
   if (S.wifiStatic) {
@@ -527,7 +528,7 @@ String formArg(const String& body, const char* k) {
   return o;
 }
 void startSetupMode() {
-  if (setupMode) return;
+  if (setupMode || noWifiChip) return;
   setupMode = true;
   WiFi.beginAP(setupName().c_str());
   web.begin();
@@ -709,6 +710,7 @@ void handle(String cmd) {
     String fixed = s3 < 0 ? "" : cmd.substring(s3 + 1), why;
     fixed.trim();
     if (!ssid.length()) { L.println("WIFI FAIL no WiFi name"); return; }
+    if (noWifiChip) { L.println("WIFI FAIL this board has no WiFi chip (a Feather M0 without WiFi): it works over USB"); return; }
     if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(ipText()); if (setupMode) { delay(300); restartBoard(); } }
     else { L.print("WIFI FAIL "); L.println(why); }
     return;

@@ -11,7 +11,7 @@ Boards it works on:
 - **ESP32-S2**, **ESP32-S3**, **ESP32-C3** and **ESP32-C6**: boards with a newer chip. The chip's name is printed on the metal
   cover of its module (for example ESP32-S3-WROOM-1 or ESP32-C3-MINI-1). These connect by WiFi or USB (no Ethernet).
 
-- **Arduino Mega 2560**, **Adafruit Grand Central M4** and **ESP8266** (NodeMCU or D1 Mini): see below.
+- **Arduino Mega 2560**, **Adafruit Grand Central M4**, **ESP8266** (NodeMCU or D1 Mini) and **Adafruit Feather M0 (WiFi)**: see below.
 
 Skynet reads the chip before it writes anything. If it is not the Board you picked, it stops and tells you which Board to pick.
 
@@ -85,6 +85,18 @@ Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board
 - **Ports**: D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) and D8 (GPIO15).
   D3, D4 and D8 decide how the board starts, so they are offered last. D0 has no PWM and can't count a flow meter. The one analog
   Port is **A0** (0 to 3.3 V on a NodeMCU or D1 Mini).
+- Its pins take **3.3 V at most**.
+- No fermentation log on this board: only an ESP32 keeps one.
+
+## Adafruit Feather M0 (WiFi)
+
+Pick **Adafruit Feather M0 (WiFi)** as the **Board**. It gets the Skynet board firmware too (Skynet Rule 6.54), loaded the same way as
+a Grand Central: Skynet restarts it into its bootloader by itself and finds its USB Port again. If the Load says the board did not come
+back, press its **RESET** button twice quickly (the red light pulses), then press **⚡ Load** again.
+
+- **WiFi**: the Feather M0 **WiFi** has it built in (its ATWINC1500 chip). Type the **WiFi name** and **WiFi password**, or leave them
+  blank to use USB. A Feather M0 without the WiFi chip works over USB only.
+- **Ports**: D0, D1, D5, D6 and D9-D13, and the analog Ports **A0-A5**. The WiFi chip's pins (D2, D4, D7, D8) are never offered.
 - Its pins take **3.3 V at most**.
 - No fermentation log on this board: only an ESP32 keeps one.
 

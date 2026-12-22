@@ -20881,7 +20881,7 @@ $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
 // "I need the Grand Central and Mega Both to test"; Rule 6.54): the Skynet board firmware (firmware/Skynet_Board), loaded through each
 // board's own bootloader, with an Ethernet shield as their network. Untested on real boards: the words show when one is picked.
 const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6'],
-  ['mega', 'Arduino Mega 2560'], ['grandCentral', 'Adafruit Grand Central M4'], ['esp8266', 'ESP8266 (NodeMCU or D1 Mini)']];
+  ['mega', 'Arduino Mega 2560'], ['grandCentral', 'Adafruit Grand Central M4'], ['esp8266', 'ESP8266 (NodeMCU or D1 Mini)'], ['featherM0', 'Adafruit Feather M0 (WiFi)']];
 const FW_ETH_SHIELD = ['mega', 'grandCentral'];   // their network is an Ethernet shield (no WiFi)
 const FW_TIP = {
   board: 'The board you have. An Olimex ESP32-EVB has Ethernet and two relays. An ESP32 with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. A NodeMCU or D1 Mini has ESP8266 or ESP-12 on its metal cover. Skynet checks the board before it writes anything.',
