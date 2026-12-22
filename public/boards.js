@@ -131,7 +131,7 @@ export const BOARD_INFO = {
     spi: ['21', '20', '19'], onewire: '18', i2c: ['23', '22'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'], aGpio: { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4, A5: 5, A6: 6 },
     avoid: ['4', '5', '8', '9', '15', '10', '11', '14'], avoidWhy: { 9: 'start-up pin, and the BOOT button', 10: 'missing on some ESP32-C6 chips', 11: 'missing on some ESP32-C6 chips', 14: 'missing on some ESP32-C6 chips' },
     usb: ['12', '13', '16', '17'], label: p => `GPIO${p}` },
-  esp8266: { name: 'ESP8266 (NodeMCU, Wemos D1)', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, pins: ['16', '5', '4', '0', '2', '14', '12', '13', '15'],
+  esp8266: { name: 'ESP8266 (NodeMCU, Wemos D1)', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true, fwUntested: true, pins: ['16', '5', '4', '0', '2', '14', '12', '13', '15'],
     pwm: ['5', '4', '0', '2', '14', '12', '13', '15'], counter: ['5', '4', '0', '2', '14', '12', '13', '15'], spi: ['12', '13', '14'], onewire: '2', i2c: ['4', '5'], analog: 1,
     pwmAll: true, avoid: ['0', '2', '15'], usb: ['1', '3'],      // pwmAll: its PWM is made by the program on every pin but GPIO16, so no pin is kept for it
     label: p => `GPIO${p}` + ({ 16: ' (D0)', 5: ' (D1)', 4: ' (D2)', 0: ' (D3)', 2: ' (D4)', 14: ' (D5)', 12: ' (D6)', 13: ' (D7)', 15: ' (D8)' }[p] || '') },

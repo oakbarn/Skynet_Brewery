@@ -1635,7 +1635,7 @@ async function route(req, res) {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
     const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = canLoad(b.board) ? b.board : '';
     if (!board) return fail(res, 400, 'Pick the board');
-    if (FW_CHIPS[board]) { try { await import('esptool-js'); } catch { return fail(res, 500, 'The ESP32 loader is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).'); } }
+    if (FW_CHIPS[board] || board === 'esp8266') { try { await import('esptool-js'); } catch { return fail(res, 500, 'The ESP32 loader is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).'); } }
     if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
     if (ethIpFor(board, b.ethIp) && !/^(DHCP|\d{1,3}(\.\d{1,3}){3})$/i.test(ethIpFor(board, b.ethIp))) return fail(res, 400, 'The Fixed Ethernet address is four numbers with dots, like 192.168.1.60');
     const usedBy = (store.config.devices ?? []).find(d => d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());

@@ -11,7 +11,7 @@ Boards it works on:
 - **ESP32-S2**, **ESP32-S3**, **ESP32-C3** and **ESP32-C6**: boards with a newer chip. The chip's name is printed on the metal
   cover of its module (for example ESP32-S3-WROOM-1 or ESP32-C3-MINI-1). These connect by WiFi or USB (no Ethernet).
 
-- **Arduino Mega 2560** and **Adafruit Grand Central M4**: see below.
+- **Arduino Mega 2560**, **Adafruit Grand Central M4** and **ESP8266** (NodeMCU or D1 Mini): see below.
 
 Skynet reads the chip before it writes anything. If it is not the Board you picked, it stops and tells you which Board to pick.
 
@@ -72,6 +72,21 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
 - Every output is **Off** when the board starts (an Active Low output too), and all turn **Off** if the Brain is quiet for the
   Interface's **Lost Comm** time.
 - No fermentation log on these boards: only an ESP32 keeps one.
+
+## ESP8266 (NodeMCU or D1 Mini)
+
+Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board firmware too (Skynet Rule 6.54). It works on a
+**NodeMCU** (ESP-12E module, CP2102 USB chip) and a **D1 Mini** (ESP-12F module): the same chip, and the same **D0-D8** labels.
+
+- Type the **WiFi name** and **WiFi password** as for an ESP32 (2.4 GHz WiFi only), or leave them blank to use USB. A board with no
+  WiFi set makes the **Skynet-Setup** WiFi (below).
+- If the Load stops with **Failed to connect** on a NodeMCU, hold its **FLASH** button down, press **⚡ Load** again, and let go when the
+  bar starts to move. A D1 Mini has no FLASH button: try another USB cable, then close any other program that uses the USB Port.
+- **Ports**: D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) and D8 (GPIO15).
+  D3, D4 and D8 decide how the board starts, so they are offered last. D0 has no PWM and can't count a flow meter. The one analog
+  Port is **A0** (0 to 3.3 V on a NodeMCU or D1 Mini).
+- Its pins take **3.3 V at most**.
+- No fermentation log on this board: only an ESP32 keeps one.
 
 ## WiFi without a USB cable
 

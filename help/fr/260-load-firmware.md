@@ -13,7 +13,7 @@ Cartes prises en charge :
   le capot métallique de son module (par exemple ESP32-S3-WROOM-1 ou ESP32-C3-MINI-1). Elles se connectent par WiFi ou USB (pas
   d'Ethernet).
 
-- **Arduino Mega 2560** et **Adafruit Grand Central M4** : voir plus bas.
+- **Arduino Mega 2560**, **Adafruit Grand Central M4** et **ESP8266** (NodeMCU ou D1 Mini) : voir plus bas.
 
 Skynet lit la puce avant d'écrire quoi que ce soit. Si ce n'est pas la carte choisie dans Board, il s'arrête et vous dit laquelle
 choisir.
@@ -76,6 +76,23 @@ Central M4** comme **Board** (Règle Skynet 6.54).
 - Chaque sortie est **Off** au démarrage de la carte (une sortie Active Low aussi), et toutes passent à **Off** si le Brain se tait
   pendant le temps **Lost Comm** de l'Interface.
 - Pas de journal de fermentation sur ces cartes : seule une ESP32 en tient un.
+
+## ESP8266 (NodeMCU ou D1 Mini) {#esp8266-nodemcu-or-d1-mini}
+
+Choisissez **ESP8266 (NodeMCU or D1 Mini)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes (Règle Skynet 6.54).
+Il marche sur une **NodeMCU** (module ESP-12E, puce USB CP2102) et une **D1 Mini** (module ESP-12F) : la même puce, et les mêmes
+repères **D0-D8**.
+
+- Tapez le **WiFi name** et le **WiFi password** comme pour une ESP32 (WiFi 2,4 GHz seulement), ou laissez-les vides pour l'USB. Une
+  carte sans WiFi réglé crée le WiFi **Skynet-Setup** (plus bas).
+- Si le Load s'arrête sur **Failed to connect** sur une NodeMCU, tenez son bouton **FLASH** enfoncé, appuyez de nouveau sur **⚡ Load**,
+  et relâchez quand la barre commence à avancer. Une D1 Mini n'a pas de bouton FLASH : essayez un autre câble USB, puis fermez tout
+  autre programme qui utilise le port USB.
+- **Ports** : D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) et D8 (GPIO15).
+  D3, D4 et D8 décident du démarrage de la carte, donc ils sont proposés en dernier. D0 n'a pas de PWM et ne peut pas compter un
+  débitmètre. Le seul Port analogique est **A0** (0 à 3,3 V sur une NodeMCU ou une D1 Mini).
+- Ses broches acceptent **3,3 V au plus**.
+- Pas de journal de fermentation sur cette carte : seule une ESP32 en tient un.
 
 ## Le WiFi sans câble USB {#wifi-without-a-usb-cable}
 
