@@ -5929,7 +5929,10 @@ if any, Not Available"):
   board's bench test passes (the Rule 6.53 list, plus: Load from the Panel, Backup, and putting the old firmware back).
   Every board with Skynet firmware starts with it: the ESP32 boards too (ESP32, EVB, S2, S3, C3, C6), since none has run on
   real hardware yet.
-- Help 260 (Load firmware) and 261 (switch). The ESP8266 and Feather M0 join with their own loaders.
+- Help 260 (Load firmware) and 261 (switch). The Feather M0 joins with its own loader.
+- **ESP8266** (NodeMCU ESP-12E with CP2102, D1 Mini ESP-12F; OakBarn Brewery, 2026-12-22: "Continue with the 8266 as I will have
+  it tommow so I can test it as well"): loaded with Espressif's loader like the ESP32 (one file at 0x0, chip checked, MD5
+  read back), WiFi or USB, the same backup as an ESP32. Untested mark on.
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
@@ -10201,6 +10204,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-22: Rule 6.54 bullet (OakBarn Brewery: "Continue with the 8266 as I will have it tommow"): the ESP8266 (NodeMCU, D1 Mini) is loaded from the Panel with Espressif's loader, WiFi or USB, backup as an ESP32, untested mark on. Help 260, 261 (and French).
 - 2026-12-22: Added Rule 6.54 (OakBarn Brewery: "lets get the Mega and Grandcentral Firmware in place", "I need the Grand Central and Mega Both to test", "write the firmware for it, but with the Caveat that the hardware has not been tested"): one Skynet board firmware for Mega, Grand Central, ESP8266, Feather M0; Panel loads the Mega (STK500v2) and Grand Central (SAM-BA) over USB with a backup; Ethernet shield only when ticked; untested-hardware mark per board (fwUntested). Help 260, 261 (and French). Also the Importer's caveat "This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked." (Welcome and file pages, Help 143; always shown: a .brucfg does not name its firmware).
 - 2026-12-22: Rule 11.3 exception (OakBarn Brewery: "A One exception"): the Switch every board page (Rule 6.52) shows his sentence naming BruControl's firmware and its Firmware Tool; nowhere else in the Panel, not Help 261. Checked against both programs: Panel switch page only.
 - 2026-12-22: Rule 6.52 bullet (OakBarn Brewery: "But in BruContol the output is set to low if it is, so skynet would be set to low as well?"; "High is standard"): the Importer brings BruControl's Active Low in as Active Low on an output (none = Active High) and as Invert on an input, so every pin is switched as it was; the Active Low cooler trick gets the other setting. Help 143 (and French). Checked against both programs: Importer only; HIGH = On in the board programs and Panel is Rule 6.53.

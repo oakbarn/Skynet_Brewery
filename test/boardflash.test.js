@@ -149,8 +149,8 @@ class FakeSam extends EventEmitter {
 }
 
 // ---- the dispatcher ----
-assert.deepEqual(LOADABLE.slice(-2), ['mega', 'grandCentral']);
-assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp32') && !canLoad('uno'));
+assert.deepEqual(LOADABLE.slice(-3), ['mega', 'grandCentral', 'esp8266']);
+assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp8266') && canLoad('esp32') && !canLoad('uno'));
 assert.deepEqual(SWITCH_READY, LOADABLE, 'the all or none switch takes every loadable board');
 assert.deepEqual(NO_WIFI, ['mega', 'grandCentral']);
 for (const b of Object.keys(BOARD_FW)) {
@@ -159,7 +159,7 @@ for (const b of Object.keys(BOARD_FW)) {
   assert.equal(versionOf(b), f.version);
   assert.ok(BOARD_INFO[b].skynetFw, `${b} gets CFG BOARD and its pins from the Brain`);
 }
-assert.match(versionOf('mega'), /^mega-\d+\.\d+$/); assert.match(versionOf('grandCentral'), /^gc-\d+\.\d+$/);
+assert.match(versionOf('esp8266'), /^esp8266-\d+\.\d+$/); assert.match(versionOf('mega'), /^mega-\d+\.\d+$/); assert.match(versionOf('grandCentral'), /^gc-\d+\.\d+$/);
 // the firmware file's version is the one in the code
 const code = fs.readFileSync(new URL('../firmware/Skynet_Board/Skynet_Board.cpp', import.meta.url), 'utf8');
 assert.ok(code.includes(`FIRMWARE = "${versionOf('mega')}"`) && code.includes(`FIRMWARE = "${versionOf('grandCentral')}"`), 'the built files match the code (the workflow rebuilds them)');
@@ -189,6 +189,15 @@ assert.ok(code.includes(`FIRMWARE = "${versionOf('mega')}"`) && code.includes(`F
   assert.equal(g.net, ''); assert.equal(g.hello, 'GC-0001 gc-1.0');
   // a board that does not answer after the load
   await assert.rejects(loadBoard({ board: 'mega', SerialPort: {}, portPath: 'x', talkTo: async () => ({}), writeMega: async () => ({}) }), /does not answer/);
+  // the ESP8266: Espressif's loader with one file at 0x0, then its WiFi
+  said.length = 0;
+  let esp = null;
+  const talk8266 = async (SP, p, steps) => { const o = {}; for (const s of steps) { said.push(s.line.replace(/^WIFI .*/, 'WIFI ...')); o[s.key] = /^HELLO/.test(s.line) ? 'HELLO ESP8266-00AA esp8266-1.0' : /^WIFI/.test(s.line) ? 'WIFI OK 192.168.1.70' : /^NET/.test(s.line) ? 'NET 192.168.1.70 WIFI' : null; } return o; };
+  const e = await loadBoard({ board: 'esp8266', SerialPort: {}, portPath: 'COM8', wifi: { ssid: 'Brewery', password: 'x' }, talkTo: talk8266, writeEsp: async a => { esp = a; } });
+  assert.equal(esp.chip, 'ESP8266'); assert.equal(esp.address, 0); assert.ok(esp.data.length > 100000);
+  assert.deepEqual(said.slice(0, 3), ['HELLO', 'CFG BOARD esp8266', 'WIFI ...']);
+  assert.equal(e.net, '192.168.1.70'); assert.equal(e.via, 'wifi');
+  assert.equal((await backupBoard({ board: 'esp8266', backupEsp32: async a => ({ chip: 'ESP8266', board: a.board }) })).board, 'esp8266', 'the ESP32 backup reads an ESP8266 too');
   // backups go to each board's own loader
   assert.equal((await backupBoard({ board: 'mega', backupMega: async () => ({ chip: 'm' }) })).chip, 'm');
   assert.equal((await backupBoard({ board: 'grandCentral', backupSam: async () => ({ chip: 'g' }) })).chip, 'g');
@@ -234,6 +243,22 @@ assert.equal(analogIndex('54'), 0, 'a Mega keeps A0 = 54'); assert.equal(analogI
   hw._onLine(dev, 'A 0 512');
   assert.equal(store.getProp('Press', 'raw'), 512, 'A0 of a Grand Central is its pin 67');
   hw._onLine(dev, 'A 8 100'); assert.equal(store.getProp('Press', 'raw'), 512, 'A8 (pin 54) is not pin 67');
+}
+
+// ---- writeEsp against a pretend esptool-js ----
+{
+  const { writeEsp } = await import('../lib/boardflash.js');
+  const calls = [];
+  const fake = chipName => ({
+    Transport: class { constructor() {} async setDTR(v) { calls.push('dtr' + +v); } async setRTS(v) { calls.push('rts' + +v); } async disconnect() { calls.push('bye'); } },
+    ESPLoader: class { constructor() { this.chip = { CHIP_NAME: chipName }; } async main() { return chipName; } async writeFlash(o) { calls.push(['write', o.fileArray[0].address, o.fileArray[0].data.length, typeof o.calculateMD5Hash]); } },
+  });
+  await writeEsp({ SerialPort: {}, portPath: 'x', chip: 'ESP8266', address: 0, data: Buffer.alloc(1000), version: 'esp8266-1.0', esptool: fake('ESP8266') });
+  assert.deepEqual(calls[0], ['write', 0, 1000, 'function'], 'one file at 0x0, each part checked by MD5');
+  assert.ok(calls.includes('rts1') && calls.at(-1) === 'bye', 'restarted, then let go of the Port');
+  calls.length = 0;
+  await assert.rejects(writeEsp({ SerialPort: {}, portPath: 'x', chip: 'ESP8266', data: Buffer.alloc(10), esptool: fake('ESP32') }), /has an ESP32, not an ESP8266/);
+  assert.ok(!calls.some(c => Array.isArray(c)), 'nothing written to the wrong chip');
 }
 
 console.log('boardflash: all tests passed');
