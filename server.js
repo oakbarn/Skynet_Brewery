@@ -97,7 +97,7 @@ import { watchDinPresses, followPressRename } from './lib/dinpress.js';      // 
 import { BrainPower } from './lib/brainpower.js';      // sleep, Windows Update restarts and restarts (Rule 6.31)
 import { FlameWatch } from './lib/flamewatch.js';      // gas burner Flame Out safety (Rule 6.33)
 import { BurnerLight } from './lib/burnerlight.js';      // lighting a gas burner: Igniter 10 s, then the Burner Lit Alarm (Rule 2.75)
-import { checkIds, lockedIdError, rtdPinError, ethernetPinError, usbPinError, tidyLabel } from './public/naming.js';
+import { checkIds, lockedIdError, rtdPinError, ethernetPinError, tidyLabel } from './public/naming.js';
 import { elementNameError, checkFileName } from './public/names.js';
 import { keepDeviceFixed } from './public/templates.js';
 import { addGroup, groupById, checkGroupName, renameGroupInText } from './lib/dbgroups.js';
@@ -1101,7 +1101,7 @@ async function route(req, res) {
     // an RTD on a Mega: chip-select (CS) pin only on D14-D17, D22-D39, D41-D43, D47-D49 or D53 (Skynet Rule 6.9, public/naming.js)
     for (const el of body.elements ?? []) { const bad = rtdPinError(el, body.devices ?? store.config.devices); if (bad) return fail(res, 400, bad); }
     // an Ethernet Mega: no Device on pin D10, its Ethernet shield's pin (Skynet Rule 6.10, public/naming.js)
-    if (body.devices || body.elements) for (const d of body.devices ?? store.config.devices) { const bad = ethernetPinError(d, body.elements ?? store.config.elements) || usbPinError(d, body.elements ?? store.config.elements); if (bad) return fail(res, 400, bad); }
+    if (body.devices || body.elements) for (const d of body.devices ?? store.config.devices) { const bad = ethernetPinError(d, body.elements ?? store.config.elements); if (bad) return fail(res, 400, bad); }
     if (renames.size && body.elements) for (const el of body.elements) renameElementRefs(el, renames);     // settings that point to a renamed one (follow, input ...)
     // the browser already changed what points to a name it renamed; a clone renamed here needs the same done on the Brain
     if (clones.size) for (const g of body.graphics ?? store.config.graphics) renameGraphicRefs(g, clones);

@@ -112,8 +112,7 @@ if (esptool) {
 // the Olimex ESP32-EVB board: relays by name, Ethernet pins never offered, Ethernet built in
 const evb = BOARD_INFO.esp32evb;
 assert.equal(evb.label('32'), 'Relay 1 (GPIO32)'); assert.equal(evb.label('33'), 'Relay 2 (GPIO33)');
-for (const p of ['0', '18', '19', '21', '22', '23', '25', '26', '27', '1']) assert.ok(!evb.pins.includes(p), `GPIO${p} is not offered on the EVB`);
-assert.deepEqual(evb.netOnly, ['3'], 'GPIO3 only on Ethernet or WiFi (test/esp32pin3.test.js)');
+for (const p of ['0', '18', '19', '21', '22', '23', '25', '26', '27', '1', '3']) assert.ok(!evb.pins.includes(p), `GPIO${p} is not offered on the EVB`);
 assert.ok(connChoices('esp32evb').some(([c, l]) => c === 'ethernet' && /built in/.test(l)));
 assert.ok(BOARD_INFO.esp32.skynetFw && evb.skynetFw);
 // the newer chips (S2, S3, C3, C6): each its own files, the bootloader where that chip starts (0x1000 on the ESP32 and S2, 0 on the rest)

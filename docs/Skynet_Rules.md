@@ -5275,10 +5275,10 @@ Help 260):
   firmware reads the chip before writing: a chip that is not the Board picked stops with the Board to pick; a board on the chip's own
   USB that comes back under another port name is found again.
 - **GPIO0 and GPIO3** (OakBarn Brewery's BruControl ESP32 wiring map FW46; his 2026-11-13 goal "a pin BruControl allows, Skynet allows
-  for the same use" and his 2026-11-14 rule): GPIO0 (the BOOT button) is a Port, offered last. GPIO3 (the USB receive line) is a Port
-  only when the ESP32 or ESP32-EVB is on WiFi or Ethernet, offered last; a USB Interface never lists it, and an Interface can't be
-  changed to USB while a Device uses it (the Device is named; like D10 on an Ethernet Mega, Rule 6.10). The firmware stops listening on
-  USB when the Brain gives GPIO3 a job, and never sets GPIO3 up at start.
+  for the same use"): GPIO0 (the BOOT button) is a Port on an ESP32, offered last. **CHANGED 2026-12-22** (OakBarn Brewery: "On an
+  esp-32 do not allow IO3"; replaces his 2026-11-14 rule "a USB ESP32 never lists pin 3"): GPIO3, the USB receive line, is never a Port
+  on an ESP32 or ESP32-EVB, on any connection, even though BruControl allows it. Picking it is refused with why; a Device imported on
+  it is shown at Save and Build all so the brewer moves it and its wire. The newer chips' GPIO3 is an ordinary Port.
 - **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
   Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
   refuses it with that reason; Help 260 says why.
@@ -11357,4 +11357,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 6.34 added (OakBarn Brewery: "I found my esp 32 and would just like to connect it", picked "Yes, and a Load firmware page"): the Skynet ESP32 firmware, ⚡ Load firmware on the Interfaces page, ➕ Add as an Interface, and the Olimex ESP32-EVB in the Board list (Help 260).
 - 2026-12-21: Rule 6.34 newer chips bullet (OakBarn Brewery: "Find out what those newer boards need and update the esp-32"; "H2 Chips are out but we need to explain that in Help"): ESP32-S2, S3, C3 and C6 Boards and firmware; ESP32-H2 refused with why (Help 260).
 - 2026-12-21: Rule 6.34 GPIO0 / GPIO3 bullet (OakBarn Brewery sent BruControl's Interface Wiring Maps v1.2 FW46A; his 2026-11-14 pin 3 rule): ESP32 GPIO0 offered last, GPIO3 on WiFi or Ethernet only, no change to USB while a Device uses it (Help 260, 206).
+- 2026-12-22: Rule 6.34 CHANGED (OakBarn Brewery: "On an esp-32 do not allow IO3"; replaces his 2026-11-14 "a USB ESP32 never lists pin 3"): ESP32 GPIO3 never a Port, on any connection; refused with why; imported Devices on it shown at Save and Build all (Help 260, 206).
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).

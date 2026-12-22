@@ -22,7 +22,7 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 | Arduino Nano ESP32 | **3.3 V** | D0-D13 | every Port | every Port | A0-A7 | USB, WiFi |
 | Adafruit Grand Central M4 | **3.3 V** | D0-D53 | most Ports (Adafruit's list) | D0-D3, D6, D7, D14-D19, D23, D28, D32, D33 | A0-A15 (A0-A7 = pin 67-74, A8-A15 = pin 54-61) | USB, Ethernet shield |
 | Adafruit Feather M0 (WiFi) | **3.3 V** | D0, D1, D5, D6, D9-D13 | D5, D6, D9-D13 | every Port | A0-A5 | USB, WiFi (Feather M0 WiFi only) |
-| ESP32 | **3.3 V** | GPIO 0, 2, 3 (WiFi or Ethernet only), 4, 5, 12-19, 21-23, 25-27, 32-36, 39 | every output Port | every Port | A0, A3-A7 (GPIO 36, 39, 32-35) | USB, Ethernet (ESP32 with a jack), WiFi |
+| ESP32 | **3.3 V** | GPIO 0, 2, 4, 5, 12-19, 21-23, 25-27, 32-36, 39 | every output Port | every Port | A0, A3-A7 (GPIO 36, 39, 32-35) | USB, Ethernet (ESP32 with a jack), WiFi |
 | ESP8266 (NodeMCU, Wemos D1) | **3.3 V** | GPIO 0, 2, 4, 5, 12-16 | every Port but GPIO16 | every Port but GPIO16 | A0 | USB, WiFi |
 | Arduino Opta (Lite, RS485 or WiFi) | **24 V** supply | Relay 1-4, I1-I8 | Relay 1-4 (one warning: see below) | I1-I8 (slow pulses) | I1-I8 (0-10 V) | USB, Ethernet (built in), WiFi (Opta WiFi only) |
 | Raspberry Pi | **3.3 V** | GPIO 2-27 | every Port (hardware PWM: GPIO 12, 13, 18, 19) | every Port | none (use an ADS1115) | Ethernet, WiFi |
