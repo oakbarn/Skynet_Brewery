@@ -23271,17 +23271,17 @@ async function renderPatron() {
   api('GET', '/ui/state').then(x => { S.patron = x.patron; showBreweryName(); }).catch(() => { });
   if (st.active) box.append(h('p', {}, '⭐ ', h('b', {}, `${st.levelName}`), ` for ${st.name || 'this Brain'}, until ${st.expires}. Thank you for helping Skynet grow!`));
   else if (st.hasCode && st.ok && st.notYet) box.append(h('p', { class: 'bad' }, `The Patron code starts on ${st.starts}.`));
-  else if (st.hasCode && st.ok) box.append(h('p', { class: 'bad' }, `The Patron code ended on ${st.expires}. Renew on oakbarnbrewery.com, then paste the new code here.`));
+  else if (st.hasCode && st.ok) box.append(h('p', { class: 'bad' }, `The Patron code ended on ${st.expires}. Your Patron plan renews by itself every 6 months: open the Patron thank-you page on oakbarnbrewery.com again for your new code, then paste it here.`));
   else if (st.hasCode) box.append(h('p', { class: 'bad' }, st.error));
   else box.append(h('p', { class: 'muted' }, 'Skynet is free. A Patron helps pay for it, and gets a few extras:'));
   box.append(...patronPerksList(st.levels));
   if (!st.active) box.append(h('p', {}, h('a', { href: PATRON_PAGE, target: '_blank', rel: 'noopener' }, 'Become a Patron on oakbarnbrewery.com'), h('span', { class: 'muted' }, ' (coming soon)')));
   if (!can('admin')) return;
-  const inp = h('input', { placeholder: 'SKYPATRON1....', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
+  const inp = h('input', { placeholder: 'ABCD-EFGH-JKMN', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
   box.append(h('label', {}, 'Patron code (from OakBarn Brewery)', inp),
     h('div', { class: 'bar' }, h('button', { class: 'primary', onclick: guard(async () => { await api('PUT', '/ui/patron', { code: inp.value }); toast('Thank you! The Patron perks are unlocked.'); renderPatron(); }) }, 'Save Patron code'),
       st.hasCode ? h('button', { class: 'danger', onclick: guard(async () => { if (!await skyConfirm('Remove the Patron code from this Brain? The Patron perks lock again.', { ok: '🗑 Remove' })) return; await api('DELETE', '/ui/patron'); renderPatron(); }) }, 'Remove Patron code') : ''),
-    h('p', { class: 'muted' }, 'The code holds only the name to show, the level and its dates: never an email address. Patron emails come from OakBarn Brewery, never from your Brain.'));
+    h('p', { class: 'muted' }, 'The code is 12 letters and holds no name and no email address. Patron emails come from OakBarn Brewery, never from your Brain.'));
 }
 // a pop-up with a title, any content, ✖ Close at the top and an optional main button; resolves true when the main button is pressed
 function infoPop(title, body, okText) {

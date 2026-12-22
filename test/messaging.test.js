@@ -193,6 +193,20 @@ if (cert) {
   assert.ok(readCode(monthly, Date.parse('2027-01-01T08:00:00'), pub).active, 'active from its start date');
   assert.ok(!readCode(monthly, Date.parse('2027-08-01T08:00:00'), pub).active, 'ended after its end date');
   assert.equal(readCode(monthly, Date.now(), pub).starts, '2027-01-01');
+  // short 12-letter codes (Rule 12.4): monthly ones have their own dates, hand ones run 6 months from the day first saved
+  {
+    const { shortHash, isShortCode } = await import('../lib/patron.js');
+    const lists = { monthly: [[shortHash('ABCD-EFGH-JKMN'), '2026-12-31', '2027-07-31']], hand: [[shortHash('PQRS-TUVW-XYZ2'), '2031-12-31']] };
+    assert.ok(isShortCode('abcd efgh jkmn') && !isShortCode('ABCD-EFGH-JKM0'), 'no 0/O/1/I/L; spaces and small letters are fine');
+    const mo = readCode('abcd-efgh-jkmn', Date.parse('2027-03-10T12:00:00'), undefined, lists);
+    assert.ok(mo.ok && mo.active && mo.expires === '2027-07-31' && mo.name === '');
+    assert.ok(readCode('ABCDEFGHJKMN', Date.parse('2026-12-30T12:00:00'), undefined, lists).notYet, 'a monthly code read early does nothing');
+    assert.ok(!readCode('ABCD-EFGH-JKMP', Date.now(), undefined, lists).ok, 'an unknown code is refused');
+    const hd = readCode('PQRS-TUVW-XYZ2', Date.parse('2027-08-31T12:00:00'), undefined, lists);
+    assert.ok(hd.ok && hd.active && hd.starts === '2027-08-31' && hd.expires === '2028-02-29', 'hand code: 6 months from the day it starts');
+    assert.ok(!readCode('PQRS-TUVW-XYZ2', Date.parse('2028-03-01T12:00:00'), undefined, lists, '2027-08-31').active, 'and then it ends');
+    assert.ok(!readCode('PQRS-TUVW-XYZ2', Date.parse('2032-01-02T12:00:00'), undefined, lists).ok, 'too old to start');
+  }
   const pd = fs.mkdtempSync(path.join(os.tmpdir(), 'bpp')), pt = new Patron(pd);
   assert.ok(!pt.has('feature'));
   assert.throws(() => pt.set('nope'), /not a Patron code/);

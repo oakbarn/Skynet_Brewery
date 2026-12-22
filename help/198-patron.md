@@ -15,19 +15,19 @@ The levels and the extras may change as OakBarn Brewery sees how they work.
 
 ## Your Patron code
 
-When you become a Patron, the Patron thank-you page on oakbarnbrewery.com shows your **Patron code** (or OakBarn Brewery emails it to you). It starts with `SKYPATRON1.` and is one long line. It works for about 6 months.
+When you become a Patron, the Patron thank-you page on oakbarnbrewery.com shows your **Patron code** (or OakBarn Brewery gives you one). It is 12 letters and numbers, like `K7PM-4QXR-9TWD`; small letters and missing dashes are fine. It works for about 6 months.
 
 1. Open **Settings > Patron** (an Admin).
 2. Paste the whole code in **Patron code** and tap **Save Patron code**.
 3. **Settings > Patron** now shows ⭐ **Patron** and the end date, and the extras are unlocked until that day.
 
-Renewing? Paste the new code the same way. **Remove Patron code** locks the extras again.
+Your Patron plan renews by itself every 6 months through PayPal: when your code ends, open the Patron thank-you page on oakbarnbrewery.com again for the new code and paste it the same way. **Remove Patron code** locks the extras again.
 
-Your Brain checks that the code really comes from OakBarn Brewery: a code that was made up, or with one letter changed, is refused. A code with a start date works only from that day.
+Your Brain checks that the code really comes from OakBarn Brewery: a code that was made up, or with one letter changed, is refused. The code on the thank-you page works only from its own month; a code OakBarn Brewery gives you works for 6 months from the day you first save it.
 
 ## Your email address stays with you
 
-A Patron code holds only the name to show, the level, the end date and sometimes a start date: **never an email address**. Patron emails are sent by OakBarn Brewery from outside Skynet, so your Brain never holds them. OakBarn Brewery never sells or shares an email address, never sends spam, and **never emails you about your password** (see [Login, users and passwords](10-login)).
+A Patron code holds no name and **never an email address**; type your own name in **Brewery Name** on ☰ Menu > Default settings. Patron emails are sent by OakBarn Brewery from outside Skynet, so your Brain never holds them. OakBarn Brewery never sells or shares an email address, never sends spam, and **never emails you about your password** (see [Login, users and passwords](10-login)).
 
 ## Request a Feature
 
