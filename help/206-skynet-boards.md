@@ -32,8 +32,8 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
   Ethernet; shared with RTD boards** (D11-D13 on an Uno, D50-D52 on a Mega), **WiFi bridge (Serial1): not on WiFi** (D18 and D19 on a
   Mega) or **microSD slot** (an Olimex ESP32-EVB). A Port that can't work on the Interface's connection is not offered at all: a
   Mega's D18 and D19 when it is on WiFi through an ESP32 bridge; on Ethernet, the SPI pins of a board with an Ethernet shield (and an
-  input on a Mega's D53); an ESP32's Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) when it is on Ethernet. Picking one of these Ports on
-  another connection gives one warning, so you know before you wire to it. Ports a board can never use (USB, flash memory) are **Not
+  input on a Mega's D53); an ESP32's Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) when it is on Ethernet. On a board set up on USB,
+  picking one of these Ports gives one warning, so you know before you wire to it. Ports a board can never use (USB, flash memory) are **Not
   Available**.
 - **Changing the connection later** (for example a Mega set up on USB that gets an Ethernet shield): if Devices use Ports the new
   connection can't, Skynet does not refuse. A pop-up lists each of them with the free Ports it fits; pick one for each and press

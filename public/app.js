@@ -20834,7 +20834,8 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         }
         if (d.connection === 'simulator') delete d.port;
         const nanny = d.board === 'mega' && old?.board !== 'mega';      // a Mega added (or a board changed to a Mega): the SD card nanny
-        if (keep) { if (nanny) megaSdNanny([d]); return d; }      // the Setup Interview keeps it (made when the brewery is built)
+        if (keep && nanny) megaSdNanny([d]);
+        if (keep) return d;      // the Setup Interview keeps it (made when the brewery is built)
         const devices = old ? S.config.devices.map(x => x === old ? d : x) : [...S.config.devices, d];
         if (old && boardOf(old) && boardOf(old) !== d.board && !(await boardChangeOk(old, d))) continue;      // entry 29 (c): the counts, then Save
         // a new connection that can't use some of its Ports: the Devices on them are moved on one pop-up first, then it switches (Rule 6.51)

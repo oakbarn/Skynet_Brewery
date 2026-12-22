@@ -5868,8 +5868,9 @@ if any, Not Available"):
   choice (Rule 6.11). Going to Ethernet the pop-up always says "Ensure there is no SD card in the slot. If there is one, remove it."
 - **Heads-up when picked** (OakBarn Brewery, 2026-12-22: "On boards where there are denied ports depending on the connection, we have a
   popup caveat explaining the restriction if you wanted to switch connection types later"): picking a Port that works now but not on
-  another connection of that board (a USB Mega's D18 / D19 / D50-D52, an input on D53; a USB or WiFi ESP32's Ethernet pins) gives
-  one warning saying so; an imported Device on its BruControl Port does not repeat it at Save and Build all.
+  another connection of that board, on an Interface set up on USB (a USB Mega's D18 / D19 / D50-D52, an input on D53; a USB
+  ESP32's Ethernet pins), gives one warning saying so. A board on WiFi is not told (no nagging); the 3.3 V warning (Rule 6.35) comes
+  first; an imported Device on its BruControl Port does not repeat it at Save and Build all.
 - Ports a board can never
   use (USB, flash, the EVB's Ethernet pins, an ESP32's GPIO3) are never offered; a pin map (Help) calls them Not Available.
 

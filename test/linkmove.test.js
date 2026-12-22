@@ -38,6 +38,7 @@ assert.equal(busCheck({ type: 'digitalOut', device: 'MU', channel: '53', name: '
 const warn = (ch, type = 'digitalOut', dv = MU) => busCheck({ type, device: dv.name, channel: ch, name: 'x' }, [], [dv])?.warn ?? '';
 assert.ok(isLinkLaterWarning(warn('52')) && /D52 works on this connection, but not on Ethernet.*If you later switch MU to Ethernet/.test(warn('52')));
 assert.ok(isLinkLaterWarning(warn('53', 'digitalIn')), 'an input on D53');
+assert.ok(!isLinkLaterWarning(warn('52', 'digitalOut', { ...MU, connection: 'esp32' })), 'a Mega on the WiFi bridge is not told about Ethernet');
 assert.ok(!isLinkLaterWarning(warn('53')), 'an output on D53 is fine on Ethernet');
 assert.ok(!isLinkLaterWarning(warn('4')) && !isLinkLaterWarning(warn('30')));
 assert.match(warn('10'), /Ethernet shield needs|Pin D10/, 'D10 keeps its own warning (Rule 6.10)');
@@ -45,6 +46,7 @@ assert.match(warn('10'), /Ethernet shield needs|Pin D10/, 'D10 keeps its own war
 assert.match(warn('18', 'flowMeter'), /not on WiFi/);
 const EU = { name: 'EU', board: 'esp32', connection: 'serial' };
 assert.match(warn('21', 'digitalOut', EU), /GPIO21 works on this connection, but not on Ethernet/);
+assert.ok(!isLinkLaterWarning(warn('21', 'digitalOut', { ...EU, connection: 'esp32' })), 'a WiFi ESP32 is not nagged');
 assert.deepEqual(linkInTheWay({ ...EU, connection: 'ethernet' }, [{ name: 'R', type: 'digitalOut', device: 'EU', channel: 21 }]).map(r => r.pin), ['21']);
 assert.deepEqual(linkInTheWay({ ...EU, connection: 'esp32' }, [{ name: 'R', type: 'digitalOut', device: 'EU', channel: 21 }]), [], 'USB -> WiFi: nothing in the way');
 console.log('linkmove ok');

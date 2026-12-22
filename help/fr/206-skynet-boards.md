@@ -33,7 +33,7 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
   (Serial1): not on WiFi** (D18 et D19 sur un Mega) ou **microSD slot** (une Olimex ESP32-EVB). Un Port qui ne peut pas marcher avec la
   connexion de l'Interface n'est pas proposé du tout : D18 et D19 d'un Mega en WiFi par un pont ESP32 ; en Ethernet, les broches SPI
   d'une carte avec un shield Ethernet (et une entrée sur D53 d'un Mega) ; les broches Ethernet d'un ESP32 (GPIO 19, 21, 22, 25, 26, 27)
-  en Ethernet. Choisir un de ces Ports sur une autre connexion donne un avertissement, pour le savoir avant de câbler. Les Ports qu'une
+  en Ethernet. Sur une carte installée en USB, choisir un de ces Ports donne un avertissement, pour le savoir avant de câbler. Les Ports qu'une
   carte ne peut jamais utiliser (USB, mémoire flash) sont **Not Available**.
 - **Changer la connexion plus tard** (par exemple un Mega installé en USB qui reçoit un shield Ethernet) : si des Devices utilisent des
   Ports que la nouvelle connexion ne peut pas utiliser, Skynet ne refuse pas. Une fenêtre les liste chacun avec les Ports libres qui

@@ -529,7 +529,7 @@ export function busCheck(el, elements, devices) {
 // the restriction if you wanted to switch connection types later" (Rule 6.51): a Port that works now but can't on another connection of
 // this board (linkPins) gets one heads-up when it is picked, so nobody wires to it unaware
 export const linkLaterWarning = (el, mine, dev) => {
-  if (!dev) return null;
+  if (!dev || linkOf(dev) !== 'serial') return null;      // set up on USB, the common case (a shield or WiFi bridge added later); WiFi boards are not nagged
   const P0 = pinProfile(boardOf(dev)), links = [...new Set([...Object.keys(P0.linkPins ?? {}), ...(BOARD_INFO[boardOf(dev)]?.shield ? ['ethernet'] : [])])];
   for (const link of links) {
     if (link === linkOf(dev)) continue;
