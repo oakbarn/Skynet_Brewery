@@ -6295,7 +6295,7 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   smilly face": the Importer's "😳 Well, this is embarrassing" pop-up names every such Device, once per config file).
 - A load that fails stops the switch; the boards done stay Done, and opening the switch again goes on with the rest. No Process may
   run while a board is switched.
-- **Going back** takes steps (the Importer and its Help list them, Rule 11.3). Or new boards get the Skynet firmware and the old ones
+- **Going back** takes steps (the Importer and its Help list them, Rule 11.3; the switch page names BruControl's Firmware Tool in one sentence, the Rule 11.3 exception of 2026-12-22). Or new boards get the Skynet firmware and the old ones
   are kept as they are: never both sets wired to the same equipment and powered.
 - **Active Low comes in as Active Low** (OakBarn Brewery, 2026-12-22: "But in BruContol the output is set to low if it is, so skynet would
   be set to low as well?" and "High is standard"): On drives the pin HIGH in both programs (Rule 6.53), so the Importer sets an output
@@ -6942,6 +6942,10 @@ Help").
     only when the Import folder holds an Importer's file, his import words (they say ".brucfg" and "your brewing program", never the
     program's name); (2) that Tick Box, ticked with no Importer's file yet, **starts the Importer program** from the Panel and closes the
     interview (POST /ui/importer/start, admin only: the Brain starts it in the Background and the Panel's own browser opens it in a new tab, on the Brain computer only, as it answers only there). Nothing else in the Panel names the program or opens the Importer.
+    *Exception 2026-12-22* (OakBarn Brewery, the firmware switch: "State Skynet will attempt to backup the BruControl firmware, but not
+    guarenteed. But the firmware can still be updated back to BruControl using BruControls Firmware tool"; picked "A One exception"):
+    the 🔁 Switch every board page (Rule 6.52) shows his one sentence, "Skynet will attempt to back up the BruControl firmware, but this
+    is not guaranteed. You can still put BruControl's firmware back with BruControl's own Firmware Tool." Nowhere else, not its Help 261.
   - **Skynet Panel Help and Hover Help say nothing about BruControl:** no comparisons ("like BruControl's ..."), no "From BruControl"
     sections, no BruControl words for things, no history of how BruControl did it.
   - **The Importer's own Help pages** (Help 143 and 165) stay in `help/` for the Importer but are **not listed or searched in the
@@ -10140,6 +10144,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-22: Rule 11.3 exception (OakBarn Brewery: "A One exception"): the Switch every board page (Rule 6.52) shows his sentence naming BruControl's firmware and its Firmware Tool; nowhere else in the Panel, not Help 261. Checked against both programs: Panel switch page only.
 - 2026-12-22: Rule 6.52 bullet (OakBarn Brewery: "But in BruContol the output is set to low if it is, so skynet would be set to low as well?"; "High is standard"): the Importer brings BruControl's Active Low in as Active Low on an output (none = Active High) and as Invert on an input, so every pin is switched as it was; the Active Low cooler trick gets the other setting. Help 143 (and French). Checked against both programs: Importer only; HIGH = On in the board programs and Panel is Rule 6.53.
 - 2026-12-22: Rule 6.9 import exception (OakBarn Brewery: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an exception to the rule, and only during the Import"): an imported RTD keeps its CS pin. Help 46 (and French). Checked against both programs: the Importer marks the RTD, the Panel honours it.
 - 2026-12-22: Added Rule 6.52 (OakBarn Brewery: "it need to be an all or none issue. So all Boards get the skynet firmware"): 🔁 Switch every board on the Interfaces page, all or none, settings written down first, a backup tried on each board (not guaranteed, the user picks when it fails), one board at a time over USB, the Interface follows. The Importer's "side by side" words rewritten (OakBarn Brewery: "while it is possible to revert to BruControl, Steps need to be taken to do that"), with the steps, the new-boards way and "Skynet requires no rewiring". Help 261 (and French), Help 143 (and French). Checked against both programs: the Panel gets the switch, the Importer gets the new words.

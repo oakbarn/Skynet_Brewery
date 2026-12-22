@@ -95,8 +95,11 @@ assert.equal(sim.connection, 'simulator'); assert.equal(sim.realConnection, 'esp
 
 // the words people see: no BruControl in the Panel (Rule 11.3), and the Help says it is all or none and not guaranteed
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-const part = app.slice(app.indexOf('const SW_TIP'), app.indexOf("$('#switchFwBtn')"));
-assert.ok(part.length > 1000 && !/BruControl/.test(part.replace(/^\s*\/\/.*$/gm, '')), 'no BruControl on the switch pages');
+const part = app.slice(app.indexOf('const SW_BACK_WORDS'), app.indexOf("$('#switchFwBtn')"));
+const backWords = "const SW_BACK_WORDS = 'Skynet will attempt to back up the BruControl firmware, but this is not guaranteed. You can still put BruControl\\'s firmware back with BruControl\\'s own Firmware Tool.';";
+assert.ok(part.includes(backWords), 'the switch page has the one sentence that names it (Rule 11.3 exception)');
+assert.ok(part.length > 1000 && !/BruControl/.test(part.replace(backWords, '').replace(/^\s*\/\/.*$/gm, '')), 'nothing else on the switch pages names it');
+assert.equal((app.match(/SW_BACK_WORDS/g) || []).length, 2, 'used on the switch page only');
 const help = fs.readFileSync(new URL('../help/261-switch-every-board.md', import.meta.url), 'utf8');
 assert.match(help, /all of them or none/); assert.match(help, /not guaranteed/); assert.ok(!/BruControl/.test(help));
 // the Importer says going back takes steps, and never that both run side by side

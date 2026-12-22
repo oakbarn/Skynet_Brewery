@@ -20955,6 +20955,10 @@ $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // to backup the ... firmware, but not guarenteed"; Rule 6.52, Help 261; lib/fwswitch.js). 1. every board of the Schema is checked: one with
 // no Skynet firmware = nothing starts. 2. each board's settings are written down (Next ⛔ until ticked). 3. one WiFi for every board.
 // 4. one board at a time over USB: a backup is tried, the user picks when it fails, the firmware is loaded, the Interface follows.
+// the one place in the Panel that names the other program (Rule 11.3 exception, OakBarn Brewery, 2026-12-22: "State Skynet will attempt
+// to backup the BruControl firmware, but not guarenteed. But the firmware can still be updated back to BruControl using BruControls
+// Firmware tool"; picked "A One exception"): his sentence, typing corrected, on this page only
+const SW_BACK_WORDS = 'Skynet will attempt to back up the BruControl firmware, but this is not guaranteed. You can still put BruControl\'s firmware back with BruControl\'s own Firmware Tool.';
 const SW_TIP = {
   wrote: 'Tick once every board\'s settings are written down or saved as a file. They are needed to go back to the old firmware.',
   save: 'Saves every board\'s settings as a text file on this computer.',
@@ -20967,7 +20971,7 @@ async function switchBoardsDialog() {
   const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
     ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, SW_STATE[r.state] ?? r.state), h('td', { class: 'muted' }, r.state === 'ready' ? '' : r.why))));
   const intro = h('p', {}, 'Every board of this Schema gets the Skynet firmware, or none does. Each board is switched in turn over a USB cable to this Brain. ' +
-    'Skynet will attempt to back up each board\'s old firmware first, but this is not guaranteed. Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+    SW_BACK_WORDS + ' Once a board has the Skynet firmware, the program it ran before can no longer use it.');
   // 1. the check
   if (!st.check.canStart) {
     await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
