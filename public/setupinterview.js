@@ -30,7 +30,7 @@
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { GAS_VALVE_TYPES, GAS_VALVE_POWER, IGNITER_10B, INTEGRATED, ignitionKey, burnerPicsOf } from './gasburner.js';
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe } from './vesselpot.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe, potSpots, potFitMotor } from './vesselpot.js';
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { vbUserType } from './vesselbuilder.js';
@@ -1468,7 +1468,14 @@ export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove'
 export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
   burner: ['valve', 'Gas Burner'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], fermHeat: ['relay', 'Fermentor Heat'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
-  spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'] };
+  spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'],
+  outletValve: ['valve', 'Outlet Motorized Ball Valve'], tangentialValve: ['valve', 'Tangential Inlet Motorized Ball Valve'] };
+// a Motorized valve on a vessel's opening (Outlet, Tangential Inlet, an Additional IP): its row's key (an Additional IP's: x<place>Valve) and
+// words, Ball or Butterfly as picked, named for the opening it is on (OakBarn Brewery, 2026-12-22: his HLT Tangential "Motorized Ball Valve
+// with Elbow" had no row, so nothing was built; "Any Device.")
+export const openingValveKey = k => k === 'outlet' ? 'outletValve' : k === 'tangential' ? 'tangentialValve' : `${k}Valve`;
+export const isOpeningValve = k => /^(outlet|tangential|x\w+)Valve$/.test(String(k || ''));
+const motorWords = f => /bfly/i.test(String(f || '')) ? 'Motorized Butterfly Valve' : 'Motorized Ball Valve';
 // whose Devices: the one vessel, Vessels 1 to 6, Fermentors 1 to 9
 export const PORT_TARGETS = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`), ...PUMP_NUMS.map(n => `p${n}`), ...Array.from({ length: FERMENTORS_MAX }, (_, i) => `f${i + 1}`)];
 export const targetWords = t => t === 'vessel' ? 'Your vessel' : t[0] === 'f' ? `Fermentor ${t.slice(1)}` : t[0] === 'p' ? `Pump ${t.slice(1)}` : `Vessel ${t.slice(1)}`;
@@ -1518,7 +1525,10 @@ function portNeedsAny(a, t) {
   try { const w = interviewPot(a, t); if (w.sparge && w.sparge !== 'none' && spargeTeeProbe(w.spargeTee)) put('spargeProbe');
     // a Motorized Ball Valve on the Sparge Return (11A) needs its Port too (2026-12-06: built in its chain on the Build Tab)
     if (w.sparge && w.sparge !== 'none' && /motor/i.test(w.spargeShut || '')) put('spargeValve');
-    /* a Steam Slayer has no valve of its own on its IP (2026-12-06: only the Steam Slayer, or its Reducer and the Steam Slayer) */ } catch { }
+    // (a Steam Slayer has no valve of its own on its IP: 12A. is only the Steam Slayer, or its Reducer and the Steam Slayer, 2026-12-06)
+    // a Motorized valve on the Outlet, the Tangential Inlet or an Additional IP (2026-12-22): each its own row
+    for (const p of potSpots(w)) { const f = p.part === 'outlet' ? w.outletValve : p.part === 'tangential' ? w.tangentialValve : p.part === 'extra' ? w.extraFits?.[p.key.slice(1)] : null;
+      if (potFitMotor(f)) out.push([openingValveKey(p.key), 'valve', `${p.name} ${motorWords(f)}`]); } } catch { }
   return out;
 }
 // a vessel's or fermentor's Temperature first, then its heating or cooling (OakBarn Brewery, 2026-12-06, his 6.13 picture: "Change the

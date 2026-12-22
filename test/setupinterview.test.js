@@ -223,7 +223,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
   // a fermentor's Devices start their Label on the fermentor's Label (his Peltier picture: "Label was added when Built")
-  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /x\.k === 'steamValve' \? 'Steam Slayer Valve' : x\.t\[0\] === 'f' \? x\.words : ''/); }
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'); assert.match(app, /x\.k === 'steamValve' \? 'Steam Slayer Valve' : isOpeningValve\(x\.k\) \? x\.words\.replace\([^\n]*\) : x\.t\[0\] === 'f' \? x\.words : ''/); }
   // the Build Tab is the Hot Side only: a fermentor's Devices go straight on the Fermentor Tab, one row each (his picture; Rule 4.1 exception)
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
     assert.match(app, /const hotOnly = \(e, t\) => \{ if \(t\[0\] !== 'f' \|\| !draft\.workspaces\.some\(w => w\.name === e\.workspace && !w\.build\)\) keepOnBuild\(e\); \};/);

@@ -71,7 +71,7 @@ assert.match(app, /const potKeep = w => .*k\[0\] !== '_'/);
   assert.deepEqual(m.PORT_DEVS.spargeValve, ['valve', 'Sparge Return Motorized Ball Valve']); assert.deepEqual(m.PORT_DEVS.steamValve, ['valve', 'Steam Slayer Motorized Ball Valve']); }
 assert.match(app, /x\.k === 'spargeValve' \? 'Sparge Return Valve' : x\.k === 'steamValve' \? 'Steam Slayer Valve'/);
 // Build all hands those Devices to the vessel's build, which puts them in their chains (not under the vessel)
-assert.match(app, /w\._devs = Object\.fromEntries\(\['spargeProbe', 'spargeValve', 'steamValve'\]/);
+assert.match(app, /\.filter\(k => \['spargeProbe', 'spargeValve', 'steamValve'\]\.includes\(k\) \|\| isOpeningValve\(k\)\)/);
 assert.match(app, /for \(const k of w\._placed \|\| \[\]\) placed\.add\(`\$\{tg\}_\$\{k\}`\);/);
 console.log('sparge return and steam slayer build ok');
 // a vessel's readouts never over its Sight Gauge (2026-12-06)
