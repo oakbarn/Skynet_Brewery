@@ -47,8 +47,7 @@
       "vScale": 128.3514,
       "_key": "k246483eba9d39f5c",
       "boilVideo": true,
-      "stepPanel": true,
-      "newBrewDay": true
+      "stepPanel": true
     },
     {
       "name": "Reporting",
@@ -257,8 +256,7 @@
       "path": "videos/Skynet/Skynet_Ein_Zwei_Gsuffa.mp4",
       "boilStart": true,
       "boilEnd": true,
-      "bigScreen": true,
-      "_key": "k7e0bfb93a0003807"
+      "bigScreen": true
     },
     {
       "workspace": "Reporting",
@@ -570,8 +568,7 @@
       "integratedAs": "ip:rElement",
       "vpKind": "element",
       "layer": 1,
-      "_key": "ke2f441d735763b38",
-      "tap": "toggle"
+      "_key": "ke2f441d735763b38"
     },
     {
       "name": "BM_9_DO@H_Element_Kettle~element_BH",
@@ -598,8 +595,7 @@
       "integratedAs": "ip:rElement",
       "vpKind": "element",
       "layer": 1,
-      "_key": "kcb8b3218e95d8935",
-      "tap": "toggle"
+      "_key": "kcb8b3218e95d8935"
     },
     {
       "name": "BM_22_DO@Pump_Pump_BH",
@@ -1247,7 +1243,7 @@
       "workspace": "Brew House",
       "name": "wgt_ALM~HD_Hop~Alerts_BH",
       "type": "alarm",
-      "alarmClass": "hopdrop",
+      "alarmClass": "prehop",
       "kind": "hop",
       "label": "Hop Alerts",
       "recipeAlerts": true,
@@ -1259,7 +1255,9 @@
       "background": "1",
       "loop": false,
       "sound": "sounds/alarm_beep.wav",
-      "backpath": "Images/Skynet/Alarms/Alarm_HopDrop.svg",
+      "backpath": "Images/Skynet/Alarms/Alarm_PreHop_Mark_1.svg",
+      "backpath_2": "Images/Skynet/Alarms/Alarm_PreHop_Mark_2.svg",
+      "backpath_3": "Images/Skynet/Alarms/Alarm_PreHop_Mark_3.svg",
       "layer": 121,
       "_key": "k4ba3398dc4898c9e"
     },
@@ -1305,8 +1303,7 @@
       "nameColor": "#000000",
       "group": "Water",
       "name": "wgt_PSW_Hot~liquor~tank~to~Mash~tun_WA",
-      "layer": 124,
-      "_key": "k9bd5c11b3d48de03"
+      "layer": 124
     },
     {
       "workspace": "Water",
@@ -1324,8 +1321,7 @@
       "nameColor": "#000000",
       "group": "Water",
       "name": "wgt_PSW_Hot~liquor~tank~to~Boil~kettle_WA",
-      "layer": 125,
-      "_key": "kf62eb1af6840e8d6"
+      "layer": 125
     },
     {
       "workspace": "Water",
@@ -1343,16 +1339,14 @@
       "nameColor": "#000000",
       "group": "Water",
       "name": "wgt_PSW_Mash~tun~to~Boil~kettle_WA",
-      "layer": 126,
-      "_key": "k08efa602d8b7b3cb"
+      "layer": 126
     },
     {
       "name": "gV_Transfer_Minutes",
       "type": "gGlobal",
       "kind": "value",
       "initial": 0,
-      "dataType": "value",
-      "_key": "k4ead7cbce3a049bb"
+      "dataType": "value"
     },
     {
       "workspace": "Water",
@@ -1370,8 +1364,7 @@
       "nameColor": "#000000",
       "group": "Water",
       "name": "wgt_PSW_Heat~Hot~liquor~tank_WA",
-      "layer": 131,
-      "_key": "k93af76e50e3e412b"
+      "layer": 131
     },
     {
       "workspace": "Water",
@@ -1389,24 +1382,21 @@
       "nameColor": "#000000",
       "group": "Water",
       "name": "wgt_PSW_Heat~Boil~kettle_WA",
-      "layer": 132,
-      "_key": "k472b45e6103e62cf"
+      "layer": 132
     },
     {
       "name": "gT_Heat_Start",
       "type": "gGlobal",
       "kind": "time",
       "initial": "05:30:00",
-      "dataType": "time",
-      "_key": "kd7f4c87f024c30d4"
+      "dataType": "time"
     },
     {
       "name": "gV_Heat_Temp",
       "type": "gGlobal",
       "kind": "value",
       "initial": 0,
-      "dataType": "value",
-      "_key": "ka61d7135da956e39"
+      "dataType": "value"
     }
   ],
   "graphics": [
@@ -4061,7 +4051,7 @@
         }
       },
       "layer": 8,
-      "_key": "kf5c329b17b6f3b89"
+      "_key": "k98ef34fc9b820a51"
     },
     {
       "id": "fw_tee_s",
@@ -4331,7 +4321,7 @@
       "name": "BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1",
       "layer": 73,
       "_key": "kcb5e5c0a835263a9",
-      "_of": "kd6b1ff6c5478561b"
+      "_of": "k603c1a67162276b6"
     },
     {
       "id": "bh_fh_clone",
@@ -4343,7 +4333,7 @@
       "name": "BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1",
       "layer": 25,
       "_key": "k6fdcf33bd9ec9d5c",
-      "_of": "k341c067c1f3cd984"
+      "_of": "k2520d34972d3c152"
     },
     {
       "id": "bh_fh_qd",
@@ -5542,8 +5532,7 @@
       "backColor": "#000000",
       "align": "Center",
       "labelVisible": false,
-      "layer": 92,
-      "_key": "k1913bfd772f4d61e"
+      "layer": 92
     },
     {
       "id": "t_stepbtm_BH",
@@ -5561,8 +5550,7 @@
       "backColor": "#000000",
       "labelVisible": false,
       "visible": false,
-      "layer": 93,
-      "_key": "k74d6c7706f7efbad"
+      "layer": 93
     },
     {
       "kind": "text",
@@ -5579,8 +5567,7 @@
       "align": "Left",
       "id": "wa_v2v_text",
       "name": "wgt_TXT_Vessel~to~Vessel_WA",
-      "layer": 127,
-      "_key": "k90c2c3d0aeae4760"
+      "layer": 127
     },
     {
       "kind": "override",
@@ -5599,8 +5586,7 @@
       "showWhen": "wait",
       "id": "wa_ovr_hot_liquor_tank_to_mash_tun",
       "name": "wgt_OVR_Hot~liquor~tank~to~Mash~tun~Override_WA",
-      "layer": 128,
-      "_key": "k5ba75f816e6bdb36"
+      "layer": 128
     },
     {
       "kind": "override",
@@ -5619,8 +5605,7 @@
       "showWhen": "wait",
       "id": "wa_ovr_hot_liquor_tank_to_boil_kettle",
       "name": "wgt_OVR_Hot~liquor~tank~to~Boil~kettle~Override_WA",
-      "layer": 129,
-      "_key": "kf2a69cb5fbbea87a"
+      "layer": 129
     },
     {
       "kind": "override",
@@ -5639,8 +5624,7 @@
       "showWhen": "wait",
       "id": "wa_ovr_mash_tun_to_boil_kettle",
       "name": "wgt_OVR_Mash~tun~to~Boil~kettle~Override_WA",
-      "layer": 130,
-      "_key": "k08e14635aec3d02e"
+      "layer": 130
     },
     {
       "kind": "text",
@@ -5657,8 +5641,7 @@
       "align": "Left",
       "id": "wa_heat_at_a_time",
       "name": "wgt_TXT_Heat~at~a~time_WA",
-      "layer": 133,
-      "_key": "k9a7728ad0590e435"
+      "layer": 133
     },
     {
       "kind": "override",
@@ -5677,8 +5660,7 @@
       "showWhen": "wait",
       "id": "wa_ovr_hot_liquor_tank_heat",
       "name": "wgt_OVR_Heat~Hot~liquor~tank~Override_WA",
-      "layer": 134,
-      "_key": "k43cc9efb24919b46"
+      "layer": 134
     },
     {
       "kind": "override",
@@ -5697,8 +5679,7 @@
       "showWhen": "wait",
       "id": "wa_ovr_boil_kettle_heat",
       "name": "wgt_OVR_Heat~Boil~kettle~Override_WA",
-      "layer": 135,
-      "_key": "k6e222c86b9aa1817"
+      "layer": 135
     }
   ],
   "autostart": [],
@@ -5710,7 +5691,8 @@
   "boltSteady": true,
   "schema": {
     "id": "three-vessel-brewery",
-    "name": "Three Vessel Brewery"
+    "name": "Three Vessel Brewery",
+    "version": "Three_Vessel_Brewery_20261117T2100"
   },
   "transfers": [
     {
@@ -5849,50 +5831,42 @@
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
@@ -5910,50 +5884,42 @@
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
@@ -5971,56 +5937,47 @@
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_Kettle~in_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
@@ -6038,56 +5995,47 @@
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_HLT~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
@@ -6105,62 +6053,52 @@
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_HLT~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_Kettle~in_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
@@ -6178,62 +6116,52 @@
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_Mash~tun~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_Kettle~in_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
@@ -6251,56 +6179,47 @@
         {
           "valve": "BM_24_DO@Valve_E_HLT~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_28_DO@Valve_E_To~kettle_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "wgt_MV_Kettle~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
           "open": true,
-          "wait": false,
-          "iso": false
+          "wait": false
         },
         {
           "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
@@ -6310,10 +6229,5 @@
         }
       ]
     }
-  ],
-  "widgetCodes": true,
-  "chillerKitKept": true,
-  "manifoldSetsMade": true,
-  "manifoldIsoMade": true,
-  "hopDropAlarms": true
+  ]
 }
