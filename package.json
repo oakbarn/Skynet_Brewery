@@ -13,6 +13,7 @@
     "node": ">=22.13"
   },
   "optionalDependencies": {
+    "esptool-js": "^0.7.1",
     "serialport": "^12.0.0"
   },
   "license": "MIT"
