@@ -21,7 +21,7 @@ When you become a Patron, the Patron thank-you page on oakbarnbrewery.com shows 
 2. Paste the whole code in **Patron code** and tap **Save Patron code**.
 3. **Settings > Patron** now shows ⭐ **Patron** and the end date, and the extras are unlocked until that day.
 
-Your Patron plan renews by itself every 6 months through PayPal: when your code ends, open the Patron thank-you page on oakbarnbrewery.com again for the new code and paste it the same way. **Remove Patron code** locks the extras again.
+Each Patron code works **once only** on a Brain. Your Patron plan renews by itself every 6 months through PayPal: when your code ends, open the Patron thank-you page on oakbarnbrewery.com again for the new code and paste it the same way. **Remove Patron code** locks the extras again.
 
 Your Brain checks that the code really comes from OakBarn Brewery: a code that was made up, or with one letter changed, is refused. The code on the thank-you page works only from its own month; a code OakBarn Brewery gives you works for 6 months from the day you first save it.
 

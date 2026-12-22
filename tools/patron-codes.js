@@ -36,7 +36,7 @@ fs.writeFileSync(path.join(out, 'Patron_Hand_Codes.md'), `# Skynet Patron hand c
 Made ${iso(new Date())}. **Private: never in the public repo.** Give each code to ONE person, then write their name beside it.
 
 - A code works for **6 months from the day it is first saved** in Settings > Patron, and can be started until **${handLast}**.
-- Saving the same code again on that Brain does **not** start another 6 months (it can start once on each Brain).
+- Every Patron code works **once only** on a Brain: saving it there again is refused (it can still start once on another Brain).
 - The codes work in any Skynet released after ${iso(new Date())}.
 
 | # | Code | Given to | Date |

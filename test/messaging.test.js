@@ -206,6 +206,10 @@ if (cert) {
     assert.ok(hd.ok && hd.active && hd.starts === '2027-08-31' && hd.expires === '2028-02-29', 'hand code: 6 months from the day it starts');
     assert.ok(!readCode('PQRS-TUVW-XYZ2', Date.parse('2028-03-01T12:00:00'), undefined, lists, '2027-08-31').active, 'and then it ends');
     assert.ok(!readCode('PQRS-TUVW-XYZ2', Date.parse('2032-01-02T12:00:00'), undefined, lists).ok, 'too old to start');
+    // each code once only on a Brain
+    const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'bpu'));
+    const fake = Object.assign(Object.create(Patron.prototype), { file: path.join(ud, 'patron.json'), dataDir: ud, code: '', used: { [shortHash('ABCD-EFGH-JKMN')]: '2026-12-31' } });
+    assert.throws(() => fake.set('ABCD-EFGH-JKMN'), /already used on this Brain/, 'a code used before is refused');
   }
   const pd = fs.mkdtempSync(path.join(os.tmpdir(), 'bpp')), pt = new Patron(pd);
   assert.ok(!pt.has('feature'));

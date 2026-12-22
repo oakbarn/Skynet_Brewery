@@ -21,7 +21,7 @@ Quand vous devenez Patron, la page de remerciement Patron sur oakbarnbrewery.com
 2. Collez le code entier dans **Patron code** et touchez **Save Patron code**.
 3. **Settings > Patron** affiche maintenant ⭐ **Patron** et la date de fin, et les avantages sont débloqués jusqu'à ce jour.
 
-Votre abonnement Patron se renouvelle tout seul tous les 6 mois par PayPal : quand votre code se termine, rouvrez la page de remerciement Patron sur oakbarnbrewery.com pour le nouveau code et collez-le de la même façon. **Remove Patron code** verrouille à nouveau les avantages.
+Chaque code Patron ne marche **qu'une seule fois** sur un Brain. Votre abonnement Patron se renouvelle tout seul tous les 6 mois par PayPal : quand votre code se termine, rouvrez la page de remerciement Patron sur oakbarnbrewery.com pour le nouveau code et collez-le de la même façon. **Remove Patron code** verrouille à nouveau les avantages.
 
 Votre Brain vérifie que le code vient vraiment d'OakBarn Brewery : un code inventé, ou avec une seule lettre changée, est refusé. Le code de la page de remerciement ne marche qu'à partir de son propre mois ; un code donné par OakBarn Brewery est valable 6 mois à partir du jour où vous l'enregistrez la première fois.
 

@@ -7297,6 +7297,9 @@ have any patron e mails on them"):
   - **Hand codes**: a list of spare codes OakBarn Brewery hands out one by one (kept with the private Patron files, never on
     GitHub). Each works for 6 months from the day it is first saved on a Brain, can be started until its last day, and never
     restarts on that Brain.
+  - **Each code works once only on a Brain** (OakBarn Brewery, 2026-12-22: "a code needs to be able to reset the 6 months no
+    nanny only once"; "That is any parton code use once only"): saving a code that Brain already used is refused (the code in use
+    now can be saved again, which changes nothing). With no internet check, the same code can still start once on another Brain.
   - The long signed SKYPATRON1 codes are still read, but nothing makes them any more.
 - A Patron code holds **no name and never an email address**; a Patron types the name to show in Brewery Name, and with none the
   Menu Bar shows Skynet Panel.
