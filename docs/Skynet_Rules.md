@@ -4451,7 +4451,14 @@ Help 69.
 
 6.11 **SD cards are not supported. Never insert an SD card** in a Mega's Ethernet shield. Pin D4 is
 the shield's SD card pin: it is NOT blocked, but picking D4 for a Device on a Mega shows the warning
-"SD Card Not Supported. Never insert an SD Card!". The Ethernet sketch (firmware 0.5) holds D4 HIGH,
+"SD Card Not Supported. Never insert an SD Card!". The warning also says (OakBarn Brewery, 2026-12-22): "Leave the SD card out: it could
+interfere with the connection to the Brain. Skynet has no code to read or write an SD card, so it is of NO use in Skynet on a Mega."
+Whenever a Mega is added or imported, one pop-up naming every such Mega says: "Remove any SD card from the Mega's shield. It could
+interfere with the connection between the Brain and the Mega. Skynet has no code to read or write an SD card on a Mega." (OakBarn
+Brewery: "And anytime a Mega is added (Or Imported) the Nanny about removing any SD Cards".) D4 keeps working on Ethernet (OakBarn
+Brewery, 2026-12-22: "Keep it working"): the Mega program drives D4 when it is in OUTPUT_PINS and then skips the SD card check (asking
+the card would switch that Device); with D4 not in OUTPUT_PINS it holds D4 HIGH and checks the slot as before. Megas need the new
+program loaded. ESP32 boards with a card slot get no such warning: Fritz may use the card later for fermentation data. The Ethernet sketch (firmware 0.5) holds D4 HIGH,
 checks the slot every 10 seconds, and when a card is in, the panel shows "SD Card Not Supported.
 Remove the SD Card!" to everyone and on the Devices page. (2026-10-27, thread "Limit RTD CS pins on
 the Mega") The D4 warning and the "SD card pin" tag go on every board that takes an Ethernet shield, not only the Mega (OakBarn
@@ -5847,13 +5854,28 @@ under a Device Type called Weight.
 choice. Ethernet, Wifi, USB, and SD cards should always have a Caveat"; "PIns that cannot work, do not even offer them. Just on a Pin Map
 if any, Not Available"):
 - **A Port that can still work** stays a choice, and its Port list line always says what it is shared with: the Ethernet shield's SPI
-  pins (D11-D13 on an Uno-shape board, D50-D52 on a Mega or Grand Central) "SPI: shared with the Ethernet shield and RTD boards"; a
-  Mega's D53 "SPI select pin: outputs only with an Ethernet shield or RTD boards"; a Mega's D18 / D19 "WiFi bridge (Serial1): not on
+  pins (D11-D13 on an Uno-shape board, D50-D52 on a Mega or Grand Central) "SPI: not on Ethernet; shared with RTD boards" (CHANGED
+  2026-12-22, was "SPI: shared with the Ethernet shield and RTD boards"); a Mega's D53 "SPI select pin: outputs only on Ethernet or
+  with RTD boards"; a Mega's D18 / D19 "WiFi bridge (Serial1): not on
   WiFi"; an ESP32's Ethernet pins; the Olimex ESP32-EVB's microSD pins (GPIO 2, 14, 15). D4 (SD card pin, Rule 6.11) and D10 (Rule
   6.10) keep their own words.
 - **A Port that can't work** on the Interface's connection is never offered and is refused with why (linkPins): a Mega's D18 / D19 on
-  WiFi through the ESP32 bridge; an ESP32's fixed Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) on an Ethernet connection. An Interface
-  can't be changed to that connection while a Device uses one: the Devices are named, as for D10 (Rule 6.10). Ports a board can never
+  WiFi through the ESP32 bridge; an ESP32's fixed Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) on an Ethernet connection.
+  CHANGED 2026-12-22 (OakBarn Brewery: "That was a huge issue in BruControl, in that you could not switch even if no denied ports were
+  used"): changing an Interface to such a connection is never simply refused. One pop-up lists each Device in the way (D10 too, Rule
+  6.10) with a drop-down of the free Ports it fits; once every one has a new Port, **Move and switch** moves them and makes the switch,
+  and reminds you to move each wire. Cancel keeps the old connection. A switch with no Device in the way goes straight through.
+  *Replaced:* "An Interface can't be changed to that connection while a Device uses one: the Devices are named."
+- **Ethernet shield added later** (OakBarn Brewery, 2026-12-22: "The most common would be when some one sets up on usb and later adds a
+  ethernet shield"): on Ethernet a shield board's SPI pins (D50-D52 on a Mega, D11-D13 on an Uno-shape board) can't carry a Device
+  (the shield is always talking on them) and an input can't be on a Mega's D53 (the SPI select pin must be an output). D4 stays a
+  choice (Rule 6.11). Going to Ethernet the pop-up always says "Ensure there is no SD card in the slot. If there is one, remove it."
+- **Heads-up when picked** (OakBarn Brewery, 2026-12-22: "On boards where there are denied ports depending on the connection, we have a
+  popup caveat explaining the restriction if you wanted to switch connection types later"): picking a Port that works now but not on
+  another connection of that board, on an Interface set up on USB (a USB Mega's D18 / D19 / D50-D52, an input on D53; a USB
+  ESP32's Ethernet pins), gives one warning saying so. A board on WiFi is not told (no nagging); the 3.3 V warning (Rule 6.35) comes
+  first; an imported Device on its BruControl Port does not repeat it at Save and Build all.
+- Ports a board can never
   use (USB, flash, the EVB's Ethernet pins, an ESP32's GPIO3) are never offered; a pin map (Help) calls them Not Available.
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
@@ -11414,3 +11436,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Rule 6.34 CHANGED (OakBarn Brewery: "On an esp-32 do not allow IO3"; replaces his 2026-11-14 "a USB ESP32 never lists pin 3"): ESP32 GPIO3 never a Port, on any connection; refused with why; imported Devices on it shown at Save and Build all (Help 260, 206).
 - 2026-12-22: Rule 6.51 added (OakBarn Brewery: "Ethernet, Wifi, USB, and SD cards should always have a Caveat"; "PIns that cannot work, do not even offer them"): caveats on shared Ports; Ports that can't work on the connection never offered (Mega D18/D19 on WiFi bridge, ESP32 Ethernet pins on Ethernet); Help 206.
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).
+- 2026-12-22: Rule 6.51 CHANGED + Rule 6.11 (OakBarn Brewery: "That was a huge issue in BruControl"; "The most common would be when some one sets up on usb and later adds a ethernet shield"; "Keep it working"; "anytime a Mega is added (Or Imported) the Nanny"): an Interface changed to a connection that can't use some Ports gets a Move and switch pop-up (free Port per Device, wire reminder) instead of a refusal; no Device in the way = straight through; Ethernet blocks a shield board's SPI pins and an input on a Mega's D53; one heads-up when a Port that would block a later switch is picked; SD card words on D4, on every switch to Ethernet and whenever a Mega is added or imported; Mega program lets D4 work on Ethernet. Help 206 (and French). Checked against both programs: the Importer only hands Interfaces to the Setup Interview, which shows the SD card pop-up.

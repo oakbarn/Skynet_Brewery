@@ -44,9 +44,12 @@ const char* FIRMWARE = "0.5";
 //   USB cable:      USE_ETHERNET 0 and LINK Serial (the default)
 //   ESP32 bridge:   USE_ETHERNET 0 and LINK Serial1 (pins 18/19)
 //   Ethernet:       USE_ETHERNET 1 with a W5500 or W5100 Ethernet shield. The panel connects to IP_ADDR on TCP port 4100.
-//                   The shield uses pins 10 (chip select), 4 (SD card) and SPI 50/51/52, so pins 4 and 10 cannot be outputs.
-//                   SD cards are NOT supported (Skynet Rule 6.11): never insert one. The sketch holds pin 4 HIGH so a card
-//                   can never take the SPI bus, checks the slot every 10 seconds and sends "SD 1" to the panel when a card is in.
+//                   The shield uses pins 10 (chip select), 4 (SD card) and SPI 50/51/52, so pin 10 cannot be an output.
+//                   SD cards are NOT supported (Skynet Rule 6.11): leave the slot empty. With pin 4 not in OUTPUT_PINS the
+//                   sketch holds pin 4 HIGH so a card can never take the SPI bus, checks the slot every 10 seconds and sends
+//                   "SD 1" to the panel when a card is in. With pin 4 in OUTPUT_PINS (a Device wired to D4, OakBarn Brewery,
+//                   2026-12-22: "Keep it working") pin 4 works as an output and the card check is off, because it would
+//                   switch that Device: make sure there is no SD card in the slot.
 #define USE_ETHERNET 0
 #if USE_ETHERNET
 #include <SPI.h>
@@ -61,7 +64,7 @@ EthernetClient netClient;
 #endif
 
 // ---- your pins ----   (analog pins can be listed as A0-A15; in the panel they are A0-A15 or BruControl's 54-69)
-const uint8_t OUTPUT_PINS[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 22, 23, 24, 25};
+const uint8_t OUTPUT_PINS[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 22, 23, 24, 25};   // on Ethernet take out 4 if nothing is wired to D4 (the SD card check then runs)
 const uint8_t INPUT_PINS[]  = {30, 31, 32, 33};          // switches / float sensors (to GND, internal pull-up)
 const uint8_t ANALOG_PINS[] = {A0};                      // analog inputs (sensors 0-5V, 4-20mA via 250 ohm, NTC, pH), e.g. {A0, A1}; reported as 0 = A0
 const uint8_t PWM_PINS[]    = {44, 45, 46};              // PWM outputs 0-100 % (pump speed, SSR power), not also in OUTPUT_PINS
@@ -133,7 +136,9 @@ bool sdCardIn() {
   SPI.endTransaction();
   return r == 0x01;
 }
+bool d4Device() { for (uint8_t i = 0; i < N_OUT; i++) if (OUTPUT_PINS[i] == 4) return true; return false; }
 void checkSd(bool always) {
+  if (d4Device()) return;                                // a Device on D4: pulling D4 low to ask the card would switch it
   int now = sdCardIn() ? 1 : 0;
   if (always || now != sdState) { LINK.print("SD "); LINK.println(now); }
   sdState = now;
@@ -146,7 +151,7 @@ String line;
 int indexOf(const uint8_t* pins, uint8_t n, int pin) { for (uint8_t i = 0; i < n; i++) if (pins[i] == pin) return i; return -1; }
 bool isOutput(int pin) {
 #if USE_ETHERNET
-  if (pin == 10 || pin == 4) return false;               // used by the Ethernet shield
+  if (pin == 10) return false;                           // the Ethernet shield's chip select (pin 4 works: Rule 6.11)
 #endif
   return indexOf(OUTPUT_PINS, N_OUT, pin) >= 0;
 }
@@ -409,7 +414,7 @@ void setup() {
   for (uint8_t i = 0; i < N_TC; i++) { tc[i] = new Adafruit_MAX31856(TC_CS_PINS[i]); tc[i]->begin(); tc[i]->setThermocoupleType(MAX31856_TCTYPE_K); tc[i]->setConversionMode(MAX31856_CONTINUOUS); }
 #endif
 #if USE_ETHERNET
-  pinMode(4, OUTPUT); digitalWrite(4, HIGH);             // SD card slot never selected (SD cards are not supported)
+  if (!d4Device()) { pinMode(4, OUTPUT); digitalWrite(4, HIGH); }   // SD card slot never selected (SD cards are not supported); a Device on D4 is set up with the outputs
   SPI.begin();
   Ethernet.init(10);
   Ethernet.begin(MAC_ADDR, IP_ADDR);

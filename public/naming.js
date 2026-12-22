@@ -407,7 +407,10 @@ export function rtdPinError(el, devices) {
 // Mega Interface can't be changed to Ethernet while a Device is on D10: that Device and its wiring move to another free pin first.
 export const ETHERNET_PIN = '10';
 export const SD_PIN = '4';
-export const SD_WARNING = 'Pin D4 is the SD card pin of the Ethernet shield. SD Card Not Supported. Never insert an SD Card! (Skynet Rule 6.11)';
+// OakBarn Brewery, 2026-12-22: "Best to just say leave the card out as it could interfere with a connection to the Brain and that skynet
+// has no code to access the SD Card regardless so it of NO use in Skynet on a Mega"
+export const SD_WARNING = 'Pin D4 is the SD card pin of the Ethernet shield. SD Card Not Supported. Never insert an SD Card! Leave the SD card out: it could interfere with the connection to the Brain. Skynet has no code to read or write an SD card, so it is of NO use in Skynet{on}. (Skynet Rule 6.11)';
+const sdWarning = P => SD_WARNING.replace('{on}', P?.board === 'mega' ? ' on a Mega' : '');
 // the boards that take an Ethernet shield with an SD card slot (a board with its own Ethernet module words, eth, has no SD card)
 const sdBoard = P => !!P.shield && !P.eth;
 // Nano ESP32: A4-A7 are on the chip's second ADC, which can't read while WiFi is on (OakBarn Brewery, 2026-11-19: yes, one warning)
@@ -429,12 +432,29 @@ const ethernetMega = d => !!d && !!BOARD_INFO[boardOf(d)]?.shield && linkOf(d) =
 const LINK_WORDS = { esp32: 'WiFi', ethernet: 'Ethernet', serial: 'USB' };
 export function linkPinError(d, elements) {
   if (!d) return null;
-  const P = pinProfile(boardOf(d)), lb = linkBlocked(d, P); if (!lb.length) return null;
-  const on = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).some(p => lb.includes(p)));
+  const P = pinProfile(boardOf(d)), lb = linkBlocked(d, P); if (!lb.length && !P.ss) return null;
+  const on = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).some(p => lb.includes(p) || (p === P.ss && ssInput(e, d, P))));
   if (!on.length) return null;
-  const pins = [...new Set(on.flatMap(e => pinsOn(e).filter(p => lb.includes(p))))].map(p => P.label(p));
+  const pins = [...new Set(on.flatMap(e => pinsOn(e).filter(p => lb.includes(p) || p === P.ss)))].map(p => P.label(p));
   return `${d.name} can't be on ${LINK_WORDS[linkOf(d)] || linkOf(d)} while ${pins.join(', ')} ${pins.length > 1 ? 'are' : 'is'} in use: that connection needs ${pins.length > 1 ? 'them' : 'it'}. Move ${on.map(e => e.name).join(', ')} (and the wiring) to another free Port first.`;
 }
+// The Devices in the way when Interface d (with its new connection) is saved: each Port field of a Device on a Port that connection
+// can't use (linkPins, or D10 on an Ethernet Mega), as { el, field, pin }; field is null for a Port Skynet can't move by itself (Rule 6.51)
+const PORT_FIELDS = ['channel', 'dualThrowChannel', 'sckPin', 'dirPin', 'enablePin', 'pin2', 'pin3', 'pin4', 'homePin'];
+export const blockedPinsOf = d => { if (!d) return []; const P = pinProfile(boardOf(d)); return [...linkBlocked(d, P), ...(ethernetMega(d) ? [ETHERNET_PIN] : [])]; };
+export function linkInTheWay(d, elements) {
+  const bl = blockedPinsOf(d); if (!bl.length) return [];
+  const out = [];
+  for (const e of elements ?? []) {
+    if (e.device !== d.name) continue;
+    const P = pinProfile(boardOf(d)), hit = pinsOn(e).filter(p => bl.includes(p) || (p === P.ss && ssInput(e, d, P))); if (!hit.length) continue;
+    const fs = PORT_FIELDS.filter(f => e[f] !== undefined && e[f] !== null && hit.includes(String(e[f])));
+    if (fs.length) for (const f of fs) out.push({ el: e, field: f, pin: String(e[f]) });
+    else out.push({ el: e, field: null, pin: hit[0] });
+  }
+  return out;
+}
+export const linkWord = d => LINK_WORDS[linkOf(d)] || linkOf(d);
 export function ethernetPinError(d, elements) {
   if (!ethernetMega(d)) return null;
   const on10 = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).includes(ETHERNET_PIN)).map(e => e.name);
@@ -458,6 +478,7 @@ export function busCheck(el, elements, devices) {
   }
   const lp = P.linkHides && mine.find(p => P.linkHides.includes(p));
   if (lp) { const dv0 = (devices ?? []).find(d => d.name === iface); return { error: `${P.label(lp)} on ${iface} is used by its ${LINK_WORDS[linkOf(dv0)] || linkOf(dv0)} connection, so it can't work. Pick another Port.` }; }
+  { const dv0 = (devices ?? []).find(d => d.name === iface); if (dv0 && ssInput(el, dv0, P)) return { error: `${P.label(P.ss)} on ${iface} is the SPI select pin, and its Ethernet shield needs it as an output: an input can't be on it. Pick another Port.` }; }
   if (P.board !== 'pi' && P.board !== 'mega' && el.device) {
     const bad = boardDeviceError(el, mine, P); if (bad) return { error: bad };
   }
@@ -488,7 +509,7 @@ export function busCheck(el, elements, devices) {
   // Fritz, 2026-10-27 (Skynet Rule 6.11): D4 is the SD card pin of the Ethernet shield. Allowed, with a warning. On every board that
   // takes an Ethernet shield, not only the Mega (OakBarn Brewery, 2026-11-19: yes)
   const dev = (devices ?? []).find(d => d.name === iface);
-  if (mine.includes(SD_PIN) && iface && sdBoard(P)) return { warn: SD_WARNING + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
+  if (mine.includes(SD_PIN) && iface && sdBoard(P)) return { warn: sdWarning(P) + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   const pw = P.pinWarn && !wroomOf(dev) && mine.map(p => P.pinWarn[p]).find(Boolean);      // ESP32 GPIO16 and GPIO17 (WROVER boards); none on a known WROOM board
   if (pw) return { warn: pw + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   if (P.opta && iface) {      // Rule 6.36: one warning when a Device is put on an Opta (what has to be added, see Help 206)
@@ -504,8 +525,27 @@ export function busCheck(el, elements, devices) {
   const a2 = P.wifiAdc2 && linkOf(dev) === 'esp32' && mine.find(p => P.wifiAdc2.some(a => String(54 + +a.slice(1)) === p));
   if (a2) return { warn: ADC2_WARNING.replace('{0}', 'A' + (+a2 - 54)) + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   if (mine.includes(ETHERNET_PIN) && usbMega((devices ?? []).find(d => d.name === iface))) return { warn: ETHERNET_PIN_WARNING + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
+  const later = linkLaterWarning(el, mine, dev);
+  if (later) return { warn: later + (adv ? '\n\n' + adv.warn : ''), pin: adv?.pin };
   return adv;
 }
+// OakBarn Brewery, 2026-12-22: "On boards where there are denied ports depending on the connection, we have a popup caveat explaining
+// the restriction if you wanted to switch connection types later" (Rule 6.51): a Port that works now but can't on another connection of
+// this board (linkPins) gets one heads-up when it is picked, so nobody wires to it unaware
+export const linkLaterWarning = (el, mine, dev) => {
+  if (!dev || linkOf(dev) !== 'serial') return null;      // set up on USB, the common case (a shield or WiFi bridge added later); WiFi boards are not nagged
+  const P0 = pinProfile(boardOf(dev)), links = [...new Set([...Object.keys(P0.linkPins ?? {}), ...(BOARD_INFO[boardOf(dev)]?.shield ? ['ethernet'] : [])])];
+  for (const link of links) {
+    if (link === linkOf(dev)) continue;
+    const as = { ...dev, connection: link }; delete as.realConnection;
+    const pins = linkBlocked(as, P0), p = mine.find(x => pins.includes(x) || (x === P0.ss && ssInput({ ...el, channel: x }, as, P0) && pinsOn(el).includes(x)));
+    if (p === undefined || p === ETHERNET_PIN) continue;      // D10 has its own warning (Rule 6.10)
+    const L = LINK_WORDS[link] || link;
+    return `Heads up: ${P0.label(p)} works on this connection, but not on ${L}: ${L} needs it. If you later switch ${dev.name} to ${L}, Skynet asks you to move this Device (and its wire) to another free Port first. Pick another Port now to make that switch easy.`;
+  }
+  return null;
+};
+export const isLinkLaterWarning = w => /^Heads up: .* works on this connection, but not on /.test(String(w ?? ''));
 // Fritz, 2026-10-23: PWM and counter (interrupt) pins are few. A Device that doesn't need what its pin is kept for gets a heads-up
 // naming a free pin that fits it better; when no such pin is left there is no heads-up.
 export const PWM_PINS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '44', '45', '46'];
@@ -540,7 +580,12 @@ export const isPwmPin = (p, board) => { const P = pinProfile(board); return (kee
 export const pinProfile = board => PROFILES[board] || PROFILES.mega;
 // a WROVER ESP32 (its Interface's ESP32 Module, OakBarn Brewery 2026-12-17): GPIO16 and GPIO17 are not its Ports at all, so never offered
 // the Ports that can't work on this Interface's connection (linkPins), never offered (OakBarn Brewery, 2026-12-22)
-const linkBlocked = (d, P) => (P.linkPins?.[linkOf(d)] ?? []);
+// the Ports Interface d's connection can't use: its board's linkPins, and on Ethernet the SPI bus pins, which the Ethernet shield (or
+// module) is always talking on, so a plain Device there would break it (OakBarn Brewery, 2026-12-22: "The most common would be when
+// some one sets up on usb and later adds a ethernet shield"; Rule 6.51)
+const linkBlocked = (d, P) => [...new Set([...(P.linkPins?.[linkOf(d)] ?? []), ...(d && BOARD_INFO[boardOf(d)]?.shield && linkOf(d) === 'ethernet' ? P.spi : [])])];
+// on Ethernet an input on the board's SPI select pin (a Mega's D53) stops SPI working: the shield needs it to be an output
+const ssInput = (e, d, P) => !!P.ss && ethernetMega(d) && pinsOn(e).includes(P.ss) && !OUTPUT_TYPES.includes(e.type);
 const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device); let P = pinProfile(boardOf(d));
   const lb = linkBlocked(d, P); if (lb.length) P = { ...P, linkHides: lb, pins: P.pins.filter(p => !lb.includes(p)), pwm: P.pwm.filter(p => !lb.includes(p)), counter: P.counter.filter(p => !lb.includes(p)), avoid: P.avoid.filter(p => !lb.includes(p)) };
   return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
@@ -643,7 +688,7 @@ export function pinTag(p, board, el) {
   if (p === SD_PIN && sdBoard(P)) return [t, 'SD card pin'].filter(Boolean).join(', ');      // Skynet Rule 6.11, every board that takes an Ethernet shield
   const weak = P.weakOut?.includes(p) && 'low current, use last for outputs';      // Nano ESP32 D1 (a 499 ohm resistor in its line)
   // a Port shared with Ethernet, WiFi, USB or an SD card always says so (OakBarn Brewery, 2026-12-22: "should always have a Caveat")
-  const cav = [P.shield && P.spi.includes(p) && 'SPI: shared with the Ethernet shield and RTD boards', P.sharedWith?.[p]].filter(Boolean);
+  const cav = [P.shield && P.spi.includes(p) && 'SPI: not on Ethernet; shared with RTD boards', P.sharedWith?.[p]].filter(Boolean);
   return [[t, weak].filter(Boolean).join(', ') || (P.spi.includes(p) && !P.shield ? 'SPI, for RTD boards' : p === P.onewire ? 'OneWire probes' : P.i2c.includes(p) ? 'I2C' : P.usb.includes(p) ? 'USB link' : P.avoid.includes(p) ? `${P.avoidWhy?.[p] || 'start-up pin'}, use last` : ''), ...cav].filter(Boolean).join(', ');
 }
 // Fritz, 2026-10-23: the free pins a new Device can take on its Interface, best fit first (a relay gets plain pins before PWM or

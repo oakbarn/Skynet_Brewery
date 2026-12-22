@@ -2,14 +2,14 @@
 // (OakBarn Brewery, 2026-12-20: "yes skip"); other Ports, and other warnings, stay as they were.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lowVoltWarning } from '../public/naming.js';
+import { lowVoltWarning, isLinkLaterWarning } from '../public/naming.js';
 import { rowProblem } from '../public/wiring.js';
 import { importPortsClean } from '../public/importports.js';
 
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const src = app.slice(app.indexOf('function importedItem('), app.indexOf('async function buildPortCheck('));
 const S = { config: { brewDefaults: { importPorts: { file: 'import.json', items: [{ key: 'BR_Skynet|17', name: 'HLT GAS Cntl', type: 'digitalOut', iface: 'BR_Skynet', port: '17' }] } } } };
-const { quietOnImported } = new Function('S', 'importPortsClean', 'lowVoltWarning', src + '; return { importedPort, quietOnImported };')(S, importPortsClean, lowVoltWarning);
+const { quietOnImported } = new Function('S', 'importPortsClean', 'lowVoltWarning', 'isLinkLaterWarning', src + '; return { importedPort, quietOnImported };')(S, importPortsClean, lowVoltWarning, isLinkLaterWarning);
 
 const ifs = [{ name: 'BR_Skynet', id: 'BR', board: 'esp32', connection: 'esp32', module: 'WROOM' }];
 const dv = ch => ({ name: 'BR_' + ch + '_DO@Valve_Sgas_HLT', type: 'digitalOut', device: 'BR_Skynet', channel: ch });
