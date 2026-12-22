@@ -28,6 +28,12 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 | Raspberry Pi | **3.3 V** | GPIO 2-27 | every Port (hardware PWM: GPIO 12, 13, 18, 19) | every Port | none (use an ADS1115) | Ethernet, WiFi |
 
 - **The Port list offers only the Ports the board has.** A Port the board does not have is refused. On an ESP32, GPIO 6-11 are the board's own memory and are never offered, and GPIO 34, 35, 36 and 39 can only read (inputs), so an output can't use them.
+- **Ports shared with Ethernet, WiFi, USB or an SD card always say so.** In the Port list they read, for example, **SPI: shared with
+  the Ethernet shield and RTD boards** (D11-D13 on an Uno, D50-D52 on a Mega), **WiFi bridge (Serial1): not on WiFi** (D18 and D19 on a
+  Mega) or **microSD slot** (an Olimex ESP32-EVB). A Port that can't work on the Interface's connection is not offered at all: a
+  Mega's D18 and D19 when it is on WiFi through an ESP32 bridge, or an ESP32's Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) when it is
+  on Ethernet. While a Device uses one of them, the Interface can't be changed to that connection. Ports a board can never use (USB,
+  flash memory) are **Not Available**.
 - **Start-up pins come last.** On an ESP32 (GPIO 0, 2, 5, 12, 15) and an ESP8266 (GPIO 0, 2, 15) some Ports decide how the board starts. Skynet offers them last.
 - **Uno R4: 8 mA per Port.** A Port of an Uno R4 gives at most 8 mA (an Uno R3 or a Mega gives 20 mA). Use a relay module or an SSR that has its own driver; never wire a bare relay coil or a bright LED straight to the Port.
 - **Ethernet uses D10.** On a board connected by an Ethernet shield or module, D10 is the shield's and is not offered. On a Mega not on Ethernet, D10 is offered in orange with *Reserved for Ethernet: see Help*, and picking it gives one warning (Rule 6.10).

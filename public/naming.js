@@ -421,6 +421,16 @@ export const KEPT_FOR_ETHERNET = 'Reserved for Ethernet: see Help';      // OakB
 const usbMega = d => !!d && boardOf(d) === 'mega' && linkOf(d) !== 'ethernet';
 const ethernetMega = d => !!d && !!BOARD_INFO[boardOf(d)]?.shield && linkOf(d) === 'ethernet';
 // A plain message when Interface d is (or is being changed to) an Ethernet Mega and a Device on it uses pin 10, or null
+// A plain message when Interface d is (or is being changed to) a connection that needs some of its Ports (linkPins) and a Device uses one
+const LINK_WORDS = { esp32: 'WiFi', ethernet: 'Ethernet', serial: 'USB' };
+export function linkPinError(d, elements) {
+  if (!d) return null;
+  const P = pinProfile(boardOf(d)), lb = linkBlocked(d, P); if (!lb.length) return null;
+  const on = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).some(p => lb.includes(p)));
+  if (!on.length) return null;
+  const pins = [...new Set(on.flatMap(e => pinsOn(e).filter(p => lb.includes(p))))].map(p => P.label(p));
+  return `${d.name} can't be on ${LINK_WORDS[linkOf(d)] || linkOf(d)} while ${pins.join(', ')} ${pins.length > 1 ? 'are' : 'is'} in use: that connection needs ${pins.length > 1 ? 'them' : 'it'}. Move ${on.map(e => e.name).join(', ')} (and the wiring) to another free Port first.`;
+}
 export function ethernetPinError(d, elements) {
   if (!ethernetMega(d)) return null;
   const on10 = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).includes(ETHERNET_PIN)).map(e => e.name);
@@ -442,6 +452,8 @@ export function busCheck(el, elements, devices) {
   if (P.board === 'pi' && el.device) {
     const bad = piDeviceError(el, mine); if (bad) return { error: bad };
   }
+  const lp = P.linkHides && mine.find(p => P.linkHides.includes(p));
+  if (lp) { const dv0 = (devices ?? []).find(d => d.name === iface); return { error: `${P.label(lp)} on ${iface} is used by its ${LINK_WORDS[linkOf(dv0)] || linkOf(dv0)} connection, so it can't work. Pick another Port.` }; }
   if (P.board !== 'pi' && P.board !== 'mega' && el.device) {
     const bad = boardDeviceError(el, mine, P); if (bad) return { error: bad };
   }
@@ -523,7 +535,10 @@ const keepsFew = (P, list) => !(P.pwmAll && list === P.pwm) && !P.pins.filter(p 
 export const isPwmPin = (p, board) => { const P = pinProfile(board); return (keepsFew(P, P.pwm) && P.pwm.includes(String(p))) || !!P.truePwm?.includes(String(p)); };
 export const pinProfile = board => PROFILES[board] || PROFILES.mega;
 // a WROVER ESP32 (its Interface's ESP32 Module, OakBarn Brewery 2026-12-17): GPIO16 and GPIO17 are not its Ports at all, so never offered
-const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device), P = pinProfile(boardOf(d));
+// the Ports that can't work on this Interface's connection (linkPins), never offered (OakBarn Brewery, 2026-12-22)
+const linkBlocked = (d, P) => (P.linkPins?.[linkOf(d)] ?? []);
+const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device); let P = pinProfile(boardOf(d));
+  const lb = linkBlocked(d, P); if (lb.length) P = { ...P, linkHides: lb, pins: P.pins.filter(p => !lb.includes(p)), pwm: P.pwm.filter(p => !lb.includes(p)), counter: P.counter.filter(p => !lb.includes(p)), avoid: P.avoid.filter(p => !lb.includes(p)) };
   return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
 // can this Device's Port make true PWM? (a Mega: D2-D13, D44-D46; a Pi: every pin). A PWM Pump on another pin runs On/Off only.
 export const canTruePwm = (el, devices) => profileOf(el, devices).pwm.includes(String(el?.channel ?? ''));
@@ -623,7 +638,9 @@ export function pinTag(p, board, el) {
     + (keepsFew(P, P.pwm) && P.pwm.includes(p) ? ': see Help' : '');
   if (p === SD_PIN && sdBoard(P)) return [t, 'SD card pin'].filter(Boolean).join(', ');      // Skynet Rule 6.11, every board that takes an Ethernet shield
   const weak = P.weakOut?.includes(p) && 'low current, use last for outputs';      // Nano ESP32 D1 (a 499 ohm resistor in its line)
-  return [t, weak].filter(Boolean).join(', ') || (P.spi.includes(p) ? 'SPI, for RTD boards' : p === P.onewire ? 'OneWire probes' : P.i2c.includes(p) ? 'I2C' : P.usb.includes(p) ? 'USB link' : P.avoid.includes(p) ? `${P.avoidWhy?.[p] || 'start-up pin'}, use last` : '');
+  // a Port shared with Ethernet, WiFi, USB or an SD card always says so (OakBarn Brewery, 2026-12-22: "should always have a Caveat")
+  const cav = [P.shield && P.spi.includes(p) && 'SPI: shared with the Ethernet shield and RTD boards', P.sharedWith?.[p]].filter(Boolean);
+  return [[t, weak].filter(Boolean).join(', ') || (P.spi.includes(p) && !P.shield ? 'SPI, for RTD boards' : p === P.onewire ? 'OneWire probes' : P.i2c.includes(p) ? 'I2C' : P.usb.includes(p) ? 'USB link' : P.avoid.includes(p) ? `${P.avoidWhy?.[p] || 'start-up pin'}, use last` : ''), ...cav].filter(Boolean).join(', ');
 }
 // Fritz, 2026-10-23: the free pins a new Device can take on its Interface, best fit first (a relay gets plain pins before PWM or
 // counter pins, a PWM output PWM pins, a flow meter counter pins, analog inputs A0-A15)

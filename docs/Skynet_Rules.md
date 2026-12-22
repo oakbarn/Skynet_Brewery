@@ -5839,6 +5839,19 @@ under a Device Type called Weight.
 
 ## 7. Pictures
 
+6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
+choice. Ethernet, Wifi, USB, and SD cards should always have a Caveat"; "PIns that cannot work, do not even offer them. Just on a Pin Map
+if any, Not Available"):
+- **A Port that can still work** stays a choice, and its Port list line always says what it is shared with: the Ethernet shield's SPI
+  pins (D11-D13 on an Uno-shape board, D50-D52 on a Mega or Grand Central) "SPI: shared with the Ethernet shield and RTD boards"; a
+  Mega's D53 "SPI select pin: outputs only with an Ethernet shield or RTD boards"; a Mega's D18 / D19 "WiFi bridge (Serial1): not on
+  WiFi"; an ESP32's Ethernet pins; the Olimex ESP32-EVB's microSD pins (GPIO 2, 14, 15). D4 (SD card pin, Rule 6.11) and D10 (Rule
+  6.10) keep their own words.
+- **A Port that can't work** on the Interface's connection is never offered and is refused with why (linkPins): a Mega's D18 / D19 on
+  WiFi through the ESP32 bridge; an ESP32's fixed Ethernet pins (GPIO 19, 21, 22, 25, 26, 27) on an Ethernet connection. An Interface
+  can't be changed to that connection while a Device uses one: the Devices are named, as for D10 (Rule 6.10). Ports a board can never
+  use (USB, flash, the EVB's Ethernet pins, an ESP32's GPIO3) are never offered; a pin map (Help) calls them Not Available.
+
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
 
@@ -11364,4 +11377,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rule 6.34 newer chips bullet (OakBarn Brewery: "Find out what those newer boards need and update the esp-32"; "H2 Chips are out but we need to explain that in Help"): ESP32-S2, S3, C3 and C6 Boards and firmware; ESP32-H2 refused with why (Help 260).
 - 2026-12-21: Rule 6.34 GPIO0 / GPIO3 bullet (OakBarn Brewery sent BruControl's Interface Wiring Maps v1.2 FW46A; his 2026-11-14 pin 3 rule): ESP32 GPIO0 offered last, GPIO3 on WiFi or Ethernet only, no change to USB while a Device uses it (Help 260, 206).
 - 2026-12-22: Rule 6.34 CHANGED (OakBarn Brewery: "On an esp-32 do not allow IO3"; replaces his 2026-11-14 "a USB ESP32 never lists pin 3"): ESP32 GPIO3 never a Port, on any connection; refused with why; imported Devices on it shown at Save and Build all (Help 260, 206).
+- 2026-12-22: Rule 6.51 added (OakBarn Brewery: "Ethernet, Wifi, USB, and SD cards should always have a Caveat"; "PIns that cannot work, do not even offer them"): caveats on shared Ports; Ports that can't work on the connection never offered (Mega D18/D19 on WiFi bridge, ESP32 Ethernet pins on Ethernet); Help 206.
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).
