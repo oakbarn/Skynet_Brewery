@@ -2569,5 +2569,7 @@
  "An Ethernet address that never changes. Leave it blank to let the router pick one. Plug the Ethernet cable in first.": "Une adresse Ethernet qui ne change jamais. Laissez vide pour que le routeur en choisisse une. Branchez d'abord le câble Ethernet.",
  "Write the firmware onto the board": "Écrire le firmware sur la carte",
  "Opens Add Interface with this board filled in": "Ouvre Ajouter une Interface avec cette carte déjà remplie",
- "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface."
+ "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface.",
+ "Leave this Device out of the build: no Port, nothing built for it. Add it on the Build Tab later, or ⚙ Set it here again.": "Laisser ce Device hors de la construction : pas de Port, rien n'est construit pour lui. Ajoutez-le plus tard sur le Build Tab, ou refaites ⚙ Set ici.",
+ "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit."
 }
