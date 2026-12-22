@@ -62,8 +62,8 @@ export const BOARD_INFO = {
   mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
     counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
     // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
-    sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only with an Ethernet shield or RTD boards' },
-    linkPins: { esp32: ['18', '19'] } },
+    sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only on Ethernet or with RTD boards' },
+    linkPins: { esp32: ['18', '19'] }, ss: '53' },
   uno: { name: 'Arduino Uno R3', volts: 5, family: 'arduino', shield: true, ...UNO_SHAPE, analog: 6, a0: 14 },
   unoR4: { name: 'Arduino Uno R4 (Minima or WiFi)', volts: 5, family: 'arduino', shield: true, wifi: 'WiFi (Uno R4 WiFi only)', ...UNO_SHAPE, pins: range(0, 13), counter: ['0', '1', '2', '3', '8'], usb: [], analog: 6, a0: 14 },      // Arduino's Uno R4 Minima and WiFi pinouts: D0-D3, D8 are interrupts on both, each its own
   nano: { name: 'Arduino Nano', volts: 5, family: 'arduino', shield: true, eth: 'Ethernet (W5500 module, CS on D10)', ...UNO_SHAPE, analog: 8, a0: 14 },

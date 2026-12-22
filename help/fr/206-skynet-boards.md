@@ -29,15 +29,22 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 
 - **La liste des Ports ne propose que les Ports que la carte possède.** Un Port que la carte n'a pas est refusé. Sur un ESP32, les GPIO 6-11 sont la mémoire de la carte et ne sont jamais proposés, et les GPIO 34, 35, 36 et 39 ne peuvent que lire (entrées) : une sortie ne peut pas les utiliser.
 - **Les Ports partagés avec l'Ethernet, le WiFi, l'USB ou une carte SD le disent toujours.** Dans la liste des Ports ils indiquent,
-  par exemple, **SPI: shared with the Ethernet shield and RTD boards** (D11-D13 sur un Uno, D50-D52 sur un Mega), **WiFi bridge
+  par exemple, **SPI: not on Ethernet; shared with RTD boards** (D11-D13 sur un Uno, D50-D52 sur un Mega), **WiFi bridge
   (Serial1): not on WiFi** (D18 et D19 sur un Mega) ou **microSD slot** (une Olimex ESP32-EVB). Un Port qui ne peut pas marcher avec la
-  connexion de l'Interface n'est pas proposé du tout : D18 et D19 d'un Mega en WiFi par un pont ESP32, ou les broches Ethernet d'un ESP32
-  (GPIO 19, 21, 22, 25, 26, 27) en Ethernet. Tant qu'un Device en utilise un, l'Interface ne peut pas passer à cette connexion. Les
-  Ports qu'une carte ne peut jamais utiliser (USB, mémoire flash) sont **Not Available**.
+  connexion de l'Interface n'est pas proposé du tout : D18 et D19 d'un Mega en WiFi par un pont ESP32 ; en Ethernet, les broches SPI
+  d'une carte avec un shield Ethernet (et une entrée sur D53 d'un Mega) ; les broches Ethernet d'un ESP32 (GPIO 19, 21, 22, 25, 26, 27)
+  en Ethernet. Sur une carte installée en USB, choisir un de ces Ports donne un avertissement, pour le savoir avant de câbler. Les Ports qu'une
+  carte ne peut jamais utiliser (USB, mémoire flash) sont **Not Available**.
+- **Changer la connexion plus tard** (par exemple un Mega installé en USB qui reçoit un shield Ethernet) : si des Devices utilisent des
+  Ports que la nouvelle connexion ne peut pas utiliser, Skynet ne refuse pas. Une fenêtre les liste chacun avec les Ports libres qui
+  lui conviennent ; choisissez-en un pour chacun et appuyez sur **Move and switch**. Skynet les déplace, puis change la connexion de
+  l'Interface. Déplacez aussi chaque fil sur la carte vers son nouveau Port. En passant à l'Ethernet, elle dit aussi : **Ensure there
+  is no SD card in the slot. If there is one, remove it.** (Assurez-vous qu'il n'y a pas de carte SD dans la fente. S'il y en a une,
+  retirez-la.) Sans Device sur le chemin, le changement se fait tout de suite.
 - **Les broches de démarrage viennent en dernier.** Sur un ESP32 (GPIO 0, 2, 5, 12, 15) et un ESP8266 (GPIO 0, 2, 15), certains Ports décident de la façon dont la carte démarre. Skynet les propose en dernier.
 - **Uno R4 : 8 mA par Port.** Un Port d'un Uno R4 donne au plus 8 mA (un Uno R3 ou un Mega donne 20 mA). Utilisez un module relais ou un SSR qui a son propre circuit de commande ; ne branchez jamais une bobine de relais nue ou une LED puissante directement sur le Port.
 - **L'Ethernet utilise D10.** Sur une carte connectée par un shield ou un module Ethernet, D10 est au shield et n'est pas proposé. Sur un Mega qui n'est pas en Ethernet, D10 est proposé en orange avec *Reserved for Ethernet: see Help*, et le choisir donne un avertissement (Règle 6.10).
-- **D4 est la broche de carte SD** d'un shield Ethernet. Sur toute carte qui prend un shield, D4 porte *SD card pin* et le choisir donne un avertissement : **SD Card Not Supported. Never insert an SD Card!** (Carte SD non prise en charge. N'insérez jamais de carte SD !) (Règle 6.11)
+- **D4 est la broche de carte SD** d'un shield Ethernet. Sur toute carte qui prend un shield, D4 porte *SD card pin* et le choisir donne un avertissement : **SD Card Not Supported. Never insert an SD Card!** (Carte SD non prise en charge. N'insérez jamais de carte SD !) Laissez la carte SD dehors : elle pourrait gêner la connexion avec le Brain. Skynet n'a aucun code pour lire ou écrire une carte SD, elle ne sert donc à RIEN dans Skynet sur un Mega. D4 marche quand même pour un Device en Ethernet (chargez le nouveau programme du Mega). Chaque fois qu'un Mega est ajouté ou importé, une fenêtre rappelle de retirer toute carte SD de son shield. (Règle 6.11)
 - **Leonardo et Micro : A6-A11 sont aussi D4, D6, D8, D9, D10, D12.** Une broche, deux noms : un Device sur A6 prend D4, donc D4 n'est plus proposé (et l'inverse).
 - **Grand Central : un débitmètre par interruption.** Ses 16 Ports compteurs ont chacun leur propre interruption, donc tous les débitmètres peuvent tourner en même temps.
 - **Nano ESP32 :** D1 donne peu de courant (une résistance est sur sa ligne), il est donc proposé en dernier pour les sorties. A4-A7 ne peuvent pas lire quand le WiFi de la carte est allumé : en WiFi, en choisir un donne un avertissement.

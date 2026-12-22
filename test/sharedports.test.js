@@ -9,8 +9,8 @@ const L = (d, type = 'digitalIn') => freePins({ type, device: d, channel: '', na
 // caveats in the Port list
 assert.match(pinLabel('18', 'mega'), /WiFi bridge \(Serial1\): not on WiFi/);
 assert.match(pinLabel('53', 'mega'), /SPI select pin: outputs only/);
-assert.match(pinLabel('51', 'mega'), /SPI: shared with the Ethernet shield and RTD boards/);
-assert.match(pinLabel('12', 'uno'), /SPI: shared with the Ethernet shield/);
+assert.match(pinLabel('51', 'mega'), /SPI: not on Ethernet; shared with RTD boards/);
+assert.match(pinLabel('12', 'uno'), /SPI: not on Ethernet/);
 assert.match(pinLabel('21', 'esp32'), /Ethernet: not on an Ethernet connection/);
 assert.match(pinLabel('14', 'esp32evb'), /microSD slot/);
 assert.match(pinLabel('4', 'mega'), /SD card pin/, 'D4 keeps its words (Rule 6.11)');
