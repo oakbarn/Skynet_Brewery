@@ -15,19 +15,19 @@ Les niveaux et les avantages peuvent changer selon ce qu'OakBarn Brewery observe
 
 ## Votre code Patron {#your-patron-code}
 
-Quand vous devenez Patron, la page de remerciement Patron sur oakbarnbrewery.com affiche votre **code Patron** (ou OakBarn Brewery vous l'envoie par e-mail). Il commence par `SKYPATRON1.` et tient sur une longue ligne. Il est valable environ 6 mois.
+Quand vous devenez Patron, la page de remerciement Patron sur oakbarnbrewery.com affiche votre **code Patron** (ou OakBarn Brewery vous en donne un). Il fait 12 lettres et chiffres, comme `K7PM-4QXR-9TWD` ; les minuscules et les tirets manquants sont acceptés. Il est valable environ 6 mois.
 
 1. Ouvrez **Settings > Patron** (un Admin).
 2. Collez le code entier dans **Patron code** et touchez **Save Patron code**.
 3. **Settings > Patron** affiche maintenant ⭐ **Patron** et la date de fin, et les avantages sont débloqués jusqu'à ce jour.
 
-Un renouvellement ? Collez le nouveau code de la même façon. **Remove Patron code** verrouille à nouveau les avantages.
+Chaque code Patron ne marche **qu'une seule fois** sur un Brain. Votre abonnement Patron se renouvelle tout seul tous les 6 mois par PayPal : quand votre code se termine, rouvrez la page de remerciement Patron sur oakbarnbrewery.com pour le nouveau code et collez-le de la même façon. **Remove Patron code** verrouille à nouveau les avantages.
 
-Votre Brain vérifie que le code vient vraiment d'OakBarn Brewery : un code inventé, ou avec une seule lettre changée, est refusé. Un code avec une date de début ne marche qu'à partir de ce jour.
+Votre Brain vérifie que le code vient vraiment d'OakBarn Brewery : un code inventé, ou avec une seule lettre changée, est refusé. Le code de la page de remerciement ne marche qu'à partir de son propre mois ; un code donné par OakBarn Brewery est valable 6 mois à partir du jour où vous l'enregistrez la première fois.
 
 ## Votre adresse e-mail reste chez vous {#your-email-address-stays-with-you}
 
-Un code Patron ne contient que le nom à afficher, le niveau, la date de fin et parfois une date de début : **jamais d'adresse e-mail**. Les e-mails aux Patrons sont envoyés par OakBarn Brewery en dehors de Skynet, donc votre Brain ne les garde jamais. OakBarn Brewery ne vend ni ne partage jamais une adresse e-mail, n'envoie jamais de spam, et **ne vous envoie jamais d'e-mail au sujet de votre mot de passe** (voir [Connexion, utilisateurs et mots de passe](10-login)).
+Un code Patron ne contient aucun nom et **jamais d'adresse e-mail** ; tapez votre propre nom dans **Brewery Name** sous ☰ Menu > Default settings. Les e-mails aux Patrons sont envoyés par OakBarn Brewery en dehors de Skynet, donc votre Brain ne les garde jamais. OakBarn Brewery ne vend ni ne partage jamais une adresse e-mail, n'envoie jamais de spam, et **ne vous envoie jamais d'e-mail au sujet de votre mot de passe** (voir [Connexion, utilisateurs et mots de passe](10-login)).
 
 ## Request a Feature {#request-a-feature}
 

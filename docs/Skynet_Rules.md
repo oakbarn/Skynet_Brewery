@@ -7255,8 +7255,9 @@ a few BruControl friends. (2026-10-04)
 *Replaced in part:* "never make the repo public" (2026-10-04). On 2026-10-22 Fritz said "Public is
 fine" for the GitHub repo, which the Get Skynet pictures feature needs.
 
-12.2 **Beer money donations can go to at most 2 PayPal accounts.** It is **locked now with only Fritz's
-PayPal account**, in one file (lib/donation.js, owned by @oakbarn). It is unlocked only when Fritz gives the
+12.2 **Beer money donations can go to at most 2 PayPal accounts.** It is **locked now with only the Oakbarn Brewery and Apiary
+business PayPal account** (changed 2026-12-22, Fritz picked "Change the Rule"; it was Fritz's own PayPal account, button
+P89REAV28LFF6), in one file (lib/donation.js, owned by @oakbarn). It is unlocked only when Fritz gives the
 second PayPal account (that may never happen); once that account is added it is locked again. Nobody can
 add, change or delete a PayPal account from the panel, and the Prime Developers cannot either. (Fritz,
 2026-11-02, thread "Expand Buy a Beer and Patron support")
@@ -7275,24 +7276,34 @@ then once a month"; "No Nanny for 6 months with the code").
 *Replaced:* "If they click to buy a Beer, then disappears for 180 days"; Become a Patron "waits longer before asking again";
 shown about once a month whenever no Brew is running (OakBarn Brewery, 2026-12-07). The Beer money settings are NOT shown in Settings (OakBarn Brewery, 2026-12-07: "All of
 this should not be visible to a user"); they are built in. (OakBarn Brewery, 2026-12-07, his Beer money pictures)
-Buy Fritz a beer opens OakBarn Brewery's PayPal **Donate button** (hosted_button_id P89REAV28LFF6, lib/donation.js), so no email
+Buy Fritz a beer opens OakBarn Brewery's PayPal **Donate button** (hosted_button_id RHJHUA657P7X4, the Oakbarn Brewery and Apiary business account, lib/donation.js), so no email
 address is in the link. (OakBarn Brewery, 2026-12-07, his PayPal button code) **🍺 Buy Fritz a beer** also heads the ☰ Menu for
 everyone ("we could put the button at the top of the Hamburger menu also").
 
 12.4 **The Patron Level** (OakBarn Brewery, 2026-11-14: "Set up Patron Level and we will adjust after seeing it in action"; "WE will
 be building the Patron e mail system external to skynet. Patron level might unlock something on Skynet, but those brains would not
 have any patron e mails on them"):
-- A Patron gets a **Patron code** from OakBarn Brewery; an Admin pastes it in **Settings > Patron**. The Brain checks OakBarn Brewery's
-  signature (lib/patron.js holds only the public half of the key; the private half never goes on GitHub or a Brain;
-  tools/patron-code.js makes codes) and unlocks the Patron perks until the code's end date.
-- **Dated codes** (OakBarn Brewery, 2026-12-22: "We need a code that is date related so I can send a code to a user who sends in
-  $10"; "I am not too worried about user honesty. A thief is a Thief"; "we could add the code for years and only $10 get the code
-  thank you page"): a code may also have a **start date** and then works only from that day. The Patron thank-you page on
-  oakbarnbrewery.com (reached only from the $10 Patron PayPal button) holds one shared code per month, made ahead for years: name
-  **Skynet Patron**, from the 1st of its month to the end of the 6th month after. A code read ahead of time does nothing until
-  its own month. A Patron with no Brewery Name typed sees **Skynet Panel** on the Menu Bar.
-- A Patron code holds only the name to show, the level, the end date and maybe a start date: **never an email address**. Patron emails (New Releases and
-  the like, with their tick boxes) are OakBarn Brewery's own system outside Skynet; no Brain holds them.
+- A Patron gets a **Patron code** from OakBarn Brewery; an Admin pastes it in **Settings > Patron**, and the Patron perks are
+  unlocked until the code's end date.
+- **Short codes** (OakBarn Brewery, 2026-12-22: "can we make the code less obtuse maybe 12 char"; "Short for montly codes as we
+  really never see the others"; "Have the hand made parton codes 12 char as well"): every Patron code is **12 letters and numbers**
+  like K7PM-4QXR-9TWD (no 0/O, 1/I/L; small letters, spaces and missing dashes are fine). Skynet ships only their scrambled form
+  (lib/patroncodes.js, made by tools/patron-codes.js); the plain codes are never on GitHub. A code made after a release works only
+  after the next update, so spare codes are made ahead.
+  - **Monthly codes** (OakBarn Brewery: "a code that is date related so I can send a code to a user who sends in $10"; "Code updates
+    for years not that a code lasts forever"; "I am not too worried about user honesty. A thief is a Thief"): one shared code per
+    month, made ahead for years, on the **Patron thank-you page** (https://oakbarnbrewery.com/patron-thank-you.html, reached from
+    the $10 every 6 months PayPal Patron plan). Each works from the end of the month before to the end of the 6th month after, so
+    a code read early does nothing until its own month. The plan renews by itself; the Patron reopens the page for the new code.
+  - **Hand codes**: a list of spare codes OakBarn Brewery hands out one by one (kept with the private Patron files, never on
+    GitHub). Each works for 6 months from the day it is first saved on a Brain, can be started until its last day, and never
+    restarts on that Brain.
+  - **Each code works once only on a Brain** (OakBarn Brewery, 2026-12-22: "a code needs to be able to reset the 6 months no
+    nanny only once"; "That is any parton code use once only"): saving a code that Brain already used is refused (the code in use
+    now can be saved again, which changes nothing). With no internet check, the same code can still start once on another Brain.
+  - The long signed SKYPATRON1 codes are still read, but nothing makes them any more.
+- A Patron code holds **no name and never an email address**; a Patron types the name to show in Brewery Name, and with none the
+  Menu Bar shows Skynet Panel.
 - **Patron: $10 every 6 months** (Rule 12.3). Perks: **Request a Feature** (☰ Menu > ⭐ Request a Feature, sent from the Brain's own
   email account to support@oakbarnbrewery.com, or the user's mail program), **Email alert for new Releases** (outside Skynet), **Send
   your pump to OakBarn Brewery** (coming with My Pumps), and **Your Brewery Name** (OakBarn Brewery, 2026-11-23, Panel Update 10, items
