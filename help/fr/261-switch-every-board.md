@@ -16,8 +16,9 @@ Chaque Interface du Schema est listée avec où elle en est :
 - **⛔ No Skynet firmware** : il n'y a pas encore de firmware Skynet pour cette carte. Alors **rien n'est changé**, pas même les
   autres cartes.
 
-Aujourd'hui le firmware Skynet est prêt pour les cartes ESP32 (Aide : Load firmware). L'Arduino Mega et l'Adafruit Grand Central
-viennent ensuite.
+Le firmware Skynet est prêt pour les cartes ESP32, l'Arduino Mega 2560 et l'Adafruit Grand Central M4 (Aide : Load firmware). Le
+firmware Skynet n'a encore été testé sur aucune vraie carte : la page le dit. Testez chaque sortie sans
+rien de branché avant de l'utiliser.
 
 ## 2. Notez les réglages de chaque carte {#2-write-down-each-board-s-settings}
 
@@ -29,7 +30,8 @@ du WiFi de chaque carte. Cochez **I have written down every board's settings** :
 
 Tapez le **WiFi name** et le **WiFi password** une fois : chaque carte s'y connecte et garde l'adresse qu'elle a maintenant, donc
 Skynet la trouve là où elle était. Laissez-les vides pour les cartes en USB ou en Ethernet (une Olimex ESP32-EVB garde son adresse
-Ethernet).
+Ethernet). Un Mega ou une Grand Central n'a pas de WiFi : sur un shield Ethernet il garde son adresse Ethernet,
+sinon il marche par USB.
 
 **Back up each board first** est coché au départ.
 

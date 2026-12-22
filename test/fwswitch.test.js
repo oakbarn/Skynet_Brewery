@@ -16,12 +16,14 @@ const devs = [
 let rows = switchRows(devs);
 assert.deepEqual(rows.map(r => r.state), ['ready', 'ready', 'skip']);
 assert.equal(switchCheck(rows).canStart, true);
-// one Mega = nothing starts, and it is named
-rows = switchRows([...devs, { name: 'Main_Mega', board: 'mega', connection: 'serial', port: 'COM3' }]);
+// one board with no Skynet firmware (an Uno) = nothing starts, and it is named
+rows = switchRows([...devs, { name: 'Main_Uno', board: 'uno', connection: 'serial', port: 'COM3' }]);
 const c = switchCheck(rows);
 assert.equal(c.canStart, false);
-assert.match(c.why, /Nothing is switched: Main_Mega \(Arduino Mega 2560\) has no Skynet firmware yet\. Every board switches, or none does\./);
-assert.ok(!SWITCH_READY.includes('mega') && !SWITCH_READY.includes('grandCentral') && SWITCH_READY.includes('esp32c6'));
+assert.match(c.why, /Nothing is switched: Main_Uno \(Arduino Uno R3\) has no Skynet firmware yet\. Every board switches, or none does\./);
+// the Mega and Grand Central have it now (Rule 6.54)
+assert.ok(SWITCH_READY.includes('mega') && SWITCH_READY.includes('grandCentral') && SWITCH_READY.includes('esp32c6') && !SWITCH_READY.includes('uno'));
+assert.equal(switchCheck(switchRows([...devs, { name: 'Main_Mega', board: 'mega', connection: 'serial', port: 'COM3' }])).canStart, true);
 // a board done earlier, or one that says it runs the Skynet firmware, is Done; all Done = nothing to do
 assert.ok(runsSkynet('ESP32-ABCD esp32-1.1') && !runsSkynet('BruControl 46A'));
 rows = switchRows(devs, ['Hot_ESP'], { Ferm_EVB: 'EVB-1 esp32-1.0' });

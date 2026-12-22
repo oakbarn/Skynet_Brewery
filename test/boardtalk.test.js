@@ -31,7 +31,7 @@ const store = new Store(cfg, path.join(d, 'data')); store.load();
 const hw = new Hardware(store); hw.logDir = path.join(d, 'logs');
 hw.add(store.config.devices[0]);
 const dev = hw.devices.get('MB');
-assert.deepEqual(hw.talkSince('MB').lines.map(l => l.line), ['CFG WD 10 S', 'CFG INV 22 0', 'DO 22 0'], 'on connect: the Lost link delay, each output\'s Active High or Low (Rule 6.53), then every output');
+assert.deepEqual(hw.talkSince('MB').lines.map(l => l.line.replace(/^CFG TIME \d+$/, 'CFG TIME')), ['CFG WD 10 S', 'CFG BOARD mega', 'CFG TIME', 'LOG?', 'CFG INV 22 0', 'DO 22 0'], 'on connect: the Lost link delay, the board, clock and log ask (the Mega\'s Skynet board firmware, Rule 6.54), each output\'s Active High or Low (Rule 6.53), then every output');
 const start = hw.talkSince('MB').seq;
 dev.send('DO 22 1'); dev.emit('line', 'DO 22 1');
 let t = hw.talkSince('MB', start);

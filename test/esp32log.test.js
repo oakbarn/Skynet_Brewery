@@ -51,8 +51,8 @@ assert.equal(logger.query({ name: 'Ferm_Temp' }).length, 2, 'no doubles');
 // an empty log: nothing to clear
 sent.length = 0; hw._onLine(dev, 'LOG END 0'); assert.deepEqual(sent, []);
 hw._onLine(dev, 'LOG CLEARED');
-// a Mega gets no clock and no LOG?
-{ const s2 = [], m = { name: 'M', cfg: { name: 'M', board: 'mega', connection: 'serial' }, send: l => s2.push(l) }; hw._resendOutputs(m); assert.ok(!s2.some(l => /TIME|LOG/.test(l))); }
+// a board with no Skynet firmware (an Uno) gets no clock and no LOG? (the Skynet board firmware on a Mega takes them and answers LOG END 0)
+{ const s2 = [], m = { name: 'M', cfg: { name: 'M', board: 'uno', connection: 'serial' }, send: l => s2.push(l) }; hw._resendOutputs(m); assert.ok(!s2.some(l => /TIME|LOG/.test(l))); }
 // the firmware: logs every 15 minutes while the Brain is away, two files of 256 KB, two clock copies
 const fw = fs.readFileSync(new URL('../firmware/ESP32_Skynet/ESP32_Skynet.cpp', import.meta.url), 'utf8');
 assert.match(fw, /LOG_EVERY_MS = 15UL \* 60UL \* 1000UL/); assert.match(fw, /LOG_HALF = 256UL \* 1024UL/);

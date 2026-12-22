@@ -1,6 +1,7 @@
-# Load firmware : une carte ESP32 seule {#load-firmware-an-esp32-board-on-its-own}
+# Load firmware : une carte seule {#load-firmware-a-board-on-its-own}
 
-Une carte ESP32 a besoin du **firmware Skynet ESP32** (son programme) avant que Skynet puisse l'utiliser. Skynet l'installe pour vous,
+Une carte a besoin du **firmware Skynet** (son programme) avant que Skynet puisse l'utiliser. Une ESP32 reçoit le firmware Skynet
+ESP32 ; un Arduino Mega 2560 et une Adafruit Grand Central M4 reçoivent le firmware Skynet des cartes. Skynet l'installe pour vous,
 par un câble USB, depuis la page Interfaces. Vous n'ouvrez jamais l'Arduino IDE et ne tapez jamais rien dans le programme (Règle
 Skynet 6.34).
 
@@ -12,8 +13,13 @@ Cartes prises en charge :
   le capot métallique de son module (par exemple ESP32-S3-WROOM-1 ou ESP32-C3-MINI-1). Elles se connectent par WiFi ou USB (pas
   d'Ethernet).
 
+- **Arduino Mega 2560** et **Adafruit Grand Central M4** : voir plus bas.
+
 Skynet lit la puce avant d'écrire quoi que ce soit. Si ce n'est pas la carte choisie dans Board, il s'arrête et vous dit laquelle
 choisir.
+
+**⚠ Aucun de ces firmwares n'a encore été testé sur une vraie carte.** Quand vous choisissez une carte, la page le dit : testez
+chaque sortie sans rien de branché avant de l'utiliser.
 
 ## Pourquoi pas l'ESP32-H2 {#why-not-the-esp32-h2}
 
@@ -46,6 +52,30 @@ ou **COM**). Les deux prises marchent sur une ESP32-S3, ESP32-C3 ou ESP32-C6. So
 de la carte : Skynet le retrouve tout seul. Sur une **ESP32-S2**, utilisez la prise **UART**. Une carte ESP32-S2 avec une seule prise
 USB (une Lolin S2 Mini, par exemple) : maintenez **BOOT** en la branchant, choisissez **🔄 Look again**, chargez-la, puis appuyez sur
 son bouton **RST** et réglez son WiFi avec **Skynet-Setup** (plus bas).
+
+## Arduino Mega 2560 et Adafruit Grand Central M4 {#arduino-mega-2560-and-adafruit-grand-central-m4}
+
+Elles reçoivent le **firmware Skynet des cartes**, installé de la même façon : choisissez **Arduino Mega 2560** ou **Adafruit Grand
+Central M4** comme **Board** (Règle Skynet 6.54).
+
+- **Arduino Mega 2560** : écrit par le propre bootloader du Mega, celui qu'utilise l'Arduino IDE. Le bootloader n'est jamais touché.
+  Cela prend une minute ou deux, car chaque partie est relue et vérifiée. Skynet vérifie que la puce est bien un Mega 2560 avant
+  d'écrire quoi que ce soit.
+- **Adafruit Grand Central M4** : Skynet la redémarre lui-même dans son bootloader. Son port USB peut changer de nom après le
+  redémarrage : Skynet le retrouve. Si le Load dit que la carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET**
+  (le voyant pulse), puis appuyez de nouveau sur **⚡ Load**.
+- **Pas de WiFi sur ces cartes.** Pour un réseau, utilisez un **shield Ethernet** : cochez **Use the Ethernet shield**, puis tapez
+  une **Fixed Ethernet address**, ou laissez vide pour que le routeur en choisisse une. Sans la coche, la carte marche par USB.
+- Le shield Ethernet n'est démarré que si vous le cochez, jamais de lui-même : le démarrer utilise des broches qui peuvent porter vos
+  Devices. Il a besoin de **D10** sur les deux cartes, et aussi de **D50, D51 et D52** sur un Mega. Un Device sur l'une d'elles est
+  nommé, et le shield n'est pas démarré tant qu'il n'est pas déplacé.
+- **Ports** : les mêmes Ports que le panneau propose pour la carte, et les mêmes que le câblage de vos cartes aujourd'hui : Skynet
+  ne demande aucun recâblage. Les broches reçoivent leur rôle du Brain à chaque connexion : sorties, PWM, entrées, débitmètres,
+  sondes 1-Wire, sondes RTD (PT100/PT1000), thermocouples, balances (HX711), un ADS1115 et moteurs pas à pas.
+- **Grand Central** : ses broches acceptent **3,3 V au plus**. 5 V sur une broche peut l'abîmer.
+- Chaque sortie est **Off** au démarrage de la carte (une sortie Active Low aussi), et toutes passent à **Off** si le Brain se tait
+  pendant le temps **Lost Comm** de l'Interface.
+- Pas de journal de fermentation sur ces cartes : seule une ESP32 en tient un.
 
 ## Le WiFi sans câble USB {#wifi-without-a-usb-cable}
 

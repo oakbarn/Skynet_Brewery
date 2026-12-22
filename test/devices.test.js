@@ -67,7 +67,9 @@ const sent = [], dev = { name: 'M', send: l => sent.push(l), status: 'connected'
 hw.devices.set('M', dev); hw.probesSeen.set('M', {});
 
 hw._resendOutputs(dev);
-assert.deepEqual(sent, ['CFG WD 10 S', 'CFG INV 5 1', 'DO 5 1', 'PWM 44 0', 'AO 45 0', 'CFG DI 30 PULLUP 20', 'CFG RTD 49 4', 'CFG TC 48 J']);
+// a Mega has the Skynet board firmware (Rule 6.54): its board, the clock and the log ask, the ADS1115 started, and the flow meter's pin
+assert.match(sent[2], /^CFG TIME \d+$/);
+assert.deepEqual(sent.filter((l, i) => i !== 2), ['CFG WD 10 S', 'CFG BOARD mega', 'LOG?', 'CFG INV 5 1', 'CFG ADS 0 S', 'DO 5 1', 'PWM 44 0', 'AO 45 0', 'CFG DI 30 PULLUP 20', 'CFG RTD 49 4', 'CFG TC 48 J', 'CFG FLOW 18 S']);
 sent.length = 0;
 store.setProp('Relay', 'state', true); store.setProp('Pump_Speed', 'value', 50); store.setProp('VFD', 'value', 45);
 assert.deepEqual(sent, ['DO 5 0', 'PWM 44 128', 'AO 45 750']);

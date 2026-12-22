@@ -1,6 +1,7 @@
-# Load firmware: an ESP32 board on its own
+# Load firmware: a board on its own
 
-An ESP32 board needs the **Skynet ESP32 firmware** (its program) before Skynet can use it. Skynet puts it on for you, over a USB
+A board needs the **Skynet firmware** (its program) before Skynet can use it. An ESP32 gets the Skynet ESP32 firmware; an Arduino
+Mega 2560 and an Adafruit Grand Central M4 get the Skynet board firmware. Skynet puts it on for you, over a USB
 cable, from the Interfaces page. You never open the Arduino IDE and never type anything into the program (Skynet Rule 6.34).
 
 Boards it works on:
@@ -10,7 +11,12 @@ Boards it works on:
 - **ESP32-S2**, **ESP32-S3**, **ESP32-C3** and **ESP32-C6**: boards with a newer chip. The chip's name is printed on the metal
   cover of its module (for example ESP32-S3-WROOM-1 or ESP32-C3-MINI-1). These connect by WiFi or USB (no Ethernet).
 
+- **Arduino Mega 2560** and **Adafruit Grand Central M4**: see below.
+
 Skynet reads the chip before it writes anything. If it is not the Board you picked, it stops and tells you which Board to pick.
+
+**⚠ None of this firmware has been tested on a real board yet.** When you pick a board, the page says so: test every output with
+nothing connected before you use it.
 
 ## Why not the ESP32-H2
 
@@ -42,6 +48,30 @@ Many boards with a newer chip have a USB socket wired straight to the chip (ofte
 Skynet finds it again by itself. On an **ESP32-S2** use the **UART** socket. An ESP32-S2 board with only one USB socket (a Lolin
 S2 Mini, for example): hold **BOOT** while you plug it in, pick **🔄 Look again**, load it, then press its **RST** button and set
 its WiFi with **Skynet-Setup** (below).
+
+## Arduino Mega 2560 and Adafruit Grand Central M4
+
+They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega 2560** or **Adafruit Grand Central M4** as the
+**Board** (Skynet Rule 6.54).
+
+- **Arduino Mega 2560**: written through the Mega's own bootloader, the one the Arduino IDE uses. The bootloader is never touched.
+  It takes a minute or two, because every part is read back and checked. Skynet checks that the chip is a Mega 2560 before it
+  writes anything.
+- **Adafruit Grand Central M4**: Skynet restarts it into its bootloader by itself. Its USB Port can get a new name after it
+  restarts: Skynet finds it again. If the Load says the board did not come back, press its **RESET** button twice quickly (the
+  light pulses), then press **⚡ Load** again.
+- **No WiFi on these boards.** For a network, use an **Ethernet shield**: tick **Use the Ethernet shield**, then type a **Fixed
+  Ethernet address**, or leave it blank to let the router pick one. Without the tick, the board works over USB.
+- The Ethernet shield is only started when you tick it, never by itself: starting it uses pins that may hold your Devices. It needs
+  **D10** on both boards, and **D50, D51 and D52** too on a Mega. A Device on one of them is named, and the shield is not started
+  until it is moved.
+- **Ports**: the same Ports the Panel offers for the board, and the same as your boards are wired today: Skynet requires no rewiring.
+  The pins get their jobs from the Brain each time it connects: outputs, PWM, inputs, flow meters, 1-Wire probes, RTD probes
+  (PT100/PT1000), thermocouples, scales (HX711), an ADS1115 and stepper motors.
+- **Grand Central**: its pins take **3.3 V at most**. 5 V on any pin can damage it.
+- Every output is **Off** when the board starts (an Active Low output too), and all turn **Off** if the Brain is quiet for the
+  Interface's **Lost Comm** time.
+- No fermentation log on these boards: only an ESP32 keeps one.
 
 ## WiFi without a USB cable
 

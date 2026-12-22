@@ -1,0 +1,71 @@
+# Skynet board firmware (Rule 6.54): builds firmware/Skynet_Board, for each board, into the file the Panel's Load firmware page writes onto it
+# (firmware/Skynet_Board/bin/<board>/ with flash.json), and puts them back on the same branch, so every Setup carries the firmware that matches
+# the code. Runs when the firmware's code changes on any branch, or by hand.
+# Boards: Arduino Mega 2560 (.hex for its bootloader), Adafruit Grand Central M4, ESP8266 (NodeMCU / D1 Mini, ESP-12E/F), Adafruit Feather M0 (.bin).
+name: Board firmware
+
+on:
+  push:
+    paths:
+      - firmware/Skynet_Board/*.cpp
+      - firmware/Skynet_Board/*.ino
+      - .github/workflows/board-firmware.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: board-firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Get the cores and the libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://adafruit.github.io/arduino-board-index/package_adafruit_index.json
+          arduino-cli config add board_manager.additional_urls https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr@1.8.8 adafruit:samd@1.7.17 esp8266:esp8266@3.1.2
+          arduino-cli lib install "OneWire@2.3.8" "DallasTemperature@4.1.0" "Adafruit MAX31865 library@1.6.2" "Adafruit MAX31856 library@1.2.8" \
+            "Adafruit MAX31855 library@1.4.2" "Adafruit BusIO@1.17.4" "Adafruit ADS1X15@2.6.2" "Ethernet@2.0.2" "WiFi101@0.16.1" \
+            "AccelStepper@1.64" "HX711@0.7.0" "FlashStorage_SAMD@1.3.2"
+      - name: Build
+        run: |
+          # each board: its board id, the folder of its file, the file the build makes, the file name the Panel loads, and the board's name
+          # in the code (its FIRMWARE version is read from the line of that board)
+          while read -r FQBN DIR OUT FILE TAG; do
+            rm -rf out
+            arduino-cli compile -b "$FQBN" --output-dir out firmware/Skynet_Board
+            V=$(grep -A6 "#if defined($TAG)\|#elif defined($TAG)" firmware/Skynet_Board/Skynet_Board.cpp | grep -oP 'FIRMWARE = "\K[^"]+' | head -1)
+            [ -n "$V" ] || { echo "No FIRMWARE version for $TAG"; exit 1; }
+            B=firmware/Skynet_Board/bin/$DIR
+            mkdir -p $B
+            cp out/$OUT $B/$FILE
+            printf '{\n "firmware": "%s",\n "file": "%s"\n}\n' "$V" "$FILE" > $B/flash.json
+            ls -la $B; cat $B/flash.json
+          done <<'LIST'
+          arduino:avr:mega:cpu=atmega2560 mega Skynet_Board.ino.hex Skynet_Board.hex ARDUINO_AVR_MEGA2560
+          adafruit:samd:adafruit_grandcentral_m4 grandcentral Skynet_Board.ino.bin Skynet_Board.bin ADAFRUIT_GRAND_CENTRAL_M4
+          esp8266:esp8266:nodemcuv2 esp8266 Skynet_Board.ino.bin Skynet_Board.bin ESP8266
+          adafruit:samd:adafruit_feather_m0 featherm0 Skynet_Board.ino.bin Skynet_Board.bin ADAFRUIT_FEATHER_M0
+          LIST
+      - name: Put the files on this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add firmware/Skynet_Board/bin
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Board firmware files built from the code [skip ci]"
+          # another workflow (ESP32 firmware, Panel version) can push to the branch at the same time: take its commit first, then push
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

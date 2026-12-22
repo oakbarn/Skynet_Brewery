@@ -7,6 +7,8 @@ crée est exactement ce que crée le panneau.
 - **Windows seulement**, sur le **même ordinateur que BruControl** (BruControl ne tourne que sous Windows).
 - Il ne fait que **lire** les fichiers de BruControl. BruControl et ses fichiers ne sont jamais changés.
 - Il n'a besoin ni de Brain, ni de cartes, ni de connexion. Il s'ouvre dans sa propre fenêtre épurée, comme le panneau (Règle 2.36).
+- **Il a été fait pour BruControl Firmware 46 et avant.** Les firmwares plus récents n'ont pas été vérifiés. Un fichier de configuration
+  BruControl ne dit pas quel firmware utilisent ses cartes, donc l'Importer l'affiche sur sa première page et sur la page où vous choisissez le fichier.
 
 ## Le démarrer {#starting-it}
 

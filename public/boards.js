@@ -18,7 +18,10 @@
 //   eth     its Ethernet choice's words      noEthernet  no Ethernet choice      wifi  the words of its WiFi choice, when only some have WiFi
 //   shield  an Ethernet connection is an Ethernet shield or module on D10 (Rule 6.10 then covers it)
 //   label   how a Port is shown: D5, GPIO17, Relay 1
-//   skynetFw runs the Skynet ESP32 firmware (firmware/ESP32_Skynet): pins set by the Brain, CFG BOARD and CFG FLOW sent, Load firmware page
+//   skynetFw runs Skynet firmware (firmware/ESP32_Skynet, or firmware/Skynet_Board for the Mega and Grand Central, Rule 6.54): pins set by
+//            the Brain, CFG BOARD, CFG FLOW and CFG HX sent, Load firmware page
+//   fwUntested its Skynet firmware has not been run on a real board yet: the Panel says so where the board is picked and before the
+//            firmware is loaded (OakBarn Brewery, 2026-12-22). Take it off once the board's bench test passes (Rule 6.54)
 //   sharedWith a caveat shown beside a Port shared with Ethernet, WiFi, USB or an SD card ({ 18: 'Serial1: ...' }); OakBarn Brewery,
 //            2026-12-22: "Ethernet, Wifi, USB, and SD cards should always have a Caveat"
 //   linkPins Ports that can't work on a connection ({ esp32: ['18', '19'] }): never offered, refused, and the Interface can't change to that
@@ -59,7 +62,7 @@ export const MODULE_TIP = "The module on the ESP32 board: read the name printed 
 export const WROVER_REFUSED = p => `GPIO${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
-  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
+  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
     counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
     // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
     sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only on Ethernet or with RTD boards' },
@@ -75,7 +78,7 @@ export const BOARD_INFO = {
   due: { name: 'Arduino Due', volts: 3.3, family: 'arduino', shield: true, pins: range(2, 53), pwm: range(2, 13), counter: range(2, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, a0: 54, usb: ['0', '1'], label: D },
   giga: { name: 'Arduino GIGA R1 WiFi', volts: 3.3, family: 'wifi', shield: true, pins: range(0, 53), pwm: range(2, 13), counter: range(0, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, usb: [], label: D },
   nanoEsp32: { name: 'Arduino Nano ESP32', volts: 3.3, family: 'wifi', noEthernet: true, weakOut: ['1'], wifiAdc2: ['A4', 'A5', 'A6', 'A7'], pins: range(0, 13), pwm: range(0, 13), counter: range(0, 13), spi: ['11', '12', '13'], onewire: '8', i2c: [], analog: 8, usb: [], label: D },
-  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, pins: range(0, 53),
+  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, pins: range(0, 53),
     pwm: [...range(2, 9), '11', ...range(13, 45), '48', ...range(50, 53)],
     // counter: one per interrupt (INT 0-15), so every flow meter has its own. (The spi, onewire and i2c lists were cut off by this
     // comment before 2026-12-13, so any Port pick on a Grand Central failed: "Cannot read properties of undefined")
@@ -86,7 +89,7 @@ export const BOARD_INFO = {
   // GPIO0 as BruControl's ESP32 wiring map (FW46) has it (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for the same use):
   // a start-up pin (the BOOT button), offered last. GPIO3 never (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): it is the
   // USB receive line, refused with why (noPortWhy).
-  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, pins: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
+  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, fwUntested: true, pins: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
     pwm: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
     spi: ['18', '19', '23'], onewire: '4', i2c: ['21', '22'], analog: ['A0', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 36, A3: 39, A4: 32, A5: 33, A6: 34, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['0', '2', '5', '12', '15', '16', '17'], usb: ['1', '3'],
@@ -99,7 +102,7 @@ export const BOARD_INFO = {
   // button BUT1 on GPIO34, Ethernet (LAN8710) on GPIO0, 18, 19, 21, 22, 23, 25, 26, 27 (never offered), microSD on GPIO2, 14, 15 (SD cards are
   // not used, Rule 6.11, so they are free; GPIO14, 15 and 2 are also the UEXT SPI the RTD and thermocouple boards use), CAN on GPIO5 and 35,
   // IR on GPIO12 and 39, UEXT I2C on GPIO13 and 16, UEXT serial on GPIO4 and 36, GPIO17 on UEXT. A WROOM module: GPIO16 and GPIO17 are safe.
-  esp32evb: { name: 'Olimex ESP32-EVB', volts: 3.3, family: 'wifi', strict: true, eth: 'Ethernet (built in)', skynetFw: true,
+  esp32evb: { name: 'Olimex ESP32-EVB', volts: 3.3, family: 'wifi', strict: true, eth: 'Ethernet (built in)', skynetFw: true, fwUntested: true,
     pins: ['32', '33', '4', '13', '16', '17', '2', '5', '12', '14', '15', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
     pwm: ['4', '13', '16', '17', '2', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '5', '12', '14', '15', '35', '36', '39'],
     spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
@@ -111,19 +114,19 @@ export const BOARD_INFO = {
   // built for each chip. Ports from Espressif's datasheets and the Arduino ESP32 core's pin maps (variants/esp32xx/pins_arduino.h): never the
   // flash pins, the USB pins (USB D- / D+) or UART0 (the USB link on boards with a USB-serial chip); analog only on ADC1 (ADC2 stops while WiFi
   // is on). The ESP32-H2 is left out: no WiFi (Bluetooth LE, Zigbee and Thread only), Help 260.
-  esp32s2: { name: 'ESP32-S2', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+  esp32s2: { name: 'ESP32-S2', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true, fwUntested: true,
     pins: [...range(0, 18), '21', ...range(33, 42), '46'], pwm: [...range(0, 18), '21', ...range(33, 42)], counter: [...range(0, 18), '21', ...range(33, 42), '46'],
     spi: ['36', '37', '35'], onewire: '4', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 1, A1: 2, A2: 3, A3: 4, A4: 5, A5: 6, A6: 7, A7: 8 },
     inputOnly: ['46'], avoid: ['0', '46'], usb: ['19', '20', '43', '44'], label: p => `GPIO${p}` },
-  esp32s3: { name: 'ESP32-S3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+  esp32s3: { name: 'ESP32-S3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true, fwUntested: true,
     pins: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'], pwm: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'], counter: [...range(0, 18), '21', ...range(38, 42), '46', '47', '48'],
     spi: ['12', '13', '11'], onewire: '4', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 1, A1: 2, A2: 3, A3: 4, A4: 5, A5: 6, A6: 7, A7: 8 },
     avoid: ['0', '3', '46', '48'], avoidWhy: { 48: 'the colour LED on many boards' }, usb: ['19', '20', '43', '44'], label: p => `GPIO${p}` },
-  esp32c3: { name: 'ESP32-C3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+  esp32c3: { name: 'ESP32-C3', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true, fwUntested: true,
     pins: range(0, 10), pwm: range(0, 10), counter: range(0, 10),
     spi: ['4', '5', '6'], onewire: '10', i2c: ['8', '9'], analog: ['A0', 'A1', 'A2', 'A3', 'A4'], aGpio: { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4 },
     avoid: ['2', '8', '9'], avoidWhy: { 8: 'start-up pin, and the LED on many boards', 9: 'start-up pin, and the BOOT button' }, usb: ['18', '19', '20', '21'], label: p => `GPIO${p}` },
-  esp32c6: { name: 'ESP32-C6', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true,
+  esp32c6: { name: 'ESP32-C6', volts: 3.3, family: 'wifi', strict: true, noEthernet: true, skynetFw: true, fwUntested: true,
     pins: [...range(0, 11), '14', '15', ...range(18, 23)], pwm: [...range(0, 11), '14', '15', ...range(18, 23)], counter: [...range(0, 11), '14', '15', ...range(18, 23)],
     spi: ['21', '20', '19'], onewire: '18', i2c: ['23', '22'], analog: ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6'], aGpio: { A0: 0, A1: 1, A2: 2, A3: 3, A4: 4, A5: 5, A6: 6 },
     avoid: ['4', '5', '8', '9', '15', '10', '11', '14'], avoidWhy: { 9: 'start-up pin, and the BOOT button', 10: 'missing on some ESP32-C6 chips', 11: 'missing on some ESP32-C6 chips', 14: 'missing on some ESP32-C6 chips' },
@@ -140,6 +143,10 @@ export const BOARD_INFO = {
     label: p => (/^R\d$/.test(p) ? `Relay ${p.slice(1)}` : p) },
   pi: { name: 'Raspberry Pi', volts: 3.3, family: 'pi', pins: range(2, 27), pwm: range(2, 27), truePwm: ['12', '13', '18', '19'], counter: range(2, 27), spi: ['7', '8', '9', '10', '11'], onewire: '4', i2c: ['2', '3'], analog: 0, usb: [], label: p => `GPIO${p}` },
 };
+// The words for a board whose Skynet firmware has not been run on a real board yet (fwUntested; OakBarn Brewery, 2026-12-22: "write the
+// firmware for it, but with the Caveat that the hardware has not been tested"): shown where the board is picked and before its firmware
+// is loaded. '' for a board that has passed its bench test.
+export const fwUntestedWords = b => (BOARD_INFO[b]?.fwUntested ? `This firmware has not been tested on a real ${BOARD_INFO[b].name}. Test every output with nothing connected before you use it.` : '');
 // The Board list, in this order: the Mega first (the board most brewers have), the other Arduino boards, then the ESP and Pi boards
 export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp32evb', 'esp32s2', 'esp32s3', 'esp32c3', 'esp32c6', 'esp8266', 'pi'];
 // the analog Ports of a board, A0 first ('A0', 'A1' ...)

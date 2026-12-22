@@ -41,8 +41,9 @@ import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
-import { loadFirmware, firmwareFiles, FW_CHIPS } from './lib/espflash.js';
-import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, backupEsp32, switchBoard, afterSwitch } from './lib/fwswitch.js';
+import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
+import { loadBoard, backupBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
+import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, switchBoard, afterSwitch } from './lib/fwswitch.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
@@ -184,7 +185,10 @@ if (store.loadRenames?.size) typeAtProcesses(store.loadRenames);
 store.on('loadRenames', typeAtProcesses);
 engine.giveKeys();            // every Process has its hidden key (lib/keys.js)
 let fwJob = null;      // Load firmware (Rule 6.34): the one board being loaded now, or the last one
-let swJob = null;      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
+let swJob = null;
+// the Ethernet address sent to a board once its Skynet firmware runs: the ESP32-EVB's own Ethernet, or a Mega / Grand Central Ethernet
+// shield ('DHCP' = the router picks; blank = no Ethernet, USB only)
+const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
 hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
@@ -1622,15 +1626,18 @@ async function route(req, res) {
   // Load firmware (Rule 6.34, Help 260): the Skynet ESP32 firmware onto a board on this Brain's USB, then its board kind and WiFi
   if (p === '/ui/firmware' && m === 'GET') {
     let version = ''; try { version = firmwareFiles().version; } catch { /* no firmware files */ }
+    const versions = Object.fromEntries(LOADABLE.map(b => [b, versionOf(b)]));      // each board's firmware (Rule 6.54); '' = its files are missing
     let loader = true; try { await import('esptool-js'); } catch { loader = false; }
     let ports; try { ports = await hw.listPorts(); } catch (e) { ports = { installed: true, ports: [], note: String(e.message || e) }; }      // a Brain that can't list its USB Ports: none found
-    return ok(res, { ...ports, platform: process.platform, version, loader, job: fwJob && { ...fwJob, lines: fwJob.lines.slice(-200) } });
+    return ok(res, { ...ports, platform: process.platform, version, versions, loader, job: fwJob && { ...fwJob, lines: fwJob.lines.slice(-200) } });
   }
   if (p === '/ui/firmware/load' && m === 'POST') {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
-    const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = Object.hasOwn(FW_CHIPS, b.board) ? b.board : '';
+    const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = canLoad(b.board) ? b.board : '';
     if (!board) return fail(res, 400, 'Pick the board');
+    if (FW_CHIPS[board]) { try { await import('esptool-js'); } catch { return fail(res, 500, 'The ESP32 loader is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).'); } }
     if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
+    if (ethIpFor(board, b.ethIp) && !/^(DHCP|\d{1,3}(\.\d{1,3}){3})$/i.test(ethIpFor(board, b.ethIp))) return fail(res, 400, 'The Fixed Ethernet address is four numbers with dots, like 192.168.1.60');
     const usedBy = (store.config.devices ?? []).find(d => d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());
     if (usedBy) return fail(res, 409, `That USB Port is used by Interface ${usedBy.name}. Turn ${usedBy.name} Off on the Devices page first, then load the firmware.`);
     const sp = await loadSerial();
@@ -1640,7 +1647,7 @@ async function route(req, res) {
     fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '' };
     const job = fwJob;
     console.log(`Load firmware: ${board} on ${portPath} (by ${job.by})`);
-    loadFirmware({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: board === 'esp32evb' ? String(b.ethIp ?? '').trim() : '',
+    loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp),
       progress: (t, pc) => { if (t) job.lines.push(t); if (pc != null) job.percent = pc; } })
       .then(r => { job.result = r; job.percent = 100; job.lines.push('Done.'); })
       .catch(e => { job.error = String(e?.message || e); job.lines.push('Stopped: ' + job.error); console.error('Load firmware: ' + job.error); })
@@ -1691,8 +1698,8 @@ async function route(req, res) {
     swJob = { running: true, name, port: portPath, board: dev.board, step: 'backup', percent: 0, lines: [], result: null, error: '', ask: '', answer: null, backupDir: '', backupError: '', by: me?.name ?? '' };
     const job = swJob;
     console.log(`Switch to the Skynet firmware: ${name} (${dev.board}) on ${portPath} (by ${job.by})`);
-    switchBoard({ dev, dataDir: DATA, doBackup: b.backup !== false, backup: backupEsp32, load: loadFirmware,
-      SerialPort: sp.SerialPort, portPath, portInfo: info, wifi, ethIp: dev.board === 'esp32evb' ? String(b.ethIp ?? '').trim() : '',
+    switchBoard({ dev, dataDir: DATA, doBackup: b.backup !== false, backup: backupBoard, load: loadBoard,
+      SerialPort: sp.SerialPort, portPath, portInfo: info, wifi, ethIp: ethIpFor(dev.board, b.ethIp),
       askGoOn: why => new Promise(res2 => { job.step = 'ask'; job.ask = why; job.answer = go => { job.step = go ? 'load' : 'stopped'; res2(go); }; }),
       progress: (t, pc) => { if (t) { job.lines.push(t); if (/^Loading the Skynet firmware/.test(t)) job.step = 'load'; } if (pc != null) job.percent = pc; } })
       .then(r => {

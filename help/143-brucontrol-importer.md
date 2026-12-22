@@ -7,6 +7,8 @@ makes is exactly what the Panel makes.
 - **Windows only**, on the **same computer as BruControl** (BruControl runs only on Windows).
 - It only **reads** BruControl's files. BruControl and its files are never changed.
 - It needs no Brain, no boards and no sign-in. It opens in its own clean window, like the Panel (Rule 2.36).
+- **It was made for BruControl Firmware 46 and earlier.** Later firmware has not been checked. A BruControl config file does not say
+  which firmware its boards run, so the Importer shows this on its first page and on the page where you pick the file.
 
 ## Starting it
 
