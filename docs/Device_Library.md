@@ -170,7 +170,7 @@ What each ID means:
 - **Settings:**
   - Kind: plain, pump, valve, element (electric heating element). Pumps and valves have IPs for pipes.
   - Interface, Pin (for example 22, or A5 = 59)
-  - Invert (swaps On and Off): on / off
+  - Active High / Active Low (Active High = On drives the pin HIGH, the start)
   - One-shot time in ms (0 = off); One-shot pulses OFF (off = pulses ON)
   - **Dual Throw** (Rule 6.22, Help 167): a second Port on the same Interface, always the opposite (ON = own Port on, second off; OFF = own Port off, second on), and a delay in ms between them; for a valve with Open and Close wires. In the ⬢ Pin attributes.
   - Pictures and texts when on / off
@@ -230,7 +230,7 @@ What each ID means:
   Electro_Mechanical, Service = Room Temperature Liquid, pictures (Valve_Motor_Ball_*H for Horizontal, *V_LC for Vertical and 45),
   Look normal, Ask before changing, background / .backpath, _2, _3, Digits, Hide value.
 - **User settable:** Name, Label, Show label, Tab, X, Y, Width, Height, Lock, Visible, Hidden, text box settings, Device Type,
-  Interface, Pin, Invert, One-shot, Dual Throw (Rule 6.22), **Orientation** (Horizontal, Vertical Left, Vertical Right, Front, 45 degrees), **Flip Horizontal**, **Flip Vertical**,
+  Interface, Pin, Active High / Active Low, One-shot, Dual Throw (Rule 6.22), **Orientation** (Horizontal, Vertical Left, Vertical Right, Front, 45 degrees), **Flip Horizontal**, **Flip Vertical**,
   **Tap water valve** (off by default) with **Tap Water flows**: Top to Bottom / Bottom to Top (vertical) or Left to Right / Right to Left
   (horizontal, 45) and **Needs setting** after the Orientation or a Flip changes (no tap flow until set), **Text On/Off** (the On /
   Off text shows only when on) with Text when on / off.
@@ -305,26 +305,26 @@ valve, 24 VDC power, 0-5 VDC control signal, 0-100 % open.
 ### 4.7 Duty Cycle (control output)
 - **Add menu:** no longer added (2026-11-17, Panel Updates Sandbox entry 3: one Port, one Device). A heater is a Heating Element on this Method (Rule 6.19); ones already in a Schema keep working. Was: Devices: control outputs > Duty cycle.
 - **Type ID:** DutyCy. Counts as heating (PR #108).
-- **Settings:** Interface, Pin, Active low, Enabled at start, Duty cycle %, Cycle time (ms).
+- **Settings:** Interface, Pin, Active High / Active Low, Enabled at start, Duty cycle %, Cycle time (ms).
 - Turns its pin on for a % of each cycle by itself.
 
 ### 4.8 Hysteresis (control output)
 - **Add menu:** no longer added (2026-11-17, Panel Updates Sandbox entry 3: one Port, one Device). A heater is a Heating Element on this Method (Rule 6.19); ones already in a Schema keep working. Was: Devices: control outputs > Hysteresis.
 - **Type ID:** Hys. Counts as heating (PR #108).
-- **Settings:** Interface, Pin, Active low, Enabled at start, Input (a sensor Device), Setpoint, ON offset (positive = heat: on below target minus offset; negative = cool), ON delay (seconds). **Predictive** (on by default, Rule 6.23, Help 168): turns off early by the coast it has learned, so it does not overshoot; never more starts.
+- **Settings:** Interface, Pin, Active High / Active Low, Enabled at start, Input (a sensor Device), Setpoint, ON offset (positive = heat: on below target minus offset; negative = cool), ON delay (seconds). **Predictive** (on by default, Rule 6.23, Help 168): turns off early by the coast it has learned, so it does not overshoot; never more starts.
 
 ### 4.9 PID (control output)
 - **Add menu:** no longer added (2026-11-17, Panel Updates Sandbox entry 3: one Port, one Device). A heater is a Heating Element on this Method (Rule 6.19); ones already in a Schema keep working. Was: Devices: control outputs > PID (holds a target temperature).
 - **Type ID:** PID. Counts as heating (PR #108).
 - **Port:** any pin; with PWM output on it needs a PWM pin.
-- **Settings:** Interface, Pin, Active low, Enabled at start, Input (a sensor Device), Setpoint, Kp, Ki, Kd, Max output %, Max integral %, Calculation time (s), Output window (s), Reversed (cooling), PWM output (off = time-proportioned on/off).
+- **Settings:** Interface, Pin, Active High / Active Low, Enabled at start, Input (a sensor Device), Setpoint, Kp, Ki, Kd, Max output %, Max integral %, Calculation time (s), Output window (s), Reversed (cooling), PWM output (off = time-proportioned on/off).
 
 ### 4.9.1 Deadband (control output)
 - **Add menu:** no longer added (2026-11-17, Panel Updates Sandbox entry 3: one Port, one Device). A heater is a Heating Element on this Method (Rule 6.19); ones already in a Schema keep working. Was: Devices: control outputs > Deadband. As in BruControl's Deadband Output (Skynet Rule 6.17, Help 126).
 - **Type ID:** DBand (General Type DBAND, proposed). Counts as heating and is On while Enabled (Rule 7.9); can share a heater's port (Rule 6.1).
 - **Port:** any pin; with PWM output on it needs a PWM pin.
 - **How it works:** every Calc Time its output % steps toward the Setpoint: left alone within ± Deadband Offset, by the Inner Band Drive within ± Inner Band Offset, by the Outer Band Drive further out. Below the Setpoint it goes up, above it goes down (Reversed for cooling). Starts at the Initial Output when Enabled.
-- **Settings:** Interface, Pin, Active low, Enabled at start, Input (a sensor Device), Setpoint, Deadband Offset (0.5), Inner Band Offset (2), Initial Output % (0), Inner Band Drive (1), Outer Band Drive (5), Max output % (100), Calc Time (10 s), Output window (2 s), Reversed (cooling), PWM output (off = time-proportioned on/off).
+- **Settings:** Interface, Pin, Active High / Active Low, Enabled at start, Input (a sensor Device), Setpoint, Deadband Offset (0.5), Inner Band Offset (2), Initial Output % (0), Inner Band Drive (1), Outer Band Drive (5), Max output % (100), Calc Time (10 s), Output window (2 s), Reversed (cooling), PWM output (off = time-proportioned on/off).
 
 ### 4.10 Digital input
 - **Add menu entries** (Devices: digital inputs), each a preset of the same Device:

@@ -34,8 +34,7 @@ const char* CHIP = "esp32c6";
 String boardKind;                                        // the Interface's Board, sent by the Brain (CFG BOARD): "esp32" / "esp32evb" (Olimex ESP32-EVB) on an ESP32, else the chip's own name
 bool evb() { return boardKind == "esp32evb"; }
 bool boardOk(const String& b) { return !strcmp(CHIP, "esp32") ? (b == "esp32" || b == "esp32evb") : b == CHIP; }
-const bool RELAY_ACTIVE_LOW = true;                      // DO 1 drives the pin LOW, the same as the Mega and the Pi (most relay boards);
-                                                         // a board whose relays switch ON with HIGH uses Invert on the Device
+// High = On (Skynet standard, every board): DO 1 drives the pin HIGH. A relay board that switches ON with LOW uses Invert on the Device.
 String deviceName;
 unsigned long watchdogMs = 10000;                        // the panel sends CFG WD <s> S
 
@@ -109,8 +108,7 @@ uint64_t outs = 0, pwms = 0, ins = 0, taken = 0, inv = 0;   // inv: Invert on th
 #define BIT(p) (1ULL << (p))
 Preferences prefs;
 
-bool activeLow(int p) { return !(evb() && (p == 32 || p == 33)); }
-void writeOut(int p, bool on) { digitalWrite(p, (on ^ activeLow(p)) ? HIGH : LOW); }
+void writeOut(int p, bool on) { digitalWrite(p, on ? HIGH : LOW); }   // High = On; Invert is already in the Brain's DO
 void allOff() {
   for (int p = 0; p < MAX_GPIO; p++) {
     if (outs & BIT(p)) writeOut(p, inv & BIT(p));      // the Brain's Off: DO 0, or DO 1 on an inverted pin

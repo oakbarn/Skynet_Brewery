@@ -2571,5 +2571,6 @@
  "Opens Add Interface with this board filled in": "Ouvre Ajouter une Interface avec cette carte déjà remplie",
  "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface.",
  "Leave this Device out of the build: no Port, nothing built for it. Add it on the Build Tab later, or ⚙ Set it here again.": "Laisser ce Device hors de la construction : pas de Port, rien n'est construit pour lui. Ajoutez-le plus tard sur le Build Tab, ou refaites ⚙ Set ici.",
- "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit."
+ "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit.",
+ "Active High: On puts the pin HIGH (3.3 V or 5 V), the start. Active Low: On pulls the pin LOW, for a relay board that switches On with LOW (many cheap ones do). If the relay works backwards, pick the other one.": "Active High : On met la broche à HIGH (3,3 V ou 5 V), le départ. Active Low : On met la broche à LOW, pour une carte relais qui s'allume avec LOW (beaucoup de cartes bon marché). Si le relais marche à l'envers, choisissez l'autre."
 }

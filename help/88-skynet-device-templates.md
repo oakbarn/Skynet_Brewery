@@ -33,7 +33,7 @@ If anything tries to change one of these, the Brain puts it back when the layout
 ### What you can set
 
 - **Name, Label, Show label, Tab, X, Y, Width, Height, Lock, Visible**, and the text box settings.
-- **Interface and Pin**, Invert, One-shot.
+- **Interface and Pin**, Active High / Active Low, One-shot.
 - **Orientation**: Horizontal, Vertical Left or Vertical Right (Front or 45 degrees only on a valve that already sits that way). The picture and its IPs follow.
 - **Flip Horizontal** and **Flip Vertical**: switches that mirror the picture and its IPs.
 - **Tap water valve**: off by default. Switched on, **Tap Water flows** asks which way the water goes, always from the tap side to the Out side:

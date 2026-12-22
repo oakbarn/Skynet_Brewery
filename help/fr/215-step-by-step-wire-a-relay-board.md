@@ -22,7 +22,7 @@ Câblez le **5V** du Mega au **VCC** de la carte, et le **GND** au **GND**. Une 
 
 ## Étape 2. Le fil de commande {#step-2-the-control-wire}
 
-Câblez le Port **D22** à l'**IN1** de la carte. Le programme Skynet met un Port **On en le tirant à LOW**, ce que veulent la plupart des cartes relais : laissez **Invert** sur Off.
+Câblez le Port **D22** à l'**IN1** de la carte. Skynet met un Port **On en le mettant à HIGH** (Active High, le départ). Beaucoup de cartes relais bon marché s'allument plutôt avec **LOW** : pour l'une d'elles, choisissez **Active Low** dans les attributs du Port ⬢. Son étiquette ou la page du vendeur indique souvent **Low Level Trigger** ; une carte avec un cavalier **High/Low** peut être mise sur High et laissée sur Active High.
 
 ## Étape 3. Le côté charge {#step-3-the-load-side}
 
@@ -34,7 +34,7 @@ Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-de
 
 ## Étape 5. Vérifier {#step-5-check-it}
 
-Avec l'alimentation de la charge **coupée**, mettez le Device On : le relais claque et son petit voyant s'allume. Off : il reclaque. Si cela marche à l'envers, votre carte s'allume avec HIGH : mettez **Invert** sur On dans les attributs du Port ⬢.
+Avec l'alimentation de la charge **coupée**, mettez le Device On : le relais claque et son petit voyant s'allume. Off : il reclaque. Si cela marche à l'envers (On quand Skynet dit Off), choisissez l'autre, **Active High** ou **Active Low**, dans les attributs du Port ⬢.
 
 ## Autres cartes {#other-boards}
 
@@ -44,4 +44,4 @@ Avec l'alimentation de la charge **coupée**, mettez le Device On : le relais cl
 ## Le côté technique {#the-technical-side}
 
 - Une bobine de relais tire environ 70 mA ; une carte opto-isolée ne prend que quelques mA au Port. Ne câblez jamais une bobine de relais nue directement sur un Port.
-- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). `RELAY_ACTIVE_LOW` vaut `true` : On = LOW.
+- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). On = HIGH sur toutes les cartes ; Active Low l'inverse pour ce Port (Règle 6.53).

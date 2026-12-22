@@ -54,7 +54,7 @@ The panel refuses these on a Pi Interface and says why.
 | Setting | What it does |
 |---|---|
 | `name` | The name shown on the Devices page |
-| `relay_active_low` | `true` (like the Mega): ON drives the pin LOW, which suits most relay boards. `false` for boards that switch ON with HIGH. |
+| `relay_active_low` | `false` (High = On, the same as every Skynet board). Leave it `false`: for a relay board that switches ON with LOW, pick **Active Low** on that Device's Port instead. |
 | `tc_chip` | `max31856` (any thermocouple type) or `max31855` (type K only) |
 | `hx711` | Load cells: each board's DT and SCK pins, e.g. `{"5": 6, "13": 19}`. The scale's Port is the DT pin. |
 | `pins` | Empty = GPIO 2-27 may be used; or a list of the only pins allowed, if a HAT uses some |

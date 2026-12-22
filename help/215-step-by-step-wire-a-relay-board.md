@@ -22,7 +22,7 @@ Wire the Mega's **5V** to the board's **VCC**, and **GND** to **GND**. A board w
 
 ## Step 2. The control wire
 
-Wire Port **D22** to the board's **IN1**. The Skynet program turns a Port **On by pulling it LOW**, which is what most relay boards want: leave **Invert** Off.
+Wire Port **D22** to the board's **IN1**. Skynet turns a Port **On by putting it HIGH** (Active High, the start). Many cheap relay boards switch On with **LOW** instead: for one of those, pick **Active Low** in the Port's attributes ⬢. Its label or seller page often says **Low Level Trigger**; a board with a **High/Low** jumper can be set to High and left on Active High.
 
 ## Step 3. The load side
 
@@ -34,7 +34,7 @@ Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick *
 
 ## Step 5. Check it
 
-With the load's power **off**, turn the Device On: the relay clicks and its little light comes on. Off: it clicks back. If it works backwards, your board switches On with HIGH: set **Invert** On in the Port's attributes ⬢.
+With the load's power **off**, turn the Device On: the relay clicks and its little light comes on. Off: it clicks back. If it works backwards (On when Skynet says Off), pick the other one, **Active High** or **Active Low**, in the Port's attributes ⬢.
 
 ## Other boards
 
@@ -44,4 +44,4 @@ With the load's power **off**, turn the Device On: the relay clicks and its litt
 ## The technical side
 
 - A relay coil draws about 70 mA; an opto-isolated board takes only a few mA from the Port. Never wire a bare relay coil straight to a Port.
-- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). `RELAY_ACTIVE_LOW` is `true`: On = LOW.
+- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). On = HIGH on every board; Active Low swaps it for that Port (Rule 6.53).

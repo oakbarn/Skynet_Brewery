@@ -423,7 +423,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### H-Bridge Board
 
 - **What it does:** A small motor board with four electronic switches that can send power to a DC motor one way or the other way, so a 2-wire reverse polarity valve opens and closes with no relay and no click.
-- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port (Rule 6.22), with **Invert / active low** on. Rated for the valve's volts: **L298N** (up to about 35 V, 2 A) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made: a homemade one can short the supply (shoot-through).
+- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port (Rule 6.22), both on **Active High** (the start). Rated for the valve's volts: **L298N** (up to about 35 V, 2 A) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made: a homemade one can short the supply (shoot-through).
 - **How to wire it:** [Step by Step: Wire a Motorized Ball Valve](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
 - **Suggested parts:** L298N dual H-bridge module (one board runs two valves); DRV8871 single motor driver board
 - **Where to buy:** *(link coming)* Search Amazon for "L298N motor driver module".
@@ -544,7 +544,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### Relay Module
 
 - **What it does:** A small board with one or more relays (a switch moved by a magnet). The board's pin turns the magnet on and the switch clicks closed.
-- **What Skynet needs:** **Coil:** 5 V boards for a Mega; for an ESP32 or Pi pick a board sold as **3.3 V trigger** or **High/Low trigger**. **Opto-isolated** is best. **Contacts:** 10 A at 250 V AC. Many are **On when the pin is LOW**: that is how the Skynet board program already drives every Port (On = LOW), so leave **Invert** Off. Only a board that switches On with HIGH needs **Invert** On in the Pin attributes ⬢.
+- **What Skynet needs:** **Coil:** 5 V boards for a Mega; for an ESP32 or Pi pick a board sold as **3.3 V trigger** or **High/Low trigger**. **Opto-isolated** is best. **Contacts:** 10 A at 250 V AC. Skynet drives every Port **On = HIGH** (Active High). Many cheap boards are **On when the pin is LOW** (Low Level Trigger): for one of those, pick **Active Low** in the Pin attributes ⬢.
 - **How to wire it:** [Step by Step: Wire a Relay Board](215-step-by-step-wire-a-relay-board)
 - **Suggested parts:** 1, 2, 4 or 8 channel 5 V opto-isolated relay modules (SRD-05VDC type relays); DIN-rail relay modules
 - **Where to buy:** *(link coming)* Search Amazon for "8 channel 5V relay module opto isolated".

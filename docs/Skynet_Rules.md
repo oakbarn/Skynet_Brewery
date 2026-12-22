@@ -5882,6 +5882,26 @@ if any, Not Available"):
 - Ports a board can never
   use (USB, flash, the EVB's Ethernet pins, an ESP32's GPIO3) are never offered; a pin map (Help) calls them Not Available.
 
+6.53 **High = On on every board; Active High or Active Low per Port** (OakBarn Brewery, 2026-12-22: "High is standard, and
+  the pre production rule. No one, including me, has Skynet running!" and "You can add both methods for a relay. Active
+  High and Active Low. I have some of those cheap active low relay boards I can set up to test physical hardware pre
+  production"):
+- `DO 1` drives the pin **HIGH** on every Skynet board program (Mega, ESP32, Olimex EVB, Pi GPIO). Nothing is turned round
+  inside a board program any more.
+- Each output Port has one setting, **Active High / Active Low**, in its Pin attributes ⬢ (saved as `activeLow`).
+  **Active High** is the start. **Active Low** is for a relay board that switches On with LOW (many cheap ones, "Low Level
+  Trigger"). There is no second Invert setting beside it that could disagree with it. The Importer brings BruControl's
+  Active Low into this same setting (Rule 6.52).
+- **All Off is the real Off:** the Brain sends `CFG INV <pin> <0|1>` for each output after every connect; the board keeps it
+  (Mega EEPROM, ESP32 flash, Pi pins.json), so a lost link or a start-up writes each pin's own Off level, and an Active Low
+  relay is never switched On by "all Off". A Mega pin the Brain never set up stays an input.
+- Pre-production rule: nobody runs Skynet yet, so no saved Device is changed or flipped and no old board program is
+  refused. Load the new board programs.
+- Wiring guides follow: an SSR is wired Port to (+) and GND to (-); a relay board gets Active High or Active Low as its
+  label says; an H-bridge stays Active High. Help 211, 215, 217, 78, the Glossary and Device Wiring Hardware.
+- Bench tests before production, on one Active High board and one Active Low relay board: On, Off, power-up (stays Off),
+  Brain lost (goes Off after the lost link delay) and reconnect (comes back as the Brain says).
+
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
 
@@ -11412,3 +11432,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).
 - 2026-12-22: Rule 6.51 CHANGED + Rule 6.11 (OakBarn Brewery: "That was a huge issue in BruControl"; "The most common would be when some one sets up on usb and later adds a ethernet shield"; "Keep it working"; "anytime a Mega is added (Or Imported) the Nanny"): an Interface changed to a connection that can't use some Ports gets a Move and switch pop-up (free Port per Device, wire reminder) instead of a refusal; no Device in the way = straight through; Ethernet blocks a shield board's SPI pins and an input on a Mega's D53; one heads-up when a Port that would block a later switch is picked; SD card words on D4, on every switch to Ethernet and whenever a Mega is added or imported; Mega program lets D4 work on Ethernet. Help 206 (and French). Checked against both programs: the Importer only hands Interfaces to the Setup Interview, which shows the SD card pop-up.
 - 2026-12-22: Rule 6.34 fermentation log bullet (OakBarn Brewery: "an ESP-32 will log Fermentation every 15 minutes for a minimum of one month"; "store date time in 2 sequence"; "Ok Build and merge"): the Skynet ESP32 firmware (esp32-1.1) logs every probe every 15 minutes in its own flash while the Brain is away; two-copy clock; the Brain takes the log on reconnect into the brew database (never twice), corrects the times, then clears it. Help 260 (and French), DEVICE_PROTOCOL. Checked against both programs: Panel and firmware only.
+- 2026-12-22: Added Rule 6.53 (OakBarn Brewery: "High is standard, and the pre production rule"; "You can add both methods for a relay. Active High and Active Low"): DO 1 = HIGH on the Mega, ESP32 and Pi programs; one Active High / Active Low setting per output Port (activeLow), Active High the start; CFG INV so all Off writes each pin's real Off level; SSR, relay board, valve, Pi, Glossary and wiring words follow, SSR drawing rewired; bench test list. Help 211, 215, 217, 78, 13 (and French). Checked against both programs: the Importer's Active Low goes into the same setting (Rule 6.52, its own thread).

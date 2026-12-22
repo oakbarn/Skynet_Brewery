@@ -79,7 +79,7 @@ const uint8_t HX711_DT_PINS[]  = {};                     // HX711 boards: data (
 const uint8_t HX711_SCK_PINS[] = {};                     // and their clock (SCK) pins, same order, e.g. {27, 29}
 const uint8_t STEPPER_PINS[]  = {};                     // every pin a stepper uses (STEP, DIR, ENABLE or IN1-IN4, home switch), e.g. {40, 41, 42, 43}; not also in other lists
 const uint8_t ONEWIRE_PINS[] = {40};                     // one pin per 1-Wire circuit (DS18B20 probes), each with its own 4.7k pull-up to 5V, e.g. {40, 41}
-const bool RELAY_ACTIVE_LOW = true;                      // most relay boards switch ON with LOW
+// High = On (Skynet standard, every board): DO 1 drives the pin HIGH. A relay board that switches ON with LOW uses Invert on the Device.
 unsigned long watchdogMs = 10000;                        // no message for this long -> all outputs OFF (the panel sends CFG WD <s> S)
 
 const uint8_t N_OUT = sizeof(OUTPUT_PINS), N_IN = sizeof(INPUT_PINS), N_AN = sizeof(ANALOG_PINS), N_PWM = sizeof(PWM_PINS), N_AO = sizeof(AO_PINS);
@@ -157,7 +157,7 @@ bool isOutput(int pin) {
   return indexOf(OUTPUT_PINS, N_OUT, pin) >= 0;
 }
 
-void writeOut(int pin, bool on) { digitalWrite(pin, (on ^ RELAY_ACTIVE_LOW) ? HIGH : LOW); }
+void writeOut(int pin, bool on) { digitalWrite(pin, on ? HIGH : LOW); }
 // Invert (a relay or SSR that switches ON with HIGH): the Brain tells each output pin with CFG INV <pin> <0|1> and the Mega keeps it in
 // EEPROM, so "all Off" (lost link, start-up) writes each pin's real Off level. A pin the Brain never told about stays an input (high
 // impedance: an SSR reads Off) until the Brain sets it up. EEPROM bytes 0-8: told; 16-24: inverted (one bit per pin 0-69).

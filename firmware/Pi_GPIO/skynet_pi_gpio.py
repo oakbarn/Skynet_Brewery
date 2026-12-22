@@ -35,7 +35,7 @@ DEFAULTS = {
     'name': socket.gethostname().upper()[:16] or 'PI1',
     'listen': '0.0.0.0',                                # 127.0.0.1 = only the panel on this same Pi may connect
     'port': 4100,
-    'relay_active_low': True,                           # most relay boards switch ON with LOW (same as the Mega sketch)
+    'relay_active_low': False,                          # High = On (Skynet standard, every board); a relay board that switches ON with LOW uses Invert on the Device
     'pwm_hz': 490,                                      # PWM frequency, the same as a Mega's PWM pins
     'onewire_pin': 4,                                   # DS18B20 data pin (raspi-config's 1-Wire setting uses GPIO 4)
     'tc_chip': 'max31856',                              # thermocouple boards: max31856 (any type) or max31855 (type K only)

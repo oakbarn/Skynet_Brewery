@@ -17,6 +17,7 @@ Connections are ranked by board (Help page 69, `public/links.js`). Arduino Mega:
 | `HELLO` | Sent after connecting. The device answers `HELLO <name> <firmware>` and reports all its inputs. |
 | `PING` | Sent every 2 seconds. **If the device hears nothing for the lost link delay (default 10 seconds) it must turn every output OFF** (safety if the PC, cable or WiFi fails). |
 | `CFG WD <seconds> S` | The lost link delay, 3 to 600 seconds. Sent first after every connect. |
+| `CFG INV <pin> <0\|1>` | Skynet boards (Mega, ESP32, Pi): 1 = that output is **Active Low**. `DO 1` = HIGH on every board (Rule 6.53); the Brain's `DO` already carries Active Low, and the board keeps this so its **all Off** (lost link, start-up) writes each pin's real Off level. Sent before the `DO` lines after every connect. |
 | `DO <pin> <0\|1>` | Set a digital output. The device answers with the same line to confirm. |
 | `PWM <pin> <0-255>` | Set a PWM output (pwmOut elements show 0-100 %; also PID elements with "PWM output" on). The device answers with the same line. |
 | `AO <pin> <0-1000>` | Set an analog output, in tenths of a percent of full scale (0 = 0 V / 4 mA, 1000 = 10 V / 20 mA). The Mega drives a PWM-to-0-10 V or 4-20 mA module from a PWM pin. |
@@ -64,7 +65,7 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 
 - **Pins** are GPIO (BCM) numbers 2-27 (`GPIO17` and `17` are the same pin). There are no pin lists to edit: a pin becomes an output, PWM / analog output, input or flow meter when the panel first uses it. Output pins are remembered (`pins.json`) and set OFF when the program starts.
 - **Lost link:** no word from the panel for the `CFG WD` delay turns every output OFF, the same as a Mega.
-- **Outputs:** `DO`, `PWM` and `AO` (PWM at 490 Hz on any pin, into a PWM-to-0-10 V module for `AO`). `relay_active_low` in `settings.json` (on by default, like the Mega) makes `DO 1` drive the pin LOW.
+- **Outputs:** `DO`, `PWM` and `AO` (PWM at 490 Hz on any pin, into a PWM-to-0-10 V module for `AO`). `DO 1` drives the pin HIGH, the same as every board (Rule 6.53); `relay_active_low` in `settings.json` is `false` and stays so.
 - **Inputs:** `CFG DI` (pull-up or none, debounce), `CFG FLOW` (pulse counter, any pin).
 - **DS18B20** through the Linux 1-Wire driver on GPIO 4, reported by the same 16-hex-digit ROM id as a Mega.
 - **RTD (MAX31865) and thermocouple (MAX31856, or MAX31855 with `"tc_chip": "max31855"`)** boards on SPI (GPIO 9, 10, 11; GPIO 7 and 8 are kept by the SPI driver), chip-select on any free GPIO.

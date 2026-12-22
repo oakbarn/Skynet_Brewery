@@ -423,7 +423,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### H-Bridge Board {#h-bridge-board}
 
 - **Ce qu'il fait :** une petite carte moteur à quatre interrupteurs électroniques qui envoie le courant à un moteur continu dans un sens ou dans l'autre, pour qu'une vanne à 2 fils à inversion de polarité s'ouvre et se ferme sans relais et sans clic.
-- **Ce dont Skynet a besoin :** deux Ports par vanne (IN1 et IN2), le second réglé comme **Dual Throw** second Port (Règle 6.22), avec **Invert / active low** activé. Prévue pour la tension de la vanne : **L298N** (jusqu'à environ 35 V, 2 A) ou **DRV8871** (jusqu'à 45 V, 3,6 A) ; une **DRV8833** ne va que jusqu'à environ 10 V. Achetez-la toute faite : une carte faite maison peut court-circuiter l'alimentation (shoot-through).
+- **Ce dont Skynet a besoin :** deux Ports par vanne (IN1 et IN2), le second réglé comme **Dual Throw** second Port (Règle 6.22), les deux sur **Active High** (le départ). Prévue pour la tension de la vanne : **L298N** (jusqu'à environ 35 V, 2 A) ou **DRV8871** (jusqu'à 45 V, 3,6 A) ; une **DRV8833** ne va que jusqu'à environ 10 V. Achetez-la toute faite : une carte faite maison peut court-circuiter l'alimentation (shoot-through).
 - **Comment la câbler :** [Pas à pas : câbler une vanne à bille motorisée](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
 - **Pièces suggérées :** module double pont en H L298N (une carte commande deux vannes) ; carte de commande moteur simple DRV8871
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "L298N motor driver module".
@@ -544,7 +544,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### Relay Module {#relay-module}
 
 - **Ce qu'il fait :** une petite carte avec un ou plusieurs relais (un interrupteur actionné par un aimant). La broche de la carte allume l'aimant et le contact se ferme avec un clic.
-- **Ce dont Skynet a besoin :** **Bobine :** cartes 5 V pour une Mega ; pour un ESP32 ou un Pi, prenez une carte vendue comme **3.3 V trigger** ou **High/Low trigger**. **Opto-isolée** est le mieux. **Contacts :** 10 A sous 250 V alternatif. Beaucoup sont **On quand la broche est BASSE** : c'est déjà ainsi que le programme de la carte Skynet pilote chaque Port (On = LOW), donc laissez **Invert** sur Off. Seule une carte qui s'allume avec HIGH demande **Invert** sur On dans les attributs de broche ⬢.
+- **Ce dont Skynet a besoin :** **Bobine :** cartes 5 V pour une Mega ; pour un ESP32 ou un Pi, prenez une carte vendue comme **3.3 V trigger** ou **High/Low trigger**. **Opto-isolée** est le mieux. **Contacts :** 10 A sous 250 V alternatif. Skynet met chaque Port **On = HIGH** (Active High). Beaucoup de cartes bon marché sont **On quand la broche est BASSE** (Low Level Trigger) : pour l'une d'elles, choisissez **Active Low** dans les attributs de broche ⬢.
 - **Comment le câbler :** [Pas à pas : câbler une carte relais](215-step-by-step-wire-a-relay-board)
 - **Pièces suggérées :** modules relais 5 V opto-isolés de 1, 2, 4 ou 8 canaux (relais de type SRD-05VDC) ; modules relais sur rail DIN
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "8 channel 5V relay module opto isolated".

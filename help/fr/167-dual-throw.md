@@ -27,7 +27,7 @@ le second Port : ON ouvre la vanne, OFF la ferme.
    Valves (vide là = l'alimentation reste) ; **0** garde l'alimentation pour celle-ci (une vanne avec fins de course s'arrête seule).
 
 Le second Port appartient maintenant à ce Device : aucun autre Device ne peut l'utiliser (un port d'Interface, un Device, Règle 6.1).
-**Invert** (il échange On et Off sur le Port) inverse les deux Ports.
+**Active Low** (On met le Port à LOW ; Active High est le départ) vaut pour les deux Ports.
 
 ## Bon à savoir {#good-to-know}
 

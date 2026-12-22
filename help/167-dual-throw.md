@@ -27,7 +27,7 @@ the second Port: ON opens the valve, OFF closes it.
    the power on for this one (a valve with limit switches stops itself).
 
 The second Port now belongs to this Device: no other Device can use it (One Interface Port, one Device, Rule 6.1).
-**Invert** (it swaps On and Off at the Port) inverts both Ports.
+**Active Low** (On pulls the Port LOW; Active High is the start) applies to both Ports.
 
 ## Good to know
 

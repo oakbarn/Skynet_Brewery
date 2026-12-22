@@ -18,7 +18,7 @@ La carte de l'exemple est l'**Arduino Mega 2560**, la carte standard de Skynet. 
 
 ## Étape 1. La LED {#step-1-the-led}
 
-Câblez le **5V** du Mega à la résistance de **330 ohm**, la résistance à la patte **longue** de la LED, et la patte **courte** de la LED à **D41**. Le Mega met un Port On en le tirant à LOW, donc la LED s'allume quand le Device est On.
+Câblez le Port **D41** à la résistance de **330 ohm**, la résistance à la patte **longue** de la LED, et la patte **courte** de la LED au **GND** du Mega. Skynet met un Port On en le mettant à HIGH (Active High), donc la LED s'allume quand le Device est On.
 
 ## Étape 2. Le ventilateur ou le buzzer {#step-2-the-fan-or-buzzer}
 
