@@ -28,7 +28,7 @@ assert.equal(sectionLine(proc, 'sparge'), 4); assert.equal(sectionLine(proc, 'Ma
 assert.match(app, /si\.src = on \? 'icons\/Start_Green\.png' : 'icons\/Start_Red\.png'/, 'Start green while running, red while stopped');
 assert.match(app, /function procEditorMenu\(list, item\)/, 'everything also on the ☰ Menu');
 // item 4: Brewery Name for a Patron, Skynet Panel for everyone else
-assert.match(app, /const breweryName = \(\) => S\.patron\?\.brewery \? \(S\.config\?\.brewDefaults\?\.breweryName \|\| S\.patron\.name \|\| BREWERY_NAME\) : NOT_PATRON_NAME;/);
+assert.match(app, /const breweryName = \(\) => S\.patron\?\.brewery \? \(S\.config\?\.brewDefaults\?\.breweryName \|\| S\.patron\.name \|\| NOT_PATRON_NAME\) : NOT_PATRON_NAME;/);
 assert.match(app, /const NOT_PATRON_NAME = 'Skynet Panel';/);
 const { PATRON_LEVELS } = await import('../lib/patron.js');
 assert.ok(PATRON_LEVELS[0].perks.some(p => p.key === 'breweryname' && p.state === 'done'));
