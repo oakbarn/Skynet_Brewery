@@ -184,6 +184,7 @@ store.on('loadRenames', typeAtProcesses);
 engine.giveKeys();            // every Process has its hidden key (lib/keys.js)
 let fwJob = null;      // Load firmware (Rule 6.34): the one board being loaded now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
+hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
 hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
 const auth = new Auth(DATA);
 auth.passwordRules = () => store.config.passwordRules;    // Settings > Password rules

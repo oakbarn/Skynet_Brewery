@@ -75,7 +75,7 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 
 `firmware/ESP32_Skynet` runs an ESP32 on its own (Rule 6.34, Help 260). It is put on the board from the Panel: **☰ Menu > Interfaces >
 ⚡ Load firmware** (no Arduino IDE). It speaks this same protocol over USB (115200) and TCP port 4100 at once, and answers
-`HELLO ESP32-XXXX esp32-1.0`. Boards: an ESP32 (DevKit and most ESP32 boards) and the Olimex ESP32-EVB (Ethernet built in).
+`HELLO ESP32-XXXX esp32-1.1`. Boards: an ESP32 (DevKit and most ESP32 boards) and the Olimex ESP32-EVB (Ethernet built in).
 
 - **No pin lists**, like the Pi program: `DO`, `PWM` or `AO` on a pin makes it an output (remembered, Off at every start); `CFG DI`,
   `CFG FLOW <pin> S`, `CFG OW`, `CFG RTD`, `CFG TC` give a pin its other jobs. A MAX31856 is used when it answers, else a MAX31855 (K only).
@@ -85,6 +85,13 @@ Older configs that put the ROM id on the element (`probe`) are moved into the in
 - `WIFI <name as hex> <password as hex> [fixed address]`: joins that WiFi and keeps it; answers `WIFI OK <address>` or `WIFI FAIL <why>`.
 - `ETHIP <fixed address|DHCP>` (ESP32-EVB): its Ethernet address; the board restarts to use it.
 - UDP port 4101: `SKYNET?` is answered with `SKYNET <name> <address> <firmware>`.
+- **Fermentation log** (esp32-1.1): `CFG TIME <Unix seconds>` sets the board's clock (sent by the Brain after every connect, then
+  `LOG?`). While the Brain is away (the lost link delay has passed) the board writes every probe to its own flash every 15 minutes,
+  two 256 KB files taking turns (16,000 readings or more: a month of 5 probes). The clock is saved in two copies that take turns; after a
+  power cut with no Brain the board goes on from the newest good copy and marks those readings as estimated. `LOG?` is answered with
+  `LOG <Unix s> <0|1 estimated> T <ROM id> <°F>`, `LOG ... RTD <chip-select> <raw>`, `LOG ... TC <chip-select> <°C>` lines (the
+  readings since a power cut moved to the Brain's clock), then `LOG END <count>`; the Brain puts them in the brew database under
+  their Devices (never twice) and only then sends `LOG CLEAR` (answered `LOG CLEARED`).
 - Not in it yet: steppers and HX711 load cells (answered with `ERR`).
 
 ## Element settings that use the protocol

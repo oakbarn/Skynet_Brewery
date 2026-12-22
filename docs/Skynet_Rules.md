@@ -5293,6 +5293,14 @@ Help 260):
 - **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
   Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
   refuses it with that reason; Help 260 says why.
+- **Fermentation log** (OakBarn Brewery, 2026-12-22: "state that an ESP-32 will log Fermentation every 15 minutes for a minimum of one
+  month if the connection is lost to the Brain as long as the ESP-32 is Powered"; "store date time in 2 sequence, and reset when re
+  connected"; "Ok Build and merge"): Help says "An ESP32 will log fermentation every 15 minutes for a minimum of one month if the
+  connection to the Brain is lost, as long as the ESP32 is powered." Every probe on the board, in its own flash (no SD card: the card
+  may be kept for fermentation data later), two 256 KB files taking turns. The date and time are saved in two copies that take turns
+  (like the Fermentation Schedule backups); after a power cut it goes on from the newest good copy; on reconnect the Brain resets the
+  clock, moves this power cut's readings by the difference (older ones stay marked estimated), stores them once in the brew database
+  and only then clears the log. Firmware esp32-1.1. The fermentor hold itself is not part of this.
 
 6.35 **Every standard Arduino board; the Mega is the standard; 3.3 V warnings** (OakBarn Brewery, 2026-11-19: "I want all standard
 Arduino Boards added. Brew Control had a lot but no Opta which I have and would like to intergrate"; "I also have a Grandcentral";
@@ -11403,3 +11411,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Rule 6.51 added (OakBarn Brewery: "Ethernet, Wifi, USB, and SD cards should always have a Caveat"; "PIns that cannot work, do not even offer them"): caveats on shared Ports; Ports that can't work on the connection never offered (Mega D18/D19 on WiFi bridge, ESP32 Ethernet pins on Ethernet); Help 206.
 - 2026-12-21: Rules 6.3 and 6.4 CHANGED, Fermentation only (OakBarn Brewery: "change both Rules, but only for fermentation"): a fermentor hold handed to an ESP32 keeps the fermentor's temperature through a lost link or a Schema switch; everything else still turns off. Not built yet (Skynet ESP32 firmware, Plans/Skynet_Firmware_Plan.md).
 - 2026-12-22: Rule 6.51 CHANGED + Rule 6.11 (OakBarn Brewery: "That was a huge issue in BruControl"; "The most common would be when some one sets up on usb and later adds a ethernet shield"; "Keep it working"; "anytime a Mega is added (Or Imported) the Nanny"): an Interface changed to a connection that can't use some Ports gets a Move and switch pop-up (free Port per Device, wire reminder) instead of a refusal; no Device in the way = straight through; Ethernet blocks a shield board's SPI pins and an input on a Mega's D53; one heads-up when a Port that would block a later switch is picked; SD card words on D4, on every switch to Ethernet and whenever a Mega is added or imported; Mega program lets D4 work on Ethernet. Help 206 (and French). Checked against both programs: the Importer only hands Interfaces to the Setup Interview, which shows the SD card pop-up.
+- 2026-12-22: Rule 6.34 fermentation log bullet (OakBarn Brewery: "an ESP-32 will log Fermentation every 15 minutes for a minimum of one month"; "store date time in 2 sequence"; "Ok Build and merge"): the Skynet ESP32 firmware (esp32-1.1) logs every probe every 15 minutes in its own flash while the Brain is away; two-copy clock; the Brain takes the log on reconnect into the brew database (never twice), corrects the times, then clears it. Help 260 (and French), DEVICE_PROTOCOL. Checked against both programs: Panel and firmware only.
