@@ -22779,7 +22779,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // and bring up the same Dialog but save only goes back to the list as saved so you can do the next one"): ⚙ Set opens the Add
           // Device dialog of a build (ivDeviceDialog), with the interview's Interfaces; its save keeps it here, Saved
           const v = a[q.id] = devPortsClean(a[q.id], a), list = deviceList(a);
-          const othersOf = x => Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d);
+          const othersOf = x => Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d).filter(d => d && !d.leftOut && d.name);      // a row left out (no Port) is no Device: it has no name (it stopped every ⚙ Set after it, 2026-12-23)
           // a Heating Element: its vessel's probe, its Temperature Probe to start; the probe's Set dialog opens from its box, and Save there
           // marks that probe SAVED on this list too (OakBarn Brewery, 2026-12-04: "Yes mark saved if it is saved")
           const linkOf = x => { const px = x.kind === 'element' && list.find(y => y.id === vesselProbeId(x.t)); if (!px) return null;

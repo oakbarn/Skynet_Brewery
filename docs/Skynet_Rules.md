@@ -2471,8 +2471,16 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   9. **Gas Burner ⚙ Set** says its Gas Valve's Interface and Port at the frozen top: "Gas Valve: BR_Skynet, Port 16".
   10. **Gas Burner Voice Command clash** ("it is a stopper"): an imported Gas Valve whose Label or Voice Command is "<vessel> Burner"
      (the burner's own Voice Command) becomes "<vessel> Gas Valve", so ✔ Confirm and ⚙ Set save with no "already used" error.
+  11. **An imported probe starts ticked**: when the import has a Temperature Probe for a vessel, Temperature Probe starts ticked on its
+     parts page (only while that page has no answer yet); the brewer can untick it. Left unticked, the probe had no row on Match each
+     Device to a Port and its Graphs could not be made.
+  12. **☰ Menu > Voice Commands**: a Gas Valve's own Voice Command is never offered "<vessel> Burner" (its Burner Voice Command's words,
+     the words the brewer says for the burner); if it has them, the row is red and offers "<vessel> Gas Valve".
+  13. **A newer import's Labels win**: each import read on the Interfaces page starts the Names from that file; only a Label changed on
+     🏷 Names after that import is kept (this was already so).
   Also: **✔ Confirm all keeps the Interface ID** in each name (it lost it from the second Device on: P26_DO@Pump_PUMP~2_BH; a save of
-  the Brain while the next ⚙ Set was open swapped the interview's Interfaces for the Schema's). Help 248. Checked against both
+  the Brain while the next ⚙ Set was open swapped the interview's Interfaces for the Schema's), and **⚙ Set works after a row is left
+  out** (🚫 Leave it out on one row stopped every later ⚙ Set with an error). Help 248 and 144. Checked against both
   programs: Panel only.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
@@ -11654,4 +11662,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Rule 15.4 changed (OakBarn Brewery markup of the Importer's Your Pumps page, the first Label box outlined: "Labels get Focus on every Importer Dialog and Blanks not allowed"): every Importer page with Labels opens with the cursor in the first Label (the first blank one, if any; no scroll, so the page's words stay in view; after a pop-up closes when one is open), and a blank Label is no longer allowed on the Widget pages either (it was allowed there, the Display Name used). An item left out (Import unticked) still needs no Label. Help 165 (and French). Checked against both programs: Importer only; the Panel's dialogs already give a blank Label the focus (Rule 18.28).
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 
-- 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash; ✔ Confirm all keeps the Interface ID. Help 248 (and French).
+- 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).

@@ -3,7 +3,7 @@
 // The Setup Interview after an import (Rule 2.75, 2026-12-23): 🔄 Start Over only when there is something to lose, and ⧉ Copy on a
 // vessel's Size and Parts pages copies only that page
 import assert from 'node:assert/strict';
-import { startOverLoses, startOverWarn, startOverLine, START_OVER_WARN, copyVesselPage, VESSEL_PAGE_COPY } from '../public/setupinterview.js';
+import { importPickAnswers, startOverLoses, startOverWarn, startOverLine, START_OVER_WARN, copyVesselPage, VESSEL_PAGE_COPY } from '../public/setupinterview.js';
 
 const list = [{ id: 'units' }, { id: 'brewerType' }, { id: 'potKind' }, { id: 'vesselCount' }, { id: 'interfaceCount' }];
 // a first run: nothing after the page, so no Start Over
@@ -35,4 +35,8 @@ c.v3Size.height = 1; assert.equal(a.v1Size.height, 15.5);      // a copy, not a 
 assert.deepEqual(copyVesselPage(a, 2, 3, 'Parts'), { v3Parts: { outlet: true, probe: true } });
 assert.deepEqual(copyVesselPage(a, 1, 3, 'Parts'), {});      // nothing to copy: no answer changes
 assert.deepEqual(copyVesselPage(a, 4, 3, 'Size'), {});
+// an imported probe: Temperature Probe starts ticked on the parts page, only while that page has no answer yet
+assert.deepEqual(importPickAnswers({ label: 'HLT', probes: [{ probeType: '' }] }, 2, {}).v2Parts, { probe: 'fmlc' });
+assert.equal(importPickAnswers({ label: 'HLT', probes: [] }, 2, {}).v2Parts, undefined);
+assert.equal(importPickAnswers({ label: 'HLT', probes: [{}] }, 2, { v2Parts: { tangential: 'fll' } }).v2Parts, undefined);
 console.log('interviewafterimport ok');
