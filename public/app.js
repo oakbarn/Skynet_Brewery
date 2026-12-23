@@ -8486,7 +8486,10 @@ function addNewFirst(sel) {
 }
 // an Interface with no ID yet (Fritz, 2026-11-05: a Suggested Name came out as 22_E_L_Vlv_MBV1__BR) uses the ID the Brain gives it on
 // the next save (Rule 3.2: the first letters of its Name), so the name still starts with it (Rule 3.1)
-const ifaceIdOf = dev => { const ds = S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
+// in the Setup Interview's ⚙ Set the Interfaces are the interview's (ivDevs): a Brain save just before (✔ Confirm all saves one after
+// another) can load the Schema again under the open pop-up, and its Interfaces have no BR, so the name lost its Interface ID (P26_DO@Pump_...)
+let ivDevs = null;
+const ifaceIdOf = dev => { const ds = (ivDevice && ivDevs) || S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
 // the Setup Interview's ⚙ Set: its own Tabs (Brew House, Fermentor), not the loaded Schema's, so a Fermentor Device's name ends _FE
 // (OakBarn Brewery, 2026-12-18, his Fermentor 1 probe: the Suggested Name had no Interface ID and no Tab ID)
 const tabIdOf = tab => (((ivDevice && draft?.workspaces) || L().workspaces || []).find(w => w.name === tab)?.id || '');
@@ -10363,9 +10366,23 @@ function ivImportNames(ip, ifaces) {
       oninput: e => { voices[it.key] = e.target.value; typed.add(it.key); showProblems(); }, onchange: () => checkOne(it.key) });
     const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[it.key], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
       oninput: e => { labels[it.key] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[it.key]);
-        if (!typed.has(it.key)) { voices[it.key] = vbox.value = voiceFromLabel(e.target.value); showProblems(); } }, onchange: () => checkOne(it.key) });      // the Voice Command follows the Label until it is typed
-    cells[it.key] = { box: vbox };
-    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box), ...(vOn ? [h('td', {}, vbox)] : []), sug); };
+        if (!typed.has(it.key)) { voices[it.key] = vbox.value = voiceFromLabel(e.target.value); showProblems(); } }, onchange: () => { checkOne(it.key); voiceHints(); } });      // the Voice Command follows the Label until it is typed
+    const hint = h('div', { class: 'small ivVoiceHint' });
+    cells[it.key] = { box: vbox, hint };
+    vbox.addEventListener('change', () => voiceHints());
+    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box),
+      ...(vOn ? [h('td', {}, vbox, ' ', h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${it.name}`, onclick: () => sayIt(vbox.value) }, '▶'), hint)] : []), sug); };
+  // the same name suggestions and ▶ as the Importer's Voice Commands page and ☰ Menu > Voice Commands, from the same shared check (public/
+  // voicecheck.js; OakBarn Brewery, 2026-12-23, his Names picture with the two Ambient rows): a ▶ on every row says what is in the box; a row
+  // whose words may be hard to say gets [Use "..."] and its own ▶, never put in by itself. A Gas Valve gets no "<vessel> Burner" suggestion:
+  // that is its burner's own Voice Command (a clash with itself, 2026-12-23)
+  const voiceHints = () => { if (!vOn) return;
+    const sugg = suggestAll(kept.map(it => ({ id: it.key, text: cells[it.key]?.box.value ?? voices[it.key] ?? '', side: it.side === 'cold' || /^f\d|ferm/i.test(it.name || '') ? 'cold' : 'hot',
+      kind: it.type === 'temperature' ? 'probe' : '', alt: it.name || '' })));
+    for (const it of kept) { const c = cells[it.key]; if (!c) continue; const s = sugg.get(it.key) || '', why = hardReasons(c.box.value);
+      c.hint.replaceChildren(...(s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
+        h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { c.box.value = voices[it.key] = s; typed.add(it.key); showProblems(); voiceHints(); } }, `Use "${s}"`), ' ',
+        h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${s}`, onclick: () => sayIt(s) }, '▶')] : why.length ? [h('span', { class: 'hardSay' }, `Hard to say? (${why.join(', ')})`)] : [])); } };
   // a Voice Command that clashes (the same as another, or a Skynet Voice Command) is cleared from its box with ONE red pop-up (OakBarn
   // Brewery, 2026-12-12: "We need to protect a user when that happens with a Red Pop Up and remove the offending data in the field")
   const nameOf = k => ip.items.find(it => it.key === k)?.name || k;
@@ -10375,9 +10392,9 @@ function ivImportNames(ip, ifaces) {
     if (r.cleared.length) { for (const c of r.cleared) { voices[c.key] = ''; typed.add(c.key); } queueMicrotask(() => clashPop(r.cleared)); } }
   const checkOne = k => { if (!vOn) return; const keys = [...kept.map(it => it.key).filter(x => x !== k), k], r = clearVoiceClashes(keys, voices), c = r.cleared.find(x => x.key === k);
     if (!c) return; voices[k] = ''; typed.add(k); if (cells[k]) cells[k].box.value = ''; showProblems(); clashPop([c]); };
-  const rows = kept.map(row); if (vOn) queueMicrotask(showProblems);
+  const rows = kept.map(row); if (vOn) queueMicrotask(() => { showProblems(); voiceHints(); });
   return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the Label you set in the Importer, else on the imported Display Name, or on the imported Name when there is neither; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
-    ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')] : [])],
+    ...(vOn ? [h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT)] : []), ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')] : [])],
     ['Imported Name', 'Display Name', 'Skynet Label', ...(vOn ? ['Voice Command'] : []), 'Skynet Suggested Name'], rows, () => {
       if (!vOn) for (const k of Object.keys(labels)) if (!typed.has(k)) voices[k] = voiceFromLabel(labels[k]);
       const bad = vOn ? showProblems() : {}; if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
@@ -10496,6 +10513,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // and each one's ESP32 module (WROOM: no GPIO16 / GPIO17 warning; WROVER: not offered) and UniShield (OakBarn Brewery, 2026-12-20: "If 16 or 17
   // is used on an imported esp 32 it is WROOM otherwise unknown"; the Importer's WROOM mark was lost here, so the warning still showed)
   ifaces.forEach((i, n) => { for (const k of ['module', 'shield']) if (i[k]) S.config.devices[n][k] = i[k]; });
+  ivDevs = S.config.devices;
   // outside Edit layout there is no draft: a stand-in for the dialog (the Schema's Tabs, the pretend Devices), taken away after
   const hadDraft = !!draft; if (!hadDraft) draft = { ...S.config };
   // the Tabs are the new Schema's: Brew House, and Fermentor when there are fermentors (not the Tabs of the Schema loaded now)
@@ -10522,7 +10540,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     if (!ok && ivLeftOut) { ivLeftOut = false; return { leftOut: true }; }      // 🚫 Leave it out (no Port)
     return ok ? clone(e) : null;
-  } finally { ownEl?.remove(); gvEl?.remove(); $('#dlg')?.removeEventListener('change', gvShow); ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; ivProbeLink = linkWas; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
+  } finally { ownEl?.remove(); gvEl?.remove(); $('#dlg')?.removeEventListener('change', gvShow); ivDevice = false; ivDevs = null; S.config.devices = keep.devices; S.config.elements = keep.elements; ivProbeLink = linkWas; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
 }
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
