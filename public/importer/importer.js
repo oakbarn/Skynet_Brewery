@@ -642,7 +642,7 @@ function tabsHtml(r) {
     ${r.tabs.map(t => row([esc(t.name), esc(t.id), t.items, ...kinds.map(k => t.kinds?.[k] ?? 0),
         `<input type="checkbox" class="keepTab" data-name="${esc(t.name)}"${keep.has(t.name) ? ' checked' : ''} title="${t.always ? 'Ticked: this Tab is imported with its items and Placeholders. Untick it to leave the whole Tab out.' : 'This Tab has no items. Tick it to import it with its Placeholders; unticked, it is not imported.'}" aria-label="Import the Tab ${esc(t.name)}">`],
         ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>${TABS_NOTE}</div>
-    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are only listed (on the summary), and dealt with in a later step.</p>` : ''}</div>`;
+    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are listed on the summary only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Tabs and Processes), Skynet converts them for you.</p>` : ''}</div>`;
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
@@ -1840,8 +1840,9 @@ function sub5(which) {
         <p class="small">✓ is imported, ✗ is left out: you chose this on the first step (The Interfaces we found).</p></div>
       <div><h3>Placeholders</h3><table><tr><th>BruControl kind</th><th>How many</th></tr>
         ${Object.entries(r.byKind).map(([k, n]) => row([esc(k), n], ['', 'n'])).join('') || row(['(none)', ''])}</table></div></div>
-      ${r.globals?.length ? `<div class="card"><h3>Your BruControl Globals (${r.globals.length}): listed only</h3><p class="small">Globals will be dealt
-        with in a later step. For now they are only listed here: they are not imported and nothing is asked about them.</p>
+      ${r.globals?.length ? `<div class="card"><h3>Your BruControl Globals (${r.globals.length}): listed only</h3><p class="small">They are not
+        part of this first setup. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my
+        Tabs and Processes), Skynet converts them for you. If not, you don't need them.</p>
         <details><summary>Show the list</summary><table><tr><th>Global</th><th>Tab</th></tr>${r.globals.map(g => row([esc(g.name), esc(g.tab)])).join('')}</table></details></div>` : ''}
       ${r.look ? `<p>Look (theme): <b>Skynet ${esc(r.look.name)}</b> was chosen as it most closely matched ${r.look.bru ? `the <b>${esc(r.look.bru)}</b> theme set in BruControl` : 'BruControl\'s own Office 2019 theme (your BruControl theme was not found)'}.
         BruControl themes do not work in browsers, so Skynet has its own small set of Skynet Themes. You can also build your own User Theme

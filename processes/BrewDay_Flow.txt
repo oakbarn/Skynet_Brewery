@@ -82,6 +82,9 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 101
 wgt_SW_Advance_BH.visible = false
 recipe_steps "PreBrew", "end"
+//Equipment check (Rule 16.21): once, after the Recipe and before the Manifold is first used, one blue list with one Done: the Manual
+//valves and how they start, the pumps, the chillers and the hoses. The Manifold Set check (Rule 16.17) still comes every time
+check_equipment
 //Can Kit, Extract and Partial Grain (Recipe Levels 1 to 3): no strike, mash, runnings or sparge (Brew Day steps 7, 8, 13, 14 and 15
 //skipped); a Partial Grain steeps its grain (step 10 as a Steep, OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls
 //for steeping grains"), a plain Extract skips it
