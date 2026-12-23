@@ -176,3 +176,24 @@ console.log('ownimport ok');
   assert.equal(new Set(els.map(e => e.apiName.toLowerCase())).size, 4);
   console.log('hidden voices ok');
 }
+
+// a Fermentor Control on the same Ports as one the base Schema already has: the one already there wins (PR 965 test run, item 9)
+{
+const dev = { name: 'Mega', id: 'BM1', type: 'mega', address: 'COM3' };
+const file = { bru: { elements: [], scripts: [] }, schema: { devices: [dev], workspaces: [{ name: 'Ferm', id: 'FR' }], graphics: [], elements: [
+  { name: 'BM1_5_Ferm1_Temp', type: 'temperature', device: 'Mega', channel: '5', probeIndex: 1, workspace: 'Ferm', x: 0, y: 0, w: 100, h: 60 },
+  { name: 'BM1_7_Ferm1_Heat', type: 'digitalOut', subtype: 'element', device: 'Mega', channel: '7', workspace: 'Ferm', x: 0, y: 100, w: 100, h: 60 },
+  { name: 'BM1_8_Ferm1_Cool', type: 'digitalOut', device: 'Mega', channel: '8', workspace: 'Ferm', x: 0, y: 200, w: 100, h: 60 },
+  { name: 'Ferm1_Fermentor', type: 'fermentor', label: 'Ferm1 Fermentor', input: 'BM1_5_Ferm1_Temp', heat: 'BM1_7_Ferm1_Heat', cool: 'BM1_8_Ferm1_Cool', workspace: 'Ferm', x: 300, y: 0, w: 190, h: 60, target: 19 }] } };
+const base = { devices: [{ ...dev }], workspaces: [{ name: 'Fermentation', id: 'FT' }], graphics: [], autostart: [], elements: [
+  { name: 'BM1_5_F1_Probe', type: 'temperature', device: 'Mega', channel: '5', probeIndex: 1, workspace: 'Fermentation' },
+  { name: 'BM1_7_F1_Heat', type: 'digitalOut', subtype: 'element', device: 'Mega', channel: '7', workspace: 'Fermentation' },
+  { name: 'BM1_8_F1_Glycol', type: 'digitalOut', device: 'Mega', channel: '8', workspace: 'Fermentation' },
+  { name: 'Fermentor_1_Glycol', type: 'fermentor', label: 'Fermentor 1 Glycol', input: 'BM1_5_F1_Probe', heat: 'BM1_7_F1_Heat', cool: 'BM1_8_F1_Glycol', workspace: 'Fermentation' }] };
+const r = mergeOwnImport(base, file, {});
+const f = r.schema.elements.filter(e => e.type === 'fermentor');
+assert.deepEqual(f.map(e => e.name), ['Fermentor_1_Glycol'], 'never two Fermentor Controls on the same Ports');
+assert.ok(r.schema.graphics.some(g => g.kind === 'clone' && g.of === 'Fermentor_1_Glycol' && g.workspace === 'Ferm'), 'the one already there is shown on the imported Tab');
+assert.ok(r.report.notes.some(n => /already runs .*not made/.test(n)), 'the report says so');
+console.log('ownimport fermentor control ok');
+}
