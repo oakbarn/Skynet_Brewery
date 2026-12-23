@@ -45,5 +45,7 @@ Le signe et le mot disent toujours la même chose que la couleur : on peut le li
 
 ## Importé de votre fichier .brucfg {#imported-from-your-brucfg-file}
 
-Un Inspector de votre ancienne installation qui montrait un écart de température, comme **MashTempDelta**, arrive comme un Value Widget avec Temperature
-Delta sur On. Son propre Process règle toujours sa valeur.
+Un Inspector de votre ancienne installation qui montrait un écart de température, comme **MashTempDelta**, arrive comme un simple Value
+Widget, réglé par son propre Process, sans couleurs : son ancien calcul peut ne pas correspondre à celui de Skynet. Pour le colorer, mettez
+**Temperature Delta** sur On et choisissez sa **Delta Probe**, puis retirez les lignes de
+son Process qui le règlent : Skynet le calcule alors lui-même.

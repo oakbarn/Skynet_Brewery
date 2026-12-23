@@ -9,7 +9,6 @@ import { Store } from '../lib/store.js'; import { Engine } from '../lib/engine.j
 import { loadSample } from '../lib/samples.js';
 import { deltaLines, deltaZone, deltaText, DELTA_BAND_C, DELTA_ZONES } from '../public/mashdelta.js';
 import { deltaTick, catchUpDeltas, mashDeltaFlow, mashDeltaStop, deltaPlace, MASH_DELTA_LINES } from '../lib/mashdelta.js';
-import { inspectorPlan, isDeltaPlan } from '../lib/inspectors.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,8 +91,10 @@ assert.ok(deltaPlace({ elements: [], graphics: [] }, 'T', { x: 10, y: 10, w: 170
   assert.equal(deltaZone(rt.get('FD').value, rt.get('FD')), 'hot');
 }
 
-// --- the imported MashTempDelta Inspector becomes a Temperature Delta
-const p = inspectorPlan('MashTempDelta', 'new value MashTempDelta\nMashTempDelta = "Mash Tun Temp" value - "StrikeTemp" value');
-assert.ok(isDeltaPlan('MashTempDelta', p));
-assert.ok(!isDeltaPlan('BKspargeVolume', inspectorPlan('BKspargeVolume', 'new value BKspargeVolume\nBKspargeVolume = "Sparge FM" total - 2')));
+// --- the imported MashTempDelta Inspector stays a plain Value Widget: its own BruControl sum (mashout: target minus mash, °F
+// globals) could show the wrong color, and a wrong color is worse than none
+{
+  const src = fs.readFileSync(path.join(ROOT, 'lib', 'ownimport.js'), 'utf8');
+  assert.ok(!/tempDelta/.test(src), 'the import never turns Temperature Delta On');
+}
 console.log('mashdelta tests passed');

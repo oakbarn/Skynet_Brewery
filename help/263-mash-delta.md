@@ -45,5 +45,6 @@ The sign and the word always say the same as the color, so you can read it witho
 
 ## Imported from your .brucfg file
 
-An Inspector from your old setup that showed a temperature difference, such as **MashTempDelta**, comes in as a Value Widget with Temperature
-Delta On. Its own Process still sets its value.
+An Inspector from your old setup that showed a temperature difference, such as **MashTempDelta**, comes in as a plain Value Widget, set by
+its own Process, with no colors: its old sum may not match Skynet's. To color it, turn **Temperature Delta** On and pick its **Delta
+Probe**, then take out the lines in its Process that set it: Skynet then works it out itself.

@@ -2703,9 +2703,10 @@ color-blind brewer.
 - **Saved Schemas** get them once when the Brain starts or a Schema or sample is loaded (lib/mashdelta.js): a Tab with a Start Brew Day
   button and the mash tun's probe gets the Mash Delta (under the probe, else beside it), each Fermentor Control its Fermentor Delta,
   and a BrewDay_Flow and BrewDay_Stop as Skynet shipped them get the lines above. A box the brewer deleted is not put back.
-- **Import:** a BruControl Inspector whose variable says Delta and whose Script takes one temperature from another (OakBarn Brewery's
-  MashTempDelta) becomes a Value Widget with Temperature Delta On; its own Process still sets it.
-- Not colored in Edit layout. **Both programs:** the Importer only marks the imported Inspector; the colors are the Panel's. Help 263.
+- **Import:** a BruControl Inspector that showed a temperature difference (such as MashTempDelta) stays a plain Value Widget, set by its
+  own Process: its own sum (at mash out it took the mash from the target, and its targets may be °F) could show the wrong color, and a
+  wrong color is worse than none. The brewer can turn Temperature Delta On, pick its Delta Probe and take out its Process lines that set it; the Brain then works it out.
+- Not colored in Edit layout. **Both programs:** the Importer has no running Tabs; the colors are the Panel's. Help 263.
 
 ## 3. Names and file names
 
