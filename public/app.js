@@ -21283,7 +21283,7 @@ async function switchWatch(name) {
     try { job = (await api('GET', '/ui/fwswitch')).job; } catch { continue; }
     if (!job) break;
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
+    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', restore: 'Putting the old firmware back', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
     log.textContent = job.lines.filter(l => !/^Writing at 0x|^Read /.test(l)).slice(-12).join('\n');
     if (job.step === 'ask' && job.ask && asked !== job.ask) {
       asked = job.ask;
@@ -21305,6 +21305,79 @@ function switchStopped(doneNow, all, job) {
   bluePopup('The switch stopped', lines, 'bad');
 }
 $('#switchFwBtn').onclick = guard(() => switchBoardsDialog());
+// ---- ↩ Put the old firmware back, all or none, over USB (OakBarn Brewery, 2026-12-23: "OK We can do C but that does mean over USB. And
+// Only work with Firmware 46"; Rule 6.52, Help 261; lib/fwswitch.js). 1. every board of the Schema is checked: one switched board with no
+// backup on this Brain = nothing starts. 2. a must tick: every board ran version 46 of the old firmware (Skynet can't tell). 3. one board
+// at a time over USB: everything off, the backup is written and checked, the Interface's link is turned off (the old program needs it).
+const GB_TIP = {
+  v46: 'Tick only if every board ran version 46 of the old firmware before it was switched. Skynet can\'t tell which version a backup holds.',
+};
+const GB_STATE = { ready: '○ To put back', back: '✔ Done', old: '✔ Never switched', skip: '– Skipped', noBackup: '⛔ No backup' };
+async function goBackDialog() {
+  if (!can('admin')) { toast('Only an admin can put the old firmware back', true); return; }
+  let st = await api('GET', '/ui/fwswitch/back');
+  const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
+    ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, GB_STATE[r.state] ?? r.state),
+      h('td', { class: 'muted' }, r.state === 'ready' ? `Backup of ${String(r.made ?? '').slice(0, 10)}` : r.why))));
+  const intro = h('p', {}, 'Every board Skynet switched gets its old firmware back from the backup this Brain made of it, or none does. ' +
+    'Each board is done in turn over a USB cable to this Brain. Everything is switched off first. Only version 46 of the old firmware is put back.');
+  const title = '↩ Put the old firmware back';
+  if (!st.check.canStart) {
+    await layerDialog(title, body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    return;
+  }
+  // 1. the check, and 2. version 46 (a must)
+  let v46;
+  const go = await layerDialog(title, body => {
+    v46 = h('input', { type: 'checkbox' });
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary');
+    const tick = () => { if (b) { b.disabled = !v46.checked; b.textContent = v46.checked ? 'Next ▶' : '⛔ Next ▶'; b.title = 'Put back the first board'; } };
+    v46.onchange = tick;
+    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows),
+      h('p', { class: 'bad fwUntested' }, '⚠ Putting the old firmware back has not been tested on a real board yet.'),
+      h('p', {}, 'Skynet can\'t tell which version of the old firmware a backup holds. If a board ran another version, don\'t go on: put the old firmware back on every board with the old program\'s own Firmware Tool.'),
+      h('p', {}, 'Afterwards Skynet stops using these boards. Set each one up again in the old program from the settings you wrote down. A Mega with an Ethernet shield may need its network settings set again.'),
+      h('label', { class: 'fwRow swTick', 'data-help': GB_TIP.v46 }, v46, ' Every board ran version 46 of the old firmware before it was switched')));
+    tick();
+  });
+  if (go !== 'ok' || !v46?.checked) return;
+  // 3. one board at a time
+  const win = st.platform === 'win32', todo = st.rows.filter(r => r.state === 'ready');
+  let n = 0;
+  for (const row of todo) {
+    n++;
+    const dev = S.config.devices.find(d => d.name === row.name) || {};
+    let port = (dev.connection === 'serial' && dev.port) || freeUsbPort(st.ports, S.config.devices.filter(d => d.name !== row.name)) || '';
+    for (;;) {
+      let sel;
+      const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
+        const draw = () => {
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
+          body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
+            h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
+        };
+        draw();
+        const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = '↩ Put back'; b.title = 'Switch everything off, then write this board\'s old firmware back'; }
+      });
+      if (r !== 'ok') return goBackStopped(n - 1, todo.length);
+      port = comPath(sel?.value, win);
+      if (!port || sel?.value === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+      try { await api('POST', '/ui/fwswitch/back/board', { name: row.name, port, fw46: true }); break; } catch (e) { toast(e.message, true); }
+    }
+    const job = await switchWatch(row.name);
+    if (!job || job.error || job.step !== 'done') return goBackStopped(n - 1, todo.length, job);
+    await load();
+  }
+  bluePopup('✔ Every board has its old firmware back', [`${todo.length} board${todo.length === 1 ? '' : 's'} put back. Skynet no longer uses them. Set each one up again in the old program from the settings you wrote down.`]);
+}
+function goBackStopped(doneNow, all, job) {
+  const lines = [];
+  if (job?.error) lines.push('⚠ ' + job.error, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then open Put the old firmware back again.');
+  lines.push(`${doneNow} of ${all} board${all === 1 ? '' : 's'} put back in this run. Don't brew until every board has the same firmware: open ↩ Put the old firmware back again and it goes on with the boards still to do.`);
+  bluePopup('Putting the old firmware back stopped', lines, 'bad');
+}
+$('#goBackFwBtn').onclick = guard(() => goBackDialog());
 // ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 // 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
 // its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a
