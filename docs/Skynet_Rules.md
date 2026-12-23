@@ -6494,6 +6494,16 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   run while a board is switched.
 - **Going back** takes steps (the Importer and its Help list them, Rule 11.3; the switch page names BruControl's Firmware Tool in one sentence, the Rule 11.3 exception of 2026-12-22). Or new boards get the Skynet firmware and the old ones
   are kept as they are: never both sets wired to the same equipment and powered.
+- **↩ Put the old firmware back…** (OakBarn Brewery, 2026-12-23: he asked for one firmware both programs could use; Rule 6.16 kept,
+  he picked the quick way back instead: "OK We can do C but that does mean over USB. And Only work with Firmware 46"). Under the
+  switch, Admin only, the same steps the other way: **all or none** (every switched board needs its backup on this Brain, one without =
+  nothing is put back and the old program's own Firmware Tool is named, without the other program's name, Rule 11.3); **version 46 only**,
+  a must Tick, because Skynet can't tell which version a backup holds and never looks inside the old program; **one board at a time over
+  USB**, no Process running, Emergency Off first (Rule 6.41), the backup checked against its MD5, written with the same loaders and read
+  back, bootloaders never touched (ESP32/ESP8266 the whole flash at 0x0, Mega 248 KB, Grand Central / Feather M0 from the end of the
+  bootloader). After: the Interface is turned off (fwBack, so the old program gets the USB Port), Devices and Ports kept; the 🔁 switch
+  turns it on again. A Mega's EEPROM is not in the backup (its Ethernet settings may need setting again). Untested on hardware, like
+  the firmware (Rule 6.54). Help 261 (and French).
 - **Active Low comes in as Active Low** (OakBarn Brewery, 2026-12-22: "But in BruContol the output is set to low if it is, so skynet would
   be set to low as well?" and "High is standard"): On drives the pin HIGH in both programs (Rule 6.53), so the Importer sets an output
   with BruControl's Active Low ticked to Active Low and one without it to Active High, and ticks Invert on an input with Active Low; every
@@ -10391,6 +10401,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used
   in BruControl pop-up and no Covered by, ESP32 Module on the Interfaces page and Unsure (Not Known), Glycol probe pick and On/Off (Not

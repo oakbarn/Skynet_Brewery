@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { hexToBin, frame, unframe, writeMega, backupMega, MEGA } from '../lib/avrflash.js';
 import { crc16, writeSam, backupSam, SAM } from '../lib/samflash.js';
-import { loadBoard, backupBoard, LOADABLE, canLoad, boardFiles, versionOf, BOARD_FW, NO_WIFI, untested } from '../lib/boardflash.js';
+import { loadBoard, backupBoard, restoreBoard, LOADABLE, canLoad, boardFiles, versionOf, BOARD_FW, NO_WIFI, untested } from '../lib/boardflash.js';
 import { SWITCH_READY, runsSkynet } from '../lib/fwswitch.js';
 import { BOARD_INFO, fwUntestedWords } from '../public/boards.js';
 import { analogIndex } from '../lib/sensors.js';
@@ -91,6 +91,20 @@ class FakeMega extends EventEmitter {
   await assert.rejects(writeMega({ SerialPort: FakeMega, portPath: 'x', hex }), /did not answer\. Check the USB cable/);
   FakeMega.deaf = false;
 }
+// going back (Rule 6.52): an old program on the Mega is backed up, the Skynet firmware written, then the backup put back: every byte as before
+{
+  const hex = fs.readFileSync(new URL('../firmware/Skynet_Board/bin/mega/Skynet_Board.hex', import.meta.url), 'latin1');
+  for (let i = 0; i < MEGA.flash - MEGA.boot; i++) FakeMega.flash[i] = (i * 7 + 3) & 0xff;      // the old program fills the memory
+  const old = Buffer.from(FakeMega.flash.subarray(0, MEGA.flash - MEGA.boot)), boot = Buffer.from(FakeMega.flash.subarray(MEGA.flash - MEGA.boot));
+  const b = await backupMega({ SerialPort: FakeMega, portPath: 'x' });
+  await writeMega({ SerialPort: FakeMega, portPath: 'x', hex });
+  assert.ok(!FakeMega.flash.subarray(0, old.length).equals(old));
+  const r = await restoreBoard({ board: 'mega', SerialPort: FakeMega, portPath: 'COM3', data: b.data });
+  assert.equal(r.port, 'COM3');
+  assert.ok(FakeMega.flash.subarray(0, old.length).equals(old), 'the old program is back, byte for byte');
+  assert.ok(FakeMega.flash.subarray(MEGA.flash - MEGA.boot).equals(boot), 'the bootloader is never touched');
+  await assert.rejects(writeMega({ SerialPort: FakeMega, portPath: 'x', bin: Buffer.alloc(300) }), /does not fit a Mega/);
+}
 
 // ---- SAM-BA ----
 assert.equal(crc16(Buffer.from('123456789')), 0x31c3, 'CRC16 XMODEM check value');
@@ -146,6 +160,29 @@ class FakeSam extends EventEmitter {
   FakeSam.badCrc = false;
   await assert.rejects(writeSam({ SerialPort: FakeSam, portPath: 'x', board: 'grandCentral', bin: Buffer.alloc(2 * 1024 * 1024), touch }), /too big/);
   assert.equal(SAM.featherM0.app, 0x2000, 'the Feather M0 program starts at 0x2000');
+}
+// going back on a Grand Central: the backup (end of the bootloader to the end of the flash) written back, the empty tail not sent
+{
+  const touch = async () => '/dev/ttyACM9', size = 1024 * 1024 - 0x4000;
+  const oldProg = Buffer.alloc(size, 0xff); for (let i = 0; i < 60000; i++) oldProg[i] = (i * 13 + 1) & 0xff;
+  await writeSam({ SerialPort: FakeSam, portPath: 'x', board: 'grandCentral', bin: oldProg.subarray(0, 60000), touch });
+  const b = await backupSam({ SerialPort: FakeSam, portPath: 'x', board: 'grandCentral', touch });
+  const bin = fs.readFileSync(new URL('../firmware/Skynet_Board/bin/grandcentral/Skynet_Board.bin', import.meta.url));
+  await writeSam({ SerialPort: FakeSam, portPath: 'x', board: 'grandCentral', bin, touch });
+  const seen = [];
+  await restoreBoard({ board: 'grandCentral', SerialPort: FakeSam, portPath: '/dev/ttyACM1', data: b.data, touch, settle: 0, writeSam: async o => { seen.push(o.bin.length); return writeSam(o); } });
+  assert.equal(seen[0], 60000, 'only up to the last byte of the old program is sent');
+  assert.ok(FakeSam.flash.subarray(0x4000).equals(oldProg), 'the old program is back, the rest erased');
+  await assert.rejects(restoreBoard({ board: 'grandCentral', SerialPort: FakeSam, portPath: 'x', data: Buffer.alloc(1000, 1), touch, settle: 0 }), /does not fit/);
+}
+// going back on an ESP32 / ESP8266: the whole flash at 0x0 through Espressif's loader, with the chip checked
+{
+  const calls = [];
+  const writeEsp = async o => { calls.push(o); };
+  await restoreBoard({ board: 'esp32s3', data: Buffer.alloc(16, 1), portPath: 'COM5', writeEsp });
+  await restoreBoard({ board: 'esp8266', data: Buffer.alloc(16, 2), portPath: 'COM6', writeEsp });
+  assert.deepEqual(calls.map(c => [c.chip, c.address, c.what]), [['ESP32-S3', 0, 'the old firmware from its backup'], ['ESP8266', 0, 'the old firmware from its backup']]);
+  await assert.rejects(restoreBoard({ board: 'uno', data: Buffer.alloc(4) }), /No loader/);
 }
 
 // ---- the dispatcher ----

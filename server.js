@@ -42,8 +42,8 @@ import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, readingUnits, csvReading, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
-import { loadBoard, backupBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
-import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, switchBoard, afterSwitch } from './lib/fwswitch.js';
+import { loadBoard, backupBoard, restoreBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
+import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, switchBoard, afterSwitch, goBackRows, goBackCheck, goBackBoard, afterGoBack } from './lib/fwswitch.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
 import { Control } from './lib/control.js';
@@ -1731,7 +1731,59 @@ async function route(req, res) {
       .catch(e => { job.error = String(e?.message || e); job.step = 'failed'; job.lines.push('Stopped: ' + job.error); console.error(`Switch to the Skynet firmware: ${name}: ${job.error}`); })
       .finally(() => {
         job.running = false; job.ask = ''; job.answer = null;
-        const d = store.config.devices.find(x => x.name === name); if (d && wasEnabled) delete d.enabled;
+        // a board that had gone back to its old firmware (its link off) is turned on again once it has the Skynet firmware
+        const d = store.config.devices.find(x => x.name === name); if (d && (wasEnabled || (d.fwBack && job.step === 'done'))) delete d.enabled;
+        if (d && job.step === 'done') delete d.fwBack;
+        store.writeConfig(); hw.restart(); broadcast('config', {});
+      });
+    return ok(res, { started: true });
+  }
+  // Going back: the old firmware put back from the backups, all or none, over USB (Rule 6.52, Help 261; lib/fwswitch.js). The user ticks
+  // that every board ran version 46 of the old firmware (Skynet can't tell). Everything is switched off first, the board's link is off
+  // while it is written, and stays off after (the old program needs the USB Port).
+  if (p === '/ui/fwswitch/back' && m === 'GET') {
+    const live = Object.fromEntries(hw.list().map(d => [d.name, d.info]));
+    const rows = goBackRows(store.config.devices ?? [], store.config.fwSwitch?.done ?? [], live, listFwBackups(DATA));
+    let ports; try { ports = await hw.listPorts(); } catch (e) { ports = { installed: true, ports: [], note: String(e.message || e) }; }
+    return ok(res, { ...ports, platform: process.platform, rows, check: goBackCheck(rows), job: swJob && { ...swJob, lines: swJob.lines.slice(-200), answer: undefined } });
+  }
+  if (p === '/ui/fwswitch/back/board' && m === 'POST') {
+    if (swJob?.running || fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
+    const b = await jsonBody(req), name = String(b.name ?? ''), portPath = String(b.port ?? '').trim();
+    if (b.fw46 !== true) return fail(res, 400, 'Only version 46 of the old firmware is put back. Tick that every board ran version 46 before it was switched.');
+    const live = Object.fromEntries(hw.list().map(d => [d.name, d.info]));
+    const rows = goBackRows(store.config.devices ?? [], store.config.fwSwitch?.done ?? [], live, listFwBackups(DATA)), chk = goBackCheck(rows);
+    if (!chk.canStart) return fail(res, 409, chk.why);
+    const row = rows.find(r => r.name === name);
+    if (!row || row.state !== 'ready') return fail(res, 400, row ? `${name}: ${row.why}` : 'Pick a board to put back');
+    if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
+    const run = engine.list().filter(x => x.state === 'running').map(x => x.name);
+    if (run.length) return fail(res, 409, `Stop every Process first (running now: ${run.join(', ')}). A board can't be written while a Process runs.`);
+    const other = (store.config.devices ?? []).find(d => d.name !== name && d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());
+    if (other) return fail(res, 409, `That USB Port is used by Interface ${other.name}. Plug ${name} into its own USB Port.`);
+    const sp = await loadSerial();
+    if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
+    const dev = store.config.devices.find(d => d.name === name);
+    hw.emergencyOff('fwback');      // heaters first, then pumps, then the rest, valves closed (Rule 6.41), before any link goes
+    await new Promise(r => setTimeout(r, 1500));
+    const wasEnabled = dev.enabled !== false; dev.enabled = false; store.writeConfig(); hw.restart();
+    const info = (await sp.SerialPort.list().catch(() => [])).find(x => x.path === portPath);
+    swJob = { running: true, name, port: portPath, board: dev.board, step: 'restore', percent: 0, lines: [], result: null, error: '', ask: '', answer: null, backupDir: row.backup, backupError: '', by: me?.name ?? '' };
+    const job = swJob;
+    console.log(`Old firmware put back: ${name} (${dev.board}) on ${portPath} from ${row.backup} (by ${job.by})`);
+    goBackBoard({ dataDir: DATA, folder: row.backup, restore: restoreBoard, board: dev.board, SerialPort: sp.SerialPort, portPath, portInfo: info,
+      progress: (t, pc) => { if (t) job.lines.push(t); if (pc != null) job.percent = pc; } })
+      .then(r => {
+        job.result = r; job.percent = 100; job.step = 'done'; job.lines.push('Done.');
+        const i = store.config.devices.findIndex(d => d.name === name);
+        if (i >= 0) store.config.devices[i] = afterGoBack(store.config.devices[i]);
+        const fs2 = store.config.fwSwitch ?? { done: [] };
+        store.config.fwSwitch = { ...fs2, done: (fs2.done ?? []).filter(x => x !== name) };
+      })
+      .catch(e => { job.error = String(e?.message || e); job.step = 'failed'; job.lines.push('Stopped: ' + job.error); console.error(`Old firmware put back: ${name}: ${job.error}`); })
+      .finally(() => {
+        job.running = false;
+        const d = store.config.devices.find(x => x.name === name); if (d && wasEnabled && job.step !== 'done') delete d.enabled;      // not put back: as it was
         store.writeConfig(); hw.restart(); broadcast('config', {});
       });
     return ok(res, { started: true });
