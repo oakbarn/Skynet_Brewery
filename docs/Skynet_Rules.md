@@ -2482,6 +2482,27 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   the Brain while the next ⚙ Set was open swapped the interview's Interfaces for the Schema's), and **⚙ Set works after a row is left
   out** (🚫 Leave it out on one row stopped every later ⚙ Set with an error). Help 248 and 144. Checked against both
   programs: Panel only.
+- **Every imported Device is built** (OakBarn Brewery, 2026-12-23: "Floats and flow meters go where the Pumps go. Hydrometers on the
+  Fermentor Tab. Anything associated with chilling or heating a Fermentor go on the Fermentor Tab. Anything left goes on a Hold Tab but
+  needs a method for the User to move to other tabs"; then "I should have said Brew Pumps so Hot Side ... These are Items in a Manifold so
+  they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with fermentation goes on the Fermentor tab").
+  🔨 Save and Build all builds every Device of the Importer's file that the Interview has no page for, or that no Device of the Interview
+  was given (a float switch, a flow meter, a Tilt, a glycol chiller, an ambient probe, a spare pump): each on its own Interface and Port,
+  with its Label (from 🏷 Names, else the Importer's), its Voice Command, and a new Suggested Name for its Tab:
+  1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab in a row
+     under the pumps; ✅ Finish Build ... takes them to the Tab with the rest.
+  2. **Fermentor Tab**: anything to do with fermentation: a Hydrometer, a glycol chiller or glycol pump, an item set to Cold Side on the
+     Importer's Review page, one with fermentation words in its name (Ferm, Glycol, Tilt, Chamber ...) or one on a fermentation Tab in the
+     old program. Straight on the Fermentor Tab under the fermentors, as a fermentor's own Devices are (the Rule 4.1 exception); the
+     Fermentor Tab is made when the Interview has no fermentors.
+  3. **Hold Tab**: everything else (a control box probe, a brew house ambient probe, a board's LED), straight on a new Hold Tab. The
+     brewer moves each one with the **Tab box of its Properties** (double-click it in Edit layout); a name that is still its Suggested
+     Name follows it and ends with the new Tab's ID (Rule 3.1). A name typed by hand stays.
+  Left out: a Device picked for a Device of the Interview (saved, or 🚫 left out there), one Discarded, and one on an Interface and Port a
+  built Device already has. Their Graphs (a Tilt's) are made on the Graphs Tab after the save, as every imported Graph is. The Interfaces
+  they are on come in from the file when the Schema has not got them. The file is read again from its Path on the Brain (kept with the
+  import); a file read from the computer (📂) is read again only while the page stays open. Help 248. Checked against both programs:
+  Panel only (the Importer already writes these Devices).
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -11670,3 +11691,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
+- 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).

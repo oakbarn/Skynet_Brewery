@@ -381,7 +381,7 @@ export function importPortsClean(v) {
   const ferms = (Array.isArray(v.ferms) ? v.ferms : []).filter(f => f && typeof f === 'object' && [f.heat, f.cool].some(k => keys.has(k)))
     .map(f => ({ name: str(f.name), units: f.units === '°C' ? '°C' : '°F', probe: keys.has(f.probe) ? f.probe : '', heat: keys.has(f.heat) ? f.heat : '', cool: keys.has(f.cool) ? f.cool : '',
       settings: Object.fromEntries(FERM_SETTINGS.map(([, k]) => [k, Number(f.settings?.[k])]).filter(([, x]) => Number.isFinite(x))) }));
-  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none, ...(ferms.length ? { ferms } : {}) };
+  return { file: str(v.file), ...(str(v.path) ? { path: str(v.path) } : {}), items, picks, roles, kinds, labels, vessels, voices, none, ...(ferms.length ? { ferms } : {}) };
 }
 // The band and delays of the imported Fermentor Control for the Interview's Devices ids (its cooler, heater, probe): the one whose cooler or
 // heater was picked for them (else its probe); null when none. Only the settings the Importer had.
@@ -769,4 +769,53 @@ export function fermControls(vessels, elements, numbersOf) {
   const open = cold.filter(v => !v.deadband);
   if (left.length && left.length <= open.length && left.every(c => !nums(words(c)).length || open.length === 1)) left.forEach((_, i) => mark(open[i]));
   return cold;
+}
+
+// ---- Every imported item gets built (OakBarn Brewery, 2026-12-23: "Floats and flow meters go where the Pumps go. Hydrometers on the
+// Fermentor Tab. Anything associated with chilling or heating a Fermentor go on the Fermentor Tab. Anything left goes on a Hold Tab but
+// needs a method for the User to move to other tabs"; then "I should have said Brew Pumps so Hot Side ... These are Items in a Manifold so
+// they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with fermentation goes on the Fermentor tab").
+// 🔨 Save and Build all builds only what the Setup Interview has a page for. Every other Device of the Importer's file (a float switch, a
+// flow meter, a Tilt, a glycol chiller, an ambient probe ...) is built too, on its Tab: hot (the Hot Side Tab), ferm (the Fermentor Tab)
+// or hold (the Hold Tab, where the brewer moves it to the Tab it belongs on).
+export const LEFTOVER_TABS = { hot: 'Brew House', ferm: 'Fermentor', hold: 'Hold' };
+const elWords = e => `${e?.bru?.name ?? ''} ${e?.bru?.display ?? ''} ${e?.label ?? ''} ${e?.name ?? ''}`.replace(/[_~.@-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/(\d)([A-Za-z])/g, '$1 $2');
+const FERM_WORDS = /\b(ferm\w*|fv|glycol|tilt\w*|hydrometer|ispindel|rapt|pill|fridge|kegerator|keezer|chamber|lager\w*|cold\s*crash|conical|carboy|unitank|brite)\b/i;
+const HOT_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|rims|hlt|kettle|boil|manifold)\b/i;
+// which Tab an imported Device goes on: anything to do with fermentation on the Fermentor Tab (a Hydrometer, a glycol chiller or pump, an
+// item the Importer's Review page set to Cold Side, or one on a fermentation Tab in the old program); the manifold items (pumps, valves,
+// float switches, flow meters) on the Hot Side; the rest on the Hold Tab. kind: its pick on What each On / Off Port runs, if any
+export function leftoverTabOf(e, kind = '') {
+  const w = elWords(e), ws = str(e?.workspace);
+  if (e?.type === 'hydrometer' || e?.subtype === 'fermChiller' || kind === 'gchiller' || e?.brewSide === 'cold' || FERM_WORDS.test(w) || FERM_WORDS.test(ws.replace(/([a-z])([A-Z])/g, '$1 $2'))) return 'ferm';
+  if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
+    || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))) return 'hot';
+  if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
+  return 'hold';
+}
+// The Devices of the Importer's file that the build has not made: { el (a copy of the file's Device), key, tab (hot / ferm / hold), it (its
+// item, or null for a Hydrometer) }, in the file's order. ip: the import kept on the answers (importPortsClean); taken(el): true when
+// a Device built already sits on its Interface and Port. Left out: an item picked for a Device of the Interview (the brewer saved, or left
+// out, that Device there), a Discarded one, and a part built into a vessel by the old program. ifaces: the file's Interfaces these are on.
+export function leftoverDevices(obj, ip, taken = () => false) {
+  const s = schemaOf(obj); if (!s || !Array.isArray(s.elements) || !ip) return { devices: [], ifaces: [] };
+  const files = new Set((Array.isArray(s.devices) ? s.devices : []).filter(d => str(d?.name)).map(d => d.name));
+  const items = new Map((ip.items || []).map(it => [it.key, it])), used = new Set(Object.values(ip.picks || {}));
+  const gone = k => ip.roles?.[k] === DISCARD || ip.kinds?.[k] === DISCARD;
+  const out = [], seen = new Set();
+  for (const e of s.elements) {
+    if (!e || !files.has(e.device) || e.instanceOf || e.integratedIn) continue;
+    let key = '';
+    if (e.type === 'hydrometer') key = `${e.device}|h${str(e.channel) || str(e.color) || str(e.name)}`;
+    else { const k = wiringKind(e); if (!k) continue; const one = k === 'onewire';
+      if (one ? !(+e.probeIndex >= 1) : str(e.channel) === '') continue;
+      let pi = +e.probeIndex; if (one) while (seen.has(`${e.device}|1w${owCircuitOf(e)}_${pi}`) && !items.has(`${e.device}|1w${owCircuitOf(e)}_${pi}`)) pi++;
+      key = `${e.device}|${one ? `1w${owCircuitOf(e)}_${pi}` : str(e.channel)}`; }
+    if (seen.has(key)) continue; seen.add(key);      // One Port, One Device (Rule 6.1): the first one on a Port, as on the Interview's list
+    if (used.has(key) || gone(key) || taken(e)) continue;
+    const el = JSON.parse(JSON.stringify(e));
+    out.push({ el, key, it: items.get(key) ?? null, tab: leftoverTabOf(e, ip.kinds?.[key] || '') });
+  }
+  const ifaces = [...new Set(out.map(x => x.el.device))].map(n => s.devices.find(d => d.name === n)).filter(Boolean).map(d => JSON.parse(JSON.stringify(d)));
+  return { devices: out, ifaces };
 }
