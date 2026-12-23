@@ -85,4 +85,16 @@ const byBru = (l, n) => l.find(e => e.bru?.name === n);
   assert.equal(byBru(f, 'ChillerTemp').futureUse, true, 'a probe keeps it too (2026-12-23: on every row)');
   assert.ok(!f.some(e => 'futureMark' in e));
 }
+// 2026-12-23 test run, find 2 (his Hydrometers page picture): the Label words on the page above the table, not in the column name; the
+// two pumps as the example ("Wort Pump and Brewery Pump are good examples"); column names at the bottom of the heading row
+assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>`;/);
+assert.match(imp, /<th class="labelHead">Label<\/th>/, 'no Label words in the column name');
+assert.match(imp, /Pump 1 could be\s+called Wort Pump, and Pump 2 could be called Brewery Pump\./);
+assert.doesNotMatch(imp, /HLT gas valve\s+could be called HLT Burner/);
+assert.equal((imp.match(/\$\{LABEL_NOTE\}|\? LABEL_NOTE :/g) ?? []).length, 4, 'on every page with a Label column');
+assert.match(css, /\.itemTable th \{ vertical-align: bottom; \}/);
+// find 3, Rule 2.89: data on one line, headings may wrap; a narrower Label box first, then wrap between words, never a sideways scroll bar
+assert.match(css, /\.itemTable td, \.ifTable td, \.vesTable td, \.tabTable td \{ white-space: nowrap; \}/);
+assert.match(css, /\.itemTable\.fitWrap td, \.ifTable\.fitWrap td, \.vesTable\.fitWrap td, \.tabTable\.fitWrap td \{ white-space: normal; overflow-wrap: normal; \}/);
+assert.match(imp, /t\.classList\.add\('fitNarrow'\);[^\n]*\n\s*if \(room && t\.scrollWidth > room \+ 1\) t\.classList\.add\('fitWrap'\);/);
 console.log('pr965items tests passed');

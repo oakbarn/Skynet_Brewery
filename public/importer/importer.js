@@ -725,7 +725,7 @@ const UNUSED_WORDS = { led: 'Not used: no Script uses it, and it is the board\'s
 const unusedNote = e => e.unused && UNUSED_WORDS[e.unused] ? `<div class="small muted unusedNote">${esc(UNUSED_WORDS[e.unused])}</div>` : '';      // left out: Import unticked, or the one not picked of two with the same BruControl name
 function pickCells(e, out = false) {
   const k = esc(itemKey(e)), pick = pickOf(e);
-  return [e.noDisplay ? `<span class="noDisplay" title="No Display Name in BruControl: the BruControl name is shown greyed instead">${esc(e.bru)}</span>` : esc(shownName(e)),
+  return [`<span class="dispName${e.noDisplay ? ' noDisplay' : ''}"${e.noDisplay ? ' title="No Display Name in BruControl: the BruControl name is shown greyed instead"' : ''}>${esc(e.noDisplay ? e.bru : shownName(e))}</span>`,
     `<input type="text" class="itemLabel" data-item="${k}"${out ? ' data-out="1"' : ''} maxlength="40" value="${esc(labelOf(e))}" title="${out ? 'This item is on a Tab you left out, so it is not imported' : 'Your Label for this item: the words you use for it. It starts as the Display Name; change it here. The Voice Command is made from it, and the Skynet Name follows it'}" aria-label="Label of ${esc(e.bru)}">${sameOut(e) ? `<div class="dupNote" title="BruControl let two items have the same name; Skynet names must be different">A BruControl glitch: the same name as another item. Only one can be imported, and you picked the other. <button type="button" class="linkBtn sameAgain">Change</button></div>` : ''}`,
     `<input type="checkbox" class="itemShow" data-item="${k}"${showOf(e) ? ' checked' : ''} title="Ticked: the Label is shown with it on the Tab (it starts as BruControl showed the name)" aria-label="Show the Label of ${esc(e.bru)}">`];
 }
@@ -734,12 +734,16 @@ const colNote = (t, arrow = false) => `<div class="colNote">${t}${arrow ? '<span
 // What a Label is, on every Importer page with Labels (OakBarn Brewery markup, 2026-12-17: "Put this in all Label slots in the Importer
 // dialog"), word for word with typos corrected: under the Label column name, its box made bigger to fit (2026-12-17: "No, increase the
 // box size"). The page notes say it in one sentence in their first paragraph (2026-12-17: "gives more vertical space")
+// The example (OakBarn Brewery, 2026-12-23: "Change the text to the pumps, use both in the example"): the two pumps replace the HLT gas
+// valve called HLT Burner (a gas valve is now named <vessel> Gas Valve; <vessel> Burner is its Burner's Voice Command)
 const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggested Skynet name. They are also used as
-      the default for creating a Voice Command, so they should be meaningful and what you would call this. For example, an HLT gas valve
-      could be called HLT Burner, to light a gas burner (a Skynet gas valve can start a Process to light a burner). An HLT Heating Element
-      could be named HLT Element, and that could be used to turn on the heating element. The Label is up to you, but should be plain and
+      the default for creating a Voice Command, so they should be meaningful and what you would call this. For example, Pump 1 could be
+      called Wort Pump, and Pump 2 could be called Brewery Pump. An HLT Heating Element could be named HLT Element, and that could be used to turn on the heating element. The Label is up to you, but should be plain and
       what YOU call it.`;
-const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label${colNote(LABELS_TEXT)}</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
+// on the page itself, between the page's top box and its table, where it can always be read (OakBarn Brewery, 2026-12-23, his Hydrometers
+// page picture: the Label words moved out of the Label column name to a line of their own above the table)
+const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p>`;
+const pickHeadsOf = (what = '') => `<th>Display Name</th><th class="labelHead">Label</th><th title="Ticked: the Label is shown on the Tab, as BruControl showed the name">Show${colNote(`Display the ${what}Label on the Tab (screen)`)}</th>`;
 const pickHeads = pickHeadsOf();
 const nameCell = e => `<code class="nmLabel" data-item="${esc(itemKey(e))}">${nmLabel(e, labelOf(e))}</code>`;
 const nameHeads = `<th title="The suggested Skynet name, made with your Label (it changes as you type). Until a Label is typed it is made with the Display Name, greyed.">Skynet Name${colNote('Skynet suggested name (read only now)')}</th><th title="Ticked: this item is imported. Unticked: it is totally left out, also of the file.">Import${colNote('Click to Import', true)}</th>`;
@@ -959,6 +963,7 @@ function itemsHtml(r) {
         <li><b>No Label may be blank.</b> When every Label is filled in, press <b>Accept</b> at the bottom of the page. The suggested Skynet
         names are then made again with your Labels.</li>
       </ul></div>
+    ${LABEL_NOTE}
     ${r.interfaces.filter(d => ifOn(d.name)).map(d => {
       const list = all.filter(e => e.device === d.name && !dniOf(e)).sort((a, b) => String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
@@ -1089,7 +1094,7 @@ function widgetsPage(box) {
   }
   const page = pages[i - 1], list = all.filter(e => e.page === page && widgetKeep(e)), bool = list.some(e => 'style' in e);
   box.innerHTML = page === 'Inspectors' ? `${INSPECTORS_NOTE}
-    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
+    ${LABEL_NOTE}<div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
     : `<div class="card"><p>Your BruControl <b>${esc(pageWord(page))}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
       <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
@@ -1099,7 +1104,7 @@ function widgetsPage(box) {
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
       Device</b> to make it act like a Clone of that Device: turn one ON and the other turns ON too, on any Tab, with no Process. Only your
       imported Devices with an ON / OFF state are listed. The Linked Device can be changed later in its Properties.</p>` : ''}</div>
-    <div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
+    ${LABEL_NOTE}<div class="card"><div class="vesWrap"><table class="itemTable"><tr><th>#</th><th>BruControl name</th>${pickHeadsOf('Widget ')}<th>Skynet Widget</th>${bool ? BOOL_HEADS : ''}${nameHeads}<th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), ...(bool ? boolCells(e) : []), nameCell(e), importCell(e), esc(e.tab)], ['n'])).join('')}</table></div></div>`;
   box.oninput = box.onchange = pickInput;
   // every Label must be filled in, on every Widget page too (2026-12-22)
@@ -1400,7 +1405,7 @@ function partsPage(box) {
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
-      <div class="card${page.kind === 'float' ? ' floatRow' : ''}">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
+      ${found.length ? LABEL_NOTE : ''}<div class="card${page.kind === 'float' ? ' floatRow' : ''}">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs on</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
@@ -2279,3 +2284,20 @@ $('#launchSkynet1').onclick = launchSkynet;      // the Not importing box on the
 // pick that anyone remembers; the wheel over a drop-down that has the focus changes it in some browsers). The wheel scrolls the page
 // instead: the drop-down gives up the focus, so its choice stays as it was. An open list still scrolls as usual.
 document.addEventListener('wheel', ev => { const t = ev.target; if (t instanceof HTMLSelectElement && document.activeElement === t) t.blur(); }, { capture: true, passive: true });
+// Rule 2.89 (OakBarn Brewery, 2026-12-23: "When possible, no word wrap of data in a field"): every table's data stays on one line, and
+// only a table that would then be wider than its page wraps its cells (.fitWrap), so there is never a sideways scroll bar (Rule 2.84).
+// Checked after any page change and when the window is resized.
+const FIT_TABLES = 'table.itemTable, table.ifTable, table.vesTable, table.tabTable';
+function fitTables() {
+  for (const t of document.querySelectorAll(FIT_TABLES)) {
+    if (!t.offsetParent) continue;
+    const room = (t.closest('.vesWrap') ?? t.parentElement)?.clientWidth || 0;
+    t.classList.remove('fitNarrow', 'fitWrap');
+    if (room && t.scrollWidth > room + 1) t.classList.add('fitNarrow');      // a narrower Label box first
+    if (room && t.scrollWidth > room + 1) t.classList.add('fitWrap');      // then the words wrap
+  }
+}
+let fitQueued = false;
+const fitSoon = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitTables(); }); };
+new MutationObserver(fitSoon).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('resize', fitSoon);

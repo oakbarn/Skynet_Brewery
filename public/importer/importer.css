@@ -164,7 +164,7 @@ body.wideStep main { max-width: none; padding-left: 16px; padding-right: 16px; }
 /* the vessels are named, sided, added and removed on the Vessels step now (OakBarn Brewery, 2026-11-08); here only their template */
 #cnVessels .cnTable, #cnAddVessel { display: none; }
 .noDisplay { color: #8a8a8a; font-style: italic; }
-.itemTable .itemLabel { width: 18em; }      /* wider (OakBarn Brewery markup, 2026-12-17: "because there is room expand the label and the Skynet name areas") */
+.itemTable .itemLabel { width: 18em; max-width: 100%; box-sizing: border-box; }      /* wider (OakBarn Brewery markup, 2026-12-17: "because there is room expand the label and the Skynet name areas") */
 .itemTable .itemLabel.blankLabel { border: 2px solid #d9534f; }
 .partTable select.pf { min-width: 9em; }
 /* a picked choice is never cut off (OakBarn Brewery, 2026-12-21, Glycol Chillers Comes in as: "Direct (just On or" was cut): the box is as wide as its longest choice */
@@ -237,8 +237,24 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
    Only. Do this in all the Dialogs"): a cell with nothing to change in it (no box, list, tick or button) */
 .itemTable td:not(:has(input, select, textarea, button)), .ifTable td:not(:has(input, select, textarea, button)),
 .vesTable td:not(:has(input, select, textarea, button)), .tabTable td:not(:has(input, select, textarea, button)) { color: var(--muted, #9a9a9a); }
-.labelHead .colNote { max-width: 30em; }      /* the full Labels text (2026-12-17: "No, increase the box size"): a wider box, fewer lines */
-.itemTable th.labelHead { min-width: 26em; }
+/* the Labels text on the page itself, above the table (OakBarn Brewery, 2026-12-23, his Hydrometers page picture) */
+.labelNote { margin: 0 0 12px; line-height: 1.45; }
+/* column names sit at the bottom of the heading row, just above the first line (same picture) */
+.itemTable th { vertical-align: bottom; }
+.itemTable th.labelHead { min-width: 19em; }
+/* RULE 2.89 (OakBarn Brewery, 2026-12-23: "When possible, no word wrap of data in a field"; "The column headings can word wrap but not the
+   fields if at all possible"): the data in every cell of the Importer's tables stays on one line; the column names wrap to make room.
+   Only a table that would then be wider than its page (Rule 2.84: no sideways scroll bar) gets .fitWrap from fitTables() in
+   importer.js, and its cells wrap as before. A note under the data (a small grey line) still wraps. */
+.itemTable td, .ifTable td, .vesTable td, .tabTable td { white-space: nowrap; }
+.itemTable:not(.fitWrap) td { max-width: none; overflow-wrap: normal; }
+.itemTable:not(.fitWrap) code.nmLabel { word-break: normal; }
+.itemTable td .small, .itemTable td .unusedNote, .ifTable td .small, .vesTable td .small, .tabTable td .small, .itemTable td .fermCtl { white-space: normal; }
+/* first a narrower Label box ("because there is room expand the label", 2026-12-17: only while there is room), then words wrap, only between words */
+.itemTable.fitNarrow .itemLabel { width: 11em; }
+.itemTable.fitNarrow th.labelHead { min-width: 11.5em; }
+.itemTable.fitWrap td, .ifTable.fitWrap td, .vesTable.fitWrap td, .tabTable.fitWrap td { white-space: normal; overflow-wrap: normal; }
+.itemTable.fitWrap code.nmLabel { white-space: normal; word-break: break-all; }
 .launchRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }      /* Next: Launch Skynet, with its button on the same line (2026-12-17) */
 .noImport .launchRow { flex-wrap: nowrap; margin: 0; }      /* Welcome page Not importing box: words left, Launch Skynet right (2026-12-19) */
 .noImport .launchBtn { flex: none; }

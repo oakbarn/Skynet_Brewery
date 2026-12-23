@@ -2677,6 +2677,14 @@ sit in: the Process editor's typing layer (over its colored words) and a Set Val
 Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
 style.css and the Importer's styles, and fields styled in code.
 
+2.89 **When possible, no word wrap of data in a field** (OakBarn Brewery, 2026-12-23, Importer test run: "Try so that columns do not have
+to word wrap. Single line for text is always best"; "The column headings can word wrap but not the fields if at all possible"; "And
+make that a rule: When possible, no word wrap of data in a field"). The data in a field or table cell (a name, a Label, a choice, a
+number) stays on ONE line. Column headings MAY wrap, keeping all their words, to make room. Only when a table cannot fit its page on
+one line (Rule 2.84: no sideways scroll bar) does it give way, in this order: first a box that was made wider only because there was
+room gets narrower, then the cells wrap, between words only. A short note under the data (a small grey line) may wrap. In the
+Importer, fitTables() in public/importer/importer.js does this on every table after each page change and on a window resize.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -11699,3 +11707,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").
+- 2026-12-23: Importer Boards and Tabs pages (Rule 15.4): the Label words move out of the Label column name onto the page, above the table; the example is now "Pump 1 could be called Wort Pump, and Pump 2 could be called Brewery Pump" (was an HLT gas valve called HLT Burner); column names sit at the bottom of the heading row (OakBarn Brewery, his Hydrometers page picture; "Wort Pump and Brewery Pump are good examples").
+- 2026-12-23: Added Rule 2.89 (when possible, no word wrap of data in a field; headings may wrap) (OakBarn Brewery, Importer test run).
