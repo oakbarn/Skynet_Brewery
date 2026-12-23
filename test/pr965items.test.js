@@ -113,12 +113,13 @@ console.log('pr965items tests passed');
   assert.ok(!src.includes('<th>Display Name</th>'), 'every table says BruControl Display Name');
   assert.ok(src.includes('<th>BruControl Workspace</th>'), 'BruControl Workspace heading');
   assert.ok(src.includes('Skynet Tab</th>'), 'Graphs page Skynet Tab column');
-  assert.ok(/const tabIdOf = e => e.type === 'graph' \? GRAPHS_TAB_ID : e.tabId;/.test(src), 'a Graph name ends in _GR');
+  assert.ok(/const tabIdOf = e => e.type === 'graph' \? GRAPHS_TAB_ID :/.test(src), 'a Graph name ends in _GR');
   assert.ok(!src.includes("colNote('Click to Import'") && !src.includes('Label on the Tab (screen)`)}'), 'Show and Import are as wide as their words: no note under them');
   assert.ok(/class="tickHead"[^>]*>Show</.test(src) && /class="tickHead"[^>]*>Import</.test(src), 'Show and Import headings are tick headings');
   assert.ok(src.includes('Skynet Tab</th></tr>') && src.includes('const skyTabOf = e =>'), 'Interface/Ports has a Skynet Tab column');
   assert.ok(src.includes('table class="itemTable sameCols"') && src.includes('function sameCols(tabs)'), 'the Interface tables line up');
   const css = fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
   assert.ok(/th\.tickHead[^{]*\{ width: 1%; white-space: nowrap/.test(css), 'a tick column is as narrow as its word');
-  console.log('pr965items: PR 975 finds 5-8 ok');
+  assert.ok(src.includes("const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };") && /e\.device && e\.tabId \? SKY_TAB_IDS\[skyTabOf\(e\)\]/.test(src), 'a Port item name ends in its Skynet Tab ID');
+  console.log('pr965items: PR 975 finds 5-9 ok');
 }

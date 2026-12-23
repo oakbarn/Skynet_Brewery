@@ -36,6 +36,13 @@ assert.equal(planImportGraphs(cfg, list).add.length, 0);
 assert.deepEqual(planImportGraphs(cfg, list).same, ['Mash Tun to HLT', 'MT Temp vs HLT Temp']);
 const own = mergeOwnImport({ devices: cfg.devices, workspaces: cfg.workspaces, elements: cfg.elements, graphics: [] }, { schema: file.schema, bru: { elements: [], scripts: [], globals: [] } });
 assert.equal(own.schema.elements.filter(e => e.type === 'graph').length, 3, 'only the Graph not on the Graphs Tab comes in');
+// the BruControl look (OakBarn Brewery, 2026-12-23): in the new Schema each Graph from the Graphs Tab moves to its own Workspace's Tab, where
+// BruControl had it, its name ending in that Tab's ID; the Schema it came from keeps them on the Graphs Tab
+{ const g = own.schema.elements.filter(e => e.type === 'graph' && /^wgt_GPH_\d/.test(e.name));
+  assert.deepEqual(g.map(e => [e.workspace, e.name]), [['Brew Day', 'wgt_GPH_0_BD'], ['Brew Day', 'wgt_GPH_1_BD']]);
+  assert.deepEqual([g[0].x, g[0].y], [5, 600], 'where BruControl had it');
+  assert.ok(own.report.notes.some(n => /moved from your Graphs Tab to Brew Day/.test(n)));
+  assert.ok(cfg.elements.filter(e => e.type === 'graph').every(e => e.workspace === 'Graphs 2' && /_GR$/.test(e.name)), 'the base Schema is not changed'); }
 console.log('import graphs tests passed');
 // a Graph's Download CSV (PR 965 test run, new item 11): even time steps, every cell filled, in the Units with the unit in the heading
 { const { graphCsv } = await import('../public/graph.js');

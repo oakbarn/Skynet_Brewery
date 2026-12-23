@@ -6047,7 +6047,8 @@ if any, Not Available"):
 - **☰ Menu > Voice Commands** (Admins, only while Use Voice Commands is on): the same table for every Device, Widget, Graph and Tab. A fix
   anywhere is a fix everywhere: one Voice Command per item (its API_Name, a Tab's own); a change unticks Voice Command same as Label.
 - **Graphs:** the Skynet-way first setup makes ONE Graphs Tab after Save and Build all with the imported file's Graphs (own lines, span,
-  size, name; only those with an imported item; not twice, also not by Import my Tabs and Processes). Every Graph: ⛶ fills the Tab's area
+  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Tabs and Processes, a NEW
+  Schema) each moves from the Graphs Tab back to its own Workspace's Tab, its name ending in that Tab's ID; an empty Graphs Tab is dropped. Every Graph: ⛶ fills the Tab's area
   (view only; ⛶, ✕ or Esc back) and ⬇ CSV (its lines over its span, even time steps, every cell filled, in the Units). Voice: "Open
   <Graph>" (Graph never said twice) goes to its Tab and fills it; "Close Graph" is reserved (Rule 6.18).
 - **CSV in the Units** ("Yes, convert the reading to the user's metric"): every reading in a Log CSV or a Graph CSV is turned to the Units
@@ -11710,3 +11711,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4): the Label words move out of the Label column name onto the page, above the table; the example is now "Pump 1 could be called Wort Pump, and Pump 2 could be called Brewery Pump" (was an HLT gas valve called HLT Burner); column names sit at the bottom of the heading row (OakBarn Brewery, his Hydrometers page picture; "Wort Pump and Brewery Pump are good examples").
 - 2026-12-23: Added Rule 2.89 (when possible, no word wrap of data in a field; headings may wrap) (OakBarn Brewery, Importer test run).
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
+- 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").

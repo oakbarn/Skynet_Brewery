@@ -694,7 +694,10 @@ const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL
 // Tab, so its suggested name ends in that Tab's ID, GR (Rule 3.14), whatever Workspace it was on in BruControl. With the BruControl look
 // (☰ Menu > Import my Tabs and Processes) the Tabs are named as in BruControl.
 const GRAPHS_TAB_ID = 'GR';
-const tabIdOf = e => e.type === 'graph' ? GRAPHS_TAB_ID : e.tabId;
+// An item on a Port (OakBarn Brewery, 2026-12-23, his Interface/Ports page): its suggested name ends in the ID of its Skynet Tab, the same
+// Tab the Skynet Tab column shows, so the name and the column agree (the Setup Interview's build names it with that Tab's ID: Rule 3.1)
+const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };
+const tabIdOf = e => e.type === 'graph' ? GRAPHS_TAB_ID : e.device && e.tabId ? SKY_TAB_IDS[skyTabOf(e)] ?? e.tabId : e.tabId;
 // The Skynet Tab an item on a Port lands on with the Skynet look (OakBarn Brewery, 2026-12-23: "add the BruControl Workspace and the
 // Skynet Tab"), as the Setup Interview's build puts it (public/importports.js leftoverTabOf): the Cold Side on the Fermentor Tab; pumps,
 // valves, flow meters, floats, burners, heaters and the vessel probes on the Brew House Tab; anything else (an ambient or box probe) on
