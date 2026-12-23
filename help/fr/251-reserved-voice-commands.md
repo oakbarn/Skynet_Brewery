@@ -21,6 +21,7 @@ Ces noms sont toujours les mêmes, et ils sont réservés :
 | **Alarm Off** | Arrête l'alarme qui s'est déclenchée en premier (les alarmes de musique ne sont pas touchées). La suivante reste allumée jusqu'à ce que vous redisiez Alarm Off, comme Done. |
 | **Stop all processes** | Arrête tous les Process en cours. |
 | **Running processes** | Lit les noms des Process en cours. |
+| **Close Graph** | Un Graph qui remplit le Tab (après **Open** *Graph*) reprend sa place, sur chaque écran. Seulement quand l'un de vos Graphs a une Voice Command. |
 
 ## Commandes faites avec un nom {#commands-made-with-a-name}
 
@@ -36,6 +37,7 @@ Celles-ci sont faites d'un mot et du nom d'un de vos éléments :
 | **Set** *API_Name* **to** *valeur* | Règle sa valeur, par exemple « set OG to 52 » garde 1.052 | Son .API est Read & Control |
 | **What is** *API_Name* | Lit sa valeur | Son .API est Read Only ou Read & Control |
 | **Open** *Voice Command du Tab* (elle commence par le nom du Tab suivi du mot Tab, comme **Open Brew House Tab**) | Tous les écrans qui montrent les Tabs passent sur ce Tab | Le Tab a une Voice Command (Tab Settings ; vide = aucune) |
+| **Open** *Voice Command du Graph* (comme **Open Blue Tilt Graph** ; le mot Graph n'est ajouté que s'il n'est pas déjà le dernier mot) | Tous les écrans qui montrent les Tabs passent sur le Tab de ce Graph, et le Graph remplit le Tab. **Close Graph** ramène le Tab | Le .API du Graph est actif |
 
 Seuls les noms exacts ci-dessus sont refusés. Un API_Name qui commence par l'un de ces mots est permis, mais peut être confondu. Par exemple, un Widget dont l'API_Name est **Start Mash**
 sonne comme **Start** pour un Process nommé **Mash**.

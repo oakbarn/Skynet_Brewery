@@ -7,7 +7,8 @@ import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
 import { raise as raiseOnTop } from './ontop.js';
-import { watchDialogs } from './colwidth.js';      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
+import { watchDialogs } from './colwidth.js';
+import { planImportGraphs, graphWidgets, freeGraphsTab } from './importgraphs.js';      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
@@ -25,7 +26,8 @@ import { SKYNET_STYLES, KIND_KEYS, styleOf, isSkynetStyle, tabStyleOf, TIMER_FRA
 import { NUM_FORMATS, NUM_FORMAT_DEFAULT, FIXED_PLACES_DEFAULT, CURRENCY_SIGN_DEFAULT, formatNumber } from './numformat.js';
 import { dialSvg, DIAL_DEFAULTS } from './dial.js';
 import { gaugeStyle, DIAL_SHAPES, GAUGE_STYLES, BAR_ORIENTS } from './dial.js';
-import { graphSvg, graphSettings, spanText, GRAPH_DEFAULTS, GRAPH_POINTS, GRAPH_CHANNELS, chKey } from './graph.js';
+import { graphSvg, graphSettings, spanText, GRAPH_DEFAULTS, GRAPH_POINTS, GRAPH_CHANNELS, chKey, graphCsv } from './graph.js';
+import { tShow as tShowG, showLetter as showLetterG } from './tempshow.js';
 import { THEMES, themeOf, applyTheme, rememberTheme, newTabLook } from './themes.js';
 import { FONTS, TB_ALIGNS, textDefaults, FRESH_LABEL, FRESH_TEXT, firstSet, placeWith, tbFontCss, lookSnap } from './textbox.js';
 import { loadSnippet, helpNodes, setHelpLinks, linkify, balloonText, setHoverDelay, HOVER_DELAY_MS, HOVER_DELAY_MAX, greyedName, LANG_KEY, refreshBalloonLang, setLayoutPic } from './hoverhelp.js';
@@ -90,7 +92,7 @@ import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
-import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE } from './qtyshow.js';
+import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
@@ -717,6 +719,8 @@ function connect() {
   es.addEventListener('valves', e => { S.valves = JSON.parse(e.data); renderValves(S.valves); if (view === 'workspace') renderPipes(); });
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
+  es.addEventListener('showGraph', e => { const n = JSON.parse(e.data); const g = S.config.elements.find(x => x.name === n && x.type === 'graph'); if (g) { wsName = g.workspace; setView('workspace'); renderTabs(); renderWs(); setTimeout(() => openBigGraph(n), 300); } });      // Open <Graph> by voice (PR 965 test run, new item 12)
+  es.addEventListener('closeGraph', () => closeBigGraph());
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
   es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
   es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
@@ -4292,8 +4296,10 @@ function fillGraph(n, e, v) {
       h('button', { type: 'button', class: gravShown(e.name, c.n, x) === u ? 'on' : '', style: hyd.length > 1 ? `border-color:${c.lineColor}` : '', onclick: ev => {
         ev.stopPropagation(); gravPick[`${e.name}|${c.n}`] = u; try { localStorage.setItem(GRAV_KEY, JSON.stringify(gravPick)); } catch { } draw();
       } }, w)))));
-    vl.innerHTML = graphSvg(e, v, series, { now: d.at || now, w, h: hh, temp: graphTemps(e),
-      note: missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '' });
+    const note = missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '';
+    vl.innerHTML = graphSvg(e, v, series, { now: d.at || now, w, h: hh, temp: graphTemps(e), note });
+    graphTools(n, e, d);
+    if (bigGraph?.name === e.name) bigGraphDraw(e, v, series, d.at || now, note);
   };
   if (!d.busy && names.length && (d.key !== key || !d.at || now - d.at >= s.refreshInterval * 1000)) {
     d.busy = true; graphData.set(e.name, d);
@@ -4303,6 +4309,52 @@ function fillGraph(n, e, v) {
   }
   draw();
 }
+// A Graph's two buttons (PR 965 test run, new items 10 and 11): ⛶ fills the Tab's area with it (OakBarn Brewery, 2026-12-22: "a method to
+// choose a graph to fill the available area"; this screen only, never the saved layout: ⛶ again, ✕ or Esc brings the Tab back) and
+// ⬇ CSV downloads its own lines over the time it shows, in even time steps, in the brewer's Units. Not while editing the layout.
+let bigGraph = null;
+function graphTools(n, e, d) {
+  if (editing || n.querySelector('.graphTools')) return;
+  const big = h('button', { type: 'button', title: 'Fill the Tab with this Graph (this screen only). Esc brings the Tab back.', 'aria-label': 'Fill the Tab with this Graph', onclick: ev => { ev.stopPropagation(); bigGraph?.name === e.name ? closeBigGraph() : openBigGraph(e.name); } }, '⛶');
+  const csv = h('button', { type: 'button', title: 'Download this Graph\'s lines as a .csv file, in your Units', 'aria-label': 'Download CSV', onclick: ev => { ev.stopPropagation(); graphCsvDownload(e.name); } }, '⬇ CSV');
+  n.append(h('div', { class: 'graphTools' }, big, csv));
+}
+function graphCols(e) {
+  const s = graphSettings(e, {}), temps = graphTemps(e), els = (S.config.elements || []);
+  return s.channels.filter(c => c.element).map(c => {
+    const it = els.find(x => x.name === c.element), t = temps[c.n], who = it?.label || it?.displayName || c.element;
+    if (t) return { key: chKey(c), label: c.value ? `${who} temperature` : who, unit: showLetterG(t.to), conv: x => tShowG(x, t.own, t.to) };
+    const own = qtyOwn(it, 'value'), to = showUnits();      // pressure, volume, flow, weight: in the Units too
+    if (own) return { key: chKey(c), label: who, unit: qUnitShown(own, to, it.as), conv: x => qShow(x, own, to, it.as) };
+    return { key: chKey(c), label: who, unit: it?.type === 'hydrometer' ? (it.gravityUnits || 'SG') : String(it?.units ?? '').trim() };
+  });
+}
+async function graphCsvDownload(name) {
+  const e = L().elements.find(x => x.name === name); if (!e) return;
+  const s = graphSettings(e, {}), cols = graphCols(e), to = Date.now(), from = to - s.spanSeconds * 1000;
+  if (!cols.length) return toast('This Graph has no lines to download.', true);
+  const r = await api('GET', `/ui/graph?names=${encodeURIComponent(cols.map(c => c.key).join(','))}&from=${from}&to=${to}&points=${GRAPH_POINTS}`).catch(err => { toast(err.message, true); return null; });
+  if (!r) return;
+  download(`${fileName(e.label || e.name)}.csv`, graphCsv(cols, r, { from, to, steps: Math.min(GRAPH_POINTS, Math.max(2, Math.round(s.spanSeconds / Math.max(1, +s.refreshInterval || 60)) + 1)) }), 'text/csv');
+}
+function openBigGraph(name) {
+  closeBigGraph();
+  const e = L().elements.find(x => x.name === name); if (!e) return;
+  const area = ($('#ws').parentElement || $('#ws')).getBoundingClientRect();
+  const box = h('div', { id: 'bigGraph', role: 'dialog', 'aria-label': e.label || e.name, style: `left:${Math.max(0, area.left)}px;top:${Math.max(0, area.top)}px;width:${Math.min(innerWidth, area.width)}px;height:${Math.min(innerHeight - Math.max(0, area.top), area.height)}px` },
+    h('div', { class: 'bigGraphBar' }, h('b', {}, e.label || e.name), h('span', { class: 'spacer' }),
+      h('button', { type: 'button', title: 'Download this Graph\'s lines as a .csv file, in your Units', onclick: () => graphCsvDownload(name) }, '⬇ CSV'),
+      h('button', { type: 'button', class: 'boxX', title: 'Back to the Tab (Esc)', 'aria-label': 'Back to the Tab', onclick: () => closeBigGraph() }, '✕')),
+    h('div', { class: 'bigGraphBody' }));
+  document.body.append(box); bigGraph = { name, box };
+  const m = document.querySelector(`.el[data-name="${CSS.escape(name)}"]`); if (m) fillEl(m, e); else { const d = graphData.get(name); if (d?.series) bigGraphDraw(e, {}, d.series, d.at || Date.now(), ''); }
+}
+function closeBigGraph() { bigGraph?.box.remove(); bigGraph = null; }
+function bigGraphDraw(e, v, series, now, note) {
+  const body = bigGraph?.box.querySelector('.bigGraphBody'); if (!body) return;
+  body.innerHTML = graphSvg(e, v, series, { now, w: Math.max(200, body.clientWidth), h: Math.max(150, body.clientHeight), temp: graphTemps(e), note });
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && bigGraph) { ev.stopPropagation(); closeBigGraph(); } }, true);
 // The On overlay covers just the picture underneath (Fritz: sized to the picture), not the empty sides of a wide or tall item.
 // The picture is drawn "contain" in the item, so its box comes from the picture's own width and height (loaded once).
 const picSize = new Map();
@@ -25755,6 +25807,25 @@ async function brewAfterBuild() {
     return `Brew Processes built: ${r.built.join(', ')}.${blank ? ` ${blank} job${blank === 1 ? '' : 's'} to pick on ☰ Menu > Brew Process.` : ''}`;
   } catch (e) { return `The Brew Processes were not built: ${e.message} Build them on ☰ Menu > Brew Process.`; }
 }
+// the brewer's BruControl Graphs (Charts) on one Graphs Tab, once the Setup Interview's build is saved (PR 965 test run, new item 10;
+// OakBarn Brewery, 2026-12-22: "if a user has Graphs, we need to create them in Skynet with a Graph Tab"). Only Graphs whose items were
+// imported, each with its own lines, span, size and name; a Graph already here (by its BruControl ID) is not made twice. Returns its note.
+async function graphsAfterBuild() {
+  if (editing) return '';
+  let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
+  const plan = planImportGraphs(S.config, r?.graphs);
+  if (!plan.add.length) return '';
+  try {
+    const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
+    work.workspaces.push({ name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() });
+    const keep = S.config; S.config = work;
+    try { for (const e of graphWidgets(plan, tab, +size.width || 1900)) { e.name = widgetSuggestion(e); work.elements.push(e); } } finally { S.config = keep; }
+    // the items it draws are sent to the database, so its lines can be drawn (Rule 1.26)
+    for (const n of new Set(plan.add.flatMap(x => x.items).filter(Boolean))) { const it = work.elements.find(e => e.name === n); if (it && (!it.database?.frequency || it.database.frequency === 'none')) it.database = { frequency: 'minutes', every: 1 }; }
+    await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: S.config.graphics }); await load(); renderTabs();
+    return `Made the ${tab} Tab with your ${plan.add.length} BruControl Graph${plan.add.length === 1 ? '' : 's'}.${plan.left.length ? ` Not made (none of their items were imported): ${plan.left.join(', ')}.` : ''}`;
+  } catch (e) { return `Your BruControl Graphs were not made: ${e.message}`; }
+}
 // the setup interview's build was saved: its Water Tab and its Brew Processes, told in one note (one after the other, so neither hides the other)
 async function afterInterviewBuild() {
   const notes = [];
@@ -25763,6 +25834,7 @@ async function afterInterviewBuild() {
     try { notes.push(await makeWaterTabs(p)); } catch (e) { notes.push(e.message); }
   }
   const b = await brewAfterBuild(); if (b) notes.push(b);
+  const gr = await graphsAfterBuild(); if (gr) notes.push(gr);
   if (notes.length) toast(notes.join(' '), notes.some(n => /not built|was not/.test(n)));
 }
 // ☰ Menu > Water and SPG Tabs

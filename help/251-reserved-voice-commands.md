@@ -21,6 +21,7 @@ These names are always the same, and they are reserved:
 | **Alarm Off** | Turns off the alarm that went on first (music alarms are left alone). The next one stays on until you say Alarm Off again, like Done. |
 | **Stop all processes** | Stops every running Process. |
 | **Running processes** | Reads out the names of the Processes running now. |
+| **Close Graph** | A Graph that fills the Tab (after **Open** *Graph*) goes back to its place, on every screen. Only when one of your Graphs has a Voice Command. |
 
 ## Commands made with a name
 
@@ -36,6 +37,7 @@ These are built from a word and the name of one of your items:
 | **Set** *API_Name* **to** *value* | Sets its value, for example "set OG to 52" keeps 1.052 | Its .API is Read & Control |
 | **What is** *API_Name* | Reads its value | Its .API is Read Only or Read & Control |
 | **Open** *Tab Voice Command* (it starts as the Tab's Name and the word Tab, such as **Open Brew House Tab**) | Every screen showing the Tabs goes to that Tab | The Tab has a Voice Command (Tab Settings; blank = none) |
+| **Open** *Graph Voice Command* (such as **Open Blue Tilt Graph**; the word Graph is added only when it is not already the last word) | Every screen showing the Tabs goes to that Graph's Tab, and the Graph fills the Tab. **Close Graph** brings the Tab back | The Graph's .API is on |
 
 Only the exact names above are refused. An API_Name that starts with one of these words is allowed, but could be mixed up. For example, a Widget with the API_Name **Start Mash**
 sounds the same as **Start** for a Process named **Mash**.
