@@ -349,3 +349,6 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .useSay { padding: 2px 8px; white-space: nowrap; }
 .voiceTable td:last-child { min-width: 320px; }
 .voiceHint { white-space: nowrap; }
+/* PR 965 test run, new item 14: a file was already exported: the big red box on the Welcome page (one warning, it blocks nothing) */
+.exportedBox { border: 3px solid #e53935; background: rgba(229, 57, 53, .14); font-size: 1.08em; }
+.exportedBox b { color: #ff6b6b; }

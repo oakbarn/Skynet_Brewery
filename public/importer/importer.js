@@ -201,6 +201,7 @@ async function init() {
     state.sel = state.start.file || '';
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
+    if (state.start.exported) { $('#exportedWhen').textContent = `(${new Date(state.start.exported).toLocaleString()})`; $('#exportedBox').classList.remove('hidden'); }      // PR 965 test run, new item 14
     if (!state.start.windows) $('#pickBtn').title = 'Change folder works on Windows. Type the folder in the box instead.';
   } catch (e) { toast(e.message); }
   // where you left off (OakBarn Brewery, 2026-12-15: "And in the beginning you could go to where you left off or start over (which would

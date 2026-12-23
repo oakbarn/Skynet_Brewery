@@ -290,7 +290,9 @@ async function api(req, res, p, q) {
   if (p === '/api/start' && m === 'GET') {
     // Always Documents\BruControl first (Fritz, 2026-11-06); the person points elsewhere when their config is not there
     const home = CANDIDATES[0] ?? '';
-    return json(res, 200, { version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
+    // a file already exported (PR 965 test run, new item 14): its time, for the big red box on the Welcome page
+    let exported = null; try { exported = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; } catch { /* none yet */ }
+    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
   }
   // the Safety First pop-up was acknowledged on this computer (OakBarn Brewery, 2026-12-21): kept with its date, never asked again
   if (p === '/api/safety' && m === 'POST') { settings.safetyAck = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }

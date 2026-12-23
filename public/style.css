@@ -2766,3 +2766,9 @@ dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 .el.futureUse { filter: grayscale(1); opacity: .55; }
 .el.futureUse .futureBadge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(40,40,40,.85); color: #ffd54f; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 2; }
 .wiringTable tr.wiringFuture td { color: var(--muted, #999); }
+/* ☰ Menu > Voice Commands (PR 965 test run, new item 13): the same look as the Importer's Voice Commands page */
+.voiceCaveat { background: #fff3cd; color: #3a2e00; border-left: 4px solid #e0a800; padding: 6px 10px; border-radius: 4px; }
+.hardSay { color: #c26a00; font-weight: 600; }
+.voiceTable .voiceBox { width: 26ch; }
+.voiceTable tr.voiceDup td { background: rgba(229, 57, 53, .12); }
+.voiceTable .sayBtn { min-width: 30px; padding: 2px 8px; }
