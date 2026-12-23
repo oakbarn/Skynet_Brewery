@@ -39,7 +39,7 @@ import { unitsOnSave, unitsOnShow, unsureWarning } from './lib/proctemp.js';
 import { Logger, LOG_MODES } from './lib/logger.js';
 import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi.js';
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
-import { buildCsv, readingUnits, csvFileName, cleanLogSets } from './lib/logcsv.js';
+import { buildCsv, readingUnits, csvReading, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
 import { loadBoard, backupBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
@@ -1449,11 +1449,14 @@ async function route(req, res) {
   }
   // the brewer's BruControl Graphs from the Importer's file the Setup Interview opened (PR 965 test run, new item 10; public/importgraphs.js):
   // each Graph and the Interface and Port of the items it draws. No file opened by the Interview: none
+  // the Importer's file the Setup Interview opened: kept as its bare name when it was picked from the Import folder (import.json), so it is
+  // found there, not beside the Brain's program (PR 965 test run, item 10: the Graphs Tab was never made from it)
+  const importFilePath = want => path.isAbsolute(want) ? want : fs.existsSync(path.join(importFolder(ROOT), want)) ? path.join(importFolder(ROOT), want) : path.resolve(want);
   if (p === '/ui/import/graphs' && m === 'GET') {
     if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
     const want = String(store.config.brewDefaults?.importPorts?.file || '').trim();
     if (!want || !/\.json$/i.test(want)) return ok(res, { graphs: [] });
-    try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(path.resolve(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
+    try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(importFilePath(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
     catch { return ok(res, { graphs: [] }); }
   }
   // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
@@ -1464,9 +1467,9 @@ async function route(req, res) {
     const b = m === 'POST' ? await jsonBody(req) : {};
     const want = String((m === 'POST' ? b.path : url.searchParams.get('path')) || store.config.brewDefaults?.importPorts?.file || path.join(importFolder(ROOT), IMPORT_LATEST)).trim();
     if (!/\.json$/i.test(want)) return fail(res, 400, 'Give the Path of the Importer\'s .json file');
-    let file; try { file = JSON.parse(fs.readFileSync(path.resolve(want), 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return fail(res, 404, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : `There is no file at ${path.resolve(want)}`); }
+    let file; try { file = JSON.parse(fs.readFileSync(importFilePath(want), 'utf8').replace(/^\uFEFF/, '')); } catch (e) { return fail(res, 404, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : `There is no file at ${path.resolve(want)}`); }
     let sum; try { sum = ownImportSummary(file); } catch (e) { return fail(res, 400, e.message); }
-    if (m === 'GET') return ok(res, { path: path.resolve(want), ...sum, schemas: schemas.list().map(x => ({ id: x.id, name: x.name, active: x.active })), active: schemas.active?.id ?? null });
+    if (m === 'GET') return ok(res, { path: importFilePath(want), ...sum, schemas: schemas.list().map(x => ({ id: x.id, name: x.name, active: x.active })), active: schemas.active?.id ?? null });
     const baseId = String(b.base || schemas.active?.id || '');
     if (!schemas.has(baseId)) return fail(res, 400, 'Pick the Schema to start from');
     const name = String(b.name ?? '').trim() || sum.name;
@@ -1760,7 +1763,7 @@ async function route(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${name}"` });
     // each reading in the brewer's Units, its unit in the heading (PR 965 test run, new item 11)
     const to = store.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', uMemo = new Map();
-    const units = n => { if (!uMemo.has(n)) { const [nm, attr] = String(n).split('|'); uMemo.set(n, readingUnits(store.get(nm), attr, to)); } return uMemo.get(n); };
+    const units = n => { if (!uMemo.has(n)) { const [nm, attr] = csvReading(n, x => store.get(x)?.type === 'hydrometer'); uMemo.set(n, readingUnits(store.get(nm), attr, to)); } return uMemo.get(n); };
     return res.end(buildCsv(rows, { names, layout: sp.get('layout'), tz, units }));
   }
   if (p === '/ui/log/sets' && m === 'PUT') { store.config.logSets = cleanLogSets((await jsonBody(req)).sets); store.writeConfig(); broadcast('config', {}); return ok(res); }

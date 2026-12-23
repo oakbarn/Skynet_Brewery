@@ -77,7 +77,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { importedFermSettings, portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9254,6 +9254,9 @@ async function buildBrewery(a, how) {
       x: u.x + u.n * 210, y: u.y, w: 190, h: 60, offText: 'OFF' }; u.n++;
     const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '');
     let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
+    // its band and delays from the BruControl Fermentor Control the Importer made for these Devices, not the defaults (PR 965 test run, item 9)
+    const had = importedFermSettings(importPortsClean(S.config.brewDefaults?.importPorts), [`${t}_${ck}`, ...(heat ? [`${t}_${hk}`] : []), own ? `${t}_chamberProbe` : `${t}_probe`], probe.units || '°F');
+    if (had) Object.assign(e, had);
     e.name = name; hotOnly(e, t); stackNew(e); draft.elements.push(e);
   }
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
@@ -10255,7 +10258,7 @@ async function ivImportIfaces(a, direct = '') {
     const close = h('button', { type: 'button', title: 'Close without changing your Interfaces' }, 'Close');
     const x = h('button', { type: 'button', class: 'boxX', title: 'Close without changing your Interfaces', 'aria-label': 'Close' }, '✕');
     close.onclick = x.onclick = () => dlg.close();
-    save.onclick = () => { out = { how, ifaces: got.ifaces.filter(d => use.get(d.name)), keep: { file: got.file, items: got.items, picks: {} } }; dlg.close(); };
+    save.onclick = () => { out = { how, ifaces: got.ifaces.filter(d => use.get(d.name)), keep: { file: got.file, items: got.items, picks: {}, ...(got.ferms ? { ferms: got.ferms } : {}) } }; dlg.close(); };
     // the brewer's choice when Interfaces were already typed (OakBarn Brewery, 2026-12-12: "User Choice")
     const howBox = !mine.length ? '' : h('p', {}, h('b', {}, `You already have ${mine.length} Interface${mine.length === 1 ? '' : 's'}: `), h('select', { class: 'ivIfaceHow', 'data-help': 'Keep mine: your Interfaces stay and these are added (one with the same ID or Name is updated). Replace mine: only the ticked Interfaces are used.', onchange: e => { how = e.target.value; } },
       h('option', { value: 'keep', selected: true }, 'Keep mine and add these'), h('option', { value: 'replace' }, 'Replace mine with these')));
@@ -10536,7 +10539,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   try {
     ivLeftOut = false;
     const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : x.kind === 'pump' ? 'Pump' : undefined, title);
-    delete e._title; delete e._ivCover; delete e._ivBox; delete e._apiSame;
+    delete e._title; delete e._ivCover; delete e._ivBox; delete e._apiSame; delete e._voiceNone;
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     if (!ok && ivLeftOut) { ivLeftOut = false; return { leftOut: true }; }      // 🚫 Leave it out (no Port)
     return ok ? clone(e) : null;
@@ -10578,7 +10581,7 @@ function voiceFixMark(body, obj) {
   const b = body.querySelector('[data-k="apiName"]'); if (!b) return;
   b.classList.add('voiceFixBad'); b.title = VOICE_FIX_TIP;
 }
-const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label) : voiceOn(); };
+const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label) : w._voiceNone ? false : voiceOn(); };
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -11082,7 +11085,10 @@ async function newDeviceDialog(e, hint, what) {
           if (nb && !nb.value) nb.value = name;
           throw new Error(bad); }     // @ ~ only in the Suggested Name
         if (nameTaken(name, e)) throw new Error(`The name ${name} is already used. Device names must be unique.`);
-        const err = xt ? null : portError({ ...e, ...work, name }, e, ivImported && !!wireKey(work) && wireKey(work) === importedKey); if (err) throw new Error(err);
+        const wired = ivImported && !!wireKey(work) && wireKey(work) === importedKey;
+        // an RTD on the select pin the Importer's file had it on keeps that pin here too, not only at Save and Build all (Rule 6.9 import exception)
+        if (wired && isRtd({ ...e, ...work }) && e.importedCs === undefined) e.importedCs = String(work.channel);
+        const err = xt ? null : portError({ ...e, ...work, name }, e, wired); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', ...(e.type === 'scale' ? ['sckPin'] : []), 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
@@ -18335,7 +18341,7 @@ async function editItem(kind, id) {
       if (isV && item.isNew) { delete item.isNew; vesselPopup(item, syncVesselPorts(item, null)); renderWs(); }
       return;
     }
-    readFields(work); delete work._apiSame;
+    readFields(work); delete work._apiSame; delete work._voiceNone;
     if (goTo) { if (work.workspace && work.workspace !== item.workspace) work.buildTo = work.workspace; else delete work.buildTo; work.workspace = item.workspace; }      // another Tab (or 📁 Templates) picked: Finish Build ... takes it there
     if (inLayers(item)) {        // a new Layer Order moves it to that place on its Tab and numbers the Tab again, 1, 2, 3 ... (Rule 1.29)
       const n = Math.round(Number(work.layer));
@@ -25886,12 +25892,15 @@ async function graphsAfterBuild() {
   if (editing) return '';
   let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
   const plan = planImportGraphs(S.config, r?.graphs);
-  if (!plan.add.length) return '';
+  // none can be made (the items they draw are not in this brewery): said, so the brewer knows where they went
+  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Tabs and Processes brings them with their own Tab.` : '';
   try {
     const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
-    work.workspaces.push({ name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() });
-    const keep = S.config; S.config = work;
-    try { for (const e of graphWidgets(plan, tab, +size.width || 1900)) { e.name = widgetSuggestion(e); work.elements.push(e); } } finally { S.config = keep; }
+    const ws = { name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() }; work.workspaces.push(ws);
+    const keep = S.config; S.config = work; let made = [];
+    try { made = graphWidgets(plan, tab, +size.width || 1900); for (const e of made) { e.name = widgetSuggestion(e); work.elements.push(e); } } finally { S.config = keep; }
+    // the Tab tall enough for every Graph on it (a big one goes on a new row below the Tab's usual height, and was cut off)
+    const bottom = Math.max(0, ...made.map(e => e.y + e.h)) + 20; if (+ws.height && bottom > +ws.height) ws.height = bottom;
     // the items it draws are sent to the database, so its lines can be drawn (Rule 1.26)
     for (const n of new Set(plan.add.flatMap(x => x.items).filter(Boolean))) { const it = work.elements.find(e => e.name === n); if (it && (!it.database?.frequency || it.database.frequency === 'none')) it.database = { frequency: 'minutes', every: 1 }; }
     await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: S.config.graphics }); await load(); renderTabs();

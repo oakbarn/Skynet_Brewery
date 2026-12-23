@@ -45,3 +45,14 @@ console.log('logcsv tests passed');
   assert.match(buildCsv(rows.slice(0, 1), { layout: 'list', units: n => readingUnits(els[n], '', 'US') }), /Time,Name,Value,Unit,Trigger\r\n.*,HLT,167,°F,/);
   console.log('logcsv units ok');
 }
+
+{ // a hydrometer's gravity and temperature: two columns, each with its own unit, the temperature in the Units (PR 965 test run, item 11)
+  const { csvReading, readingUnits } = await import('../lib/logcsv.js');
+  const els = { Red: { name: 'Red', type: 'hydrometer', tempUnits: '°C', gravityUnits: 'SG' } };
+  const rows = [{ ts: 1e12, name: 'Red', num: 1.05, value: '1.050' }, { ts: 1e12, name: 'Red.temperature', num: 20, value: '20' }];
+  const u = n => { const [nm, a] = csvReading(n, x => els[x]?.type === 'hydrometer'); return readingUnits(els[nm], a, 'US'); };
+  for (const names of [['Red'], []]) assert.match(buildCsv(rows, { names, units: u }), /Time,Minutes,Red \(SG\),Red Temperature \(°F\)\r\n.*,1\.05,68\r\n/);
+  assert.match(buildCsv(rows, { layout: 'list', units: u }), /Red\.temperature,68,°F,/);
+  assert.deepEqual(csvReading('Red|temperature'), ['Red', 'temperature']);
+  console.log('logcsv hydrometer ok');
+}

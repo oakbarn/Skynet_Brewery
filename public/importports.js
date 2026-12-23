@@ -10,6 +10,7 @@
 import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
 import { wiringKind } from './wiring.js';
+import { FERM_TYPE, FERM_SETTINGS } from './fermentor.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
 import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from './apiname.js';
@@ -61,14 +62,22 @@ export function portsFromFile(obj) {
     const controls = Array.isArray(e.heatControls) ? e.heatControls.filter(c => str(c?.bruName || c?.name) && str(c.bruName || c.name) !== name).map(c => ({ name: str(c.bruName || c.name), method: str(c.method) })) : [];
     const had = items.find(it => it.key === key);
     if (had) { had.also.push({ name, type: e.type, ...(display ? { display } : {}) }, ...controls); continue; }
-    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    // its Voice Command as the Importer's Voice Commands page left it (PR 965 test run, item 13: "a fix anywhere is a fix everywhere"):
+    // the words kept there, or none when its Voice tick was taken off there (a file made with Use Voice Commands on, and no words)
+    const voice = typeof e.apiName === 'string' ? { voice: cleanApiName(e.apiName).slice(0, API_NAME_MAX) } : obj?.voiceCommands === true ? { voice: '' } : {};
+    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...voice, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
   // a heater's probe (its .input, the Skynet Name of the probe it runs on): the key of that probe's item
   const byEl = new Map(items.map(it => [it.el, it.key]));
+  // each Fermentor Control the Importer made from BruControl (Rule 6.30): its probe, heater and cooler as item keys, and its band and
+  // delays, so the Setup Interview's control for that fermentor starts with them, not the defaults (PR 965 test run, item 9)
+  const unitsOf = n => { const p = s.elements.find(x => x?.name === n); return p?.type === 'temperature' ? (p.units === '°C' ? '°C' : '°F') : p?.type === 'hydrometer' ? (p.tempUnits === '°C' ? '°C' : '°F') : '°F'; };
+  const ferms = s.elements.filter(e => e?.type === FERM_TYPE).map(e => ({ name: str(e.label) || str(e.name), units: unitsOf(e.input), probe: byEl.get(e.input) ?? '', heat: byEl.get(e.heat) ?? '', cool: byEl.get(e.cool) ?? '',
+    settings: Object.fromEntries(FERM_SETTINGS.map(([, k]) => [k, Number(e[k])]).filter(([, v]) => Number.isFinite(v))) })).filter(f => f.heat || f.cool);
   for (const it of items) { const k = it.input && byEl.get(it.input); delete it.input; delete it.el; if (k) it.probe = k; }
-  return { ifaces, items };
+  return { ifaces, items, ...(ferms.length ? { ferms } : {}) };
 }
 // where the item sat in the old program: its Tab and its box there ({ at: { ws, x, y, w, h } }), and the Label the Importer gave it (lbl);
 // the Manifold Grid puts the valves and pumps where they were (gridFromImport)
@@ -369,7 +378,26 @@ export function importPortsClean(v) {
   const voices = {}; for (const [k, t] of Object.entries(v.voices && typeof v.voices === 'object' ? v.voices : {})) if (keys.has(k) && typeof t === 'string') voices[k] = cleanApiName(t).slice(0, API_NAME_MAX);
   // the rows the brewer set to no Existing Port (none, or ➕ Add a new ...): never filled again by Skynet
   const none = [...new Set((Array.isArray(v.none) ? v.none : []).filter(id => typeof id === 'string' && id && !picks[id]))];
-  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none };
+  const ferms = (Array.isArray(v.ferms) ? v.ferms : []).filter(f => f && typeof f === 'object' && [f.heat, f.cool].some(k => keys.has(k)))
+    .map(f => ({ name: str(f.name), units: f.units === '°C' ? '°C' : '°F', probe: keys.has(f.probe) ? f.probe : '', heat: keys.has(f.heat) ? f.heat : '', cool: keys.has(f.cool) ? f.cool : '',
+      settings: Object.fromEntries(FERM_SETTINGS.map(([, k]) => [k, Number(f.settings?.[k])]).filter(([, x]) => Number.isFinite(x))) }));
+  return { file: str(v.file), items, picks, roles, kinds, labels, vessels, voices, none, ...(ferms.length ? { ferms } : {}) };
+}
+// The band and delays of the imported Fermentor Control for the Interview's Devices ids (its cooler, heater, probe): the one whose cooler or
+// heater was picked for them (else its probe); null when none. Only the settings the Importer had.
+// They are in the imported probe's units: own = the units the Interview's probe keeps (°F or °C) turns them, a Setpoint with the full
+// formula and an Offset by 9/5 only (Rule 2.59)
+const FERM_TEMP_KEYS = { target: 'abs', heatOffset: 'diff', coolOffset: 'diff' };
+export function importedFermSettings(ip, ids, own = '') {
+  const keys = ids.map(id => ip?.picks?.[id]).filter(Boolean); if (!keys.length || !ip?.ferms?.length) return null;
+  const f = ip.ferms.find(x => keys.includes(x.cool) || keys.includes(x.heat)) ?? ip.ferms.find(x => x.probe && keys.includes(x.probe));
+  if (!f || !Object.keys(f.settings).length) return null;
+  const out = { ...f.settings }, from = f.units === '°C' ? '°C' : '°F', to = own === '°C' || own === '°F' ? own : from;
+  if (from !== to) for (const [k, kind] of Object.entries(FERM_TEMP_KEYS)) if (Number.isFinite(out[k])) {
+    const x = out[k], v = to === '°C' ? (kind === 'abs' ? (x - 32) * 5 / 9 : x * 5 / 9) : (kind === 'abs' ? x * 9 / 5 + 32 : x * 9 / 5);
+    out[k] = Math.round(v * 100) / 100;
+  }
+  return out;
 }
 // the item picked for a Device of the list, or null
 // The Imported Port drop down of ⚙ Set (Rule 2.85 exception): each item as the Interface and Port it sets (a 1-Wire probe: its Index and
@@ -384,7 +412,9 @@ export const pickedItem = (ip, id) => { const k = ip?.picks?.[id]; return k ? ip
 // voiceFromLabel lives in public/apiname.js (the Importer page uses it too, and loads only that file)
 export { voiceFromLabel };
 // a blank Voice Command kept beside a blank Label (saved before the Label was filled) follows the Label again
-export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' && (voices[it.key].trim() || ownLabel(it, labels)) ? voices[it.key] : voiceFromLabel(startLabel(it, labels));
+// (typed in the Names pop-up, else the one the Importer's Voice Commands page left it with, else from the Label)
+export const startVoice = (it, labels = {}, voices = {}) => typeof voices[it.key] === 'string' && (voices[it.key].trim() || ownLabel(it, labels)) ? voices[it.key]
+  : typeof it.voice === 'string' ? it.voice : voiceFromLabel(startLabel(it, labels));
 // What is wrong with the Voice Commands of the Names pop-up: { item key: message } (blank is fine; a reserved word, a bad character or two
 // rows with the same one are not)
 export function voiceProblems(voices) {
@@ -472,6 +502,7 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
   const label = (typeof own === 'string' && own.trim() ? own : (it.lbl || it.display || it.name || '')).slice(0, 40);
   if (label) e._ivBox = { ...(e._ivBox || {}), label };
   if (typeof voice === 'string' && !apiNameProblem(voice)) e.apiName = cleanApiName(voice);
+  if (voice === '') { e.apiName = ''; e._voiceNone = true; }      // its Voice tick taken off in the Importer: no Voice Command, not the Label
   // the Importer's hidden mark: a Voice Command it numbered or could not sort out (Rule 6.18), for the user to fix once Use Voice Commands is Yes
   if (it.voiceFix && typeof it.voiceFix === 'object') e.voiceFix = { ...it.voiceFix };
   return e;
