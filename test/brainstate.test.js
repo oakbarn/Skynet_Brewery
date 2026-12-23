@@ -52,7 +52,10 @@ assert.equal(startAgain({ env: { PATH: 'p' }, platform: 'win32', dataDir: dir, s
 // Windows: started through cmd's "start /b", so it outlives this Brain (Node's job group ends what it started, unless detached) and
 // keeps a hidden window (not detached), so it still hears a shut down. OakBarn Brewery 2026-11-14: "Failed to fetch".
 assert.equal(call.exe, 'cmd.exe');
-assert.deepEqual(call.args, ['/d /s /c "start "" /b "node.exe" "--no-warnings" "server.js""']);
+assert.deepEqual(call.args, ['/d /s /c "start "" /b "node.exe" "--no-warnings" "server.js" >>"brain.log" 2>&1"']);
+// its own hidden window (PR 965 test run, item 1): no handle of ours is passed on, so cmd gets a console of its own with no window
+// (before, the log's handle tied the Brain to the black window of the .bat, which then could not close); cmd writes the log
+assert.deepEqual(call.opt.stdio, ['ignore', 'ignore', 'ignore']);
 assert.equal(call.opt.windowsVerbatimArguments, true);
 assert.equal(call.opt.env.SKYNET_RESTARTED, '1');
 assert.equal(call.opt.windowsHide, true);
@@ -60,7 +63,7 @@ assert.ok(!call.opt.detached, 'Windows: its own hidden window, so it still hears
 // the full path of server.js is given from the folder, so the folder name never passes through cmd
 startAgain({ env: { ComSpec: 'C:\\Windows\\cmd.exe' }, platform: 'win32', dataDir: dir, spawnFn: fake, argv: ['node', path.join(dir, 'server.js'), 'x'], execPath: 'node.exe', execArgv: [], cwd: dir });
 assert.equal(call.exe, 'C:\\Windows\\cmd.exe');
-assert.deepEqual(call.args, ['/d /s /c "start "" /b "node.exe" "server.js" "x""']);
+assert.deepEqual(call.args, ['/d /s /c "start "" /b "node.exe" "server.js" "x" >>"brain.log" 2>&1"']);
 startAgain({ env: {}, platform: 'linux', dataDir: dir, spawnFn: fake, argv: ['node', 'server.js'], execPath: 'node', execArgv: [], cwd: dir });
 assert.equal(call.exe, 'node');
 assert.equal(call.opt.detached, true);
@@ -85,7 +88,8 @@ up = false;
 const cmdChild = { on(ev, f) { if (ev === 'exit') setTimeout(() => f(0), 10); }, unref() {} };
 code = await startBrain(root, { log: () => {}, wait: 5000, open: () => 'app', platform: 'win32', isListening: async () => up, spawnFn: (e, a, o) => { spawned = { e, a, o }; setTimeout(() => { up = true; }, 100); return cmdChild; } });
 assert.equal(code, 0, 'cmd ended at once: still waits for the Brain');
-assert.match(spawned.a[0], /start "" \/b ".*" "--no-warnings" "server\.js"/);
+assert.match(spawned.a[0], /start "" \/b ".*" "--no-warnings" "server\.js" >>"data\\brain\.log" 2>&1"$|start "" \/b ".*" "--no-warnings" "server\.js" >>"data\/brain\.log" 2>&1"$/);
+assert.deepEqual(spawned.o.stdio, ['ignore', 'ignore', 'ignore'], 'Windows: its own hidden window, not the window of the .bat');
 assert.equal(spawned.o.cwd, root);
 spawned = null; up = false; opened.length = 0;
 code = await startBrain(root, { log: t => said.push(t), wait: 5000, open, env: { PATH: 'p' }, isListening: async () => up, spawnFn: (e, a, o) => { spawned = { a, o }; setTimeout(() => { up = true; }, 50); return child; } });
