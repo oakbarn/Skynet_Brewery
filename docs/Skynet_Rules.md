@@ -2596,7 +2596,8 @@ BruControl Import with an item under another shows the mark the first time its T
 first screen of the Importer and the first Screen of Skynet. Leave it on page 2 of the Importer as just text on the dialog as it is now.
 A little bit of Nanny but a little bit of insurance"; his one exception to "one warning only, no nanny pop-ups"). The red Safety box
 ("You, and not Skynet, are always the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party
-for the Safety and Control of YOUR Brewery. Safety First!") pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
+for the Safety and Control of YOUR Brewery and its Equipment. Safety First!" ("and its Equipment" added 2026-12-22: "I think adding
+equipment is a good idea and covers the issue")) pops up with **✔ Acknowledge** as the only way to close it (no ✕, Esc does
 nothing). **Skynet Panel:** the first time each person signs in, before anything else (also before the Setup Interview); the Brain keeps
 the date with that user (`safetyAck`), so it never shows again for them. **Setup Interview:** also each time the interview opens on
 its page 1 (OakBarn Brewery, 2026-12-21: "Nanny on Page 1 of the interview open"), on top of it, except right after it was just
@@ -5742,6 +5743,11 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      or WROVER and set WROOM For any know one (used port 16 or 17 in BruControl. If Not used Unkown"; "so 1 of 3 choices and we need to set
      that also in Skynet Panel"): it starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else Unknown; the pick
      goes in the file and the Setup Interview and Panel keep it. "Not sure" was renamed **Unknown** in both programs.
+     PR 965 test run, item 5 (OakBarn Brewery, 2026-12-22: "Unsure (Not Known) and the method look at the chip with a Graphic of which
+     chip"; "Both"): **Unknown** is now **Unsure (Not Known)** in both programs; the drop-down is on the Importer's **Interfaces page too**
+     (one answer per board, shared with the ID page), beside a Skynet drawing of an ESP32 board showing where WROOM / WROVER is printed;
+     the paragraphs naming each board are gone. A board that ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM, so **WROVER is not
+     offered** for it in the Importer.
    - The ID page has a **Skynet Interface Name** column: the name the Interface gets in the Skynet Panel, changeable. It starts as the
      BruControl name, but a name with the word BruControl in it starts as its ID + _Skynet (BR_Skynet), and follows the ID until it is
      typed in, since the Panel never shows that word (Rule 11.3). It follows the Panel's rule for an Interface name, and two Interfaces can't
@@ -5936,6 +5942,21 @@ if any, Not Available"):
 - **ESP8266** (NodeMCU ESP-12E with CP2102, D1 Mini ESP-12F; OakBarn Brewery, 2026-12-22: "Continue with the 8266 as I will have
   it tommow so I can test it as well"): loaded with Espressif's loader like the ESP32 (one file at 0x0, chip checked, MD5
   read back), WiFi or USB, the same backup as an ESP32. Untested mark on.
+
+6.55 **Future Use: No Hardware Yet** (OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future Use: No Hardware Yet and if
+  on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel about the Future Use Ports as
+  well"; "I think that covers it"). An output Device (Digital Out, PWM, Duty Cycle, Hysteresis, PID, Deadband, Analog Out, Stepper)
+  whose hardware is not installed yet (wired only up to its relay) can be marked **Future Use: No Hardware Yet** (`futureUse`):
+- It keeps its Port (Rule 6.1 still holds), but nothing turns it on: a click, a Process, a Fermentor Control, voice or MQTT. The Brain
+  refuses On, Enabled, its output, or a value or power above 0, with one plain message naming it.
+- A Process that reaches such a line stops with that message (an Error stop, Rule 10.14): never a silent skip, since a wait or a
+  transfer would then run with nothing moving.
+- Start Brew Day (BrewDay_Flow) gives one warning when any Process names a Future Use Device; Brew Day still starts.
+- A Fermentor Control (Rule 6.30) with its heater marked runs Cool only, its cooler marked Heat only, both marked Off; unticked, both
+  sides run again.
+- Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on the Importer's Review
+  page (Rule 15.4), where the item still shows on its own page with Primary Control "Future Use" and still counts for duplicate Labels.
+  On its Tab the Device is greyed with "Future Use". Help 262.
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
@@ -7629,10 +7650,21 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   and Skynet, and how the Importer guides the brewer through the import.
   Page 2 opens with a red **Safety box** (OakBarn Brewery markup, 2026-12-19, spelling corrected): "You, and not Skynet, are always
   the Main Safety and Control! Skynet can assist in some cases, but you remain the Sole Responsible Party for the Safety and Control
-  of YOUR Brewery. Safety First!", the same words and look as the Setup Interview's Water page (Rule 16.15).
+  of YOUR Brewery and its Equipment. Safety First!", the same words and look as the Setup Interview's Water page (Rule 16.15).
 - **Ferment Heating and Ferment Cooling** (OakBarn Brewery markup, 2026-12-20): two item pages after Digital Inputs (DIN). A fermentor's
   heater or cooler goes there (one a Fermentor Control runs, or an output named for a fermentor with heat or cool words), not to
   Electric Temperature Control or Other items; each has a Primary Control, Ferment Cooling cools (Hysteresis Recommended).
+- **PR 965 test run** (OakBarn Brewery, 2026-12-22, built 2026-12-23): every Importer button that is not available yet is greyed with
+  the ⛔ (page 3's Next until a file is picked); a ferment cooler paired with a heater is said to come in as an On/Off output its
+  Fermentor Control switches (Accept stays only at the bottom of Interface/Ports); a glycol chiller's probe starts on Cold Side when it
+  sits on a board with a Glycol Chiller or is named for the glycol; the Interface/Ports page puts every item not imported in its own
+  **Do Not Import** section, Side **DNI**; the Floats page shows its drawings small beside the table, **Double Click to Enlarge**;
+  moving an item with Belongs on to a page already accepted starts again at the first item page (Pumps) on Accept, with one pop-up,
+  every answer kept (a move to a page still ahead does not); with Voice Commands picked, an item page with duplicate Labels shows a
+  blue note for 7 seconds the first time it opens ("HEAT is used twice. Change a Label here, or give each one its own Voice Command near
+  the end."), Accept is not held and the Voice Commands page still settles them; the Glycol Chillers page adds **On/Off (Not
+  Controlled)** and a **Glycol probe** pick for Hysteresis; a closed drop-down ignores the mouse wheel; the Review page has the **Future
+  Use: No Hardware Yet** tick (Rule 6.55).
 - **Page 3 is the Starting dialog, the config file picker** (Fritz, 2026-11-06). **Browse for the config file** opens Windows' Open box in Documents\BruControl, where BruControl keeps it, showing only `.brucfg` files (Fritz, 2026-11-06: "use a browse to get the desired .brucfg"). It also shows BruControl's **backups** (`.bak`, for example `default.brucfg.20260615.bak`), which are the same config file inside (Fritz, 2026-11-07: "allow and import from a .bak file which is the same as the brucfg file"); they are listed **first**, newest first, before the config files (`.brucfg`) (Fritz, 2026-11-08: "look in Documents\BruControl\Config Backup for .bak files First but also a second list of .brucfg type"), marked *backup* with their date, also the ones in BruControl's own **Config Backup** folder (`Documents\BruControl\Config Backup`, Fritz 2026-11-07, where BruControl keeps them), and import the same way (the Import Copy is a plain `.brucfg`, and the Schema is named `<config>_Backup_YYYY-MM-DD`). It looks **only in Documents\BruControl** first and **lists the config files** there, newest first.
   BruControl may keep a default config there too; it is listed and marked as BruControl's default. If no config file is there
   (or only the default one), the user is asked to **point to the folder** that holds theirs (Fritz, 2026-11-06). Clicking a file
@@ -7649,7 +7681,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 - **Will you use Voice Commands?** (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be
   set up much later if they decide to use it"; "if the answer is no, Just take care of any issues internally by making duplicates unique
   with a Number at the end"; "make sure that the Importer No Voice gets carried over to Skynet defaults"): asked in the blue "Your Labels
-  can be your Voice Commands" pop-up the first time the Names page opens, **Yes, I will use them** / **Not now** (Esc does nothing),
+  can be your Voice Commands" pop-up the first time the Names page opens, **Not now** / **Set Skynet for Voice Commands** (on the right, with the focus; PR 965 test run item 3) (Esc does nothing),
   kept with the answers. **Not now**: no Voice Commands page; on export every Device and Widget gets apiName from its Label behind the
   curtain, a clash (same as one before it, reserved, or can't be made) gets the first free number at the end (" 2", " 3" ..., Rule 6.18
   checks) and a hidden **voiceFix { was, why: duplicate | reserved | import }**; the file carries top-level **voiceCommands** true/false,
@@ -7689,9 +7721,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   two sides (OakBarn Brewery, 2026-12-18: "Show the BruControl name and Workspace Name and Element Type as well and then the Skynet
   Conversion"; "BruControl Read Only"): **BruControl (Read Only)**: BruControl name, Workspace, Element Type, Interface and Port, Spot
   on the Tab, Layer, Visibility, and for an Alarm its Sound (the file its File Index picks; OakBarn Brewery: "The fileindex1 is
-  different"), and **Covered by** (each Element over it on
-  its Workspace, Hidden or Shown, and for a hidden one the Script lines that make it visible); under each name's table, read only, every
-  BruControl Script line that uses the name, with what it does (shows it, hides it, turns it on/off, enables/disables it, starts, stops,
+  different"); the **Covered by** column was dropped (PR 965 test run, item 4, 2026-12-22: it read as the one to click, and the tick
+  follows the Layer alone). Beside each name a **📜 Where Used in BruControl** button opens a pop-up, as far left on the screen as it goes,
+  with a **Close** button (OakBarn Brewery markup, 2026-12-22), listing, read only, every
+  BruControl Script line that uses the name, and the Script lines that make a covering item visible, with what it does (shows it, hides it, turns it on/off, enables/disables it, starts, stops,
   waits on, sets or reads it; comments left out) (OakBarn Brewery, 2026-12-19: "Those things should help decide which to keep. The more
   info the user has here, the better"); then **Skynet Conversion**: Import tick, Label (a box; the Skynet name follows it) and what it Becomes
   (Skynet kind and Skynet name). Ticking one unticks the others. On top of each other (one Tab,
@@ -10234,6 +10267,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
+  Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used
+  in BruControl pop-up and no Covered by, ESP32 Module on the Interfaces page and Unsure (Not Known), Glycol probe pick and On/Off (Not
+  Controlled), Duty Cycle chiller safe start 30 minutes with one short-Off warning, Do Not Import section, float drawings small with
+  Double Click to Enlarge, restart at the first item page after a move back, blue 7 s duplicate Label note); Safety First "and its
+  Equipment". Next free Rule 6.56, Help 263.
 - 2026-12-22: Rule 6.54 bullet (OakBarn Brewery: "write the firmware for it, but with the Caveat that the hardware has not been tested"): the Adafruit Feather M0 (WiFi) is loaded from the Panel through its SAM-BA bootloader, WiFi (ATWINC1500) or USB, backup like the Grand Central, untested mark on. Help 260, 261 (and French).
 - 2026-12-22: Rule 6.54 bullet (OakBarn Brewery: "Continue with the 8266 as I will have it tommow"): the ESP8266 (NodeMCU, D1 Mini) is loaded from the Panel with Espressif's loader, WiFi or USB, backup as an ESP32, untested mark on. Help 260, 261 (and French).
 - 2026-12-22: Added Rule 6.54 (OakBarn Brewery: "lets get the Mega and Grandcentral Firmware in place", "I need the Grand Central and Mega Both to test", "write the firmware for it, but with the Caveat that the hardware has not been tested"): one Skynet board firmware for Mega, Grand Central, ESP8266, Feather M0; Panel loads the Mega (STK500v2) and Grand Central (SAM-BA) over USB with a backup; Ethernet shield only when ticked; untested-hardware mark per board (fwUntested). Help 260, 261 (and French). Also the Importer's caveat "This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked." (Welcome and file pages, Help 143; always shown: a .brucfg does not name its firmware).

@@ -39,7 +39,7 @@ import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHe
 import { tuneHighestDefault } from './autotune.js';
 import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday } from './gasburner.js';      // the Gas Burner (Rule 6.49)
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
+import { isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, chillerDutyShort, CHILLER_DUTY_START_MS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
@@ -93,6 +93,7 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
+import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3517,6 +3518,9 @@ const refOf = n => n.dataset.clone ? ['gfx', n.dataset.gid] : n.dataset.name ? [
 const TIMER_LABEL_TIP = 'Rest the mouse on the Timer to show its ▶ Start, ■ Stop, ↺ Reset and ⏱ Set buttons. On a phone or tablet, tap the Timer.';
 function buildEl(e) {
   const n = h('div', { class: 'el ' + e.type + (btnKind(e) ? ' k-' + btnKind(e) : '') + (e.cloneId ? ' clone' : ''), 'data-name': e.name, ...(e.cloneId ? { 'data-clone': e.cloneOf, 'data-gid': e.cloneId, title: `Clone of ${e.cloneOf}` } : {}) }, h('div', { class: 'nm' }), h('div', { class: 'vl' }));
+  // Future Use: No Hardware Yet (PR 965 test run, item 8): greyed on its Tab with "Future Use"; a click is refused by the Brain with why
+  { const own = e.cloneOf ? L().elements.find(x => x.name === e.cloneOf) : e;
+    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = `${own.label || own.name}: ${FUTURE_USE_WORDS}. Skynet never turns it on until Future Use is unticked in its Properties or the Wiring Table.`; } }
   // a Pump's facts at your fingertips (Fritz, 2026-11-08, Rule 18.32): hold the mouse on it to see its power, flow, lift ...
   if (e.subtype === 'pump' && e.type === 'digitalOut') {
     const facts = () => { const sp = S.values[e.cloneOf || e.name]?.speed; n.title = [e.label || e.name, ...factLines(sp === undefined ? e : { ...e, speed: sp })].join('\n') + (e.cloneId ? `\nClone of ${e.cloneOf}` : ''); };
@@ -8937,6 +8941,7 @@ async function buildPortCheck(a, devs, list) {
     if (isRtd(dv) && importedPort(dv) && dv.importedCs === undefined) dv.importedCs = String(dv.channel);
     // the pin driven the way the old program drove it (Active Low carried over by the Importer as Invert, Rule 6.52): nothing is rewired
     if (dv.activeLow === undefined && importedItem(dv)?.invert) dv.activeLow = true;
+    if (dv.futureUse === undefined && importedItem(dv)?.future && canFutureUse(dv)) dv.futureUse = true;      // Future Use: No Hardware Yet, from the Importer (PR 965 item 6)
     const others = () => Object.values(devs).filter(o => o !== dv && o.device);
     let pr = quietOnImported(dv, rowProblem(dv, others(), ifs), ifs);
     while (pr && (pr.error || pr.warn) && !/^Pick its/.test(pr.error || '')) {
@@ -15069,6 +15074,7 @@ function pumpMethodFields(it, x = {}) {
 // On above the Setpoint) or Duty Cycle. Duty Cycle is marked not recommended (it switches a compressor in short windows, Rule 6.19)
 function glycolMethodFields(it, x = {}) {
   const m = FERM_CHILL_METHOD_KEYS.includes(startMethod(it)) ? startMethod(it) : 'onoff', T = DEVICE_TIPS;
+  if (m === 'dutyCycle' && (it.interval === undefined || it.interval === '')) it.interval = CHILLER_DUTY_START_MS;      // a safe start: 30 minutes (PR 965 item 12)
   const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
   const set = k => HEAT_SETTINGS[k].map(([, key, label]) => [key, key === 'onOffset' ? 'Offset (+ cools: On above the Setpoint)' : label, 'num', null, false, false, HEAT_TIPS[key] ? { tip: HEAT_TIPS[key], ...x } : x]);
@@ -18161,6 +18167,16 @@ async function editItem(kind, id) {
     const at = f.reduce((n, x, i) => Array.isArray(x) && x[6]?.inTitle ? i + 1 : n, 0);
     return [...f.slice(0, at), ['_state', 'State', 'state', null, false, false, {}], ...f.slice(at)];
   } : fields1;
+  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every output Device, right under its State
+  if (kind === 'el' && isDevice(item) && FUTURE_USE_TYPES.includes(item.type) && fields) {
+    const f0 = fields;
+    fields = it => {
+      const f = typeof f0 === 'function' ? f0(it) : f0;
+      if (!Array.isArray(f) || f.some(x => Array.isArray(x) && x[0] === 'futureUse')) return f;
+      const st = f.findIndex(x => Array.isArray(x) && x[2] === 'state'), at = st >= 0 ? st + 1 : f.reduce((n, x, i) => Array.isArray(x) && x[6]?.inTitle ? i + 1 : n, 0);
+      return [...f.slice(0, at), ['futureUse', FUTURE_USE_WORDS, 'bool', null, false, false, { tip: FUTURE_USE_TIP }], ...f.slice(at)];
+    };
+  }
   // every Device but the Pump (the Model itself) in the Blichmann RipTide's layout (OakBarn Brewery, 2026-11-19)
   if (kind === 'el' && isDevice(item) && !isPumpDev(item) && fields) fields = deviceModelOf(fields, item);
   // every Widget in the Hose Bib's layout the same way (the Picture Widget's Picture and an Alarm's boxes are their own; Rule 18.50)
@@ -18395,6 +18411,7 @@ async function editItem(kind, id) {
       const isNew = !S.config.elements.some(x => x.name === item.name);
       if (isDevice(work) && (isNew || String(portKeys(work)) !== String(portKeys(item)) || work.sensor !== item.sensor || work.device !== item.device)) { const err = portError(work, item); if (err) throw new Error(err); }
       { const bad = heatHysProblem(work, draft.elements.find(e => e.name === work.input)); if (bad) throw new Error(bad); }      // Rule 6.29
+      { const w = chillerDutyShort(work); if (w && !chillerDutyShort(item)) toast(w, true); }      // a Ferment Chiller's short Duty Cycle: one warning (PR 965 item 12)
       if (isFermentor(work)) { const bad = fermProblems(work, n => draft.elements.some(e => e.name === n)); if (bad.length) throw new Error(bad.join(' ')); }      // Rule 6.30
       if (work.name !== item.name && draft.elements.some(e => e.name === work.name)) throw new Error('That name is already used');
       if (work.name !== item.name) for (const g of draft.graphics) {
@@ -21222,8 +21239,9 @@ async function wiringDialog() {
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   const original = name => S.config.elements.find(e => e.name === name);
-  const savedPick = e => ({ iface: e.device || '', port: isOneWire(e) ? owChoiceOf(e) : String(e.channel ?? '') });
-  const moved = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && (p.iface !== s.iface || p.port !== s.port); };
+  const savedPick = e => ({ iface: e.device || '', port: isOneWire(e) ? owChoiceOf(e) : String(e.channel ?? ''), future: !!e.futureUse });
+  const moved = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && (p.iface !== s.iface || p.port !== s.port || !!p.future !== s.future); };
+  const futureOnly = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && p.iface === s.iface && p.port === s.port; };
   const dirty = () => [...picks.keys()].some(n => { const e = original(n); return e && moved(e); });
   const pickOf = e => picks.get(e.name) || savedPick(e);
   const nowOf = e => picks.has(e.name) ? wiredAs(e, picks.get(e.name).iface, picks.get(e.name).port) : e;
@@ -21272,11 +21290,14 @@ async function wiringDialog() {
       const tick = showTick ? h('label', { class: 'wiringTick', title: WIRING_TIPS.name }, h('input', { type: 'checkbox', class: 'tick', ...(renameOf(e) ? { checked: true } : {}), onchange: ev => set(e, { rename: ev.target.checked }) }), ' New Name') : '';
       const nameCell = h('td', { class: 'wiringName' }, h('div', {}, e.name), willRename ? h('div', { class: 'wiringNew' }, '→ ', nn) : '', tick);
       const prob = kind === 'fixed' ? null : rowProblem(now, els, devs), warn = prob?.error || (changed ? prob?.warn : '');
-      body.append(h('tr', { class: changed ? 'wiringChanged' : '' }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : e.workspace || ''), h('td', {}, e.label || ''), h('td', {}, shownType(e)),
-        h('td', {}, ifCell), h('td', {}, portCell), nameCell));
-      if (warn) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 6, class: prob?.error ? 'bad' : 'warnTxt' }, (prob?.error ? '⛔ ' : '⚠ ') + warn)));
+      // Future Use: No Hardware Yet (PR 965 test run, item 8): the one place to see every Future Use Port, and untick it once it is wired
+      const futCell = FUTURE_USE_TYPES.includes(e.type) ? h('input', { type: 'checkbox', class: 'tick', title: FUTURE_USE_TIP, 'aria-label': `${FUTURE_USE_WORDS}: ${e.label || e.name}`, ...(p.future ? { checked: true } : {}),
+        onchange: ev => set(e, { future: ev.target.checked }) }) : '';
+      body.append(h('tr', { class: (changed ? 'wiringChanged' : '') + (p.future ? ' wiringFuture' : '') }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : e.workspace || ''), h('td', {}, e.label || ''), h('td', {}, shownType(e)),
+        h('td', {}, ifCell), h('td', {}, portCell), h('td', { class: 'c' }, futCell), nameCell));
+      if (warn && !(changed && futureOnly(e) && !prob?.error)) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 7, class: prob?.error ? 'bad' : 'warnTxt' }, (prob?.error ? '⛔ ' : '⚠ ') + warn)));
     }
-    if (!rows.length) body.append(h('tr', {}, h('td', { colspan: 6, class: 'muted' }, 'No Device on an Interface yet.')));
+    if (!rows.length) body.append(h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'No Device on an Interface yet.')));
     undo.disabled = save.disabled = !dirty();
   }
   const save = h('button', { type: 'button', class: 'primary', title: 'Save the Interfaces, Ports and Names shown. Asks the name of the Schema first.' }, '💾 Save');
@@ -21292,12 +21313,15 @@ async function wiringDialog() {
     const bad = rows.map(e => [e, wiringKind(e) === 'fixed' || portLocked(e, S.config.devices) ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
     if (bad) throw new Error(`${bad[0].label || bad[0].name}: ${bad[1].error}`);
     const r0 = applyWiring(S.config, new Map(rows.filter(e => picks.has(e.name)).map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
-    if (!r0.changed.length && !r0.renames.size) { picks.clear(); draw(); return; }
+    // the Future Use ticks changed here (item 8): set on the Devices being saved, by their place in the list (a rename keeps the place)
+    const futs = rows.filter(e => picks.has(e.name) && !!picks.get(e.name).future !== !!e.futureUse);
+    for (const e of futs) { const w = r0.elements[S.config.elements.indexOf(e)]; if (w) { if (picks.get(e.name).future) w.futureUse = true; else delete w.futureUse; } }
+    if (!r0.changed.length && !r0.renames.size && !futs.length) { picks.clear(); draw(); return; }
     const to = await wiringSaveAs(); if (!to) return;      // Close: nothing is saved, the changes stay in the table
     if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} ${FUTURE_USE_SHORT} tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
@@ -21307,7 +21331,7 @@ async function wiringDialog() {
   const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
   dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
     h('div', { class: 'bar' }, addIf, jobsBtn),
-    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), th('Name', 'name'))), body));
+    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), th('Name', 'name'))), body));
   draw();
   dlg.showModal();
 }

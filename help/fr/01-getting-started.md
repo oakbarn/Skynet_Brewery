@@ -14,7 +14,7 @@ La toute première fois, le panel vous demande de **créer le compte administrat
 
 La première fois que chaque personne se connecte, une fenêtre rouge **Safety First!** s'affiche : c'est vous, et non Skynet, qui êtes
 toujours le premier responsable de la sécurité et du contrôle. Skynet peut aider dans certains cas, mais vous restez le seul responsable
-de la sécurité et du contrôle de votre brasserie. Cliquez sur **✔ Acknowledge**. Elle ne s'affiche plus pour cette personne.
+de la sécurité et du contrôle de votre brasserie et de son équipement. Cliquez sur **✔ Acknowledge**. Elle ne s'affiche plus pour cette personne.
 
 ## S'y retrouver {#finding-your-way}
 

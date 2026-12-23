@@ -70,15 +70,17 @@ assert.match(app, /isGlycol|isFermChiller\(it\) \? glycolMethodFields\(it\)/);
 
 // ---- the Importer: Abenaki's Chiller (a plain output a Script turns on) is a Ferment Chiller on Direct; the Glycol Chillers page
 // gives the choice of how it is controlled
-assert.deepEqual(CHILLER_AS_KEYS, ['onoff', 'hysteresis', 'dutyCycle'], 'it has a Port: no Manual; On/Off is the plain output (OakBarn Brewery markup)');
+assert.deepEqual(CHILLER_AS_KEYS, ['onoff', 'onoffNC', 'hysteresis', 'dutyCycle'], 'it has a Port: no Manual; On/Off is the plain output (OakBarn Brewery markup); On/Off (Not Controlled) added (PR 965 item 12)');
 assert.equal(CHILLER_AS[1][1], 'On/Off (Glycol Chiller Controlled Externally)');
-assert.ok(CHILLER_AS.slice(2).every(([, w]) => /Skynet Controlled/.test(w)));
+assert.equal(CHILLER_AS[2][1], 'On/Off (Not Controlled)');
+assert.ok(CHILLER_AS.slice(3).every(([, w]) => /Skynet Controlled/.test(w)));
 assert.match(read('public/importer/importer.css'), /\.itemTable\.partTable td select\.pf \{ max-width: none; \}/, 'a picked choice is never cut off');
 assert.match(read('public/importer/importer.css'), /\.itemTable td:has\(select\), \.ifTable td:has\(select\), \.vesTable td:has\(select\), \.tabTable td:has\(select\) \{ max-width: none;/, 'a column with a list is as wide as its longest choice ("make wider so DDLB does not hide things")');
 assert.ok(PART_PAGES.some(p => p.kind === 'gchiller' && p.fields[0].list === CHILLER_AS));
 assert.equal(itemKind({ type: 'digitalOut', subtype: 'fermChiller', name: 'x' }), 'gchiller');
 assert.equal(guessPartDetails({ type: 'digitalOut', subtype: 'fermChiller', heatMethod: 'onoff', name: 'x' }, 'gchiller').as, 'onoff');
 assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', junk: 1 }), { as: 'hysteresis' });
+assert.deepEqual(cleanPartDetails('gchiller', { as: 'onoff', probe: 'ChillerTemp' }), { as: 'onoff' }, 'the Glycol probe only with Hysteresis');
 assert.match(read('importer.js'), /chillerAs: chillerAs && typeof chillerAs === 'object'/);
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>BR</Name><Interface>Serial</Interface><Ports>
 <DevicePort i:type="AnalogInPort"><ID>t1</ID><Number>54</Number></DevicePort>

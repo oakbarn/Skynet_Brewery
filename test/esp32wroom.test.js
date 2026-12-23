@@ -90,7 +90,7 @@ console.log('esp32 module tests passed');
 {
   const { ESP32_MODULES } = await import('../public/boards.js');
   const { applyModules } = await import('../lib/importer.js');
-  assert.deepEqual(ESP32_MODULES.map(([, t]) => t), ['Unknown', 'WROOM', 'WROVER']);
+  assert.deepEqual(ESP32_MODULES.map(([, t]) => t), ['Unsure (Not Known)', 'WROOM', 'WROVER']);
   const devs = [{ name: 'BruControl', board: 'esp32', module: 'WROOM' }, { name: 'Tilt', board: 'esp32' }, { name: 'LR', board: 'esp32' }, { name: 'M', board: 'mega' }];
   applyModules(devs, { BruControl: '', Tilt: 'WROVER', M: 'WROOM', LR: 'junk' });
   assert.equal(devs[0].module, undefined, 'Unknown picked: no module');
@@ -109,6 +109,6 @@ console.log('esp32 module tests passed');
   assert.match(page, /const moduleOfIf = d => d\.board !== 'esp32' \? '' : \(state\.ifModules \?\? \{\}\)\[d\.name\] \?\? \(d\.module === 'WROOM' \? 'WROOM' : ''\);/);
   assert.match(page, /<select class="ifModule"/);
   assert.match(page, /ifModules: state\.ifModules \?\? null/);
-  assert.match(page, /ifModules: Object\.fromEntries\(state\.r\.interfaces\.filter\(d => d\.board === 'esp32'\)\.map\(d => \[d\.name, moduleOfIf\(d\)\]\)\)/);
+  assert.match(page, /ifModules: Object\.fromEntries\(state\.r\.interfaces\.filter\(d => d\.board === 'esp32'\)\.map\(d => \[d\.name, moduleOfIfSafe\(d\)\]\)\)/);
   assert.ok(srv.indexOf('applyModules(out.schema.devices, ifModules);') > 0 && srv.indexOf('applyModules(out.schema.devices, ifModules);') < srv.indexOf('renameInterfaces(out, ifNames);'), 'picks applied by the config name, before the renames');
 }

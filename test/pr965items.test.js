@@ -1,0 +1,88 @@
+// The PR 965 Full Setup test run (OakBarn Brewery, 2026-12-22, built 2026-12-23: "fix items in the sand Box and Merge"): the Importer
+// and Panel items of that run, one check each.
+import assert from 'node:assert/strict';
+import fs from 'node:fs'; import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { importBruControl } from '../lib/bruimport.js';
+import { cleanPartDetails } from '../public/importer/connect.js';
+import { ESP32_MODULES, MODULE_TIP } from '../public/boards.js';
+import { SAFETY_TEXT } from '../public/safetyfirst.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const imp = read('public/importer/importer.js'), css = read('public/importer/importer.css'), html = read('public/importer/index.html'), app = read('public/app.js');
+
+// 2. page 3's Next: greyed with the ⛔ until a file is picked
+assert.match(css, /\.buttons button:disabled::after[^{]*\{ content: '⛔'/);
+assert.match(imp, /b\.title = state\.sel \? '' : 'Pick a config file first\.'/);
+// 3. the Voice pop-up: "Set Skynet for Voice Commands" on the right with the focus; "unique" said once
+assert.match(imp, /\$\('#askNo'\)\.textContent = 'Set Skynet for Voice Commands'/);
+assert.match(imp, /\$\('#askNo'\)\.onclick = \(\) => d\.close\('yes'\)/);
+assert.equal((imp.match(/Each Voice Command must be unique/g) ?? []).length, 1);
+// 4. the same-name pop-up: no Covered by column, a Where Used in BruControl pop-up with Close, far left
+assert.ok(!/>Covered by</.test(imp));
+assert.match(imp, /📜 Where Used in BruControl/);
+assert.match(html, /<dialog id="whereDlg">[\s\S]*?id="whereClose">Close</);
+assert.match(css, /#whereDlg \{ margin: auto auto auto 8px;/);
+// 5. ESP32 Module: Unsure (Not Known), on the Interfaces page too, a drawing, no WROVER for a board that ran GPIO16/17
+assert.deepEqual(ESP32_MODULES.map(([, t]) => t), ['Unsure (Not Known)', 'WROOM', 'WROVER']);
+assert.match(MODULE_TIP, /Unsure \(Not Known\): they are offered last/);
+assert.match(imp, /<th>Enabled<\/th><th>Import<\/th>\$\{r\.interfaces\.some\(d => d\.board === 'esp32'\)/);
+assert.match(imp, /const ESP32_CHIP_PICTURE = `<svg class="esp32Pic"/);
+assert.match(imp, /v === 'WROVER' && ranOn1617\(d\) \? ' disabled/);
+// 7. a glycol chiller's probe follows it to Cold Side
+assert.match(imp, /FERMW\.test\(`\$\{e\.bru\} \$\{e\.display \?\? ''\}`\) \|\| glycolProbe\(e\) \? 'cold' : 'hot'/);
+// 9. Belongs on to a page already accepted: back to the first item page on Accept, with one pop-up
+assert.match(imp, /if \(to >= 0 && to < stepAt\(\)\)/);
+assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);/);
+// 10. Floats: small beside the table, Double Click to Enlarge, a pop-up with Close
+assert.match(imp, /<h3>Double Click to Enlarge<\/h3>/);
+assert.match(html, /<dialog id="floatDlg">/);
+// 11. duplicate Labels: a blue note for 7 seconds the first time a page opens, Accept not held
+assert.match(imp, /Change a Label here, or give each one its own Voice Command near the end\./);
+assert.match(imp, /setTimeout\(\(\) => n\.classList\.remove\('show'\), 7000\)/);
+// 12. On/Off (Not Controlled), the Glycol probe, the Duty Cycle safe start, the mouse wheel
+assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', probe: 'ChillerTemp' }), { as: 'hysteresis', probe: 'ChillerTemp' });
+assert.match(imp, /HTMLSelectElement && document\.activeElement === t\) t\.blur\(\)/);
+// 13. Do Not Import: its own section on Interface/Ports, Side DNI
+assert.match(imp, /<h3>Do Not Import /);
+assert.match(imp, /<span class="dniSide" title="Do Not Import">DNI<\/span>/);
+// 14. the Ferment pages' words about coolers
+assert.match(imp, /a cooler paired with a heater comes in as an\s+On\/Off output that its Fermentor Control switches/);
+// 15. Safety First: and its Equipment, in both programs
+assert.match(SAFETY_TEXT, /YOUR Brewery and its Equipment\.$/);
+assert.match(html, /YOUR Brewery and its Equipment\. <span class="safetyBig">/);
+// 6 and 8. Future Use on the Review page, the Wiring Table, Properties and the Tab
+assert.match(imp, /class="futureTick"/);
+assert.match(app, /\['futureUse', FUTURE_USE_WORDS, 'bool'/);
+assert.match(app, /h\('th', \{ 'data-help': FUTURE_USE_TIP \}, FUTURE_USE_WORDS\)/);
+assert.match(app, /n\.classList\.add\('futureUse'\)/);
+
+// the file: On/Off (Not Controlled), the picked Glycol probe, Duty Cycle 30 minutes, Future Use on an output only
+const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>BR</Name><Interface>Serial</Interface><Ports>
+<DevicePort i:type="AnalogInPort"><ID>t1</ID><Number>54</Number></DevicePort>
+<DevicePort i:type="AnalogInPort"><ID>t2</ID><Number>55</Number></DevicePort>
+<DevicePort i:type="DigitalOutPort"><ID>d1</ID><Number>18</Number></DevicePort>
+<DevicePort i:type="DigitalOutPort"><ID>d2</ID><Number>19</Number></DevicePort></Ports></Device></Devices>
+<Workspaces><Workspace><Name>Ferment</Name><Elements>
+<Element i:type="DeviceElement"><DisplayName>ChillerTemp</DisplayName><ID>e0</ID><Name>ChillerTemp</Name><Width>100</Width><Height>60</Height><X>0</X><Y>0</Y><PortID>t1</PortID></Element>
+<Element i:type="DeviceElement"><DisplayName>Tank Temp</DisplayName><ID>e3</ID><Name>TankTemp</Name><Width>100</Width><Height>60</Height><X>0</X><Y>300</Y><PortID>t2</PortID></Element>
+<Element i:type="DeviceElement"><DisplayName>CHILLER</DisplayName><ID>e1</ID><Name>Chiller</Name><Width>100</Width><Height>60</Height><X>0</X><Y>100</Y><PortID>d1</PortID></Element>
+<Element i:type="DeviceElement"><DisplayName>Ferm1Heat</DisplayName><ID>e2</ID><Name>Ferm1Heat</Name><Width>100</Width><Height>60</Height><X>0</X><Y>200</Y><PortID>d2</PortID></Element>
+</Elements></Workspace></Workspaces></Configuration>`;
+const els = o => importBruControl(xml, { names: 'skynet', ids: { BR: 'BR' }, ...o }).conv.elements;
+const byBru = (l, n) => l.find(e => e.bru?.name === n);
+{
+  const nc = byBru(els({ chillerAs: { e1: 'onoffNC' } }), 'Chiller');
+  assert.equal(nc.heatMethod, 'onoff'); assert.equal(nc.chillerNoControl, true, 'switched like On/Off, marked Not Controlled');
+  const l = els({ chillerAs: { e1: 'hysteresis' }, chillerProbe: { e1: 'TankTemp' } });
+  assert.equal(byBru(l, 'Chiller').input, byBru(l, 'TankTemp').name, 'the Glycol probe picked on the page');
+  const l2 = els({ chillerAs: { e1: 'hysteresis' } });
+  assert.equal(byBru(l2, 'Chiller').input, byBru(l2, 'ChillerTemp').name, 'none picked: the one named for the chiller');
+  assert.equal(byBru(els({ chillerAs: { e1: 'dutyCycle' } }), 'Chiller').interval, 1800000, 'Duty Cycle starts at 30 minutes');
+  const f = els({ future: ['e2', 'e0'] });
+  assert.equal(byBru(f, 'Ferm1Heat').futureUse, true, 'an output keeps Future Use');
+  assert.equal(byBru(f, 'ChillerTemp').futureUse, undefined, 'a probe is never Future Use');
+  assert.ok(!f.some(e => 'futureMark' in e));
+}
+console.log('pr965items tests passed');

@@ -29,7 +29,7 @@ You can start the Importer again any time from its shortcut.
 ## Page 2: BruControl and Skynet
 
 At the top, a red **Safety First!** box: you, and not Skynet, are always the Main Safety and Control. Skynet can assist in some
-cases, but you remain the Sole Responsible Party for the Safety and Control of your brewery.
+cases, but you remain the Sole Responsible Party for the Safety and Control of your brewery and its equipment.
 
 This page tells you what stays the same (your boards, wiring, Devices, screens, scripts, pictures), what is different
 in Skynet (it runs in a browser, some new words, Skynet pictures and Templates, everything comes in the Skynet way), and the steps
@@ -108,7 +108,7 @@ you export, each item gets the Voice Command you gave it on the Voice Commands p
 as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
 
-**Will you use Voice Commands?** The same blue pop-up asks it, with **Yes, I will use them** and **Not now**. Voice can always be set
+**Will you use Voice Commands?** The same blue pop-up asks it, with **Not now** and **Set Skynet for Voice Commands** (on the right). Voice can always be set
 up much later. **Not now**: the Voice Commands page is skipped, and Skynet gives every item a Voice Command behind the curtain: from its
 Label, and a duplicate gets a number at the end (Boil Timer 2). Your answer goes into the exported file, so Skynet starts with Voice
 Commands turned off; when you turn them on later, Skynet lists the ones it numbered so you can give them better words.
@@ -124,9 +124,9 @@ page is what Skynet gets: nothing is changed after it, and no pop-up comes at th
 in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be
 different, so only one of each can be imported. Right after your file is read, before any page, a red dialog lists each name with every
 item that has it. The left side, **BruControl (Read Only)**, shows its BruControl name, Workspace, Element Type, Interface and Port, Spot
-on the Tab, Layer, whether it was Hidden, for an Alarm its sound file, and what covers it on
-the Workspace (and whether a Script ever makes that item visible). Under each table, every BruControl Script line that uses the name
-is listed with what it does (shows it, hides it, turns it on ...), so you can see which one was really used. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
+on the Tab, Layer, whether it was Hidden, and for an Alarm its sound file. The **📜 Where Used in
+BruControl** button beside each name opens a pop-up on the left, with **Close**, listing every BruControl Script line that uses the name
+with what it does (shows it, hides it, turns it on ...), so you can see which one was really used. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
 here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
@@ -235,8 +235,8 @@ The steps are explained one by one below:
    **Enabled**, and an **Import** box: an Interface with items starts ticked, an empty one unticked. Untick one to leave it out, with
    its items. When any Interface is an **ESP32**, a note explains **WROOM or WROVER**: read the name on the metal cover of the ESP32
    module. On a WROOM, GPIO16 and GPIO17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
-   ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM: the note names it, and Skynet gives no warning for those
-   two Ports on it. **Next ▶**.
+   ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM. A drawing shows where to look on the chip, and each ESP32
+   row has its **ESP32 Module** drop-down (the same answer as on the ID page, see below). **Next ▶**.
 2. **The ID column: new in Skynet.** Skynet gives every Interface an **ID** of up to four letters. It is the first part of the
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
    parts, a space in the Label becomes `~` (Rule 3.1), for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
@@ -244,8 +244,8 @@ The steps are explained one by one below:
    **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
    BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. Each **ESP32** also has an
-   **ESP32 Module** drop-down: **Unknown**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO16 or GPIO17
-   in BruControl, else on Unknown; the Setup Interview and the Skynet Panel keep your pick (the same pick is on the Interface there). The
+   **ESP32 Module** drop-down: **Unsure (Not Known)**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO16 or GPIO17
+   in BruControl (WROVER is then not offered: those Devices could not work on a WROVER), else on Unsure (Not Known); the Setup Interview and the Skynet Panel keep your pick (the same pick is on the Interface there). The
    WROOM or WROVER note is in the left box too. **Accept ▶** uses them in every name and goes on.
 3. **Your Tabs (workspaces).** One row per Tab: its ID, its **Items** and a column for each kind of **Placeholder** found
    (Timers, Counter Devices ...) and an **Import Tab** box. A Tab with items starts ticked, an empty Tab starts unticked; you can tick
