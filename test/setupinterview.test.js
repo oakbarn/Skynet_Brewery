@@ -219,7 +219,8 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
   // his Sparge Return picture (2026-12-06): a must already picked is passed by, 11A on one line
   { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
     assert.match(app, /const inOrder = x => \{ const f = BOX_FOCUS\.find\(\(\[k\]\) => k === x\); return boxShows\(work, x\) && !!fieldOf\(x\) && \(!f\[2\] \|\| f\[3\] \|\| boxMustMissing\(work\)\.some\(\(\[k\]\) => k === x\)\); \};/);
-    assert.match(app, /for \(const \[x\] of BOX_FOCUS\.slice\(at \+ 1\)\) if \(inOrder\(x\) && focusSel\(x\)\) return;/);
+    // CHANGED 2026-12-23: every box shown, top to bottom, passing over only the ⛔ ones (Rule 2.75)
+    assert.match(app, /&& !n\.disabled && !n\.readOnly && n\.getAttribute\('aria-disabled'\) !== 'true' && !!n\.offsetParent\)/);
     assert.match(app, /two\(\['spargeShut', '11A\. Sparge Return', 'sel'/); assert.match(app, /\['spargeShut', '9a\. Sparge Return', 'sel'/);
     assert.equal(BOX_FOCUS.find(([k]) => k === 'spargeShut')[1], '11A. Sparge Return'); }
   // a fermentor's Devices start their Label on the fermentor's Label (his Peltier picture: "Label was added when Built")
@@ -930,7 +931,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /async function ivDeviceDialog\(x, was, ifaces, others, a, link = null\)/);
   assert.match(app, /await newDeviceDialog\(e, x\.kind === 'probe'/, 'the same Add Device dialog as a build');
   assert.match(app, /const ADD_WORD = ivDevice \? '💾 Save' : '➕ Add Device';/);
-  assert.match(app, /finally \{ ownEl\?\.remove\(\); ivDevice = false; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
+  assert.match(app, /finally \{ ownEl\?\.remove\(\); gvEl\?\.remove\(\);[^\n]*ivDevice = false; ivDevs = null; S\.config\.devices = keep\.devices; S\.config\.elements = keep\.elements;/, 'the Schema is put back');
   console.log('setup interview: Match each Device to a Port ok'); }
 
 // ---- The Element's Temperature Probe (OakBarn Brewery, 2026-12-04, his Heating Element pictures): its vessel's probe to start, the probe's
@@ -1719,8 +1720,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
 
 { // the vessel box focus order goes on to Next ▶ after the last one, and Enter follows it (2026-12-07, his Vessel # 2 picture)
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /const goOn = k => \{[^\n]*\n[^\n]*inOrder\(x\) && focusSel\(x\)\) return;\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\)/, 'after the last one in the order, Next');
-  assert.match(app, /e\.key !== 'Enter'[^\n]*BOX_FOCUS\.some[^\n]*\n\s*e\.preventDefault\(\); keep\(\); goOn\(k\);/, 'Enter goes on in the focus order');
+  // CHANGED 2026-12-23: the next box shown on the page, then Next ▶ (Rule 2.75)
+  assert.match(app, /const goOn = k => \{ const l = fields\(\), at = l\.findIndex\(n => n\.dataset\.k === k\), n = at >= 0 \? l\[at \+ 1\] : null;\n\s*if \(n\) \{ n\.focus\(\); return; \}\n[^\n]*\.setupProceed button\.primary'\)\?\.focus\(\)/, 'after the last one, Next');
+  assert.match(app, /e\.key !== 'Enter'[^\n]*e\.target\?\.type === 'checkbox'\) return;\n\s*e\.preventDefault\(\); keep\(\); goOn\(k\);/, 'Enter goes on to the next box');
 }
 { // Enter on a Tick Box goes to Next ▶ once one is ticked and the Label is filled (2026-12-07, his How is Vessel 3 heated? picture)
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1969,10 +1971,10 @@ console.log('setup interview Other General Type tests passed');
     hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true };
   assert.deepEqual(startOverDefaults(bd), { hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true });
   for (const k of ['airport', 'elevation', 'helpLang']) assert.ok(setupAnswerKeys().has(k), k);      // never in brewDefaults: the Boil Temperature and this browser keep them
-  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose your answers from this point on.');
+  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose every answer from this page on.');      // plainer, 2026-12-23
   const appSrc2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc2, /'🔄 Start Over and Import File'/);
-  assert.match(appSrc2, /setupPop\('red', START_OVER_WARN, \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
+  assert.match(appSrc2, /setupPop\('red', startOverWarn\(from === 'potKind'\), \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /res\(setupInterview\(\{ fresh: plan \? \{ after: 'potKind' \} : \{ at: from \}, again: true \}\)\)/);
   console.log('start over and import ok'); }

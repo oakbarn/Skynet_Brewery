@@ -2447,6 +2447,42 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
   page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
   Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
+- **CHANGED 2026-12-23, the Setup Interview after an import** (OakBarn Brewery, his run of the Setup Interview with his own import.json,
+  typos fixed). Ten finds, each one built here:
+  1. **Plan page**: the **.brucfg Import** tick is first, with its words under it, then the pot ticks ("move the tick box up").
+  2. **🔄 Start Over** shows only when there is something to lose: a later answer, imported Ports, or a finished interview. Its red
+     warning says what is lost: every answer after this page (the Plan page), or from this page on (How many Interfaces). A line beside
+     the button says the same. Start Over still never deletes a Schema.
+  3. **Next ▶ at the top** works on a page whose answer is already ticked when it opens (the Plan page's Import tick).
+  4. **Vessel box focus order** ("Get them in natural order with no going back with enter or tab"; "do not skip except those with a
+     do not enter"): Enter, Tab and a pick go to the **next box shown, top to bottom, left to right**, every box with a number, filled
+     or not; a box that is ⛔ (greyed) is passed by; after the last, Next ▶. Shift+Tab goes back. This replaces the fixed focus chain
+     above (3A, 3B, 4, 5A, 10, Method, 10A, 12A, 11A, 11B); the box still opens on the first must that is empty.
+  5. **⧉ Copy on the Size and Parts pages too** ("The HLT and Brew Kettle will be the same"): the same "Same as one before?" row as the
+     first vessel page, copying only that page's answer (its sizes, or its ticked parts).
+  6. **The last imported vessel is taken without the pop-up** ("When only one left why even need a popup"): when only one imported
+     vessel is left and it must be picked, it is filled in, with a short note "Vessel n is your imported HLT: filled in from the import".
+  7. **Box Defaults the first time** ("Maybe set the default the 1st time encountered"): on Vessel 2 and later, 3A. Drain Valve,
+     5A. Tangential Valve and 4. Probe Type set their Default the first time one is picked while that Default is empty and was never
+     asked, with a note "Default settings updated: ...", no question. Vessel 1 keeps its one Yes / No question; a No there is kept.
+  8. **🏷 Names** (the import pop-up): every Voice Command has a ▶ to hear it; one that may be hard to say gets an easier one to use
+     (Use "..." and its own ▶), never put in by itself, from the same check as ☰ Menu > Voice Commands. A Gas Valve is never offered
+     "<vessel> Burner": that is its burner's Voice Command.
+  9. **Gas Burner ⚙ Set** says its Gas Valve's Interface and Port at the frozen top: "Gas Valve: BR_Skynet, Port 16".
+  10. **Gas Burner Voice Command clash** ("it is a stopper"): an imported Gas Valve whose Label or Voice Command is "<vessel> Burner"
+     (the burner's own Voice Command) becomes "<vessel> Gas Valve", so ✔ Confirm and ⚙ Set save with no "already used" error.
+  11. **An imported probe starts ticked**: when the import has a Temperature Probe for a vessel, Temperature Probe starts ticked on its
+     parts page (only while that page has no answer yet); the brewer can untick it. Left unticked, the probe had no row on Match each
+     Device to a Port and its Graphs could not be made.
+  12. **☰ Menu > Voice Commands**: a Gas Valve's own Voice Command is never offered "<vessel> Burner" (its Burner Voice Command's words,
+     the words the brewer says for the burner); if it has them, the row is red and offers "<vessel> Gas Valve".
+  13. **A newer import's Labels win**: each import read on the Interfaces page starts the Names from that file; only a Label changed on
+     🏷 Names after that import is kept (this was already so).
+  Also: **✔ Confirm all keeps the Interface ID** in each name (it lost it from the second Device on: P26_DO@Pump_PUMP~2_BH; a save of
+  the Brain while the next ⚙ Set was open swapped the interview's Interfaces for the Schema's), and **⚙ Set works after a row is left
+  out** (🚫 Leave it out on one row stopped every later ⚙ Set with an error). Help 248 and 144. Checked against both
+  programs: Panel only.
+
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -2518,7 +2554,7 @@ circled), its Drain Valve, Tangential Valve and Probe Type, each one that is not
 the Outlet, Drain Valve, Temperature, Probe Type, Thermowell, Where It Is, Tangential Inlet and Tangential Valve are in the same
 question, except the Tangential Inlet tick (OakBarn Brewery, 2026-12-06: "I want only the Valve defaulted but not the check box"),
 on the parts page too; only what is shown is asked ("If they are not visible then they did not get changed so they do not become defaults (example
-Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type and Igniter defaults** (2026-12-07, CHANGED 2026-12-18): Default settings > Gas Defaults > Gas Type and Igniter (both start on Choose); on a vessel box with a Gas Burner, **10A. Gas** and **10B. Igniter** are mandatory (red, Next ⛔ until picked; (none) is no pick, a burner lit with a match or lighter is Hand Lit (No Safety)) and start on the Default, Choose while none is set; the first one picked while its Default is not set sets that Default at once, no question (OakBarn Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"); a Default already set stays; a new Gas Burner starts on them. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (OakBarn Brewery,
+Temperature is Analog Dial Gauge on vessel 1. That becomes the default and probe stays as choose for the default)"). Yes saves them all here at once. Each default is asked ONCE per Setup Interview, Yes or No (2026-12-07: "Once set in an interview, the Save Default dialog should not come up again"). **Gas Type and Igniter defaults** (2026-12-07, CHANGED 2026-12-18): Default settings > Gas Defaults > Gas Type and Igniter (both start on Choose); on a vessel box with a Gas Burner, **10A. Gas** and **10B. Igniter** are mandatory (red, Next ⛔ until picked; (none) is no pick, a burner lit with a match or lighter is Hand Lit (No Safety)) and start on the Default, Choose while none is set; the first one picked while its Default is not set sets that Default at once, no question (OakBarn Brewery, 2026-12-18: "If 10 = gas Burner 10A and 10B mandatory"; "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the Default in default settings"; "update the default the first time the field is used and default not set"); a Default already set stays; a new Gas Burner starts on them. Vessel 2 and on start on the default as it is then. **Vessel box musts and focus order** (the focus order below was REPLACED 2026-12-23: next box shown, top to bottom, see Rule 2.75; OakBarn Brewery,
 2026-12-06, his 4.5 picture: "Focus Order 3A. Drain Valve (mandatory), if there is a Tangential outlet 5A. Tangential Valve (mandatory),
 4. Temperature, if 4. Temperature is left as Electronic 4A. Probe Type (mandatory). All become defaults 3A, 4, 5A, 4A. Ask the default
 Question"): on every vessel box, 3A. Drain Valve, 4. Probe Type and 5A. Tangential Valve (with a Tangential Inlet) must be
@@ -11632,4 +11668,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Added Rule 6.53 (OakBarn Brewery: "High is standard, and the pre production rule"; "You can add both methods for a relay. Active High and Active Low"): DO 1 = HIGH on the Mega, ESP32 and Pi programs; one Active High / Active Low setting per output Port (activeLow), Active High the start; CFG INV so all Off writes each pin's real Off level; SSR, relay board, valve, Pi, Glossary and wiring words follow, SSR drawing rewired; bench test list. Help 211, 215, 217, 78, 13 (and French). Checked against both programs: the Importer's Active Low goes into the same setting (Rule 6.52, its own thread).
 - 2026-12-22: Rule 15.4 changed (OakBarn Brewery markup of the Importer's Your Pumps page, the first Label box outlined: "Labels get Focus on every Importer Dialog and Blanks not allowed"): every Importer page with Labels opens with the cursor in the first Label (the first blank one, if any; no scroll, so the page's words stay in view; after a pop-up closes when one is open), and a blank Label is no longer allowed on the Widget pages either (it was allowed there, the Display Name used). An item left out (Import unticked) still needs no Label. Help 165 (and French). Checked against both programs: Importer only; the Panel's dialogs already give a blank Label the focus (Rule 18.28).
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
+- 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).

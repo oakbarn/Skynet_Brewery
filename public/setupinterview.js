@@ -737,6 +737,14 @@ export function copyVessel(a, from, to) {
   for (const k of VESSEL_COPY_KEYS) { const x = a?.[`v${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`v${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
   return out;
 }
+// ⧉ Copy on a vessel's Size page and its parts page (Vessel 2 on, OakBarn Brewery, 2026-12-23: "a Copy Vessel Dimension option. The HLT and
+// Brew Kettle will be the same"; "a Copy Vessel here as well"; "Similar to what we have when building your own vessels"): the same row of
+// ⧉ Copy Vessel n buttons, but each copies only that page's answer (Size or Parts). A copy, not a link
+export const VESSEL_PAGE_COPY = /^v(\d+)(Size|Parts)$/;
+export function copyVesselPage(a, from, to, key) {
+  const x = a?.[`v${from}${key}`]; if (x === undefined || x === null || x === '' || (typeof x === 'object' && !Object.keys(x).length)) return {};
+  return { [`v${to}${key}`]: typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x };
+}
 // ⧉ Copy on a pump's first question (Pump 2 on), as for the vessels (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the
 // vessels"): its Pump Type, picture and box; not its Label or Voice Command (each pump has its own). Returns the answers copied.
 export const PUMP_COPY_KEYS = ['Type', 'Model', 'Box'];
@@ -1175,6 +1183,11 @@ export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'L
   // One wire which is wrong"): the vessel box starts on it, an electronic probe
   const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));
   if (pt) o[p + 'Box'] = { ...(vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'electronic', probeType: pt };
+  // a probe in the import for this vessel: Temperature Probe starts ticked on its parts page (2026-12-23, the full walk with the test import:
+  // left unticked, the imported probe had no row on Match each Device to a Port and no Graph); only while its parts page has no answer
+  // yet, and the brewer can untick it
+  const pp = a?.[p + 'Parts'];
+  if ((Array.isArray(v?.probes) && v.probes.length) && (!pp || !Object.keys(pp).length)) o[p + 'Parts'] = { probe: freeSpot({}, 'probe') };
   // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
   if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
@@ -1872,7 +1885,8 @@ export const SETUP_QUESTIONS = [
     paras: ['What is YOUR current setup? How do YOU brew? This helps guide the interview only and does not restrict any features in Skynet; '
       + 'it only sets up the Brewery to be the one you have now. Skynet can grow with you if you change, but to get brewing, choose YOUR '
       + 'mode now. If not sure, pick your best guess.'],
-    // an Importer's file in the Import folder (C:\Brewing\Import): his import words under the Tick Boxes, then one more Tick Box, ticked to
+    // an Importer's file in the Import folder (C:\Brewing\Import): one more Tick Box FIRST, above the others, with his import words under it
+    // (OakBarn Brewery, 2026-12-23: "Move the tick box up"), ticked to
     // start; with it ticked Next starts the interview for an import, another Tick Box starts from scratch (OakBarn Brewery, 2026-12-14, his
     // Brewer Type 3.2 picture: "This section Pops up if it discovers files in the c:\brewing\import sub folder")
     tickTail: ctx => ctx?.importFound ? ['import'] : [], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
@@ -2543,9 +2557,23 @@ export function startOverFrom(bd, keepThrough, list = SETUP_QUESTIONS) {
 }
 // the question before an id (the last one kept when a page itself is done again), null at the first
 export const questionBefore = (id, list = SETUP_QUESTIONS) => { const i = list.findIndex(q => q.id === id); return i > 0 ? list[i - 1].id : null; };
-// the one warning (his words, 2026-12-18; "from this point on", 2026-12-21)
-export const START_OVER_WARN = 'Start Over and Import File? You will lose your answers from this point on.';
-export const START_OVER_PARAS = ['Your answers before this point stay. Every answer after it is emptied, and the Interview goes on from here with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
+// 🔄 Start Over and Import File shows only when it has answers to lose (OakBarn Brewery, 2026-12-23: on a first run there is nothing after
+// the page, so it only confused): a question after keepThrough answered (its green list), the Importer's Ports brought in, or the interview
+// finished. bd: the saved Default settings, with this session's green list
+export function startOverLoses(bd, keepThrough, list = SETUP_QUESTIONS) {
+  const i = keepThrough == null ? -1 : list.findIndex(q => q.id === keepThrough), later = new Set(list.slice(i + 1).map(q => q.id));
+  return !!bd?.setupFinished || (Array.isArray(bd?.importPorts?.items) && bd.importPorts.items.length > 0)
+    || (Array.isArray(bd?.setupAnswered) && bd.setupAnswered.some(id => later.has(id)));
+}
+// the one warning (his words, 2026-12-18; "from this point on", 2026-12-21), plain about what is lost (2026-12-23: "a Caveat Pop Up if you
+// click it that you are losing any previous answers"); plan: on the Plan page (Units, Brewer Type and the Plan stay)
+export const startOverWarn = plan => plan ? 'Start Over and Import File? You will lose every answer after this page.' : 'Start Over and Import File? You will lose every answer from this page on.';
+export const START_OVER_WARN = startOverWarn(false);
+export const startOverParas = plan => [plan ? 'Units, Brewer Type and this Plan stay. Every answer after this page is emptied (Brewery, Manifold, Interfaces, the Ports from the Importer, Initial Build ...), and the Interview goes on with the newest file from the Importer. Your Schemas and Tabs stay as they are.'
+  : 'Your answers before this page stay. Every answer from this page on is emptied (Interfaces, the Ports from the Importer, Initial Build ...), and the Interview goes on here with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];
+export const START_OVER_PARAS = startOverParas(false);
+// the line beside the button, saying what it does
+export const startOverLine = plan => plan ? 'Empties every answer after this page and goes on with the newest file from the Importer.' : 'Empties every answer from this page on and goes on with the newest file from the Importer.';
 export const START_OVER_TIP = 'Empty your answers from this point on and go on with the newest file from the Importer.';
 
 // ---- a NEW file from the Importer opens a fresh Setup Interview (OakBarn Brewery, 2026-12-21: "if a user creates a import and exports it to

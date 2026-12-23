@@ -49,7 +49,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -8486,7 +8486,10 @@ function addNewFirst(sel) {
 }
 // an Interface with no ID yet (Fritz, 2026-11-05: a Suggested Name came out as 22_E_L_Vlv_MBV1__BR) uses the ID the Brain gives it on
 // the next save (Rule 3.2: the first letters of its Name), so the name still starts with it (Rule 3.1)
-const ifaceIdOf = dev => { const ds = S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
+// in the Setup Interview's ⚙ Set the Interfaces are the interview's (ivDevs): a Brain save just before (✔ Confirm all saves one after
+// another) can load the Schema again under the open pop-up, and its Interfaces have no BR, so the name lost its Interface ID (P26_DO@Pump_...)
+let ivDevs = null;
+const ifaceIdOf = dev => { const ds = (ivDevice && ivDevs) || S.config.devices || [], d = ds.find(x => x.name === dev); return !d ? '' : d.id || defaultInterfaceId(d.name, ds.filter(x => x !== d).map(x => x.id)); };
 // the Setup Interview's ⚙ Set: its own Tabs (Brew House, Fermentor), not the loaded Schema's, so a Fermentor Device's name ends _FE
 // (OakBarn Brewery, 2026-12-18, his Fermentor 1 probe: the Suggested Name had no Interface ID and no Tab ID)
 const tabIdOf = tab => (((ivDevice && draft?.workspaces) || L().workspaces || []).find(w => w.name === tab)?.id || '');
@@ -10366,9 +10369,23 @@ function ivImportNames(ip, ifaces) {
       oninput: e => { voices[it.key] = e.target.value; typed.add(it.key); showProblems(); }, onchange: () => checkOne(it.key) });
     const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[it.key], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
       oninput: e => { labels[it.key] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[it.key]);
-        if (!typed.has(it.key)) { voices[it.key] = vbox.value = voiceFromLabel(e.target.value); showProblems(); } }, onchange: () => checkOne(it.key) });      // the Voice Command follows the Label until it is typed
-    cells[it.key] = { box: vbox };
-    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box), ...(vOn ? [h('td', {}, vbox)] : []), sug); };
+        if (!typed.has(it.key)) { voices[it.key] = vbox.value = voiceFromLabel(e.target.value); showProblems(); } }, onchange: () => { checkOne(it.key); voiceHints(); } });      // the Voice Command follows the Label until it is typed
+    const hint = h('div', { class: 'small ivVoiceHint' });
+    cells[it.key] = { box: vbox, hint };
+    vbox.addEventListener('change', () => voiceHints());
+    return h('tr', {}, h('td', {}, it.name), h('td', {}, it.display || ''), h('td', {}, box),
+      ...(vOn ? [h('td', {}, vbox, ' ', h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${it.name}`, onclick: () => sayIt(vbox.value) }, '▶'), hint)] : []), sug); };
+  // the same name suggestions and ▶ as the Importer's Voice Commands page and ☰ Menu > Voice Commands, from the same shared check (public/
+  // voicecheck.js; OakBarn Brewery, 2026-12-23, his Names picture with the two Ambient rows): a ▶ on every row says what is in the box; a row
+  // whose words may be hard to say gets [Use "..."] and its own ▶, never put in by itself. A Gas Valve gets no "<vessel> Burner" suggestion:
+  // that is its burner's own Voice Command (a clash with itself, 2026-12-23)
+  const voiceHints = () => { if (!vOn) return;
+    const sugg = suggestAll(kept.map(it => ({ id: it.key, text: cells[it.key]?.box.value ?? voices[it.key] ?? '', side: it.side === 'cold' || /^f\d|ferm/i.test(it.name || '') ? 'cold' : 'hot',
+      kind: it.type === 'temperature' ? 'probe' : '', alt: it.name || '' })));
+    for (const it of kept) { const c = cells[it.key]; if (!c) continue; const s = sugg.get(it.key) || '', why = hardReasons(c.box.value);
+      c.hint.replaceChildren(...(s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
+        h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { c.box.value = voices[it.key] = s; typed.add(it.key); showProblems(); voiceHints(); } }, `Use "${s}"`), ' ',
+        h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${s}`, onclick: () => sayIt(s) }, '▶')] : why.length ? [h('span', { class: 'hardSay' }, `Hard to say? (${why.join(', ')})`)] : [])); } };
   // a Voice Command that clashes (the same as another, or a Skynet Voice Command) is cleared from its box with ONE red pop-up (OakBarn
   // Brewery, 2026-12-12: "We need to protect a user when that happens with a Red Pop Up and remove the offending data in the field")
   const nameOf = k => ip.items.find(it => it.key === k)?.name || k;
@@ -10378,9 +10395,9 @@ function ivImportNames(ip, ifaces) {
     if (r.cleared.length) { for (const c of r.cleared) { voices[c.key] = ''; typed.add(c.key); } queueMicrotask(() => clashPop(r.cleared)); } }
   const checkOne = k => { if (!vOn) return; const keys = [...kept.map(it => it.key).filter(x => x !== k), k], r = clearVoiceClashes(keys, voices), c = r.cleared.find(x => x.key === k);
     if (!c) return; voices[k] = ''; typed.add(k); if (cells[k]) cells[k].box.value = ''; showProblems(); clashPop([c]); };
-  const rows = kept.map(row); if (vOn) queueMicrotask(showProblems);
+  const rows = kept.map(row); if (vOn) queueMicrotask(() => { showProblems(); voiceHints(); });
   return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the Label you set in the Importer, else on the imported Display Name, or on the imported Name when there is neither; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
-    ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')] : [])],
+    ...(vOn ? [h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT)] : []), ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Change any of them; leave one blank for no Voice Command. Each must be Unique.')] : [])],
     ['Imported Name', 'Display Name', 'Skynet Label', ...(vOn ? ['Voice Command'] : []), 'Skynet Suggested Name'], rows, () => {
       if (!vOn) for (const k of Object.keys(labels)) if (!typed.has(k)) voices[k] = voiceFromLabel(labels[k]);
       const bad = vOn ? showProblems() : {}; if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
@@ -10469,6 +10486,13 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // item's Display Name (else its name), a SAVED one keeps its Label
   { const it = ivProbeSwap?.at ? null : pickedItem(importPortsClean(S.config.brewDefaults?.importPorts), x.id);      // an Imported Port just picked in the box wins
     if (it && ifaces.some(i => i.name === it.iface)) { if (!was) { const ipc = importPortsClean(S.config.brewDefaults?.importPorts); startFromItem(e, it, ipc?.labels?.[it.key], startVoice(it, ipc?.labels || {}, ipc?.voices || {})); e._ivImported = true;
+      // a Gas Valve whose imported Label or Voice Command is its Burner Voice Command ("Mash Tun Burner"): it clashed with itself and
+      // could not be saved (OakBarn Brewery, 2026-12-23: "a stopper"). Skynet's own names, no pop-up: the valve is "<vessel> Gas Valve",
+      // the burner keeps "<vessel> Burner" (2026-12-06)
+      if (x.k === 'burner' && e.burnerVoice) { const same = s => !!s && cleanApiName(s).toLowerCase() === cleanApiName(e.burnerVoice).toLowerCase();
+        if (same(e._ivBox?.label) || same(e.apiName)) { const own = ownerLabel(a, x.t), gv = `${own} Gas Valve`.slice(0, 40);
+          if (same(e._ivBox?.label)) e._ivBox = { ...(e._ivBox || {}), label: gv };
+          if (same(e.apiName)) e.apiName = cleanApiName(voiceFromLabel(gv)); } }
       // a heater: the heating method the old program ran it with (Hysteresis, PID ...) when Skynet has it
       if (x.kind === 'element' && it.method && methodChoices().some(([k]) => k === it.method)) e.heatMethod = it.method; } else { const lb = e._ivBox; startFromItem(e, it); if (lb) e._ivBox = lb; else delete e._ivBox; } } }      // SAVED: only its Interface and Port
   // the Ports of the Importer's file that fit this row, as one drop down at the top of ⚙ Set, with Select Port… for any other Port (OakBarn
@@ -10492,6 +10516,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // and each one's ESP32 module (WROOM: no GPIO16 / GPIO17 warning; WROVER: not offered) and UniShield (OakBarn Brewery, 2026-12-20: "If 16 or 17
   // is used on an imported esp 32 it is WROOM otherwise unknown"; the Importer's WROOM mark was lost here, so the warning still showed)
   ifaces.forEach((i, n) => { for (const k of ['module', 'shield']) if (i[k]) S.config.devices[n][k] = i[k]; });
+  ivDevs = S.config.devices;
   // outside Edit layout there is no draft: a stand-in for the dialog (the Schema's Tabs, the pretend Devices), taken away after
   const hadDraft = !!draft; if (!hadDraft) draft = { ...S.config };
   // the Tabs are the new Schema's: Brew House, and Fermentor when there are fermentors (not the Tabs of the Schema loaded now)
@@ -10505,6 +10530,12 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
   // whose it is, on the Save line: "Vessel 1 Label: HLT" (OakBarn Brewery, 2026-11-30, his picture: "And on the dialogs when you set")
   const own = ownerLabel(a, x.t), ownEl = own ? h('span', { class: 'dlgOwner', title: 'The Label of the vessel or pump this Device is on' }, `${x.owner} Label: `, h('b', {}, own)) : null;
   if (ownEl) $('#dlg .dlgBar')?.prepend(ownEl);
+  // a Gas Burner: its Port is the Gas Valve's, said at the frozen top so it never scrolls away (OakBarn Brewery, 2026-12-23: "Does this also
+  // need the Port for the Gas Valve?"): "Gas Valve: BR, Port 16", following the Interface and Port boxes
+  const gvEl = x.k === 'burner' ? h('span', { class: 'dlgOwner dlgGasPort', title: 'This Device is the Gas Valve of the burner: its Port opens and closes the gas. An Igniter on a Port has its own row.' }) : null;
+  const gvShow = () => { if (!gvEl) return; const f = k => $(`#dlg [data-k="${k}"]`)?.value ?? e[k] ?? '', dev = String(f('device') || '').trim(), port = String(f('channel') ?? '').trim();
+    gvEl.textContent = `Gas Valve: ${dev || '(no Interface)'}${port !== '' ? `, Port ${port}` : ', no Port yet'}`; };
+  if (gvEl) { if (ownEl?.isConnected) ownEl.after(' ', gvEl); else $('#dlg .dlgBar')?.prepend(gvEl); setTimeout(gvShow, 0); $('#dlg')?.addEventListener('change', gvShow); }
   try {
     ivLeftOut = false;
     const ok = await newDeviceDialog(e, x.kind === 'probe' ? 'Temp' : x.kind === 'element' ? 'H_Element' : x.kind === 'valve' ? 'Valve' : x.kind === 'pump' ? 'Pump' : undefined, title);
@@ -10512,7 +10543,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
     ivIfacesAfter = clone(S.config.devices);      // a new 1-Wire circuit is on its Interface: the interview keeps it there
     if (!ok && ivLeftOut) { ivLeftOut = false; return { leftOut: true }; }      // 🚫 Leave it out (no Port)
     return ok ? clone(e) : null;
-  } finally { ownEl?.remove(); ivDevice = false; S.config.devices = keep.devices; S.config.elements = keep.elements; ivProbeLink = linkWas; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
+  } finally { ownEl?.remove(); gvEl?.remove(); $('#dlg')?.removeEventListener('change', gvShow); ivDevice = false; ivDevs = null; S.config.devices = keep.devices; S.config.elements = keep.elements; ivProbeLink = linkWas; if (hadDraft) { draft.elements = dk; draft.workspaces = keepTabs; } else draft = null; }
 }
 // Voice Command is the same as the Label: a tick on the Label Visible line (OakBarn Brewery, 2026-11-30: "a Tick Mark By Label to copy label
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
@@ -11266,6 +11297,22 @@ async function gasDefaultsSave(a, v) {
   if (IGNITER_PICKS.includes(w.igniter) && !IGNITER_PICKS.includes(nd.defIgniter)) { nd.defIgniter = w.igniter; ch.push(`Igniter ${POT_IGNITER.find(([k]) => k === w.igniter)[1]}`); }
   if (!ch.length) return;
   a.defGas = nd.defGas; a.defIgniter = nd.defIgniter;
+  await api('PUT', '/ui/settings', { brewDefaults: nd });
+  toast(`Default settings updated: ${ch.join(', ')}`);
+}
+// the same for the Drain Valve, the Tangential Valve and the Probe Type, on ANY vessel's box, the first time one is picked while Default
+// settings has none and Vessel 1's question did not ask it (a No there stays No) (OakBarn Brewery, 2026-12-23: "Because I chose Mash Tun first with no tangential, the tangential default did not get set.
+// Maybe set the default the first time encountered"): Vessel 1's Yes / No question stays as it is; a Default already set stays
+async function boxDefaultsSave(a, v) {
+  if (!can('admin')) return;
+  let w = null; try { w = interviewPot(a, v); } catch { }
+  if (!w) return;
+  const nd = S.config.brewDefaults ||= {}, ch = [], valve = x => MANUAL_VALVES.find(([k]) => k === x)?.[1];
+  for (const [f, key, word] of [['outletValve', 'hsvOutletValve', 'Drain Valve'], ['tangentialValve', 'hsvTangentialValve', 'Tangential Valve']])
+    if (boxShows(w, f) && valve(w[f]) && !valve(nd[key]) && !defAsked.has(key)) { nd[key] = w[f]; ch.push(`${word} ${valve(w[f])}`); }
+  if (w.tempKind === 'electronic' && w.probeType && !nd.defProbeType && !defAsked.has('defProbeType')) { nd.defProbeType = w.probeType; ch.push(`Probe Type ${w.probeType}`); }
+  if (!ch.length) return;
+  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType']) if (nd[k]) a[k] = nd[k];
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`Default settings updated: ${ch.join(', ')}`);
 }
@@ -21986,6 +22033,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: close }, '✕')];
     let draw = () => {
       const qs = shownQuestions(a, ctx), done = at >= qs.length, q = qs[at];
+      // a Tick Box page's start tick (None, or its default) is set before the top buttons are made, so the top Next ▶ and the bottom one
+      // agree (OakBarn Brewery, 2026-12-23: the Plan page's top Next ▶ had the ⛔ while the bottom one worked)
+      if (!done && q && (q.noneTick || q.startTicked) && asTicks(q, ctx, a)) { const ch0 = tickChoices(q, ctx, a);
+        if (q.noneTick && tickedOf(q) == null && ch0.some(([k]) => k === q.noneTick)) { a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); }
+        if (q.startTicked && tickedOf(q) == null) { const x = a[q.id] ?? q.start?.(ctx, a); if (x != null && x !== '' && ch0.some(([k]) => String(k) === String(x))) { a[q.id] = x; ticked.set(q.id, x); } } }
       // the 1.2 arrow and the bigger intro text are only on their own pages
       d.querySelector('.setupGuideArrow')?.remove(); body.classList.remove('setupIntroBig');
       // a Manual Valve set earlier (on the vessel's box) shows checked on its page (his picture: "If set previously it is checked here")
@@ -22071,7 +22123,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         skipped.delete(q.id); answered.add(q.id); persist();
         // Vessel 1's parts, its box or its Manual Valves: one question for what is not the default yet, then on (2026-12-05)
         const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box)$/, ''), to = langBack();
-        const gasSave = q.kind === 'vesselbox' ? gasDefaultsSave(a, v1).catch(e => toast(e.message, true)) : Promise.resolve();      // any vessel's box: its Gas and Igniter
+        const gasSave = q.kind === 'vesselbox' ? gasDefaultsSave(a, v1).then(() => isVesselOne(v1) ? null : boxDefaultsSave(a, v1)).catch(e => toast(e.message, true)) : Promise.resolve();      // any vessel's box: its Gas and Igniter
         if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return gasSave.then(() => askVesselOneDefaults(a, v1)).catch(e => toast(e.message, true)).finally(() => go(to));
         if (q.kind === 'vesselbox') return gasSave.finally(() => go(to));
         go(to);
@@ -22180,6 +22232,12 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
                 // Vessel 3 picture: "after clicking copy then focus and red popup needed if label blank")
                 if (lblBlank(q)) toast(`Vessel ${vn} is now a copy of Vessel ${f}. ${LABEL_NEEDED}`, true); else toast(`Vessel ${vn} is now a copy of Vessel ${f}. Change anything that differs, then Next ▶.`);
                 draw(); setTimeout(() => { const n = (dlg || document).querySelector('input.setupLabelIn'); if (n && lblBlank(q)) n.focus(); }, 50); } }, `⧉ Copy Vessel ${f}`)))); }
+        // ⧉ Copy on the Size page and the parts page (Vessel 2 on): the same row, only that page's answer (OakBarn Brewery, 2026-12-23)
+        { const m = VESSEL_PAGE_COPY.exec(q.id || ''), vn = m ? +m[1] : 0, key = m?.[2], isSize = key === 'Size', what = isSize ? 'size' : 'parts';
+          if (vn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
+            ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: isSize ? `Give Vessel ${vn} the size of Vessel ${f}. Then change anything that differs.` : `Give Vessel ${vn} the parts of Vessel ${f}. Then change anything that differs.`,
+              onclick: () => { const c = copyVesselPage(a, f, vn, key); if (!Object.keys(c).length) return toast(`Vessel ${f} has no ${what} to copy yet`, true);
+                Object.assign(a, c); skipped.delete(q.id); persist(); toast(`Vessel ${vn} now has the ${what} of Vessel ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Vessel ${f}`)))); }
         // ⧉ Copy on a pump's first question (Pump 2 on), the same way (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the vessels")
         { const pn = pumpOfType(q.id);
           if (pn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
@@ -22226,10 +22284,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // 2026-12-01, his Units picture: "Once a Choice is made the Left Arrow and Click Me Disappear and the Click Next and down arrow appear")
           // only on the Units page, the first question, to show how (OakBarn Brewery, 2026-12-01: "We are just doing this on the first Page to show them How")
           // the Tick Boxes keep their places (each one sixth of the width); Click One sits just past the last one, or under them when a row is full
-          // tickTail: those Tick Boxes on a row of their own, under the tailParas words (the Plan page's Import, 2026-12-14)
+          // tickTail: those Tick Boxes on a row of their own, first, with the tailParas words right under them (the Plan page's Import,
+          // 2026-12-14; moved up to the top, OakBarn Brewery, 2026-12-23: "Move the tick box up")
           const tailKeys = typeof q.tickTail === 'function' ? q.tickTail(ctx) : q.tickTail || [], tail = ch.filter(([k]) => tailKeys.includes(k)), main = tail.length ? ch.filter(c => !tail.includes(c)) : ch;
-          const tickRows = slotRows || (tail.length ? [main, tail] : q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
-          body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [...(rowCh === tail && q.tailParas ? q.tailParas(ctx).map(t => h('p', { class: 'setupWelcomeText setupTailText' }, t)) : []), h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (q.tickNear ? ' setupTicksNear' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          const tickRows = slotRows || (tail.length ? [tail, main] : q.tickRow && ch.length > q.tickRow ? [ch.slice(0, q.tickRow), ch.slice(q.tickRow)] : [ch]), tickN = Math.max(...tickRows.map(r => r.length));
+          body.append(h('div', { class: 'setupTickWrap' }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (q.tickNear ? ' setupTicksNear' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               // another heat or cooling: its Skynet Control? starts as that one starts (2026-12-04)
               // .brucfg Import with no Importer's file yet: the Importer program starts and the interview closes (one exception to Rule 11.3)
@@ -22257,7 +22316,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               // more to fill in under the ticks (where it is, a drop down) keeps it there. A web page can not move the mouse pointer.
               else if (tickedOf(q) != null) { const go = () => { if (!body.isConnected) return; if (document.querySelector('.bluePopBox')) return setTimeout(go, 300);
                 if (!body.querySelector('select, input[type=text], input[type=number]')) body.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
-                setTimeout(go); } } })))(c)))])),
+                setTimeout(go); } } })))(c))), ...(rowCh === tail && q.tailParas ? q.tailParas(ctx).map(t => h('p', { class: 'setupWelcomeText setupTailText' }, t)) : [])])),
             q.id === 'units' && tickedOf(q) == null ? h('div', { class: 'setupHint setupHintOne' + (!q.tickCol && tickN < 6 ? ' setupHintSide' : ''), style: '--n:' + tickN, 'aria-hidden': 'true' }, h('span', { class: 'setupHintArrow' }, '⬅'), 'Click One') : ''),
             // where it is on the vessel, under the Tick Boxes once it is ticked (the Internal Electric Element, OakBarn Brewery, 2026-11-28:
             // "Still missing where on vessel"): it is that part of the vessel's parts, so the parts question shows it ticked there
@@ -22545,21 +22604,23 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // the next one in the focus order after `k`, else Next ▶ (OakBarn Brewery, 2026-12-07, his Vessel # 2 picture: "Focus order when 1st
           // open" 3B. False Bottom, 11A. Sparge Return, 11B. Temperature Probe, then Click to proceed: Next): Enter in a typed one (3B) and a pick
           // in a drop down both go on in this order, not down the page; after the last one, Next ▶
-          const goOn = k => { const at = BOX_FOCUS.findIndex(([x]) => x === k);
-            for (const [x] of BOX_FOCUS.slice(at + 1)) if (inOrder(x) && focusSel(x)) return;
+          // EVERY box that can be used now, in page order (a row left to right, then down), passing over only the ⛔ ones (locked, read-only)
+          // (OakBarn Brewery, 2026-12-23: "Get them in natural order with no going back with Enter or Tab"; "do not skip except those with a
+          // Do Not Enter"; "User can use the mouse to click Next after all mandatory are filled"): this replaces the musts-only order of
+          // 2026-12-06 / 12-07 / 12-12 / 12-13. After the last one, Next ▶. Enter, a pick and the Tab key alike; Shift+Tab back one
+          const fields = () => [...box.querySelectorAll('[data-k]')].filter(n => (n.tagName === 'SELECT' || (n.tagName === 'INPUT' && !['checkbox', 'radio', 'hidden', 'button'].includes(n.type)))
+              && !n.disabled && !n.readOnly && n.getAttribute('aria-disabled') !== 'true' && !!n.offsetParent)
+            .map(n => ({ n, r: n.getBoundingClientRect() })).sort((x, y) => Math.abs(x.r.top - y.r.top) > 8 ? x.r.top - y.r.top : x.r.left - y.r.left).map(x => x.n);
+          const goOn = k => { const l = fields(), at = l.findIndex(n => n.dataset.k === k), n = at >= 0 ? l[at + 1] : null;
+            if (n) { n.focus(); return; }
             box.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); };
-          box.addEventListener('change', e => { const k = e.target?.dataset?.k; mustGlow(); if (e.target?.tagName !== 'SELECT' || !BOX_FOCUS.some(([x]) => x === k)) return;
+          box.addEventListener('change', e => { const k = e.target?.dataset?.k; mustGlow(); if (e.target?.tagName !== 'SELECT' || !k) return;
             setTimeout(() => goOn(k), 0); });
-          box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !BOX_FOCUS.some(([x]) => x === k)) return;
+          box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Enter' || e.altKey || e.ctrlKey || !k || e.target?.type === 'checkbox') return;
             e.preventDefault(); keep(); goOn(k); });
-          // the Tab key goes the same way as Enter (OakBarn Brewery, 2026-12-13, his Vessel # 2 picture: "if a vessel has a sparge Arm those
-          // fields should get focus before the next button"; "Both should work the same"; "Except on Next or save type button. Tab changes
-          // focus only on a button"): Tab in one of the focus order's fields goes on to the next one shown, after the last one to Next ▶;
-          // Shift+Tab goes back. On Next ▶ Enter presses it and Tab only moves the focus: back round to the first one in the order. A field
-          // not in the order (picked with the mouse) keeps the page's own Tab order
-          const chain = () => BOX_FOCUS.map(([x]) => x).filter(inOrder);
-          const goBack = k => { const l = chain(), at = l.indexOf(k); if (at > 0) return focusSel(l[at - 1]); return false; };
-          box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !BOX_FOCUS.some(([x]) => x === k)) return;
+          const chain = () => fields().map(n => n.dataset.k);
+          const goBack = k => { const l = fields(), at = l.findIndex(n => n.dataset.k === k); if (at > 0) { l[at - 1].focus(); return true; } return false; };
+          box.addEventListener('keydown', e => { const k = e.target?.dataset?.k; if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !k || e.target?.type === 'checkbox') return;
             if (e.shiftKey) { if (goBack(k)) e.preventDefault(); return; }
             e.preventDefault(); keep(); goOn(k); });
           setTimeout(() => { const next = box.closest('dialog')?.querySelector('.setupProceed button.primary'); if (!next || next._boxTab) return; next._boxTab = true;
@@ -22724,7 +22785,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // and bring up the same Dialog but save only goes back to the list as saved so you can do the next one"): ⚙ Set opens the Add
           // Device dialog of a build (ivDeviceDialog), with the interview's Interfaces; its save keeps it here, Saved
           const v = a[q.id] = devPortsClean(a[q.id], a), list = deviceList(a);
-          const othersOf = x => Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d);
+          const othersOf = x => Object.entries(v).filter(([id]) => id !== x.id).map(([, d]) => d).filter(d => d && !d.leftOut && d.name);      // a row left out (no Port) is no Device: it has no name (it stopped every ⚙ Set after it, 2026-12-23)
           // a Heating Element: its vessel's probe, its Temperature Probe to start; the probe's Set dialog opens from its box, and Save there
           // marks that probe SAVED on this list too (OakBarn Brewery, 2026-12-04: "Yes mark saved if it is saved")
           const linkOf = x => { const px = x.kind === 'element' && list.find(y => y.id === vesselProbeId(x.t)); if (!px) return null;
@@ -23029,8 +23090,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       // 🔄 Start Over and Import File: on the Plan page with Import ticked and on the Interfaces page, when the Import folder has an
       // Importer's file (OakBarn Brewery, 2026-12-18: "Kiss Start Over and Import File the a warning you will lose all your answers then
       // if ok start fresh")
-      if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
-        'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File')));
+      // only when there are answers to lose, with a line saying what it does (OakBarn Brewery, 2026-12-23: "Yes, and a Caveat Pop Up if you
+      // click it that you are losing any previous answers")
+      if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')
+        && startOverLoses({ ...(S.config.brewDefaults || ctx.defaults || {}), setupAnswered: [...answered] }, q.id === 'potKind' ? 'potKind' : questionBefore(q.id))) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
+        'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File'), ' ', h('span', { class: 'muted' }, startOverLine(q.id === 'potKind'))));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
@@ -23074,7 +23138,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       const q = shownQuestions(a, ctx)[at], ask = a.potKind === 'import' ? importAskFor(a, ctx.importVessels, q?.id) : null;
       if (impPage !== q?.id) impPage = null;
       if (ask && !impPage) { impPage = q.id; const n = ask.n;
-        setTimeout(async () => { const v = await importVesselPop(n, ask.left, ask.must); if (!v || !d.open) return;
+        // the only choice left (one imported vessel, one of the brewer's vessels): no pop-up, it is taken (OakBarn Brewery, 2026-12-23: "When
+        // only one is left why even need a pop-up"; "If there was another vessel, it would not be the only choice")
+        const only = ask.must && ask.left.length === 1;
+        setTimeout(async () => { const v = only ? ask.left[0] : await importVesselPop(n, ask.left, ask.must); if (!v || !d.open) return;
+          if (only) toast(`Vessel ${n} is your imported ${String(v.label ?? '').trim() || 'vessel'}: filled in from the import.`);
           const c = importPickAnswers(v, n, a); Object.assign(a, c);
           for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) { ticked.set(id, c[id]); useSeeded.add(id); } }
           persist(); draw(); }, 120); }
@@ -23094,7 +23162,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     // Plan stay and it opens on the next page; on How many Interfaces, the answers before it stay and it opens there again, so the new file's
     // Interfaces come in. ◀ Keep my answers (or ✕) changes nothing
     const startOver = guard(async (from) => {
-      if (!await setupPop('red', START_OVER_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: START_OVER_PARAS })) return;
+      if (!await setupPop('red', startOverWarn(from === 'potKind'), [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: startOverParas(from === 'potKind') })) return;
       await saving.catch(() => { });
       const plan = from === 'potKind', keepThrough = plan ? 'potKind' : questionBefore(from);
       const fresh = { ...startOverFrom(S.config.brewDefaults || ctx.defaults, keepThrough), ...(ctx.importLatestMs ? { importSeen: ctx.importLatestMs } : {}), brewPending: null };      // null: the Brain lets go of the Brew Processes waiting to be built
@@ -25860,7 +25928,11 @@ function renderVoicesTab(box) {
   const tabs = clone(S.config.workspaces || []).filter(tabHasVoice);
   const rows = [...els.map(e => ({ kind: 'el', obj: e, label: e.label || e.name, where: e.workspace || '', voice: cleanApiName(e.apiName) || apiFromLabel(e.label) || '' })),
     ...tabs.map(w => ({ kind: 'tab', obj: w, label: w.name, where: 'Tab', voice: tabVoiceOf(w) }))];
-  const kindOf = e => e.type === 'graph' ? 'graph' : e.type === 'temperature' ? 'probe' : e.burnerVoice ? 'burner' : '';
+  // a Gas Valve's own Voice Command is never offered "<vessel> Burner": those are its Burner Voice Command's words (2026-12-23: the brewer
+  // says "Mash Tun Burner" for the burner, the valve is "Mash Tun Gas Valve"), and the same words on both is red, with the Gas Valve offered
+  const kindOf = e => e.type === 'graph' ? 'graph' : e.type === 'temperature' ? 'probe' : '';
+  const burners = new Map(els.filter(e => e.burnerVoice).map(e => [cleanApiName(e.burnerVoice).toLowerCase(), e]));
+  const gasValveOf = (r, v) => { const b = burners.get(cleanApiName(v).toLowerCase()); return b && b.name === r.obj.name ? cleanApiName(v).replace(/\s*burner\s*$/i, '') + ' Gas Valve' : ''; };
   const sideOf = e => e.fermOf || /ferment/i.test(e.workspace || '') ? 'cold' : 'hot';
   const byName = new Map((S.config.elements || []).map(e => [e.name, e]));
   const body = h('tbody'), left = h('p', { class: 'bad' }), save = h('button', { class: 'primary', title: 'Save every Voice Command changed on this page' }, '💾 Save');
@@ -25872,13 +25944,15 @@ function renderVoicesTab(box) {
     let bad = 0;
     body.replaceChildren(...rows.map((r, i) => {
       const v = inputs[i].value, s = sug.get(i) || '', why = hardReasons(v), prob = v.trim() ? (r.kind === 'tab' ? tabVoiceProblem(v, [], []) : apiNameProblem(cleanApiName(v))) : '';
-      const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup); if (red) bad++;
-      const hint = s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
+      const burner = r.kind === 'el' && v.trim() && burners.has(cleanApiName(v).toLowerCase()), gv = burner ? gasValveOf(r, v) : '';
+      const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup || burner); if (red) bad++;
+      const hint = gv ? [h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = gv; draw(); } }, `Use "${gv}"`), ' ',
+        h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${gv}`, onclick: () => sayIt(gv) }, '▶')] : s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
         h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = s; draw(); } }, `Use "${s}"`), ' ',
         h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${s}`, onclick: () => sayIt(s) }, '▶')] : why.length ? [h('span', { class: 'hardSay' }, `Hard to say? (${why.join(', ')})`)] : [];
       return h('tr', { class: red ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where), h('td', {}, inputs[i]),
         h('td', {}, h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${r.label}`, onclick: () => sayIt(inputs[i].value) }, '▶')),
-        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : 'Same as another row: change one') : '', h('div', {}, ...hint)));
+        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : burner ? 'Same as a Burner Voice Command: change one' : 'Same as another row: change one') : '', h('div', {}, ...hint)));
     }));
     left.textContent = bad ? `${bad} red row${bad === 1 ? '' : 's'} left. Save goes on when none is red.` : ''; save.disabled = !!bad;
   };
