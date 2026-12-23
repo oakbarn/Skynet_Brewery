@@ -97,4 +97,8 @@ assert.match(css, /\.itemTable th \{ vertical-align: bottom; \}/);
 assert.match(css, /\.itemTable td, \.ifTable td, \.vesTable td, \.tabTable td \{ white-space: nowrap; \}/);
 assert.match(css, /\.itemTable\.fitWrap td, \.ifTable\.fitWrap td, \.vesTable\.fitWrap td, \.tabTable\.fitWrap td \{ white-space: normal; overflow-wrap: normal; \}/);
 assert.match(imp, /t\.classList\.add\('fitNarrow'\);[^\n]*\n\s*if \(room && t\.scrollWidth > room \+ 1\) t\.classList\.add\('fitWrap'\);/);
+// his Ferment Cooling and Glycol Chillers pictures ("single line"; "give more column to the suggested name"; "same")
+assert.match(css, /\.fermCtl \{ display: inline-block; white-space: nowrap; \}/);
+assert.match(css, /\.itemTable th\.nameHead \{ min-width: 22em; \}/);
+assert.match(imp, /const nameHeads = `<th class="nameHead"/);
 console.log('pr965items tests passed');

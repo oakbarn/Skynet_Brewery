@@ -227,7 +227,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 /* a warning pop-up (a cooling system's short cycling, 2026-12-16): red border and title */
 #ask.askRed { border: 2px solid var(--bad, #c62828); }
 #ask.askRed h2 { color: var(--bad, #c62828); }
-.fermCtl { display: inline-block; max-width: 17em; }
+.fermCtl { display: inline-block; white-space: nowrap; }      /* one line (Rule 2.89; his Ferment Cooling picture, 2026-12-23: "single line") */
 .nowrap { white-space: nowrap; }      /* "New in Skynet - none from BruControl" stays on one line; its column widens to fit */
 .itemTable td:has(.nmLabel) { max-width: 28em; }
 /* the grey "New in Skynet - none from BruControl" box sizes to its words (OakBarn Brewery, 2026-12-17: "I specifically told you to redraw
@@ -249,7 +249,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable td, .ifTable td, .vesTable td, .tabTable td { white-space: nowrap; }
 .itemTable:not(.fitWrap) td { max-width: none; overflow-wrap: normal; }
 .itemTable:not(.fitWrap) code.nmLabel { word-break: normal; }
-.itemTable td .small, .itemTable td .unusedNote, .ifTable td .small, .vesTable td .small, .tabTable td .small, .itemTable td .fermCtl { white-space: normal; }
+.itemTable td .small, .itemTable td .unusedNote, .ifTable td .small, .vesTable td .small, .tabTable td .small { white-space: normal; }
 /* first a narrower Label box ("because there is room expand the label", 2026-12-17: only while there is room), then words wrap, only between words */
 .itemTable.fitNarrow .itemLabel { width: 11em; }
 .itemTable.fitNarrow th.labelHead { min-width: 11.5em; }
@@ -368,3 +368,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 /* PR 965 test run, new item 14: a file was already exported: the big red box on the Welcome page (one warning, it blocks nothing) */
 .exportedBox { border: 3px solid #e53935; background: rgba(229, 57, 53, .14); font-size: 1.08em; }
 .exportedBox b { color: #ff6b6b; }
+
+/* the Skynet Name column has room to spare (OakBarn Brewery, 2026-12-23: "give more column to the suggested name") */
+.itemTable th.nameHead { min-width: 22em; }
+.itemTable.fitNarrow th.nameHead { min-width: 0; }
+.itemTable td .fermCtl .small { white-space: nowrap; }      /* "with Ferm2Heat" stays on the line too */
