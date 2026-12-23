@@ -1195,7 +1195,7 @@ send_db "wgt_VAL_Into~fermenter_RE"
 [Aerate]
 step 1.00030 "Aerate"
 gV_Brew_Status = 608
-fermentor_status "Oxygenating"
+fermentor_status "Oxygenated"
 vSMsg = "Aerate the wort in the fermenter."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -1214,7 +1214,7 @@ wgt_SW_Advance_BH.visible = false
 [Pitch_Yeast]
 step 1.00031 "Pitch_Yeast"
 gV_Brew_Status = 610
-fermentor_status "Yeast"
+fermentor_status "Yeasted"
 vSYeast = skn_rcp_Yeast_Name
 if skn_rcp_Yeast_Count >= 2
 	vSYeast = vSYeast + ", " + skn_rcp_Yeast_2_Name

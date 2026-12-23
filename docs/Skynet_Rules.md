@@ -8315,17 +8315,45 @@ per fermentor that begins when Hot Side is transferred to that Fermentor and end
 attribute for a fermenter. OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize,
 Ready", typos fixed). Every fermentor (a vessel whose Type is Fermenter) runs on its own, at the same time as the other fermentors and
 the next Hot Side brew (2026-12-20).
-- **The Status:** `Fermentor_1.status` is read and set in a Process, and kept with the fermentor in the Schema, so a restart keeps
-  it. A fermentor with none yet is Ready. Who sets each one: Ready, Clean and Sanitize by the brewer; OG Sample (the wort is in),
-  Oxygenating (Aerate) and Yeast (Pitch) by Transfer to Fermentor; Fermenting, Lagering and Conditioning by the schedule's rows
-  (Rule 17.29); FG Sample (take the FG), Dirty (bottled or kegged, the fermentor is empty: its temperature control goes Off) and Clean
-  (the schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
-- **Which fermentor:** the Process command `pick_fermentor` asks which fermentor the wort goes into: the Ready ones are the
-  buttons; with none Ready, every fermentor with its Status (one warning, the brewer picks, Rule 10.14). The one picked gets its OWN
-  COPY of the Recipe's Fermentation Schedule (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load
-  another Recipe without touching it. `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema:
-  nothing is asked and the Brew Day goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a
-  BrewDay_Flow on a Brain still as shipped gets them once (lib/flowcatchup.js).
+- **The Status** (changed 2026-12-23, OakBarn Brewery: "A Fermentor can have these status: 1: Owned (A Fermenter that is owned but
+  in a standby mode (maybe Brand New But listed in the Equipment List of fermenter) 2. Dirty 3. Clean, 4 Sanitized, 5 Ready, 6
+  Oxygenated, 7 Yeasted, 8. Fermenting, 8a. Secondary 9a Lagering, 9b Conditioning, 10. Serving (if a UniTank), then back to 2. All
+  start dirty."; "Add those steps"; typos fixed): in order **Owned, Dirty, Clean, Sanitized, Ready, Filled, OG Sample, Oxygenated,
+  Yeasted, Fermenting, Secondary, FG Sample, Lagering or Conditioning, Serving (a Unitank only)**, then back to Dirty. Every fermentor
+  starts **Dirty**. A stage a brew doesn't use is skipped. `Fermentor_1.status` is read and set in a Process and kept with the
+  fermentor in the Schema, so a restart keeps it (the old words Sanitize, Oxygenating, Yeast still read). **Ready** means all hoses
+  and valves checked and any sanitizer drained, so ready for wort (2026-12-23). Who sets each one: Owned, Clean, Sanitized and Ready
+  by the brewer (Owned is never offered for a brew); **Filled** by `pick_fermentor` (the wort is in, so a second brew is never
+  offered it); OG Sample, Oxygenated and Yeasted by Transfer to Fermentor; Fermenting, Secondary, Lagering and Conditioning by the
+  schedule's rows (Rule 17.29); **FG Sample** by the schedule, before its first Lagering or Conditioning row, else at its end; Serving
+  (a Unitank: its picture is the Unitank one), Dirty (bottled, kegged or served out: its temperature control goes Off) and Clean (the
+  schedule has ended: its batch is closed, kept as `fermLast`) by the fermentor's own Process.
+- **Behind the curtain** (2026-12-23: "And all this behind the curtain"): the brewer sets nothing up and edits no Process for it.
+- **The brewer sets the Status** (2026-12-23: "WE need the User to set the Status. And the Ready Status should be set at the end of
+  Boil. and a recheck just prior to sending the Wort (not that I had Stout on the Fermentor Floor)"; "That might need to be a Process
+  Widget On the Fermentor Page"): Clean, Sanitized and Ready are never assumed. Each fermentor gets a **Status Process Widget** on its
+  Fermentation Tab, under its schedule display (`wgt_PSW_<Label>~Status_<Tab ID>`, made once, mark `fermStatusW`): its face (Label)
+  shows the fermentor and its Status now, and one click runs its own Process `Status_<fermentor>` (`set_fermentor_status
+  "Fermentor_1"`), which asks for the new Status from one list of every Status (more than six: a dropdown, Rule 2.6), Keep first.
+  With beer in it, Owned, Clean, Sanitized and Ready are not offered (they would close a batch still in it). It works with or
+  without a temperature control. Skynet still moves the ones it knows from the Brew Day and the schedule (Filled onward), and the
+  brewer can correct any of them. **Ready is asked at the end of the boil, and checked again just before the wort is sent** (the
+  check before the transfer, Rule 16.22); Filled is set only after that recheck.
+- **Which fermentors, at PreBrew** (2026-12-23: "on the PreBrew after the recipe, ask which Fermentors will be used and only those that
+  are Available, Dirty, Clean, Sanitized or Ready would be listed"; "Most will not be ready, The one to really worry about is Dirty.
+  Sanitization can be done while the WORT is Boiling"): right after `ask_recipe` finds the Recipe, with no line of its own, Skynet asks
+  which fermentor this brew will use, then "Another fermentor?" until That is all (one brew can fill several). Only free fermentors
+  are listed (not Owned, no beer in them), each with its Status. One warning, only for a Dirty one: clean it before the boil ends;
+  wort can only go into a Ready fermentor; sanitizing can be done while the wort boils. Clean and Sanitized get no warning. The picks
+  are kept with the Schema (`fermPlan`). No fermentor in the Schema: nothing is asked.
+- **Which fermentor, at the transfer:** `pick_fermentor` asks which fermentor the wort goes into, from the PreBrew picks (all free
+  ones with no plan), and only Ready ones are the buttons. With none Ready, one Alarm says wort can only go into a Ready fermentor
+  and lists them with their Status, to pick the one that is Ready now (the brewer picks, Rule 10.14, so finished wort never waits on
+  a Status). None free at all: an Alarm asks to empty one. The one picked gets its OWN COPY of the Recipe's Fermentation Schedule
+  (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load another Recipe without touching it.
+  `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema: nothing is asked and the Brew Day
+  goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a BrewDay_Flow on a Brain still as
+  shipped gets them once (lib/flowcatchup.js). The check before the transfer (Rule 16.22) is where the brewer confirms Ready.
 - **Restarts: the Fermentation Rule** (OakBarn Brewery, 2026-12-21, his answer to Rule 6.31.3: "Data is kept on a recurring basis as to
   the timing and updated and the Backup is maybe every 5 minutes and there are two copies that rotate so if a shut down happens you
   will have a backup if the shutdown occurs in the middle of a Backup. But only two copies of a Backup and not a big data file. If a
@@ -8347,7 +8375,7 @@ the next Hot Side brew (2026-12-20).
   gets the Use this computer's time? pop-up once each time Skynet is opened (data/ferment_clock.json keeps the offset).
 - **Running it** (built 2026-12-21): Skynet makes each fermentor its own Process `Ferment_<fermentor>` (lib/fermrun.js, once, when the
   Brain starts, a Schema or sample is loaded, or a layout is saved; one the brewer changed is never written over): `ferment_schedule
-  "Fermentor_1"`, then FG Sample, bottle or keg, Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
+  "Fermentor_1"` (with the FG in it), then bottle or keg (a Unitank: Serving, serve from it), Dirty, clean, Clean (a restart while Dirty goes straight to the clean). The Brew Day
   starts it with `start_fermentor` once the airlock is on (3 Vessel sample after Airlock, Brewzilla sample after Yeast; the Ferment
   template does the same when `skn_Fermentor` is set, else its old steps); the fermentor picked goes on to each step the Brew Day
   starts. Each row: its Status, then its temperature on the fermentor's Fermentor Control and On (the one built into it, or the one
@@ -8357,7 +8385,8 @@ the next Hot Side brew (2026-12-20).
   Widget beside each fermentor (`wgt_TXT_<Label>~Schedule_<Tab ID>`), an Override for its own Process only, and a User Alarm
   **Fermentors** that shows the Process alarms (a plain ask with no such Alarm is skipped, Rule 16.5, and a fermentor must not skip its
   FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
-  Status, shared motorized gear between fermentors.
+  Status, shared motorized gear between fermentors, splitting one brew's wort between several fermentors at the transfer (one is
+  picked; the others planned stay free).
 - **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
 
 
@@ -10389,6 +10418,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Rule 6.52 bullet (OakBarn Brewery: "But in BruContol the output is set to low if it is, so skynet would be set to low as well?"; "High is standard"): the Importer brings BruControl's Active Low in as Active Low on an output (none = Active High) and as Invert on an input, so every pin is switched as it was; the Active Low cooler trick gets the other setting. Help 143 (and French). Checked against both programs: Importer only; HIGH = On in the board programs and Panel is Rule 6.53.
 - 2026-12-22: Rule 6.9 import exception (OakBarn Brewery: "Allow bruControl users to use the Pins/Ports wiring they have, but make it an exception to the rule, and only during the Import"): an imported RTD keeps its CS pin. Help 46 (and French). Checked against both programs: the Importer marks the RTD, the Panel honours it.
 - 2026-12-22: Added Rule 6.52 (OakBarn Brewery: "it need to be an all or none issue. So all Boards get the skynet firmware"): 🔁 Switch every board on the Interfaces page, all or none, settings written down first, a backup tried on each board (not guaranteed, the user picks when it fails), one board at a time over USB, the Interface follows. The Importer's "side by side" words rewritten (OakBarn Brewery: "while it is possible to revert to BruControl, Steps need to be taken to do that"), with the steps, the new-boards way and "Skynet requires no rewiring". Help 261 (and French), Help 143 (and French). Checked against both programs: the Panel gets the switch, the Importer gets the new words.
+- 2026-12-23: Rule 16.20 changed: the Fermentor Status list (Owned, Dirty, Clean, Sanitized, Ready, Filled, OG Sample, Oxygenated, Yeasted, Fermenting, Secondary, FG Sample, Lagering or Conditioning, Serving), all start Dirty; FG Sample before Lagering; which fermentors asked behind the curtain after the Recipe (Dirty warned once); wort only into a Ready fermentor (OakBarn Brewery, 2026-12-23).
 - 2026-12-21: Rule 16.20 built further: each fermentor's own Process (ferment_schedule, start_fermentor, skn_Fermentor), the two
   rotating backups and the restart, the clock check and Use this computer's time, the Fermentation Tab display, Override and
   Fermentors Alarm, Help 100 (Power cuts, backups and the clock) and the once-only pop-up.

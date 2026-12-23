@@ -217,11 +217,17 @@ The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day yo
 
 ## Which fermentor, and its Status
 
-Each fermentor (a vessel whose Type is Fermenter) has a **Status**: **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** or **Sanitize**. A fermentor with none yet is Ready.
+Each fermentor (a vessel whose Type is Fermenter) has a **Status**. In order: **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** or **Conditioning**, **Serving** (a Unitank only), then back to **Dirty**. Every fermentor starts **Dirty**. A stage your brew doesn't use is skipped.
 
-- When the transfer starts, a pop-up asks **Which fermentor does the wort go into?** The fermentors that are Ready are the buttons. With none Ready, every fermentor is there with its Status, and you pick.
+- **Owned** is a fermentor you have but aren't using now, such as a new one in your equipment. It is never offered for a brew.
+- **Ready** means all hoses and valves are checked and any sanitizer is drained, so it is ready for wort. Wort only goes into a Ready fermentor.
+- You don't set anything up for this. Skynet moves the Status itself wherever it knows it from the Brew Day and the schedule (Filled onward). **You set Clean, Sanitized and Ready**: Skynet never guesses those.
+- **The Status button:** on the Fermentation Tab, under each fermentor's schedule, Skynet puts a button that shows the fermentor and its Status, such as **Fermentor 1: Dirty**. Click it and pick the new Status from the list, or **Keep**. While there is beer in it, Owned, Clean, Sanitized and Ready are not in the list.
+- **Ready is asked at the end of the boil**, and checked once more just before the wort is sent, so wort never goes into a fermentor that isn't ready.
+- **At PreBrew, right after the Recipe**, Skynet asks **Which fermentor will this brew use?**, then **Another fermentor?** until you press **That is all** (one brew can fill more than one). Only free fermentors are listed (not Owned, no beer in them), each with its Status. If one you pick is **Dirty**, one warning says to clean it before the boil ends. Clean or Sanitized ones get no warning: you can sanitize while the wort boils.
+- **When the transfer starts**, an Alarm asks **Which fermentor does the wort go into?** Only the ones you picked at PreBrew that are Ready are the buttons. If none of them is Ready, the Alarm lists them with their Status, and you pick the one that is Ready now. The one picked is **Filled**, so another brew is never offered it.
 - The fermentor you pick gets its own copy of the Recipe's Fermentation Schedule (the Recipe's **Ferment** tab), so the next Brew Day can load another Recipe without changing it.
-- Its Status follows the wort: **OG Sample** when the wort is in, **Oxygenating** while you aerate, **Yeast** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Lagering** or **Conditioning** for each row, **FG Sample**, **Dirty** once it is bottled or kegged (its temperature control goes Off), and **Clean** (the schedule has ended).
+- Its Status follows the wort: **OG Sample** when you take the OG, **Oxygenated** once you aerate, **Yeasted** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Secondary**, **Lagering** or **Conditioning** for each row. **FG Sample** comes before the first Lagering or Conditioning row, or at the end. Then **Dirty** once it is bottled, kegged or (a Unitank) served out, and its temperature control goes Off. Last comes **Clean**: the schedule has ended.
 - In a Process: `Fermentor_1.status` reads it, `Fermentor_1.status = "Clean"` sets it. `pick_fermentor` asks which fermentor, and `fermentor_status "OG Sample"` sets the Status of the one picked. `skn_Fermentor` is the fermentor picked. A Schema with no fermentor is not asked.
 
 A Brew Day you already have, still the way Skynet shipped it, gets these lines once when Skynet starts or the Schema is loaded.
@@ -233,7 +239,8 @@ Every fermentor has its own Process, **Ferment_Fermentor_1** and so on, made by 
 - **It starts** when the airlock is on (`start_fermentor`). The Hot Side goes on to Clean; the fermentor runs by itself from then on.
 - **Each row** of its schedule sets its Status, then its temperature on the fermentor's Fermentor Control, and turns it On. A fermentor with no Fermentor Control gets a reminder instead: **Set Fermentor 1 to 66.2 °F for Primary**, once per row.
 - **By the clock:** a row with Days ends when its days are up, and the next row starts. A row with no Days holds until you press its **Override**. Override also ends a row early.
-- **When the last row ends**, the last temperature is held while you take the FG and bottle or keg. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
+- **The FG** is asked before the first Lagering or Conditioning row, or after the last row.
+- **When the last row ends**, the last temperature is held while you bottle or keg. A Unitank (its picture is the Unitank one) is **Serving** instead: you serve from it until it is empty. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
 - **On the Fermentation Tab**, Skynet puts three things for you, once: a display beside each fermentor (the Recipe, the Status, the row it is on, the days left and the next row), an **Override** button under it that moves only that fermentor, and a **Fermentors** Alarm that shows the FG, the bottling, the clean and the reminders. Delete one and it is not put back. Keep the Fermentors Alarm: with no Alarm showing the Process alarms, those questions are skipped.
 - A Process you changed is never written over.
 

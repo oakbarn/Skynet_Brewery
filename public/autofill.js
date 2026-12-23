@@ -44,6 +44,7 @@ export const COMMANDS = [
   ['pick_fermentor', 'asks which Ready fermentor the wort goes into; it gets its own copy of the Fermentation Schedule'],
   ['fermentor_status "OG Sample"', 'sets the Status of the fermentor picked with pick_fermentor'],
   ['start_fermentor', 'starts the Process of the fermentor picked with pick_fermentor: its Fermentation Schedule begins'],
+  ['set_fermentor_status "Fermentor_1"', 'asks the brewer for that fermentor\'s new Status, from one list of every Status'],
   ['ferment_schedule "Fermentor_1"', 'runs that fermentor\'s Fermentation Schedule by the clock, row after row'],
   ['set_manifold', 'a Manifold Set: set_manifold "HLT to Mash tun" (its valves in order; Manual ones by hand)'],
   ['check_equipment', 'the Equipment check: one blue list with one Done (Manual valves, pumps, chillers, hoses), once after the Recipe'],
