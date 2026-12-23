@@ -77,7 +77,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { importedFermSettings, portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9020,6 +9020,49 @@ async function buildPortCheck(a, devs, list) {
     await api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults }).catch(err => toast(`The new Ports were not kept on the Devices list: ${err.message}`, true)); }
   return out;
 }
+// the Importer's file again, whole, for leftoverDevices: { obj } or { fail } (none kept: {})
+async function ivLeftoverFile(ip) {
+  if (!ip?.items?.length) return {};
+  if (ivPcFile && ivPcFile.file === ip.file && !ip.path) return { obj: ivPcFile.obj };
+  if (!ip.path) return { fail: `The Devices of ${ip.file || 'the import'} with no Interview page were not built: read the Importer's file again on How many Interfaces (📥), then Save and Build all.` };
+  try { return { obj: await api('GET', `/ui/schemas/importports?whole=1&path=${encodeURIComponent(ip.path)}`) }; }
+  catch (e) { return { fail: `The Devices of ${ip.file} with no Interview page were not built: ${e.message}` }; }
+}
+// a Tab of the build made when it is not there yet (the Fermentor Tab with no fermentors on the Interview, the Hold Tab)
+function buildTabFor(name) {
+  let w = draft.workspaces.find(x => x.name === name && !x.build); if (w) return w;
+  w = { name, id: defaultTabId(name, draft.workspaces.map(x => x.id).filter(Boolean)), ...newTabSize(), ...tabLook() };
+  draft.workspaces.push(w); return w;
+}
+// leftoverDevices built (see buildBrewery): each a copy of the file's Device on its own Interface and Port, with its Label from the Names
+// pop-up (else the Importer's), its Voice Command, and a new Suggested Name for its new Tab. Returns { made: Labels, fails }
+function buildLeftovers(obj, ip, { tab, y, fermY }) {
+  const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
+    : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
+  const L = leftoverDevices(obj, ip, onPort), made = [], fails = [], by = {};
+  if (!L.devices.length) return { made, fails };
+  const at = {};      // the next spot on each Tab: rows left to right, 30 apart
+  const spot = (ws, e, y0) => { const p = at[ws] ??= { x: ws === tab ? BUILD_AREAS.manifold.x : 40, y: y0, row: 0 }, W = +draft.workspaces.find(w => w.name === ws)?.width || 1600;
+    const w = +e.w || 150, hh = +e.h || 100; if (p.x + w > W - 30 && p.x > 40) { p.x = ws === tab ? BUILD_AREAS.manifold.x : 40; p.y += p.row + 30; p.row = 0; }
+    e.x = p.x; e.y = p.y; p.x += w + 30; p.row = Math.max(p.row, hh); };
+  const tabName = k => k === 'hot' ? tab : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
+  for (const x of L.devices) {
+    if (!(S.config.devices || []).some(d => d.name === x.el.device)) { fails.push(`${x.el.label || x.el.name}: its Interface ${x.el.device} is not in this Schema.`); continue; }
+    const e = x.el, old = e.name, ws = tabName(x.tab);
+    for (const k of ['x', 'y', 'layer', 'fermOf', 'buildTo', 'buildFrom', 'locked']) delete e[k];
+    if (x.it) { e.label = startLabel(x.it, ip.labels || {}) || e.label; const v = ip.voices?.[x.key]; if (typeof v === 'string' && !apiNameProblem(v)) e.apiName = cleanApiName(v); }
+    e.label = String(e.label || '').trim() || tidyLabel(e.bru?.display || e.bru?.name || old);
+    e.workspace = ws; spot(ws, e, y0(x.tab));
+    const n = nameSuggestion(e); e.name = n && !nameTaken(n, e) ? n : uniqueName(n || old, q => nameTaken(q, e));
+    if (x.tab === 'hot') { autoNamed.add(e); keepOnBuild(e); }      // the Hot Side: on the Build Tab with the rest, Finish Build ... takes it there
+    stackNew(e); draft.elements.push(e); (by[ws] ??= []).push(e.label);
+  }
+  // said once for each Tab: "From the import, Fermentor Tab: Hydrometer 1, CHILLER ..."
+  for (const [ws, ls] of Object.entries(by)) made.push(`from the import, ${ws === tab ? `${tab} Tab (on the 🔨 Build Tab now)` : `${ws} Tab`}: ${ls.join(', ')}`);
+  if (by[LEFTOVER_TABS.hold]) made.push(`${LEFTOVER_TABS.hold} Tab: move each one to its Tab with the Tab box of its Properties (double-click it in Edit layout)`);
+  // their Graphs (a Tilt's Graph) are made on the Graphs Tab once the build is saved, as every imported Graph is (graphsAfterBuild)
+  return { made, fails };
+}
 async function buildBrewery(a, how) {
   // its joins IP to IP are kept while it builds, then each piece is put back on its IP (reseatJoins); let go of the hold however it ends
   if (!holdJoins) { holdJoins = true; try { return await buildBrewery(a, how); } finally { holdJoins = false; } }
@@ -9038,6 +9081,12 @@ async function buildBrewery(a, how) {
     const devices = [...have, ...add.map(i => { const d = clone(i); if (d.connection === 'serial') delete d.host; else delete d.port; if (!d.port && !d.host && d.connection !== 'simulator') { d.realConnection = d.connection; d.connection = 'simulator'; } return d; })];
     await api('PUT', '/ui/layout', { devices }); await load();
   }
+  // the Devices of the Importer's file the Interview has no page for (a float switch, a flow meter, a Tilt, a glycol chiller ...): built
+  // too, each on its Tab (leftoverDevices; OakBarn Brewery, 2026-12-23). Their Interfaces come in first, when the Schema has not got them
+  const ipk = importPortsClean(S.config.brewDefaults?.importPorts), extra = await ivLeftoverFile(ipk);
+  if (extra.obj) { const want = leftoverDevices(extra.obj, ipk).ifaces, have2 = S.config.devices || [];
+    const add2 = want.filter(i => !have2.some(d => d.name.toLowerCase() === i.name.toLowerCase()) && !have2.some(d => i.id && String(d.id ?? '').toUpperCase() === String(i.id).toUpperCase()));
+    if (add2.length) { await api('PUT', '/ui/layout', { devices: [...have2, ...add2.map(i => { const d = clone(i); if (!d.port && !d.host && d.connection !== 'simulator') { d.realConnection = d.connection; d.connection = 'simulator'; } return d; })] }); await load(); } }
   setEditing(true); if (!draft) throw new Error('Edit layout did not open: build from a computer, not a phone');
   // the new Schema's Tabs: its first Tab becomes Brew House, then a Fermentor Tab when there are fermentors (OakBarn Brewery, 2026-11-30)
   { const tabs = ivTabList(a), first = draft.workspaces.find(x => !x.build && x.name !== 'Equipment');
@@ -9277,6 +9326,12 @@ async function buildBrewery(a, how) {
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat)); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
+  // every Device of the Importer's file still not built, on its Tab (OakBarn Brewery, 2026-12-23: "Floats and flow meters go where the
+  // Pumps go"; "These are Items in a Manifold so they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with
+  // fermentation goes on the Fermentor tab"; "Anything left goes on a Hold Tab"): the Hot Side ones on the 🔨 Build Tab in a row under the
+  // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
+  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)) }); made.push(...r.made); fails.push(...r.fails); }
+  else if (extra.fail) fails.push(extra.fail);
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
@@ -10179,6 +10234,8 @@ let ivProbeLink = null;
 // the file: a Path on the Brain (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import the default
 // directory"). It starts at Import\import.json (the Importer's latest file, always saved under that name). Typing a folder lists its .json
 // files (and its subfolders') to pick from; a .json file on this computer still works. Resolves { file, ifaces, items } or null (closed)
+// a file read from this computer (📂), not the Brain: kept here while the page is open, for Save and Build all (leftoverDevices)
+let ivPcFile = null;
 async function ivPortsFile(direct = '') {
   // the Importer's file already known (an import, .brucfg Import ticked on the Plan page: OakBarn Brewery, 2026-12-16, "No import"): read at once, no Path pop-up
   if (direct) return ivReadPortsFile(direct);
@@ -10195,7 +10252,7 @@ async function ivPortsFile(direct = '') {
       const f = await new Promise(res => { inp.onchange = () => res(inp.files[0]); inp.click(); });
       if (!f) return;
       let obj; try { obj = JSON.parse(await f.text()); } catch { throw new Error('That file is not a Skynet Schema file (it is not JSON).'); }
-      fromPc = { file: f.name, ...portsFromFile(obj) }; $('#dlg').close('ok');
+      fromPc = { file: f.name, ...portsFromFile(obj) }; ivPcFile = { file: f.name, obj }; $('#dlg').close('ok');
     })],
     ['_p', 'Only the Interfaces and the items on their Ports are read: each one\'s name, Display Name and type. Nothing else in the file is used.', 'note']];
   const shown = dialog('Interfaces from the Importer\'s file', fields, w), db = $('#dlgBody');
@@ -10230,7 +10287,8 @@ async function ivPortsFile(direct = '') {
   return ivReadPortsFile(want);
 }
 async function ivReadPortsFile(want) {
-  const got = { file: want.split(/[\\/]/).pop(), ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
+  // its Path is kept too: Save and Build all reads the file again for the Devices the Interview has no page for (leftoverDevices)
+  const got = { file: want.split(/[\\/]/).pop(), path: want, ...await api('GET', '/ui/schemas/importports?path=' + encodeURIComponent(want)) };
   // its pictures and sounds (the _media.json beside it): asked once for each file, Yes puts them in
   if (!mediaAsked.has(want.toLowerCase())) { mediaAsked.add(want.toLowerCase());
     if (await askImportMedia('path=' + encodeURIComponent(want))) { const r = await api('POST', '/ui/schemas/putmedia?path=' + encodeURIComponent(want)); toast(`Pictures and sounds: ${r.media.added.length} added${r.media.same.length ? `, ${r.media.same.length} already there` : ''}${r.media.kept.length ? `, ${r.media.kept.length} kept as they were (a different file with the same name is there)` : ''}`); } }
@@ -10258,7 +10316,7 @@ async function ivImportIfaces(a, direct = '') {
     const close = h('button', { type: 'button', title: 'Close without changing your Interfaces' }, 'Close');
     const x = h('button', { type: 'button', class: 'boxX', title: 'Close without changing your Interfaces', 'aria-label': 'Close' }, '✕');
     close.onclick = x.onclick = () => dlg.close();
-    save.onclick = () => { out = { how, ifaces: got.ifaces.filter(d => use.get(d.name)), keep: { file: got.file, items: got.items, picks: {}, ...(got.ferms ? { ferms: got.ferms } : {}) } }; dlg.close(); };
+    save.onclick = () => { out = { how, ifaces: got.ifaces.filter(d => use.get(d.name)), keep: { file: got.file, ...(got.path ? { path: got.path } : {}), items: got.items, picks: {}, ...(got.ferms ? { ferms: got.ferms } : {}) } }; dlg.close(); };
     // the brewer's choice when Interfaces were already typed (OakBarn Brewery, 2026-12-12: "User Choice")
     const howBox = !mine.length ? '' : h('p', {}, h('b', {}, `You already have ${mine.length} Interface${mine.length === 1 ? '' : 's'}: `), h('select', { class: 'ivIfaceHow', 'data-help': 'Keep mine: your Interfaces stay and these are added (one with the same ID or Name is updated). Replace mine: only the ticked Interfaces are used.', onchange: e => { how = e.target.value; } },
       h('option', { value: 'keep', selected: true }, 'Keep mine and add these'), h('option', { value: 'replace' }, 'Replace mine with these')));
@@ -18343,6 +18401,11 @@ async function editItem(kind, id) {
     }
     readFields(work); delete work._apiSame; delete work._voiceNone;
     if (goTo) { if (work.workspace && work.workspace !== item.workspace) work.buildTo = work.workspace; else delete work.buildTo; work.workspace = item.workspace; }      // another Tab (or 📁 Templates) picked: Finish Build ... takes it there
+    // moved to another Tab with its Tab box (the way off the Hold Tab, OakBarn Brewery, 2026-12-23: "a method for the User to move to other
+    // tabs"): a name that was its Suggested Name follows it, so it ends with the new Tab's ID (Rule 3.1); a name typed by hand stays
+    else if (work.workspace && work.workspace !== item.workspace && hasSuggestion(item) && String(work.name ?? item.name) === item.name) {
+      let was = ''; try { was = nameSuggestion(item); } catch { }
+      if (was && was === item.name) { let n = ''; try { n = nameSuggestion({ ...item, ...work, name: item.name }, item); } catch { } if (n && n !== item.name && !nameTaken(n, item)) work.name = n; } }
     if (inLayers(item)) {        // a new Layer Order moves it to that place on its Tab and numbers the Tab again, 1, 2, 3 ... (Rule 1.29)
       const n = Math.round(Number(work.layer));
       if (Number.isFinite(n) && n >= 1 && (n !== layer0 || (work.workspace && work.workspace !== item.workspace))) moveLayer(draft, work.workspace || item.workspace, item, n);
@@ -22867,7 +22930,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           const ip = importPortsClean(S.config.brewDefaults?.importPorts), here = new Set(ifacesOf(a).map(i => i.name));
           const keepIp = o => keepBd({ importPorts: o }, 'the Importer\'s file picks');
           const importBtn = h('button', { type: 'button', class: 'ivImportPorts', title: 'Use the file the Importer saved: each Device can then pick the Interface Port it already has',
-            onclick: guard(async () => { const got = await ivPortsFile(); if (!got) return; await keepIp({ file: got.file, items: got.items, picks: {} }); toast(`${got.items.length} items from ${got.file}`); draw(); }) },
+            onclick: guard(async () => { const got = await ivPortsFile(); if (!got) return; await keepIp({ file: got.file, ...(got.path ? { path: got.path } : {}), items: got.items, picks: {} }); toast(`${got.items.length} items from ${got.file}`); draw(); }) },
             ip ? `📥 Another Importer's file… (now ${ip.file})` : '📥 Ports from the Importer\'s file…');
           // the Vessel parts ticks pick each vessel Device's Existing Port once its Devices are listed (only where exactly one fits)
           // then every row still empty is filled from the names (2026-12-13: "Fill all as I can't go forward with these things missing"), and

@@ -1386,6 +1386,8 @@ async function route(req, res) {
     const full = path.resolve(want);
     let raw; try { raw = fs.readFileSync(full, 'utf8'); } catch { return fail(res, 404, `There is no file at ${full}`); }
     // its vessels list too (the Importer's count of the vessels it sees), for the Setup Interview's import
+    // whole=1: the file's Interfaces and Devices as they are, for 🔨 Save and Build all to build the ones the Interview has no page for
+    if (url.searchParams.get('whole') === '1') { try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')), sc = obj?.schema?.elements ? obj.schema : obj; return ok(res, { schema: { devices: sc?.devices || [], elements: sc?.elements || [] } }); } catch { return fail(res, 400, 'That file is not a Skynet Schema file (it is not JSON).'); } }
     try { const obj = JSON.parse(raw.replace(/^\uFEFF/, '')); const fileVoice = importVoiceOf(obj); return ok(res, { ...portsFromFile(obj), ...(fileVoice !== null ? { fileVoice } : {}), vessels: Array.isArray(obj?.vessels) ? obj.vessels : [] }); } catch (e) { return fail(res, 400, e instanceof SyntaxError ? 'That file is not a Skynet Schema file (it is not JSON).' : e.message); }
   }
   // the pictures and sounds file beside an Importer's file (<name>_media.json), by its name in the Import folder (file=) or its Path
