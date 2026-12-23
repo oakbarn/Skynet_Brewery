@@ -249,7 +249,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable td, .ifTable td, .vesTable td, .tabTable td { white-space: nowrap; }
 .itemTable:not(.fitWrap) td { max-width: none; overflow-wrap: normal; }
 .itemTable:not(.fitWrap) code.nmLabel { word-break: normal; }
-.itemTable td .small, .itemTable td .unusedNote, .ifTable td .small, .vesTable td .small, .tabTable td .small { white-space: normal; }
+.itemTable td .small, .ifTable td .small, .vesTable td .small, .tabTable td .small { white-space: normal; }
 /* first a narrower Label box ("because there is room expand the label", 2026-12-17: only while there is room), then words wrap, only between words */
 .itemTable.fitNarrow .itemLabel { width: 11em; }
 .itemTable.fitNarrow th.labelHead { min-width: 11.5em; }
@@ -373,3 +373,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .itemTable th.nameHead { min-width: 22em; }
 .itemTable.fitNarrow th.nameHead { min-width: 0; }
 .itemTable td .fermCtl .small { white-space: nowrap; }      /* "with Ferm2Heat" stays on the line too */
+/* A tick column is as wide as its heading's word (OakBarn Brewery, 2026-12-23: "Show sets the width of that Column and Import sets the
+   width of an Imports Column. All Dialogs"); what the old note under it said is its Hover Help */
+.itemTable th.tickHead, .ifTable th.tickHead, .vesTable th.tickHead, .tabTable th.tickHead { width: 1%; white-space: nowrap; text-align: center; }
+/* the headings may wrap, between words ("The Column Headings can word wrap but not the fields"): the data sets a column's width */
+.itemTable th:not(.tickHead) { white-space: normal; }

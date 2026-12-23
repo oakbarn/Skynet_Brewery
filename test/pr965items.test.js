@@ -96,9 +96,29 @@ assert.match(css, /\.itemTable th \{ vertical-align: bottom; \}/);
 // find 3, Rule 2.89: data on one line, headings may wrap; a narrower Label box first, then wrap between words, never a sideways scroll bar
 assert.match(css, /\.itemTable td, \.ifTable td, \.vesTable td, \.tabTable td \{ white-space: nowrap; \}/);
 assert.match(css, /\.itemTable\.fitWrap td, \.ifTable\.fitWrap td, \.vesTable\.fitWrap td, \.tabTable\.fitWrap td \{ white-space: normal; overflow-wrap: normal; \}/);
-assert.match(imp, /t\.classList\.add\('fitNarrow'\);[^\n]*\n\s*if \(room && t\.scrollWidth > room \+ 1\) t\.classList\.add\('fitWrap'\);/);
+assert.match(imp, /if \(fitOne\(t\)\) t\.classList\.add\('fitNarrow'\);[^\n]*\n\s*if \(fitOne\(t\)\) t\.classList\.add\('fitWrap'\);/);
 // his Ferment Cooling and Glycol Chillers pictures ("single line"; "give more column to the suggested name"; "same")
 assert.match(css, /\.fermCtl \{ display: inline-block; white-space: nowrap; \}/);
 assert.match(css, /\.itemTable th\.nameHead \{ min-width: 22em; \}/);
 assert.match(imp, /const nameHeads = `<th class="nameHead"/);
 console.log('pr965items tests passed');
+
+// PR 975 finds 5-7: Note column, BruControl Display Name / Workspace headings, Graphs on the Graphs Tab (_GR)
+{
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const assert = (await import('node:assert/strict')).default;
+  assert.ok(!/unusedNote\(e\)\}`/.test(src), 'the Not used note is no longer inside the Import cell');
+  assert.ok((src.match(/\.\.\.noteCells\(/g) || []).length >= 6, 'every item table gives the note its own cell');
+  assert.ok(!src.includes('<th>Display Name</th>'), 'every table says BruControl Display Name');
+  assert.ok(src.includes('<th>BruControl Workspace</th>'), 'BruControl Workspace heading');
+  assert.ok(src.includes('Skynet Tab</th>'), 'Graphs page Skynet Tab column');
+  assert.ok(/const tabIdOf = e => e.type === 'graph' \? GRAPHS_TAB_ID : e.tabId;/.test(src), 'a Graph name ends in _GR');
+  assert.ok(!src.includes("colNote('Click to Import'") && !src.includes('Label on the Tab (screen)`)}'), 'Show and Import are as wide as their words: no note under them');
+  assert.ok(/class="tickHead"[^>]*>Show</.test(src) && /class="tickHead"[^>]*>Import</.test(src), 'Show and Import headings are tick headings');
+  assert.ok(src.includes('Skynet Tab</th></tr>') && src.includes('const skyTabOf = e =>'), 'Interface/Ports has a Skynet Tab column');
+  assert.ok(src.includes('table class="itemTable sameCols"') && src.includes('function sameCols(tabs)'), 'the Interface tables line up');
+  const css = fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
+  assert.ok(/th\.tickHead[^{]*\{ width: 1%; white-space: nowrap/.test(css), 'a tick column is as narrow as its word');
+  console.log('pr965items: PR 975 finds 5-8 ok');
+}
