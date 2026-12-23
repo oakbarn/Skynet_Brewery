@@ -2594,5 +2594,8 @@
  "Save every Voice Command changed on this page": "Enregistrer chaque commande vocale changée sur cette page",
  "Put these words in the Voice Command box": "Mettre ces mots dans la case Voice Command",
  "Hear how it sounds, in your computer's own voice.": "Écoutez comment elle sonne, avec la voix de votre ordinateur.",
- "Hard to say? Click Use to put the suggestion in, or type your own words. ▶ says each one out loud.": "Difficile à dire ? Cliquez sur Use pour mettre la suggestion, ou tapez vos propres mots. ▶ dit chacune à voix haute."
+ "Hard to say? Click Use to put the suggestion in, or type your own words. ▶ says each one out loud.": "Difficile à dire ? Cliquez sur Use pour mettre la suggestion, ou tapez vos propres mots. ▶ dit chacune à voix haute.",
+ "This Device is the Gas Valve of the burner: its Port opens and closes the gas. An Igniter on a Port has its own row.": "Ce Device est la vanne de gaz du brûleur : son Port ouvre et ferme le gaz. Un allumeur sur un Port a sa propre ligne.",
+ "Give Vessel {0} the size of Vessel {1}. Then change anything that differs.": "Donner à la cuve {0} la taille de la cuve {1}. Puis changez ce qui diffère.",
+ "Give Vessel {0} the parts of Vessel {1}. Then change anything that differs.": "Donner à la cuve {0} les pièces de la cuve {1}. Puis changez ce qui diffère."
 }

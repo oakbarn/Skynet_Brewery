@@ -2612,6 +2612,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivImportDlg input.ivBad { border-color: #c0392b; color: #c0392b; }
 /* every row the same height, lined up (OakBarn Brewery, 2026-12-12, his Vessel parts markup) */
 .ivImportDlg .wiringTable td { vertical-align: middle; white-space: nowrap; height: 32px; padding-top: 0; padding-bottom: 0; }
+.ivImportDlg .ivVoiceHint { white-space: normal; max-width: 19em; line-height: 1.5; }
 /* Match each Device to a Port uses the room on the screen (OakBarn Brewery, 2026-12-12, his markup: "We have the room on the screen so do
    not cramp it"): the dialog as wide as its list needs, each row on one line, the ⚙ Set button always whole */
 .miniDlg.setupDlg:has(.setupDevList) { max-width: calc(100vw - 32px); width: fit-content; min-width: min(900px, calc(100vw - 32px)); }
