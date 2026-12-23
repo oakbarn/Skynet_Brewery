@@ -47,3 +47,26 @@ wgt_GPH_Conical_CT.ch1linecolor = "#00B050"
 
 (Ici le graphique montre 1 jour, dessine la température du fermenteur et la trace en vert.) Un Graph créé avant le nouveau nom garde son ancien nom (`wgt_CHT_...`) et marche de même ; les noms déjà créés ne changent jamais
 d'eux-mêmes (Règle 3.5).
+
+## Remplir le Tab, et Download CSV {#fill-the-tab-and-download-csv}
+
+Chaque Graph a deux petits boutons en bas à droite (pas pendant que vous modifiez la mise en page) :
+
+- **⛶** remplit la zone du Tab avec ce Graph, pour que ses lignes soient faciles à lire. **⛶** à nouveau, **✕** ou **Échap** ramène le
+  Tab. Cela ne change que ce que cet écran montre, jamais la mise en page enregistrée.
+- **⬇ CSV** télécharge les lignes de ce Graph sur le temps qu’il montre, en fichier .csv : une ligne par pas de temps égal, chaque valeur
+  remplie sur chaque ligne (la courbe d’un tableur n’a donc pas de trou), chaque lecture dans vos Units avec son unité dans le titre.
+
+## Vos Graphs importés {#your-imported-graphs}
+
+Quand votre brasserie est configurée à partir du fichier de l’Importer, **🔨 Save and Build all** fait aussi un Tab **Graphs** avec les
+Graphs (Charts) de votre fichier importé : chacun avec ses propres lignes, sa durée, sa taille et son nom. Seuls les Graphs dont les éléments ont été
+importés sont faits ; une ligne dont l’élément n’est pas dans le Schema reste vide. Un Graph dont le nom ne correspond pas à ses lignes
+garde son nom : changez son Label si vous voulez. Un Graph déjà fait n’est pas fait deux fois, aussi par ☰ Menu > Import my Tabs and
+Processes plus tard.
+
+## À la voix {#by-voice}
+
+Un Graph dont le .API est actif a une commande vocale : **Open** et sa Voice Command, comme **Open Blue Tilt Graph** (le mot Graph n’est
+pas dit deux fois). Tous les écrans qui montrent les Tabs passent sur son Tab et le Graph remplit le Tab. **Close Graph** ramène le Tab
+([Commandes vocales réservées](251-reserved-voice-commands)).

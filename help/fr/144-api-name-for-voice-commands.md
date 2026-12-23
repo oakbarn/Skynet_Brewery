@@ -44,3 +44,12 @@ Un nom de commande vocale réservée (Done, Override, Stop all processes ...) ne
 [Commandes vocales réservées](251-reserved-voice-commands).
 
 Voir aussi [Base de données et .API sur chaque Device et Widget](98-database-and-api).
+
+## ☰ Menu > Voice Commands {#menu-voice-commands}
+
+Tant que **Use Voice Commands** est actif, ☰ Menu a **Voice Commands** (Admins) : toutes les commandes vocales du Schema dans un seul
+tableau, ses Devices, Widgets, Graphs et Tabs, comme la page Voice Commands de l’Importer. **▶** dit chacune à voix haute, une ligne qui
+peut être difficile à dire reçoit une suggestion (**Use** la met), et une ligne rouge est pareille à une autre ou pas permise. **💾 Save**
+les garde. C’est la même Voice Command que dans les Properties de l’élément : un changement à un endroit se voit à l’autre et part vers
+Home Assistant. Changer seulement la Voice Command laisse le Label tel quel (et décoche Voice Command same as Label). Skynet ne peut pas
+garantir qu’Alexa, Google Home ou Siri comprendront une Voice Command.

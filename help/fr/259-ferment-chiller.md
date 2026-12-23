@@ -53,3 +53,15 @@ wgt_MGly_Glycol~1_FR.state = true
 ```
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.
+
+## Avec les Fermentation Schedules {#with-the-fermentation-schedules}
+
+Un seul refroidisseur à glycol sert les fermenteurs. Un **Ferment Chiller** (un Device) s’allume de lui-même quand le premier fermenteur
+démarre son Fermentation Schedule, et reste allumé tant qu’un fermenteur l’utilise. Un **Manual Glycol Chiller** (un Widget) : le Process
+vous demande de l’allumer à la main, puis d’appuyer sur Done. Skynet **n’éteint jamais le refroidisseur de lui-même** : quand un fermenteur
+est vidé (Dirty) et qu’aucun autre fermenteur n’a de bière, on vous demande : **Keep it On** (un unitank ou une cuve de garde peut encore en
+avoir besoin) ou **Turn it OFF** (pour un manuel : **I turned it OFF by hand**). Sans réponse, il reste allumé. Emergency Off n’est pas
+changé.
+
+Un Fermentor Control venu de l’Importer (nommé d’après sa sonde, comme Ferm1 Temp Fermentor) est trouvé par sa sonde, donc le
+Fermentation Schedule règle sa température comme pour celui que Skynet a fait.

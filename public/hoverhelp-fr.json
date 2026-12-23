@@ -2585,5 +2585,14 @@
  "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Unsure (Not Known): they are offered last, with one warning.": "Le module de la carte ESP32 : lisez le nom imprimé sur son capot métallique. WROOM : GPIO16 et GPIO17 sont des Ports normaux. WROVER : ils servent à la mémoire supplémentaire du module, ils ne sont donc pas proposés. Unsure (Not Known) : ils sont proposés en dernier, avec un avertissement.",
  "Ticked: the hardware for this output is not installed yet (it may be wired only up to its relay). ": "Coché : le matériel de cette sortie n'est pas encore installé (il est peut-être câblé seulement jusqu'à son relais). ",
  "It keeps its Port, but Skynet never turns it on: a Process that reaches it stops with a message, and a Fermentor Control runs on its other side only. ": "Il garde son Port, mais Skynet ne l'allume jamais : un Process qui l'atteint s'arrête avec un message, et un Fermentor Control ne fonctionne que de son autre côté. ",
- "Untick it once the hardware is wired.": "Décochez-le une fois le matériel câblé."
+ "Untick it once the hardware is wired.": "Décochez-le une fois le matériel câblé.",
+ "Fill the Tab with this Graph (this screen only). Esc brings the Tab back.": "Remplir le Tab avec ce Graph (cet écran seulement). Échap ramène le Tab.",
+ "Download this Graph's lines as a .csv file, in your Units": "Télécharger les lignes de ce Graph en fichier .csv, dans vos Units",
+ "Back to the Tab (Esc)": "Retour au Tab (Échap)",
+ "Voice Commands": "Commandes vocales",
+ "Every Voice Command in this Schema in one table: hear each one, see the suggestions, change any of them (shown while Use Voice Commands is on)": "Toutes les commandes vocales de ce Schema dans un seul tableau : écoutez chacune, voyez les suggestions, changez-en une (affiché tant que Use Voice Commands est actif)",
+ "Save every Voice Command changed on this page": "Enregistrer chaque commande vocale changée sur cette page",
+ "Put these words in the Voice Command box": "Mettre ces mots dans la case Voice Command",
+ "Hear how it sounds, in your computer's own voice.": "Écoutez comment elle sonne, avec la voix de votre ordinateur.",
+ "Hard to say? Click Use to put the suggestion in, or type your own words. ▶ says each one out loud.": "Difficile à dire ? Cliquez sur Use pour mettre la suggestion, ou tapez vos propres mots. ▶ dit chacune à voix haute."
 }

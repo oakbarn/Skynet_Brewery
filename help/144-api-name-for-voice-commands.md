@@ -44,3 +44,12 @@ A reserved Voice Command name (Done, Override, Stop all processes ...) can't be 
 [Reserved Voice Commands](251-reserved-voice-commands).
 
 See also [Database and .API](98-database-and-api).
+
+## ☰ Menu > Voice Commands
+
+While **Use Voice Commands** is on, ☰ Menu has **Voice Commands** (Admins): every Voice Command of the Schema in one table, its Devices,
+Widgets, Graphs and Tabs, the same as the Importer's Voice Commands page. **▶** says each one out loud, a row that may be hard to say
+gets a suggestion (**Use** puts it in), and a red row is one that is the same as another or not allowed. **💾 Save** keeps them. It is the
+same Voice Command as in the item's Properties: a change in one place shows in the other and goes on to Home Assistant. Changing only the
+Voice Command leaves the Label as it is (and unticks Voice Command same as Label). Skynet can't guarantee that Alexa, Google Home or Siri
+will understand a Voice Command.

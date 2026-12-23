@@ -23,7 +23,7 @@ export const SHORT_WORDS = {
 };
 // said letter by letter, so they stay as they are
 export const SAID_AS_LETTERS = new Set(['HLT', 'BK', 'MLT', 'HERMS', 'RIMS', 'CIP', 'PH', 'FV', 'UV', 'CO2', 'SSR', 'PID', 'HEX', 'BH', 'FG', 'OG', 'SG', 'IPA', 'RO', 'TC', 'PSI', 'LED', 'AC', 'DC']);
-const VESSELS = ['Mash Tun', 'HLT', 'BK', 'Boil Kettle', 'MLT', 'HERMS', 'RIMS', 'Fermentor', 'Kettle'];
+const VESSEL_WORDS = /\b(Mash Tun|HLT|BK|Boil Kettle|MLT|HERMS|RIMS|Fermentor|Kettle)\b/i;      // a Gas Burner's vessel words
 const VOWEL = /[aeiouy]/i;
 
 // words: symbols become spaces, then each word from the list, else split where a capital follows a small letter or digits touch letters
@@ -72,8 +72,8 @@ export function suggestVoice(text, { kind = '', lines = [], alt = '' } = {}) {
     const from = (kind === 'fermcool' || kind === 'fermheat') && !/\d/.test(now) && /\d/.test(alt) ? alt : now;
     words = wordsOf(from).map(spell);
     if (kind === 'burner') {
-      const s = tidy(words), v = VESSELS.find(x => new RegExp(`\\b${x}\\b`, 'i').test(s));
-      if (v) words = [v, 'Burner'];
+      const s = tidy(words), v = (s.match(VESSEL_WORDS) || [])[1];
+      if (v) words = [VESSEL_WORDS.source.slice(4, -3).split('|').find(x => x.toLowerCase() === v.toLowerCase()) ?? v, 'Burner'];      // written the list's way
     }
     if (kind === 'fermcool' || kind === 'fermheat') words = words.map(w => /^ferment(er|or)?$/i.test(w) ? 'Fermentor' : w);      // a fermentor's own part
     if (kind === 'fermcool' || kind === 'fermheat' || /^fermentor$/i.test(words[0] ?? '')) {

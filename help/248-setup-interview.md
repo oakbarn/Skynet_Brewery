@@ -203,8 +203,11 @@ Airport and Elevation and the Help Language.
 **A new file from the Importer.** Each time Skynet opens (from the Importer's **Launch Skynet** or from the shortcut) and the Importer has
 exported a new file since the last one, the Setup Interview opens on the **Plan** page with .brucfg Import ticked. Units and Brewer Type
 stay; the Plan page and every answer after it are emptied. If you have answered questions and have not finished the interview, a red
-warning asks first: **◀ Keep my answers** (or ✕) leaves the interview as it is; **🔄 Start Over** empties them. If the interview was
-finished, or has no answers yet, there is no warning. Your Schemas and Tabs stay. Each new file is asked about once.
+warning asks first: **◀ Keep my answers** (or ✕) leaves the interview as it is; **🔄 Start Over** empties them. If the interview
+was finished (your Skynet Brewery is already set up), a red pop-up asks: **◀ Keep my brewery** leaves everything as it is and the file
+is not used; **🔄 Start Over** goes on with the new file, and **🔨 Save and Build all** then builds a **new** Schema (a name another Schema has
+is refused), so the Schema your brewery is in now stays saved. With no answers yet there is no warning. Your Schemas and Tabs stay.
+Each new file is asked about once.
 
 **The Brewery Build.** The Brewery answers (Number of Hot Side Vessels, How is the vessel heated?, Single Vessel Brewer and the ones
 after them) are also kept together as your **Brewery Build**, with the Brewer Level they give. Only the answers that fit go in: with
