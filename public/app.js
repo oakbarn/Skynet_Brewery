@@ -9164,6 +9164,7 @@ async function buildBrewery(a, how) {
       w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, x.t); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
     }
     const e = clone(dv); e.workspace = wsT;
+    if (x.t[0] === 'f' && fermGeo[x.t]?.name) e.fermOf = fermGeo[x.t].name;      // a fermentor's own Device: its BruControl Fermentor Control finds its fermentor by its probe (PR 965 test run, new item 9)
     // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
     // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
     if (x.k === 'burner') burnerFromBox(e, a, x.t);      // its Burner kind, Igniter and Method from its vessel's box (Rule 6.49)
