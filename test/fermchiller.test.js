@@ -80,7 +80,7 @@ assert.ok(PART_PAGES.some(p => p.kind === 'gchiller' && p.fields[0].list === CHI
 assert.equal(itemKind({ type: 'digitalOut', subtype: 'fermChiller', name: 'x' }), 'gchiller');
 assert.equal(guessPartDetails({ type: 'digitalOut', subtype: 'fermChiller', heatMethod: 'onoff', name: 'x' }, 'gchiller').as, 'onoff');
 assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', junk: 1 }), { as: 'hysteresis' });
-assert.deepEqual(cleanPartDetails('gchiller', { as: 'onoff', probe: 'ChillerTemp' }), { as: 'onoff' }, 'the Glycol probe only with Hysteresis');
+assert.deepEqual(cleanPartDetails('gchiller', { as: 'onoff', probe: 'ChillerTemp' }), { as: 'onoff', probe: 'ChillerTemp' }, 'the Glycol probe with every choice: it shows the glycol temperature (PR 965 test run, new item 8)');
 assert.match(read('importer.js'), /chillerAs: chillerAs && typeof chillerAs === 'object'/);
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Devices><Device><Name>BR</Name><Interface>Serial</Interface><Ports>
 <DevicePort i:type="AnalogInPort"><ID>t1</ID><Number>54</Number></DevicePort>

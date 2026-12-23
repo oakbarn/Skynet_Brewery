@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -255,6 +255,18 @@ set_manifold "HLT to Mash tun"
 ```
 
 Les vannes motorisées bougent toutes seules. Une vanne manuelle avec Wait for Done attend son propre Done ; les autres vannes manuelles sont sur une seule fenêtre bleue à la fin, avec un seul Done.
+
+## Vérifier l’équipement : check_equipment {#check-the-equipment-check-equipment}
+
+`check_equipment` montre UNE fenêtre bleue avec UN Done, qui liste ce que Skynet ne peut pas voir lui-même : chaque vanne manuelle et
+sa position de départ (Closed), les pompes (Off, amorcées, tuyaux en place), les refroidisseurs (tuyaux en place, eau de refroidissement
+prête), les tuyaux et raccords rapides, et le Manifold prêt pour le jour de brassage. Le Process attend Done. Le jour de brassage
+(BrewDay_Flow) l’utilise une fois, juste après la Recipe et avant le premier usage du Manifold ; la vérification du Manifold Set
+(set_manifold) vient toujours à chaque fois.
+
+```
+check_equipment
+```
 
 ## Les noms n'ont pas d'espaces {#names-have-no-spaces}
 

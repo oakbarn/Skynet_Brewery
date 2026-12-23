@@ -17,7 +17,7 @@ export const apiFromLabel = v => cleanApiName(String(v ?? '').replace(/[<>:"/\\|
 
 // Reserved Voice Commands (OakBarn Brewery, 2026-12-05: "Refuse exact reserved names", Rule 6.18, Help 251): the names of the
 // Skynet buttons Home Assistant gets (lib/mqtt.js). An API_Name can't be one of them; a Label that is one is called by its Name.
-export const RESERVED_VOICE = ['Done', 'Acknowledge', 'Override', 'Manual Valve Set', 'Stop all processes', 'Running processes', 'Alarm Off'];
+export const RESERVED_VOICE = ['Done', 'Acknowledge', 'Override', 'Manual Valve Set', 'Stop all processes', 'Running processes', 'Alarm Off', 'Close Graph'];
 const RESERVED_KEYS = new Set(RESERVED_VOICE.map(x => x.toLowerCase()));
 export const isReservedVoice = v => RESERVED_KEYS.has(apiNameKey(v));
 

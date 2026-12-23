@@ -39,7 +39,7 @@ import { unitsOnSave, unitsOnShow, unsureWarning } from './lib/proctemp.js';
 import { Logger, LOG_MODES } from './lib/logger.js';
 import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi.js';
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
-import { buildCsv, csvFileName, cleanLogSets } from './lib/logcsv.js';
+import { buildCsv, readingUnits, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
 import { loadBoard, backupBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
@@ -63,6 +63,7 @@ import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifo
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
 import { ownImportSummary, mergeOwnImport } from './lib/ownimport.js';
+import { importedGraphs } from './public/importgraphs.js';
 import { isMediaFile, writeMediaFiles, mediaFileName } from './lib/importmedia.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { THEME_KEYS, forceLookOnTabs, restoreTabs } from './public/themes.js';
@@ -515,7 +516,9 @@ watchAlarmOutputs(store, { log: text => { console.log(text); broadcast('print', 
 // On Press (OakBarn Brewery, 2026-11-19, Rule 6.38): a DIN push button runs a Process, Advances (Override) or cancels all alarms
 watchDinPresses(store, engine, { log: text => { console.log(text); broadcast('print', { script: 'DIN button', text, ts: Date.now() }); } });
 engine.on('show', ws => broadcast('show', ws));
-mqtt.on('showTab', ws => broadcast('show', ws));      // Open <Tab> Tab from voice (Rule 6.18): the same as a Process's show
+mqtt.on('showTab', ws => broadcast('show', ws));
+mqtt.on('showGraph', n => broadcast('showGraph', n));      // Open <Graph> by voice (PR 965 test run, new item 12)
+mqtt.on('closeGraph', () => broadcast('closeGraph', {}));      // Open <Tab> Tab from voice (Rule 6.18): the same as a Process's show
 engine.on('alert', a => broadcast('alert', a));
 engine.on('flow', f => broadcast('flow', f));
 engine.on('brewTimers', v => broadcast('brewTimers', v));      // the Skynet Brew Timers on every screen (Rule 2.68)           // flow colors a Process set (Rule 5.21)
@@ -1444,6 +1447,15 @@ async function route(req, res) {
     if (url.searchParams.get('load') === '1') schemas.load(made.id);
     return ok(res, { ...schemaView(), made, processes: procs, media, draft: got.draft, warnings: got.warnings.slice(0, 200), warningCount: got.warnings.length });
   }
+  // the brewer's BruControl Graphs from the Importer's file the Setup Interview opened (PR 965 test run, new item 10; public/importgraphs.js):
+  // each Graph and the Interface and Port of the items it draws. No file opened by the Interview: none
+  if (p === '/ui/import/graphs' && m === 'GET') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const want = String(store.config.brewDefaults?.importPorts?.file || '').trim();
+    if (!want || !/\.json$/i.test(want)) return ok(res, { graphs: [] });
+    try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(path.resolve(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
+    catch { return ok(res, { graphs: [] }); }
+  }
   // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
   // (brewDefaults.importPorts.file), or a Path. GET: its Tabs, Scripts and Globals, and the Schemas to start from. POST: a NEW Schema, a
   // copy of the base one with the Tabs and the Scripts (as Processes) added; nothing else is changed. Admin only.
@@ -1746,7 +1758,10 @@ async function route(req, res) {
     const label = sp.get('label') || (names.length === 1 ? names[0] : names.length ? `${names.length}_values` : 'All');
     const name = csvFileName(label, rows, tz);
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${name}"` });
-    return res.end(buildCsv(rows, { names, layout: sp.get('layout'), tz }));
+    // each reading in the brewer's Units, its unit in the heading (PR 965 test run, new item 11)
+    const to = store.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', uMemo = new Map();
+    const units = n => { if (!uMemo.has(n)) { const [nm, attr] = String(n).split('|'); uMemo.set(n, readingUnits(store.get(nm), attr, to)); } return uMemo.get(n); };
+    return res.end(buildCsv(rows, { names, layout: sp.get('layout'), tz, units }));
   }
   if (p === '/ui/log/sets' && m === 'PUT') { store.config.logSets = cleanLogSets((await jsonBody(req)).sets); store.writeConfig(); broadcast('config', {}); return ok(res); }
   let s = /^\/ui\/log\/now\/(.+)$/.exec(p);

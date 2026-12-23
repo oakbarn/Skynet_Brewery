@@ -2002,7 +2002,7 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(importIsNew(1000, 1000), false); assert.equal(importIsNew(1000, 2000), false);
   assert.equal(newImportMode({ units: 'US', hoverDelay: 600 }), 'empty'); assert.equal(hasSetupAnswers({ units: 'US' }), false);
   assert.equal(newImportMode({ setupAnswered: ['units'] }), 'warn'); assert.equal(newImportMode({ setupAnswered: [] }), 'empty');
-  assert.equal(newImportMode({ setupAnswered: ['units'], setupDone: true, setupFinished: true }), 'fresh');
+  assert.equal(newImportMode({ setupAnswered: ['units'], setupDone: true, setupFinished: true }), 'built', 'set up already: asked Keep my brewery / Start Over (PR 965 test run, new item 14)');
   assert.deepEqual(startOverDefaults({ importSeen: 5, setupAnswered: ['units'] }), { importSeen: 5 });
   assert.match(NEW_IMPORT_WARN, /from the Plan page on\.$/);
 

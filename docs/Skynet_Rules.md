@@ -2487,6 +2487,10 @@ not clicked, do not Enter on all DDLBs", his Vessel 1 box picture): on a vessel'
 by; one with a place picked stops Enter. The Tab key and a click still reach every one. Help 155. **A typed box in the Setup Interview** (a Label, a Voice
 Command, a number) does the same: Enter goes to the next field, from the last one to Next ▶ (OakBarn Brewery, 2026-12-06, his Pump 1
 picture, typos fixed: "Enter does nothing in the Label field, just stays in fields"); a blank Label still keeps the cursor (Rule 18.28).
+- **All the same width in a column** (OakBarn Brewery, PR 965 test run new item 7, 2026-12-22: "make all the same size in a column
+  and the size should always be to the size of the one with most characters that it COULD be"; "No coloring outside the lines!"): every
+  drop-down in one table column is as wide as its longest choice (public/colwidth.js, the Importer and every Panel dialog); when that is
+  too wide, only the table scrolls sideways (Rule 2.84).
 
 2.80 **A place on a vessel is picked only from the Vessel Layout's places** (OakBarn Brewery, 2026-12-05, typos fixed: "Any DDLB using a
 Choice of WHERE an IP is Placed must only use the Ones available in the Vessel Layout. Front and Back become Part of the Choice list
@@ -4635,7 +4639,7 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   voice too (asked for by hand, Rule 18.49). Help 144.
 - **Reserved Voice Commands** (OakBarn Brewery, 2026-12-05: "Need to come up with a list of reserved Voice Command Built in and put
   that list in Help"; "Refuse exact reserved names"): the names of Skynet's own Voice Commands (the buttons Home Assistant gets) are
-  reserved: **Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes, Alarm Off**. An API_Name that is
+  reserved: **Done, Acknowledge, Override, Manual Valve Set, Stop all processes, Running processes, Alarm Off, Close Graph** (Close Graph: PR 965 test run new item 12, Rule 6.56). An API_Name that is
   exactly one of them (capitals and extra spaces don't count) is refused like a duplicate, in the Panel and on the Brain
   (public/apiname.js RESERVED_VOICE). Only exact names: `Stop Valve` or `Start Mash` is allowed. A Label that is one is called by its
   Name (the same as a Label two items share). A new built-in Voice Command is added to that list and to Help 251 in the same PR
@@ -5957,6 +5961,40 @@ if any, Not Available"):
 - Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on the Importer's Review
   page (Rule 15.4), where the item still shows on its own page with Primary Control "Future Use" and still counts for duplicate Labels.
   On its Tab the Device is greyed with "Future Use". Help 262.
+
+6.56 **The Importer's second test run: Voice Commands easy to say, Graphs, CSV in the Units, the glycol chiller and a second import**
+  (OakBarn Brewery, PR 965 test run new items 1 to 14, 2026-12-22; "Take out and Build and Merge"; where a detail was not decided, the
+  recommendation was taken and listed for him to change):
+- **Voice Commands easy to say** ("Can Skynet check a Label if it is readable and can be easily said?"; "Skynet has no AI"): ONE shared
+  check (public/voicecheck.js) on the Importer's Voice Commands page and on ☰ Menu > Voice Commands. FIXED RULES AND A WORD LIST ONLY:
+  shortened words (MTun, Cntl, Temp ...), words run together (ChillerTemp), symbols, no vowels, over 5 words. A Gas Burner = its vessel +
+  Burner ("Mash Tun Burner", his words); a Temperature probe always ends in Temperature, never twice; two the same are told apart by Side
+  ("Brewery ..." Hot Side, "Fermentor ..." fermentation), else by the BruControl name; a Graph = "<A> and <B> Graph" (one item, or an easy
+  name of its own: "<name> Graph"; the same pair: the shorter span gets its time). An unknown word stays; suggestions are unique, never put
+  in by themselves and never block. ▶ on EVERY row says it in the computer's own voice; one caveat (no guarantee Alexa, Google Home or Siri
+  understand; fix it on ☰ Menu > Voice Commands). The Importer page also shows each row's BruControl Name.
+- **☰ Menu > Voice Commands** (Admins, only while Use Voice Commands is on): the same table for every Device, Widget, Graph and Tab. A fix
+  anywhere is a fix everywhere: one Voice Command per item (its API_Name, a Tab's own); a change unticks Voice Command same as Label.
+- **Graphs:** the Skynet-way first setup makes ONE Graphs Tab after Save and Build all with the imported file's Graphs (own lines, span,
+  size, name; only those with an imported item; not twice, also not by Import my Tabs and Processes). Every Graph: ⛶ fills the Tab's area
+  (view only; ⛶, ✕ or Esc back) and ⬇ CSV (its lines over its span, even time steps, every cell filled, in the Units). Voice: "Open
+  <Graph>" (Graph never said twice) goes to its Tab and fills it; "Close Graph" is reserved (Rule 6.18).
+- **CSV in the Units** ("Yes, convert the reading to the user's metric"): every reading in a Log CSV or a Graph CSV is turned to the Units
+  (temperature, pressure, volume, flow, weight), the unit in the column heading; anything else as written.
+- **Glycol chiller with the Fermentation Schedules** ("if any fermentor is using a Glycol Chiller and it is on/off controlled by Skynet
+  then it remains on. And any time it is to be shut down, user confirmation"; "And a Manual option"): a Ferment Chiller Device turns On
+  when the first schedule starts; a Manual Glycol Chiller Widget is asked to be turned on by hand. Never off by itself: when a fermentor is
+  emptied (Dirty) and no other has beer, the brewer is asked (Keep it On first; no answer = On). Emergency Off is not changed. A Fermentor
+  Control brought in from BruControl is found by its probe (`fermOf` on a fermentor's own Devices).
+- **Glycol probe** on the Importer's Glycol Chillers page with every choice ("A user could have a probe that he uses to show the Glycol
+  temperature even if it is externally controlled"): it shows the glycol temperature; only Hysteresis switches by it.
+- **A second import** ("if you already imported and set up the Skynet Brewery, you should not do it again unless you want to start
+  over"; "if the choice is start over, it has to be a different Schema"): the Importer's Welcome page has a big red box once a file was
+  exported ("Exporting again restarts the Setup Interview in Skynet"); Skynet asks ◀ Keep my brewery / 🔄 Start Over when the brewery is
+  already set up (Rule 2.75 changed); Start Over builds a NEW Schema (Save and Build all refuses a name another Schema has).
+- **Importer pages:** a stopped Importer shows a big red bar and every button greyed with ⛔; the ESP32 Module column stays in its panel;
+  the Widgets page says the first setup makes a Skynet Brewery, and the Inspectors and Globals come in only with Import my Tabs and
+  Processes; drop-downs in a column all one width (Rule 2.79). Help 6, 22, 143, 144, 159, 248, 251, 259.
 
 7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
@@ -8258,6 +8296,14 @@ the next Hot Side brew (2026-12-20).
   FG and its clean). *Not yet:* dry hop reminders, ramping between rows (a row's temperature is set at once), a Bottling or Kegging
   Status, shared motorized gear between fermentors.
 - **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
+
+
+16.21 **The Equipment check once on a Brew Day** (OakBarn Brewery, PR 965 test run new item 3, 2026-12-22: "Add a step prior to using
+  the Manifold in any Process to check that any manual Valves are set, any equipment set (pumps, chillers etc.) and Manifold ready to
+  start the Brew Day"; "Once after the recipe"): `check_equipment` shows ONE blue pop-up with ONE Done listing what Skynet can't see for
+  itself: every Manual valve and how it starts (Closed), the pumps (Off, primed, hoses on), the chillers, the hoses and Quick Disconnects,
+  and the Manifold ready. BrewDay_Flow runs it once, after the Recipe (PreBrew end) and before the Manifold is first used; saved Brew Days
+  get it once (lib/flowcatchup.js). The Manifold Set check (Rule 16.17) still comes every time. Help 22.
 
 ## 17. Recipes
 
@@ -11578,3 +11624,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-22: Rule 6.34 fermentation log bullet (OakBarn Brewery: "an ESP-32 will log Fermentation every 15 minutes for a minimum of one month"; "store date time in 2 sequence"; "Ok Build and merge"): the Skynet ESP32 firmware (esp32-1.1) logs every probe every 15 minutes in its own flash while the Brain is away; two-copy clock; the Brain takes the log on reconnect into the brew database (never twice), corrects the times, then clears it. Help 260 (and French), DEVICE_PROTOCOL. Checked against both programs: Panel and firmware only.
 - 2026-12-22: Added Rule 6.53 (OakBarn Brewery: "High is standard, and the pre production rule"; "You can add both methods for a relay. Active High and Active Low"): DO 1 = HIGH on the Mega, ESP32 and Pi programs; one Active High / Active Low setting per output Port (activeLow), Active High the start; CFG INV so all Off writes each pin's real Off level; SSR, relay board, valve, Pi, Glossary and wiring words follow, SSR drawing rewired; bench test list. Help 211, 215, 217, 78, 13 (and French). Checked against both programs: the Importer's Active Low goes into the same setting (Rule 6.52, its own thread).
 - 2026-12-22: Rule 15.4 changed (OakBarn Brewery markup of the Importer's Your Pumps page, the first Label box outlined: "Labels get Focus on every Importer Dialog and Blanks not allowed"): every Importer page with Labels opens with the cursor in the first Label (the first blank one, if any; no scroll, so the page's words stay in view; after a pop-up closes when one is open), and a blank Label is no longer allowed on the Widget pages either (it was allowed there, the Display Name used). An item left out (Import unticked) still needs no Label. Help 165 (and French). Checked against both programs: Importer only; the Panel's dialogs already give a blank Label the focus (Rule 18.28).
+- 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).

@@ -2581,9 +2581,14 @@ export const importIsNew = (latestMs, seen) => Number.isFinite(latestMs) && late
 // the Setup Interview has answers to lose: a question was answered (its green list) or it was finished (some Default settings share a
 // question's name, so a value alone is no sign the interview was used)
 export const hasSetupAnswers = bd => !!bd?.setupFinished || !!bd?.setupDone || (Array.isArray(bd?.setupAnswered) && bd.setupAnswered.length > 0);
-// what a new file does: 'empty' (no answers yet: the interview opens as it would), 'fresh' (finished, its answers saved: emptied with no
-// pop-up), 'warn' (answers not finished: the red warning first)
-export const newImportMode = bd => !hasSetupAnswers(bd) ? 'empty' : bd.setupFinished ? 'fresh' : 'warn';
+// what a new file does: 'empty' (no answers yet: the interview opens as it would), 'built' (finished: the brewery is set up, so it asks
+// ◀ Keep my brewery / 🔄 Start Over, PR 965 test run, new item 14, OakBarn Brewery, 2026-12-22, replacing the quiet start of 2026-12-21;
+// proved first: a finished setup's answers from the Plan page on were emptied with no pop-up), 'warn' (answers not finished: the red
+// warning first)
+export const newImportMode = bd => !hasSetupAnswers(bd) ? 'empty' : bd.setupFinished ? 'built' : 'warn';
+export const NEW_IMPORT_BUILT_WARN = 'A new file from the Importer is here, and your Skynet Brewery is already set up. Keep your brewery, or Start Over?';
+export const NEW_IMPORT_BUILT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. ◀ Keep my brewery leaves everything as it is: this file is not used, and you are not asked again for it.`,
+  '🔄 Start Over opens the Setup Interview on the Plan page with the new file: your answers from the Plan page on are emptied (Units and Brewer Type stay). Save and Build all then builds a NEW Schema: the Schema your brewery is in now stays saved, and you can open it again on ☰ Menu > Schema.'];
 export const NEW_IMPORT_WARN = 'A new file from the Importer is here. Go on with it from the Plan page? You will lose your answers from the Plan page on.';
 export const NEW_IMPORT_PARAS = when => [`The Importer exported a new file${when ? ` (${when})` : ''}. Your answers before the Plan page (Units and Brewer Type) stay. The Plan page and every answer after it are emptied, and the Setup Interview opens on the Plan page with .brucfg Import ticked. Your Schemas and Tabs stay as they are.`,
   '◀ Keep my answers keeps the Setup Interview as it is. 🔄 Start Over and Import File on the Plan page does it later.'];

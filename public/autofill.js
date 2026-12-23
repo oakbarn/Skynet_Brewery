@@ -46,6 +46,7 @@ export const COMMANDS = [
   ['start_fermentor', 'starts the Process of the fermentor picked with pick_fermentor: its Fermentation Schedule begins'],
   ['ferment_schedule "Fermentor_1"', 'runs that fermentor\'s Fermentation Schedule by the clock, row after row'],
   ['set_manifold', 'a Manifold Set: set_manifold "HLT to Mash tun" (its valves in order; Manual ones by hand)'],
+  ['check_equipment', 'the Equipment check: one blue list with one Done (Manual valves, pumps, chillers, hoses), once after the Recipe'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres
   ['transfer', 'fill or move a volume: transfer "Tap Water to HLT", liters (a Transfer Profile row)'],

@@ -33,3 +33,15 @@ assert.deepEqual(cleanLogSets([{ name: ' Mash Profile ', names: ['MLT_Temp', 'ML
 assert.throws(() => cleanLogSets([{ name: 'A', names: ['x'] }, { name: 'a', names: ['y'] }]), /Two CSV sets/);
 assert.throws(() => cleanLogSets([{ name: 'A', names: [] }]), /at least one value/);
 console.log('logcsv tests passed');
+// every reading in the brewer's Units, the unit in the heading (PR 965 test run, new item 11): a °C probe beside a °F one, US Units
+{ const { readingUnits } = await import('../lib/logcsv.js');
+  const els = { HLT: { name: 'HLT', type: 'temperature', units: '°C' }, MT: { name: 'MT', type: 'temperature', units: '°F' }, P: { name: 'P', type: 'analogIn', units: 'bar' }, F: { name: 'F', type: 'flowMeter', units: 'L' } };
+  const rows = [{ ts: 1000, name: 'HLT', num: 75, value: '75' }, { ts: 1000, name: 'MT', num: 152, value: '152' }, { ts: 1000, name: 'P', num: 1, value: '1' }, { ts: 1000, name: 'F', num: 10, value: '10' }];
+  const csv = buildCsv(rows, { names: ['HLT', 'MT', 'P', 'F'], units: n => readingUnits(els[n], '', 'US') });
+  assert.match(csv, /Time,Minutes,HLT \(°F\),MT \(°F\),P \(psi\),F \(gal\/min\)/);
+  assert.match(csv, /,0\.00,167,152,14\.504,2\.642/);
+  const m = buildCsv(rows, { names: ['HLT', 'MT'], units: n => readingUnits(els[n], '', 'Metric') });
+  assert.match(m, /HLT \(°C\),MT \(°C\)\r\n.*,75,66\.667/);
+  assert.match(buildCsv(rows.slice(0, 1), { layout: 'list', units: n => readingUnits(els[n], '', 'US') }), /Time,Name,Value,Unit,Trigger\r\n.*,HLT,167,°F,/);
+  console.log('logcsv units ok');
+}

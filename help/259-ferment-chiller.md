@@ -51,3 +51,14 @@ wgt_MGly_Glycol~1_FR.state = true
 ```
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.
+
+## With the Fermentation Schedules
+
+One glycol chiller serves the fermentors. A **Ferment Chiller** (a Device) turns On by itself when the first fermentor starts its
+Fermentation Schedule, and stays On while any fermentor is using it. A **Manual Glycol Chiller** (a Widget): the Process asks you to turn
+it ON by hand, then press Done. Skynet **never turns the chiller off by itself**: when a fermentor is emptied (Dirty) and no other fermentor
+has beer in it, you are asked: **Keep it On** (a unitank or a brite tank may still need it) or **Turn it OFF** (for a Manual one: **I
+turned it OFF by hand**). With no answer it stays On. Emergency Off is not changed.
+
+A Fermentor Control brought in by the Importer (named after its probe, like Ferm1 Temp Fermentor) is found by its probe, so the
+Fermentation Schedule sets its temperature like one Skynet made.

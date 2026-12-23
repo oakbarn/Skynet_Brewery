@@ -19,6 +19,11 @@ l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Imp
 
 Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais BruControl ni ses fichiers. Cliquez sur **Next ▶**.
 
+**Déjà exporté ?** Une fois que l’Importer a exporté un fichier, un grand encadré rouge en haut de la page de bienvenue le dit, avec sa
+date : si vous avez déjà configuré votre Skynet Brewery avec, ne le refaites pas, sauf si vous voulez tout recommencer. **Exporter à
+nouveau relance le Setup Interview dans Skynet** : Skynet demande alors une fois **Keep my brewery** ou **Start Over**, et Start Over
+construit un nouveau Schema. L’encadré ne bloque rien.
+
 **Not importing from BruControl?** Vous n'avez pas besoin de l'Importer pour utiliser Skynet. L'encadré sous le mot de bienvenue a
 un bouton **Launch Skynet** : il ouvre le Skynet Panel (pour faire le tour, ou pour monter une nouvelle brasserie avec le Setup
 Interview) et ferme l'Importer. Vous pouvez relancer l'Importer à tout moment depuis son raccourci.
@@ -120,6 +125,16 @@ pour que l'élément n'en ait pas. Une Voice Command qui est sur deux lignes est
 côte à côte : la première ligne garde sa coche et les autres commencent décochées. Donnez à l'une d'elles d'autres mots (la ligne est
 cochée pour vous), ou décochez **Voice** si elle ne doit pas en avoir. **Accept** reste grisé tant qu'une ligne est rouge ou qu'une ligne cochée est vide ; une ligne rouge dit combien il en reste. Ce que
 vous voyez sur cette page est ce que Skynet reçoit : rien n'est changé après, et aucune fenêtre n'apparaît à la fin.
+
+Chaque ligne montre aussi son **BruControl Name** (deux lignes appelées COOL : Ferm2Cool et Ferm1Cool disent laquelle est laquelle)
+et un **▶** : votre ordinateur dit la Voice Command à voix haute, pour que vous entendiez comment elle sonne. Là où les mots peuvent être
+difficiles à dire (un mot abrégé comme Temp ou Cntl, des mots collés comme ChillerTemp, des symboles, pas de voyelles), la dernière colonne
+dit **Hard to say?** ou **Easier to say:** avec une suggestion : **Use "Mash Tun Burner"** la met dans la case, et son propre **▶** la dit
+d’abord. Une suggestion n’est jamais mise d’elle-même et ne bloque jamais **Accept**. Elle vient de règles fixes et d’une liste de mots
+(Skynet n’a pas d’IA) : un mot que Skynet ne connaît pas reste tel quel. Une sonde de température finit par Temperature ; deux pareilles
+sont distinguées par leur côté (**Brewery** pour le Hot Side, **Fermentor** pour la fermentation) ou par leur BruControl Name ; un Graph est
+nommé d’après ce qu’il trace, comme **Mash Tun and HERMS Graph**. Skynet ne peut pas garantir qu’Alexa, Google Home ou Siri comprendront une
+Voice Command : celle qui ne marche pas peut être changée plus tard dans Skynet, dans ☰ Menu > Voice Commands.
 
 **Un défaut de BruControl : le même nom deux fois.** BruControl a laissé certains éléments avoir exactement le même nom. Skynet ne sait
 pas comment c'est arrivé dans BruControl, mais c'est arrivé. Un Script nomme un élément seulement par son nom, il ne peut donc pas les

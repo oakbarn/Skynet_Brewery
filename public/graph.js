@@ -137,3 +137,28 @@ export function graphSvg(e = {}, v = {}, series = {}, { now = Date.now(), w = 40
   out.push('</svg>');
   return out.join('');
 }
+// Download CSV on a Graph (PR 965 test run, new item 11; OakBarn Brewery, 2026-12-22: "Do we have a Download as CSV as an option on a
+// Graph?"; "Yes, convert the reading to the user's metric"): that Graph's own lines over the time it shows, in EVEN time steps with every
+// value filled in on every row (a blank cell breaks a spreadsheet's line: "how does a CSV handle it if there is more than a single data
+// point on the same axis"), each reading in the brewer's Units with the unit in its heading ("HLT Temp (°F)").
+// cols = [{ key, label, unit, conv: v => v }]; series = { key: [[ms, value], ...] } oldest first
+export function graphCsv(cols, series, { from, to, steps = 200, local = true } = {}) {
+  const n = Math.max(2, Math.round(steps)), dt = (to - from) / (n - 1);
+  const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
+  const two = x => String(x).padStart(2, '0');
+  const when = ms => { const d = new Date(ms); return local ? `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}` : d.toISOString(); };
+  const rows = [['Time', ...cols.map(c => c.unit ? `${c.label} (${c.unit})` : c.label)].map(q).join(',')];
+  const at = cols.map(() => 0);
+  for (let k = 0; k < n; k++) {
+    const t = Math.round(from + k * dt), line = [when(t)];
+    cols.forEach((c, i) => {
+      const pts = series[c.key] ?? [];
+      while (at[i] + 1 < pts.length && pts[at[i] + 1][0] <= t) at[i]++;
+      // the last reading at or before this time; before the first one, the first one (every cell filled)
+      const p = pts[at[i]], v = p && Number.isFinite(p[1]) ? (c.conv ? c.conv(p[1]) : p[1]) : '';
+      line.push(v === '' ? '' : String(Math.round(v * 1000) / 1000));
+    });
+    rows.push(line.join(','));
+  }
+  return rows.join('\r\n') + '\r\n';
+}
