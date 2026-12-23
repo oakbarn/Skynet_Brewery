@@ -6047,7 +6047,7 @@ if any, Not Available"):
 - **☰ Menu > Voice Commands** (Admins, only while Use Voice Commands is on): the same table for every Device, Widget, Graph and Tab. A fix
   anywhere is a fix everywhere: one Voice Command per item (its API_Name, a Tab's own); a change unticks Voice Command same as Label.
 - **Graphs:** the Skynet-way first setup makes ONE Graphs Tab after Save and Build all with the imported file's Graphs (own lines, span,
-  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Tabs and Processes, a NEW
+  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Workspaces and Scripts, a NEW
   Schema) each moves from the Graphs Tab back to its own Workspace's Tab, its name ending in that Tab's ID; an empty Graphs Tab is dropped. Every Graph: ⛶ fills the Tab's area
   (view only; ⛶, ✕ or Esc back) and ⬇ CSV (its lines over its span, even time steps, every cell filled, in the Units). Voice: "Open
   <Graph>" (Graph never said twice) goes to its Tab and fills it; "Close Graph" is reserved (Rule 6.18).
@@ -7882,14 +7882,15 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
-15.5 **Import my Tabs and Processes** (OakBarn Brewery, 2026-12-18, spelling fixed: "start on the sandbox import things ... convert
+15.5 **Import my Workspaces and Scripts** (OakBarn Brewery, 2026-12-18, spelling fixed: "start on the sandbox import things ... convert
 [the] Workspaces to Tabs and his Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis
 for his Skynet .brucfg Schema, and use the name of the .brucfg as the default, but allow the user to change it before merging the vessels,
 Interfaces, manifolds with the other import items"). The later part of the import (Importer sandbox, Later_Pages.md and
 Sandbox_Schema_Plan.md), in the Skynet Panel:
-  1. **Where:** ☰ Menu > **📥 Import my Tabs and Processes**, Admins only, shown only once an Importer's file has been opened (the Setup
-     Interview's .brucfg import; OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file"). It reads that file's
-     `bru` part (Rule 15.4).
+  1. **Where:** ☰ Menu > **📥 Import my Workspaces and Scripts** (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts";
+     the old program's words for what comes in, which become Tabs and Processes), Admins only. It reads the `bru` part (Rule 15.4) of the
+     Importer's file the Setup Interview opened. With no such file it shows only a blue pop-up saying it is for brewers who imported
+     their brewery (OakBarn Brewery, 2026-12-23: "if there is no import file, just a blue pop-up"), and nothing else opens.
   2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (mybrewery.brucfg -> mybrewery) and can be changed;
      **Start from** picks the Schema it is a copy of (the loaded one to start: the one the Setup Interview built from the import, with its
      vessels, Interfaces, manifolds, pipes and Processes). Nothing is made until ✔ Make the Schema.
@@ -7934,6 +7935,12 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
        Inspector, what it became and what sets it.
   6. **Page 4** lists what was made and each Process's ⚠ count, with **Load it now**. Every Process is to be checked, then tested with
      Testing on, before a real brew.
+  7. **Voice Commands** (OakBarn Brewery, 2026-12-23, his Importer Voice Commands page: "this goes on the BruControl Setup in Skynet, not
+     the original Import"; "Yes there"): the Importer has no Voice Commands page any more. With Use Voice Commands on, **Load it now**
+     loads the new Schema and opens ☰ Menu > Voice Commands on it: every Device and Widget with its Voice Command, ▶, and the Hard to say /
+     Easier to say suggestions (Rule 6.56), red rows for a repeat or a bad one, Save. A Device built without this menu step gets its
+     Voice Command from its Label as on the Build Tab (Rule 6.14), and ☰ Menu > Voice Commands changes any of them at any time. An
+     Importer's file made before this change still loads with the Voice Commands it carries (Rule 15.4).
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
 
 ## 16. The Brew Process
@@ -11723,3 +11730,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 2.89 (when possible, no word wrap of data in a field; headings may wrap) (OakBarn Brewery, Importer test run).
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
 - 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").
+- 2026-12-23: Rule 15.5 CHANGED: ☰ Import my Tabs and Processes is renamed **Import my Workspaces and Scripts**, is always on the Menu for Admins (a blue pop-up when there is no import file), and its Load it now opens ☰ Menu > Voice Commands; the Importer's Voice Commands page is taken out (OakBarn Brewery: "this goes on the BruControl Setup in Skynet, not the original Import"; "And Import my Workspaces and Scripts").

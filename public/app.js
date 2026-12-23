@@ -24875,8 +24875,10 @@ function menuItems(list, go) {
   if (can('admin') && !S.importBuild) list.append(item('🍺 Sample Schemas', guard(openSamples), { title: 'Pick a ready-made brewery Schema to start from. Your own Schemas are kept.' }));
   // 🔨 Add Vessel (OakBarn Brewery, 2026-12-07: "But an Add Vessel on the Menu for a new one"): the Setup Interview's vessel questions, for a new vessel
   if (can('admin') && !S.importBuild) list.append(item('🔨 Add Vessel', guard(menuAddVessel), { title: 'Add a new vessel with the Setup Interview\'s questions: its size, Outlet, Tangential Inlet, Temperature Probe, Heating, Sparge Return ... It is built on the 🔨 Build Tab.' }));
-  // 📥 Import my Tabs and Processes: only once an Importer's file has been opened (OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file")
-  if (can('admin') && !S.importBuild && S.config.brewDefaults?.importPorts?.file) list.append(item('📥 Import my Tabs and Processes', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
+  // 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts"; Rule 15.5): always on the Menu
+  // for an Admin; with no Importer's file opened, only a blue pop-up says who it is for ("if there is no import file, just a blue pop-up")
+  if (can('admin') && !S.importBuild) list.append(item('📥 Import my Workspaces and Scripts', guard(() => S.config.brewDefaults?.importPorts?.file ? ownImportDialog()
+    : bluePopup('Import my Workspaces and Scripts', [OWN_NO_FILE])), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
   if (can('admin') && !S.importBuild) list.append(item('🧭 Setup Interview', guard(() => setupInterview()), { title: 'Ask the Setup questions again: Units, Help language, your airport and Elevation, Brewer Level, Brewer Type, Yeast Starter, pipe and hose sizes. Starts on your saved answers; nothing changes until ✔ Finish.' }));
   list.append(item('🐞 Report a Bug', () => reportDialog({}), { title: 'Tell OakBarn Brewery about a bug, on GitHub or by email. Your Skynet version and browser are filled in.' }));
   list.append(item('⭐ Request a Feature', guard(requestFeature), { title: 'Ask the OakBarn Brewery team for a new feature (a Patron perk)' }));
@@ -26029,7 +26031,7 @@ async function graphsAfterBuild() {
   let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
   const plan = planImportGraphs(S.config, r?.graphs);
   // none can be made (the items they draw are not in this brewery): said, so the brewer knows where they went
-  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Tabs and Processes brings them with their own Tab.` : '';
+  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Workspaces and Scripts brings them with their own Tab.` : '';
   try {
     const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
     const ws = { name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() }; work.workspaces.push(ws);
@@ -30151,7 +30153,7 @@ async function importSchemaFile() {
   else { S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); toast(`Schema "${r.made.name}" added. Pick it in the Schema list to load it.`); }
   alert(lines.join('\n'));
 }
-// ☰ Menu > 📥 Import my Tabs and Processes (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
+// ☰ Menu > 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
 // Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis ... use the name of the .brucfg
 // as the default, but allow the user to change it before merging"). Shown once an Importer's file has been opened (the Setup Interview's
 // import). Four pages: 1 the new Schema's name and the Schema it starts from, 2 the Tabs and Scripts to bring, 3 each Global, 4 the result.
@@ -30219,15 +30221,18 @@ async function ownImportDialog() {
         h('div', { class: 'bar' }, h('button', { type: 'button', class: 'primary', onclick: guard(async () => {
           if (!await okToSwitch(r.made.name, 'Loading the Schema')) return;
           await api('POST', `/ui/schemas/${r.made.id}/load`); d.close(); await afterSchemaSwitch(`Schema "${r.made.name}" loaded`);
-        }) }, 'Load it now'))].filter(Boolean);
+          // the Voice Commands table, on the new Schema (OakBarn Brewery, 2026-12-23: "this goes on the BruControl Setup in Skynet"; Rule 15.5)
+          if (voiceOn()) openMenuTab('voices');
+        }) }, voiceOn() ? 'Load it now and set the Voice Commands' : 'Load it now'))].filter(Boolean);
     }
-    d.replaceChildren(h('div', { class: 'bar' }, h('h3', {}, `📥 Import my Tabs and Processes · ${w.page} of 4`), h('span', { class: 'spacer' }),
+    d.replaceChildren(h('div', { class: 'bar' }, h('h3', {}, `📥 Import my Workspaces and Scripts · ${w.page} of 4`), h('span', { class: 'spacer' }),
       h('span', { class: 'dlgBtnGroup' }, back, next, make, close, h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => d.close() }, '✕'))),
       h('div', { class: 'ownImportBody' }, ...body));
   };
   d._btnOrder = true;
   draw(); d.showModal();
 }
+const OWN_NO_FILE = 'This is for brewers who imported their brewery with the Importer. It brings their own Workspaces in as Tabs and their Scripts as Processes.';
 const OWN_GLOBAL_CHOICES = [['gGlobal', 'gGlobal'], ['both', 'Both'], ['widget', 'Widget'], ['leave out', 'Leave out']];
 window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.preventDefault(); ev.returnValue = ''; } });
 

@@ -1,10 +1,12 @@
-# Importer mes Onglets et Processus {#import-my-tabs-and-processes}
+# Importer mes Workspaces et Scripts {#import-my-workspaces-and-scripts}
 
 Une fois que le Setup Interview a construit votre brasserie à partir de votre **import .brucfg** (vos cuves, Interfaces et collecteurs),
 ceci apporte le reste de votre ancienne installation : vos propres Onglets et vos Scripts, changés en Processus Skynet. Un **nouveau**
 Schéma est créé. Le Schéma que vous avez n'est pas modifié.
 
-Ouvrez-le par **☰ Menu > 📥 Import my Tabs and Processes** (Administrateurs). Il apparaît dès qu'un fichier de l'Importer a été ouvert.
+Ouvrez-le par **☰ Menu > 📥 Import my Workspaces and Scripts** (Administrateurs). Vos Workspaces deviennent des Onglets et vos Scripts des
+Processus. Si aucun fichier de l'Importer n'a encore été ouvert, il montre seulement une note bleue : il est pour les brasseurs qui ont
+importé leur brasserie.
 
 ## Page 1 : le nom {#page-1-the-name}
 
@@ -56,3 +58,10 @@ Cliquez **✔ Make the Schema**.
   fois vérifiés.
 
 La page 4 liste tout, chaque Inspecteur aussi, avec **Load it now**. Vérifiez chaque Processus, puis testez-le avec **Testing** activé avant un vrai brassage.
+
+## Commandes vocales (Voice Commands) {#voice-commands}
+
+Avec Use Voice Commands activé, le bouton devient **Load it now and set the Voice Commands**. Il charge le nouveau Schéma et ouvre
+**☰ Menu > Voice Commands** : chaque Appareil et Widget avec les mots que vous dites à Alexa, Google Home ou Siri. **▶** les dit à voix
+haute, **Hard to say?** et **Easier to say** proposent des mots plus simples, une ligne rouge est utilisée deux fois ou ne peut pas
+servir, et **Save** les garde. Vous pouvez ouvrir le même tableau depuis le Menu à tout moment.

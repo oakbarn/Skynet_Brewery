@@ -1461,7 +1461,7 @@ async function route(req, res) {
     try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(importFilePath(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
     catch { return ok(res, { graphs: [] }); }
   }
-  // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
+  // ☰ Menu > Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
   // (brewDefaults.importPorts.file), or a Path. GET: its Tabs, Scripts and Globals, and the Schemas to start from. POST: a NEW Schema, a
   // copy of the base one with the Tabs and the Scripts (as Processes) added; nothing else is changed. Admin only.
   if (p === '/ui/ownimport' && (m === 'GET' || m === 'POST')) {
