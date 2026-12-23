@@ -1368,8 +1368,8 @@ async function route(req, res) {
     if (IMPORT_BUILD || !fs.existsSync(path.join(ROOT, 'importer.js'))) return fail(res, 404, 'The Importer is not on this Brain computer');
     const job = brainJob(ROOT, 'importer');
     if (!await portListening(job.port)) {
-      try { fs.mkdirSync(path.dirname(job.log), { recursive: true }); const out = fs.openSync(job.log, 'a');
-        const c = spawnInBackground({ args: ['--no-warnings', 'importer.js'], cwd: ROOT, env: { ...process.env, SKYNET_WINDOW: 'none' }, out }); c.on?.('error', () => { }); c.unref?.(); fs.closeSync(out); }
+      try { fs.mkdirSync(path.dirname(job.log), { recursive: true }); const win = process.platform === 'win32', out = fs.openSync(job.log, 'a'); if (win) fs.closeSync(out);
+        const c = spawnInBackground({ args: ['--no-warnings', 'importer.js'], cwd: ROOT, env: { ...process.env, SKYNET_WINDOW: 'none' }, out: win ? 'ignore' : out, log: job.log }); c.on?.('error', () => { }); c.unref?.(); if (!win) fs.closeSync(out); }
       catch (e) { return fail(res, 500, `The Importer did not start: ${e.message}`); }
       const end = Date.now() + 30000; while (Date.now() < end && !await portListening(job.port)) await new Promise(r => setTimeout(r, 500));
       if (!await portListening(job.port)) return fail(res, 500, `The Importer did not start. Its log: ${job.log}`);
