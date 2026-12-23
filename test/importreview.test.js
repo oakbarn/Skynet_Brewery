@@ -15,7 +15,7 @@ assert.match(imp, /\.\.\.assign, \.\.\.review, \.\.\.parts/);
 assert.match(imp, /which === 'review' \? 'Review: every Device and its category'/);
 assert.match(imp, /class="sideSel"/);
 assert.match(imp, /sideSelect\(v\.side, `class="vd"/);      // the Vessels page uses the same drop-down
-assert.match(imp, /return \{ labels, shows, styles, links, skips, burnerAs, chillerAs, sides, generic \}/);
+assert.match(imp, /return \{ labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, generic \}/);
 assert.match(imp, /<th>Skynet type<\/th><th title="\$\{esc\(SIDE_TIP\)\}">Side<\/th>/);      // and on Interface/Ports
 assert.match(imp, /\.itemLink, \.sideSel'/);
 // the server passes only hot / cold on

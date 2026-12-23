@@ -72,7 +72,7 @@ assert.equal(JSON.stringify(cfg.elements).includes(pump.name), true, 'the config
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 assert.match(html, /id="wiringBtn"/);
 assert.match(app, /\['Wiring Table', '#wiringBtn'\]/);
-const dlg = app.slice(app.indexOf('async function wiringDialog'), app.indexOf('async function wiringDialog') + 9000);
+const dlg = app.slice(app.indexOf('async function wiringDialog'), app.indexOf('async function wiringDialog') + 11000);
 assert.match(dlg, /dlgBtnGroup' }, save, undo, close, x\)/, 'Save · Undo · Close · ✕');
 assert.match(dlg, /addInterfaceDialog\(\{\}\)/, 'the same Add Interface pop-up');
 assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no browser pop-ups');

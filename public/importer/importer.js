@@ -1579,16 +1579,16 @@ const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && 
 // a Graphic of which chip"; "Both"): the ESP32 Module drop-down is on the Interfaces page too (one answer per board, shared with the ID
 // page), with a Skynet drawing of where to look. The paragraphs that named each board are gone. A board that ran a Device on GPIO16 or
 // GPIO17 in BruControl must be a WROOM, so WROVER is not offered for it (it would leave those Devices on Ports that can't be used).
-const ESP32_CHIP_PICTURE = `<svg class="esp32Pic" viewBox="0 0 420 190" role="img" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
-  ${[['WROOM', 'ESP32-WROOM-32', 10, 62], ['WROVER', 'ESP32-WROVER-E', 220, 80]].map(([k, t, x, h]) => `<g transform="translate(${x} 8)">
-    <rect x="20" y="10" width="150" height="160" rx="6" fill="#1d4f91" stroke="#0c2c57"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => `<circle cx="28" cy="${60 + i * 9}" r="2.6" fill="#d9b44a"/><circle cx="162" cy="${60 + i * 9}" r="2.6" fill="#d9b44a"/>`).join('')}
-    <rect x="45" y="16" width="100" height="${h}" rx="3" fill="#c9ccd1" stroke="#7d8288"/>
-    <rect x="45" y="16" width="100" height="14" fill="#2b2b2b"/>
-    <text x="95" y="${32 + h / 2}" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#222">${t}</text>
-    <rect x="80" y="152" width="30" height="14" rx="2" fill="#9a9a9a"/>
-    <text x="95" y="186" text-anchor="middle" font-size="14" font-weight="700" font-family="sans-serif" fill="#ffd54f">${k}</text>
-    <path d="M150 ${30 + h / 2} l 20 -20" stroke="#e53935" stroke-width="2.5" fill="none"/><circle cx="95" cy="${29 + h / 2}" r="${h / 2 + 4}" fill="none" stroke="#e53935" stroke-width="2.5" stroke-dasharray="5 3"/>
+const ESP32_CHIP_PICTURE = `<svg class="esp32Pic" viewBox="0 0 420 215" role="img" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
+  ${[['WROOM', 'ESP32-WROOM-32', 15, 70], ['WROVER', 'ESP32-WROVER-E', 225, 92]].map(([k, t, x, h]) => `<g transform="translate(${x} 6)">
+    <rect x="10" y="4" width="160" height="170" rx="6" fill="#1d4f91" stroke="#0c2c57"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `<circle cx="18" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/><circle cx="162" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/>`).join('')}
+    <rect x="30" y="10" width="120" height="${h}" rx="3" fill="#d4d7dc" stroke="#7d8288"/>
+    <rect x="30" y="10" width="120" height="12" fill="#2b2b2b"/>
+    <rect x="36" y="${16 + h / 2}" width="108" height="20" rx="3" fill="none" stroke="#e53935" stroke-width="2.5"/>
+    <text x="90" y="${30 + h / 2}" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif" fill="#222">${t}</text>
+    <rect x="75" y="158" width="30" height="14" rx="2" fill="#9a9a9a"/>
+    <text x="90" y="200" text-anchor="middle" font-size="15" font-weight="700" font-family="sans-serif" fill="#1d4f91">${k}</text>
   </g>`).join('')}</svg>`;
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
