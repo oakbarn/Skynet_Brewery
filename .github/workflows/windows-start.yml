@@ -1,0 +1,35 @@
+# The Windows start-window check (PR 965 test run, item 1; OakBarn Brewery, 2026-12-22: "the command window does not minimize on its
+# own"): how the Brain and the Importer are started in the Background can only be proven on Windows. Runs on a pull request that changes
+# it, and by hand. It never changes any code and needs no secrets.
+name: Windows start window
+
+on:
+  pull_request:
+    branches: [claude/project-thread-vzxi0a]
+    paths: [lib/startbrain.js, lib/brainstate.js, tools/wincheck/**, .github/workflows/windows-start.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Windows start window
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The old way shares the window (shows the check can see the problem)
+        shell: pwsh
+        run: |
+          git worktree add "$env:RUNNER_TEMP\old" ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
+          Copy-Item -Recurse tools\wincheck "$env:RUNNER_TEMP\old\tools\wincheck" -Force
+          ./tools/wincheck/in-new-console.ps1 -Repo "$env:RUNNER_TEMP\old" -Expect shared
+      - name: The new way has its own hidden window
+        shell: pwsh
+        run: ./tools/wincheck/in-new-console.ps1 -Repo (Get-Location).Path
