@@ -54,11 +54,12 @@ export const wroomOf = d => d?.board === 'esp32' && d?.module === ESP32_WROOM;
 // The ESP32 Module pick on the Interface dialog (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even
 // shown"; 2026-12-20 "Not sure" renamed Unknown, as on the Importer's ID page): Unknown (one warning on GPIO16 / GPIO17, as before), WROOM (no warning), WROVER (GPIO16 and GPIO17 are not offered, and refused)
 export const wroverOf = d => d?.board === 'esp32' && d?.module === ESP32_WROVER;
-export const ESP32_MODULES = [['', 'Unknown'], [ESP32_WROOM, 'WROOM'], [ESP32_WROVER, 'WROVER']];
+// PR 965 test run, item 5 (OakBarn Brewery, 2026-12-22): "Unsure (Not Known)" in place of Unknown, in the Importer and the Panel
+export const ESP32_MODULES = [['', 'Unsure (Not Known)'], [ESP32_WROOM, 'WROOM'], [ESP32_WROVER, 'WROVER']];
 export const moduleOf = d => wroomOf(d) || wroverOf(d) ? d.module : '';
 // kept on the Interface only on an ESP32 with WROOM or WROVER picked
 export function moduleSave(d, w) { const m = moduleOf({ board: d.board, module: w?.module }); if (m) d.module = m; else delete d.module; }
-export const MODULE_TIP = "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Unknown: they are offered last, with one warning.";
+export const MODULE_TIP = "The module on the ESP32 board: read the name printed on its metal cover. WROOM: GPIO16 and GPIO17 are normal Ports. WROVER: they run the module's extra memory, so they are not offered. Unsure (Not Known): they are offered last, with one warning.";
 export const WROVER_REFUSED = p => `GPIO${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {

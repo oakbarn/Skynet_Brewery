@@ -2752,3 +2752,7 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 dialog.linkMovePop .linkMoveWire, dialog.linkMovePop .linkMoveSd { font-weight: 600; color: var(--bad); }
 dialog.linkMovePop .reviewRow { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 6px 0; }
 dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
+/* Future Use: No Hardware Yet (PR 965 test run, item 8): an output whose hardware is not installed yet, greyed on its Tab with its words */
+.el.futureUse { filter: grayscale(1); opacity: .55; }
+.el.futureUse .futureBadge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(40,40,40,.85); color: #ffd54f; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 2; }
+.wiringTable tr.wiringFuture td { color: var(--muted, #999); }

@@ -182,6 +182,18 @@ export function probeStep(probe) {
   return { step, ok, text };
 }
 
+// A Ferment Chiller on Duty Cycle (PR 965 test run, item 12, OakBarn Brewery 2026-12-22: "even Duty Cycle might be for a DIY Glycol (bad
+// idea but maybe not if the Duty cycle was long enough in between"; "Could be he is not cooling with a compressor"): a safe start, not a
+// limit. Its Cycle time starts at 30 minutes, not 1 second; the brewer can shorten it, with one warning once its Off time is under 5
+// minutes (a pump does not mind; a compressor does). No hard minimum, since not every chiller has a compressor.
+export const CHILLER_DUTY_START_MS = 30 * 60 * 1000, CHILLER_DUTY_MIN_OFF_MS = 5 * 60 * 1000;
+export function chillerDutyShort(el) {
+  if (!isFermChiller(el) || startMethod(el) !== 'dutyCycle') return null;
+  const cyc = Number(el.interval ?? CHILLER_DUTY_START_MS), pct = Number(el.dutyCycle ?? 0);
+  if (!(cyc > 0) || !(pct > 0) || pct >= 100) return null;
+  const off = cyc * (1 - pct / 100);
+  return off < CHILLER_DUTY_MIN_OFF_MS ? `${el.name || 'This Ferment Chiller'} is Off for only ${Math.round(off / 1000)} seconds of each Duty Cycle. Fine for a pump. Hard on a compressor.` : null;
+}
 // A setting's starting value for this method (Calc time and Output window differ between PID and Deadband)
 export function heatDefault(method, prop) {
   const own = HEAT_SETTINGS[method]?.find(s => s[0] === prop);

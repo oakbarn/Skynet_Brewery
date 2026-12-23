@@ -139,12 +139,16 @@ export const burnerAsOf = m => ['onoff', 'hysteresis', 'dutyCycle'].includes(m) 
 // comes in as the Ferment Chiller Device on its Port, run by the way picked here. OakBarn Brewery, 2026-12-21, his markup: "Since this
 // has a Port, Manual is out. And Ferment Chiller: Direct (Just On and Off) is the same as Plain Output. And Hysteresis and Duty Cycle
 // need to be Skynet Controlled": "On/Off (Glycol Chiller Controlled Externally)"
-export const CHILLER_AS = [['', 'Choose'], ['onoff', 'On/Off (Glycol Chiller Controlled Externally)'], ['hysteresis', 'Hysteresis (Skynet Controlled, by its glycol probe)'],
+// PR 965 test run, item 12 (OakBarn Brewery, 2026-12-22: "On/Off (Not Controlled) as another option"; "He would know when he answers
+// the question so I say leave them all. A user could create a DIY chiller that is only On/Off with no control"): a fourth choice for a
+// chiller with no temperature control of its own. Skynet switches its Port the same way as On/Off; the words say nothing stops it.
+export const CHILLER_AS = [['', 'Choose'], ['onoff', 'On/Off (Glycol Chiller Controlled Externally)'], ['onoffNC', 'On/Off (Not Controlled)'], ['hysteresis', 'Hysteresis (Skynet Controlled, by its glycol probe)'],
   ['dutyCycle', 'Duty Cycle (Skynet Controlled, not recommended)']];
 export const CHILLER_AS_KEYS = CHILLER_AS.map(([k]) => k).filter(Boolean);
 export const CHILLER_AS_TIP = 'What it becomes in Skynet: a Ferment Chiller on its Port, with the glycol chiller picture.\n'
   + 'On/Off: the glycol chiller\'s own thermostat holds the glycol; Skynet only turns its Port On or Off (the way a Script that turns it on for the whole fermentation ran it).\n'
-  + 'Hysteresis or Duty Cycle: Skynet runs it. Hysteresis turns it On and Off by its glycol probe; Duty Cycle is not recommended, as it short cycles a compressor.\n'
+  + 'On/Off (Not Controlled): a chiller with no temperature control of its own. Nothing stops it once it is On, so it can run until the glycol is too cold (frozen glycol, ice on the lines): turn it Off yourself, or pick Hysteresis.\n'
+  + 'Hysteresis or Duty Cycle: Skynet runs it. Hysteresis turns it On and Off by its glycol probe; Duty Cycle is not recommended: it does not look at the glycol temperature, and a short cycle is hard on a compressor (it starts with a 30 minute cycle).\n'
   + 'Another way can be picked later in Skynet with one click.';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
@@ -195,7 +199,11 @@ export const PART_PAGES = [
   { kind: 'fermheat', title: 'Ferment Heating', one: 'Fermentor heater', methods: true, fields: [] },
   { kind: 'fermcool', title: 'Ferment Cooling', one: 'Fermentor cooler', methods: true, fields: [] },
   { kind: 'gchiller', title: 'Glycol Chillers', one: 'Glycol chiller', fields: [
-    { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP }] },
+    { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP },
+    // the probe a Hysteresis chiller is run by, shown so it is not picked silently (item 12): it starts on the probe named for chilling or
+    // the glycol; Pick one… when none is found (set it in Skynet then)
+    { k: 'probe', name: 'Glycol probe', probePick: true, optional: true, need: d => d.as === 'hysteresis', notUsed: 'Only Hysteresis is run by a glycol probe',
+      colHelp: 'The temperature probe Hysteresis turns the chiller On and Off by: the one in the glycol. It starts on the probe named for the chiller or the glycol.' }] },
   // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
   // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
   // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs on greys out the ones that do not fit
@@ -303,7 +311,7 @@ export function cleanPartDetails(kind, d) {
     const v = d?.[f.k];
     if (f.number) { const n = Number(v); if (v !== '' && v != null && Number.isFinite(n) && n >= 0 && n < 1e6) out[f.k] = n; }
     else if (f.text) { const w = String(v ?? '').trim().slice(0, 60); if (w) out[f.k] = w; }
-    else if (f.portPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
+    else if (f.portPick || f.probePick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
     else if (v && f.list.some(([k]) => k === v)) {
       out[f.k] = v;
       if (v === 'user') { const w = String(d?.[f.k + 'User'] ?? '').trim().slice(0, 60); if (w) out[f.k + 'User'] = w; }
