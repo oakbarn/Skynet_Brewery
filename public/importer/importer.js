@@ -1259,7 +1259,7 @@ const fermPartner = e => e?.ferm ? (state.r?.portItems ?? []).find(x => x !== e 
 const controlCell = (d, attrs, kind, e) => futureOf(e)
   ? `<span class="futureCtl" title="${esc(FUTURE_USE_TIP)}">${esc(FUTURE_USE_SHORT)}</span>`
   : e?.ferm && futureOf(fermPartner(e))
-  ? `<span class="fermCtl" title="${esc(`${fermPartner(e).bru} is ${FUTURE_USE_WORDS}, so the Fermentor Control (${e.ferm}) runs on this side only until it is wired.`)}">${e.fermSide === 'cool' ? 'Cool only' : 'Heat only'}<span class="small muted"> (${esc(fermPartner(e).bru)} is ${esc(FUTURE_USE_SHORT)})</span></span>`
+  ? `<span class="fermCtl" title="${esc(`${fermPartner(e).bru} is marked ${FUTURE_USE_SHORT}, so the Fermentor Control (${e.ferm}) runs on this side only until it is wired.`)}">${e.fermSide === 'cool' ? 'Cool only' : 'Heat only'}<span class="small muted"> (${esc(fermPartner(e).bru)} is ${esc(FUTURE_USE_SHORT)})</span></span>`
   : e?.ferm
   // heats and cools on one probe: one Fermentor Control, the Dead Band between its Heat On and Cool On (OakBarn Brewery, 2026-12-16)
   ? `<span class="fermCtl" title="${esc(`It ${e.fermSide === 'cool' ? 'cools' : 'heats'} and ${e.fermWith || 'the other one'} ${e.fermSide === 'cool' ? 'heats' : 'cools'} on the same probe, so Skynet runs both as one Fermentor Control (${e.ferm}): one Setpoint, Heat below it, Cooling above it, never both On, with short-cycle protection.`)}">${esc(BOTH_WORDS)}<span class="small muted"> with ${esc(e.fermWith)}</span></span>`

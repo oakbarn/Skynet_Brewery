@@ -6004,20 +6004,26 @@ if any, Not Available"):
   it tommow so I can test it as well"): loaded with Espressif's loader like the ESP32 (one file at 0x0, chip checked, MD5
   read back), WiFi or USB, the same backup as an ESP32. Untested mark on.
 
-6.55 **Future Use: No Hardware Yet** (OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future Use: No Hardware Yet and if
-  on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel about the Future Use Ports as
-  well"; "I think that covers it"). An output Device (Digital Out, PWM, Duty Cycle, Hysteresis, PID, Deadband, Analog Out, Stepper)
-  whose hardware is not installed yet (wired only up to its relay) can be marked **Future Use: No Hardware Yet** (`futureUse`):
-- It keeps its Port (Rule 6.1 still holds), but nothing turns it on: a click, a Process, a Fermentor Control, voice or MQTT. The Brain
-  refuses On, Enabled, its output, or a value or power above 0, with one plain message naming it.
-- A Process that reaches such a line stops with that message (an Error stop, Rule 10.14): never a silent skip, since a wait or a
-  transfer would then run with nothing moving.
-- Start Brew Day (BrewDay_Flow) gives one warning when any Process names a Future Use Device; Brew Day still starts.
-- A Fermentor Control (Rule 6.30) with its heater marked runs Cool only, its cooler marked Heat only, both marked Off; unticked, both
-  sides run again.
-- Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on the Importer's Review
-  page (Rule 15.4), where the item still shows on its own page with Primary Control "Future Use" and still counts for duplicate Labels.
-  On its Tab the Device is greyed with "Future Use". Help 262.
+6.55 **Tick if not wired yet** (was "Future Use: No Hardware Yet"; OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future
+  Use: No Hardware Yet and if on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel
+  about the Future Use Ports as well"; "I think that covers it"; 2026-12-23, on the Importer's Review page: "Yes, reword, and why not on
+  all entries?"). EVERY Device on a Port whose hardware is not wired yet can be marked (`futureUse`): outputs (Digital Out, PWM, Duty
+  Cycle, Hysteresis, PID, Deadband, Analog Out, Stepper) and, since 2026-12-23, inputs (Temperature probe, Digital In, Analog In, Flow
+  Meter, Scale, Hydrometer). The tick reads **Tick if not wired yet** everywhere; a marked Device shows **Not wired yet**.
+- It keeps its Port (Rule 6.1 still holds).
+- An output: nothing turns it on: a click, a Process, a Fermentor Control, voice or MQTT. The Brain refuses On, Enabled, its output, or
+  a value or power above 0, with one plain message naming it.
+- An input: the Brain takes no reading from it (it shows none, so an unwired probe never shows a wrong number); anything that controls
+  by it (a heating method, a Fermentor Control) has no reading, so it stays Off. (Inputs were left out at first because an input is
+  only read, never turned on.)
+- A Process that reaches a line turning a marked output on, or reading a marked input, stops with that message (an Error stop, Rule
+  10.14): never a silent skip, since a wait or a transfer would then run with nothing moving.
+- Start Brew Day (BrewDay_Flow) gives one warning when any Process names a marked Device; Brew Day still starts.
+- A Fermentor Control (Rule 6.30) with its heater marked runs Cool only, its cooler marked Heat only, both marked (or its probe) Off;
+  unticked, both sides run again.
+- Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on every row of the
+  Importer's Review page (Rule 15.4), where an output still shows on its own page with Primary Control "Not wired yet" and still counts
+  for duplicate Labels. On its Tab the Device is greyed with "Not wired yet". Help 262.
 
 6.56 **The Importer's second test run: Voice Commands easy to say, Graphs, CSV in the Units, the glycol chiller and a second import**
   (OakBarn Brewery, PR 965 test run new items 1 to 14, 2026-12-22; "Take out and Build and Merge"; where a detail was not decided, the
@@ -11692,3 +11698,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
+- 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").

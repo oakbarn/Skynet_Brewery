@@ -82,7 +82,7 @@ const byBru = (l, n) => l.find(e => e.bru?.name === n);
   assert.equal(byBru(els({ chillerAs: { e1: 'dutyCycle' } }), 'Chiller').interval, 1800000, 'Duty Cycle starts at 30 minutes');
   const f = els({ future: ['e2', 'e0'] });
   assert.equal(byBru(f, 'Ferm1Heat').futureUse, true, 'an output keeps Future Use');
-  assert.equal(byBru(f, 'ChillerTemp').futureUse, undefined, 'a probe is never Future Use');
+  assert.equal(byBru(f, 'ChillerTemp').futureUse, true, 'a probe keeps it too (2026-12-23: on every row)');
   assert.ok(!f.some(e => 'futureMark' in e));
 }
 console.log('pr965items tests passed');
