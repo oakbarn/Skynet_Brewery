@@ -2677,6 +2677,36 @@ sit in: the Process editor's typing layer (over its colored words) and a Set Val
 Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
 style.css and the Importer's styles, and fields styled in code.
 
+2.90 **The Mash Delta and the Fermentor Deltas: a temperature difference on Blue, Green or Red** (OakBarn Brewery, 2026-12-23: "if
+there is a Mash, A Mash Delta is always good with the BackGround relateing to the Delta > -1 Cold Blue > +1 Red Hot On Temp Green";
+"Do you think 1 degree C is enough for Hysteresis ? 1 degree C (or lager if you think needed) but have the display based on user
+metric"; "And that would be Below and above the Hysteresis Floor and Roof"; "Above the Cool Roof (or Cool Floor) where it turn on";
+"Fermnetors Good as well"). A Value Widget has a **Temperature Delta** switch in its Properties. On, its value is a temperature
+difference kept in °C (Processes work in °C, Rule 2.59) and it shows in the Units with its sign and a word: **+1.4 °F Hot**,
+**−2.0 °C Cold**, **+0.3 °F On Temp**. Its value box is **Blue below the Floor, Red above the Roof, Green between**; with nothing to
+show (no Setpoint, no reading, a FAULT) it is **grey with ---**, never Blue. The sign and the word say the same as the color, for a
+color-blind brewer.
+- **Floor and Roof:** Setpoint − Band and Setpoint + Band. The **Band (±)** starts at **1 °C** (1.8 °F on a US screen) and is typed in
+  the Units. A **Hysteresis heater** on the probe turns On at Setpoint + its Offset and Off at the Setpoint (Rule 6.19): when that
+  turn-On point is at or below the Floor, the Floor moves to **0.5 °C below it**, so a normal heating cycle stays Green. A **cooler**
+  the same way at the Roof (a plus Offset), and a **Fermentor Control** by its Heat and Cool Offsets. Only what holds the probe and is ON
+  counts. Once Blue or Red, it goes back to Green only **0.2 °C inside the line**, so a reading sitting on it does not flicker.
+- **Delta Probe:** the probe it follows (Mash Tun = the mash tun's own probe, skn_Mash~Tun_1, or any Temperature Probe). The Brain
+  sets its value every second: the reading minus the Setpoint. The Setpoint is the Widget's own **.setpoint** (°C; a Process sets it,
+  NULL clears it), else the Setpoint of a Fermentor Control or heater holding the probe while it is ON. **None:** a Process sets the
+  value (an imported Inspector).
+- **Brew Day:** the 3 Vessel sample's Brew House has a **Mash Delta** under the mash tun's probe. BrewDay_Flow sets its Setpoint to
+  Mash Step 1 when the mash starts, to Step 2 and Step 3 as it raises to them, and to NULL at Mash Steps Done; BrewDay_Stop and
+  BrewDay_New set NULL too. A green Mash Delta means the probe reads on temperature, not that the whole mash is even.
+- **Fermentors:** each Fermentor Control gets a **Fermentor Delta** beside its probe. It follows the Control's Setpoint while it is ON;
+  OFF (empty or idle) it is grey. A cold crash or any big Setpoint change reads Red or Blue until the beer catches up.
+- **Saved Schemas** get them once when the Brain starts or a Schema or sample is loaded (lib/mashdelta.js): a Tab with a Start Brew Day
+  button and the mash tun's probe gets the Mash Delta (under the probe, else beside it), each Fermentor Control its Fermentor Delta,
+  and a BrewDay_Flow and BrewDay_Stop as Skynet shipped them get the lines above. A box the brewer deleted is not put back.
+- **Import:** a BruControl Inspector whose variable says Delta and whose Script takes one temperature from another (OakBarn Brewery's
+  MashTempDelta) becomes a Value Widget with Temperature Delta On; its own Process still sets it.
+- Not colored in Edit layout. **Both programs:** the Importer only marks the imported Inspector; the colors are the Panel's. Help 263.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -10376,6 +10406,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91 (2.89 is in PR 975), Help 264.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used
   in BruControl pop-up and no Covered by, ESP32 Module on the Interfaces page and Unsure (Not Known), Glycol probe pick and On/Off (Not

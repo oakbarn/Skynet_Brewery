@@ -93,6 +93,7 @@ import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
+import { isTempDelta, deltaLines, deltaZone, deltaText, DELTA_ZONES, DELTA_BAND_C } from './mashdelta.js';      // the Mash and Fermentor Deltas (Rule 2.90)
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
@@ -3992,6 +3993,17 @@ function burnerIgSpot(n, e) {
   if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
   else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
 }
+// The Mash Delta and Fermentor Deltas (Rule 2.90, public/mashdelta.js): the difference in the Units with its sign and a word, on Blue
+// (below the Floor), Green (between) or Red (above the Roof); --- on grey when there is nothing to show. The Floor and Roof come from
+// the Brain (.floor, .roof: what holds the probe), else the Widget's own Band. Not colored in Edit layout.
+function fillDelta(n, vl, e, v) {
+  const lines = Number.isFinite(v.floor) && Number.isFinite(v.roof) ? { floor: v.floor, roof: v.roof } : deltaLines(e.deltaBand ?? DELTA_BAND_C);
+  const z = editing ? 'none' : deltaZone(v.value, lines, n._dz || 'none'), Z = DELTA_ZONES[z];
+  n._dz = z; vl.classList.add('tdelta'); vl.dataset.zone = z;
+  vl.style.backgroundColor = Z.bg; vl.style.color = Z.fg; vl.style.textShadow = 'none';
+  const t = deltaText(v.value, showUnits(), v.precision ?? e.precision ?? 1);
+  return Z.word ? `${t}  ${Z.word}` : t;
+}
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
   let v0 = e0.cloneOf ? { ...S.values[e0.cloneOf], visibility: e0.visibility === 'hidden' ? 'hidden' : 'visible', hidden: false, xposition: '', yposition: '' } : S.values[e0.name] || {};
@@ -4033,6 +4045,8 @@ function fillEl(n, e0) {
       text = (e.type === 'valueWidget' && (v.numformat || e.numFormat) ? formatNumber(v.value, v.numformat || e.numFormat, v.precision ?? e.precision, e.currencySign || CURRENCY_SIGN_DEFAULT) : fmtVal(e, v.value)) + (e.units ? ' ' + e.units : '');      // its Format (Panel Update 8)
       { const f = v.showas || e.showAs, dt = f && e.type !== 'valueWidget' ? dataWDt(e) : '';      // its format (Rule 2.45)
         if (dt === 'time') text = formatTime(v.value, f); else if (dt === 'datetime') text = formatDateTime(v.value, f); }
+      if (isTempDelta(e)) text = fillDelta(n, vl, e, v);      // the Mash Delta / a Fermentor Delta (Rule 2.88)
+      else if (n._dz) { n._dz = ''; vl.classList.remove('tdelta'); vl.style.backgroundColor = vl.style.color = ''; n._looked = true; }
       break;
     case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE:
       on = !!v.state; text = on ? (e.onText ?? 'ON') : (e.offText ?? 'OFF');
@@ -15523,12 +15537,22 @@ const DATAW_TIPS = {
   size: 'Its size on the Tab in pixels.',
   type: 'A Widget lives only in the app: it has no Interface or Port.',
   format: 'How the Value is shown and typed: a Number (with Units and Decimals), a Time (hh:mm:ss) or a DateTime (mm/dd/yyyy hh:mm:ss).',
+  tempDelta: 'On: it shows a temperature difference, such as the Mash Delta, with its sign and Cold, On Temp or Hot, on Blue, Green or Red. Grey with --- when there is nothing to show.',
+  deltaProbe: 'The probe it follows: the Brain shows the reading minus the Setpoint every second. Mash Tun follows the mash tun\'s probe. None: a Process sets the value.',
+  deltaBand: 'How far from the Setpoint is still On Temp, in the Units. Below it is Cold (Blue), above it is Hot (Red). A heater or cooler on the probe can widen it to where it turns On.',
   code: 'Process code (the same words as a Process) that runs once each time a person sets the Value: a tap and Set on the Tab, or the .API. {value} stands for the Value of the Widget, for example MB_25_DO@H_Element_Brew~Kettle_BH.setpoint = {value}. A Process setting the Value does not run it. Problems show in the Console.',
 };
 const DATAW_ALIGN = ALIGN_LCR;
 const DATAW_NUM_POP = { title: 'Number settings', fields: [['currencySign', 'Currency sign ($ when empty)', 'text', null, false, false, { tip: 'The sign the Accounting, Currency and Currency rounded Formats show, for example $, € or £.' }], ['step', 'Step for − and + (1 when empty)', 'num'], ['min', 'Lowest', 'num', null, false, false, { tip: 'Empty: none.' }], ['max', 'Highest', 'num', null, false, false, { tip: 'Empty: none.' }]] };
 const DATAW_LOOK_POP = { title: 'Value look', fields: [['valueAlign', 'Alignment', 'sel', DATAW_ALIGN]] };      // Fore and Back color are on their own lines (Rule 18.50 #2)
 const SHOWAS_TIP = 'How the time shows on the Tab. A Process can set any format with.showas, for example wgt_TM_Boil_BH.showas = "mm:ss" or wgt_DT_Clock_BH.showas = "ddd h:mm tt"; "" puts back this pick. Help 176.';
+// the probes a Delta can follow (Rule 2.90): the mash tun's (its Skynet role), then every Temperature Probe
+function deltaProbeChoices(it) {
+  const probes = (draft || S.config).elements.filter(e => e.type === 'temperature');
+  const l = [['', 'None (a Process sets it)'], ['skn_Mash~Tun_1', 'Mash Tun'], ...probes.map(p => [p.name, p.label && p.label !== p.name ? `${p.label} (${p.name})` : p.name])];
+  if (it.deltaProbe && !l.some(([k]) => k === it.deltaProbe)) l.push([it.deltaProbe, it.deltaProbe]);
+  return l;
+}
 function dataWidgetFields(it) {
   const cv = isCodeValue(it), dt = dataWDt(it), val = dt === 'value', T = DATAW_TIPS;
   const start = { value: 'Start value', time: 'Start value (hh:mm:ss)', datetime: 'Start value (mm/dd/yyyy hh:mm:ss)' }[dt];
@@ -15541,6 +15565,9 @@ function dataWidgetFields(it) {
     ...(dt === 'time' || dt === 'datetime' ? [['showAs', 'Shows as', 'sel', formatChoices(dt === 'time' ? TIME_FORMATS : DATETIME_FORMATS, it.showAs), false, false, { tip: SHOWAS_TIP }]] : []),      // Rule 2.45
     ...(val && !cv ? [['numFormat', 'Format', 'sel', NUM_FORMATS, false, false, { tip: T.numFormat }], ['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : cv && val ? [['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : []),      // Panel Update 8
     ...(val ? [['units', 'Units', 'text', null, false, false, { tip: T.units, attr: DATAW_NUM_POP }]] : []),
+    ...(it.type === 'valueWidget' ? [['tempDelta', 'Temperature Delta', 'bool', null, true, false, { tip: T.tempDelta }]] : []),      // Rule 2.90
+    ...(isTempDelta(it) ? [['deltaProbe', 'Delta Probe', 'sel', deltaProbeChoices(it), false, false, { tip: T.deltaProbe }],
+      ['deltaBand', 'Band (±)', 'num', null, false, false, { tip: T.deltaBand, def: DELTA_BAND_C }]] : []),
     ['readOnly', 'Read only', 'bool', null, false, false, { tip: T.readOnly, dbPop: true }],      // Database and .API ⬢ on its line, as the Pump's Overlay
     ...(cv ? [['code', 'Code (runs when the Value is set)', 'area', null, false, false, { tip: T.code }]] : []),
     ...NOGFX_LOOK('foreColor', { attr: DATAW_LOOK_POP }),
@@ -17062,6 +17089,7 @@ function tempBox(key, obj) {
   if (!obj || typeof obj !== 'object') return null;
   let kind, own;
   if (obj.type === 'temperature') { kind = TEMP_PROBE_KEYS[key]; own = obj.units || '°F'; }
+  else if (obj.type === 'valueWidget' && key === 'deltaBand') { kind = 'diff'; own = '°C'; }      // the Delta's Band, kept in °C (Rule 2.90)
   else if (obj.type === 'graph' && /^ch\dY(Min|Max)$/.test(key)) { if (graphTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
   else if (QTY_DIAL_KEYS.includes(key) && obj.type === 'analogIn') return qNeedsTurn(obj.units, showUnits(), obj.metricPressure) ? { kind: 'q', own: obj.units, as: obj.metricPressure ?? '' } : null;      // a pressure or Level Dial (Rule 2.59 live side)
   else if (TEMP_HOLD_KEYS[key] && (isHeatElem(obj) || SP_OLD.includes(obj.type) || isFermentor(obj) || isCoolPump(obj) || isGasBurner(obj))) { kind = TEMP_HOLD_KEYS[key]; own = probeOf(obj)?.units; }

@@ -51,6 +51,7 @@ import { addNewBrewDay } from './lib/newbrewday.js';
 import { voiceCurtain, voiceOnSave } from './lib/voicecurtain.js';
 import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil videos (Rule 7.28)
 import { catchUpFlow } from './lib/flowcatchup.js';
+import { catchUpDeltas, deltaTick } from './lib/mashdelta.js';      // the Mash and Fermentor Deltas (Rule 2.90)
 import { addFermentProcesses } from './lib/fermrun.js';      // one Process and one schedule display per fermentor (Rule 16.20)
 import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, runningFermentors, clockSuspect, readOffset, writeOffset, clockApart } from './lib/fermbackup.js';
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
@@ -227,7 +228,8 @@ if (!IMPORT_BUILD) boil.start();
 hw.onSimStep = t => control.tick(t);                         // a skip ahead runs the controls between simulator steps
 const timerDt = clock.stepper();
 setInterval(() => store.tickTimers(timerDt() / 1000), 100);   // timers follow the clock (faster in simulation mode)
-setInterval(() => store.pollFiles(), 1000);            // Long String gGlobals follow their text files
+setInterval(() => store.pollFiles(), 1000);
+setInterval(() => { try { deltaTick(store); } catch (e) { console.error(`Delta not worked out: ${e.message}`); } }, 1000);      // the Mash and Fermentor Deltas (Rule 2.90)            // Long String gGlobals follow their text files
 store.on('warn', m => engine.print('system', m));
 store.on('sdcard', m => { engine.print('system', m); broadcast('alert', { text: m }); });   // an SD card in an Ethernet Mega's shield (Skynet Rule 6.11)
 const pictures = new Pictures(store, () => store.mediaRoots());     // PNG/JPG pictures get a sharp SVG copy (lib/vectorize.js)
@@ -280,9 +282,12 @@ const catchUpNewBrewDay = () => {
   catch (e) { console.error(`New Brew Day not added: ${e.message}`); }
   // the boil video (Rule 7.28, lib/boilvideo.js): "Ein, zwei, g'suffa" beside the Brew Day buttons, once
   try { const v = addBoilVideo(store); if (v.length) { console.log(`Boil video added: ${v.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Boil video not added: ${e.message}`); }
+  // the Mash Delta and Fermentor Delta boxes (Rule 2.90, lib/mashdelta.js), once; the Brew Day's Mash Delta lines after the flow fixes
+  try { const d = catchUpDeltas(store, engine, { lines: false }); if (d.widgets.length) { console.log(`Delta boxes added: ${d.widgets.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Delta boxes not added: ${e.message}`); }
   // Brew Day fixes for a BrewDay_Flow already on the Brain (lib/flowcatchup.js): only the exact lines Skynet shipped are changed
   try { const f = catchUpFlow(engine); if (f.length) console.log(`BrewDay_Flow fixed: ${f.join(', ')}`); }
   catch (e) { console.error(`BrewDay_Flow not fixed: ${e.message}`); }
+  try { const d = catchUpDeltas(store, engine); if (d.processes.length) console.log(`Mash Delta lines added: ${d.processes.join(', ')}`); } catch (e) { console.error(`Mash Delta lines not added: ${e.message}`); }
   // the Brew Day Advance switch becomes a Lighted Button, Style Lamp only (Rule 1.20, lib/advancelamp.js), once
   try { const a = catchUpAdvanceLamp(store); if (a.length) { console.log(`Advance as a Lamp: ${a.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Advance Lamp not set: ${e.message}`); }
   // the Brew Day step panel (Rule 16.19, lib/steppanel.js): the step Text Widgets renamed, the 3 Vessel Brew House laid out again, once
