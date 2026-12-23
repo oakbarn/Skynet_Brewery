@@ -38,7 +38,8 @@ if ($Expect -eq 'shared') {
 if ($shared) { throw "2 FAILED: the Importer shares the console it was started from, so that window can't close" }
 Write-Host '2 ok: the Importer is not on the console it was started from'
 & $exe break $ipid
-if ($LASTEXITCODE -ne 0) { throw "3 FAILED: could not reach the Importer's own console ($LASTEXITCODE)" }
+$bc = $LASTEXITCODE; Write-Host "break helper ended with $bc"
+if ($bc -ne 0) { throw "3 FAILED: could not reach the Importer's own console ($bc)" }
 $deadline = (Get-Date).AddSeconds(10)
 while (-not (Test-Path (Join-Path $root 'signal.txt')) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
 if (-not (Test-Path (Join-Path $root 'signal.txt'))) { Stop-Process -Id $ipid -Force; throw '3 FAILED: a console signal did not reach the Importer' }
