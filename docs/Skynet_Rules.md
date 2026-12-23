@@ -221,7 +221,7 @@ they are on the Tabs (`~` is the space, as in every name). An **All in One** is 
 there is one. Read only: **`.heat`** (Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit from the Gas Burner's Igniter,
 Rule 6.49; Manual when it heats itself and is set by hand, a Brewzilla, DigiBoil or Grainfather; None when it is not heated or there is
 no such vessel), **`.control`** (Skynet when its heater is on an Interface Port, Manual when a person heats it, None), **`.label`**, and
-**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
+**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32), **`.safeVolume`** (its Safe Element Volume in litres, 0 when none is set; ADDED 2026-12-23, Rule 16.23). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
 All in One's own pump). Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
 buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
 that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
@@ -8368,6 +8368,25 @@ the next Hot Side brew (2026-12-20).
   and the Manifold ready. BrewDay_Flow runs it once, after the Recipe (PreBrew end) and before the Manifold is first used; saved Brew Days
   get it once (lib/flowcatchup.js). The Manifold Set check (Rule 16.17) still comes every time. Help 22.
 
+16.23 **Fly sparge flow meters: Low Flow, Light the Boil Kettle, Stop the Lauter** (OakBarn Brewery, 2026-12-23: "Stop the Lauter for a
+  Fly Sparge I think", from a fellow brewer's BruControl Lauter and Sparge Monitor Scripts, not copied as they were): the Skynet_Mash
+  Template's fly sparge (Rule 16.1) has two more jobs, **Wort_Flow** (a Flow meter on the wort to the boil kettle) and **Sparge_Flow** (a
+  Flow meter on the sparge water into the mash tun). The wort meter's total starts at 0 with the first wort. In the 2 second loop:
+  - **Light the Boil Kettle** (once): when the wort total reaches the boil kettle's Safe Element Volume (`skn_Brew~Kettle_1.safeVolume`,
+    Rule 1.18; a quarter of the Boil Volume when none is set), a Process alarm: Electric "turn the kettle heat on now", Gas "Light the Boil
+    Kettle now", else "start heating it now". Skynet does not turn the heat on by itself.
+  - **Low Flow**: after the first minute, a rate below half of what collects the Boil Volume in an hour (`skn_rcp_Boil_Volume / 120`
+    a minute), 3 turns in a row (6 s), turns On a Low flow alarm; it goes by itself when the flow is back. The sparge water counts only
+    once its pump or valve has been on 10 s, the wort only while the wort pump runs (a float that stops them is not a low flow).
+  - **Stop the Lauter**: when the wort total reaches the Recipe's Boil Volume (above 0), the loop ends by itself: the sparge pump or valve
+    and the wort pump go Off, then a "Stop the lauter" ask (Rule 16.5) says Skynet turned the sparge off and asks to close the valves.
+    Override still ends it sooner. With no wort flow meter Skynet can't know the kettle volume: the Override is the only stop, as before.
+  The Low Flow and Light alarms use **`show_Alarm "words"`** / **`hide_Alarm "words"`**: a Process alarm on every Alarm that Shows the
+  Process alarms, like `ask`, but the Process does not wait, so the loop that runs the pumps goes on (an `ask` there would leave a pump
+  running with no float check). The same words again while it shows: nothing new. It goes when tapped Off, on `hide_Alarm` with its words
+  (`hide_Alarm` alone: all of this Process's), or when its Process is stopped; a Process that ends by itself leaves it up until tapped.
+  No such Alarm on a Tab: nothing shows, the log keeps the words. Help 100, 22.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -11692,3 +11711,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
+- 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).

@@ -172,7 +172,7 @@ These words belong to the Process language, so none of them can be the name of a
 - **Values:** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Joining words:** `and`, `or`, `not`
 - **Kinds of variable:** `value`, `string`, `bool`, `time`, `datetime`
-- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`
+- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`
 - **Places:** `tab`, `workspace`
 - **Skynet Constants:** every name that starts with `skn_const_` (see above)
 
@@ -335,3 +335,14 @@ hide_Override
 - It stays up until it is pressed, `hide_Override`, or the Process ends.
 - A simple `wait` or `sleep` (not inside a loop) asks by itself after 3 seconds. A wait **inside a loop** (a `goto` further down jumps back above it, for example a nested `if` waiting on a valve or a heater) never asks by itself: add `show_Override` only where moving on is safe.
 - With no Override button on a Tab set to this Process or to Any, the console says so once.
+
+## A Process alarm that does not wait: show_Alarm
+
+```
+show_Alarm "Low flow: check the grain bed"
+hide_Alarm "Low flow: check the grain bed"
+```
+
+- `show_Alarm` turns on every Alarm with **Shows the Process alarms** switched on, with its words, like `ask`, but the Process **goes on**: it does not wait for the tap. Use it inside a loop that must keep running, such as one that runs pumps.
+- The same words again while it shows do nothing. It goes when it is tapped Off, on `hide_Alarm` with the same words, or when its Process is stopped. `hide_Alarm` alone takes away all of this Process's. A Process that ends by itself leaves its alarm up until it is tapped.
+- With no such Alarm on a Tab, nothing shows; the Process log keeps the words.
