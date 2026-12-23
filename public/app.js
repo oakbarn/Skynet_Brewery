@@ -7,6 +7,7 @@ import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
 import { raise as raiseOnTop } from './ontop.js';
+import { watchDialogs } from './colwidth.js';      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
@@ -29897,3 +29898,6 @@ load().then(async () => { soundOnStart(); connect(); setView('workspace'); await
 
 
 
+
+// PR 965 test run, new item 7 (Rule 2.79): every dropdown in a dialog's table column is the same width, its longest choice
+watchDialogs();

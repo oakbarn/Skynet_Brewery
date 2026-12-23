@@ -202,8 +202,11 @@ export const PART_PAGES = [
     { k: 'as', name: 'Comes in as', list: CHILLER_AS, colHelp: CHILLER_AS_TIP },
     // the probe a Hysteresis chiller is run by, shown so it is not picked silently (item 12): it starts on the probe named for chilling or
     // the glycol; Pick one… when none is found (set it in Skynet then)
-    { k: 'probe', name: 'Glycol probe', probePick: true, optional: true, need: d => d.as === 'hysteresis', notUsed: 'Only Hysteresis is run by a glycol probe',
-      colHelp: 'The temperature probe Hysteresis turns the chiller On and Off by: the one in the glycol. It starts on the probe named for the chiller or the glycol.' }] },
+    // PR 965 test run, new item 8 (OakBarn Brewery, 2026-12-22: "A user could have a probe that he uses to show the Glycol Temperature
+    // even if it is externally controlled or not at all"): offered with every choice; only Hysteresis switches the chiller by it, with
+    // the others it only shows the glycol temperature (a Direct chiller has no method; Duty Cycle runs by the clock, lib/control.js)
+    { k: 'probe', name: 'Glycol probe', probePick: true, optional: true,
+      colHelp: 'The temperature probe in the glycol. With Hysteresis it turns the chiller On and Off; with the other choices it only shows the glycol temperature. It starts on the probe named for the chiller or the glycol.' }] },
   // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
   // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
   // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs on greys out the ones that do not fit
