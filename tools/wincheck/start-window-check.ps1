@@ -11,7 +11,10 @@ $root = Join-Path $env:RUNNER_TEMP ("sw-" + [guid]::NewGuid().ToString('N').Subs
 New-Item -ItemType Directory -Path $root | Out-Null
 Copy-Item (Join-Path $Repo 'tools\wincheck\fake-importer.cjs') (Join-Path $root 'importer.js')
 $exe = Join-Path $root 'con.exe'
-Add-Type -TypeDefinition (Get-Content -Raw (Join-Path $Repo 'tools\wincheck\console.cs')) -OutputAssembly $exe -OutputType ConsoleApplication
+# PowerShell 7 can't build an .exe (Add-Type), so the .NET Framework compiler that comes with Windows builds it
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+& $csc /nologo /target:exe "/out:$exe" (Join-Path $Repo 'tools\wincheck\console.cs')
+if ($LASTEXITCODE -ne 0) { throw 'could not build the console helper' }
 $env:SKYNET_WINDOW = 'none'
 Push-Location $Repo
 & node --no-warnings lib\startbrain.js $root importer
