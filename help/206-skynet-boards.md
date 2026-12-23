@@ -51,7 +51,11 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 
   Many ESP32 boards print GPIO16 as **RX2** and GPIO17 as **TX2**, so look for those two names on the board.
 
-  ![Read the name on the metal cover: WROOM or WROVER](help_pictures/ESP32_WROOM_or_WROVER.svg)
+  ![WROOM: Ports 16 and 17 are safe to use](help_pictures/ESP32_WROOM_Board.svg)
+
+  Some WROVER boards still print **16** and **17** beside two pins. Don't use them: the module's extra memory uses them.
+
+  ![WROVER: never use Ports 16 and 17](help_pictures/ESP32_WROVER_Board.svg)
 
 - **Arduino Opta:** a PLC that runs on 24 V. Its Ports go by name: **Relay 1-4** (Normally Open, at most 250 V AC and 10 A) and the inputs **I1-I8** (0-24 V digital or **0-10 V** analog, not 0-5 V). Every Device can go on it, as on a Mega: a relay takes any output and an input takes any reading. Only a reading on a relay is refused (a relay can't read). Like on a Mega, a probe or a heater needs something wired between it and the board, and Skynet gives **one warning** saying what:
   - **Temperature probes:** the Opta's inputs read 0-10 V, so most probes need an added circuit. The warning names it, by probe type:

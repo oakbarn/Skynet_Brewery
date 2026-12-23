@@ -52,7 +52,11 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 
   Beaucoup de cartes ESP32 impriment GPIO16 comme **RX2** et GPIO17 comme **TX2** : cherchez ces deux noms sur la carte.
 
-  ![Lisez le nom sur le capot métallique : WROOM ou WROVER](help_pictures/ESP32_WROOM_or_WROVER.svg)
+  ![WROOM : les Ports 16 et 17 sont sûrs à utiliser](help_pictures/ESP32_WROOM_Board.svg)
+
+  Certaines cartes WROVER impriment quand même **16** et **17** à côté de deux broches. Ne les utilisez pas : la mémoire supplémentaire du module les utilise.
+
+  ![WROVER : n'utilisez jamais les Ports 16 et 17](help_pictures/ESP32_WROVER_Board.svg)
 
 - **Arduino Opta :** un automate (PLC) alimenté en 24 V. Ses Ports portent un nom : **Relais 1-4** (normalement ouverts, au plus 250 V CA et 10 A) et les entrées **I1-I8** (numériques 0-24 V ou analogiques **0-10 V**, pas 0-5 V). Tout Device peut y aller, comme sur un Mega : un relais prend toute sortie et une entrée prend toute lecture. Seule une lecture sur un relais est refusée (un relais ne peut pas lire). Comme sur un Mega, une sonde ou un chauffage demande quelque chose câblé entre lui et la carte, et Skynet donne **un avertissement** qui dit quoi :
   - **Sondes de température :** les entrées de l'Opta lisent 0-10 V, donc la plupart des sondes demandent un circuit ajouté. L'avertissement le nomme, selon le type de sonde :
