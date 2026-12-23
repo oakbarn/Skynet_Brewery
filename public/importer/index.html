@@ -44,6 +44,10 @@
     <!-- the firmware the Importer was made for (OakBarn Brewery, 2026-12-22: "add a Caveat on the BruControl Import Firmware 46 and earlier").
          A .brucfg file does not say which firmware its boards run, so this always shows. -->
     <p class="fwCaveat">⚠ This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked.</p>
+    <!-- PR 965 test run, new item 14: a file was already exported (Import\import.json is there) -->
+    <div class="card exportedBox hidden" id="exportedBox" role="alert"><p><b>You already exported a file from this Importer <span id="exportedWhen"></span>.</b></p>
+      <p>If you already set up your Skynet Brewery from it, don't do it again unless you want to start over.</p>
+      <p><b>Exporting again restarts the Setup Interview in Skynet.</b> Skynet then asks you once: Keep my brewery, or Start Over. Start Over builds a new Schema, and the Schema your brewery is in now stays saved.</p></div>
     <div class="card resume hidden" id="leftOff"><p><b>You were part way through importing <span id="leftOffFile"></span></b> <span id="leftOffWhen" class="small muted"></span>.</p>
       <p>Go to where you left off with all your answers, <b>Next</b> to review your answers from the first page, or start over: starting over deletes the answers kept for that file.</p>
       <div class="buttons"><button class="primary" id="leftOffYes">▶ Go to where I left off</button><button id="leftOffReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="leftOffNo">Start over</button></div></div>

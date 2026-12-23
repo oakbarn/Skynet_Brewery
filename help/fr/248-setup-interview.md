@@ -214,8 +214,10 @@ Elevation, et la Help Language.
 l’Importer a exporté un nouveau fichier depuis le dernier, le Setup Interview s’ouvre sur la page **Plan** avec .brucfg Import coché. Units
 et Brewer Type restent ; la page Plan et toutes les réponses qui suivent sont vidées. Si vous avez répondu à des questions sans avoir fini
 l’interview, un avertissement rouge demande d’abord : **◀ Keep my answers** (ou ✕) laisse l’interview telle quelle ; **🔄 Start Over** les
-vide. Si l’interview était finie, ou n’a encore aucune réponse, il n’y a pas d’avertissement. Vos Schemas et vos Tabs restent. Chaque nouveau
-fichier n’est demandé qu’une fois.
+vide. Si l’interview était finie (votre Skynet Brewery est déjà configurée), une fenêtre rouge demande : **◀ Keep my brewery** laisse tout tel
+quel et le fichier n’est pas utilisé ; **🔄 Start Over** continue avec le nouveau fichier, et **🔨 Save and Build all** construit ensuite un
+**nouveau** Schema (un nom qu’un autre Schema porte est refusé), donc le Schema où se trouve votre brasserie reste enregistré. Sans aucune
+réponse, il n’y a pas d’avertissement. Vos Schemas et vos Tabs restent. Chaque nouveau fichier n’est demandé qu’une fois.
 
 **Le Brewery Build.** Les réponses Brewery (Number of Hot Side Vessels, How is the vessel heated?, Choose the pot et celles qui
 suivent) sont aussi gardées ensemble comme votre **Brewery Build**, avec le Brewer Level qu’elles donnent. Seules les réponses qui

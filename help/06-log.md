@@ -15,6 +15,10 @@ The box at the top of the Log page makes a CSV file and saves it to the computer
    - **One row per reading**: Time, Name, Value and Trigger, exactly as each reading was written. Readings from a [simulated brew](20-simulation) have a Trigger that starts with `sim`.
 4. Press **Download CSV**.
 
+Every reading in the file is in your **Units** (☰ Menu > Settings > Units), with its unit in the column heading, like `HLT_Temp (°F)`:
+temperatures in °F or °C, and pressure, volume, flow and weight in psi, gal, gal/min and lb (US) or bar, L, L/min and kg (Metric). A probe
+set to °C and one set to °F come out in the same unit. Anything else (%, pH, SG, a switch) is as it was written.
+
 Times are in the local time of the computer or phone you download on, written like `2026-10-21 14:05:03`, so Excel and Sheets read them as dates and times.
 
 ### File name

@@ -19,6 +19,11 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
+**Already exported?** Once the Importer has exported a file, a big red box at the top of the Welcome page says so, with its date: if
+you already set up your Skynet Brewery from it, don't do it again unless you want to start over. **Exporting again restarts the Setup
+Interview in Skynet**: Skynet then asks once, **Keep my brewery** or **Start Over**, and Start Over builds a new Schema. The box blocks
+nothing.
+
 The first time the Importer opens on a computer, the red **Safety First!** pop-up shows over this page. Click **✔ Acknowledge**. It does
 not show again on that computer.
 
@@ -119,6 +124,15 @@ that is on two rows is shown in red, and those rows sit together at the top of t
 keeps its tick and the others start unticked. Give one of them different words (the row is ticked for you), or untick **Voice** if it
 should have none. **Accept** stays greyed until no row is red and no ticked row is blank; a red line says how many rows are left. What you see on this
 page is what Skynet gets: nothing is changed after it, and no pop-up comes at the end.
+
+Each row also shows its **BruControl Name** (two rows called COOL: Ferm2Cool and Ferm1Cool tell which is which) and a **▶**: your
+computer says the Voice Command out loud, so you can hear how it sounds. Where the words may be hard to say (a shortened word like Temp or
+Cntl, words run together like ChillerTemp, symbols, no vowels), the last column says **Hard to say?** or **Easier to say:** with a
+suggestion: **Use "Mash Tun Burner"** puts it in the box, and its own **▶** says it first. A suggestion is never put in by itself and never
+stops **Accept**. It comes from fixed rules and a word list (Skynet has no AI): a word Skynet does not know stays as it is. A Temperature
+probe ends in Temperature; two the same are told apart by their Side (**Brewery** for the Hot Side, **Fermentor** for fermentation) or by
+their BruControl Name; a Graph is named for what it draws, like **Mash Tun and HERMS Graph**. Skynet can't guarantee that Alexa, Google
+Home or Siri will understand a Voice Command: one that does not work can be changed later in Skynet on ☰ Menu > Voice Commands.
 
 **A BruControl glitch: the same name twice.** BruControl let some items have exactly the same name. Skynet has no idea how it happened
 in BruControl, but it did. A Script names an item only by its name, so it can't tell them apart, and in Skynet every name must be

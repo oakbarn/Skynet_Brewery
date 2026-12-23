@@ -15,6 +15,11 @@ La case en haut de la page Log crée un fichier CSV et l'enregistre sur l'ordina
    - **One row per reading** : Time, Name, Value et Trigger, exactement comme chaque lecture a été écrite. Les lectures d'un [Mode simulation](20-simulation) ont un Trigger qui commence par `sim`.
 4. Appuyez sur **Download CSV**.
 
+Chaque lecture du fichier est dans vos **Units** (☰ Menu > Settings > Units), avec son unité dans le titre de la colonne, comme
+`HLT_Temp (°F)` : les températures en °F ou °C, et la pression, le volume, le débit et le poids en psi, gal, gal/min et lb (US) ou bar, L,
+L/min et kg (Metric). Une sonde réglée en °C et une en °F sortent dans la même unité. Le reste (%, pH, SG, un interrupteur) est tel qu’il a
+été écrit.
+
 Les heures sont à l'heure locale de l'ordinateur ou du téléphone sur lequel vous téléchargez, écrites comme `2026-10-21 14:05:03`, pour qu'Excel et Sheets les lisent comme des dates et des heures.
 
 ### Nom du fichier {#file-name}

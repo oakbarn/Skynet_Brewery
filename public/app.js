@@ -7,6 +7,9 @@ import { watchButtons } from './buttons.js';
 import { attachFind } from './findbar.js';      // Find and Replace in the Process Template editor (Rule 2.65)
 import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: the Skynet search box, this Tab and Help (Rule 2.65, Panel Update 9, item 8)
 import { raise as raiseOnTop } from './ontop.js';
+import { watchDialogs } from './colwidth.js';
+import { planImportGraphs, graphWidgets, freeGraphsTab } from './importgraphs.js';
+import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP } from './voicecheck.js';      // ☰ Menu > Voice Commands (PR 965 test run, new item 13)      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
@@ -24,7 +27,8 @@ import { SKYNET_STYLES, KIND_KEYS, styleOf, isSkynetStyle, tabStyleOf, TIMER_FRA
 import { NUM_FORMATS, NUM_FORMAT_DEFAULT, FIXED_PLACES_DEFAULT, CURRENCY_SIGN_DEFAULT, formatNumber } from './numformat.js';
 import { dialSvg, DIAL_DEFAULTS } from './dial.js';
 import { gaugeStyle, DIAL_SHAPES, GAUGE_STYLES, BAR_ORIENTS } from './dial.js';
-import { graphSvg, graphSettings, spanText, GRAPH_DEFAULTS, GRAPH_POINTS, GRAPH_CHANNELS, chKey } from './graph.js';
+import { graphSvg, graphSettings, spanText, GRAPH_DEFAULTS, GRAPH_POINTS, GRAPH_CHANNELS, chKey, graphCsv } from './graph.js';
+import { tShow as tShowG, showLetter as showLetterG } from './tempshow.js';
 import { THEMES, themeOf, applyTheme, rememberTheme, newTabLook } from './themes.js';
 import { FONTS, TB_ALIGNS, textDefaults, FRESH_LABEL, FRESH_TEXT, firstSet, placeWith, tbFontCss, lookSnap } from './textbox.js';
 import { loadSnippet, helpNodes, setHelpLinks, linkify, balloonText, setHoverDelay, HOVER_DELAY_MS, HOVER_DELAY_MAX, greyedName, LANG_KEY, refreshBalloonLang, setLayoutPic } from './hoverhelp.js';
@@ -45,7 +49,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
+import { useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, importIsNew, newImportMode, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -89,7 +93,7 @@ import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
-import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE } from './qtyshow.js';
+import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
@@ -716,6 +720,8 @@ function connect() {
   es.addEventListener('valves', e => { S.valves = JSON.parse(e.data); renderValves(S.valves); if (view === 'workspace') renderPipes(); });
   es.addEventListener('flow', e => { S.flow = JSON.parse(e.data); if (view === 'workspace') renderPipes(); });
   es.addEventListener('brewTimers', e => renderBrewTimers(S.brewTimers = JSON.parse(e.data)));      // the Skynet Brew Timers (Rule 2.68)     // flow colors a Process set (Rule 5.21)
+  es.addEventListener('showGraph', e => { const n = JSON.parse(e.data); const g = S.config.elements.find(x => x.name === n && x.type === 'graph'); if (g) { wsName = g.workspace; setView('workspace'); renderTabs(); renderWs(); setTimeout(() => openBigGraph(n), 300); } });      // Open <Graph> by voice (PR 965 test run, new item 12)
+  es.addEventListener('closeGraph', () => closeBigGraph());
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
   es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
   es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
@@ -4291,8 +4297,10 @@ function fillGraph(n, e, v) {
       h('button', { type: 'button', class: gravShown(e.name, c.n, x) === u ? 'on' : '', style: hyd.length > 1 ? `border-color:${c.lineColor}` : '', onclick: ev => {
         ev.stopPropagation(); gravPick[`${e.name}|${c.n}`] = u; try { localStorage.setItem(GRAV_KEY, JSON.stringify(gravPick)); } catch { } draw();
       } }, w)))));
-    vl.innerHTML = graphSvg(e, v, series, { now: d.at || now, w, h: hh, temp: graphTemps(e),
-      note: missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '' });
+    const note = missing.length ? `Not in this Schema: ${missing.join(', ')}` : empty ? `No readings in the last ${spanText(s.spanSeconds)}: send it to the database (its Database box)` : '';
+    vl.innerHTML = graphSvg(e, v, series, { now: d.at || now, w, h: hh, temp: graphTemps(e), note });
+    graphTools(n, e, d);
+    if (bigGraph?.name === e.name) bigGraphDraw(e, v, series, d.at || now, note);
   };
   if (!d.busy && names.length && (d.key !== key || !d.at || now - d.at >= s.refreshInterval * 1000)) {
     d.busy = true; graphData.set(e.name, d);
@@ -4302,6 +4310,52 @@ function fillGraph(n, e, v) {
   }
   draw();
 }
+// A Graph's two buttons (PR 965 test run, new items 10 and 11): ⛶ fills the Tab's area with it (OakBarn Brewery, 2026-12-22: "a method to
+// choose a graph to fill the available area"; this screen only, never the saved layout: ⛶ again, ✕ or Esc brings the Tab back) and
+// ⬇ CSV downloads its own lines over the time it shows, in even time steps, in the brewer's Units. Not while editing the layout.
+let bigGraph = null;
+function graphTools(n, e, d) {
+  if (editing || n.querySelector('.graphTools')) return;
+  const big = h('button', { type: 'button', title: 'Fill the Tab with this Graph (this screen only). Esc brings the Tab back.', 'aria-label': 'Fill the Tab with this Graph', onclick: ev => { ev.stopPropagation(); bigGraph?.name === e.name ? closeBigGraph() : openBigGraph(e.name); } }, '⛶');
+  const csv = h('button', { type: 'button', title: 'Download this Graph\'s lines as a .csv file, in your Units', 'aria-label': 'Download CSV', onclick: ev => { ev.stopPropagation(); graphCsvDownload(e.name); } }, '⬇ CSV');
+  n.append(h('div', { class: 'graphTools' }, big, csv));
+}
+function graphCols(e) {
+  const s = graphSettings(e, {}), temps = graphTemps(e), els = (S.config.elements || []);
+  return s.channels.filter(c => c.element).map(c => {
+    const it = els.find(x => x.name === c.element), t = temps[c.n], who = it?.label || it?.displayName || c.element;
+    if (t) return { key: chKey(c), label: c.value ? `${who} temperature` : who, unit: showLetterG(t.to), conv: x => tShowG(x, t.own, t.to) };
+    const own = qtyOwn(it, 'value'), to = showUnits();      // pressure, volume, flow, weight: in the Units too
+    if (own) return { key: chKey(c), label: who, unit: qUnitShown(own, to, it.as), conv: x => qShow(x, own, to, it.as) };
+    return { key: chKey(c), label: who, unit: it?.type === 'hydrometer' ? (it.gravityUnits || 'SG') : String(it?.units ?? '').trim() };
+  });
+}
+async function graphCsvDownload(name) {
+  const e = L().elements.find(x => x.name === name); if (!e) return;
+  const s = graphSettings(e, {}), cols = graphCols(e), to = Date.now(), from = to - s.spanSeconds * 1000;
+  if (!cols.length) return toast('This Graph has no lines to download.', true);
+  const r = await api('GET', `/ui/graph?names=${encodeURIComponent(cols.map(c => c.key).join(','))}&from=${from}&to=${to}&points=${GRAPH_POINTS}`).catch(err => { toast(err.message, true); return null; });
+  if (!r) return;
+  download(`${fileName(e.label || e.name)}.csv`, graphCsv(cols, r, { from, to, steps: Math.min(GRAPH_POINTS, Math.max(2, Math.round(s.spanSeconds / Math.max(1, +s.refreshInterval || 60)) + 1)) }), 'text/csv');
+}
+function openBigGraph(name) {
+  closeBigGraph();
+  const e = L().elements.find(x => x.name === name); if (!e) return;
+  const area = ($('#ws').parentElement || $('#ws')).getBoundingClientRect();
+  const box = h('div', { id: 'bigGraph', role: 'dialog', 'aria-label': e.label || e.name, style: `left:${Math.max(0, area.left)}px;top:${Math.max(0, area.top)}px;width:${Math.min(innerWidth, area.width)}px;height:${Math.min(innerHeight - Math.max(0, area.top), area.height)}px` },
+    h('div', { class: 'bigGraphBar' }, h('b', {}, e.label || e.name), h('span', { class: 'spacer' }),
+      h('button', { type: 'button', title: 'Download this Graph\'s lines as a .csv file, in your Units', onclick: () => graphCsvDownload(name) }, '⬇ CSV'),
+      h('button', { type: 'button', class: 'boxX', title: 'Back to the Tab (Esc)', 'aria-label': 'Back to the Tab', onclick: () => closeBigGraph() }, '✕')),
+    h('div', { class: 'bigGraphBody' }));
+  document.body.append(box); bigGraph = { name, box };
+  const m = document.querySelector(`.el[data-name="${CSS.escape(name)}"]`); if (m) fillEl(m, e); else { const d = graphData.get(name); if (d?.series) bigGraphDraw(e, {}, d.series, d.at || Date.now(), ''); }
+}
+function closeBigGraph() { bigGraph?.box.remove(); bigGraph = null; }
+function bigGraphDraw(e, v, series, now, note) {
+  const body = bigGraph?.box.querySelector('.bigGraphBody'); if (!body) return;
+  body.innerHTML = graphSvg(e, v, series, { now, w: Math.max(200, body.clientWidth), h: Math.max(150, body.clientHeight), temp: graphTemps(e), note });
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && bigGraph) { ev.stopPropagation(); closeBigGraph(); } }, true);
 // The On overlay covers just the picture underneath (Fritz: sized to the picture), not the empty sides of a wide or tall item.
 // The picture is drawn "contain" in the item, so its box comes from the picture's own width and height (loaded once).
 const picSize = new Map();
@@ -9163,6 +9217,7 @@ async function buildBrewery(a, how) {
       w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, x.t); stackNew(w); draft.elements.push(w); placed.add(x.id); continue;
     }
     const e = clone(dv); e.workspace = wsT;
+    if (x.t[0] === 'f' && fermGeo[x.t]?.name) e.fermOf = fermGeo[x.t].name;      // a fermentor's own Device: its BruControl Fermentor Control finds its fermentor by its probe (PR 965 test run, new item 9)
     // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
     // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
     if (x.k === 'burner') burnerFromBox(e, a, x.t);      // its Burner kind, Igniter and Method from its vessel's box (Rule 6.49)
@@ -21445,12 +21500,14 @@ async function newImportFresh() {
   if (!importIsNew(f.latestMs, bd.importSeen)) return false;
   const mode = newImportMode(bd);
   const when = new Date(f.latestMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-  const over = mode === 'fresh' || (mode === 'warn' && await setupPop('red', NEW_IMPORT_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: NEW_IMPORT_PARAS(when) }));
+  // already set up (PR 965 test run, new item 14): asked once, Keep my brewery or Start Over (Start Over builds a NEW Schema at Save and Build all)
+  const over = mode === 'built' ? await setupPop('red', NEW_IMPORT_BUILT_WARN, [['◀ Keep my brewery', false], ['🔄 Start Over', true, 'primary']], { paras: NEW_IMPORT_BUILT_PARAS(when) })
+    : mode === 'warn' && await setupPop('red', NEW_IMPORT_WARN, [['◀ Keep my answers', false], ['🔄 Start Over', true, 'primary']], { paras: NEW_IMPORT_PARAS(when) });
   const next = over ? { ...startOverFrom(bd, questionBefore('potKind')), importSeen: f.latestMs, brewPending: null } : { ...bd, importSeen: f.latestMs };
   try { await api('PUT', '/ui/settings', { brewDefaults: next }); } catch (e) { toast(e.message, true); return false; }
   delete next.brewPending; S.config.brewDefaults = next;
-  if (!over && mode === 'warn') return false;      // ◀ Keep my answers: as it was
-  if (mode === 'fresh') { showBreweryName(); renderWs(); }
+  if (!over && mode !== 'empty') return false;      // ◀ Keep my answers / ◀ Keep my brewery: as it was, the file seen
+  if (mode === 'built') { showBreweryName(); renderWs(); }
   setTimeout(() => toast('A new file from the Importer: the Setup Interview goes on with it from the Plan page.'), 300);      // while the interview is open
   await setupInterview(mode === 'empty' ? { first: true } : { fresh: { at: 'potKind' } });
   return true;
@@ -24365,6 +24422,7 @@ const MENU = [
   // the Pump Profile tab is gone (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere"): a new pump starts on the Default one
   { key: 'brewprocess', title: 'Brew Process', tip: 'The Standard Skynet Brew Process: a Process Template for each major step (PreBrew to Clean), the Devices that do each job, Build and Start the Brew Day', render: renderBrewProcessTab },
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
+  { key: 'voices', title: 'Voice Commands', tip: 'Every Voice Command in this Schema in one table: hear each one, see the suggestions, change any of them (shown while Use Voice Commands is on)', render: renderVoicesTab, admin: true, when: () => voiceOn() },
   { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
   // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
   // Tap Water section as on Default settings
@@ -24618,7 +24676,7 @@ function menuItems(list, go) {
   list.append(h('hr'));
   if (editing) list.append(h('div', { class: 'menuNote muted' }, 'Save or exit Edit layout to open a Menu tab'));
   list.append(h('div', { class: 'menuNote muted' }, 'Menu tabs'));
-  for (const m of menuSorted().filter(m => !m.admin || can('admin'))) {
+  for (const m of menuSorted().filter(m => (!m.admin || can('admin')) && (!m.when || m.when()))) {
     const off = m.coming || (editing && !m.view);
     list.append(item([m.title, m.coming ? h('span', { class: 'muted' }, ' (coming)') : ''], () => { if (m.view) setView(m.view); else openMenuTab(m.key); },
       { title: m.coming || m.tip, ...(off ? { disabled: true } : {}) }));
@@ -25753,6 +25811,25 @@ async function brewAfterBuild() {
     return `Brew Processes built: ${r.built.join(', ')}.${blank ? ` ${blank} job${blank === 1 ? '' : 's'} to pick on ☰ Menu > Brew Process.` : ''}`;
   } catch (e) { return `The Brew Processes were not built: ${e.message} Build them on ☰ Menu > Brew Process.`; }
 }
+// the brewer's BruControl Graphs (Charts) on one Graphs Tab, once the Setup Interview's build is saved (PR 965 test run, new item 10;
+// OakBarn Brewery, 2026-12-22: "if a user has Graphs, we need to create them in Skynet with a Graph Tab"). Only Graphs whose items were
+// imported, each with its own lines, span, size and name; a Graph already here (by its BruControl ID) is not made twice. Returns its note.
+async function graphsAfterBuild() {
+  if (editing) return '';
+  let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
+  const plan = planImportGraphs(S.config, r?.graphs);
+  if (!plan.add.length) return '';
+  try {
+    const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
+    work.workspaces.push({ name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() });
+    const keep = S.config; S.config = work;
+    try { for (const e of graphWidgets(plan, tab, +size.width || 1900)) { e.name = widgetSuggestion(e); work.elements.push(e); } } finally { S.config = keep; }
+    // the items it draws are sent to the database, so its lines can be drawn (Rule 1.26)
+    for (const n of new Set(plan.add.flatMap(x => x.items).filter(Boolean))) { const it = work.elements.find(e => e.name === n); if (it && (!it.database?.frequency || it.database.frequency === 'none')) it.database = { frequency: 'minutes', every: 1 }; }
+    await api('PUT', '/ui/layout', { workspaces: work.workspaces, elements: work.elements, graphics: S.config.graphics }); await load(); renderTabs();
+    return `Made the ${tab} Tab with your ${plan.add.length} BruControl Graph${plan.add.length === 1 ? '' : 's'}.${plan.left.length ? ` Not made (none of their items were imported): ${plan.left.join(', ')}.` : ''}`;
+  } catch (e) { return `Your BruControl Graphs were not made: ${e.message}`; }
+}
 // the setup interview's build was saved: its Water Tab and its Brew Processes, told in one note (one after the other, so neither hides the other)
 async function afterInterviewBuild() {
   const notes = [];
@@ -25761,7 +25838,58 @@ async function afterInterviewBuild() {
     try { notes.push(await makeWaterTabs(p)); } catch (e) { notes.push(e.message); }
   }
   const b = await brewAfterBuild(); if (b) notes.push(b);
+  const gr = await graphsAfterBuild(); if (gr) notes.push(gr);
   if (notes.length) toast(notes.join(' '), notes.some(n => /not built|was not/.test(n)));
+}
+// ☰ Menu > Voice Commands (PR 965 test run, new item 13; OakBarn Brewery, 2026-12-22: "Yes, on the Hamburger Menu as well. And a fix
+// anywhere is a fix everywhere"): every Voice Command of the Schema (Devices, Widgets, Graphs, Tabs) in one table, the same as the
+// Importer's page: ▶ on every row, a suggestion where the words may be hard to say (Use puts it in; never by itself), Save. One Voice
+// Command is kept in one place (the item's API_Name, a Tab's own), so a change here shows in its Properties and goes on to Home
+// Assistant; changing only the Voice Command leaves the Label alone (and unticks "Voice Command same as Label"). Fixed rules, no AI.
+function renderVoicesTab(box) {
+  const els = clone(S.config.elements || []).filter(e => hasDbValue(e) && e.type !== 'clone');
+  const tabs = clone(S.config.workspaces || []).filter(tabHasVoice);
+  const rows = [...els.map(e => ({ kind: 'el', obj: e, label: e.label || e.name, where: e.workspace || '', voice: cleanApiName(e.apiName) || apiFromLabel(e.label) || '' })),
+    ...tabs.map(w => ({ kind: 'tab', obj: w, label: w.name, where: 'Tab', voice: tabVoiceOf(w) }))];
+  const kindOf = e => e.type === 'graph' ? 'graph' : e.type === 'temperature' ? 'probe' : e.burnerVoice ? 'burner' : '';
+  const sideOf = e => e.fermOf || /ferment/i.test(e.workspace || '') ? 'cold' : 'hot';
+  const byName = new Map((S.config.elements || []).map(e => [e.name, e]));
+  const body = h('tbody'), left = h('p', { class: 'bad' }), save = h('button', { class: 'primary', title: 'Save every Voice Command changed on this page' }, '💾 Save');
+  const inputs = rows.map(r => h('input', { type: 'text', value: r.voice, maxlength: 60, class: 'voiceBox', 'aria-label': `Voice Command of ${r.label}` }));
+  const draw = () => {
+    const sug = suggestAll(rows.map((r, i) => ({ id: i, text: inputs[i].value, side: r.kind === 'tab' ? 'hot' : sideOf(r.obj), kind: r.kind === 'tab' ? '' : kindOf(r.obj), span: r.obj.spanSeconds,
+      lines: r.kind === 'el' && r.obj.type === 'graph' ? [1, 2].map(n => byName.get(r.obj[`ch${n}Element`])?.label).filter(Boolean) : [] })));
+    const keys = new Map(); for (const inp of inputs) { const k = cleanApiName(inp.value).toLowerCase(); if (k) keys.set(k, (keys.get(k) || 0) + 1); }
+    let bad = 0;
+    body.replaceChildren(...rows.map((r, i) => {
+      const v = inputs[i].value, s = sug.get(i) || '', why = hardReasons(v), prob = v.trim() ? (r.kind === 'tab' ? tabVoiceProblem(v, [], []) : apiNameProblem(cleanApiName(v))) : '';
+      const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup); if (red) bad++;
+      const hint = s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
+        h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = s; draw(); } }, `Use "${s}"`), ' ',
+        h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${s}`, onclick: () => sayIt(s) }, '▶')] : why.length ? [h('span', { class: 'hardSay' }, `Hard to say? (${why.join(', ')})`)] : [];
+      return h('tr', { class: red ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where), h('td', {}, inputs[i]),
+        h('td', {}, h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${r.label}`, onclick: () => sayIt(inputs[i].value) }, '▶')),
+        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : 'Same as another row: change one') : '', h('div', {}, ...hint)));
+    }));
+    left.textContent = bad ? `${bad} red row${bad === 1 ? '' : 's'} left. Save goes on when none is red.` : ''; save.disabled = !!bad;
+  };
+  for (const inp of inputs) inp.addEventListener('change', draw);
+  save.onclick = guard(async () => {
+    const ws = clone(S.config.workspaces), es = clone(S.config.elements); let n = 0;
+    rows.forEach((r, i) => {
+      const v = cleanApiName(inputs[i].value); if (v === r.voice) return;
+      if (r.kind === 'tab') { const w = ws.find(x => x.name === r.obj.name); if (w) { if (v === tabVoiceDefault(w)) delete w.voice; else w.voice = v; n++; } }
+      else { const e = es.find(x => x.name === r.obj.name); if (e) { e.apiName = v; if (v !== apiFromLabel(e.label)) e._apiSame = false; n++; } }
+    });
+    if (!n) return toast('Nothing changed.');
+    await api('PUT', '/ui/layout', { workspaces: ws, elements: es, graphics: S.config.graphics }); await load(); renderTabs();
+    toast(`${n} Voice Command${n === 1 ? '' : 's'} saved. They show in each item's Properties too.`); openMenuTab('voices');
+  });
+  box.append(h('h3', {}, 'Voice Commands'), h('p', { class: 'muted' }, 'Every Voice Command in this Schema: the words you say to Alexa, Google Home or Siri. Change one here or in its item\'s Properties: it is the same Voice Command.'),
+    h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT), left,
+    h('table', { class: 'grid wiringTable voiceTable' }, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Label'), h('th', {}, 'Tab'), h('th', {}, 'Voice Command'), h('th', { title: SAY_TIP }, '▶'), h('th', {}, ''))), body),
+    h('div', { class: 'bar' }, save));
+  draw();
 }
 // ☰ Menu > Water and SPG Tabs
 function renderWaterTabsTab(box) {
@@ -29897,3 +30025,6 @@ load().then(async () => { soundOnStart(); connect(); setView('workspace'); await
 
 
 
+
+// PR 965 test run, new item 7 (Rule 2.79): every dropdown in a dialog's table column is the same width, its longest choice
+watchDialogs();

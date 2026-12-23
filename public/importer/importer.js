@@ -16,14 +16,22 @@ import { skynetIfaceName } from './ifacename.js';
 import { ESP32_MODULES, MODULE_TIP } from '../boards.js';
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, canFutureUse } from '../futureuse.js';      // PR 965 test run, items 6 and 8      // the ESP32 Module pick, the same three words as the Panel's Interface
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from '../apiname.js';
+import { watchColumns } from '../colwidth.js';
+import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP } from '../voicecheck.js';      // PR 965 test run, new item 6      // PR 965 test run, new item 7: every dropdown in a column one width
 const $ = s => document.querySelector(s);
+watchColumns(document.querySelector('main') ?? document.body);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // The Importer runs in the Background (Rule 6.32). If it has stopped, nothing on this page can work (OakBarn Brewery, 2026-11-07:
 // the buttons "do not work"), so the page says so plainly at the top instead of doing nothing.
 const STOPPED = 'The Importer has stopped, so the buttons cannot work. ' +
   'Close this window and start Skynet BruControl Importer again from its shortcut.';
-function stopped(on) { const b = document.querySelector('#stopped'); if (b) { b.textContent = STOPPED; b.classList.toggle('hidden', !on); } }
+// PR 965 test run, new item 1 (OakBarn Brewery, 2026-12-22: "the go to where I left off does nothing"): stopped, every button on the page
+// is greyed with ⛔ (none of them can work) and the notice is a big red bar fixed at the top, so it can't be missed
+function stopped(on) {
+  const b = document.querySelector('#stopped'); if (!b) return;
+  b.textContent = '⛔ ' + STOPPED; b.classList.toggle('hidden', !on); document.body.classList.toggle('importerStopped', !!on);
+}
 async function api(method, url, data, { wait = 30000 } = {}) {
   const ctl = new AbortController(), timer = wait ? setTimeout(() => ctl.abort(), wait) : 0;
   let r;
@@ -193,6 +201,7 @@ async function init() {
     state.sel = state.start.file || '';
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
+    if (state.start.exported) { $('#exportedWhen').textContent = `(${new Date(state.start.exported).toLocaleString()})`; $('#exportedBox').classList.remove('hidden'); }      // PR 965 test run, new item 14
     if (!state.start.windows) $('#pickBtn').title = 'Change folder works on Windows. Type the folder in the box instead.';
   } catch (e) { toast(e.message); }
   // where you left off (OakBarn Brewery, 2026-12-15: "And in the beginning you could go to where you left off or start over (which would
@@ -634,7 +643,7 @@ function tabsHtml(r) {
     ${r.tabs.map(t => row([esc(t.name), esc(t.id), t.items, ...kinds.map(k => t.kinds?.[k] ?? 0),
         `<input type="checkbox" class="keepTab" data-name="${esc(t.name)}"${keep.has(t.name) ? ' checked' : ''} title="${t.always ? 'Ticked: this Tab is imported with its items and Placeholders. Untick it to leave the whole Tab out.' : 'This Tab has no items. Tick it to import it with its Placeholders; unticked, it is not imported.'}" aria-label="Import the Tab ${esc(t.name)}">`],
         ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>${TABS_NOTE}</div>
-    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are only listed (on the summary), and dealt with in a later step.</p>` : ''}</div>`;
+    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are listed on the summary only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Tabs and Processes), Skynet converts them for you.</p>` : ''}</div>`;
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
@@ -868,7 +877,7 @@ const picksSent = () => {
   // Comes in as on the Glycol Chillers page (Rule 6.48): how each one is controlled; the names are made again
   const chillerAs = {};
   const chillerProbe = {};
-  for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) { if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as; if (d?.as === 'hysteresis' && d.probe) chillerProbe[k] = String(d.probe); }
+  for (const [k, d] of Object.entries(state.parts?.gchiller?.items ?? {})) { if (CHILLER_AS_KEYS.includes(d?.as)) chillerAs[k] = d.as; if (d?.probe) chillerProbe[k] = String(d.probe); }      // every choice (new item 8)
   // Hot Side or Cold Side of every Device on a Port (Review page, 2026-12-21): the pick, else the first guess, so each has one
   const sides = {};
   for (const e of state.r?.portItems ?? []) if (e.bruId) sides[e.bruId] = sideOf(e);
@@ -1044,9 +1053,19 @@ const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspec
 // The Inspectors are listed on the first Widgets page (OakBarn Brewery, 2026-12-17: "This page needs to list the Inspectors and they need
 // to be dealt with on a One to one basis, so List them here, but the one by one will be in the import BruControl schema in the Skynet
 // Panel"): a list only; each one is dealt with later, in the Skynet Panel
-const inspectorList = list => !list.length ? '' : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
-    <p>These are listed here only. Each one is dealt with one at a time later, when you import the rest of your BruControl Schema in the
-      Skynet Panel. Most are not needed in Skynet: a clone of the item does the job.</p>
+// PR 965 test run, new item 5 (OakBarn Brewery, 2026-12-22, word for word as approved): the first setup makes a Skynet Brewery; the
+// Inspectors and the Globals come in only with ☰ Menu > Import my Tabs and Processes in the Skynet Panel, where Skynet converts them
+const SKYNET_WAY_WORDS = `<p>This first setup makes a Skynet Brewery, so you can use everything new in Skynet without any coding and get brewing as
+    quickly as possible.</p>
+  <p>Try the Skynet way for a couple of brews before you decide to go back to the BruControl look and feel. If you do go back, some coding
+    may be needed to fix what did not translate well.</p>`;
+const globalsWords = n => n ? `<p>Your ${n} BruControl <b>Globals</b> come in at the same step.</p>` : '';
+const inspectorList = (list, globals = 0) => !list.length ? (globals ? `<div class="card">${SKYNET_WAY_WORDS}<p>Your BruControl Globals are listed here
+    only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Tabs and Processes),
+    Skynet converts them for you. If not, you don't need them.</p></div>` : '') : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
+    ${SKYNET_WAY_WORDS}
+    <p>Your Inspectors are listed here only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel
+      (☰ Menu &gt; Import my Tabs and Processes), Skynet converts them for you. If not, you don't need them.</p>${globalsWords(globals)}
     <div class="tabRow"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>Display Name</th><th>Tab</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.display ? esc(e.display) : '', esc(e.tab)], ['n'])).join('')}</table></div></div>`;
 function widgetsPage(box) {
@@ -1061,10 +1080,9 @@ function widgetsPage(box) {
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
-      ${inspectorList(all.filter(e => e.page === 'Inspectors' && widgetKeep(e)))}
+      ${inspectorList(all.filter(e => e.page === 'Inspectors' && widgetKeep(e)), state.r.globals?.length ?? 0)}
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
-      ${state.r.globals?.length ? `<p class="small">Your ${state.r.globals.length} BruControl <b>Globals</b> are only listed (on the summary) and dealt with later.</p>` : ''}
       ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
     state.accept = forward;
     return;
@@ -1210,7 +1228,7 @@ function fieldHtml(f, v, attrs, d = {}) {
     if (v && !names.includes(v)) names.unshift(v);
     f = { ...f, list: [['', ''], ...names.map(n => [n, n])] };
   }
-  // a Hysteresis glycol chiller's probe (item 12): the temperature probes on Ports, the ones named for chilling or the glycol first, and
+  // a glycol chiller's probe (item 12; every choice, new item 8): the temperature probes on Ports, the ones named for chilling or the glycol first, and
   // the first of those picked when none is picked yet
   if (f.probePick) {
     const all = (state.r?.portItems ?? []).filter(e => e.type === 'temperature' || (e.type === 'analogIn' && /temp|probe/i.test(e.bru))).map(e => e.bru).filter(Boolean), ch = x => /chill|glycol/i.test(x);
@@ -1585,21 +1603,21 @@ const ESP32_CHIP_PICTURE = `<svg class="esp32Pic" viewBox="0 0 420 215" role="im
     ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `<circle cx="18" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/><circle cx="162" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/>`).join('')}
     <rect x="30" y="10" width="120" height="${h}" rx="3" fill="#d4d7dc" stroke="#7d8288"/>
     <rect x="30" y="10" width="120" height="12" fill="#2b2b2b"/>
-    <rect x="36" y="${16 + h / 2}" width="108" height="20" rx="3" fill="none" stroke="#e53935" stroke-width="2.5"/>
-    <text x="90" y="${30 + h / 2}" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif" fill="#222">${t}</text>
+    <rect x="33" y="${13 + h / 2}" width="114" height="26" rx="4" fill="none" stroke="#e53935" stroke-width="2.5"/>
+    <text x="90" y="${30 + h / 2}" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#222">${t}</text>
     <rect x="75" y="158" width="30" height="14" rx="2" fill="#9a9a9a"/>
     <text x="90" y="200" text-anchor="middle" font-size="15" font-weight="700" font-family="sans-serif" fill="#1d4f91">${k}</text>
   </g>`).join('')}</svg>`;
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
   `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO16 or GPIO17 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;
-function esp32Note(list) {
+function esp32Note(list, here = 'if') {
   if (!list.some(d => d.board === 'esp32')) return '';
   return `<div class="tabNote esp32Note"><div class="esp32Words"><p><b>ESP32 boards: WROOM or WROVER?</b> Look at the chip: the name is printed on the metal cover of the module.</p>
     <ul><li><b>WROOM</b>: GPIO16 and GPIO17 are normal Ports, safe to use. No warning.</li>
       <li><b>WROVER</b>: inside the module, GPIO16 and GPIO17 run its extra memory (PSRAM), so Skynet keeps them off the Port lists.</li>
       <li><b>Unsure (Not Known)</b>: one warning when you put a Device on GPIO16 or GPIO17 in Skynet, to check the chip first.</li></ul>
-    <p class="small">A board that already ran a Device on GPIO16 or GPIO17 starts on WROOM. Set the <b>ESP32 Module</b> column; it is the same answer on this page and the ID page.</p></div>
+    <p class="small">A board that already ran a Device on GPIO16 or GPIO17 starts on WROOM. Set the <b>ESP32 Module</b> column; it is the same answer on this page and the ${here === 'id' ? 'Interfaces' : 'ID'} page.</p></div>
     ${ESP32_CHIP_PICTURE}</div>`;
 }
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
@@ -1653,10 +1671,10 @@ function sub5(which) {
     state.ifModules ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
     const espOn = on.some(d => d.board === 'esp32'), modCell = moduleSelect;
-    box.innerHTML = `<div class="cards two"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
+    box.innerHTML = `<div class="cards two idCards"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`, ...(espOn ? [modCell(d)] : [])])).join('')}</table>
-      <p class="small" id="idNote"></p>${esp32Note(on)}</div>
+      <p class="small" id="idNote"></p>${esp32Note(on, 'id')}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
         four letters or numbers (Rule 3.2). The ID becomes the first part of the <b>suggested Skynet name</b> of every Device on that board, so you can tell at a
         glance which board a Device is wired to.</p>
@@ -1823,8 +1841,9 @@ function sub5(which) {
         <p class="small">✓ is imported, ✗ is left out: you chose this on the first step (The Interfaces we found).</p></div>
       <div><h3>Placeholders</h3><table><tr><th>BruControl kind</th><th>How many</th></tr>
         ${Object.entries(r.byKind).map(([k, n]) => row([esc(k), n], ['', 'n'])).join('') || row(['(none)', ''])}</table></div></div>
-      ${r.globals?.length ? `<div class="card"><h3>Your BruControl Globals (${r.globals.length}): listed only</h3><p class="small">Globals will be dealt
-        with in a later step. For now they are only listed here: they are not imported and nothing is asked about them.</p>
+      ${r.globals?.length ? `<div class="card"><h3>Your BruControl Globals (${r.globals.length}): listed only</h3><p class="small">They are not
+        part of this first setup. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my
+        Tabs and Processes), Skynet converts them for you. If not, you don't need them.</p>
         <details><summary>Show the list</summary><table><tr><th>Global</th><th>Tab</th></tr>${r.globals.map(g => row([esc(g.name), esc(g.tab)])).join('')}</table></details></div>` : ''}
       ${r.look ? `<p>Look (theme): <b>Skynet ${esc(r.look.name)}</b> was chosen as it most closely matched ${r.look.bru ? `the <b>${esc(r.look.bru)}</b> theme set in BruControl` : 'BruControl\'s own Office 2019 theme (your BruControl theme was not found)'}.
         BruControl themes do not work in browsers, so Skynet has its own small set of Skynet Themes. You can also build your own User Theme
@@ -1899,6 +1918,26 @@ function voiceOrder(list) {
   const rest = list.filter(e => !inGroup.has(e));
   return { rows: [...groups.flat(), ...rest], groups: groups.length, first: new Set(groups.map(g => g[0])), restTop: groups.length ? rest[0] : null };
 }
+// PR 965 test run, new items 2 and 6: each row's BruControl name (two COOL rows: which is which), a ▶ on every row that says what is in
+// the box now, and on a row whose words may be hard to say a suggestion with [Use "..."] and its own ▶ (never put in by itself, never
+// blocks Accept). Fixed rules and a word list only (public/voicecheck.js): Skynet has no AI
+const VOICE_KIND = { probe: 'probe', burner: 'burner', fermcool: 'fermcool', fermheat: 'fermheat' };
+function voiceSuggestions(list, box) {
+  const byName = new Map((state.r?.portItems ?? []).map(e => [e.name, e]));
+  const val = e => box?.querySelector(`.itemVoice[data-item="${CSS.escape(itemKey(e))}"]`)?.value ?? voiceOf(e);
+  return suggestAll(list.map(e => ({ id: itemKey(e), text: val(e), side: sideOf(e), span: e.span, alt: e.bru ?? '',
+    kind: e.type === 'graph' ? 'graph' : VOICE_KIND[kindOfItem(e)] ?? (e.type === 'temperature' ? 'probe' : ''),
+    lines: (e.channels ?? []).map(n => byName.has(n) ? labelOf(byName.get(n)) : String(n).replace(/^[A-Za-z0-9]+_\d+_[^_]+_/, '').replace(/_[A-Z0-9]+$/, '').replace(/~/g, ' ')) })));
+}
+function voiceHints(box, list) {
+  const sug = voiceSuggestions(list, box);
+  for (const r of box.querySelectorAll('tr[data-item]')) {
+    const k = r.dataset.item, cell = r.querySelector('.voiceHint'), s = sug.get(k) || '', words = r.querySelector('.itemVoice').value;
+    const why = hardReasons(words);
+    cell.innerHTML = s ? `<span class="hardSay" title="${esc(HARD_TIP)}">${why.length ? 'Hard to say?' : 'Easier to say:'}</span> <button type="button" class="useSay" data-item="${esc(k)}" data-say="${esc(s)}" title="Put these words in the Voice Command box">Use "${esc(s)}"</button> <button type="button" class="sayBtn" data-say="${esc(s)}" title="${esc(SAY_TIP)}" aria-label="Hear ${esc(s)}">▶</button>`
+      : why.length ? `<span class="hardSay" title="${esc(why.join(', '))}">Hard to say? (${esc(why.join(', '))})</span>` : '';
+  }
+}
 function voicesPage(box) {
   const all = voiceItems(); voiceStart(all); saveProgress();
   const { rows: list, groups, first, restTop } = voiceOrder(all);
@@ -1907,21 +1946,32 @@ function voicesPage(box) {
       or Siri, as in "Turn on Red Pump". It starts as the item's Label. Change it here if you like, or untick <b>Voice</b> so the item has none.</p>
     <p>Each Voice Command must be <b>Unique</b>. One that is on two rows is shown in <span class="voiceRedWord">red</span>, on both rows. Give one of
       them its own words (the row is ticked for you). <b>Accept</b> goes on only when no row is red. You can change them all later in Skynet.</p>
+    <p class="voiceCaveat">${esc(VOICE_CAVEAT)}</p>
     ${groups ? `<p class="voiceGroupNote"><b>${groups} Voice Command${groups === 1 ? ' is' : 's are'} on more than one row.</b> Those rows are together at the top of the table, side by side, so you can decide.</p>` : ''}
     <p class="voiceLeft voiceRedWord"></p>
-    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Skynet Name</th>
-      <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th>
+    <table class="itemTable voiceTable"><tr><th>#</th><th>Label</th><th title="The item's name in BruControl">BruControl Name</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Skynet Name</th>
+      <th title="The words you say to Alexa, Google Home or Siri for this item">Voice Command${colNote('Starts as the Label; change it if you like')}</th><th title="${esc(SAY_TIP)}">▶</th>
       <th title="Ticked: the item gets this Voice Command. Unticked: it has none">Voice${colNote('Ticked: it has a Voice Command')}</th><th></th></tr>
-    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"${first.has(e) && n ? ' class="voiceGroupTop"' : e === restTop ? ' class="voiceRestTop"' : ''}><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
+    ${list.map((e, n) => { const k = esc(itemKey(e)); return `<tr data-item="${k}"${first.has(e) && n ? ' class="voiceGroupTop"' : e === restTop ? ' class="voiceRestTop"' : ''}><td class="n">${n + 1}</td><td>${esc(labelOf(e))}</td><td>${esc(e.bru ?? '')}</td><td class="nowrap">${where(e)}</td><td>${nameCell(e)}</td>
       <td><input type="text" class="itemVoice" data-item="${k}" maxlength="${API_NAME_MAX}" value="${esc(voiceOf(e))}" aria-label="Voice Command of ${esc(labelOf(e))}" title="The words you say for this item. Letters, numbers and spaces."></td>
+      <td class="c"><button type="button" class="sayBtn sayNow" title="${esc(SAY_TIP)}" aria-label="Hear the Voice Command of ${esc(labelOf(e))}">▶</button></td>
       <td class="c"><input type="checkbox" class="itemVoiceOn" data-item="${k}"${pickOf(e)?.voiceOn ? ' checked' : ''} aria-label="${esc(labelOf(e))} has a Voice Command" title="Ticked: it has this Voice Command. Unticked: it has none."></td>
-      <td class="voiceWhy small"></td></tr>`; }).join('')}</table><p class="voiceLeft voiceRedWord"></p></div>`;
-  voiceMarks(box);
+      <td class="small"><div class="voiceWhy"></div><div class="voiceHint"></div></td></tr>`; }).join('')}</table><p class="voiceLeft voiceRedWord"></p></div>`;
+  voiceMarks(box); voiceHints(box, list);
   box.oninput = box.onchange = ev => {
     const t = ev.target, p = t.dataset?.item && state.itemPicks?.[t.dataset.item]; if (!p) return;
     if (t.classList.contains('itemVoice')) { p.voice = t.value; const c = t.closest('tr')?.querySelector('.itemVoiceOn'); if (c && t.value.trim() && !c.checked) { c.checked = true; p.voiceOn = true; } }      // new words: it gets them (ticked)
     if (t.classList.contains('itemVoiceOn')) p.voiceOn = t.checked;
-    voiceMarks(box); saveProgress();
+    voiceMarks(box); if (t.classList.contains('itemVoice') && ev.type === 'change') voiceHints(box, list); saveProgress();
+  };
+  box.onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.classList.contains('sayNow')) return sayIt(b.closest('tr').querySelector('.itemVoice').value);
+    if (b.classList.contains('sayBtn')) return sayIt(b.dataset.say);
+    if (b.classList.contains('useSay')) {
+      const inp = box.querySelector(`.itemVoice[data-item="${CSS.escape(b.dataset.item)}"]`); if (!inp) return;
+      inp.value = b.dataset.say; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   };
   // Accept: greyed while a row is red (voiceMarks); no pop-up (OakBarn Brewery, 2026-12-18: "We need no last minute warnings")
   state.accept = () => { const bad = voiceMarks(box); if (bad.length) return bad[0].querySelector('.itemVoice').focus(); forward(); };
