@@ -22227,9 +22227,9 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
                 if (lblBlank(q)) toast(`Vessel ${vn} is now a copy of Vessel ${f}. ${LABEL_NEEDED}`, true); else toast(`Vessel ${vn} is now a copy of Vessel ${f}. Change anything that differs, then Next ▶.`);
                 draw(); setTimeout(() => { const n = (dlg || document).querySelector('input.setupLabelIn'); if (n && lblBlank(q)) n.focus(); }, 50); } }, `⧉ Copy Vessel ${f}`)))); }
         // ⧉ Copy on the Size page and the parts page (Vessel 2 on): the same row, only that page's answer (OakBarn Brewery, 2026-12-23)
-        { const m = VESSEL_PAGE_COPY.exec(q.id || ''), vn = m ? +m[1] : 0, key = m?.[2], what = key === 'Size' ? 'size' : 'parts';
+        { const m = VESSEL_PAGE_COPY.exec(q.id || ''), vn = m ? +m[1] : 0, key = m?.[2], isSize = key === 'Size', what = isSize ? 'size' : 'parts';
           if (vn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
-            ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: `Give Vessel ${vn} the ${what} of Vessel ${f}. Then change anything that differs.`,
+            ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: isSize ? `Give Vessel ${vn} the size of Vessel ${f}. Then change anything that differs.` : `Give Vessel ${vn} the parts of Vessel ${f}. Then change anything that differs.`,
               onclick: () => { const c = copyVesselPage(a, f, vn, key); if (!Object.keys(c).length) return toast(`Vessel ${f} has no ${what} to copy yet`, true);
                 Object.assign(a, c); skipped.delete(q.id); persist(); toast(`Vessel ${vn} now has the ${what} of Vessel ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Vessel ${f}`)))); }
         // ⧉ Copy on a pump's first question (Pump 2 on), the same way (OakBarn Brewery, 2026-11-30: "add copy of pump just like with the vessels")
