@@ -202,7 +202,7 @@
   "lib/vendor/pngjs/png.js": "e02cecbd36327829758386dc3f0ca4a36a2339ccb5d5e824ca3556e2c3f89726",
   "lib/vendor/pngjs/sync-inflate.js": "08cb8afb79a4c0ab58e94601dab22261daf6638382b211d6a7f6bfbc16d27a0b",
   "lib/vendor/pngjs/sync-reader.js": "437a99bf1bf739202ae85c3018cd9174d411597cf55e7064c36976de493368f1",
-  "lib/version.js": "b62dc2975edb4da811c9cfb888606babb97686af47f8fca7013d5654f48678d6",
+  "lib/version.js": "17d8fcdf8caa20b890ae7c9c834f4ba4c643d74c1b0d8e0f9ff1d66f829c4c6c",
   "lib/voicecurtain.js": "55dff079710d7ab922bffe3bddd7c6221221974d2372974774dcf868cf47a1c7",
   "lib/xferglobals.js": "d39a5c2ddf6a587ae0b65ced2095fa4e711931f542944c2564e5257d142f17c8",
   "package.json": "1ea203431697d315896d9fa22337995197111251174e22f09970aeb44f0ebf1a",
