@@ -62,7 +62,7 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   const sp = at('.setpoint = skn_rcp_Sparge_Temp');
   assert.equal(sp, now.lastIndexOf('.setpoint = skn_rcp_Sparge_Temp'), 'the sparge set point once');
   assert.ok(sp > at('wait gV_Brew_Status == 151') && sp < at('[Vorlauf]'), 'the sparge water heats once the grain is in');
-  assert.ok(at('get the fermenter clean, sanitized and ready') > at('[Boil_Loop]') && at('get the fermenter clean, sanitized and ready') < at('[Boil_Done]'), 'fermenter ready during the boil');
+  assert.ok(at('have the sanitized fermenter ready') > at('[Boil_Loop]') && at('have the sanitized fermenter ready') < at('[Boil_Done]'), 'fermenter ready during the boil');
   assert.ok(at('[Pitch_Yeast]') < at('[Airlock]') && at('[Airlock]') < at('[Clean_PBW]'), 'Airlock after the yeast, then Clean');
   // a Brain's BrewDay_Flow as shipped before them is replaced by the sample's; a changed one is left alone
   // the shipped one from git when it is there (a shallow clone has no history), else built back from the sample's own

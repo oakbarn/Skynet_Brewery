@@ -350,6 +350,19 @@ Certains houblons sont ajoutés quand le brassage arrive à un moment donné, pa
 
 Les alertes Pre Boil, Mash et 1st Wort sont pour les recettes **All Grain** seulement. Un houblon Whirlpool sans température ni temps de Hop Stand (un fichier BeerXML n'en a pas) est toujours ajouté au flame out.
 
+### Brew Day Reminders {#brew-day-reminders}
+
+Skynet donne aussi à chaque recette ses propres **Brew Day Reminders** (rappels du jour de brassage), pour qu'un brasseur débutant n'oublie pas les choses faciles à oublier. Ils arrivent comme les alertes de houblonnage, sur la même Alarm Hop Alerts, et chacun a sa ligne, sa voix et son image sur l'onglet Drops. Ce sont des avertissements : en vert, et ils ne retiennent jamais le Brew Day.
+
+| Quand | Rappel | Pour qui |
+| --- | --- | --- |
+| 45 minutes avant la fin de l'ébullition | **Sanitize** : préparer le désinfectant et désinfecter le fermenteur, son couvercle, le barboteur, les tuyaux et tout ce qui touche le moût après l'ébullition | Chaque recette |
+| Le début du Brew Day (PreBrew) | **Liquid yeast out of the fridge** : sortir la levure liquide du réfrigérateur, pour qu'elle se réchauffe avant d'être ensemencée | Une recette avec une levure Liquid (ou Slurry, Culture) |
+| 30 minutes avant la fin de l'ébullition | **Rehydrate the dry yeast** : réhydrater la levure sèche, si vous la réhydratez | Une recette avec une levure Dry |
+| 15 minutes avant la fin de l'ébullition | **Ice bath ready** : un évier ou un bac avec de la glace et de l'eau froide pour la cuve | Les recettes Extract (niveaux 1 et 2) |
+
+Une ébullition plus courte que ces minutes a le rappel au début de l'ébullition. Une recette No Boil n'a pas d'ébullition, donc rien n'est assaini par l'ébullition : au début de PreBrew, une vérification retient le Brew Day jusqu'à ce que tout soit désinfecté (le fermenteur, nettoyé d'abord s'il est Dirty, la marmite de mélange, la cuillère, le couvercle, le barboteur et les tuyaux). Dans ☰ Menu > Default settings > **Brew Day Reminders**, chacun peut être éteint, et ses minutes et ses mots changés. Vos propres étapes en plus vont sur l'onglet Recipe Steps.
+
 ## Voix et fichiers audio {#voice-and-audio-files}
 
 Chaque alerte de l'onglet Drops a deux cases à cocher, pour la façon dont elle sonne le jour de brassage. Vous pouvez en cocher une, les deux ou aucune :

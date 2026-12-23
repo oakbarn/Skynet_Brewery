@@ -71,7 +71,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -25778,9 +25778,23 @@ const panelSetFields = w => [
     ['hopAlertSound', 'Sound before each hop alert (a sound in your media folders, for example sounds/alarm_beep.wav, or a web link to an MP3)', 'text', null, false, false, { tip: 'Empty: none.' }],
     ['preHopSound', 'Pre-Hop warning sound (it shows 14 s, then goes Off by itself)', 'text', null, false, false, { tip: 'Empty: the Westminster Chime Short. A drop plays the hop Alarm\'s own sound.' }],
     ['speakAlerts', 'Say each hop alert out loud (its voice file in media/Audio/Hops, or the browser\'s own voice)', 'bool', true],
-    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]]];
+    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]],
+    // the Brew Day Reminders (Rule 17.30): Skynet's own reminders for every Recipe, each on to start, with its minutes and its words
+    ['_rmd', 'Brew Day Reminders', 'head'],
+    ['_rmdn', 'Skynet reminds you of these on Brew Day, like the hop alerts. The yeast and ice bath ones only come when the Recipe needs them.', 'note'],
+    ...BREW_REMINDERS.flatMap(x => [
+      [`rmd_${x.key}`, x.label, 'bool', true, false, false, { tip: REMINDER_TIPS[x.key] }],
+      ...(x.when === 'left' ? [[`rmd_${x.key}_min`, `${x.label}: minutes left in the boil`, 'num', null, false, false, { def: x.min, tip: 'How many minutes before the end of the boil it comes. A shorter boil has it at the start of the boil.' }]] : []),
+      [`rmd_${x.key}_text`, `${x.label}: words`, 'text', null, false, false, { def: x.text, tip: 'The words it shows and says. Empty: the Skynet words.' }]])];
+// the Brew Day Reminders' Hover Help (plain, short, Rule 2.77)
+const REMINDER_TIPS = {
+  sanitize: 'On: during the boil, a reminder to mix the sanitizer and sanitize the fermenter, the airlock and the hoses.',
+  yeastOut: 'On: at the start of Brew Day, a reminder to take liquid yeast out of the fridge. Only when the Recipe has liquid yeast.',
+  yeastDry: 'On: during the boil, a reminder to rehydrate dry yeast. Only when the Recipe has dry yeast.',
+  iceBath: 'On: near the end of the boil, a reminder to get the ice bath ready. Only for Extract Recipes.' };
+const REMINDER_KEYS = BREW_REMINDERS.flatMap(x => [`rmd_${x.key}`, ...(x.when === 'left' ? [`rmd_${x.key}_min`] : []), `rmd_${x.key}_text`]);
 const PANEL_SET_KEYS = ['units', 'shutDownBrain', 'tabStyle', 'hideMenuBar', 'soundOnStart', 'startZoom', 'startFullScreen', 'textLarge', 'hoverDelay', 'pushLockout', 'touchEdit', 'touchMove',
-  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName'];
+  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName', ...REMINDER_KEYS];
 function menuOrderTable(admin) {
   return h('table', { class: 'grid menuOrder' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Menu tab'), h('th', {}, ''))),
     h('tbody', {}, ...menuSorted().map((m, i) => {
@@ -25800,6 +25814,14 @@ function renderPanelSettings() {
     const cur = { ...(S.config.brewDefaults || {}) };
     for (const k of PANEL_SET_KEYS) if (d[k] === undefined || d[k] === '' || d[k] === null) delete cur[k]; else cur[k] = d[k];
     for (const [k, t] of [['hopWarnMinutes', 'Warning before each hop drop'], ['alertMergeMinutes', 'Alerts this close together']]) if (cur[k] !== undefined && !(+cur[k] >= 0 && +cur[k] <= 600)) throw new Error(`${t} must be from 0 to 600 minutes`);
+    // a Brew Day Reminder: on, Skynet's own minutes and words are not kept (so a later Skynet wording reaches it); minutes 0 to 600
+    for (const x of BREW_REMINDERS) {
+      if (cur[`rmd_${x.key}`] !== false) delete cur[`rmd_${x.key}`];
+      const mk = `rmd_${x.key}_min`, tk = `rmd_${x.key}_text`;
+      if (cur[mk] !== undefined && !(+cur[mk] >= 0 && +cur[mk] <= 600)) throw new Error(`${x.label}: minutes left in the boil must be from 0 to 600`);
+      if (cur[mk] !== undefined && +cur[mk] === x.min) delete cur[mk];
+      if (cur[tk] !== undefined && String(cur[tk]).trim() === x.text) delete cur[tk];
+    }
     if (cur.textLarge !== undefined && !(+cur.textLarge > TEXT_NORMAL && +cur.textLarge <= 200)) throw new Error(`\\L Rich Text Code Size must be more than ${TEXT_NORMAL} (normal text) and at most 200`);
     if (cur.hoverDelay !== undefined && !(Number.isInteger(+cur.hoverDelay) && +cur.hoverDelay >= 0 && +cur.hoverDelay <= HOVER_DELAY_MAX)) throw new Error(`Hover Delay must be a whole number from 0 to ${HOVER_DELAY_MAX} ms (or empty: at once)`);
     if (cur.pushLockout !== undefined && !(+cur.pushLockout >= 0.1 && +cur.pushLockout <= 60)) throw new Error('Push Lockout must be 0.1 to 60 seconds (or empty: 3)');      // empty: what a fresh install has

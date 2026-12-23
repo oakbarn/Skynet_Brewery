@@ -954,7 +954,7 @@ step 1.00023 "Boil Loop"
 vVLeft = wgt_TMR_Step~timer_BH
 if vVLeft <= 15 * vVScale
 	if vVStep != -1
-		vSMsg = "Boiling. Put the chiller in to sanitize it, and get the fermenter clean, sanitized and ready for the wort."
+		vSMsg = "Boiling. Put the chiller in to sanitize it, and have the sanitized fermenter ready for the wort."
 		wgt_TXT_Step~Text~Top_BH = vSMsg
 		place_Chiller = Immersion_Chiller, BK_Vessel
 		start "wgt_ALM~SB_Warning_BH"
@@ -1058,6 +1058,8 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Whirlpooling. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
+//the fermentor's Ready check while the wort whirlpools and chills (Rule 16.22): Done = the brewer sets it Ready
+ready_fermentor
 wait wgt_TMR_Step~timer_BH <= 00:00:00
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""

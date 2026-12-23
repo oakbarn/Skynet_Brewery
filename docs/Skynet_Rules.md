@@ -8368,6 +8368,25 @@ the next Hot Side brew (2026-12-20).
   and the Manifold ready. BrewDay_Flow runs it once, after the Recipe (PreBrew end) and before the Manifold is first used; saved Brew Days
   get it once (lib/flowcatchup.js). The Manifold Set check (Rule 16.17) still comes every time. Help 22.
 
+16.22 **The Fermentor check: Ready at the end of the boil, a recheck before the wort goes** (OakBarn Brewery, 2026-12-23: "The Fermentor
+check needs to be before the transfer of the WORT from the Hot Side to the Fermentor"; "Did we set the status of the fermentors"; "WE need
+the User to set the Status. And the Ready Status should be set at the end of Boil. and a recheck just prior to sending the Wort").
+**`ready_fermentor`** at the end of the boil (both samples: while the wort whirlpools or chills, so the timers run on) asks which fermentor
+when none is picked yet, then ONE check with ONE Done that holds the Process. **Wort goes only into a Ready fermentor**
+(OakBarn Brewery, 2026-12-23: "Ready mean all hoses and valves checked, any sanitizer drains, so ready for WORT"; "The one to really worry
+about is Dirty"): the fermentor's name and its Status; it is clean and sanitized and any sanitizer is drained; its valves checked and
+closed and its lid on; the hose from the kettle (or the chiller) is on and clamped; and, only when the fermentor has a temperature
+control, its heating and cooling lines are connected and the temperature it starts at (its schedule's first row). Dirty says "clean it
+first, then sanitize it"; another Status that is not Ready, Clean or Sanitize is named ("is it empty and clean?"). One the brewer already
+set Ready gets a short confirm only (a fermentor with no Status counts as Ready today, so it gets the whole list). **`pick_fermentor`** at
+the transfer (Rule 16.20) does not ask which fermentor again when `ready_fermentor` picked one; right before any pump or valve sends wort
+it asks the **recheck**, always: the drain and outlet valves are closed and the hose is on, clamped and goes to that fermentor. A fermentor
+that is not Ready by then gets the whole check there instead, so nobody is stuck with finished wort. **Done = the brewer says it is ready, so its Status becomes Ready** (the
+brewer sets Ready, Rule 16.20); OG Sample follows when the wort is in. It is a Process alarm on the Alarm Widgets that show them (Rule 16.5)
+and, unlike a plain ask, it is **never skipped**: with no such Alarm it has its pop-up. The recheck is in `pick_fermentor` itself, so every
+Brew Day that picks a fermentor gets it with no catch-up; a saved BrewDay_Flow still as Skynet shipped it gets `ready_fermentor` once
+(lib/flowcatchup.js). The 15 minutes left line of the 3 Vessel sample is the heads-up ("have the sanitized fermenter ready"). No fermentor in the Schema: nothing is asked. Help 100.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
@@ -8907,6 +8926,24 @@ as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_
 days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
 Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
 BruControl Import has no Recipes; nothing changes there.
+
+17.30 **Brew Day Reminders: Skynet reminds every brewer, beginners most of all** (OakBarn Brewery, 2026-12-23, typos fixed: "Like the
+Hop Alarms, Sanitize Alarm (45 Min remaining in the Boil), and Other Alarms make Skynet useful to all brewers even if they are beginners.
+These all need to be done"). Every Recipe gets Skynet's own **Brew Day Reminders**, on to start: **Sanitize** at **45 minutes left in
+the boil** (every Recipe); **Liquid yeast out of the fridge** at the start of PreBrew (only when a yeast's Form is Liquid, Slurry or
+Culture); **Rehydrate the dry yeast** at 30 minutes left (only when a yeast's Form is Dry); **Ice bath ready** at 15 minutes left (only
+an Extract Recipe, Levels 1 and 2). A boil reminder comes **like a hop alert** (Rule 17.4): on the boil timer, on the Hop Alerts Alarm,
+with its own row, voice and Picture on the Drops tab (Rule 17.5), Skynet back house, so it works in Manual mode and on a Schema already
+loaded (no catch-up needed). It is a **warning**: green, it never holds the Process (ONE WARNING ONLY: no pop-up, and the yeast and ice
+bath ones only when the Recipe calls for them). A boil shorter than its minutes has it at the start of the boil. The PreBrew one comes
+through `recipe_steps "PreBrew", "start"`, ahead of the Recipe's own steps (Rule 17.24). **No Boil** (OakBarn Brewery, 2026-12-23: "The No
+Boil needs to either have everything Sanitized before you start"): no boil reminders; at the start of PreBrew ONE check that holds and is
+never skipped: sanitize everything before you start (the fermentor, cleaned first if it is Dirty, the mixing pot, spoon, lid, airlock and
+hoses). Sanitize switched off turns it off too. **☰ Menu > Default settings > Brew Day Reminders**: each one can be switched off, its
+minutes (0 to 600) and its words changed; Skynet's own minutes and words are not stored, so a later Skynet wording reaches them
+(brewDefaults `rmd_<key>`, `rmd_<key>_min`, `rmd_<key>_text`; public/recipecalc.js BREW_REMINDERS). The 3 Vessel 1 Pump sample's 15 minute
+line now says to have the sanitized fermenter ready (no second sanitize); a loaded BrewDay_Flow gets the same words once (lib/flowcatchup.js).
+Help 99, 100. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
