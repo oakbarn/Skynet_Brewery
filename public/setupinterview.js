@@ -1183,6 +1183,11 @@ export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'L
   // One wire which is wrong"): the vessel box starts on it, an electronic probe
   const pt = (Array.isArray(v?.probes) ? v.probes : []).map(x => x?.probeType).find(x => TEMP_PROBE_KINDS.some(([l]) => l === x));
   if (pt) o[p + 'Box'] = { ...(vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'electronic', probeType: pt };
+  // a probe in the import for this vessel: Temperature Probe starts ticked on its parts page (2026-12-23, the full walk with the test import:
+  // left unticked, the imported probe had no row on Match each Device to a Port and no Graph); only while its parts page has no answer
+  // yet, and the brewer can untick it
+  const pp = a?.[p + 'Parts'];
+  if ((Array.isArray(v?.probes) && v.probes.length) && (!pp || !Object.keys(pp).length)) o[p + 'Parts'] = { probe: freeSpot({}, 'probe') };
   // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
   if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are

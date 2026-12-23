@@ -25919,7 +25919,11 @@ function renderVoicesTab(box) {
   const tabs = clone(S.config.workspaces || []).filter(tabHasVoice);
   const rows = [...els.map(e => ({ kind: 'el', obj: e, label: e.label || e.name, where: e.workspace || '', voice: cleanApiName(e.apiName) || apiFromLabel(e.label) || '' })),
     ...tabs.map(w => ({ kind: 'tab', obj: w, label: w.name, where: 'Tab', voice: tabVoiceOf(w) }))];
-  const kindOf = e => e.type === 'graph' ? 'graph' : e.type === 'temperature' ? 'probe' : e.burnerVoice ? 'burner' : '';
+  // a Gas Valve's own Voice Command is never offered "<vessel> Burner": those are its Burner Voice Command's words (2026-12-23: the brewer
+  // says "Mash Tun Burner" for the burner, the valve is "Mash Tun Gas Valve"), and the same words on both is red, with the Gas Valve offered
+  const kindOf = e => e.type === 'graph' ? 'graph' : e.type === 'temperature' ? 'probe' : '';
+  const burners = new Map(els.filter(e => e.burnerVoice).map(e => [cleanApiName(e.burnerVoice).toLowerCase(), e]));
+  const gasValveOf = (r, v) => { const b = burners.get(cleanApiName(v).toLowerCase()); return b && b.name === r.obj.name ? cleanApiName(v).replace(/\s*burner\s*$/i, '') + ' Gas Valve' : ''; };
   const sideOf = e => e.fermOf || /ferment/i.test(e.workspace || '') ? 'cold' : 'hot';
   const byName = new Map((S.config.elements || []).map(e => [e.name, e]));
   const body = h('tbody'), left = h('p', { class: 'bad' }), save = h('button', { class: 'primary', title: 'Save every Voice Command changed on this page' }, '💾 Save');
@@ -25931,13 +25935,15 @@ function renderVoicesTab(box) {
     let bad = 0;
     body.replaceChildren(...rows.map((r, i) => {
       const v = inputs[i].value, s = sug.get(i) || '', why = hardReasons(v), prob = v.trim() ? (r.kind === 'tab' ? tabVoiceProblem(v, [], []) : apiNameProblem(cleanApiName(v))) : '';
-      const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup); if (red) bad++;
-      const hint = s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
+      const burner = r.kind === 'el' && v.trim() && burners.has(cleanApiName(v).toLowerCase()), gv = burner ? gasValveOf(r, v) : '';
+      const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup || burner); if (red) bad++;
+      const hint = gv ? [h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = gv; draw(); } }, `Use "${gv}"`), ' ',
+        h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${gv}`, onclick: () => sayIt(gv) }, '▶')] : s ? [h('span', { class: 'hardSay', title: HARD_TIP }, why.length ? 'Hard to say? ' : 'Easier to say: '),
         h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = s; draw(); } }, `Use "${s}"`), ' ',
         h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${s}`, onclick: () => sayIt(s) }, '▶')] : why.length ? [h('span', { class: 'hardSay' }, `Hard to say? (${why.join(', ')})`)] : [];
       return h('tr', { class: red ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where), h('td', {}, inputs[i]),
         h('td', {}, h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${r.label}`, onclick: () => sayIt(inputs[i].value) }, '▶')),
-        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : 'Same as another row: change one') : '', h('div', {}, ...hint)));
+        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : burner ? 'Same as a Burner Voice Command: change one' : 'Same as another row: change one') : '', h('div', {}, ...hint)));
     }));
     left.textContent = bad ? `${bad} red row${bad === 1 ? '' : 's'} left. Save goes on when none is red.` : ''; save.disabled = !!bad;
   };
