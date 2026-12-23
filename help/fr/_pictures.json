@@ -621,10 +621,10 @@
  "16 and 17 may be printed on the board,": "16 et 17 peuvent être imprimés sur la carte,",
  "but the extra memory inside uses them.": "mais la mémoire supplémentaire du module les utilise.",
  "ZORVIQ": "ZORVIQ",
- "FCC ID:2AC7Z-ESPWROOM32": "FCC ID:2AC7Z-ESPWROOM32",
- "211-161007": "211-161007",
  "ESP32-WROVER-IE": "ESP32-WROVER-IE",
- "FCC ID: 2AC7Z-ESP32WROVERE": "FCC ID: 2AC7Z-ESP32WROVERE",
- "M0N16R8": "M0N16R8",
- "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)": "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)"
+ "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)": "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)",
+ "ID: QX7-RVL0M32": "ID: QX7-RVL0M32",
+ "418-207315": "418-207315",
+ "ID: QX7-RVL0V8E": "ID: QX7-RVL0V8E",
+ "K4R7T2": "K4R7T2"
 }
