@@ -20,8 +20,20 @@ Dans cet ordre :
 
 Les **vannes manuelles** se tournent à la main, donc elles restent comme elles sont. Les Timers, les Alarmes et les sons ne sont pas touchés. La Console dit combien de choses il a changées.
 
+Un Fermentor Control est mis sur Off avec les chauffes, pour qu'il ne puisse pas rallumer sa chauffe ou son refroidissement.
+
+## Choisir ce qu'il arrête {#choose-what-it-stops}
+
+Une fermentation peut continuer en arrière-plan pendant que vous brassez. Vous choisissez à l'avance ce qu'Emergency Off arrête, pour qu'il n'y ait rien à lire en cas d'urgence. C'est toujours un clic. Réglez-le dans **☰ Menu > Default settings > Emergency Off**. Les admins le règlent, et chaque Schema garde le sien.
+
+- **Everything** (Tout, au départ et le choix recommandé) : tout s'arrête, comme ci-dessus.
+- **Hot Side only** (Côté chaud seulement) : le côté chaud s'arrête. La fermentation continue : les fermenteurs, leurs Fermentor Controls avec leur chauffe et leur refroidissement, les refroidisseurs à glycol, et tout ce qui est sur un Fermentor Tab. Tout le reste est côté chaud, donc s'arrête.
+- **By the List** (Selon la liste) : chaque élément est sur une liste avec une case. Seuls les éléments cochés s'arrêtent. Chaque élément est coché au départ, ainsi qu'un élément ajouté plus tard. Choisir By the List montre une fois un avertissement rouge, car tout ce que vous décochez continue de tourner, même en cas d'urgence.
+
+Un Process continue seulement quand tout ce qu'il commande continue aussi, et qu'il ne lance aucun Process qui s'arrête. Un Process qui commande à la fois un élément du côté chaud et un élément de fermentation s'arrête. Avec By the List, un Process s'arrête sauf si vous le décochez aussi.
+
 ## Bon à savoir {#good-to-know}
 
 - Les brasseurs et les admins peuvent l'appuyer. Un compte en lecture seule ne peut rien changer.
 - Pour brasser de nouveau, remettez les choses sur On et relancez votre Process. Rien ne se remet sur On tout seul.
-- **Stop (all off)** dans les exemples est un Process que vous pouvez changer. **Emergency Off** est intégré à Skynet et fait toujours la même chose.
+- **Stop (all off)** dans les exemples est un Process que vous pouvez changer. **Emergency Off** est intégré à Skynet et fait toujours ce que dit Default settings.

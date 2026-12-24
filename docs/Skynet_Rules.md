@@ -518,7 +518,9 @@ it, and so on. A **new item gets 1** (on top) and the others move down one. Typi
 that place and **numbers the whole Tab again, 1, 2, 3 ... with no gaps** (BruControl's up / down arrows). It sits in every
 Properties dialog right after Height (after Y or Tab when the item has no size); a Clone has its own. A Tab that was never numbered
 keeps the order Skynet always drew it in (pipes and hoses, vessels, pictures and text, Devices and Widgets, pipe fittings, then the
-IP markers, IP pipe fittings and Manual Valve Widgets), and **Save layout** numbers it. **Every item is in the list** (OakBarn
+IP markers, IP pipe fittings and Manual Valve Widgets), and **Save layout** numbers it. A **pipe or hose drawn by hand gets 1 at
+once**, saved or not, and the Tab is numbered then; so do the pipes and hoses **Save and Build all** makes (OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of
+the burner?"). **Every item is in the list** (OakBarn
 Brewery, 2026-11-09: "Layer order is Z Order and yes to every item needs that is becomes a universal Attribute"): pipes, hoses, IP
 markers, IP pipe fittings and Manual Valve Widgets too. A Process reads and sets it with **`.layer`** (`Pump_1.layer = 1` puts it on
 top while Processes run, the others move down one on the screen; a whole number from 1; `""` puts back its Properties' number).
@@ -3465,6 +3467,9 @@ joined by elbows when a Schema loads (Rule 15.2); the samples and the default Sc
   point with no other pipe on it moves back onto the pipe end instead. A click or double-click that wobbles under 4 pixels is not a
   drag, and only the pipe ends a drag pulls off let go (an end already off its IP stays joined, so moving one thing never cuts a pipe
   somewhere else on the Tab).
+- **A hose end just off the line** (OakBarn Brewery, 2026-12-24: "why did these ips not join?"): a straight pipe drawn to the open
+  end of a hose that is a few pixels off the pipe's line (within 25 px) joins it: the hose bends, so its end slides onto the pipe's
+  line. Before, the pipe stopped level with it and got its own red end, so the two looked joined but were not.
 - **Move it alone** (Fritz, 2026-11-07, Rule 5.37): grabbing something with pipes on it first asks whether to move it with its pipes
   (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Undo (Ctrl+Z) undoes a move.
 
@@ -4541,6 +4546,7 @@ Available Ports lists never offer a Port that is assigned, and saving a Device o
   2. Clones are simply duplicates of the Parent, except: see Rule 6.28, Last One Rules.
 - **BruControl:** the Import makes heating controls on one port one Heating Element (Rule 6.19); anything else still sharing a port
   (for example a pump's on/off and its PWM speed) is listed in the Import notes so the brewer can keep one.
+- **A probe moved by hand** from place to place stays one Device on one Port: Rule 6.58, Movable Temperature Probes.
 *Replaced:* (2026-10-23, PR #97) "Exception: outputs of different Device Types may share a port (for example Hysteresis and PID on
 one heater). The last one turned on wins and the others turn off."
 
@@ -5645,6 +5651,26 @@ Valves close. But that could be a SkyNet Button"; "And maybe fashioned after a r
    icon (Rule 2.69) and **Emergency Off** are drawn again in the very same place, on top of the dialog, and work the same: one click,
    the big one after 2 seconds of hover. With no dialog open the Menu Bar's own are used. The rest of the Menu Bar stays behind the
    dialog.
+7. **What it stops is picked ahead of time** (OakBarn Brewery, 2026-12-21: "Emergency Stop All Hotside then Pop up for Fermentation";
+   2026-12-23: "WE need to give the User the Option on the Emergency Off to be hot side only or both and an option to only stop ticked
+   items with a list and all defaulted to ticked"; "No list to read. If the User sets Emergency off by the List, only the ticked items
+   are closed. Maybe the Red Popup about Safety if they choose the list option (and that is before it ever happens)"; "Yes Default to
+   everything"). Emergency Off stays **one click, no pop-up** (item 2); nothing is read in an emergency. ☰ Menu > Default settings >
+   **Emergency Off** (admins; kept with the Schema, `emergencyOff`; public/eoffscope.js) has three choices:
+   - **Everything** (the start): all of item 3.
+   - **Hot Side only:** the **Fermentation** items keep running. Fermentation = everything on a Fermentation Tab (a Tab named
+     Ferment..., or one holding a Fermentor Control or a fermentor vessel), each Fermentor Control with its Heat and Cooling, each
+     Ferment Chiller and Manual Glycol Chiller, and parts built into a fermentor. **Anything not plainly Fermentation is Hot Side**, so
+     it stops.
+   - **By the List:** every item Emergency Off switches, Tab by Tab, and every Process, each with a tick. **Only the ticked ones stop.**
+     All start ticked, and so does an item added later (only the unticked are kept). Picking By the List shows the **red safety
+     pop-up once**, at that moment (one warning).
+   - **Processes:** a Process keeps running only when it names at least one item, every item it switches is left running, it uses no
+     command that switches unnamed items (all_heaters_off, all_pumps_off, close_all_valves, open_all_valves, set_manifold, transfer ...),
+     every Process it starts keeps running too, and: Hot Side only, every item it names is Fermentation; By the List, it is unticked
+     itself. Otherwise it stops, so a Process left running never switches back on what Emergency Off turned off.
+   - Whatever stops goes Off in the order of item 3. A **Fermentor Control** is turned Off with the heaters, so it can't switch its
+     Heat or Cooling back on. Putting old firmware back on a board (Rule 6.52) still stops everything.
 Help 244.
 6.42 **Home Assistant on a Pi, powered by a relay only on brew days** (OakBarn Brewery, 2026-12-11: "build the process in the back
 house where the user would supply the interface port for the relay to the Power supply and a simple diagram of how it would work with
@@ -6042,6 +6068,34 @@ under a Device Type called Weight.
   and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
   stray Enter never sets zero.
 - The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
+
+6.58 **Movable Temperature Probes** (OakBarn Brewery, 2026-12-24: "Any Temp probe could belong to a fermentor as well, regardless of
+name"; "some probes could be dual use as they can be easily moved if there is a hollow thermowell tube"; "Moveable rule. I move the
+Sparge Return to the Plate Outlet"; "we could allow a couple but it need to be some what limited. Once a Process Step is finished, a
+Mash Probe could be used elsewhere. and after Boil, the boil Kettle could be used else where but an HLT is never finished"; "You could
+move one in a sparge arm if there was one"; "And with moving, it is up to the user to make sure that it is possible and safe to do so").
+public/movableprobe.js, Help 265.
+- **Rule 6.1 is kept:** a Movable probe is still ONE probe on ONE Port. It is never built twice, once per place.
+- **Movable** (a switch in the probe's Properties). **At most 2** Movable probes in a Schema. A probe whose Vessel Type is **HLT** is
+  never Movable (the switch is not offered). A third one, or an HLT one, is saved not Movable, and a red toast says why.
+- **Places** (the ⬢ pop-up, up to 4): **Place 1 is where it normally is.** Each place has a name the brewer writes (Mash Tun, Sparge
+  Arm, Plate Chiller outlet, Fermentor 1 ...), **Heats or cools by it there** (a Device whose Temperature Probe is this one) and **Brew
+  Day asks for the move** (a Brew Day step: Strike, Mash, Sparge, Mash and Sparge end, Boil start or end, Whirlpool and Chill, Transfer
+  to the Fermentor, Cleaning).
+- **Where it is now** (saved in the Schema, so it survives a restart): picked by hand in its Properties, or by Brew Day.
+- **Safety, whichever way it is turned On:** a Heating Element (Hysteresis, PID, Deadband, Precise), a Hysteresis, PID or Deadband
+  Device or a Fermentor Control that reads a Movable probe works only while the probe is in its place: a place that names it, or Place 1
+  when none does. Anywhere else the Brain gives it no reading, so it stays Off (a button, a Process or a voice command can't change
+  that), and an Auto-tune will not start. A high temperature cutoff of its own is still wise: Skynet can't feel where the probe is.
+- **Brew Day asks for each move when it is time:** at its step a Process alarm (and pop-up) says "Move the probe ... from ... to ...",
+  names what stays Off until it is back, and says "You are responsible for making sure it can be moved, and that it is safe to move it."
+  **Moved** (or the Alarm tapped Off) saves the new place; **Not moved** leaves it. The Brew Day waits. One probe can make several moves
+  in one brew (Mash Tun, then Sparge Arm, then Plate Chiller outlet).
+- **`move_probe Mash_Probe, "Plate Chiller"`** asks the same move anywhere in a Process; nothing is asked when it is already there.
+- **The user's job:** it is up to the user to make sure a probe can be moved, and that it is safe to move it. The Properties pop-up,
+  the Brew Day pop-up and Help 265 say so.
+- **Not built yet:** the Setup Interview tick for movable probes (it waits for the Vessel parts pop-up changes of PR 984); the probe's
+  drawing does not move on the Tab.
 
 ## 7. Pictures
 
@@ -10697,6 +10751,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.
+- 2026-12-24: Rules 5.19 and 1.29 notes, Rule 5.37 fix (OakBarn Brewery, testing his PR972 Build Tab: "why did these ips not join?";
+  "tried to bend the hose at the center blue ball"; "I added the Hose, why is it not layered on top of the burner?"): a straight pipe
+  drawn to an open hose end a few px off its line joins it (the hose end slides onto the line); a hose's add ring or bend point under a
+  joint's box or another pipe is grabbed first (it was the joint, which dragged the hose end off and let the straight pipe go); a pipe
+  or hose drawn by hand, and each one Save and Build all makes, gets Layer Order 1 at once, on a Tab not numbered yet too.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
 - 2026-12-24: Rule 6.52 bullet (OakBarn Brewery: "Ok", "A Big Warning that any Firmware on an Interface will be overwritten ...", "That will only Pop Up for BruControl Importers, other get a more generic Warning ..."): the red pop-up after Save and Build all (Load it now / Later, power off while loading) and the Big Warning on it, on ⚡ Load firmware and on 🔁 Switch every board; BruControl words only for a BruControl import, general words for everyone else. Follows Rule 11.3 as changed 2026-12-24 (BruControl named only to brewers who imported from it; written in PR 980). Help 260, 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
@@ -12037,3 +12097,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
+- 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
