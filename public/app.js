@@ -103,7 +103,7 @@ import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
 import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
-import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_CHECK_NOTE, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
+import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
 const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
@@ -9322,6 +9322,7 @@ async function buildBrewery(a, how) {
   // each Port with a problem asked first, the fix on its own pop-up; then the build goes on without asking again (one warning only)
   const leftOut = await buildPortCheck(a, devs, list); portQuiet = true;
   const placed = new Set(), made = [], under = {}, fails = [...leftOut.map(n => `${n}: left out on its Port pop-up; add it on the Build Tab.`)], vMade = [], pMade = [];
+  const aioMadeNow = [];      // the All in Ones it placed, for the one Blue pop-up after the build (Rule 5.52)
   let gridAfter = null;      // the Manifold Grid's valves and pumps that need a Port (Rule 5.48)
   const onVessel = [];       // the Burner Lit Alarms put on their vessels, with the vessel
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
@@ -9346,6 +9347,8 @@ async function buildBrewery(a, how) {
     if (tt) { const g = placeTabVessel(tt, tab, ((n, i = 2) => { let x = n; while ([...draft.graphics, ...draft.elements].some(q => (q.name || '').toLowerCase() === x.toLowerCase())) x = `${n}_${i++}`; return x; })(plainLetters(String(a[tg + 'Label'] ?? '').trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') || AIO_PICKS.find(([k]) => k === (tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg)))?.[1].replace(/\s+/g, '') || 'AllInOne'));
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
       left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
+      // what it has, filled in for its make, to be checked once (Rule 5.52); the Blue pop-up after the build names it
+      Object.assign(g, aioDefaultsFor(tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg))); aioMadeNow.push(g.label || g.name);
       // its built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), unless its own
       // Controls already have a Pump switch (the hand-set 65 L Brewzilla, Rule 5.39)
       if (!APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) aioPumpPut(g, tg);
@@ -9579,6 +9582,7 @@ async function buildBrewery(a, how) {
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
   // what could not be built: one red pop-up that stays until it is read (not a toast that goes away), each with why
   if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
+  aioGuessPopup(aioMadeNow);      // its settings are guesses: set it up for your own model ("that is for any All in One")
   portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
@@ -13984,26 +13988,40 @@ const AIO_TIPS = { aioController: 'Where its temperature is set: on its own cont
   aioPump: 'The pump that moves the wort round: built into it, a pump beside it, or none. With None, Brew Day skips the pump steps.',
   aioGrain: 'What holds the grain in it: a Malt Pipe, a Basket, a Bag, or none (Extract brewing).',
   aioOutlet: 'Tick each way wort can come out of it.',
+  diameter: 'Its inside diameter, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
+  vheight: 'Its inside height, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
   aioSwitchN: 'How many heater switches it has. Each turns on part of its heater. None: its power is set on its screen.',
   aioW: 'How many watts this switch turns on (on its label or in its manual). Blank when not known.',
   aioChecked: 'Tick once you have checked each of these against your own All in One.' };
 const pickWords = p => p.split('+').map(x => `Switch ${x}`).join(' + ');
+// its Diameter and Height (OakBarn Brewery, 2026-12-24: "maybe we need the Diameter and Height attributes and with "guesses" for know ones
+// other wise the same Measure as a Kettle"): a known make from the All in One list in Default settings (the maker's outside sizes, the size
+// sold nearest the Size typed; makers often give outside sizes, so the Blue pop-up says to measure the inside), any other make blank, typed
+// like a Kettle's, in cm or inches (OakBarn Brewery: "MAKE THAT PART OF THE POPUP THAT MANUFACTURERS SOMETIMES LIST OUTSIDE DIMENSIONS")
+const AIO_MODEL_OF = { brewzilla: 'bz3', brewzilla4: 'bz4', grainfather: 'gf', digiboil: 'db', foundry: 'foundry' };
+function aioSizeGuess(make, size, metric) {
+  const m = aioModelsOf(S.config.brewDefaults).find(x => x.id === AIO_MODEL_OF[make]), L = metric ? +size : +size * 3.785;
+  const z = m?.sizes?.filter(x => x.dia || x.height).sort((a, b) => Math.abs(a.vol - L) - Math.abs(b.vol - L))[0];
+  const u = cm => cm ? Math.round((metric ? cm : cm / 2.54) * 10) / 10 : '';
+  return z ? { diameter: u(z.dia), vheight: u(z.height) } : { diameter: '', vheight: '' };
+}
 const aioJobChoices = (it, job) => { const n = aioSwitchCount(it), sg = suggestedPick(it, job);
   return [['', sg ? `Suggested (${pickWords(sg)})` : 'Suggested'], ...switchPicks(Math.max(1, n || AIO_SWITCHES_MAX)).map(p => [p, pickWords(p)])]; };
 function aioFields(it) {
   if (!isAioType(it.vtype)) return [];
   const T = AIO_TIPS, n = aioSwitchCount(it), sw = v => aioSwitchCount(v) > 0;
   return [['_aio', 'All in One', 'head'],
-    ...(aioToCheck(it) ? [['_aiock', '⚠ ' + AIO_CHECK_NOTE, 'note']] : []),
     ['aioController', 'Temperature Controller', 'sel', AIO_CONTROLLERS, false, false, { tip: T.aioController }],
     ['aioPump', 'Pump', 'sel', AIO_PUMPS, false, false, { tip: T.aioPump }],
     ...AIO_OUTLETS.map(([k, w]) => [k, `Outlet: ${w}`, 'bool', false, false, false, { tip: T.aioOutlet }]),
     ['aioGrain', 'Grain Holder', 'sel', AIO_GRAINS, false, false, { tip: T.aioGrain }],
+    ['diameter', `Diameter (${it.units === 'Metric' ? 'cm' : 'inches'})`, 'num', null, false, false, { tip: T.diameter }],
+    ['vheight', `Height (${it.units === 'Metric' ? 'cm' : 'inches'})`, 'num', null, false, false, { tip: T.vheight }],
     ['aioSwitchN', 'Heater Switches', 'sel', AIO_SWITCH_COUNTS, false, false, { tip: T.aioSwitchN }],
     ...[0, 1, 2].map(i => [`aioW${i + 1}`, `Switch ${i + 1} watts`, 'num', null, false, false, { tip: T.aioW, showIf: v => aioSwitchCount(v) > i }]),
     ...AIO_JOBS.map(([k, w]) => [k, `Switches for ${w}`, 'sel', aioJobChoices(it, k), false, false, { tip: AIO_SWITCH_TIP, showIf: sw }]),
     ...(n ? [['_aiosw', AIO_SWITCH_NOTE, 'note']] : []),
-    ...(it.aioMake && it.aioMake !== 'generic' ? [['aioChecked', 'Checked (I checked these against my All in One)', 'bool', false, false, false, { tip: T.aioChecked }]] : [])];
+    ['aioChecked', 'Checked (I set these up for my own All in One)', 'bool', false, false, false, { tip: T.aioChecked }]];
 }
 const AIO_LABEL_TIP = 'Shown on the Tab, and used in the words a Process shows you, for example "Set the temperature on your BrewZilla to 162 °F" for the Strike Water. Never blank.';
 async function addAllInOne() {
@@ -14024,8 +14042,11 @@ async function addAllInOne() {
   const att = {}, mk = (k, list) => (att[k] = h('select', { title: AIO_TIPS[k] }, ...list.map(([v, w]) => h('option', { value: v }, w))));
   mk('aioController', AIO_CONTROLLERS); mk('aioPump', AIO_PUMPS); mk('aioGrain', AIO_GRAINS); mk('aioSwitchN', AIO_SWITCH_COUNTS);
   for (const [k] of AIO_OUTLETS) att[k] = h('input', { type: 'checkbox', title: AIO_TIPS.aioOutlet });
+  const lu = metric ? 'cm' : 'inches', dim = {};      // its Diameter and Height: filled for the make and Size until typed in
+  for (const k of ['diameter', 'vheight']) { dim[k] = h('input', { type: 'number', min: 0, step: 'any', style: 'width:6em', title: AIO_TIPS[k] }); dim[k].oninput = () => { dim[k].dataset.typed = '1'; }; }
+  const dimFill = () => { const g = aioSizeGuess(pick.value, size.value, metric); for (const k of ['diameter', 'vheight']) if (!dim[k].dataset.typed) dim[k].value = g[k]; };
   const watt = [1, 2, 3].map(i => (att['aioW' + i] = h('input', { type: 'number', min: 0, step: 'any', style: 'width:5.5em;margin-right:8px', title: AIO_TIPS.aioW })));
-  const checkNote = h('p', { class: 'aioCheck', style: 'color:#b00020' }, '⚠ ' + AIO_CHECK_NOTE), swNote = h('p', { class: 'muted' }, AIO_SWITCH_NOTE);
+  const swNote = h('p', { class: 'muted' }, AIO_SWITCH_NOTE);
   const wattRow = h('div', { class: 'reviewRow' }, h('span', { class: 'tipLbl', 'data-help': AIO_TIPS.aioW }, 'Watts'), h('div', { style: 'display:flex;align-items:center;gap:4px;white-space:nowrap' }, ...watt.flatMap((w, i) => [h('span', {}, `${i + 1}:`), w])));
   const swShow = () => { const n = +att.aioSwitchN.value || 0; watt.forEach((w, i) => { w.hidden = i >= n; w.previousSibling.hidden = i >= n; }); wattRow.hidden = swNote.hidden = !n; };
   att.aioSwitchN.onchange = swShow;
@@ -14033,12 +14054,13 @@ async function addAllInOne() {
     const d = aioDefaultsOf(pick.value);
     for (const k of ['aioController', 'aioPump', 'aioGrain', 'aioSwitchN']) att[k].value = d[k] ?? '';
     for (const [k] of AIO_OUTLETS) att[k].checked = !!d[k];
-    watt.forEach(w => { w.value = ''; });
-    checkNote.hidden = !pick.value || pick.value === 'generic'; swShow();
+    watt.forEach((w, i) => { w.value = d['aioW' + (i + 1)] ?? ''; });
+    dimFill(); swShow();
   }
   const attRead = () => ({ ...Object.fromEntries(['aioController', 'aioPump', 'aioGrain', 'aioSwitchN'].map(k => [k, att[k].value])),
-    ...Object.fromEntries(AIO_OUTLETS.map(([k]) => [k, att[k].checked])), ...Object.fromEntries(watt.map((w, i) => [`aioW${i + 1}`, +w.value > 0 ? +w.value : ''])) });
-  label.oninput = size.oninput = check;
+    ...Object.fromEntries(AIO_OUTLETS.map(([k]) => [k, att[k].checked])), ...Object.fromEntries(watt.map((w, i) => [`aioW${i + 1}`, +w.value > 0 ? +w.value : ''])),
+    ...Object.fromEntries(['diameter', 'vheight'].map(k => [k, +dim[k].value > 0 ? +dim[k].value : ''])) });
+  label.oninput = check; size.oninput = () => { dimFill(); check(); };
   const got = await new Promise(res => {
     const close = v => { d.close(); d.remove(); res(v); };
     ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value, att: attRead() }); };
@@ -14046,10 +14068,12 @@ async function addAllInOne() {
     d.append(h('h3', {}, 'All in One'), h('p', {}, 'Pick it, give it a Label and its Size. All three are needed.'),
       row('Graphic', 'Which All in One it is: its picture, and the steps Skynet asks for on it.', pick), img,
       row('Label', AIO_LABEL_TIP, label), row(`Size (${vu})`, `How much it holds, in ${vu}.`, size),
-      h('h4', {}, 'What it has'), checkNote,
+      h('h4', {}, 'What it has'),
       row('Temperature Controller', AIO_TIPS.aioController, att.aioController), row('Pump', AIO_TIPS.aioPump, att.aioPump),
       row('Outlets', AIO_TIPS.aioOutlet, h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 14px' }, ...AIO_OUTLETS.map(([k, w]) => h('label', { style: 'white-space:nowrap' }, att[k], ' ' + w)))),
-      row('Grain Holder', AIO_TIPS.aioGrain, att.aioGrain), row('Heater Switches', AIO_TIPS.aioSwitchN, att.aioSwitchN), wattRow, swNote,
+      row('Grain Holder', AIO_TIPS.aioGrain, att.aioGrain),
+      row(`Diameter (${lu})`, AIO_TIPS.diameter, dim.diameter), row(`Height (${lu})`, AIO_TIPS.vheight, dim.vheight),
+      row('Heater Switches', AIO_TIPS.aioSwitchN, att.aioSwitchN), wattRow, swNote,
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }), ok, h('button', { type: 'button', onclick: () => close(false) }, '✖ Cancel')));
     d.oncancel = ev => { ev.preventDefault(); close(false); };
     document.body.append(d); d.showModal(); aioFill(); check(); pick.focus();
@@ -14060,6 +14084,11 @@ async function addAllInOne() {
   vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US', vtype: 'All In One', aioMake: got.r[0], aioChecked: false, ...got.att });
   const g = sel && draft.graphics.find(x => x.id === sel.id);       // its Controls (and valves) show the same Label
   if (g) { for (const e of draft.elements.filter(e => e.integratedIn === g.id && /^av:/.test(e.integratedAs || ''))) e.label = e.integratedAs === 'av:controls' ? g.label : String(e.label || '').replace(/^.*? (Spigot|Pump out valve)$/, `${g.label} $1`); renderWs(); }
+  aioGuessPopup([got.label]);
+}
+// the one warning on a new All in One (Rule 5.52): all it has is a guess, set it up for your own model (the Add pop-up and the Setup Interview)
+function aioGuessPopup(labels) {
+  if (labels.length) bluePopup(AIO_GUESS_TITLE, aioGuessLines(labels));
 }
 function manualHandFields(it) {
   const T = DEVICE_TIPS, m = MANUAL_HAND[it.type];

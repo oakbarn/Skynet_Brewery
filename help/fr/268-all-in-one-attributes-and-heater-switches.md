@@ -15,10 +15,13 @@ Sous **What it has** :
 - **Pump :** Built In, External (une pompe à côté) ou None.
 - **Outlets :** cochez chaque sortie qu'il a : Spigot, Bottom Drain, Pump Out, Recirculation Arm.
 - **Grain Holder :** Malt Pipe, Basket, Bag ou None.
+- **Diameter** et **Height :** mesurés à l'intérieur, comme une Kettle, en cm ou en pouces.
 - **Heater Switches :** combien (None, 1, 2 ou 3) et les watts de chacun, si vous les connaissez.
 
-Une marque connue les remplit pour vous. C'est un point de départ : vérifiez chacun sur votre propre Tout-en-un, puis cochez
-**Checked** dans ses Propriétés. La ligne rouge reste jusque-là. Tous peuvent être changés plus tard dans ses Propriétés.
+Une marque connue les remplit pour vous à partir des pages des fabricants, et le Diameter et la Height pour la taille la plus proche
+de votre Size. Ce ne sont que des suppositions : les fabricants les changent selon la taille, la tension et la version, et donnent
+parfois des dimensions extérieures. Quand vous créez un Tout-en-un, une fenêtre bleue le dit. Réglez chacun pour votre propre modèle,
+mesurez le Diameter et la Height intérieurs, puis cochez **Checked** dans ses Propriétés.
 
 ## Les interrupteurs de chauffe le Jour de Brassage {#heater-switches-on-brew-day}
 
@@ -30,8 +33,9 @@ Propriétés, choisissez quels interrupteurs sont sur On pour chaque partie du b
 - **Heating to the Boil**
 - **Boil**
 
-Laissé sur **Suggested**, Skynet les utilise tous pour chauffer l'eau et atteindre l'ébullition, le plus petit pendant l'Empâtage, et
-tous sauf le plus petit pour tenir l'ébullition. Trop de puissance peut brûler ou caraméliser le moût, donc l'Empâtage demande en
+Laissé sur **Suggested**, Skynet les utilise tous pour chauffer l'eau et atteindre l'ébullition, tous sauf le plus gros pendant
+l'Empâtage, et le plus gros seul pour tenir l'ébullition (comme le disent les manuels BrewZilla). Sans watts tapés, le Switch 1 est
+pris comme le plus gros. Trop de puissance peut brûler ou caraméliser le moût, donc l'Empâtage demande en
 général le moins.
 
 Quand un Process allume la chauffe, la fenêtre dit quels interrupteurs, par exemple *Turn ON only Switch 1 (1000 W) on your BrewZilla;
