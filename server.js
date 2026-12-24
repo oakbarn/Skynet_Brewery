@@ -364,6 +364,13 @@ const boilProfileOf = rc => brewProfiles.boil.list().find(x => x.id === (rc?.boi
 // an alert's Audio File is there: the one picked in Add Audio File (a web link counts), else its own voice file (Rule 17.5)
 const alertAudioFound = a => { const p = a.sound || a.audio; if (/^https:\/\//i.test(p ?? '')) return true; const f = p && store.resolveMedia(p); return !!f && fs.existsSync(f); };
 const sendHopAlert = a => {
+  // the Sanitize Brew Day Reminder (Rules 17.30, 16.23): it names the fermentors planned for this brew, and each one not Sanitized yet gets
+  // its own Process alarm, whose tap sets it Sanitized
+  if ((a.parts ?? []).some(p => p.remind === 'sanitize')) {
+    const fv = engine.plannedFermentors().map(g => g.label || g.name);
+    if (fv.length) { const nm = s => String(s ?? '').replace(/: Sanitize\./, `: Sanitize ${fv.join(' and ')}.`); a = { ...a, text: nm(a.text), speak: nm(a.speak) }; }
+    engine.fermSanitizeAlarms(a.by);
+  }
   const alarms = hopAlertToAlarms(store, a, store.config.brewDefaults ?? {});
   if (!alarms.length) engine.print('system', `Hop alert: ${a.text} (no Alarm on a Tab shows the hop alerts: Building the Brew Day puts a Hop Drop Alarm on its Tab)`);
   // "Add the Hops would be an Alarm that needs to pause to be clicked before proceeding. The Pre Hop alarm does not need to be clicked to
