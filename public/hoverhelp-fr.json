@@ -2699,5 +2699,6 @@
  "Tab Link: the pipe or hose on it goes on to the {0} Tab, to the Tab Link with the same Link name. Flow goes through it.": "Tab Link : le tuyau ou le boyau qui y est relié continue sur l'onglet {0}, jusqu'au Tab Link qui a le même Link name. Le flux passe par lui.",
  "Tab Link: {0} Until it has a partner, it is an open end: flow that reaches it pours out.": "Tab Link : {0} Tant qu'il n'a pas de partenaire, c'est un bout ouvert : ce qui arrive jusqu'à lui coule dehors.",
  "Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.": "Donnez le même Link name au Tab Link de l'autre onglet. Changez-le ici et l'autre change aussi.",
- "Its name on the Tab.": "Son nom sur l'onglet."
+ "Its name on the Tab.": "Son nom sur l'onglet.",
+ "Tick it when an Ethernet FeatherWing sits under the board and its cable is plugged in. Leave it off for WiFi or the USB cable only.": "Cochez-la quand une Ethernet FeatherWing est sous la carte et que son câble est branché. Laissez-la décochée pour le WiFi ou le câble USB seulement."
 }

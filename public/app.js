@@ -21830,9 +21830,11 @@ async function firmwareAfterBuild() {
 const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6'],
   ['mega', 'Arduino Mega 2560'], ['grandCentral', 'Adafruit Grand Central M4'], ['esp8266', 'ESP8266 (NodeMCU or D1 Mini)'], ['featherM0', 'Adafruit Feather M0 (WiFi)']];
 const FW_ETH_SHIELD = ['mega', 'grandCentral'];   // their network is an Ethernet shield (no WiFi)
+const FW_ETH_WING = ['featherM0'];   // WiFi (Feather M0 WiFi) and an optional Ethernet FeatherWing
 const FW_TIP = {
   board: 'The board you have. An Olimex ESP32-EVB has Ethernet and two relays. An ESP32 with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. A NodeMCU or D1 Mini has ESP8266 or ESP-12 on its metal cover. Skynet checks the board before it writes anything.',
   shield: 'Tick it when an Ethernet shield sits on the board and its cable is plugged in. Leave it off to use the USB cable only.',
+  wing: 'Tick it when an Ethernet FeatherWing sits under the board and its cable is plugged in. Leave it off for WiFi or the USB cable only.',
   port: 'The USB Port the board is plugged into, on this Brain. Not in the list? Plug it in, then pick Look again.',
   ssid: 'The name of the WiFi the board joins (2.4 GHz only). Leave it blank to use USB, or Ethernet on an ESP32-EVB.',
   password: 'The password of that WiFi. It is sent to the board over the USB cable and kept only on the board.',
@@ -21873,7 +21875,8 @@ async function loadFirmwareDialog() {
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
         : [h('h4', {}, 'WiFi (optional)'), lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Fixed address', FW_TIP.fixed, els.fixed),
-          ...(evb ? [h('h4', {}, 'Ethernet'), h('p', { class: 'muted' }, 'Plug the Ethernet cable in. The board uses it by itself.'), lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])])));
+          ...(evb ? [h('h4', {}, 'Ethernet'), h('p', { class: 'muted' }, 'Plug the Ethernet cable in. The board uses it by itself.'), lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
+          ...(FW_ETH_WING.includes(w.board) ? [h('h4', {}, 'Ethernet FeatherWing (optional)'), lbl('Use the Ethernet FeatherWing', FW_TIP.wing, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])] : [])])));
     addEyes(body);
   };
   const read = () => { for (const k of Object.keys(els)) w[k] = els[k].type === 'checkbox' ? els[k].checked : els[k].value; };
@@ -21891,7 +21894,7 @@ async function loadFirmwareDialog() {
     try {
       await api('POST', '/ui/firmware/load', shield
         ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '' }
-        : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: w.ethIp });
+        : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
       break;
     } catch (e) { toast(e.message, true); }
   }
@@ -21942,7 +21945,7 @@ const SW_TIP = {
 };
 // the Ethernet address a board keeps after the switch: an Olimex ESP32-EVB when no WiFi is given, a Mega or Grand Central on its Ethernet
 // shield ('DHCP' when it had no fixed address); '' = no Ethernet
-const swEthIp = (dev, ssid) => (dev.board === 'esp32evb' && !ssid ? (dev.host || '') : FW_ETH_SHIELD.includes(dev.board) && dev.connection === 'ethernet' ? (dev.host || 'DHCP') : '');
+const swEthIp = (dev, ssid) => (dev.board === 'esp32evb' && !ssid ? (dev.host || '') : [...FW_ETH_SHIELD, ...FW_ETH_WING].includes(dev.board) && dev.connection === 'ethernet' ? (dev.host || 'DHCP') : '');
 const SW_STATE = { ready: '○ To switch', done: '✔ Done', skip: '– Skipped', noFw: '⛔ No Skynet firmware' };
 async function switchBoardsDialog() {
   if (!can('admin')) { toast('Only an admin can switch the boards', true); return; }
