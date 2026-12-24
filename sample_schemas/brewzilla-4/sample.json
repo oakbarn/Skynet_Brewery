@@ -1,0 +1,8 @@
+{
+  "order": 5,
+  "name": "BrewZilla Gen 4",
+  "title": "BrewZilla Gen 4 65 L Brewery",
+  "version": "BrewZilla_Gen_4_20261224T2000",
+  "description": "A 65 L BrewZilla Gen 4 all in one, set by hand: Skynet tells you what to set, in the RAPT App or on its Control Panel, and waits for your Done. The same Brew Day as every All in One. The Water Tab from the 3 Vessel sample is added: its Fire Hose and Manifold Supply valves are automated, started by a button.",
+  "needs": "Nothing for the BrewZilla (Skynet does not use RAPT). The Water Tab's two water valves are on an Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}

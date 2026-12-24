@@ -1,0 +1,8 @@
+{
+  "order": 6,
+  "name": "All in One",
+  "title": "All in One Brewery (any make)",
+  "version": "All_In_One_20261224T2000",
+  "description": "Any electric all in one, set by hand on its own Control Panel: Skynet tells you what to set and waits for your Done. Change its Label and settings (Properties) to your own make; the Brew Day follows them. The Water Tab from the 3 Vessel sample is added: its Fire Hose and Manifold Supply valves are automated, started by a button.",
+  "needs": "Nothing for the All in One. The Water Tab's two water valves are on an Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}

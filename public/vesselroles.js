@@ -16,10 +16,17 @@
 //   .grain    what holds its grain, in Brew Day words: "BIAB bag", "malt pipe" or "grain basket" (an All in One's Grain Holder,
 //             Rule 5.52; a Bag is BIAB, OakBarn Brewery 2026-12-24: "Lift and Drain the BIAB Bag versus Drain the Malt Pipe").
 //             Not set: "grain basket", the words the Brew Day always had. None: "none" (the grain is loose in it: no lift or drain step)
+//   .panel    where its temperature is read and set, in Brew Day words (OakBarn Brewery, 2026-12-24: "the Text says change either by the Rapt
+//             App or on the Brewzilla Control Panel versus set on the All in One Control Panel"): "the RAPT App or the BrewZilla Control
+//             Panel" (a Gen 4), "the Brewzilla 65 L screen" (a Gen 3 or DigiBoil), "the Grainfather Control Panel" (any other All in One),
+//             "its temperature controller" (a Separate controller), "your thermometer" (nothing to read it on)
 // and sets:
 //   .setpoint = 66     its heater's Setpoint; no heater on a Port: a pop-up asks a person to set it (a Brewzilla or DigiBoil says which
 //                      button, Rule 5.39; any other vessel names itself: "Set the strike temperature on your Grainfather")
 //   .heater = on       its heater on or off, the same way (a gas burner lights as it always does, Rule 2.75)
+//   .spigot = open     its Spigot (or .pumpOut, its Pump out valve): the valve built into it (a hand valve asks), else a person is asked
+//                      when the Outlet is ticked, else the line is skipped (Rule 5.52)
+//   .boil = on         the boil is reached (a vessel with no Boil Probe, set by hand): an All in One's Boil switches from now on
 //   .pump = on         an All in One's own pump, by hand; an External pump (Rule 5.52) picked in its Properties: a pump on a Port is turned
 //                      On and Off by Skynet, a Manual Pump Widget or none picked asks a person ("Turn the pump beside your BrewZilla ON.")
 // skn_All_In_One is true when one vessel is the Brew Kettle and the Mash Tun (an All in One).
@@ -32,8 +39,8 @@ import { isPortPump, isHandPump } from './aio.js';
 
 // [the name's role word, the vtype it means]
 export const ROLES = [['HLT', 'HLT'], ['Mash~Tun', 'Mash Tun'], ['Brew~Kettle', 'Brew Kettle']];
-export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain'];
-export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain'];
+export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain', 'panel', 'spigot', 'pumpOut', 'boil'];
+export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain', 'panel'];
 export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
 const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
 export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());
@@ -88,6 +95,19 @@ export function controlOf(cfg, v) {
   const h = roleHeater(cfg, v);
   return h && h.type !== 'manual' ? 'Skynet' : 'Manual';
 }
+// skn_Mash~Tun_1.panel: where its temperature is read and set (Rule 5.52)
+export function panelOf(cfg, v) {
+  if (!v) return 'your thermometer';
+  const h = roleHeater(cfg, v), who = modelOf(cfg, v);
+  if (h?.type === 'manual' && APPLIANCES[h.appliance]?.rapt) return `the RAPT App or the ${who} Control Panel`;
+  if (h?.type === 'manual') return `the ${who} screen`;
+  if (v.aioController === 'separate') return 'its temperature controller';
+  if (isAioType(v.vtype) && heatOf(cfg, v) === 'Manual') return `the ${who} Control Panel`;
+  return 'your thermometer';
+}
+// skn_Mash~Tun_1.spigot / .pumpOut: the valve built into it, or null
+export const OUTLET_OF = { spigot: ['av:spigot', 'aioSpigot', 'Spigot'], pumpout: ['av:pumpOut', 'aioPumpOut', 'Pump out valve'] };
+export const roleOutlet = (cfg, v, p) => (cfg?.elements || []).find(e => v && e?.integratedIn === v.id && e.integratedAs === OUTLET_OF[p]?.[0]) || null;
 // skn_Mash~Tun_1.grain: the Grain Holder's words (Rule 5.52)
 export const GRAIN_WORDS = { bag: 'BIAB bag', maltPipe: 'malt pipe', basket: 'grain basket' };
 export const grainOf = v => v?.aioGrain === 'none' ? 'none' : GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;

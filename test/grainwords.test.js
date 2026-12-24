@@ -44,7 +44,8 @@ assert.deepEqual(grainFlowText(bzNow).done, [], 'the new one needs nothing');
 let bzOld = null; try { bzOld = execSync('git show f6647a6d:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
 if (bzOld) {
   const r = grainFlowText(bzOld.replace(/\n/g, '\r\n'));
-  assert.deepEqual(r.done, ['Grain Holder words']); assert.equal(r.text, bzNow, 'a saved one becomes the sample as it is now');
+  let bz1002 = null; try { bz1002 = execSync('git show 88be69a7:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  assert.deepEqual(r.done, ['Grain Holder words']); if (bz1002) assert.equal(r.text, bz1002, 'a saved one gets the words as PR 1002 shipped them');
   assert.deepEqual(grainFlowText(bzOld.replace('Basket Out?', 'Grain Out?')).done, [], 'one the brewer changed is left alone');
 }
 
@@ -72,8 +73,8 @@ if (bzOld) {
   const files = { BrewDay_Flow: bzOld, Brew_4_Mash: head('Skynet_Mash_1_Vessel') + expand(oldMash, {}), Mine: 'ask "Lift the grain basket"\n' }, wrote = [];
   const e = { names: () => Object.keys(files), read: n => files[n], write: (n, t) => { files[n] = t; wrote.push(n); }, check: x => eng.check(x) };
   assert.deepEqual(catchUpGrainWords(e), ['Brew_4_Mash'], 'the BrewDay_Flow is catchUpFlow\'s');
-  assert.deepEqual(catchUpFlow({ ...e, exists: () => true, read: () => files.BrewDay_Flow, write: (n, t) => { files[n] = t; } }), ['Grain Holder words']);
-  assert.equal(files.BrewDay_Flow, bzNow);
+  assert.deepEqual(catchUpFlow({ ...e, exists: () => true, read: () => files.BrewDay_Flow, write: (n, t) => { files[n] = t; } }), ['Grain Holder words', 'One All in One Brew Day']);
+  assert.equal(files.BrewDay_Flow, bzNow, 'then the one All in One Brew Day');
   assert.equal(files.Brew_4_Mash, head('Skynet_Mash_1_Vessel') + expand(tpl, {}));
   assert.deepEqual(catchUpGrainWords(e), [], 'once');
 }

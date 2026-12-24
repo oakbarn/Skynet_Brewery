@@ -50,6 +50,18 @@ others OFF.* When the boil is reached, it asks once more if the Boil switches ar
 Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a
 Brew Day.
 
+## One Brew Day for every All in One
+
+Every All in One and BIAB vessel runs the same Brew Day. Its words come from the vessel: its Label, where you read and set its
+temperature, and what it has. For example:
+
+- a BrewZilla Gen 4: *Set the BrewZilla Gen 4 Target to 152 °F, in the RAPT App or on its Control Panel*;
+- any other make: *Set the temperature on your Grainfather to 152 °F*, then *Click when the Grainfather Control Panel shows it*.
+
+Skynet can't read or change the temperature of a unit set by hand, so it asks you and waits for **Done**. A pump it doesn't have, or
+an outlet that isn't ticked, is skipped. The Sample Schemas **Brewzilla 3**, **BrewZilla Gen 4**, **All in One** and **DigiBoil BIAB**
+all use it.
+
 ## The pump on Brew Day
 
 With **Pump: External**, its Properties show **Pump run by**:

@@ -17,7 +17,7 @@ assert.deepEqual(list.map(s => s.id), ['three-vessel-one-pump']);
 // Rule 9.13: the extra Sample Schemas (sample_schemas/, from the Sample Schemas Setup) are listed after the panel's own, and a name
 // the panel already has wins. The repo's sample_schemas/ holds the Brewzilla 3 sample (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No
 // Automation everything manual but add the Water Tab and associated from 3 vessel") and its ReadMe.
-assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'brewzilla-3']);
+assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'brewzilla-3', 'brewzilla-4', 'all-in-one', 'digiboil-biab']);
 assert.ok(fs.existsSync(path.join(ROOT, 'sample_schemas', 'ReadMe.txt')));
 {
   const extra = fs.mkdtempSync(path.join(os.tmpdir(), 'bpx'));
@@ -100,7 +100,7 @@ for (const sm of list) {
 // ---- run each brew day, fast
 const OLD_NAMES = { testing: 'sw_Status_Testing', advance: 'sw_Advance_BrewStatus', alarms: ['alm_Hops', 'alm_Step', 'alm_Warning'] };
 const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM~SB_Step~alarm_BH', 'wgt_ALM~SB_Warning_BH'] };
-const NAMES = { 'three-vessel-one-pump': SKYNET_NAMES, 'brewzilla-3': SKYNET_NAMES };
+const NAMES = { "three-vessel-one-pump": SKYNET_NAMES, "brewzilla-3": SKYNET_NAMES, "brewzilla-4": SKYNET_NAMES, "all-in-one": SKYNET_NAMES, "digiboil-biab": SKYNET_NAMES };
 async function brewDay(id, tweak) {
   const { store, engine, hw } = scratch();
   loadSample([SAMPLES, path.join(ROOT, 'sample_schemas')], id, { store, engine, hw });
@@ -218,7 +218,7 @@ for (const [kind, tweak, must] of [['All Grain', fast, [100, 102, 104, 120, 150,
   if (kind === 'Extract') assert.ok(!r.seen.includes(316), 'a plain Extract does not steep');
   if (kind === 'All Grain') assert.ok(r.labels.includes('Heating Sparge Water') && !r.seen.includes(316), 'All Grain heats the sparge water elsewhere, no steep');
   assert.ok(r.asked.some(t => /Set the Brewzilla 65 L temperature set point/.test(t)), `brewzilla-3 ${kind}: the set point pop-up (${r.asked})`);
-  assert.ok(r.asked.some(t => /Heater 1 switch ON/.test(t)), `brewzilla-3 ${kind}: the heater pop-up`);
+  assert.ok(r.asked.some(t => /Heater 1 switch \(500 W\) ON/.test(t)), `brewzilla-3 ${kind}: the heater pop-up, with its watts (${r.asked})`);
   assert.ok(r.labels.includes('Boiling'), `brewzilla-3 ${kind}: Step timer said Boiling`);
   const drops = r.alerts.filter(a => a.kind === 'drop').map(a => a.text).join(' | ');
   for (const h of ['Centennial', 'Citra', 'Mosaic']) assert.match(drops, new RegExp(h), `brewzilla-3 ${kind}: no drop alert for ${h}`);
