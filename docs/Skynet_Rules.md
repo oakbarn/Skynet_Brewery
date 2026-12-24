@@ -8508,6 +8508,17 @@ Brew Day that picks a fermentor gets it with no catch-up; a saved BrewDay_Flow s
   (`hide_Alarm` alone: all of this Process's), or when its Process is stopped; a Process that ends by itself leaves it up until tapped.
   No such Alarm on a Tab: nothing shows, the log keeps the words. Help 100, 22.
 
+16.23 **The fermentor Alarms of a Brew Day** (OakBarn Brewery, 2026-12-23: "If a Fermentor is Dirty, the Dirty Alarms needs to be at the
+start of the Heating Strike (or water for the Extract)"; "Sanitization can be done while the WORT is Boiling"; "WE need the User to set the
+Status"; "And all this behind the curtain"). For the fermentors planned for this brew (`fermPlan`, Rule 16.20): **Dirty Alarm**: when the
+strike water starts heating (the first `recipe_steps "Heat Strike"` line, so an Extract brew's water heating too), each planned fermentor
+that is Dirty gets a Process alarm, "clean it now, while the water heats"; its tap sets it **Clean**. **Sanitize**: when the Sanitize Brew
+Day Reminder (Rule 17.30) fires, it names the planned fermentors, and each one not Sanitized or Ready gets a Process alarm ("Sanitize
+Fermentor 1 now, while the wort boils"; one still Dirty: "Clean it first, sanitizer does not work on a dirty surface"); its tap sets it
+**Sanitized**. These alarms never hold the Brew Day, stay On until tapped (one after another on the Alarm that shows the Process alarms,
+Rule 16.5), and the tap is the brewer setting the Status: Skynet never assumes it. They go off by themselves when the Status is set some
+other way or the Process stops. With no such Alarm the log says it. Ready is set at the end of the boil (Rule 16.22). Help 100.
+
 ## 17. Recipes
 
 17.1 **The Recipe tab follows Fritz's layout** (☰ Menu > Recipe, 2026-10-31): IMPORT and NEW at the top, Cancel and Save,
