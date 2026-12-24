@@ -1,4 +1,8 @@
 {
+ "Movable probe places": "Endroits de la sonde Movable",
+ "Tick when this probe sits in a hollow thermowell tube and you move it by hand from place to place. Whatever heats or cools by this probe stays Off while the probe is somewhere else. At most 2 probes can be Movable, and never one in an HLT.": "Cochez quand cette sonde est dans un doigt de gant creux et que vous la déplacez à la main d'un endroit à l'autre. Ce qui chauffe ou refroidit par cette sonde reste Off tant que la sonde est ailleurs. Au plus 2 sondes peuvent être Movable, et jamais une dans un HLT.",
+ "The places this probe can go. Place 1 is where it normally is. For each place, pick what heats or cools by it there, and when Brew Day asks you to move it.": "Les endroits où cette sonde peut aller. Place 1 est l'endroit où elle est d'habitude. Pour chaque endroit, choisissez ce qui chauffe ou refroidit par elle à cet endroit, et quand le Brew Day vous demande de la déplacer.",
+ "Where the probe is now. Change it here when you move it by hand.": "Où la sonde est maintenant. Changez-le ici quand vous la déplacez à la main.",
  "Skynet reminds you of these on Brew Day, like the hop alerts. The yeast and ice bath ones only come when the Recipe needs them.": "Skynet vous les rappelle le jour du brassage, comme les alertes de houblonnage. Ceux de la levure et du bain de glace ne viennent que si la recette en a besoin.",
  "How many minutes before the end of the boil it comes. A shorter boil has it at the start of the boil.": "Combien de minutes avant la fin de l'ébullition il arrive. Une ébullition plus courte l'a au début de l'ébullition.",
  "The words it shows and says. Empty: the Skynet words.": "Les mots qu'il montre et qu'il dit. Vide : les mots de Skynet.",

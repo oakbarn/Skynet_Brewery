@@ -4478,6 +4478,7 @@ Available Ports lists never offer a Port that is assigned, and saving a Device o
   2. Clones are simply duplicates of the Parent, except: see Rule 6.28, Last One Rules.
 - **BruControl:** the Import makes heating controls on one port one Heating Element (Rule 6.19); anything else still sharing a port
   (for example a pump's on/off and its PWM speed) is listed in the Import notes so the brewer can keep one.
+- **A probe moved by hand** from place to place stays one Device on one Port: Rule 6.58, Movable Temperature Probes.
 *Replaced:* (2026-10-23, PR #97) "Exception: outputs of different Device Types may share a port (for example Hysteresis and PID on
 one heater). The last one turned on wins and the others turn off."
 
@@ -5961,6 +5962,34 @@ under a Device Type called Weight.
   and a box for a known weight (in the Scale's own Weight units, Rule 2.59) with **Calibrate**. The focus starts in the weight box, so a
   stray Enter never sets zero.
 - The board program still lists its HX711 Ports itself (Mega: `HX711_DT_PINS` and `HX711_SCK_PINS`; Pi: its `hx711` setting); Help 228.
+
+6.58 **Movable Temperature Probes** (OakBarn Brewery, 2026-12-24: "Any Temp probe could belong to a fermentor as well, regardless of
+name"; "some probes could be dual use as they can be easily moved if there is a hollow thermowell tube"; "Moveable rule. I move the
+Sparge Return to the Plate Outlet"; "we could allow a couple but it need to be some what limited. Once a Process Step is finished, a
+Mash Probe could be used elsewhere. and after Boil, the boil Kettle could be used else where but an HLT is never finished"; "You could
+move one in a sparge arm if there was one"; "And with moving, it is up to the user to make sure that it is possible and safe to do so").
+public/movableprobe.js, Help 264.
+- **Rule 6.1 is kept:** a Movable probe is still ONE probe on ONE Port. It is never built twice, once per place.
+- **Movable** (a switch in the probe's Properties). **At most 2** Movable probes in a Schema. A probe whose Vessel Type is **HLT** is
+  never Movable (the switch is not offered). A third one, or an HLT one, is saved not Movable, and a red toast says why.
+- **Places** (the ⬢ pop-up, up to 4): **Place 1 is where it normally is.** Each place has a name the brewer writes (Mash Tun, Sparge
+  Arm, Plate Chiller outlet, Fermentor 1 ...), **Heats or cools by it there** (a Device whose Temperature Probe is this one) and **Brew
+  Day asks for the move** (a Brew Day step: Strike, Mash, Sparge, Mash and Sparge end, Boil start or end, Whirlpool and Chill, Transfer
+  to the Fermentor, Cleaning).
+- **Where it is now** (saved in the Schema, so it survives a restart): picked by hand in its Properties, or by Brew Day.
+- **Safety, whichever way it is turned On:** a Heating Element (Hysteresis, PID, Deadband, Precise), a Hysteresis, PID or Deadband
+  Device or a Fermentor Control that reads a Movable probe works only while the probe is in its place: a place that names it, or Place 1
+  when none does. Anywhere else the Brain gives it no reading, so it stays Off (a button, a Process or a voice command can't change
+  that), and an Auto-tune will not start. A high temperature cutoff of its own is still wise: Skynet can't feel where the probe is.
+- **Brew Day asks for each move when it is time:** at its step a Process alarm (and pop-up) says "Move the probe ... from ... to ...",
+  names what stays Off until it is back, and says "You are responsible for making sure it can be moved, and that it is safe to move it."
+  **Moved** (or the Alarm tapped Off) saves the new place; **Not moved** leaves it. The Brew Day waits. One probe can make several moves
+  in one brew (Mash Tun, then Sparge Arm, then Plate Chiller outlet).
+- **`move_probe Mash_Probe, "Plate Chiller"`** asks the same move anywhere in a Process; nothing is asked when it is already there.
+- **The user's job:** it is up to the user to make sure a probe can be moved, and that it is safe to move it. The Properties pop-up,
+  the Brew Day pop-up and Help 264 say so.
+- **Not built yet:** the Setup Interview tick for movable probes (it waits for the Vessel parts pop-up changes of PR 984); the probe's
+  drawing does not move on the Tab.
 
 ## 7. Pictures
 
@@ -10530,6 +10559,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 264.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No

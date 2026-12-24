@@ -21,7 +21,7 @@
  "19-installing": "74168e870367db3e",
  "20-simulation": "618cdb666e4438e0",
  "21-alarms-and-sound": "7a645d20a02be8d6",
- "22-process-language": "a38941f2166ed976",
+ "22-process-language": "d189bac8211eb68e",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "db3206fa6c68b616",
  "25-picture-paths": "28941ad7551c6970",
@@ -256,5 +256,6 @@
  "260-load-firmware": "54b850bc996762d2",
  "261-switch-every-board": "9cc3f2e1934cf6b6",
  "262-future-use": "a58d918b9c2ab6ad",
- "263-mash-delta": "72e63631aae78b11"
+ "263-mash-delta": "72e63631aae78b11",
+ "264-movable-temperature-probes": "47bbf72fb4bb657e"
 }
