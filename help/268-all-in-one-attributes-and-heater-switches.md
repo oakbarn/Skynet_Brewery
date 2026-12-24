@@ -1,0 +1,44 @@
+# All in One attributes and heater switches
+
+An All in One (a BrewZilla, Grainfather, DigiBoil, Anvil Foundry or any other electric make) does the whole Hot Side in one pot.
+Skynet keeps what it has, so Brew Day asks only for what your unit can do (Skynet Rule 5.52).
+
+## Adding one
+
+**Add Widget** > **Manual** > **All in One** opens the pop-up with its three musts (Graphic, Label, Size; see
+[Manual Widgets, the Y fitting and the All in One](267-manual-widgets-y-fitting-all-in-one.md)). **All in One (any other make)** is a
+plain electric All in One drawing for a make Skynet has no picture of.
+
+Under **What it has**:
+
+- **Temperature Controller:** Built In (its own control panel) or Separate (a controller box beside it).
+- **Pump:** Built In, External (a pump beside it) or None.
+- **Outlets:** tick each one it has: Spigot, Bottom Drain, Pump Out, Recirculation Arm.
+- **Grain Holder:** Malt Pipe, Basket, Bag or None.
+- **Heater Switches:** how many (None, 1, 2 or 3) and the watts of each, if you know them.
+
+A known make fills these in for you. They are a starting point: check each one against your own All in One, then tick **Checked**
+in its Properties. The red line stays until you do. All of them can be changed later in its Properties.
+
+## Heater switches on Brew Day
+
+A BrewZilla Gen 3 has three heater switches and a DigiBoil has two, each turning on part of the heater. In its Properties, pick which
+switches are On for each part of the brew:
+
+- **Heating Strike Water**
+- **Mash**
+- **Heating to the Boil**
+- **Boil**
+
+Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, the smallest in the Mash, and all but the smallest
+to hold the boil. Too much power can scorch or caramelize the wort, so the Mash usually needs the least.
+
+When a Process turns the heat on, the pop-up says which switches, for example *Turn ON only Switch 1 (1000 W) on your BrewZilla; the
+others OFF.* When the boil is reached, it asks once more if the Boil switches are not the same.
+
+Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a
+Brew Day.
+
+## What Brew Day skips
+
+With **Pump: None**, a pump step on it is skipped, and the Process log says so.

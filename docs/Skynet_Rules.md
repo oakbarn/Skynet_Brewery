@@ -4559,13 +4559,36 @@ other that say coming"; Help 267). The Importer word list marked seven:
   mandatory"): **Graphic** (BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, DigiBoil, Anvil Foundry: placed from its hand-set Skynet Vessel
   Template, so a BrewZilla or DigiBoil keeps its Controls, Rule 5.39), **Label** (its Hover Help: the Label is the word a Process uses,
   "Set the temperature on your BrewZilla to 162 °F"; its Controls and valves take the same Label) and **Size** (in the Units). The plain
-  Manual vessel row is replaced by it (saved Manual vessels keep working). Attributes (Temperature Controller, Pump, Outlets, Grain Holder)
-  and one generic electric drawing: next, in their own PR.
+  Manual vessel row is replaced by it (saved Manual vessels keep working). Attributes, heater switches and the generic
+  electric drawing: Rule 5.52.
 - **Y fitting (Y_1):** a TC Pipe Fittings Widget (Template `Y`, kind tee, Skynet picture 313): stem down, arms at 45° up left and up right,
   flow any way like a Tee.
 - **QD Hose:** already built (Rule 5.28, Draw QD hose); the list now shows its name, Hose_1.
 The Importer list also gets the row **Chimera: Devices and Widgets joined that become One** (OakBarn Brewery picked it over "Bundled
 Devices and Widgets ...", which would mix it up with a Bundle, Rule 1.12a).
+
+5.52 **An All in One has attributes and heater switches** (OakBarn Brewery, 2026-12-24: "do the all have a temperature controller and Pump. and
+how many outlets ... These might need to be attributes on an All in One"; "Electric Only and a generic one"; "some can default but with a
+caveat that they must be checked and set by the User once"; "add Heater Switches ... Brewzilla 3 has 3 different wattages with 3 switches and
+Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
+- **Electric only.** The All in One pop-up (Rule 5.51) adds **All in One (any other make)**: one generic electric drawing (Skynet picture
+  315, Skynet's own; no maker's picture), Template `Kettle_All_In_One`. A placed All in One is General Type **All In One** (it does every Hot
+  Side job).
+- **Attributes**, kept on the vessel and set on the pop-up and in its Properties: **Temperature Controller** (Built In / Separate), **Pump**
+  (Built In / External / None), **Outlets** ticks (Spigot, Bottom Drain, Pump Out, Recirculation Arm), **Grain Holder** (Malt Pipe /
+  Basket / Bag / None), **Heater Switches** (None, 1, 2, 3) and the **watts** of each (blank unless the brewer types them).
+- **A known make fills them in, to be checked once:** BrewZilla Gen 3, Gen 4, Grainfather, DigiBoil and Anvil Foundry start with Skynet's
+  values (watts always blank); a red line on the pop-up and in its Properties says to check each one and tick **Checked** once. The generic
+  one starts on Choose.
+- **Heater switches on Brew Day:** for each of Heating Strike Water, Mash, Heating to the Boil and Boil the brewer picks which switches are
+  On (or leaves Suggested: all to heat the water and reach the boil, the smallest in the Mash, all but the smallest to hold the boil). A
+  heat On step then asks "Turn ON only Switch 1 (1000 W) on your <Label>; the others OFF." A BrewZilla Gen 3 or DigiBoil asks for its own
+  switches (Rule 5.39), only those not already right. When the boil is reached (wait_boil) and the Boil pick differs, it asks once for the
+  Boil switches. Hover Help: too much power can scorch or caramelize the wort, and OakBarn Brewery's words: "Find the switch settings that
+  work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day."
+- **Brew Day skips what it can't do:** Pump None = a pump step on it is skipped (a line in the Process log).
+- **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
+  Drain) come with the Brew Day steps that use them.
 
 ## 6. Devices, connections and safety
 
@@ -12176,3 +12199,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
+- 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.

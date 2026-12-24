@@ -494,6 +494,7 @@ All TC 1.5 unless noted; 217 x 235 except Big Mac.
 | Kettle_DigiBoil_Electric | All-in-one, electric | Outlet CB + Valve_90 (no thermowell) |
 | Kettle_DigiBoil | Brew Kettle, its own heat set by hand (Rule 5.39) | Outlet CB with its BSP Spigot (Manual valve) built in; Controls: Power, Heater, set point and screen |
 | Kettle_Brewzilla_65L | All In One, its own heat and pump set by hand (Rule 5.39) | Outlet CB with its BSP Spigot, Pump out IP with its Manual valve; Controls: Pump, Heater 1, 2, 3, set point, screen On/Off and Run |
+| Kettle_All_In_One | All In One, any other electric make, set by hand (Rule 5.52) | Outlet CB + Valve_90 (no thermowell); attributes and heater switches in its Properties |
 | Kettle_Foundry_Electric | All-in-one, electric | Outlet Front Low + Valve_90 |
 | Kettle_Grainfather_Electric | All-in-one, electric | Outlet CB + Valve_90 |
 | Integrated_Electric_Kettle_Basic | Skynet_Integrated_Device | Outlet, Thermowell + probe and Element built in |
@@ -646,3 +647,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-12-19: Switch, Slider, Checkbox and Lighted Button get a Style list and can change among those four at any time, keeping their Name (Rule 1.20 changed, Help 112).
 - 2026-12-20: Added the Manual Glycol Chiller Widget (`manualGlycol`, MGly; Rule 6.48, Help 259). (thread "Add Glycol Chiller subclasses")
 - 2026-12-24: Added the Manual 3 Way Valve (MV3), Manual Gas Burner (MGB), Manual Gas Igniter (MGI) Widgets and the RO Valve (MRO); the Y fitting (Y_1) is a TC Pipe Fittings Template (Rule 5.51, Help 267). (thread "Build everything marked coming")
+- 2026-12-24: Added the generic All in One Template (Kettle_All_In_One, Skynet picture 315) and the All in One attributes and heater switches (Rule 5.52, Help 268). (thread "Build everything marked coming")

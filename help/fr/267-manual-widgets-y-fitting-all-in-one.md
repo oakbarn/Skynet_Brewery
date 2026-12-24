@@ -40,3 +40,5 @@ Voir [Raccords rapides et tuyaux QD](127-quick-disconnects-and-qd-hoses.md).
 3. **Size :** ce qu'il contient, dans vos Unités (gallons ou litres).
 
 **✔ OK** reste ⛔ tant que les trois ne sont pas remplis.
+
+Ce qu'il a (régulateur, pompe, sorties, support de grain et interrupteurs de chauffe) : voir [Caractéristiques du Tout-en-un et interrupteurs de chauffe](268-all-in-one-attributes-and-heater-switches.md).
