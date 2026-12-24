@@ -4612,6 +4612,34 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
 - **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
   Drain) come with the Brew Day steps that use them.
 
+5.53 **A Tab Link joins one pipe or hose across two Tabs** (OakBarn Brewery, 2026-12-24: "The Manifold on the hot side could be connected
+to the manifold on the Fermentor tab. So that means a need for a Connection device between Tabs"; his OakBarn brewery: "The plate chiller
+output goes to a hose that goes through a wall ... The hose in the fermentor room is movable with a QD"; "But someone could have a more
+sophisticated setup with motorized valves"; Help 269).
+- **A pair:** a Tab Link is an IP with a **Link name**. Two Tab Links with the same Link name (any case), on two different Tabs, are one
+  real pipe or hose. Flow is worked out over every Tab joined by Tab Links as one network, and each Tab draws its own pipes: flow and its
+  colors go in on one Tab and out on the other, a pump on one Tab moves liquid on the other, and no spray is drawn at a Tab Link.
+- **One partner only** (recommendation taken): several Fermentors are reached with Tees and a valve for each after the Tab Link, or by
+  moving a Quick Disconnect hose. A Tab Link with no partner (alone, three or more with one Link name, or both on one Tab) shows **No
+  partner**, has a red ring in Edit layout, says why in its Hover Help, and is shut like a cap: nothing flows through it.
+- **Its look:** Skynet's own drawing (a round plate with an arrow, made in code), the Tab it goes on to under it. On a running Tab a click
+  opens that Tab.
+- **Adding:** Add equipment > Tab Link (also in the IPs, couplings and caps list), on the 🔨 Build Tab like every new item (Rule 4.1).
+  A new Tab Link takes the Link name of a Tab Link that is still alone, else the next free Link_n.
+- **Changing:** a new Link name in its Properties renames its partner too. Deleting one leaves the other with No partner. A copy needs a
+  Link name of its own.
+- **Quick Disconnect hoses** (Rule 5.34) are unchanged: a QD hose hangs from or connects to a Tab Link on its own Tab like any IP, and
+  `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
+- Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
+- **A transfer and its Quick Disconnect hose** (2026-12-24, the coordinator picked "Ask on the blue check" for OakBarn Brewery, easy to
+  change): the hose on the way is a QD hose on the To vessel's Tab whose free end goes in vessel tops (the one already in the To vessel,
+  else the only one). Drawn somewhere else, it is moved first, before any pump: "PUT Hose_1 in the top of FV 1" with the words "Hose_1
+  is in FV 2, this transfer needs FV 1." and Done. Then the blue check (Rule 16.17) has the line "Hose_1 is in FV 1 (Quick Disconnect
+  hose)". A plain Transfer row (no Manifold Set) with a QD hose on the way now shows the same blue check (its valves, its pump and the
+  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before. Several QD hoses on that Tab and none in the To vessel: the one hanging from a Tab
+  Link is the one this transfer feeds; still not one (coordinator, 2026-12-24: "that is when a wrong transfer is most likely"), none is
+  moved and the blue check says "No QD hose is shown in FV 1. Connect one before the pump starts.", so the pump still waits for Yes.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -10892,6 +10920,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
+- 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
 - 2026-12-24: Rule 6.59 added: Fixed or Movable floats (Properties, the Importer's Floats page, the Setup Interview, the fly sparge ask).

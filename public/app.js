@@ -76,6 +76,7 @@ import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS,
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
 import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
+import { isTabLink, tabPartner, linkProblem, linkedTabs, nextLinkName, renameLink } from './tablink.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
@@ -357,6 +358,7 @@ function renderValves(all = []) {
   d.append(h('h3', {}, list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand'), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
     // Hose_1.connect = QD_1 in a Process (Rule 5.34): the hose is already drawn there; a person moves the real one and presses Done
     h('div', { class: 'valveDo' }, `PUT ${a.label} ${a.where}`),
+    a.note ? h('div', {}, a.note) : '',      // why it moves: a transfer needs it somewhere else (Rule 5.53)
     h('div', { class: 'muted' }, `It is drawn there on the ${a.tab || ''} Tab. The Process ${a.process} waits until you press Done.`),
     h('div', { class: 'bar' }, a.tab && a.tab !== curWs()?.name ? h('button', { onclick: () => { d.close(); wsName = a.tab; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); } }, `Go to ${a.tab}`) : '',
       h('span', { class: 'spacer' }), can('operator')
@@ -2440,7 +2442,7 @@ const OVR = { label: 'Override', fontSize: 20, bold: true, color: '#fafafa', bac
 // the button is on its Tab only while a tap water valve on that Tab is open, so a warning before the water comes on has no Override
 // A valve whose Tap Water is off but that tap water runs through (a Motorized valve after the Hose Bib, or its Clone on the manifold Tab,
 // OakBarn Brewery, 2026-11-25) counts too: tap water moving in a pipe on that Tab shows the button.
-const tapMovesOn = ws => { try { const src = new Map(); return [...computeFlow(ws, src).keys()].some(id => src.get(id)?.tap); } catch { return false; } };
+const tapMovesOn = ws => { try { const src = new Map(), mine = new Set(L().graphics.filter(p => p.kind === 'pipe' && p.workspace === ws).map(p => p.id)); return [...computeFlow(ws, src).keys()].some(id => mine.has(id) && src.get(id)?.tap); } catch { return false; } };
 // A valve its own Process opened that is open now counts as well (the Brain lists them), so the Water Override comes up as the valve opens
 // even where no tap water is drawn reaching it (a Hose Bib left closed in the drawing).
 const procOpened = p => (S?.scripts || []).some(x => x.state === 'running' && (!p || x.name === p) && (x.opened || []).some(n => isOn(n)));
@@ -2811,7 +2813,8 @@ function buildIp(g) {
   const lonely = fit === 'coupling' && pipesOn(g.id, g.workspace).length < 2;
   const open = isMv(g) && mvOpen(g), plain = isIpFit(g);
   const n = h('div', { class: 'gfx ip' + (fit ? ' fit' : '') + (lonely ? ' lonely' : '') + (!fit && (ipJoined(g.id) || ipSight(g)) ? ' joined' : '') + (g.hideRun ? ' hide-run' : '') + (isMv(g) && mvAsked(g) ? ' mvAsk' : ''), 'data-gid': g.id, 'data-fit': fit || '', title: (g.name ? (plain ? g.name : ipName(g)) : g.label || FITTINGS[fit] || 'IP') + (isMv(g) ? (open ? ' (open: click to close it)' : ' (closed: click to open it)') : '') });
-  if (isQd(g)) { n.classList.add('has-img', 'qd'); n.style.backgroundImage = `url("${media(g.image || QD_PIC)}")`; }      // Fritz's red star (Rule 5.28)
+  if (isTabLink(g)) tabLinkLook(n, g);      // a Tab Link (Rule 5.53): its own drawing and the Tab it goes to
+  else if (isQd(g)) { n.classList.add('has-img', 'qd'); n.style.backgroundImage = `url("${media(g.image || QD_PIC)}")`; }      // Fritz's red star (Rule 5.28)
   else if (g.image) { n.classList.add('has-img'); n.style.backgroundImage = `url("${media(isMv(g) ? mvPic(g) : g.image)}")`; const tf = isMv(g) ? mvTransform(g) : +g.rotate ? `rotate(${+g.rotate}deg)` : ''; if (tf) n.style.transform = tf; }
   else if (fit) {
     n.innerHTML = `<svg viewBox="0 0 30 30" style="transform:${isMv(g) ? mvTransform(g) || 'none' : `rotate(${+g.rotate || 0}deg)`}"><g class="edge">${FIT_SVG[fit]}</g><g class="core">${FIT_SVG[fit]}</g></svg>`;
@@ -2823,6 +2826,32 @@ function buildIp(g) {
   if (g.labelVisible && g.label && !plain) n.append(mvLabelUpright(g, widgetLabel(g, 'below')));       // a pipe fitting has no label
   if (editing) { if (g.locked) { n.classList.add('locked'); n.append(h('div', { class: 'lock', title: 'Locked in place' }, '🔒')); } else if (!fit || !autoSized(g)) n.append(h('div', { class: 'rs' })); if (g.label && !g.labelVisible && !plain) n.append(mvLabelUpright(g, h('div', { class: 'iplbl' }, g.label))); if (sel?.kind === 'gfx' && sel.id === g.id) n.classList.add('sel'); }
   return n;
+}
+
+// A Tab Link (Rule 5.53; OakBarn Brewery, 2026-12-24: "a need for a Connection device between Tabs"): Skynet's own drawing, made here in
+// code: a round plate with an arrow going through it, and under it the Tab the pipe goes on to. On a running Tab a click opens that Tab.
+// With no partner it shows "No partner" and, in Edit layout, a red ring.
+const TABLINK_SVG = '<svg viewBox="0 0 40 40" class="tlPic"><circle cx="20" cy="20" r="17" fill="#2b5f8f" stroke="#fafafa" stroke-width="2.5"/>'
+  + '<circle cx="20" cy="20" r="11" fill="none" stroke="#9cc3e6" stroke-width="1.5" stroke-dasharray="3 2"/>'
+  + '<path d="M9 20h17M21 13l8 7-8 7" fill="none" stroke="#fafafa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function tabLinkLook(n, g) {
+  const o = tabPartner(L().graphics, g), nm = String(g.tabLink).trim();
+  n.classList.add('has-img', 'tablink'); if (!o) n.classList.add('unpaired');
+  n.innerHTML = TABLINK_SVG;
+  n.append(h('span', { class: 'tlTo' }, o ? `➜ ${o.workspace}` : 'No partner'));
+  n.dataset.help = o ? `Tab Link ${nm}: the pipe or hose goes on to the ${o.workspace} Tab. Flow goes through it to that Tab. Click it to open that Tab.`
+    : `Tab Link ${nm}: ${linkProblem(L().graphics, g)} Until it has a partner, nothing flows through it.`;
+  if (!editing && o) n.addEventListener('click', ev => { ev.stopPropagation(); wsName = o.workspace; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); });
+}
+// ➕ Tab Link (Rule 5.53): made on the 🔨 Build Tab like every new thing (Rule 4.1), with the next free Link name. Its partner is a second
+// Tab Link with the same Link name on the other Tab.
+function addTabLink() {
+  toBuild();
+  // the second end of a pair: it takes the Link name of a Tab Link that is still alone, so the two find each other once it is on its Tab
+  const alone = draft.graphics.find(x => isTabLink(x) && !draft.workspaces.find(w => w.name === x.workspace)?.build && draft.graphics.filter(y => isTabLink(y) && y.tabLink.trim().toLowerCase() === x.tabLink.trim().toLowerCase()).length === 1);
+  const g = { id: newId(), kind: 'ip', workspace: wsName, x: 60, y: 60, w: 40, h: 40, color: '#2b5f8f', tabLink: alone ? alone.tabLink.trim() : nextLinkName(draft.graphics) };
+  g.label = g.tabLink;
+  draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
 }
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
@@ -5389,6 +5418,8 @@ function ipNode(id, ws) {
     return on ? { key: id, push: end === 'out', pull: end === 'in' } : { key: 'dev:' + dn, pass: true };
   }
   const g = L().graphics.find(g => g.id === id && g.workspace === ws);
+  // a Tab Link (Rule 5.53): both ends of a pair are one node, so flow goes in on one Tab and out on the other; with no partner it is shut
+  if (isTabLink(g) && !g.port) { const o = tabPartner(L().graphics, g); return o ? { key: 'link:' + [g.id, o.id].sort().join('|'), pass: true } : { closed: true }; }
   if (g?.port) {      // a port of an equipment widget: ports on the same circuit pass flow (chiller side, coil, filter, fitting)
     const v = L().graphics.find(x => x.id === g.attachTo), c = eqClass(v)?.ports[g.port]?.circuit;
     if (isVDev(v)) { const r = vpFlow(v, g.port); if (r) return r; }       // a Vessel Device: its HERMS coil, or a part built into the IP
@@ -5458,14 +5489,18 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
     add(adj, a, b, 1); add(radj, b, a, -1);
     if (!oneWay) { add(adj, b, a, -1); add(radj, a, b, 1); }
   };
-  const node = id => { const n = ipNode(id, ws); if (n.key && !nodes.has(n.key)) nodes.set(n.key, n); return n; };
+  // the Tab and every Tab joined to it by Tab Links (Rule 5.53): their pipes are traced as one network, each Tab draws its own
+  const tabs = linkedTabs(L().graphics, ws), onTabs = w => tabs.includes(w), idWs = new Map();      // idWs: IP id -> its Tab
+  const wsOf = id => { if (idWs.has(id)) return idWs.get(id); const dn = devOfIp(id); if (dn !== null) return elNamed(dn)?.workspace ?? ws;
+    const gid = eqOfIp(id) ?? id; return L().graphics.find(x => x.id === gid && onTabs(x.workspace))?.workspace ?? ws; };
+  const node = (id, w = wsOf(id)) => { const n = ipNode(id, w); idWs.set(id, w); if (n.key && !nodes.has(n.key)) nodes.set(n.key, n); return n; };
   const stubs = [];                              // { key, p }: a pipe from an open node to a closed valve (Rule 5.45)
   // an open end, where flow pours out into the air: a pipe end let go in the air, an open-end coupling, or a plain IP with one pipe
   // on it that is not on a vessel or any equipment (OakBarn Brewery, 2026-11-16: "a graphic of water spurting out the end")
-  const openEnd = key => { const n = nodes.get(key); if (n?.air) return !n.touch; if (n?.qdOpen) return true; const g = L().graphics.find(x => x.id === key && x.kind === 'ip' && x.workspace === ws);
-    return !!g && !g.attachTo && !g.port && (g.fitting === 'coupling' || !isFitting(g)) && pipesOn(key, ws).length === 1; };
-  for (const p of L().graphics.filter(g => g.kind === 'pipe' && g.workspace === ws && pipeJoined(g))) {
-    const a = node(p.from), b = node(p.to);
+  const openEnd = key => { const n = nodes.get(key); if (n?.air) return !n.touch; if (n?.qdOpen) return true; const g = L().graphics.find(x => x.id === key && x.kind === 'ip' && onTabs(x.workspace));
+    return !!g && !g.attachTo && !g.port && (g.fitting === 'coupling' || !isFitting(g)) && pipesOn(key, g.workspace).length === 1; };
+  for (const p of L().graphics.filter(g => g.kind === 'pipe' && onTabs(g.workspace) && pipeJoined(g))) {
+    const a = node(p.from, p.workspace), b = node(p.to, p.workspace);
     // a closed valve (or cap) on one end: no flow, but water can stand in it up to the valve (Rule 5.45)
     if (a.closed || b.closed || a.key === b.key) { if (!!a.closed !== !!b.closed) stubs.push({ key: (a.closed ? b : a).key, p }); continue; }
     if (a.end && b.end) continue;
@@ -5474,38 +5509,38 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
   // a pipe or hose end left hanging in the air is open: what pushes into it (a Tap Water Valve that is On, a running pump) pours out
   // of it, so it shows flow (OakBarn Brewery, 2026-11-16: "Any open pipe in the air can Flow!! Only endcaps, and valves stop flow").
   // Nothing is pulled in through it: a pump pulls only air there.
-  for (const p of L().graphics.filter(g => g.kind === 'pipe' && g.workspace === ws && (g.points || []).length > 1 && !pipeJoined(g))) {
-    const loose = ['from', 'to'].filter(k => !p[k]), fixed = loose.length === 1 && (loose[0] === 'to' ? 'from' : 'to');
-    if (!fixed || !ipPoint(p[fixed], ws)) continue;
-    const a = node(p[fixed]); if (a.closed || !a.key) continue;
-    const pt = p.points[fixed === 'from' ? p.points.length - 1 : 0], on = looseEndIp(pt, ws, p[fixed]);
+  for (const p of L().graphics.filter(g => g.kind === 'pipe' && onTabs(g.workspace) && (g.points || []).length > 1 && !pipeJoined(g))) {
+    const pw = p.workspace, loose = ['from', 'to'].filter(k => !p[k]), fixed = loose.length === 1 && (loose[0] === 'to' ? 'from' : 'to');
+    if (!fixed || !ipPoint(p[fixed], pw)) continue;
+    const a = node(p[fixed], pw); if (a.closed || !a.key) continue;
+    const pt = p.points[fixed === 'from' ? p.points.length - 1 : 0], on = looseEndIp(pt, pw, p[fixed]);
     if (on) {        // the loose end is in an IP or a Tab_Fitting (Rule 5.45): as if joined there
-      const b = node(on);
+      const b = node(on, pw);
       if (b.closed) { stubs.push({ key: a.key, p }); continue; }
       if (a.key === b.key || (a.end && b.end)) continue;
       if (fixed === 'from') link(a.key, b.key, p); else link(b.key, a.key, p);
       continue;
     }
-    const key = `air:${p.id}`; nodes.set(key, { key, end: true, air: true, touch: looseEndTouches(pt, ws, p) });
+    const key = `air:${p.id}`; nodes.set(key, { key, end: true, air: true, touch: looseEndTouches(pt, pw, p) });
     if (fixed === 'from') link(a.key, key, p); else link(key, a.key, p);
   }
   // a Quick Disconnect passes flow to and from the IP it sits on (no pipe between them), while a hose is on it (Rule 5.28)
-  for (const q of L().graphics.filter(g => isQd(g) && g.qdOn && g.workspace === ws)) {
-    const a = node(q.id), b = node(q.qdOn);
+  for (const q of L().graphics.filter(g => isQd(g) && g.qdOn && onTabs(g.workspace))) {
+    const a = node(q.id, q.workspace), b = node(q.qdOn, q.workspace);
     if (a.closed || b.closed || a.key === b.key) continue;
     link(a.key, b.key, { id: 'qd:' + q.id });
   }
   // a Tab_Fitting joined to a vessel port passes flow to and from that port (no pipe between them), unless a valve in it is closed
-  for (const f of L().graphics.filter(g => isBfit(g) && g.onVessel && g.workspace === ws)) {
+  for (const f of L().graphics.filter(g => isBfit(g) && g.onVessel && onTabs(g.workspace))) {
     const ip = L().graphics.find(x => x.kind === 'ip' && x.attachTo === f.onVessel && x.port === f.onPort);
     if (!ip || bfitClosed(f)) continue;
-    const a = node(ip.id), key = `eq:${f.id}:${hasCheck(f) ? 'ci' : 'a'}`;
+    const a = node(ip.id, f.workspace), key = `eq:${f.id}:${hasCheck(f) ? 'ci' : 'a'}`;
     if (!nodes.has(key)) nodes.set(key, { key, pass: true });
     if (a.closed || a.key === key) continue;
     link(a.key, key, { id: 'join:' + f.id });
   }
   // a check valve (Fritz, 2026-10-22) lets flow through one way only: from its Start (in) side to its other openings
-  for (const f of L().graphics.filter(g => isBfit(g) && g.workspace === ws && hasCheck(g) && !bfitClosed(g))) {
+  for (const f of L().graphics.filter(g => isBfit(g) && onTabs(g.workspace) && hasCheck(g) && !bfitClosed(g))) {
     const ci = `eq:${f.id}:ci`, co = `eq:${f.id}:co`;
     for (const k of [ci, co]) if (!nodes.has(k)) nodes.set(k, { key: k, pass: true });
     link(ci, co, { id: 'check:' + f.id }, true);
@@ -5545,11 +5580,11 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
   // A pass node with an IP that has nothing joined (an open valve whose far side is not drawn) is where the house water comes from too.
   const freeEnd = key => { const m = /^(dev|eq):(.*?)(?::[^:]*)?$/.exec(key); if (!m) return false;
     const ips = m[1] === 'dev' ? (elNamed(m[2]) ? devIps(elNamed(m[2])) : []) : eqPorts(L().graphics.find(x => x.id === m[2]) || {});
-    return ips.some(q => !pipesOn(q.id, ws).length); };
+    return ips.some(q => !pipesOn(q.id, wsOf(q.id)).length); };
   for (const [k, n] of nodes) if (n.tapIn) {
     n.pull = false;
     const out = nodes.get(`eq:${eqOfIp(k)}:out`);
-    if (!pipesOn(k, ws).length) continue;       // nothing on its Inlet: the house plumbing is not drawn, it always has water
+    if (!pipesOn(k, wsOf(k)).length) continue;       // nothing on its Inlet: the house plumbing is not drawn, it always has water
     const prev = new Map([[k, null]]), q = [k]; let hit = null;
     while (q.length && !hit) {
       const u = q.shift(), m = nodes.get(u);
@@ -5568,7 +5603,7 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
   // With water, the pipes from that source to its tap side flow toward it and it pushes out of its Out side as before.
   const tvFed = [];      // { out, hit, prev }: each Tap water valve fed along its tap side pipe
   {
-    const tvIns = [...nodes].filter(([k, n]) => n.tapValveIn && pipesOn(k, ws).length);
+    const tvIns = [...nodes].filter(([k, n]) => n.tapValveIn && pipesOn(k, wsOf(k)).length);
     const outOf = dn => [...nodes].find(([, n]) => n.tapValve === dn)?.[1];
     const fed = new Map();      // tap side IP -> the way water reaches it
     for (const [k, n] of tvIns) { const o = outOf(n.tapValveIn); if (o) o.push = false; }
@@ -5597,7 +5632,7 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
   // draws from that vessel: its flow takes the vessel's Out flow color
   for (const [k, n] of nodes) {
     if (!n.pull || pumpSrc.get(devOfIp(k)) || (radj.get(k) || []).length) continue;
-    const c = ipPoint(k, ws), v = c && L().graphics.find(g => g.workspace === ws && isIceCan(g) && c[0] >= g.x && c[0] <= g.x + (g.w || 0) && c[1] >= g.y && c[1] <= g.y + (g.h || 0));
+    const kw = wsOf(k), c = ipPoint(k, kw), v = c && L().graphics.find(g => g.workspace === kw && isIceCan(g) && c[0] >= g.x && c[0] <= g.x + (g.w || 0) && c[1] >= g.y && c[1] <= g.y + (g.h || 0));
     const col = v && flowKey(v.flowColor);
     if (col) pumpSrc.set(devOfIp(k), { vessel: col });
   }
@@ -5612,7 +5647,7 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
   // Gravity flow (Rule 5.21, OakBarn Brewery, 2026-11-16: "Assume gravity flow"): with no pump moving it, liquid runs out of a
   // vessel's low opening along every open path, away from the vessel. A closed valve stops it, a Check Valve only lets it go its
   // own way, and an Off pump lets it through. Skynet does not know real heights, so it is drawn lighter and slower (Fritz's pick).
-  if (grav) for (const g of L().graphics.filter(x => x.kind === 'ip' && x.workspace === ws && GRAV_PORTS.has(x.port))) {
+  if (grav) for (const g of L().graphics.filter(x => x.kind === 'ip' && onTabs(x.workspace) && GRAV_PORTS.has(x.port))) {
     const v = L().graphics.find(x => x.id === g.attachTo);
     if (!hasTop(v) || !nodes.has(g.id) || !nodes.get(g.id).end) continue;
     const col = vesselFlowOf(g.id), prev = new Map([[g.id, null]]), queue = [g.id];
@@ -5648,6 +5683,7 @@ function computeFlow(ws, src = new Map(), grav = null, spouts = null, still = nu
       }
     }
   }
+  if (spouts && tabs.length > 1) { const mine = spouts.filter(sp => sp.p?.workspace === ws); spouts.length = 0; spouts.push(...mine); }      // each Tab draws its own spray
   return dir;
 }
 // Water spurting out of an open pipe or hose end (OakBarn Brewery, 2026-11-16: "a graphic of water spurting out the end"; "something
@@ -8390,7 +8426,7 @@ const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterfl
 const EQUIP_BLANK = ['pchiller', 'ccoil', 'trub', 'grant'];
 const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
   ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !EQUIP_BLANK.includes(k) && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
-  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')]];      // the Manifold from a grid is a User Template now (Vessel, Rule 1.12a)
+  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')], TABLINK_ROW];      // the Manifold from a grid is a User Template now (Vessel, Rule 1.12a)
 // Vessel (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but a
 // chimera"; "Chimera: Vessels, Chimera: Skynet Template, Chimera: User Template"; "a Manifold from Grid is a User Template"; "Some Skynet
 // Templates will be either a Bundle or Chimera based on the mixed rule"; the list named Vessels and Templates: "Yes"; Rule 1.12a): out of
@@ -8401,7 +8437,9 @@ const TPL_GROUPS = () => [['Vessels', [...VESSEL_ROWS, GRANT_ROW]],
   ['Skynet Template', equipTemplateRows('skynet').filter(([t]) => !/^Wort_Grant\b/.test(t))],
   ['User Template', [['▦ Manifold from a grid (circles and lines) ...', () => addManifoldGrid()], ...equipTemplateRows('user')]]].filter(([, rows]) => rows.length);      // the Manifold Grid (Rule 5.48)
 const EQUIP_PIECES = [['Sparge Arm', 'Sparge_Arm'], ['Steam Slayer', 'Steam_Slayer'], ['Steam Slayer with Reducer (2.0 TC)', 'Steam_Slayer_Reducer']];
-const FIT_ROWS = () => Object.entries(FITTINGS).filter(([k]) => !TC_FIT_TPL[k] && k !== 'manualValve').map(([k, t]) => [t, () => addIpFit(k)]);     // elbows, tees and crosses are TC Pipe Fittings (Rule 5.25)
+const FIT_ROWS = () => Object.entries(FITTINGS).filter(([k]) => !TC_FIT_TPL[k] && k !== 'manualValve').map(([k, t]) => [t, () => addIpFit(k)]).concat([TABLINK_ROW]);     // elbows, tees and crosses are TC Pipe Fittings (Rule 5.25)
+// a Tab Link (Rule 5.53): one pipe or hose that goes on to another Tab
+const TABLINK_ROW = ['Tab Link', () => addTabLink()];
 // a dropdown whose first line is its name; picking a row runs it and the dropdown shows its name again
 function fillPick(sel, head, groups) {
   const opt = (r, i) => h('option', { value: i }, r[0]);
@@ -15043,9 +15081,15 @@ const F = {
     ['heater', 'Heater (element or burner output; glows when on)', 'elem'], ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock']],
   // a pipe fitting: only its place and size (Fritz, 2026-10-28); a Manual Valve: its label too, and what a Process does with it
   ip: it => isIpFit(it) ? [['_pf', `${FITTINGS[it.fitting]}: a pipe fitting. It has no settings but its Label, its place and its size. Turn it with the turn buttons on the Edit layout bar.`, 'note'], ['label', 'Label (never blank: it starts as its Name in small letters, tee_1)', 'text'], ...FIT_PLACE(it)]
-    : isMv(it) ? [['_mv', `A Manual Valve is turned by hand: one click on it on its Tab opens or closes it, at any time, and that is the only way it changes. It is ${mvOpen(it) ? 'OPEN' : 'CLOSED'} now. A Process line ${it.name || 'ManualValve_1'}.state = true does not open it: it shows "Open it by hand" on the Tab and waits until someone clicks it open (= false: closed).`, 'note'],
+    : isTabLink(it) ? F.tabLink(it) : isMv(it) ? [['_mv', `A Manual Valve is turned by hand: one click on it on its Tab opens or closes it, at any time, and that is the only way it changes. It is ${mvOpen(it) ? 'OPEN' : 'CLOSED'} now. A Process line ${it.name || 'ManualValve_1'}.state = true does not open it: it shows "Open it by hand" on the Tab and waits until someone clicks it open (= false: closed).`, 'note'],
       ['label', 'Label (shown in the "by hand" message; never blank)', 'text'], ['labelVisible', 'Show label', 'yn'],
       ['image', 'Picture (the Skynet Manual Ball Valve drawings, or the Tap Water Valve hose bib: its one IP is on the hose outlet and, open, it is a tap water source)', 'sel', MV_PICS], ...FIT_PLACE(it)] : [...ipAdapterNote(it), ...F.ipPoint],
+  // a Tab Link (Rule 5.53): its Link name pairs it with the Tab Link of the same name on another Tab
+  tabLink: it => { const o = tabPartner(draft?.graphics || L().graphics, it);
+    return [['_tl', o ? `Tab Link: the pipe or hose on it goes on to the ${o.workspace} Tab, to the Tab Link with the same Link name. Flow goes through it.` : `Tab Link: ${linkProblem(draft?.graphics || L().graphics, it)} Until it has a partner, nothing flows through it.`, 'note'],
+      ['tabLink', 'Link name', 'text', null, false, false, { tip: 'Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.' }],
+      ['label', 'Label', 'text', null, false, false, { tip: 'Its name on the Tab.' }], ['labelVisible', 'Show label', 'yn'],
+      ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock']]; },
   ipPoint: [['fitting', 'Type', 'fit'], ['rotate', 'Turn (degrees)', 'sel', ['0', '45', '90', '135', '180', '225', '270', '315']], ['attachTo', 'On vessel (moves with it; set by dropping the IP on a vessel)', 'vessel'], ['label', 'Name / label (e.g. Red pump out, MLT in, Drain)', 'text'],
     ['flowColor', 'Flow Color (flow that begins at this IP takes it, first of all)', 'flowc', 'ip'], ['labelVisible', 'Show label on screen', 'yn'], ['labelAlign', 'Label position', 'sel', ['below', 'above', 'top', 'center', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size', 'num'],
     ['image', 'Background picture path', 'path', null, false, false, { tip: 'Empty: drawn shape.' }], ['text', 'Text on marker', 'text'], ['color', 'Color', 'color'], ['hideRun', 'Hide its label and picture too when not editing (the IP marker itself only shows in Edit layout)', 'yn'], ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['w', 'Width', 'num'], ['h', 'Height', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock'], ['noUnlock', 'No Unlock (🔓 Unlock All passes it by; only its own 🔓 Unlock unlocks it)', 'bool']],
@@ -19282,7 +19326,9 @@ async function editItem(kind, id) {
     const spotsWas = item.subtype === 'pump' ? String(pumpSpots(item)) : '';
     const sizeWas = item.kind === 'pipe' && !item.hose ? sizeInches(item) : null;
     if (work.kind === 'vessel') { const m = toMetric.vessel(work); if (m) { Object.keys(work).forEach(k => delete work[k]); Object.assign(work, m); } }      // kept in metric (Rule 2.59)
+    const linkWas = isTabLink(item) ? item.tabLink : null;
     Object.keys(item).forEach(k => delete item[k]); Object.assign(item, work);
+    if (linkWas !== null) { if (typeof item.tabLink === 'string') item.tabLink = item.tabLink.trim(); const o = renameLink(draft.graphics, item, linkWas); if (o) toast(`Tab Link ${linkWas} is now ${item.tabLink} on both Tabs (${o.workspace} too).`); }      // the pair stays one (Rule 5.53)
     if (sizeWas !== null && sizeInches(item) !== sizeWas) cascadePipeSize(item);       // the size goes on down the line (Rule 5.36)
     // a pump's Inlet or Outlet put on another of its 8 spots (Rule 5.27): it moves onto its pipes (Rule 5.23) and their ends slide to meet it
     if (spotsWas && String(pumpSpots(item)) !== spotsWas && item.workspace === oldTab) centerOnPipes(draft, item.workspace);
