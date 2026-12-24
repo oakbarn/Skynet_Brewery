@@ -28,7 +28,6 @@ assert.deepEqual(aioDefaultsFor('grainfather'), { aioMake: 'grainfather', aioChe
 assert.equal(aioDefaultsFor('robobrew').aioMake, 'generic', 'a make with no defaults is generic');
 assert.equal(aioDefaultsOf('grainfather').aioSwitchN, '0', 'the Grainfather sets its power on its control box');
 assert.equal(aioDefaultsOf('foundry').aioPump, undefined, 'the Foundry pump kit comes with some versions only: Choose');
-assert.deepEqual([1, 2, 3].map(i => aioDefaultsOf('brewzilla')['aioW' + i]), [2000, 1000, 500], 'KegLand 65 L (230 V)');
 assert.match(aioGuessLines(['Big Zilla']).join(' '), /Big Zilla is a guess.*Checked/);
 assert.equal(aioDefaultsOf('digiboil').aioSwitchN, '2'); assert.equal(aioDefaultsOf('brewzilla').aioSwitchN, '3');
 assert.match(AIO_SWITCH_NOTE, /Brew size and ambient temperature/);
@@ -63,10 +62,15 @@ const gen = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g
   assert.deepEqual(r.asked, ['Turn the heat on your Big Pot ON.']); }
 // a Brewzilla Gen 3: its own Heater switches, only the one picked for the Mash
 { const bz = JSON.parse(fs.readFileSync('sample_schemas/brewzilla-3/config.json', 'utf8'));
-  Object.assign(bz.graphics.find(x => x.name === 'Brewzilla'), { aioSwitchN: '3', aioMash: '2' });
+  Object.assign(bz.graphics.find(x => x.name === 'Brewzilla'), { aioSwitchN: '3', aioMash: '2', aioW2: 1000 });
   const r = await run(bz, 'skn_Mash~Tun_1.heater = on');
   const heat = r.asked.filter(a => /Heater \d switch/.test(a));
-  assert.ok(heat.length === 1 && /Heater 2 switch/.test(heat[0]), `only Heater 2 (${r.asked})`); }
+  assert.ok(heat.length === 1 && /Heater 2 switch \(1000 W\) ON/.test(heat[0]), `only Heater 2, with its watts (${r.asked})`); }
+// his BrewZilla 65 L (230 V): 500, 1000, 2000 W; the picks by watts, not number
+{ const d = aioDefaultsOf('brewzilla');
+  assert.deepEqual([1, 2, 3].map(i => d['aioW' + i]), [500, 1000, 2000]);
+  assert.equal(suggestedPick(d, 'aioMash'), '1+2', 'Mash: 500 W + 1000 W'); assert.equal(suggestedPick(d, 'aioBoil'), '3', 'Boil: 2000 W');
+  assert.equal(switchAsk(d, 'aioBoil', 'BrewZilla'), 'Turn ON only Switch 3 (2000 W) on your BrewZilla; the others OFF.'); }
 
 // the generic drawing and its Template; the Panel's rows
 { const t = JSON.parse(fs.readFileSync('templates/vessel/Kettle_All_In_One.json', 'utf8'));

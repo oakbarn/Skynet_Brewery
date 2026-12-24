@@ -30,10 +30,10 @@ export const AIO_SWITCH_NOTE = 'Find the switch settings that work for your brew
 export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of the brew. Too much power can scorch or caramelize the wort, so the Mash usually needs the least. Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day.';
 
 // what a known make starts with (all can be changed; all guesses, checked once). Checked 2026-12-24 against the makers' and sellers' pages:
-// - BrewZilla Gen 3 (the 65 L Skynet Template): KegLand's 65 L page, 3 concealed elements 2000 W, 1000 W and 500 W (230 V), pump built in,
+// - BrewZilla Gen 3 (the 65 L Skynet Template): KegLand's 65 L page, 3 concealed elements 500 W, 1000 W and 2000 W (230 V), pump built in,
 //   malt pipe; recirculation arm and its ball valve (pump out), tap (spigot). Bottom Drain from OakBarn Brewery's own words (its pump draws
-//   from the bottom). Watts are for 230 V; a 110-120 V unit has less, and the switch order on the panel is not given, so Skynet's order
-//   (biggest first) is a guess.
+//   from the bottom). Watts are for 230 V; a 110-120 V unit has less. Switch order from OakBarn Brewery's own BrewZilla (2026-12-24: "my
+//   brewzilla 500w 1000w and 2000 W switches"): Switch 1 = 500 W, 2 = 1000 W, 3 = 2000 W.
 // - BrewZilla Gen 4: power set on its controller, no heater switches.
 // - Grainfather G30: its own control box sets the power (no switches), pump built in, grain basket, recirculation pipe over the top.
 // - DigiBoil: 2 elements each switched on its own (110 V 35 L: 1000 W and 500 W), ball valve, no pump. Watts left blank: they change with
@@ -41,7 +41,7 @@ export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of
 // - Anvil Foundry: digital power control (no switches), grain basket, spigot; its pump kit comes with some versions only, so Pump stays on
 //   Choose.
 export const AIO_DEFAULTS = {
-  brewzilla: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '3', aioW1: 2000, aioW2: 1000, aioW3: 500 },
+  brewzilla: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '3', aioW1: 500, aioW2: 1000, aioW3: 2000 },
   brewzilla4: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '0' },
   grainfather: { aioController: 'builtin', aioPump: 'builtin', aioPumpOut: true, aioRecirc: true, aioGrain: 'basket', aioSwitchN: '0' },
   digiboil: { aioController: 'builtin', aioSpigot: true, aioPump: 'none', aioSwitchN: '2' },
@@ -55,6 +55,7 @@ export const aioDefaultsFor = make => { const m = Object.hasOwn(AIO_DEFAULTS, ma
 // the heater switches of the hand-set appliances (public/appliance.js), Switch 1 first: a DigiBoil's two, a Brewzilla Gen 3's three
 export const APPLIANCE_HEATERS = { digiboil: ['power', 'heat'], brewzilla65: ['heat', 'heat2', 'heat3'] };
 export const aioSwitchCount = v => { const n = parseInt(v?.aioSwitchN, 10); return Number.isFinite(n) ? Math.max(0, Math.min(AIO_SWITCHES_MAX, n)) : 0; };
+export const switchWatts = (v, i) => watts(v, i);      // a switch's watts, 0 when not typed
 const watts = (v, i) => { const w = +v?.['aioW' + (i + 1)]; return Number.isFinite(w) && w > 0 ? w : 0; };
 // every pick of switches for n switches, as '1', '2', '1+2' ...: the choices of a job's list
 export function switchPicks(n) {
