@@ -54,6 +54,16 @@ mêmes.
 Trouvez les réglages d'interrupteurs qui conviennent à votre brasserie et à votre environnement. La taille du brassin et la
 température ambiante peuvent changer le meilleur choix un Jour de Brassage.
 
+## La pompe le Jour de Brassage {#the-pump-on-brew-day}
+
+Avec **Pump: External**, ses Propriétés montrent **Pump run by** :
+
+- **une pompe sur un Port :** Skynet la met en marche et l'arrête quand le Jour de Brassage en a besoin, sans rien demander ;
+- **une Manual Pump :** Skynet vous demande de la mettre en marche et de l'arrêter, par son Label ;
+- **By hand :** Skynet vous demande de mettre en marche et d'arrêter la pompe à côté de votre Tout-en-un.
+
+Une pompe **Built In** est demandée sur l'appareil lui-même.
+
 ## Le Grain Holder le Jour de Brassage {#the-grain-holder-on-brew-day}
 
 Les mots du Jour de Brassage nomment ce qui tient votre grain : le malt pipe, le panier à grain ou le sac BIAB. Avec un **Bag** (BIAB) :

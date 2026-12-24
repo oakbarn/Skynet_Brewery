@@ -11,6 +11,9 @@
 // No imports: plain data and words.
 
 export const AIO_CONTROLLERS = [['', 'Choose'], ['builtin', 'Built In (its own control panel)'], ['separate', 'Separate (a controller box beside it)']];
+// its External pump's "Pump run by" (aioPumpDev): a pump Device on a Port (Skynet runs it) or a Manual Pump Widget (Skynet asks)
+export const isPortPump = e => e?.type === 'digitalOut' && e.subtype === 'pump';
+export const isHandPump = e => e?.type === 'manualPump';
 export const AIO_PUMPS = [['', 'Choose'], ['builtin', 'Built In'], ['external', 'External (a pump beside it)'], ['none', 'None']];
 export const AIO_GRAINS = [['', 'Choose'], ['maltPipe', 'Malt Pipe'], ['basket', 'Basket'], ['bag', 'Bag'], ['none', 'None']];
 // the outlets, each a tick: [key, words]

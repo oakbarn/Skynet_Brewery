@@ -103,7 +103,7 @@ import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
 import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
-import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, KETTLE_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
+import { isPortPump, isHandPump, AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, KETTLE_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
 const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
@@ -13990,6 +13990,7 @@ const AIO_GENERIC_TPL = 'Kettle_All_In_One';      // the generic electric All in
 const AIO_TIPS = { aioController: 'Where its temperature is set: on its own control panel, or on a controller box beside it.',
   aioPump: 'The pump that moves the wort round: built into it, a pump beside it, or none. With None, Brew Day skips the pump steps.',
   aioGrain: 'What holds the grain in it: a Malt Pipe, a Basket, a Bag, or none (Extract brewing).',
+  aioPumpDev: 'Who turns the pump beside it On and Off on Brew Day: a pump on a Port is run by Skynet; a Manual Pump, or By hand, and Skynet asks you.',
   aioOutlet: 'Tick each way wort can come out of it.',
   diameter: 'Its inside diameter, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
   vheight: 'Its inside height, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
@@ -14011,6 +14012,12 @@ function aioSizeGuess(make, size, metric) {
 const aioJobChoices = (it, job) => { const n = aioSwitchCount(it), sg = suggestedPick(it, job);
   return [['', sg ? `Suggested (${pickWords(sg)})` : 'Suggested'], ...switchPicks(Math.max(1, n || AIO_SWITCHES_MAX)).map(p => [p, pickWords(p)])]; };
 const isKettleMake = it => it?.aioMake === 'digiboil';      // a DigiBoil: an electric Kettle with heater switches, not an All in One
+// an External pump (Rule 5.52; OakBarn Brewery, 2026-12-24: "Could have a Manual or automatic pump"): by hand, a pump on a Port, or a Manual Pump
+function aioPumpChoices() {
+  const els = S.config?.elements || [], w = e => e.label || e.name;
+  return [['', 'By hand (Skynet asks you)'], ...els.filter(isPortPump).map(e => [e.name, `${w(e)} (Skynet runs it)`]),
+    ...els.filter(isHandPump).map(e => [e.name, `${w(e)} (Skynet asks you)`])];
+}
 function aioFields(it) {
   const kettle = isKettleMake(it);
   if (!isAioType(it.vtype) && !kettle) return [];
@@ -14018,6 +14025,7 @@ function aioFields(it) {
   return [['_aio', kettle ? 'DigiBoil' : 'All in One', 'head'],
     ...(kettle ? [] : [['aioController', 'Temperature Controller', 'sel', AIO_CONTROLLERS, false, false, { tip: T.aioController }],
       ['aioPump', 'Pump', 'sel', AIO_PUMPS, false, false, { tip: T.aioPump }],
+      ['aioPumpDev', 'Pump run by', 'sel', aioPumpChoices(), false, false, { tip: T.aioPumpDev, showIf: v => v.aioPump === 'external' }],
       ...AIO_OUTLETS.map(([k, w]) => [k, `Outlet: ${w}`, 'bool', false, false, false, { tip: T.aioOutlet }]),
       ['aioGrain', 'Grain Holder', 'sel', AIO_GRAINS, false, false, { tip: T.aioGrain }]]),
     ...(kettle && isAioType(it.vtype) ? [['_biab', 'BIAB vessel: the grain is in a Bag.', 'note']] : []),
