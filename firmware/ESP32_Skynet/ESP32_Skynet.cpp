@@ -561,8 +561,11 @@ void setup() {
     if ((outs & BIT(p)) && canOut(p)) { bool off = inv & BIT(p); writeOut(p, off); pinMode(p, OUTPUT); writeOut(p, off); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
+#if CONFIG_IDF_TARGET_ESP32
   if (u3) Serial.begin(115200, SERIAL_8N1, -1, UART_TX);  // GPIO3 is a Port: write to USB only, never take GPIO3 back
-  else Serial.begin(115200);
+  else
+#endif
+  Serial.begin(115200);
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial0.begin(115200);                                 // the newer chips: Serial is the chip's own USB port, Serial0 the USB-serial chip (boards may have either or both)
 #endif
