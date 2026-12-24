@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -339,3 +339,14 @@ hide_Override
 - Il reste jusqu'à ce qu'on appuie dessus, jusqu'à `hide_Override`, ou jusqu'à la fin du Process.
 - Un `wait` ou un `sleep` simple (pas dans une boucle) demande tout seul après 3 secondes. Un wait **dans une boucle** (un `goto` plus bas revient au-dessus, par exemple un `if` imbriqué qui attend une vanne ou un élément chauffant) ne demande jamais tout seul : ajoutez `show_Override` seulement là où avancer est sans danger.
 - Sans bouton Override sur un Tab réglé sur ce Process ou sur Any, la console le dit une fois.
+
+## Une alarme de Process qui n'attend pas : show_Alarm {#a-process-alarm-that-does-not-wait-show-alarm}
+
+```
+show_Alarm "Low flow: check the grain bed"
+hide_Alarm "Low flow: check the grain bed"
+```
+
+- `show_Alarm` allume chaque Alarm dont **Shows the Process alarms** est activé, avec ses mots, comme `ask`, mais le Process **continue** : il n'attend pas qu'on la touche. Utilisez-la dans une boucle qui doit continuer, comme une boucle qui fait tourner des pompes.
+- Les mêmes mots à nouveau pendant qu'elle s'affiche ne font rien. Elle s'en va quand on la touche pour l'éteindre, avec `hide_Alarm` et les mêmes mots, ou quand son Process est arrêté. `hide_Alarm` seul enlève toutes celles de ce Process. Un Process qui se termine tout seul laisse son alarme jusqu'à ce qu'on la touche.
+- Sans une telle Alarm sur un Tab, rien ne s'affiche ; le journal du Process garde les mots.

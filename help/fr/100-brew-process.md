@@ -205,11 +205,21 @@ Quand le **Sparge Type** de la recette est **Fly**, le Brew Process Template **M
 | `Sparge_Float` | le flotteur de la cuve d'empâtage : fermé quand l'eau au-dessus du grain est assez haute |
 | `Wort_Pump` | la pompe qui envoie le moût vers la cuve d'ébullition |
 | `Grant_Float` | le flotteur du Wort Grant : fermé quand il y a du moût dans le Grant |
+| `Wort_Flow` | un débitmètre sur le moût qui va vers la cuve d'ébullition |
+| `Sparge_Flow` | un débitmètre sur l'eau de rinçage qui entre dans la cuve d'empâtage |
 
 - **Avec un flotteur :** l'eau de rinçage coule tant que le flotteur de la cuve d'empâtage n'est pas fermé et s'arrête quand il l'est. Avec un flotteur de Wort Grant, la pompe à moût ne tourne que s'il y a du moût dans le Grant, elle ne tourne donc jamais à sec.
 - **À 2 pompes (sans flotteur) :** les deux pompes tournent ; réglez le débit avec les vannes manuelles pour que l'eau entre aussi vite que le moût sort.
 
 Skynet vérifie toutes les 2 secondes. Appuyez sur **Override** quand la cuve d'ébullition a le volume d'ébullition de la recette ; les deux pompes sont alors arrêtées.
+
+**Avec des débitmètres** (les alarmes s'affichent sur chaque Alarm dont **Shows the Process alarms** est activé ; le rinçage continue pendant qu'elles s'affichent) :
+
+- **Allumer la cuve d'ébullition :** dès que le débitmètre du moût a compté le **Safe Element Volume** de la cuve (un quart du volume d'ébullition si elle n'en a pas), une Alarm dit d'allumer le chauffage de la cuve, ou le brûleur pour une cuve au gaz.
+- **Débit faible :** après la première minute, un débit plus lent que la moitié de celui qui remplit le volume d'ébullition en une heure, pendant 6 secondes, allume une Alarm de débit faible. Elle s'en va toute seule quand le débit revient. L'eau de rinçage n'est vérifiée que pendant que sa pompe ou sa vanne est ouverte, et le moût que pendant que sa pompe tourne, donc un flotteur qui les arrête n'est pas un débit faible.
+- **Arrêter la filtration :** quand le débitmètre du moût a compté le volume d'ébullition de la recette, Skynet arrête tout seul la pompe (ou la vanne) de rinçage et la pompe à moût, et une Alarm vous demande de fermer les vannes. Vous pouvez toujours appuyer sur **Override** pour arrêter plus tôt.
+
+Sans débitmètre sur le moût, Skynet ne peut pas savoir combien il y a dans la cuve, donc l'Override est le seul arrêt, comme ci-dessus.
 
 Le Brew Day de l'échantillon 3 Vessel fait toujours un rinçage par lots.
 
@@ -295,7 +305,7 @@ Un Template est un Process avec quelques lignes de construction qui servent quan
 | `@if HLT_Heater` ... `@else` ... `@end` | des lignes utilisées seulement quand un Device est choisi pour ce travail (ou, après `@else`, quand aucun ne l'est) |
 | `@each_mash_step` ... `@end` | les lignes une fois pour chaque palier d'empâtage possible ; `{{n}}` vaut 1, 2, 3 ... |
 
-Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
 
 Une ligne `//About: ...` près du haut est la description du Template sur l'écran Brew Process.
 
