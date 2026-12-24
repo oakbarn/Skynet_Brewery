@@ -14,8 +14,10 @@
 #include <Adafruit_MAX31865.h>
 #include <Adafruit_MAX31856.h>
 #include <Adafruit_MAX31855.h>
+#include <HX711.h>
+#include <AccelStepper.h>
 
-const char* FIRMWARE = "esp32-1.2";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3)
+const char* FIRMWARE = "esp32-1.3";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -123,7 +125,9 @@ uint64_t outs = 0, pwms = 0, ins = 0, taken = 0, inv = 0;   // inv: Invert on th
 Preferences prefs;
 
 void writeOut(int p, bool on) { digitalWrite(p, on ? HIGH : LOW); }   // High = On; Invert is already in the Brain's DO
+void haltMotors();                                       // stepper motors stop with every other output (below)
 void allOff() {
+  haltMotors();
   for (int p = 0; p < MAX_GPIO; p++) {
     if (outs & BIT(p)) writeOut(p, inv & BIT(p));      // the Brain's Off: DO 0, or DO 1 on an inverted pin
     if (pwms & BIT(p)) analogWrite(p, 0);
@@ -152,11 +156,15 @@ OneWire* owBus[4]; DallasTemperature* owProbes[4]; uint8_t owPin[4]; uint8_t nOw
 Adafruit_MAX31865* rtd[6]; uint8_t rtdCs[6]; uint8_t nRtd = 0;
 struct Tc { uint8_t cs; Adafruit_MAX31856* a; Adafruit_MAX31855* b; };
 Tc tcs[6]; uint8_t nTc = 0;
+// HX711 load-cell boards (a Scale, Rule 6.50; OakBarn Brewery, 2026-12-24: "Build both the steeper and the scale onto the ESP-32"):
+// CFG HX <DT pin> <SCK pin>, read whenever a board is ready (never waits), reported as the average since the last report: W <DT pin> <raw>
+HX711 hx[4]; uint8_t hxDt[4], hxSckPin[4]; long hxSum[4]; uint8_t hxN[4]; uint8_t nHx = 0;
 
 void reportInputs() { for (uint8_t i = 0; i < nIn; i++) { int v = digitalRead(inp[i].pin) == LOW ? 1 : 0; inp[i].last = v; say("DI", inp[i].pin, v); } }
 void reportFast() {
   for (uint8_t a = 0; a < 8; a++) { uint8_t g = ANALOG_GPIO[a]; if (g != 255 && !(taken & BIT(g))) say("A", a, analogRead(g) >> 2); }   // 0-4095 -> 0-1023
   for (uint8_t i = 0; i < nFlow; i++) say("P", flowPin[i], pulses[i]);
+  for (uint8_t i = 0; i < nHx; i++) if (hxN[i]) { say("W", hxDt[i], hxSum[i] / hxN[i]); hxSum[i] = 0; hxN[i] = 0; }   // the average since the last report
   for (uint8_t i = 0; i < nRtd; i++) {
     uint16_t raw = rtd[i]->readRTD();
     if (rtd[i]->readFault()) { rtd[i]->clearFault(); out(String("RTD ") + rtdCs[i] + " NAN"); } else say("RTD", rtdCs[i], raw);
@@ -296,6 +304,83 @@ bool claim(int p, const char* job, bool output) {
 }
 
 long argN(const String& s, uint8_t n) { int at = 0; for (uint8_t i = 0; i < n; i++) { at = s.indexOf(' ', at); if (at < 0) return 0; at++; } return s.substring(at).toInt(); }
+// ---- stepper motors (the Mega's own way, firmware/Skynet_Board: CFG STEP / STEP4 / HOME, GO / RUN / STOP / ZERO / HOME / EN) ----
+// SP <step pin> <position in steps> <moving 0|1> <homed 0|1>  every 0.2 s while moving and every second when still.
+// Steps are made in loop(), which runs with no pause while a motor moves. On a classic ESP32 the WiFi runs on the other core, so it
+// does not hold the steps up; on the one-core chips (S2, C3, C6) WiFi can make a step a little late at high speeds.
+const uint8_t MAX_STEPPERS = 4;
+struct Motor { AccelStepper* m; int id, homePin, homeDir; bool homeHigh, hold, on, homed, wasMoving; uint8_t mode; long maxTravel, homePos; unsigned long lastReport; };
+Motor motor[MAX_STEPPERS]; uint8_t nMotor = 0;
+void halt(Motor& m) { m.m->setCurrentPosition(m.m->currentPosition()); m.mode = 0; }
+void haltMotors() { for (uint8_t i = 0; i < nMotor; i++) halt(motor[i]); }
+int findMotor(int id) { for (uint8_t i = 0; i < nMotor; i++) if (motor[i].id == id) return i; return -1; }
+bool anyMoving() { for (uint8_t i = 0; i < nMotor; i++) if (motor[i].m->distanceToGo() != 0) return true; return false; }
+void reportMotor(Motor& m) { out(String("SP ") + m.id + ' ' + m.m->currentPosition() + ' ' + (m.wasMoving ? 1 : 0) + ' ' + (m.homed ? 1 : 0)); m.lastReport = millis(); }
+bool homeHit(Motor& m) { return m.homePin >= 0 && (digitalRead(m.homePin) == HIGH) == m.homeHigh; }
+bool motorPinOk(long p, int self) { return p < 0 || (canOut(p) && (!(taken & BIT(p)) || findMotor(self) >= 0) && !(ins & BIT(p))); }
+void takePin(long p) { if (p >= 0) taken |= BIT(p); }
+void setupMotor(bool four, int pin, const String& v) {
+  long p2 = argN(v, 0), p3 = argN(v, 1), p4 = four ? argN(v, 2) : -1, flags = argN(v, four ? 3 : 2);
+  if (!motorPinOk(pin, pin) || !motorPinOk(p2, pin) || !motorPinOk(p3, pin) || !motorPinOk(p4, pin)) { out(String("ERR stepper ") + pin + ": a pin cannot be used (not an output pin on this board, or it has another job)"); return; }
+  int i = findMotor(pin); long pos = 0;
+  if (i < 0) {
+    if (nMotor >= MAX_STEPPERS) { out("ERR too many steppers (4 at most)"); return; }
+    i = nMotor++; motor[i].id = pin; motor[i].homePin = -1; motor[i].homeDir = -1; motor[i].homed = false; motor[i].on = true; motor[i].wasMoving = false;
+  } else { pos = motor[i].m->currentPosition(); delete motor[i].m; }
+  takePin(pin); takePin(p2); takePin(p3); takePin(p4);
+  Motor& m = motor[i];
+  if (four) {
+    long a1 = pin, a2 = (flags & 16) ? p3 : p2, b1 = (flags & 16) ? p2 : p3, b2 = p4;
+    if (flags & 1) { long t = a1; a1 = a2; a2 = t; }
+    m.m = new AccelStepper((flags & 8) ? AccelStepper::HALF4WIRE : AccelStepper::FULL4WIRE, a1, a2, b1, b2);
+  } else {
+    m.m = new AccelStepper(AccelStepper::DRIVER, pin, p2);
+    m.m->setPinsInverted(flags & 1, false, !(flags & 2));
+    if (p3 >= 0) m.m->setEnablePin(p3);
+    m.m->setMinPulseWidth(max(1L, argN(v, 5)));
+  }
+  m.m->setMaxSpeed(max(1L, argN(v, four ? 4 : 3))); m.m->setAcceleration(max(1L, argN(v, four ? 5 : 4)));
+  m.m->setCurrentPosition(pos);
+  m.hold = flags & 4; m.mode = 0;
+  if (!m.on || !m.hold) m.m->disableOutputs(); else m.m->enableOutputs();
+  reportMotor(m);
+}
+void motorCommand(const String& op, const String& a) {
+  int i = findMotor(a.toInt());
+  if (i < 0) { out(String("ERR stepper ") + a.toInt() + " not set up (no CFG STEP)"); return; }
+  Motor& m = motor[i];
+  if (op == "STOP") { m.mode = 0; m.m->stop(); return; }
+  if (op == "ZERO") { m.m->setCurrentPosition(argN(a, 1)); m.mode = 0; m.homed = true; reportMotor(m); return; }
+  if (op == "EN") { m.on = argN(a, 1) == 1; if (!m.on) { halt(m); m.m->disableOutputs(); } else if (m.hold) m.m->enableOutputs(); reportMotor(m); return; }
+  if (!m.on) { out(String("ERR stepper ") + m.id + " is turned off"); return; }
+  long v = argN(a, op == "GO" ? 2 : 1);
+  if (op == "RUN" && v == 0) { m.m->stop(); return; }
+  if (op == "HOME" && m.homePin < 0) { out(String("ERR stepper ") + m.id + ": no home switch set"); out(String("SH ") + m.id + " 0"); return; }
+  m.m->enableOutputs();
+  m.m->setMaxSpeed(max(1L, labs(v)));
+  if (op == "GO") { m.mode = 0; m.m->moveTo(argN(a, 1)); }
+  else if (op == "RUN") { m.mode = 1; m.m->moveTo(m.m->currentPosition() + (v > 0 ? 100000000L : -100000000L)); }
+  else if (op == "HOME") { m.mode = 2; m.homed = false; m.maxTravel = argN(a, 2); m.homePos = argN(a, 3); m.m->moveTo(m.m->currentPosition() + (v > 0 ? m.maxTravel : -m.maxTravel)); }
+}
+void runMotors() {
+  unsigned long now = millis();
+  for (uint8_t i = 0; i < nMotor; i++) {
+    Motor& m = motor[i];
+    bool moving = m.m->distanceToGo() != 0;
+    if (moving && homeHit(m)) {
+      if (m.mode == 2) { halt(m); m.m->setCurrentPosition(m.homePos); m.homed = true; out(String("SH ") + m.id + " 1"); moving = false; }
+      else if ((m.m->distanceToGo() > 0 ? 1 : -1) == m.homeDir) { halt(m); out(String("ERR stepper ") + m.id + " stopped at its home switch"); moving = false; }
+    }
+    if (moving) m.m->run();
+    else if (m.wasMoving) {
+      if (m.mode == 2) { out(String("ERR stepper ") + m.id + ": home switch not found"); out(String("SH ") + m.id + " 0"); }
+      m.mode = 0;
+      if (!m.hold) m.m->disableOutputs();
+    }
+    if (moving != m.wasMoving || now - m.lastReport >= (moving ? 200UL : 1000UL)) { m.wasMoving = moving; reportMotor(m); }
+  }
+}
+
 String fromHex(const String& h) { String s; for (unsigned i = 0; i + 1 < h.length(); i += 2) s += (char)strtol(h.substring(i, i + 2).c_str(), nullptr, 16); return s; }
 
 void configure(const String& kind, int pin, const String& v) {
@@ -359,7 +444,28 @@ void configure(const String& kind, int pin, const String& v) {
     else if (v.charAt(0) != 'K') out("ERR MAX31855 boards are type K only");
     return;
   }
-  if (kind == "STEP" || kind == "STEP4" || kind == "HOME" || kind == "HX") { out(String("ERR CFG ") + kind + ": not in the ESP32 firmware yet (use a Mega for it)"); return; }
+  if (kind == "HX") {                                    // CFG HX <DT pin> <SCK pin>: an HX711 load-cell board (a Scale)
+    int sck = v.toInt();
+    for (uint8_t i = 0; i < nHx; i++) if (hxDt[i] == pin) return;
+    if (!claim(pin, "an HX711 DT pin", false) || !claim(sck, "an HX711 SCK pin", true)) return;
+    bool sckShared = false; for (uint8_t i = 0; i < nHx; i++) if (hxSckPin[i] == sck) sckShared = true;   // one SCK may clock several boards (one Scale)
+    if ((taken | outs | pwms) & BIT(pin)) { out(String("ERR GPIO ") + pin + " already has another job"); return; }
+    if (!sckShared && ((taken | outs | pwms | ins) & BIT(sck))) { out(String("ERR GPIO ") + sck + " already has another job"); return; }
+    if (nHx >= 4) { out("ERR too many HX711 boards (4 at most)"); return; }
+    hx[nHx].begin(pin, sck); hxDt[nHx] = pin; hxSckPin[nHx] = sck; hxSum[nHx] = 0; hxN[nHx] = 0; nHx++;
+    taken |= BIT(pin) | BIT(sck);
+    return;
+  }
+  if (kind == "STEP" || kind == "STEP4") { setupMotor(kind == "STEP4", pin, v); return; }
+  if (kind == "HOME") {                                  // CFG HOME <step pin> <switch pin> <flags: 1 = HIGH when hit, 2 = at the + end>
+    int i = findMotor(pin); if (i < 0) { out(String("ERR stepper ") + pin + " not set up (no CFG STEP)"); return; }
+    long hp = argN(v, 0), f = argN(v, 1);
+    if (hp < 0 || !claim(hp, "a home switch", false)) return;
+    if (motor[i].homePin != hp && ((taken | outs | pwms | ins) & BIT(hp))) { out(String("ERR GPIO ") + hp + " already has another job"); return; }
+    motor[i].homePin = hp; motor[i].homeHigh = f & 1; motor[i].homeDir = (f & 2) ? 1 : -1;
+    pinMode(hp, inList(IN_ONLY, sizeof(IN_ONLY), hp) ? INPUT : INPUT_PULLUP); taken |= BIT(hp);
+    return;
+  }
   out(String("ERR CFG ") + kind + ": unknown");
 }
 
@@ -532,7 +638,7 @@ void handle(String cmd) {
     configure(cmd.substring(s1 + 1, s2), cmd.substring(s2 + 1, s3 < 0 ? cmd.length() : s3).toInt(), s3 < 0 ? String("") : cmd.substring(s3 + 1));
     return;
   }
-  if (op == "GO" || op == "RUN" || op == "STOP" || op == "ZERO" || op == "HOME" || op == "EN") { out("ERR stepper motors are not in the ESP32 firmware yet (use a Mega for them)"); return; }
+  if (op == "GO" || op == "RUN" || op == "STOP" || op == "ZERO" || op == "HOME" || op == "EN") { motorCommand(op, cmd.substring(s1 + 1)); return; }
   out("ERR unknown command: " + cmd);
 }
 
@@ -615,5 +721,8 @@ void loop() {
   if (now - lastFast > 1000) { lastFast = now; reportFast(); }
   if (!tempRequested && now - lastTemp > 2000) { for (uint8_t c = 0; c < nOw; c++) owProbes[c]->requestTemperatures(); tempRequested = true; lastTemp = now; }
   if (tempRequested && now - lastTemp > 800) { sendTemps(); tempRequested = false; }
-  delay(1);
+  for (uint8_t i = 0; i < nHx; i++) if (hx[i].is_ready()) { hxSum[i] += hx[i].read(); hxN[i]++; }   // about 10 readings a second, never waits
+  runMotors();
+  static unsigned long breath = 0;                       // no pause while a stepper moves, so its steps stay even; one 1 ms rest every
+  if (!anyMoving() || now - breath >= 100) { breath = now; delay(1); }   // 0.1 s still, so the chip's own idle work (and its watchdog) runs
 }

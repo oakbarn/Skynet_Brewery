@@ -163,4 +163,7 @@ anyway, because they need the power too.
 - **ESP32-C6**: GPIO 0-11, 14, 15 and 18-23. GPIO 10, 11 and 14 are missing on some C6 chips, so they are offered last. Analog
   A0-A6 = GPIO 0-6.
 - On the newer chips the flash memory pins, the USB pins and the UART pins are never offered, and start-up pins are offered last.
-- **Not in the ESP32 firmware yet**: stepper motors and load cells (HX711). Use a Mega for them.
+- **Stepper motors and load cells (HX711)** work on every ESP32 chip (firmware esp32-1.3), the same way as on a Mega. The board
+  makes the steps itself, so a move does not depend on WiFi; a lost link stops the motor like every other output. On a classic
+  ESP32 the WiFi runs on the chip's other core, so steps stay even. On the one-core chips (ESP32-S2, C3, C6) WiFi can make a step
+  a little late at high speed.

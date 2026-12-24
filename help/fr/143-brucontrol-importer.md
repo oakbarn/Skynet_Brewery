@@ -205,6 +205,9 @@ firmware Skynet, BruControl ne peut plus l'utiliser.
 Skynet ne demande aucun recâblage. Tout changement de câblage que vous faites touche à la fois Skynet et BruControl : si vous avez
 déplacé un fil, changez son Port dans BruControl pour qu'il corresponde. La seule exception est GPIO 3 d'un ESP32 : si GPIO 3 est utilisé, l'ESP32 doit se connecter en WiFi ou en
 Ethernet dans Skynet, ou ce fil passe sur un autre Port pour passer en USB (l'Importer le dit dans une fenêtre quand votre fichier en a un).
+Cette fenêtre prévient aussi que GPIO 3 est tiré au niveau haut moins d'une seconde à chaque mise sous tension (dans BruControl aussi) : une
+sortie dessus peut passer à On pendant ce moment. Ne laissez jamais un chauffage, une vanne de gaz ou une pompe sur GPIO 3, et déplacez-le
+sur un Port libre dès que possible.
 
 Chaque Port est commuté comme il l'était dans BruControl. Une sortie avec Active Low coché arrive réglée sur Active Low, et une
 sortie sans Active Low arrive en Active High. Une entrée (un interrupteur ou un flotteur) avec Active Low coché arrive avec Invert

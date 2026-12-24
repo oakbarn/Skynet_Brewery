@@ -175,4 +175,7 @@ refroidisseurs s'arrêtent quand même, car ils ont besoin du courant eux aussi.
   Analogique A0-A6 = GPIO 0-6.
 - Sur les puces plus récentes, les broches de la mémoire flash, de l'USB et de l'UART ne sont jamais proposées, et les broches de
   démarrage sont proposées en dernier.
-- **Pas encore dans le firmware ESP32** : les moteurs pas à pas et les cellules de charge (HX711). Utilisez une Mega pour eux.
+- **Moteurs pas à pas et cellules de charge (HX711)** : ils fonctionnent sur toutes les puces ESP32 (firmware esp32-1.3), comme sur
+  une Mega. La carte fait les pas elle-même, donc un mouvement ne dépend pas du WiFi ; une liaison perdue arrête le moteur comme
+  toute autre sortie. Sur un ESP32 classique, le WiFi tourne sur l'autre cœur de la puce, donc les pas restent réguliers. Sur les
+  puces à un seul cœur (ESP32-S2, C3, C6), le WiFi peut retarder un peu un pas à grande vitesse.

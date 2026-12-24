@@ -2693,5 +2693,11 @@
  "I set these up for my own All in One.": "Je les ai réglés pour mon propre All in One.",
  "BIAB vessel: the grain is in a Bag.": "Cuve BIAB : le grain est dans un sac.",
  "I set these up for my own DigiBoil.": "Je les ai réglés pour mon propre DigiBoil.",
- "What it does on Brew Day: heats the Strike and Sparge water (HLT), boils the wort (Brew Kettle), or mashes and boils in one pot with the grain in a bag (BIAB, like an All in One).": "Ce qu'il fait le Jour de Brassage : chauffe l'eau d'empâtage et de rinçage (HLT), fait bouillir le moût (Brew Kettle), ou empâte et fait bouillir dans une seule cuve avec le grain dans un sac (BIAB, comme un Tout-en-un)."
+ "What it does on Brew Day: heats the Strike and Sparge water (HLT), boils the wort (Brew Kettle), or mashes and boils in one pot with the grain in a bag (BIAB, like an All in One).": "Ce qu'il fait le Jour de Brassage : chauffe l'eau d'empâtage et de rinçage (HLT), fait bouillir le moût (Brew Kettle), ou empâte et fait bouillir dans une seule cuve avec le grain dans un sac (BIAB, comme un Tout-en-un).",
+ "Tab Link {0}: the pipe or hose goes on to the {1} Tab. Flow goes through it to that Tab. Click it to open that Tab.": "Tab Link {0} : le tuyau ou le boyau continue sur l'onglet {1}. Le flux passe par lui vers cet onglet. Cliquez dessus pour ouvrir cet onglet.",
+ "Tab Link {0}: {1} Until it has a partner, nothing flows through it.": "Tab Link {0} : {1} Tant qu'il n'a pas de partenaire, rien ne passe par lui.",
+ "Tab Link: the pipe or hose on it goes on to the {0} Tab, to the Tab Link with the same Link name. Flow goes through it.": "Tab Link : le tuyau ou le boyau qui y est relié continue sur l'onglet {0}, jusqu'au Tab Link qui a le même Link name. Le flux passe par lui.",
+ "Tab Link: {0} Until it has a partner, nothing flows through it.": "Tab Link : {0} Tant qu'il n'a pas de partenaire, rien ne passe par lui.",
+ "Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.": "Donnez le même Link name au Tab Link de l'autre onglet. Changez-le ici et l'autre change aussi.",
+ "Its name on the Tab.": "Son nom sur l'onglet."
 }
