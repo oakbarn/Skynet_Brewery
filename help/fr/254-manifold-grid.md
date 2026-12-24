@@ -63,6 +63,7 @@ ou à gauche, le plus court (à droite quand les deux sont aussi proches). Une c
 | **CV** | Un clapet anti-retour (le liquide ne passe que dans un sens). Retournez-le si sa flèche pointe du mauvais côté. |
 | **P** | Une pompe, reliée par des tuyaux souples aux lignes de son cercle. Elle a besoin d'un port. |
 | **FM** | Un débitmètre (Flow Meter, un raccord TC) sur la ligne. |
+| **TP** | Un té à sonde de température (Temperature Probe Tee) sur la ligne : un Instrument Tee avec un Thermowell dans sa branche. Une sonde importée avec son Label (une sonde HERMS sur aucune cuve) y va. |
 | **CH** | Un refroidisseur à contre-courant (Counterflow Chiller), relié par des tuyaux souples (côté chaud, il peut faire un HERMS modifié). |
 | **RIMS** | Un tube RIMS, relié par des tuyaux souples. |
 | **HB** | Un robinet d'eau (Hose Bib, eau du réseau), une seule ligne. |
@@ -73,7 +74,7 @@ ou à gauche, le plus court (à droite quand les deux sont aussi proches). Une c
 ## Dessiner {#drawing}
 
 La rangée du haut montre chaque pièce avec son image Skynet : **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical
-Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Tee** et **Elbow**. Les moins courantes
+Manual Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Temperature Probe Tee**, **Tee** et **Elbow**. Les moins courantes
 sont dans deux listes après elles : **Select Device** (clapet anti-retour, Counterflow Chiller, Joint) et **Select Widget** (vos cuves,
 par leur libellé : celles du Build Tab et celles que le Setup Interview a faites ; une ligne rejoint cette cuve, aucune cuve n'est
 construite ici). Chaque cercle sur la grille montre la même image. À l'ouverture de la grille, chacune de ces cuves est déjà sur la
@@ -112,7 +113,7 @@ Ce qui ne va pas encore s'affiche sous la grille avec un ⚠, et **🔨 Build** 
 problème sur une fenêtre rouge qui reste jusqu'à **✔ Acknowledge**, et chaque cercle qui a un problème reçoit un anneau rouge qui
 clignote. Une vanne motorisée ou manuelle (EV, MV) peut être là où un Pipe tourne : 🔨 Build met un coude au virage et la vanne sur le
 Pipe droit à côté (dans le sens de son ↔ ou ↕, sinon le Pipe le plus long), comme sur le Build Tab. Entre deux Hoses, la vanne reste sur
-son point, car un tuyau souple se plie. Un clapet ou un débitmètre (CV, FM) doit être là où le Pipe est droit : déplacez-le, ou mettez un
+son point, car un tuyau souple se plie. Un clapet, un débitmètre ou un té à sonde (CV, FM, TP) doit être là où le Pipe est droit : déplacez-le, ou mettez un
 Joint au coin.
 
 ## Ce que fait Build {#what-build-does}

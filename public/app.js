@@ -9091,11 +9091,27 @@ function hotPlace(e, key, ip) {
   if (lab) { const g = vs.find(g => String(g.label || '').trim().toLowerCase() === lab); if (g) return { vessel: g }; }
   const words = `${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`.replace(/[_~]/g, ' ');
   // a HERMS probe is never guessed (2026-12-24): on the vessel whose box has a HERMS Coil picked, else not on a vessel
+  // a Temperature Probe Tee placed on the Manifold Grid for it (its Label), else a HERMS probe's (the first free one)
+  const tee = probeTeeSpot(e, /\bherms\b/i.test(words)); if (tee && !lab) return { tee };
   if (/\bherms\b/i.test(words)) { const bd = S.config.brewDefaults || {}, n = VESSEL_NUMS.find(i => { const b = bd[`v${i}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; });
     const lab = n ? String(bd[`v${n}Label`] ?? '').trim().toLowerCase() : ''; const g = lab && vs.find(x => String(x.label || '').trim().toLowerCase() === lab); return g ? { vessel: g } : {}; }
   const byLabel = vs.find(g => g.label && new RegExp(`\\b${String(g.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(words)); if (byLabel) return { vessel: byLabel };
   for (const [inName, inVessel] of HOT_VESSEL_WORDS) if (inName.test(words)) { const g = vs.find(g => inVessel.test(`${g.label || ''} ${g.vtype || ''}`)); if (g) return { vessel: g }; }
   return {};
+}
+// the open Thermowell Tee a Temperature Probe Tee circle builds; an imported probe takes it, as an Instrument Tee with the probe in its branch
+const PROBE_TEE_SPOT = 'Instrument_Tee_Thermowell';
+const isProbeTeeSpot = g => isBfit(g) && g.template === PROBE_TEE_SPOT;
+function probeTeeSpot(e, any) {
+  const lc = s => String(s || '').trim().toLowerCase(), frees = draft.graphics.filter(g => isProbeTeeSpot(g) && g.label);
+  return frees.find(g => lc(g.label) === lc(e.label)) || (any ? frees[0] : null) || null;
+}
+// the probe takes the Tee: the same place and turn, its picture the Tee with the probe in the branch; the open Tee goes
+function probeIntoTee(e, g) {
+  const t = PROBE_TEES.Instrument_Branch, rot = (+g.rot || 0) % 180 === 90 ? 90 : 0;
+  Object.assign(e, { subtype: 'probeTee', probeTee: 'Instrument_Branch', backpath: t.img, background: 1, w: t.size[0], h: t.size[1], workspace: g.workspace, ...(rot ? { rot } : {}) });
+  const cx = (+g.x || 0) + (+g.w || t.size[0]) / 2, cy = (+g.y || 0) + (+g.h || t.size[1]) / 2; e.x = Math.round(cx - e.w / 2); e.y = Math.round(cy - e.h / 2);
+  draft.graphics = draft.graphics.filter(q => q !== g && q.attachTo !== g.id);
 }
 // a Flow Meter TC fitting for a flow meter Device: in the Manifold Area (yAt), as big as the valves there, its meter = the Device, which moves
 // to the Widget Reservation Area
@@ -9114,7 +9130,6 @@ function meterFitFor(e, ws, yAt) {
   syncVesselPorts(u); meterBeside(e, u);
   return u;
 }
-// the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
 // the other half of a Flow Meter fitting and its Device: the fitting's linked Device (beside it), or the fitting a Device is linked to
 function meterPal(it) {
   if (!it) return null;
@@ -9122,6 +9137,7 @@ function meterPal(it) {
   if (meterFitted(it)) return (L()?.graphics || []).find(g => isBfit(g) && g.workspace === it.workspace && (g.fittings || []).some(f => f.meter === it.name)) ?? null;
   return null;
 }
+// the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
 function meterBeside(e, u) {
   Object.assign(e, { meterFit: true, w: 140, h: 60 }); u.fmBeside = true; u.labelVisible = false;
   e.x = Math.round((+u.x || 0) + (+u.w || 90) + 10); e.y = Math.round((+u.y || 0) + ((+u.h || 90) - e.h) / 2);
@@ -9171,6 +9187,7 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
         // as big as the vessel's own Temperature readout, so it fits on the vessel
         const own = e.type === 'temperature' && draft.elements.find(q => q.type === 'temperature' && q.integratedIn === g.id && +q.w > 0); if (own) Object.assign(e, { w: +own.w, h: +own.h || e.h });
         e.x = Math.round((+g.x || 0) + Math.max(0, ((+g.w || 200) - (+e.w || 150)) / 2)); e.y = Math.round(Math.max((+g.y || 0) + 10, Math.min(y1, (+g.y || 0) + (+g.h || 200) - (+e.h || 60) - 4))); }      // inside the vessel
+      else if (k.tee) probeIntoTee(e, k.tee);
       else if (k.manifold) spot(ws, e, manifoldFreeY());
       else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, hws) }); }
     else spot(ws, e, y0(x.tab));
@@ -10176,7 +10193,12 @@ function mgFromAnswers(side = 'hot') {
   const pumps = Array.from({ length: pn }, (_, i) => ({ label: pumpTotalOf(a.pumpTotal) >= i + 1 ? manifoldLabel(a, `p${i + 1}`) : impP[i]?.label, port: impP[i]?.port }));
   // the imported flow meters: a Flow Meter circle each (its Device is built from the import and shows its reading beside the fitting)
   const meters = (ip?.items || []).filter(it => it.type === 'flowMeter' && ip.roles?.[it.key] !== 'discard').map(it => ({ label: (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.name, port: it.port ? { iface: it.iface, port: it.port } : null }));
-  return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps, meters });
+  // an imported HERMS probe that goes on no vessel (no HERMS Coil picked, no Vessel parts pick): a Temperature Probe Tee circle, to place it
+  // in its pipe (2026-12-24: HERMS Temp placed on the easy layout)
+  const coil = VESSEL_NUMS.some(i => { const b = a[`v${i}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; });
+  const probes = coil ? [] : (ip?.items || []).filter(it => it.type === 'temperature' && ip.roles?.[it.key] !== 'discard' && !ip.vessels?.[it.key] && !PART_ROLES.includes(ip.roles?.[it.key])
+    && /\bherms\b/i.test(`${it.name} ${it.display || ''} ${it.lbl || ''}`.replace(/[_~]/g, ' '))).map(it => ({ label: (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.display || it.name }));
+  return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps, meters, probes });
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
 const MG_PLACE_ROW = 170;      // the Setup Interview grid's rows on the Build Tab: room for a 150 px pump
@@ -10225,8 +10247,8 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   // a Check Valve (its Template's two openings, Start and End, Left and Right): on its circle, the way the line runs; Flip turns its arrow
   // a Check Valve or a Flow Meter: its TC fitting Template, turned up and down on an up and down line
   function checkOn(p, dirs) {
-    const fm = p.node?.code === 'FM', what = fm ? 'Flow Meter' : 'Check Valve', t = tplOf('fitting', fm ? 'Flow_Meter' : 'Check_Valve'); if (!t) throw new Error(`there is no ${what} Template`);
-    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped; if (fm && p.node?.label) u.label = label(p.node);
+    const fm = p.node?.code === 'FM', tp = p.node?.code === 'TP', what = fm ? 'Flow Meter' : tp ? 'Temperature Probe Tee' : 'Check Valve', t = tplOf('fitting', fm ? 'Flow_Meter' : tp ? PROBE_TEE_SPOT : 'Check_Valve'); if (!t) throw new Error(`there is no ${what} Template`);
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped; if ((fm || tp) && p.node?.label) u.label = label(p.node);
     const level = dirs[0][1] === 0;
     if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
     centerOn(u, p.at); syncVesselPorts(u);
@@ -10293,6 +10315,11 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     else if (n.code === 'FM') {      // a Flow Meter: its TC fitting, valve size, level or upright as its circle says; the imported Device takes it
       const t = tplOf('fitting', 'Flow_Meter'); if (!t) continue;
       const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; Object.assign(u, { w: 150, h: 150, label: label(n), labelVisible: false });
+      if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
+      centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
+    else if (n.code === 'TP') {      // a Temperature Probe Tee: an open Thermowell Tee where its circle is; the imported probe takes it (probeTeeSpot)
+      const t = tplOf('fitting', PROBE_TEE_SPOT); if (!t) continue;
+      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; Object.assign(u, { label: label(n), labelVisible: false });
       if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
       centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
     else if (n.code === 'EV' || n.code === 'P') {

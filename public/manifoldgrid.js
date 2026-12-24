@@ -11,6 +11,8 @@
 // vessel = a vessel's Outlet or Return; joint = a plain point where lines meet (it becomes a Tee, an Elbow or a Cross)
 export const MG_CODES = [
   ['EV', 'Motorized Valve', 'inline'], ['MV', 'Manual Valve', 'inline'], ['CV', 'Check Valve', 'inline'], ['FM', 'Flow Meter', 'inline'],
+  // a Temperature Probe in a pipe (2026-12-24, HERMS Temp on the easy layout): an Instrument Tee with a Thermowell in its branch
+  ['TP', 'Temperature Probe Tee', 'inline'],
   ['P', 'Pump', 'hosed'], ['CH', 'Counterflow Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
   ['HLT', 'Hot Liquor Tank', 'vessel'], ['MT', 'Mash Tun', 'vessel'], ['BK', 'Boil Kettle', 'vessel'], ['FV', 'Fermentor', 'vessel'],
   ['WG', 'Wort Grant', 'vessel'],      // a Vessel too (OakBarn Brewery, 2026-12-20: "Vessel 2 subclasses. Plain Vessel and Wort Grant"; Rule 1.12a)
@@ -29,7 +31,7 @@ export const MG = { cols: 32, rows: 12, cell: 48, pad: 30, build: 150 };
 export const MG_PALETTE = [
   { code: 'EV', dir: 'V', word: 'Vertical Motorized Valve' }, { code: 'EV', dir: 'H', word: 'Horizontal Motorized Valve' },
   { code: 'MV', dir: 'V', word: 'Vertical Manual Valve' }, { code: 'MV', dir: 'H', word: 'Horizontal Manual Valve' },
-  { code: 'HB', word: 'Manual Hose Bib' }, { code: 'P', word: 'Brew Pump' }, { code: 'RIMS', word: 'RIMS Tube' }, { code: 'FM', word: 'Flow Meter' },
+  { code: 'HB', word: 'Manual Hose Bib' }, { code: 'P', word: 'Brew Pump' }, { code: 'RIMS', word: 'RIMS Tube' }, { code: 'FM', word: 'Flow Meter' }, { code: 'TP', word: 'Temperature Probe Tee' },
   // a Tee and an Elbow to place by hand (OakBarn Brewery, 2026-12-14: "add Tee and Elbows for placement still if a user makes a right
   // angle join it becomes an elbow and a tee can be joined from the top or bottom and the graphic shifts"): built as a Joint is, the
   // picture turned to its lines
@@ -59,6 +61,7 @@ export function mgPicOf(n, m = null) {
     case 'MV': return { src: PIC + 'Valves/Valve_Manual_ClosedH.svg', rot: v ? 90 : 0 };
     case 'CV': return { src: PIC + 'Valves/Valve_Check.svg', rot: v ? 90 : 0 };
     case 'FM': return { src: PIC + 'Other_Equipment/Fitting_Flow_Meter.svg', rot: v ? 90 : 0 };
+    case 'TP': return { src: PIC + 'Other_Equipment/Skynet_TC15_Instrument_Tee_Thermowell_Branch.svg', rot: v ? 90 : 0 };
     case 'HB': return { src: PIC + 'Valves/Tap_Water_Valve_Hose_Bib.svg', rot: 0 };
     case 'P': return { src: PIC + 'Pumps/Pump_Riptide_SS_Center_Inlet.svg', rot: 0 };
     case 'RIMS': return { src: PIC + 'Other_Equipment/Equipment_RIMS.svg', rot: 0 };
@@ -110,7 +113,7 @@ export function mgMoveToGrid(from, to, id) {
 export function mgDelLine(m, id) { m.lines = m.lines.filter(l => l.id !== id); }
 // a valve set Horizontal or Vertical (OakBarn Brewery, 2026-12-13: "And a method to set valves H or V on the grid"): its lines leave it
 // that way (a line that has to turn turns after it), and a line through it the other way is a problem. '' = by its lines.
-export const MG_DIR_CODES = ['EV', 'MV', 'CV', 'FM'];
+export const MG_DIR_CODES = ['EV', 'MV', 'CV', 'FM', 'TP'];
 export function mgSetDir(m, id, dir) {
   const n = m.nodes.find(x => x.id === id); if (!n || !MG_DIR_CODES.includes(n.code)) return;
   if (dir === 'H' || dir === 'V') n.dir = dir; else delete n.dir;
@@ -178,7 +181,7 @@ export function mgProblems(m, bad = null, { loose = false } = {}) {
       // a Hose bends, so a valve between two Hoses may sit on a turn; on a Pipe it sits on a straight run (OakBarn Brewery, 2026-12-18: "If it
       // was a Pipe then straight, but for a hose?")
       // a motorized or manual valve there gets an Elbow by itself (see mgPlan); a Check Valve or Flow Meter (a TC fitting) does not
-      if (k === 'inline' && !opposite(ds[0], ds[1]) && !ls.every(l => l.hose) && !['EV', 'MV'].includes(n.code)) out.push(`${name} sits where its Pipe turns a corner. A ${n.code === 'FM' ? 'Flow Meter' : 'Check Valve'} needs the Pipe to run straight through it. Move ${name} to a dot where the Pipe is straight, put a Joint (Select Device) at the corner, or make its lines Hoses.`);
+      if (k === 'inline' && !opposite(ds[0], ds[1]) && !ls.every(l => l.hose) && !['EV', 'MV'].includes(n.code)) out.push(`${name} sits where its Pipe turns a corner. A ${n.code === 'FM' ? 'Flow Meter' : n.code === 'TP' ? 'Temperature Probe Tee' : 'Check Valve'} needs the Pipe to run straight through it. Move ${name} to a dot where the Pipe is straight, put a Joint (Select Device) at the corner, or make its lines Hoses.`);
       if (n.code === 'E' && opposite(ds[0], ds[1])) out.push(`${name} has its two lines straight through: an Elbow turns. Move a line, or use a Joint.`);
       if (n.code === 'T') out.push(`${name} has two lines: a Tee takes a third one (from the top or the bottom).`);
     }
@@ -218,7 +221,7 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
     else if (k === 'inline') p.what = n === 2 && opposite(p.arms[0].d, p.arms[1].d) ? 'item' : n === 2 && ['EV', 'MV'].includes(p.node.code) && p.arms.some(a => !a.hose) ? 'elbowItem' : 'itemEnd';
     else p.what = n === 1 ? 'end' : n === 2 ? (opposite(p.arms[0].d, p.arms[1].d) ? 'none' : 'elbow') : n === 3 ? 'tee' : 'cross';
     // a Check Valve is a fitting with two ends in a line: it is placed like an Elbow is (Check_Valve Template), not cut into the pipe
-    if (['CV', 'FM'].includes(p.node?.code) && p.what === 'item') p.what = 'check';      // a Check Valve or Flow Meter: a TC fitting
+    if (['CV', 'FM', 'TP'].includes(p.node?.code) && p.what === 'item') p.what = 'check';      // a Check Valve or Flow Meter: a TC fitting
   }
   // the runs: from each point that is not 'none' or 'item', along each arm to the next such point
   const stop = p => !['none', 'item'].includes(p.what), runs = [], seen = new Set();
@@ -372,7 +375,7 @@ export function mgVesselCols(n) {
 }
 // vessels: [{ code, label }] left to right; manual: how many Manual Valves; motor: [{ label?, port?, vessel? }] (vessel: the index of the
 // vessel it goes under, a guess; none: filled in from the left, two under each); pumps: [{ label?, port? }]
-export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], meters = [] } = {}) {
+export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], meters = [], probes = [] } = {}) {
   const m = mgNew(), cols = mgVesselCols(vessels.length || 3), n = cols.length;
   // the nearest free point on that row, to the right first; then the row under it
   const put = (code, c, r, more = {}) => {
@@ -399,6 +402,9 @@ export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], me
   // the imported flow meters (and any other manifold part with a circle), on the row above the pumps, to move where they sit (2026-12-24:
   // "and the layout here should come from the easy layout earlier", "and any other manifold part")
   meters.forEach((f, i) => put('FM', Math.max(0, Math.min(MG.cols - 1, cols[i % n] + 1)), MG_ROWS_AT.pumps - 1, { dir: 'H', ...(f.label ? { label: String(f.label).slice(0, 40) } : {}), ...(f.port ? { port: { ...f.port } } : {}) }));
+  // an imported probe that sits in a pipe and on no vessel (HERMS Temp with no HERMS Coil picked): a Temperature Probe Tee circle, beside them
+  const hlt = vessels.findIndex(v => v.code === 'HLT');      // a HERMS coil is in the HLT most often: under it, a row above the flow meters (room for their readings)
+  probes.forEach((f, i) => put('TP', Math.max(0, Math.min(MG.cols - 1, hlt >= 0 ? cols[hlt] : cols[(meters.length + i) % n] + 1)), MG_ROWS_AT.pumps - 2, { dir: 'H', ...(f.label ? { label: String(f.label).slice(0, 40) } : {}) }));
   return m;
 }
 // a grid with nothing on it but its vessels (and no lines): filled from the answers when it opens

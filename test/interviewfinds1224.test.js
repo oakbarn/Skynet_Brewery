@@ -164,3 +164,17 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /if \(drag\.mode === 'move' && drag\.pal\) \{/, 'the other one moves with the drag');
   console.log('flow meters on the grid ok');
 }
+
+// HERMS Temp on the easy layout: a Temperature Probe Tee circle under the HLT; the imported probe takes the Tee it builds
+{
+  const { mgPrefill, mgPicOf, MG_DIR_CODES } = await import('../public/manifoldgrid.js');
+  const m = mgPrefill({ vessels: [{ code: 'MT', label: 'Mash Tun' }, { code: 'HLT', label: 'HLT' }], pumps: [], probes: [{ label: 'HERMS Temp' }] });
+  const tp = m.nodes.find(n => n.code === 'TP'), hlt = m.nodes.find(n => n.code === 'HLT');
+  assert.ok(tp && tp.label === 'HERMS Temp' && tp.c === hlt.c, 'a Temperature Probe Tee circle under the HLT');
+  assert.match(mgPicOf(tp).src, /Instrument_Tee_Thermowell_Branch/);
+  assert.ok(MG_DIR_CODES.includes('TP'), 'turned with H or V');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(n\.code === 'TP'\) \{/, 'a placed Temperature Probe Tee circle is built as an open Thermowell Tee');
+  assert.match(app, /else if \(k\.tee\) probeIntoTee\(e, k\.tee\);/, 'the imported probe takes it');
+  console.log('herms probe tee on the grid ok');
+}

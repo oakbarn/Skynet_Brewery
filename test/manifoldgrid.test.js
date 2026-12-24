@@ -99,7 +99,7 @@ test('the import fills the grid and the Ports pop-up (Rule 5.48)', async () => {
 
 import { mgPicOf, MG_PALETTE } from '../public/manifoldgrid.js';
 test('his picture row, Tee and Elbow pictures turned to their lines, and Hose lines (2026-12-14)', () => {
-  assert.deepEqual(MG_PALETTE.map(t => t.code + (t.dir || '')), ['EVV', 'EVH', 'MVV', 'MVH', 'HB', 'P', 'RIMS', 'FM', 'T', 'E']);
+  assert.deepEqual(MG_PALETTE.map(t => t.code + (t.dir || '')), ['EVV', 'EVH', 'MVV', 'MVH', 'HB', 'P', 'RIMS', 'FM', 'TP', 'T', 'E']);
   const m = mgNew(); const l = mgAddNode(m, 'MV', 0, 2), t = mgAddNode(m, 'T', 3, 2), r = mgAddNode(m, 'MV', 6, 2), d = mgAddNode(m, 'E', 3, 5), e = mgAddNode(m, 'HB', 6, 5);
   mgAddLine(m, l.id, t.id); mgAddLine(m, t.id, r.id);
   assert.match(mgProblems(m).join(' '), /Tee has two lines/);
