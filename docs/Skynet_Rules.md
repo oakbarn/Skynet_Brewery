@@ -6098,7 +6098,10 @@ public/movableprobe.js, Help 265.
   that), and an Auto-tune will not start. A high temperature cutoff of its own is still wise: Skynet can't feel where the probe is.
 - **Brew Day asks for each move when it is time:** at its step a Process alarm (and pop-up) says "Move the probe ... from ... to ...",
   names what stays Off until it is back, and says "You are responsible for making sure it can be moved, and that it is safe to move it."
-  **Moved** (or the Alarm tapped Off) saves the new place; **Not moved** leaves it. The Brew Day waits. One probe can make several moves
+  Only the pop-up answers it (tapping the Alarm Off, or Done by voice or MQTT, does not): **Moved** saves the new place; **Not moved**
+  leaves it. The Brew Day waits. If the ask ever ends with no answer, a move that only turns things Off counts as Moved (the safe
+  side: nothing heats by a probe that may be gone), and a move that lets a heater or cooler run by it again leaves the probe where it
+  was (that one needs Moved pressed). One probe can make several moves
   in one brew (Mash Tun, then Sparge Arm, then Plate Chiller outlet).
 - **`move_probe Mash_Probe, "Plate Chiller"`** asks the same move anywhere in a Process; nothing is asked when it is already there.
 - **The user's job:** it is up to the user to make sure a probe can be moved, and that it is safe to move it. The Properties pop-up,
@@ -10764,6 +10767,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
+- 2026-12-24: Rule 6.58 corrected: a move ask is answered only on its pop-up (the Alarm tap does not end it); an ask that ends with no answer never lets a heater or cooler run by the probe again.
 - 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.
 - 2026-12-24: Rules 5.19 and 1.29 notes, Rule 5.37 fix (OakBarn Brewery, testing his PR972 Build Tab: "why did these ips not join?";
   "tried to bend the hose at the center blue ball"; "I added the Hose, why is it not layered on top of the burner?"): a straight pipe

@@ -117,6 +117,43 @@ eng.start('bd'); await wait(300);
 assert.ok(asks.some(x => x.ask && /from Sparge Arm to Plate Chiller/.test(x.label)), 'Brew Day asks the move at its step');
 Object.assign(eng.valveAsks.get('ask:bd'), { answer: 'moved', done: true }); await wait(400);
 assert.equal(store.get('MT_Probe').placeNow, 'Plate Chiller');
+// --- only the pop-up answers a move: tapping the Alarm Off, or Done by voice or MQTT, does not end it (both directions)
+const bdAlarmOff = async (name) => {      // the brewer taps the Brew Day Alarm Off while the move is showing
+  await wait(50); store.setProp('BD', 'active', false, 'ui'); await wait(400);
+  return eng.valveAsks.get('ask:' + name);
+};
+// back home: MT_Heat would heat by it again in the Mash Tun
+fs.writeFileSync(path.join(d, 'scripts', 'home.txt'), 'move_probe MT_Probe, "Mash Tun"\nprint "home"\n');
+eng.start('home'); await wait(300);
+const h = eng.valveAsks.get('ask:home');
+assert.ok(h && h.both && h.alarms?.includes('BD'), 'the move shows on the Brew Day Alarm and has its pop-up');
+assert.match(h.label, /MT_Heat, FV_Heat will heat or cool by it again in Mash Tun: press Moved only when it is in\. Tapping the Alarm Off leaves it in Plate Chiller/);
+assert.equal(await bdAlarmOff('home'), h, 'Alarm tapped Off: the move is still asked');
+assert.match(eng.pressDone(), /no pop-up with a Done button/, 'Done by voice or MQTT does not answer a move');
+assert.ok(!out.includes('home') && store.get('MT_Probe').placeNow === 'Plate Chiller', 'not moved yet: MT_Heat stays Off');
+// the ask ends with no answer (as if a tap ever ended it): a move that lets a heater run again leaves the probe where it was
+h.done = true; await wait(400);
+assert.equal(store.get('MT_Probe').placeNow, 'Plate Chiller', 'no answer: still in the Plate Chiller, nothing heats by it');
+assert.ok(out.some(t => /was not moved: it is still in Plate Chiller \(only Moved lets MT_Heat, FV_Heat run by it again/.test(t)));
+store.setProp('MT_Heat', 'enabled', true, 'test'); ctl.tick(Date.now() + 3000);
+assert.equal(store.getProp('MT_Heat', 'state'), false, 'MT_Heat still Off');
+// Moved pressed: home, and it heats again
+fs.writeFileSync(path.join(d, 'scripts', 'home2.txt'), 'move_probe MT_Probe, "Mash Tun"\n');
+eng.start('home2'); await wait(300);
+Object.assign(eng.valveAsks.get('ask:home2'), { answer: 'moved', done: true }); await wait(400);
+assert.equal(store.get('MT_Probe').placeNow, 'Mash Tun');
+ctl.tick(Date.now() + 4000);
+assert.equal(store.getProp('MT_Heat', 'state'), true, 'Moved: back home, it heats again');
+// away from home: turns MT_Heat Off; the Alarm tap does not end it either; no answer counts as Moved (the safe side)
+fs.writeFileSync(path.join(d, 'scripts', 'away.txt'), 'move_probe MT_Probe, "Sparge Arm"\n');
+eng.start('away'); await wait(300);
+const w = eng.valveAsks.get('ask:away');
+assert.doesNotMatch(w.label, /will heat or cool by it again/);
+assert.equal(await bdAlarmOff('away'), w, 'Alarm tapped Off: the move is still asked');
+w.done = true; await wait(400);
+assert.equal(store.get('MT_Probe').placeNow, 'Sparge Arm', 'no answer on a move that only turns things Off: Moved');
+ctl.tick(Date.now() + 5000);
+assert.equal(store.getProp('MT_Heat', 'state'), false, 'away: Off');
 eng.stopAll?.();
 fs.rmSync(d, { recursive: true, force: true });
 console.log('movableprobe ok');
