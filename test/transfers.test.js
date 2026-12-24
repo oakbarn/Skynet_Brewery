@@ -365,6 +365,19 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.ok(!asked3.some(t => /Measured Volume|confirm what is in/.test(t)), `no volumes asked (${asked3})`);
   assert.equal(JSON.stringify(row.regular), hist0, 'no rate learned');
   if (log3) assert.match(log3, /running 30 s/);
+  // No Water Tab on the Setup Interview: a transfer asks its minutes and runs that long (no volumes, no rate learned); the minutes are kept
+  { const bd0 = store.config.brewDefaults; store.config.brewDefaults = { ...(bd0 || {}), waterTabs: 'none' };
+    eng.write('NoWT', 'transfer "HLT to Mash tun", 10\n');
+    const asked4 = [];
+    const ans4 = setInterval(() => { for (const v of eng.valveAsks.values()) if (!v.done && v.process === 'NoWT') { asked4.push(v.label); if (v.choices) v.answer = v.choices[0][1]; else if (/how many minutes/.test(v.label)) v.answer = '0.5'; v.done = true; } }, 20);
+    clock.setSpeed(1000); eng.start('NoWT', 'user');
+    assert.ok(await until(() => eng.list().find(x => x.name === 'NoWT')?.state !== 'running', 60000), 'the No Water Tab transfer ends');
+    clearInterval(ans4); clock.setSpeed(1);
+    assert.ok(asked4.some(t => /how many minutes/.test(t)), `the minutes are asked (${asked4})`);
+    assert.ok(!asked4.some(t => /Measure the volume|confirm what is in/.test(t)), `no volumes asked (${asked4})`);
+    assert.equal(JSON.stringify(row.regular), hist0, 'no rate learned');
+    assert.equal(store.config.transfers.find(r => r.name === 'HLT to Mash tun').askMinutes, 0.5, 'the minutes typed are kept for next time');
+    store.config.brewDefaults = bd0; }
   // Heat at a time (OakBarn Brewery, 2026-12-19: "a Delay of when to start but only for an electric heater to start"; a clock time):
   // a Heat button for each vessel with an electric element, right of the grid; it waits until the time of day, then heats
   const ehave = { elements: store.config.elements.filter(e => e.workspace !== 'Water' && !['gT_Heat_Start', 'gV_Heat_Temp'].includes(e.name)), graphics: store.config.graphics.filter(g => g.workspace !== 'Water') };

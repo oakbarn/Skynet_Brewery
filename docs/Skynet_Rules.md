@@ -2460,7 +2460,8 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   and spg as the default but explain if not found to work correctly it needs a tap water source and valve to control the flow"). Water Tab
   and SPG Tab starts ticked (a saved answer is kept). The Transfer Profile rows and their SPG gGlobals are made after Save and Build all
   whatever the pick (No Water Tab only leaves out the Tabs), and the page says so. No Water Tab: the Brew Day asks the minutes of each
-  transfer instead of using an SPG. No tap water valve known (none imported): a line says tap water fills need a tap water source and a
+  transfer instead of using an SPG (every `transfer` asks "how many minutes", the minutes typed last for that row filled in, and runs as
+  `transfer_time`: no volumes asked, no rate learned). No tap water valve known (none imported): a line says tap water fills need a tap water source and a
   valve to work correctly; it blocks nothing.
 - **CHANGED 2026-12-24, Pick a Pre-Made Manifold** (OakBarn Brewery: "This needs to be dynamic with some equipment choices earlier in the
   interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"; "Gravity fill as an Option"; his
