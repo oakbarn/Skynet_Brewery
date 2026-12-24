@@ -2786,6 +2786,11 @@ color-blind brewer.
   wrong color is worse than none. The brewer can turn Temperature Delta On, pick its Delta Probe and take out its Process lines that set it; the Brain then works it out.
 - Not colored in Edit layout. **Both programs:** the Importer has no running Tabs; the colors are the Panel's. Help 263.
 
+2.91 **A board's pins are written GPIO and a number, never IO and a number** (OakBarn Brewery, 2026-12-24: "The IO3 looks too much like
+103 so the IO should always be GPIO # and not IO#"). On every screen, pop-up and Help page, in the Panel and the Importer, an ESP32 or
+Raspberry Pi pin is GPIO3, never IO3 (he read IO3 as a Port 103 that doesn't exist). Code comments that quote his words may keep them.
+**Both programs.**
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -5469,10 +5474,21 @@ Help 260):
   firmware reads the chip before writing: a chip that is not the Board picked stops with the Board to pick; a board on the chip's own
   USB that comes back under another port name is found again.
 - **GPIO0 and GPIO3** (OakBarn Brewery's BruControl ESP32 wiring map FW46; his 2026-11-13 goal "a pin BruControl allows, Skynet allows
-  for the same use"): GPIO0 (the BOOT button) is a Port on an ESP32, offered last. **CHANGED 2026-12-22** (OakBarn Brewery: "On an
-  esp-32 do not allow IO3"; replaces his 2026-11-14 rule "a USB ESP32 never lists pin 3"): GPIO3, the USB receive line, is never a Port
-  on an ESP32 or ESP32-EVB, on any connection, even though BruControl allows it. Picking it is refused with why; a Device imported on
-  it is shown at Save and Build all so the brewer moves it and its wire. The newer chips' GPIO3 is an ordinary Port.
+  for the same use"): GPIO0 (the BOOT button) is a Port on an ESP32, offered last. **CHANGED 2026-12-24** (OakBarn Brewery: "most of the time BruControl ESP-32
+  are Wifi connected"; "on a new Build or if GPIO is not used from A BruControl Import not listed a choice"; "Confirmation from User
+  that GPIO 3 on an ESP-32 can not be used again"; "a method for GPIO 3 to be changed to a Different PORT if there is a GPIO 3 used by a
+  BruControl User ... the Red Pop up about rewiring completed and permanent"; replaces his 2026-12-22 "On an esp-32 do not allow IO3"):
+  GPIO3, the USB receive line, is never offered on a new build. A Device the BruControl import had on it keeps it (el.importedGpio3), on
+  WiFi or Ethernet only (on USB it carries the link). Moving that Device to another Port (its Properties, or the switch-to-USB pop-up)
+  is one RED pop-up: move the wire first, and it is for good, GPIO3 is never offered on that board again; Cancel changes nothing, and
+  nothing is used up until the Device is saved. A Device with its Suggested Name gets the new one everywhere (followed by its hidden
+  key); a typed name stays. Changing an ESP32 to USB while GPIO3 is in use is a RED pop-up naming the Device (OakBarn Brewery: "That
+  would need to be a RED Popup IF a BruControl User was switching from Wifi Back to USB and had Port 3"). Every USB firmware load
+  (⚡ Load firmware, 🔁 Switch every board, the pop-up after Save and Build all) says to turn off the power to whatever is on GPIO3 first,
+  naming the Devices: GPIO3 carries the USB link while the board is loaded, so it can switch by itself. The Importer's 😳 pop-up names
+  only Devices on GPIO3 of an ESP32 that BruControl reached by USB. The Olimex ESP32-EVB never uses GPIO3. The newer chips' GPIO3 is an
+  ordinary Port. Later (not built): the same Port change for any Port, PWM, analog, counter, 1-Wire, SPI, I2C and built-in relays,
+  each with the rewiring caveat and a confirmation; only GPIO3's is permanent.
 - **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
   Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
   refuses it with that reason; Help 260 says why.
@@ -10766,6 +10782,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
 - 2026-12-24: Rule 6.58 corrected: a move ask is answered only on its pop-up (the Alarm tap does not end it); an ask that ends with no answer never lets a heater or cooler run by the probe again.
 - 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.

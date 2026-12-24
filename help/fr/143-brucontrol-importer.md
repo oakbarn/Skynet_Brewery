@@ -203,8 +203,8 @@ firmware Skynet, BruControl ne peut plus l'utiliser.
 6. Testez chaque sortie avant de brasser.
 
 Skynet ne demande aucun recâblage. Tout changement de câblage que vous faites touche à la fois Skynet et BruControl : si vous avez
-déplacé un fil, changez son Port dans BruControl pour qu'il corresponde. La seule exception est un Device sur le Port 3 (GPIO3) d'un ESP32 : Skynet
-n'utilise pas le Port 3, donc ce fil passe sur un autre Port (l'Importer le dit dans une fenêtre quand votre fichier en a un).
+déplacé un fil, changez son Port dans BruControl pour qu'il corresponde. La seule exception est GPIO3 d'un ESP32 : si GPIO3 est utilisé, l'ESP32 doit se connecter en WiFi ou en
+Ethernet dans Skynet, ou ce fil passe sur un autre Port pour passer en USB (l'Importer le dit dans une fenêtre quand votre fichier en a un).
 
 Chaque Port est commuté comme il l'était dans BruControl. Une sortie avec Active Low coché arrive réglée sur Active Low, et une
 sortie sans Active Low arrive en Active High. Une entrée (un interrupteur ou un flotteur) avec Active Low coché arrive avec Invert

@@ -1,23 +1,52 @@
 // ESP32 GPIO0 as BruControl's ESP32 wiring map (FW46) allows it (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for the
-// same use): a start-up pin, offered last. GPIO3 never (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): the USB receive line,
-// on any connection, refused with why (an imported BruControl Device on it is asked to move on Save and Build all).
+// same use): a start-up pin, offered last. GPIO3 (Rule 6.34, changed 2026-12-24: "most of the time BruControl ESP-32 are Wifi connected"):
+// a Port on WiFi and Ethernet, offered last; never on USB (refused with why); changing to USB with a Device on it = the red move pop-up;
+// a USB firmware load names the Devices on it. The Olimex ESP32-EVB never uses it. Never "IO3" on screen (Rule 2.91).
 import assert from 'node:assert/strict';
-import { busCheck, freePins } from '../public/naming.js';
-import { BOARD_INFO } from '../public/boards.js';
+import fs from 'node:fs';
+import { busCheck, freePins, linkInTheWay, linkPinError, linkLaterWarning } from '../public/naming.js';
+import { BOARD_INFO, gpio3Devices, fwGpio3Words } from '../public/boards.js';
 
 const D = [{ name: 'W', board: 'esp32', connection: 'esp32' }, { name: 'U', board: 'esp32', connection: 'serial' },
-  { name: 'E', board: 'esp32evb', connection: 'ethernet' }, { name: 'S3', board: 'esp32s3', connection: 'esp32' }];
-const out = (device, channel, name = 'Pump') => ({ type: 'digitalOut', device, channel, name });
-const list = (dev, type = 'digitalOut') => freePins({ ...out(dev, '', '\0new'), type }, [], D, false).map(String);
+  { name: 'E', board: 'esp32evb', connection: 'ethernet' }, { name: 'S3', board: 'esp32s3', connection: 'esp32' }, { name: 'N', board: 'esp32', connection: 'ethernet' }];
+const out = (device, channel, name = 'Pump', imp = String(channel) === '3') => ({ type: 'digitalOut', device, channel, name, ...(imp ? { importedGpio3: true } : {}) });
+const list = (dev, type = 'digitalOut', imp = false) => freePins({ ...out(dev, '', '\0new', imp), type }, [], D, false).map(String);
 
-for (const d of ['W', 'U']) { assert.ok(!list(d).includes('3'), `${d}: no GPIO3`); assert.ok(list(d).includes('0'), `${d}: GPIO0`); }
+for (const d of ['W', 'N']) { const l = list(d, 'digitalOut', true); assert.ok(l.includes('3'), `${d}: GPIO3 for the imported Device on WiFi/Ethernet`); assert.ok(l.indexOf('3') > l.indexOf('4'), `${d}: GPIO3 offered last`); }
+for (const d of ['W', 'N', 'U']) assert.ok(!list(d).includes('3'), `${d}: a new Device never gets GPIO3`);
+assert.match(busCheck(out('W', '3', 'New', false), [], D)?.error ?? '', /keeps it only for a Device your import had on it/);
+assert.ok(!list('U', 'digitalOut', true).includes('3'), 'U: no GPIO3 on USB, even imported'); assert.ok(list('U').includes('0'), 'U: GPIO0');
 assert.ok(!list('E', 'pwmOut').includes('3') && !list('E', 'pwmOut').includes('0'), 'EVB: no GPIO3, and GPIO0 is its Ethernet clock');
 const W = list('W'); assert.ok(W.indexOf('0') > W.indexOf('4'), 'GPIO0 offered last');
-for (const d of ['W', 'U', 'E']) assert.match(busCheck(out(d, '3'), [], D)?.error ?? '', /GPIO3 is the ESP32's USB receive line .* never uses it, on any connection\. Move this Device/);
+assert.match(busCheck(out('U', '3'), [], D)?.error ?? '', /GPIO3 is the ESP32's USB receive line .* can't use it while the ESP32 is connected by USB\. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet\. To use USB, move this Device/);
+assert.match(busCheck(out('E', '3'), [], D)?.error ?? '', /never uses it on an Olimex ESP32-EVB/);
+for (const d of ['W', 'N']) assert.equal(busCheck(out(d, '3'), [], D)?.error, undefined, `${d}: GPIO3 allowed`);
 assert.equal(busCheck(out('W', '0'), [], D)?.error, undefined);
-assert.ok(list('S3').includes('3'), 'only the plain ESP32: on an ESP32-S3 GPIO3 is an ordinary Port');
+assert.ok(list('S3').includes('3'), 'on an ESP32-S3 GPIO3 is an ordinary Port');
+// WiFi -> USB with a Device on GPIO3: in the way (the move pop-up, red), and the plain message names it
+const els = [out('W', 3, 'Pump1'), out('W', 4, 'Pump2')];
+const toUsb = { ...D[0], connection: 'serial' };
+assert.deepEqual(linkInTheWay(toUsb, els).map(r => [r.el.name, r.pin]), [['Pump1', '3']]);
+assert.match(linkPinError(toUsb, els) ?? '', /can't be on USB while GPIO3 is in use.*Move Pump1/);
+assert.deepEqual(linkInTheWay(D[0], els), [], 'staying on WiFi: nothing in the way');
+assert.match(linkLaterWarning(out('W', '3'), ['3'], D[0]) ?? '', /^Heads up: GPIO3 works on this connection, but not on USB/);
+assert.equal(linkLaterWarning(out('W', '4'), ['4'], D[0]), null);
+assert.equal(linkLaterWarning(out('W', '21'), ['21'], D[0]), null, 'a WiFi board is not nagged about Ethernet');
+// a USB firmware load names the Devices on GPIO3
+assert.deepEqual(gpio3Devices(D, [...els, out('S3', 3, 'X'), out('U', 3, 'Y')]).map(e => e.name), ['Pump1', 'Y']);
+assert.match(fwGpio3Words(D, els), /Turn off the power to it first\. On GPIO3 now: Pump1 \(W\)\./);
+assert.equal(fwGpio3Words(D, [els[1]]), '');
+const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+assert.match(app, /linkMoveRed/, 'the move pop-up turns red for GPIO3 to USB');
 
 const P = BOARD_INFO.esp32;
-for (const p of ['0', '2', '4', '5', '12', '13', '14', '15', '16', '17', '18', '19', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39']) assert.ok(P.pins.includes(p), `GPIO${p}`);
-assert.ok(!P.pins.includes('3') && !P.pwm.includes('3') && !P.counter.includes('3'));
+for (const p of ['0', '2', '3', '4', '5', '12', '13', '14', '15', '16', '17', '18', '19', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39']) assert.ok(P.pins.includes(p), `GPIO${p}`);
+assert.ok(P.pwm.includes('3') && P.counter.includes('3') && P.linkPins.serial.includes('3'));
+assert.ok(!BOARD_INFO.esp32evb.pins.includes('3'));
+// Rule 2.91: never "IO" + a number on screen
+for (const f of ['public/importer/index.html', 'public/importer/importer.js', 'help/143-brucontrol-importer.md', 'help/260-load-firmware.md', 'help/261-switch-every-board.md',
+  'help/fr/143-brucontrol-importer.md', 'help/fr/260-load-firmware.md', 'help/fr/261-switch-every-board.md']) {
+  const t = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+  assert.doesNotMatch(t, /\bIO\d/, `${f}: GPIO, never IO + number`);
+}
 console.log('esp32pin3 ok');
