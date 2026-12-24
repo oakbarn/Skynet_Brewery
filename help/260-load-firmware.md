@@ -18,6 +18,11 @@ Skynet reads the chip before it writes anything. If it is not the Board you pick
 **⚠ None of this firmware has been tested on a real board yet.** When you pick a board, the page says so: test every output with
 nothing connected before you use it.
 
+**⚠ Any firmware already on the board is overwritten.** The page says so in a red box. Load firmware makes no backup: a return to the
+previous firmware must be done entirely by you, because Skynet cannot know the exact firmware that was on the board. To keep a backup,
+use **🔁 Switch every board…** instead (Help: Switch every board). A USB cable that carries data is needed. Keep the power to your
+heaters, pumps and valves off while the board is loaded.
+
 ## Why not the ESP32-H2
 
 The **ESP32-H2** has no WiFi. It has only Bluetooth LE, Zigbee and Thread. Skynet talks to its boards over USB, WiFi or Ethernet,
