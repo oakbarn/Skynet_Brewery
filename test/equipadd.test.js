@@ -23,7 +23,7 @@ assert.match(app, /spargeArm: 'SpargeArm'/, 'named SpargeArm_1 ...');
 
 // the Add equipment list: the equipment, then the three pieces and the Open IP
 assert.match(app, /const EQUIP_PIECES = \[\['Sparge Arm', 'Sparge_Arm'\], \['Steam Slayer', 'Steam_Slayer'\], \['Steam Slayer with Reducer \(2\.0 TC\)', 'Steam_Slayer_Reducer'\]\];/);
-assert.match(app, /\.\.\.EQUIP_PIECES\.filter\(\(\[, n\]\) => tplOf\('fitting', n\)\)\.map\(\(\[t, n\]\) => \[t, \(\) => addTcFit\(n\)\]\), \['Open IP', \(\) => addIpFit\('point'\)\]\];/);      // the Manifold Grid is a Chimera now (Rule 1.12a)
+assert.match(app, /\.\.\.EQUIP_PIECES\.filter\(\(\[, n\]\) => tplOf\('fitting', n\)\)\.map\(\(\[t, n\]\) => \[t, \(\) => addTcFit\(n\)\]\), \['Open IP', \(\) => addIpFit\('point'\)\], TABLINK_ROW\];/);      // the Manifold Grid is a Chimera now (Rule 1.12a); then the Tab Link (Rule 5.53)
 // Vessel (OakBarn Brewery, 2026-12-20): Vessels (with the Wort Grant), Skynet Template, User Template (the Manifold from a grid)
 assert.match(app, /const TPL_GROUPS = \(\) => \[\['Vessels', \[\.\.\.VESSEL_ROWS, GRANT_ROW\]\],/);
 assert.match(app, /\['User Template', \[\['▦ Manifold from a grid/);

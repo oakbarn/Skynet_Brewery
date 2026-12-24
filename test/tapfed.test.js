@@ -14,7 +14,7 @@ const app = read('public/app.js'), rules = read('docs/Skynet_Rules.md');
 // the tap side of an open Tap water valve is a node of its own (not shut), so its pipe can bring it water
 assert.match(app, /tapOut\(e\) === end \? \{ key: id, push: true, tapValve: dn \} : \{ key: id, tapValveIn: dn \}/);
 // with a pipe on its tap side it pushes only once water is found along that pipe
-assert.match(app, /const tvIns = \[\.\.\.nodes\]\.filter\(\(\[k, n\]\) => n\.tapValveIn && pipesOn\(k, ws\)\.length\);/);
+assert.match(app, /const tvIns = \[\.\.\.nodes\]\.filter\(\(\[k, n\]\) => n\.tapValveIn && pipesOn\(k, wsOf\(k\)\)\.length\);/);
 assert.match(app, /for \(const \[k, n\] of tvIns\) \{ const o = outOf\(n\.tapValveIn\); if \(o\) o\.push = false; \}/, 'no water found: nothing comes out of it');
 assert.match(app, /return !g\?\.attachTo && !g\?\.port; \};/, 'a vessel port is not a supply');
 // the pipes that bring it water move while water goes out of it, and stand still when every way out is closed (Rule 5.45)
