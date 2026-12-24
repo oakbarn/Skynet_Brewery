@@ -199,7 +199,7 @@
  "203-step-by-step-share-a-schema-with-another-brewer": "f5569741aeba5afb",
  "204-set-up-a-pi-brain": "03c844d88ce42212",
  "205-report-a-problem": "4c32272b7db3b0fa",
- "206-skynet-boards": "59d2093ce0055dea",
+ "206-skynet-boards": "17dbdc97e86e8e71",
  "207-step-by-step-add-a-device": "079a55bf10de7c6e",
  "208-step-by-step-add-a-widget": "079ecfbec9e77a0b",
  "209-step-by-step-wire-a-dac": "cb1642b387b35558",
@@ -251,9 +251,10 @@
  "255-mega-unishield": "b5cf3941853c1e82",
  "256-manifold-sets": "5f709dc4cd7e0b77",
  "257-video-widget": "e5be4686cd137218",
- "258-import-my-tabs-and-processes": "19d0515c66311b85",
+ "258-import-my-tabs-and-processes": "c2ca117aa9c63415",
  "259-ferment-chiller": "64d7ad12d5c67e1b",
  "260-load-firmware": "54b850bc996762d2",
- "261-switch-every-board": "cedc6add2aad508b",
- "262-future-use": "6d62c97b943ac24b"
+ "261-switch-every-board": "9cc3f2e1934cf6b6",
+ "262-future-use": "a58d918b9c2ab6ad",
+ "263-mash-delta": "72e63631aae78b11"
 }
