@@ -54,6 +54,17 @@ mêmes.
 Trouvez les réglages d'interrupteurs qui conviennent à votre brasserie et à votre environnement. La taille du brassin et la
 température ambiante peuvent changer le meilleur choix un Jour de Brassage.
 
+## Le Grain Holder le Jour de Brassage {#the-grain-holder-on-brew-day}
+
+Les mots du Jour de Brassage nomment ce qui tient votre grain : le malt pipe, le panier à grain ou le sac BIAB. Avec un **Bag** (BIAB) :
+
+- le sac va dedans une fois l'eau d'empâtage chaude, pour qu'il ne repose jamais sur un fond chaud pendant que l'eau chauffe ;
+- chaque fois que la maische chauffe avec le sac dedans (à partir de l'étape 2 de la maische, et le mash out), les mots disent de
+  soulever le sac du fond ou de remuer pendant qu'elle chauffe, pour qu'il ne brûle pas ;
+- à la fin de la maische : *Lift and drain the BIAB bag* (soulevez et égouttez le sac BIAB).
+
+Un Jour de Brassage que vous avez déjà reçoit ces mots une fois, sauf si vous avez changé ces lignes vous-même.
+
 ## Ce que le Jour de Brassage saute {#what-brew-day-skips}
 
 Avec **Pump: None**, une étape de pompe sur lui est sautée, et le journal du Process le dit.

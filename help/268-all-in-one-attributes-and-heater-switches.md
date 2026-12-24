@@ -50,6 +50,17 @@ others OFF.* When the boil is reached, it asks once more if the Boil switches ar
 Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a
 Brew Day.
 
+## The Grain Holder on Brew Day
+
+The Brew Day words name what holds your grain: the malt pipe, the grain basket or the BIAB bag. With a **Bag** (BIAB):
+
+- the bag goes in once the strike water is hot, so it never sits on a hot bottom while the water heats;
+- each time the mash is heated with the bag in (Mash step 2 and on, and the mash out), the words say to lift the bag off the bottom or
+  stir while it heats, so it does not scorch;
+- at the end of the mash: *Lift and drain the BIAB bag*.
+
+A Brew Day you already have gets these words once, unless you changed those lines yourself.
+
 ## What Brew Day skips
 
 With **Pump: None**, a pump step on it is skipped, and the Process log says so.

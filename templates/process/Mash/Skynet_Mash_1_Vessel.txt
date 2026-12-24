@@ -1,6 +1,6 @@
 //Skynet_Mash_1_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 1 Vessel: every mash step of the Recipe, the mash out, then lift the grain basket and sparge over it. Partial Grain: steep the grain, then add the extract; no mash below Partial Grain.
+//About: 1 Vessel: every mash step of the Recipe, the mash out, then lift the grain holder (basket, malt pipe or BIAB bag) and sparge over it. Partial Grain: steep the grain, then add the extract; no mash below Partial Grain.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
@@ -42,6 +42,10 @@ if skn_rcp_Mash_Steps >= {{n}}
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
   {{Mash_Heater}} = on
 @end
+  //heating with a BIAB bag in (Rule 5.52): the bag off the bottom, or a stir, so it does not scorch
+  if {{n}} >= 2 and skn_Mash~Tun_1.grain == "BIAB bag"
+    ask "Heating to " + skn_rcp_Mash_Step_{{n}}_Temp + skn_rcp_Temp_Units + " with the BIAB bag in: lift the bag off the bottom, or stir, while it heats so it does not scorch. Press Done when it is off the bottom."
+  endif
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Step_{{n}}_Temp - 1
 @else
@@ -70,6 +74,9 @@ if skn_rcp_Mash_Out_Temp > 0
 @if Mash_Heater
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Out_Temp
 @end
+  if skn_Mash~Tun_1.grain == "BIAB bag"
+    ask "Heating to " + skn_rcp_Mash_Out_Temp + skn_rcp_Temp_Units + " for the mash out with the BIAB bag in: lift the bag off the bottom, or stir, while it heats so it does not scorch. Press Done when it is off the bottom."
+  endif
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Out_Temp - 1
 @else
@@ -79,8 +86,12 @@ endif
 @if Mash_Pump
 {{Mash_Pump}} = false
 @end
-step "Lift the grain basket"
+step "Lift the grain"
 hop_alert "1st Wort"
-ask "Lift the grain basket and let it drain. Rinse (sparge) the grain with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " until the vessel has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in. Press Done when the basket is out."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+  ask "Lift and drain the BIAB bag. Rinse (sparge) the grain with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " until the vessel has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in. Press Done when the bag is out."
+else
+  ask "Lift the " + skn_Mash~Tun_1.grain + " and let it drain. Rinse (sparge) the grain with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " until the vessel has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in. Press Done when it is out."
+endif
 endif
 recipe_steps "Mash", "end"

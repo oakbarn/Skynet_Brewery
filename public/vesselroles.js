@@ -13,6 +13,9 @@
 //   .control  Skynet (its heater is on an Interface Port), Manual (a person heats it), or None (not heated, or no such vessel)
 //   .label    its Label on the Tab ("" when there is none)
 //   .temp     its temperature probe's reading (NULL when it has no probe)
+//   .grain    what holds its grain, in Brew Day words: "BIAB bag", "malt pipe" or "grain basket" (an All in One's Grain Holder,
+//             Rule 5.52; a Bag is BIAB, OakBarn Brewery 2026-12-24: "Lift and Drain the BIAB Bag versus Drain the Malt Pipe").
+//             None or not set: "grain basket", the words the Brew Day always had
 // and sets:
 //   .setpoint = 66     its heater's Setpoint; no heater on a Port: a pop-up asks a person to set it (a Brewzilla or DigiBoil says which
 //                      button, Rule 5.39; any other vessel names itself: "Set the strike temperature on your Grainfather")
@@ -27,8 +30,8 @@ import { isAppliance, APPLIANCES } from './appliance.js';
 
 // [the name's role word, the vtype it means]
 export const ROLES = [['HLT', 'HLT'], ['Mash~Tun', 'Mash Tun'], ['Brew~Kettle', 'Brew Kettle']];
-export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume'];
-export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume'];
+export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain'];
+export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain'];
 export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
 const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
 export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());
@@ -83,6 +86,9 @@ export function controlOf(cfg, v) {
   const h = roleHeater(cfg, v);
   return h && h.type !== 'manual' ? 'Skynet' : 'Manual';
 }
+// skn_Mash~Tun_1.grain: the Grain Holder's words (Rule 5.52)
+export const GRAIN_WORDS = { bag: 'BIAB bag', maltPipe: 'malt pipe', basket: 'grain basket' };
+export const grainOf = v => GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;
 export const labelOf = v => v ? String(v.label || v.name || '') : '';
 // the model words for a hand ask: the appliance's own name, else the vessel's Label
 export const modelOf = (cfg, v) => { const h = roleHeater(cfg, v); return h?.type === 'manual' && APPLIANCES[h.appliance] ? (v?.label || APPLIANCES[h.appliance].name) : labelOf(v) || 'vessel'; };
