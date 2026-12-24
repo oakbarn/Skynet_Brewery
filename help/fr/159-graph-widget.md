@@ -62,8 +62,8 @@ Chaque Graph a deux petits boutons en bas à droite (pas pendant que vous modifi
 Quand votre brasserie est configurée à partir du fichier de l’Importer, **🔨 Save and Build all** fait aussi un Tab **Graphs** avec les
 Graphs (Charts) de votre fichier importé : chacun avec ses propres lignes, sa durée, sa taille et son nom. Seuls les Graphs dont les éléments ont été
 importés sont faits ; une ligne dont l’élément n’est pas dans le Schema reste vide. Un Graph dont le nom ne correspond pas à ses lignes
-garde son nom : changez son Label si vous voulez. Un Graph déjà fait n’est pas fait deux fois, aussi par ☰ Menu > Import my Tabs and
-Processes plus tard.
+garde son nom : changez son Label si vous voulez. Un Graph déjà fait n’est pas fait deux fois, aussi par ☰ Menu > Import my Workspaces and
+Scripts plus tard.
 
 ## À la voix {#by-voice}
 

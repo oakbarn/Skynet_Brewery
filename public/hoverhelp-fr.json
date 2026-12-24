@@ -2635,5 +2635,6 @@
  "Move this {0} one place to the left.": "Déplacer {0} d'une place vers la gauche.",
  "Move this {0} one place to the right.": "Déplacer {0} d'une place vers la droite.",
  "Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.": "Garder cet ordre : Save and Build met vos cuves et pompes sur le Build Tab de cette façon.",
+ "Your import has {0}. If a HERMS coil is in this vessel, pick where its ends come out in 13. HERMS Coil (None if it has none).": "Votre import a {0}. Si un serpentin HERMS est dans cette cuve, choisissez où sortent ses extrémités dans 13. HERMS Coil (None s'il n'en a pas).",
  "You left it out (no Port) in the Setup Interview. Add one here when you have it.": "Vous l'avez laissé de côté (pas de Port) dans le Setup Interview. Ajoutez-en un ici quand vous l'avez."
 }

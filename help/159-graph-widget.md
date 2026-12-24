@@ -62,7 +62,7 @@ Each Graph has two small buttons at its bottom right (not while you edit the lay
 When your brewery is set up from the Importer's file, **🔨 Save and Build all** also makes one **Graphs** Tab with the Graphs
 (Charts) from your imported file: each one with its own lines, time span, size and name. Only Graphs whose items were imported are made; a line whose item
 is not in the Schema is left empty. A Graph whose name does not match its lines keeps its name: change its Label if you like. A Graph
-already made is not made twice, also by ☰ Menu > Import my Tabs and Processes later.
+already made is not made twice, also by ☰ Menu > Import my Workspaces and Scripts later.
 
 ## By voice
 

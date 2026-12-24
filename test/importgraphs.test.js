@@ -30,7 +30,7 @@ const made = graphWidgets(plan, 'Graphs 2', 1900);
 assert.deepEqual(made.map(e => [e.x, e.y, e.w, e.h]), [[20, 20, 899, 273], [20, 313, 1030, 650]], 'its own size, a new row when the width is full');
 assert.equal(made[0].spanSeconds, 300); assert.equal(made[0].workspace, 'Graphs 2'); assert.equal(made[0].name, undefined, 'named by the Panel for its new Tab');
 assert.equal(made[1].ch2Element, undefined, 'a line whose item is not in the Schema is left empty');
-// made once: the same Graphs again are not made twice, nor by Import my Tabs and Processes later
+// made once: the same Graphs again are not made twice, nor by Import my Workspaces and Scripts later
 cfg.elements.push(...made.map((e, i) => ({ ...e, name: `wgt_GPH_${i}_GR` })));
 assert.equal(planImportGraphs(cfg, list).add.length, 0);
 assert.deepEqual(planImportGraphs(cfg, list).same, ['Mash Tun to HLT', 'MT Temp vs HLT Temp']);
