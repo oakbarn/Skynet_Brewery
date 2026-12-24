@@ -49,4 +49,29 @@ for (const f of ['public/importer/index.html', 'public/importer/importer.js', 'h
   const t = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   assert.doesNotMatch(t, /\bIO\d/, `${f}: GPIO, never IO + number`);
 }
+
+// The firmware keeps GPIO3 for an imported Device on WiFi / Ethernet (CFG U3, firmware esp32-1.2): the Brain tells it after every connect,
+// before any pin line; 0 on USB or with nothing on GPIO3
+{
+  const { Store } = await import('../lib/store.js'); const { Hardware } = await import('../lib/hardware.js');
+  const os = await import('node:os'); const path = await import('node:path');
+  const run = (connection, elements, board = 'esp32') => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'u3-'));
+    fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ devices: [{ name: 'E', board, connection, host: '1.2.3.4' }], elements }));
+    const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
+    const hw = new Hardware(store), sent = [], dev = { name: 'E', cfg: store.config.devices[0], connection, send: l => sent.push(l), status: 'connected' };
+    hw.devices.set('E', dev); hw.probesSeen.set('E', {}); hw._resendOutputs(dev); return sent;
+  };
+  const on3 = [{ name: 'Pump_1', type: 'digitalOut', device: 'E', channel: 3 }, { name: 'Relay_1', type: 'digitalOut', device: 'E', channel: 25 }];
+  let sent = run('esp32', on3);
+  assert.ok(sent.includes('CFG U3 1'), sent.join(' | '));
+  assert.ok(sent.indexOf('CFG U3 1') < sent.findIndex(l => l.startsWith('DO 3')), 'told before GPIO3 gets its job');
+  assert.ok(run('serial', on3).includes('CFG U3 0'), 'never on USB');
+  assert.ok(run('esp32', [on3[1]]).includes('CFG U3 0'), 'nothing on GPIO3: back to USB');
+  assert.ok(!run('esp32', on3, 'esp32evb').some(l => l.startsWith('CFG U3')), 'only a classic ESP32');
+  const fw = fs.readFileSync(new URL('../firmware/ESP32_Skynet/ESP32_Skynet.cpp', import.meta.url), 'utf8');
+  assert.match(fw, /kind == "U3"/); assert.match(fw, /u3Port\(p\)/); assert.match(fw, /on && !fromNet/, 'CFG U3 1 refused over USB');
+  assert.match(fw, /Serial\.begin\(115200, SERIAL_8N1, -1, UART_TX\)/, 'after a restart USB never takes GPIO3 back');
+  assert.match(fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8'), /DO 1 drives the pin HIGH on every board \(Rule 6\.53\)/);
+}
 console.log('esp32pin3 ok');

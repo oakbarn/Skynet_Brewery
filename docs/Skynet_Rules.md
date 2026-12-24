@@ -5496,8 +5496,15 @@ method: while its pin is on), the Brain watches its probe about once a second:
 Help 260):
 - **firmware/ESP32_Skynet** runs an ESP32 on its own (no Mega behind it). **No pin lists**: a pin gets its job from the Brain (DO / PWM
   / AO make it an output, remembered and set Off at every start; CFG DI, CFG FLOW, CFG OW, CFG RTD, CFG TC), like the Pi GPIO program.
-  GPIO 6-11 and 1, 3 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
-  DO 1 drives the pin LOW (as the Mega and the Pi); the Olimex ESP32-EVB's two relays switch On with HIGH and the firmware knows it.
+  GPIO 6-11 and 1 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
+  DO 1 drives the pin HIGH on every board (Rule 6.53); an Active Low Port is turned round by the Brain (`CFG INV`). The Olimex
+  ESP32-EVB's two relays switch On with HIGH.
+- **GPIO3** (the USB receive line, RX0; OakBarn Brewery, 2026-12-24, PR 992's decision): refused unless the Brain sends `CFG U3 1`.
+  The Brain sends it after every connect, before the pin lines: `1` only when a Device on that ESP32 is on GPIO3 (an imported one)
+  and the link is WiFi or Ethernet, else `0`. The board refuses `CFG U3 1` that comes over USB. With `1` the board stops listening on
+  USB (it still writes there), GPIO3 takes its job, and the board keeps this in flash, so after a restart GPIO3 is set Off at once
+  and is never handed back to USB by itself. `0` sets GPIO3 Off, frees it and gives USB its receive line back (firmware esp32-1.2).
+  Loading the firmware by USB still works: the loader in the chip runs before the program.
   Not in it yet: stepper motors and HX711 load cells (a plain ERR says so).
 - **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
   (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
