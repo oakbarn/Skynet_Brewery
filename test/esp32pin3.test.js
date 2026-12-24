@@ -78,6 +78,6 @@ for (const f of ['public/importer/index.html', 'public/importer/importer.js', 'h
 // Rule 2.91: "GPIO 25", with a no-break space, wherever a person reads it
 for (const b of ['esp32', 'esp32evb', 'esp32s3', 'esp32c3', 'esp8266', 'pi']) assert.match(BOARD_INFO[b].label('4'), /^GPIO\u00a04\b/, `${b} Port list`);
 for (const f of ['help/206-skynet-boards.md', 'help/fr/206-skynet-boards.md', 'help/27-minimum-equipment.md', 'help/78-raspberry-pi-gpio-pins.md', 'media/help_pictures/ESP32_WROOM_Board.svg', 'public/importer/index.html'])
-  assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), /GPIO\d/, `${f}: GPIO and a space`);
+  assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /GPIO\d/, `${f}: GPIO and a space`);
 assert.match(fs.readFileSync(new URL('../firmware/ESP32_Skynet/ESP32_Skynet.cpp', import.meta.url), 'utf8'), /"ERR GPIO "/);
 console.log('esp32pin3 ok');
