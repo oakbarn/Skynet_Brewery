@@ -909,6 +909,7 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 .valveDo { font-size: 1.35em; font-weight: 700; color: var(--warn); margin-bottom: 4px; }
 .askBox { margin: 8px 0; }
 .askBox .askInput { width: 100%; box-sizing: border-box; text-align: center; }
+.askBox .askEst { display: block; margin-top: 4px; color: var(--muted, #666); white-space: nowrap; }      /* Rule 16.24: Skynet's estimate beside the empty box */
 /* Manual Valve Widget: its open overlay, and the bar that asks for it by hand (it blinks on its Tab until it is clicked) */
 #ws .gfx.ip .mvOver { position: absolute; inset: -15%; background: center / contain no-repeat; pointer-events: none; }
 #ws .gfx.ip.mvAsk { animation: mvBlink 1s ease-in-out infinite; border-radius: 50%; }

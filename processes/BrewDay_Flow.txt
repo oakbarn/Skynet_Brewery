@@ -263,6 +263,7 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Strike Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Strike_Volume
+read_volume "strike"
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
@@ -298,6 +299,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 151
 wgt_SW_Advance_BH.visible = false
 //Brew Day step 12 (OakBarn Brewery, 2026-12-20: "After the Mash Begins. Additional water may be needed after adding the Grain."):
+read_volume "strikeAdd"
 //the HLT stays at the strike temperature until the grain is in, then heats the sparge water while the mash runs
 skn_HLT_1.setpoint = skn_rcp_Sparge_Temp
 recipe_steps "Strike", "end"
@@ -595,6 +597,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+read_volume "firstRun"
 [Transfer_Sparge_Water]
 step 1.00018 "Transfer_Sparge_Water"
 gV_Brew_Status = 304
@@ -690,6 +693,7 @@ BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
+read_volume "secondRun"
 recipe_steps "Mash", "end"
 recipe_steps "Boil", "start"
 goto "Pre_Boil_Readings"
@@ -862,7 +866,7 @@ recipe_steps "Boil", "start"
 [Pre_Boil_Readings]
 step 1.00021 "Pre_Boil_Readings"
 gV_Brew_Status = 310
-vSMsg = "Pre-boil should be " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Enter the pre-boil volume and gravity on the Reporting Tab."
+vSMsg = "Pre-boil should be " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Enter the pre-boil gravity on the Reporting Tab. Skynet asks the volume next."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -877,6 +881,7 @@ wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 311
 wgt_SW_Advance_BH.visible = false
+read_volume "preBoil"
 send_db "wgt_VAL_Pre~boil~volume_RE"
 send_db "wgt_VAL_Pre~boil~gravity_RE"
 skn_Brew~Kettle_1.setpoint = 101.7
@@ -1002,6 +1007,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 481
 wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
+read_volume "postBoil"
 vSHops = skn_rcp_Whirlpool_Hops
 if vSHops == ""
 	vSHops = "none in this Recipe."
@@ -1111,9 +1117,9 @@ recipe_steps "Transfer to Fermentor", "start"
 [Ready_To_Transfer]
 step 1.00027 "Ready_To_Transfer"
 gV_Brew_Status = 600
-vSMsg = "Chilled to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+vSMsg = "Chilled to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ". Hoses and fermenter ready? Skynet asks the volume in the kettle next."
 if skn_Brew~Kettle_1.temp != NULL
-	vSMsg = "Chilled to " + skn_Brew~Kettle_1.temp + " " + skn_rcp_Temp_Units + ". Enter the post-boil volume. Hoses and fermenter ready?"
+	vSMsg = "Chilled to " + skn_Brew~Kettle_1.temp + " " + skn_rcp_Temp_Units + ". Hoses and fermenter ready? Skynet asks the volume in the kettle next."
 endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -1132,6 +1138,7 @@ wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
 //which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
 pick_fermentor
+read_volume "postChill"
 send_db "wgt_VAL_Post~boil~volume_RE"
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -1178,7 +1185,7 @@ sleep 1000
 [OG_Readings]
 step 1.00029 "OG_Readings"
 gV_Brew_Status = 604
-vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity and the volume in the fermenter on the Reporting Tab."
+vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity on the Reporting Tab. Skynet asks the volume in the fermenter next."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -1194,8 +1201,11 @@ wgt_SW_Advance_BH.forecolor = "Green"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
+read_volume "intoFerm"
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
+//all the wort has left the Hot Side: a comment for the Brew Report, may be left empty (Rule 16.24)
+brew_comment "hot"
 //Aerate, then Pitch the yeast (all grain brew day check, OakBarn Brewery 2026-12-03, finding 4: "step Take sample for OG, Aerate Step, then
 //the Pitch Step"): every yeast of the Recipe, at the pitch temperature
 [Aerate]
