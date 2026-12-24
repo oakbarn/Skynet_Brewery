@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -9007,6 +9007,17 @@ function megaSdNanny(ifaces) {
   const megas = (ifaces || []).filter(d => d?.board === 'mega').map(d => d.name);
   if (megas.length) bluePopup(`⚠ SD card: ${megas.join(', ')}`, [MEGA_SD_NANNY]);
 }
+// A Device the BruControl import had on an ESP32's GPIO3 (its USB receive line) keeps it on WiFi or Ethernet. Moving it to another Port is
+// one RED pop-up: the wire has to move too, and it is for good, GPIO3 is never offered on that board again (OakBarn Brewery, 2026-12-24:
+// "a method for GPIO 3 to be changed to a Different PORT if there is a GPIO 3 used by a BruControl User ... the Red Pop up about rewiring
+// completed and permanent"; "with the caveat and confirmation and the name change everywhere if using suggested Skynet names"; Rule 6.34).
+// Cancel changes nothing. Written for one Port now; a later Port change for any Port can call the same pop-up with its own words.
+const gpio3Leaving = (e, work) => !!e?.importedGpio3 && String(e.channel) === '3' && (String(work.channel ?? e.channel) !== '3' || (work.device !== undefined && work.device !== e.device));
+const GPIO3_MOVE_WORDS = ['Move the wire on the board to the new Port before you turn the board back on. Skynet only changes the Port it uses.',
+  'This is for good: GPIO3 on this ESP32 can\'t be used again, and it is never offered as a Port on it again.',
+  'A Device with its Suggested Name gets the new Suggested Name everywhere it is used. A name you typed yourself stays as it is.'];
+const gpio3MoveOk = (names, iface) => setupPop('red', `Moving ${names.join(', ')} off GPIO3 of ${iface} is permanent`,
+  [['✔ The wire is moved: GPIO3 never again', true, 'primary'], ['Cancel', false]], { paras: GPIO3_MOVE_WORDS });
 // OakBarn Brewery, 2026-12-22 (Rule 6.51): an Interface changed to a connection that can't use some of its Ports (an ESP32 to Ethernet:
 // GPIO 19, 21, 22, 25, 26, 27; a Mega to its WiFi bridge: D18, D19; a shield board to Ethernet: D10) is not simply refused ("That was a
 // huge issue in BruControl"): one pop-up lists each Device in the way with the free Ports it fits, and the switch is made once all are
@@ -9022,7 +9033,14 @@ async function linkMoveCheck(old, d, devices) {
   if (!picks) return null;
   const changes = {};
   rows.forEach((r, i) => { if (r.field) (changes[r.el.name] ??= {})[r.field] = /^\d+$/.test(picks[i]) ? +picks[i] : picks[i]; });
-  const elements = clone(S.config.elements).map(e => changes[e.name] ? { ...e, ...changes[e.name] } : e);
+  // a moved Device with its Suggested Name gets the new one (followed everywhere by its hidden key); off GPIO3 for good (Rule 6.34)
+  for (const [n, ch] of Object.entries(changes)) {
+    const e = els.find(x => x.name === n); if (!e) continue;
+    if (e.importedGpio3 && String(e.channel) === '3' && String(ch.channel ?? 3) !== '3') ch.importedGpio3 = undefined;
+    if (isDevice(e) && e.name === deviceSuggestion(e)) { const nn = deviceSuggestion({ ...e, ...ch }, e); if (nn && nn !== e.name) ch.name = nn; }
+  }
+  const tidy = x => { if (x.importedGpio3 === undefined) delete x.importedGpio3; return x; };
+  const elements = clone(S.config.elements).map(e => changes[e.name] ? tidy({ ...e, ...changes[e.name] }) : e);
   return { elements, changes };
 }
 // the free Ports row i can take on the new connection, with the other rows' picks already made
@@ -9035,11 +9053,18 @@ function linkMoveChoices(rows, i, picks, els, devices) {
 const PORT_FIELDS_OF = e => ['channel', 'dualThrowChannel', 'sckPin', 'dirPin', 'enablePin', 'pin2', 'pin3', 'pin4', 'homePin'].map(f => e[f]).filter(v => v !== undefined && v !== null && v !== '');
 function linkMovePop(old, d, rows, els, devices, sdSlot) {
   return new Promise(res => {
-    const dl = h('dialog', { class: 'pumpPick buildPortPop linkMovePop', 'data-nomenu': '' }), close = v => { dl.close(); dl.remove(); res(v); };
+    // an ESP32 going to USB with a Device on GPIO3 (its USB receive line): the pop-up is RED (OakBarn Brewery, 2026-12-24: "That would
+    // need to be a RED Popup IF a BruControl User was switching from Wifi Back to USB and had Port 3"; Rule 6.34)
+    const usbRx = linkOf(d) === 'serial' && rows.some(r => r.pin === '3' && pinProfile(d.board).noPortWhy?.[3]);
+    const dl = h('dialog', { class: 'pumpPick buildPortPop linkMovePop' + (usbRx ? ' linkMoveRed' : ''), 'data-nomenu': '', ...(usbRx ? { role: 'alertdialog' } : {}) }), close = v => { dl.close(); dl.remove(); res(v); };
     const L = linkWord(d), board = d.board, picks = rows.map(() => '');
     const pins = [...new Set(rows.map(r => r.pin))].map(p => pinProfile(board).label(p)).join(', ');
     const sels = rows.map((r, i) => h('select', { class: 'pinSel', 'aria-label': `New Port for ${r.el.label || r.el.name}`, disabled: !r.field }));
-    const go = h('button', { type: 'button', class: 'primary', disabled: rows.length > 0, onclick: () => close(picks.slice()) }, rows.length ? `✔ Move and switch to ${L}` : `✔ Switch to ${L}`);
+    // off GPIO3 is for good: its RED confirm first (Rule 6.34); Cancel there keeps this pop-up open
+    const go = h('button', { type: 'button', class: 'primary', disabled: rows.length > 0, onclick: async () => {
+      const g3 = rows.filter(r => r.pin === '3' && r.el.importedGpio3);
+      if (g3.length && !(await gpio3MoveOk(g3.map(r => r.el.label || r.el.name), old.name))) return;
+      close(picks.slice()); } }, rows.length ? `✔ Move and switch to ${L}` : `✔ Switch to ${L}`);
     const fill = () => sels.forEach((sel, i) => {
       const l = linkMoveChoices(rows, i, picks, els, devices); if (picks[i] && !l.includes(picks[i])) picks[i] = '';
       sel.replaceChildren(h('option', { value: '' }, !rows[i].field ? '(change it in its Properties)' : l.length ? 'Choose Port' : '(no free Port)'), ...l.map(p => h('option', { value: p }, pinLabel(p, board, rows[i].el))));
@@ -9048,6 +9073,7 @@ function linkMovePop(old, d, rows, els, devices, sdSlot) {
     sels.forEach((sel, i) => { sel.onchange = () => { picks[i] = sel.value; fill(); go.disabled = rows.some((r, j) => !r.field || !picks[j]); }; });
     fill();
     dl.append(h('h3', {}, rows.length ? `⚠ Move ${rows.length === 1 ? 'this Device' : 'these Devices'} to switch ${old.name} to ${L}` : `⚠ Switch ${old.name} to ${L}`),
+      ...(usbRx ? [h('p', { class: 'buildPortSay' }, `GPIO3 is used by ${rows.filter(r => r.pin === '3').map(r => r.el.label || r.el.name).join(', ')}. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet: on USB, GPIO3 carries the link to the Brain. To switch it to USB, move that wire to a different Port first.`)] : []),
       ...(rows.length ? [h('p', { class: 'buildPortSay' }, `On ${L}, ${old.name} can't use ${pins}: that connection needs ${pins.includes(',') ? 'them' : 'it'}. Pick a free Port for each Device below. Skynet moves them, then switches ${old.name} to ${L}.`)] : []),
       ...rows.map((r, i) => h('label', { class: 'reviewRow' }, h('span', {}, `${r.el.label || r.el.name}: now ${pinProfile(board).label(r.pin)}`), sels[i])),
       ...(sdSlot ? [h('p', { class: 'linkMoveSd' }, '⚠ Ensure there is no SD card in the slot. If there is one, remove it.')] : []),
@@ -9071,6 +9097,8 @@ async function buildPortCheck(a, devs, list) {
     const dv = devs[x.id]; if (!dv?.device || dv.external || !ifs.some(d => d.name === dv.device)) continue;
     // an RTD on the select pin the Importer's file had it on keeps that pin (Rule 6.9 import exception)
     if (isRtd(dv) && importedPort(dv) && dv.importedCs === undefined) dv.importedCs = String(dv.channel);
+    // a Device the import had on an ESP32's GPIO3 keeps it, on WiFi or Ethernet only (Rule 6.34)
+    if (String(dv.channel) === '3' && boardOfDevice(dv, ifs) === 'esp32' && importedPort(dv)) dv.importedGpio3 = true;
     // the pin driven the way the old program drove it (Active Low carried over by the Importer as Invert, Rule 6.52): nothing is rewired
     if (dv.activeLow === undefined && importedItem(dv)?.invert) dv.activeLow = true;
     if (dv.futureUse === undefined && importedItem(dv)?.future && canFutureUse(dv)) dv.futureUse = true;      // Future Use: No Hardware Yet, from the Importer (PR 965 item 6)
@@ -11498,8 +11526,12 @@ async function newDeviceDialog(e, hint, what) {
         const wired = ivImported && !!wireKey(work) && wireKey(work) === importedKey;
         // an RTD on the select pin the Importer's file had it on keeps that pin here too, not only at Save and Build all (Rule 6.9 import exception)
         if (wired && isRtd({ ...e, ...work }) && e.importedCs === undefined) e.importedCs = String(work.channel);
+        if (wired && String(work.channel) === '3' && boardOfDevice({ ...e, ...work }, S.config.devices) === 'esp32') e.importedGpio3 = true;      // Rule 6.34
         if (pr) movableCheck(work, e);      // a Movable probe: never in an HLT, at most 2 (Rule 6.58)
         const err = xt ? null : portError({ ...e, ...work, name }, e, wired); if (err) throw new Error(err);
+        // a Device the import had on an ESP32's GPIO3 moved to another Port: a RED pop-up, wire moved and for good (Rule 6.34)
+        const offGpio3 = gpio3Leaving(e, work);
+        if (offGpio3 && !(await gpio3MoveOk([e.label || e.name], e.device))) continue;
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', ...(e.type === 'scale' ? ['sckPin'] : []), 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
@@ -11533,6 +11565,7 @@ async function newDeviceDialog(e, hint, what) {
         if (+work.h > 0) e.h = +work.h;
         if (dd && (+work.x !== e.x || +work.y !== e.y) && Number.isFinite(+work.x) && Number.isFinite(+work.y)) { e.x = +work.x; e.y = +work.y; e._keepXY = true; }
         e.name = name;
+        if (offGpio3) delete e.importedGpio3;      // GPIO3 is never offered on that board again (Rule 6.34)
         if (ext) { if (xt) e.external = true; else delete e.external; }
         try { if (e.device && !ivDevice) localStorage.setItem(LAST_IFACE_KEY, e.device); } catch { }      // the next new Device's default Interface
         if (name === sug) autoNamed.add(e);
@@ -21497,7 +21530,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         const moved = old ? await linkMoveCheck(old, d, devices) : { elements: null };
         if (!moved) continue;
         await api('PUT', '/ui/layout', moved.elements ? { devices, elements: moved.elements } : { devices });
-        if (moved.elements && draft) for (const [n, ch] of Object.entries(moved.changes)) { const e = draft.elements.find(x => x.name === n); if (e) Object.assign(e, ch); }
+        if (moved.elements && draft) for (const [n, ch] of Object.entries(moved.changes)) { const e = draft.elements.find(x => x.name === n); if (e) { Object.assign(e, ch); if (e.importedGpio3 === undefined) delete e.importedGpio3; } }
         if (old && old.name !== name) {      // nothing uses it, but a Device made in this Edit layout may: follow the new name
           for (const e of (draft || S.config).elements) if (e.device === old.name) e.device = name;
         }
@@ -21531,7 +21564,7 @@ async function firmwareAfterBuild() {
   if (!need.length) return;
   const boards = `${need.length === 1 ? 'Board' : 'Boards'}: ${need.map(r => `${r.name} (${r.boardName})`).join(', ')}.`;
   const go = await setupPop('red', 'Your boards need the Skynet firmware before anything will work.', [['⚡ Load it now', true, 'primary'], ['Later', false]],
-    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
+    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, ...(fwGpio3Words(S.config.devices, S.config.elements) ? [fwGpio3Words(S.config.devices, S.config.elements)] : []), 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
   if (go) await switchBoardsDialog();
   else toast('Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
 }
@@ -21584,6 +21617,7 @@ async function loadFirmwareDialog() {
       ver ? h('p', {}, `Plug the board into this Brain's USB. The Skynet firmware for the ${bname} (${ver}) is written onto it, checked, and the board starts with it. It takes about a minute${w.board === 'mega' ? ' or two' : ''}. Anything else on the board is replaced.`)
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
       fwBigWarn(false),
+      ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
@@ -21678,7 +21712,8 @@ async function switchBoardsDialog() {
     // the boards whose Skynet firmware has not run on a real board yet: their words, once per kind of board
     const untested = [...new Set(st.rows.filter(r => r.state === 'ready').map(r => S.config.devices.find(d => d.name === r.name)?.board))].map(fwUntestedWords).filter(Boolean);
     body.append(h('div', { class: 'fwForm' }, intro, warn(), table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
-      h('p', {}, 'Stop every Process first. ' + FW_POWER_OFF + ' The boards marked To switch are done one after the other.')));
+      h('p', {}, 'Stop every Process first. ' + FW_POWER_OFF + ' The boards marked To switch are done one after the other.'),
+      ...(fwGpio3Words(S.config.devices, S.config.elements) ? [h('p', { class: 'bad fwGpio3' }, fwGpio3Words(S.config.devices, S.config.elements))] : [])));
     const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Write down each board\'s settings'; }
   });
   if (go !== 'ok') return;

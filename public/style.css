@@ -2765,6 +2765,9 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .swTick { grid-template-columns: auto 1fr; }
 /* Move Devices to switch the connection (Rule 6.51): the wiring and SD card reminders stand out */
 dialog.linkMovePop .linkMoveWire, dialog.linkMovePop .linkMoveSd { font-weight: 600; color: var(--bad); }
+/* an ESP32 going to USB with a Device on GPIO3 (Rule 6.34): the whole pop-up is red */
+dialog.linkMovePop.linkMoveRed { background: #b3261e; color: #fafafa; border: 2px solid #fafafa; }
+dialog.linkMovePop.linkMoveRed .linkMoveWire, dialog.linkMovePop.linkMoveRed .linkMoveSd { color: #fafafa; }
 dialog.linkMovePop .reviewRow { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin: 6px 0; }
 dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 /* Future Use: No Hardware Yet (PR 965 test run, item 8): an output whose hardware is not installed yet, greyed on its Tab with its words */

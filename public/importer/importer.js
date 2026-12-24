@@ -493,21 +493,22 @@ function ask3(title, html, yes, mid, no) {
     d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
-// A Device on IO3 (GPIO3) of an ESP32 (OakBarn Brewery, 2026-12-22: "Add That Caveat to the No Need to Rewire and only give a Popup in the
-// Importer if it finds that [IO3] is used on an ESP-32. Start with and embarassement smilly face. Other wise leave as no rewiring required"):
-// Skynet never uses GPIO3 on a classic ESP32 (its USB receive line, Rule 6.34), so that one wire moves. One pop-up names every such Device,
-// once per config file.
+// A Device on GPIO3 of an ESP32 (OakBarn Brewery, 2026-12-22: "Add That Caveat to the No Need to Rewire and only give a Popup in the
+// Importer if it finds that [GPIO3] is used on an ESP-32. Start with and embarassement smilly face. Other wise leave as no rewiring required"):
+// GPIO3 is a classic ESP32's USB receive line. Since 2026-12-24 (Rule 6.34, "most of the time BruControl ESP-32 are Wifi connected") it is a
+// Port on WiFi and Ethernet, so only an ESP32 connected by USB (and an Olimex ESP32-EVB, on any connection) moves that one wire. One pop-up
+// names every such Device, once per config file. Never "IO" + number on screen: it reads as 103 (Rule 2.91).
 export const io3Devices = conv => {
-  const esp = new Set((conv?.devices ?? []).filter(d => d.board === 'esp32' || d.board === 'esp32evb').map(d => d.name));
+  const esp = new Set((conv?.devices ?? []).filter(d => (d.board === 'esp32' && d.connection !== 'esp32' && d.connection !== 'ethernet') || d.board === 'esp32evb').map(d => d.name));
   return (conv?.elements ?? []).filter(e => esp.has(e.device) && String(e.channel ?? '').trim() === '3');
 };
 async function io3Pop() {
   const l = io3Devices(state.r?.conv);
   if (!l.length || state.io3Shown === state.sel) return;
   state.io3Shown = state.sel;
-  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on IO3 of <b>${esc(e.device)}</b>.</li>`).join('');
+  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on GPIO3 of <b>${esc(e.device)}</b>.</li>`).join('');
   await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
-    <p>Skynet doesn't use IO3 on an ESP32, because the USB cable needs it. Please move ${l.length === 1 ? 'that wire' : 'those wires'} to another Port.</p>`);
+    <p>GPIO3 is the ESP32's USB receive line. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>`);
 }
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {
@@ -1634,17 +1635,11 @@ const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && 
 // a Graphic of which chip"; "Both"): the ESP32 Module drop-down is on the Interfaces page too (one answer per board, shared with the ID
 // page), with a Skynet drawing of where to look. The paragraphs that named each board are gone. A board that ran a Device on GPIO16 or
 // GPIO17 in BruControl must be a WROOM, so WROVER is not offered for it (it would leave those Devices on Ports that can't be used).
-const ESP32_CHIP_PICTURE = `<svg class="esp32Pic" viewBox="0 0 420 215" role="img" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
-  ${[['WROOM', 'ESP32-WROOM-32', 15, 70], ['WROVER', 'ESP32-WROVER-E', 225, 92]].map(([k, t, x, h]) => `<g transform="translate(${x} 6)">
-    <rect x="10" y="4" width="160" height="170" rx="6" fill="#1d4f91" stroke="#0c2c57"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `<circle cx="18" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/><circle cx="162" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/>`).join('')}
-    <rect x="30" y="10" width="120" height="${h}" rx="3" fill="#d4d7dc" stroke="#7d8288"/>
-    <rect x="30" y="10" width="120" height="12" fill="#2b2b2b"/>
-    <rect x="33" y="${13 + h / 2}" width="114" height="26" rx="4" fill="none" stroke="#e53935" stroke-width="2.5"/>
-    <text x="90" y="${30 + h / 2}" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#222">${t}</text>
-    <rect x="75" y="158" width="30" height="14" rx="2" fill="#9a9a9a"/>
-    <text x="90" y="200" text-anchor="middle" font-size="15" font-weight="700" font-family="sans-serif" fill="#1d4f91">${k}</text>
-  </g>`).join('')}</svg>`;
+// OakBarn Brewery, 2026-12-24 ("graphics not updated"): the two Skynet board drawings he approved for Help 206 (PR 973), side by side,
+// not the older flat drawing. The Importer serves them from media/help_pictures.
+const ESP32_CHIP_PICTURE = `<div class="esp32Pics" role="group" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
+  <img src="/media/help_pictures/ESP32_WROOM_Board.svg" alt="WROOM: Ports 16 and 17 are safe to use" width="720" height="460">
+  <img src="/media/help_pictures/ESP32_WROVER_Board.svg" alt="WROVER: never use Ports 16 and 17" width="720" height="460"></div>`;
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
   `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO16 or GPIO17 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;

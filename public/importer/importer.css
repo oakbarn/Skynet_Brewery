@@ -329,7 +329,9 @@ table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 /* the ESP32 note with its drawing of where to read WROOM or WROVER (PR 965 test run, item 5) */
 .esp32Note { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .esp32Note .esp32Words { flex: 1 1 320px; }
-.esp32Note .esp32Pic { flex: 0 0 auto; width: 380px; max-width: 100%; height: auto; background: #f4f1ea; border-radius: 6px; padding: 4px; }
+/* the two board drawings side by side, readable: each about 440 px wide, one under the other on a narrow window */
+.esp32Note .esp32Pics { flex: 1 1 100%; display: flex; gap: 12px; flex-wrap: wrap; }
+.esp32Note .esp32Pics img { flex: 1 1 380px; max-width: 520px; width: 100%; height: auto; background: #fafafa; border-radius: 6px; }
 /* the Floats page: the drawings small at the top right of the table's box, Double Click to Enlarge (PR 965 test run, item 10) */
 .card.floatRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
 .card.floatRow > .vesWrap { flex: 1 1 520px; min-width: 0; }
