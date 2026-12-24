@@ -33,8 +33,9 @@ See [Quick Disconnects and QD hoses](127-quick-disconnects-and-qd-hoses.md).
 
 **Add Widget** > **Manual** > **All in One** (or the **Vessel** list) opens one pop-up with three musts:
 
-1. **Graphic:** which All in One it is: BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, DigiBoil or Anvil Foundry. A BrewZilla or
-   DigiBoil comes with its own Controls and valves, set by hand ([DigiBoil and Brewzilla](158-digiboil-and-brewzilla.md)).
+1. **Graphic:** which All in One it is: BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, Anvil Foundry or any other make. A BrewZilla
+   comes with its own Controls and valves, set by hand ([DigiBoil and Brewzilla](158-digiboil-and-brewzilla.md)). A DigiBoil is an
+   electric Kettle, not an All in One: it has its own row in the **Vessel** list.
 2. **Label:** shown on the Tab, and used in the words a Process shows you. For example, with the Label **BrewZilla**, the
    Strike Water step says *Set the temperature on your BrewZilla to 162 °F*. Change the Label and the words change with it.
 3. **Size:** how much it holds, in your Units (gallons or litres).

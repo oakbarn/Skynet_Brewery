@@ -4598,6 +4598,11 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   switches (Rule 5.39), only those not already right. When the boil is reached (wait_boil) and the Boil pick differs, it asks once for the
   Boil switches. Hover Help: too much power can scorch or caramelize the wort, and OakBarn Brewery's words: "Find the switch settings that
   work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day."
+- **The DigiBoil is an electric Kettle, not an All in One** (OakBarn Brewery, 2026-12-24: "It is more like a external HLT or Boil Kettle
+  rather than an All in One but could eaily be used as a BIAB vessel"; "BIAB is like an ALL in ONE"): out of the All in One list, its own
+  Vessel row (DigiBoil, electric Kettle) with the same pop-up, its Job a must: HLT, Brew Kettle, or BIAB vessel (General Type All In One
+  with Grain Holder Bag). No Controller, Pump or Grain Holder rows; Spigot, Diameter, Height, heater switches and the Blue pop-up (in a
+  Kettle's words) as an All in One's.
 - **Brew Day skips what it can't do:** Pump None = a pump step on it is skipped (a line in the Process log).
 - **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
   Drain) come with the Brew Day steps that use them.
@@ -12212,6 +12217,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Button Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector is never a Process Widget (OakBarn Brewery: "they were read only"), the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Importer only (no Help change: Fritz, not in production yet).
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
+- 2026-12-24: Rule 5.52: the DigiBoil is an electric Kettle (HLT, Brew Kettle or BIAB vessel), out of the All in One list.
 - 2026-12-24: Rule 5.52: BrewZilla 65 L switch order 500/1000/2000 W and DigiBoil 110 V 1000/500 W (OakBarn Brewery's own units); Brew Day words give each switch's watts; the boil uses the biggest alone only at 1900 W or more.
 - 2026-12-24: Rule 5.52 CHANGED: one Blue pop-up on every new All in One (guesses, outside dimensions), no red line; Diameter and Height; makers' defaults and Suggested switches corrected. Help 268.
 - 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.

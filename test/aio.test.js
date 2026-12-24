@@ -84,8 +84,12 @@ const gen = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /\['generic', 'All in One \(any other make\)'\]/);
   assert.match(app, /\.\.\.aioFields\(it\)/, 'its Properties show its attributes');
-  assert.match(app, /vtype: 'All In One', aioMake: got\.r\[0\], aioChecked: false/);
-  assert.match(app, /aioGuessPopup\(\[got\.label\]\)/, 'the Blue pop-up on the Add pop-up');
-  assert.match(app, /aioGuessPopup\(aioMadeNow\)/, 'and after a Setup Interview build');
-  assert.doesNotMatch(app, /AIO_CHECK_NOTE/, 'one warning: the red line is gone'); }
+  assert.match(app, /vtype: kettle \? got\.job : 'All In One', aioMake: got\.r\[0\], aioChecked: false/);
+  assert.match(app, /aioGuessPopup\(kettle \? \[\] : \[got\.label\]/, 'the Blue pop-up on the Add pop-up');
+  assert.match(app, /aioGuessPopup\(aioMadeNow, kettleMadeNow\)/, 'and after a Setup Interview build');
+  assert.doesNotMatch(app, /AIO_CHECK_NOTE/, 'one warning: the red line is gone');
+  assert.doesNotMatch(app, /const AIO_HAND = \[.*'digiboil'/, 'the DigiBoil is not an All in One');
+  assert.match(app, /const DIGIBOIL_ROW = \['DigiBoil \(electric Kettle/, 'it has its own Vessel row');
+  assert.match(app, /\['All In One', 'BIAB vessel/, 'or a BIAB vessel'); }
+assert.doesNotMatch(aioGuessLines(['DB'], true).join(' '), /Pump|Grain Holder|Temperature Controller/, 'a Kettle\'s words');
 console.log('aio ok');

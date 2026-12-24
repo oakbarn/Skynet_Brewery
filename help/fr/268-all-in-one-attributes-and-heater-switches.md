@@ -1,6 +1,6 @@
 # Caractéristiques du Tout-en-un et interrupteurs de chauffe {#all-in-one-attributes-and-heater-switches}
 
-Un Tout-en-un (BrewZilla, Grainfather, DigiBoil, Anvil Foundry ou toute autre marque électrique) fait tout le Hot Side dans une seule
+Un Tout-en-un (BrewZilla, Grainfather, Anvil Foundry ou toute autre marque électrique) fait tout le Hot Side dans une seule
 cuve. Skynet garde ce qu'il a, pour que le Jour de Brassage ne demande que ce que votre appareil sait faire (Règle Skynet 5.52).
 
 ## En ajouter un {#adding-one}
@@ -22,6 +22,14 @@ Une marque connue les remplit pour vous à partir des pages des fabricants, et l
 de votre Size. Ce ne sont que des suppositions : les fabricants les changent selon la taille, la tension et la version, et donnent
 parfois des dimensions extérieures. Quand vous créez un Tout-en-un, une fenêtre bleue le dit. Réglez chacun pour votre propre modèle,
 mesurez le Diameter et la Height intérieurs, puis cochez **Checked** dans ses Propriétés.
+
+## Le DigiBoil {#the-digiboil}
+
+Un DigiBoil est une Kettle électrique, pas un Tout-en-un. **Add** > **Vessel** > **DigiBoil** ouvre la même fenêtre avec son **Job**
+obligatoire : **HLT**, **Brew Kettle** ou **BIAB vessel** (empâter et bouillir dedans avec le grain dans un sac ; il fonctionne alors
+comme un Tout-en-un). Il n'a pas les lignes Controller, Pump ni Grain Holder, mais il a son Spigot, son Diameter et sa Height, et ses
+deux interrupteurs de chauffe (un DigiBoil 110 V : Switch 1 = 1000 W, Switch 2 = 500 W, de gauche à droite). La même fenêtre bleue
+dit que ce sont des suppositions.
 
 ## Les interrupteurs de chauffe le Jour de Brassage {#heater-switches-on-brew-day}
 

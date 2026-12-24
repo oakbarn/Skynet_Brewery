@@ -33,8 +33,9 @@ Voir [Raccords rapides et tuyaux QD](127-quick-disconnects-and-qd-hoses.md).
 
 **Add Widget** > **Manual** > **All in One** (ou la liste **Vessel**) ouvre une fenêtre avec trois champs obligatoires :
 
-1. **Graphic :** quel Tout-en-un c'est : BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, DigiBoil ou Anvil Foundry. Un BrewZilla ou un
-   DigiBoil vient avec ses propres Controls et vannes, réglés à la main ([DigiBoil et Brewzilla](158-digiboil-and-brewzilla.md)).
+1. **Graphic :** quel Tout-en-un c'est : BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, Anvil Foundry ou une autre marque. Un
+   BrewZilla vient avec ses propres Controls et vannes, réglés à la main ([DigiBoil et Brewzilla](158-digiboil-and-brewzilla.md)). Un
+   DigiBoil est une Kettle électrique, pas un Tout-en-un : il a sa propre ligne dans la liste **Vessel**.
 2. **Label :** montré sur l'Onglet, et utilisé dans les mots qu'un Process vous montre. Par exemple, avec le Label **BrewZilla**,
    l'étape de l'eau d'empâtage dit *Set the temperature on your BrewZilla to 162 °F*. Changez le Label et les mots changent avec lui.
 3. **Size :** ce qu'il contient, dans vos Unités (gallons ou litres).

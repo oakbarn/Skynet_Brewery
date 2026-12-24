@@ -103,7 +103,7 @@ import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
 import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
-import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
+import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, KETTLE_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
 const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
@@ -8302,7 +8302,10 @@ const MANUAL_VALVE3_ROW = ['3 Way Valve (Widget, no Port: you turn its lever by 
 const MANUAL_BURNER_ROW = ['Gas Burner (Widget, no Port: you light it by hand and confirm)', () => addManualHand(MANUAL_BURNER_TYPE)];
 const MANUAL_IGNITER_ROW = ['Gas Igniter (Widget, no Port: you spark it by hand and confirm)', () => addManualHand(MANUAL_IGNITER_TYPE)];
 const RO_VALVE_ROW = ['RO Valve (Reverse Osmosis water filter valve: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'ro')];
-const MANUAL_AIO_ROW = ['All in One (BrewZilla, Grainfather, DigiBoil ...: you set it by hand)', () => addAllInOne()];
+const MANUAL_AIO_ROW = ['All in One (BrewZilla, Grainfather, Anvil Foundry ...: you set it by hand)', () => addAllInOne()];
+// the DigiBoil is an electric Kettle, not an All in One (OakBarn Brewery, 2026-12-24: "It is more like a external HLT or Boil Kettle rather
+// than an All in One"): its own row with the Vessels, its job picked (HLT or Brew Kettle), its heater switches as an All in One's (Rule 5.52)
+const DIGIBOIL_ROW = ['DigiBoil (electric Kettle: HLT or Brew Kettle; you set it by hand)', () => addAllInOne(true)];
 const ELEMENT = ['Heating element, on / off (relay, SSR or contactor)', 'element', 'H_Element'];
 // Fritz, 2026-11-05: "instead of the Electric Kettle, Basic have Vessel Device Template and Choose then Build"
 const VESSEL_ELEMENT = ['Vessel Device Template (choose the Vessel, then Build its Heating Element)', 'vesselElement', 'H_Element'];
@@ -8367,7 +8370,7 @@ const WGT_TYPES = () => [
   ['gGlobal', 'gGlobal variables', amGroup('gGlobal').map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
 ];
 const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], ['Skynet Vessel Templates (build on them) ...', () => addVessel('widget')], ['Integrated vessel (ready-made) ...', () => addVessel('integrated')],
-  MANUAL_AIO_ROW];
+  MANUAL_AIO_ROW, DIGIBOIL_ROW];
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
 // then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
 // Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
@@ -9322,7 +9325,7 @@ async function buildBrewery(a, how) {
   // each Port with a problem asked first, the fix on its own pop-up; then the build goes on without asking again (one warning only)
   const leftOut = await buildPortCheck(a, devs, list); portQuiet = true;
   const placed = new Set(), made = [], under = {}, fails = [...leftOut.map(n => `${n}: left out on its Port pop-up; add it on the Build Tab.`)], vMade = [], pMade = [];
-  const aioMadeNow = [];      // the All in Ones it placed, for the one Blue pop-up after the build (Rule 5.52)
+  const aioMadeNow = [], kettleMadeNow = [];      // the All in Ones it placed, for the one Blue pop-up after the build (Rule 5.52)
   let gridAfter = null;      // the Manifold Grid's valves and pumps that need a Port (Rule 5.48)
   const onVessel = [];       // the Burner Lit Alarms put on their vessels, with the vessel
   const was0 = new Set(draft.graphics.map(x => x.id)), wasEl0 = new Set(draft.elements);      // what was there before the vessels (to center them after)
@@ -9348,7 +9351,7 @@ async function buildBrewery(a, how) {
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
       left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
       // what it has, filled in for its make, to be checked once (Rule 5.52); the Blue pop-up after the build names it
-      Object.assign(g, aioDefaultsFor(tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg), (S.config.brewDefaults?.units || 'US') !== 'Metric')); aioMadeNow.push(g.label || g.name);
+      Object.assign(g, aioDefaultsFor(tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg), (S.config.brewDefaults?.units || 'US') !== 'Metric')); (isKettleMake(g) ? kettleMadeNow : aioMadeNow).push(g.label || g.name);
       // its built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), unless its own
       // Controls already have a Pump switch (the hand-set 65 L Brewzilla, Rule 5.39)
       if (!APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) aioPumpPut(g, tg);
@@ -9582,7 +9585,7 @@ async function buildBrewery(a, how) {
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
   // what could not be built: one red pop-up that stays until it is read (not a toast that goes away), each with why
   if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
-  aioGuessPopup(aioMadeNow);      // its settings are guesses: set it up for your own model ("that is for any All in One")
+  aioGuessPopup(aioMadeNow, kettleMadeNow);      // its settings are guesses: set it up for your own model ("that is for any All in One")
   portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
@@ -13981,7 +13984,7 @@ function addManualHand(type) {
 // Items to Change and explain that the label is used in text during the process"; "Also size as mandatory"). One pop-up with three
 // musts: its Graphic (which All in One, placed from its Skynet Vessel Template, so a BrewZilla keeps its own Controls and steps), its
 // Label and its Size. The Label is the word a Process uses when it asks you to do something on it ("Set the temperature on your ...").
-const AIO_HAND = [['brewzilla', 'BrewZilla Gen 3'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Anvil Foundry'], ['generic', 'All in One (any other make)']];
+const AIO_HAND = [['brewzilla', 'BrewZilla Gen 3'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['foundry', 'Anvil Foundry'], ['generic', 'All in One (any other make)']];
 const AIO_GENERIC_TPL = 'Kettle_All_In_One';      // the generic electric All in One (OakBarn Brewery, 2026-12-24: "Electric Only and a generic one")
 // the All in One's attributes (Rule 5.52): its Hover Help, and its rows on the Add pop-up and on its Properties
 const AIO_TIPS = { aioController: 'Where its temperature is set: on its own control panel, or on a controller box beside it.',
@@ -14007,27 +14010,35 @@ function aioSizeGuess(make, size, metric) {
 }
 const aioJobChoices = (it, job) => { const n = aioSwitchCount(it), sg = suggestedPick(it, job);
   return [['', sg ? `Suggested (${pickWords(sg)})` : 'Suggested'], ...switchPicks(Math.max(1, n || AIO_SWITCHES_MAX)).map(p => [p, pickWords(p)])]; };
+const isKettleMake = it => it?.aioMake === 'digiboil';      // a DigiBoil: an electric Kettle with heater switches, not an All in One
 function aioFields(it) {
-  if (!isAioType(it.vtype)) return [];
+  const kettle = isKettleMake(it);
+  if (!isAioType(it.vtype) && !kettle) return [];
   const T = AIO_TIPS, n = aioSwitchCount(it), sw = v => aioSwitchCount(v) > 0;
-  return [['_aio', 'All in One', 'head'],
-    ['aioController', 'Temperature Controller', 'sel', AIO_CONTROLLERS, false, false, { tip: T.aioController }],
-    ['aioPump', 'Pump', 'sel', AIO_PUMPS, false, false, { tip: T.aioPump }],
-    ...AIO_OUTLETS.map(([k, w]) => [k, `Outlet: ${w}`, 'bool', false, false, false, { tip: T.aioOutlet }]),
-    ['aioGrain', 'Grain Holder', 'sel', AIO_GRAINS, false, false, { tip: T.aioGrain }],
+  return [['_aio', kettle ? 'DigiBoil' : 'All in One', 'head'],
+    ...(kettle ? [] : [['aioController', 'Temperature Controller', 'sel', AIO_CONTROLLERS, false, false, { tip: T.aioController }],
+      ['aioPump', 'Pump', 'sel', AIO_PUMPS, false, false, { tip: T.aioPump }],
+      ...AIO_OUTLETS.map(([k, w]) => [k, `Outlet: ${w}`, 'bool', false, false, false, { tip: T.aioOutlet }]),
+      ['aioGrain', 'Grain Holder', 'sel', AIO_GRAINS, false, false, { tip: T.aioGrain }]]),
+    ...(kettle && isAioType(it.vtype) ? [['_biab', 'BIAB vessel: the grain is in a Bag.', 'note']] : []),
     ['diameter', `Diameter (${it.units === 'Metric' ? 'cm' : 'inches'})`, 'num', null, false, false, { tip: T.diameter }],
     ['vheight', `Height (${it.units === 'Metric' ? 'cm' : 'inches'})`, 'num', null, false, false, { tip: T.vheight }],
     ['aioSwitchN', 'Heater Switches', 'sel', AIO_SWITCH_COUNTS, false, false, { tip: T.aioSwitchN }],
     ...[0, 1, 2].map(i => [`aioW${i + 1}`, `Switch ${i + 1} watts`, 'num', null, false, false, { tip: T.aioW, showIf: v => aioSwitchCount(v) > i }]),
     ...AIO_JOBS.map(([k, w]) => [k, `Switches for ${w}`, 'sel', aioJobChoices(it, k), false, false, { tip: AIO_SWITCH_TIP, showIf: sw }]),
     ...(n ? [['_aiosw', AIO_SWITCH_NOTE, 'note']] : []),
-    ['aioChecked', 'Checked (I set these up for my own All in One)', 'bool', false, false, false, { tip: T.aioChecked }]];
+    ['aioChecked', kettle ? 'Checked (I set these up for my own DigiBoil)' : 'Checked (I set these up for my own All in One)', 'bool', false, false, false, { tip: T.aioChecked }]];
 }
 const AIO_LABEL_TIP = 'Shown on the Tab, and used in the words a Process shows you, for example "Set the temperature on your BrewZilla to 162 °F" for the Strike Water. Never blank.';
-async function addAllInOne() {
+// kettle: the DigiBoil (an electric Kettle, OakBarn Brewery 2026-12-24): the same pop-up, its job (HLT or Brew Kettle) a must, no
+// Controller, Pump or Grain Holder, its Spigot its only outlet
+// or a BIAB vessel (OakBarn Brewery: "could eaily be used as a BIAB vessel"; "BIAB is like an ALL in ONE"): an All in One with a Bag
+const KETTLE_JOBS = [['', 'Choose'], ['HLT', 'HLT (Hot Liquor Tank)'], ['Brew Kettle', 'Brew Kettle'], ['All In One', 'BIAB vessel (mash and boil in it, the grain in a bag)']];
+const KETTLE_JOB_TIP = 'What it does on Brew Day: heats the Strike and Sparge water (HLT), boils the wort (Brew Kettle), or mashes and boils in one pot with the grain in a bag (BIAB, like an All in One).';
+async function addAllInOne(kettle = false) {
   if (!TPL) await loadTemplates().catch(() => {});
   const metric = (S.config.brewDefaults?.units || 'US') === 'Metric', vu = metric ? 'L' : 'gal';
-  const rows = AIO_HAND.map(([k, w]) => [k, w, tplOf('vessel', k === 'generic' ? AIO_GENERIC_TPL : AIO_TEMPLATES.aiomanual[k])]).filter(r => r[2]);
+  const rows = (kettle ? [['digiboil', 'DigiBoil']] : AIO_HAND).map(([k, w]) => [k, w, tplOf('vessel', k === 'generic' ? AIO_GENERIC_TPL : AIO_TEMPLATES.aiomanual[k])]).filter(r => r[2]);
   const pick = h('select', { 'data-must': '', title: 'Which All in One it is: its picture, and the steps Skynet asks for on it.' },
     h('option', { value: '' }, 'Choose'), ...rows.map(([k, w]) => h('option', { value: k }, w)));
   const img = h('img', { alt: '', style: 'width:110px;height:150px;object-fit:contain;display:block;margin:6px auto' });
@@ -14035,7 +14046,8 @@ async function addAllInOne() {
   const size = h('input', { type: 'number', min: 0, step: 'any', 'data-must': '', style: 'width:8em', title: `How much it holds, in ${vu}.` });
   const ok = h('button', { type: 'button', class: 'primary' }, '✔ OK'), d = h('dialog', { class: 'pumpPick aioAdd', 'data-nomenu': '' });
   const row = (w, tip, ...x) => h('div', { class: 'reviewRow' }, h('span', { class: 'tipLbl', 'data-help': tip }, w), ...x);
-  const check = () => { const good = pick.value && label.value.trim() && +size.value > 0; ok.disabled = !good; ok.textContent = good ? '✔ OK' : '⛔ OK'; };
+  const job = h('select', { 'data-must': '', title: KETTLE_JOB_TIP }, ...KETTLE_JOBS.map(([v, w]) => h('option', { value: v }, w)));
+  const check = () => { const good = pick.value && label.value.trim() && +size.value > 0 && (!kettle || job.value); ok.disabled = !good; ok.textContent = good ? '✔ OK' : '⛔ OK'; };
   pick.onchange = () => { const r = rows.find(([k]) => k === pick.value); img.src = r ? media(r[2].image) : ''; img.hidden = !r;
     if (r && !label.value.trim() && r[0] !== 'generic') label.value = r[1].replace(/ Gen \d$/, ''); aioFill(); check(); };
   // its attributes: a known make fills them in (to be checked once), the generic one starts on Choose (Rule 5.52)
@@ -14060,35 +14072,40 @@ async function addAllInOne() {
   const attRead = () => ({ ...Object.fromEntries(['aioController', 'aioPump', 'aioGrain', 'aioSwitchN'].map(k => [k, att[k].value])),
     ...Object.fromEntries(AIO_OUTLETS.map(([k]) => [k, att[k].checked])), ...Object.fromEntries(watt.map((w, i) => [`aioW${i + 1}`, +w.value > 0 ? +w.value : ''])),
     ...Object.fromEntries(['diameter', 'vheight'].map(k => [k, +dim[k].value > 0 ? +dim[k].value : ''])) });
-  label.oninput = check; size.oninput = () => { dimFill(); check(); };
+  label.oninput = job.onchange = check; size.oninput = () => { dimFill(); check(); };
   const got = await new Promise(res => {
     const close = v => { d.close(); d.remove(); res(v); };
-    ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value, att: attRead() }); };
+    ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value, job: job.value, att: attRead() }); };
     img.hidden = true;
-    d.append(h('h3', {}, 'All in One'), h('p', {}, 'Pick it, give it a Label and its Size. All three are needed.'),
-      row('Graphic', 'Which All in One it is: its picture, and the steps Skynet asks for on it.', pick), img,
+    const outlets = kettle ? AIO_OUTLETS.filter(([k]) => k === 'aioSpigot') : AIO_OUTLETS;
+    d.append(h('h3', {}, kettle ? 'DigiBoil (electric Kettle)' : 'All in One'), h('p', {}, kettle ? 'Give it its job, a Label and its Size. All are needed.' : 'Pick it, give it a Label and its Size. All three are needed.'),
+      kettle ? row('Job', KETTLE_JOB_TIP, job) : row('Graphic', 'Which All in One it is: its picture, and the steps Skynet asks for on it.', pick), img,
       row('Label', AIO_LABEL_TIP, label), row(`Size (${vu})`, `How much it holds, in ${vu}.`, size),
       h('h4', {}, 'What it has'),
-      row('Temperature Controller', AIO_TIPS.aioController, att.aioController), row('Pump', AIO_TIPS.aioPump, att.aioPump),
-      row('Outlets', AIO_TIPS.aioOutlet, h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 14px' }, ...AIO_OUTLETS.map(([k, w]) => h('label', { style: 'white-space:nowrap' }, att[k], ' ' + w)))),
-      row('Grain Holder', AIO_TIPS.aioGrain, att.aioGrain),
+      ...(kettle ? [] : [row('Temperature Controller', AIO_TIPS.aioController, att.aioController), row('Pump', AIO_TIPS.aioPump, att.aioPump)]),
+      row('Outlets', AIO_TIPS.aioOutlet, h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 14px' }, ...outlets.map(([k, w]) => h('label', { style: 'white-space:nowrap' }, att[k], ' ' + w)))),
+      ...(kettle ? [] : [row('Grain Holder', AIO_TIPS.aioGrain, att.aioGrain)]),
       row(`Diameter (${lu})`, AIO_TIPS.diameter, dim.diameter), row(`Height (${lu})`, AIO_TIPS.vheight, dim.vheight),
       row('Heater Switches', AIO_TIPS.aioSwitchN, att.aioSwitchN), wattRow, swNote,
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }), ok, h('button', { type: 'button', onclick: () => close(false) }, '✖ Cancel')));
     d.oncancel = ev => { ev.preventDefault(); close(false); };
-    document.body.append(d); d.showModal(); aioFill(); check(); pick.focus();
+    document.body.append(d); d.showModal();
+    if (kettle) { pick.value = 'digiboil'; pick.onchange(); job.focus(); } else { aioFill(); check(); pick.focus(); }
   });
   if (!got) return;
   await new Promise(r => setTimeout(r));      // the message box goes back to the page once the pop-up has gone (public/ontop.js)
   // an All in One (any make) does every Hot Side job (Rule 5.52); it is checked once by the brewer when a make filled its attributes in
-  vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US', vtype: 'All In One', aioMake: got.r[0], aioChecked: false, ...got.att });
+  // a DigiBoil is the HLT or Brew Kettle picked, never an All in One
+  vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US', vtype: kettle ? got.job : 'All In One', aioMake: got.r[0], aioChecked: false, ...got.att, ...(kettle && got.job === 'All In One' ? { aioGrain: 'bag' } : {}) });
   const g = sel && draft.graphics.find(x => x.id === sel.id);       // its Controls (and valves) show the same Label
   if (g) { for (const e of draft.elements.filter(e => e.integratedIn === g.id && /^av:/.test(e.integratedAs || ''))) e.label = e.integratedAs === 'av:controls' ? g.label : String(e.label || '').replace(/^.*? (Spigot|Pump out valve)$/, `${g.label} $1`); renderWs(); }
-  aioGuessPopup([got.label]);
+  aioGuessPopup(kettle ? [] : [got.label], kettle ? [got.label] : []);
 }
 // the one warning on a new All in One (Rule 5.52): all it has is a guess, set it up for your own model (the Add pop-up and the Setup Interview)
-function aioGuessPopup(labels) {
+// a DigiBoil (kettles) gets the same pop-up in a Kettle's words
+function aioGuessPopup(labels, kettles = []) {
   if (labels.length) bluePopup(AIO_GUESS_TITLE, aioGuessLines(labels));
+  if (kettles.length) bluePopup(KETTLE_GUESS_TITLE, aioGuessLines(kettles, true));
 }
 function manualHandFields(it) {
   const T = DEVICE_TIPS, m = MANUAL_HAND[it.type];

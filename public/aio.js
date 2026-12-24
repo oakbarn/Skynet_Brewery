@@ -23,7 +23,9 @@ export const AIO_JOBS = [['aioStrike', 'Heating Strike Water'], ['aioMash', 'Mas
 // Allin One attributes are guesses and set it up to you particular model"; "And that is for any All in One"): every make and the generic
 // one, from the Add pop-up and the Setup Interview. It replaces the red line PR 995 had, so there is one warning, not two.
 export const AIO_GUESS_TITLE = 'All in One: its settings are guesses';
-export const aioGuessLines = labels => [`Everything Skynet filled in for ${labels.join(', ')} is a guess: its Temperature Controller, Pump, Outlets, Grain Holder, Diameter and Height, Heater Switches and their watts, and the switches used for each part of the brew.`,
+export const KETTLE_GUESS_TITLE = 'DigiBoil: its settings are guesses';
+// kettle: a DigiBoil (an electric Kettle, not an All in One): only what a Kettle has
+export const aioGuessLines = (labels, kettle = false) => [`Everything Skynet filled in for ${labels.join(', ')} is a guess: its ${kettle ? '' : 'Temperature Controller, Pump, '}Outlets, ${kettle ? '' : 'Grain Holder, '}Diameter and Height, Heater Switches and their watts, and the switches used for each part of the brew.`,
   'Manufacturers sometimes list outside dimensions. Measure the inside Diameter and Height of your unit.',
   'Set each one up for your own model in its Properties (makers change them by size, voltage and version), then tick Checked.'];
 export const AIO_SWITCH_NOTE = 'Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day.';
