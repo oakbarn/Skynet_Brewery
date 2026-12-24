@@ -189,7 +189,7 @@ class FakeSam extends EventEmitter {
 assert.deepEqual(LOADABLE.slice(-4), ['mega', 'grandCentral', 'esp8266', 'featherM0']);
 assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp8266') && canLoad('featherM0') && canLoad('esp32') && !canLoad('uno'));
 assert.deepEqual(SWITCH_READY, LOADABLE, 'the all or none switch takes every loadable board');
-assert.deepEqual(NO_WIFI, ['mega', 'grandCentral']);
+assert.deepEqual(NO_WIFI, []);      // a Mega or Grand Central joins WiFi with a WINC1500 WiFi shield (mega-1.1, gc-1.1)
 for (const b of Object.keys(BOARD_FW)) {
   const f = boardFiles(b);
   assert.ok(f.data.length > 10000, `${b} firmware file is there`);

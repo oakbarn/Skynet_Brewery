@@ -71,7 +71,7 @@ import { MANUAL_PUMP_TYPE, isManualPump, MANUAL_GLYCOL_TYPE, isManualGlycol, isC
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
 import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMuted } from './videowidget.js';      // the Video Widget (Rule 7.28)
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
-import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
+import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, NET_LINKS, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
 import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
@@ -21186,7 +21186,7 @@ function renderDevices() {
     }) }, ...(boardOf(cfg || d) ? [] : [h('option', { value: '', selected: true }, '(pick the board)')]), ...BOARDS.map(([v, t]) => h('option', { value: v, ...(v === boardOf(cfg || d) ? { selected: true } : {}) }, t)));
     const heaters = S.config.elements.filter(e => e.device === d.name && isHeating(e)).map(e => e.name);
     const rt = rating(cfg || d, heaters.length > 0);
-    const netHeat = heaters.length && rt.level !== 'best' && ['ethernet', 'esp32'].includes(linkOf(cfg || d));
+    const netHeat = heaters.length && rt.level !== 'best' && NET_LINKS.includes(linkOf(cfg || d));
     const rateCell = h('td', { class: 'linkRating ' + rt.level, title: rt.text + (netHeat ? `\nHeating Devices on this network link: ${heaters.join(', ')}` : '') },
       rt.text ? (rt.level === 'poor' || netHeat ? '⚠ ' : '') + rt.text.split(':')[0] + (netHeat ? ` (heating: ${heaters.join(', ')})` : '') : '');
     // lost link delay: the board turns all outputs OFF when it hears nothing from the Brain this long
@@ -21474,10 +21474,10 @@ const boardFields = o => [['_bsh', 'Board settings', 'head'], ['enabled', 'On', 
   ['answerSec', 'Answer wait (seconds)', 'num', null, false, false, { tip: IFACE_TIP.answer, def: BOARD_DEFAULTS.answerSec }],
   ['lostLinkSec', 'Lost Comm (s)', 'num', null, false, false, { tip: IFACE_TIP.lost + '\n\n' + IFACE_TIP.lostYou }],      // must be filled in (OakBarn Brewery, 2026-11-14)
   ['logging', 'Diagnostic logging', 'bool', null, false, false, { tip: IFACE_TIP.logging }],
-  ...(['ethernet', 'esp32'].includes(o.connection) ? [['netPort', 'Network port', 'num', null, false, false, { tip: IFACE_TIP.netPort }]] : [])];
+  ...(NET_LINKS.includes(o.connection) ? [['netPort', 'Network port', 'num', null, false, false, { tip: IFACE_TIP.netPort }]] : [])];
 function boardStart(w) {
   w.enabled = w.enabled !== false; w.logging = w.logging === true;
-  w.netPort = ['ethernet', 'esp32'].includes(w.connection) && Number(w.port) > 0 ? Number(w.port) : BOARD_DEFAULTS.netPort;
+  w.netPort = NET_LINKS.includes(w.connection) && Number(w.port) > 0 ? Number(w.port) : BOARD_DEFAULTS.netPort;
   w.answerSec ??= '';
   w.lostLinkSec = lostLinkSec(w);      // 10 s on a new Interface (Rule 6.3)
 }
@@ -21489,7 +21489,7 @@ function boardSave(d, w) {
   d.lostLinkSec = lln;
   const a = String(w.answerSec ?? '').trim();
   if (a === '') delete d.answerSec; else { const n = Math.round(Number(a)); if (!(n >= 2 && n <= 600)) throw new Error('Answer wait is 2 to 600 seconds'); d.answerSec = n; }
-  if (['ethernet', 'esp32'].includes(d.connection)) { const n = Math.round(Number(w.netPort)); if (!(n >= 1 && n <= 65535)) throw new Error('Network port is 1 to 65535 (Skynet uses 4100)'); d.port = n; }
+  if (NET_LINKS.includes(d.connection)) { const n = Math.round(Number(w.netPort)); if (!(n >= 1 && n <= 65535)) throw new Error('Network port is 1 to 65535 (Skynet uses 4100)'); d.port = n; }
 }
 // The USB Port box (OakBarn Brewery, 2026-11-15): on Windows the number alone (COM3 is 3); a free port found on the Brain is suggested
 const comNum = (p, win) => win && /^COM\d+$/i.test(String(p ?? '')) ? String(p).slice(3) : String(p ?? '');
@@ -21538,7 +21538,7 @@ const TEST_CHECKS = {
 const TEST_STATUS = { connected: 'Talking: the Brain and the board are in communication.', 'no answer': 'Connected, but the board says nothing (no answer).', disabled: 'Off: turn the board On (its On switch) and Save.', 'not connected': 'Not connected: it has no USB Port or Network address yet. Pick it in this pop-up, Save, then test.' };
 async function testComm(name) {
   if (!name) { toast('Add the Interface first (➕ Add). Then ⚙ Change it on the Devices page to test it.', true); return; }
-  const cfg = S.config.devices.find(d => d.name === name), net = ['ethernet', 'esp32'].includes(linkOf(cfg));
+  const cfg = S.config.devices.find(d => d.name === name), net = NET_LINKS.includes(linkOf(cfg));
   let after = 0, timer = null, wait = null;
   const status = h('b'), result = h('div', { class: 'tcResult' }), lines = h('div', { class: 'btList tcLines' });
   const step = (n, title, ...body) => h('div', { class: 'tcStep' }, h('h4', {}, `${n}. ${title}`), ...body);
@@ -21753,7 +21753,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         delete d.port; delete d.host; delete d.baud; delete d.realConnection;
         if (w.port === USB_LOOK) w.port = '';
         if (w.connection === 'serial') d.port = comPath(w.port, win);
-        if (['esp32', 'ethernet'].includes(w.connection)) d.host = String(w.host ?? '').trim();
+        if (NET_LINKS.includes(w.connection)) d.host = String(w.host ?? '').trim();
         if (pretend && !d.port && !d.host) { d.realConnection = d.connection; d.connection = 'simulator'; }      // still pretend: no board yet
         // no USB Port (or Network address) yet is fine: the board is added and shows as not connected until it is filled in
         // (OakBarn Brewery, 2026-11-24: "be able to skip the USB Port and allow the Build to continue and add the Board"); one warning
@@ -21823,7 +21823,9 @@ async function firmwareAfterBuild() {
 const FW_BOARDS = [['esp32', 'ESP32 (a DevKit and most ESP32 boards)'], ['esp32evb', 'Olimex ESP32-EVB'], ['esp32s2', 'ESP32-S2'], ['esp32s3', 'ESP32-S3'], ['esp32c3', 'ESP32-C3'], ['esp32c6', 'ESP32-C6'],
   ['mega', 'Arduino Mega 2560'], ['grandCentral', 'Adafruit Grand Central M4'], ['esp8266', 'ESP8266 (NodeMCU or D1 Mini)'], ['featherM0', 'Adafruit Feather M0 (WiFi)']];
 const FW_ETH_SHIELD = ['mega', 'grandCentral'];   // their network is an Ethernet shield (no WiFi)
-const FW_ETH_WING = ['featherM0'];   // WiFi (Feather M0 WiFi) and an optional Ethernet FeatherWing
+const FW_ETH_WING = ['featherM0'];
+// a Mega or Grand Central with a WINC1500 WiFi shield (OakBarn Brewery, 2026-12-24: "as they are allowed in BruControl")
+const FW_WIFI_SHIELD_WORDS = 'Only with a WINC1500 WiFi shield on the board (it uses D5, D7 and D10). Leave the WiFi name blank to use the USB cable only. It can\'t be used with the Ethernet shield.';   // WiFi (Feather M0 WiFi) and an optional Ethernet FeatherWing
 const FW_TIP = {
   board: 'The board you have. An Olimex ESP32-EVB has Ethernet and two relays. An ESP32 with a newer chip (S2, S3, C3, C6) has the chip name printed on its metal cover. For any other ESP32 board, pick ESP32. A NodeMCU or D1 Mini has ESP8266 or ESP-12 on its metal cover. Skynet checks the board before it writes anything.',
   shield: 'Tick it when an Ethernet shield sits on the board and its cable is plugged in. Leave it off to use the USB cable only.',
@@ -21866,7 +21868,8 @@ async function loadFirmwareDialog() {
       ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
-        ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
+        ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
+          ...(w.shield ? [] : [h('h4', {}, 'WINC1500 WiFi shield (optional)'), h('p', { class: 'muted' }, FW_WIFI_SHIELD_WORDS), lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Fixed address', FW_TIP.fixed, els.fixed)])]
         : [h('h4', {}, 'WiFi (optional)'), lbl('WiFi name', FW_TIP.ssid, els.ssid), lbl('WiFi password', FW_TIP.password, els.password), lbl('Fixed address', FW_TIP.fixed, els.fixed),
           ...(evb ? [h('h4', {}, 'Ethernet'), h('p', { class: 'muted' }, 'Plug the Ethernet cable in. The board uses it by itself.'), lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
           ...(FW_ETH_WING.includes(w.board) ? [h('h4', {}, 'Ethernet FeatherWing (optional)'), lbl('Use the Ethernet FeatherWing', FW_TIP.wing, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])] : [])])));
@@ -21886,7 +21889,7 @@ async function loadFirmwareDialog() {
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
       await api('POST', '/ui/firmware/load', shield
-        ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '' }
+        ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '', ...(w.shield ? {} : { ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '' }) }
         : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
       break;
     } catch (e) { toast(e.message, true); }
@@ -21908,7 +21911,7 @@ async function loadFirmwareDialog() {
     after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'));
     return;
   }
-  const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : 'esp32') : 'serial';
+  const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : FW_ETH_SHIELD.includes(job?.board) ? 'wifishield' : 'esp32') : 'serial';
   const name = String(r.hello ?? '').split(' ')[0] || BOARD_INFO[w.board]?.name || 'ESP32';
   const untested = fwUntestedWords(w.board);
   after.replaceChildren(
