@@ -4611,7 +4611,7 @@ sophisticated setup with motorized valves"; Help 269).
 - **A pair:** a Tab Link is an IP with a **Link name**. Two Tab Links with the same Link name (any case), on two different Tabs, are one
   real pipe or hose. Flow is worked out over every Tab joined by Tab Links as one network, and each Tab draws its own pipes: flow and its
   colors go in on one Tab and out on the other, a pump on one Tab moves liquid on the other, and no spray is drawn at a Tab Link.
-- **One partner only** (recommendation taken): several fermenters are reached with Tees and a valve for each after the Tab Link, or by
+- **One partner only** (recommendation taken): several Fermentors are reached with Tees and a valve for each after the Tab Link, or by
   moving a Quick Disconnect hose. A Tab Link with no partner (alone, three or more with one Link name, or both on one Tab) shows **No
   partner**, has a red ring in Edit layout, says why in its Hover Help, and is shut like a cap: nothing flows through it.
 - **Its look:** Skynet's own drawing (a round plate with an arrow, made in code), the Tab it goes on to under it. On a running Tab a click
@@ -4628,7 +4628,9 @@ sophisticated setup with motorized valves"; Help 269).
   else the only one). Drawn somewhere else, it is moved first, before any pump: "PUT Hose_1 in the top of FV 1" with the words "Hose_1
   is in FV 2, this transfer needs FV 1." and Done. Then the blue check (Rule 16.17) has the line "Hose_1 is in FV 1 (Quick Disconnect
   hose)". A plain Transfer row (no Manifold Set) with a QD hose on the way now shows the same blue check (its valves, its pump and the
-  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before.
+  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before. Several QD hoses on that Tab and none in the To vessel: the one hanging from a Tab
+  Link is the one this transfer feeds; still not one (coordinator, 2026-12-24: "that is when a wrong transfer is most likely"), none is
+  moved and the blue check says "No QD hose is shown in FV 1. Connect one before the pump starts.", so the pump still waits for Yes.
 
 ## 6. Devices, connections and safety
 

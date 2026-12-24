@@ -19,7 +19,10 @@ const SAMPLES = path.join(ROOT, 'samples', 'configs');
   const r = transferHose({ graphics: [fv1, fv2, h('H1', 'vtop:f2')] }, fv1);
   assert.equal(r.inDest, false); assert.equal(r.where, 'in FV 2');
   assert.equal(transferHose({ graphics: [fv1, h('H1')] }, fv1).where, 'loose (in nothing)');
-  assert.equal(transferHose({ graphics: [fv1, fv2, h('H1', 'vtop:f2'), h('H2')] }, fv1), null, 'two hoses, none in it');
+  assert.deepEqual(transferHose({ graphics: [fv1, fv2, h('H1', 'vtop:f2'), h('H2')] }, fv1), { hose: null, inDest: false, unsure: true, where: '' }, 'two hoses, none in it: Skynet can\'t tell');
+  const tl = { id: 'L', kind: 'ip', workspace: 'F', tabLink: 'Link_1' };
+  assert.equal(transferHose({ graphics: [fv1, fv2, tl, h('H1', 'vtop:f2'), { ...h('H2'), from: 'L' }] }, fv1).hose.id, 'H2', 'the one hanging from a Tab Link is fed by the transfer');
+  assert.equal(transferHose({ graphics: [fv1] }, fv1), null, 'no QD hose: nothing to check');
   assert.equal(transferHose({ graphics: [fv1, h('H1', 'vtop:f2', 'Other')] }, fv1), null, 'a hose on another Tab is not on the way');
   assert.equal(transferHose({ graphics: [fv1, { ...h('H1', 'ip9') }] }, fv1), null, 'a hose on an IP is not a vessel hose');
 }
@@ -99,5 +102,20 @@ for (let i = 0; i < 5; i++) {
 }
 assert.ok(seen, 'the Set\'s blue check came');
 eng.stop('th3');
+// two QD hoses, none in FV 1 and none on a Tab Link: none moved, the blue check says so, the pump waits for Yes
+store.config.graphics.find(g => g.id === 'hq').to = 'vtop:fv2'; store.config.graphics.find(g => g.id === 'hq').from = 'ipX';
+store.config.graphics.push({ id: 'hq2', kind: 'pipe', hose: true, qd: true, workspace: 'Fermentors', from: 'ipY', points: [[0, 0], [9, 9]], name: 'Hose_2', label: 'Hose_2' });
+eng.write('th4', '//t\ntransfer "Kettle to FV 1", 1\n'); eng.start('th4', 'user');
+const cur4 = () => eng.valveList().find(x => x.process === 'th4');
+let blue4 = null;
+for (let i = 0; i < 5; i++) {
+  const b = await until(() => cur4()); assert.ok(b); assert.ok(!b.hose, 'no hose is moved when Skynet can\'t tell which');
+  if (b.good && /set correctly/.test(b.label)) { blue4 = b; break; }
+  const lab = b.label; eng.confirmValve(b.name, b.input?.value ?? ''); await until(() => cur4()?.label !== lab);
+}
+assert.ok(blue4, 'the blue check still comes');
+assert.ok(blue4.label.includes('No QD hose is shown in FV 1. Connect one before the pump starts.'));
+assert.ok(!on(PUMP), 'the pump waits');
+eng.stop('th4');
 console.log('transferhose ok');
 process.exit(0);

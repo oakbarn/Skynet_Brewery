@@ -1,7 +1,7 @@
 # Tab Links
 
 A **Tab Link** joins a pipe or hose on one Tab to a pipe or hose on another Tab (Skynet Rule 5.53). Use it when one real pipe or
-hose runs between equipment you show on two Tabs, for example from the chiller on the Hot Side to the fermenters on the Fermentor
+hose runs between equipment you show on two Tabs, for example from the chiller on the Hot Side to the Fermentors on the Fermentor
 Tab, or from a Tab for your other vessels to the Hot Side.
 
 Two Tab Links with the same **Link name**, one on each Tab, are one pipe or hose. Flow goes in on one Tab and comes out on the
@@ -18,7 +18,7 @@ Under each Tab Link Skynet shows the Tab it goes on to. On a running Tab, click 
 
 ## One partner only
 
-A Tab Link has exactly one partner. For several fermenters, put Tees and a valve for each one after the Tab Link, as in a real
+A Tab Link has exactly one partner. For several Fermentors, put Tees and a valve for each one after the Tab Link, as in a real
 manifold, or move a Quick Disconnect hose from one to the next. A Manifold Set can open and close valves on both Tabs.
 
 A Tab Link with **No partner** under it is shut like a cap: nothing flows through it. In Edit layout it has a red ring. Its Hover Help
@@ -36,7 +36,7 @@ says why:
 
 ## A Quick Disconnect hose on a Tab Link
 
-A Quick Disconnect hose can hang from a Tab Link and be moved from fermenter to fermenter, or be connected to a Tab Link by a Process,
+A Quick Disconnect hose can hang from a Tab Link and be moved from Fermentor to Fermentor, or be connected to a Tab Link by a Process,
 the same as to a Quick Disconnect or a vessel:
 
 ```
@@ -50,12 +50,16 @@ The hose and the Tab Link must be on the same Tab. Brew Day waits for you to pre
 
 ## Transfers and the hose
 
-When a transfer goes into a fermenter on a Tab with a Quick Disconnect hose, Skynet checks where the hose is before any pump starts:
+When a transfer goes into a Fermentor on a Tab with a Quick Disconnect hose, Skynet checks where the hose is before any pump starts:
 
-- If the hose is drawn in another fermenter, or loose, Skynet asks you to move it first, for example **Hose_1 is in FV 2, this transfer
+- If the hose is drawn in another Fermentor, or loose, Skynet asks you to move it first, for example **Hose_1 is in FV 2, this transfer
   needs FV 1**. Move the real hose and press **Done**.
 - Then the blue check, **Is it set correctly?**, lists the hose too: **Hose_1 is in FV 1**. The pump waits for **Yes**.
 
 A Transfer row with no Manifold Set shows this blue check too when a Quick Disconnect hose is on its way.
+
+With two or more Quick Disconnect hoses on that Tab and none in the Fermentor, Skynet uses the one hanging from a Tab Link. If it still
+can't tell which one, it moves none, and the blue check says **No QD hose is shown in FV 1. Connect one before the pump starts.** The
+pump waits for **Yes**.
 
 See also: Quick Disconnect hoses, Manifold Sets.

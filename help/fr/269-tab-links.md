@@ -62,4 +62,8 @@ démarre :
 
 Une ligne de transfert sans Manifold Set montre aussi cette vérification bleue quand un boyau à raccord rapide est sur son chemin.
 
+Avec deux boyaux à raccord rapide ou plus sur cet onglet et aucun dans le fermenteur, Skynet prend celui qui pend d'un Tab Link. S'il
+ne peut toujours pas savoir lequel, il n'en déplace aucun, et la vérification bleue dit **No QD hose is shown in FV 1. Connect one before
+the pump starts.** La pompe attend **Yes**.
+
 Voir aussi : boyaux à raccord rapide, Manifold Sets.
