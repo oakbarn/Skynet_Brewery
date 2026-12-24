@@ -8414,11 +8414,11 @@ function fillBuildPics() {
     h('span', { class: 'mgToolPic' }, h('img', { src: media(src), alt: '', style: rot ? `transform:rotate(${rot}deg)` : '' })), h('span', {}, w))));
 }
 // 🗑 Delete, ↔ Horizontal, ↕ Vertical, ◀ Move and Move ▶ on the Edit layout bar (the same markup): on the item picked on the Tab
-const barValve = () => { const it = editing && sel ? findItem(sel.kind, sel.id) : null; return keyFlipsValve(it) ? it : null; };
-const valveOrient = it => isMv(it) ? mvOrientOf(it) : it.orientation === 'h' ? 'h' : 'v';
+const barValve = () => { const it = editing && sel ? findItem(sel.kind, sel.id) : null; return keyFlipsValve(it) || (isMeterFit(it) && !it.locked) ? it : null; };
+const valveOrient = it => isMeterFit(it) ? meterFitOrient(it) : isMv(it) ? mvOrientOf(it) : it.orientation === 'h' ? 'h' : 'v';
 const barVessel = () => { const it = editing && sel ? findItem(sel.kind, sel.id) : null; return isBarVessel(it) && !it.locked ? it : null; };
 const isBarVessel = g => g?.kind === 'vessel' && !g.attachTo && g.vesselType !== 'bfit';      // a vessel or a piece of equipment, never a fitting
-function barSetOrient(o) { const it = barValve(); if (it && valveOrient(it) !== o) flipValveKey(it, 'o'); updBarTools(); }
+function barSetOrient(o) { const it = barValve(); if (it && isMeterFit(it)) meterFitTurn(it, o); else if (it && valveOrient(it) !== o) flipValveKey(it, 'o'); updBarTools(); }
 // a vessel swaps places with the next vessel on that side (its parts go with it; a pipe to it stretches, as Shift + drag does)
 function barMoveVessel(dir) {
   const a = barVessel(); if (!a) return;
@@ -9078,6 +9078,36 @@ function hotPlace(e, key, ip) {
   for (const [inName, inVessel] of HOT_VESSEL_WORDS) if (inName.test(words)) { const g = vs.find(g => inVessel.test(`${g.label || ''} ${g.vtype || ''}`)); if (g) return { vessel: g }; }
   return {};
 }
+// a Flow Meter TC fitting for a flow meter Device: in the Manifold Area (yAt), as big as the valves there, its meter = the Device, which moves
+// to the Widget Reservation Area
+function meterFitFor(e, ws, yAt) {
+  // one drawn on the Manifold Grid with no Device yet takes it, where it is
+  const free = draft.graphics.find(g => g.workspace === ws && isMeterFit(g) && !(g.fittings || []).some(f => f.meter));
+  if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; free.label = e.label || e.name; Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); return free; }
+  const t = tplOf('fitting', 'Flow_Meter'); if (!t) return null;
+  const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; if (e.buildTo) u.buildTo = e.buildTo;
+  const v = draft.elements.find(q => q.workspace === ws && q.subtype === 'valve' && !q.gasValve && !isInline(q)), pre = v || skyDevPreset(MBV_TPL) || PRESETS.valve, sz = Math.round(Math.min(+pre?.w || 150, +pre?.h || 150));
+  Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
+  const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
+  const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
+  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 60); u.y = yAt();
+  syncVesselPorts(u);
+  Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) });
+  return u;
+}
+const isMeterFit = g => isBfit(g) && (g.fittings || []).some(f => METERS.includes(f.kind));
+const meterFitOrient = g => (((+g.rot || 0) % 180) + 180) % 180 === 90 ? 'v' : 'h';
+// ↔ Horizontal / ↕ Vertical on a Flow Meter fitting: its openings Left and Right, or Top and Bottom
+function meterFitTurn(g, o) {
+  if (meterFitOrient(g) === o) return;
+  pushUndo(`turn ${g.label || g.name}`);
+  const cx = (+g.x || 0) + (+g.w || 90) / 2, cy = (+g.y || 0) + (+g.h || 90) / 2;
+  g.rot = o === 'v' ? 90 : 0; if (!g.rot) delete g.rot;
+  if (g.ports?.start) g.ports.start.position = o === 'v' ? 'Top' : 'Left';
+  if (g.ports?.end) g.ports.end.position = o === 'v' ? 'Bottom' : 'Right';
+  [g.w, g.h] = [+g.h || 90, +g.w || 90]; g.x = Math.round(cx - g.w / 2); g.y = Math.round(cy - g.h / 2);
+  syncVesselPorts(g); renderWs();
+}
 function buildLeftovers(obj, ip, { tab, y, fermY }) {
   const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
     : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
@@ -9090,11 +9120,11 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
   const tabName = k => k === 'hot' ? tab : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
   const onVessel = {};
   // under everything already in the Manifold Area (pipes, pumps, valves), so nothing lies over a pump
-  let mfY = null; const manifoldFreeY = () => mfY ??= Math.max(y, ...draft.graphics.filter(g => (+g.x || 0) >= BUILD_AREAS.manifold.x && (Array.isArray(g.points) ? g.points.some(q => q[1] >= BUILD_AREAS.manifold.y) : (+g.y || 0) >= BUILD_AREAS.manifold.y))
-    .map(g => Array.isArray(g.points) ? Math.max(...g.points.map(q => q[1])) : (+g.y || 0) + (+g.h || 60)), ...draft.elements.filter(e => (+e.x || 0) >= BUILD_AREAS.manifold.x && (+e.y || 0) >= BUILD_AREAS.manifold.y).map(e => (+e.y || 0) + (+e.h || 60))) + 40;
+  let mfY = null; const bw = (buildWs() || toBuild())?.name, manifoldFreeY = () => mfY ??= Math.max(y, ...draft.graphics.filter(g => g.workspace === bw && (+g.x || 0) >= BUILD_AREAS.manifold.x && (Array.isArray(g.points) ? g.points.some(q => q[1] >= BUILD_AREAS.manifold.y) : (+g.y || 0) >= BUILD_AREAS.manifold.y))
+    .map(g => Array.isArray(g.points) ? Math.max(...g.points.map(q => q[1])) : (+g.y || 0) + (+g.h || 60)), ...draft.elements.filter(e => e.workspace === bw && (+e.x || 0) >= BUILD_AREAS.manifold.x && (+e.y || 0) >= BUILD_AREAS.manifold.y).map(e => (+e.y || 0) + (+e.h || 60))) + 40;
   for (const x of L.devices) {
     if (!(S.config.devices || []).some(d => d.name === x.el.device)) { fails.push(`${x.el.label || x.el.name}: its Interface ${x.el.device} is not in this Schema.`); continue; }
-    const e = x.el, old = e.name, ws = tabName(x.tab);
+    const e = x.el, old = e.name, ws = tabName(x.tab), hws = x.tab === 'hot' ? (buildWs() || toBuild())?.name || ws : ws;
     for (const k of ['x', 'y', 'layer', 'fermOf', 'buildTo', 'buildFrom', 'locked']) delete e[k];
     if (x.it) { e.label = startLabel(x.it, ip.labels || {}) || e.label; const v = ip.voices?.[x.key]; if (typeof v === 'string' && !apiNameProblem(v)) e.apiName = cleanApiName(v); }
     e.label = String(e.label || '').trim() || tidyLabel(e.bru?.display || e.bru?.name || old);
@@ -9103,13 +9133,20 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
     // manifold. Temps go on vessels"): a Temperature Probe or a float on its vessel (its Vessel parts pick, else a vessel named in it), beside it
     // on the right, one under the other; a flow meter, pump or valve in the Manifold Area, under everything already there; the rest, and a
     // probe or float with no vessel, in the Widget Reservation Area
-    if (x.tab === 'hot') { const k = hotPlace(e, x.key, ip); if (k.vessel) { const g = k.vessel, n = (onVessel[g.id] = (onVessel[g.id] || 0) + 1) - 1;
-        e.x = Math.round((+g.x || 0) + (+g.w || 200) + 14); e.y = Math.round((+g.y || 0) + 10 + n * ((+e.h || 60) + 12)); }
+    if (x.tab === 'hot') { const k = hotPlace(e, x.key, ip); if (k.vessel) { const g = k.vessel;
+        // on the vessel, under the parts already on it (its own probe ...)
+        const y1 = Math.max((+g.y || 0) + 10, ...draft.elements.filter(q => q.workspace === g.workspace && (+q.x || 0) < (+g.x || 0) + (+g.w || 200) && (+q.x || 0) + (+q.w || 100) > (+g.x || 0)
+          && (+q.y || 0) >= (+g.y || 0) && (+q.y || 0) < (+g.y || 0) + (+g.h || 200)).map(q => (+q.y || 0) + (+q.h || 60) + 8));
+        e.x = Math.round((+g.x || 0) + Math.max(0, ((+g.w || 200) - (+e.w || 150)) / 2)); e.y = Math.round(y1); }
       else if (k.manifold) spot(ws, e, manifoldFreeY());
-      else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); }
+      else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, hws) }); }
     else spot(ws, e, y0(x.tab));
     const n = nameSuggestion(e); e.name = n && !nameTaken(n, e) ? n : uniqueName(n || old, q => nameTaken(q, e));
     if (x.tab === 'hot') { autoNamed.add(e); keepOnBuild(e); }      // the Hot Side: on the Build Tab with the rest, Finish Build ... takes it there
+    // a flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs ... size like
+    // a valve and H and V easy to change"): a Flow Meter TC fitting with an IP at each end, as big as the valves, showing this Device's rate
+    // and total; the Device itself (its reading) goes in the Widget Reservation Area
+    if (x.tab === 'hot' && e.type === 'flowMeter') meterFitFor(e, e.workspace, manifoldFreeY);
     stackNew(e); draft.elements.push(e); (by[ws] ??= []).push(e.label);
   }
   // said once for each Tab: "From the import, Fermentor Tab: Hydrometer 1, CHILLER ..."

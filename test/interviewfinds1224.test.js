@@ -119,3 +119,12 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /g\.vbLeftOut\?\.\[k\]/, 'a left-out vessel part is a quiet line');
   console.log('hot side places ok');
 }
+
+// an imported flow meter: a Flow Meter fitting with IPs in the manifold, valve size, turned by ↔ / ↕
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function meterFitFor\(e, ws, yAt\)/, 'a flow meter gets its fitting');
+  assert.match(app, /e\.type === 'flowMeter'\) meterFitFor\(/, 'built for an imported flow meter');
+  assert.match(app, /isMeterFit\(it\)\) meterFitTurn\(it, o\)/, '↔ / ↕ turn it');
+  console.log('flow meter fitting ok');
+}
