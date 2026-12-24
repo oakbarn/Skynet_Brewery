@@ -9,3 +9,17 @@ const want = {
 };
 for (const [name, b] of Object.entries(want)) assert.equal(boardFromBru(name), b, name);
 console.log('brufeather ok');
+// each board's network link from BruControl's TCP, as its wiring map allows (OakBarn Brewery, 2026-12-24: "Make sure all the
+// intefaces can be imported ... as they are allowed in BruControl"); every one must be a choice the Panel offers for that board
+{
+  const { netLinkOf } = await import('../lib/bruimport.js');
+  const { connChoices } = await import('../public/links.js');
+  const tcp = { mega: 'ethernet', grandCentral: 'ethernet', due: 'ethernet', uno: 'ethernet', featherM0: 'esp32', esp32: 'esp32', esp8266: 'esp32' };
+  for (const [b, c] of Object.entries(tcp)) {
+    assert.equal(netLinkOf(b, 'TCP'), c, b);
+    assert.ok(connChoices(b).some(([k]) => k === c), `${b}: ${c} is offered`);
+  }
+  assert.equal(netLinkOf('featherM0', 'Ethernet'), 'ethernet');
+  assert.equal(netLinkOf('esp8266', 'Ethernet'), 'esp32', 'an ESP8266 has no Ethernet');
+  console.log('brufeather links ok');
+}
