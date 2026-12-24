@@ -47,3 +47,27 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
   assert.match(TAP_MIN_LINES.join(' '), /drinking water safe hose from a hose bib.*check valve or backflow preventer.*vacuum breaker, so ask yours\..*open and close the hose bib by hand.*responsible for complying with all local code requirements/);
 }
 console.log('interview finds 2026-12-24 ok');
+// Vessel parts: a fermentor's cooler (a plain DO) is guessed from its name and its Fermentors drop down stays open; any probe can be given
+// to a fermentor; a cooler whose probe names another fermentor is left; a Chiller with no number stays None
+{
+  const { fermGuesses, fermTickable, roleTickable, importPortsClean } = await import('../public/importports.js');
+  const a = { fermentorCount: '2' };
+  const items = [
+    { key: 'c2', name: 'Ferm2Cool', type: 'digitalOut', iface: 'LR', port: 12 }, { key: 'c1', name: 'Ferm1Cool', type: 'digitalOut', iface: 'LR', port: 32 },
+    { key: 'ch', name: 'Chiller', type: 'digitalOut', subtype: 'fermChiller', iface: 'LR', port: 18 },
+    { key: 'p1', name: 'Ferm1TempProbe', type: 'temperature', iface: 'LR', probeIndex: 4 },
+    { key: 'x', name: 'Ferm2Cool B', type: 'digitalOut', iface: 'LR', port: 40, probe: 'p1' },
+    { key: 'amb', name: 'Fermenter Ambient', type: 'temperature', iface: 'LR', probeIndex: 1 },
+    { key: 'g', name: 'HLT GAS Cntl', type: 'digitalOut', subtype: 'valve', gas: true, iface: 'BR', port: 17 }];
+  const g = fermGuesses(items, {}, a);
+  assert.equal(g.roles.c2, 'fv'); assert.equal(g.vessels.c2, 'f2'); assert.equal(g.vessels.c1, 'f1');
+  assert.equal(g.roles.ch, undefined, 'the Chiller serves both: None');
+  assert.equal(g.roles.x, undefined, 'its probe says Fermentor 1, its name Fermentor 2: left for the brewer');
+  assert.equal(g.vessels.p1, 'f1');
+  assert.equal(fermTickable(items[0]), true, 'a plain DO: the Fermentors drop down is open');
+  assert.equal(roleTickable(items[0], 'hlt'), false, 'but no Hot Side tick');
+  assert.equal(roleTickable(items[5], 'fv'), true, 'any probe, whatever its name');
+  const kept = importPortsClean({ file: 'x', items, roles: { c2: 'fv', amb: 'fv' }, vessels: { c2: 'f2', amb: 'f1' } });
+  assert.equal(kept.roles.c2, 'fv'); assert.equal(kept.roles.amb, 'fv');
+}
+console.log('vessel parts fermentors ok');

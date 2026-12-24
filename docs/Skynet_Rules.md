@@ -2447,6 +2447,14 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
   page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
   Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
+- **CHANGED 2026-12-24, Vessel parts Fermentors column** (OakBarn Brewery, his Vessel parts picture: "why are not Ferm 2 Cool and Ferm 1
+  Cool associated with a Fermentor? Could that not be deduced with the .brucfg on its own"; "And do not enter???? This is where a user
+  could change it manually"; "Any Temp probe could belong to a fermentor as well, regardless of name"). Cause: only probes, heaters, gas
+  valves and igniters could take a vessel tick, and a plain DO cooler (Ferm1Cool) was none of them, so its Fermentors drop down was greyed
+  (⛔) and the guess by name skipped it. Now the Fermentors column is open on every probe, heater and plain output (a DO with no subtype, a
+  valve, a Ferment Chiller); the Hot Side columns are as before. The fixed-rule guess (Ferm1, FV 2 ...) covers those rows too; a row whose
+  probe (from the file) names another fermentor is left for the brewer; a Chiller with no number stays None. A name only sets the first
+  guess, never locks a row. The pick reaches that fermentor's probe, heat or cooling Port on Match each Device to a Port (as before).
 - **CHANGED 2026-12-24, the Water page** (OakBarn Brewery: "add that the Water Tab and SPG are basically built behind the curtain and this
   is generally to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab
   and spg as the default but explain if not found to work correctly it needs a tap water source and valve to control the flow"). Water Tab
@@ -11904,3 +11912,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up. Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.

@@ -234,6 +234,12 @@ export const isHeater = it => HEAT_LOOPS.includes(it?.type) || it?.subtype === '
 const words = it => `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
 export const isIgniter = it => ['digitalOut', 'pwmOut'].includes(it?.type) && /ign(i|e)t(o|e)r|\bspark\b/i.test(words(it));
 export const vesselTickable = it => it?.type === 'temperature' || isIgniter(it) || isHeater(it) || isContactor(it);
+// the Fermentors column is open on those and on every plain output too (OakBarn Brewery, 2026-12-24, his Vessel parts picture: "why are not
+// Ferm 2 Cool and Ferm 1 Cool associated with a Fermentor? Could that not be deduced with the .brucfg on its own"; "And do not enter???? This
+// is where a user could change it manually"): a fermentor's cooler is often a plain DO (Ferm1Cool), and a plain DO can be anything, so a
+// wrong guess can always be fixed there
+export const fermTickable = it => vesselTickable(it) || (['digitalOut', 'pwmOut'].includes(it?.type) && (!it?.subtype || ['valve', 'fermChiller'].includes(it.subtype)));
+export const roleTickable = (it, r) => r === 'fv' ? fermTickable(it) : vesselTickable(it);
 // each Igniter and the Gas Valve (burner) it lights, by the words left in their names once burner, igniter and the like are dropped
 // (BrewKettleIgnitor and BrewKettleBurner); an Igniter "just follows the valve" (OakBarn Brewery, 2026-12-12). { igniter key: valve key }
 export function igniterValves(items) {
@@ -350,8 +356,11 @@ export function pickLists(a) { const f = fermentorsOf(a); return { ...repeatedUs
 const FERM_NUM = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?([1-9])(?![0-9])/gi;
 export function fermGuesses(items, roles = {}, a = null) {
   const fs = fermentorsOf(a), out = { roles: {}, vessels: {} }; if (!fs.length) return out;
-  for (const it of vesselPartItems(items)) { if (!vesselTickable(it) || (roles[it.key] && roles[it.key] !== 'none')) continue;
+  const byKey = new Map((items || []).map(it => [it?.key, it]));
+  for (const it of vesselPartItems(items)) { if (!fermTickable(it) || (roles[it.key] && roles[it.key] !== 'none')) continue;
     const n = fermNumOf(it); if (!n || n > fs.length) continue;
+    // the probe it runs on (when the file has one) must say the same fermentor: else it is left for the brewer to pick (2026-12-24)
+    const pr = it.probe ? byKey.get(it.probe) : null; if (pr && fermNumOf(pr) && fermNumOf(pr) !== n) continue;
     out.roles[it.key] = 'fv'; if (fs.length > 1) out.vessels[it.key] = `f${n}`; }
   return out;
 }
@@ -370,7 +379,7 @@ export function importPortsClean(v) {
   for (const [id, k] of Object.entries(v.picks && typeof v.picks === 'object' ? v.picks : {})) if (keys.has(k) && !seen.has(k)) { picks[id] = k; seen.add(k); }
   const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
   // only a probe, heater, gas valve or igniter keeps a vessel tick (OakBarn Brewery, 2026-12-12)
-  for (const it of items) if (PART_ROLES.includes(roles[it.key]) && !vesselTickable(it)) roles[it.key] = 'none';
+  for (const it of items) if (PART_ROLES.includes(roles[it.key]) && !roleTickable(it, roles[it.key])) roles[it.key] = 'none';      // the Fermentors column: any plain output too (2026-12-24)
   const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && ONOFF_KINDS.some(([x]) => x === r)) kinds[k] = r;
   const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick

@@ -2616,5 +2616,6 @@
  "Switch everything off, then write this board's old firmware back": "Tout éteindre, puis réécrire l'ancien firmware de cette carte",
  "Every board Skynet switched gets its old firmware back from its backup, or none does: one at a time over USB.": "Chaque carte passée par Skynet retrouve son ancien firmware depuis sa sauvegarde, ou aucune : une à la fois, par USB.",
  "Skynet does not run this burner: you turn the gas on and off by hand.": "Skynet ne pilote pas ce brûleur : vous ouvrez et fermez le gaz à la main.",
- "Give Fermentor {0} the kind, cooling and size of Fermentor {1} (not its Label). Then change anything that differs.": "Donner au fermenteur {0} le type, le refroidissement et la taille du fermenteur {1} (pas son Label). Puis changez ce qui diffère."
+ "Give Fermentor {0} the kind, cooling and size of Fermentor {1} (not its Label). Then change anything that differs.": "Donner au fermenteur {0} le type, le refroidissement et la taille du fermenteur {1} (pas son Label). Puis changez ce qui diffère.",
+ "Only probes, heaters, gas valves and igniters are part of a Hot Side vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve du Hot Side"
 }
