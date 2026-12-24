@@ -49,6 +49,9 @@ Cliquez **✔ Make the Schema**.
   - celui qui montrait seulement son Label sur une image de fond devient un **Picture Widget** avec cette image.
 
   Le Processus fait à partir de son Script règle le Widget chaque fois qu'il règle la variable.
+- **Graphiques (Graphs) :** votre première installation a mis chaque Graphique sur le seul Onglet **Graphs**. Dans le nouveau Schéma,
+  chacun retourne sur son propre Onglet, là où votre ancienne installation l'avait, et son nom finit par l'ID de cet Onglet. Un Onglet Graphs resté vide
+  n'est pas gardé. Le Schéma que vous avez garde son Onglet Graphs.
 - **Le démarrage automatique (Auto Start) n'est jamais activé.** Les Scripts qui l'avaient sont listés : ajoutez-les à Auto Start une
   fois vérifiés.
 

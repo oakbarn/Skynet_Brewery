@@ -97,7 +97,7 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3526,7 +3526,7 @@ function buildEl(e) {
   const n = h('div', { class: 'el ' + e.type + (btnKind(e) ? ' k-' + btnKind(e) : '') + (e.cloneId ? ' clone' : ''), 'data-name': e.name, ...(e.cloneId ? { 'data-clone': e.cloneOf, 'data-gid': e.cloneId, title: `Clone of ${e.cloneOf}` } : {}) }, h('div', { class: 'nm' }), h('div', { class: 'vl' }));
   // Future Use: No Hardware Yet (PR 965 test run, item 8): greyed on its Tab with "Future Use"; a click is refused by the Brain with why
   { const own = e.cloneOf ? L().elements.find(x => x.name === e.cloneOf) : e;
-    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = `${own.label || own.name}: ${FUTURE_USE_WORDS}. Skynet never turns it on until Future Use is unticked in its Properties or the Wiring Table.`; } }
+    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = FUTURE_INPUT_TYPES.includes(own.type) ? `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet takes no reading from it until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.` : `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet never turns it on until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.`; } }
   // a Pump's facts at your fingertips (Fritz, 2026-11-08, Rule 18.32): hold the mouse on it to see its power, flow, lift ...
   if (e.subtype === 'pump' && e.type === 'digitalOut') {
     const facts = () => { const sp = S.values[e.cloneOf || e.name]?.speed; n.title = [e.label || e.name, ...factLines(sp === undefined ? e : { ...e, speed: sp })].join('\n') + (e.cloneId ? `\nClone of ${e.cloneOf}` : ''); };
@@ -18333,7 +18333,7 @@ async function editItem(kind, id) {
     const at = f.reduce((n, x, i) => Array.isArray(x) && x[6]?.inTitle ? i + 1 : n, 0);
     return [...f.slice(0, at), ['_state', 'State', 'state', null, false, false, {}], ...f.slice(at)];
   } : fields1;
-  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every output Device, right under its State
+  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every Device on a Port (inputs too, 2026-12-23), right under its State
   if (kind === 'el' && isDevice(item) && FUTURE_USE_TYPES.includes(item.type) && fields) {
     const f0 = fields;
     fields = it => {
@@ -21565,7 +21565,7 @@ async function wiringDialog() {
     if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} ${FUTURE_USE_SHORT} tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} "${FUTURE_USE_WORDS}" tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
