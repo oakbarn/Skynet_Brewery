@@ -65,6 +65,8 @@ close_valve Brewzilla_Pump_Out
 vSGrainIn = ", and put the " + skn_Mash~Tun_1.grain + " in."
 if skn_Mash~Tun_1.grain == "BIAB bag"
 	vSGrainIn = ". The BIAB bag goes in at dough in, once the water is hot."
+elseif skn_Mash~Tun_1.grain == "none"
+	vSGrainIn = "."
 endif
 if skn_rcp_Level < 4
 	vSMsg = "Fill the Brewzilla with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water: use a Fire Hose or Manifold button on the Water Tab, or fill it by hand. Enter the volume on the Reporting Tab."
@@ -145,6 +147,8 @@ gV_Brew_Status = 150
 vSMsg = "Dough in: stir the grain into the " + skn_Mash~Tun_1.grain + " a little at a time, no dry clumps. Then put the top screen on. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
 if skn_Mash~Tun_1.grain == "BIAB bag"
 	vSMsg = "Dough in: put the BIAB bag in the hot water, then stir the grain into it a little at a time, no dry clumps. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+elseif skn_Mash~Tun_1.grain == "none"
+	vSMsg = "Dough in: stir the grain into the water a little at a time, no dry clumps. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
 endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -294,6 +298,11 @@ hop_alert "1st Wort"
 [Lift_And_Sparge]
 step 1.00012 "Lift_And_Sparge"
 gV_Brew_Status = 300
+//no Grain Holder (Rule 5.52): nothing to lift or drain, so the step is skipped
+if skn_Mash~Tun_1.grain == "none"
+	print "No grain holder: the lift and sparge step is skipped"
+	goto "Lift_Done"
+endif
 vSMsg = "Lift the " + skn_Mash~Tun_1.grain + " and rest it on top to drain. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the Brewzilla has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
 vSGrainOut = "Basket Out?"
 if skn_Mash~Tun_1.grain == "malt pipe"
@@ -313,6 +322,7 @@ wgt_TXT_Advance~label_BH = vSGrainOut
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
+[Lift_Done]
 recipe_steps "Mash", "end"
 send_db "wgt_VAL_Pre~boil~volume_RE"
 send_db "wgt_VAL_Pre~boil~gravity_RE"

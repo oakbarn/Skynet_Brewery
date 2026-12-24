@@ -90,6 +90,9 @@ step "Lift the grain"
 hop_alert "1st Wort"
 if skn_Mash~Tun_1.grain == "BIAB bag"
   ask "Lift and drain the BIAB bag. Rinse (sparge) the grain with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " until the vessel has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in. Press Done when the bag is out."
+elseif skn_Mash~Tun_1.grain == "none"
+  //no Grain Holder: nothing to lift or drain (Rule 5.52)
+  print "No grain holder: the lift and drain step is skipped"
 else
   ask "Lift the " + skn_Mash~Tun_1.grain + " and let it drain. Rinse (sparge) the grain with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " until the vessel has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in. Press Done when it is out."
 endif

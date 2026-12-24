@@ -11,9 +11,12 @@ import { expand } from '../lib/brewprocess.js';
 assert.equal(grainOf({ aioGrain: 'bag' }), 'BIAB bag');
 assert.equal(grainOf({ aioGrain: 'maltPipe' }), 'malt pipe');
 assert.equal(grainOf({ aioGrain: 'basket' }), 'grain basket');
-for (const g of ['none', '', undefined]) assert.equal(grainOf({ aioGrain: g }), 'grain basket', 'not set: the words the Brew Day always had');
+assert.equal(grainOf({ aioGrain: 'none' }), 'none', 'None: no lift or drain step');
+for (const g of ['', undefined]) assert.equal(grainOf({ aioGrain: g }), 'grain basket', 'not set: the words the Brew Day always had');
 assert.equal(grainOf(null), 'grain basket');
 
+// the Brewzilla 3 sample's own vessel has its Malt Pipe
+assert.equal(grainOf(JSON.parse(fs.readFileSync('sample_schemas/brewzilla-3/config.json', 'utf8')).graphics.find(g => g.vtype === 'All In One')), 'malt pipe');
 // the Brain reads it
 const cfgOf = grain => ({ brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g', name: 'Pot', label: 'DigiBoil', vtype: 'All In One', aioGrain: grain }], elements: [] });
 function engineOf(cfg, procs) {
@@ -23,7 +26,7 @@ function engineOf(cfg, procs) {
   if (procs) for (const f of fs.readdirSync(procs)) fs.copyFileSync(path.join(procs, f), path.join(d, 's', f));
   return { eng: new Engine(store, path.join(d, 's'), { logNow() {} }), store, dir: path.join(d, 's') };
 }
-for (const [g, w] of [['bag', 'BIAB bag'], ['maltPipe', 'malt pipe'], [undefined, 'grain basket']]) {
+for (const [g, w] of [['bag', 'BIAB bag'], ['maltPipe', 'malt pipe'], ['none', 'none'], [undefined, 'grain basket']]) {
   const { eng, store } = engineOf(cfgOf(g));
   assert.equal(eng._roleGet('skn_Mash~Tun_1', 'grain', 1), w);
   assert.equal(roleVessel(store.config, 'skn_Mash~Tun_1')?.aioGrain, g);

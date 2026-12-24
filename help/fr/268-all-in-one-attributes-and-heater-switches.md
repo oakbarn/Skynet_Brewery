@@ -73,6 +73,8 @@ Les mots du Jour de Brassage nomment ce qui tient votre grain : le malt pipe, le
   soulever le sac du fond ou de remuer pendant qu'elle chauffe, pour qu'il ne brûle pas ;
 - à la fin de la maische : *Lift and drain the BIAB bag* (soulevez et égouttez le sac BIAB).
 
+Avec **None**, le grain va directement dans l'eau et il n'y a pas d'étape pour soulever ou égoutter.
+
 Un Jour de Brassage que vous avez déjà reçoit ces mots une fois, sauf si vous avez changé ces lignes vous-même.
 
 ## Ce que le Jour de Brassage saute {#what-brew-day-skips}

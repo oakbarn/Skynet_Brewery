@@ -221,7 +221,7 @@ they are on the Tabs (`~` is the space, as in every name). An **All in One** is 
 there is one. Read only: **`.heat`** (Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit from the Gas Burner's Igniter,
 Rule 6.49; Manual when it heats itself and is set by hand, a Brewzilla, DigiBoil or Grainfather; None when it is not heated or there is
 no such vessel), **`.control`** (Skynet when its heater is on an Interface Port, Manual when a person heats it, None), **`.label`**, and
-**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32), **`.safeVolume`** (its Safe Element Volume in litres, 0 when none is set; ADDED 2026-12-23, Rule 16.23). **`.grain`** (what holds its grain, in Brew Day words: "BIAB bag", "malt pipe" or "grain basket", from an All in One's Grain Holder; None or not set = "grain basket"; ADDED 2026-12-24, Rule 5.52). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
+**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32), **`.safeVolume`** (its Safe Element Volume in litres, 0 when none is set; ADDED 2026-12-23, Rule 16.23). **`.grain`** (what holds its grain, in Brew Day words: "BIAB bag", "malt pipe", "grain basket" or "none", from an All in One's Grain Holder; not set = "grain basket"; ADDED 2026-12-24, Rule 5.52). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
 All in One's own pump). Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
 buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
 that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
@@ -4620,7 +4620,9 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   once the strike water is hot (never on a hot bottom while the water heats), "Lift and drain the BIAB bag", and each time the mash is
   heated with the bag in (Mash step 2 on, the mash out) the words say to lift the bag off the bottom or stir so it does not scorch (in
   the step's own words, no extra pop-up, where the step already shows words; a Brew Process step with no words of its own asks). A Brew
-  Day already on the Brain gets the same words once (lib/flowcatchup.js): only the exact lines Skynet shipped change.
+  Day already on the Brain gets the same words once (lib/flowcatchup.js): only the exact lines Skynet shipped change. With Grain Holder
+  **None** the grain is loose in the pot: nothing goes in before the water, the dough in is into the water, and the lift and drain step
+  is skipped (a line in the Process log). Not set keeps the old "grain basket" words. The Brewzilla 3 sample's own vessel has a Malt Pipe.
 - **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
   Drain) come with the Brew Day steps that use them.
 

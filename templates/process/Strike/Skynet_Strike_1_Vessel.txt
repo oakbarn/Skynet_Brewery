@@ -27,6 +27,8 @@ else
 step "Dough in"
 if skn_Mash~Tun_1.grain == "BIAB bag"
   ask "Put the BIAB bag in the hot water, then add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
+elseif skn_Mash~Tun_1.grain == "none"
+  ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the water slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
 else
   ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the " + skn_Mash~Tun_1.grain + " slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
 endif

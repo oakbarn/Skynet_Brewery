@@ -15,7 +15,7 @@
 //   .temp     its temperature probe's reading (NULL when it has no probe)
 //   .grain    what holds its grain, in Brew Day words: "BIAB bag", "malt pipe" or "grain basket" (an All in One's Grain Holder,
 //             Rule 5.52; a Bag is BIAB, OakBarn Brewery 2026-12-24: "Lift and Drain the BIAB Bag versus Drain the Malt Pipe").
-//             None or not set: "grain basket", the words the Brew Day always had
+//             Not set: "grain basket", the words the Brew Day always had. None: "none" (the grain is loose in it: no lift or drain step)
 // and sets:
 //   .setpoint = 66     its heater's Setpoint; no heater on a Port: a pop-up asks a person to set it (a Brewzilla or DigiBoil says which
 //                      button, Rule 5.39; any other vessel names itself: "Set the strike temperature on your Grainfather")
@@ -90,7 +90,7 @@ export function controlOf(cfg, v) {
 }
 // skn_Mash~Tun_1.grain: the Grain Holder's words (Rule 5.52)
 export const GRAIN_WORDS = { bag: 'BIAB bag', maltPipe: 'malt pipe', basket: 'grain basket' };
-export const grainOf = v => GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;
+export const grainOf = v => v?.aioGrain === 'none' ? 'none' : GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;
 export const labelOf = v => v ? String(v.label || v.name || '') : '';
 // the model words for a hand ask: the appliance's own name, else the vessel's Label
 export const modelOf = (cfg, v) => { const h = roleHeater(cfg, v); return h?.type === 'manual' && APPLIANCES[h.appliance] ? (v?.label || APPLIANCES[h.appliance].name) : labelOf(v) || 'vessel'; };

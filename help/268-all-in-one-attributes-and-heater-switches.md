@@ -69,6 +69,8 @@ The Brew Day words name what holds your grain: the malt pipe, the grain basket o
   stir while it heats, so it does not scorch;
 - at the end of the mash: *Lift and drain the BIAB bag*.
 
+With **None**, the grain goes straight into the water and there is no lift or drain step.
+
 A Brew Day you already have gets these words once, unless you changed those lines yourself.
 
 ## What Brew Day skips
