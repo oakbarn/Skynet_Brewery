@@ -47,6 +47,8 @@ nommé d'après le Label de la cuve.
   coupure de courant (aide 260). Sur toute autre carte, le Fermentor passe sur Off.
   Si sa carte est injoignable quand vous éteignez le Fermentor (ou appuyez sur Emergency Off), Skynet le dit à l'écran : il peut
   encore chauffer ou refroidir, coupez donc son alimentation à la main.
+- **Après un redémarrage du Brain** (une coupure de courant, ou éteint par erreur) : un Fermentor qui était allumé se rallume à sa
+  dernière consigne (Setpoint), et l'écran le dit une fois. Un Fermentor que vous avez éteint (ou qu'Emergency Off a éteint) reste éteint.
 
 ## Dans un Process {#in-a-process}
 

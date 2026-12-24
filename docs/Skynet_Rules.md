@@ -5484,9 +5484,16 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    dark). Nothing is asked when nothing is brewing.
 2. **Off before it stops:** however Skynet is closed (☰ Menu, the window's X, Ctrl+C, Windows shutting down or restarting), every
    output is turned Off first. A power cut or a crash is covered by each board's Lost link (Rule 6.3).
-3. **Nothing comes back On by itself** (one exception, 2026-12-21: a running Fermentation Schedule, Rule 16.20)**:** after a restart everything starts Off and no Process carries on where it was (a Process set
+3. **Nothing comes back On by itself** (two exceptions: 2026-12-21, a running Fermentation Schedule, Rule 16.20; 2026-12-24, a
+   Fermentor Control that was On comes back On at its last Setpoint, below)**:** after a restart everything starts Off and no Process carries on where it was (a Process set
    to start when the panel starts still starts from its top). Woken from sleep during a brew, everything is set Off and every
    Process is stopped, so a board that talks again is never told to turn something back On.
+   **A Fermentor that was On comes back On** (CHANGED 2026-12-24, OakBarn Brewery: "I think your recomend A for a Fermentor restart is
+   best for now. I will think further on this later"; so this may change again): after a Brain restart each Fermentor Control that
+   was On is On again at its last Setpoint, Schedule or not, and the log and the alert bar say so once. One turned Off (by hand,
+   Emergency Off, a Process) stays Off: the list (data/ferm_on.json) is written at the moment it changes. After a Schema switch
+   nothing comes back (the list keeps the Schema's name). Every
+   other device still starts Off. Easy to undo: lib/fermrestart.js and its two calls in server.js.
    **The Resume button** (OakBarn Brewery, 2026-11-12: "Resume Button"): for **15 minutes after the stop**, the notice has
    **▶ Resume** (Operator or Admin). One click turns back On what was On (outputs, PWM, controls, running timers) and starts each
    Process again **at its step** (no step: the line it was on) with its variables; a Stepper never moves by itself. After 15 minutes
@@ -10958,6 +10965,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
 - 2026-12-24: Rule 6.3 bullet added: the Feather M0 keeps the fermentation log too (firmware m0-1.1, 8-byte readings in its own flash, about 41 days with 4 probes); no hold on it.
+- 2026-12-24: Rule 6.31.3 CHANGED, second exception (OakBarn Brewery: "I think your recomend A for a Fermentor restart is best for now. I will think further on this later"): a Fermentor Control that was On comes back On at its last Setpoint after a Brain restart (lib/fermrestart.js, data/ferm_on.json); kept easy to undo.
 - 2026-12-24: Rule 6.3 CHANGED (OakBarn Brewery: "Can the 8266 do the same with power loss (continue with last until reconnected)"): the Fermentation exception now covers the ESP8266 too and the board's own power cut; BUILT as `CFG HOLD` (firmware esp32-1.4, esp8266-1.1, lib/fermhold.js), last Setpoint, DS18B20 probes, up to 4 per board; the Schema-switch part (Rule 6.4) still not built.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
