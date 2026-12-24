@@ -4,7 +4,8 @@
 // Links with the same Link name, on two different Tabs, are one real pipe or hose: flow goes in one and comes out of the other, so the
 // flow colors carry on to the other Tab. A pipe or hose joins a Tab Link like any IP, and a Quick Disconnect hose can be connected to
 // one (Hose_1.connect = Link_1 on its Tab). One partner only: for several fermentors, Tees and valves after it do the picking.
-// A Link with no partner (none yet, a third one with the same name, or both on one Tab) is shut like a cap: no flow, no spray.
+// A Link with no partner (none yet, a third one with the same name, or both on one Tab) is an open end, as a hose hanging there would be
+// (OakBarn Brewery, 2026-12-24): flow that reaches it pours out. A shut valve or check valve before it, or an End Cap on it, stops it.
 
 export const linkKey = n => String(n ?? '').trim().toLowerCase();
 export const isTabLink = g => g?.kind === 'ip' && !!linkKey(g.tabLink);

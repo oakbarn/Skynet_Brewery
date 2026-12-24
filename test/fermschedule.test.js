@@ -136,7 +136,7 @@ assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes
   eng.write('t_pick3b', '//t\npick_fermentor\n'); eng.start('t_pick3b', 'user');
   const pk3 = await until(() => eng.valveList().find(x => x.process === 't_pick3b' && x.choices)); eng.confirmValve(pk3.name, 'Fermentor_1');
   const ck3 = await until(() => eng.valveList().find(x => x.process === 't_pick3b' && /^Recheck before the wort goes/.test(x.label ?? '')));
-  assert.match(ck3.label, /Fermentor 1 is Ready\. Its drain and outlet valves are closed/);
+  assert.match(ck3.label, /Fermentor 1 is Ready\. It is sanitized and empty, its valves are set correctly \(its drain and outlet valves are closed\), and the wort supply is in place/);
   eng.stop('t_pick3b');
   // ready_fermentor at the end of the boil, then pick_fermentor: the fermentor is asked once, the whole check first, the recheck after
   fv().fermStatus = 'clean';
