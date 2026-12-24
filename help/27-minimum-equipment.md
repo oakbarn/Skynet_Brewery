@@ -85,7 +85,7 @@ PWM-capable and flow-meter-capable pins are part of the digital pins, not extra.
 |---|---|---|
 | WiFi | built in | Link to the Pi (WiFi models, for example ESP32 DevKit) |
 | Ethernet | 1 on Ethernet models (WT32-ETH01, Olimex ESP32-POE) | Link to the Pi. Best for anything that heats or pumps. |
-| Serial link to the Mega | 2 pins (GPIO17 TX, GPIO16 RX; GPIO5 RX on a WT32-ETH01) | Wired to Mega pins 19 and 18. The Mega's 5 V signal goes through a 1k/2k voltage divider to the ESP32's 3.3 V pin. |
+| Serial link to the Mega | 2 pins (GPIO 17 TX, GPIO 16 RX; GPIO 5 RX on a WT32-ETH01) | Wired to Mega pins 19 and 18. The Mega's 5 V signal goes through a 1k/2k voltage divider to the ESP32's 3.3 V pin. |
 | USB (micro-USB or USB-C) | 1 | Power (5 V supply) and loading the bridge sketch |
 | Other GPIO pins | about 20-25 | **Not used by the panel yet** |
 

@@ -18,6 +18,7 @@ Connections are ranked by board (Help page 69, `public/links.js`). Arduino Mega:
 | `PING` | Sent every 2 seconds. **If the device hears nothing for the lost link delay (default 10 seconds) it must turn every output OFF** (safety if the PC, cable or WiFi fails). |
 | `CFG WD <seconds> S` | The lost link delay, 3 to 600 seconds. Sent first after every connect. |
 | `CFG INV <pin> <0\|1>` | Skynet boards (Mega, ESP32, Pi): 1 = that output is **Active Low**. `DO 1` = HIGH on every board (Rule 6.53); the Brain's `DO` already carries Active Low, and the board keeps this so its **all Off** (lost link, start-up) writes each pin's real Off level. Sent before the `DO` lines after every connect. |
+| `CFG U3 <0\|1>` | Classic ESP32 (Skynet firmware esp32-1.2, Rule 6.34): 1 = GPIO3 (USB receive line) is a Port, sent only when a Device the import had on GPIO3 is on this board and the link is WiFi or Ethernet; the board stops listening on USB and keeps this after a restart. 0 = GPIO3 Off and back to USB. Refused over USB. Answer `U3 <0\|1>`. Sent after every connect, before the pin lines. |
 | `DO <pin> <0\|1>` | Set a digital output. The device answers with the same line to confirm. |
 | `PWM <pin> <0-255>` | Set a PWM output (pwmOut elements show 0-100 %; also PID elements with "PWM output" on). The device answers with the same line. |
 | `AO <pin> <0-1000>` | Set an analog output, in tenths of a percent of full scale (0 = 0 V / 4 mA, 1000 = 10 V / 20 mA). The Mega drives a PWM-to-0-10 V or 4-20 mA module from a PWM pin. |

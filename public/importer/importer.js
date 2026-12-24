@@ -508,9 +508,9 @@ async function io3Pop() {
   const l = io3Devices(state.r?.conv);
   if (!l.length || state.io3Shown === state.sel) return;
   state.io3Shown = state.sel;
-  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on GPIO3 of <b>${esc(e.device)}</b>.</li>`).join('');
+  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on GPIO\u00a03 of <b>${esc(e.device)}</b>.</li>`).join('');
   await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
-    <p>GPIO3 is the ESP32's USB receive line. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>`);
+    <p>GPIO\u00a03 is the ESP32's USB receive line. If GPIO\u00a03 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>`);
 }
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {
@@ -1648,7 +1648,7 @@ $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) re
 // (used port 16 or 17 in BruControl. If Not used Unkown"): Unsure (Not Known) (one warning on GPIO16 / GPIO17 in Skynet), WROOM (no warning) or WROVER
 // (GPIO16 and GPIO17 not offered), the same three as the Panel's Interface (boards.js). It starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else on Unsure (Not Known).
 const moduleOfIf = d => d.board !== 'esp32' ? '' : (state.ifModules ?? {})[d.name] ?? (d.module === 'WROOM' ? 'WROOM' : '');
-const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && d.module === 'WROOM' ? 'WROOM' : m; };      // a board that ran GPIO16/17 is never WROVER
+const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && d.module === 'WROOM' ? 'WROOM' : m; };      // a board that ran GPIO 16/17 is never WROVER
 // PR 965 test run, item 5 (OakBarn Brewery, 2026-12-22: "WROOM or WROVER DDLB?"; "Unsure (Not Known) and the method look at the chip with
 // a Graphic of which chip"; "Both"): the ESP32 Module drop-down is on the Interfaces page too (one answer per board, shared with the ID
 // page), with a Skynet drawing of where to look. The paragraphs that named each board are gone. A board that ran a Device on GPIO16 or
@@ -1660,14 +1660,14 @@ const ESP32_CHIP_PICTURE = `<div class="esp32Pics" role="group" aria-label="Two 
   <img src="/media/help_pictures/ESP32_WROVER_Board.svg" alt="WROVER: never use Ports 16 and 17" width="720" height="460"></div>`;
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
-  `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO16 or GPIO17 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;
+  `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO\u00a016 or GPIO\u00a017 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;
 function esp32Note(list, here = 'if') {
   if (!list.some(d => d.board === 'esp32')) return '';
   return `<div class="tabNote esp32Note"><div class="esp32Words"><p><b>ESP32 boards: WROOM or WROVER?</b> Look at the chip: the name is printed on the metal cover of the module.</p>
-    <ul><li><b>WROOM</b>: GPIO16 and GPIO17 are normal Ports, safe to use. No warning.</li>
-      <li><b>WROVER</b>: inside the module, GPIO16 and GPIO17 run its extra memory (PSRAM), so Skynet keeps them off the Port lists.</li>
-      <li><b>Unsure (Not Known)</b>: one warning when you put a Device on GPIO16 or GPIO17 in Skynet, to check the chip first.</li></ul>
-    <p class="small">A board that already ran a Device on GPIO16 or GPIO17 starts on WROOM. Set the <b>ESP32 Module</b> column; it is the same answer on this page and the ${here === 'id' ? 'Interfaces' : 'ID'} page.</p></div>
+    <ul><li><b>WROOM</b>: GPIO\u00a016 and GPIO\u00a017 are normal Ports, safe to use. No warning.</li>
+      <li><b>WROVER</b>: inside the module, GPIO\u00a016 and GPIO\u00a017 run its extra memory (PSRAM), so Skynet keeps them off the Port lists.</li>
+      <li><b>Unsure (Not Known)</b>: one warning when you put a Device on GPIO\u00a016 or GPIO\u00a017 in Skynet, to check the chip first.</li></ul>
+    <p class="small">A board that already ran a Device on GPIO\u00a016 or GPIO\u00a017 starts on WROOM. Set the <b>ESP32 Module</b> column; it is the same answer on this page and the ${here === 'id' ? 'Interfaces' : 'ID'} page.</p></div>
     ${ESP32_CHIP_PICTURE}</div>`;
 }
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'

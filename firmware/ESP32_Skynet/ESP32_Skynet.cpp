@@ -15,7 +15,7 @@
 #include <Adafruit_MAX31856.h>
 #include <Adafruit_MAX31855.h>
 
-const char* FIRMWARE = "esp32-1.1";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR)
+const char* FIRMWARE = "esp32-1.2";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3)
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -76,7 +76,18 @@ bool inList(const uint8_t* l, uint8_t n, int p) { for (uint8_t i = 0; i < n; i++
 // Olimex ESP32-EVB: its Ethernet chip (LAN8710) uses these pins, and its two relays (GPIO32, GPIO33) switch ON with HIGH
 const uint8_t EVB_ETH[] = {0, 18, 19, 21, 22, 23, 25, 26, 27};
 bool ethPin(int p) { return evb() && inList(EVB_ETH, sizeof(EVB_ETH), p); }
-bool canOut(int p) { return inList(OUT_OK, sizeof(OUT_OK), p) && !ethPin(p); }
+// GPIO3 on a classic ESP32 (OakBarn Brewery, 2026-12-24, Rule 6.34): the USB receive line (RX0), kept for a Device a BruControl import
+// already had on it, and only while the board talks to the Brain by WiFi or Ethernet. The Brain says so after every connect (CFG U3 1);
+// the board then stops listening on USB (it still writes there) and GPIO3 takes its job. CFG U3 0 gives GPIO3 back to USB. Kept in flash,
+// so after a restart GPIO3 is set Off before anything else and never handed back to USB by itself (a relay there would switch on).
+bool u3 = false;                                         // GPIO3 is a Port (CFG U3 1), not the USB receive line
+bool fromNet = false;                                    // the command being handled came over WiFi / Ethernet (not USB)
+#if CONFIG_IDF_TARGET_ESP32
+bool u3Port(int p) { return u3 && p == UART_RX; }
+#else
+bool u3Port(int p) { return false; }                     // the newer chips: Skynet never offers their UART0 pins
+#endif
+bool canOut(int p) { return (inList(OUT_OK, sizeof(OUT_OK), p) || u3Port(p)) && !ethPin(p); }
 bool canIn(int p) { return canOut(p) || inList(IN_ONLY, sizeof(IN_ONLY), p); }
 #if CONFIG_ETH_USE_ESP32_EMAC
 bool ethUp() { return evb() && ETH.linkUp() && ETH.localIP() != IPAddress(0, 0, 0, 0); }
@@ -84,6 +95,9 @@ bool ethUp() { return evb() && ETH.linkUp() && ETH.localIP() != IPAddress(0, 0, 
 bool ethUp() { return false; }                           // the newer chips have no Ethernet inside
 #endif
 const char* whyNot(int p) {
+#if CONFIG_IDF_TARGET_ESP32
+  if (p == UART_RX) return "is the USB receive line (RX0): Skynet uses it only for a Device your import had on it, with the board on WiFi or Ethernet";
+#endif
   if (p == UART_TX || p == UART_RX) return "is the USB link (TX0 / RX0)";
   if (p == USB_DM || p == USB_DP) return "is the USB link (USB D- / D+)";
   if (ethPin(p)) return "is used by the board's Ethernet";
@@ -257,9 +271,27 @@ void setClock(uint32_t t) {                              // CFG TIME <Unix secon
   epochAt = t; millisAt = millis(); clockEst = false; saveTime();
 }
 
+void setU3(bool on) {
+#if CONFIG_IDF_TARGET_ESP32
+  if (on == u3) { out(String("U3 ") + (u3 ? 1 : 0)); return; }
+  if (on && !fromNet) { out("ERR CFG U3 1: GPIO3 is the USB receive line, so it can be a Port only while the board is on WiFi or Ethernet"); return; }
+  if (on) { u3 = true; prefs.putUChar("u3", 1); }                       // the job given to GPIO3 next (pinMode) takes it from the USB link
+  else {
+    if (outs & BIT(UART_RX)) writeOut(UART_RX, inv & BIT(UART_RX));      // Off first
+    for (uint8_t i = 0; i < nIn; i++) if (inp[i].pin == UART_RX) { inp[i] = inp[--nIn]; break; }
+    outs &= ~BIT(UART_RX); pwms &= ~BIT(UART_RX); ins &= ~BIT(UART_RX); taken &= ~BIT(UART_RX); remember();
+    u3 = false; prefs.putUChar("u3", 0);
+    Serial.end(); Serial.begin(115200);                                  // the USB link gets both its lines back
+  }
+  out(String("U3 ") + (u3 ? 1 : 0));
+#else
+  if (on) out("ERR CFG U3: only a classic ESP32 can use GPIO3");
+#endif
+}
+
 // a pin may have only one job (Rule 6.1): refuse a second one
 bool claim(int p, const char* job, bool output) {
-  if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
+  if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO ") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
   return true;
 }
 
@@ -270,10 +302,11 @@ void configure(const String& kind, int pin, const String& v) {
   if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }
   if (kind == "INV") { if (pin >= 0 && pin < MAX_GPIO) { uint64_t was = inv; if (v == "1") inv |= BIT(pin); else inv &= ~BIT(pin); if (inv != was) remember(); } return; }   // CFG INV <pin> <0|1>
   if (kind == "TIME") { if (pin > 0) setClock((uint32_t)pin); return; }
+  if (kind == "U3") { setU3(pin == 1); return; }         // CFG U3 <0|1>: GPIO3 a Port (1, WiFi / Ethernet only) or the USB receive line (0)
   if (kind == "DI") {                                    // CFG DI <pin> <PULLUP|NOPULL> <ms>
     if (!claim(pin, "an input", false)) return;
     bool pull = !v.startsWith("NOPULL");
-    if (pull && inList(IN_ONLY, sizeof(IN_ONLY), pin)) { out(String("ERR GPIO") + pin + " has no pull-up inside: wire a 10k resistor from it to 3.3 V"); pull = false; }
+    if (pull && inList(IN_ONLY, sizeof(IN_ONLY), pin)) { out(String("ERR GPIO ") + pin + " has no pull-up inside: wire a 10k resistor from it to 3.3 V"); pull = false; }
     pinMode(pin, pull ? INPUT_PULLUP : INPUT);
     uint8_t i = 0; while (i < nIn && inp[i].pin != pin) i++;
     if (i == nIn) { if (nIn >= 24) { out("ERR too many inputs"); return; } inp[nIn++] = {(uint8_t)pin, -1, -1, 0, 20}; }
@@ -476,8 +509,8 @@ void handle(String cmd) {
   }
   if (op == "DO" || op == "PWM" || op == "AO") {         // DO <pin> <0|1>, PWM <pin> <0-255>, AO <pin> <0-1000>
     int pin = cmd.substring(s1 + 1, s2).toInt(); long v = cmd.substring(s2 + 1).toInt();
-    if (!canOut(pin)) { out(String("ERR GPIO") + pin + " " + whyNot(pin) + ", so it cannot be an output"); return; }
-    if ((ins | (taken & ~(outs | pwms))) & BIT(pin)) { out(String("ERR GPIO") + pin + " already has another job"); return; }
+    if (!canOut(pin)) { out(String("ERR GPIO ") + pin + " " + whyNot(pin) + ", so it cannot be an output"); return; }
+    if ((ins | (taken & ~(outs | pwms))) & BIT(pin)) { out(String("ERR GPIO ") + pin + " already has another job"); return; }
     if (op == "DO") {
       if (pwms & BIT(pin)) { analogWrite(pin, 0); pwms &= ~BIT(pin); }
       if (!(outs & BIT(pin))) { pinMode(pin, OUTPUT); outs |= BIT(pin); remember(); }
@@ -503,10 +536,10 @@ void handle(String cmd) {
   out("ERR unknown command: " + cmd);
 }
 
-void readLink(Stream& s, String& buf) {
+void readLink(Stream& s, String& buf, bool net = false) {
   while (s.available()) {
     char c = s.read();
-    if (c == '\n') { handle(buf); buf = ""; }
+    if (c == '\n') { fromNet = net; handle(buf); fromNet = false; buf = ""; }
     else if (c != '\r' && buf.length() < 200) buf += c;
   }
 }
@@ -519,11 +552,19 @@ void setup() {
   fsOk = LittleFS.begin(true);                           // the fermentation log
   if (!boardOk(boardKind)) boardKind = CHIP;
   outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0); inv = prefs.getULong64("inv", 0);
-  outs &= ~(BIT(UART_TX) | BIT(UART_RX)); pwms &= ~(BIT(UART_TX) | BIT(UART_RX));
+#if CONFIG_IDF_TARGET_ESP32
+  u3 = prefs.getUChar("u3", 0) == 1;                     // GPIO3 was a Port (CFG U3 1): it stays one, Off at once
+#endif
+  uint64_t never = BIT(UART_TX) | (u3 ? 0 : BIT(UART_RX));
+  outs &= ~never; pwms &= ~never;
   for (int p = 0; p < MAX_GPIO; p++) {                         // outputs used before: OFF at once
     if ((outs & BIT(p)) && canOut(p)) { bool off = inv & BIT(p); writeOut(p, off); pinMode(p, OUTPUT); writeOut(p, off); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
+#if CONFIG_IDF_TARGET_ESP32
+  if (u3) Serial.begin(115200, SERIAL_8N1, -1, UART_TX);  // GPIO3 is a Port: write to USB only, never take GPIO3 back
+  else
+#endif
   Serial.begin(115200);
 #if ARDUINO_USB_CDC_ON_BOOT
   Serial0.begin(115200);                                 // the newer chips: Serial is the chip's own USB port, Serial0 the USB-serial chip (boards may have either or both)
@@ -551,7 +592,7 @@ void loop() {
 #if ARDUINO_USB_CDC_ON_BOOT
   readLink(Serial0, uartLine);
 #endif
-  if (client && client.connected()) readLink(client, netLine);
+  if (client && client.connected()) readLink(client, netLine, true);
   if (setupMode) { dns.processNextRequest(); web.handleClient(); }
   else if (netUp()) wifiSince = millis();
   else if (millis() - wifiSince > 120000) startSetupMode();     // no network for 2 minutes: offer the setup WiFi too

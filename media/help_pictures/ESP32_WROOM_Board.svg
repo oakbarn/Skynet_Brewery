@@ -64,6 +64,6 @@
 <path d="M410.8 163.5 L450.8 86.5" stroke="#d32f2f" stroke-width="2.5" fill="none"/><circle cx="410.8" cy="163.5" r="4" fill="#d32f2f"/>
 <text x="450.8" y="78.5" font-size="20" text-anchor="middle" fill="#000" font-weight="bold">ESP-WROOM-32</text>
 <path d="M354.3 339.9 L334.3 394.9" stroke="#d32f2f" stroke-width="2.5"/>
-<text x="334.3" y="412.9" font-size="15" text-anchor="middle" fill="#b71c1c" font-weight="bold">RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)</text>
+<text x="334.3" y="412.9" font-size="15" text-anchor="middle" fill="#b71c1c" font-weight="bold">RX2 = Port 16 (GPIO 16), TX2 = Port 17 (GPIO 17)</text>
 <text x="334.3" y="432.9" font-size="14" text-anchor="middle" fill="#000">Many boards print Port 16 as RX2 and Port 17 as TX2.</text>
 </svg>

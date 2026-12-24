@@ -24,7 +24,7 @@ Page **Devices** > **Add Interface** :
 
 ## Broches {#pins}
 
-Les broches sont des **numéros GPIO** (aussi appelés numéros BCM), **GPIO 2 à GPIO 27**, pas les positions 1-40 sur le connecteur. La liste des broches les montre comme GPIO17, etc. ; taper `17` ou `GPIO17` revient au même.
+Les broches sont des **numéros GPIO** (aussi appelés numéros BCM), **GPIO 2 à GPIO 27**, pas les positions 1-40 sur le connecteur. La liste des broches les montre comme GPIO 17, etc. ; taper `17` ou `GPIO 17` revient au même.
 
 | GPIO | Gardée pour |
 |---|---|

@@ -47,7 +47,7 @@ ESP32 avec WiFi coûte à peu près pareil et porte aussi loin que votre WiFi.
    adresse déjà remplies. Donnez-lui un **Name** et appuyez sur **Add**.
 
 Ajoutez ensuite ses Devices sur le **Build Tab**, comme sur toute Interface. Sur une Olimex ESP32-EVB, les relais sont listés comme
-**Relay 1 (GPIO32)** et **Relay 2 (GPIO33)**.
+**Relay 1 (GPIO 32)** et **Relay 2 (GPIO 33)**.
 
 Si le chargement s'arrête avec **Failed to connect**, maintenez le bouton **BOOT** de la carte enfoncé, appuyez de nouveau sur **Load**,
 et relâchez quand la barre commence à avancer. Une Olimex ESP32-EVB n'en a pas besoin.
@@ -93,7 +93,7 @@ repères **D0-D8**.
 - Si le Load s'arrête sur **Failed to connect** sur une NodeMCU, tenez son bouton **FLASH** enfoncé, appuyez de nouveau sur **⚡ Load**,
   et relâchez quand la barre commence à avancer. Une D1 Mini n'a pas de bouton FLASH : essayez un autre câble USB, puis fermez tout
   autre programme qui utilise le port USB.
-- **Ports** : D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) et D8 (GPIO15).
+- **Ports** : D0 (GPIO 16), D1 (GPIO 5), D2 (GPIO 4), D3 (GPIO 0), D4 (GPIO 2), D5 (GPIO 14), D6 (GPIO 12), D7 (GPIO 13) et D8 (GPIO 15).
   D3, D4 et D8 décident du démarrage de la carte, donc ils sont proposés en dernier. D0 n'a pas de PWM et ne peut pas compter un
   débitmètre. Le seul Port analogique est **A0** (0 à 3,3 V sur une NodeMCU ou une D1 Mini).
 - Ses broches acceptent **3,3 V au plus**.
@@ -148,7 +148,7 @@ la carte) :
 |---|---|---|
 | 1 | 3,3 V | Rouge, et un bout de la résistance de 4,7 kΩ |
 | 2 | GND | Noir |
-| 3 | GPIO4 (la broche 1-Wire habituelle) | Jaune, et l'autre bout de la résistance |
+| 3 | GPIO 4 (la broche 1-Wire habituelle) | Jaune, et l'autre bout de la résistance |
 
 La carte continue sur sa batterie LiPo quand le courant est coupé, donc la sonde continue à lire. Les chauffages et les
 refroidisseurs s'arrêtent quand même, car ils ont besoin du courant eux aussi.
@@ -165,7 +165,7 @@ refroidisseurs s'arrêtent quand même, car ils ont besoin du courant eux aussi.
 - **Olimex ESP32-EVB** : Relay 1, Relay 2, et GPIO 2, 4, 5, 12-17 sur son connecteur 40 broches ; GPIO 34 (BUT1), 35, 36 et 39 sont des
   entrées seulement. Les broches de l'Ethernet ne sont jamais proposées. GPIO 5 et 35 sont son port CAN, et 12 et 39 ses pièces IR :
   ils sont proposés en dernier.
-- **Analogique** : A0 (GPIO36), A3 (GPIO39), A4 (GPIO32), A5 (GPIO33), A6 (GPIO34), A7 (GPIO35). Ce sont les seules broches
+- **Analogique** : A0 (GPIO 36), A3 (GPIO 39), A4 (GPIO 32), A5 (GPIO 33), A6 (GPIO 34), A7 (GPIO 35). Ce sont les seules broches
   analogiques qui lisent quand le WiFi est en marche. Elles lisent de 0 à 3,3 V.
 - **ESP32-S2** : GPIO 0-18, 21 et 33-42 ; GPIO 46 est une entrée seulement. Analogique A0-A7 = GPIO 1-8.
 - **ESP32-S3** : GPIO 0-18, 21, 38-42 et 46-48. GPIO 33-37 ne sont jamais proposés (la mémoire de la plupart des modules S3).

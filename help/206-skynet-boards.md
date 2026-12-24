@@ -23,7 +23,7 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 | Adafruit Grand Central M4 | **3.3 V** | D0-D53 | most Ports (Adafruit's list) | D0-D3, D6, D7, D14-D19, D23, D28, D32, D33 | A0-A15 (A0-A7 = pin 67-74, A8-A15 = pin 54-61) | USB, Ethernet shield |
 | Adafruit Feather M0 (WiFi) | **3.3 V** | D0, D1, D5, D6, D9-D13 | D5, D6, D9-D13 | every Port | A0-A5 | USB, WiFi (Feather M0 WiFi only) |
 | ESP32 | **3.3 V** | GPIO 0, 2, 4, 5, 12-19, 21-23, 25-27, 32-36, 39 | every output Port | every Port | A0, A3-A7 (GPIO 36, 39, 32-35) | USB, Ethernet (ESP32 with a jack), WiFi |
-| ESP8266 (NodeMCU, Wemos D1) | **3.3 V** | GPIO 0, 2, 4, 5, 12-16 | every Port but GPIO16 | every Port but GPIO16 | A0 | USB, WiFi |
+| ESP8266 (NodeMCU, Wemos D1) | **3.3 V** | GPIO 0, 2, 4, 5, 12-16 | every Port but GPIO 16 | every Port but GPIO 16 | A0 | USB, WiFi |
 | Arduino Opta (Lite, RS485 or WiFi) | **24 V** supply | Relay 1-4, I1-I8 | Relay 1-4 (one warning: see below) | I1-I8 (slow pulses) | I1-I8 (0-10 V) | USB, Ethernet (built in), WiFi (Opta WiFi only) |
 | Raspberry Pi | **3.3 V** | GPIO 2-27 | every Port (hardware PWM: GPIO 12, 13, 18, 19) | every Port | none (use an ADS1115) | Ethernet, WiFi |
 
@@ -47,9 +47,10 @@ A **board** (an **Interface**) is the Arduino, ESP or Raspberry Pi your Devices 
 - **Leonardo and Micro: A6-A11 are also D4, D6, D8, D9, D10, D12.** One pin, two names: a Device on A6 takes D4, so D4 is no longer offered (and the other way round).
 - **Grand Central: one flow meter per interrupt.** Its 16 counter Ports each have their own interrupt, so every flow meter can run at once.
 - **Nano ESP32:** D1 gives little current (a resistor is in its line), so it is offered last for outputs. A4-A7 can't read while the board's WiFi is on: on WiFi, picking one gives one warning.
-- **ESP32: GPIO16 and GPIO17** depend on the module on the board. Read the name printed on the metal cover of the ESP32 module: on a **WROOM** they are normal Ports, safe to use; on a **WROVER** they run the module's extra memory (PSRAM), so a Device on them will not work and may make the board crash or act oddly. They are offered last, and picking one gives one warning. Once you know, set **ESP32 Module** on the Interface: **WROOM** stops the warning, **WROVER** hides GPIO16 and GPIO17 from every Port list, and **Unsure (Not Known)** keeps the one warning. A board from the Importer's file that already had a Device on GPIO16 or GPIO17 is set to WROOM.
+- **ESP32: start-up pins GPIO 0, 2, 5, 12 and 15.** The ESP32 reads them when it powers up, so they are offered last, tagged **start-up pin ⚠**. Picking one opens a red pop-up that says what can go wrong: GPIO 12 pulled high stops the board from starting; GPIO 0 held low makes it wait for firmware; GPIO 2 held high can stop firmware loading by USB; GPIO 5 and GPIO 15 can switch On for a moment at power-up, so never use them for a heater, gas valve or pump. You can still use the Port, but you are responsible for the safety of your brewery and everything wired to it. **Cancel** puts the list back.
+- **ESP32: GPIO 16 and GPIO 17** depend on the module on the board. Read the name printed on the metal cover of the ESP32 module: on a **WROOM** they are normal Ports, safe to use; on a **WROVER** they run the module's extra memory (PSRAM), so a Device on them will not work and may make the board crash or act oddly. They are offered last, and picking one gives one warning. Once you know, set **ESP32 Module** on the Interface: **WROOM** stops the warning, **WROVER** hides GPIO 16 and GPIO 17 from every Port list, and **Unsure (Not Known)** keeps the one warning. A board from the Importer's file that already had a Device on GPIO 16 or GPIO 17 is set to WROOM.
 
-  Many ESP32 boards print GPIO16 as **RX2** and GPIO17 as **TX2**, so look for those two names on the board.
+  Many ESP32 boards print GPIO 16 as **RX2** and GPIO 17 as **TX2**, so look for those two names on the board.
 
   ![WROOM: Ports 16 and 17 are safe to use](help_pictures/ESP32_WROOM_Board.svg)
 
