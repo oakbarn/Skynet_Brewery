@@ -50,6 +50,7 @@ export const COMMANDS = [
   ['set_fermentor_status "Fermentor_1"', 'asks the brewer for that fermentor\'s new Status, from one list of every Status'],
   ['ferment_schedule "Fermentor_1"', 'runs that fermentor\'s Fermentation Schedule by the clock, row after row'],
   ['set_manifold', 'a Manifold Set: set_manifold "HLT to Mash tun" (its valves in order; Manual ones by hand)'],
+  ['move_probe', 'asks a person to move a Movable probe to one of its places: move_probe Mash_Probe, "Plate Chiller"'],
   ['check_equipment', 'the Equipment check: one blue list with one Done (Manual valves, pumps, chillers, hoses), once after the Recipe'],
   ['recipe_steps', 'the Recipe\'s own extra steps: recipe_steps "Boil", "start" (or "end")'],
   // the Transfer Profile (Rule 16.15): a row and the litres

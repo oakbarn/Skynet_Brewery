@@ -101,7 +101,8 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
+import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -11208,11 +11209,12 @@ async function newDeviceDialog(e, hint, what) {
         const wired = ivImported && !!wireKey(work) && wireKey(work) === importedKey;
         // an RTD on the select pin the Importer's file had it on keeps that pin here too, not only at Save and Build all (Rule 6.9 import exception)
         if (wired && isRtd({ ...e, ...work }) && e.importedCs === undefined) e.importedCs = String(work.channel);
+        if (pr) movableCheck(work, e);      // a Movable probe: never in an HLT, at most 2 (Rule 6.58)
         const err = xt ? null : portError({ ...e, ...work, name }, e, wired); if (err) throw new Error(err);
         if (name !== sug && !ivSaved && !confirm(OWN_NAME_WARNING(name, sug))) { work.name = name; continue; }      // a SAVED one: ✏ Change Name checked it
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', ...(e.type === 'scale' ? ['sckPin'] : []), 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
-          ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
+          ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS, ...MOVABLE_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
         if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
           if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
         if (e.gasValve && !isIntegratedBurner(e)) { e.ignition = ignitionKey(work.ignition) || ignitionOf(e); e.heatMethod = GAS_METHOD_KEYS.includes(work.heatMethod) ? work.heatMethod : 'onoff'; if (e.heatMethod !== 'onoff') e['methodSpot_' + e.heatMethod] = true; }      // the Gas Burner's Igniter and Method (Rule 6.49)
@@ -15498,6 +15500,7 @@ const PROBE_OWN = (it, x = {}) => [['_pth', 'Temperature Probe', 'head', null, f
   ['_cal2', 'Two-point calibration', 'ro', TWO_POINT_KEYS.some(k => it[k] !== undefined && it[k] !== '') ? `${it.calLowRead ?? '-'} → ${it.calLowTrue ?? '-'}, ${it.calHighRead ?? '-'} → ${it.calHighTrue ?? '-'}` : 'none', false, false, { tip: DEVICE_TIPS.pCal2, attr: TWO_POINT_POP, ...x }],
   CAL_ROW(it, x),
   ...boilProbeFields(it, x),
+  ...movableFields(it, x),
   ['look', 'Display', 'sel', PROBE_LOOKS, false, false, { tip: DIAL_TIP.look, attr: DIAL_POP, ...x }]];
 const PROBE_LOOKS = [['', 'Number'], ['lcd', 'LCD digits'], ['led', 'LED digits'], ['dial', 'Skynet Dial'], ['bar', 'Skynet Bar']];
 function probeDeviceFields(it, item) {
@@ -16244,7 +16247,7 @@ function fieldsOf(item) {
     return [...(isProbeTee(item) ? [['_pt', `${PROBE_TEES[item.probeTee].label}: a Temperature Device (a Skynet drawing). The probe fills one opening, so its IPs are the other two; flow goes either way.`, 'note'],
       ['flipH', 'Flip Horizontal (the picture and its IPs follow)', 'bool'], ['flipV', 'Flip Vertical (the picture and its IPs follow)', 'bool'], ['rot', 'Rotate (the picture and its IPs follow)', 'sel', EL_ROTATE]] : []),
       ...(isThermowell(item) ? [['_tw', `Thermowell (${item.front ? 'seen from the front, on a front facing IP' : item.thermowell || 'Short'}): a Temperature Device. Its one IP is the face of its TC cap; drop it on an IP (a tee's branch, a vessel port) and it snaps on. On a front facing IP it shows from the front.`, 'note'],
-        ['flipH', 'Flip Horizontal (the picture and its IP follow)', 'bool'], ['flipV', 'Flip Vertical (the picture and its IP follow)', 'bool'], ['rot', 'Rotate (the picture and its IP follow)', 'sel', EL_ROTATE]] : []), ['sensor', 'Probe type', 'sel', ['ds18b20', 'pt100', 'pt1000', 'thermocouple', 'ntc', 'lm35', 'tmp36'], true], ...SENSOR_FIELDS[s] ?? [], ...TEMP_COMMON, ...boilProbeFields(item), ['info', 'Reading now', 'info']];
+        ['flipH', 'Flip Horizontal (the picture and its IP follow)', 'bool'], ['flipV', 'Flip Vertical (the picture and its IP follow)', 'bool'], ['rot', 'Rotate (the picture and its IP follow)', 'sel', EL_ROTATE]] : []), ['sensor', 'Probe type', 'sel', ['ds18b20', 'pt100', 'pt1000', 'thermocouple', 'ntc', 'lm35', 'tmp36'], true], ...SENSOR_FIELDS[s] ?? [], ...TEMP_COMMON, ...boilProbeFields(item), ...movableFields(item), ['info', 'Reading now', 'info']];
   }
   if (item.type === 'hydrometer') return hydroFields(item);
   if (item.type === FERM_TYPE) return fermFields(item);
@@ -16271,6 +16274,41 @@ function boilProbeFields(item, x = {}) {
   const other = (draft || S.config)?.elements?.find(e => isBoilProbeEl(e) && e !== item && e.name !== item.name);
   return [['probeVessel', 'Vessel Type', 'sel', PROBE_VESSELS, false, false, { tip: PROBE_VESSEL_TIP, ...x }],
     ...(other ? [['_bpn', `${other.label ? other.label + ' (' + other.name + ')' : other.name} is the Boil Probe.`, 'note', null, false, false, { keep: true, ...x }]] : [])];
+}
+// ---- a Movable probe (OakBarn Brewery, 2026-12-24, Rule 6.58, public/movableprobe.js, Help 265): one probe on one Port that a person moves
+// from place to place in a hollow thermowell tube ("I move the Sparge Return to the Plate Outlet"). Never one in an HLT, at most 2.
+const MOVABLE_TIP = 'Tick when this probe sits in a hollow thermowell tube and you move it by hand from place to place. Whatever heats or cools by this probe stays Off while the probe is somewhere else. At most 2 probes can be Movable, and never one in an HLT.';
+const PLACES_TIP = 'The places this probe can go. Place 1 is where it normally is. For each place, pick what heats or cools by it there, and when Brew Day asks you to move it.';
+const PLACE_NOW_TIP = 'Where the probe is now. Change it here when you move it by hand.';
+const MOVE_CAUTION = 'You are responsible for making sure a probe can be moved, and that it is safe to move it. Whatever heats or cools by this probe stays Off while the probe is somewhere else.';
+const placeChoices = it => { const pl = probePlaces(it); return pl.length ? pl.map(x => [x.name, x.name]) : [['', '(write its places first)']]; };
+const placesWords = it => probePlaces(it).map(x => x.name).join(', ') || 'none';
+function placesPop(it) {
+  return { title: 'Movable probe places', fields: o => {
+    const users = [['', '(nothing)'], ...((draft || S.config)?.elements ?? []).filter(e => e.input && (e.input === o.name || e.input === it.name) && e !== it).map(e => [e.name, e.label ? `${e.label}: ${e.name}` : e.name])];
+    return [['_mvc', MOVE_CAUTION, 'note', null, false, false, { keep: true }],
+      ...Array.from({ length: PLACE_ROWS }, (_, i) => [[`place${i + 1}`, i ? `Place ${i + 1}` : 'Home Place', 'text', null, false, false, { tip: PLACES_TIP, with: [`placeUse${i + 1}`, 'Heats or cools by it there', 'sel', users] }],
+        [`placeWhen${i + 1}`, 'Brew Day asks for the move', 'sel', MOVE_WHEN]]).flat()];
+  }, after: o => {      // the new places show on the Properties at once
+    const sel = $('#dlgBody [data-k="placeNow"]');
+    if (sel) { const cur = placeNow(o); sel.replaceChildren(...placeChoices(o).map(([k, w]) => h('option', { value: k }, w))); sel.value = cur; }
+    const lab = $$('#dlgBody label').find(l => l.textContent.trim() === 'Places'), n = lab?.nextElementSibling, ro = n?.matches?.('input') ? n : n?.querySelector?.('input');
+    if (ro) ro.value = placesWords(o);
+  } };
+}
+function movableFields(it, x = {}) {
+  if (NEVER_MOVES.includes(it.probeVessel)) return [];       // "an HLT is never finished"
+  return [['movable', 'Movable', 'bool', null, false, false, { tip: MOVABLE_TIP, ...x }],
+    ['_places', 'Places', 'ro', placesWords(it), false, false, { tip: PLACES_TIP, attr: placesPop(it), ...x }],
+    ...(it.movable ? [['placeNow', 'Where it is now', 'sel', placeChoices(it), false, false, { tip: PLACE_NOW_TIP, ...x }]] : [])];
+}
+const MOVABLE_KEYS = ['movable', 'placeNow', ...Array.from({ length: PLACE_ROWS }, (_, i) => [`place${i + 1}`, `placeUse${i + 1}`, `placeWhen${i + 1}`]).flat()];
+// at Save: a probe that may not be Movable (in an HLT, or a third one) is saved not Movable, and a toast says why
+function movableCheck(work, item) {
+  if (work.movable !== true) return;
+  const bad = movableProblem((draft || S.config)?.elements, { ...item, ...work, name: item.name });
+  if (bad) { work.movable = false; toast(`${bad} It was saved not Movable.`, true, 8000); }
+  else work.placeNow = placeNow({ ...item, ...work });
 }
 // ---- the Hydrometer Device (OakBarn Brewery, 2026-11-09, Rule 6.25, public/hydrometer.js) ----
 // "add all the properties of the different Types to the General Hydrometer Properties but Grey it if not applicable to the type"
@@ -18084,7 +18122,7 @@ async function attrEntry(attr, obj) {
   const r = await layerDialog(titleCase(attr.title), b => { body = b; b.classList.add('attrBody'); bindForm(b, attr.fields, obj); }, !!attr.canDelete && !view, { bottom: !attr.noBottom, view });
   if (r === 'delete') { unfill(); return $('#dlg').close('delete'); }      // the Properties pop-up's Delete is the dialog's Delete (it asks first)
   if (r !== 'ok') return unfill();
-  readFields(obj, body); unfill(); obj._afterAttr?.();
+  readFields(obj, body); unfill(); obj._afterAttr?.(); attr.after?.(obj);
   if (attr.redraw) { const t = $('#dlgBody [data-k="' + attr.redraw + '"]'); if (t) t.dispatchEvent(new Event('change', { bubbles: true })); }      // what it changed shows on the dialog (a User pump's Power and Speed Control)
   for (const inp of $$('#dlgBody [data-k]')) {
     const k = inp.dataset.k, kind = inp.dataset.kind;
@@ -18476,6 +18514,7 @@ async function editItem(kind, id) {
       return;
     }
     readFields(work); delete work._apiSame; delete work._voiceNone;
+    if (kind === 'el' && item.type === 'temperature') movableCheck(work, item);      // a Movable probe: never in an HLT, at most 2 (Rule 6.58)
     if (goTo) { if (work.workspace && work.workspace !== item.workspace) work.buildTo = work.workspace; else delete work.buildTo; work.workspace = item.workspace; }      // another Tab (or 📁 Templates) picked: Finish Build ... takes it there
     // moved to another Tab with its Tab box (the way off the Hold Tab, OakBarn Brewery, 2026-12-23: "a method for the User to move to other
     // tabs"): a name that was its Suggested Name follows it, so it ends with the new Tab's ID (Rule 3.1); a name typed by hand stays
