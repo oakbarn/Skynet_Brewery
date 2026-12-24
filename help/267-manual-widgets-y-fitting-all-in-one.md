@@ -40,3 +40,5 @@ See [Quick Disconnects and QD hoses](127-quick-disconnects-and-qd-hoses.md).
 3. **Size:** how much it holds, in your Units (gallons or litres).
 
 **✔ OK** stays ⛔ until all three are filled in.
+
+What it has (controller, pump, outlets, grain holder and heater switches): see [All in One attributes and heater switches](268-all-in-one-attributes-and-heater-switches.md).

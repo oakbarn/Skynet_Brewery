@@ -103,6 +103,8 @@ import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
 import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
+import { AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_CHECK_NOTE, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
+const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
@@ -13975,12 +13977,39 @@ function addManualHand(type) {
 // Items to Change and explain that the label is used in text during the process"; "Also size as mandatory"). One pop-up with three
 // musts: its Graphic (which All in One, placed from its Skynet Vessel Template, so a BrewZilla keeps its own Controls and steps), its
 // Label and its Size. The Label is the word a Process uses when it asks you to do something on it ("Set the temperature on your ...").
-const AIO_HAND = [['brewzilla', 'BrewZilla Gen 3'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Anvil Foundry']];
+const AIO_HAND = [['brewzilla', 'BrewZilla Gen 3'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Anvil Foundry'], ['generic', 'All in One (any other make)']];
+const AIO_GENERIC_TPL = 'Kettle_All_In_One';      // the generic electric All in One (OakBarn Brewery, 2026-12-24: "Electric Only and a generic one")
+// the All in One's attributes (Rule 5.52): its Hover Help, and its rows on the Add pop-up and on its Properties
+const AIO_TIPS = { aioController: 'Where its temperature is set: on its own control panel, or on a controller box beside it.',
+  aioPump: 'The pump that moves the wort round: built into it, a pump beside it, or none. With None, Brew Day skips the pump steps.',
+  aioGrain: 'What holds the grain in it: a Malt Pipe, a Basket, a Bag, or none (Extract brewing).',
+  aioOutlet: 'Tick each way wort can come out of it.',
+  aioSwitchN: 'How many heater switches it has. Each turns on part of its heater. None: its power is set on its screen.',
+  aioW: 'How many watts this switch turns on (on its label or in its manual). Blank when not known.',
+  aioChecked: 'Tick once you have checked each of these against your own All in One.' };
+const pickWords = p => p.split('+').map(x => `Switch ${x}`).join(' + ');
+const aioJobChoices = (it, job) => { const n = aioSwitchCount(it), sg = suggestedPick(it, job);
+  return [['', sg ? `Suggested (${pickWords(sg)})` : 'Suggested'], ...switchPicks(Math.max(1, n || AIO_SWITCHES_MAX)).map(p => [p, pickWords(p)])]; };
+function aioFields(it) {
+  if (!isAioType(it.vtype)) return [];
+  const T = AIO_TIPS, n = aioSwitchCount(it), sw = v => aioSwitchCount(v) > 0;
+  return [['_aio', 'All in One', 'head'],
+    ...(aioToCheck(it) ? [['_aiock', '⚠ ' + AIO_CHECK_NOTE, 'note']] : []),
+    ['aioController', 'Temperature Controller', 'sel', AIO_CONTROLLERS, false, false, { tip: T.aioController }],
+    ['aioPump', 'Pump', 'sel', AIO_PUMPS, false, false, { tip: T.aioPump }],
+    ...AIO_OUTLETS.map(([k, w]) => [k, `Outlet: ${w}`, 'bool', false, false, false, { tip: T.aioOutlet }]),
+    ['aioGrain', 'Grain Holder', 'sel', AIO_GRAINS, false, false, { tip: T.aioGrain }],
+    ['aioSwitchN', 'Heater Switches', 'sel', AIO_SWITCH_COUNTS, false, false, { tip: T.aioSwitchN }],
+    ...[0, 1, 2].map(i => [`aioW${i + 1}`, `Switch ${i + 1} watts`, 'num', null, false, false, { tip: T.aioW, showIf: v => aioSwitchCount(v) > i }]),
+    ...AIO_JOBS.map(([k, w]) => [k, `Switches for ${w}`, 'sel', aioJobChoices(it, k), false, false, { tip: AIO_SWITCH_TIP, showIf: sw }]),
+    ...(n ? [['_aiosw', AIO_SWITCH_NOTE, 'note']] : []),
+    ...(it.aioMake && it.aioMake !== 'generic' ? [['aioChecked', 'Checked (I checked these against my All in One)', 'bool', false, false, false, { tip: T.aioChecked }]] : [])];
+}
 const AIO_LABEL_TIP = 'Shown on the Tab, and used in the words a Process shows you, for example "Set the temperature on your BrewZilla to 162 °F" for the Strike Water. Never blank.';
 async function addAllInOne() {
   if (!TPL) await loadTemplates().catch(() => {});
   const metric = (S.config.brewDefaults?.units || 'US') === 'Metric', vu = metric ? 'L' : 'gal';
-  const rows = AIO_HAND.map(([k, w]) => [k, w, tplOf('vessel', AIO_TEMPLATES.aiomanual[k])]).filter(r => r[2]);
+  const rows = AIO_HAND.map(([k, w]) => [k, w, tplOf('vessel', k === 'generic' ? AIO_GENERIC_TPL : AIO_TEMPLATES.aiomanual[k])]).filter(r => r[2]);
   const pick = h('select', { 'data-must': '', title: 'Which All in One it is: its picture, and the steps Skynet asks for on it.' },
     h('option', { value: '' }, 'Choose'), ...rows.map(([k, w]) => h('option', { value: k }, w)));
   const img = h('img', { alt: '', style: 'width:110px;height:150px;object-fit:contain;display:block;margin:6px auto' });
@@ -13990,22 +14019,45 @@ async function addAllInOne() {
   const row = (w, tip, ...x) => h('div', { class: 'reviewRow' }, h('span', { class: 'tipLbl', 'data-help': tip }, w), ...x);
   const check = () => { const good = pick.value && label.value.trim() && +size.value > 0; ok.disabled = !good; ok.textContent = good ? '✔ OK' : '⛔ OK'; };
   pick.onchange = () => { const r = rows.find(([k]) => k === pick.value); img.src = r ? media(r[2].image) : ''; img.hidden = !r;
-    if (r && !label.value.trim()) label.value = r[1].replace(/ Gen \d$/, ''); check(); };
+    if (r && !label.value.trim() && r[0] !== 'generic') label.value = r[1].replace(/ Gen \d$/, ''); aioFill(); check(); };
+  // its attributes: a known make fills them in (to be checked once), the generic one starts on Choose (Rule 5.52)
+  const att = {}, mk = (k, list) => (att[k] = h('select', { title: AIO_TIPS[k] }, ...list.map(([v, w]) => h('option', { value: v }, w))));
+  mk('aioController', AIO_CONTROLLERS); mk('aioPump', AIO_PUMPS); mk('aioGrain', AIO_GRAINS); mk('aioSwitchN', AIO_SWITCH_COUNTS);
+  for (const [k] of AIO_OUTLETS) att[k] = h('input', { type: 'checkbox', title: AIO_TIPS.aioOutlet });
+  const watt = [1, 2, 3].map(i => (att['aioW' + i] = h('input', { type: 'number', min: 0, step: 'any', style: 'width:5.5em;margin-right:8px', title: AIO_TIPS.aioW })));
+  const checkNote = h('p', { class: 'aioCheck', style: 'color:#b00020' }, '⚠ ' + AIO_CHECK_NOTE), swNote = h('p', { class: 'muted' }, AIO_SWITCH_NOTE);
+  const wattRow = h('div', { class: 'reviewRow' }, h('span', { class: 'tipLbl', 'data-help': AIO_TIPS.aioW }, 'Watts'), h('div', { style: 'display:flex;align-items:center;gap:4px;white-space:nowrap' }, ...watt.flatMap((w, i) => [h('span', {}, `${i + 1}:`), w])));
+  const swShow = () => { const n = +att.aioSwitchN.value || 0; watt.forEach((w, i) => { w.hidden = i >= n; w.previousSibling.hidden = i >= n; }); wattRow.hidden = swNote.hidden = !n; };
+  att.aioSwitchN.onchange = swShow;
+  function aioFill() {
+    const d = aioDefaultsOf(pick.value);
+    for (const k of ['aioController', 'aioPump', 'aioGrain', 'aioSwitchN']) att[k].value = d[k] ?? '';
+    for (const [k] of AIO_OUTLETS) att[k].checked = !!d[k];
+    watt.forEach(w => { w.value = ''; });
+    checkNote.hidden = !pick.value || pick.value === 'generic'; swShow();
+  }
+  const attRead = () => ({ ...Object.fromEntries(['aioController', 'aioPump', 'aioGrain', 'aioSwitchN'].map(k => [k, att[k].value])),
+    ...Object.fromEntries(AIO_OUTLETS.map(([k]) => [k, att[k].checked])), ...Object.fromEntries(watt.map((w, i) => [`aioW${i + 1}`, +w.value > 0 ? +w.value : ''])) });
   label.oninput = size.oninput = check;
   const got = await new Promise(res => {
     const close = v => { d.close(); d.remove(); res(v); };
-    ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value }); };
+    ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value, att: attRead() }); };
     img.hidden = true;
     d.append(h('h3', {}, 'All in One'), h('p', {}, 'Pick it, give it a Label and its Size. All three are needed.'),
       row('Graphic', 'Which All in One it is: its picture, and the steps Skynet asks for on it.', pick), img,
       row('Label', AIO_LABEL_TIP, label), row(`Size (${vu})`, `How much it holds, in ${vu}.`, size),
+      h('h4', {}, 'What it has'), checkNote,
+      row('Temperature Controller', AIO_TIPS.aioController, att.aioController), row('Pump', AIO_TIPS.aioPump, att.aioPump),
+      row('Outlets', AIO_TIPS.aioOutlet, h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 14px' }, ...AIO_OUTLETS.map(([k, w]) => h('label', { style: 'white-space:nowrap' }, att[k], ' ' + w)))),
+      row('Grain Holder', AIO_TIPS.aioGrain, att.aioGrain), row('Heater Switches', AIO_TIPS.aioSwitchN, att.aioSwitchN), wattRow, swNote,
       h('div', { class: 'bar' }, h('span', { class: 'spacer' }), ok, h('button', { type: 'button', onclick: () => close(false) }, '✖ Cancel')));
     d.oncancel = ev => { ev.preventDefault(); close(false); };
-    document.body.append(d); d.showModal(); check(); pick.focus();
+    document.body.append(d); d.showModal(); aioFill(); check(); pick.focus();
   });
   if (!got) return;
   await new Promise(r => setTimeout(r));      // the message box goes back to the page once the pop-up has gone (public/ontop.js)
-  vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US' });
+  // an All in One (any make) does every Hot Side job (Rule 5.52); it is checked once by the brewer when a make filled its attributes in
+  vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US', vtype: 'All In One', aioMake: got.r[0], aioChecked: false, ...got.att });
   const g = sel && draft.graphics.find(x => x.id === sel.id);       // its Controls (and valves) show the same Label
   if (g) { for (const e of draft.elements.filter(e => e.integratedIn === g.id && /^av:/.test(e.integratedAs || ''))) e.label = e.integratedAs === 'av:controls' ? g.label : String(e.label || '').replace(/^.*? (Spigot|Pump out valve)$/, `${g.label} $1`); renderWs(); }
 }
@@ -29391,8 +29443,8 @@ F.skynetVessel = it => {
   if (vdev && vpLocked(it)) return vdevDone(it);
   return [['_t', vw ? `Vessel Widget, made from the Skynet Template ${it.template}. Its IPs, its Temperature Probe and its Element Port sit where the Template puts them; nobody can move them. Slide Place on for the ones this vessel has. An IP is a place to connect a Pipe, Hose, Fitting or anything else with its own IP; the TC, NPT or BSP type does not matter.`
       : `Skynet vessel ${it.template}. Its openings (${ports || 'none'}) have their IPs built in, so there is nothing to set for them.`, 'note'],
-    ['name', 'Name', 'text'], ['vtype', 'Type', 'vlist', it.vesselType + '.types'], ['label', 'Label (the only text on it; never blank)', 'text'],
-    ...(vw ? vSizeFields(it) : []),
+    ['name', 'Name', 'text'], ['vtype', 'Type', 'vlist', it.vesselType + '.types'], ['label', 'Label (the only text on it; never blank)', 'text', null, false, false, isAioType(it.vtype) ? { tip: AIO_LABEL_TIP } : undefined],
+    ...(vw ? vSizeFields(it) : []), ...aioFields(it),
     ...(it.integrated === 'device' ? [['_d', 'Built in (Skynet_Integrated_Device: its IPs and its heating element can never be taken out of it)', 'head'], ...rimsFields(it)] : [
       // its picture starts as the Widget's and is edited like any other Widget's (Fritz, 2026-10-23)
       ['image', 'Graphic (picture path; its IPs stay on the openings of the Skynet picture)', 'path'],
