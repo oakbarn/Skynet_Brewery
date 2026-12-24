@@ -72,6 +72,7 @@ import { EquipmentProfiles, withVolumes, lockedMsg as lockedMsgFor } from './lib
 import { ProfileStore, PROFILE_KINDS, DEFAULT_PUMP_OVERLAY, DEFAULT_VALVE_OVERLAY, NEW_TAB_KEYS } from './lib/profiles.js';
 import { readRecipeFile, cleanRecipe, RecipeStore, datedCopy, HopAlerts, recipeView, brewOnTab, defaultBrewOn, fitBrewOn, brewOnEfficiency, recipeForBrowser, brewOnFromBrowser } from './lib/recipe.js';
 import { newUserRecipe, expectedGravity, measuredEfficiency, averageEfficiency, RECIPE_LEVELS } from './public/recipecalc.js';
+import { LEARNED, entryOf, setEntry, learnedStored, learnedShown } from './public/volumes.js';
 import { Templates } from './lib/templates.js';
 import { catchUpGroupKeys } from './lib/groupkeys.js';
 import { seedDefaults, renameOldProcessesFolder } from './lib/seed.js';
@@ -1161,6 +1162,8 @@ async function route(req, res) {
       const bd = body.brewDefaults;
       if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
       if (bd.brewPending === null) delete bd.brewPending;
+      // imported from the other program (public/bruimported.js, Rule 11.3): once marked, it stays, whatever a later save leaves out
+      if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;
     }
     const voiceWas = voiceUsed(store.config);
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
@@ -1473,7 +1476,7 @@ async function route(req, res) {
     try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(importFilePath(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
     catch { return ok(res, { graphs: [] }); }
   }
-  // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
+  // ☰ Menu > Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
   // (brewDefaults.importPorts.file), or a Path. GET: its Tabs, Scripts and Globals, and the Schemas to start from. POST: a NEW Schema, a
   // copy of the base one with the Tabs and the Scripts (as Processes) added; nothing else is changed. Admin only.
   if (p === '/ui/ownimport' && (m === 'GET' || m === 'POST')) {
@@ -1589,6 +1592,28 @@ async function route(req, res) {
     const log = Array.isArray(store.config.effLog) ? store.config.effLog : [];
     if (!log.some(x => x.id === effDel[1])) return fail(res, 404, 'That brew is not in the list');
     store.config.effLog = log.filter(x => x.id !== effDel[1]); store.writeConfig(); broadcast('config', {}); return ok(res, { ok: true });
+  }
+  // The Learned Numbers (Rule 16.24; OakBarn Brewery, 2026-12-24: "a Tab where that can pop up off the Hamburger menu where a Viewer can
+  // see (and manually Change) those figures"; then "A. Admins only and a Popup to Nanny Are you sure and explain why not"): an Admin types
+  // the number in use (the panel asks Are you sure first). Kept by Schema, by Tab, Boil Off by Boil Profile; the brews' own readings are
+  // never changed ("some that are actually measured should not be changed").
+  if (p === '/ui/learned' && m === 'POST') {
+    const b = await jsonBody(req), cfg = store.config, w = (cfg.workspaces || []).find(x => x[KEY] && refOf(x[KEY]) === b.tab);
+    const L = LEARNED[b.key];
+    if (!w || !L) return fail(res, 400, 'Pick a Tab and a number first');
+    const units = cfg.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', v = learnedStored(L[1], b.value, units);
+    if (v === null || v < 0) return fail(res, 400, 'Type a number, 0 or more');
+    const bp = b.key === 'boilOff' ? String(b.bp || 'Boil') : '', e = entryOf(cfg, w[KEY], b.key, bp) ?? { hist: [] };
+    setEntry(cfg, w[KEY], b.key, { ...e, value: v, hand: true, at: new Date().toISOString(), by: me?.name ?? '' }, bp);
+    if (L[2] && w.equip) w.equip[L[2]] = learnedShown(L[1], v, w.equip.units === 'Metric' ? 'Metric' : 'US');
+    store.writeConfig(); broadcast('config', {}); return ok(res, { ok: true });
+  }
+  const brewDel = /^\/ui\/brewlog\/(brew-\d+)$/.exec(p);
+  if (brewDel && m === 'DELETE') {      // a brew typed in wrong: taken out of the Brew Reports (its numbers stay learned)
+    const log = Array.isArray(store.config.brewLog) ? store.config.brewLog : [];
+    if (!log.some(x => x.id === brewDel[1])) return fail(res, 404, 'That brew is not in the list');
+    store.config.brewLog = log.filter(x => x.id !== brewDel[1]); if (store.config.brewNow === brewDel[1]) store.config.brewNow = null;
+    store.writeConfig(); broadcast('config', {}); return ok(res, { ok: true });
   }
   if (p === '/ui/recipe/alerts' && m === 'POST') {
     const b = await jsonBody(req);

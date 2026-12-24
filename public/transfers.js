@@ -84,11 +84,16 @@ export function judge(hist, rate, saved, units = 'US') {
 }
 // keep a measured rate in the history. use: true = the saved rate becomes the new one (asked and Save, or the first one); 'keep' = it
 // was good: the saved rate stays; false = asked and Keep the saved rate: nothing kept (the fill went wrong).
+// The saved rate is the average of the last 5 kept (OakBarn Brewery, 2026-12-24: "Compare to Previous SPG: Keep 5 and do the average";
+// Rule 16.15; the 0.049 line stays: "the .049"). Save after an offer: the new one counts and the average of the last 5 is saved; good
+// (within 0.049): it counts too.
+export const AVG_OF = 5;
 export function learn(row, col, rate, use) {
   if (!use || !(rate > 0)) return row;
   const c = row[col] ?? (row[col] = { hist: [] });
   c.hist = [...(c.hist ?? []), rate].slice(-HIST_MAX);
-  if (use === true || !(Number(c.rate) > 0)) c.rate = rate;
+  const last = c.hist.filter(x => x > 0).slice(-AVG_OF);
+  c.rate = use === true && last.length === 1 ? rate : round(mean(last), 9);
   return row;
 }
 
