@@ -5,7 +5,7 @@ rest of your old setup: your own Tabs and your Scripts, turned into Skynet Proce
 changed.
 
 Open it from **☰ Menu > 📥 Import my Workspaces and Scripts** (Admins). Your Workspaces come in as Tabs and your Scripts as Processes.
-With no Importer's file opened yet, it only shows a blue note: it is for brewers who imported their brewery.
+It is on the Menu only if you imported your brewery with the Importer.
 
 ## Page 1: the name
 

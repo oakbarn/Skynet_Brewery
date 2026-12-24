@@ -7179,8 +7179,11 @@ Help").
   - **A BruControl Read Me:** maybe one Read Me document **in the Importer** (never in the Panel, 2026-11-21) for BruControl users. It
     waits until the Import is done (Rule 14.3).
 
-  Exception 2 (OakBarn Brewery, 2026-12-23: "Yes, allow it"): the blue pop-up of ☰ Menu > Import my Workspaces and Scripts when there
-  is no import file says "This is for BruControl Brewers who imported their Brewery." (Rule 15.5). Nowhere else; not in its Help.
+  *Changed 2026-12-23* (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): the Panel may name
+  BruControl, and show BruControl-only items, **only to a brewer who imported from BruControl**. Everyone else never sees the word.
+  ONE test decides it everywhere (public/bruimported.js `fromBruControl`): the Schema's saved `brewDefaults.bruImported` mark (set when
+  an Importer's file is opened in the Setup Interview, kept by Clear the import, Start Over and every later save) or its Importer's
+  file. It is kept on the Brain, so it holds after a restart and on every screen. The Panel's Help pages still never name it.
 11.4 **Hover Help is the same as the Skynet Panel Help** (OakBarn Brewery, 2026-11-10: "The Hover Help will be the exact same as the
 Skynet Panel Help, with BruControl comments added for the Import Help"). A dialog's balloons (Rule 2.38) say the same thing as the Help
 page of that dialog, in the same words, with no BruControl comments (Rule 11.3). The Importer's own hover help is the same, with the
@@ -7891,8 +7894,9 @@ Interfaces, manifolds with the other import items"). The later part of the impor
 Sandbox_Schema_Plan.md), in the Skynet Panel:
   1. **Where:** ☰ Menu > **📥 Import my Workspaces and Scripts** (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts";
      the old program's words for what comes in, which become Tabs and Processes), Admins only. It reads the `bru` part (Rule 15.4) of the
-     Importer's file the Setup Interview opened. With no such file it shows only a blue pop-up, in his words: "This is for BruControl
-     Brewers who imported their Brewery." (OakBarn Brewery, 2026-12-23; the second Rule 11.3 exception), and nothing else opens.
+     Importer's file the Setup Interview opened. It is on the Menu only for a brewer who imported from BruControl (OakBarn Brewery,
+     2026-12-23: "the Menu Item for Workspaces and Scripts only visible to BruControl importers"; the one test of Rule 11.3,
+     public/bruimported.js). If that file has since been moved or deleted, a short message says the import file can't be found.
   2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (mybrewery.brucfg -> mybrewery) and can be changed;
      **Start from** picks the Schema it is a copy of (the loaded one to start: the one the Setup Interview built from the import, with its
      vessels, Interfaces, manifolds, pipes and Processes). Nothing is made until ✔ Make the Schema.
@@ -11733,4 +11737,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
 - 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").
 - 2026-12-23: Rule 15.5 CHANGED: ☰ Import my Tabs and Processes is renamed **Import my Workspaces and Scripts**, is always on the Menu for Admins (a blue pop-up when there is no import file), and its Load it now opens ☰ Menu > Voice Commands; the Importer's Voice Commands page is taken out (OakBarn Brewery: "this goes on the BruControl Setup in Skynet, not the original Import"; "And Import my Workspaces and Scripts").
-- 2026-12-23: Rule 11.3 exception 2 (OakBarn Brewery: "Yes, allow it"): the no-import-file pop-up of Import my Workspaces and Scripts names BruControl. Importer Export page words updated (his picture).
+- 2026-12-23: Rule 11.3 CHANGED (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): BruControl named in the Panel only to brewers who imported from it, one shared test (public/bruimported.js); ☰ Import my Workspaces and Scripts shown only to them (Rule 15.5), the no-import-file pop-up dropped. Importer Export page words updated (his picture).

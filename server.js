@@ -1149,6 +1149,8 @@ async function route(req, res) {
       const bd = body.brewDefaults;
       if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
       if (bd.brewPending === null) delete bd.brewPending;
+      // imported from the other program (public/bruimported.js, Rule 11.3): once marked, it stays, whatever a later save leaves out
+      if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;
     }
     const voiceWas = voiceUsed(store.config);
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];

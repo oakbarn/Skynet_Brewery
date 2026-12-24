@@ -5,8 +5,7 @@ ceci apporte le reste de votre ancienne installation : vos propres Onglets et vo
 Schéma est créé. Le Schéma que vous avez n'est pas modifié.
 
 Ouvrez-le par **☰ Menu > 📥 Import my Workspaces and Scripts** (Administrateurs). Vos Workspaces deviennent des Onglets et vos Scripts des
-Processus. Si aucun fichier de l'Importer n'a encore été ouvert, il montre seulement une note bleue : il est pour les brasseurs qui ont
-importé leur brasserie.
+Processus. Il n'est dans le Menu que si vous avez importé votre brasserie avec l'Importer.
 
 ## Page 1 : le nom {#page-1-the-name}
 

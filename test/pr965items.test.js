@@ -133,8 +133,13 @@ console.log('pr965items tests passed');
   assert.ok(!/\['voices'\]\]/.test(imp) && /\['items'\], \['skynet'\]\];/.test(imp), 'the Importer walks no Voice Commands page');
   assert.ok(/!answered \? \(applyHiddenVoices\(out\.schema\.elements\), \[\]\) : \(applyPageVoices\(out\.schema\.elements, voices\), \[\]\)/.test(srv), 'answers kept from the old page still count, else made behind the curtain');
   assert.ok(!app.includes('Import my Tabs and Processes'), 'the menu item has its new name everywhere');
-  assert.ok(app.includes("const OWN_NO_FILE = 'This is for BruControl Brewers who imported their Brewery.';"), 'his words, the Rule 11.3 exception');
-  assert.ok(/item\('📥 Import my Workspaces and Scripts', guard\(\(\) => S\.config\.brewDefaults\?\.importPorts\?\.file \? ownImportDialog\(\)\s*: bluePopup\('Import my Workspaces and Scripts', \[OWN_NO_FILE\]\)\)/.test(app), 'no import file: only a blue pop-up');
+  assert.ok(app.includes("if (can('admin') && !S.importBuild && fromBruControl(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog)"), 'only for brewers who imported from BruControl');
+  assert.ok(!app.includes('OWN_NO_FILE') && app.includes("Your import file can\\'t be found."), 'no blue pop-up; a missing file gets a short word');
+  const { fromBruControl } = await import('../public/bruimported.js');
+  assert.equal(fromBruControl({}), false); assert.equal(fromBruControl({ brewDefaults: { bruImported: true } }), true);
+  assert.equal(fromBruControl({ brewDefaults: { importPorts: { file: 'a.json' } } }), true, 'the one test (Rule 11.3)');
+  const srv2 = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.ok(srv2.includes('if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;'), 'the mark stays after any later save');
   assert.ok(app.includes("if (voiceOn()) openMenuTab('voices');"), 'Load it now opens the Voice Commands table');
   console.log('pr965items: Voice Commands in Skynet ok');
 }
