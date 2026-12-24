@@ -102,7 +102,7 @@ import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKinds
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
-import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -273,6 +273,8 @@ let ivIfaceAuto = null;      // the Setup Interview's Interface page that last o
 // an External Temperature picked anywhere (a vessel box, Build a Vessel, Default settings, a fermentor): one Acknowledge pop-up (OakBarn
 // Brewery, 2026-12-06: "treat like a Dial Gauge, Check it and acknowledgement")
 document.addEventListener('change', e => { const t = e.target; if (t?.tagName === 'SELECT' && /^(tempKind|_probe4|_defProbe4|defTempKind|f\d+Temp)$/.test(t.dataset?.k || '') && t.value === 'external') bluePopup(...EXTERNAL_ACK); }, true);
+// the Setup Interview's Movable tick (Rule 6.58): ticked, the one caution (OakBarn Brewery, 2026-12-24: "it is up to the user to make sure that it is possible and safe to do so")
+document.addEventListener('change', e => { const t = e.target; if (t?.type === 'checkbox' && t.checked && /^(probeMove|spargeProbeMove)$/.test(t.dataset?.k || '')) bluePopup('Movable probe', [IV_MOVE_CAUTION, 'Whatever heats or cools by it stays Off while it is somewhere else. Add its other places in its Properties.']); }, true);
 // a Process ask's choices: one button each; more than six, a dropdown starting on Choose with OK (Rule 2.6)
 function askChoiceBtns(a) {
   const send = v => api('POST', '/ui/valve/confirm', { name: a.name, value: v });
@@ -10908,7 +10910,11 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
       e._ivPorts = { pick: itemOfPort(opts, e)?.key || '', opts: opts.map((o, i) => ({ ...o, group: i < nb ? `Available ${what}s` : 'Other free Ports that fit', text: ivItemWords(ip.items.find(it => it.key === o.key), ifaces) })) }; } }
   if (EXT_KINDS.includes(x.k)) e._extOk = x.k;
   // a probe: the Vessel Type of the vessel it is on, from the interview (a probe in a Brew Kettle is the Boil Probe)
-  if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
+  if (x.kind === 'probe' && !was) { try { e.probeVessel = x.t[0] === 'f' ? 'Fermenter' : interviewPot(a, x.t).vtype || ''; } catch { } }
+  // the Interview's Movable tick (Rule 6.58): Movable, its Home Place the vessel (or its Sparge Return); never an HLT's, at most 2
+  if (x.kind === 'probe' && !was && x.t[0] !== 'f' && ['probe', 'spargeProbe'].includes(x.k)) { try { const w = interviewPot(a, x.t);
+    if (w[x.k === 'spargeProbe' ? 'spargeProbeMove' : 'probeMove'] === true && canTickMovable(w.vtype)) { const m = { ...e, ...movableFromInterview(ownerLabel(a, x.t) || w.label, x.k === 'spargeProbe') };
+      const bad = movableProblem([...(draft?.elements || []), ...S.config.elements], m); if (bad) toast(`${bad} It is built not Movable.`, true, 8000); else Object.assign(e, movableFromInterview(ownerLabel(a, x.t) || w.label, x.k === 'spargeProbe')); } } catch { } }      // a Peltier or a Fermentation Chamber: the External Control tick box
   const keep = { devices: S.config.devices, elements: S.config.elements }, dk = draft?.elements, pretend = others.map(o => clone(o));
   // with its 1-Wire circuits: a circuit made on the first probe is there for the next one (OakBarn Brewery, 2026-11-30: "2nd One Wire Probe on
   // same Interface. Does not default to the 1w1 Index. Why not?")
@@ -11117,6 +11123,7 @@ async function newDeviceDialog(e, hint, what) {
   if (dd) Object.assign(work, { x: e.x, y: e.y, imageOff: e.imageOff, subtype: e.subtype, tap: pr ? undefined : e.tap || 'toggle', imageOverlay: e.imageOverlay, flipH: e.flipH, flipV: e.flipV, nameFontSize: e.nameFontSize, nameFontFamily: e.nameFontFamily, nameBold: e.nameBold, nameColor: e.nameColor, nameBg: e.nameBg, nameAlign: e.nameAlign });
   if (isPumpDev(e)) Object.assign(work, { cover: e.cover || 'None', pumpIn: e.pumpIn, pumpOut: e.pumpOut, pumpLink: e.pumpLink, ipTypeIn: e.ipTypeIn, ipTypeOut: e.ipTypeOut });
   if (profKind) work.useProfile = markedProfile(profKind)?.id ?? '';
+  if (pr) Object.assign(work, Object.fromEntries(MOVABLE_KEYS.filter(k => e[k] !== undefined).map(k => [k, e[k]])));      // Movable (Rule 6.58): from the Interview's tick
   if (pr) Object.assign(work, { probeVessel: e.probeVessel ?? '', units: e.units || '°F', precision: e.precision ?? 1, offset: e.offset, rot: String(elRot(e)), _flip: flipOf(e), backpath: e.backpath, front: e.front, probeTee: e.probeTee, thermowell: e.thermowell, sensor: e.sensor, tcType: e.tcType, r0: e.r0, beta: e.beta });
   if (pwm) { delete work.tap; Object.assign(work, { initial: e.initial, precision: e.precision, signal: e.signal, units: e.units, rangeLow: e.rangeLow, rangeHigh: e.rangeHigh }); }
   if (elem) { work.imageOn = e.imageOn; work.heatMethod = heatMethodKey(e.heatMethod) || heatMethodKey(S.config.brewDefaults?.defHeatMethod) || 'hysteresis'; work._hm_input = e.input ?? '';
@@ -12779,7 +12786,7 @@ function ivVesselFields(w) {
     // only when the Temperature Probe is ticked on the parts page; Electronic or Analog Gauge (OakBarn Brewery, 2026-12-05)
     // one 4. Probe Type list, Analog Gauge and External Controlled after the probes (OakBarn Brewery, 2026-12-07, his Vessel # 1 picture:
     // "Change 4A to 4 and remove the 4. Temperature and DDLB"; "4B and 4C get updated to 4A and 4B")
-    ...(w.tempKind !== 'none' ? (probe4Read(w), two(['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true, false, { tip: PROBE4_TIP }], null)) : []),
+    ...(w.tempKind !== 'none' ? (probe4Read(w), two(['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true, false, { tip: PROBE4_TIP }], canTickMovable(w.vtype) ? ['probeMove', 'Movable', 'bool', null, false, false, { tip: MOVE_TICK_TIP }] : null)) : []),      // the Movable tick (Rule 6.58)
     ...(w.tempKind !== 'none' ? two(['tempMount', '4A. Thermowell', 'sel', POT_TEMP_MOUNT, false, false, { tip: 'Thermowell: the probe sits in a closed stainless tube. Direct: the probe is in the liquid.' }], ['probe', '4B. Where It Is', 'sel', POT_PROBE.filter(([k]) => k !== 'none'), false, false, { tip: LAYOUT_TIP(POT_PROBE_TIP) }]) : []),
     // One Pot: a Boil, a Mash and an HLT Process name, as an All in One (OakBarn Brewery, 2026-12-14, 804 test: "one pot gets all three")
     ...(el && w.oneAll ? two(['process', '4C. Boil Process', 'sel', procOpts(w, 'Brew Kettle'), false, false, { tip: 'A Process Item: in any Process line while it boils, this name is the Temperature its probe reads.', pairCls: 'ivProcRow' }],
@@ -12822,7 +12829,7 @@ function ivVesselFields(w) {
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', [['', 'Choose'], ...POT_SPARGE_SHUT], false, false, { tip: 'The shutoff on the Sparge Return inlet. A must: pick one ((none) if it has none).' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
     // same default as 4A default"); its Device is on the Interface list, Labelled "<vessel Label> Sparge Return Temperature"
-    ...(on('sparge') && spargeTeeProbe(w.spargeTee) ? [(w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', ['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }])] : []),
+    ...(on('sparge') && spargeTeeProbe(w.spargeTee) ? (w.spargeProbeType ||= w.probeType || S.config.brewDefaults?.defProbeType || '', two(['spargeProbeType', '11C. Sparge Probe', 'sel', probeChoices(), false, false, { tip: PROBE_TYPE_TIP }], canTickMovable(w.vtype) ? ['spargeProbeMove', 'Movable', 'bool', null, false, false, { tip: MOVE_TICK_TIP }] : null)) : []),      // the Movable tick (Rule 6.58)
     ...two(tk(['steam', '12. Steam Slayer', 'sel', POT_STEAM, true, false, { enterSkip: true, tip: LAYOUT_TIP('A Steam Slayer takes the steam out of the boil with a cold water spray.') }]), ['herms', '13. HERMS Coil (Immersion)', 'sel', POT_HERMS, true, false, { enterSkip: true, tip: 'A coil in this vessel that heats the wort pumped through it, and where its two ends come out.' }]),
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)

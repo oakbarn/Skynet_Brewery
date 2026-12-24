@@ -44,6 +44,21 @@ const probe = (o = {}) => ({ name: 'MT_Probe', type: 'temperature', movable: tru
   assert.ok(MOVE_WHEN.some(([k]) => k === 'sec:Transfer_Sparge_Water'));
 }
 
+// --- the Setup Interview's Movable tick: kept on the vessel's box, never on an HLT's, the probe built Movable with its Home Place
+{
+  const { VESSEL_BOX_KEYS, vesselBoxClean } = await import('../public/setupinterview.js');
+  const { canTickMovable, movableFromInterview } = await import('../public/movableprobe.js');
+  assert.ok(VESSEL_BOX_KEYS.includes('probeMove') && VESSEL_BOX_KEYS.includes('spargeProbeMove'));
+  assert.deepEqual(vesselBoxClean({ probeMove: true, spargeProbeMove: false }), { probeMove: true, spargeProbeMove: false });
+  assert.equal(canTickMovable('HLT'), false); assert.equal(canTickMovable('Mash Tun'), true);
+  assert.deepEqual(movableFromInterview('Mash Tun', false), { movable: true, place1: 'Mash Tun', placeNow: 'Mash Tun' });
+  assert.equal(movableFromInterview('Mash Tun', true).place1, 'Mash Tun Sparge Return');
+  const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(app, /canTickMovable\(w\.vtype\) \? \['probeMove', 'Movable', 'bool'/, 'the tick beside 4. Probe Type');
+  assert.match(app, /canTickMovable\(w\.vtype\) \? \['spargeProbeMove', 'Movable', 'bool'/, 'the tick beside 11C. Sparge Probe');
+  assert.match(app, /\(probeMove\|spargeProbeMove\)\$\/\.test\(t\.dataset\?\.k/, 'ticked: the one caution');
+}
+
 // --- the command is known everywhere a command is listed
 assert.ok(KEYWORDS.has('move_probe') && PROCESS_WORDS.has('move_probe') && COMMANDS.includes('move_probe') && SKYNET_SPECIAL.includes('move_probe'));
 for (const f of ['docs/Process_Skynet_Commands.md', 'docs/Skynet_Process_Notepad++.xml', 'help/22-process-language.md', 'help/fr/22-process-language.md', 'help/265-movable-temperature-probes.md', 'help/fr/265-movable-temperature-probes.md'])

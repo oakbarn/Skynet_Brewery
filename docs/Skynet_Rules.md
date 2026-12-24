@@ -6103,8 +6103,11 @@ public/movableprobe.js, Help 265.
 - **`move_probe Mash_Probe, "Plate Chiller"`** asks the same move anywhere in a Process; nothing is asked when it is already there.
 - **The user's job:** it is up to the user to make sure a probe can be moved, and that it is safe to move it. The Properties pop-up,
   the Brew Day pop-up and Help 265 say so.
-- **Not built yet:** the Setup Interview tick for movable probes (it waits for the Vessel parts pop-up changes of PR 984); the probe's
-  drawing does not move on the Tab.
+- **The Setup Interview tick** (OakBarn Brewery, 2026-12-24: "That might be an interview question about moving probes"; a Tick
+  choice, never a follow-up question): on a vessel's box, **Movable** beside 4. Probe Type and beside 11C. Sparge Probe; not on an
+  HLT's box. Ticking it shows the one caution pop-up. The probe it builds is Movable, its Home Place the vessel's Label (or "<Label>
+  Sparge Return"); its other places are added in its Properties. A third one is built not Movable, with a red toast.
+- **Not built yet:** the probe's drawing does not move on the Tab.
 
 ## 7. Pictures
 
@@ -10760,6 +10763,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
 - 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.
 - 2026-12-24: Rules 5.19 and 1.29 notes, Rule 5.37 fix (OakBarn Brewery, testing his PR972 Build Tab: "why did these ips not join?";
   "tried to bend the hose at the center blue ball"; "I added the Hose, why is it not layered on top of the burner?"): a straight pipe
