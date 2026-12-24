@@ -8793,7 +8793,7 @@ the next Hot Side brew (2026-12-20).
   Status, shared motorized gear between fermentors, splitting one brew's wort between several fermentors at the transfer (one is
   picked; the others planned stay free).
 - **Both programs:** the BruControl Import has no Recipes or fermentor Status; nothing changes there. Help 100.
-- **A wrong clock after a restart holds the temperature** (coordinator's reading of "holds where it is", 2026-12-24, shown to OakBarn
+- **A wrong clock after a restart holds the temperature** (OakBarn Brewery, 2026-12-24, on the reading of "holds where it is": "104 looks good"; was shown to OakBarn
   Brewery as a Draft): while the schedule waits for a brewer to check the clock, its Fermentor is turned On at the temperature of the
   stage it was in (the saved row); only the timing waits. No saved stage: it stays Off and the Process log says so. Help 100.
 
