@@ -5527,7 +5527,10 @@ Help 260):
   USB (it still writes there), GPIO3 takes its job, and the board keeps this in flash, so after a restart GPIO3 is set Off at once
   and is never handed back to USB by itself. `0` sets GPIO3 Off, frees it and gives USB its receive line back (firmware esp32-1.2).
   Loading the firmware by USB still works: the loader in the chip runs before the program.
-  Not in it yet: stepper motors and HX711 load cells (a plain ERR says so).
+  Stepper motors (CFG STEP / STEP4 / HOME, GO / RUN / STOP / ZERO / HOME / EN) and HX711 load cells (CFG HX) work as on the Mega
+  (firmware esp32-1.3; OakBarn Brewery, 2026-12-24: "Build both the steeper and the scale onto the ESP-32"). Steps come from the
+  loop, which does not pause while a motor moves (one 1 ms rest every 0.1 s for the chip's own work); the one-core chips can make
+  a step a little late at high speed.
 - **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
   (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
   board keeps it and restarts once when it changes (an ESP32-EVB starts its Ethernet and keeps the Ethernet pins).

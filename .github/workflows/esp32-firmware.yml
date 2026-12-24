@@ -36,6 +36,7 @@ jobs:
           arduino-cli lib install --git-url https://github.com/PaulStoffregen/OneWire.git#800f26f3ee6eb446a72e013785cac3700e54cc13
           arduino-cli lib install --no-deps DallasTemperature
           arduino-cli lib install "Adafruit MAX31865 library" "Adafruit MAX31856 library" "Adafruit MAX31855 library"
+          arduino-cli lib install "HX711@0.7.5" "AccelStepper@1.64"
           arduino-cli lib list | grep -i onewire
       - name: Build
         run: |
