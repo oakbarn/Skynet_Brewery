@@ -80,7 +80,7 @@ Central M4** comme **Board** (Règle Skynet 6.54).
 - **Grand Central** : ses broches acceptent **3,3 V au plus**. 5 V sur une broche peut l'abîmer.
 - Chaque sortie est **Off** au démarrage de la carte (une sortie Active Low aussi), et toutes passent à **Off** si le Brain se tait
   pendant le temps **Lost Comm** de l'Interface.
-- Pas de journal de fermentation sur ces cartes : seule une ESP32 en tient un.
+- Pas de journal de fermentation sur ces cartes : une ESP32, une ESP8266 ou une Feather M0 en tient un.
 
 ## ESP8266 (NodeMCU ou D1 Mini) {#esp8266-nodemcu-or-d1-mini}
 
@@ -110,7 +110,8 @@ carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voy
 - **Ports** : D0, D1, D5, D6 et D9-D13, et les Ports analogiques **A0-A5**. Les broches de la puce WiFi (D2, D4, D7, D8) ne sont
   jamais proposées.
 - Ses broches acceptent **3,3 V au plus**.
-- Pas de journal de fermentation sur cette carte : seule une ESP32 en tient un.
+- **Journal de fermentation**, le même que sur une ESP32 (plus bas ; firmware m0-1.1), pendant environ 41 jours avec 4 sondes. Pas de
+  **maintien du fermenteur** : si le Brain est perdu, ses sorties passent à Off (la Règle Skynet 6.3 ne vaut que pour l'ESP32 et l'ESP8266).
 
 ## Le WiFi sans câble USB {#wifi-without-a-usb-cable}
 
@@ -134,14 +135,14 @@ régler un nouveau après avoir changé de routeur.
   Le Brain retient quelles cartes tiennent un fermenteur : après un redémarrage du Brain, il dit la même chose si une telle carte reste
   injoignable.
 - Les broches reçoivent leur rôle du Brain à chaque connexion. Recharger le firmware garde le WiFi de la carte.
-- **Journal de fermentation :** un ESP32 ou un ESP8266 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si
+- **Journal de fermentation :** un ESP32, un ESP8266 ou une Feather M0 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si
   la connexion avec le Brain est perdue, tant que la carte est alimentée. Il utilise la mémoire de la carte (aucune carte SD nécessaire). Toutes les
   sondes de la carte sont enregistrées. Quand le Brain revient, il prend les relevés dans sa base de données (les Graphes et les
   fichiers Log les montrent) et la carte efface son journal. Après une coupure de courant, la carte repart de la dernière heure
-  enregistrée (elle garde deux copies de la date et de l'heure) ; le Brain remet la bonne heure à la reconnexion. Les relevés d'avant
+  enregistrée (un ESP32 ou un ESP8266 garde deux copies de la date et de l'heure ; une Feather M0 la garde avec les relevés) ; le Brain remet la bonne heure à la reconnexion. Les relevés d'avant
   une deuxième coupure sont gardés avec une heure estimée. Une carte avec le premier firmware Skynet (esp32-1.0) doit être rechargée
   pour cela. Après une coupure de courant de **la carte elle-même** sans Brain, elle relit les broches des sondes 1-Wire que le Brain a
-  réglées en dernier, et le journal continue (firmware esp32-1.4 et esp8266-1.1 ; les cartes RTD et thermocouple attendent le Brain).
+  réglées en dernier, et le journal continue (firmware esp32-1.4, esp8266-1.1 et m0-1.1 ; les cartes RTD et thermocouple attendent le Brain).
 
 ## Sondes de température 1-Wire (DS18B20) {#1-wire-temperature-probes-ds18b20}
 
