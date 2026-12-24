@@ -73,7 +73,9 @@ const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i+
 const on = n => !!store.getProp(n, 'state');
 const asked = p => eng.valveList().find(a => a.ask && a.process === p);
 // 1. and 2. the From and To volumes are confirmed first (OakBarn Brewery, 2026-12-04); Tap Water is not asked
-const passVols = async (p, words) => { for (const w of words) { const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
+// a vessel measured in the last 15 minutes with nothing moved since is not asked again (Rule 16.24): here, as if measured long ago
+const measuredLongAgo = () => { for (const g of store.config.graphics.filter(x => x.kind === 'vessel')) g.measAt = 0; };
+const passVols = async (p, words) => { for (const w of words) { measuredLongAgo(); const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
 // the manifold check (Rule 16.17), asked before every flow: Yes
 const passCheck = async p => { const a = await until(() => asked(p)?.good && /set correctly/.test(asked(p).label) && asked(p)); assert.ok(a, `${p}: the manifold check`); eng.confirmValve(a.name, 'yes'); await until(() => asked(p) !== a); };
 const row = n => store.config.transfers.find(r => r.name === n);

@@ -17,6 +17,7 @@ import { attachAutofill } from './autofill.js';
 import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FIELDS } from './waterbuild.js';      // where a Target water is built (Rule 17.28)
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
+import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
@@ -359,7 +360,9 @@ function renderValves(all = []) {
     // it is the gGlobal's own Set pop-up (the same title and box as a tap on a gGlobal Value Widget, Type Time), inside the ask
     a.input ? h('div', { class: 'askBox' }, h('div', { class: 'vdTitle' }, a.input.label || a.input.name),
       h('input', { class: 'vdInput askInput', 'data-ask': a.name, value: a.input.value ?? '', inputmode: a.input.kind === 'value' ? 'decimal' : 'text',
-        placeholder: a.input.kind === 'time' ? 'hh:mm:ss' : '', title: a.input.kind === 'time' ? 'Type the time as hh:mm:ss, for example 00:02:30' : a.input.kind === 'value' ? 'Type a number' : 'Type the answer' })) : '',
+        placeholder: a.input.kind === 'time' ? 'hh:mm:ss' : a.input.blankOk ? (a.input.kind === 'value' ? 'Type what you measure' : 'May be left empty') : '', title: a.input.kind === 'time' ? 'Type the time as hh:mm:ss, for example 00:02:30' : a.input.kind === 'value' ? 'Type a number' : 'Type the answer' }),
+      // Skynet's estimate beside the empty box (Rule 16.24): only a typed number is a Measured Volume
+      a.input.est ? h('span', { class: 'askEst' }, `Skynet estimates ${a.input.est}`) : '') : '',
     h('div', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}.`),
     // a choice of buttons (the Transfer Profile's new rate, Rule 16.15): each one answers the Process
     h('div', { class: 'bar' }, h('span', { class: 'spacer' }), !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
@@ -24669,6 +24672,8 @@ const MENU = [
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
   { key: 'voices', title: 'Voice Commands', tip: 'Every Voice Command in this Schema in one table: hear each one, see the suggestions, change any of them (shown while Use Voice Commands is on)', render: renderVoicesTab, admin: true, when: () => voiceOn() },
   { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
+  { key: 'learned', title: 'Learned Numbers', tip: 'The numbers Skynet worked out from your brews (grain absorption, Boil Off, losses): see them, and an Admin can change one', render: renderLearnedTab },
+  { key: 'brewreport', title: 'Brew Report', tip: 'Every brew: its volumes, what was worked out, OG, efficiency and your comments. Print it or save a CSV', render: renderBrewReportTab },
   // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
   // Tap Water section as on Default settings
   { key: 'tapwater', title: 'Tap Water', tip: 'Update your tap water numbers from the Water Department\'s report or a Test Kit', render: renderTapWaterTab },
@@ -26177,6 +26182,69 @@ function renderWaterTabsTab(box) {
     try { const t = await makeWaterTabs(w.pick); out.replaceChildren(h('p', {}, t)); toast(t, false, 9000); } catch (e) { out.replaceChildren(h('p', { class: 'bad' }, e.message)); } finally { go.disabled = false; }
   });
   box.append(h('h3', {}, 'Water and SPG Tabs'), h('p', { class: 'muted' }, WATER_TAB_TIP), h('div', { class: 'menuNarrow' }, ...radios), h('div', { class: 'bar' }, go), out);
+}
+
+// ---- ☰ Menu > Learned Numbers (OakBarn Brewery, 2026-12-24: "a Tab where that can pop up off the Hamburger menu where a Viewer can
+// see (and manually change) those figures"; then "Admins only and a Popup to Nanny Are you sure and explain why not"; Rule 16.24) ----
+// Everyone sees them; only an Admin changes one, after a blue "Are you sure?". Measured brew results (efficiency) are locked here.
+const LEARN_WHY_NOT = 'Skynet works this number out from your own measured brews (the average of the last 5). A number typed by hand is used until the next brew is saved, and a wrong one makes every estimate wrong: the strike water, the sparge, the pre-boil and what reaches the fermenter.';
+function learnedSure(what) {
+  return new Promise(res => {
+    const box = h('div', { class: 'bluePopBox center' }), done = v => { box.remove(); res(v); };
+    box.append(h('div', { class: 'boilAskNotice blue', role: 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: () => done(false) }, '✕'),
+      h('div', { class: 'boilAskText' }, h('b', {}, `Are you sure you want to change ${what}?`), h('div', {}, LEARN_WHY_NOT),
+        h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: () => done(false) }, 'Keep Skynet\'s'), ' ', h('button', { type: 'button', class: 'primary', onclick: () => done(true) }, 'Change it')))));
+    document.body.append(box); raiseOnTop(box);
+  });
+}
+const bpName = id => S.boilProfiles?.find(x => x.id === id)?.name ?? id;
+function renderLearnedTab(box) {
+  const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', admin = can('admin');
+  const tabs = (S.config.workspaces || []).filter(w => w._ref && !w.build && !w.template);
+  const rows = [];
+  for (const w of tabs) for (const e of entriesOf(S.config, w._ref, t => t?._ref)) {
+    const [name, kind] = LEARNED[e.key] ?? [e.key, 'vol'];
+    const shown = learnedShown(kind, e.value, units), inp = h('input', { type: 'number', step: 'any', value: shown, class: 'orderNum', disabled: !admin, title: admin ? 'Type a new number, then Change' : 'Only an Admin can change this number' });
+    const go = h('button', { disabled: !admin, title: 'Change this number by hand' }, 'Change');
+    go.onclick = guard(async () => {
+      if (inp.value === '' || !Number.isFinite(+inp.value)) return toast('Type a number first', true);
+      if (!await learnedSure(name)) { inp.value = shown; return; }
+      await api('POST', '/ui/learned', { tab: w._ref, key: e.key, bp: e.bp ?? '', value: learnedStored(kind, +inp.value, units) });
+      await load(); toast(`${name} changed`); openMenuTab('learned');
+    });
+    const n = (e.hist ?? []).length;
+    rows.push(h('tr', {}, h('td', {}, w.name), h('td', {}, name + (e.key === 'boilOff' ? ` (${bpName(e.bp)})` : '')),
+      h('td', {}, h('span', { class: 'oneLine' }, inp, ' ', learnedUnit(kind, units))), h('td', {}, e.hand ? 'typed by hand' : `${n} brew${n === 1 ? '' : 's'}`), h('td', {}, go)));
+  }
+  const effs = (S.config.brewLog || []).filter(b => b.eff !== undefined).slice(-10).reverse();
+  box.append(h('h3', {}, 'Learned Numbers'),
+    h('p', { class: 'muted' }, 'The numbers Skynet worked out from your brews: grain absorption, Boil Off for each Boil Profile, cooling shrinkage, system loss and fermenter loss. Each is the average of your last 5 brews.' + (admin ? '' : ' Only an Admin can change them.')),
+    rows.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Tab'), h('th', {}, 'Number'), h('th', {}, 'In use'), h('th', {}, 'From'), h('th', {}, ''))), h('tbody', {}, ...rows))
+      : h('p', {}, 'Nothing learned yet. Skynet fills this in from the volumes you confirm on a Brew Day.'),
+    h('h4', {}, 'Efficiency of each brew (locked)'),
+    h('p', { class: 'muted' }, 'Measured on the day, so it is never changed here. Efficiency can vary with the ingredients, so the number in your Recipe stays yours.'),
+    effs.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Recipe'), h('th', {}, 'Efficiency'))),
+      h('tbody', {}, ...effs.map(b => h('tr', {}, h('td', {}, b.date), h('td', {}, b.recipe), h('td', {}, `${b.eff} %`))))) : h('p', {}, 'No brews yet.'));
+}
+// ---- ☰ Menu > Brew Report (OakBarn Brewery, 2026-12-24: "these are things that need to be sent to the data base for Brew Report to be
+// exported or printed"; Rule 16.24): every brew's readings, what was worked out, OG, efficiency and the two comments ----
+function renderBrewReportTab(box) {
+  const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', log = [...(S.config.brewLog || [])].reverse();
+  const sel = h('select', {}, ...log.map((b, i) => h('option', { value: String(i) }, `${b.date} ${b.recipe || '(no Recipe)'}`))), out = h('div', {});
+  const show = () => {
+    const b = log[+sel.value]; if (!b) return out.replaceChildren(h('p', {}, 'No brews yet. A Brew Day that asks the volumes fills this in.'));
+    const rows = reportRows(b, units);
+    const csv = h('button', { title: 'Save this brew as a CSV file (opens in a spreadsheet)' }, '⬇ CSV'), prt = h('button', { title: 'Print this brew' }, '🖨 Print');
+    const del = h('button', { disabled: !can('admin'), title: 'Delete this brew from the report (Admins)' }, '🗑 Delete');
+    csv.onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([csvOf(rows)], { type: 'text/csv' })), download: `Brew_${b.date}_${(b.recipe || 'brew').replace(/[^\w-]+/g, '_')}.csv` }); a.click(); };
+    prt.onclick = () => { const wdw = window.open('', '_blank'); if (!wdw) return toast('Allow pop-ups to print', true); wdw.document.title = `Brew ${b.date}`; const t = wdw.document.createElement('table'); for (const r of rows) { const tr = t.insertRow(); for (const c of r) tr.insertCell().textContent = c; } wdw.document.body.append(t); wdw.print(); };
+    del.onclick = guard(async () => { if (!await skyConfirm(`Delete the brew of ${b.date} (${b.recipe}) from the Brew Report?`, { ok: '🗑 Delete' })) return; await api('DELETE', `/ui/brewlog/${b.id}`); await load(); toast('Brew deleted'); openMenuTab('brewreport'); });
+    out.replaceChildren(h('table', { class: 'grid' }, h('tbody', {}, ...rows.map(r => h('tr', {}, ...r.map((c, i) => i ? h('td', {}, c) : h('th', {}, c)))))), h('div', { class: 'bar' }, csv, prt, del));
+  };
+  sel.onchange = show;
+  box.append(h('h3', {}, 'Brew Report'), h('p', { class: 'muted' }, 'Each brew: the volumes (measured or estimated), what Skynet worked out from them, the Original Gravity, the efficiency and your comments.'),
+    log.length ? h('div', { class: 'bar' }, sel) : '', out);
+  show();
 }
 
 // ---- the Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15; public/transfers.js) ----
