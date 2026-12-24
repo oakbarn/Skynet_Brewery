@@ -2816,7 +2816,7 @@ function buildIp(g) {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || isInline(e) || isThermowell(e));
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || (isInline(e) && !e.meterFit) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
 // (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception; a Gas Burner Valve is the
 // Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75)
 // Inline sensors sit in a pipe and always let flow through: a flow meter (from the PLC device library), or any input marked
@@ -9084,12 +9084,13 @@ function hotPlace(e, key, ip) {
 function meterFitFor(e, ws, yAt) {
   // one drawn on the Manifold Grid with no Device yet takes it, where it is
   const free = draft.graphics.find(g => g.workspace === ws && isMeterFit(g) && !(g.fittings || []).some(f => f.meter));
-  if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; free.label = e.label || e.name; Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); return free; }
+  if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; e.meterFit = true; free.label = e.label || e.name; Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); return free; }
   const t = tplOf('fitting', 'Flow_Meter'); if (!t) return null;
   const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; if (e.buildTo) u.buildTo = e.buildTo;
   const v = draft.elements.find(q => q.workspace === ws && q.subtype === 'valve' && !q.gasValve && !isInline(q)), pre = v || skyDevPreset(MBV_TPL) || PRESETS.valve, sz = Math.round(Math.min(+pre?.w || 150, +pre?.h || 150));
   Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
   const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
+  e.meterFit = true;
   const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
   u.x = BUILD_AREAS.manifold.x + others.length * (sz + 60); u.y = yAt();
   syncVesselPorts(u);
@@ -9138,7 +9139,9 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
         // on the vessel, under the parts already on it (its own probe ...)
         const y1 = Math.max((+g.y || 0) + 10, ...draft.elements.filter(q => q.workspace === g.workspace && (+q.x || 0) < (+g.x || 0) + (+g.w || 200) && (+q.x || 0) + (+q.w || 100) > (+g.x || 0)
           && (+q.y || 0) >= (+g.y || 0) && (+q.y || 0) < (+g.y || 0) + (+g.h || 200)).map(q => (+q.y || 0) + (+q.h || 60) + 8));
-        e.x = Math.round((+g.x || 0) + Math.max(0, ((+g.w || 200) - (+e.w || 150)) / 2)); e.y = Math.round(y1); }
+        // as big as the vessel's own Temperature readout, so it fits on the vessel
+        const own = e.type === 'temperature' && draft.elements.find(q => q.type === 'temperature' && q.integratedIn === g.id && +q.w > 0); if (own) Object.assign(e, { w: +own.w, h: +own.h || e.h });
+        e.x = Math.round((+g.x || 0) + Math.max(0, ((+g.w || 200) - (+e.w || 150)) / 2)); e.y = Math.round(Math.max((+g.y || 0) + 10, Math.min(y1, (+g.y || 0) + (+g.h || 200) - (+e.h || 60) - 4))); }      // inside the vessel
       else if (k.manifold) spot(ws, e, manifoldFreeY());
       else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, hws) }); }
     else spot(ws, e, y0(x.tab));
