@@ -2461,7 +2461,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   and SPG Tab starts ticked (a saved answer is kept). The Transfer Profile rows and their SPG gGlobals are made after Save and Build all
   whatever the pick (No Water Tab only leaves out the Tabs), and the page says so. No Water Tab: the Brew Day asks the minutes of each
   transfer instead of using an SPG (every `transfer` asks "how many minutes", the minutes typed last for that row filled in, and runs as
-  `transfer_time`: no volumes asked, no rate learned). No tap water valve known (none imported): a line says tap water fills need a tap water source and a
+  `transfer_time`: no volumes asked, no rate learned unless the vessel was measured just before, Rule 16.15). No tap water valve known (none imported): a line says tap water fills need a tap water source and a
   valve to work correctly; it blocks nothing.
 - **CHANGED 2026-12-24, Pick a Pre-Made Manifold** (OakBarn Brewery: "This needs to be dynamic with some equipment choices earlier in the
   interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"; "Gravity fill as an Option"; his
@@ -8292,6 +8292,12 @@ with their SPG Rate (seconds per gallon)").
   volume after a transfer are empty boxes, with "Skynet estimates ..." beside each. Typing a number makes it a Measured Volume; leaving it
   blank keeps the estimate (an Estimated Volume), and no rate is learned from a blank box. `transfer_time` (no SPG) now moves the
   Estimated Volumes too (the volume = minutes run / the saved rate, when there is one).
+- **A typed time may teach the rate** (CHANGED 2026-12-24, OakBarn Brewery: "If a question use your recommended", recommendation taken:
+  a typed transfer time may learn an SPG only when the volume was really measured before and after; an estimate never teaches it). Was:
+  `transfer_time` learns no rate. Now: when the vessel being filled was measured just before a `transfer_time` (or a No Water Tab
+  transfer; a Measured Volume of the last 15 minutes, not an estimate since), the measured volume is asked after it as an empty box.
+  A typed volume is its Measured Volume and teaches the rate as a measured fill does (the first saved, one off by more than 0.049
+  offered, a close one keeps the saved rate); an empty box teaches nothing. Not measured before: nothing is asked, as before.
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
@@ -8342,7 +8348,8 @@ with their SPG Rate (seconds per gallon)").
   buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
   vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
   **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
-  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned.
+  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned
+  (unless the vessel was measured just before it: then its volume is asked after and can teach the rate, see above).
   **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
   Schema have it for their three vessel to vessel rows.
 - **Heat at a time on the Water Tab** (OakBarn Brewery, 2026-12-19: "we will build in a C Delay of when to start but only for an
@@ -11980,6 +11987,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
+- 2026-12-24: Rule 16.15 CHANGED (a typed transfer time teaches the SPG only when the vessel was measured before and after; an estimate never teaches it) (recommendation taken). Help 250 (and French).
 - 2026-12-24: Rule 2.75 CHANGED (imported Hot Side Devices placed by kind on the Build Tab: manifold parts in the Manifold Area, probes and floats beside their vessel, the rest in the Widget Reservation Area; a left-out vessel part is a quiet line, no ⚠; a flow meter drawn as a Flow Meter fitting with IPs, valve size, ↔/↕; a HERMS-named import shows a line on the HLT's 13. HERMS Coil) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").
