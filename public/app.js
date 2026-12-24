@@ -273,7 +273,7 @@ function askChoiceBtns(a) {
   const send = v => api('POST', '/ui/valve/confirm', { name: a.name, value: v });
   if (a.choices.length <= 6) return a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => send(v)) }, t));
   const sel = h('select', { class: 'askChoiceSel', title: 'Pick one, then OK' }, h('option', { value: '', disabled: '', selected: '' }, 'Choose'), ...a.choices.map(([t], i) => h('option', { value: String(i) }, t)));
-  return [sel, h('button', { class: 'primary', onclick: guard(() => { if (sel.value === '') return toast('Choose one first', true); return send(a.choices[+sel.value][1]); }) }, 'OK')];
+  return h('span', { class: 'askChoicePick' }, sel, h('button', { class: 'primary', onclick: guard(() => { if (sel.value === '') return toast('Choose one first', true); return send(a.choices[+sel.value][1]); }) }, 'OK'));
 }
 function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one (an Interface turned Off)
   const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();

@@ -8335,7 +8335,8 @@ the next Hot Side brew (2026-12-20).
   Fermentation Tab, under its schedule display (`wgt_PSW_<Label>~Status_<Tab ID>`, made once, mark `fermStatusW`): its face (Label)
   shows the fermentor and its Status now, and one click runs its own Process `Status_<fermentor>` (`set_fermentor_status
   "Fermentor_1"`), which asks for the new Status from one list of every Status (more than six: a dropdown, Rule 2.6), Keep first.
-  With beer in it, Owned, Clean, Sanitized and Ready are not offered (they would close a batch still in it). It works with or
+  The whole list is offered. With beer in it, Owned, Clean, Sanitized or Ready first asks one short "Is this fermentor empty?"
+  (Yes ends its schedule, its batch kept as `fermLast`), so a wrong Filled can always be undone. It works with or
   without a temperature control. Skynet still moves the ones it knows from the Brew Day and the schedule (Filled onward), and the
   brewer can correct any of them. **Ready is asked at the end of the boil, and checked again just before the wort is sent** (the
   check before the transfer, Rule 16.22); Filled is set only after that recheck.

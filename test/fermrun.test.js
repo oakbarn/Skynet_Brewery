@@ -100,13 +100,19 @@ assert.equal(eng.check(eng.read('Status_Fermentor_1')).errors.length, 0);
 // one click on it: one list of every Status (more than six: a dropdown on the screen), Keep first
 eng.start('Status_Fermentor_1', 'user');
 const sa = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && x.choices));
-assert.equal(sa.choices[0][0], 'Keep Dirty'); assert.ok(!sa.choices.some(c => c[1] === 'filled' || c[1] === 'dirty'), 'Filled only with a brew in it');
+assert.equal(sa.choices[0][0], 'Keep Dirty'); assert.ok(sa.choices.some(c => c[1] === 'filled') && !sa.choices.some(c => c[1] === 'dirty'), 'the whole list but the one it is');
 eng.confirmValve(sa.name, 'sanitized');
 assert.ok(await until(() => fv('Fermentor_1').fermStatus === 'sanitized'));
 assert.ok(await until(() => store.config.elements.find(e => e.name === 'wgt_PSW_Fermentor~1~Status_FM').label === 'Fermentor 1: Sanitized'));
 fv('Fermentor_1').fermBatch = { recipe: 'X', rows: [] };
 assert.throws(() => eng.setFermStatusByHand('Fermentor_1', 'Ready'), /has beer in it/);
-delete fv('Fermentor_1').fermBatch; eng.setFermStatusByHand('Fermentor_1', 'Ready');
+// set Filled by mistake: Ready with one confirm, Is it empty?
+eng.start('Status_Fermentor_1', 'user');
+const sb = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && x.choices));
+eng.confirmValve(sb.name, 'ready');
+const sc = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && /Is Fermentor 1 empty\?/.test(x.label)));
+eng.confirmValve(sc.name, 'yes');
+assert.ok(await until(() => fv('Fermentor_1').fermStatus === 'ready')); assert.equal(fv('Fermentor_1').fermBatch, undefined);
 eng.write('Ferment_Fermentor_2', '//mine\nprint "my own"\n');
 store.config.graphics = store.config.graphics.filter(x => x.name !== 'wgt_TXT_Fermentor~2~Schedule_FM'); store.saveLayout({ graphics: store.config.graphics });
 assert.deepEqual(addFermentProcesses(store, eng, false, T0), { processes: [], displays: [] }, 'once: a brewer\'s own Process and a deleted display stay as they are');
