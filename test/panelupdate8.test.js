@@ -106,7 +106,7 @@ assert.match(app, /\['sliderLayer', 'Slider on top \(Layer 1\)', 'bool'/);
 // ---- Emergency Off ----
 assert.match(html, /<button id="eOffBar" class="eOff"/);   // the one Emergency Off, on the Menu Bar (Panel Update 10, item 3)
 assert.ok(!/<text\b/.test(html.slice(html.indexOf('id="eOffBar"'), html.indexOf('</button>', html.indexOf('id="eOffBar"')))), 'no words in the picture (Rule 7.25)');
-assert.match(server, /if \(p === '\/ui\/emergencyoff' && m === 'POST'\) \{\n    engine\.stopAll\(\);/);
+assert.match(server, /if \(p === '\/ui\/emergencyoff' && m === 'POST'\) \{[^]*?if \(!keep\.size\) engine\.stopAll\(\);/);      // Everything: every Process stops (Rule 6.41, 2026-12-23: or what the Schema picked)
 assert.match(server, /p === '\/ui\/emergencyoff' \|\|/, 'brewers and admins');
 assert.ok(fs.existsSync(path.join(ROOT, 'media/Images/Skynet/On_Off/Skynet_Emergency_Off.svg')));
 {
@@ -119,7 +119,7 @@ assert.ok(fs.existsSync(path.join(ROOT, 'media/Images/Skynet/On_Off/Skynet_Emerg
   assert.deepEqual(order, ['Elem', 'Pump', 'PWM', 'Valve'], 'heaters, then pumps, then other outputs, then valves; a manual valve stays');
   assert.equal(n, 4);
 }
-assert.match(hw, /emergencyOff\(source = 'emergency'\)/);
+assert.match(hw, /emergencyOff\(source = 'emergency', spare = null\)/);
 
 // ---- no Graphic gGlobal ----
 assert.ok(!('graphic' in VAR_KINDS));

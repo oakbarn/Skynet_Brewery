@@ -61,6 +61,7 @@ import { listSamples, loadSample } from './lib/samples.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { EOFF_SCOPES, eoffScopeOf, eoffSpared, processSpared } from './public/eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
 import { ownImportSummary, mergeOwnImport } from './lib/ownimport.js';
@@ -2015,11 +2016,29 @@ async function route(req, res) {
   }
   if (p === '/ui/stopall' && m === 'POST') { engine.stopAll(); return ok(res); }
   // Emergency Off (Rule 6.41, Panel Update 8): one click, no pop-up. Every Process stops, then heaters, pumps, other outputs, valves
+  // What it stops is picked ahead of time (Rule 6.41, 2026-12-23, public/eoffscope.js): Everything, Hot Side only, or By the List. Still
+  // one click, no pop-up. A Process keeps running only when everything it drives is left running too.
   if (p === '/ui/emergencyoff' && m === 'POST') {
-    engine.stopAll();
-    const n = hw.emergencyOff();
-    broadcast('print', { script: 'Emergency Off', text: `Every Process stopped; ${n} heater, pump, output and valve setting${n === 1 ? '' : 's'} switched off`, ts: Date.now() });
-    return ok(res);
+    const cfg = store.config, scope = eoffScopeOf(cfg), spared = eoffSpared(cfg), procs = engine.names();
+    const keep = scope === 'all' ? new Set() : new Set(procs.filter(n => processSpared(n, cfg, x => engine.read(x), procs, spared)));
+    if (!keep.size) engine.stopAll();
+    else for (const n of [...engine.running.keys(), ...engine.pending.keys()]) if (!keep.has(n)) engine.stop(n);
+    const n = hw.emergencyOff('emergency', spared);
+    const left = [...keep].filter(x => engine.running.has(x)), word = EOFF_SCOPES.find(([k]) => k === scope)[1];
+    broadcast('print', { script: 'Emergency Off', text: scope === 'all' ? `Every Process stopped; ${n} heater, pump, output and valve setting${n === 1 ? '' : 's'} switched off`
+      : `${word}: ${n} heater, pump, output and valve setting${n === 1 ? '' : 's'} switched off; ${spared.size} item${spared.size === 1 ? '' : 's'} left running${left.length ? `; Processes still running: ${left.join(', ')}` : ''}`, ts: Date.now() });
+    return ok(res, { scope, switched: n, spared: spared.size, running: left });
+  }
+  // the choice of what Emergency Off stops (Rule 6.41): admins, kept with the open Schema. keep = the unticked names (By the List), so a
+  // new item starts ticked
+  if (p === '/ui/emergencyscope' && m === 'PUT') {
+    const b = await jsonBody(req);
+    if (!EOFF_SCOPES.some(([k]) => k === b.scope)) return fail(res, 400, 'Pick Everything, Hot Side only or By the List');
+    const keep = b.scope === 'list' && Array.isArray(b.keep) ? [...new Set(b.keep.map(String).filter(x => x && x.length < 300))] : [];
+    store.config.emergencyOff = { scope: b.scope, ...(keep.length ? { keep } : {}) };
+    if (b.scope === 'all') delete store.config.emergencyOff;
+    store.writeConfig(); broadcast('config', {});
+    return ok(res, { emergencyOff: store.config.emergencyOff ?? { scope: 'all' } });
   }
   // ☰ Menu > Close Skynet Panel and the Brain (Rule 2.25): stops the Brain and closes its window. Only on the Brain's own computer
   // (OakBarn Brewery, 2026-11-14: "This option only available if the Skynet Panel and Brain on same computer"); other screens use

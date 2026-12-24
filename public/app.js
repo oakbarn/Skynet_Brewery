@@ -20,6 +20,7 @@ import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillPro
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
 import { SKYNET_CONSTANT_GROUPS, SKYNET_CONSTANTS, SKYNET_FUNCTIONS, showConstant } from './skconst.js';
@@ -19915,8 +19916,10 @@ $('#stopAll').onclick = guard(() => api('POST', '/ui/stopall'));
 const emergencyOff = guard(async () => {
   eOffBigClose();
   if (!can('operator')) return toast('Your account is view only', true);
-  await api('POST', '/ui/emergencyoff');
-  toast('🛑 Emergency Off: every Process stopped; heaters, pumps and outputs off; valves closed');
+  const r = await api('POST', '/ui/emergencyoff');
+  // Hot Side only or By the List (Rule 6.41, 2026-12-23): says how much was left running
+  toast(!r?.scope || r.scope === 'all' ? '🛑 Emergency Off: every Process stopped; heaters, pumps and outputs off; valves closed'
+    : `🛑 Emergency Off (${r.scope === 'hot' ? 'Hot Side only' : 'By the List'}): ${r.switched} switched off; ${r.spared} item${r.spared === 1 ? '' : 's'} left running${r.running?.length ? `; still running: ${r.running.join(', ')}` : ''}`);
 });
 for (const id of ['#eOffBar']) $(id).onclick = emergencyOff;
 // Panel Update 12, item 1b (OakBarn Brewery, 2026-11-23: "Hover over Emergency stop for 2 seconds Pop Up to 400 Px or so"): the mouse
@@ -25828,7 +25831,7 @@ function renderDefaultTab(box) {
     btRes.textContent = btLine(S.boil); btRes.className = S.boil.note ? 'btWarn' : 'muted'; }) }, 'Test');
   const apIn = f.box.querySelector('[data-k="_btAirport"]');
   if (apIn) { const wrap = h('span', { style: 'display:flex;gap:8px;align-items:center' }); apIn.replaceWith(wrap); wrap.append(apIn, btTest); f.box.querySelector('[data-k="_btElev"]')?.closest('.menuForm > *')?.after?.(btRes); }
-  const tap = tapWaterSection(admin), xfer = transferSection(admin), mani = manifoldSetSection(admin);
+  const tap = tapWaterSection(admin), xfer = transferSection(admin), mani = manifoldSetSection(admin), eoff = eoffScopeSection(admin);
   const save = guard(async () => {
     f.read();
     { const lv = brewerLevelOf(d); if (lv) d.brewerLevel = lv; }      // the Brewer Level from the Brewery Vessels questions
@@ -25888,6 +25891,7 @@ function renderDefaultTab(box) {
     await tap.save();      // Tap Water is saved with the rest (one Save for the whole tab)
     await xfer.save();      // the Transfer Profile too (Rule 16.15), kept with the open Schema
     await mani.save();      // the Manifold Sets (Rule 16.17), kept with the open Schema
+    await eoff.save();      // what Emergency Off stops (Rule 6.41), kept with the open Schema
     if (mdChanged) S.config.mediaDefaults = Object.fromEntries(Object.entries(mdNow).filter(([, v]) => v));
     profDirty.default = false; renderWs(); renderMenuPane(); renderPanelSettings(); savedPop('Defaults saved'); });
   const state = h('span', { class: 'muted' }, profDirty.default ? 'Not saved yet' : 'Saved');
@@ -25899,7 +25903,7 @@ function renderDefaultTab(box) {
   const pfm = $('#panelForm'), moved = pfm && admin ? [h('h3', { id: 'sec-panel' }, 'Panel settings'), pfm] : [];
   box.append(h('div', { class: 'defTab' }, h('div', { class: 'defFreeze' }, saveBtn(), h('h3', {}, 'Default settings'), admin ? state : '', adminBtn), h('div', { class: 'menuNarrow' }, f.box),
     ...moved, h('h3', { id: 'sec-menuOrder' }, 'Order of the Menu'), h('p', { class: 'muted' }, 'Type a new number to move a Menu tab there. The others are numbered again to make room, and the Menu sorts itself.'), menuOrderTable(admin),
-    ...tap.nodes, ...xfer.nodes, ...mani.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
+    ...tap.nodes, ...xfer.nodes, ...mani.nodes, ...eoff.nodes));      // .defTab: section titles highlighted (OakBarn Brewery, 2026-11-14)
   // any change below the frozen top is 'Not saved yet' until Save (so Close asks first, and Undo has something to go back from)
   if (admin) { const tab = box.lastChild, mark = e => { if (e.target.closest('.defFreeze')) return; profDirty.default = true; state.textContent = 'Not saved yet'; }; tab.addEventListener('input', mark); tab.addEventListener('change', mark); }
 }
@@ -26458,6 +26462,58 @@ function manifoldSetSection(admin) {
     const r = await api('PUT', '/ui/manifoldsets', { sets: sets.map(m => ({ ...m, steps: m.steps.filter(s => s.valve) })) });
     S.config.manifoldSets = r.sets; sets = cleanManiSets(clone(r.sets)); dirty = false; draw(); };
   return { nodes: [h('h3', { id: 'sec-manifoldsets', title: 'Kept with this Schema: each Schema has its own valves.' }, `Manifold Sets (this Schema: ${S.config.title || ''})`), wrap], save };
+}
+
+// ---- What Emergency Off stops (OakBarn Brewery, 2026-12-23, Rule 6.41; public/eoffscope.js) ----
+// Picked ahead of time, so nothing is read in an emergency: Emergency Off stays one click. "Yes Default to everything". By the List
+// shows every item with a tick, all ticked to start; only the ticked ones stop. Picking By the List shows the red safety pop-up once,
+// then ("Maybe the Red Popup about Safety if they choose the list option (and that is before it ever happens)"). Kept with the open Schema.
+const EOFF_TIPS = {
+  scope: 'What Emergency Off stops. It is always one click: this is set now, so nothing has to be read in an emergency.',
+  all: 'Everything stops: every Process, heater, pump, output and valve.',
+  hot: 'The Hot Side stops. The fermentors, their controls and glycol chillers keep running, with the Processes that only drive them.',
+  list: 'Only the ticked items stop. Unticked items keep running. A new item starts ticked.',
+  tick: 'Ticked = Emergency Off stops it. Unticked = it keeps running.',
+  proc: 'Ticked = Emergency Off stops this Process. Unticked, it keeps running only if every item it switches is unticked too.',
+  all_on: 'Tick every item again.',
+};
+const EOFF_RED = ['⚠ By the List: unticked items keep running', ['When Emergency Off is pressed, only the ticked items stop. Anything you untick keeps running, even in an emergency.',
+  'Untick only what is safe to leave running, such as a fermentor that must keep its temperature. You, and not Skynet, are always the Main Safety and Control.']];
+function eoffScopeSection(admin) {
+  const was = S.config.emergencyOff ?? {};
+  let scope = eoffScopeOf(S.config), keep = new Set(was.keep ?? []), dirty = false;
+  const wrap = h('div', { class: 'menuNarrow xferWrap' });
+  const mark = () => { dirty = true; wrap.dispatchEvent(new Event('change', { bubbles: true })); };
+  const items = () => (S.config.elements ?? []).filter(eoffSwitches);
+  const tick = (key, label, tip) => h('label', { class: 'eoffTick', title: tip }, h('input', { type: 'checkbox', ...(keep.has(key) ? {} : { checked: true }), ...(admin ? {} : { disabled: true }),
+    onchange: e => { if (e.target.checked) keep.delete(key); else keep.add(key); mark(); } }), ' ', label);
+  const draw = () => {
+    const ferm = fermItems(S.config), pick = h('select', { title: EOFF_TIPS.scope, ...(admin ? {} : { disabled: true }), onchange: e => {
+      scope = e.target.value; mark(); draw();
+      if (scope === 'list') bluePopup(EOFF_RED[0], EOFF_RED[1], 'bad');      // the one warning, when it is picked
+    } }, ...EOFF_SCOPES.map(([k, t]) => h('option', { value: k, title: EOFF_TIPS[k] }, k === 'all' ? `${t} (Recommended)` : t)));
+    pick.value = scope;
+    const parts = [h('div', { class: 'xferGrid' }, h('label', { title: EOFF_TIPS.scope }, 'Emergency Off stops'), pick), h('p', { class: 'muted' }, EOFF_TIPS[scope])];
+    if (scope === 'hot') {
+      const left = items().filter(e => ferm.has(e.name)).map(e => e.label || e.name);
+      parts.push(h('p', {}, left.length ? `Keeps running: ${left.join(', ')}.` : 'Nothing on this Schema is on a Fermentation Tab yet, so everything stops.'));
+    }
+    if (scope === 'list') {
+      const tabs = new Map();
+      for (const e of items()) { const t = e.workspace || 'No Tab'; if (!tabs.has(t)) tabs.set(t, []); tabs.get(t).push(e); }
+      if (admin) parts.push(h('div', { class: 'bar' }, h('button', { type: 'button', title: EOFF_TIPS.all_on, onclick: () => { keep.clear(); mark(); draw(); } }, 'Tick all')));
+      for (const [t, els] of tabs) parts.push(h('div', { class: 'dlgBoxTitle' }, t), h('div', { class: 'eoffList' }, ...els.map(e => tick(e.name, `${e.label || e.name}${ferm.has(e.name) ? ' (Fermentation)' : ''}`, EOFF_TIPS.tick))));
+      const procs = (S.scripts ?? []).map(x => x.name);
+      if (procs.length) parts.push(h('div', { class: 'dlgBoxTitle' }, 'Processes'), h('div', { class: 'eoffList' }, ...procs.map(n => tick('proc:' + n, n, EOFF_TIPS.proc))));
+    }
+    wrap.replaceChildren(...parts);
+  };
+  draw();
+  const save = async () => { if (!dirty) return;
+    const r = await api('PUT', '/ui/emergencyscope', { scope, keep: [...keep] });
+    if (r.emergencyOff?.scope === 'all') delete S.config.emergencyOff; else S.config.emergencyOff = r.emergencyOff;
+    dirty = false; draw(); };
+  return { nodes: [h('h3', { id: 'sec-emergencyoff', title: 'Kept with this Schema: each Schema has its own items.' }, `Emergency Off (this Schema: ${S.config.title || ''})`), wrap], save };
 }
 
 // ---- Zoom tab: how big the tabs show, and Full screen. Picking one goes back to the tab, so you see it at once.

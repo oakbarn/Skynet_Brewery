@@ -5587,6 +5587,26 @@ Valves close. But that could be a SkyNet Button"; "And maybe fashioned after a r
    icon (Rule 2.69) and **Emergency Off** are drawn again in the very same place, on top of the dialog, and work the same: one click,
    the big one after 2 seconds of hover. With no dialog open the Menu Bar's own are used. The rest of the Menu Bar stays behind the
    dialog.
+7. **What it stops is picked ahead of time** (OakBarn Brewery, 2026-12-21: "Emergency Stop All Hotside then Pop up for Fermentation";
+   2026-12-23: "WE need to give the User the Option on the Emergency Off to be hot side only or both and an option to only stop ticked
+   items with a list and all defaulted to ticked"; "No list to read. If the User sets Emergency off by the List, only the ticked items
+   are closed. Maybe the Red Popup about Safety if they choose the list option (and that is before it ever happens)"; "Yes Default to
+   everything"). Emergency Off stays **one click, no pop-up** (item 2); nothing is read in an emergency. ☰ Menu > Default settings >
+   **Emergency Off** (admins; kept with the Schema, `emergencyOff`; public/eoffscope.js) has three choices:
+   - **Everything** (the start): all of item 3.
+   - **Hot Side only:** the **Fermentation** items keep running. Fermentation = everything on a Fermentation Tab (a Tab named
+     Ferment..., or one holding a Fermentor Control or a fermentor vessel), each Fermentor Control with its Heat and Cooling, each
+     Ferment Chiller and Manual Glycol Chiller, and parts built into a fermentor. **Anything not plainly Fermentation is Hot Side**, so
+     it stops.
+   - **By the List:** every item Emergency Off switches, Tab by Tab, and every Process, each with a tick. **Only the ticked ones stop.**
+     All start ticked, and so does an item added later (only the unticked are kept). Picking By the List shows the **red safety
+     pop-up once**, at that moment (one warning).
+   - **Processes:** a Process keeps running only when it names at least one item, every item it switches is left running, it uses no
+     command that switches unnamed items (all_heaters_off, all_pumps_off, close_all_valves, open_all_valves, set_manifold, transfer ...),
+     every Process it starts keeps running too, and: Hot Side only, every item it names is Fermentation; By the List, it is unticked
+     itself. Otherwise it stops, so a Process left running never switches back on what Emergency Off turned off.
+   - Whatever stops goes Off in the order of item 3. A **Fermentor Control** is turned Off with the heaters, so it can't switch its
+     Heat or Cooling back on. Putting old firmware back on a board (Rule 6.52) still stops everything.
 Help 244.
 6.42 **Home Assistant on a Pi, powered by a relay only on brew days** (OakBarn Brewery, 2026-12-11: "build the process in the back
 house where the user would supply the interface port for the relay to the Power supply and a simple diagram of how it would work with
@@ -11932,3 +11952,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 11.3 CHANGED (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): BruControl named in the Panel only to brewers who imported from it, one shared test (public/bruimported.js); ☰ Import my Workspaces and Scripts shown only to them (Rule 15.5), the no-import-file pop-up dropped. Importer Export page words updated (his picture).
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
+- 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
