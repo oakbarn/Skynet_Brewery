@@ -1001,6 +1001,7 @@ body.onWorkspace #top .menuCopy { display: none; }
 @media (max-width: 600px) { .xferWrap .xferGrid { grid-template-columns: 1fr; } .xferWrap .xferChip { white-space: normal; } }
 .xferWrap .maniSteps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .xferWrap .maniStep { display: grid; grid-template-columns: 52px minmax(0, 1fr) max-content max-content max-content max-content; gap: 8px; align-items: center; }
+.xferWrap .eoffList { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 12px; margin: 4px 0 8px; }      /* Emergency Off By the List (Rule 6.41) */
 .xferWrap .maniNum { width: 52px; }      /* Manifold Sets (Rule 16.17): the order number */
 @media (max-width: 600px) { .xferWrap .maniStep { grid-template-columns: 52px 1fr; } }
 .zoomPick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
