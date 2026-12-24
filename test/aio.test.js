@@ -14,6 +14,11 @@ assert.equal(suggestedPick(v, 'aioStrike'), '1+2+3', 'every switch to heat the w
 assert.equal(suggestedPick(v, 'aioMash'), '2+3', 'all but the biggest in the Mash (KegLand: 1000 W and 500 W)');
 assert.equal(suggestedPick(v, 'aioBoil'), '1', 'the biggest alone holds the boil');
 assert.equal(suggestedPick({ aioSwitchN: '2' }, 'aioMash'), '2', 'no watts: Switch 1 taken as the biggest');
+assert.equal(suggestedPick({ aioSwitchN: '2' }, 'aioBoil'), '1+2', 'no watts: every switch to boil');
+{ const d = aioDefaultsOf('digiboil', true);
+  assert.deepEqual([d.aioW1, d.aioW2], [1000, 500], 'his DigiBoil 110 V, left to right');
+  assert.equal(suggestedPick(d, 'aioMash'), '2', 'Mash: 500 W'); assert.equal(suggestedPick(d, 'aioBoil'), '1+2', 'Boil: both, 1500 W (1000 W alone is under 1900 W)');
+  assert.equal(aioDefaultsOf('digiboil').aioW1, undefined, 'Metric (230 V): blank, the order is not known'); }
 assert.equal(suggestedPick({ aioSwitchN: '2', aioW1: 500, aioW2: 1900 }, 'aioBoil'), '2');
 assert.deepEqual(switchesFor({ ...v, aioMash: '2' }, 'aioMash'), [1], 'the brewer\'s own pick wins');
 assert.equal(switchesFor({}, 'aioMash'), null, 'no switches: nothing to pick');

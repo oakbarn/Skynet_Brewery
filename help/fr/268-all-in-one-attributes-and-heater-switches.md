@@ -33,9 +33,10 @@ Propriétés, choisissez quels interrupteurs sont sur On pour chaque partie du b
 - **Heating to the Boil**
 - **Boil**
 
-Laissé sur **Suggested**, Skynet les utilise tous pour chauffer l'eau et atteindre l'ébullition, tous sauf le plus gros pendant
-l'Empâtage, et le plus gros seul pour tenir l'ébullition (comme le disent les manuels BrewZilla). Sans watts tapés, le Switch 1 est
-pris comme le plus gros. Trop de puissance peut brûler ou caraméliser le moût, donc l'Empâtage demande en
+Laissé sur **Suggested**, Skynet les utilise tous pour chauffer l'eau et atteindre l'ébullition, et tous sauf le plus gros pendant
+l'Empâtage. Pour tenir l'ébullition, il utilise le plus gros seul s'il fait 1900 W ou plus (comme le disent les manuels BrewZilla),
+sinon tous (un DigiBoil 110 V bout sur les deux, 1500 W). Sans watts tapés, le Switch 1 est pris comme le plus gros et l'ébullition
+les utilise tous. Trop de puissance peut brûler ou caraméliser le moût, donc l'Empâtage demande en
 général le moins.
 
 Quand un Process allume la chauffe, la fenêtre dit quels interrupteurs, par exemple *Turn ON only Switch 1 (1000 W) on your BrewZilla;

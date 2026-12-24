@@ -4581,7 +4581,8 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   an All in One that all of the Allin One attributes are guesses and set it up to you particular model"; "And that is for any All in One";
   "MAKE THAT PART OF THE POPUP THAT MANUFACTURERS SOMETIMES LIST OUTSIDE DIMENSIONS"): BrewZilla Gen 3, Gen 4, Grainfather, DigiBoil and
   Anvil Foundry start with values from the makers' and sellers' pages (BrewZilla 65 L 230 V: Switch 1 = 500 W, 2 = 1000 W, 3 = 2000 W, OakBarn Brewery's own unit: "my brewzilla 500w 1000w and 2000 W
-  switches", "that is a 230v model 65L"; the Brew Day words give each switch's watts, "Heater 1 switch (500 W)"; Grainfather,
+  switches", "that is a 230v model 65L"; the Brew Day words give each switch's watts, "Heater 1 switch (500 W)"; DigiBoil 110 V, filled only with US Units: Switch 1 = 1000 W,
+  2 = 500 W, "Left to right Digiboil 110 v 1000w and 500W switches", Metric (230 V) blank; Grainfather,
   Foundry, Gen 4: no heater switches, power set on the unit; DigiBoil no pump; Foundry Pump on Choose). Every new All in One (any make, the
   generic one too, from the Add pop-up or a Setup Interview build) shows ONE Blue pop-up: all of these are guesses, set them up for your
   own model, makers sometimes list outside dimensions so measure the inside Diameter and Height, then tick **Checked** in its Properties.
@@ -4591,7 +4592,8 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   any other make is blank and typed like a Kettle's (cm or inches). They do not resize its picture.
 - **Heater switches on Brew Day:** for each of Heating Strike Water, Mash, Heating to the Boil and Boil the brewer picks which switches are
   On (or leaves Suggested, from KegLand's BrewZilla manuals: all to heat the water and reach the boil, all but the biggest in the Mash,
-  the biggest alone to hold the boil; with no watts typed Switch 1 is taken as the biggest). A
+  the biggest alone to hold the boil only when it is 1900 W or more, else every switch (a 110 V DigiBoil boils on both, 1500 W); with no
+  watts typed Switch 1 is taken as the biggest and the boil uses every switch). A
   heat On step then asks "Turn ON only Switch 1 (1000 W) on your <Label>; the others OFF." A BrewZilla Gen 3 or DigiBoil asks for its own
   switches (Rule 5.39), only those not already right. When the boil is reached (wait_boil) and the Boil pick differs, it asks once for the
   Boil switches. Hover Help: too much power can scorch or caramelize the wort, and OakBarn Brewery's words: "Find the switch settings that
@@ -12210,7 +12212,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Button Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector is never a Process Widget (OakBarn Brewery: "they were read only"), the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Importer only (no Help change: Fritz, not in production yet).
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
-- 2026-12-24: Rule 5.52: BrewZilla 65 L switch order 500/1000/2000 W (OakBarn Brewery's own unit); Brew Day words give each switch's watts.
+- 2026-12-24: Rule 5.52: BrewZilla 65 L switch order 500/1000/2000 W and DigiBoil 110 V 1000/500 W (OakBarn Brewery's own units); Brew Day words give each switch's watts; the boil uses the biggest alone only at 1900 W or more.
 - 2026-12-24: Rule 5.52 CHANGED: one Blue pop-up on every new All in One (guesses, outside dimensions), no red line; Diameter and Height; makers' defaults and Suggested switches corrected. Help 268.
 - 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.
 - 2026-12-24: Rule 1.31 CHANGED: the Process Widget is new in Skynet; BruControl had none (OakBarn Brewery: "Add Process Widget to New in Skynet - None in BruControl"). Every BruControl Script element is an Inspector (Various Case By Case) on the Importer's Widgets page. Importer only.

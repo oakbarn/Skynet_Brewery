@@ -9348,7 +9348,7 @@ async function buildBrewery(a, how) {
       const dx = left - (+g.x || 0); g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
       left += (+g.w || 200) + 120; made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
       // what it has, filled in for its make, to be checked once (Rule 5.52); the Blue pop-up after the build names it
-      Object.assign(g, aioDefaultsFor(tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg))); aioMadeNow.push(g.label || g.name);
+      Object.assign(g, aioDefaultsFor(tg === 'vessel' ? a.vesselAio : aioGraphicOf(a, tg), (S.config.brewDefaults?.units || 'US') !== 'Metric')); aioMadeNow.push(g.label || g.name);
       // its built-in pump: a Manual Pump Widget under it (OakBarn Brewery, 2026-12-14, 804 test: "it is a manual Pump"), unless its own
       // Controls already have a Pump switch (the hand-set 65 L Brewzilla, Rule 5.39)
       if (!APPLIANCES[tt.appliance]?.switches.some(([k]) => k === 'pump')) aioPumpPut(g, tg);
@@ -14051,7 +14051,7 @@ async function addAllInOne() {
   const swShow = () => { const n = +att.aioSwitchN.value || 0; watt.forEach((w, i) => { w.hidden = i >= n; w.previousSibling.hidden = i >= n; }); wattRow.hidden = swNote.hidden = !n; };
   att.aioSwitchN.onchange = swShow;
   function aioFill() {
-    const d = aioDefaultsOf(pick.value);
+    const d = aioDefaultsOf(pick.value, !metric);      // US Units: the 110-120 V watts
     for (const k of ['aioController', 'aioPump', 'aioGrain', 'aioSwitchN']) att[k].value = d[k] ?? '';
     for (const [k] of AIO_OUTLETS) att[k].checked = !!d[k];
     watt.forEach((w, i) => { w.value = d['aioW' + (i + 1)] ?? ''; });

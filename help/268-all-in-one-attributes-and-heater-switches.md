@@ -32,8 +32,9 @@ switches are On for each part of the brew:
 - **Heating to the Boil**
 - **Boil**
 
-Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, all but the biggest in the Mash, and the biggest
-alone to hold the boil (as the BrewZilla manuals say). With no watts typed, Switch 1 is taken as the biggest. Too much power can scorch
+Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, and all but the biggest in the Mash. To hold the
+boil it uses the biggest alone when it is 1900 W or more (as the BrewZilla manuals say), otherwise all of them (a 110 V DigiBoil boils
+on both, 1500 W). With no watts typed, Switch 1 is taken as the biggest and the boil uses all of them. Too much power can scorch
 or caramelize the wort, so the Mash usually needs the least.
 
 When a Process turns the heat on, the pop-up says which switches, for example *Turn ON only Switch 1 (1000 W) on your BrewZilla; the

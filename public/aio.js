@@ -36,8 +36,9 @@ export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of
 //   brewzilla 500w 1000w and 2000 W switches"): Switch 1 = 500 W, 2 = 1000 W, 3 = 2000 W.
 // - BrewZilla Gen 4: power set on its controller, no heater switches.
 // - Grainfather G30: its own control box sets the power (no switches), pump built in, grain basket, recirculation pipe over the top.
-// - DigiBoil: 2 elements each switched on its own (110 V 35 L: 1000 W and 500 W), ball valve, no pump. Watts left blank: they change with
-//   the size and voltage.
+// - DigiBoil: 2 elements each switched on its own, ball valve, no pump. 110 V (US Units): Switch 1 = 1000 W, 2 = 500 W, left to right
+//   (OakBarn Brewery's own, 2026-12-24: "Digiboil 110 v 1000w and 500W switches"; MoreBeer: 1000 W + 500 W). 230 V: KegLand's manual gives
+//   1900 W + 500 W (35 L) but not their order, so blank.
 // - Anvil Foundry: digital power control (no switches), grain basket, spigot; its pump kit comes with some versions only, so Pump stays on
 //   Choose.
 export const AIO_DEFAULTS = {
@@ -48,9 +49,11 @@ export const AIO_DEFAULTS = {
   foundry: { aioController: 'builtin', aioSpigot: true, aioGrain: 'basket', aioSwitchN: '0' },
   generic: {},
 };
-export const aioDefaultsOf = make => ({ ...(AIO_DEFAULTS[make] || {}) });
+// us: the brewery works in US Units, taken as 110-120 V (the watts that change with the voltage are filled for it only)
+const AIO_US_WATTS = { digiboil: { aioW1: 1000, aioW2: 500 } };
+export const aioDefaultsOf = (make, us = false) => ({ ...(AIO_DEFAULTS[make] || {}), ...(us ? AIO_US_WATTS[make] || {} : {}) });
 // a new All in One's own keys: its make (an unknown one is generic), what it has, not Checked yet
-export const aioDefaultsFor = make => { const m = Object.hasOwn(AIO_DEFAULTS, make ?? '') ? make : 'generic'; return { aioMake: m, aioChecked: false, ...aioDefaultsOf(m) }; };
+export const aioDefaultsFor = (make, us = false) => { const m = Object.hasOwn(AIO_DEFAULTS, make ?? '') ? make : 'generic'; return { aioMake: m, aioChecked: false, ...aioDefaultsOf(m, us) }; };
 
 // the heater switches of the hand-set appliances (public/appliance.js), Switch 1 first: a DigiBoil's two, a Brewzilla Gen 3's three
 export const APPLIANCE_HEATERS = { digiboil: ['power', 'heat'], brewzilla65: ['heat', 'heat2', 'heat3'] };
@@ -67,13 +70,16 @@ export function switchPicks(n) {
 export const switchWord = (v, i) => `Switch ${i + 1}${watts(v, i) ? ` (${watts(v, i)} W)` : ''}`;
 // the suggestion when nothing is picked yet, from KegLand's BrewZilla manuals (checked 2026-12-24): every switch to heat the water and reach
 // the boil; in the Mash all but the biggest (65 L: "the 1000 W and 500 W elements together are usually enough", at most 1500 W with the
-// malt pipe in; 35 L: the 500 W alone); at the boil the biggest alone holds a rolling boil (65 L: 2000 W; 35 L: 1900 W). With no watts typed,
-// Switch 1 is taken as the biggest (a guess). The brewer changes them.
+// malt pipe in; 35 L: the 500 W alone); at the boil the biggest alone holds a rolling boil (65 L: 2000 W; 35 L: 1900 W), but only where it is
+// 1900 W or more: a smaller one (a 110 V DigiBoil's 1000 W) keeps every switch On, as does a unit with no watts typed (the DigiBoil manual
+// gives no boil advice; OakBarn Brewery's DigiBoil 110 V: both On, 1500 W). With no watts typed, Switch 1 is taken as the biggest (a guess).
+// The brewer changes them.
+const BOIL_ALONE_W = 1900;
 export function suggestedPick(v, job) {
   const n = aioSwitchCount(v); if (!n) return '';
   const all = [...Array(n).keys()];
   const big = all.reduce((a, i) => (watts(v, i) > watts(v, a) ? i : a), 0);
-  const pick = n === 1 ? all : job === 'aioMash' ? all.filter(i => i !== big) : job === 'aioBoil' ? [big] : all;
+  const pick = n === 1 ? all : job === 'aioMash' ? all.filter(i => i !== big) : job === 'aioBoil' && watts(v, big) >= BOIL_ALONE_W ? [big] : all;
   return pick.map(i => String(i + 1)).join('+');
 }
 // the switches (0-based) picked for a job: its own pick, else the suggestion
