@@ -1,8 +1,8 @@
-# Widgets manuels, le raccord en Y et le Tout-en-un {#manual-widgets-y-fitting-all-in-one}
+# Widgets manuels, le raccord en Y et le Tout-en-un {#manual-widgets-the-y-fitting-and-the-all-in-one}
 
 Ils étaient marqués « coming » dans la liste de mots de l'Importateur. Ils sont maintenant dans le Panel (Règle Skynet 5.51).
 
-## Les Widgets manuels
+## Les Widgets manuels {#the-manual-widgets}
 
 Chacun est dessiné sur un Onglet comme la vraie pièce, mais aucune Interface ni aucun Port ne le commande. Un clic dessus, ou une
 ligne de Process comme `wgt_MGB_Burner~1_BH.state = true`, montre une fenêtre qui vous demande de le faire à la main. Il change,
@@ -19,17 +19,17 @@ et le Process continue, seulement quand vous appuyez sur **Done**.
 Ajoutez-les dans **Edit layout** > **Add Widget** > **Manual**. La 3 Way Valve, la RO Valve et le Gas Burner sont aussi dans la liste
 **Valves**. Comme tout nouveau Widget, ils sont d'abord faits sur l'Onglet 🔨 Build.
 
-## Le raccord en Y
+## Le raccord en Y {#the-y-fitting}
 
 Un raccord de tuyau en forme de **Y** : une tige et deux bras à 45°. Son nom est **Y_1**, **Y_2** ... Le débit le traverse dans tous
 les sens, comme un Tee. Ajoutez-le dans **Edit layout** > **Elbows, Tees ...** ou **Add Widget** > **Fitting**. Les boutons de rotation le tournent.
 
-## Le QD Hose
+## Le QD Hose {#the-qd-hose}
 
 Le tuyau à raccord rapide était déjà dans le Panel : **Draw QD hose** dans la barre Edit layout. Son nom est **Hose_1**, **Hose_2** ...
 Voir [Raccords rapides et tuyaux QD](127-quick-disconnects-and-qd-hoses.md).
 
-## Le Tout-en-un
+## Le Tout-en-un {#the-all-in-one}
 
 **Add Widget** > **Manual** > **All in One** (ou la liste **Vessel**) ouvre une fenêtre avec trois champs obligatoires :
 
