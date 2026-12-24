@@ -4,7 +4,7 @@
 // "if a user has Graphs, we need to create them in Skynet with a Graph Tab"; "OK, but with a method to choose a graph to fill the
 // available area"). After Save and Build all, ONE Graphs Tab gets every Graph whose items were imported, each with its own lines, time
 // span, size and name (a name that does not fit its lines is kept: it is the brewer's to fix). A line whose item is not in the Schema is
-// left empty. A Graph already brought in (by its BruControl ID) is not made twice, also by ☰ Menu > Import my Tabs and Processes later.
+// left empty. A Graph already brought in (by its BruControl ID) is not made twice, also by ☰ Menu > Import my Workspaces and Scripts later.
 // Pure functions: used by server.js (the Importer's file), public/app.js (the Tab) and test/importgraphs.test.js.
 
 const lc = s => String(s ?? '').toLowerCase();

@@ -1,4 +1,4 @@
-// ☰ Menu > Import my Tabs and Processes (lib/ownimport.js, OakBarn Brewery 2026-12-18): a new Schema from the base one, with the
+// ☰ Menu > Import my Workspaces and Scripts (lib/ownimport.js, OakBarn Brewery 2026-12-18): a new Schema from the base one, with the
 // Importer's Workspaces as Tabs and its Scripts as Processes, by fixed rules only.
 import assert from 'node:assert/strict';
 import { importBruControl, analogHint } from '../lib/bruimport.js';
