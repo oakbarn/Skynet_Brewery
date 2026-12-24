@@ -41,7 +41,7 @@ le Widget Skynet qui fait le même travail :
 | Button | Button Widget : un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF (comme dans BruControl) |
 | Script | Process Widget ([aide 173](173-process-widget)) : montre son Process avec Start / Stop ; un clic le démarre ou l'arrête |
 | Graph (Chart) | Graph Widget ([aide 159](159-graph-widget)) |
-| Inspector | aucun : il reste un Placeholder gris |
+| Inspector (un élément Script qui affiche une variable) | Various Case By Case : jamais un Process Widget (il était en lecture seule) ; plus tard un Text, Value, Time ou Picture Widget, ou un Clone |
 
 La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un. Vos **Inspectors** et vos **Globals** ont leurs propres
 lignes, *Various Case By Case*, avec leur nombre : ils sont apportés seulement au cas où vous reviendriez plus tard à l'aspect de

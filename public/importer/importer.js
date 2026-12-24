@@ -1128,7 +1128,7 @@ function widgetsPage(box) {
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])
         // the Inspectors and the Globals right after the Process Widget (OakBarn Brewery markup, 2026-12-24): no one Skynet Widget, each
         // is dealt with case by case
-        + (w === PROCESS_WIDGET_WORD ? [['Inspectors <span class="muted nowrap">(already counted under Process Widget)</span>', inspectors.filter(e => e.inspector).length],
+        + (w === PROCESS_WIDGET_WORD ? [['Inspectors', inspectors.filter(e => e.inspector).length],
           ['Globals', state.r.globals?.length ?? 0]]
           .map(([b2, n]) => row(['<b>Various Case By Case</b>', b2, n || '<span class="muted">0</span>'], ['', '', 'n'])).join('') : '')).join('')}</table>${WIDGETS_NOTE}</div>
       ${inspectorList(inspectors, state.r.globals?.length ?? 0)}
