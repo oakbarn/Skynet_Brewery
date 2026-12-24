@@ -99,13 +99,47 @@ export const RECIPE_STEP_WHEN = [['start', 'At the start'], ['end', 'At the end'
 const majorKey = v => { const k = String(v ?? '').replace(/_/g, ' ').trim().toLowerCase(); return RECIPE_STEP_MAJORS.find(([m]) => m.toLowerCase() === k)?.[0] ?? null; };
 export const recipeStepMajor = majorKey;
 // the Recipe Steps a Process line shows: recipe_steps "Boil", "start" (a 'left' step with no minutes is shown at the start of the Boil)
-export function recipeStepsDue(r, step, when) {
+export function recipeStepsDue(r, step, when, d = {}) {
   const m = majorKey(step), w = String(when ?? '').trim().toLowerCase();
   if (!m || !['start', 'end'].includes(w)) return [];
-  return (r?.recipeSteps || []).filter(x => String(x?.what ?? '').trim() && majorKey(x.step) === m &&
-    (x.when === w || (w === 'start' && m === 'Boil' && x.when === 'left' && !(Number.isFinite(+x.min) && x.min !== null && x.min !== '')))).map(x => String(x.what).trim());
+  // the Brew Day Reminders (Rule 17.30) come first: the PreBrew one at the start of PreBrew (a No Boil Recipe has no boil: its Sanitize
+  // is the No Boil sanitize check before the brew starts, noBoilSanitize below)
+  const rmd = w !== 'start' || m !== 'PreBrew' ? [] : brewReminders(r, d).filter(x => x.when === 'prebrew').map(x => `${x.label}: ${x.text}`);
+  return [...rmd, ...(r?.recipeSteps || []).filter(x => String(x?.what ?? '').trim() && majorKey(x.step) === m &&
+    (x.when === w || (w === 'start' && m === 'Boil' && x.when === 'left' && !(Number.isFinite(+x.min) && x.min !== null && x.min !== '')))).map(x => String(x.what).trim())];
 }
 const leftMinOf = x => majorKey(x?.step) === 'Boil' && x.when === 'left' && x.min !== null && x.min !== '' && Number.isFinite(+x.min) && +x.min >= 0 ? +x.min : null;
+
+// Brew Day Reminders (Rule 17.30; OakBarn Brewery, 2026-12-23, typos fixed: "Like the Hop Alarms, Sanitize Alarm (45 Min remaining in the
+// Boil), and Other Alarms make Skynet useful to all brewers even if they are beginners"): Skynet's own reminders that every Recipe gets,
+// on by default. A boil one ('left') comes on the boil timer with the hop alerts, as a warning (green, it never holds the Process); the
+// PreBrew one comes through recipe_steps "PreBrew", "start". `only` = shown only when the Recipe calls for it: the yeast's Form (Dry, or
+// Liquid / Slurry / Culture) or an Extract Recipe (Levels 1 and 2). Default settings (brewDefaults) can switch each one off, change its
+// minutes and its words: rmd_<key> (false = off), rmd_<key>_min, rmd_<key>_text.
+export const BREW_REMINDERS = [
+  { key: 'sanitize', label: 'Sanitize', when: 'left', min: 45, text: 'Mix the sanitizer. Sanitize the fermenter, its lid, the airlock, the hoses and everything that touches the wort after the boil.' },
+  { key: 'yeastOut', label: 'Liquid yeast out of the fridge', when: 'prebrew', min: null, only: 'liquid', text: 'Take the liquid yeast out of the fridge so it warms up before you pitch it.' },
+  { key: 'yeastDry', label: 'Rehydrate the dry yeast', when: 'left', min: 30, only: 'dry', text: 'If you rehydrate your dry yeast, start it now in warm water.' },
+  { key: 'iceBath', label: 'Ice bath ready', when: 'left', min: 15, only: 'extract', text: 'Get the ice bath ready: a sink or tub with ice and cold water for the kettle.' },
+];
+const yeastForms = r => (r?.ingredients?.yeasts || []).map(y => String(y?.form ?? '').toLowerCase());
+const reminderWanted = (x, r) => x.only === 'dry' ? yeastForms(r).some(f => f.includes('dry'))
+  : x.only === 'liquid' ? yeastForms(r).some(f => /liquid|slurry|culture/.test(f))
+  : x.only === 'extract' ? recipeLevel(r) <= 2 : true;
+// No Boil (OakBarn Brewery, 2026-12-23: "The No Boil needs to either have everything Sanitized before you start"): no boil sanitizes
+// anything, so at the start of PreBrew one check that holds the Brew Day; null = not a No Boil Recipe, or Sanitize switched off
+export function noBoilSanitize(r, d = {}) {
+  if (!r || !isNoBoil(r) || d?.[`rmd_sanitize`] === false) return null;
+  return 'No Boil: nothing is boiled, so sanitize everything before you start. The fermentor (clean it first if it is Dirty), the mixing pot, the spoon, the lid, the airlock and the hoses: everything that touches the wort. Press Done when it is all sanitized.';
+}
+// the Brew Day Reminders this Recipe gets: { key, label, when, min, text }, each with the Default settings' own minutes and words
+export function brewReminders(r, d = {}) {
+  if (!r) return [];
+  return BREW_REMINDERS.filter(x => d?.[`rmd_${x.key}`] !== false && reminderWanted(x, r)).map(x => {
+    const m = d?.[`rmd_${x.key}_min`], t = String(d?.[`rmd_${x.key}_text`] ?? '').trim();
+    return { key: x.key, label: x.label, when: x.when, min: x.when === 'left' ? (m !== undefined && m !== null && m !== '' && Number.isFinite(+m) && +m >= 0 ? +m : x.min) : null, text: t || x.text };
+  });
+}
 
 // Add at (minutes left in the boil) of a Fermentable line (Rule 17.23): a number for the Types added during the boil, not when After Boil
 // is on; null = at the start of the boil (as before)
@@ -488,13 +522,19 @@ export function hopSchedule(r, d = {}, bp = null) {
   const post = list.filter(g => ['whirlpool', 'secondary', 'dry hop'].includes(g.phase)), named = g => `${g.label === 'Whirlpool' ? 'Whirlpool (flame out)' : g.label}: ${g.what}`;
   if (post.length) raw.push({ at: Math.max(0, boil - POST_BOIL_WARN_MINUTES), kind: 'warn', group: null, post: true,
     text: `${POST_BOIL_WARN_MINUTES} minutes left in the boil: get the Post Boil hops ready: ${post.map(named).join('; ')}` });
+  // the Brew Day Reminders on the boil timer (Rule 17.30): each a warning at its minutes left; a boil shorter than that has it at the start
+  // of the boil. A No Boil Recipe has no boil timer, so none come (its sanitizing is checked before the brew starts, noBoilSanitize)
+  for (const x of isNoBoil(r) ? [] : brewReminders(r, d).filter(x => x.when === 'left')) {
+    const at = Math.max(0, boil - Math.min(x.min, boil));
+    raw.push({ at, kind: 'warn', group: null, remind: x.key, text: `${at === 0 ? 'Start of the boil' : `${round(boil - at, 0)} minutes left in the boil`}: ${x.label}. ${x.text}` });
+  }
   raw.sort((a, b) => a.at - b.at || (a.kind === 'drop' ? -1 : 1));
   const alerts = [], conflicts = [];
   for (const a of raw) {
     const last = alerts[alerts.length - 1];
     if (last && a.at - last.at <= merge) {
       last.parts.push(a); last.kind = last.parts.some(p => p.kind === 'drop') ? 'drop' : 'warn';
-      conflicts.push({ at: last.at, text: `${a.kind === 'drop' ? 'Drop' : 'Warning'} for ${a.group ? 'Hop Group ' + a.group : a.post ? 'the Post Boil hops' : 'hops'} at ${round(a.at, 1)} min lands with ${last.parts.length > 2 ? 'other alerts' : (last.parts[0].kind === 'drop' ? 'a drop' : 'a warning')} at ${round(last.at, 1)} min: one alert has both` });
+      conflicts.push({ at: last.at, text: `${a.remind ? 'Reminder' : a.kind === 'drop' ? 'Drop' : 'Warning'} for ${a.remind ? BREW_REMINDERS.find(x => x.key === a.remind)?.label ?? a.remind : a.group ? 'Hop Group ' + a.group : a.post ? 'the Post Boil hops' : 'hops'} at ${round(a.at, 1)} min lands with ${last.parts.length > 2 ? 'other alerts' : (last.parts[0].kind === 'drop' ? 'a drop' : 'a warning')} at ${round(last.at, 1)} min: one alert has both` });
     } else alerts.push({ at: a.at, kind: a.kind, parts: [a] });
   }
   for (const a of alerts) {

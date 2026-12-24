@@ -128,9 +128,14 @@ assert.ok(lines.some(t => /has no beer in it/.test(t)), lines.join(' | ')); asse
 store.config.recipe = { name: 'Pale', ingredients: { yeasts: [{ name: 'US-05' }] }, ferment: rows };
 eng.write('t_hot', '//t\npick_fermentor\nfermentor_status "Yeasted"\nstart "t_next"\n');
 eng.write('t_next', '//t\nprint "next knows " + skn_Fermentor\nstart_fermentor\n');
+fv('Fermentor_1').fermStatus = 'clean';      // not Ready yet: the whole Fermentor check
 eng.start('t_hot', 'user');
 const a = await until(() => eng.valveList().find(x => x.process === 't_hot' && x.choices));
 eng.confirmValve(a.name, 'Fermentor_1');
+// the Fermentor check (Rule 16.22): with a control, its lines and the temperature it starts at
+const chk = await until(() => eng.valveList().find(x => x.process === 't_hot' && /^Fermentor check/.test(x.label ?? '')));
+assert.match(chk.label, /heating and cooling lines are connected/); assert.match(chk.label, /it starts at .+\(Primary\)/);
+eng.confirmValve(chk.name, true);
 assert.ok(await until(() => state('Ferment_Fermentor_1') === 'running'), 'start_fermentor started its own Process');
 assert.ok(lines.some(t => /next knows Fermentor_1/.test(t)));
 const g1 = () => fv('Fermentor_1');

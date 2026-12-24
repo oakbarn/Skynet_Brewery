@@ -8,6 +8,7 @@
 pick_recipe
 stop "BrewDay_Flow"
 stop "BrewDay_Stop"
+wgt_VAL_Mash~Delta_BH.setpoint = NULL
 stop "looper_Advance_Switch"
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH = 00:00:00

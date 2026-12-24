@@ -2685,6 +2685,37 @@ one line (Rule 2.84: no sideways scroll bar) does it give way, in this order: fi
 room gets narrower, then the cells wrap, between words only. A short note under the data (a small grey line) may wrap. In the
 Importer, fitTables() in public/importer/importer.js does this on every table after each page change and on a window resize.
 
+2.90 **The Mash Delta and the Fermentor Deltas: a temperature difference on Blue, Green or Red** (OakBarn Brewery, 2026-12-23: "if
+there is a Mash, A Mash Delta is always good with the BackGround relateing to the Delta > -1 Cold Blue > +1 Red Hot On Temp Green";
+"Do you think 1 degree C is enough for Hysteresis ? 1 degree C (or lager if you think needed) but have the display based on user
+metric"; "And that would be Below and above the Hysteresis Floor and Roof"; "Above the Cool Roof (or Cool Floor) where it turn on";
+"Fermnetors Good as well"). A Value Widget has a **Temperature Delta** switch in its Properties. On, its value is a temperature
+difference kept in °C (Processes work in °C, Rule 2.59) and it shows in the Units with its sign and a word: **+1.4 °F Hot**,
+**−2.0 °C Cold**, **+0.3 °F On Temp**. Its value box is **Blue below the Floor, Red above the Roof, Green between**; with nothing to
+show (no Setpoint, no reading, a FAULT) it is **grey with ---**, never Blue. The sign and the word say the same as the color, for a
+color-blind brewer.
+- **Floor and Roof:** Setpoint − Band and Setpoint + Band. The **Band (±)** starts at **1 °C** (1.8 °F on a US screen) and is typed in
+  the Units. A **Hysteresis heater** on the probe turns On at Setpoint + its Offset and Off at the Setpoint (Rule 6.19): when that
+  turn-On point is at or below the Floor, the Floor moves to **0.5 °C below it**, so a normal heating cycle stays Green. A **cooler**
+  the same way at the Roof (a plus Offset), and a **Fermentor Control** by its Heat and Cool Offsets. Only what holds the probe and is ON
+  counts. Once Blue or Red, it goes back to Green only **0.2 °C inside the line**, so a reading sitting on it does not flicker.
+- **Delta Probe:** the probe it follows (Mash Tun = the mash tun's own probe, skn_Mash~Tun_1, or any Temperature Probe). The Brain
+  sets its value every second: the reading minus the Setpoint. The Setpoint is the Widget's own **.setpoint** (°C; a Process sets it,
+  NULL clears it), else the Setpoint of a Fermentor Control or heater holding the probe while it is ON. **None:** a Process sets the
+  value (an imported Inspector).
+- **Brew Day:** the 3 Vessel sample's Brew House has a **Mash Delta** under the mash tun's probe. BrewDay_Flow sets its Setpoint to
+  Mash Step 1 when the mash starts, to Step 2 and Step 3 as it raises to them, and to NULL at Mash Steps Done; BrewDay_Stop and
+  BrewDay_New set NULL too. A green Mash Delta means the probe reads on temperature, not that the whole mash is even.
+- **Fermentors:** each Fermentor Control gets a **Fermentor Delta** beside its probe. It follows the Control's Setpoint while it is ON;
+  OFF (empty or idle) it is grey. A cold crash or any big Setpoint change reads Red or Blue until the beer catches up.
+- **Saved Schemas** get them once when the Brain starts or a Schema or sample is loaded (lib/mashdelta.js): a Tab with a Start Brew Day
+  button and the mash tun's probe gets the Mash Delta (under the probe, else beside it), each Fermentor Control its Fermentor Delta,
+  and a BrewDay_Flow and BrewDay_Stop as Skynet shipped them get the lines above. A box the brewer deleted is not put back.
+- **Import:** a BruControl Inspector that showed a temperature difference (such as MashTempDelta) stays a plain Value Widget, set by its
+  own Process: its own sum (at mash out it took the mash from the target, and its targets may be °F) could show the wrong color, and a
+  wrong color is worse than none. The brewer can turn Temperature Delta On, pick its Delta Probe and take out its Process lines that set it; the Brain then works it out.
+- Not colored in Edit layout. **Both programs:** the Importer has no running Tabs; the colors are the Panel's. Help 263.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -8372,10 +8403,11 @@ the next Hot Side brew (2026-12-20).
   are listed (not Owned, no beer in them), each with its Status. One warning, only for a Dirty one: clean it before the boil ends;
   wort can only go into a Ready fermentor; sanitizing can be done while the wort boils. Clean and Sanitized get no warning. The picks
   are kept with the Schema (`fermPlan`). No fermentor in the Schema: nothing is asked.
-- **Which fermentor, at the transfer:** `pick_fermentor` asks which fermentor the wort goes into, from the PreBrew picks (all free
-  ones with no plan), and only Ready ones are the buttons. With none Ready, one Alarm says wort can only go into a Ready fermentor
-  and lists them with their Status, to pick the one that is Ready now (the brewer picks, Rule 10.14, so finished wort never waits on
-  a Status). None free at all: an Alarm asks to empty one. The one picked gets its OWN COPY of the Recipe's Fermentation Schedule
+- **Which fermentor, at the end of the boil or the transfer:** `ready_fermentor` (end of the boil) or `pick_fermentor` (when none
+  was picked yet) asks which fermentor the wort goes into, from the PreBrew picks (all free ones with no plan): only Ready ones are the
+  buttons; with none Ready, they are listed with their Status and the whole Fermentor check (Rule 16.22) follows, whose Done sets it
+  Ready. None free at all: an Alarm asks to empty one. `pick_fermentor` then gives the recheck just before the wort is sent, and
+  **only after it** is the fermentor Filled and given its OWN COPY of the Recipe's Fermentation Schedule
   (rows, Recipe name, first yeast, when it was filled), so the next Brew Day can load another Recipe without touching it.
   `fermentor_status "OG Sample"` sets the picked fermentor's Status. No fermentor in the Schema: nothing is asked and the Brew Day
   goes on. The Transfer to Fermentor and Ferment templates and both sample Brew Days have them; a BrewDay_Flow on a Brain still as
@@ -8422,6 +8454,25 @@ the next Hot Side brew (2026-12-20).
   itself: every Manual valve and how it starts (Closed), the pumps (Off, primed, hoses on), the chillers, the hoses and Quick Disconnects,
   and the Manifold ready. BrewDay_Flow runs it once, after the Recipe (PreBrew end) and before the Manifold is first used; saved Brew Days
   get it once (lib/flowcatchup.js). The Manifold Set check (Rule 16.17) still comes every time. Help 22.
+
+16.22 **The Fermentor check: Ready at the end of the boil, a recheck before the wort goes** (OakBarn Brewery, 2026-12-23: "The Fermentor
+check needs to be before the transfer of the WORT from the Hot Side to the Fermentor"; "Did we set the status of the fermentors"; "WE need
+the User to set the Status. And the Ready Status should be set at the end of Boil. and a recheck just prior to sending the Wort").
+**`ready_fermentor`** at the end of the boil (both samples: while the wort whirlpools or chills, so the timers run on) asks which fermentor
+when none is picked yet, then ONE check with ONE Done that holds the Process. **Wort goes only into a Ready fermentor**
+(OakBarn Brewery, 2026-12-23: "Ready mean all hoses and valves checked, any sanitizer drains, so ready for WORT"; "The one to really worry
+about is Dirty"): the fermentor's name and its Status; it is clean and sanitized and any sanitizer is drained; its valves checked and
+closed and its lid on; the hose from the kettle (or the chiller) is on and clamped; and, only when the fermentor has a temperature
+control, its heating and cooling lines are connected and the temperature it starts at (its schedule's first row). Dirty says "clean it
+first, then sanitize it"; another Status that is not Ready, Clean or Sanitize is named ("is it empty and clean?"). One the brewer already
+set Ready gets a short confirm only (a fermentor with no Status counts as Ready today, so it gets the whole list). **`pick_fermentor`** at
+the transfer (Rule 16.20) does not ask which fermentor again when `ready_fermentor` picked one; right before any pump or valve sends wort
+it asks the **recheck**, always: the drain and outlet valves are closed and the hose is on, clamped and goes to that fermentor. A fermentor
+that is not Ready by then gets the whole check there instead, so nobody is stuck with finished wort. **Done = the brewer says it is ready, so its Status becomes Ready** (the
+brewer sets Ready, Rule 16.20); OG Sample follows when the wort is in. It is a Process alarm on the Alarm Widgets that show them (Rule 16.5)
+and, unlike a plain ask, it is **never skipped**: with no such Alarm it has its pop-up. The recheck is in `pick_fermentor` itself, so every
+Brew Day that picks a fermentor gets it with no catch-up; a saved BrewDay_Flow still as Skynet shipped it gets `ready_fermentor` once
+(lib/flowcatchup.js). The 15 minutes left line of the 3 Vessel sample is the heads-up ("have the sanitized fermenter ready"). No fermentor in the Schema: nothing is asked. Help 100.
 
 ## 17. Recipes
 
@@ -8962,6 +9013,24 @@ as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_
 days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
 Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
 BruControl Import has no Recipes; nothing changes there.
+
+17.30 **Brew Day Reminders: Skynet reminds every brewer, beginners most of all** (OakBarn Brewery, 2026-12-23, typos fixed: "Like the
+Hop Alarms, Sanitize Alarm (45 Min remaining in the Boil), and Other Alarms make Skynet useful to all brewers even if they are beginners.
+These all need to be done"). Every Recipe gets Skynet's own **Brew Day Reminders**, on to start: **Sanitize** at **45 minutes left in
+the boil** (every Recipe); **Liquid yeast out of the fridge** at the start of PreBrew (only when a yeast's Form is Liquid, Slurry or
+Culture); **Rehydrate the dry yeast** at 30 minutes left (only when a yeast's Form is Dry); **Ice bath ready** at 15 minutes left (only
+an Extract Recipe, Levels 1 and 2). A boil reminder comes **like a hop alert** (Rule 17.4): on the boil timer, on the Hop Alerts Alarm,
+with its own row, voice and Picture on the Drops tab (Rule 17.5), Skynet back house, so it works in Manual mode and on a Schema already
+loaded (no catch-up needed). It is a **warning**: green, it never holds the Process (ONE WARNING ONLY: no pop-up, and the yeast and ice
+bath ones only when the Recipe calls for them). A boil shorter than its minutes has it at the start of the boil. The PreBrew one comes
+through `recipe_steps "PreBrew", "start"`, ahead of the Recipe's own steps (Rule 17.24). **No Boil** (OakBarn Brewery, 2026-12-23: "The No
+Boil needs to either have everything Sanitized before you start"): no boil reminders; at the start of PreBrew ONE check that holds and is
+never skipped: sanitize everything before you start (the fermentor, cleaned first if it is Dirty, the mixing pot, spoon, lid, airlock and
+hoses). Sanitize switched off turns it off too. **☰ Menu > Default settings > Brew Day Reminders**: each one can be switched off, its
+minutes (0 to 600) and its words changed; Skynet's own minutes and words are not stored, so a later Skynet wording reaches them
+(brewDefaults `rmd_<key>`, `rmd_<key>_min`, `rmd_<key>_text`; public/recipecalc.js BREW_REMINDERS). The 3 Vessel 1 Pump sample's 15 minute
+line now says to have the sanitized fermenter ready (no second sanitize); a loaded BrewDay_Flow gets the same words once (lib/flowcatchup.js).
+Help 99, 100. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
@@ -10431,6 +10500,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used

@@ -302,6 +302,7 @@ wgt_SW_Advance_BH.visible = false
 skn_HLT_1.setpoint = skn_rcp_Sparge_Temp
 recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
+wgt_VAL_Mash~Delta_BH.setpoint = skn_rcp_Mash_Step_1_Temp
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -383,6 +384,7 @@ BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 [Raise_To_Mash_Step_2]
 step 1.00012 "Raise_To_Mash_Step_2"
+wgt_VAL_Mash~Delta_BH.setpoint = skn_rcp_Mash_Step_2_Temp
 gV_Brew_Status = 220
 vSMsg = "Mash step 2: raise the mash to " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ", then click."
 stop "wgt_TMR_Step~timer_BH"
@@ -452,6 +454,7 @@ BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 [Raise_To_Mash_Step_3]
 step 1.00014 "Raise_To_Mash_Step_3"
+wgt_VAL_Mash~Delta_BH.setpoint = skn_rcp_Mash_Step_3_Temp
 gV_Brew_Status = 230
 vSMsg = "Mash step 3: raise the mash to " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ", then click."
 stop "wgt_TMR_Step~timer_BH"
@@ -507,6 +510,7 @@ wgt_TXT_Step~Text~Top_BH = vSMsg
 stop "wgt_TMR_Step~timer_BH"
 [Mash_Steps_Done]
 step 1.00015 "Mash Steps Done"
+wgt_VAL_Mash~Delta_BH.setpoint = NULL
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
@@ -954,7 +958,7 @@ step 1.00023 "Boil Loop"
 vVLeft = wgt_TMR_Step~timer_BH
 if vVLeft <= 15 * vVScale
 	if vVStep != -1
-		vSMsg = "Boiling. Put the chiller in to sanitize it, and get the fermenter clean, sanitized and ready for the wort."
+		vSMsg = "Boiling. Put the chiller in to sanitize it, and have the sanitized fermenter ready for the wort."
 		wgt_TXT_Step~Text~Top_BH = vSMsg
 		place_Chiller = Immersion_Chiller, BK_Vessel
 		start "wgt_ALM~SB_Warning_BH"
@@ -1058,6 +1062,8 @@ wgt_TXT_Step~Text~Top_BH.backcolor = "#2e86de"
 wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Whirlpooling. Click Override to advance early."
 wgt_SW_Advance_BH.visible = false
+//the fermentor's Ready check while the wort whirlpools and chills (Rule 16.22): Done = the brewer sets it Ready
+ready_fermentor
 wait wgt_TMR_Step~timer_BH <= 00:00:00
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""

@@ -80,7 +80,7 @@ eng.write('t_bad', '//t\nnew string vSx\nvSx = "Boiling"\nFermentor_1.status = v
 assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
 assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes nothing');
 // ---- the Brew Day asks which fermentor, and its Status follows the wort (the samples, and a Brain's shipped BrewDay_Flow caught up once)
-{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
+{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { mashDeltaFlow } = await import('../lib/mashdelta.js'); const { execSync } = await import('node:child_process');
   for (const [f] of [['processes/BrewDay_Flow.txt'], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt']]) {
     const t = fs.readFileSync(f, 'utf8');
     assert.equal((t.match(/^pick_fermentor$/mg) ?? []).length, 1, `${f}: asks once`);
@@ -93,7 +93,9 @@ assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes
     for (const c of ['7be11e48', '33c982b7']) { let was = null; try { was = execSync(`git show ${c}:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
     if (was) {      // a Brain's shipped one becomes the sample's (fixed, or replaced by the sample when Skynet shipped it as it was)
       let out = was; const fake = { exists: () => true, read: () => was, write: (_, x) => { out = x; }, check: () => ({ errors: [] }), backup() { } };
-      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`); assert.equal(out.replace(/\r\n/g, '\n'), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
+      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`);
+      // the Mash Delta lines (PR 976) are added by their own catch-up (lib/mashdelta.js), once a Mash Delta is on the Tab
+      assert.equal(mashDeltaFlow(out), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
     } }
   }
   for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt', 'templates/process/Ferment/Skynet_Ferment.txt'])
@@ -108,6 +110,11 @@ assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes
   const a = await until(() => eng.valveList().find(x => x.process === 't_pick' && x.choices));
   assert.deepEqual(a.choices, [['Fermentor 2', 'Fermentor_2']], 'only the Ready one (Fermentor 1 is Dirty)');
   eng.confirmValve(a.name, 'Fermentor_2');
+  // a Ready one: the recheck just before the wort goes (Rule 16.22); it holds until Done, and only then is the fermentor Filled
+  const chk = await until(() => eng.valveList().find(x => x.process === 't_pick' && /^Recheck before the wort goes/.test(x.label ?? '')));
+  assert.match(chk.label, /Fermentor 2 is Ready/); assert.equal(store.config.graphics.find(g => g.name === 'Fermentor_2').fermBatch, undefined, 'not Filled before the recheck');
+  assert.equal(eng.list().find(x => x.name === 't_pick')?.state, 'running', 'held until Done');
+  eng.confirmValve(chk.name, true);
   assert.ok(await until(() => eng.list().find(x => x.name === 't_pick')?.state !== 'running'));
   const g2 = store.config.graphics.find(g => g.name === 'Fermentor_2');
   assert.equal(g2.fermStatus, 'ogsample'); assert.equal(g2.fermBatch.recipe, 'Pale'); assert.equal(g2.fermBatch.yeast, 'US-05');
@@ -116,7 +123,35 @@ assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes
   // none Ready: every fermentor that is free (not Owned, no beer in it), with its Status
   eng.write('t_pick2', '//t\npick_fermentor\n'); eng.start('t_pick2', 'user');
   const b = await until(() => eng.valveList().find(x => x.process === 't_pick2' && x.choices));
-  assert.match(b.label, /No fermentor is Ready/); assert.deepEqual(b.choices.map(c => c[0]), ['Fermentor 1 (Dirty) is Ready now'], 'Fermentor 2 has beer in it, Fermentor 3 is Owned');
+  assert.match(b.label, /No fermentor is Ready yet/); assert.deepEqual(b.choices.map(c => c[0]), ['Fermentor 1 (Dirty)'], 'Fermentor 2 has beer in it, Fermentor 3 is Owned');
+  // a Dirty one picked anyway: the check names its Status, and Done makes it Ready (the brewer says so); only then is it Filled
+  eng.confirmValve(b.name, 'Fermentor_1');
+  const c2 = await until(() => eng.valveList().find(x => x.process === 't_pick2' && /^Fermentor check/.test(x.label ?? '')));
+  assert.match(c2.label, /its Status says Dirty: clean it first, then sanitize it/); assert.match(c2.label, /sanitizer is drained/);
+  assert.equal(fv().fermBatch, undefined, 'not Filled before the check');
+  eng.confirmValve(c2.name, true);
+  assert.ok(await until(() => fv().fermStatus === 'filled')); assert.ok(fv().fermBatch);
+  delete fv().fermBatch; fv().fermStatus = 'ready';
+  // one the brewer set Ready: pick_fermentor gives the short recheck just before the wort goes (always asked)
+  eng.write('t_pick3b', '//t\npick_fermentor\n'); eng.start('t_pick3b', 'user');
+  const pk3 = await until(() => eng.valveList().find(x => x.process === 't_pick3b' && x.choices)); eng.confirmValve(pk3.name, 'Fermentor_1');
+  const ck3 = await until(() => eng.valveList().find(x => x.process === 't_pick3b' && /^Recheck before the wort goes/.test(x.label ?? '')));
+  assert.match(ck3.label, /Fermentor 1 is Ready\. Its drain and outlet valves are closed/);
+  eng.stop('t_pick3b');
+  // ready_fermentor at the end of the boil, then pick_fermentor: the fermentor is asked once, the whole check first, the recheck after
+  fv().fermStatus = 'clean';
+  eng.write('t_ready', '//t\nready_fermentor\npick_fermentor\nprint "sent"\n'); lines.length = 0; eng.start('t_ready', 'user');
+  const p4 = await until(() => eng.valveList().find(x => x.process === 't_ready' && x.choices)); eng.confirmValve(p4.name, 'Fermentor_1');
+  const c4 = await until(() => eng.valveList().find(x => x.process === 't_ready' && /^Fermentor check: Fermentor 1 \(Status: Clean\)/.test(x.label ?? '')));
+  assert.equal(fv().fermBatch, undefined, 'the end of the boil does not fill it');
+  eng.confirmValve(c4.name, true);
+  assert.ok(await until(() => fv().fermStatus === 'ready'), 'Done = the brewer sets it Ready');
+  const c5 = await until(() => eng.valveList().find(x => x.process === 't_ready' && /^Recheck before the wort goes/.test(x.label ?? '')));
+  assert.ok(c5 && !eng.valveList().some(x => x.process === 't_ready' && x.choices), 'not asked which fermentor again');
+  eng.confirmValve(c5.name, true);
+  assert.ok(await until(() => lines.some(t => /sent/.test(t)))); assert.equal(fv().fermStatus, 'filled');
+  assert.match(eng.check('ready_fermentor 1').errors[0]?.msg ?? '', /takes nothing after it/);
+  delete fv().fermBatch; fv().fermStatus = 'dirty';
   eng.stop('t_pick2');
   // none free at all: an Alarm asks to free one, and nothing is picked until one is
   fv().fermBatch = { rows: [] };

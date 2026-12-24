@@ -41,6 +41,7 @@ export const COMMANDS = [
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
   ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],
+  ['ready_fermentor', 'the fermentor\'s Ready check at the end of the boil: one list with Done, and Done sets it Ready'],
   ['pick_fermentor', 'asks which Ready fermentor the wort goes into; it gets its own copy of the Fermentation Schedule'],
   ['fermentor_status "OG Sample"', 'sets the Status of the fermentor picked with pick_fermentor'],
   ['start_fermentor', 'starts the Process of the fermentor picked with pick_fermentor: its Fermentation Schedule begins'],

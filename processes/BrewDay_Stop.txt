@@ -4,6 +4,7 @@
 //Copyright © OakBarn Brewery 2026
 //Stops the brew day and turns everything off.
 stop "BrewDay_Flow"
+wgt_VAL_Mash~Delta_BH.setpoint = NULL
 stop "looper_Advance_Switch"
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = ""
