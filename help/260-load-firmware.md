@@ -101,6 +101,9 @@ back, press its **RESET** button twice quickly (the red light pulses), then pres
 
 - **WiFi**: the Feather M0 **WiFi** has it built in (its ATWINC1500 chip). Type the **WiFi name** and **WiFi password**, or leave them
   blank to use USB. A Feather M0 without the WiFi chip works over USB only.
+- **Ethernet**: an **Ethernet FeatherWing** (W5500) under the board. Tick **Use the
+  Ethernet FeatherWing** on the Load page and plug the cable in first. It uses **D10**, so D10 is not offered on an Interface on Ethernet.
+  With the WiFi set too, Ethernet is used while its cable is plugged in.
 - **Ports**: D0, D1, D5, D6 and D9-D13, and the analog Ports **A0-A5**. The WiFi chip's pins (D2, D4, D7, D8) are never offered.
 - Its pins take **3.3 V at most**.
 - **Fermentation log**, the same as an ESP32 (below; firmware m0-1.1), for about 41 days with 4 probes. No **fermentor hold**: if

@@ -33,8 +33,9 @@ const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.1"; const char* 
 #elif defined(ADAFRUIT_FEATHER_M0)
 #define SK_M0 1
 #define SK_WIFI 1
+#define SK_ETH 1                                         // an Ethernet FeatherWing (W5500, CS on D10), as BruControl allows
 #define SK_SAMD 1
-const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.1"; const char* PREFIX = "M0";
+const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.1"; const char* PREFIX = "M0";   // 1.1: the fermentation log and the Ethernet FeatherWing
 #else
 #error "Skynet_Board: build it for an Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Adafruit Feather M0"
 #endif
@@ -89,7 +90,7 @@ struct Saved {
   uint32_t magic;
   uint8_t outs[12], pwms[12], inv[12];
   uint8_t id[2];                                         // the board's own number (its name: MEGA-1A2B ...)
-  uint8_t useEth, ethStatic, eip[4], egw[4], emask[4];   // Ethernet (Mega, Grand Central): ETHIP
+  uint8_t useEth, ethStatic, eip[4], egw[4], emask[4];   // Ethernet (Mega, Grand Central, Feather M0): ETHIP
   char ssid[33], pass[65]; uint8_t wifiStatic, wip[4], wgw[4], wmask[4], wdns[4];   // WiFi (ESP8266, Feather M0): WIFI
 };
 const uint32_t MAGIC = 0x534B4E31UL;                     // "SKN1"
@@ -122,7 +123,7 @@ void load() {
 #if SK_ETH
 EthernetServer ethServer(TCP_PORT);
 EthernetClient ethClient;
-EthernetUDP udp;
+EthernetUDP eudp;
 bool ethOn = false;
 #endif
 #if SK_WIFI
@@ -363,7 +364,7 @@ void allOff() {
   }
 }
 
-// ---- Ethernet (Mega, Grand Central): ETHIP <address> [gateway] [mask] | ETHIP DHCP | ETHIP OFF ----
+// ---- Ethernet (Mega, Grand Central, Feather M0 with an Ethernet FeatherWing): ETHIP <address> [gateway] [mask] | ETHIP DHCP | ETHIP OFF ----
 #if SK_ETH
 // SD card check (Rule 6.11): one quick CMD0 on the shield's SD select pin (D4). A card answers 0x01; an empty slot nothing (0xFF).
 int sdState = -1; unsigned long lastSd = 0;
@@ -383,6 +384,9 @@ bool sdCardIn() {
   return r == 0x01;
 }
 void checkSd(bool always) {
+#if SK_M0
+  return;                                                // the Ethernet FeatherWing has no SD slot (and D4 is the WiFi chip's reset)
+#endif
   if (!ethOn || getBit(S.outs, 4) || getBit(S.pwms, 4) || isTaken(4)) return;   // a Device on D4 (OakBarn Brewery, 2026-12-22: "Keep it working"): no check, it would switch it
   int now = sdCardIn() ? 1 : 0;
   if (always || now != sdState) { L.print("SD "); L.println(now); }
@@ -391,24 +395,30 @@ void checkSd(bool always) {
 void mac(uint8_t* m) { m[0] = 0x02; m[1] = 'S'; m[2] = 'K'; m[3] = CHIP[0]; m[4] = S.id[0]; m[5] = S.id[1]; }   // a local address, the same every start
 void startEth() {
   if (!S.useEth) return;
+#if !SK_M0
   if (!getBit(S.outs, 4) && !getBit(S.pwms, 4)) { pinMode(4, OUTPUT); digitalWrite(4, HIGH); }   // the SD slot is never selected (SD cards are not used)
+#endif
   uint8_t m[6]; mac(m);
   Ethernet.init(10);
   if (S.ethStatic) Ethernet.begin(m, IPAddress(S.eip), IPAddress(S.egw), IPAddress(S.egw), IPAddress(S.emask));
   else Ethernet.begin(m, 8000, 2000);                   // DHCP, 8 s at most (no cable: USB still works)
   if (Ethernet.hardwareStatus() == EthernetNoHardware) { L.println("ERR no Ethernet shield found (D10)"); ethOn = false; return; }
   ethOn = true;
-  ethServer.begin(); udp.begin(FIND_PORT);
+  ethServer.begin(); eudp.begin(FIND_PORT);
 }
-String ipText() { if (!ethOn) return "none"; IPAddress a = Ethernet.localIP(); return a == IPAddress(0, 0, 0, 0) ? String("none") : String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
-String netText() { return "NET " + ipText() + (ethOn && Ethernet.linkStatus() != LinkOFF ? " ETH" : ""); }
+String ethIpText() { if (!ethOn) return "none"; IPAddress a = Ethernet.localIP(); return a == IPAddress(0, 0, 0, 0) ? String("none") : String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+bool ethLinked() { return ethOn && Ethernet.linkStatus() != LinkOFF; }
+#if !SK_WIFI
+String ipText() { return ethIpText(); }
+String netText() { return "NET " + ipText() + (ethLinked() ? " ETH" : ""); }
+#endif
 bool ipFrom(const String& s, uint8_t* out) { IPAddress a; if (!a.fromString(s)) return false; for (uint8_t i = 0; i < 4; i++) out[i] = a[i]; return true; }
 void ethCommand(String a) {
   a.trim();
   if (a.equalsIgnoreCase("OFF")) { S.useEth = 0; save(); L.println("ETHIP OK OFF (USB only; restart the board to free D10)"); return; }
   const int ETH_PINS[] = {10, 50, 51, 52};
   for (int p : ETH_PINS) {
-#if SK_GC
+#if SK_GC || SK_M0
     if (p != 10) continue;
 #endif
     if (isTaken(p) || getBit(S.outs, p) || getBit(S.pwms, p)) { L.print("ETHIP FAIL pin "); L.print(p); L.println(" has a Device: the Ethernet shield needs it (move that Device first)"); return; }
@@ -423,7 +433,7 @@ void ethCommand(String a) {
     S.useEth = 1; S.ethStatic = 1;
   }
   save(); startEth();
-  L.print("ETHIP OK "); L.println(ipText());
+  L.print("ETHIP OK "); L.println(ethIpText());
 }
 #endif
 
@@ -432,10 +442,18 @@ void ethCommand(String a) {
 bool setupMode = false; unsigned long wifiSince = 0;
 bool noWifiChip = false;                                 // a Feather M0 with no ATWINC1500: USB only, no Skynet-Setup WiFi
 bool wifiUp() { return WiFi.status() == WL_CONNECTED; }
-String ipText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+String wifiIpText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+#if SK_ETH                                               // a Feather M0 with an Ethernet FeatherWing: Ethernet first, then WiFi
+String ipText() { return ethLinked() ? ethIpText() : wifiIpText(); }
+String netText() { return ethLinked() ? "NET " + ethIpText() + " ETH" : "NET " + wifiIpText() + (wifiUp() ? " WIFI" : ""); }
+#else
+String ipText() { return wifiIpText(); }
 String netText() { return "NET " + ipText() + (wifiUp() ? " WIFI" : ""); }
+#endif
 String setupName() { char b[8]; snprintf(b, sizeof b, "%02X%02X", S.id[0], S.id[1]); return String("Skynet-Setup-") + b; }
+#if !SK_ETH
 bool ipFrom(const String& s, uint8_t* out) { IPAddress a; if (!a.fromString(s)) return false; for (uint8_t i = 0; i < 4; i++) out[i] = a[i]; return true; }
+#endif
 bool waitJoin(unsigned long ms) { unsigned long t = millis(); while (!wifiUp() && millis() - t < ms) { delay(200); if (WiFi.status() == WL_CONNECT_FAILED) break; } return wifiUp(); }
 bool joinWifi(const String& ssid, const String& pass, const String& fixed, String& why) {
 #if SK_8266
@@ -1085,7 +1103,7 @@ void handle(String cmd) {
     fixed.trim();
     if (!ssid.length()) { L.println("WIFI FAIL no WiFi name"); return; }
     if (noWifiChip) { L.println("WIFI FAIL this board has no WiFi chip (a Feather M0 without WiFi): it works over USB"); return; }
-    if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(ipText()); if (setupMode) { delay(300); restartBoard(); } }
+    if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(wifiIpText()); if (setupMode) { delay(300); restartBoard(); } }
     else { L.print("WIFI FAIL "); L.println(why); }
     return;
   }
@@ -1163,8 +1181,8 @@ void loop() {
     if (c) { if (ethClient) ethClient.stop(); ethClient = c; netLine = ""; }
     if (ethClient && ethClient.connected()) readLink(ethClient, netLine);
     if (!S.ethStatic) Ethernet.maintain();
-    int n = udp.parsePacket();
-    if (n > 0) { char b[16] = {0}; udp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { udp.beginPacket(udp.remoteIP(), udp.remotePort()); udp.print("SKYNET " + deviceName + ' ' + ipText() + ' ' + FIRMWARE); udp.endPacket(); } }
+    int n = eudp.parsePacket();
+    if (n > 0) { char b[16] = {0}; eudp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { eudp.beginPacket(eudp.remoteIP(), eudp.remotePort()); eudp.print("SKYNET " + deviceName + ' ' + ethIpText() + ' ' + FIRMWARE); eudp.endPacket(); } }
   }
 #endif
 #if SK_WIFI

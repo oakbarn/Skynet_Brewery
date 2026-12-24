@@ -29,3 +29,13 @@ else {
   console.log(execFileSync(path.join(dir, 'sim'), { encoding: 'utf8' }).trim());
   fs.rmSync(dir, { recursive: true, force: true });
 }
+// the Ethernet FeatherWing, as BruControl's Feather M0 allows (OakBarn Brewery, 2026-12-24: "can you add ethernet to a feather MO?")
+{
+  assert.match(sb, /#define SK_M0 1\n#define SK_WIFI 1\n#define SK_ETH 1/);
+  assert.match(sb, /#if SK_GC \|\| SK_M0\n    if \(p != 10\) continue;/, 'only D10 is the FeatherWing\'s pin');
+  const { connChoices } = await import('../public/links.js');
+  assert.deepEqual(connChoices('featherM0').map(c => c[0]), ['serial', 'ethernet', 'esp32']);
+  const { BOARD_INFO } = await import('../public/boards.js');
+  assert.deepEqual(BOARD_INFO.featherM0.linkPins.ethernet, ['10']);
+  console.log('m0 ethernet ok');
+}

@@ -192,7 +192,7 @@ let fwJob = null;      // Load firmware (Rule 6.34): the one board being loaded 
 let swJob = null;
 // the Ethernet address sent to a board once its Skynet firmware runs: the ESP32-EVB's own Ethernet, or a Mega / Grand Central Ethernet
 // shield ('DHCP' = the router picks; blank = no Ethernet, USB only)
-const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
+const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral', 'featherM0'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
 hw.logDir = path.join(DATA, 'logs', 'boards');

@@ -107,6 +107,9 @@ carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voy
 
 - **WiFi** : la Feather M0 **WiFi** l'a intégré (sa puce ATWINC1500). Tapez le **WiFi name** et le **WiFi password**, ou laissez-les vides
   pour l'USB. Une Feather M0 sans la puce WiFi marche par USB seulement.
+- **Ethernet** : une **Ethernet FeatherWing** (W5500) sous la carte. Cochez
+  **Use the Ethernet FeatherWing** sur la page Load et branchez le câble d'abord. Elle utilise **D10**, donc D10 n'est pas proposée sur une
+  Interface en Ethernet. Avec le WiFi réglé aussi, l'Ethernet sert tant que son câble est branché.
 - **Ports** : D0, D1, D5, D6 et D9-D13, et les Ports analogiques **A0-A5**. Les broches de la puce WiFi (D2, D4, D7, D8) ne sont
   jamais proposées.
 - Ses broches acceptent **3,3 V au plus**.
