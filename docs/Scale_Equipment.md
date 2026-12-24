@@ -1,5 +1,9 @@
 # Scale under a vessel: parts for 10 to 50 gallon vessels
 
+> **Your build, your responsibility.** It is up to each brewer to build the stand, the scale and the equipment in a safe manner.
+> Skynet offers no advice on the actual method of construction, and does not sell or endorse any scale, load cell or stand. The parts
+> and warnings below are general information only (OakBarn Brewery, 2026-12-24).
+
 A Scale under a vessel lets Skynet read the vessel's volume by itself, so no volume is typed for it (Skynet Rules 6.50 and 16.15).
 Skynet's Scale Device is one **HX711** load cell board on two Ports (DT and SCK). Help 228 explains how to add it, Tare it and
 calibrate it.
@@ -51,9 +55,11 @@ board, the SCK Port must be a pin that can be an output. A small WiFi board on e
 
 ## Things that make a scale read wrong
 
+- **Where the bottom plate goes:** the bottom plate may be attached to the brewer's own stand, with the load cells between it and
+  the top plate (OakBarn Brewery, 2026-12-24).
 - **Heat.** Load cells are made for about room temperature (about -10 to 40 °C, 14 to 104 °F; check the cell's sheet). Under a gas
   burner or a hot kettle, keep the cells away from the heat: put them under the stand's feet, not under the kettle bottom, and add a
-  heat shield if a flame is near. A good shield (OakBarn Brewery, 2026-12-24: "a Plate on a plate with an airgap and then the load
+  heat shield if a flame is near. An idea brewers use (OakBarn Brewery, 2026-12-24: "a Plate on a plate with an airgap and then the load
   cells"): the vessel or stand sits on a top plate, then an air gap, then a second plate on the load cells. Keep the spacers between
   the plates few and small, so little heat walks down to the cells: **ceramic or stainless steel spacers near a gas burner**
   (stainless passes heat slowly). PTFE (Teflon) washers only under an electric vessel or a fermentor: above about 250 °C PTFE gives
