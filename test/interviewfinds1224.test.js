@@ -128,3 +128,12 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /isMeterFit\(it\)\) meterFitTurn\(it, o\)/, '↔ / ↕ turn it');
   console.log('flow meter fitting ok');
 }
+
+// a HERMS-named import: a line on the HLT's 13. HERMS Coil, nothing added
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function ivHermsHint\(a, v\)/, 'the HERMS hint');
+  assert.match(app, /w\._hermsHint && !on\('herms'\) \? \[\['_hermsHint'/, 'shown only while 13. HERMS Coil is None');
+  assert.match(app, /'note', null, false, false, \{ keep: true \}\]\] : \[\]\),\n    \.\.\.\(on\('herms'\)/, 'kept as a line, not a tip');
+  console.log('herms hint ok');
+}

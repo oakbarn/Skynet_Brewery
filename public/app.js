@@ -12586,6 +12586,13 @@ let ivAioPicked = '';
 const procOpts = (w, vt) => { const l = vesselProcesses(vt).map(x => [x, x]); return (w._procShared || []).includes(vt) ? [['', 'Choose'], ...l, ['none', 'None']] : l; };
 const PROC_SHARED_TIP = 'More than one vessel can do this job: pick its name here, or on Brewing Processes after the last vessel. None: this vessel does not do it.';
 const procTip = (w, vt, tip) => (w._procShared || []).includes(vt) ? tip + '\n\n' + PROC_SHARED_TIP : tip;
+// the imported item that hints at a HERMS coil (its name says HERMS), for the HLT's box when no vessel has a coil yet; '' when none
+function ivHermsHint(a, v) {
+  if (a[v + 'Use'] !== 'hlt') return '';
+  if (VESSEL_NUMS.some(n => { const b = a[`v${n}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; })) return '';
+  const it = ((a.importPorts || S.config?.brewDefaults?.importPorts)?.items || []).find(x => /\bherms\b/i.test(`${x.lbl || ''} ${x.display || ''} ${x.name || ''}`));
+  return it ? String(it.lbl || it.display || it.name) : '';
+}
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
@@ -12682,6 +12689,9 @@ function ivVesselFields(w) {
     // its IP size, not a Reducer box (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): a 2.0 TC IP takes a Reducer, set on the Steam row
     // ONE drop down for its IP size and what is on it (OakBarn Brewery, 2026-12-06, his Steam Slayer DDLB Choices)
     ...(on('steam') ? [['steamPick', '12A. Steam Slayer IP', 'sel', [['', 'Choose'], ...STEAM_PICKS], false, false, { tip: 'The size of the IP the Steam Slayer goes on, and what is on it. A must: pick one. A Steam Slayer is 1.5 TC, so a 2.0 TC IP takes a Reducer to 1.5.' }]] : []),
+    // a HERMS hint from the import (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is
+    // a Hint like the HERMs Temp"): a line naming the imported item; nothing is added until the brewer picks
+    ...(w._hermsHint && !on('herms') ? [['_hermsHint', `Your import has ${w._hermsHint}. If a HERMS coil is in this vessel, pick where its ends come out in 13. HERMS Coil (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
     ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
@@ -22944,6 +22954,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
             probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
             ...(w0.aio ? { skynet: a[v + 'Skynet'] !== false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
+          { const hint = ivHermsHint(a, v); if (hint) work._hermsHint = hint; }
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype), sh = (work._procShared || []).includes(work.vtype);
             if (sh && ['', 'none'].includes(work.process ?? '')) return;      // Choose or None: a job other vessels could do too
