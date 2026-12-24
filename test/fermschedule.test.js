@@ -78,7 +78,7 @@ eng.write('t_bad', '//t\nnew string vSx\nvSx = "Boiling"\nFermentor_1.status = v
 assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
 assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status changes nothing');
 // ---- the Brew Day asks which fermentor, and its Status follows the wort (the samples, and a Brain's shipped BrewDay_Flow caught up once)
-{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
+{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { mashDeltaFlow } = await import('../lib/mashdelta.js'); const { execSync } = await import('node:child_process');
   for (const [f] of [['processes/BrewDay_Flow.txt'], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt']]) {
     const t = fs.readFileSync(f, 'utf8');
     assert.equal((t.match(/^pick_fermentor$/mg) ?? []).length, 1, `${f}: asks once`);
@@ -91,7 +91,9 @@ assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status change
     for (const c of ['7be11e48', '33c982b7']) { let was = null; try { was = execSync(`git show ${c}:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
     if (was) {      // a Brain's shipped one becomes the sample's (fixed, or replaced by the sample when Skynet shipped it as it was)
       let out = was; const fake = { exists: () => true, read: () => was, write: (_, x) => { out = x; }, check: () => ({ errors: [] }), backup() { } };
-      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`); assert.equal(out.replace(/\r\n/g, '\n'), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
+      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`);
+      // the Mash Delta lines (PR 976) are added by their own catch-up (lib/mashdelta.js), once a Mash Delta is on the Tab
+      assert.equal(mashDeltaFlow(out), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
     } }
   }
   for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt', 'templates/process/Ferment/Skynet_Ferment.txt'])
