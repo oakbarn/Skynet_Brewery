@@ -580,9 +580,9 @@ async function convert(again = null) {
   const names = d ? (d.names === 'bru' ? 'bru' : 'skynet') : again ? state.names : await namesChoice();
   state.names = names;
   if (!again || d) {
-    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
+    Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, ifLinks: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
-      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, ifModules: d.ifModules && typeof d.ifModules === 'object' ? d.ifModules : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
+      ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, ifModules: d.ifModules && typeof d.ifModules === 'object' ? d.ifModules : null, ifLinks: d.ifLinks && typeof d.ifLinks === 'object' ? d.ifLinks : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
@@ -613,7 +613,7 @@ function saveProgress() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
-    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
+    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, ifLinks: state.ifLinks ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
       itemPicks: state.itemPicks, samePick: state.samePick ?? null, voiceUse: state.voiceUse ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
@@ -1648,6 +1648,15 @@ $('#jump5').onclick = e => { const a = e.target.closest('a[data-n]'); if (!a) re
 // The ESP32 Module drop-down on the ID page (OakBarn Brewery, 2026-12-20: "add a ddlb for WROOM or WROVER and set WROOM For any know one
 // (used port 16 or 17 in BruControl. If Not used Unkown"): Unsure (Not Known) (one warning on GPIO16 / GPIO17 in Skynet), WROOM (no warning) or WROVER
 // (GPIO16 and GPIO17 not offered), the same three as the Panel's Interface (boards.js). It starts on WROOM for a board that ran a Device on GPIO16 or GPIO17 in BruControl, else on Unsure (Not Known).
+// the Interface Connection list (coordinator, 2026-12-24): BruControl's file says only "TCP" or "Serial", so the Connection Skynet picked
+// (Ethernet on a Mega, Grand Central, Due or Uno; WiFi on an ESP32, ESP8266 or Feather M0) is shown in a list of that board's choices
+const linkOfIf = d => (state.ifLinks ?? {})[d.name] ?? d.link ?? '';
+const LINK_TIP = 'How this board connects to the Brain in Skynet. The file only says TCP (network) or Serial (USB), so Skynet picked one from the board. Change it if your board uses the other.';
+function linkCell(d) {
+  if (!(d.links ?? []).length) return esc(d.connection || '');
+  const v = linkOfIf(d);
+  return `<select class="ifLink" data-name="${esc(d.name)}" title="${esc(LINK_TIP)}" aria-label="Connection for ${esc(d.name)}">${d.links.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${d.connection && !/^Serial/.test(d.connection) ? `<div class="small greyId">${esc(d.connection.replace(/^TCP: /, ''))}</div>` : ''}`;
+}
 const moduleOfIf = d => d.board !== 'esp32' ? '' : (state.ifModules ?? {})[d.name] ?? (d.module === 'WROOM' ? 'WROOM' : '');
 const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && d.module === 'WROOM' ? 'WROOM' : m; };      // a board that ran GPIO 16/17 is never WROVER
 // PR 965 test run, item 5 (OakBarn Brewery, 2026-12-22: "WROOM or WROVER DDLB?"; "Unsure (Not Known) and the method look at the chip with
@@ -1704,13 +1713,14 @@ function sub5(which) {
       <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
       <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th>${r.interfaces.some(d => d.board === 'esp32') ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
-      ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), esc(d.connection || ''), d.enabled ? '✓' : '✗',
+      ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), linkCell(d), d.enabled ? '✓' : '✗',
         `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`, ...(r.interfaces.some(x => x.board === 'esp32') ? [moduleSelect(d)] : [])], ['', '', 'n', '', '', 'c', 'c', ''])).join('')}</table>
       ${esp32Note(r.interfaces)}</div>`;
     state.ifModules ??= {};
     box.onchange = e => {
       if (e.target.classList.contains('keepIf')) { if (e.target.checked) state.keepIfs.add(e.target.dataset.name); else state.keepIfs.delete(e.target.dataset.name); saveProgress(); }
       if (e.target.classList.contains('ifModule')) { state.ifModules[e.target.dataset.name] = e.target.value; saveProgress(); }
+      if (e.target.classList.contains('ifLink')) { (state.ifLinks ??= {})[e.target.dataset.name] = e.target.value; saveProgress(); }
     };
     return;
   }
@@ -2094,6 +2104,7 @@ $('#saveBtn').onclick = async () => {
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
       ifModules: Object.fromEntries(state.r.interfaces.filter(d => d.board === 'esp32').map(d => [d.name, moduleOfIfSafe(d)])),
+      ifLinks: Object.fromEntries(state.r.interfaces.filter(d => (d.links ?? []).length).map(d => [d.name, linkOfIf(d)])),
       keepTabs: [...(state.keepTabs ?? [])], tabsPicked: !!state.keepTabs, parts: partsToSave(), ...(state.voiceUse === false ? {} : { voices: voicesSent() }), ...(typeof state.voiceUse === 'boolean' ? { voiceUse: state.voiceUse } : {}) });
     const box = $('#saveResult');
     box.innerHTML = `<p>✅ Exported <b>${esc(r.file)}</b> in <code>${esc(r.folder)}</code>, and the same file as <b>${esc(r.latest)}</b> (the Setup Interview opens ${esc(r.latest)} by itself).</p>
@@ -2192,7 +2203,7 @@ async function restartFresh() {
   clearTimeout(saveTimer);
   // only the config file being worked on (OakBarn Brewery, 2026-11-09: "Clear and Start Fresh, Only on the one you are working On")
   if (state.sel) await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
-  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, itemPicks: null, parts: null, kindOf: null,
+  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, ifLinks: null, itemPicks: null, parts: null, kindOf: null,
     partPage: 0, wPage: 0, max5: 0, sub5: null, savedConnect: null, sentSig: null, buildPage: 0, reached: 1, firstVessels: null });
   resetConnect(null);
   $('#resume').classList.add('hidden'); $('#peek').classList.add('hidden'); $('#saveResult').classList.add('hidden');

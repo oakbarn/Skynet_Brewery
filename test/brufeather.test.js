@@ -23,3 +23,16 @@ console.log('brufeather ok');
   assert.equal(netLinkOf('esp8266', 'Ethernet'), 'esp32', 'an ESP8266 has no Ethernet');
   console.log('brufeather links ok');
 }
+// the Interfaces page's Connection list: the brewer's pick is kept when the board offers it
+{
+  const { applyLinks } = await import('../lib/importer.js');
+  const devs = [{ name: 'A', board: 'mega', connection: 'ethernet', host: '10.0.0.5', port: 5000 }, { name: 'B', board: 'esp8266', connection: 'esp32', host: 'x', port: 5000 }];
+  applyLinks(devs, { A: 'esp32', B: 'ethernet' });
+  assert.equal(devs[0].connection, 'esp32', 'a Mega may be on WiFi');
+  assert.equal(devs[1].connection, 'esp32', 'an ESP8266 has no Ethernet: kept');
+  applyLinks(devs, { A: 'serial' }); assert.equal(devs[0].connection, 'serial'); assert.ok(!('host' in devs[0]) && !('port' in devs[0]));
+  const { readFileSync } = await import('node:fs');
+  const ui = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(ui, /class="ifLink"/); assert.match(ui, /ifLinks: Object\.fromEntries/);
+  console.log('brufeather picks ok');
+}
