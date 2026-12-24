@@ -9392,6 +9392,9 @@ async function buildBrewery(a, how) {
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
+  // the pipes and hoses it made on top of their Tab, over the Gas Burners and other Devices it put there, like one drawn by hand (Rule
+  // 1.29: "A new item gets 1"; OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of the burner?")
+  for (const p of draft.graphics.filter(x => x.kind === 'pipe' && !was0.has(x.id))) moveLayer(draft, p.workspace, p, 1);
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)

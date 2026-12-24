@@ -30,5 +30,7 @@ test('the add ring and bend points of a hose win through a joint box over them',
 test('a pipe or hose drawn by hand gets Layer Order 1 at once', () => {
   assert.match(body('finishPipe'), /moveLayer\(draft, wsName, g, 1\);/);
   assert.match(rules, /pipe or hose drawn by hand gets 1 at\nonce/);
+  assert.match(body('buildBrewery'), /for \(const p of draft\.graphics\.filter\(x => x\.kind === 'pipe' && !was0\.has\(x\.id\)\)\) moveLayer\(draft, p\.workspace, p, 1\);/, 'Save and Build all pipes too');
+  assert.match(rules, /so do the pipes and hoses \*\*Save and Build all\*\* makes/);
   assert.match(rules, /\*\*A hose end just off the line\*\*/);
 });

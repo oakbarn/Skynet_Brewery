@@ -519,7 +519,7 @@ that place and **numbers the whole Tab again, 1, 2, 3 ... with no gaps** (BruCon
 Properties dialog right after Height (after Y or Tab when the item has no size); a Clone has its own. A Tab that was never numbered
 keeps the order Skynet always drew it in (pipes and hoses, vessels, pictures and text, Devices and Widgets, pipe fittings, then the
 IP markers, IP pipe fittings and Manual Valve Widgets), and **Save layout** numbers it. A **pipe or hose drawn by hand gets 1 at
-once**, saved or not, and the Tab is numbered then (OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of
+once**, saved or not, and the Tab is numbered then; so do the pipes and hoses **Save and Build all** makes (OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of
 the burner?"). **Every item is in the list** (OakBarn
 Brewery, 2026-11-09: "Layer order is Z Order and yes to every item needs that is becomes a universal Attribute"): pipes, hoses, IP
 markers, IP pipe fittings and Manual Valve Widgets too. A Process reads and sets it with **`.layer`** (`Pump_1.layer = 1` puts it on
@@ -10574,7 +10574,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   "tried to bend the hose at the center blue ball"; "I added the Hose, why is it not layered on top of the burner?"): a straight pipe
   drawn to an open hose end a few px off its line joins it (the hose end slides onto the line); a hose's add ring or bend point under a
   joint's box or another pipe is grabbed first (it was the joint, which dragged the hose end off and let the straight pipe go); a pipe
-  or hose drawn by hand gets Layer Order 1 at once, on a Tab not numbered yet too.
+  or hose drawn by hand, and each one Save and Build all makes, gets Layer Order 1 at once, on a Tab not numbered yet too.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
