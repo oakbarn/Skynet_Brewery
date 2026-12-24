@@ -43,6 +43,9 @@ named after the vessel's Label.
 - **One click on its probe** opens the Setpoint.
 - **Properties** (double-click in Edit layout): the Probe, Heat, Cooling, Mode, Setpoint, both offsets, Changeover wait, the On
   delays and Shortest runs, and Predictive.
+- **If the Brain goes away:** on an ESP32 or ESP8266 that has the Fermentor's 1-Wire probe and its heat and cooling outputs, the
+  board keeps the Fermentor at its last Setpoint by itself until the Brain is back, also after a power cut (Help 260). On any other
+  board the Fermentor turns Off.
 
 ## In a Process
 

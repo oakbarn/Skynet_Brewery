@@ -17,7 +17,7 @@
 #include <HX711.h>
 #include <AccelStepper.h>
 
-const char* FIRMWARE = "esp32-1.3";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors
+const char* FIRMWARE = "esp32-1.4";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors; 1.4: the fermentor hold (CFG HOLD)
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -383,8 +383,133 @@ void runMotors() {
 
 String fromHex(const String& h) { String s; for (unsigned i = 0; i + 1 < h.length(); i += 2) s += (char)strtol(h.substring(i, i + 2).c_str(), nullptr, 16); return s; }
 
+// ---- the fermentor hold (Rule 6.3, its Fermentation exception; OakBarn Brewery, 2026-12-21, and 2026-12-24: "Can the 8266 do the same
+// with power loss (continue with last until reconnected)") ----
+// The Brain hands each fermentor whose probe and heat / cool outputs are all on this board to it: CFG HOLD <slot 0-3> <1-Wire pin>
+// <ROM id | #index> <heat pin | -1> <cool pin | -1> <Setpoint> <heat On at> <cool On at> (raw probe °F x 10, the Brain has taken the
+// probe's calibration out) <heat On delay s> <cool On delay s> <Changeover s> <heat Shortest run s> <cool Shortest run s>; CFG HOLD <slot>
+// OFF ends it (a plain Off always wins). It is kept in flash. While the Brain is there it does nothing. When the Brain goes quiet for the
+// Lost Comm delay, or after the board's own power cut with no Brain, the board holds the last Setpoint itself (the Brain's Fermentor
+// Control without Predictive): heat starts at or below its On point, cooling at or above its; each stops at the Setpoint after its
+// Shortest run; each side first waits its On delay (a compressor is never started the moment power is back); never both On. When the
+// Brain talks again the board stops holding, turns the hold's outputs Off and the Brain takes over.
+struct Hold { int8_t ow, heat, cool, idx; uint8_t rom[8]; int16_t sp, hAt, cAt; uint16_t hDelay, cDelay, change, hMin, cMin; };
+struct HoldRun { bool h, c, hRan, cRan; unsigned long hOn, hOff, cOn, cOff; };
+Hold holds[4]; bool holdSet[4]; HoldRun hrun[4]; bool holding = false;
+
+bool owRest[4];                                          // a bus the board made by itself (no Brain yet): dropped when the Brain sets up
+int owAttach(int pin, bool rest = true) {                // the 1-Wire bus on that pin (made if new); -1 = no room
+  uint8_t i = 0; while (i < nOw && owPin[i] != pin) i++;
+  if (i < nOw) { if (!rest) owRest[i] = false; return i; }
+  if (nOw >= 4) return -1;
+  owBus[i] = new OneWire(pin); owProbes[i] = new DallasTemperature(owBus[i]); owProbes[i]->begin();
+  owProbes[i]->setWaitForConversion(false); owPin[i] = pin; owRest[i] = rest; nOw++; taken |= BIT(pin);
+  return i;
+}
+// the 1-Wire pins the Brain set up last, kept in flash (OakBarn Brewery, 2026-12-24: "The real issue in my mind is the log"): after
+// the board's own power cut with no Brain it reads them again, so the log (and a held fermentor) goes on
+void owDropRest() {
+  for (int i = nOw - 1; i >= 0; i--) if (owRest[i]) {
+    delete owProbes[i]; delete owBus[i]; taken &= ~BIT(owPin[i]); pinMode(owPin[i], INPUT);
+    for (uint8_t j = i; j + 1 < nOw; j++) { owBus[j] = owBus[j + 1]; owProbes[j] = owProbes[j + 1]; owPin[j] = owPin[j + 1]; owRest[j] = owRest[j + 1]; }
+    nOw--;
+  }
+}
+uint8_t owNew[4], nOwNew = 0;                            // the pins the Brain has sent since its CFG WD (the start of each set-up)
+void owListSave() {
+  uint8_t l[4], was[4]; memset(l, 255, 4); memcpy(l, owNew, nOwNew); memset(was, 255, 4); prefs.getBytes("owl", was, 4);
+  if (memcmp(l, was, 4)) prefs.putBytes("owl", l, 4);
+}
+uint8_t owRestore() {
+  uint8_t l[4], n = 0; memset(l, 255, 4); prefs.getBytes("owl", l, 4);
+  for (uint8_t i = 0; i < 4; i++) if (l[i] != 255 && canOut(l[i]) && !(taken & BIT(l[i])) && owAttach(l[i]) >= 0) n++;
+  return n;
+}
+void holdPin(int p, bool on) { if (p >= 0) writeOut(p, on != (bool)(inv & BIT(p))); }   // On = the pin's On level (Invert kept, CFG INV)
+void holdKey(uint8_t i, char* k) { snprintf(k, 8, "hold%u", i); }
+void holdLoad() {
+  char k[8];
+  for (uint8_t i = 0; i < 4; i++) { holdKey(i, k); holdSet[i] = prefs.getBytes(k, &holds[i], sizeof(Hold)) == sizeof(Hold); }
+}
+void holdOutputs(uint8_t i, bool h, bool c) {
+  HoldRun& r = hrun[i]; unsigned long now = millis();
+  if (r.h != h) { r.h = h; if (h) { r.hOn = now; r.hRan = true; } else r.hOff = now; holdPin(holds[i].heat, h); }
+  if (r.c != c) { r.c = c; if (c) { r.cOn = now; r.cRan = true; } else r.cOff = now; holdPin(holds[i].cool, c); }
+}
+void holdStart() {
+  unsigned long now = millis(); uint8_t n = 0;
+  for (uint8_t i = 0; i < 4; i++) {
+    if (!holdSet[i]) continue;
+    Hold& h = holds[i];
+    if (owAttach(h.ow) < 0) continue;
+    for (int p : {(int)h.heat, (int)h.cool}) if (p >= 0 && canOut(p)) { pinMode(p, OUTPUT); outs |= BIT(p); taken |= BIT(p); holdPin(p, false); }
+    hrun[i] = {false, false, false, false, 0, now, 0, now};   // both just Off: each waits its On delay first
+    n++;
+  }
+  if (n) { holding = true; out(String("HOLD ON ") + n); }
+}
+void holdStop() {
+  if (!holding) return;
+  holding = false;
+  for (uint8_t i = 0; i < 4; i++) if (holdSet[i]) { holdPin(holds[i].heat, false); holdPin(holds[i].cool, false); hrun[i].h = hrun[i].c = false; }
+  out("HOLD OFF");
+}
+void holdStep() {                                        // after each round of 1-Wire readings (every 2 s)
+  unsigned long now = millis();
+  for (uint8_t i = 0; i < 4; i++) {
+    if (!holdSet[i]) continue;
+    Hold& h = holds[i]; HoldRun& r = hrun[i];
+    int c = owAttach(h.ow); float f = -999;
+    if (c >= 0) {
+      DeviceAddress a;
+      if (h.idx >= 0) { if (owProbes[c]->getAddress(a, h.idx)) f = owProbes[c]->getTempF(a); }
+      else f = owProbes[c]->getTempF(h.rom);
+    }
+    if (f < -100) { holdOutputs(i, false, false); continue; }   // no reading: both Off
+    long pv = lroundf(f * 10.0f);
+    bool hh = r.h, cc = r.c;
+    if (hh && pv >= h.sp && now - r.hOn >= h.hMin * 1000UL) hh = false;
+    if (cc && pv <= h.sp && now - r.cOn >= h.cMin * 1000UL) cc = false;
+    if (!hh && !cc && !r.h && !r.c) {
+      if (h.heat >= 0 && pv <= h.hAt) { if (now - r.hOff >= h.hDelay * 1000UL && (!r.cRan || now - r.cOff >= h.change * 1000UL)) hh = true; }
+      else if (h.cool >= 0 && pv >= h.cAt) { if (now - r.cOff >= h.cDelay * 1000UL && (!r.hRan || now - r.hOff >= h.change * 1000UL)) cc = true; }
+    }
+    holdOutputs(i, hh, cc);
+  }
+}
+bool hexRom(const String& s, uint8_t* rom) {
+  if (s.length() != 16) return false;
+  for (uint8_t b = 0; b < 8; b++) { char* e; String x = s.substring(b * 2, b * 2 + 2); rom[b] = strtoul(x.c_str(), &e, 16); if (*e) return false; }
+  return true;
+}
+void holdConfig(int slot, const String& v) {             // CFG HOLD <slot> ... | CFG HOLD <slot> OFF
+  if (slot < 0 || slot > 3) { out("ERR CFG HOLD: slot 0 to 3"); return; }
+  char k[8]; holdKey(slot, k);
+  if (v.equalsIgnoreCase("OFF")) {
+    if (holdSet[slot]) { if (holding) { holdPin(holds[slot].heat, false); holdPin(holds[slot].cool, false); } holdSet[slot] = false; prefs.remove(k); }
+    return;
+  }
+  String t[13]; uint8_t n = 0; int from = 0;
+  while (n < 13 && from <= (int)v.length()) { int sp = v.indexOf(' ', from); if (sp < 0) sp = v.length(); if (sp > from) t[n++] = v.substring(from, sp); from = sp + 1; }
+  if (n != 13) { out("ERR CFG HOLD: 13 values after the slot"); return; }
+  Hold h; memset(&h, 0, sizeof h);
+  h.ow = t[0].toInt(); h.heat = t[2].toInt(); h.cool = t[3].toInt(); h.idx = -1;
+  if (t[1].startsWith("#")) h.idx = constrain(t[1].substring(1).toInt(), 0, 63);
+  else if (!hexRom(t[1], h.rom)) { out("ERR CFG HOLD: the probe's ROM id is 16 hex digits (or #index)"); return; }
+  if (!claim(h.ow, "a 1-Wire bus", true)) return;
+  for (int p : {(int)h.heat, (int)h.cool}) if (p >= 0 && !claim(p, "a fermentor output", true)) return;
+  if (h.heat < 0 && h.cool < 0) { out("ERR CFG HOLD: no heat and no cool output"); return; }
+  if (h.heat >= 0 && h.heat == h.cool) { out("ERR CFG HOLD: heat and cool on the same pin"); return; }
+  h.sp = t[4].toInt(); h.hAt = t[5].toInt(); h.cAt = t[6].toInt();
+  h.hDelay = t[7].toInt(); h.cDelay = t[8].toInt(); h.change = t[9].toInt(); h.hMin = t[10].toInt(); h.cMin = t[11].toInt();
+  // t[12]: the Brain's reserve (0)
+  if (holdSet[slot] && !memcmp(&h, &holds[slot], sizeof h)) return;   // unchanged: flash is not written again
+  holds[slot] = h; holdSet[slot] = true; prefs.putBytes(k, &h, sizeof h);
+}
+
 void configure(const String& kind, int pin, const String& v) {
-  if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }
+  if (kind == "HOLD") { holdConfig(pin, v); return; }
+  if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; owDropRest(); nOwNew = 0; owListSave(); return; }   // the Brain's set-up starts: its 1-Wire pins come next
   if (kind == "INV") { if (pin >= 0 && pin < MAX_GPIO) { uint64_t was = inv; if (v == "1") inv |= BIT(pin); else inv &= ~BIT(pin); if (inv != was) remember(); } return; }   // CFG INV <pin> <0|1>
   if (kind == "TIME") { if (pin > 0) setClock((uint32_t)pin); return; }
   if (kind == "U3") { setU3(pin == 1); return; }         // CFG U3 <0|1>: GPIO3 a Port (1, WiFi / Ethernet only) or the USB receive line (0)
@@ -411,12 +536,9 @@ void configure(const String& kind, int pin, const String& v) {
   }
   if (kind == "OW") {                                    // CFG OW <pin> <9-12 bits>
     if (!claim(pin, "a 1-Wire bus", true)) return;
-    uint8_t i = 0; while (i < nOw && owPin[i] != pin) i++;
-    if (i == nOw) {
-      if (nOw >= 4) { out("ERR too many 1-Wire circuits (4 at most)"); return; }
-      owBus[i] = new OneWire(pin); owProbes[i] = new DallasTemperature(owBus[i]); owProbes[i]->begin();
-      owProbes[i]->setWaitForConversion(false); owPin[i] = pin; nOw++; taken |= BIT(pin);
-    }
+    int i = owAttach(pin, false);
+    if (i < 0) { out("ERR too many 1-Wire circuits (4 at most)"); return; }
+    if (nOwNew < 4) { bool have = false; for (uint8_t j = 0; j < nOwNew; j++) have |= owNew[j] == pin; if (!have) { owNew[nOwNew++] = pin; owListSave(); } }
     owProbes[i]->setResolution(constrain(v.toInt(), 9, 12));
     return;
   }
@@ -571,7 +693,7 @@ void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   lastRx = millis();
-  if (watchdogTripped) { watchdogTripped = false; out("ERR watchdog cleared"); }
+  if (watchdogTripped) { watchdogTripped = false; holdStop(); out("ERR watchdog cleared"); }
   if (cmd == "PING") return;
   if (cmd == "HELLO") { out("HELLO " + deviceName + ' ' + FIRMWARE); out(netText()); reportInputs(); reportFast(); return; }
   if (cmd == "NET") { out(netText()); return; }
@@ -655,6 +777,7 @@ void setup() {
   boardKind = prefs.getString("board", CHIP);
   bootNo = prefs.getUChar("boot", 0) + 1; prefs.putUChar("boot", bootNo);
   loadTime();
+  holdLoad();                                            // a fermentor hold the Brain handed over (Rule 6.3)
   fsOk = LittleFS.begin(true);                           // the fermentation log
   if (!boardOk(boardKind)) boardKind = CHIP;
   outs = prefs.getULong64("outs", 0); pwms = prefs.getULong64("pwms", 0); inv = prefs.getULong64("inv", 0);
@@ -708,7 +831,10 @@ void loop() {
     if (!strncmp(b, "SKYNET?", 7)) { udp.beginPacket(udp.remoteIP(), udp.remotePort()); udp.print("SKYNET " + deviceName + ' ' + ipText() + ' ' + FIRMWARE); udp.endPacket(); }
   }
   unsigned long now = millis();
-  if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; out("ERR watchdog: no messages, all outputs OFF"); }
+  if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; out("ERR watchdog: no messages, all outputs OFF"); holdStart(); }   // a held fermentor goes on (Rule 6.3)
+  static bool wasTripped = false;                        // the Brain just went quiet: the 1-Wire pins it last set read again (after a power
+  if (watchdogTripped && !wasTripped && owRestore()) { logging = true; lastLog = now - LOG_EVERY_MS + 5000; }   // cut the board has none), first log in 5 s
+  wasTripped = watchdogTripped;
   if (watchdogTripped && (!logging || now - lastLog >= LOG_EVERY_MS)) { logging = true; lastLog = now; logProbes(); }   // the Brain is away: log
   if (!watchdogTripped) logging = false;
   if (epochAt && now - lastSave >= LOG_EVERY_MS) { lastSave = now; saveTime(); }   // the clock's two copies kept fresh
@@ -720,7 +846,7 @@ void loop() {
   if (now - lastReport > 5000) { lastReport = now; reportInputs(); }
   if (now - lastFast > 1000) { lastFast = now; reportFast(); }
   if (!tempRequested && now - lastTemp > 2000) { for (uint8_t c = 0; c < nOw; c++) owProbes[c]->requestTemperatures(); tempRequested = true; lastTemp = now; }
-  if (tempRequested && now - lastTemp > 800) { sendTemps(); tempRequested = false; }
+  if (tempRequested && now - lastTemp > 800) { sendTemps(); if (holding) holdStep(); tempRequested = false; }
   for (uint8_t i = 0; i < nHx; i++) if (hx[i].is_ready()) { hxSum[i] += hx[i].read(); hxN[i]++; }   // about 10 readings a second, never waits
   runMotors();
   static unsigned long breath = 0;                       // no pause while a stepper moves, so its steps stay even; one 1 ms rest every

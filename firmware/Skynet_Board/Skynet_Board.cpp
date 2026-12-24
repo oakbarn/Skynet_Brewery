@@ -13,7 +13,7 @@
 // ETHIP over USB (never probed by itself: probing would toggle D10 and the SPI pins, and a relay there would click). The ESP8266 and the
 // Feather M0 WiFi on WiFi (WIFI line from the Brain, or the Skynet-Setup WiFi page from a phone). TCP port 4100, UDP find 4101.
 //
-// Libraries: OneWire, DallasTemperature, Adafruit MAX31865, MAX31856, MAX31855, Adafruit ADS1X15, HX711 (Bogdan Necula), AccelStepper,
+// Libraries: OneWire, DallasTemperature, Adafruit MAX31865, MAX31856, MAX31855, Adafruit ADS1X15, HX711 (Rob Tillaart), AccelStepper,
 // Ethernet (Mega, Grand Central), WiFi101 (Feather M0), FlashStorage_SAMD (Grand Central, Feather M0: they have no EEPROM; LGPL, its
 // source is public). Built by .github/workflows/board-firmware.yml into firmware/Skynet_Board/bin/<board>/.
 
@@ -29,7 +29,7 @@ const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.0"; const char* 
 #elif defined(ESP8266)
 #define SK_8266 1
 #define SK_WIFI 1
-const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.0"; const char* PREFIX = "ESP8266";
+const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.1"; const char* PREFIX = "ESP8266";   // 1.1: the fermentor hold (CFG HOLD) and the fermentation log
 #elif defined(ADAFRUIT_FEATHER_M0)
 #define SK_M0 1
 #define SK_WIFI 1
@@ -68,6 +68,7 @@ const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.0"; const char* PRE
 #include <ESP8266WebServer.h>
 #include <DNSServer.h>
 #include <WiFiUdp.h>
+#include <LittleFS.h>
 #elif SK_M0
 #include <WiFi101.h>
 #include <WiFiUdp.h>
@@ -106,7 +107,7 @@ void save() {
 }
 void load() {
 #if SK_8266
-  EEPROM.begin(sizeof(Saved));
+  EEPROM.begin(sizeof(Saved) + 64 + 4 * 40);            // the board's settings, then the fermentor hold (HoldStore, below)
 #endif
   EEPROM.get(0, S);
   if (S.magic != MAGIC) {                                // a new board: nothing set up yet
@@ -560,10 +561,226 @@ void restartBoard() {
 }
 
 // ---- CFG <kind> <pin> <setting> ----
+#if SK_8266
+// ---- the fermentation log, ESP8266 (OakBarn Brewery, 2026-12-24: "The real issue in my mind is the log"): the same as the ESP32's
+// (firmware/ESP32_Skynet: every probe every 15 minutes while the Brain is away, two 256 KB files that take turns, LOG? / LOG CLEAR,
+// the clock from CFG TIME kept in two copies that take turns, readings after a power cut marked estimated). Kept in LittleFS (the
+// NodeMCU / D1 mini's 2 MB file area), which spreads its writes over the flash.
+const unsigned long LOG_EVERY_MS = 15UL * 60UL * 1000UL;
+const size_t LOG_HALF = 256UL * 1024UL;
+struct LogRec { uint32_t t; uint8_t kind; uint8_t boot; int16_t v; uint8_t id[8]; };
+bool fsOk = false;
+uint8_t bootNo = 0, logIdx = 0;
+uint32_t epochAt = 0; unsigned long millisAt = 0;
+bool clockEst = true; int32_t corr = 0; bool haveCorr = false;
+unsigned long lastLog = 0, lastSave = 0; bool logging = false;
+struct TimeCopy { uint32_t seq, t, check; };
+uint32_t timeSeq = 0;
+uint32_t timeNow() { return epochAt + (millis() - millisAt) / 1000UL; }
+bool fsRead(const char* n, void* b, size_t len) { File f = LittleFS.open(n, "r"); if (!f) return false; bool ok = f.read((uint8_t*)b, len) == len; f.close(); return ok; }
+void fsWrite(const char* n, const void* b, size_t len) { File f = LittleFS.open(n, "w"); if (f) { f.write((const uint8_t*)b, len); f.close(); } }
+void saveTime() {
+  if (!fsOk) return;
+  TimeCopy c = { ++timeSeq, timeNow(), 0 }; c.check = c.seq ^ c.t ^ 0x5A5A1234UL;
+  fsWrite((timeSeq & 1) ? "/tA" : "/tB", &c, sizeof c);
+}
+void loadTime() {
+  TimeCopy a = {0, 0, 1}, b = {0, 0, 1}, *best = nullptr;
+  fsRead("/tA", &a, sizeof a); fsRead("/tB", &b, sizeof b);
+  bool okA = a.check == (a.seq ^ a.t ^ 0x5A5A1234UL) && a.seq, okB = b.check == (b.seq ^ b.t ^ 0x5A5A1234UL) && b.seq;
+  if (okA) best = &a;
+  if (okB && (!best || b.seq > best->seq)) best = &b;
+  if (best) { timeSeq = best->seq; epochAt = best->t; millisAt = millis(); }
+  clockEst = true;
+}
+const char* logFile(uint8_t i) { return i ? "/flogB" : "/flogA"; }
+void logStart() {
+  fsOk = LittleFS.begin();
+  if (!fsOk) return;
+  fsRead("/boot", &bootNo, 1); bootNo++; fsWrite("/boot", &bootNo, 1);
+  fsRead("/flog", &logIdx, 1); logIdx &= 1;
+  loadTime();
+}
+void logWrite(char kind, const uint8_t* id, long v) {
+  if (!fsOk) return;
+  File f = LittleFS.open(logFile(logIdx), "a");
+  if (f && f.size() + sizeof(LogRec) > LOG_HALF) { f.close(); logIdx ^= 1; fsWrite("/flog", &logIdx, 1); f = LittleFS.open(logFile(logIdx), "w"); }
+  if (!f) return;
+  LogRec r; r.t = timeNow(); r.kind = (uint8_t)kind | (clockEst ? 128 : 0); r.boot = bootNo;
+  r.v = (int16_t)constrain(v, -32768L, 32767L); memcpy(r.id, id, 8);
+  f.write((const uint8_t*)&r, sizeof r); f.close();
+}
+void logProbes() {
+  DeviceAddress a; uint8_t id[8];
+  for (uint8_t c = 0; c < nOw; c++) {
+    uint8_t n = owProbes[c]->getDeviceCount();
+    for (uint8_t i = 0; i < n; i++) { if (!owProbes[c]->getAddress(a, i)) continue; float f = owProbes[c]->getTempF(a); if (f > -100) logWrite('T', a, lroundf(f * 10.0f)); }
+  }
+  for (uint8_t i = 0; i < nRtd; i++) { uint16_t raw = rtd[i]->readRTD(); if (rtd[i]->readFault()) { rtd[i]->clearFault(); continue; } memset(id, 0, 8); id[0] = rtdCs[i]; logWrite('R', id, raw & 0x7FFF); }
+  for (uint8_t i = 0; i < nTc; i++) {
+    double c; bool bad;
+    if (tcs[i].a) { c = tcs[i].a->readThermocoupleTemperature(); bad = tcs[i].a->readFault(); } else { c = tcs[i].b->readCelsius(); bad = isnan(c); }
+    if (!bad) { memset(id, 0, 8); id[0] = tcs[i].cs; logWrite('C', id, lround(c * 10.0)); }
+  }
+}
+void sendLog() {
+  uint32_t n = 0;
+  for (uint8_t k = 0; k < 2 && fsOk; k++) {
+    File f = LittleFS.open(logFile(logIdx ^ 1 ^ k), "r");
+    if (!f) continue;
+    LogRec r;
+    while (f.read((uint8_t*)&r, sizeof r) == sizeof r) {
+      bool est = r.kind & 128; char kind = r.kind & 127; uint32_t t = r.t;
+      if (est && r.boot == bootNo && haveCorr) { t += corr; est = false; }
+      String s = String("LOG ") + t + ' ' + (est ? 1 : 0) + ' ';
+      if (kind == 'T') { s += "T "; for (uint8_t b = 0; b < 8; b++) { if (r.id[b] < 16) s += '0'; s += String(r.id[b], HEX); } s.toUpperCase(); s += ' ' + String(r.v / 10.0f, 1); }
+      else if (kind == 'R') s += String("RTD ") + r.id[0] + ' ' + (uint16_t)r.v;
+      else s += String("TC ") + r.id[0] + ' ' + String(r.v / 10.0f, 1);
+      L.println(s); n++;
+      if ((n & 31) == 0) delay(2);
+    }
+    f.close();
+  }
+  L.print("LOG END "); L.println(n);
+}
+void clearLog() { if (fsOk) { LittleFS.remove("/flogA"); LittleFS.remove("/flogB"); logIdx = 0; fsWrite("/flog", &logIdx, 1); } haveCorr = false; L.println("LOG CLEARED"); }
+void setClock(uint32_t t) {
+  if (clockEst && !haveCorr) { corr = (int32_t)(t - timeNow()); haveCorr = true; }
+  epochAt = t; millisAt = millis(); clockEst = false; saveTime();
+}
+#endif
+
+#if SK_8266
+// ---- the fermentor hold, ESP8266 only (Rule 6.3, its Fermentation exception; OakBarn Brewery, 2026-12-24: "Can the 8266 do the same
+// with power loss (continue with last until reconnected)"): the same CFG HOLD lines and the same rules as the ESP32 firmware
+// (firmware/ESP32_Skynet, see there). Kept in flash after the board's own settings, with its own mark.
+struct Hold { int8_t ow, heat, cool, idx; uint8_t rom[8]; int16_t sp, hAt, cAt; uint16_t hDelay, cDelay, change, hMin, cMin; };
+struct HoldStore { uint32_t magic; Hold h[4]; uint8_t set[4]; uint8_t owl[4]; };   // owl: the 1-Wire pins (255 = none), so the log and the hold read them after a power cut
+const uint32_t HOLD_MAGIC = 0x534B4832UL;               // "SKH2"
+struct HoldRun { bool h, c, hRan, cRan; unsigned long hOn, hOff, cOn, cOff; };
+HoldStore H; HoldRun hrun[4]; bool holding = false; bool owRest[4];
+void holdSave() { EEPROM.put(sizeof(Saved), H); EEPROM.commit(); }
+void holdLoad() { EEPROM.get(sizeof(Saved), H); if (H.magic != HOLD_MAGIC) { memset(&H, 0, sizeof H); H.magic = HOLD_MAGIC; memset(H.owl, 255, 4); } }
+int owAttach(int pin, bool rest = true) {                // rest: made by the board itself (no Brain yet), dropped when the Brain sets up
+  uint8_t i = 0; while (i < nOw && owPin[i] != pin) i++;
+  if (i < nOw) { if (!rest) owRest[i] = false; return i; }
+  if (nOw >= 4) return -1;
+  owBus[i] = new OneWire(pin); owProbes[i] = new DallasTemperature(owBus[i]); owProbes[i]->begin();
+  owProbes[i]->setWaitForConversion(false); owPin[i] = pin; owRest[i] = rest; nOw++; setBit(taken, pin, true);
+  return i;
+}
+void owDropRest() {                                      // the Brain is setting up: a bus the board made by itself goes (the Brain sends its own)
+  for (int i = nOw - 1; i >= 0; i--) if (owRest[i]) {
+    delete owProbes[i]; delete owBus[i]; setBit(taken, owPin[i], false); pinMode(owPin[i], INPUT);
+    for (uint8_t j = i; j + 1 < nOw; j++) { owBus[j] = owBus[j + 1]; owProbes[j] = owProbes[j + 1]; owPin[j] = owPin[j + 1]; owRest[j] = owRest[j + 1]; }
+    nOw--;
+  }
+}
+uint8_t owNew[4]; uint8_t nOwNew = 0;                    // the 1-Wire pins the Brain has sent since its CFG WD (the start of each set-up)
+void owListSave() { uint8_t l[4]; memset(l, 255, 4); memcpy(l, owNew, nOwNew); if (memcmp(l, H.owl, 4)) { memcpy(H.owl, l, 4); holdSave(); } }
+uint8_t owRestore() { uint8_t n = 0; for (uint8_t i = 0; i < 4; i++) if (H.owl[i] != 255 && canPin(H.owl[i]) && !isTaken(H.owl[i]) && owAttach(H.owl[i]) >= 0) n++; return n; }
+void holdPin(int p, bool on) { if (p >= 0) writeOut(p, on != getBit(S.inv, p)); }
+void holdOutputs(uint8_t i, bool h, bool c) {
+  HoldRun& r = hrun[i]; unsigned long now = millis();
+  if (r.h != h) { r.h = h; if (h) { r.hOn = now; r.hRan = true; } else r.hOff = now; holdPin(H.h[i].heat, h); }
+  if (r.c != c) { r.c = c; if (c) { r.cOn = now; r.cRan = true; } else r.cOff = now; holdPin(H.h[i].cool, c); }
+}
+void holdStart() {
+  unsigned long now = millis(); uint8_t n = 0;
+  for (uint8_t i = 0; i < 4; i++) {
+    if (!H.set[i]) continue;
+    Hold& h = H.h[i];
+    if (owAttach(h.ow) < 0) continue;
+    for (int p : {(int)h.heat, (int)h.cool}) if (p >= 0 && canPin(p)) { pinMode(p, OUTPUT); setBit(S.outs, p, true); setBit(taken, p, true); holdPin(p, false); }
+    hrun[i] = {false, false, false, false, 0, now, 0, now};
+    n++;
+  }
+  if (n) { holding = true; L.print("HOLD ON "); L.println(n); }
+}
+void holdStop() {
+  if (!holding) return;
+  holding = false;
+  for (uint8_t i = 0; i < 4; i++) if (H.set[i]) { holdPin(H.h[i].heat, false); holdPin(H.h[i].cool, false); hrun[i].h = hrun[i].c = false; }
+  L.println("HOLD OFF");
+}
+void holdStep() {
+  unsigned long now = millis();
+  for (uint8_t i = 0; i < 4; i++) {
+    if (!H.set[i]) continue;
+    Hold& h = H.h[i]; HoldRun& r = hrun[i];
+    int c = owAttach(h.ow); float f = -999;
+    if (c >= 0) {
+      DeviceAddress a;
+      if (h.idx >= 0) { if (owProbes[c]->getAddress(a, h.idx)) f = owProbes[c]->getTempF(a); }
+      else f = owProbes[c]->getTempF(h.rom);
+    }
+    if (f < -100) { holdOutputs(i, false, false); continue; }
+    long pv = lroundf(f * 10.0f);
+    bool hh = r.h, cc = r.c;
+    if (hh && pv >= h.sp && now - r.hOn >= h.hMin * 1000UL) hh = false;
+    if (cc && pv <= h.sp && now - r.cOn >= h.cMin * 1000UL) cc = false;
+    if (!hh && !cc && !r.h && !r.c) {
+      if (h.heat >= 0 && pv <= h.hAt) { if (now - r.hOff >= h.hDelay * 1000UL && (!r.cRan || now - r.cOff >= h.change * 1000UL)) hh = true; }
+      else if (h.cool >= 0 && pv >= h.cAt) { if (now - r.cOff >= h.cDelay * 1000UL && (!r.hRan || now - r.hOff >= h.change * 1000UL)) cc = true; }
+    }
+    holdOutputs(i, hh, cc);
+  }
+}
+bool hexRom(const String& s, uint8_t* rom) {
+  if (s.length() != 16) return false;
+  for (uint8_t b = 0; b < 8; b++) { char* e; String x = s.substring(b * 2, b * 2 + 2); rom[b] = strtoul(x.c_str(), &e, 16); if (*e) return false; }
+  return true;
+}
+void holdConfig(int slot, const String& v) {
+  if (slot < 0 || slot > 3) { L.println("ERR CFG HOLD: slot 0 to 3"); return; }
+  if (v.equalsIgnoreCase("OFF")) {
+    if (H.set[slot]) { if (holding) { holdPin(H.h[slot].heat, false); holdPin(H.h[slot].cool, false); } H.set[slot] = 0; holdSave(); }
+    return;
+  }
+  String t[13]; uint8_t n = 0; int from = 0;
+  while (n < 13 && from <= (int)v.length()) { int sp = v.indexOf(' ', from); if (sp < 0) sp = v.length(); if (sp > from) t[n++] = v.substring(from, sp); from = sp + 1; }
+  if (n != 13) { L.println("ERR CFG HOLD: 13 values after the slot"); return; }
+  Hold h; memset(&h, 0, sizeof h);
+  h.ow = t[0].toInt(); h.heat = t[2].toInt(); h.cool = t[3].toInt(); h.idx = -1;
+  if (t[1].startsWith("#")) h.idx = constrain(t[1].substring(1).toInt(), 0, 63);
+  else if (!hexRom(t[1], h.rom)) { L.println("ERR CFG HOLD: the probe's ROM id is 16 hex digits (or #index)"); return; }
+  if (!claim(h.ow, "a 1-Wire bus")) return;
+  for (int p : {(int)h.heat, (int)h.cool}) if (p >= 0 && !claim(p, "a fermentor output")) return;
+  if (h.heat < 0 && h.cool < 0) { L.println("ERR CFG HOLD: no heat and no cool output"); return; }
+  if (h.heat >= 0 && h.heat == h.cool) { L.println("ERR CFG HOLD: heat and cool on the same pin"); return; }
+  h.sp = t[4].toInt(); h.hAt = t[5].toInt(); h.cAt = t[6].toInt();
+  h.hDelay = t[7].toInt(); h.cDelay = t[8].toInt(); h.change = t[9].toInt(); h.hMin = t[10].toInt(); h.cMin = t[11].toInt();
+  if (H.set[slot] && !memcmp(&h, &H.h[slot], sizeof h)) return;
+  H.h[slot] = h; H.set[slot] = 1; holdSave();
+}
+#else
+void holdStart() {} void holdStop() {} void holdStep() {} void holdLoad() {}
+bool holding = false;
+#endif
+
 void configure(const String& kind, int pin, const String& v) {
-  if (kind == "WD") { watchdogMs = constrain(pin, 3, 600) * 1000UL; return; }
+  if (kind == "HOLD") {
+#if SK_8266
+    holdConfig(pin, v);
+#else
+    L.println("ERR CFG HOLD: only an ESP8266 or an ESP32 holds a fermentor by itself (Rule 6.3)");
+#endif
+    return;
+  }
+  if (kind == "WD") {
+    watchdogMs = constrain(pin, 3, 600) * 1000UL;
+#if SK_8266
+    owDropRest(); nOwNew = 0; owListSave();               // the Brain's set-up starts: its 1-Wire pins come next
+#endif
+    return;
+  }
   if (kind == "INV") { if (canPin(pin)) { bool was = getBit(S.inv, pin); setBit(S.inv, pin, v == "1"); if (was != (v == "1")) save(); } return; }   // CFG INV <pin> <0|1>: Active Low
-  if (kind == "TIME") return;                            // the fermentation log is the ESP32's only (its flash), so the clock is not needed here
+  if (kind == "TIME") {                                  // CFG TIME <Unix seconds>: the fermentation log's clock (ESP8266; the others keep no log)
+#if SK_8266
+    if (pin > 0) setClock((uint32_t)pin);
+#endif
+    return;
+  }
   if (kind == "DI") {                                    // CFG DI <pin> <PULLUP|NOPULL> <ms>
     if (!claim(pin, "an input")) return;
     uint8_t i = 0; while (i < nIn && inp[i].pin != pin) i++;
@@ -596,6 +813,10 @@ void configure(const String& kind, int pin, const String& v) {
       owProbes[i]->setWaitForConversion(false); owPin[i] = pin; nOw++; setBit(taken, pin, true);
     }
     owProbes[i]->setResolution(constrain(v.toInt(), 9, 12));
+#if SK_8266
+    owRest[i] = false;
+    if (nOwNew < 4) { bool have = false; for (uint8_t j = 0; j < nOwNew; j++) have |= owNew[j] == pin; if (!have) { owNew[nOwNew++] = pin; owListSave(); } }
+#endif
     return;
   }
   if (kind == "RTD") {                                   // CFG RTD <select pin> <2|3|4>
@@ -682,13 +903,18 @@ void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   lastRx = millis();
-  if (watchdogTripped) { watchdogTripped = false; L.println("ERR watchdog cleared"); }
+  if (watchdogTripped) { watchdogTripped = false; holdStop(); L.println("ERR watchdog cleared"); }
   if (cmd == "PING") return;
   if (cmd == "HELLO") { hello(); return; }
 #if SK_ETH || SK_WIFI
   if (cmd == "NET") { L.println(netText()); return; }
 #endif
-  if (cmd == "LOG?") { L.println("LOG END 0"); return; }       // no fermentation log on this board (the ESP32 has one)
+#if SK_8266
+  if (cmd == "LOG?") { sendLog(); return; }
+  if (cmd == "LOG CLEAR") { clearLog(); return; }
+#else
+  if (cmd == "LOG?") { L.println("LOG END 0"); return; }       // no fermentation log on this board (the ESP32 and ESP8266 have one)
+#endif
   if (cmd == "LOG CLEAR") { L.println("LOG CLEARED"); return; }
   if (cmd.startsWith("CFG BOARD ")) {                    // CFG BOARD <board>: the Interface's Board must be this one
     String b = cmd.substring(10); b.trim();
@@ -759,6 +985,10 @@ void readLink(Stream& s, String& buf) {
 
 void setup() {
   load();
+  holdLoad();
+#if SK_8266
+  logStart();                                            // the fermentation log and its clock
+#endif
   for (int p = 0; p < MAX_PIN; p++) {                    // outputs used before: Off at once, at their real Off level
     if (getBit(S.outs, p) && canPin(p)) { pinOff(p); pinMode(p, OUTPUT); pinOff(p); setBit(taken, p, true); }
     if (getBit(S.pwms, p) && canPin(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); setBit(taken, p, true); }
@@ -807,7 +1037,15 @@ void loop() {
 #endif
   readLink(Serial, usbLine);
   unsigned long now = millis();
-  if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; L.println("ERR watchdog: no messages, all outputs OFF"); }
+  if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; L.println("ERR watchdog: no messages, all outputs OFF"); holdStart(); }   // ESP8266: a held fermentor goes on (Rule 6.3)
+#if SK_8266
+  static bool wasTripped = false;                        // the Brain just went quiet: the 1-Wire pins it last set read again (after a power
+  if (watchdogTripped && !wasTripped && owRestore()) { logging = true; lastLog = now - LOG_EVERY_MS + 5000; }   // cut the board has none), first log in 5 s
+  wasTripped = watchdogTripped;
+  if (watchdogTripped && (!logging || now - lastLog >= LOG_EVERY_MS)) { logging = true; lastLog = now; logProbes(); }   // the Brain is away: log
+  if (!watchdogTripped) logging = false;
+  if (epochAt && now - lastSave >= LOG_EVERY_MS) { lastSave = now; saveTime(); }
+#endif
   for (uint8_t i = 0; i < nIn; i++) {
     int v = digitalRead(inp[i].pin) == LOW ? 1 : 0;
     if (v != inp[i].cand) { inp[i].cand = v; inp[i].since = now; }
@@ -821,7 +1059,7 @@ void loop() {
   if (now - lastSd > 10000) { lastSd = now; checkSd(false); }
 #endif
   if (!tempRequested && now - lastTemp > 2000) { for (uint8_t c = 0; c < nOw; c++) owProbes[c]->requestTemperatures(); tempRequested = true; lastTemp = now; }
-  if (tempRequested && now - lastTemp > 800) { sendTemps(); tempRequested = false; }
+  if (tempRequested && now - lastTemp > 800) { sendTemps(); if (holding) holdStep(); tempRequested = false; }
 #if SK_8266
   yield();
 #endif
