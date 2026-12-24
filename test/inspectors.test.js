@@ -89,3 +89,10 @@ assert.match(main, new RegExp(`PumpOn = (true|on)\n${byBru('Pump Lamp').name} = 
 assert.match(main, new RegExp(`${pix.name}\\.background = 1`), 'a Script that picked its background picks the Picture Widget\'s');
 assert.ok(!new RegExp(`${pix.name} = vSBlank`).test(main), 'a label-only Inspector needs no Process line');
 console.log('inspectors ok');
+
+// the Importer's Widgets table counts each Script element once (2026-12-24): one that shows a variable is an Inspector, a Run button is not
+{
+  const items = importBruControl(xml, { copy: false }).report.appItems;
+  assert.equal(items.find(e => e.bruId === 'i1').inspector, true);
+  assert.equal(items.find(e => e.bruId === 's1').inspector, undefined, 'a Script button with no variable is a Process Widget');
+}

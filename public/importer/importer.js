@@ -1118,7 +1118,8 @@ function widgetsPage(box) {
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
   const i = state.wPage ?? 0;
   if (i === 0) {
-    const count = w => all.filter(e => e.widget === w && widgetKeep(e)).length;
+    // each item counted once (2026-12-24): a Script element that shows a variable is on the Inspectors row, not the Process Widget row
+    const count = w => all.filter(e => e.widget === w && !e.inspector && widgetKeep(e)).length;
     const inspectors = all.filter(e => e.page === 'Inspectors' && widgetKeep(e));
     box.innerHTML = `<div class="card"><p>BruControl's <b>Application Elements</b> are the things on a Workspace that are not wired to an
         Interface (board): Timers, Alarms, Toggle Switches, Scripts, Graphs (Charts) and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
@@ -1128,7 +1129,7 @@ function widgetsPage(box) {
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])
         // the Inspectors and the Globals right after the Process Widget (OakBarn Brewery markup, 2026-12-24): no one Skynet Widget, each
         // is dealt with case by case
-        + (w === PROCESS_WIDGET_WORD ? [['Inspectors', inspectors.length], ['Globals', state.r.globals?.length ?? 0]]
+        + (w === PROCESS_WIDGET_WORD ? [['Inspectors', inspectors.filter(e => e.inspector).length], ['Globals', state.r.globals?.length ?? 0]]
           .map(([b2, n]) => row(['<b>Various Case By Case</b>', b2, n || '<span class="muted">0</span>'], ['', '', 'n'])).join('') : '')).join('')}</table>${WIDGETS_NOTE}</div>
       ${inspectorList(inspectors, state.r.globals?.length ?? 0)}
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
