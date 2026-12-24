@@ -54,6 +54,29 @@ mêmes.
 Trouvez les réglages d'interrupteurs qui conviennent à votre brasserie et à votre environnement. La taille du brassin et la
 température ambiante peuvent changer le meilleur choix un Jour de Brassage.
 
+## La pompe le Jour de Brassage {#the-pump-on-brew-day}
+
+Avec **Pump: External**, ses Propriétés montrent **Pump run by** :
+
+- **une pompe sur un Port :** Skynet la met en marche et l'arrête quand le Jour de Brassage en a besoin, sans rien demander ;
+- **une Manual Pump :** Skynet vous demande de la mettre en marche et de l'arrêter, par son Label ;
+- **By hand :** Skynet vous demande de mettre en marche et d'arrêter la pompe à côté de votre Tout-en-un.
+
+Une pompe **Built In** est demandée sur l'appareil lui-même.
+
+## Le Grain Holder le Jour de Brassage {#the-grain-holder-on-brew-day}
+
+Les mots du Jour de Brassage nomment ce qui tient votre grain : le malt pipe, le panier à grain ou le sac BIAB. Avec un **Bag** (BIAB) :
+
+- le sac va dedans une fois l'eau d'empâtage chaude, pour qu'il ne repose jamais sur un fond chaud pendant que l'eau chauffe ;
+- chaque fois que la maische chauffe avec le sac dedans (à partir de l'étape 2 de la maische, et le mash out), les mots disent de
+  soulever le sac du fond ou de remuer pendant qu'elle chauffe, pour qu'il ne brûle pas ;
+- à la fin de la maische : *Lift and drain the BIAB bag* (soulevez et égouttez le sac BIAB).
+
+Avec **None**, le grain va directement dans l'eau et il n'y a pas d'étape pour soulever ou égoutter.
+
+Un Jour de Brassage que vous avez déjà reçoit ces mots une fois, sauf si vous avez changé ces lignes vous-même.
+
 ## Ce que le Jour de Brassage saute {#what-brew-day-skips}
 
 Avec **Pump: None**, une étape de pompe sur lui est sautée, et le journal du Process le dit.

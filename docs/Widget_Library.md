@@ -159,6 +159,14 @@ vessel's top (`to: vtop:<vessel id>`, one big IP); anywhere else it is loose (no
 at once and every screen sees it (`POST /ui/hose`). A locked hose stays. Settings: the same as a Hose; its Properties title reads
 **Quick Disconnect Hose**. Flow and Flow Colors as every hose (Rule 5.21); a vessel's Out flow color colors flow pumped from its top.
 
+### Tab Link (`kind: ip`, `tabLink: "<Link name>"`, 2026-12-24, Rule 5.53, Help 269)
+An IP that goes on to another Tab: two Tab Links with the same **Link name**, on two different Tabs, are one real pipe or hose, so flow
+and its colors go through to the other Tab and no spray is drawn there. Skynet's own drawing (a blue round plate with an arrow, made in
+code) with the Tab it goes on to under it; a click on a running Tab opens that Tab. One partner only; with none (alone, three with one
+name, or both on one Tab) it shows **No partner**, has a red ring in Edit layout and is shut like a cap. Properties: Link name (a change
+renames its partner too), Label, Show label, Tab, X, Y, Lock. A Quick Disconnect hose can hang from one or be connected to one.
+Added from **Add equipment** or the IPs, couplings and caps list. Pure code in public/tablink.js.
+
 ### Graphic (picture) — "Add graphic"
 | Setting | Notes |
 |---|---|

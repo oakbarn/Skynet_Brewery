@@ -221,7 +221,7 @@ they are on the Tabs (`~` is the space, as in every name). An **All in One** is 
 there is one. Read only: **`.heat`** (Electric, Gas Integrated, Gas Electronic, Gas Pilot, Gas Hand Lit from the Gas Burner's Igniter,
 Rule 6.49; Manual when it heats itself and is set by hand, a Brewzilla, DigiBoil or Grainfather; None when it is not heated or there is
 no such vessel), **`.control`** (Skynet when its heater is on an Interface Port, Manual when a person heats it, None), **`.label`**, and
-**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32), **`.safeVolume`** (its Safe Element Volume in litres, 0 when none is set; ADDED 2026-12-23, Rule 16.23). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
+**`.temp`** (its probe's reading, NULL with no probe, Rule 1.32), **`.safeVolume`** (its Safe Element Volume in litres, 0 when none is set; ADDED 2026-12-23, Rule 16.23). **`.grain`** (what holds its grain, in Brew Day words: "BIAB bag", "malt pipe", "grain basket" or "none", from an All in One's Grain Holder; not set = "grain basket"; ADDED 2026-12-24, Rule 5.52). Set: **`.setpoint`**, **`.heater`** (on / off) and **`.pump`** (an
 All in One's own pump). Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
 buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
 that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
@@ -4609,8 +4609,50 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   with Grain Holder Bag). No Controller, Pump or Grain Holder rows; Spigot, Diameter, Height, heater switches and the Blue pop-up (in a
   Kettle's words) as an All in One's.
 - **Brew Day skips what it can't do:** Pump None = a pump step on it is skipped (a line in the Process log).
+- **An External pump: Skynet runs it or a person does** (ADDED 2026-12-24, OakBarn Brewery: "Could have a Manual or automatic pump and
+  even a manifold. That could also be true for an All In One"): with Pump **External** its Properties show **Pump run by**: By hand, a pump
+  Device on a Port, or a Manual Pump Widget. On Brew Day (`skn_Mash~Tun_1.pump = on`, Rule 1.18) a pump on a Port is turned On and Off by
+  Skynet, nothing asked; a Manual Pump asks by its Label ("Turn Pump 1 ON."); By hand asks "Turn the pump beside your <Label> ON." A Built
+  In pump asks for the unit's own pump (a BrewZilla Gen 3 for its own button, Rule 5.39).
+- **The Brew Day words follow the Grain Holder** (ADDED 2026-12-24, OakBarn Brewery: "BIAB is like an ALL in ONE, just the Steps might be
+  slightly different ie Lift and Drain the BIAB Bag versus Drain the Malt Pipe"; a Bag is BIAB): the 1 Vessel Process Templates and the
+  Brewzilla 3 sample say the malt pipe, the grain basket or the BIAB bag (`skn_Mash~Tun_1.grain`, Rule 1.18). With a **Bag**: it goes in
+  once the strike water is hot (never on a hot bottom while the water heats), "Lift and drain the BIAB bag", and each time the mash is
+  heated with the bag in (Mash step 2 on, the mash out) the words say to lift the bag off the bottom or stir so it does not scorch (in
+  the step's own words, no extra pop-up, where the step already shows words; a Brew Process step with no words of its own asks). A Brew
+  Day already on the Brain gets the same words once (lib/flowcatchup.js): only the exact lines Skynet shipped change. With Grain Holder
+  **None** the grain is loose in the pot: nothing goes in before the water, the dough in is into the water, and the lift and drain step
+  is skipped (a line in the Process log). Not set keeps the old "grain basket" words. The Brewzilla 3 sample's own vessel has a Malt Pipe.
 - **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
   Drain) come with the Brew Day steps that use them.
+
+5.53 **A Tab Link joins one pipe or hose across two Tabs** (OakBarn Brewery, 2026-12-24: "The Manifold on the hot side could be connected
+to the manifold on the Fermentor tab. So that means a need for a Connection device between Tabs"; his OakBarn brewery: "The plate chiller
+output goes to a hose that goes through a wall ... The hose in the fermentor room is movable with a QD"; "But someone could have a more
+sophisticated setup with motorized valves"; Help 269).
+- **A pair:** a Tab Link is an IP with a **Link name**. Two Tab Links with the same Link name (any case), on two different Tabs, are one
+  real pipe or hose. Flow is worked out over every Tab joined by Tab Links as one network, and each Tab draws its own pipes: flow and its
+  colors go in on one Tab and out on the other, a pump on one Tab moves liquid on the other, and no spray is drawn at a Tab Link.
+- **One partner only** (recommendation taken): several Fermentors are reached with Tees and a valve for each after the Tab Link, or by
+  moving a Quick Disconnect hose. A Tab Link with no partner (alone, three or more with one Link name, or both on one Tab) shows **No
+  partner**, has a red ring in Edit layout, says why in its Hover Help, and is shut like a cap: nothing flows through it.
+- **Its look:** Skynet's own drawing (a round plate with an arrow, made in code), the Tab it goes on to under it. On a running Tab a click
+  opens that Tab.
+- **Adding:** Add equipment > Tab Link (also in the IPs, couplings and caps list), on the 🔨 Build Tab like every new item (Rule 4.1).
+  A new Tab Link takes the Link name of a Tab Link that is still alone, else the next free Link_n.
+- **Changing:** a new Link name in its Properties renames its partner too. Deleting one leaves the other with No partner. A copy needs a
+  Link name of its own.
+- **Quick Disconnect hoses** (Rule 5.34) are unchanged: a QD hose hangs from or connects to a Tab Link on its own Tab like any IP, and
+  `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
+- Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
+- **A transfer and its Quick Disconnect hose** (2026-12-24, the coordinator picked "Ask on the blue check" for OakBarn Brewery, easy to
+  change): the hose on the way is a QD hose on the To vessel's Tab whose free end goes in vessel tops (the one already in the To vessel,
+  else the only one). Drawn somewhere else, it is moved first, before any pump: "PUT Hose_1 in the top of FV 1" with the words "Hose_1
+  is in FV 2, this transfer needs FV 1." and Done. Then the blue check (Rule 16.17) has the line "Hose_1 is in FV 1 (Quick Disconnect
+  hose)". A plain Transfer row (no Manifold Set) with a QD hose on the way now shows the same blue check (its valves, its pump and the
+  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before. Several QD hoses on that Tab and none in the To vessel: the one hanging from a Tab
+  Link is the one this transfer feeds; still not one (coordinator, 2026-12-24: "that is when a wrong transfer is most likely"), none is
+  moved and the blue check says "No QD hose is shown in FV 1. Connect one before the pump starts.", so the pump still waits for Yes.
 
 ## 6. Devices, connections and safety
 
@@ -10907,6 +10949,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
+- 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
 - 2026-12-24: Rule 6.3 CHANGED (OakBarn Brewery: "Can the 8266 do the same with power loss (continue with last until reconnected)"): the Fermentation exception now covers the ESP8266 too and the board's own power cut; BUILT as `CFG HOLD` (firmware esp32-1.4, esp8266-1.1, lib/fermhold.js), last Setpoint, DS18B20 probes, up to 4 per board; the Schema-switch part (Rule 6.4) still not built.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
@@ -12262,6 +12306,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Button Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector is never a Process Widget (OakBarn Brewery: "they were read only"), the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Importer only (no Help change: Fritz, not in production yet).
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
+- 2026-12-24: Rule 5.52: an All in One's External pump has Pump run by (By hand, a pump on a Port that Skynet runs, or a Manual Pump that is asked for). Help 268.
+- 2026-12-24: Rule 5.52: the Brew Day words follow the Grain Holder (BIAB bag, malt pipe, grain basket; a Bag goes in hot and is lifted off the bottom or stirred while the mash heats); Rule 1.18: `.grain`. Help 268.
 - 2026-12-24: Rule 5.52: the DigiBoil is an electric Kettle (HLT, Brew Kettle or BIAB vessel), out of the All in One list.
 - 2026-12-24: Rule 5.52: BrewZilla 65 L switch order 500/1000/2000 W and DigiBoil 110 V 1000/500 W (OakBarn Brewery's own units); Brew Day words give each switch's watts; the boil uses the biggest alone only at 1900 W or more.
 - 2026-12-24: Rule 5.52 CHANGED: one Blue pop-up on every new All in One (guesses, outside dimensions), no red line; Diameter and Height; makers' defaults and Suggested switches corrected. Help 268.

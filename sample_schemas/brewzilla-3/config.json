@@ -1303,6 +1303,7 @@
     }
    },
    "vtype": "All In One",
+   "aioGrain": "maltPipe",
    "units": "Metric",
    "volume": 65.1091,
    "heatKind": "other",

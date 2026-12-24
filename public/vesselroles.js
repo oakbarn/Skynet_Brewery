@@ -13,22 +13,27 @@
 //   .control  Skynet (its heater is on an Interface Port), Manual (a person heats it), or None (not heated, or no such vessel)
 //   .label    its Label on the Tab ("" when there is none)
 //   .temp     its temperature probe's reading (NULL when it has no probe)
+//   .grain    what holds its grain, in Brew Day words: "BIAB bag", "malt pipe" or "grain basket" (an All in One's Grain Holder,
+//             Rule 5.52; a Bag is BIAB, OakBarn Brewery 2026-12-24: "Lift and Drain the BIAB Bag versus Drain the Malt Pipe").
+//             Not set: "grain basket", the words the Brew Day always had. None: "none" (the grain is loose in it: no lift or drain step)
 // and sets:
 //   .setpoint = 66     its heater's Setpoint; no heater on a Port: a pop-up asks a person to set it (a Brewzilla or DigiBoil says which
 //                      button, Rule 5.39; any other vessel names itself: "Set the strike temperature on your Grainfather")
 //   .heater = on       its heater on or off, the same way (a gas burner lights as it always does, Rule 2.75)
-//   .pump = on         an All in One's own pump, by hand
+//   .pump = on         an All in One's own pump, by hand; an External pump (Rule 5.52) picked in its Properties: a pump on a Port is turned
+//                      On and Off by Skynet, a Manual Pump Widget or none picked asks a person ("Turn the pump beside your BrewZilla ON.")
 // skn_All_In_One is true when one vessel is the Brew Kettle and the Mash Tun (an All in One).
 // Pure functions: used by the Brain (lib/engine.js) and the Process editor's words.
 
 import { isBurnerDev } from './heatmethod.js';
 import { igniterKind } from './gasburner.js';
 import { isAppliance, APPLIANCES } from './appliance.js';
+import { isPortPump, isHandPump } from './aio.js';
 
 // [the name's role word, the vtype it means]
 export const ROLES = [['HLT', 'HLT'], ['Mash~Tun', 'Mash Tun'], ['Brew~Kettle', 'Brew Kettle']];
-export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume'];
-export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume'];
+export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain'];
+export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain'];
 export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
 const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
 export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());
@@ -83,16 +88,27 @@ export function controlOf(cfg, v) {
   const h = roleHeater(cfg, v);
   return h && h.type !== 'manual' ? 'Skynet' : 'Manual';
 }
+// skn_Mash~Tun_1.grain: the Grain Holder's words (Rule 5.52)
+export const GRAIN_WORDS = { bag: 'BIAB bag', maltPipe: 'malt pipe', basket: 'grain basket' };
+export const grainOf = v => v?.aioGrain === 'none' ? 'none' : GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;
 export const labelOf = v => v ? String(v.label || v.name || '') : '';
 // the model words for a hand ask: the appliance's own name, else the vessel's Label
 export const modelOf = (cfg, v) => { const h = roleHeater(cfg, v); return h?.type === 'manual' && APPLIANCES[h.appliance] ? (v?.label || APPLIANCES[h.appliance].name) : labelOf(v) || 'vessel'; };
 
+// an All in One's External pump (Rule 5.52; OakBarn Brewery, 2026-12-24: "Could have a Manual or automatic pump"): the pump Device
+// on a Port (Skynet runs it) or the Manual Pump Widget picked as its "Pump run by", or null (by hand, nothing picked)
+export function rolePump(cfg, v) {
+  if (v?.aioPump !== 'external' || !v.aioPumpDev) return null;
+  const e = (cfg?.elements || []).find(x => x?.name === v.aioPumpDev);
+  return isPortPump(e) || isHandPump(e) ? e : null;
+}
 // what a pop-up asks when nothing on a Port can do it (the generic step, OakBarn Brewery: "all other would have a Step that says Strike
 // Temperature Set on your Grainfather")
 export function roleAsk(who, prop, value, shownTemp) {
   const p = String(prop).toLowerCase();
   if (p === 'setpoint') return `Set the temperature on your ${who} to ${shownTemp}.`;
-  if (p === 'pump') return value ? `Turn the pump on your ${who} ON.` : `Turn the pump on your ${who} OFF.`;
+  if (p === 'pump') return `Turn the pump on your ${who} ${value ? 'ON' : 'OFF'}.`;
+  if (p === 'pumpbeside') return `Turn the pump beside your ${who} ${value ? 'ON' : 'OFF'}.`;
   return value ? `Turn the heat on your ${who} ON.` : `Turn the heat on your ${who} OFF.`;
 }
 // the hand-set props an appliance's .heater = on / off turns (Brewzilla: power, both heaters, Run; DigiBoil: power and heater)

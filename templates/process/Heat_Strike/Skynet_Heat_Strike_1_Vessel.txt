@@ -1,6 +1,6 @@
 //Skynet_Heat_Strike_1_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 1 Vessel: fill the All In One with all the water and heat it to the strike temperature, with the grain basket in. No Boil: sterilize and cool the water; Can Kit and Extract: pre heat the water; Partial Grain: heat the steep water.
+//About: 1 Vessel: fill the All In One with all the water and heat it to the strike temperature, with the grain holder in (a BIAB bag goes in once the water is hot). No Boil: sterilize and cool the water; Can Kit and Extract: pre heat the water; Partial Grain: heat the steep water.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
@@ -67,7 +67,14 @@ elseif skn_rcp_Level == 3
   print "Steep water at " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units
 else
 step "Fill the vessel"
-ask "Put the grain basket in, and fill the vessel with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of water (all of it for a full volume mash). Press Done when it is in."
+//the words follow the vessel's Grain Holder (Rule 5.52): a BIAB bag goes in at strike, so it never sits on a hot bottom while the water heats
+if skn_Mash~Tun_1.grain == "BIAB bag"
+  ask "Fill the vessel with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of water (all of it for a full volume mash). The BIAB bag goes in once the water is hot. Press Done when the water is in."
+elseif skn_Mash~Tun_1.grain == "none"
+  ask "Fill the vessel with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of water (all of it for a full volume mash). Press Done when the water is in."
+else
+  ask "Put the " + skn_Mash~Tun_1.grain + " in, and fill the vessel with " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of water (all of it for a full volume mash). Press Done when it is in."
+endif
 step "Heat the strike water"
 @if HLT_Heater
 {{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp
