@@ -78,7 +78,7 @@ eng.write('t_bad', '//t\nnew string vSx\nvSx = "Boiling"\nFermentor_1.status = v
 assert.ok(await until(() => eng.list().find(x => x.name === 't_bad')?.state !== 'running'));
 assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status changes nothing');
 // ---- the Brew Day asks which fermentor, and its Status follows the wort (the samples, and a Brain's shipped BrewDay_Flow caught up once)
-{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { execSync } = await import('node:child_process');
+{ const { fixFlowText, catchUpFlow } = await import('../lib/flowcatchup.js'); const { mashDeltaFlow } = await import('../lib/mashdelta.js'); const { execSync } = await import('node:child_process');
   for (const [f] of [['processes/BrewDay_Flow.txt'], ['sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt']]) {
     const t = fs.readFileSync(f, 'utf8');
     assert.equal((t.match(/^pick_fermentor$/mg) ?? []).length, 1, `${f}: asks once`);
@@ -91,7 +91,9 @@ assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status change
     for (const c of ['7be11e48', '33c982b7']) { let was = null; try { was = execSync(`git show ${c}:${f}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
     if (was) {      // a Brain's shipped one becomes the sample's (fixed, or replaced by the sample when Skynet shipped it as it was)
       let out = was; const fake = { exists: () => true, read: () => was, write: (_, x) => { out = x; }, check: () => ({ errors: [] }), backup() { } };
-      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`); assert.equal(out.replace(/\r\n/g, '\n'), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
+      const done = catchUpFlow(fake); assert.ok(done.length >= 1, `${f}: ${done}`);
+      // the Mash Delta lines (PR 976) are added by their own catch-up (lib/mashdelta.js), once a Mash Delta is on the Tab
+      assert.equal(mashDeltaFlow(out), t.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
     } }
   }
   for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt', 'templates/process/Ferment/Skynet_Ferment.txt'])
@@ -105,6 +107,11 @@ assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status change
   const a = await until(() => eng.valveList().find(x => x.process === 't_pick' && x.choices));
   assert.deepEqual(a.choices, [['Fermentor 2', 'Fermentor_2']], 'only the Ready one (Fermentor 1 is Dirty)');
   eng.confirmValve(a.name, 'Fermentor_2');
+  // the Fermentor check (Rule 16.22): before any wort goes in, it holds until Done; no control, so no heating or cooling line
+  const chk = await until(() => eng.valveList().find(x => x.process === 't_pick' && /^Fermentor check/.test(x.label ?? '')));
+  assert.match(chk.label, /^Fermentor check: Fermentor 2 \(Status: Ready\)/); assert.match(chk.label, /clean and sanitized/); assert.ok(!/cooling lines/.test(chk.label));
+  assert.equal(eng.list().find(x => x.name === 't_pick')?.state, 'running', 'held until Done');
+  eng.confirmValve(chk.name, true);
   assert.ok(await until(() => eng.list().find(x => x.name === 't_pick')?.state !== 'running'));
   const g2 = store.config.graphics.find(g => g.name === 'Fermentor_2');
   assert.equal(g2.fermStatus, 'ogsample'); assert.equal(g2.fermBatch.recipe, 'Pale'); assert.equal(g2.fermBatch.yeast, 'US-05');
@@ -114,6 +121,31 @@ assert.equal(fv().fermStatus, 'oxygenating', 'a word that is not a Status change
   eng.write('t_pick2', '//t\npick_fermentor\n'); eng.start('t_pick2', 'user');
   const b = await until(() => eng.valveList().find(x => x.process === 't_pick2' && x.choices));
   assert.match(b.label, /No fermentor is Ready/); assert.deepEqual(b.choices.map(c => c[0]), ['Fermentor 1 (Dirty)', 'Fermentor 2 (OG Sample)']);
+  // a Dirty one picked anyway: the check names its Status, and Done makes it Ready (the brewer says so)
+  eng.confirmValve(b.name, 'Fermentor_1');
+  const c2 = await until(() => eng.valveList().find(x => x.process === 't_pick2' && /^Fermentor check/.test(x.label ?? '')));
+  assert.match(c2.label, /its Status says Dirty: clean it first, then sanitize it/); assert.match(c2.label, /sanitizer is drained/);
+  eng.confirmValve(c2.name, true);
+  assert.ok(await until(() => fv().fermStatus === 'ready'));
+  // one the brewer set Ready: pick_fermentor gives the short recheck just before the wort goes (always asked)
+  eng.write('t_pick3', '//t\npick_fermentor\n'); eng.start('t_pick3', 'user');
+  const p3 = await until(() => eng.valveList().find(x => x.process === 't_pick3' && x.choices)); eng.confirmValve(p3.name, 'Fermentor_1');
+  const c3 = await until(() => eng.valveList().find(x => x.process === 't_pick3' && /^Recheck before the wort goes/.test(x.label ?? '')));
+  assert.match(c3.label, /Fermentor 1 is Ready\. Its drain and outlet valves are closed/);
+  eng.stop('t_pick3');
+  // ready_fermentor at the end of the boil, then pick_fermentor: the fermentor is asked once, the whole check first, the recheck after
+  fv().fermStatus = 'clean';
+  eng.write('t_ready', '//t\nready_fermentor\npick_fermentor\nprint "sent"\n'); lines.length = 0; eng.start('t_ready', 'user');
+  const p4 = await until(() => eng.valveList().find(x => x.process === 't_ready' && x.choices)); eng.confirmValve(p4.name, 'Fermentor_1');
+  const c4 = await until(() => eng.valveList().find(x => x.process === 't_ready' && /^Fermentor check: Fermentor 1 \(Status: Clean\)/.test(x.label ?? '')));
+  eng.confirmValve(c4.name, true);
+  assert.ok(await until(() => fv().fermStatus === 'ready'), 'Done = the brewer sets it Ready');
+  const c5 = await until(() => eng.valveList().find(x => x.process === 't_ready' && /^Recheck before the wort goes/.test(x.label ?? '')));
+  assert.ok(c5 && !eng.valveList().some(x => x.process === 't_ready' && x.choices), 'not asked which fermentor again');
+  eng.confirmValve(c5.name, true);
+  assert.ok(await until(() => lines.some(t => /sent/.test(t))));
+  assert.match(eng.check('ready_fermentor 1').errors[0]?.msg ?? '', /takes nothing after it/);
+  eng.stop('t_pick3');
   eng.stop('t_pick2');
   // fermentor_status with none picked: goes on
   eng.write('t_none', '//t\nfermentor_status "Yeast"\nprint "after"\n'); lines.length = 0; eng.start('t_none', 'user');

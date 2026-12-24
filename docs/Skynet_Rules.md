@@ -2677,6 +2677,45 @@ sit in: the Process editor's typing layer (over its colored words) and a Set Val
 Widget's own Back Color, Rule 2.7). Tick boxes, switches and sliders are not fields. test/fieldback.test.js checks every rule in
 style.css and the Importer's styles, and fields styled in code.
 
+2.89 **When possible, no word wrap of data in a field** (OakBarn Brewery, 2026-12-23, Importer test run: "Try so that columns do not have
+to word wrap. Single line for text is always best"; "The column headings can word wrap but not the fields if at all possible"; "And
+make that a rule: When possible, no word wrap of data in a field"). The data in a field or table cell (a name, a Label, a choice, a
+number) stays on ONE line. Column headings MAY wrap, keeping all their words, to make room. Only when a table cannot fit its page on
+one line (Rule 2.84: no sideways scroll bar) does it give way, in this order: first a box that was made wider only because there was
+room gets narrower, then the cells wrap, between words only. A short note under the data (a small grey line) may wrap. In the
+Importer, fitTables() in public/importer/importer.js does this on every table after each page change and on a window resize.
+
+2.90 **The Mash Delta and the Fermentor Deltas: a temperature difference on Blue, Green or Red** (OakBarn Brewery, 2026-12-23: "if
+there is a Mash, A Mash Delta is always good with the BackGround relateing to the Delta > -1 Cold Blue > +1 Red Hot On Temp Green";
+"Do you think 1 degree C is enough for Hysteresis ? 1 degree C (or lager if you think needed) but have the display based on user
+metric"; "And that would be Below and above the Hysteresis Floor and Roof"; "Above the Cool Roof (or Cool Floor) where it turn on";
+"Fermnetors Good as well"). A Value Widget has a **Temperature Delta** switch in its Properties. On, its value is a temperature
+difference kept in °C (Processes work in °C, Rule 2.59) and it shows in the Units with its sign and a word: **+1.4 °F Hot**,
+**−2.0 °C Cold**, **+0.3 °F On Temp**. Its value box is **Blue below the Floor, Red above the Roof, Green between**; with nothing to
+show (no Setpoint, no reading, a FAULT) it is **grey with ---**, never Blue. The sign and the word say the same as the color, for a
+color-blind brewer.
+- **Floor and Roof:** Setpoint − Band and Setpoint + Band. The **Band (±)** starts at **1 °C** (1.8 °F on a US screen) and is typed in
+  the Units. A **Hysteresis heater** on the probe turns On at Setpoint + its Offset and Off at the Setpoint (Rule 6.19): when that
+  turn-On point is at or below the Floor, the Floor moves to **0.5 °C below it**, so a normal heating cycle stays Green. A **cooler**
+  the same way at the Roof (a plus Offset), and a **Fermentor Control** by its Heat and Cool Offsets. Only what holds the probe and is ON
+  counts. Once Blue or Red, it goes back to Green only **0.2 °C inside the line**, so a reading sitting on it does not flicker.
+- **Delta Probe:** the probe it follows (Mash Tun = the mash tun's own probe, skn_Mash~Tun_1, or any Temperature Probe). The Brain
+  sets its value every second: the reading minus the Setpoint. The Setpoint is the Widget's own **.setpoint** (°C; a Process sets it,
+  NULL clears it), else the Setpoint of a Fermentor Control or heater holding the probe while it is ON. **None:** a Process sets the
+  value (an imported Inspector).
+- **Brew Day:** the 3 Vessel sample's Brew House has a **Mash Delta** under the mash tun's probe. BrewDay_Flow sets its Setpoint to
+  Mash Step 1 when the mash starts, to Step 2 and Step 3 as it raises to them, and to NULL at Mash Steps Done; BrewDay_Stop and
+  BrewDay_New set NULL too. A green Mash Delta means the probe reads on temperature, not that the whole mash is even.
+- **Fermentors:** each Fermentor Control gets a **Fermentor Delta** beside its probe. It follows the Control's Setpoint while it is ON;
+  OFF (empty or idle) it is grey. A cold crash or any big Setpoint change reads Red or Blue until the beer catches up.
+- **Saved Schemas** get them once when the Brain starts or a Schema or sample is loaded (lib/mashdelta.js): a Tab with a Start Brew Day
+  button and the mash tun's probe gets the Mash Delta (under the probe, else beside it), each Fermentor Control its Fermentor Delta,
+  and a BrewDay_Flow and BrewDay_Stop as Skynet shipped them get the lines above. A box the brewer deleted is not put back.
+- **Import:** a BruControl Inspector that showed a temperature difference (such as MashTempDelta) stays a plain Value Widget, set by its
+  own Process: its own sum (at mash out it took the mash from the target, and its targets may be °F) could show the wrong color, and a
+  wrong color is worse than none. The brewer can turn Temperature Delta On, pick its Delta Probe and take out its Process lines that set it; the Brain then works it out.
+- Not colored in Edit layout. **Both programs:** the Importer has no running Tabs; the colors are the Panel's. Help 263.
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -6004,20 +6043,26 @@ if any, Not Available"):
   it tommow so I can test it as well"): loaded with Espressif's loader like the ESP32 (one file at 0x0, chip checked, MD5
   read back), WiFi or USB, the same backup as an ESP32. Untested mark on.
 
-6.55 **Future Use: No Hardware Yet** (OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future Use: No Hardware Yet and if
-  on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel about the Future Use Ports as
-  well"; "I think that covers it"). An output Device (Digital Out, PWM, Duty Cycle, Hysteresis, PID, Deadband, Analog Out, Stepper)
-  whose hardware is not installed yet (wired only up to its relay) can be marked **Future Use: No Hardware Yet** (`futureUse`):
-- It keeps its Port (Rule 6.1 still holds), but nothing turns it on: a click, a Process, a Fermentor Control, voice or MQTT. The Brain
-  refuses On, Enabled, its output, or a value or power above 0, with one plain message naming it.
-- A Process that reaches such a line stops with that message (an Error stop, Rule 10.14): never a silent skip, since a wait or a
-  transfer would then run with nothing moving.
-- Start Brew Day (BrewDay_Flow) gives one warning when any Process names a Future Use Device; Brew Day still starts.
-- A Fermentor Control (Rule 6.30) with its heater marked runs Cool only, its cooler marked Heat only, both marked Off; unticked, both
-  sides run again.
-- Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on the Importer's Review
-  page (Rule 15.4), where the item still shows on its own page with Primary Control "Future Use" and still counts for duplicate Labels.
-  On its Tab the Device is greyed with "Future Use". Help 262.
+6.55 **Tick if not wired yet** (was "Future Use: No Hardware Yet"; OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future
+  Use: No Hardware Yet and if on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel
+  about the Future Use Ports as well"; "I think that covers it"; 2026-12-23, on the Importer's Review page: "Yes, reword, and why not on
+  all entries?"). EVERY Device on a Port whose hardware is not wired yet can be marked (`futureUse`): outputs (Digital Out, PWM, Duty
+  Cycle, Hysteresis, PID, Deadband, Analog Out, Stepper) and, since 2026-12-23, inputs (Temperature probe, Digital In, Analog In, Flow
+  Meter, Scale, Hydrometer). The tick reads **Tick if not wired yet** everywhere; a marked Device shows **Not wired yet**.
+- It keeps its Port (Rule 6.1 still holds).
+- An output: nothing turns it on: a click, a Process, a Fermentor Control, voice or MQTT. The Brain refuses On, Enabled, its output, or
+  a value or power above 0, with one plain message naming it.
+- An input: the Brain takes no reading from it (it shows none, so an unwired probe never shows a wrong number); anything that controls
+  by it (a heating method, a Fermentor Control) has no reading, so it stays Off. (Inputs were left out at first because an input is
+  only read, never turned on.)
+- A Process that reaches a line turning a marked output on, or reading a marked input, stops with that message (an Error stop, Rule
+  10.14): never a silent skip, since a wait or a transfer would then run with nothing moving.
+- Start Brew Day (BrewDay_Flow) gives one warning when any Process names a marked Device; Brew Day still starts.
+- A Fermentor Control (Rule 6.30) with its heater marked runs Cool only, its cooler marked Heat only, both marked (or its probe) Off;
+  unticked, both sides run again.
+- Set in the Device's Properties (a tick under its State), in the Wiring Table (its own column, Rule 6.43) and on every row of the
+  Importer's Review page (Rule 15.4), where an output still shows on its own page with Primary Control "Not wired yet" and still counts
+  for duplicate Labels. On its Tab the Device is greyed with "Not wired yet". Help 262.
 
 6.56 **The Importer's second test run: Voice Commands easy to say, Graphs, CSV in the Units, the glycol chiller and a second import**
   (OakBarn Brewery, PR 965 test run new items 1 to 14, 2026-12-22; "Take out and Build and Merge"; where a detail was not decided, the
@@ -6033,7 +6078,8 @@ if any, Not Available"):
 - **☰ Menu > Voice Commands** (Admins, only while Use Voice Commands is on): the same table for every Device, Widget, Graph and Tab. A fix
   anywhere is a fix everywhere: one Voice Command per item (its API_Name, a Tab's own); a change unticks Voice Command same as Label.
 - **Graphs:** the Skynet-way first setup makes ONE Graphs Tab after Save and Build all with the imported file's Graphs (own lines, span,
-  size, name; only those with an imported item; not twice, also not by Import my Tabs and Processes). Every Graph: ⛶ fills the Tab's area
+  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Tabs and Processes, a NEW
+  Schema) each moves from the Graphs Tab back to its own Workspace's Tab, its name ending in that Tab's ID; an empty Graphs Tab is dropped. Every Graph: ⛶ fills the Tab's area
   (view only; ⛶, ✕ or Esc back) and ⬇ CSV (its lines over its span, even time steps, every cell filled, in the Units). Voice: "Open
   <Graph>" (Graph never said twice) goes to its Tab and fills it; "Close Graph" is reserved (Rule 6.18).
 - **CSV in the Units** ("Yes, convert the reading to the user's metric"): every reading in a Log CSV or a Graph CSV is turned to the Units
@@ -6479,6 +6525,16 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   run while a board is switched.
 - **Going back** takes steps (the Importer and its Help list them, Rule 11.3; the switch page names BruControl's Firmware Tool in one sentence, the Rule 11.3 exception of 2026-12-22). Or new boards get the Skynet firmware and the old ones
   are kept as they are: never both sets wired to the same equipment and powered.
+- **↩ Put the old firmware back…** (OakBarn Brewery, 2026-12-23: he asked for one firmware both programs could use; Rule 6.16 kept,
+  he picked the quick way back instead: "OK We can do C but that does mean over USB. And Only work with Firmware 46"). Under the
+  switch, Admin only, the same steps the other way: **all or none** (every switched board needs its backup on this Brain, one without =
+  nothing is put back and the old program's own Firmware Tool is named, without the other program's name, Rule 11.3); **version 46 only**,
+  a must Tick, because Skynet can't tell which version a backup holds and never looks inside the old program; **one board at a time over
+  USB**, no Process running, Emergency Off first (Rule 6.41), the backup checked against its MD5, written with the same loaders and read
+  back, bootloaders never touched (ESP32/ESP8266 the whole flash at 0x0, Mega 248 KB, Grand Central / Feather M0 from the end of the
+  bootloader). After: the Interface is turned off (fwBack, so the old program gets the USB Port), Devices and Ports kept; the 🔁 switch
+  turns it on again. A Mega's EEPROM is not in the backup (its Ethernet settings may need setting again). Untested on hardware, like
+  the firmware (Rule 6.54). Help 261 (and French).
 - **Active Low comes in as Active Low** (OakBarn Brewery, 2026-12-22: "But in BruContol the output is set to low if it is, so skynet would
   be set to low as well?" and "High is standard"): On drives the pin HIGH in both programs (Rule 6.53), so the Importer sets an output
   with BruControl's Active Low ticked to Active Low and one without it to Active High, and ticks Invert on an input with Active Low; every
@@ -8368,6 +8424,25 @@ the next Hot Side brew (2026-12-20).
   and the Manifold ready. BrewDay_Flow runs it once, after the Recipe (PreBrew end) and before the Manifold is first used; saved Brew Days
   get it once (lib/flowcatchup.js). The Manifold Set check (Rule 16.17) still comes every time. Help 22.
 
+16.22 **The Fermentor check: Ready at the end of the boil, a recheck before the wort goes** (OakBarn Brewery, 2026-12-23: "The Fermentor
+check needs to be before the transfer of the WORT from the Hot Side to the Fermentor"; "Did we set the status of the fermentors"; "WE need
+the User to set the Status. And the Ready Status should be set at the end of Boil. and a recheck just prior to sending the Wort").
+**`ready_fermentor`** at the end of the boil (both samples: while the wort whirlpools or chills, so the timers run on) asks which fermentor
+when none is picked yet, then ONE check with ONE Done that holds the Process. **Wort goes only into a Ready fermentor**
+(OakBarn Brewery, 2026-12-23: "Ready mean all hoses and valves checked, any sanitizer drains, so ready for WORT"; "The one to really worry
+about is Dirty"): the fermentor's name and its Status; it is clean and sanitized and any sanitizer is drained; its valves checked and
+closed and its lid on; the hose from the kettle (or the chiller) is on and clamped; and, only when the fermentor has a temperature
+control, its heating and cooling lines are connected and the temperature it starts at (its schedule's first row). Dirty says "clean it
+first, then sanitize it"; another Status that is not Ready, Clean or Sanitize is named ("is it empty and clean?"). One the brewer already
+set Ready gets a short confirm only (a fermentor with no Status counts as Ready today, so it gets the whole list). **`pick_fermentor`** at
+the transfer (Rule 16.20) does not ask which fermentor again when `ready_fermentor` picked one; right before any pump or valve sends wort
+it asks the **recheck**, always: the drain and outlet valves are closed and the hose is on, clamped and goes to that fermentor. A fermentor
+that is not Ready by then gets the whole check there instead, so nobody is stuck with finished wort. **Done = the brewer says it is ready, so its Status becomes Ready** (the
+brewer sets Ready, Rule 16.20); OG Sample follows when the wort is in. It is a Process alarm on the Alarm Widgets that show them (Rule 16.5)
+and, unlike a plain ask, it is **never skipped**: with no such Alarm it has its pop-up. The recheck is in `pick_fermentor` itself, so every
+Brew Day that picks a fermentor gets it with no catch-up; a saved BrewDay_Flow still as Skynet shipped it gets `ready_fermentor` once
+(lib/flowcatchup.js). The 15 minutes left line of the 3 Vessel sample is the heads-up ("have the sanitized fermenter ready"). No fermentor in the Schema: nothing is asked. Help 100.
+
 16.23 **Fly sparge flow meters: Low Flow, Light the Boil Kettle, Stop the Lauter** (OakBarn Brewery, 2026-12-23: "Stop the Lauter for a
   Fly Sparge I think", from a fellow brewer's BruControl Lauter and Sparge Monitor Scripts, not copied as they were): the Skynet_Mash
   Template's fly sparge (Rule 16.1) has two more jobs, **Wort_Flow** (a Flow meter on the wort to the boil kettle) and **Sparge_Flow** (a
@@ -8926,6 +9001,24 @@ as FERMENTATION_STAGES says, each with days); a BeerSmith file's age profile (F_
 days). Bottle aging (AGE, Condition after packaging) is not in the fermentor, so it is not a row. A Recipe with none starts with one
 Primary row at the Ferment temperature that lasts until ended. Kept as the Recipe's `ferment` rows. Help 99. **Both programs:** the
 BruControl Import has no Recipes; nothing changes there.
+
+17.30 **Brew Day Reminders: Skynet reminds every brewer, beginners most of all** (OakBarn Brewery, 2026-12-23, typos fixed: "Like the
+Hop Alarms, Sanitize Alarm (45 Min remaining in the Boil), and Other Alarms make Skynet useful to all brewers even if they are beginners.
+These all need to be done"). Every Recipe gets Skynet's own **Brew Day Reminders**, on to start: **Sanitize** at **45 minutes left in
+the boil** (every Recipe); **Liquid yeast out of the fridge** at the start of PreBrew (only when a yeast's Form is Liquid, Slurry or
+Culture); **Rehydrate the dry yeast** at 30 minutes left (only when a yeast's Form is Dry); **Ice bath ready** at 15 minutes left (only
+an Extract Recipe, Levels 1 and 2). A boil reminder comes **like a hop alert** (Rule 17.4): on the boil timer, on the Hop Alerts Alarm,
+with its own row, voice and Picture on the Drops tab (Rule 17.5), Skynet back house, so it works in Manual mode and on a Schema already
+loaded (no catch-up needed). It is a **warning**: green, it never holds the Process (ONE WARNING ONLY: no pop-up, and the yeast and ice
+bath ones only when the Recipe calls for them). A boil shorter than its minutes has it at the start of the boil. The PreBrew one comes
+through `recipe_steps "PreBrew", "start"`, ahead of the Recipe's own steps (Rule 17.24). **No Boil** (OakBarn Brewery, 2026-12-23: "The No
+Boil needs to either have everything Sanitized before you start"): no boil reminders; at the start of PreBrew ONE check that holds and is
+never skipped: sanitize everything before you start (the fermentor, cleaned first if it is Dirty, the mixing pot, spoon, lid, airlock and
+hoses). Sanitize switched off turns it off too. **☰ Menu > Default settings > Brew Day Reminders**: each one can be switched off, its
+minutes (0 to 600) and its words changed; Skynet's own minutes and words are not stored, so a later Skynet wording reaches them
+(brewDefaults `rmd_<key>`, `rmd_<key>_min`, `rmd_<key>_text`; public/recipecalc.js BREW_REMINDERS). The 3 Vessel 1 Pump sample's 15 minute
+line now says to have the sanitized fermenter ready (no second sanitize); a loaded BrewDay_Flow gets the same words once (lib/flowcatchup.js).
+Help 99, 100. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
 ## 18. General Dialog Rules
 
@@ -10395,6 +10488,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
+- 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used
   in BruControl pop-up and no Covered by, ESP32 Module on the Interfaces page and Unsure (Not Known), Glycol probe pick and On/Off (Not
@@ -11711,4 +11806,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
+- 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").
+- 2026-12-23: Importer Boards and Tabs pages (Rule 15.4): the Label words move out of the Label column name onto the page, above the table; the example is now "Pump 1 could be called Wort Pump, and Pump 2 could be called Brewery Pump" (was an HLT gas valve called HLT Burner); column names sit at the bottom of the heading row (OakBarn Brewery, his Hydrometers page picture; "Wort Pump and Brewery Pump are good examples").
+- 2026-12-23: Added Rule 2.89 (when possible, no word wrap of data in a field; headings may wrap) (OakBarn Brewery, Importer test run).
+- 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
+- 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).

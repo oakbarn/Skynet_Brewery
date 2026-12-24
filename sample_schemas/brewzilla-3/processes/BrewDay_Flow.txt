@@ -480,6 +480,8 @@ wgt_TMR_Step~timer_BH.label = "Chilling"
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Chilled?"
 wgt_SW_Advance_BH.visible = true
+//the fermentor's Ready check while the wort whirlpools and chills (Rule 16.22): Done = the brewer sets it Ready
+ready_fermentor
 wait gV_Brew_Status == 501
 wgt_SW_Advance_BH.visible = false
 Brewzilla_Controls.pump = off

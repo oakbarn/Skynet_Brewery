@@ -49,6 +49,9 @@ Click **✔ Make the Schema**.
   - one that only showed its Label over a background picture becomes a **Picture Widget** with that picture.
 
   The Process made from its Script sets the Widget each time it sets the variable.
+- **Graphs:** your first setup put every Graph on the one **Graphs** Tab. In the new Schema each one moves back to its own Tab,
+  where your old setup had it, and its name ends in that Tab's ID. A Graphs Tab left empty is not kept. The Schema you have
+  keeps its Graphs Tab.
 - **Auto Start is never turned on.** The Scripts that had it are listed: add them to Auto Start once they are checked.
 
 Page 4 lists it all, each Inspector too, with **Load it now**. Check each Process, then test it with **Testing** on before a real brew.

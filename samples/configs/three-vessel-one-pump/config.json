@@ -38,7 +38,8 @@
    "vSizer": "v_HLT",
    "vScale": 128.3514,
    "boilVideo": true,
-   "stepPanel": true
+   "stepPanel": true,
+   "mashDelta": true
   },
   {
    "name": "Reporting",
@@ -460,6 +461,25 @@
    "integratedIn": "v_MLT",
    "integratedAs": "ip:lElement",
    "vpKind": "thermowell",
+   "layer": 1
+  },
+  {
+   "workspace": "Brew House",
+   "name": "wgt_VAL_Mash~Delta_BH",
+   "type": "valueWidget",
+   "label": "Mash Delta",
+   "readOnly": true,
+   "precision": 1,
+   "dataType": "value",
+   "initial": null,
+   "tempDelta": true,
+   "deltaBand": 1,
+   "nameAlign": "TopCenter",
+   "deltaProbe": "skn_Mash~Tun_1",
+   "x": 985,
+   "y": 165,
+   "w": 170,
+   "h": 60,
    "layer": 1
   },
   {

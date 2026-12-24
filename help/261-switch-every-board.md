@@ -50,8 +50,22 @@ If a board can't be loaded, the switch stops and says so. Don't brew until every
 
 ## Going back
 
-Once a board has the Skynet firmware, the program it ran before can no longer use it. Going back is possible, but it takes steps: put
-the old firmware back with that program's own firmware tool, then set each board up again from the settings you wrote down.
+Once a board has the Skynet firmware, the program it ran before can no longer use it. There are three ways back.
+
+**↩ Put the old firmware back…** (Admin only, on the Interfaces page, under the switch) puts back the backups this Brain made:
+
+- **All or none.** Every board Skynet switched must have a backup on this Brain. One without = nothing is put back.
+- **Version 46 only.** Skynet can't tell which version of the old firmware a backup holds, so you tick that every board ran
+  version 46 before it was switched. If one ran another version, use the other way below.
+- **One board at a time, over USB.** Stop every Process first. Everything is switched off (heaters first, valves closed), the
+  backup is checked, then written and read back. The bootloader is never touched.
+- **Afterwards** Skynet turns off that board's Interface, so the old program can use its USB Port. Its Devices and Ports stay as
+  they were. Set each board up again in the old program from the settings you wrote down. A Mega with an Ethernet shield may need
+  its network settings set again, because a Mega keeps them in a small memory the backup does not hold.
+- To use Skynet again, open **🔁 Switch every board…**: the boards are switched again and their Interfaces turned back on.
+- Putting the old firmware back has not been tested on a real board yet.
+
+Or put the old firmware back with that program's own firmware tool, then set each board up again from the settings you wrote down.
 
 Or keep the old boards as they are: buy new boards for Skynet, put the Skynet firmware on them, and wire them in place of the old
 ones. Going back is then a swap of boards, which is easy on a Mega with a screw shield.

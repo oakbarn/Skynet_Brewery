@@ -163,7 +163,7 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 4. **Start Brew Day**: tap the lamp when you are there and ready to brew. The **Brew day** timer starts here.
 5. **Heat Strike Water**: it goes on at once when the water is already hot.
 6. Strike water to the mash tun, **Add Grain**, **Vorlauf**, then the mash steps. The HLT stays at the strike temperature until the grain is in (more water may be needed), then heats the sparge water while the mash runs.
-7. The runnings, the sparge and the boil. With about 15 minutes left in the boil, it says to sanitize the chiller and get the fermenter clean, sanitized and ready.
+7. The runnings, the sparge and the boil. With 45 minutes left in the boil the Sanitize reminder comes (see Brew Day Reminders on the Recipe tab Help), and with about 15 minutes left it says to sanitize the chiller and have the sanitized fermenter ready.
 8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
@@ -230,6 +230,8 @@ The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day yo
 Each fermentor (a vessel whose Type is Fermenter) has a **Status**: **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** or **Sanitize**. A fermentor with none yet is Ready.
 
 - When the transfer starts, a pop-up asks **Which fermentor does the wort go into?** The fermentors that are Ready are the buttons. With none Ready, every fermentor is there with its Status, and you pick.
+- At the end of the boil, while the wort whirlpools or chills, the **Fermentor check** holds the Brew Day until **Done** (the fermentor is asked for then, not again at the transfer): the fermentor and its Status, clean and sanitized with any sanitizer drained, its valves checked and closed and its lid on, the hose on and clamped, and (only when it has a temperature control) its heating and cooling lines connected and the temperature it starts at. Wort goes only into a Ready fermentor: a Dirty one says to clean it first, then sanitize it. One you already set Ready gets a short confirm. Done sets its Status to **Ready**: you set it, Skynet never assumes it.
+- Just before the wort is sent, a short **recheck** always comes: its drain and outlet valves are closed, and the hose is on, clamped and goes to that fermentor. A fermentor not Ready by then gets the whole check there.
 - The fermentor you pick gets its own copy of the Recipe's Fermentation Schedule (the Recipe's **Ferment** tab), so the next Brew Day can load another Recipe without changing it.
 - Its Status follows the wort: **OG Sample** when the wort is in, **Oxygenating** while you aerate, **Yeast** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Lagering** or **Conditioning** for each row, **FG Sample**, **Dirty** once it is bottled or kegged (its temperature control goes Off), and **Clean** (the schedule has ended).
 - In a Process: `Fermentor_1.status` reads it, `Fermentor_1.status = "Clean"` sets it. `pick_fermentor` asks which fermentor, and `fermentor_status "OG Sample"` sets the Status of the one picked. `skn_Fermentor` is the fermentor picked. A Schema with no fermentor is not asked.

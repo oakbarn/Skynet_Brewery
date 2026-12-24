@@ -71,7 +71,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -93,11 +93,12 @@ import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
+import { isTempDelta, deltaLines, deltaZone, deltaText, DELTA_ZONES, DELTA_BAND_C } from './mashdelta.js';      // the Mash and Fermentor Deltas (Rule 2.90)
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3526,7 +3527,7 @@ function buildEl(e) {
   const n = h('div', { class: 'el ' + e.type + (btnKind(e) ? ' k-' + btnKind(e) : '') + (e.cloneId ? ' clone' : ''), 'data-name': e.name, ...(e.cloneId ? { 'data-clone': e.cloneOf, 'data-gid': e.cloneId, title: `Clone of ${e.cloneOf}` } : {}) }, h('div', { class: 'nm' }), h('div', { class: 'vl' }));
   // Future Use: No Hardware Yet (PR 965 test run, item 8): greyed on its Tab with "Future Use"; a click is refused by the Brain with why
   { const own = e.cloneOf ? L().elements.find(x => x.name === e.cloneOf) : e;
-    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = `${own.label || own.name}: ${FUTURE_USE_WORDS}. Skynet never turns it on until Future Use is unticked in its Properties or the Wiring Table.`; } }
+    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = FUTURE_INPUT_TYPES.includes(own.type) ? `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet takes no reading from it until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.` : `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet never turns it on until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.`; } }
   // a Pump's facts at your fingertips (Fritz, 2026-11-08, Rule 18.32): hold the mouse on it to see its power, flow, lift ...
   if (e.subtype === 'pump' && e.type === 'digitalOut') {
     const facts = () => { const sp = S.values[e.cloneOf || e.name]?.speed; n.title = [e.label || e.name, ...factLines(sp === undefined ? e : { ...e, speed: sp })].join('\n') + (e.cloneId ? `\nClone of ${e.cloneOf}` : ''); };
@@ -3992,6 +3993,17 @@ function burnerIgSpot(n, e) {
   if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
   else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
 }
+// The Mash Delta and Fermentor Deltas (Rule 2.90, public/mashdelta.js): the difference in the Units with its sign and a word, on Blue
+// (below the Floor), Green (between) or Red (above the Roof); --- on grey when there is nothing to show. The Floor and Roof come from
+// the Brain (.floor, .roof: what holds the probe), else the Widget's own Band. Not colored in Edit layout.
+function fillDelta(n, vl, e, v) {
+  const lines = Number.isFinite(v.floor) && Number.isFinite(v.roof) ? { floor: v.floor, roof: v.roof } : deltaLines(e.deltaBand ?? DELTA_BAND_C);
+  const z = editing ? 'none' : deltaZone(v.value, lines, n._dz || 'none'), Z = DELTA_ZONES[z];
+  n._dz = z; vl.classList.add('tdelta'); vl.dataset.zone = z;
+  vl.style.backgroundColor = Z.bg; vl.style.color = Z.fg; vl.style.textShadow = 'none';
+  const t = deltaText(v.value, showUnits(), v.precision ?? e.precision ?? 1);
+  return Z.word ? `${t}  ${Z.word}` : t;
+}
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
   let v0 = e0.cloneOf ? { ...S.values[e0.cloneOf], visibility: e0.visibility === 'hidden' ? 'hidden' : 'visible', hidden: false, xposition: '', yposition: '' } : S.values[e0.name] || {};
@@ -4033,6 +4045,8 @@ function fillEl(n, e0) {
       text = (e.type === 'valueWidget' && (v.numformat || e.numFormat) ? formatNumber(v.value, v.numformat || e.numFormat, v.precision ?? e.precision, e.currencySign || CURRENCY_SIGN_DEFAULT) : fmtVal(e, v.value)) + (e.units ? ' ' + e.units : '');      // its Format (Panel Update 8)
       { const f = v.showas || e.showAs, dt = f && e.type !== 'valueWidget' ? dataWDt(e) : '';      // its format (Rule 2.45)
         if (dt === 'time') text = formatTime(v.value, f); else if (dt === 'datetime') text = formatDateTime(v.value, f); }
+      if (isTempDelta(e)) text = fillDelta(n, vl, e, v);      // the Mash Delta / a Fermentor Delta (Rule 2.88)
+      else if (n._dz) { n._dz = ''; vl.classList.remove('tdelta'); vl.style.backgroundColor = vl.style.color = ''; n._looked = true; }
       break;
     case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE:
       on = !!v.state; text = on ? (e.onText ?? 'ON') : (e.offText ?? 'OFF');
@@ -15523,12 +15537,22 @@ const DATAW_TIPS = {
   size: 'Its size on the Tab in pixels.',
   type: 'A Widget lives only in the app: it has no Interface or Port.',
   format: 'How the Value is shown and typed: a Number (with Units and Decimals), a Time (hh:mm:ss) or a DateTime (mm/dd/yyyy hh:mm:ss).',
+  tempDelta: 'On: it shows a temperature difference, such as the Mash Delta, with its sign and Cold, On Temp or Hot, on Blue, Green or Red. Grey with --- when there is nothing to show.',
+  deltaProbe: 'The probe it follows: the Brain shows the reading minus the Setpoint every second. Mash Tun follows the mash tun\'s probe. None: a Process sets the value.',
+  deltaBand: 'How far from the Setpoint is still On Temp, in the Units. Below it is Cold (Blue), above it is Hot (Red). A heater or cooler on the probe can widen it to where it turns On.',
   code: 'Process code (the same words as a Process) that runs once each time a person sets the Value: a tap and Set on the Tab, or the .API. {value} stands for the Value of the Widget, for example MB_25_DO@H_Element_Brew~Kettle_BH.setpoint = {value}. A Process setting the Value does not run it. Problems show in the Console.',
 };
 const DATAW_ALIGN = ALIGN_LCR;
 const DATAW_NUM_POP = { title: 'Number settings', fields: [['currencySign', 'Currency sign ($ when empty)', 'text', null, false, false, { tip: 'The sign the Accounting, Currency and Currency rounded Formats show, for example $, € or £.' }], ['step', 'Step for − and + (1 when empty)', 'num'], ['min', 'Lowest', 'num', null, false, false, { tip: 'Empty: none.' }], ['max', 'Highest', 'num', null, false, false, { tip: 'Empty: none.' }]] };
 const DATAW_LOOK_POP = { title: 'Value look', fields: [['valueAlign', 'Alignment', 'sel', DATAW_ALIGN]] };      // Fore and Back color are on their own lines (Rule 18.50 #2)
 const SHOWAS_TIP = 'How the time shows on the Tab. A Process can set any format with.showas, for example wgt_TM_Boil_BH.showas = "mm:ss" or wgt_DT_Clock_BH.showas = "ddd h:mm tt"; "" puts back this pick. Help 176.';
+// the probes a Delta can follow (Rule 2.90): the mash tun's (its Skynet role), then every Temperature Probe
+function deltaProbeChoices(it) {
+  const probes = (draft || S.config).elements.filter(e => e.type === 'temperature');
+  const l = [['', 'None (a Process sets it)'], ['skn_Mash~Tun_1', 'Mash Tun'], ...probes.map(p => [p.name, p.label && p.label !== p.name ? `${p.label} (${p.name})` : p.name])];
+  if (it.deltaProbe && !l.some(([k]) => k === it.deltaProbe)) l.push([it.deltaProbe, it.deltaProbe]);
+  return l;
+}
 function dataWidgetFields(it) {
   const cv = isCodeValue(it), dt = dataWDt(it), val = dt === 'value', T = DATAW_TIPS;
   const start = { value: 'Start value', time: 'Start value (hh:mm:ss)', datetime: 'Start value (mm/dd/yyyy hh:mm:ss)' }[dt];
@@ -15541,6 +15565,9 @@ function dataWidgetFields(it) {
     ...(dt === 'time' || dt === 'datetime' ? [['showAs', 'Shows as', 'sel', formatChoices(dt === 'time' ? TIME_FORMATS : DATETIME_FORMATS, it.showAs), false, false, { tip: SHOWAS_TIP }]] : []),      // Rule 2.45
     ...(val && !cv ? [['numFormat', 'Format', 'sel', NUM_FORMATS, false, false, { tip: T.numFormat }], ['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : cv && val ? [['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : []),      // Panel Update 8
     ...(val ? [['units', 'Units', 'text', null, false, false, { tip: T.units, attr: DATAW_NUM_POP }]] : []),
+    ...(it.type === 'valueWidget' ? [['tempDelta', 'Temperature Delta', 'bool', null, true, false, { tip: T.tempDelta }]] : []),      // Rule 2.90
+    ...(isTempDelta(it) ? [['deltaProbe', 'Delta Probe', 'sel', deltaProbeChoices(it), false, false, { tip: T.deltaProbe }],
+      ['deltaBand', 'Band (±)', 'num', null, false, false, { tip: T.deltaBand, def: DELTA_BAND_C }]] : []),
     ['readOnly', 'Read only', 'bool', null, false, false, { tip: T.readOnly, dbPop: true }],      // Database and .API ⬢ on its line, as the Pump's Overlay
     ...(cv ? [['code', 'Code (runs when the Value is set)', 'area', null, false, false, { tip: T.code }]] : []),
     ...NOGFX_LOOK('foreColor', { attr: DATAW_LOOK_POP }),
@@ -17062,6 +17089,7 @@ function tempBox(key, obj) {
   if (!obj || typeof obj !== 'object') return null;
   let kind, own;
   if (obj.type === 'temperature') { kind = TEMP_PROBE_KEYS[key]; own = obj.units || '°F'; }
+  else if (obj.type === 'valueWidget' && key === 'deltaBand') { kind = 'diff'; own = '°C'; }      // the Delta's Band, kept in °C (Rule 2.90)
   else if (obj.type === 'graph' && /^ch\dY(Min|Max)$/.test(key)) { if (graphTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
   else if (QTY_DIAL_KEYS.includes(key) && obj.type === 'analogIn') return qNeedsTurn(obj.units, showUnits(), obj.metricPressure) ? { kind: 'q', own: obj.units, as: obj.metricPressure ?? '' } : null;      // a pressure or Level Dial (Rule 2.59 live side)
   else if (TEMP_HOLD_KEYS[key] && (isHeatElem(obj) || SP_OLD.includes(obj.type) || isFermentor(obj) || isCoolPump(obj) || isGasBurner(obj))) { kind = TEMP_HOLD_KEYS[key]; own = probeOf(obj)?.units; }
@@ -18333,7 +18361,7 @@ async function editItem(kind, id) {
     const at = f.reduce((n, x, i) => Array.isArray(x) && x[6]?.inTitle ? i + 1 : n, 0);
     return [...f.slice(0, at), ['_state', 'State', 'state', null, false, false, {}], ...f.slice(at)];
   } : fields1;
-  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every output Device, right under its State
+  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every Device on a Port (inputs too, 2026-12-23), right under its State
   if (kind === 'el' && isDevice(item) && FUTURE_USE_TYPES.includes(item.type) && fields) {
     const f0 = fields;
     fields = it => {
@@ -21283,7 +21311,7 @@ async function switchWatch(name) {
     try { job = (await api('GET', '/ui/fwswitch')).job; } catch { continue; }
     if (!job) break;
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
+    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', restore: 'Putting the old firmware back', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
     log.textContent = job.lines.filter(l => !/^Writing at 0x|^Read /.test(l)).slice(-12).join('\n');
     if (job.step === 'ask' && job.ask && asked !== job.ask) {
       asked = job.ask;
@@ -21305,6 +21333,79 @@ function switchStopped(doneNow, all, job) {
   bluePopup('The switch stopped', lines, 'bad');
 }
 $('#switchFwBtn').onclick = guard(() => switchBoardsDialog());
+// ---- ↩ Put the old firmware back, all or none, over USB (OakBarn Brewery, 2026-12-23: "OK We can do C but that does mean over USB. And
+// Only work with Firmware 46"; Rule 6.52, Help 261; lib/fwswitch.js). 1. every board of the Schema is checked: one switched board with no
+// backup on this Brain = nothing starts. 2. a must tick: every board ran version 46 of the old firmware (Skynet can't tell). 3. one board
+// at a time over USB: everything off, the backup is written and checked, the Interface's link is turned off (the old program needs it).
+const GB_TIP = {
+  v46: 'Tick only if every board ran version 46 of the old firmware before it was switched. Skynet can\'t tell which version a backup holds.',
+};
+const GB_STATE = { ready: '○ To put back', back: '✔ Done', old: '✔ Never switched', skip: '– Skipped', noBackup: '⛔ No backup' };
+async function goBackDialog() {
+  if (!can('admin')) { toast('Only an admin can put the old firmware back', true); return; }
+  let st = await api('GET', '/ui/fwswitch/back');
+  const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
+    ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, GB_STATE[r.state] ?? r.state),
+      h('td', { class: 'muted' }, r.state === 'ready' ? `Backup of ${String(r.made ?? '').slice(0, 10)}` : r.why))));
+  const intro = h('p', {}, 'Every board Skynet switched gets its old firmware back from the backup this Brain made of it, or none does. ' +
+    'Each board is done in turn over a USB cable to this Brain. Everything is switched off first. Only version 46 of the old firmware is put back.');
+  const title = '↩ Put the old firmware back';
+  if (!st.check.canStart) {
+    await layerDialog(title, body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    return;
+  }
+  // 1. the check, and 2. version 46 (a must)
+  let v46;
+  const go = await layerDialog(title, body => {
+    v46 = h('input', { type: 'checkbox' });
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary');
+    const tick = () => { if (b) { b.disabled = !v46.checked; b.textContent = v46.checked ? 'Next ▶' : '⛔ Next ▶'; b.title = 'Put back the first board'; } };
+    v46.onchange = tick;
+    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows),
+      h('p', { class: 'bad fwUntested' }, '⚠ Putting the old firmware back has not been tested on a real board yet.'),
+      h('p', {}, 'Skynet can\'t tell which version of the old firmware a backup holds. If a board ran another version, don\'t go on: put the old firmware back on every board with the old program\'s own Firmware Tool.'),
+      h('p', {}, 'Afterwards Skynet stops using these boards. Set each one up again in the old program from the settings you wrote down. A Mega with an Ethernet shield may need its network settings set again.'),
+      h('label', { class: 'fwRow swTick', 'data-help': GB_TIP.v46 }, v46, ' Every board ran version 46 of the old firmware before it was switched')));
+    tick();
+  });
+  if (go !== 'ok' || !v46?.checked) return;
+  // 3. one board at a time
+  const win = st.platform === 'win32', todo = st.rows.filter(r => r.state === 'ready');
+  let n = 0;
+  for (const row of todo) {
+    n++;
+    const dev = S.config.devices.find(d => d.name === row.name) || {};
+    let port = (dev.connection === 'serial' && dev.port) || freeUsbPort(st.ports, S.config.devices.filter(d => d.name !== row.name)) || '';
+    for (;;) {
+      let sel;
+      const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
+        const draw = () => {
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
+          body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
+            h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
+        };
+        draw();
+        const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = '↩ Put back'; b.title = 'Switch everything off, then write this board\'s old firmware back'; }
+      });
+      if (r !== 'ok') return goBackStopped(n - 1, todo.length);
+      port = comPath(sel?.value, win);
+      if (!port || sel?.value === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+      try { await api('POST', '/ui/fwswitch/back/board', { name: row.name, port, fw46: true }); break; } catch (e) { toast(e.message, true); }
+    }
+    const job = await switchWatch(row.name);
+    if (!job || job.error || job.step !== 'done') return goBackStopped(n - 1, todo.length, job);
+    await load();
+  }
+  bluePopup('✔ Every board has its old firmware back', [`${todo.length} board${todo.length === 1 ? '' : 's'} put back. Skynet no longer uses them. Set each one up again in the old program from the settings you wrote down.`]);
+}
+function goBackStopped(doneNow, all, job) {
+  const lines = [];
+  if (job?.error) lines.push('⚠ ' + job.error, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then open Put the old firmware back again.');
+  lines.push(`${doneNow} of ${all} board${all === 1 ? '' : 's'} put back in this run. Don't brew until every board has the same firmware: open ↩ Put the old firmware back again and it goes on with the boards still to do.`);
+  bluePopup('Putting the old firmware back stopped', lines, 'bad');
+}
+$('#goBackFwBtn').onclick = guard(() => goBackDialog());
 // ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 // 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
 // its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a
@@ -21492,7 +21593,7 @@ async function wiringDialog() {
     if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} ${FUTURE_USE_SHORT} tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} "${FUTURE_USE_WORDS}" tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
@@ -25778,9 +25879,23 @@ const panelSetFields = w => [
     ['hopAlertSound', 'Sound before each hop alert (a sound in your media folders, for example sounds/alarm_beep.wav, or a web link to an MP3)', 'text', null, false, false, { tip: 'Empty: none.' }],
     ['preHopSound', 'Pre-Hop warning sound (it shows 14 s, then goes Off by itself)', 'text', null, false, false, { tip: 'Empty: the Westminster Chime Short. A drop plays the hop Alarm\'s own sound.' }],
     ['speakAlerts', 'Say each hop alert out loud (its voice file in media/Audio/Hops, or the browser\'s own voice)', 'bool', true],
-    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]]];
+    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]],
+    // the Brew Day Reminders (Rule 17.30): Skynet's own reminders for every Recipe, each on to start, with its minutes and its words
+    ['_rmd', 'Brew Day Reminders', 'head'],
+    ['_rmdn', 'Skynet reminds you of these on Brew Day, like the hop alerts. The yeast and ice bath ones only come when the Recipe needs them.', 'note'],
+    ...BREW_REMINDERS.flatMap(x => [
+      [`rmd_${x.key}`, x.label, 'bool', true, false, false, { tip: REMINDER_TIPS[x.key] }],
+      ...(x.when === 'left' ? [[`rmd_${x.key}_min`, `${x.label}: minutes left in the boil`, 'num', null, false, false, { def: x.min, tip: 'How many minutes before the end of the boil it comes. A shorter boil has it at the start of the boil.' }]] : []),
+      [`rmd_${x.key}_text`, `${x.label}: words`, 'text', null, false, false, { def: x.text, tip: 'The words it shows and says. Empty: the Skynet words.' }]])];
+// the Brew Day Reminders' Hover Help (plain, short, Rule 2.77)
+const REMINDER_TIPS = {
+  sanitize: 'On: during the boil, a reminder to mix the sanitizer and sanitize the fermenter, the airlock and the hoses.',
+  yeastOut: 'On: at the start of Brew Day, a reminder to take liquid yeast out of the fridge. Only when the Recipe has liquid yeast.',
+  yeastDry: 'On: during the boil, a reminder to rehydrate dry yeast. Only when the Recipe has dry yeast.',
+  iceBath: 'On: near the end of the boil, a reminder to get the ice bath ready. Only for Extract Recipes.' };
+const REMINDER_KEYS = BREW_REMINDERS.flatMap(x => [`rmd_${x.key}`, ...(x.when === 'left' ? [`rmd_${x.key}_min`] : []), `rmd_${x.key}_text`]);
 const PANEL_SET_KEYS = ['units', 'shutDownBrain', 'tabStyle', 'hideMenuBar', 'soundOnStart', 'startZoom', 'startFullScreen', 'textLarge', 'hoverDelay', 'pushLockout', 'touchEdit', 'touchMove',
-  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName'];
+  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName', ...REMINDER_KEYS];
 function menuOrderTable(admin) {
   return h('table', { class: 'grid menuOrder' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Menu tab'), h('th', {}, ''))),
     h('tbody', {}, ...menuSorted().map((m, i) => {
@@ -25800,6 +25915,14 @@ function renderPanelSettings() {
     const cur = { ...(S.config.brewDefaults || {}) };
     for (const k of PANEL_SET_KEYS) if (d[k] === undefined || d[k] === '' || d[k] === null) delete cur[k]; else cur[k] = d[k];
     for (const [k, t] of [['hopWarnMinutes', 'Warning before each hop drop'], ['alertMergeMinutes', 'Alerts this close together']]) if (cur[k] !== undefined && !(+cur[k] >= 0 && +cur[k] <= 600)) throw new Error(`${t} must be from 0 to 600 minutes`);
+    // a Brew Day Reminder: on, Skynet's own minutes and words are not kept (so a later Skynet wording reaches it); minutes 0 to 600
+    for (const x of BREW_REMINDERS) {
+      if (cur[`rmd_${x.key}`] !== false) delete cur[`rmd_${x.key}`];
+      const mk = `rmd_${x.key}_min`, tk = `rmd_${x.key}_text`;
+      if (cur[mk] !== undefined && !(+cur[mk] >= 0 && +cur[mk] <= 600)) throw new Error(`${x.label}: minutes left in the boil must be from 0 to 600`);
+      if (cur[mk] !== undefined && +cur[mk] === x.min) delete cur[mk];
+      if (cur[tk] !== undefined && String(cur[tk]).trim() === x.text) delete cur[tk];
+    }
     if (cur.textLarge !== undefined && !(+cur.textLarge > TEXT_NORMAL && +cur.textLarge <= 200)) throw new Error(`\\L Rich Text Code Size must be more than ${TEXT_NORMAL} (normal text) and at most 200`);
     if (cur.hoverDelay !== undefined && !(Number.isInteger(+cur.hoverDelay) && +cur.hoverDelay >= 0 && +cur.hoverDelay <= HOVER_DELAY_MAX)) throw new Error(`Hover Delay must be a whole number from 0 to ${HOVER_DELAY_MAX} ms (or empty: at once)`);
     if (cur.pushLockout !== undefined && !(+cur.pushLockout >= 0.1 && +cur.pushLockout <= 60)) throw new Error('Push Lockout must be 0.1 to 60 seconds (or empty: 3)');      // empty: what a fresh install has
