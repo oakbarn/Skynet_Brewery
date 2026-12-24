@@ -2500,10 +2500,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      asked, with a note "Default settings updated: ...", no question. Vessel 1 keeps its one Yes / No question; a No there is kept.
   8. **🏷 Names** (the import pop-up): every Voice Command has a ▶ to hear it; one that may be hard to say gets an easier one to use
      (Use "..." and its own ▶), never put in by itself, from the same check as ☰ Menu > Voice Commands. A Gas Valve is never offered
-     "<vessel> Burner": that is its burner's Voice Command. CHANGED 2026-12-24 (OakBarn Brewery: "Tick mark as to which to use"): the
-     two versions each have a Tick Box, one under the other and lined up the same in every row, one always ticked; the ticked one is the
-     Voice Command, saved and checked for Unique; the typed one starts ticked (never put in by itself). Same on ☰ Menu > Voice
-     Commands. The Importer's own Voice Commands page still has Use "...".
+     "<vessel> Burner": that is its burner's Voice Command. CHANGED 2026-12-24 (OakBarn Brewery: "Tick mark as to which to use"): then his
+     layout ("And have alignment more Uniform"; "Put the Check and the background as all other tick boxes"): columns Imported Name, Skynet
+     Label, Voice Command, ▶, Use, Suggested Name (no Display Name column: it shows on pointing at the Imported Name); the easier version
+     is a second box under the first, each with its own ▶ and a standard Tick Box in the Use column, every box one width and lined up;
+     the ticked one is the Voice Command, saved and checked for Unique; on 🏷 Names neither starts ticked and Save asks for a pick on
+     every row with two versions (a one-version row has its Use ticked); "Hard to say?" and Use "..." are gone. ☰ Menu > Voice
+     Commands has the same look, with the saved one ticked to start (it is the one in use). The Importer's own Voice Commands page still has Use "...".
   9. **Gas Burner ⚙ Set** says its Gas Valve's Interface and Port at the frozen top: "Gas Valve: BR_Skynet, Port 16".
   10. **Gas Burner Voice Command clash** ("it is a stopper"): an imported Gas Valve whose Label or Voice Command is "<vessel> Burner"
      (the burner's own Voice Command) becomes "<vessel> Gas Valve", so ✔ Confirm and ⚙ Set save with no "already used" error.

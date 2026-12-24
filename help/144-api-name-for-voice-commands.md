@@ -49,7 +49,7 @@ See also [Database and .API](98-database-and-api).
 
 While **Use Voice Commands** is on, ☰ Menu has **Voice Commands** (Admins): every Voice Command of the Schema in one table, its Devices,
 Widgets, Graphs and Tabs, the same as the Importer's Voice Commands page. **▶** says each one out loud, a row that may be hard to say
-gets a suggestion: a Tick Box on each version, and the ticked one is used and saved (the typed one starts ticked), and a red row is one that is the same as another or not allowed. A Gas Valve's own Voice Command is never offered its burner's words (Mash Tun Burner is the Burner Voice Command); if it has them, its row is red and offers **Use "Mash Tun Gas Valve"**. **💾 Save** keeps them. It is the
+gets a suggestion in a second box under it: each version has its own ▶ and a Tick Box in the **Use** column, and the ticked one is used and saved (the saved one starts ticked), and a red row is one that is the same as another or not allowed. A Gas Valve's own Voice Command is never offered its burner's words (Mash Tun Burner is the Burner Voice Command); if it has them, its row is red and offers **Use "Mash Tun Gas Valve"**. **💾 Save** keeps them. It is the
 same Voice Command as in the item's Properties: a change in one place shows in the other and goes on to Home Assistant. Changing only the
 Voice Command leaves the Label as it is (and unticks Voice Command same as Label). Skynet can't guarantee that Alexa, Google Home or Siri
 will understand a Voice Command.

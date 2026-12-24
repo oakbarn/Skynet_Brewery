@@ -49,7 +49,7 @@ Voir aussi [Base de données et .API sur chaque Device et Widget](98-database-an
 
 Tant que **Use Voice Commands** est actif, ☰ Menu a **Voice Commands** (Admins) : toutes les commandes vocales du Schema dans un seul
 tableau, ses Devices, Widgets, Graphs et Tabs, comme la page Voice Commands de l’Importer. **▶** dit chacune à voix haute, une ligne qui
-peut être difficile à dire reçoit une suggestion : une case à cocher sur chaque version, et celle qui est cochée est utilisée et enregistrée (celle tapée commence cochée), et une ligne rouge est pareille à une autre ou pas permise. La Voice Command d’une vanne de gaz ne se voit jamais proposer les mots de son brûleur (Mash Tun Burner est la Burner Voice Command) ; si elle les a, sa ligne est rouge et propose **Use "Mash Tun Gas Valve"**. **💾 Save**
+peut être difficile à dire reçoit une suggestion dans une seconde case dessous : chaque version a son propre ▶ et une case à cocher dans la colonne **Use**, et celle qui est cochée est utilisée et enregistrée (celle enregistrée commence cochée), et une ligne rouge est pareille à une autre ou pas permise. La Voice Command d’une vanne de gaz ne se voit jamais proposer les mots de son brûleur (Mash Tun Burner est la Burner Voice Command) ; si elle les a, sa ligne est rouge et propose **Use "Mash Tun Gas Valve"**. **💾 Save**
 les garde. C’est la même Voice Command que dans les Properties de l’élément : un changement à un endroit se voit à l’autre et part vers
 Home Assistant. Changer seulement la Voice Command laisse le Label tel quel (et décoche Voice Command same as Label). Skynet ne peut pas
 garantir qu’Alexa, Google Home ou Siri comprendront une Voice Command.
