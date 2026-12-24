@@ -754,6 +754,17 @@ export function copyPump(a, from, to) {
     const c = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; if (k === 'Box') { delete c.label; delete c.apiName; } out[`p${to}${k}`] = c; }
   return out;
 }
+// ⧉ Copy on a fermentor's first question (Fermentor 2 on), as for the vessels and pumps (OakBarn Brewery, 2026-12-24: "Copy Fermentor 1,
+// 2, n"; "Type, control and Volume"): its kind, how it is cooled (Skynet Control? and a Chamber's Method of Control) and its size; never
+// its Label, its Temperature, Probe Types or anything on a Port. Returns the answers copied.
+export const FERM_COPY_KEYS = ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL'];
+export function copyFermentor(a, from, to) {
+  const out = {};
+  for (const k of FERM_COPY_KEYS) { const x = a?.[`f${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`f${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  return out;
+}
+// the fermentor number of a fermentor's first question (f3Type: 3), or 0
+export const fermentorOfType = id => { const m = /^f(\d)Type$/.exec(id || ''); return m ? +m[1] : 0; };
 // the pump number of a pump's first question (p3Type: 3), or 0
 export const pumpOfType = id => { const m = /^p(\d)Type$/.exec(id || ''); return m ? +m[1] : 0; };
 // the vessel number of a vessel's first question (v3Use: 3, What is Vessel 3 used for?, since 2026-12-14), or 0

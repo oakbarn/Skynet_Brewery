@@ -78,12 +78,15 @@ assert.deepEqual(G.gasPowersOf('thermocouple').map(([k]) => k), ['24vdc', '24vac
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gasburner-')), cfg = path.join(dir, 'config.json');
   fs.writeFileSync(cfg, JSON.stringify({ devices: [{ name: 'MB', connection: 'simulator' }], elements: [
     { name: 'BK_Temp', type: 'temperature', sensor: 'simulated', units: '°F' },
-    { name: 'BK_Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'deadband', device: 'MB', channel: 5, input: 'BK_Temp' }] }));
+    { name: 'BK_Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'deadband', flameSafety: 'thermocouple', device: 'MB', channel: 5, input: 'BK_Temp' },
+    { name: 'HLT_Burner', type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'hysteresis', device: 'MB', channel: 6 }] }));
   const store = new Store(cfg, path.join(dir, 'data')); store.load();
   const el = store.get('BK_Burner');
   assert.equal(el.subtype, 'valve'); assert.equal(el.gasValve, 'solenoid'); assert.equal(el.heatMethod, 'hysteresis');
   assert.equal(JSON.parse(fs.readFileSync(cfg, 'utf8')).elements[1].typeCode, 'Valve_Sgas', 'written back: changed over once');
   assert.equal(store.getProp('BK_Burner', 'method'), 'Hysteresis', 'it runs by its Method on the Brain');
+  assert.equal(store.get('HLT_Burner').ignition, 'hand', 'no igniter: Hand Lit');
+  assert.equal(store.get('HLT_Burner').heatMethod, 'onoff', 'a Hand Lit burner is Direct only (2026-12-24)');
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
@@ -98,7 +101,7 @@ assert.doesNotMatch(app, /\['gasBurner', 'Gas burner', 'bool'/, 'no Gas burner s
 assert.doesNotMatch(app, /\['flameSafety', 'Flame safety', 'sel'/, 'the flame safety is asked once, on the Igniter');
 // an Equipment Profile and a User Template saved before Rule 6.49 are brought up on read too, at any depth
 {
-  const prof = { slots: [{ device: { type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'pid', name: 'BK_Burner' } }],
+  const prof = { slots: [{ device: { type: 'digitalOut', subtype: 'element', gasBurner: true, heatMethod: 'pid', flameSafety: 'cutoff', name: 'BK_Burner' } }],
     elements: [{ type: 'digitalOut', subtype: 'valve', gasValve: 'standingPilot', name: 'HLT_Burner' }, { type: 'digitalOut', subtype: 'pump', name: 'P1' }] };
   assert.equal(G.burnersDeep(prof), true);
   const a = prof.slots[0].device, b = prof.elements[0];

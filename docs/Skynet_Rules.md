@@ -2447,6 +2447,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
   page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
   Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
+- **CHANGED 2026-12-24, ⧉ Copy Fermentor** (OakBarn Brewery: "Copy Fermentor 1, 2, n"; "Type, control and Volume"): from Fermentor 2 on,
+  the fermentor's first page (What kind of fermentor?) has the same ⧉ Copy row as the vessels and pumps, one button per fermentor before
+  it. It copies the Type, how it is cooled (with Skynet Control? and a Chamber's Method of Control) and its size, nothing else: never the
+  Label, its Temperature, Probe Types, Ports, Names or imported items. Every other fermentor question is still asked.
 - **CHANGED 2026-12-23, the Setup Interview after an import** (OakBarn Brewery, his run of the Setup Interview with his own import.json,
   typos fixed). Ten finds, each one built here:
   1. **Plan page**: the **.brucfg Import** tick is first, with its words under it, then the pot ticks ("move the tick box up").
@@ -5947,6 +5951,14 @@ is now **one** Gas Burner Device.
   comes in as one Gas Burner.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
+- **CHANGED 2026-12-24, Hand Lit and Manual Control** (OakBarn Brewery, typos fixed: "On a Manual Burner, the Method Choice could be
+  Direct On or Off if a vessel had no probe but did have a gas valve, but if neither, then Manual Control as the choice"; "Again with a
+  manual valve, Safety is up to the user and they should follow all Propane safety as provided by the Propane company"). A **Hand Lit**
+  burner is **Direct only**, everywhere (vessel box, Build Tab, the Brain; a saved one on Hysteresis or Duty Cycle runs Direct): those
+  Methods shut and reopen the gas by themselves with nobody there to light it. On the Setup Interview vessel box: no gas valve that
+  Skynet runs (Skynet Control? unticked), any igniter, probe or not = the one Method **Manual Control**, with the line "You, the end
+  user, are solely responsible for safety. Follow all the propane safety instructions from your propane company." (natural gas: "...
+  natural gas ... gas company"); no Temperature Probe = no Hysteresis. Opening the gas of a Hand Lit burner: Rule 6.57.
 
 6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
 device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
@@ -6106,7 +6118,21 @@ if any, Not Available"):
   imported RTD keeps its select pin on the Match page's Save too (Rule 6.9 import exception). The Graphs Tab is made as tall as its
   Graphs; when none can be made, a note says why.
 
-7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
+6.57 **A Hand Lit burner's gas never opens without a person's confirmation** (OakBarn Brewery, 2026-12-24, typos fixed: "A gas valve
+must never be opened on a Manual Gas Burner without a Confirmation that the ignition source is ready").
+- **In the Brain, not only on the screen:** a Hand Lit Gas Burner (Rule 6.49) turned On by any way (a click, a Process, voice, MQTT, an
+  Override, a restart or resume) stays shut until a person presses **Done** on a screen: "Hand Lit burner <Label>: have the lighter
+  ready. The gas opens when you press Done: light it at once." A user's own Process cannot get round it.
+- **One Done, one opening.** Every later opening asks again.
+- **A click, voice or MQTT:** the gas stays shut and the question goes to every screen with **Done: open the gas** and **Cancel: keep it
+  shut**; Done opens it. Voice and MQTT can never answer it (Done by voice or MQTT skips it). Not answered in 2 minutes: it goes away,
+  still shut.
+- **A Process** waits on the question (a pop-up, never an Alarm). Stopped while asking: the gas stays shut.
+- **Brew Day's own question** ("Hand Lit burner under the HLT: have the lighter ready ...") is that confirmation: asked once, on a screen
+  only, and its Done lets that Process open the burner within the minute after.
+- **The board or a restart** never opens it by itself.
+- Help 197.
+ (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
 
 7.2 **Skynet pictures live in media/Images/Skynet/<group>/** and are read only in the panel. User
@@ -11855,3 +11881,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
 - 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
+- 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.

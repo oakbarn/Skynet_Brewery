@@ -30,6 +30,12 @@ gas indoors without fresh air, and never leave a lit burner alone.
 - Its Properties say: **You, the end user, are solely responsible for the safety of this burner and for its wear and tear.**
 - With an **Electronic** igniter, Hysteresis and Duty Cycle relight the burner every time the valve opens. Skynet warns once when you
   pick that: each relight is a safety risk and wears the igniter, and a wider band means fewer relights. A Pilot gets no warning.
+- A **Hand Lit** burner is **Direct** only: Hysteresis and Duty Cycle would turn the gas on again with nobody there to light it.
+- **A Hand Lit burner's gas never opens without you.** However it is turned On (a click, a Process, voice, MQTT, an Override or a
+  restart), the gas stays shut until a person presses **Done** on a screen to say the lighter is ready: "have the lighter ready. The
+  gas opens when you press Done: light it at once." One Done is good for one opening; every later opening asks again. A click, voice
+  or MQTT puts that question on every screen (Done or Cancel); voice and MQTT cannot answer it. A Process waits on it. Stopped,
+  cancelled or not answered: the gas stays shut. The 3 Vessel Brew Day's own lighter question counts, so it is not asked twice.
 
 ## Its Properties
 

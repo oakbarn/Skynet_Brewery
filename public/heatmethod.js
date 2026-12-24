@@ -69,14 +69,18 @@ export const PUMP_METHOD_KEYS = ['onoff', 'hysteresis'];
 export const isFermChiller = el => el?.type === 'digitalOut' && el.subtype === 'fermChiller';
 export const FERM_CHILL_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
 // The Gas Burner (OakBarn Brewery, 2026-12-21, Rule 6.49, public/gasburner.js): its Gas Valve is ONE Digital Out on its Port with a Method
-// too (Direct On/Off, Hysteresis, Duty Cycle; no PID or Deadband), run as a Heating Element is. Integrated (Control and Ignition) is Direct only.
+// too (Direct On/Off, Hysteresis, Duty Cycle; no PID or Deadband), run as a Heating Element is. Integrated (Control and Ignition) is Direct only,
+// and so is Hand Lit (2026-12-24): Hysteresis and Duty Cycle reopen the gas by themselves with nobody there to light it
 export const isBurnerDev = el => el?.type === 'digitalOut' && (el.typeCode === 'Valve_Sgas' || !!el.gasValve);
 export const GAS_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
+// a Hand Lit burner (OakBarn Brewery, 2026-12-24: "A gas valve must never be opened on a Manual Gas Burner without a Confirmation of the
+// ignition source is ready"): lit by a person with a lighter, no Igniter, so the Brain opens its gas only after a person says so (lib/store.js)
+export const isHandLitBurner = el => isBurnerDev(el) && el.burnerKind !== 'integrated' && el.ignition === 'hand';
 // a Device whose control is picked by .method: the Heating Element, the Cool / Warm Pump, the Ferment Chiller and the Gas Burner
 export const isMethodDevice = el => isHeatElem(el) || isCoolPump(el) || isFermChiller(el) || isBurnerDev(el);
 // the methods a Method Device may have at all
 export const methodKeysOf = el => isCoolPump(el) ? PUMP_METHOD_KEYS : isFermChiller(el) ? FERM_CHILL_METHOD_KEYS
-  : isBurnerDev(el) ? (el.burnerKind === 'integrated' ? ['onoff'] : GAS_METHOD_KEYS) : HEAT_KEYS;
+  : isBurnerDev(el) ? (el.burnerKind === 'integrated' || isHandLitBurner(el) ? ['onoff'] : GAS_METHOD_KEYS) : HEAT_KEYS;
 // .setpoint is the preferred name of the temperature it holds (OakBarn Brewery, 2026-11-09, Rule 6.19): the same thing as the
 // older .target, which still works for older Processes and BruControl. Read or set either one: both are the one Setpoint.
 // It is on a Heating Element, a Cool / Warm Pump and the older Hysteresis, PID and Deadband Devices (a stepper's .target is
@@ -97,7 +101,7 @@ export const heatMethodWord = k => HEAT_METHODS.find(m => m[0] === k)?.[1] ?? 'D
 export const methodButtonWord = (k, short) => short ? heatMethodCode(k) : heatMethodWord(k);
 export const heatMethodCode = k => HEAT_METHODS.find(m => m[0] === k)?.[2] ?? 'DO';
 // the method a Heating Element starts with (its Properties); Direct when none is set
-export const startMethod = el => heatMethodKey(el?.heatMethod) ?? 'onoff';
+export const startMethod = el => isHandLitBurner(el) ? 'onoff' : heatMethodKey(el?.heatMethod) ?? 'onoff';      // Hand Lit: Direct only (2026-12-24)
 export const methodChoices = () => HEAT_METHODS.map(m => [m[0], `${m[1]} (${m[3]})`]);
 // Recommended or not, by what it does (OakBarn Brewery, 2026-12-16: "For cooling PID and Precise should be not recommended and come with a
 // red Pop Up about short cycling. The Hysteresis should get Recommended beside it for cooling. Different for Heating. And see that is the

@@ -32,6 +32,12 @@ Ne brassez jamais au gaz à l'intérieur sans air frais, et ne laissez jamais un
 - Avec un allumeur **Electronic**, Hysteresis et Duty Cycle rallument le brûleur à chaque ouverture de la vanne. Skynet avertit une
   fois quand vous le choisissez : chaque rallumage est un risque pour la sécurité et use l'allumeur, et une bande plus large donne
   moins de rallumages. Un Pilot n'a pas d'avertissement.
+- Un brûleur **Hand Lit** est **Direct** seulement : Hysteresis et Duty Cycle rouvriraient le gaz sans personne pour l'allumer.
+- **Le gaz d'un brûleur Hand Lit ne s'ouvre jamais sans vous.** Quelle que soit la façon de l'allumer (un clic, un Process, la voix,
+  MQTT, un Override ou un redémarrage), le gaz reste fermé jusqu'à ce qu'une personne appuie sur **Done** sur un écran pour dire que le
+  briquet est prêt. Un Done vaut pour une ouverture ; chaque ouverture suivante redemande. Un clic, la voix ou MQTT met la question sur
+  chaque écran (Done ou Cancel) ; la voix et MQTT ne peuvent pas y répondre. Un Process l'attend. Arrêté, annulé ou sans réponse : le
+  gaz reste fermé. La question du briquet du 3 Vessel Brew Day compte, elle n'est donc pas posée deux fois.
 
 ## Ses Properties {#its-properties}
 

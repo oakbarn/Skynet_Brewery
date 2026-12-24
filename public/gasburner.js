@@ -25,7 +25,19 @@ export const isIntegratedBurner = el => burnerKind(el) === 'integrated';
 
 // .method (OakBarn Brewery: "On/Off, Hysteresis, Duty Cycle"; no PID or Deadband for gas): the Heating Element's own keys (public/heatmethod.js)
 export const GAS_METHOD_KEYS = ['onoff', 'hysteresis', 'dutyCycle'];
-export const gasMethodKeys = el => isIntegratedBurner(el) ? ['onoff'] : GAS_METHOD_KEYS;
+export const gasMethodKeys = el => isIntegratedBurner(el) || ignitionKey(el?.ignition) === 'hand' ? ['onoff'] : GAS_METHOD_KEYS;
+// The vessel box's Method list (OakBarn Brewery, 2026-12-24: "On a Manual Burner, the Method Choice could be direct On or Off if a vessel
+// had no probe but did have a gas valve, but if neither, then Manual Control as the choice"; "Again with a manual valve, Safety is up to the
+// user and they should follow all Propane safety as provided by the Propane company"). Hysteresis and Duty Cycle shut and reopen the gas by
+// themselves: with a Hand Lit burner nobody is there to light it again, so a Hand Lit burner is Direct only. No gas valve that Skynet runs
+// (Skynet Control? unticked): Manual Control only. Hysteresis reads a probe, so without one it is not offered.
+export const MANUAL_CONTROL = 'manual';
+export const gasMethodChoices = ({ igniter, sky, probe } = {}) => ignitionKey(igniter) === INTEGRATED ? [] : !sky ? [MANUAL_CONTROL]
+  : ignitionKey(igniter) === 'hand' ? ['onoff'] : probe ? GAS_METHOD_KEYS : GAS_METHOD_KEYS.filter(k => k !== 'hysteresis');
+export const MANUAL_CONTROL_WORDS = ['Manual Control', 'you turn the gas on and off by hand'];
+// the line under Manual Control, worded for the gas picked in 10A. Gas
+export const manualGasLine = gas => { const [g, co] = gas === 'ng' ? ['natural gas', 'gas company'] : ['hplp', 'lplp'].includes(gas) ? ['propane', 'propane company'] : ['gas', 'gas supplier'];
+  return `You, the end user, are solely responsible for safety. Follow all the ${g} safety instructions from your ${co}.`; };
 // a method a gas burner cannot have (PID, Deadband, Precise, PWM: a gas valve is open or shut) comes in as Hysteresis, the nearest
 export const gasMethodOf = k => GAS_METHOD_KEYS.includes(k) ? k : k ? 'hysteresis' : 'onoff';
 
@@ -105,7 +117,7 @@ export function burnerToday(el, igniterOf = () => null, pics = BURNER_PICS) {
     if (el.flameSafety === 'thermocouple' && /^pilot/.test(el.ignition)) el.ignition = 'pilotTc';
   }
   el.flameSafety = flameSafetyOf(el);
-  el.heatMethod = isIntegratedBurner(el) ? 'onoff' : gasMethodOf(el.heatMethod);
+  el.heatMethod = isIntegratedBurner(el) || el.ignition === 'hand' ? 'onoff' : gasMethodOf(el.heatMethod);      // Hand Lit: Direct only (2026-12-24)
   for (const k of ['pid', 'deadband', 'precise', 'pwm']) delete el['methodSpot_' + k];
   if (isIntegratedBurner(el)) delete el.methodSpot_hysteresis, delete el.methodSpot_dutyCycle;
   return JSON.stringify(el) !== before;

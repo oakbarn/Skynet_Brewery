@@ -2614,5 +2614,7 @@
  "Tick only if every board ran version 46 of the old firmware before it was switched. Skynet can't tell which version a backup holds.": "Cochez seulement si chaque carte avait la version 46 de l'ancien firmware avant le passage. Skynet ne peut pas savoir quelle version une sauvegarde contient.",
  "Put back the first board": "Remettre la première carte",
  "Switch everything off, then write this board's old firmware back": "Tout éteindre, puis réécrire l'ancien firmware de cette carte",
- "Every board Skynet switched gets its old firmware back from its backup, or none does: one at a time over USB.": "Chaque carte passée par Skynet retrouve son ancien firmware depuis sa sauvegarde, ou aucune : une à la fois, par USB."
+ "Every board Skynet switched gets its old firmware back from its backup, or none does: one at a time over USB.": "Chaque carte passée par Skynet retrouve son ancien firmware depuis sa sauvegarde, ou aucune : une à la fois, par USB.",
+ "Skynet does not run this burner: you turn the gas on and off by hand.": "Skynet ne pilote pas ce brûleur : vous ouvrez et fermez le gaz à la main.",
+ "Give Fermentor {0} the kind, cooling and size of Fermentor {1} (not its Label). Then change anything that differs.": "Donner au fermenteur {0} le type, le refroidissement et la taille du fermenteur {1} (pas son Label). Puis changez ce qui diffère."
 }
