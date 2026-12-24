@@ -39,8 +39,8 @@ import { isPortPump, isHandPump } from './aio.js';
 
 // [the name's role word, the vtype it means]
 export const ROLES = [['HLT', 'HLT'], ['Mash~Tun', 'Mash Tun'], ['Brew~Kettle', 'Brew Kettle']];
-export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain', 'panel', 'spigot', 'pumpOut', 'boil'];
-export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain', 'panel'];
+export const ROLE_PROPS = ['heat', 'control', 'label', 'temp', 'setpoint', 'heater', 'pump', 'safeVolume', 'grain', 'panel', 'spigot', 'pumpOut', 'boil', 'fermRow', 'fillRow', 'hose'];
+export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume', 'grain', 'panel', 'fermRow', 'fillRow', 'hose'];
 export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
 const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
 export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());

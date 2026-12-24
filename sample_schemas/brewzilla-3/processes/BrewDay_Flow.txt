@@ -319,6 +319,13 @@ if skn_Mash~Tun_1.grain == "BIAB bag"
 	vSMsg = "Lift and drain the BIAB bag. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the " + vSName + " has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
 	vSGrainOut = "Bag Out?"
 endif
+//a Manifold brings the sparge water (Rule 5.52): a Transfer Profile row from another vessel into it (the HLT's pump, Skynet's or by hand)
+if skn_Mash~Tun_1.fillRow != ""
+	vSMsg = "Lift the " + skn_Mash~Tun_1.grain + " and rest it on top to drain. Skynet sends the sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + ", next (" + skn_Mash~Tun_1.fillRow + "). Put any first wort hops in."
+	if skn_Mash~Tun_1.grain == "BIAB bag"
+		vSMsg = "Lift and drain the BIAB bag. Skynet sends the sparge water, " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + ", next (" + skn_Mash~Tun_1.fillRow + "). Put any first wort hops in."
+	endif
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -329,6 +336,13 @@ wgt_TXT_Advance~label_BH = vSGrainOut
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
+if skn_Mash~Tun_1.fillRow != ""
+	//its Quick Disconnect hose first, before any pump runs (the Fermentor check has its own)
+	if skn_Mash~Tun_1.hose != ""
+		ask "Sparge water: " + skn_Mash~Tun_1.hose + " Press Done when the hose is in place."
+	endif
+	transfer skn_Mash~Tun_1.fillRow, skn_rcp_Sparge_Volume
+endif
 [Lift_Done]
 recipe_steps "Mash", "end"
 send_db "wgt_VAL_Pre~boil~volume_RE"
@@ -537,6 +551,13 @@ wgt_SW_Advance_BH.visible = false
 remove_Chiller = skn_Brew~Kettle_1
 //which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
 pick_fermentor
+//a Manifold to the fermentor (Rule 5.52): its Transfer Profile row moves the wort, after the Fermentor check above; else the Spigot by hand
+if skn_Brew~Kettle_1.fermRow != ""
+	gV_Brew_Status = 602
+	transfer skn_Brew~Kettle_1.fermRow, skn_rcp_Batch_Volume
+	gV_Brew_Status = 603
+	goto "Wort_In"
+endif
 skn_Mash~Tun_1.spigot = on
 [Transfer_To_Fermenter]
 step 1.00023 "Transfer_To_Fermenter"
@@ -553,6 +574,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 603
 wgt_SW_Advance_BH.visible = false
 skn_Mash~Tun_1.spigot = off
+[Wort_In]
 hop_alert "Fermenter"
 fermentor_status "OG Sample"
 recipe_steps "Transfer to Fermentor", "end"
