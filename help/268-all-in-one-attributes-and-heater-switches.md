@@ -62,6 +62,13 @@ Skynet can't read or change the temperature of a unit set by hand, so it asks yo
 an outlet that isn't ticked, is skipped. The Sample Schemas **Brewzilla 3**, **BrewZilla Gen 4**, **All in One** and **DigiBoil BIAB**
 all use it.
 
+## A Manifold to and from your All in One
+
+If your Transfer Profile (☰ Menu > Default settings > Transfer Profile) has a row from another vessel into your All in One, such as a
+DigiBoil you heat the sparge water in, Skynet sends the sparge water by that row once the grain is lifted. If it has a row from your
+All in One to a fermentor, the wort goes by that row, right after the Fermentor check. A pump you run by hand on the row is asked On and
+Off. With no row, you sparge and use the Spigot by hand, as before.
+
 ## The pump on Brew Day
 
 With **Pump: External**, its Properties show **Pump run by**:

@@ -114,22 +114,24 @@ for (const id of IDS) for (const units of ['US', 'Metric']) {
 // check. No row: the hand steps above, as before.
 const manifold = units => store => {
   recipe(units)(store);
+  Object.assign(store.config.recipe, { spargeLiters: 12, volumes: { batchLiters: 20, boilLiters: 25 } });
   const c = store.config, bz = c.graphics.find(g => g.name === 'Brewzilla');
   c.graphics.push({ kind: 'vessel', vesselType: 'vessel', id: 'sp1', name: 'Sparge_Pot', label: 'DigiBoil HLT', workspace: bz.workspace, x: 40, y: 40, w: 60, h: 80 },
     { kind: 'vessel', vesselType: 'vessel', id: 'fe1', name: 'Fermentor_1', label: 'Fermentor 1', vtype: 'Fermenter', fermStatus: 'ready', workspace: bz.workspace, x: 400, y: 40, w: 60, h: 80 },
     { kind: 'pipe', hose: true, qd: true, id: 'h1', name: 'Hose_1', label: 'Sparge Hose', workspace: bz.workspace, from: 'x', to: 'vtop:sp1', points: [[0, 0], [10, 10]] });
-  c.elements.push({ name: 'wgt_MPmp_Sparge~Pump_BH', label: 'Sparge Pump', type: 'manualPump' });
+  const pump = { name: 'wgt_MPmp_Sparge~Pump_BH', label: 'Sparge Pump', type: 'manualPump' }; c.elements.push(pump); store._addRuntime(pump);
   c.transfers = [...(c.transfers ?? []), { id: 'tA', name: 'Sparge Pot to Brewzilla', from: 'Sparge_Pot', to: 'Brewzilla', open: ['wgt_MPmp_Sparge~Pump_BH'], close: [], regular: { rate: 0.01, hist: [] }, low: { rate: 0.01, hist: [] } },
     { id: 'tB', name: 'Brewzilla to Fermentor 1', from: 'Brewzilla', to: 'Fermentor_1', open: [], close: [], regular: { rate: 0.01, hist: [] }, low: { rate: 0.01, hist: [] } }];
 };
 for (const units of ['US', 'Metric']) {
   const r = await brewDay('brewzilla-3', manifold(units));
-  for (const st of [300, 600, 602, 603, 999]) assert.ok(r.seen.includes(st), `manifold ${units}: never reached step ${st} (${r.seen})`);
+  for (const st of [300, 600, 602, 999]) assert.ok(r.seen.includes(st), `manifold ${units}: never reached step ${st} (${r.seen})`);
   assert.ok(r.words.some(w => /Skynet sends the sparge water, .+ next \(Sparge Pot to Brewzilla\)/.test(w)), `manifold ${units}: the sparge words (${r.words.join(' | ')})`);
-  const hose = r.asked.findIndex(a => /^Sparge water: Sparge Hose is inside the top of DigiBoil HLT: put it inside the top of Brewzilla\./.test(a));
+  assert.ok(r.words.some(w => /First: Sparge Hose is inside the top of DigiBoil HLT: put it inside the top of Brewzilla\./.test(w)), `manifold ${units}: its hose, before the pump`);
+  const hose = r.asked.findIndex(a => /^Sparge Pot to Brewzilla: confirm what is in/.test(a));
   const on = r.asked.findIndex(a => a === 'Sparge Pot to Brewzilla: turn Sparge Pump ON. Press Done when it is running.');
   const off = r.asked.findIndex(a => a === 'Sparge Pot to Brewzilla: turn Sparge Pump OFF. Press Done when it is off.');
-  assert.ok(hose >= 0 && on > hose && off > on, `manifold ${units}: hose, then the hand pump On, then Off (${r.asked})`);
+  assert.ok(hose >= 0 && on > hose && off > on, `manifold ${units}: volumes, then the hand pump On, then Off (${r.asked})`);
   assert.ok(r.prints.some(p => /^Transfer Brewzilla to Fermentor 1: /.test(p)), `manifold ${units}: the wort goes by its row (${r.prints.filter(p => /Transfer/.test(p))})`);
   const check = r.asked.findIndex(a => /^Recheck before the wort goes: Fermentor 1 is Ready/.test(a)), wort = r.asked.findIndex(a => /^Brewzilla to Fermentor 1: confirm what is in/.test(a));
   assert.ok(check >= 0 && wort > check, `manifold ${units}: the Fermentor check before any wort moves (${r.asked})`);

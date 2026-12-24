@@ -67,6 +67,14 @@ Skynet ne peut ni lire ni changer la température d'un appareil réglé à la ma
 qu'il n'a pas, ou une sortie non cochée, est sautée. Les Sample Schemas **Brewzilla 3**, **BrewZilla Gen 4**, **All in One** et
 **DigiBoil BIAB** l'utilisent tous.
 
+## Un Manifold vers et depuis votre Tout-en-un {#a-manifold-to-and-from-your-all-in-one}
+
+Si votre Transfer Profile (☰ Menu > Default settings > Transfer Profile) a une ligne d'une autre cuve vers votre Tout-en-un, par exemple
+un DigiBoil où vous chauffez l'eau de rinçage, Skynet envoie l'eau de rinçage par cette ligne une fois le grain soulevé. S'il a une ligne
+de votre Tout-en-un vers un fermenteur, le moût passe par cette ligne, juste après le contrôle du fermenteur. Une pompe que vous faites
+marcher à la main sur la ligne vous est demandée On puis Off. Sans ligne, vous rincez et utilisez le robinet (Spigot) à la main, comme
+avant.
+
 ## La pompe le Jour de Brassage {#the-pump-on-brew-day}
 
 Avec **Pump: External**, ses Propriétés montrent **Pump run by** :

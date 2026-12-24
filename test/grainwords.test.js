@@ -98,5 +98,8 @@ if (bzOld) {
   assert.equal(files.BrewDay_Flow, bzNow, 'then the one All in One Brew Day');
   assert.equal(files.Brew_4_Mash, head('Skynet_Mash_1_Vessel') + expand(tpl, {}));
   assert.deepEqual(catchUpGrainWords(e), [], 'once');
+  // the one All in One Brew Day as PR 1008 shipped it gets the Manifold rows (sparge water in, wort to the fermentor) once
+  let bz1008 = null; try { bz1008 = execSync('git show de02a662:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  if (bz1008) { let t = bz1008; const done = catchUpFlow({ exists: () => true, read: () => t, write: (n, x) => { t = x; }, check: x => eng.check(x) }); assert.deepEqual(done, ['One All in One Brew Day']); assert.equal(t, bzNow); }
 }
 console.log('grainwords ok');
