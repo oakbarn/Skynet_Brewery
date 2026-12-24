@@ -45,7 +45,7 @@ assert.match(warn('10'), /Ethernet shield needs|Pin D10/, 'D10 keeps its own war
 // Mega USB -> WiFi bridge (D18, D19); ESP32 USB/WiFi -> Ethernet
 assert.match(warn('18', 'flowMeter'), /not on WiFi/);
 const EU = { name: 'EU', board: 'esp32', connection: 'serial' };
-assert.match(warn('21', 'digitalOut', EU), /GPIO21 works on this connection, but not on Ethernet/);
+assert.match(warn('21', 'digitalOut', EU), /GPIO\s21 works on this connection, but not on Ethernet/);
 assert.ok(!isLinkLaterWarning(warn('21', 'digitalOut', { ...EU, connection: 'esp32' })), 'a WiFi ESP32 is not nagged');
 assert.deepEqual(linkInTheWay({ ...EU, connection: 'ethernet' }, [{ name: 'R', type: 'digitalOut', device: 'EU', channel: 21 }]).map(r => r.pin), ['21']);
 assert.deepEqual(linkInTheWay({ ...EU, connection: 'esp32' }, [{ name: 'R', type: 'digitalOut', device: 'EU', channel: 21 }]), [], 'USB -> WiFi: nothing in the way');

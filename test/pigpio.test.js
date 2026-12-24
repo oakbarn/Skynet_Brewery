@@ -21,9 +21,9 @@ const heater = { name: 'E', type: 'pwmOut', subtype: 'element', device: 'Brain P
 assert.equal(heatingLinkWarning(heater, devices), '', 'no network warning for the Brain\'s own pins');
 assert.match(heatingLinkWarning({ ...heater, device: 'Stand Pi' }, devices), /WiFi/);
 
-assert.equal(pinOf('GPIO17'), '17');
-assert.equal(pinLabel('17', 'pi'), 'GPIO17');
-assert.equal(pinLabel('9', 'pi'), 'GPIO9  (SPI, for RTD boards)');
+assert.equal(pinOf('GPIO17'), '17'); assert.equal(pinOf('GPIO 17'), '17'); assert.equal(pinOf('GPIO\u00a017'), '17');
+assert.equal(pinLabel('17', 'pi'), 'GPIO\u00a017');
+assert.equal(pinLabel('9', 'pi'), 'GPIO\u00a09  (SPI, for RTD boards)');
 assert.equal(pinLabel('5', 'mega'), 'D5  (Best for True PWM: see Help)', 'Mega PWM pins: "Best for True PWM: see Help" (OakBarn Brewery, 2026-11-19)');
 assert.equal(pinTag('4', 'pi'), 'OneWire probes');
 const relay = { name: 'R', type: 'digitalOut', device: 'Brain Pins', channel: '17' };

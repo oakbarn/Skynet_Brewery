@@ -2790,6 +2790,11 @@ color-blind brewer.
 103 so the IO should always be GPIO # and not IO#"). On every screen, pop-up and Help page, in the Panel and the Importer, an ESP32 or
 Raspberry Pi pin is GPIO3, never IO3 (he read IO3 as a Port 103 that doesn't exist). Code comments that quote his words may keep them.
 **Both programs.**
+- **A space between GPIO and the number** (OakBarn Brewery, 2026-12-24: "always put a Space between GPIO and the # GPIO 25 reads
+  easier than GPIO25"): everything a person reads says **GPIO 25**: Port lists, pop-ups, warnings, the Importer, Help (English and
+  French) and Help pictures, and the board's own error words. The space is a no-break space, so GPIO and its number never land on two
+  lines. Names in the code, saved data and the messages sent to a board are not changed. Typing GPIO 17, GPIO17 or 17 all give the same
+  pin. The tests check it.
 
 ## 3. Names and file names
 

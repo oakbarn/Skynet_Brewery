@@ -197,7 +197,7 @@ firmware on **every** board: all of them or none. Once a board has the Skynet fi
 6. Test every output before you brew.
 
 Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a wire,
-change its Port in BruControl to match. The only exception is GPIO3 of an ESP32: if GPIO3 is used, the ESP32 must connect by WiFi or Ethernet
+change its Port in BruControl to match. The only exception is GPIO 3 of an ESP32: if GPIO 3 is used, the ESP32 must connect by WiFi or Ethernet
 in Skynet, or that wire moves to a different Port to switch to USB (the Importer says so in a pop-up when your file has one).
 
 Every Port is switched the same way it was in BruControl. An output with Active Low ticked comes in set to Active Low, and one
@@ -248,8 +248,8 @@ The steps are explained one by one below:
    its **Interface Type** (Arduino MEGA, ESP32 ...), its **Connection** (TCP address and Port, or the serial COM port), whether it is
    **Enabled**, and an **Import** box: an Interface with items starts ticked, an empty one unticked. Untick one to leave it out, with
    its items. When any Interface is an **ESP32**, a note explains **WROOM or WROVER**: read the name on the metal cover of the ESP32
-   module. On a WROOM, GPIO16 and GPIO17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
-   ESP32 that already ran a Device on GPIO16 or GPIO17 in BruControl is a WROOM. A drawing shows where to look on the chip, and each ESP32
+   module. On a WROOM, GPIO 16 and GPIO 17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
+   ESP32 that already ran a Device on GPIO 16 or GPIO 17 in BruControl is a WROOM. A drawing shows where to look on the chip, and each ESP32
    row has its **ESP32 Module** drop-down (the same answer as on the ID page, see below). **Next ▶**.
 2. **The ID column: new in Skynet.** Skynet gives every Interface an **ID** of up to four letters. It is the first part of the
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
@@ -258,7 +258,7 @@ The steps are explained one by one below:
    **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
    BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. Each **ESP32** also has an
-   **ESP32 Module** drop-down: **Unsure (Not Known)**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO16 or GPIO17
+   **ESP32 Module** drop-down: **Unsure (Not Known)**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO 16 or GPIO 17
    in BruControl (WROVER is then not offered: those Devices could not work on a WROVER), else on Unsure (Not Known); the Setup Interview and the Skynet Panel keep your pick (the same pick is on the Interface there). The
    WROOM or WROVER note is in the left box too. **Accept ▶** uses them in every name and goes on.
 3. **Your Tabs (workspaces).** One row per Tab: its ID, its **Items** and a column for each kind of **Placeholder** found

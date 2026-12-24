@@ -291,7 +291,7 @@ void setU3(bool on) {
 
 // a pin may have only one job (Rule 6.1): refuse a second one
 bool claim(int p, const char* job, bool output) {
-  if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
+  if (output ? !canOut(p) : !canIn(p)) { out(String("ERR GPIO ") + p + " " + whyNot(p) + ", so it cannot be " + job); return false; }
   return true;
 }
 
@@ -306,7 +306,7 @@ void configure(const String& kind, int pin, const String& v) {
   if (kind == "DI") {                                    // CFG DI <pin> <PULLUP|NOPULL> <ms>
     if (!claim(pin, "an input", false)) return;
     bool pull = !v.startsWith("NOPULL");
-    if (pull && inList(IN_ONLY, sizeof(IN_ONLY), pin)) { out(String("ERR GPIO") + pin + " has no pull-up inside: wire a 10k resistor from it to 3.3 V"); pull = false; }
+    if (pull && inList(IN_ONLY, sizeof(IN_ONLY), pin)) { out(String("ERR GPIO ") + pin + " has no pull-up inside: wire a 10k resistor from it to 3.3 V"); pull = false; }
     pinMode(pin, pull ? INPUT_PULLUP : INPUT);
     uint8_t i = 0; while (i < nIn && inp[i].pin != pin) i++;
     if (i == nIn) { if (nIn >= 24) { out("ERR too many inputs"); return; } inp[nIn++] = {(uint8_t)pin, -1, -1, 0, 20}; }
@@ -509,8 +509,8 @@ void handle(String cmd) {
   }
   if (op == "DO" || op == "PWM" || op == "AO") {         // DO <pin> <0|1>, PWM <pin> <0-255>, AO <pin> <0-1000>
     int pin = cmd.substring(s1 + 1, s2).toInt(); long v = cmd.substring(s2 + 1).toInt();
-    if (!canOut(pin)) { out(String("ERR GPIO") + pin + " " + whyNot(pin) + ", so it cannot be an output"); return; }
-    if ((ins | (taken & ~(outs | pwms))) & BIT(pin)) { out(String("ERR GPIO") + pin + " already has another job"); return; }
+    if (!canOut(pin)) { out(String("ERR GPIO ") + pin + " " + whyNot(pin) + ", so it cannot be an output"); return; }
+    if ((ins | (taken & ~(outs | pwms))) & BIT(pin)) { out(String("ERR GPIO ") + pin + " already has another job"); return; }
     if (op == "DO") {
       if (pwms & BIT(pin)) { analogWrite(pin, 0); pwms &= ~BIT(pin); }
       if (!(outs & BIT(pin))) { pinMode(pin, OUTPUT); outs |= BIT(pin); remember(); }

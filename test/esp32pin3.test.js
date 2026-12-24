@@ -18,7 +18,7 @@ assert.match(busCheck(out('W', '3', 'New', false), [], D)?.error ?? '', /keeps i
 assert.ok(!list('U', 'digitalOut', true).includes('3'), 'U: no GPIO3 on USB, even imported'); assert.ok(list('U').includes('0'), 'U: GPIO0');
 assert.ok(!list('E', 'pwmOut').includes('3') && !list('E', 'pwmOut').includes('0'), 'EVB: no GPIO3, and GPIO0 is its Ethernet clock');
 const W = list('W'); assert.ok(W.indexOf('0') > W.indexOf('4'), 'GPIO0 offered last');
-assert.match(busCheck(out('U', '3'), [], D)?.error ?? '', /GPIO3 is the ESP32's USB receive line .* can't use it while the ESP32 is connected by USB\. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet\. To use USB, move this Device/);
+assert.match(busCheck(out('U', '3'), [], D)?.error ?? '', /GPIO\s3 is the ESP32's USB receive line .* can't use it while the ESP32 is connected by USB\. If GPIO\s3 is used, the ESP32 must connect by WiFi or Ethernet\. To use USB, move this Device/);
 assert.match(busCheck(out('E', '3'), [], D)?.error ?? '', /never uses it on an Olimex ESP32-EVB/);
 for (const d of ['W', 'N']) assert.equal(busCheck(out(d, '3'), [], D)?.error, undefined, `${d}: GPIO3 allowed`);
 assert.equal(busCheck(out('W', '0'), [], D)?.error, undefined);
@@ -27,14 +27,14 @@ assert.ok(list('S3').includes('3'), 'on an ESP32-S3 GPIO3 is an ordinary Port');
 const els = [out('W', 3, 'Pump1'), out('W', 4, 'Pump2')];
 const toUsb = { ...D[0], connection: 'serial' };
 assert.deepEqual(linkInTheWay(toUsb, els).map(r => [r.el.name, r.pin]), [['Pump1', '3']]);
-assert.match(linkPinError(toUsb, els) ?? '', /can't be on USB while GPIO3 is in use.*Move Pump1/);
+assert.match(linkPinError(toUsb, els) ?? '', /can't be on USB while GPIO\s3 is in use.*Move Pump1/);
 assert.deepEqual(linkInTheWay(D[0], els), [], 'staying on WiFi: nothing in the way');
-assert.match(linkLaterWarning(out('W', '3'), ['3'], D[0]) ?? '', /^Heads up: GPIO3 works on this connection, but not on USB/);
+assert.match(linkLaterWarning(out('W', '3'), ['3'], D[0]) ?? '', /^Heads up: GPIO\s3 works on this connection, but not on USB/);
 assert.equal(linkLaterWarning(out('W', '4'), ['4'], D[0]), null);
 assert.equal(linkLaterWarning(out('W', '21'), ['21'], D[0]), null, 'a WiFi board is not nagged about Ethernet');
 // a USB firmware load names the Devices on GPIO3
 assert.deepEqual(gpio3Devices(D, [...els, out('S3', 3, 'X'), out('U', 3, 'Y')]).map(e => e.name), ['Pump1', 'Y']);
-assert.match(fwGpio3Words(D, els), /Turn off the power to it first\. On GPIO3 now: Pump1 \(W\)\./);
+assert.match(fwGpio3Words(D, els), /Turn off the power to it first\. On GPIO\s3 now: Pump1 \(W\)\./);
 assert.equal(fwGpio3Words(D, [els[1]]), '');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.match(app, /linkMoveRed/, 'the move pop-up turns red for GPIO3 to USB');
@@ -48,6 +48,7 @@ for (const f of ['public/importer/index.html', 'public/importer/importer.js', 'h
   'help/fr/143-brucontrol-importer.md', 'help/fr/260-load-firmware.md', 'help/fr/261-switch-every-board.md']) {
   const t = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   assert.doesNotMatch(t, /\bIO\d/, `${f}: GPIO, never IO + number`);
+  assert.doesNotMatch(t, /GPIO\d/, `${f}: a space between GPIO and its number (Rule 2.91)`);
 }
 
 // The firmware keeps GPIO3 for an imported Device on WiFi / Ethernet (CFG U3, firmware esp32-1.2): the Brain tells it after every connect,
@@ -74,4 +75,9 @@ for (const f of ['public/importer/index.html', 'public/importer/importer.js', 'h
   assert.match(fw, /Serial\.begin\(115200, SERIAL_8N1, -1, UART_TX\)/, 'after a restart USB never takes GPIO3 back');
   assert.match(fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8'), /DO 1 drives the pin HIGH on every board \(Rule 6\.53\)/);
 }
+// Rule 2.91: "GPIO 25", with a no-break space, wherever a person reads it
+for (const b of ['esp32', 'esp32evb', 'esp32s3', 'esp32c3', 'esp8266', 'pi']) assert.match(BOARD_INFO[b].label('4'), /^GPIO\u00a04\b/, `${b} Port list`);
+for (const f of ['help/206-skynet-boards.md', 'help/fr/206-skynet-boards.md', 'help/27-minimum-equipment.md', 'help/78-raspberry-pi-gpio-pins.md', 'media/help_pictures/ESP32_WROOM_Board.svg', 'public/importer/index.html'])
+  assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), /GPIO\d/, `${f}: GPIO and a space`);
+assert.match(fs.readFileSync(new URL('../firmware/ESP32_Skynet/ESP32_Skynet.cpp', import.meta.url), 'utf8'), /"ERR GPIO "/);
 console.log('esp32pin3 ok');

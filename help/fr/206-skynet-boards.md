@@ -23,7 +23,7 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 | Adafruit Grand Central M4 | **3,3 V** | D0-D53 | la plupart des Ports (liste d'Adafruit) | D0-D3, D6, D7, D14-D19, D23, D28, D32, D33 | A0-A15 (A0-A7 = broche 67-74, A8-A15 = broche 54-61) | USB, shield Ethernet |
 | Adafruit Feather M0 (WiFi) | **3,3 V** | D0, D1, D5, D6, D9-D13 | D5, D6, D9-D13 | tous les Ports | A0-A5 | USB, WiFi (Feather M0 WiFi seulement) |
 | ESP32 | **3,3 V** | GPIO 0, 2, 4, 5, 12-19, 21-23, 25-27, 32-36, 39 | tous les Ports de sortie | tous les Ports | A0, A3-A7 (GPIO 36, 39, 32-35) | USB, Ethernet (ESP32 avec prise), WiFi |
-| ESP8266 (NodeMCU, Wemos D1) | **3,3 V** | GPIO 0, 2, 4, 5, 12-16 | tous les Ports sauf GPIO16 | tous les Ports sauf GPIO16 | A0 | USB, WiFi |
+| ESP8266 (NodeMCU, Wemos D1) | **3,3 V** | GPIO 0, 2, 4, 5, 12-16 | tous les Ports sauf GPIO 16 | tous les Ports sauf GPIO 16 | A0 | USB, WiFi |
 | Arduino Opta (Lite, RS485 ou WiFi) | alimentation **24 V** | Relais 1-4, I1-I8 | Relais 1-4 (un avertissement : voir plus bas) | I1-I8 (impulsions lentes) | I1-I8 (0-10 V) | USB, Ethernet (intégré), WiFi (Opta WiFi seulement) |
 | Raspberry Pi | **3,3 V** | GPIO 2-27 | tous les Ports (PWM matériel : GPIO 12, 13, 18, 19) | tous les Ports | aucun (utilisez un ADS1115) | Ethernet, WiFi |
 
@@ -48,9 +48,9 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 - **Leonardo et Micro : A6-A11 sont aussi D4, D6, D8, D9, D10, D12.** Une broche, deux noms : un Device sur A6 prend D4, donc D4 n'est plus proposé (et l'inverse).
 - **Grand Central : un débitmètre par interruption.** Ses 16 Ports compteurs ont chacun leur propre interruption, donc tous les débitmètres peuvent tourner en même temps.
 - **Nano ESP32 :** D1 donne peu de courant (une résistance est sur sa ligne), il est donc proposé en dernier pour les sorties. A4-A7 ne peuvent pas lire quand le WiFi de la carte est allumé : en WiFi, en choisir un donne un avertissement.
-- **ESP32 : GPIO16 et GPIO17** dépendent du module sur la carte. Lisez le nom imprimé sur le capot métallique du module ESP32 : sur un **WROOM** ce sont des Ports normaux, sûrs à utiliser ; sur un **WROVER** ils servent à la mémoire supplémentaire du module (PSRAM), donc un Device sur eux ne marchera pas et peut faire planter la carte ou la faire agir bizarrement. Ils sont proposés en dernier, et en choisir un donne un avertissement. Une fois que vous savez, réglez **ESP32 Module** sur l'Interface : **WROOM** arrête l'avertissement, **WROVER** cache GPIO16 et GPIO17 de toutes les listes de Ports, et **Unsure (Not Known)** garde l'avertissement. Une carte du fichier de l'Importer qui avait déjà un Device sur GPIO16 ou GPIO17 est réglée sur WROOM.
+- **ESP32 : GPIO 16 et GPIO 17** dépendent du module sur la carte. Lisez le nom imprimé sur le capot métallique du module ESP32 : sur un **WROOM** ce sont des Ports normaux, sûrs à utiliser ; sur un **WROVER** ils servent à la mémoire supplémentaire du module (PSRAM), donc un Device sur eux ne marchera pas et peut faire planter la carte ou la faire agir bizarrement. Ils sont proposés en dernier, et en choisir un donne un avertissement. Une fois que vous savez, réglez **ESP32 Module** sur l'Interface : **WROOM** arrête l'avertissement, **WROVER** cache GPIO 16 et GPIO 17 de toutes les listes de Ports, et **Unsure (Not Known)** garde l'avertissement. Une carte du fichier de l'Importer qui avait déjà un Device sur GPIO 16 ou GPIO 17 est réglée sur WROOM.
 
-  Beaucoup de cartes ESP32 impriment GPIO16 comme **RX2** et GPIO17 comme **TX2** : cherchez ces deux noms sur la carte.
+  Beaucoup de cartes ESP32 impriment GPIO 16 comme **RX2** et GPIO 17 comme **TX2** : cherchez ces deux noms sur la carte.
 
   ![WROOM : les Ports 16 et 17 sont sûrs à utiliser](help_pictures/ESP32_WROOM_Board.svg)
 

@@ -24,7 +24,7 @@ A Raspberry Pi's own pins can be an **Interface**, just like an Arduino Mega: re
 
 ## Pins
 
-Pins are **GPIO numbers** (also called BCM numbers), **GPIO 2 to GPIO 27**, not the pin positions 1-40 on the header. The pin list shows them as GPIO17 and so on; typing `17` or `GPIO17` is the same.
+Pins are **GPIO numbers** (also called BCM numbers), **GPIO 2 to GPIO 27**, not the pin positions 1-40 on the header. The pin list shows them as GPIO 17 and so on; typing `17` or `GPIO 17` is the same.
 
 | GPIO | Kept for |
 |---|---|

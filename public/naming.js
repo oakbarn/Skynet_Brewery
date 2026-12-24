@@ -350,7 +350,7 @@ export const samePin = (a, b) => pinKey(a) !== '' && pinKey(a) === pinKey(b);
 const pinKey = p => {
   const s = String(p ?? '').trim().toUpperCase(); if (!s) return '';
   let m = /^A(\d{1,2})$/.exec(s); if (m && +m[1] <= 15) return String(54 + +m[1]);
-  m = /^(?:GPIO|BCM)(\d+)$/.exec(s); if (m) return String(+m[1]);      // Raspberry Pi: GPIO17 = 17
+  m = /^(?:GPIO|BCM)\s*(\d+)$/.exec(s); if (m) return String(+m[1]);      // Raspberry Pi: GPIO17 = 17
   m = /^D?(\d+)$/.exec(s); return m ? String(+m[1]) : s;
 };
 export function portKeys(el) {
@@ -615,7 +615,7 @@ function piDeviceError(el, mine) {
   if (el.type === 'stepper') return 'A Raspberry Pi can\'t time the steps of a stepper motor. Put the motor on a Mega or ESP32 Interface.';
   if ((el.type === 'analogIn' && el.adc !== 'ads1115') || (el.type === 'temperature' && ['ntc', 'lm35', 'tmp36'].includes(el.sensor))) return 'A Raspberry Pi has no analog pins. Use an ADS1115 board on its I2C pins (GPIO 2 and 3), or put this sensor on a Mega.';
   const off = mine.find(p => !PI_PINS.includes(p) && !/^ADS\d$/.test(p));      // ADS1115 channels are not pins
-  if (off !== undefined) return `GPIO${/^\d+$/.test(off) ? off : ' ' + off} is not a pin you can use on a Raspberry Pi. Use GPIO 2 to GPIO 27.`;
+  if (off !== undefined) return `GPIO\u00a0${/^\d+$/.test(off) ? off : ' ' + off} is not a pin you can use on a Raspberry Pi. Use GPIO 2 to GPIO 27.`;
   return null;
 }
 // A plain message when a Device can't go on one of these Ports of a board other than the Mega and the Pi, or null (2026-11-19, Rule 6.35):

@@ -43,7 +43,7 @@ the same and reaches wherever your WiFi does.
    filled in. Give it a **Name** and press **Add**.
 
 Then add its Devices on the **Build Tab**, the same as on any Interface. On an Olimex ESP32-EVB the relays are listed as
-**Relay 1 (GPIO32)** and **Relay 2 (GPIO33)**.
+**Relay 1 (GPIO 32)** and **Relay 2 (GPIO 33)**.
 
 If the Load stops with **Failed to connect**, hold the board's **BOOT** button down, press **Load** again, and let go when the bar
 starts to move. An Olimex ESP32-EVB does not need this.
@@ -87,7 +87,7 @@ Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board
   WiFi set makes the **Skynet-Setup** WiFi (below).
 - If the Load stops with **Failed to connect** on a NodeMCU, hold its **FLASH** button down, press **⚡ Load** again, and let go when the
   bar starts to move. A D1 Mini has no FLASH button: try another USB cable, then close any other program that uses the USB Port.
-- **Ports**: D0 (GPIO16), D1 (GPIO5), D2 (GPIO4), D3 (GPIO0), D4 (GPIO2), D5 (GPIO14), D6 (GPIO12), D7 (GPIO13) and D8 (GPIO15).
+- **Ports**: D0 (GPIO 16), D1 (GPIO 5), D2 (GPIO 4), D3 (GPIO 0), D4 (GPIO 2), D5 (GPIO 14), D6 (GPIO 12), D7 (GPIO 13) and D8 (GPIO 15).
   D3, D4 and D8 decide how the board starts, so they are offered last. D0 has no PWM and can't count a flow meter. The one analog
   Port is **A0** (0 to 3.3 V on a NodeMCU or D1 Mini).
 - Its pins take **3.3 V at most**.
@@ -138,7 +138,7 @@ On an **Olimex ESP32-EVB** the easiest place is its **UEXT** connector (10 pins 
 |---|---|---|
 | 1 | 3.3 V | Red, and one end of the 4.7 kΩ resistor |
 | 2 | GND | Black |
-| 3 | GPIO4 (the usual 1-Wire pin) | Yellow, and the other end of the resistor |
+| 3 | GPIO 4 (the usual 1-Wire pin) | Yellow, and the other end of the resistor |
 
 The board keeps running from its LiPo battery when the power goes off, so the probe keeps reading. The heaters and coolers stop
 anyway, because they need the power too.
@@ -154,7 +154,7 @@ anyway, because they need the power too.
 - **Olimex ESP32-EVB**: GPIO 3 is never used, on any connection.
 - **Olimex ESP32-EVB**: Relay 1, Relay 2, and GPIO 2, 4, 5, 12-17 on its 40-pin header; GPIO 34 (BUT1), 35, 36 and 39 are inputs
   only. The Ethernet's pins are never offered. GPIO 5 and 35 are its CAN port, and 12 and 39 its IR parts: they are offered last.
-- **Analog**: A0 (GPIO36), A3 (GPIO39), A4 (GPIO32), A5 (GPIO33), A6 (GPIO34), A7 (GPIO35). These are the only analog pins that
+- **Analog**: A0 (GPIO 36), A3 (GPIO 39), A4 (GPIO 32), A5 (GPIO 33), A6 (GPIO 34), A7 (GPIO 35). These are the only analog pins that
   read while WiFi is on. They read 0 to 3.3 V.
 - **ESP32-S2**: GPIO 0-18, 21 and 33-42; GPIO 46 is an input only. Analog A0-A7 = GPIO 1-8.
 - **ESP32-S3**: GPIO 0-18, 21, 38-42 and 46-48. GPIO 33-37 are never offered (the memory on most S3 modules). Analog A0-A7 =

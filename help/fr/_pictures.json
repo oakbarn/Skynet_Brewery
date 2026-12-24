@@ -622,7 +622,7 @@
  "but the extra memory inside uses them.": "mais la mémoire supplémentaire du module les utilise.",
  "ZORVIQ": "ZORVIQ",
  "ESP32-WROVER-IE": "ESP32-WROVER-IE",
- "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)": "RX2 = Port 16 (GPIO16), TX2 = Port 17 (GPIO17)",
+ "RX2 = Port 16 (GPIO\u00a016), TX2 = Port 17 (GPIO\u00a017)": "RX2 = Port 16 (GPIO\u00a016), TX2 = Port 17 (GPIO\u00a017)",
  "ID: QX7-RVL0M32": "ID: QX7-RVL0M32",
  "418-207315": "418-207315",
  "ID: QX7-RVL0V8E": "ID: QX7-RVL0V8E",
