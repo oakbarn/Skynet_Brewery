@@ -12,6 +12,6 @@ assert.doesNotMatch(fw, /not in the ESP32 firmware yet/, 'no more "use a Mega" r
 assert.match(fw, /void allOff\(\) \{\n  haltMotors\(\);/, 'all Off (lost link) stops the motors too');
 assert.match(fw, /SP " \) \+ m\.id|String\("SP "\) \+ m\.id/);
 const wf = fs.readFileSync(new URL('../.github/workflows/esp32-firmware.yml', import.meta.url), 'utf8');
-assert.match(wf, /"HX711@0\.7\.5" "AccelStepper@1\.64"/, 'the build gets both libraries');
+assert.match(wf, /"HX711@0\.7\.0" "AccelStepper@1\.64"/, 'the build gets both libraries');
 for (const f of ['help/260-load-firmware.md', 'help/fr/260-load-firmware.md']) assert.doesNotMatch(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /Not in the ESP32 firmware yet|Pas encore dans le firmware ESP32/, f);
 console.log('esp32motors ok');

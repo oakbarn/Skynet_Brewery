@@ -6,7 +6,7 @@
 //   Arduino IDE: Tools > Board > esp32 > ESP32 Dev Module, Tools > PSRAM > Disabled (WROVER boards too: PSRAM uses GPIO16/17).
 //   Newer chips: Board ESP32S2 / ESP32S3 / ESP32C3 / ESP32C6 Dev Module; on the S3, C3 and C6 also USB CDC On Boot > Enabled
 //   (and on the S3 USB Mode > Hardware CDC and JTAG), so it talks on the chip's own USB port too. Not the ESP32-H2: no WiFi.
-//   Libraries: OneWire, DallasTemperature, Adafruit MAX31865, Adafruit MAX31856, Adafruit MAX31855 (and Adafruit BusIO), HX711 (Bogdan Necula), AccelStepper.
+//   Libraries: OneWire, DallasTemperature, Adafruit MAX31865, Adafruit MAX31856, Adafruit MAX31855 (and Adafruit BusIO), HX711 (Rob Tillaart, as the Mega), AccelStepper.
 //   GitHub builds it on every change (.github/workflows/esp32-firmware.yml) into firmware/ESP32_Skynet/bin (bin/<chip>/ for the newer chips).
 //
 // No pin lists. A pin gets its job from the Brain (the Pi GPIO program works the same way):
