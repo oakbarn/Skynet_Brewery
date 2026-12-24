@@ -120,6 +120,7 @@ console.log('fwswitch ok');
     elements: [{ name: 'a', device: 'E1', channel: '3' }, { name: 'b', device: 'E1', channel: 33 }, { name: 'c', device: 'M1', channel: '3' }, { name: 'd', device: 'S3', channel: '3' }] };
   assert.deepEqual(fn(conv).map(e => e.name), ['a']);
   assert.match(src, /😳 Well, this is embarrassing/);
+  assert.match(src, /GPIO\\u00a03 is pulled high before any program runs/, 'the power-up warning for an imported GPIO 3 (Fritz 2026-12-24)');
   console.log('fwswitch io3 ok');
 }
 // Rule 6.9 import exception: an imported RTD keeps its CS pin; moved or new, the Rule again

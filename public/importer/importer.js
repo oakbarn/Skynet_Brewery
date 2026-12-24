@@ -510,7 +510,8 @@ async function io3Pop() {
   state.io3Shown = state.sel;
   const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on GPIO\u00a03 of <b>${esc(e.device)}</b>.</li>`).join('');
   await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
-    <p>GPIO\u00a03 is the ESP32's USB receive line. If GPIO\u00a03 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>`);
+    <p>GPIO\u00a03 is the ESP32's USB receive line. If GPIO\u00a03 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>
+    <p><b>Also:</b> for under a second each time the ESP32 powers up, GPIO\u00a03 is pulled high before any program runs, in BruControl and in Skynet alike. An output on it can switch On for that moment. Never leave a heater, gas valve or pump on GPIO\u00a03: move ${l.length === 1 ? 'that wire' : 'those wires'} to a free Port when you can (Change Port in its Properties, then move the wire). You are responsible for the safety of your brewery.</p>`);
 }
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {
