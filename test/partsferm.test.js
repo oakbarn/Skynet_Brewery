@@ -37,7 +37,8 @@ assert.equal(picks.f1_glycol, 'c1'); assert.equal(picks.f1_fermHeat, 'h1'); asse
 assert.equal(picks.f2_glycol, 'c2'); assert.equal(picks.f2_fermHeat, 'h2'); assert.equal(picks.f2_probe, 'p2');
 // kept on the answers
 const kept = importPortsClean({ items, roles: { h1: 'fv', led: 'fv' }, vessels: { h1: 'f1', led: 'f1' } });
-assert.equal(kept.roles.h1, 'fv'); assert.equal(kept.vessels.h1, 'f1'); assert.equal(kept.roles.led, 'none', 'not a part: no Fermentors tick');
+assert.equal(kept.roles.h1, 'fv'); assert.equal(kept.vessels.h1, 'f1'); assert.equal(kept.roles.led, 'fv', 'a plain output can belong to a fermentor (2026-12-24: the Fermentors drop down is open on every plain output)');
+assert.equal(importPortsClean({ items: [...items, { key: 'sw', name: 'Door', type: 'digitalIn', iface: 'LR', port: 30 }], roles: { sw: 'fv' }, vessels: { sw: 'f1' } }).roles.sw, 'none', 'an input is not a part: no Fermentors tick');
 // fermentor rows come after the hot side rows, before the rest
 const order = vesselPartOrder(vesselPartItems(items), { ...g.roles, led: 'none', amb: 'none' }).map(x => x.key);
 assert.ok(order.indexOf('p1') < order.indexOf('amb') && order.indexOf('c2') < order.indexOf('led'));

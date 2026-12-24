@@ -2449,6 +2449,40 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
   page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
   Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
+- **CHANGED 2026-12-24, Vessel parts Fermentors column** (OakBarn Brewery, his Vessel parts picture: "why are not Ferm 2 Cool and Ferm 1
+  Cool associated with a Fermentor? Could that not be deduced with the .brucfg on its own"; "And do not enter???? This is where a user
+  could change it manually"; "Any Temp probe could belong to a fermentor as well, regardless of name"). Cause: only probes, heaters, gas
+  valves and igniters could take a vessel tick, and a plain DO cooler (Ferm1Cool) was none of them, so its Fermentors drop down was greyed
+  (⛔) and the guess by name skipped it. Now the Fermentors column is open on every probe, heater and plain output (a DO with no subtype, a
+  valve, a Ferment Chiller); the Hot Side columns are as before. The fixed-rule guess (Ferm1, FV 2 ...) covers those rows too; a row whose
+  probe (from the file) names another fermentor is left for the brewer; a Chiller with no number stays None. A name only sets the first
+  guess, never locks a row. The pick reaches that fermentor's probe, heat or cooling Port on Match each Device to a Port (as before).
+- **CHANGED 2026-12-24, the Water page** (OakBarn Brewery: "add that the Water Tab and SPG are basically built behind the curtain and this
+  is generally to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab
+  and spg as the default but explain if not found to work correctly it needs a tap water source and valve to control the flow"). Water Tab
+  and SPG Tab starts ticked (a saved answer is kept). The Transfer Profile rows and their SPG gGlobals are made after Save and Build all
+  whatever the pick (No Water Tab only leaves out the Tabs), and the page says so. No Water Tab: the Brew Day asks the minutes of each
+  transfer instead of using an SPG (every `transfer` asks "how many minutes", the minutes typed last for that row filled in, and runs as
+  `transfer_time`: no volumes asked, no rate learned unless the vessel was measured just before, Rule 16.15). No tap water valve known (none imported): a line says tap water fills need a tap water source and a
+  valve to work correctly; it blocks nothing.
+- **CHANGED 2026-12-24, Pick a Pre-Made Manifold** (OakBarn Brewery: "This needs to be dynamic with some equipment choices earlier in the
+  interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"; "Gravity fill as an Option"; his
+  fourth choice "Skynet's Pre-Made Manifold with a Fermenter outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
+  popup with required equipment minimum for a Tap water Connection ... water departments may require a check valve (good idea
+  regardless) so any back flow does not contaminate the tap water source"; "Local code"). Pre-Made Manifolds only for 1 to 3 vessels and 0
+  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. No pump =
+  Gravity ones (an Outlet row down to the Gravity outlet, the Fermenter outlet's valve place on it; no riser, no pump), and the page
+  says gravity needs the drained vessel higher. The TAP Water Supply = the Return row on past the first vessel to a valve place and the
+  Tap Water inlet. No valve left for it = the blue pop-up "Tap Water Supply: the least you need" (drinking water safe hose from a hose
+  bib; a check valve or backflow preventer, ask your water department, many want an approved backflow preventer or a hose bib vacuum
+  breaker; the hose bib opened and closed by hand when Skynet asks; "You are responsible for complying with all local code
+  requirements.") Two or three pumps are built as the picture (was: only the first pump's rows): each pump its own Return and Outlet
+  rows, one pair under the other; each vessel line meets each pump's row on a short branch with a gap (a valve's place); each pump under
+  its own drop with its two hoses; the Fermenter outlet on the last pump, the Tap Water inlet on the first.
+- **CHANGED 2026-12-24, ⧉ Copy Fermentor** (OakBarn Brewery: "Copy Fermentor 1, 2, n"; "Type, control and Volume"): from Fermentor 2 on,
+  the fermentor's first page (What kind of fermentor?) has the same ⧉ Copy row as the vessels and pumps, one button per fermentor before
+  it. It copies the Type, how it is cooled (with Skynet Control? and a Chamber's Method of Control) and its size, nothing else: never the
+  Label, its Temperature, Probe Types, Ports, Names or imported items. Every other fermentor question is still asked.
 - **CHANGED 2026-12-23, the Setup Interview after an import** (OakBarn Brewery, his run of the Setup Interview with his own import.json,
   typos fixed). Ten finds, each one built here:
   1. **Plan page**: the **.brucfg Import** tick is first, with its words under it, then the pot ticks ("move the tick box up").
@@ -2469,7 +2503,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      asked, with a note "Default settings updated: ...", no question. Vessel 1 keeps its one Yes / No question; a No there is kept.
   8. **🏷 Names** (the import pop-up): every Voice Command has a ▶ to hear it; one that may be hard to say gets an easier one to use
      (Use "..." and its own ▶), never put in by itself, from the same check as ☰ Menu > Voice Commands. A Gas Valve is never offered
-     "<vessel> Burner": that is its burner's Voice Command.
+     "<vessel> Burner": that is its burner's Voice Command. CHANGED 2026-12-24 (OakBarn Brewery: "Tick mark as to which to use"): then his
+     layout ("And have alignment more Uniform"; "Put the Check and the background as all other tick boxes"): columns Imported Name, Skynet
+     Label, Voice Command, ▶, Use, Suggested Name (no Display Name column: it shows on pointing at the Imported Name); the easier version
+     is a second box under the first, each with its own ▶ and a standard Tick Box in the Use column, every box one width and lined up;
+     the ticked one is the Voice Command, saved and checked for Unique; on 🏷 Names neither starts ticked and Save asks for a pick on
+     every row with two versions (a one-version row has its Use ticked); "Hard to say?" and Use "..." are gone. ☰ Menu > Voice
+     Commands has the same look, with the saved one ticked to start (it is the one in use). The Importer's own Voice Commands page still has Use "...".
   9. **Gas Burner ⚙ Set** says its Gas Valve's Interface and Port at the frozen top: "Gas Valve: BR_Skynet, Port 16".
   10. **Gas Burner Voice Command clash** ("it is a stopper"): an imported Gas Valve whose Label or Voice Command is "<vessel> Burner"
      (the burner's own Voice Command) becomes "<vessel> Gas Valve", so ✔ Confirm and ⚙ Set save with no "already used" error.
@@ -2491,8 +2531,27 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   🔨 Save and Build all builds every Device of the Importer's file that the Interview has no page for, or that no Device of the Interview
   was given (a float switch, a flow meter, a Tilt, a glycol chiller, an ambient probe, a spare pump): each on its own Interface and Port,
   with its Label (from 🏷 Names, else the Importer's), its Voice Command, and a new Suggested Name for its Tab:
-  1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab in a row
-     under the pumps; ✅ Finish Build ... takes them to the Tab with the rest.
+  1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab;
+     ✅ Finish Build ... takes them to the Tab with the rest. CHANGED 2026-12-24 (OakBarn Brewery: "keep stuff out of the Manifold area
+     that is not part of a manifold. Temps go on vessels"): a flow meter, pump or valve goes in the Manifold Area under everything already
+     there; a Temperature Probe or a float goes beside its vessel inside it (its Vessel parts pick, else a vessel named in it: HLT, Mash
+     Tun, Boil Kettle), under the parts already there, as big as the vessel's own reading; a HERMS probe is never guessed: on the vessel
+     whose box has a HERMS Coil picked, else in the Widget Reservation Area; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
+     A vessel part set to 🚫 Leave it out on the Devices list shows no ⚠ on the Vessel Builder: a quiet "left out (no Port), add one
+     later" line instead.
+     A flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs",
+     "size like a valve and H an V easy to change"): a Flow Meter TC fitting with an IP at each end, as big as the manifold's valves, showing
+     its Device's rate and total; ↔ Horizontal and ↕ Vertical on the Build Tab bar turn it. The two are one item: the Device shows its
+     reading beside the fitting and has no IPs of its own while its fitting is on the Tab (delete the fitting and they come back); dragging
+     either one moves both. On the
+     easy layout (the Manifold Grid), each imported flow meter gets a Flow Meter circle with its Label on the row above the pumps, to move
+     where it sits; it is built there, and the imported Device takes the fitting with its Label (else the first free one). An imported
+     HERMS probe on no vessel (no HERMS Coil picked, no Vessel parts pick) gets a Temperature Probe Tee circle (new code TP, also on the
+     picture palette) under the HLT; it is built as an open Thermowell Tee, and the probe takes it as an Instrument Tee with the probe in its
+     branch (sized to its pipe, Rule 5.36). Any imported probe whose Label is on a TP circle goes there.
+     A HERMS hint (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is a Hint
+     like the HERMs Temp"): when an imported item is named HERMS and no vessel has a HERMS Coil yet, the HLT's box shows a line under 13.
+     HERMS Coil naming that item. Nothing is added until the brewer picks; None stays.
   2. **Fermentor Tab**: anything to do with fermentation: a Hydrometer, a glycol chiller or glycol pump, an item set to Cold Side on the
      Importer's Review page, one with fermentation words in its name (Ferm, Glycol, Tilt, Chamber ...) or one on a fermentation Tab in the
      old program. Straight on the Fermentor Tab under the fermentors, as a fermentor's own Devices are (the Rule 4.1 exception); the
@@ -4380,7 +4439,11 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   on row 10, one at the left under each vessel, with their Labels. **Order your vessels** comes first when the Hot Side is filled with two or more vessels (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can shift the vessels prior to opening the easy build tab"): the vessels in a row with ◀ ▶, ✔ OK keeps the order (brewDefaults.mfVesselOrder, by Label). **🪄 Fill from my answers** does it again any time (asks first when
   something is drawn; ↶ Undo brings it back). A grid already drawn is never filled by itself. Recommendation taken (my reading):
   Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
-- **Save and Build starts from the order already set** (OakBarn Brewery, 2026-12-21, typos fixed: "Order was set before and it did not come here"): the Top Vessel Section and the Manifold Section of Save and Build your Brewery start in the order set before: the vessels and pumps left to right as placed on the Manifold Grid (Draw my Own), else the vessels of the Order your vessels pop-up. When that order changes there later, it comes to Save and Build again; ◀ ▶ there win until it does. A built pump goes to the grid circle with its Label. The Pumps row has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup, typos fixed: "allow a spot under any vessel for a pump, able to move the No pump as well"): fewer pumps than vessels adds No pump spots that move with ◀ ▶ like a pump; the n-th spot is built under the n-th vessel; a grid pump starts in the spot of its nearest vessel.
+- **Save and Build starts from the order already set** (OakBarn Brewery, 2026-12-21, typos fixed: "Order was set before and it did not come here"): the Top Vessel Section and the Manifold Section of Save and Build your Brewery start in the order set before: the vessels and pumps left to right as placed on the Manifold Grid (Draw my Own), else the vessels of the Order your vessels pop-up. When that order changes there later, it comes to Save and Build again; ◀ ▶ there win until it does. A built pump goes to the grid circle with its Label. The Pumps row has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup, typos fixed: "allow a spot under any vessel for a pump, able to move the No pump as well"): fewer pumps than vessels adds No pump spots that move with ◀ ▶ like a pump; the n-th spot is built under the n-th vessel; a grid pump starts in the spot of its nearest vessel. CHANGED 2026-12-24 (OakBarn Brewery, his 7.1 picture: "This should be done with the earlier easy layout and nothing here"): Save
+  and Build your Brewery has no order sections; the order is set on the Manifold Grid (Draw my Own), else on Order your vessels (and
+  pumps, with no Pre-Made Manifold, which places its own pumps) that opens as Next leaves the Manifold step when there is something
+  to order (brewDefaults.mfVesselOrder, mfPumpOrder); an order saved on 7.1 before is kept until that order changes. It is asked once,
+  and again only when the vessels or pumps have changed (their names are kept with the order, mfOrderKey).
 - **A circle moves to the other tab** (OakBarn Brewery, 2026-12-21, his markup on the Interview's grid: "able to move to different tab in
   same position, if conflict move Right or Left till open, shortest way"): with a valve or pump picked, a click on the other tab (🔥 Hot
   Side / 🧊 Fermentors) moves it there, same point; a taken point = the nearest free point on its row, Right first on a tie; its lines
@@ -5673,6 +5736,16 @@ largely be set up for their own Brewery with very little user help"; he picked b
 4. Only the Brew Process jobs change; the sample's own Processes are not rewritten (they follow renames, Rule 3.6).
 5. **Renames:** a renamed Device's Brew Process jobs follow the new name (as its Processes do, Rule 3.6), so the Brew_ Processes built
    again use it (2026-12-12).
+6. **CHANGED 2026-12-24** (OakBarn Brewery, his 6.8 picture: "Boil probe already answered this need cleaning up at the bottom as some
+   are already controlled by skynet"; "on all those bottom ones, None needs to be an option, when none, skipped in process or a text
+   telling you to manually do it"): a Gas Burner's Gas Valve is its vessel's heater (the HLT heater job said "by hand" with HLT GAS Cntl
+   on a Port; a Hand Lit one opens only after the lighter is confirmed, Rule 6.57). A Device left out (🚫 Leave it out) is never
+   offered or picked. Only the jobs still needing a choice show; the ones the rows above answer sit behind one line to check or
+   change, and follow a change to those rows (only the brewer's own picks are kept; picks saved before this start again from the
+   answers). Every job has two Nones (CHANGED 2026-12-24): **None: Skynet tells you to do it by hand** (the Process's own by-hand lines)
+   and **None: skip it** (left out of the Brew Process: neither its Device lines nor its by-hand lines). Heating the strike water, the
+   mash and the boil, and the temperatures those steps wait on (HLT, Mash and Boil heater and probe), have only the by-hand None; a skip
+   saved for one of them is built as by hand. Also on ☰ Menu > Brew Process.
 Help 253.
 6.45 **Wiring Table Save asks for the Schema's name; a sample always saves to a new Schema** (OakBarn Brewery, 2026-12-12: "when you
 change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema").
@@ -5973,6 +6046,14 @@ is now **one** Gas Burner Device.
   comes in as one Gas Burner.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
+- **CHANGED 2026-12-24, Hand Lit and Manual Control** (OakBarn Brewery, typos fixed: "On a Manual Burner, the Method Choice could be
+  Direct On or Off if a vessel had no probe but did have a gas valve, but if neither, then Manual Control as the choice"; "Again with a
+  manual valve, Safety is up to the user and they should follow all Propane safety as provided by the Propane company"). A **Hand Lit**
+  burner is **Direct only**, everywhere (vessel box, Build Tab, the Brain; a saved one on Hysteresis or Duty Cycle runs Direct): those
+  Methods shut and reopen the gas by themselves with nobody there to light it. On the Setup Interview vessel box: no gas valve that
+  Skynet runs (Skynet Control? unticked), any igniter, probe or not = the one Method **Manual Control**, with the line "You, the end
+  user, are solely responsible for safety. Follow all the propane safety instructions from your propane company." (natural gas: "...
+  natural gas ... gas company"); no Temperature Probe = no Hysteresis. Opening the gas of a Hand Lit burner: Rule 6.57.
 
 6.50 **The Scale is easy to find, with both of its Ports** (OakBarn Brewery, 2026-12-21, typos fixed: "I also want to add a scale
 device"; "Use the (HX711). I just never saw a Scale Device as a Choice"). The load cell Scale (HX711 board, weight and volume) was only
@@ -6160,7 +6241,21 @@ if any, Not Available"):
   imported RTD keeps its select pin on the Match page's Save too (Rule 6.9 import exception). The Graphs Tab is made as tall as its
   Graphs; when none can be made, a note says why.
 
-7.1 **All Skynet pictures are SVG only.** (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
+6.57 **A Hand Lit burner's gas never opens without a person's confirmation** (OakBarn Brewery, 2026-12-24, typos fixed: "A gas valve
+must never be opened on a Manual Gas Burner without a Confirmation that the ignition source is ready").
+- **In the Brain, not only on the screen:** a Hand Lit Gas Burner (Rule 6.49) turned On by any way (a click, a Process, voice, MQTT, an
+  Override, a restart or resume) stays shut until a person presses **Done** on a screen: "Hand Lit burner <Label>: have the lighter
+  ready. The gas opens when you press Done: light it at once." A user's own Process cannot get round it.
+- **One Done, one opening.** Every later opening asks again.
+- **A click, voice or MQTT:** the gas stays shut and the question goes to every screen with **Done: open the gas** and **Cancel: keep it
+  shut**; Done opens it. Voice and MQTT can never answer it (Done by voice or MQTT skips it). Not answered in 2 minutes: it goes away,
+  still shut.
+- **A Process** waits on the question (a pop-up, never an Alarm). Stopped while asking: the gas stays shut.
+- **Brew Day's own question** ("Hand Lit burner under the HLT: have the lighter ready ...") is that confirmation: asked once, on a screen
+  only, and its Done lets that Process open the burner within the minute after.
+- **The board or a restart** never opens it by itself.
+- Help 197.
+ (2026-10-22) Fritz's PNG drawings are redrawn as SVG and
 only the SVG ships. (2026-10-22)
 
 7.2 **Skynet pictures live in media/Images/Skynet/<group>/** and are read only in the panel. User
@@ -8277,6 +8372,12 @@ with their SPG Rate (seconds per gallon)").
   volume after a transfer are empty boxes, with "Skynet estimates ..." beside each. Typing a number makes it a Measured Volume; leaving it
   blank keeps the estimate (an Estimated Volume), and no rate is learned from a blank box. `transfer_time` (no SPG) now moves the
   Estimated Volumes too (the volume = minutes run / the saved rate, when there is one).
+- **A typed time may teach the rate** (CHANGED 2026-12-24, OakBarn Brewery: "If a question use your recommended", recommendation taken:
+  a typed transfer time may learn an SPG only when the volume was really measured before and after; an estimate never teaches it). Was:
+  `transfer_time` learns no rate. Now: when the vessel being filled was measured just before a `transfer_time` (or a No Water Tab
+  transfer; a Measured Volume of the last 15 minutes, not an estimate since), the measured volume is asked after it as an empty box.
+  A typed volume is its Measured Volume and teaches the rate as a measured fill does (the first saved, one off by more than 0.049
+  offered, a close one keeps the saved rate); an empty box teaches nothing. Not measured before: nothing is asked, as before.
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
@@ -8327,7 +8428,8 @@ with their SPG Rate (seconds per gallon)").
   buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
   vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
   **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
-  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned.
+  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned
+  (unless the vessel was measured just before it: then its volume is asked after and can teach the rate, see above).
   **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
   Schema have it for their three vessel to vessel rows.
 - **Heat at a time on the Water Tab** (OakBarn Brewery, 2026-12-19: "we will build in a C Delay of when to start but only for an
@@ -10574,6 +10676,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    ("Change DDLB to the same as on the Heater on a vessel but also None, so all the available probes, analog gauge, external and none"):
    a probe type is its own probe Device and the chamber runs on it (the fermentor's own Temperature is then a free choice); None, Analog
    Gauge or External Controlled = no Port, the chamber runs on the fermentor's probe. Save and Build adds a Fermentor Control for each.
+   From an import whose cooling is on a Port, Chamber Temperature starts on None (an imported cooler runs on the fermentor's one probe)
+   while it has no answer (2026-12-24).
 4. **Left and Right are as you face the vessel** (OakBarn Brewery, 2026-11-27: "Left as you face it").
 5. A **Mash Tun** asks its **False Bottom** height (blank: none), drawn as a dashed line. The Outlet stays below it at its usual height
    ("the Outlet is below the false bottom so the standard height is probably correct").
@@ -11972,6 +12076,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
+- 2026-12-24: Rule 2.75 / 6.44 CHANGED (Order pop-up asked once; HERMS probe never guessed; flow meter Device and fitting one item, reading beside it, a Flow Meter circle on the Manifold Grid for each imported one; Brew Process jobs two Nones, heating by hand only; an imported fermentor's Chamber Temperature starts on None; TP Temperature Probe Tee circle on the Manifold Grid, Rule 5.48 too). Help 254 (and French). Help 248 (and French).
+- 2026-12-24: Rule 16.15 CHANGED (a typed transfer time teaches the SPG only when the vessel was measured before and after; an estimate never teaches it) (recommendation taken). Help 250 (and French).
+- 2026-12-24: Rule 2.75 CHANGED (imported Hot Side Devices placed by kind on the Build Tab: manifold parts in the Manifold Area, probes and floats beside their vessel, the rest in the Widget Reservation Area; a left-out vessel part is a quiet line, no ⚠; a flow meter drawn as a Flow Meter fitting with IPs, valve size, ↔/↕; a HERMS-named import shows a line on the HLT's 13. HERMS Coil) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4): the Label words move out of the Label column name onto the page, above the table; the example is now "Pump 1 could be called Wort Pump, and Pump 2 could be called Brewery Pump" (was an HLT gas valve called HLT Burner); column names sit at the bottom of the heading row (OakBarn Brewery, his Hydrometers page picture; "Wort Pump and Brewery Pump are good examples").
@@ -11981,5 +12088,13 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Rule 15.5 CHANGED: ☰ Import my Tabs and Processes is renamed **Import my Workspaces and Scripts**, is always on the Menu for Admins (a blue pop-up when there is no import file), and its Load it now opens ☰ Menu > Voice Commands; the Importer's Voice Commands page is taken out (OakBarn Brewery: "this goes on the BruControl Setup in Skynet, not the original Import"; "And Import my Workspaces and Scripts").
 - 2026-12-23: Rule 11.3 CHANGED (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): BruControl named in the Panel only to brewers who imported from it, one shared test (public/bruimported.js); ☰ Import my Workspaces and Scripts shown only to them (Rule 15.5), the no-import-file pop-up dropped. Importer Export page words updated (his picture).
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
+- 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
+- 2026-12-24: Save and Build starts from the order already set: CHANGED (order off 7.1, Order your vessels and pumps as Next leaves the Manifold step). Help 248.
+- 2026-12-24: Rule 6.44 pt 6 CHANGED: Brew Process jobs (Gas Valve = heater, left-out never offered, answered jobs behind one line, None on every job). Help 248.
+- 2026-12-24: Rule 2.75 pt 8 CHANGED: 🏷 Names and ☰ Voice Commands, a Tick Box on each version of a Voice Command, the ticked one is used. Help 248, 144.
+- 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up; 2 and 3 pumps built as the picture. Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.

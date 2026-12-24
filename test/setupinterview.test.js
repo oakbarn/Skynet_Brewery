@@ -109,8 +109,8 @@ assert.ok(shownQuestions({ ...a, pipedManifold: true }, ctx(), ALL).some(q => q.
 // Finish: every answer is a default (Rule 2.42), merged into what was there; the Elevation is kept in meters (Rule 2.59)
 let out = setupSave({ ...a, units: 'US', elevation: 663, airport: 'kdfw', vesselCount: '1', allInOne: false, kettlePump: true, pipedManifold: true, yeastStarter: true, batch: 10 }, ctx({ defaults: { tabStyle: 'x' } }), ALL);
 assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5',
-  yeastStarter: true, voiceCommands: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3', waterTabs: 'none', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'],
-  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3', waterTabs: 'none', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'] }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
+  yeastStarter: true, voiceCommands: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3', waterTabs: 'spg', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'],
+  breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', brewerLevel: '3', waterTabs: 'spg', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'] }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
 assert.ok(!('_brewery' in out.brewDefaults));
 assert.equal(setupSave({ ...a, brewerType: 'allgrainmill' }, ctx()).brewDefaults.brewerType, 'allgrainmill');
 assert.equal(setupSave({ ...a, units: 'Metric', batch: '20' }, ctx()).brewDefaults.batchL, 20);
@@ -595,7 +595,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
   assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
-  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,700}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
+  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,1400}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
 }
 
 // the Interface step (2026-11-28): first question Fritz's 4 Tick Boxes; No Automation skips the rest; New to IoT: Read Me then Plan;
@@ -1053,7 +1053,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(ids({ pumpTotal: '0' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'brewProcs']);
   assert.deepEqual(ids({ pumpTotal: '2' }), ['_manifold', 'pumpTotal', 'p1Type', 'p1Model', 'p1Box', 'p2Type', 'p2Model', 'p2Box', 'waterTabs', 'premadeIntro', 'haveManifold', 'brewProcs']);
   // the Water page last, after the pumps (2026-12-04: "Water is Option in setup interview then on Hamburger Menu"): Tick Boxes, SPG only with Water
-  { const w = SETUP_QUESTIONS.find(q => q.id === 'waterTabs'); assert.equal(w.kind, 'pick'); assert.ok(w.tick); assert.deepEqual(choicesOf(w, c).map(([k]) => k), ['none', 'water', 'spg']); assert.equal(startAnswers(c).waterTabs, 'none'); assert.equal(startAnswers(ctx({ defaults: { waterTabs: 'spg' } })).waterTabs, 'spg'); }
+  { const w = SETUP_QUESTIONS.find(q => q.id === 'waterTabs'); assert.equal(w.kind, 'pick'); assert.ok(w.tick); assert.deepEqual(choicesOf(w, c).map(([k]) => k), ['none', 'water', 'spg']); assert.equal(startAnswers(c).waterTabs, 'spg', 'Water Tab and SPG Tab to start (2026-12-24)'); assert.equal(startAnswers(ctx({ defaults: { waterTabs: 'none' } })).waterTabs, 'none', 'a saved answer is kept'); assert.equal(startAnswers(ctx({ defaults: { waterTabs: 'spg' } })).waterTabs, 'spg'); }
   assert.equal(m.PUMPS_MAX, 8); assert.equal(answerError(SETUP_QUESTIONS.find(q => q.id === 'pumpTotal'), '9', {}), 'Type a whole number from 0 to 8.');
   const pm = SETUP_QUESTIONS.find(q => q.id === 'p1Model');
   assert.equal(pm.kind, 'potpick'); assert.equal(choicesOf(pm, c).length, m.PUMP_MODELS.length, 'every pump of Add Pump');
@@ -1143,7 +1143,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), {}, 'a copy keeps its own Label and Used for');
   assert.ok(!m.VESSEL_COPY_KEYS.includes('Use'), 'Used for is never copied (2026-12-15)');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /buildOrder\('Top Vessel Section'/); assert.match(app, /buildOrder\('Manifold Section'/);
+  // 2026-12-24 (his 7.1 picture: "done with the earlier easy layout and nothing here"): the order is set on Order your vessels as Next leaves the Manifold step
+  assert.ok(!/buildOrder\('Top Vessel Section'/.test(app) && /function ivOrderDialog\(a\)/.test(app) && /q\.step === 'Manifold' && qs\[to\]\?\.step !== 'Manifold' && ivOrderNeeded\(a\)\.any/.test(app));
   console.log('setup interview: Save and Build sections ok'); }
 
 // ---- the vessel box at 3.5 (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should go at 3.5 and then the old 3.5
@@ -1553,7 +1554,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(m.askOf(q, {}), 'How many Interfaces (boards) do you have, or plan to have? Type a number from 0 to 9.');
   assert.equal(q.under, m.INTERFACES_WORDS); assert.equal(m.INTERFACES_WORDS.length, 2); assert.match(m.INTERFACES_WORDS[0], /^YOU set the number and types of Interfaces you want from zero to 9\./);
   assert.match(m.INTERFACES_WORDS[1], /You are in Control, not Skynet\.$/);
-  assert.match(src, /if \(q\.under\) body\.append\(\.\.\.q\.under\.map/);
+  assert.match(src, /if \(q\.under\) body\.append\(\.\.\.\(typeof q\.under === 'function' \? q\.under\(a, ctx\) : q\.under\)\.map/);
   console.log('setup interview: 6.18 How many Interfaces ok'); }
 // Hose or Pipe to connect to Manifold: a short one on the valve, its far end open (OakBarn Brewery, 2026-12-03, his 6.14 picture)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -1770,7 +1771,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.brewJobsClean({ Mash_Pump: 'p9_pump', Boil_Probe: '', Nope: 'v1_probe', HLT_Probe: 'v1_probe' }, list), { Boil_Probe: '', HLT_Probe: 'v1_probe' });
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');
-  assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...list.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
+  assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...live.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
   assert.ok(app.includes('else { setEditing(false); if (!snap) afterInterviewBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
   console.log('setup interview: premade Brew Processes ok');
 }
@@ -1788,7 +1789,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(mp.start(ctx(), { pumpTotal: '2' }), '2', 'starts on the pumps you have now');
   assert.match(mp.ask({ pumpTotal: '2' }), /you have 2 pumps now/);
   const pk = SETUP_QUESTIONS.find(q => q.id === 'mfPick');
-  assert.equal(pk.choices[0][1], 'Draw my Own');
+  assert.equal(pk.choices(ctx(), { vesselCount: '3', pumpTotal: '1' })[0][1], 'Draw my Own');
   console.log('setup interview: Pre-Made Manifold pages ok'); }
 // Skynet's Pre-Made Manifold picture from the answers (2026-12-08, his 3 vessel 1 pump pictures)
 { const { mfPlanOf } = await import('../public/setupinterview.js');
@@ -1821,7 +1822,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(app.includes("own = ivOrder && t?.dataset?.k === port[0] && ivOrder.map(ivFld).find(Boolean)"), 'the Port goes on to the Igniter Type');
     assert.ok(app.includes("(ivOrder.slice(oi + 1).map(ivFld).find(Boolean) || oks[0])?.focus(); return true;"), 'Enter on Overlay goes to Save');
     assert.ok(!app.includes("igBox(); body.querySelector('[data-k=\"igniter\"]')?.focus();"), 'a blank Label keeps the focus'); }
-  assert.ok(app.includes("v.order.length > 1 ? buildOrder('Top Vessel Section'")); assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
+  assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
   assert.ok(app.includes('if (!todo.length && !waits.length) return;'), 'no Vessel Builder panel with nothing to pick'); }
 console.log('setup interview: 2026-12-10 markups ok');
 // the Plan pot pages after Brewer Type (OakBarn Brewery, 2026-12-08): One Pot Brewer with no Skynet Control fills the Brewery questions (⛔)
@@ -1852,7 +1853,7 @@ console.log('setup interview: Vessel 2 default Drain Valve ok');
 { const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const keepBd = \(patch, what\) => \{ S\.config\.brewDefaults = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), \.\.\.patch \};/, 'kept here at once');
   assert.match(app, /saving = saving\.then\(\(\) => api\('PUT', '\/ui\/settings', \{ brewDefaults: S\.config\.brewDefaults \}\)\)/, 'sent as they are then, one after another');
-  assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs \}/);
+  assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs, brewJobsV: 2 \}/);
   assert.ok(!/await api\('PUT', '\/ui\/settings', \{ brewDefaults: bd \}\); S\.config\.brewDefaults = bd; ctx\.defaults = bd;/.test(app), 'no save puts back an old copy after it is sent'); }
 console.log('setup interview save order tests passed');
 

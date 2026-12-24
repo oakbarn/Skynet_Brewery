@@ -106,6 +106,14 @@ then it is all turned off. No volumes are asked and no rate is learned. With the
 rate sets the time, like a Fill button. Each button's **Override** is in one spot under the grid; only the one of the transfer that
 is running shows.
 
+With **No Water Tab** picked on the Setup Interview, every `transfer` of a Process (the Brew Day's too) asks **how many minutes** it should
+run, with the minutes you typed last time for that row filled in, and runs that long, as `transfer_time` does: no volumes are asked and no
+rate is learned.
+
+One exception: when the vessel being filled was **measured just before** a timed transfer (you typed its volume in the last 15
+minutes), Skynet asks its volume again after it, in an empty box. Type what you measure and Skynet learns the flow rate from the time
+and the two measured volumes; leave it empty and nothing is learned. An estimate never teaches the rate.
+
 Right of the grid, each vessel with an electric element has a **Heat** button (**Heat Hot liquor tank** ...). It asks the time of day
 to start (24 hour, hh:mm:ss) and the temperature, in your Units. At that time (tomorrow if it has already passed today) it sets the
 element to that temperature and turns it on, so the water is hot when you get up. Its Override under the buttons starts it now. The

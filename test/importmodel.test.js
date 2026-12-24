@@ -115,6 +115,9 @@ console.log('importmodel ok');
   assert.equal(S.skyMeans('HLT Burner', 'Burner'), 'This means that Skynet can control the HLT Burner by a Process (script).', 'no Burner Burner');
   assert.equal(S.skyMeans('Big Mac', 'Electric Element'), 'This means that Skynet can control the Big Mac Electric Element by a Process (script).');
   assert.deepEqual(S.importFermAsk(a, rows, 'f2Cool').fill, {}, 'nothing found: nothing set');
+  // a Fermentation Chamber found on a Port runs on the fermentor's own probe (Chamber Temperature None), unless it has an answer
+  assert.deepEqual(S.importFermAsk({ ...a, f1Cool: 'chamber' }, rows, 'f1Cool').fill, { f1Skynet: true, f1ChMethod: 'deadband', f1ChTemp: 'none' });
+  assert.deepEqual(S.importFermAsk({ ...a, f1Cool: 'chamber', f1ChTemp: 'PT100' }, rows, 'f1Cool').fill, { f1Skynet: true, f1ChMethod: 'deadband' });
   assert.equal(S.importFermAsk(a, rows, 'f3Cool'), null);
   assert.equal(S.importFermAsk(a, rows, 'f1Type'), null);
   const man = S.importFermAsk(a, [{ label: 'FV', role: 'fv', heat: 'fermentor', skynet: false }], 'f1Cool');

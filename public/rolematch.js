@@ -6,6 +6,7 @@
 // the Device of that kind on the one vessel with that role; when two or more vessels have the role, the brewer is asked once for that job.
 // Pure functions (used by public/app.js and test/rolematch.test.js).
 import { portKeys } from './naming.js';
+import { isBurnerDev } from './heatmethod.js';
 
 // job -> [vessel role, kind of Device on it]
 export const ROLE_JOBS = {
@@ -14,7 +15,7 @@ export const ROLE_JOBS = {
   Boil_Heater: ['Brew Kettle', 'heater'], Boil_Probe: ['Brew Kettle', 'probe'],
 };
 const HEAT_LOOPS = ['pid', 'hysteresis', 'dutyCycle', 'deadband'];
-const kindOf = e => e?.type === 'temperature' ? 'probe' : (e?.type === 'digitalOut' && e.subtype === 'element') || HEAT_LOOPS.includes(e?.type) ? 'heater' : '';
+const kindOf = e => e?.type === 'temperature' ? 'probe' : (e?.type === 'digitalOut' && e.subtype === 'element') || HEAT_LOOPS.includes(e?.type) || isBurnerDev(e) ? 'heater' : '';      // a Gas Burner's valve is its heater (2026-12-24)
 
 // For each job: the vessels with its role, each with the Devices of the right kind built into it.
 // { job: [{ vessel: { id, label }, devices: [name ...] }] }

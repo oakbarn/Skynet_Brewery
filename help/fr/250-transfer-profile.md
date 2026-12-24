@@ -115,6 +115,14 @@ est réglé et vérifié, la pompe tourne, puis tout est coupé. Aucun volume n'
 aussi, il demande **combien** à la place et le débit règle le temps, comme un bouton Fill. L'**Override** de chaque bouton est au même
 endroit sous la grille ; seul celui du transfert en cours se montre.
 
+Avec **No Water Tab** choisi dans le Setup Interview, chaque `transfer` d'un Process (celui du Brew Day aussi) demande **combien de
+minutes** il doit tourner, avec les minutes tapées la dernière fois pour cette ligne déjà remplies, et tourne ce temps-là, comme
+`transfer_time` : aucun volume n'est demandé et aucun débit n'est appris.
+
+Une exception : quand la cuve remplie a été **mesurée juste avant** un transfert minuté (vous avez tapé son volume dans les 15
+dernières minutes), Skynet redemande son volume après, dans une case vide. Tapez ce que vous mesurez et Skynet apprend le débit à partir du
+temps et des deux volumes mesurés ; laissez-la vide et rien n'est appris. Une estimation n'apprend jamais le débit.
+
 À droite de la grille, chaque cuve avec une résistance électrique a un bouton **Heat** (**Heat Hot liquor tank** ...). Il demande
 l'heure du jour pour commencer (24 heures, hh:mm:ss) et la température, dans vos Unités. À cette heure (demain si elle est déjà passée
 aujourd'hui), il règle la résistance à cette température et l'allume, pour que l'eau soit chaude à votre lever. Son Override sous les

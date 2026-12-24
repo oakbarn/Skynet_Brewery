@@ -1,0 +1,180 @@
+// MIT License Granted
+// Copyright (c) OakBarn Brewery 2026
+// Setup Interview finds of 2026-12-24: ⧉ Copy Fermentor; the Pre-Made Manifold page follows the vessels and pumps (Gravity with no pump,
+// the Tap Water Supply and its pop-up)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { copyFermentor, fermentorOfType, FERM_COPY_KEYS, mfPicksFor, mfPickWords, mfPlanOf, tapNoValve, TAP_MIN_LINES } from '../public/setupinterview.js';
+import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js';
+
+// Copy Fermentor: Type, control and Volume only
+{
+  const a = { f1Type: 'conical', f1Cool: 'chamber', f1Skynet: true, f1ChMethod: 'deadband', f1Size: '7', f1SizeL: 26.5, f1Label: 'Big Bertha', f1Temp: 'electronic', f1ProbeType: 'DS18B20', f1ChTemp: 'electronic' };
+  assert.deepEqual(copyFermentor(a, 1, 2), { f2Type: 'conical', f2Cool: 'chamber', f2Skynet: true, f2ChMethod: 'deadband', f2Size: '7', f2SizeL: 26.5 });
+  assert.deepEqual(FERM_COPY_KEYS, ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL']);
+  assert.deepEqual(copyFermentor({}, 1, 2), {}, 'nothing to copy yet');
+  assert.equal(fermentorOfType('f3Type'), 3); assert.equal(fermentorOfType('f3Cool'), 0); assert.equal(fermentorOfType('p2Type'), 0);
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /`⧉ Copy Fermentor \$\{f\}`/);
+}
+// the Pre-Made Manifold choices follow the vessels and pumps
+{
+  const keys = a => mfPicksFor(a).map(x => x[0]);
+  assert.deepEqual(keys({ vesselCount: '3', pumpTotal: '1' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap']);
+  assert.deepEqual(keys({ vesselCount: '4', pumpTotal: '1' }), ['own'], 'more than 3 vessels: Draw my Own');
+  assert.deepEqual(keys({ vesselCount: '2', pumpTotal: '4' }), ['own'], 'more than 3 pumps: Draw my Own');
+  assert.match(mfPickWords({ vesselCount: '4', pumpTotal: '1' }), /made for 1 to 3 vessels and 0 to 3 pumps\. You have 4 vessels and 1 pump/);
+  assert.equal(mfPickWords({ vesselCount: '3', pumpTotal: '2' }), '');
+  const grav = mfPicksFor({ vesselCount: '2', pumpTotal: '0' });
+  assert.deepEqual(grav.map(x => x[0]), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'no pump: Gravity ones');
+  assert.match(grav[2][1], /Pre-Made Gravity Manifold with a Fermenter outlet/);
+  assert.match(mfPickWords({ vesselCount: '2', pumpTotal: '0' }), /Gravity only works when the vessel being drained sits higher/);
+  assert.equal(premadeFits(3, 3), true); assert.equal(premadeFits(3, 4), false);
+  const pl = mfPlanOf({ vesselCount: '3', pumpTotal: '1', mfPick: 'skynetFermTap' });
+  assert.equal(pl.fermenter, true); assert.equal(pl.tap, true);
+}
+// the Tap Water Supply: a valve place on the first Return row; Gravity: the Fermenter outlet at the bottom of the Outlet row
+{
+  const L = premadeLayout(3, 1, { fermenter: true, tap: true });
+  assert.deepEqual(L.spots.map(s => s.side).sort(), ['fermenter', 'tap']);
+  const G = premadeLayout(2, 0, { fermenter: true, tap: true });
+  assert.equal(G.gravity, true); assert.equal(G.pumps.length, 0);
+  assert.deepEqual(G.spots.map(s => s.side).sort(), ['fermenter', 'tap']);
+  assert.match(premadeSvg({ vessels: 2, pumps: 0 }), /Gravity outlet/);
+  assert.match(premadeSvg({ vessels: 2, pumps: 1, tap: true, fermenter: true }), /Tap Water/);
+  assert.equal(tapNoValve({ vesselCount: '3', pumpTotal: '1' }), true, 'no valve for it: the pop-up');
+  assert.equal(tapNoValve({ vesselCount: '3', pumpTotal: '1', haveManifold: 'yes', mfPumps: '1', mfValves: 'yes', mfMotor: '2' }), false, 'a valve goes on it');
+  assert.match(TAP_MIN_LINES.join(' '), /drinking water safe hose from a hose bib.*check valve or backflow preventer.*vacuum breaker, so ask yours\..*open and close the hose bib by hand.*responsible for complying with all local code requirements/);
+}
+console.log('interview finds 2026-12-24 ok');
+// Vessel parts: a fermentor's cooler (a plain DO) is guessed from its name and its Fermentors drop down stays open; any probe can be given
+// to a fermentor; a cooler whose probe names another fermentor is left; a Chiller with no number stays None
+{
+  const { fermGuesses, fermTickable, roleTickable, importPortsClean } = await import('../public/importports.js');
+  const a = { fermentorCount: '2' };
+  const items = [
+    { key: 'c2', name: 'Ferm2Cool', type: 'digitalOut', iface: 'LR', port: 12 }, { key: 'c1', name: 'Ferm1Cool', type: 'digitalOut', iface: 'LR', port: 32 },
+    { key: 'ch', name: 'Chiller', type: 'digitalOut', subtype: 'fermChiller', iface: 'LR', port: 18 },
+    { key: 'p1', name: 'Ferm1TempProbe', type: 'temperature', iface: 'LR', probeIndex: 4 },
+    { key: 'x', name: 'Ferm2Cool B', type: 'digitalOut', iface: 'LR', port: 40, probe: 'p1' },
+    { key: 'amb', name: 'Fermenter Ambient', type: 'temperature', iface: 'LR', probeIndex: 1 },
+    { key: 'g', name: 'HLT GAS Cntl', type: 'digitalOut', subtype: 'valve', gas: true, iface: 'BR', port: 17 }];
+  const g = fermGuesses(items, {}, a);
+  assert.equal(g.roles.c2, 'fv'); assert.equal(g.vessels.c2, 'f2'); assert.equal(g.vessels.c1, 'f1');
+  assert.equal(g.roles.ch, undefined, 'the Chiller serves both: None');
+  assert.equal(g.roles.x, undefined, 'its probe says Fermentor 1, its name Fermentor 2: left for the brewer');
+  assert.equal(g.vessels.p1, 'f1');
+  assert.equal(fermTickable(items[0]), true, 'a plain DO: the Fermentors drop down is open');
+  assert.equal(roleTickable(items[0], 'hlt'), false, 'but no Hot Side tick');
+  assert.equal(roleTickable(items[5], 'fv'), true, 'any probe, whatever its name');
+  const kept = importPortsClean({ file: 'x', items, roles: { c2: 'fv', amb: 'fv' }, vessels: { c2: 'f2', amb: 'f1' } });
+  assert.equal(kept.roles.c2, 'fv'); assert.equal(kept.roles.amb, 'fv');
+}
+console.log('vessel parts fermentors ok');
+
+// Pre-Made Manifold with 2 or 3 pumps: the build lays out every pump's rows, as its picture (coordinator 2026-12-24)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(/if \(\+plan\.pumps >= 2\) return premadeMulti\(/.test(src), 'premadeBuild hands 2-3 pumps to premadeMulti');
+  const body = src.slice(src.indexOf('function premadeMulti('), src.indexOf('// ---- The Manifold Grid'));
+  assert.ok(/for \(let p = 0; p < P; p\+\+\)/.test(body) && /pumps\[p\]/.test(body), 'each pump gets its own rows and hoses');
+  assert.ok(/plan\.fermenter && p === P - 1/.test(body) && /plan\.tap && p === 0/.test(body), 'Fermenter outlet on the last pump, Tap Water on the first');
+  console.log('premade multi pump ok');
+}
+
+// Names pop-up and ☰ Voice Commands: a Tick Box on each version, the ticked one is used ("Tick mark as to which to use")
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const vc = await import('../public/voicecheck.js');
+  assert.ok(vc.VOICE_PICK_TIP && !/OakBarn|Rule \d/.test(vc.VOICE_PICK_TIP), 'plain tip');
+  assert.ok(/'Voice Command', '▶', 'Use'\]/.test(src) && !/'Imported Name', 'Display Name', 'Skynet Label'/.test(src), 'Names: Use column, no Display Name column');
+  assert.ok(/const open = Object\.keys\(cells\)\.filter\(k => two\(k\) && !pick\.has\(k\)\)/.test(src), 'Names: Save asks for a pick on every row with two versions');
+  assert.ok(/h\('th', \{ title: VOICE_PICK_TIP \}, 'Use'\)/.test(src), 'Voice Commands: the same Use column');
+  assert.ok(/const v = cleanApiName\(chosen\(i\)\)/.test(src), 'Voice Commands: the ticked version is saved');
+  assert.ok(!/Put these words in the Voice Command box', onclick: \(\) => \{ c\.box\.value/.test(src), 'no Use button left on Names');
+  console.log('voice tick ok');
+}
+
+// Brew Process jobs on Match each Device to a Port: a Gas Burner's valve is its vessel's heater; the brewer's picks over Skynet's
+{
+  const si = await import('../public/setupinterview.js'), bp = await import('../lib/brewprocess.js');
+  const burner = { id: 'v1_burner', t: 'v1', k: 'burner', kind: 'valve' };
+  assert.ok(si.brewJobFits('HLT_Heater', burner) && !si.brewJobFits('Chill_Water', burner), 'burner = heater, never a water valve');
+  const a = { vesselCount: '2', v1Use: 'hlt', v2Use: 'bk' }, list = [burner, { id: 'v1_probe', t: 'v1', k: 'probe', kind: 'probe' }, { id: 'v2_probe', t: 'v2', k: 'probe', kind: 'probe' }];
+  assert.equal(si.brewJobsNow(a, list, {}).HLT_Heater, 'v1_burner', 'the HLT heater is its gas valve');
+  assert.equal(si.brewJobsNow(a, list.filter(x => x.id !== 'v2_probe'), {}).Boil_Probe, undefined, 'a left-out probe is never picked');
+  assert.equal(si.brewJobsNow(a, list, { Boil_Probe: '' }).Boil_Probe, '', 'None picked stays None');
+  assert.ok(bp.fieldFits('HLT_Heater', { type: 'digitalOut', typeCode: 'Valve_Sgas' }), 'the Brew Process takes a Gas Valve as a heater');
+  console.log('brew jobs ok');
+}
+
+// imported Hot Side Devices: temps beside their vessel, manifold parts in the Manifold Area, a left-out vessel part a quiet line
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function hotPlace\(e, key, ip\)/, 'hotPlace picks where an imported Hot Side Device goes');
+  assert.match(app, /k\.vessel\) \{ const g = k\.vessel/, 'a probe goes beside its vessel');
+  assert.match(app, /else if \(k\.manifold\) spot\(ws, e, manifoldFreeY\(\)\)/, 'a flow meter goes under the Manifold Area parts');
+  assert.match(app, /g\.vbLeftOut\?\.\[k\]/, 'a left-out vessel part is a quiet line');
+  console.log('hot side places ok');
+}
+
+// an imported flow meter: a Flow Meter fitting with IPs in the manifold, valve size, turned by ↔ / ↕
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function meterFitFor\(e, ws, yAt\)/, 'a flow meter gets its fitting');
+  assert.match(app, /e\.type === 'flowMeter'\) meterFitFor\(/, 'built for an imported flow meter');
+  assert.match(app, /isMeterFit\(it\)\) meterFitTurn\(it, o\)/, '↔ / ↕ turn it');
+  console.log('flow meter fitting ok');
+}
+
+// a HERMS-named import: a line on the HLT's 13. HERMS Coil, nothing added
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function ivHermsHint\(a, v\)/, 'the HERMS hint');
+  assert.match(app, /w\._hermsHint && !on\('herms'\) \? \[\['_hermsHint'/, 'shown only while 13. HERMS Coil is None');
+  assert.match(app, /'note', null, false, false, \{ keep: true \}\]\] : \[\]\),\n    \.\.\.\(on\('herms'\)/, 'kept as a line, not a tip');
+  console.log('herms hint ok');
+}
+
+// two Nones on a Brew Process job: by hand ('') keeps the @else lines, skip it (SKIP_JOB) drops both; heating jobs are never skipped
+{
+  const bp = await import('../lib/brewprocess.js');
+  const t = '@if Chill_Pump\nPUMP\n@else\nask "Start the chill pump by hand"\n@end';
+  assert.equal(bp.expand(t, { Chill_Pump: '' }), 'ask "Start the chill pump by hand"', 'None by hand: the Process tells you');
+  assert.equal(bp.expand(t, { Chill_Pump: bp.SKIP_JOB }), '', 'None skip it: left out');
+  assert.ok(bp.NO_SKIP_JOBS.includes('HLT_Heater') && bp.NO_SKIP_JOBS.includes('Boil_Probe') && !bp.NO_SKIP_JOBS.includes('Chill_Pump'), 'heating and its probes are by hand only');
+  const si = await import('../public/setupinterview.js');
+  assert.equal(si.brewJobsClean({ Chill_Pump: bp.SKIP_JOB }, []).Chill_Pump, bp.SKIP_JOB, 'skip it is kept');
+  console.log('two nones ok');
+}
+
+// imported flow meters on the easy layout (the Manifold Grid): a Flow Meter circle each, with its Label, carried to the Build Tab
+{
+  const { mgPrefill } = await import('../public/manifoldgrid.js');
+  const m = mgPrefill({ vessels: [{ code: 'HLT', label: 'HLT' }, { code: 'MT', label: 'Mash Tun' }], pumps: [{ label: 'PUMP 1' }], meters: [{ label: 'SPARGE FLOW' }, { label: 'LAUTER RATE' }] });
+  const fm = m.nodes.filter(n => n.code === 'FM');
+  assert.deepEqual(fm.map(n => n.label), ['SPARGE FLOW', 'LAUTER RATE'], 'a Flow Meter circle for each imported flow meter');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(n\.code === 'FM'\) \{/, 'a placed Flow Meter circle is built as its fitting');
+  assert.match(app, /frees\.find\(g => lc\(g\.label\) && lc\(g\.label\) === lc\(e\.label\)\)/, 'the imported Device takes the fitting with its Label');
+  assert.match(app, /const meterFitted = e =>/, 'the fitting has the IPs while both are on the Tab');
+  assert.match(app, /const pal = meterPal\(item\); if \(pal\) drag\.pal =/, 'dragging the fitting or its Device carries the other');
+  assert.match(app, /if \(drag\.mode === 'move' && drag\.pal\) \{/, 'the other one moves with the drag');
+  console.log('flow meters on the grid ok');
+}
+
+// HERMS Temp on the easy layout: a Temperature Probe Tee circle under the HLT; the imported probe takes the Tee it builds
+{
+  const { mgPrefill, mgPicOf, MG_DIR_CODES } = await import('../public/manifoldgrid.js');
+  const m = mgPrefill({ vessels: [{ code: 'MT', label: 'Mash Tun' }, { code: 'HLT', label: 'HLT' }], pumps: [], probes: [{ label: 'HERMS Temp' }] });
+  const tp = m.nodes.find(n => n.code === 'TP'), hlt = m.nodes.find(n => n.code === 'HLT');
+  assert.ok(tp && tp.label === 'HERMS Temp' && tp.c === hlt.c, 'a Temperature Probe Tee circle under the HLT');
+  assert.match(mgPicOf(tp).src, /Instrument_Tee_Thermowell_Branch/);
+  assert.ok(MG_DIR_CODES.includes('TP'), 'turned with H or V');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(n\.code === 'TP'\) \{/, 'a placed Temperature Probe Tee circle is built as an open Thermowell Tee');
+  assert.match(app, /else if \(k\.tee\) probeIntoTee\(e, k\.tee\);/, 'the imported probe takes it');
+  console.log('herms probe tee on the grid ok');
+}

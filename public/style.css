@@ -2708,6 +2708,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .ivPartsDlg .wiringTable td:first-child, .ivPartsDlg .wiringTable th:first-child { min-width: 15em; }
 .ivImportDlg select.ivWhich { width: 15em; }
 .ivImportDlg select.ivWhich.must { border-color: #c0392b; }
+.ivPartsDlg select.ivWhich:disabled { appearance: none; -webkit-appearance: none; background-position: right 6px center; padding-right: 28px; }      /* a greyed Fermentors drop down: its ⛔ where the arrow is, so the column lines up (2026-12-24) */
 /* Vessel parts' Save at the bottom, laid out as the Interview's Click to proceed line */
 .ivPartsDlg .ivBottomSave { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 1.15em; }
 /* Testing mode: Restart Step and Restart Process (2026-12-18) */
@@ -2772,6 +2773,15 @@ dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 /* ☰ Menu > Voice Commands (PR 965 test run, new item 13): the same look as the Importer's Voice Commands page */
 .voiceCaveat { background: #fff3cd; color: #3a2e00; border-left: 4px solid #e0a800; padding: 6px 10px; border-radius: 4px; }
 .hardSay { color: #c26a00; font-weight: 600; }
+/* two versions of a Voice Command, one under the other: the boxes, their ▶ and their Use Tick Boxes in stacks of the same row height, so every
+   row lines up; every Voice Command box one width (his Names picture, 2026-12-24: "And have alignment more Uniform") */
+.vStack { display: flex; flex-direction: column; gap: 6px; }
+.vStack > * { height: 30px; box-sizing: border-box; flex: none; }
+.vStack > [hidden], .vStack [hidden] { display: none !important; }
+.vStack .vCell { display: flex; align-items: center; justify-content: center; }
+.ivNamesDlg input.ivVoice, .voiceTable input.voiceBox { width: 17em; }
+.ivNamesDlg input.ivLabel { width: 16em; }
+.ivNamesDlg tr.ivPickMe td { background: rgba(214, 40, 40, .18); }
 .voiceTable .voiceBox { width: 26ch; }
 .voiceTable tr.voiceDup td { background: rgba(229, 57, 53, .12); }
 .voiceTable .sayBtn { min-width: 30px; padding: 2px 8px; }

@@ -59,6 +59,7 @@ same spot on that grid. If that spot is taken, it goes to the nearest open dot o
 | **CV** | A Check Valve (liquid goes one way only). Flip it if its arrow points the wrong way. |
 | **P** | A Pump, joined by hoses to the lines on its circle. It needs a Port. |
 | **FM** | A Flow Meter (a TC fitting) in the line. |
+| **TP** | A Temperature Probe Tee in the line: an Instrument Tee with a Thermowell in its branch. An imported probe with its Label (a HERMS probe on no vessel) goes in it. |
 | **CH** | A Counterflow Chiller, joined by hoses (on the Hot Side it can make a modified HERMS). |
 | **RIMS** | A RIMS tube, joined by hoses. |
 | **HB** | A Hose Bib (tap water), one line only. |
@@ -69,7 +70,7 @@ same spot on that grid. If that spot is taken, it goes to the nearest open dot o
 ## Drawing
 
 The top row shows each piece with its Skynet picture: **Vertical Motorized Valve**, **Horizontal Motorized Valve**, **Vertical Manual
-Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Tee** and **Elbow**. The less common ones are
+Valve**, **Horizontal Manual Valve**, **Manual Hose Bib**, **Brew Pump**, **RIMS Tube**, **Flow Meter**, **Temperature Probe Tee**, **Tee** and **Elbow**. The less common ones are
 in two lists after them: **Select Device** (Check Valve, Counterflow Chiller, Joint) and **Select Widget** (your vessels, by their
 Label: the ones on the Build Tab and the ones the Setup Interview made; a line joins that vessel, no vessel is built here). Each
 circle on the grid shows the same picture. When the grid opens, each of those vessels is already on the top row by its Label, ready
@@ -103,7 +104,7 @@ What is still wrong shows under the grid with a ⚠, and **🔨 Build** waits un
 red pop-up that stays until **✔ Acknowledge**, and each circle with a problem gets a blinking red ring. A Motorized or Manual Valve
 (EV, MV) may sit where a Pipe turns: 🔨 Build puts an Elbow at the turn and the valve on the straight Pipe beside it (the way its ↔ or ↕
 says, else the longer Pipe), as on the Build Tab. Between two Hoses a valve stays on its point, because a Hose bends. A Check Valve or
-Flow Meter (CV, FM) must sit where the Pipe runs straight: move it, or put a Joint at the corner.
+Flow Meter or Temperature Probe Tee (CV, FM, TP) must sit where the Pipe runs straight: move it, or put a Joint at the corner.
 
 ## What Build does
 

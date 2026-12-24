@@ -131,8 +131,11 @@ assert.equal(get('Music', 'active'), true, 'a Sound only Alarm keeps playing');
   // the Transfer Profile's asks have both too ("an Ask could have Both"): its choice of buttons and its blue "SPG is good"
   {
     const src = fs.readFileSync(path.join(ROOT, 'lib/engine.js'), 'utf8');
-    const tx = src.slice(src.indexOf('confirm what is in ${nm} now'), src.indexOf('is good.`, null, false, null, { good: true, alarm: true })') + 60);
-    assert.equal((tx.match(/alarm: true/g) || []).length, 5, 'every Transfer Profile ask is a Process alarm');
+    // _learnRate and _transfer: every ask in them (the confirms, the minutes, the measured volume, the rate pop-ups) is a Process alarm
+    const tx = src.slice(src.indexOf('  async _learnRate('), src.indexOf('  // The Brew Day water steps'));
+    const nAsk = (tx.match(/this\._ask\(/g) || []).length;
+    assert.ok(nAsk >= 7, `the Transfer Profile asks are found (${nAsk})`);
+    assert.equal((tx.match(/alarm: true/g) || []).length, nAsk, 'every Transfer Profile ask is a Process alarm');
     const inst = { name: 'tx', stopFlag: false };
     const q = eng._ask(inst, 'Save the new rate?', null, false, [['✔ Save the new rate', 'yes'], ['✖ Keep the saved rate', 'no']], { alarm: true });
     await wait(200);
