@@ -1,5 +1,6 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords } from './boards.js';
+import { fromBruControl } from './bruimported.js';      // did this brewer import from the other program (Rule 11.3)
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -9369,6 +9370,8 @@ async function buildBrewery(a, how) {
   if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
   portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
+  // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
+  await firmwareAfterBuild().catch(e => toast(e.message, true));
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -21088,6 +21091,26 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   }
 }
 $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
+// The Big Warning box (Rule 6.52; public/boards.js fwWarnLines): any firmware on a board is overwritten, going back means loading the
+// old firmware again (it may need USB), and loading the Skynet firmware needs USB. backup: the page tries a backup first (the switch)
+// bru: the brewery came from a BruControl import (public/bruimported.js): only then is the program named
+const fwFromBru = () => fromBruControl(S.config);      // the one shared test (public/bruimported.js, Rule 11.3)
+const fwBigWarn = backup => h('div', { class: 'fwBigWarn', role: 'alert' }, h('b', {}, FW_WARN_TITLE), h('ul', {}, ...fwWarnLines({ bru: fwFromBru(), backup }).map(l => h('li', {}, l))));
+// After 🔨 Save and Build all: the boards need the Skynet firmware (OakBarn Brewery, 2026-12-24: "Ok", to a pop-up right after Save and
+// Build all with Load it now and Later, then "for BruControl (and Others that have other firmware) A Big Warning ..."; Rule 6.52). Skynet
+// knows every board by now. Not shown when no board needs it (only Raspberry Pis, or every board already on the Skynet firmware). Load it
+// now opens 🔁 Switch every board, which works from the Schema's Interfaces; Later says where it is.
+async function firmwareAfterBuild() {
+  if (!can('admin')) return;
+  let st; try { st = await api('GET', '/ui/fwswitch'); } catch { return; }
+  const need = fwNeedRows(st?.rows);
+  if (!need.length) return;
+  const boards = `${need.length === 1 ? 'Board' : 'Boards'}: ${need.map(r => `${r.name} (${r.boardName})`).join(', ')}.`;
+  const go = await setupPop('red', 'Your boards need the Skynet firmware before anything will work.', [['⚡ Load it now', true, 'primary'], ['Later', false]],
+    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
+  if (go) await switchBoardsDialog();
+  else toast('Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
+}
 // ---- ⚡ Load firmware (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it", then "And the way to add the ESP
 // to the available interfaces"; Rule 6.34, Help 260). The Skynet ESP32 firmware goes onto a board plugged into the Brain's USB, with its
 // WiFi, and then ➕ Add as an Interface opens Add Interface already filled in. No Arduino IDE, nothing typed into the firmware.
@@ -21136,6 +21159,7 @@ async function loadFirmwareDialog() {
     body.append(h('div', { class: 'fwForm' },
       ver ? h('p', {}, `Plug the board into this Brain's USB. The Skynet firmware for the ${bname} (${ver}) is written onto it, checked, and the board starts with it. It takes about a minute${w.board === 'mega' ? ' or two' : ''}. Anything else on the board is replaced.`)
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
+      fwBigWarn(false),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
@@ -21216,19 +21240,21 @@ async function switchBoardsDialog() {
   let st = await api('GET', '/ui/fwswitch');
   const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
     ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, SW_STATE[r.state] ?? r.state), h('td', { class: 'muted' }, r.state === 'ready' ? '' : r.why))));
+  // the sentence naming the other program only for a brewery that came from its import (Rule 11.3, OakBarn Brewery, 2026-12-24)
   const intro = h('p', {}, 'Every board of this Schema gets the Skynet firmware, or none does. Each board is switched in turn over a USB cable to this Brain. ' +
-    SW_BACK_WORDS + ' Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+    (fwFromBru() ? SW_BACK_WORDS : 'Skynet will attempt to back up each board first, but this is not guaranteed.') + ' Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+  const warn = () => fwBigWarn(true);
   // 1. the check
   if (!st.check.canStart) {
-    await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, warn(), table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
     return;
   }
   if (!st.loader) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   let go = await layerDialog('🔁 Switch every board to the Skynet firmware', body => {
     // the boards whose Skynet firmware has not run on a real board yet: their words, once per kind of board
     const untested = [...new Set(st.rows.filter(r => r.state === 'ready').map(r => S.config.devices.find(d => d.name === r.name)?.board))].map(fwUntestedWords).filter(Boolean);
-    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
-      h('p', {}, 'Stop every Process first. The boards marked To switch are done one after the other.')));
+    body.append(h('div', { class: 'fwForm' }, intro, warn(), table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
+      h('p', {}, 'Stop every Process first. ' + FW_POWER_OFF + ' The boards marked To switch are done one after the other.')));
     const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Write down each board\'s settings'; }
   });
   if (go !== 'ok') return;
