@@ -40,6 +40,7 @@ Built from the Process reader and runner (lib/engine.js), 2026-11-21. Upper and 
 | `send_db` | `send_db HLT_Temp` | Sends its reading to the database now, whatever its own setting. | 6.14 |
 | `send_db_group` | `send_db_group Readings` | Sends every item of that Database Group now, once. | 6.14 |
 | `show_Override` | `show_Override "Press when the boil is rolling"` | This Process asks for its Override: an Override button set to it or to Any with Shows Only while its Process waits comes up on its Tab (text optional, under its Label; no pop-up). It stays until pressed, `hide_Override`, or the Process ends. | 2.26, Help 22 |
+| `show_Alarm` / `hide_Alarm` | `show_Alarm "Low flow: check the grain bed"` | A Process alarm on every Alarm that Shows the Process alarms, like `ask`, but the Process does not wait. The same words again: nothing new. It goes when tapped Off, on `hide_Alarm` with its words (`hide_Alarm` alone: all of this Process's) or when the Process is stopped. | 16.23, Help 22 |
 | `start_db_group` | `start_db_group Mash` | The Group's items are sent by their own setting from now on. | 6.14 |
 | `start_hop_alerts` | `start_hop_alerts` / `start_hop_alerts "Boil_Timer"` / `start_hop_alerts "Boil_Timer", 1` | Starts the Recipe's hop alerts: on Skynet's own clock, or following a timer. The number is timer seconds per boil minute (60 = real time, 1 = Testing). | 17.4, Help 99 |
 | `step` | `step "Mash in"` | Marks a step. Skynet numbers it on Save (1.00000, S1.00000 ...); never type the number. | Help 22 |
