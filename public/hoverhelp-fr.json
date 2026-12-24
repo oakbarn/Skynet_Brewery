@@ -2622,5 +2622,15 @@
  "Ticked = Emergency Off stops it. Unticked = it keeps running.": "Coché = Emergency Off l'arrête. Décoché = il continue.",
  "Ticked = Emergency Off stops this Process. Unticked, it keeps running only if every item it switches is unticked too.": "Coché = Emergency Off arrête ce Process. Décoché, il continue seulement si chaque élément qu'il commande est décoché aussi.",
  "Tick every item again.": "Cocher de nouveau chaque élément.",
- "Kept with this Schema: each Schema has its own items.": "Gardé avec ce Schema : chaque Schema a ses propres éléments."
+ "Kept with this Schema: each Schema has its own items.": "Gardé avec ce Schema : chaque Schema a ses propres éléments.",
+ "Learned Numbers": "Learned Numbers (chiffres appris)",
+ "The numbers Skynet worked out from your brews (grain absorption, Boil Off, losses): see them, and an Admin can change one": "Les chiffres que Skynet a calculés à partir de vos brassins (absorption du grain, Boil Off, pertes) : voyez-les, et un Admin peut en changer un",
+ "Brew Report": "Brew Report (rapport de brassage)",
+ "Every brew: its volumes, what was worked out, OG, efficiency and your comments. Print it or save a CSV": "Chaque brassin : ses volumes, ce qui a été calculé, l'OG, l'efficacité et vos commentaires. Imprimez-le ou enregistrez un CSV",
+ "Type a new number, then Change": "Tapez un nouveau chiffre, puis Change",
+ "Only an Admin can change this number": "Seul un Admin peut changer ce chiffre",
+ "Change this number by hand": "Changer ce chiffre à la main",
+ "Save this brew as a CSV file (opens in a spreadsheet)": "Enregistrer ce brassin en fichier CSV (s'ouvre dans un tableur)",
+ "Print this brew": "Imprimer ce brassin",
+ "Delete this brew from the report (Admins)": "Retirer ce brassin du rapport (Admins)"
 }

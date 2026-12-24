@@ -909,6 +909,7 @@ dialog.nameDlg .muted { font-size: 0.85em; }
 .valveDo { font-size: 1.35em; font-weight: 700; color: var(--warn); margin-bottom: 4px; }
 .askBox { margin: 8px 0; }
 .askBox .askInput { width: 100%; box-sizing: border-box; text-align: center; }
+.askBox .askEst { display: block; margin-top: 4px; color: var(--muted, #666); white-space: nowrap; }      /* Rule 16.24: Skynet's estimate beside the empty box */
 /* Manual Valve Widget: its open overlay, and the bar that asks for it by hand (it blinks on its Tab until it is clicked) */
 #ws .gfx.ip .mvOver { position: absolute; inset: -15%; background: center / contain no-repeat; pointer-events: none; }
 #ws .gfx.ip.mvAsk { animation: mvBlink 1s ease-in-out infinite; border-radius: 50%; }
@@ -2774,6 +2775,13 @@ dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 .voiceTable .voiceBox { width: 26ch; }
 .voiceTable tr.voiceDup td { background: rgba(229, 57, 53, .12); }
 .voiceTable .sayBtn { min-width: 30px; padding: 2px 8px; }
+/* the Big Warning before the Skynet firmware is loaded (Rule 6.52): red, boxed, hard to miss */
+.fwBigWarn { border: 2px solid var(--bad, #e53935); background: rgba(229, 57, 53, .10); border-radius: 6px; padding: .5em .8em; margin: .6em 0; }
+.fwBigWarn b { color: var(--bad, #e53935); font-size: 1.1em; }
+.fwBigWarn ul { margin: .3em 0 0 1.1em; padding: 0; }
+dialog.setupPop.red .fwBigWarn { border-color: #fafafa; background: rgba(0, 0, 0, .2); }
+dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 /* a Process ask with more than six choices: a dropdown starting on Choose, then OK (Rule 2.6) */
 .askChoicePick { display: inline-flex; gap: 8px; align-items: center; }
 .askChoicePick .askChoiceSel { position: static; width: auto; min-width: 12em; font-size: 15px; }
+#goBackFwBar[hidden] { display: none !important; }      /* only for a brewery from a BruControl import (Rule 6.52) */

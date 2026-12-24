@@ -6,6 +6,22 @@ pas faire marcher les deux.
 
 Ouvrez **☰ Menu > Interfaces** et appuyez sur **🔁 Switch every board…**.
 
+## Après Save and Build all {#after-save-and-build-all}
+
+Quand **🔨 Save and Build all** de la Setup Interview est fini, un pop-up rouge dit **Your boards need the Skynet firmware before
+anything will work** (vos cartes ont besoin du firmware Skynet avant que quoi que ce soit marche), nomme chaque carte qui en a encore
+besoin et montre l'avertissement ci-dessous. **⚡ Load it now** ouvre cette page. **Later** le ferme : ouvrez **☰ Menu > Interfaces >
+🔁 Switch every board…** quand vous êtes prêt. Pas de pop-up quand aucune carte n'en a besoin (seulement des Raspberry Pi, ou chaque
+carte l'a déjà). Gardez le courant de vos résistances, pompes et vannes coupé pendant qu'une carte est chargée.
+
+## L'avertissement {#the-warning}
+
+**Tout firmware déjà sur une carte est écrasé.** Revenir au firmware d'avant se fait entièrement par vous : Skynet ne peut pas savoir
+quel firmware exact était sur la carte. Un câble USB qui transporte les données est nécessaire pour charger le firmware Skynet sur
+chaque carte. Si votre brasserie vient d'un import, l'avertissement nomme le programme que vous utilisiez, dit que pour y revenir il
+faut recharger son ancien firmware sur chaque carte (ce qui peut demander un câble USB vers chaque carte), et dit ce que la sauvegarde
+ci-dessous peut faire.
+
 ## 1. La vérification {#1-the-check}
 
 Chaque Interface du Schema est listée avec où elle en est :
@@ -55,7 +71,7 @@ Skynet : ouvrez de nouveau **🔁 Switch every board…** et il continue avec le
 
 Une fois qu'une carte a le firmware Skynet, le programme qu'elle avait avant ne peut plus l'utiliser. Il y a trois façons de revenir.
 
-**↩ Put the old firmware back…** (Admin seulement, sur la page Interfaces, sous le passage) remet les sauvegardes faites par ce Brain :
+**↩ Put the old firmware back…** (Admin seulement, sur la page Interfaces, sous le passage) remet les sauvegardes faites par ce Brain. Il n'est là que si votre brasserie vient d'un import :
 
 - **Toutes ou aucune.** Chaque carte passée par Skynet doit avoir une sauvegarde sur ce Brain. Une seule sans = rien n'est remis.
 - **Version 46 seulement.** Skynet ne peut pas savoir quelle version de l'ancien firmware une sauvegarde contient : vous cochez que

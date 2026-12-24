@@ -39,7 +39,7 @@ assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);
 assert.match(imp, /<h3>Double Click to Enlarge<\/h3>/);
 assert.match(html, /<dialog id="floatDlg">/);
 // 11. duplicate Labels: a blue note for 7 seconds the first time a page opens, Accept not held
-assert.match(imp, /Change a Label here, or give each one its own Voice Command near the end\./);
+assert.match(imp, /give each one its own Voice Command later in Skynet \(☰ Menu > Import my Workspaces and Scripts\)\./);
 assert.match(imp, /setTimeout\(\(\) => n\.classList\.remove\('show'\), 7000\)/);
 // 12. On/Off (Not Controlled), the Glycol probe, the Duty Cycle safe start, the mouse wheel
 assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', probe: 'ChillerTemp' }), { as: 'hysteresis', probe: 'ChillerTemp' });
@@ -123,3 +123,27 @@ console.log('pr965items tests passed');
   assert.ok(src.includes("const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };") && /e\.device && e\.tabId \? SKY_TAB_IDS\[skyTabOf\(e\)\]/.test(src), 'a Port item name ends in its Skynet Tab ID');
   console.log('pr965items: PR 975 finds 5-9 ok');
 }
+
+// Voice Commands move to Skynet; ☰ Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-23, Rule 15.5)
+{
+  const fs = await import('node:fs'); const assert = (await import('node:assert/strict')).default;
+  const imp = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const srv = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.ok(!/\['voices'\]\]/.test(imp) && /\['items'\], \['skynet'\]\];/.test(imp), 'the Importer walks no Voice Commands page');
+  assert.ok(/!answered \? \(applyHiddenVoices\(out\.schema\.elements\), \[\]\) : \(applyPageVoices\(out\.schema\.elements, voices\), \[\]\)/.test(srv), 'answers kept from the old page still count, else made behind the curtain');
+  assert.ok(!app.includes('Import my Tabs and Processes'), 'the menu item has its new name everywhere');
+  assert.ok(app.includes("if (can('admin') && !S.importBuild && fromBruControl(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog)"), 'only for brewers who imported from BruControl');
+  assert.ok(!app.includes('OWN_NO_FILE') && app.includes("Your import file can\\'t be found."), 'no blue pop-up; a missing file gets a short word');
+  const { fromBruControl } = await import('../public/bruimported.js');
+  assert.equal(fromBruControl({}), false); assert.equal(fromBruControl({ brewDefaults: { bruImported: true } }), true);
+  assert.equal(fromBruControl({ brewDefaults: { importPorts: { file: 'a.json' } } }), true, 'the one test (Rule 11.3)');
+  const srv2 = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.ok(srv2.includes('if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;'), 'the mark stays after any later save');
+  assert.ok(app.includes("if (voiceOn()) openMenuTab('voices');"), 'Load it now opens the Voice Commands table');
+  console.log('pr965items: Voice Commands in Skynet ok');
+}
+{ const fs = await import('node:fs'); const assert = (await import('node:assert/strict')).default;
+  const html = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('for a Standard Skynet Brew Day without any coding on your part.') && html.includes('Later, if you choose to do so,') && html.includes('on their Graphs Tab in Skynet'), 'his Export page words (2026-12-23)');
+  console.log('pr965items: Export page words ok'); }

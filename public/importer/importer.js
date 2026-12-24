@@ -532,14 +532,14 @@ const tickPic = on => `<span class="voiceTick"><span>Voice Command same as Label
 const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. Unless you change it, it is also the item\'s Voice Command: the name Alexa, Google Home or Siri use, as in "Turn on Red Pump".',
   'There is a Tick Box that is defaulted to have the "Voice Command same as Label".', tickPic(true),
   'So write each Label the way you will say it: plain words, nothing hard to say out loud.',
-  'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so give one of them its own Voice Command: on the Voice Commands page near the end you give each duplicate its own words.',
+  'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Import my Workspaces and Scripts</b> opens the Voice Commands table, where you give each one the words you want.',
   'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
   'And enter the new Voice Command.',
   'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
-// later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens. Yes = the Voice Commands page near
-// the end; Not now = no Voice Commands page, everything done behind the curtain, and the answer carried to Skynet's defaults
+// later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens; the answer is carried to Skynet's
+// defaults. Either way the Voice Commands are made behind the curtain: their page is in Skynet now (OakBarn Brewery, 2026-12-23, Rule 15.5)
 function voiceAsk() {
   const d = $('#ask'); $('#askTitle').textContent = 'Your Labels can be your Voice Commands';
   $('#askText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
@@ -643,7 +643,7 @@ function tabsHtml(r) {
     ${r.tabs.map(t => row([esc(t.name), esc(t.id), t.items, ...kinds.map(k => t.kinds?.[k] ?? 0),
         `<input type="checkbox" class="keepTab" data-name="${esc(t.name)}"${keep.has(t.name) ? ' checked' : ''} title="${t.always ? 'Ticked: this Tab is imported with its items and Placeholders. Untick it to leave the whole Tab out.' : 'This Tab has no items. Tick it to import it with its Placeholders; unticked, it is not imported.'}" aria-label="Import the Tab ${esc(t.name)}">`],
         ['', '', 'n', ...kinds.map(() => 'n'), 'c'])).join('')}</table>${TABS_NOTE}</div>
-    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are listed on the summary only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Tabs and Processes), Skynet converts them for you.</p>` : ''}</div>`;
+    ${r.globals?.length ? `<p class="small">Your <b>${r.globals.length}</b> BruControl Globals are not on this list: they are listed on the summary only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Workspaces and Scripts), Skynet converts them for you.</p>` : ''}</div>`;
 }
 // The Vessels step (OakBarn Brewery, 2026-11-08): each vessel found, with what the import could tell about it in columns, and a Manual
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
@@ -692,7 +692,7 @@ const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what 
 const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : e.pre; };
 // a Graph's Tab in Skynet (OakBarn Brewery, 2026-12-23: "Yes, in Skynet"): the first setup puts every imported Graph on the one Graphs
 // Tab, so its suggested name ends in that Tab's ID, GR (Rule 3.14), whatever Workspace it was on in BruControl. With the BruControl look
-// (☰ Menu > Import my Tabs and Processes) the Tabs are named as in BruControl.
+// (☰ Menu > Import my Workspaces and Scripts) the Tabs are named as in BruControl.
 const GRAPHS_TAB_ID = 'GR';
 // An item on a Port (OakBarn Brewery, 2026-12-23, his Interface/Ports page): its suggested name ends in the ID of its Skynet Tab, the same
 // Tab the Skynet Tab column shows, so the name and the column agree (the Setup Interview's build names it with that Tab's ID: Rule 3.1)
@@ -1091,18 +1091,18 @@ const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspec
 // to be dealt with on a One to one basis, so List them here, but the one by one will be in the import BruControl schema in the Skynet
 // Panel"): a list only; each one is dealt with later, in the Skynet Panel
 // PR 965 test run, new item 5 (OakBarn Brewery, 2026-12-22, word for word as approved): the first setup makes a Skynet Brewery; the
-// Inspectors and the Globals come in only with ☰ Menu > Import my Tabs and Processes in the Skynet Panel, where Skynet converts them
+// Inspectors and the Globals come in only with ☰ Menu > Import my Workspaces and Scripts in the Skynet Panel, where Skynet converts them
 const SKYNET_WAY_WORDS = `<p>This first setup makes a Skynet Brewery, so you can use everything new in Skynet without any coding and get brewing as
     quickly as possible.</p>
   <p>Try the Skynet way for a couple of brews before you decide to go back to the BruControl look and feel. If you do go back, some coding
     may be needed to fix what did not translate well.</p>`;
 const globalsWords = n => n ? `<p>Your ${n} BruControl <b>Globals</b> come in at the same step.</p>` : '';
 const inspectorList = (list, globals = 0) => !list.length ? (globals ? `<div class="card">${SKYNET_WAY_WORDS}<p>Your BruControl Globals are listed here
-    only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Tabs and Processes),
+    only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Workspaces and Scripts),
     Skynet converts them for you. If not, you don't need them.</p></div>` : '') : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
     ${SKYNET_WAY_WORDS}
     <p>Your Inspectors are listed here only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel
-      (☰ Menu &gt; Import my Tabs and Processes), Skynet converts them for you. If not, you don't need them.</p>${globalsWords(globals)}
+      (☰ Menu &gt; Import my Workspaces and Scripts), Skynet converts them for you. If not, you don't need them.</p>${globalsWords(globals)}
     <div class="tabRow"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>BruControl Display Name</th><th>BruControl Workspace</th></tr>
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.display ? esc(e.display) : '', esc(e.tab)], ['n'])).join('')}</table></div></div>`;
 function widgetsPage(box) {
@@ -1541,7 +1541,7 @@ function partsPage(box) {
 // PR 965 test run, item 11 (OakBarn Brewery, 2026-12-22: "We could leave it for the end with a Blue Pop Up for 7 seconds that it will be
 // fixed later"; "Maybe the Popup when the Dialog loads saying fix here or later"): with Set Skynet for Voice Commands picked, an item page
 // that has two items with the same Label shows a blue note for 7 seconds the first time it opens. Accept is not held: the Voice Commands
-// page near the end settles them (Rule 15.4). A Future Use item counts too.
+// table in Skynet settles them (Rule 15.5). A Future Use item counts too.
 function dupLabelNote(page) {
   if (state.voiceUse === false || (state.dupShown ??= {})[page.kind]) return;
   const { found } = partState(page), seen = new Map();
@@ -1551,7 +1551,7 @@ function dupLabelNote(page) {
   state.dupShown[page.kind] = true; saveProgress();
   const words = dups.length === 1 ? `${dups[0]} is used twice.` : `${dups.slice(0, -1).join(', ')} and ${dups.at(-1)} are each used twice.`;
   let n = $('#dupNote'); if (!n) { n = document.createElement('div'); n.id = 'dupNote'; n.setAttribute('role', 'status'); document.body.append(n); }
-  n.textContent = `${words} Change a Label here, or give each one its own Voice Command near the end.`;
+  n.textContent = `${words} Change a Label here, or give each one its own Voice Command later in Skynet (☰ Menu > Import my Workspaces and Scripts).`;
   n.classList.add('show'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 7000);
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots
@@ -1589,7 +1589,7 @@ function steps() {
   // Review (OakBarn Brewery, 2026-12-21: "after this dialog [Assign] we need to list all the Devices found with their assigned category
   // for a user to look over and re assign as needed"): every Device on a Port, always shown, right after Assign
   const review = (state.r?.portItems ?? []).length ? [['review']] : [];
-  return [['if'], ['id'], ['widgets', 0], ...assign, ...review, ...parts, ...graphs, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ...(state.voiceUse === false ? [] : [['voices']]), ['skynet']];
+  return [['if'], ['id'], ['widgets', 0], ...assign, ...review, ...parts, ...graphs, ...(empty.has('other') && !here('other') ? [] : [pg('other')]), ['items'], ['skynet']];      // the Voice Commands page is in Skynet now (Rule 15.5)
 }
 const skippable = () => false;
 const stepAt = () => steps().findIndex(([s, i]) => s === state.sub5 && (i == null || i === (s === 'parts' ? state.partPage ?? 0 : state.wPage ?? 0)));
