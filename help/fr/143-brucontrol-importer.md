@@ -257,7 +257,9 @@ Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez des
 Les étapes sont expliquées une par une ci-dessous :
 
 1. **Les Interfaces (cartes) trouvées.** Chaque Interface avec son **ID** (grisé, il est expliqué ensuite), combien d'éléments,
-   son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (adresse TCP et Port, ou le port série COM), si elle est
+   son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (une liste : USB, Ethernet ou WiFi, selon ce que la carte permet ; le fichier de BruControl dit seulement TCP ou Serial,
+   donc Skynet met une carte TCP en Ethernet pour une Mega, une Grand Central, une Due ou une Uno, et en WiFi pour un ESP32, un ESP8266 ou
+   une Feather M0 : changez-la si la vôtre utilise l'autre ; l'adresse TCP et le Port sont montrés dessous), si elle est
    **Enabled**, et une case **Import** : une Interface avec des éléments commence cochée, une vide décochée. Décochez-en une pour la laisser de côté, avec
    ses éléments. Quand une Interface est un **ESP32**, une note explique **WROOM ou WROVER** : lisez le nom sur le capot métallique du module
    ESP32. Sur un WROOM, GPIO 16 et GPIO 17 sont des Ports normaux ; sur un WROVER ils servent à la mémoire supplémentaire du module (PSRAM) et ne
