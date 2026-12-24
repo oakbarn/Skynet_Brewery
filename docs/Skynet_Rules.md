@@ -5446,7 +5446,8 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    **A Fermentor that was On comes back On** (CHANGED 2026-12-24, OakBarn Brewery: "I think your recomend A for a Fermentor restart is
    best for now. I will think further on this later"; so this may change again): after a Brain restart each Fermentor Control that
    was On is On again at its last Setpoint, Schedule or not, and the log and the alert bar say so once. One turned Off (by hand,
-   Emergency Off, a Process, a Schema switch) stays Off: the list (data/ferm_on.json) is written at the moment it changes. Every
+   Emergency Off, a Process) stays Off: the list (data/ferm_on.json) is written at the moment it changes. After a Schema switch
+   nothing comes back (the list keeps the Schema's name). Every
    other device still starts Off. Easy to undo: lib/fermrestart.js and its two calls in server.js.
    **The Resume button** (OakBarn Brewery, 2026-11-12: "Resume Button"): for **15 minutes after the stop**, the notice has
    **▶ Resume** (Operator or Admin). One click turns back On what was On (outputs, PWM, controls, running timers) and starts each
