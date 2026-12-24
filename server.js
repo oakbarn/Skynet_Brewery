@@ -195,7 +195,8 @@ let swJob = null;
 const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
-hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
+hw.logDir = path.join(DATA, 'logs', 'boards');
+hw.holdFile = path.join(DATA, 'fermholds.json');      // each board's last confirmed fermentor holds (Rule 6.3), for the alert after a Brain restart      // Board settings: Diagnostic logging (Rule 6.27)
 const auth = new Auth(DATA);
 auth.passwordRules = () => store.config.passwordRules;    // Settings > Password rules
 const passwordRulesView = () => ({ ...auth.rules(), text: describePasswordRules(auth.rules()), choices: Object.fromEntries(Object.entries(PW_CHARSETS).map(([k, v]) => [k, v.text])), limits: PW_LIMITS });
@@ -233,7 +234,8 @@ setInterval(() => store.tickTimers(timerDt() / 1000), 100);   // timers follow t
 setInterval(() => store.pollFiles(), 1000);
 setInterval(() => { try { deltaTick(store); } catch (e) { console.error(`Delta not worked out: ${e.message}`); } }, 1000);      // the Mash and Fermentor Deltas (Rule 2.90)            // Long String gGlobals follow their text files
 store.on('warn', m => engine.print('system', m));
-store.on('sdcard', m => { engine.print('system', m); broadcast('alert', { text: m }); });   // an SD card in an Ethernet Mega's shield (Skynet Rule 6.11)
+store.on('sdcard', m => { engine.print('system', m); broadcast('alert', { text: m }); });
+store.on('holdwarn', m => { engine.print('system', m); broadcast('alert', { text: m }); });   // a held Fermentor turned Off while its board can't be reached (Rule 6.3)   // an SD card in an Ethernet Mega's shield (Skynet Rule 6.11)
 const pictures = new Pictures(store, () => store.mediaRoots());     // PNG/JPG pictures get a sharp SVG copy (lib/vectorize.js)
 const mediaFiles = new MediaFiles(() => store.mediaRoots());
 const skynetPics = new SkynetPictures(() => store._findMedia('Images'), { source: store.config.skynetPictures });   // ☰ Menu > Get Skynet pictures        // Media page: add / rename / delete pictures and sounds
