@@ -1178,7 +1178,11 @@ export const DEAD_BAND_WORDS = 'Dead Band Control in Skynet (2 Ports): one Port 
 export const importFermAsk = (a, list, id) => { const m = /^f(\d+)Cool$/.exec(String(id ?? '')); if (!m) return null;
   const n = +m[1]; if (n > (fermentorCountOf(a?.fermentorCount) ?? 0)) return null;
   const v = importFermVessels(list)[n - 1]; if (!v) return null;
-  const fill = { ...(typeof v.skynet === 'boolean' ? { [`f${n}Skynet`]: v.skynet } : {}), ...(v.deadband ? { [`f${n}ChMethod`]: 'deadband' } : {}) };
+  const fill = { ...(typeof v.skynet === 'boolean' ? { [`f${n}Skynet`]: v.skynet } : {}), ...(v.deadband ? { [`f${n}ChMethod`]: 'deadband' } : {}),
+    // a Fermentation Chamber's Temperature starts on None (it runs on the fermentor's own probe) when the import found its cooling on a Port
+    // and it has no answer yet (2026-12-24, the import walk: a BruControl Hysteresis cools from the fermentor's one probe, Ferm1Cool on Ferm1
+    // Temp; on its own probe, Ferm1Cool waited for a Chamber probe the brewer does not have and Confirm all left it Not set yet)
+    ...(v.skynet === true && a?.[`f${n}Cool`] === 'chamber' && !a?.[`f${n}ChTemp`] ? { [`f${n}ChTemp`]: 'none' } : {}) };
   const cool = FERMENTOR_COOLS.find(([k]) => k === a?.[`f${n}Cool`])?.[1];
   const found = [...(v.skynet === true ? [`The import found ${v.label}'s cooling on a Port, so Skynet Control? starts ticked.`] : v.skynet === false ? [`The import found nothing of ${v.label}'s cooling on a Port, so Skynet Control? starts unticked (Manual Control).`] : []),
     ...(v.deadband ? [`The import found a Heat and a Cool on the same probe, so Method of Control starts on Dead Band (heat and cool, 2 Ports).`] : [])];
