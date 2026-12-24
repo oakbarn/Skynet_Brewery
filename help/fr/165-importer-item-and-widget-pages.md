@@ -41,11 +41,9 @@ le Widget Skynet qui fait le même travail :
 | Button | Button Widget : un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF (comme dans BruControl) |
 | Script | Process Widget ([aide 173](173-process-widget)) : montre son Process avec Start / Stop ; un clic le démarre ou l'arrête |
 | Graph (Chart) | Graph Widget ([aide 159](159-graph-widget)) |
-| Inspector (un élément Script qui affiche une variable) | Various Case By Case : jamais un Process Widget (il était en lecture seule) ; plus tard un Text, Value, Time ou Picture Widget, ou un Clone |
+| Inspector | aucun : il reste un Placeholder gris |
 
-La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un. Vos **Inspectors** et vos **Globals** ont leurs propres
-lignes, *Various Case By Case*, avec leur nombre : ils sont apportés seulement au cas où vous reviendriez plus tard à l'aspect de
-BruControl ; la première Skynet Brewery n'utilise que vos Graphs. Puis il y a une page pour chaque sorte trouvée sur
+La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un. Puis il y a une page pour chaque sorte trouvée sur
 les Tabs que vous importez, donc *Timers (1 of 1)* quand les Timers sont la seule sorte.
 Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par exemple `wgt_TMR_Mash~Timer_BH`.
 

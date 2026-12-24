@@ -266,8 +266,7 @@ The steps are explained one by one below:
    or untick any of them, and an unticked Tab is not imported, with everything on it. A note beside the table explains that the first Schema
    is made from your Elements, Interfaces and Ports with Skynet's own Processes, which you can try in Simulator mode. **Accept ▶** goes on.
 3a. **Your Widgets.** BruControl's Application Elements (the things not wired to a board) become Skynet Widgets: a Timer a
-   **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)) unless it shows a variable (then it is an Inspector, never a
-   Process Widget: *Various Case By Case*), a Graph (Chart)
+   **Timer Widget**, an Alarm an **Alarm Widget**, a Toggle Switch a **Switch Widget**, a Script element a **Process Widget** ([Help 173](173-process-widget)), a Graph (Chart)
    a **Graph Widget**. The first page lists every kind of Skynet Widget and how many of yours become one; then there is a page for
    each kind found, with the same Display Name, Label and Show columns as the items below. The first page also lists your
    BruControl Inspectors (name, Display Name, Tab): they are only listed there, and each one is dealt with one at a time later, when

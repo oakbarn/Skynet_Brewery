@@ -41,11 +41,9 @@ the Skynet Widget that does the same job:
 | Button | Button Widget: a Lighted Button that a tap only turns ON; a Process turns it OFF (as in BruControl) |
 | Script | Process Widget ([Help 173](173-process-widget)): shows its Process with Start / Stop; one click starts or stops it |
 | Graph (Chart) | Graph Widget ([Help 159](159-graph-widget)) |
-| Inspector (a Script element that shows a variable) | Various Case By Case: never a Process Widget (it was read only); later a Text, Value, Time or Picture Widget, or a Clone |
+| Inspector | none: it stays a grey Placeholder |
 
-The first page lists every kind of Skynet Widget and how many of yours become one. Your **Inspectors** and your **Globals** have their own
-rows, *Various Case By Case*, with how many you have: they are brought over only in case you later go back to the BruControl look
-and feel; the first Skynet Brewery uses only your Graphs. Then there is one page for each kind found on
+The first page lists every kind of Skynet Widget and how many of yours become one. Then there is one page for each kind found on
 the Tabs you are importing, so *Timers (1 of 1)* when Timers are the only kind.
 A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for example `wgt_TMR_Mash~Timer_BH`.
 
