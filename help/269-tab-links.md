@@ -59,7 +59,7 @@ When a Fermentor's Tab has a Quick Disconnect hose, the **Fermentor check** on t
 - **Hose_1 is inside the top of FV 2: put it on FV 1's fitting QD_1.** when it is drawn somewhere else (with no Quick Disconnect on
   the Fermentor: **put it inside the top of FV 1**). Move the real hose and press **Done**: Skynet moves its drawing too.
 
-Hoses, pipes, valves and fittings work the same on every Tab (Skynet Rule 5.55): a Quick Disconnect hose connects to a Fermentor's
+Hoses, pipes, valves and fittings work the same on every Tab (Skynet Rule 5.54): a Quick Disconnect hose connects to a Fermentor's
 Quick Disconnect just as it does on the Hot Side.
 
 With two or more Quick Disconnect hoses on that Tab and none in the Fermentor, Skynet uses the one hanging from a Tab Link. If it still
