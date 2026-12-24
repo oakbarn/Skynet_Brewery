@@ -55,8 +55,12 @@ board, the SCK Port must be a pin that can be an output. A small WiFi board on e
   burner or a hot kettle, keep the cells away from the heat: put them under the stand's feet, not under the kettle bottom, and add a
   heat shield if a flame is near. A good shield (OakBarn Brewery, 2026-12-24: "a Plate on a plate with an airgap and then the load
   cells"): the vessel or stand sits on a top plate, then an air gap, then a second plate on the load cells. Keep the spacers between
-  the plates few and small (stainless steel passes heat slowly; PTFE washers are good to about 250 °C), so little heat walks down to
-  the cells. A gap open at the sides lets the hot air out.
+  the plates few and small, so little heat walks down to the cells: **ceramic or stainless steel spacers near a gas burner**
+  (stainless passes heat slowly). PTFE (Teflon) washers only under an electric vessel or a fermentor: above about 250 °C PTFE gives
+  off toxic fumes, and a plate near a flame can get that hot. A gap open at the sides lets the hot air out.
+- **Safety: the scale must not tip or slide.** The stand on the scale has to hold a full, boiling vessel without tipping (wide
+  feet, low), and the plates need stops (a lip or pins) so nothing can slide off the load cells. A full 50 gal kettle of boiling wort
+  is about 500 lb.
 - **Things resting on the vessel.** Hoses, element cords, a chiller and the lid all weigh something and pull on it. Tare the scale
   with them in place, the way they are on a brew day, and keep hoses slack.
 - **Grain in the Mash Tun.** A scale under the Mash Tun weighs grain and water together, so it cannot give the liquid volume during
