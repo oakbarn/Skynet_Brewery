@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, backupFolder, saveBackup, listBackups, headerSize, backupEsp32, switchBoard, afterSwitch, runsSkynet, SWITCH_READY } from '../lib/fwswitch.js';
+import { goBackRows, goBackCheck, readFwBackup, afterGoBack, goBackBoard, backupFor, switchRows, switchCheck, settingsRows, settingsText, settingsFileName, backupFolder, saveBackup, listBackups, headerSize, backupEsp32, switchBoard, afterSwitch, runsSkynet, SWITCH_READY } from '../lib/fwswitch.js';
 
 const devs = [
   { name: 'Hot_ESP', board: 'esp32', connection: 'esp32', host: '192.168.1.50', port: 5000, module: 'WROOM' },
@@ -131,4 +131,50 @@ console.log('fwswitch ok');
   assert.equal(rtdPinError({ ...rtd, importedCs: '7' }, md), null, 'imported on D7: kept');
   assert.match(rtdPinError({ ...rtd, importedCs: '7', channel: 8 }, md), /Rule 6\.9/, 'moved to D8: the Rule again');
   console.log('fwswitch rtd ok');
+}
+
+// ---- going back: the old firmware put back from the backups, all or none (Rule 6.52, Help 261) ----
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fwback-'));
+  const mk = (name, board, when, data) => saveBackup(dir, name, { board, chip: 'x', size: data.length, data, md5: crypto.createHash('md5').update(data).digest('hex') }, new Date(when));
+  mk('Main_Mega', 'mega', '2026-12-22T10:00:00Z', Buffer.alloc(256, 1));
+  mk('Main_Mega', 'mega', '2026-12-23T10:00:00Z', Buffer.alloc(256, 2));      // the newest is the one put back
+  mk('Hot_ESP', 'esp32', '2026-12-23T11:00:00Z', Buffer.alloc(64, 3));
+  const backups = listBackups(dir);
+  assert.equal(backupFor(backups, 'Main_Mega', 'mega').made, '2026-12-23T10:00:00.000Z');
+  assert.equal(backupFor(backups, 'Main_Mega', 'grandCentral'), null, 'a backup of another kind of board is never used');
+  const devs2 = [{ name: 'Main_Mega', board: 'mega', skynetFw: 'mega-1.0' }, { name: 'Hot_ESP', board: 'esp32' }, { name: 'Pi_GPIO', board: 'pi' }, { name: 'Old_Uno', board: 'uno' }];
+  let rows = goBackRows(devs2, ['Hot_ESP'], {}, backups);
+  assert.deepEqual(rows.map(r => r.state), ['ready', 'ready', 'skip', 'old']);
+  assert.equal(goBackCheck(rows).canStart, true);
+  // a switched board with no backup = nothing is put back, and it is named, with the other way
+  rows = goBackRows([...devs2, { name: 'Valve_GC', board: 'grandCentral' }], ['Hot_ESP', 'Valve_GC'], {}, backups);
+  const c2 = goBackCheck(rows);
+  assert.equal(c2.canStart, false);
+  assert.match(c2.why, /Nothing is put back: Valve_GC \(Adafruit Grand Central M4\) has no backup on this Brain\. Every board goes back, or none does\./);
+  assert.match(c2.why, /own Firmware Tool/); assert.doesNotMatch(c2.why, /BruControl/, 'the word is never in the Panel (Rule 11.3)');
+  // a board that says it runs the Skynet firmware counts as switched
+  assert.equal(goBackRows([{ name: 'Hot_ESP', board: 'esp32' }], [], { Hot_ESP: 'ESP32-1 esp32-1.1' }, backups)[0].state, 'ready');
+  // after: link off, marked, the switch sees it as To switch again
+  const after = afterGoBack({ name: 'Main_Mega', board: 'mega', skynetFw: 'mega-1.0', connection: 'serial', port: 'COM3' });
+  assert.equal(after.enabled, false); assert.equal(after.fwBack, true); assert.equal(after.skynetFw, undefined); assert.equal(after.port, 'COM3');
+  rows = goBackRows([after], [], {}, backups);
+  assert.equal(rows[0].state, 'back'); assert.match(goBackCheck(rows).why, /already has its old firmware back/);
+  assert.equal(switchRows([after], [], {})[0].state, 'ready');
+  assert.match(goBackCheck(goBackRows([{ name: 'A', board: 'esp32' }], [], {}, [])).why, /No board of this Schema has the Skynet firmware/);
+  // the backup is checked before it is written: damaged or short = refused; another board = refused
+  const f = rows.length && backupFor(backups, 'Main_Mega', 'mega').folder;
+  assert.equal(readFwBackup(dir, f).data[0], 2);
+  assert.throws(() => readFwBackup(dir, '../x'), /No such backup/);
+  fs.writeFileSync(path.join(dir, 'firmware-backups', f, 'flash.bin'), Buffer.alloc(256, 9));
+  assert.throws(() => readFwBackup(dir, f), /damaged/);
+  fs.writeFileSync(path.join(dir, 'firmware-backups', f, 'flash.bin'), Buffer.alloc(100, 2));
+  assert.throws(() => readFwBackup(dir, f), /not whole/);
+  const esp = backupFor(backups, 'Hot_ESP', 'esp32').folder;
+  let got = null;
+  await goBackBoard({ dataDir: dir, folder: esp, board: 'esp32', portPath: 'COM5', restore: async o => { got = o; return { port: o.portPath }; } });
+  assert.equal(got.data.length, 64); assert.equal(got.board, 'esp32');
+  await assert.rejects(goBackBoard({ dataDir: dir, folder: esp, board: 'esp32s3', restore: async () => ({}) }), /another kind of board/);
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log('fwswitch going back ok');
 }

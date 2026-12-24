@@ -53,9 +53,23 @@ Skynet : ouvrez de nouveau **🔁 Switch every board…** et il continue avec le
 
 ## Revenir en arrière {#going-back}
 
-Une fois qu'une carte a le firmware Skynet, le programme qu'elle avait avant ne peut plus l'utiliser. Revenir en arrière est
-possible, mais demande des étapes : remettez l'ancien firmware avec l'outil de firmware de ce programme, puis réglez de nouveau chaque
-carte avec les réglages notés.
+Une fois qu'une carte a le firmware Skynet, le programme qu'elle avait avant ne peut plus l'utiliser. Il y a trois façons de revenir.
+
+**↩ Put the old firmware back…** (Admin seulement, sur la page Interfaces, sous le passage) remet les sauvegardes faites par ce Brain :
+
+- **Toutes ou aucune.** Chaque carte passée par Skynet doit avoir une sauvegarde sur ce Brain. Une seule sans = rien n'est remis.
+- **Version 46 seulement.** Skynet ne peut pas savoir quelle version de l'ancien firmware une sauvegarde contient : vous cochez que
+  chaque carte avait la version 46 avant le passage. Si l'une avait une autre version, utilisez l'autre façon ci-dessous.
+- **Une carte à la fois, par USB.** Arrêtez d'abord chaque Process. Tout est éteint (chauffages d'abord, vannes fermées), la
+  sauvegarde est vérifiée, puis écrite et relue. Le bootloader n'est jamais touché.
+- **Ensuite** Skynet désactive l'Interface de cette carte, pour que l'ancien programme puisse utiliser son USB Port. Ses Devices et
+  ses Ports restent comme avant. Réglez de nouveau chaque carte dans l'ancien programme avec les réglages notés. Une Mega avec un
+  shield Ethernet peut avoir besoin de ses réglages réseau à nouveau : une Mega les garde dans une petite mémoire que la sauvegarde
+  ne contient pas.
+- Pour reprendre Skynet, ouvrez **🔁 Switch every board…** : les cartes passent de nouveau et leurs Interfaces sont réactivées.
+- Remettre l'ancien firmware n'a pas encore été testé sur une vraie carte.
+
+Ou remettez l'ancien firmware avec l'outil de firmware de ce programme, puis réglez de nouveau chaque carte avec les réglages notés.
 
 Ou gardez les anciennes cartes telles quelles : achetez de nouvelles cartes pour Skynet, mettez-y le firmware Skynet et câblez-les à la
 place des anciennes. Revenir en arrière, c'est alors changer de cartes, ce qui est facile sur une Mega avec un shield à bornier à vis.

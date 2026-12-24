@@ -82,7 +82,44 @@ const byBru = (l, n) => l.find(e => e.bru?.name === n);
   assert.equal(byBru(els({ chillerAs: { e1: 'dutyCycle' } }), 'Chiller').interval, 1800000, 'Duty Cycle starts at 30 minutes');
   const f = els({ future: ['e2', 'e0'] });
   assert.equal(byBru(f, 'Ferm1Heat').futureUse, true, 'an output keeps Future Use');
-  assert.equal(byBru(f, 'ChillerTemp').futureUse, undefined, 'a probe is never Future Use');
+  assert.equal(byBru(f, 'ChillerTemp').futureUse, true, 'a probe keeps it too (2026-12-23: on every row)');
   assert.ok(!f.some(e => 'futureMark' in e));
 }
+// 2026-12-23 test run, find 2 (his Hydrometers page picture): the Label words on the page above the table, not in the column name; the
+// two pumps as the example ("Wort Pump and Brewery Pump are good examples"); column names at the bottom of the heading row
+assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>`;/);
+assert.match(imp, /<th class="labelHead">Label<\/th>/, 'no Label words in the column name');
+assert.match(imp, /Pump 1 could be\s+called Wort Pump, and Pump 2 could be called Brewery Pump\./);
+assert.doesNotMatch(imp, /HLT gas valve\s+could be called HLT Burner/);
+assert.equal((imp.match(/\$\{LABEL_NOTE\}|\? LABEL_NOTE :/g) ?? []).length, 4, 'on every page with a Label column');
+assert.match(css, /\.itemTable th \{ vertical-align: bottom; \}/);
+// find 3, Rule 2.89: data on one line, headings may wrap; a narrower Label box first, then wrap between words, never a sideways scroll bar
+assert.match(css, /\.itemTable td, \.ifTable td, \.vesTable td, \.tabTable td \{ white-space: nowrap; \}/);
+assert.match(css, /\.itemTable\.fitWrap td, \.ifTable\.fitWrap td, \.vesTable\.fitWrap td, \.tabTable\.fitWrap td \{ white-space: normal; overflow-wrap: normal; \}/);
+assert.match(imp, /if \(fitOne\(t\)\) t\.classList\.add\('fitNarrow'\);[^\n]*\n\s*if \(fitOne\(t\)\) t\.classList\.add\('fitWrap'\);/);
+// his Ferment Cooling and Glycol Chillers pictures ("single line"; "give more column to the suggested name"; "same")
+assert.match(css, /\.fermCtl \{ display: inline-block; white-space: nowrap; \}/);
+assert.match(css, /\.itemTable th\.nameHead \{ min-width: 22em; \}/);
+assert.match(imp, /const nameHeads = `<th class="nameHead"/);
 console.log('pr965items tests passed');
+
+// PR 975 finds 5-7: Note column, BruControl Display Name / Workspace headings, Graphs on the Graphs Tab (_GR)
+{
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const assert = (await import('node:assert/strict')).default;
+  assert.ok(!/unusedNote\(e\)\}`/.test(src), 'the Not used note is no longer inside the Import cell');
+  assert.ok((src.match(/\.\.\.noteCells\(/g) || []).length >= 6, 'every item table gives the note its own cell');
+  assert.ok(!src.includes('<th>Display Name</th>'), 'every table says BruControl Display Name');
+  assert.ok(src.includes('<th>BruControl Workspace</th>'), 'BruControl Workspace heading');
+  assert.ok(src.includes('Skynet Tab</th>'), 'Graphs page Skynet Tab column');
+  assert.ok(/const tabIdOf = e => e.type === 'graph' \? GRAPHS_TAB_ID :/.test(src), 'a Graph name ends in _GR');
+  assert.ok(!src.includes("colNote('Click to Import'") && !src.includes('Label on the Tab (screen)`)}'), 'Show and Import are as wide as their words: no note under them');
+  assert.ok(/class="tickHead"[^>]*>Show</.test(src) && /class="tickHead"[^>]*>Import</.test(src), 'Show and Import headings are tick headings');
+  assert.ok(src.includes('Skynet Tab</th></tr>') && src.includes('const skyTabOf = e =>'), 'Interface/Ports has a Skynet Tab column');
+  assert.ok(src.includes('table class="itemTable sameCols"') && src.includes('function sameCols(tabs)'), 'the Interface tables line up');
+  const css = fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
+  assert.ok(/th\.tickHead[^{]*\{ width: 1%; white-space: nowrap/.test(css), 'a tick column is as narrow as its word');
+  assert.ok(src.includes("const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };") && /e\.device && e\.tabId \? SKY_TAB_IDS\[skyTabOf\(e\)\]/.test(src), 'a Port item name ends in its Skynet Tab ID');
+  console.log('pr965items: PR 975 finds 5-9 ok');
+}

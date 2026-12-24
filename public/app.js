@@ -97,7 +97,7 @@ import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PR
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
-import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -3533,7 +3533,7 @@ function buildEl(e) {
   const n = h('div', { class: 'el ' + e.type + (btnKind(e) ? ' k-' + btnKind(e) : '') + (e.cloneId ? ' clone' : ''), 'data-name': e.name, ...(e.cloneId ? { 'data-clone': e.cloneOf, 'data-gid': e.cloneId, title: `Clone of ${e.cloneOf}` } : {}) }, h('div', { class: 'nm' }), h('div', { class: 'vl' }));
   // Future Use: No Hardware Yet (PR 965 test run, item 8): greyed on its Tab with "Future Use"; a click is refused by the Brain with why
   { const own = e.cloneOf ? L().elements.find(x => x.name === e.cloneOf) : e;
-    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = `${own.label || own.name}: ${FUTURE_USE_WORDS}. Skynet never turns it on until Future Use is unticked in its Properties or the Wiring Table.`; } }
+    if (own?.futureUse) { n.classList.add('futureUse'); n.append(h('div', { class: 'futureBadge' }, FUTURE_USE_SHORT)); n.title = FUTURE_INPUT_TYPES.includes(own.type) ? `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet takes no reading from it until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.` : `${own.label || own.name}: ${FUTURE_USE_SHORT}. Skynet never turns it on until "${FUTURE_USE_WORDS}" is unticked in its Properties or the Wiring Table.`; } }
   // a Pump's facts at your fingertips (Fritz, 2026-11-08, Rule 18.32): hold the mouse on it to see its power, flow, lift ...
   if (e.subtype === 'pump' && e.type === 'digitalOut') {
     const facts = () => { const sp = S.values[e.cloneOf || e.name]?.speed; n.title = [e.label || e.name, ...factLines(sp === undefined ? e : { ...e, speed: sp })].join('\n') + (e.cloneId ? `\nClone of ${e.cloneOf}` : ''); };
@@ -18340,7 +18340,7 @@ async function editItem(kind, id) {
     const at = f.reduce((n, x, i) => Array.isArray(x) && x[6]?.inTitle ? i + 1 : n, 0);
     return [...f.slice(0, at), ['_state', 'State', 'state', null, false, false, {}], ...f.slice(at)];
   } : fields1;
-  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every output Device, right under its State
+  // Future Use: No Hardware Yet (PR 965 test run, item 8): a tick on every Device on a Port (inputs too, 2026-12-23), right under its State
   if (kind === 'el' && isDevice(item) && FUTURE_USE_TYPES.includes(item.type) && fields) {
     const f0 = fields;
     fields = it => {
@@ -21290,7 +21290,7 @@ async function switchWatch(name) {
     try { job = (await api('GET', '/ui/fwswitch')).job; } catch { continue; }
     if (!job) break;
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
+    step.textContent = { backup: 'Backing up the board', ask: 'The backup did not work', load: 'Loading the Skynet firmware', restore: 'Putting the old firmware back', done: '✔ Done', failed: '⚠ Stopped', stopped: 'Stopped' }[job.step] ?? '';
     log.textContent = job.lines.filter(l => !/^Writing at 0x|^Read /.test(l)).slice(-12).join('\n');
     if (job.step === 'ask' && job.ask && asked !== job.ask) {
       asked = job.ask;
@@ -21312,6 +21312,79 @@ function switchStopped(doneNow, all, job) {
   bluePopup('The switch stopped', lines, 'bad');
 }
 $('#switchFwBtn').onclick = guard(() => switchBoardsDialog());
+// ---- ↩ Put the old firmware back, all or none, over USB (OakBarn Brewery, 2026-12-23: "OK We can do C but that does mean over USB. And
+// Only work with Firmware 46"; Rule 6.52, Help 261; lib/fwswitch.js). 1. every board of the Schema is checked: one switched board with no
+// backup on this Brain = nothing starts. 2. a must tick: every board ran version 46 of the old firmware (Skynet can't tell). 3. one board
+// at a time over USB: everything off, the backup is written and checked, the Interface's link is turned off (the old program needs it).
+const GB_TIP = {
+  v46: 'Tick only if every board ran version 46 of the old firmware before it was switched. Skynet can\'t tell which version a backup holds.',
+};
+const GB_STATE = { ready: '○ To put back', back: '✔ Done', old: '✔ Never switched', skip: '– Skipped', noBackup: '⛔ No backup' };
+async function goBackDialog() {
+  if (!can('admin')) { toast('Only an admin can put the old firmware back', true); return; }
+  let st = await api('GET', '/ui/fwswitch/back');
+  const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
+    ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, GB_STATE[r.state] ?? r.state),
+      h('td', { class: 'muted' }, r.state === 'ready' ? `Backup of ${String(r.made ?? '').slice(0, 10)}` : r.why))));
+  const intro = h('p', {}, 'Every board Skynet switched gets its old firmware back from the backup this Brain made of it, or none does. ' +
+    'Each board is done in turn over a USB cable to this Brain. Everything is switched off first. Only version 46 of the old firmware is put back.');
+  const title = '↩ Put the old firmware back';
+  if (!st.check.canStart) {
+    await layerDialog(title, body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    return;
+  }
+  // 1. the check, and 2. version 46 (a must)
+  let v46;
+  const go = await layerDialog(title, body => {
+    v46 = h('input', { type: 'checkbox' });
+    const b = body.closest('dialog')?.querySelector('.miniHead .primary');
+    const tick = () => { if (b) { b.disabled = !v46.checked; b.textContent = v46.checked ? 'Next ▶' : '⛔ Next ▶'; b.title = 'Put back the first board'; } };
+    v46.onchange = tick;
+    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows),
+      h('p', { class: 'bad fwUntested' }, '⚠ Putting the old firmware back has not been tested on a real board yet.'),
+      h('p', {}, 'Skynet can\'t tell which version of the old firmware a backup holds. If a board ran another version, don\'t go on: put the old firmware back on every board with the old program\'s own Firmware Tool.'),
+      h('p', {}, 'Afterwards Skynet stops using these boards. Set each one up again in the old program from the settings you wrote down. A Mega with an Ethernet shield may need its network settings set again.'),
+      h('label', { class: 'fwRow swTick', 'data-help': GB_TIP.v46 }, v46, ' Every board ran version 46 of the old firmware before it was switched')));
+    tick();
+  });
+  if (go !== 'ok' || !v46?.checked) return;
+  // 3. one board at a time
+  const win = st.platform === 'win32', todo = st.rows.filter(r => r.state === 'ready');
+  let n = 0;
+  for (const row of todo) {
+    n++;
+    const dev = S.config.devices.find(d => d.name === row.name) || {};
+    let port = (dev.connection === 'serial' && dev.port) || freeUsbPort(st.ports, S.config.devices.filter(d => d.name !== row.name)) || '';
+    for (;;) {
+      let sel;
+      const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
+        const draw = () => {
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
+          body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
+            h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
+        };
+        draw();
+        const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = '↩ Put back'; b.title = 'Switch everything off, then write this board\'s old firmware back'; }
+      });
+      if (r !== 'ok') return goBackStopped(n - 1, todo.length);
+      port = comPath(sel?.value, win);
+      if (!port || sel?.value === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+      try { await api('POST', '/ui/fwswitch/back/board', { name: row.name, port, fw46: true }); break; } catch (e) { toast(e.message, true); }
+    }
+    const job = await switchWatch(row.name);
+    if (!job || job.error || job.step !== 'done') return goBackStopped(n - 1, todo.length, job);
+    await load();
+  }
+  bluePopup('✔ Every board has its old firmware back', [`${todo.length} board${todo.length === 1 ? '' : 's'} put back. Skynet no longer uses them. Set each one up again in the old program from the settings you wrote down.`]);
+}
+function goBackStopped(doneNow, all, job) {
+  const lines = [];
+  if (job?.error) lines.push('⚠ ' + job.error, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then open Put the old firmware back again.');
+  lines.push(`${doneNow} of ${all} board${all === 1 ? '' : 's'} put back in this run. Don't brew until every board has the same firmware: open ↩ Put the old firmware back again and it goes on with the boards still to do.`);
+  bluePopup('Putting the old firmware back stopped', lines, 'bad');
+}
+$('#goBackFwBtn').onclick = guard(() => goBackDialog());
 // ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 // 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
 // its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a
@@ -21499,7 +21572,7 @@ async function wiringDialog() {
     if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} ${FUTURE_USE_SHORT} tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} "${FUTURE_USE_WORDS}" tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
