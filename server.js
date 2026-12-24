@@ -53,6 +53,7 @@ import { BoilVideo, addBoilVideo } from './lib/boilvideo.js';      // the boil v
 import { catchUpFlow } from './lib/flowcatchup.js';
 import { catchUpDeltas, deltaTick } from './lib/mashdelta.js';      // the Mash and Fermentor Deltas (Rule 2.90)
 import { addFermentProcesses } from './lib/fermrun.js';      // one Process and one schedule display per fermentor (Rule 16.20)
+import { keepFermOn, restoreFermOn } from './lib/fermrestart.js';
 import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, runningFermentors, clockSuspect, readOffset, writeOffset, clockApart } from './lib/fermbackup.js';
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
@@ -474,7 +475,9 @@ function broadcast(type, data) {
   for (const res of [...clients.keys()]) sse(res, msg);
 }
 function flush() { if (Object.keys(pending).length) { broadcast('values', pending); pending = Object.create(null); } }
+let fermOnReady = false; const fermOnLast = { s: null };      // the Fermentors that are On (lib/fermrestart.js), kept only once the start-up is done
 store.on('change', (name, prop, v) => {
+  if ((prop === 'state' || prop === 'target') && fermOnReady && store.get(name)?.type === 'fermentor') keepFermOn(DATA, store, fermOnLast);      // Rule 6.31.3: kept at once
   if (prop === 'active' && v === false) { hopAlarmOff(store, name); engine.hopSweep(); }      // the next hop alert starts a new text; a hop drop clicked Off lets its Process go on
   // a Momentary button's short "true" is sent at once so every screen sees the flash
   if (v === false && pending[name]?.[prop] === true) flush();
@@ -2309,6 +2312,9 @@ server.listen(PORT, () => {
   if (STANDBY) console.log('Standby: no board, no Process, no MQTT.');
   if (auth.needsSetup()) console.log('No users yet: open the panel from a computer or phone on your home network to create the admin account.');
   if (!STANDBY) for (const n of store.config.autostart ?? []) { try { engine.start(n, 'autostart'); } catch (e) { console.error(e.message); } }
+  // Rule 6.31.3's second exception (OakBarn Brewery, 2026-12-24, lib/fermrestart.js): a Fermentor that was On is On again, said once
+  if (!STANDBY && !IMPORT_BUILD) { const w = restoreFermOn(DATA, store); if (w) { engine.print('system', w); broadcast('alert', { text: w }); } }
+  fermOnReady = true; keepFermOn(DATA, store, fermOnLast);
   // the one exception to Rule 6.31.3 (OakBarn Brewery, 2026-12-21): a running Fermentation Schedule starts again by itself, where it is now
   if (!STANDBY && !IMPORT_BUILD) for (const { g, process: n } of runningFermentors(store.config)) {
     if (engine.running.has(n) || !engine.exists(n)) continue;
