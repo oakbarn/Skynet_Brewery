@@ -2,7 +2,7 @@
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
-//Stops the brew day. Skynet cannot switch the Brewzilla, so one pop-up asks you to turn it off by hand.
+//Stops the brew day. Its heaters and pump go off through the vessel roles (Rule 1.18): a unit set by hand asks you to turn them off.
 stop "BrewDay_Flow"
 stop "looper_Advance_Switch"
 stop "wgt_TMR_Step~timer_BH"
@@ -15,5 +15,6 @@ BM_33_DO@Valve_E_Manifold~Valve_WA = false
 remove_Chiller
 gV_Brew_Status = 0
 wgt_TXT_Advance~label_BH = "Stopped"
-wgt_TXT_Step~text_BH = "Stopped. Turn the Brewzilla heaters and pump off, and its screen off."
-Brewzilla_Controls.power = off
+wgt_TXT_Step~text_BH = "Stopped. Turn its heaters and pump off."
+skn_Brew~Kettle_1.heater = off
+skn_Mash~Tun_1.pump = off

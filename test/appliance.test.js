@@ -14,7 +14,7 @@ assert.equal(setpointWords(152, '°F'), '152 °F (that is 66.7 °C)');
 assert.equal(setpointWords(66.7, '°C'), '66.7 °C');
 assert.match(handAsk('digiboil', 'DigiBoil', 'setpoint', 212, '°F'), /212 °F \(that is 100 °C\)[\s\S]*back to °C every time it is turned off/);
 assert.doesNotMatch(handAsk('digiboil', 'DigiBoil', 'setpoint', 100, '°C'), /back to °C/);
-assert.equal(handAsk('digiboil', 'DigiBoil', 'heat', true), 'Turn the DigiBoil Heater switch ON.');
+assert.equal(handAsk('digiboil', 'DigiBoil', 'heat', true), 'Turn the DigiBoil right switch ON.');
 assert.equal(handAsk('brewzilla65', 'Brewzilla', 'heat3', false), 'Turn the Brewzilla Heater 3 switch OFF.');
 assert.equal(handAsk('brewzilla65', 'Brewzilla', 'power', true), 'Turn the Brewzilla screen On/Off button ON.');
 assert.equal(handAsk('brewzilla65', 'Brewzilla', 'run', true), 'Press Run on the Brewzilla screen.');
@@ -63,7 +63,7 @@ assert.equal(store.getProp('DigiBoil_Controls', 'setpoint'), 152, 'its Widget sh
 await new Promise(r => setTimeout(r, 150));
 assert.equal(store.getProp('Step', 'value'), 0, 'the Process waits');
 eng.confirmValve(ask().name);
-assert.ok(await until(() => ask() && /Heater switch ON/.test(ask().label)), 'then the Heater switch');
+assert.ok(await until(() => ask() && /right switch ON/.test(ask().label)), 'then the right switch');
 eng.confirmValve(ask().name);
 assert.ok(await until(() => eng.valveList().some(a => a.name === 'DigiBoil_Spigot')), 'heat already on asks nothing; open_valve asks for the Spigot');
 assert.equal(store.getProp('Step', 'value'), 2);

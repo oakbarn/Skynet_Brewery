@@ -1,0 +1,8 @@
+{
+  "order": 7,
+  "name": "DigiBoil BIAB",
+  "title": "DigiBoil BIAB Brewery",
+  "version": "DigiBoil_BIAB_20261224T2000",
+  "description": "A DigiBoil used as a BIAB vessel (brew in a bag): no pump, set by hand. Skynet tells you what to set and when to lift and drain the bag, and waits for your Done. The same Brew Day as every All in One. The Water Tab from the 3 Vessel sample is added: its Fire Hose and Manifold Supply valves are automated, started by a button.",
+  "needs": "Nothing for the DigiBoil. The Water Tab's two water valves are on an Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}

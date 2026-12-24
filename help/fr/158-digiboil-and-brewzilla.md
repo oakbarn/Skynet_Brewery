@@ -19,8 +19,8 @@ Ses interrupteurs et son écran sont ses **Controls**, la case à côté (par ex
 | Ligne | Ce qui se passe |
 |---|---|
 | `DigiBoil_Controls.setpoint = 152` | une fenêtre : « Set the DigiBoil temperature set point to 152 °F (that is 66.7 °C) » (réglez la consigne de la DigiBoil à 152 °F, soit 66,7 °C) |
-| `DigiBoil_Controls.power = on` | une fenêtre : « Turn the DigiBoil Power switch ON » (mettez l'interrupteur Power de la DigiBoil sur ON) |
-| `DigiBoil_Controls.heat = on` | l'interrupteur Heater (sur la Brewzilla, Heater 1 ; `.heat2` et `.heat3` sont Heater 2 et 3) |
+| `DigiBoil_Controls.power = on` | une fenêtre : « Turn the DigiBoil left switch ON » (mettez l'interrupteur de gauche de la DigiBoil sur ON ; « Turn the DigiBoil 1000 W switch ON » quand ses Heater Switches ont leurs watts) |
+| `DigiBoil_Controls.heat = on` | l'interrupteur de droite de la DigiBoil (sur la Brewzilla, Heater 1 ; `.heat2` et `.heat3` sont Heater 2 et 3) |
 | `Brewzilla_Controls.pump = on` | l'interrupteur Pump de la Brewzilla |
 | `Brewzilla_Controls.power = on` | le bouton On/Off sur l'écran de la Brewzilla |
 | `Brewzilla_Controls.run = on` | « Press Run on the Brewzilla screen » (appuyez sur Run sur l'écran de la Brewzilla) |

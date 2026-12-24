@@ -39,7 +39,7 @@ for (const f of ['processes/BrewDay_Flow.txt', 'sample_schemas/brewzilla-3/proce
   ls.forEach((l, i) => { const m = /^step [\d.]+ "(.*)"$/.exec(l); if (m && i > 20) assert.equal(ls[i - 1], `[${m[1].replace(/ /g, "_")}]`, `${f} line ${i + 1}: its Section has the step's name`); });
 }
 assert.ok(now.includes('[Fill_HLT]\nstep 1.00002 "Fill_HLT"'), 'Fill_HLT');
-assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 'utf8').includes('[Fill_Brewzilla]'), 'the Brewzilla names its own');
+assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', 'utf8').includes('[Fill_Vessel]'), 'the All in One names its own (no make: one Brew Day for every All in One)');
 { // a Brain's old Brew Day: renamed with its goto; a renamed one and a taken name are left alone
   const t = '[SectionBrew102]\nstep 1.00002 "SectionBrew102"\nwgt_TMR_Step~timer_BH.label = "Filling the HLT"\ngoto "SectionBrew102"\n'
     + '[My_Own]\nstep 1.00003 "SectionBrew104"\nwgt_TMR_Step~timer_BH.label = "Strike Water Ready"\n'
