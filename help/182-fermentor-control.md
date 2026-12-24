@@ -43,6 +43,13 @@ named after the vessel's Label.
 - **One click on its probe** opens the Setpoint.
 - **Properties** (double-click in Edit layout): the Probe, Heat, Cooling, Mode, Setpoint, both offsets, Changeover wait, the On
   delays and Shortest runs, and Predictive.
+- **If the Brain goes away:** on an ESP32 or ESP8266 that has the Fermentor's 1-Wire probe and its heat and cooling outputs, the
+  board keeps the Fermentor at its last Setpoint by itself until the Brain is back, also after a power cut (Help 260). On any other
+  board the Fermentor turns Off.
+  If its board can't be reached when you turn the Fermentor Off (or press Emergency Off), Skynet says so on the screen: it may still
+  be heating or cooling, so turn its power Off by hand.
+- **After the Brain restarts** (a power cut, or it was switched off by accident): a Fermentor that was On comes back On at its last
+  Setpoint, and the screen says so once. One you turned Off (or Emergency Off turned Off) stays Off.
 
 ## In a Process
 

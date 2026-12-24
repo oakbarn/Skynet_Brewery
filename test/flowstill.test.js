@@ -19,7 +19,7 @@ assert.match(css, /\.pipes \.flow\.still \{ animation: none; \}/, 'still dashes 
 // a loose end on something is not an open end
 assert.match(app, /const LOOSE_JOIN = 25;/, 'a loose end within 25 px of an IP is in that IP (as Save layout, Rule 5.19)');
 assert.match(app, /if \(n\?\.air\) return !n\.touch;/, 'no water splash on a loose end that touches a pipe or a widget');
-assert.match(app, /on = looseEndIp\(pt, ws, p\[fixed\]\)/, 'a loose end in a Tab_Fitting or on an IP flows on as if joined');
+assert.match(app, /on = looseEndIp\(pt, pw, p\[fixed\]\)/, 'a loose end in a Tab_Fitting or on an IP flows on as if joined');
 
 // the Manifold Valve (Tap water flows Right to Left): the tap water pipe is on its right (out) end, the manifold pipe on its left (in) end
 for (const [f, MV] of [['samples/configs/three-vessel-one-pump/config.json', 'BM_33_DO@Valve_E_Manifold~Valve_WA'], ['config/brewery.json', 'BM_33_DO@Valve_E_Manifold~Valve_WA']]) {

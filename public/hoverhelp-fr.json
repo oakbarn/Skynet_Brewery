@@ -2681,6 +2681,7 @@
  "Where its temperature is set: on its own control panel, or on a controller box beside it.": "Où sa température est réglée : sur son propre panneau de commande, ou sur un boîtier de régulation à côté.",
  "The pump that moves the wort round: built into it, a pump beside it, or none. With None, Brew Day skips the pump steps.": "La pompe qui fait circuler le moût : intégrée, une pompe à côté, ou aucune. Avec None, le Jour de Brassage saute les étapes de pompe.",
  "What holds the grain in it: a Malt Pipe, a Basket, a Bag, or none (Extract brewing).": "Ce qui tient le grain dedans : un Malt Pipe, un Panier, un Sac, ou rien (brassage à l'extrait).",
+ "Who turns the pump beside it On and Off on Brew Day: a pump on a Port is run by Skynet; a Manual Pump, or By hand, and Skynet asks you.": "Qui met en marche et arrête la pompe à côté le Jour de Brassage : une pompe sur un Port est commandée par Skynet ; avec une Manual Pump, ou By hand, Skynet vous le demande.",
  "Tick each way wort can come out of it.": "Cochez chaque sortie par où le moût peut sortir.",
  "How many heater switches it has. Each turns on part of its heater. None: its power is set on its screen.": "Combien d'interrupteurs de chauffe il a. Chacun allume une partie de sa résistance. None : sa puissance se règle sur son écran.",
  "How many watts this switch turns on (on its label or in its manual). Blank when not known.": "Combien de watts cet interrupteur allume (sur son étiquette ou dans son manuel). Vide si inconnu.",
@@ -2692,5 +2693,12 @@
  "I set these up for my own All in One.": "Je les ai réglés pour mon propre All in One.",
  "BIAB vessel: the grain is in a Bag.": "Cuve BIAB : le grain est dans un sac.",
  "I set these up for my own DigiBoil.": "Je les ai réglés pour mon propre DigiBoil.",
- "What it does on Brew Day: heats the Strike and Sparge water (HLT), boils the wort (Brew Kettle), or mashes and boils in one pot with the grain in a bag (BIAB, like an All in One).": "Ce qu'il fait le Jour de Brassage : chauffe l'eau d'empâtage et de rinçage (HLT), fait bouillir le moût (Brew Kettle), ou empâte et fait bouillir dans une seule cuve avec le grain dans un sac (BIAB, comme un Tout-en-un)."
+ "What it does on Brew Day: heats the Strike and Sparge water (HLT), boils the wort (Brew Kettle), or mashes and boils in one pot with the grain in a bag (BIAB, like an All in One).": "Ce qu'il fait le Jour de Brassage : chauffe l'eau d'empâtage et de rinçage (HLT), fait bouillir le moût (Brew Kettle), ou empâte et fait bouillir dans une seule cuve avec le grain dans un sac (BIAB, comme un Tout-en-un).",
+ "Tab Link {0}: the pipe or hose goes on to the {1} Tab. Flow goes through it to that Tab. Click it to open that Tab.": "Tab Link {0} : le tuyau ou le boyau continue sur l'onglet {1}. Le flux passe par lui vers cet onglet. Cliquez dessus pour ouvrir cet onglet.",
+ "Tab Link {0}: {1} Until it has a partner, nothing flows through it.": "Tab Link {0} : {1} Tant qu'il n'a pas de partenaire, rien ne passe par lui.",
+ "Tab Link: the pipe or hose on it goes on to the {0} Tab, to the Tab Link with the same Link name. Flow goes through it.": "Tab Link : le tuyau ou le boyau qui y est relié continue sur l'onglet {0}, jusqu'au Tab Link qui a le même Link name. Le flux passe par lui.",
+ "Tab Link: {0} Until it has a partner, nothing flows through it.": "Tab Link : {0} Tant qu'il n'a pas de partenaire, rien ne passe par lui.",
+ "Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.": "Donnez le même Link name au Tab Link de l'autre onglet. Changez-le ici et l'autre change aussi.",
+ "Its name on the Tab.": "Son nom sur l'onglet.",
+ "Tick it when an Ethernet FeatherWing sits under the board and its cable is plugged in. Leave it off for WiFi or the USB cable only.": "Cochez-la quand une Ethernet FeatherWing est sous la carte et que son câble est branché. Laissez-la décochée pour le WiFi ou le câble USB seulement."
 }

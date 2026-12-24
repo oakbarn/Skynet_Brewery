@@ -106,7 +106,10 @@ export const BOARD_INFO = {
     counter: ['0', '1', '2', '3', '6', '7', '14', '15', '16', '17', '18', '19', '23', '28', '32', '33'], spi: ['50', '51', '52'], onewire: '40', i2c: ['20', '21'],
     analog: 16, a0n: i => (i < 8 ? 67 + i : 46 + i), usb: [], label: D },      // BruControl's numbers: A0-A7 = 67-74, A8-A15 = 54-61
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', skynetFw: true, fwUntested: true, pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
-    counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
+    counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)',
+    // an Ethernet FeatherWing (W5500), as BruControl's wiring map (FW46A) allows: its select pin D10 (OakBarn Brewery, 2026-12-24: "Yes make it
+    // importable as it is in BruControl"; "can you add ethernet to a feather MO?")
+    eth: 'Ethernet (Ethernet FeatherWing, CS on D10)', linkPins: { ethernet: ['10'] }, sharedWith: { 10: 'Ethernet FeatherWing select pin: not on Ethernet' } },
   // GPIO0 as BruControl's ESP32 wiring map (FW46) has it (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for the same use):
   // a start-up pin (the BOOT button), offered last. GPIO3, the USB receive line: a Port on WiFi and Ethernet, offered last, never on USB
   // (linkPins.serial, refused with why: noPortWhy; OakBarn Brewery, 2026-12-24, Rule 6.34).
