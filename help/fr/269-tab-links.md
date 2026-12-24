@@ -23,8 +23,10 @@ Un Tab Link a exactement un partenaire. Pour plusieurs fermenteurs, mettez des t
 dans un vrai collecteur, ou déplacez un boyau à raccord rapide de l'un à l'autre. Un Manifold Set peut ouvrir et fermer des vannes sur
 les deux onglets.
 
-Un Tab Link avec **No partner** dessous est fermé comme un bouchon : rien ne passe. En Edit layout, il a un anneau rouge. Son aide au
-survol dit pourquoi :
+Un Tab Link avec **⚠ Open end** dessous n'a pas de partenaire. Il est dessiné comme un bout ouvert, comme un boyau qui pend : ce qui
+arrive jusqu'à lui coule dehors. Une vanne fermée ou un clapet anti-retour avant lui arrête le débit, et un bouchon sur lui le ferme. Il a
+un anneau orange (rouge en Edit layout). Rien n'est demandé et aucune pompe n'est arrêtée. Son aide au survol dit pourquoi il n'a pas de
+partenaire :
 
 - aucun autre onglet n'a de Tab Link avec ce Link name ;
 - plus de deux Tab Links ont ce Link name ;
@@ -33,7 +35,7 @@ survol dit pourquoi :
 ## Le modifier {#changing-it}
 
 - **Link name** : changez-le dans les Properties du Tab Link. Son partenaire prend le même nouveau nom.
-- **Supprimer** : l'autre bout reste, avec **No partner**.
+- **Supprimer** : l'autre bout reste, comme **⚠ Open end**.
 - **Copier** : donnez à la copie son propre Link name.
 
 ## Un boyau à raccord rapide sur un Tab Link {#a-quick-disconnect-hose-on-a-tab-link}
@@ -51,19 +53,22 @@ La première ligne met le bout libre du boyau dans le haut de FV_1, la deuxième
 Le boyau et le Tab Link doivent être sur le même onglet. Le jour de brassage attend que vous appuyiez sur **Done** après avoir déplacé
 le boyau.
 
-## Les transferts et le boyau {#transfers-and-the-hose}
+## La vérification du fermenteur et le boyau {#the-fermentor-check-and-the-hose}
 
-Quand un transfert va dans un fermenteur, sur un onglet qui a un boyau à raccord rapide, Skynet vérifie où est le boyau avant qu'une pompe
-démarre :
+Quand l'onglet d'un fermenteur a un boyau à raccord rapide, le **Fermentor check** du Hot Side, avant l'envoi du moût, a une ligne pour
+lui (voir la page Brew Process) :
 
-- Si le boyau est dessiné dans un autre fermenteur, ou libre, Skynet vous demande d'abord de le déplacer, par exemple **Hose_1 is in
-  FV 2, this transfer needs FV 1**. Déplacez le vrai boyau et appuyez sur **Done**.
-- Ensuite, la vérification bleue, **Is it set correctly?**, liste aussi le boyau : **Hose_1 is in FV 1**. La pompe attend **Yes**.
+- **Hose_1 (Quick Disconnect hose) is connected to FV 1's fitting QD_1.** ou **... is inside the top of FV 1.** quand il y est
+  dessiné. Sur un raccord ou dans le haut, les deux sont en place ;
+- **Hose_1 is inside the top of FV 2: put it on FV 1's fitting QD_1.** quand il est dessiné ailleurs (sans raccord rapide sur le
+  fermenteur : **put it inside the top of FV 1**). Déplacez le vrai boyau et appuyez sur **Done** : Skynet déplace aussi son dessin.
 
-Une ligne de transfert sans Manifold Set montre aussi cette vérification bleue quand un boyau à raccord rapide est sur son chemin.
+Les boyaux, tuyaux, vannes et raccords fonctionnent de la même façon sur chaque onglet (règle Skynet 5.55) : un boyau à raccord rapide se
+branche sur le raccord rapide d'un fermenteur comme sur le Hot Side.
 
-Avec deux boyaux à raccord rapide ou plus sur cet onglet et aucun dans le fermenteur, Skynet prend celui qui pend d'un Tab Link. S'il
-ne peut toujours pas savoir lequel, il n'en déplace aucun, et la vérification bleue dit **No QD hose is shown in FV 1. Connect one before
-the pump starts.** La pompe attend **Yes**.
+Avec deux boyaux à raccord rapide ou plus sur cet onglet et aucun dans le fermenteur, Skynet prend celui qui pend d'un Tab Link. S'il ne
+peut toujours pas savoir lequel, la ligne dit **No Quick Disconnect hose is shown in FV 1:** et où en mettre un.
+
+**Done** continue toujours. Un transfert n'a pas de question de boyau à lui : il démarre sa pompe comme avant.
 
 Voir aussi : boyaux à raccord rapide, Manifold Sets.

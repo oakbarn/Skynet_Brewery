@@ -163,7 +163,7 @@ at once and every screen sees it (`POST /ui/hose`). A locked hose stays. Setting
 An IP that goes on to another Tab: two Tab Links with the same **Link name**, on two different Tabs, are one real pipe or hose, so flow
 and its colors go through to the other Tab and no spray is drawn there. Skynet's own drawing (a blue round plate with an arrow, made in
 code) with the Tab it goes on to under it; a click on a running Tab opens that Tab. One partner only; with none (alone, three with one
-name, or both on one Tab) it shows **No partner**, has a red ring in Edit layout and is shut like a cap. Properties: Link name (a change
+name, or both on one Tab) it shows **⚠ Open end** with an amber ring (red in Edit layout) and is an open end: flow that reaches it pours out. Properties: Link name (a change
 renames its partner too), Label, Show label, Tab, X, Y, Lock. A Quick Disconnect hose can hang from one or be connected to one.
 Added from **Add equipment** or the IPs, couplings and caps list. Pure code in public/tablink.js.
 
