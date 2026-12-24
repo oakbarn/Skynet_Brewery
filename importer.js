@@ -267,6 +267,7 @@ function applyFloats(elements, details) {
     const el = by.get(it.name); if (el?.type !== 'digitalIn') continue;
     for (const [k, v] of Object.entries(FLOAT_LOOK)) if (el[k] === undefined) el[k] = v;
     if (it.contact === 'nc') el.activeLow = true; else if (it.contact === 'no') el.activeLow = false;
+    if (it.mount === 'movable') el.floatMount = 'movable'; else if (it.mount === 'fixed') el.floatMount = 'fixed';      // Fixed or Movable (Rule 6.59)
   }
 }
 // the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out

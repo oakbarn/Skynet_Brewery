@@ -94,6 +94,17 @@ if skn_rcp_Sparge_Type == "fly"
   // float is not made and stops when it is; with a Wort Grant the wort pump runs while the Grant float is made. With no float both run
   // and the brewer balances them with the hand valves (the 2 pump way). Override ends the sparge.
   step "Fly sparge"
+  // a Movable float (Rule 6.59): a person puts it in place first; a Fixed one is already there
+@if Sparge_Float
+  if {{Sparge_Float}}.movable == true
+    ask "Put the float {{Sparge_Float}} in the Mash Tun, at the height the sparge water should stay. You are responsible for making sure it is in the right place, and that it is safe. Press Done when it is in."
+  endif
+@end
+@if Grant_Float
+  if {{Grant_Float}}.movable == true
+    ask "Put the float {{Grant_Float}} in the Wort Grant. You are responsible for making sure it is in the right place, and that it is safe. Press Done when it is in."
+  endif
+@end
   ask "Fly sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the Hot Liquor Tank. Set the valves for the sparge water into the mash tun and the wort out to the boil kettle. Press Done when they are set."
   show_Override "Press when the boil kettle has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort"
 @if Wort_Flow

@@ -65,7 +65,7 @@ export function portsFromFile(obj) {
     // its Voice Command as the Importer's Voice Commands page left it (PR 965 test run, item 13: "a fix anywhere is a fix everywhere"):
     // the words kept there, or none when its Voice tick was taken off there (a file made with Use Voice Commands on, and no words)
     const voice = typeof e.apiName === 'string' ? { voice: cleanApiName(e.apiName).slice(0, API_NAME_MAX) } : obj?.voiceCommands === true ? { voice: '' } : {};
-    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...voice, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...voice, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.type === 'digitalIn' && e.floatMount === 'movable' ? { movable: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
@@ -849,7 +849,7 @@ export function importHints(ip) {
     if (it.type === 'hydrometer' || it.subtype === 'fermChiller' || it.brewSide === 'cold' || ip?.kinds?.[it.key] === 'gchiller' || FERM_WORDS.test(w)) continue;
     const lab = hintLabel(it); if (!lab) continue;
     for (const k of ['herms', 'sparge', 'whirlpool', 'rims']) if (HINT_WORDS[k].test(w) && !(k === 'sparge' && isFloatItem(it))) out[k].push(lab);      // a float named Sparge is a float
-    if (isFloatItem(it)) out.float.push(lab);
+    if (isFloatItem(it) && !it.movable) out.float.push(lab);      // a Movable float is on no vessel: no hint (Rule 6.59)
     if (HINT_WORDS.chiller.test(w) && it.type !== 'temperature') out.chiller.push(lab);
   }
   for (const k of Object.keys(out)) out[k] = [...new Set(out[k])];
