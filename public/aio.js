@@ -19,22 +19,38 @@ export const AIO_SWITCH_COUNTS = [['', 'Choose'], ['0', 'None (power set on its 
 export const AIO_SWITCHES_MAX = 3;
 // the Brew Day jobs a heater switch pick is for: [key, words]
 export const AIO_JOBS = [['aioStrike', 'Heating Strike Water'], ['aioMash', 'Mash'], ['aioToBoil', 'Heating to the Boil'], ['aioBoil', 'Boil']];
-export const AIO_CHECK_NOTE = 'Skynet filled these in for this make. Check each one against your own All in One and set it once, then tick Checked in its Properties.';
+// the one warning when an All in One is made (OakBarn Brewery, 2026-12-24: "add a Blue Popup when creating an All in One that all of the
+// Allin One attributes are guesses and set it up to you particular model"; "And that is for any All in One"): every make and the generic
+// one, from the Add pop-up and the Setup Interview. It replaces the red line PR 995 had, so there is one warning, not two.
+export const AIO_GUESS_TITLE = 'All in One: its settings are guesses';
+export const aioGuessLines = labels => [`Everything Skynet filled in for ${labels.join(', ')} is a guess: its Temperature Controller, Pump, Outlets, Grain Holder, Diameter and Height, Heater Switches and their watts, and the switches used for each part of the brew.`,
+  'Manufacturers sometimes list outside dimensions. Measure the inside Diameter and Height of your unit.',
+  'Set each one up for your own model in its Properties (makers change them by size, voltage and version), then tick Checked.'];
 export const AIO_SWITCH_NOTE = 'Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day.';
 export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of the brew. Too much power can scorch or caramelize the wort, so the Mash usually needs the least. Find the switch settings that work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day.';
 
-// what a known make starts with (all can be changed; marked to check once). Watts are left blank: they change with the size and the voltage.
-// Brewzilla Gen 3 from OakBarn Brewery's own words (bottom drain with its pump, a spigot, a control panel with its temperature, a malt pipe,
-// 3 heater switches); DigiBoil 2 switches (his words); the rest from the makers' pages, left on Choose where not known.
+// what a known make starts with (all can be changed; all guesses, checked once). Checked 2026-12-24 against the makers' and sellers' pages:
+// - BrewZilla Gen 3 (the 65 L Skynet Template): KegLand's 65 L page, 3 concealed elements 2000 W, 1000 W and 500 W (230 V), pump built in,
+//   malt pipe; recirculation arm and its ball valve (pump out), tap (spigot). Bottom Drain from OakBarn Brewery's own words (its pump draws
+//   from the bottom). Watts are for 230 V; a 110-120 V unit has less, and the switch order on the panel is not given, so Skynet's order
+//   (biggest first) is a guess.
+// - BrewZilla Gen 4: power set on its controller, no heater switches.
+// - Grainfather G30: its own control box sets the power (no switches), pump built in, grain basket, recirculation pipe over the top.
+// - DigiBoil: 2 elements each switched on its own (110 V 35 L: 1000 W and 500 W), ball valve, no pump. Watts left blank: they change with
+//   the size and voltage.
+// - Anvil Foundry: digital power control (no switches), grain basket, spigot; its pump kit comes with some versions only, so Pump stays on
+//   Choose.
 export const AIO_DEFAULTS = {
-  brewzilla: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '3' },
+  brewzilla: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '3', aioW1: 2000, aioW2: 1000, aioW3: 500 },
   brewzilla4: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '0' },
-  grainfather: { aioController: 'builtin', aioPump: 'builtin', aioPumpOut: true, aioRecirc: true, aioGrain: 'basket' },
-  digiboil: { aioController: 'builtin', aioSpigot: true, aioSwitchN: '2' },
-  foundry: { aioController: 'builtin', aioSpigot: true, aioGrain: 'basket' },
+  grainfather: { aioController: 'builtin', aioPump: 'builtin', aioPumpOut: true, aioRecirc: true, aioGrain: 'basket', aioSwitchN: '0' },
+  digiboil: { aioController: 'builtin', aioSpigot: true, aioPump: 'none', aioSwitchN: '2' },
+  foundry: { aioController: 'builtin', aioSpigot: true, aioGrain: 'basket', aioSwitchN: '0' },
   generic: {},
 };
 export const aioDefaultsOf = make => ({ ...(AIO_DEFAULTS[make] || {}) });
+// a new All in One's own keys: its make (an unknown one is generic), what it has, not Checked yet
+export const aioDefaultsFor = make => { const m = Object.hasOwn(AIO_DEFAULTS, make ?? '') ? make : 'generic'; return { aioMake: m, aioChecked: false, ...aioDefaultsOf(m) }; };
 
 // the heater switches of the hand-set appliances (public/appliance.js), Switch 1 first: a DigiBoil's two, a Brewzilla Gen 3's three
 export const APPLIANCE_HEATERS = { digiboil: ['power', 'heat'], brewzilla65: ['heat', 'heat2', 'heat3'] };
@@ -48,13 +64,15 @@ export function switchPicks(n) {
 }
 // a switch's words: "Switch 2 (500 W)"
 export const switchWord = (v, i) => `Switch ${i + 1}${watts(v, i) ? ` (${watts(v, i)} W)` : ''}`;
-// the suggestion when nothing is picked yet: every switch to heat the water and reach the boil, the smallest during the Mash, and all but the
-// smallest to hold the boil (OakBarn Brewery's "you may need less power" in the Mash; the brewer changes them)
+// the suggestion when nothing is picked yet, from KegLand's BrewZilla manuals (checked 2026-12-24): every switch to heat the water and reach
+// the boil; in the Mash all but the biggest (65 L: "the 1000 W and 500 W elements together are usually enough", at most 1500 W with the
+// malt pipe in; 35 L: the 500 W alone); at the boil the biggest alone holds a rolling boil (65 L: 2000 W; 35 L: 1900 W). With no watts typed,
+// Switch 1 is taken as the biggest (a guess). The brewer changes them.
 export function suggestedPick(v, job) {
   const n = aioSwitchCount(v); if (!n) return '';
   const all = [...Array(n).keys()];
-  const low = all.reduce((a, i) => (watts(v, i) && (!watts(v, a) || watts(v, i) < watts(v, a)) ? i : a), n - 1);
-  const pick = job === 'aioMash' ? [low] : job === 'aioBoil' && n > 1 ? all.filter(i => i !== low) : all;
+  const big = all.reduce((a, i) => (watts(v, i) > watts(v, a) ? i : a), 0);
+  const pick = n === 1 ? all : job === 'aioMash' ? all.filter(i => i !== big) : job === 'aioBoil' ? [big] : all;
   return pick.map(i => String(i + 1)).join('+');
 }
 // the switches (0-based) picked for a job: its own pick, else the suggestion
@@ -72,5 +90,5 @@ export function switchAsk(v, job, who) {
   const list = s.map(i => switchWord(v, i)), words = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0];
   return `Turn ON ${s.length === n ? 'all its heater switches' : 'only ' + words} on your ${who}${s.length < n ? `; the others OFF` : ''}.`;
 }
-// an All in One still to be checked by the brewer: a make filled it in and Checked is not ticked yet
-export const aioToCheck = v => !!v?.aioMake && v.aioMake !== 'generic' && !v.aioChecked;
+// an All in One still to be checked by the brewer: Checked is not ticked yet
+export const aioToCheck = v => !!v?.aioMake && !v.aioChecked;      // every All in One, the generic one too ("that is for any All in One")
