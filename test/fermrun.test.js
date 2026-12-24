@@ -203,6 +203,27 @@ assert.match(store.getProp(disp.name, 'text'), /Fermentor 1: Clean\. No beer in 
   assert.ok(await until(() => eng.fermClock.suspect === '' && !eng.valveList().some(x => x.process === 'Ferment_Fermentor_2')));
   eng.stop('Ferment_Fermentor_2');
 }
+// ---- a power cut with a wrong clock (coordinator check, 2026-12-24): the timing waits for a brewer, the temperature is held at the
+// stage it was in; no saved stage = Off, said in the log
+{ const gg = g1();
+  gg.fermStatus = 'fermenting'; gg.fermBatch = { recipe: 'Pale', rows: [{ name: 'Primary', status: 'fermenting', tempC: 19, days: 10 }, { name: 'Diacetyl Rest', status: 'fermenting', tempC: 21, days: 2 }], startedAt: eng.skyNow(), filledAt: eng.skyNow(), row: 1, fgDone: false };
+  store.setProp('FV1_Ctl', 'state', false); store.setProp('FV1_Ctl', 'setpoint', 50);
+  eng.fermClock.suspect = 'earlier than the last backup (x)';
+  eng.start('Ferment_Fermentor_1', 'restart');
+  const ck = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1'), 4000);
+  assert.match(ck?.label ?? '', /Check the date and time/, 'still asks to check the clock');
+  assert.equal(store.getProp('FV1_Ctl', 'state'), true, 'the Fermentor is On while the clock is checked');
+  assert.equal(store.getProp('FV1_Ctl', 'setpoint'), 69.8, 'at the saved stage (Diacetyl Rest, 21 °C), not the row the wrong clock points to');
+  eng.stop('Ferment_Fermentor_1'); assert.ok(await until(() => state('Ferment_Fermentor_1') !== 'running'));
+  delete gg.fermBatch.row; store.setProp('FV1_Ctl', 'state', false);
+  eng.start('Ferment_Fermentor_1', 'restart');
+  assert.ok(await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1'), 4000));
+  assert.equal(store.getProp('FV1_Ctl', 'state'), false, 'no saved stage: it stays Off');
+  eng.fermClockOk();
+  assert.ok(await until(() => store.getProp('FV1_Ctl', 'state') === true), 'the clock checked: the schedule goes on as before');
+  eng.stop('Ferment_Fermentor_1'); assert.ok(await until(() => state('Ferment_Fermentor_1') !== 'running'));
+  delete gg.fermBatch; gg.fermStatus = 'clean';
+}
 // ---- Skynet's clock: the offset a brewer picked (Use this computer's time); the computer's own clock is never set
 eng.fermClock.offset = 3600000; assert.ok(Math.abs(eng.skyNow() - clock.now() - 3600000) < 5); eng.fermClock.offset = 0;
 // ---- the words of the Process are checked clean, and start_fermentor / ferment_schedule are known commands
