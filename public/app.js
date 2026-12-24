@@ -6917,6 +6917,9 @@ $('#ws').addEventListener('pointerdown', ev => {
   }
   drag = { mode: !pip && !bundle && !cHost && (!item.grouped || isUnit(item) || isSkyV(item)) && ev.target.classList.contains('rs') ? 'resize' : 'move', dir: ev.target.dataset?.rs || 'se', item, node, start: p, orig: { x: item.x || 0, y: item.y || 0, w: item.w || 120, h: item.h || 60 } };
   if (item.kind === 'vessel') drag.ports = bundleParts(item).map(g => ({ g, x: g.x || 0, y: g.y || 0 }));
+  // a Flow Meter fitting and its Device are one item (OakBarn Brewery, 2026-12-24, via the coordinator: "dragging one has to move both"):
+  // dragging either one carries the other (the fitting with its IPs)
+  if (drag.mode === 'move') { const pal = meterPal(item); if (pal) drag.pal = { o: pal, x: pal.x || 0, y: pal.y || 0, ports: pal.kind === 'vessel' ? bundleParts(pal).map(g => ({ g, x: g.x || 0, y: g.y || 0 })) : [] }; }
   if (drag.mode === 'move' && item.kind === 'vessel' && chainsOn(item).length) drag.chain = chainGroup(chainsOn(item));
   if (drag.mode === 'move' && cRun) Object.assign(drag, { mode: 'group' }, chainGroup(cRun));
   // pipes joined to it: ask first (Rule 5.37); Shift held as it is pressed moves it with all its pipes at once (OakBarn Brewery,
@@ -6964,6 +6967,12 @@ $('#ws').addEventListener('pointermove', ev => {
     for (const q of drag.ports) { q.g.x = q.x + mx; q.g.y = q.y + my; const pn = $(`#ws .gfx[data-gid="${CSS.escape(q.g.id)}"]`); if (pn) place(pn, q.g); }
     placeEqIps(drag.item);
     renderPipes();
+  }
+  if (drag.mode === 'move' && drag.pal) {
+    const q = drag.pal; q.o.x = q.x + mx; q.o.y = q.y + my;
+    const pn = q.o.kind ? $(`#ws .gfx[data-gid="${CSS.escape(q.o.id)}"]`) : $(`#ws .el[data-name="${CSS.escape(q.o.name)}"]`); if (pn) place(pn, q.o.kind ? q.o : elGeom(q.o));
+    for (const r of q.ports) { r.g.x = r.x + mx; r.g.y = r.y + my; const n = $(`#ws .gfx[data-gid="${CSS.escape(r.g.id)}"]`); if (n) place(n, r.g); }
+    if (q.o.kind) placeEqIps(q.o); renderPipes();
   }
   if (drag.mode === 'move' && drag.stubs?.length) {
     for (const q of drag.stubs) { q.p.points = q.pts.map(c => [c[0] + mx, c[1] + my]); q.end.x = q.ex + mx; q.end.y = q.ey + my; const n = $(`#ws .gfx.ip[data-gid="${CSS.escape(q.end.id)}"]`); if (n) place(n, q.end); }
@@ -9106,6 +9115,13 @@ function meterFitFor(e, ws, yAt) {
   return u;
 }
 // the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
+// the other half of a Flow Meter fitting and its Device: the fitting's linked Device (beside it), or the fitting a Device is linked to
+function meterPal(it) {
+  if (!it) return null;
+  if (isMeterFit(it)) { const n = (it.fittings || []).find(f => f.meter)?.meter; return n ? (L()?.elements || []).find(e => e.name === n && e.workspace === it.workspace && e.meterFit) ?? null : null; }
+  if (meterFitted(it)) return (L()?.graphics || []).find(g => isBfit(g) && g.workspace === it.workspace && (g.fittings || []).some(f => f.meter === it.name)) ?? null;
+  return null;
+}
 function meterBeside(e, u) {
   Object.assign(e, { meterFit: true, w: 140, h: 60 }); u.fmBeside = true; u.labelVisible = false;
   e.x = Math.round((+u.x || 0) + (+u.w || 90) + 10); e.y = Math.round((+u.y || 0) + ((+u.h || 90) - e.h) / 2);

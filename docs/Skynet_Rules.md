@@ -2540,7 +2540,8 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      A flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs",
      "size like a valve and H an V easy to change"): a Flow Meter TC fitting with an IP at each end, as big as the manifold's valves, showing
      its Device's rate and total; ↔ Horizontal and ↕ Vertical on the Build Tab bar turn it. The two are one item: the Device shows its
-     reading beside the fitting and has no IPs of its own while its fitting is on the Tab (delete the fitting and they come back). On the
+     reading beside the fitting and has no IPs of its own while its fitting is on the Tab (delete the fitting and they come back); dragging
+     either one moves both. On the
      easy layout (the Manifold Grid), each imported flow meter gets a Flow Meter circle with its Label on the row above the pumps, to move
      where it sits; it is built there, and the imported Device takes the fitting with its Label (else the first free one).
      A HERMS hint (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is a Hint
