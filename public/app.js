@@ -30232,7 +30232,8 @@ async function ownImportDialog() {
   d._btnOrder = true;
   draw(); d.showModal();
 }
-const OWN_NO_FILE = 'This is for brewers who imported their brewery with the Importer. It brings their own Workspaces in as Tabs and their Scripts as Processes.';
+// the one Rule 11.3 exception of 2026-12-23 (OakBarn Brewery: "Yes, allow it"): his words name BruControl here only
+const OWN_NO_FILE = 'This is for BruControl Brewers who imported their Brewery.';
 const OWN_GLOBAL_CHOICES = [['gGlobal', 'gGlobal'], ['both', 'Both'], ['widget', 'Widget'], ['leave out', 'Leave out']];
 window.addEventListener('beforeunload', ev => { if (cfgDirty || dirty) { ev.preventDefault(); ev.returnValue = ''; } });
 

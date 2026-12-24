@@ -133,7 +133,12 @@ console.log('pr965items tests passed');
   assert.ok(!/\['voices'\]\]/.test(imp) && /\['items'\], \['skynet'\]\];/.test(imp), 'the Importer walks no Voice Commands page');
   assert.ok(/!answered \? \(applyHiddenVoices\(out\.schema\.elements\), \[\]\) : \(applyPageVoices\(out\.schema\.elements, voices\), \[\]\)/.test(srv), 'answers kept from the old page still count, else made behind the curtain');
   assert.ok(!app.includes('Import my Tabs and Processes'), 'the menu item has its new name everywhere');
+  assert.ok(app.includes("const OWN_NO_FILE = 'This is for BruControl Brewers who imported their Brewery.';"), 'his words, the Rule 11.3 exception');
   assert.ok(/item\('📥 Import my Workspaces and Scripts', guard\(\(\) => S\.config\.brewDefaults\?\.importPorts\?\.file \? ownImportDialog\(\)\s*: bluePopup\('Import my Workspaces and Scripts', \[OWN_NO_FILE\]\)\)/.test(app), 'no import file: only a blue pop-up');
   assert.ok(app.includes("if (voiceOn()) openMenuTab('voices');"), 'Load it now opens the Voice Commands table');
   console.log('pr965items: Voice Commands in Skynet ok');
 }
+{ const fs = await import('node:fs'); const assert = (await import('node:assert/strict')).default;
+  const html = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('for a Standard Skynet Brew Day without any coding on your part.') && html.includes('Later, if you choose to do so,') && html.includes('on their Graphs Tab in Skynet'), 'his Export page words (2026-12-23)');
+  console.log('pr965items: Export page words ok'); }
