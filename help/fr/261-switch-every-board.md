@@ -62,7 +62,7 @@ choisissez son **USB Port** et appuyez sur **⚡ Switch**.
 2. **Si la sauvegarde n'a pas marché**, vous choisissez : **⚡ Load without a backup**, ou **✋ Stop** (rien n'est écrit sur la carte).
 3. **Le chargement.** Le firmware Skynet est écrit, vérifié et démarré (environ une minute), puis la carte rejoint le WiFi.
 4. **L'Interface suit** : sa nouvelle adresse (sur le port 4100) ou son USB Port. Ses Devices et ses Ports restent comme avant : Skynet ne demande aucun
-   recâblage. La seule exception est un Device sur IO3 d'un ESP32, qui passe sur un autre Port.
+   recâblage. La seule exception est un Device sur le Port 3 (GPIO3) d'un ESP32, qui passe sur un autre Port.
 
 Si une carte ne peut pas être chargée, le passage s'arrête et le dit. Ne brassez pas tant que chaque carte n'a pas le firmware
 Skynet : ouvrez de nouveau **🔁 Switch every board…** et il continue avec les cartes qui restent.

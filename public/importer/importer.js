@@ -505,9 +505,9 @@ async function io3Pop() {
   const l = io3Devices(state.r?.conv);
   if (!l.length || state.io3Shown === state.sel) return;
   state.io3Shown = state.sel;
-  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on IO3 of <b>${esc(e.device)}</b>.</li>`).join('');
+  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on Port 3 (GPIO3) of <b>${esc(e.device)}</b>.</li>`).join('');
   await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
-    <p>Skynet doesn't use IO3 on an ESP32, because the USB cable needs it. Please move ${l.length === 1 ? 'that wire' : 'those wires'} to another Port.</p>`);
+    <p>Skynet doesn't use Port 3 (GPIO3) on an ESP32, because the USB cable needs it. Please move ${l.length === 1 ? 'that wire' : 'those wires'} to another Port.</p>`);
 }
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {

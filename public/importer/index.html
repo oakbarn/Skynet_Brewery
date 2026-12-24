@@ -469,7 +469,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         <li>Test every output before you brew.</li>
       </ol>
       <p class="small">Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a
-        wire, change its Port in BruControl to match. The only exception is a Device on IO3 of an ESP32: Skynet doesn't use IO3, so that wire
+        wire, change its Port in BruControl to match. The only exception is a Device on Port 3 (GPIO3) of an ESP32: Skynet doesn't use Port 3, so that wire
         moves to another Port.</p>
       <p class="small">Skynet will attempt to back up the BruControl firmware before it loads its own, but this is not guaranteed. Keep a
         copy of BruControl's Firmware Tool.</p>

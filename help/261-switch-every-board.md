@@ -58,7 +58,7 @@ press **⚡ Switch**.
 2. **If the backup did not work**, you pick: **⚡ Load without a backup**, or **✋ Stop** (nothing is written to the board).
 3. **The load.** The Skynet firmware is written, checked and started (about a minute), then the board joins the WiFi.
 4. **The Interface follows**: its new address (on port 4100) or its USB Port. Its Devices and Ports stay as they were: Skynet requires no rewiring. The only
-   exception is a Device on IO3 of an ESP32, which moves to another Port.
+   exception is a Device on Port 3 (GPIO3) of an ESP32, which moves to another Port.
 
 If a board can't be loaded, the switch stops and says so. Don't brew until every board has the Skynet firmware: open
 **🔁 Switch every board…** again and it goes on with the boards still to do.

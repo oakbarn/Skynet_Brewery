@@ -197,7 +197,7 @@ firmware on **every** board: all of them or none. Once a board has the Skynet fi
 6. Test every output before you brew.
 
 Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a wire,
-change its Port in BruControl to match. The only exception is a Device on IO3 of an ESP32: Skynet doesn't use IO3, so that wire
+change its Port in BruControl to match. The only exception is a Device on Port 3 (GPIO3) of an ESP32: Skynet doesn't use Port 3, so that wire
 moves to another Port (the Importer says so in a pop-up when your file has one).
 
 Every Port is switched the same way it was in BruControl. An output with Active Low ticked comes in set to Active Low, and one
