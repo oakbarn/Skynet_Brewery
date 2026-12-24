@@ -6841,16 +6841,16 @@ $('#ws').addEventListener('pointerdown', ev => {
     if (!isQdHose(oe.p) && !ipPoint(oe.p[k], oe.p.workspace)) { oe.p[k] = endCoupling(oe.p.points, oe.i, oe.i === 0 ? 1 : n - 2); }
     sel = { kind: 'gfx', id: oe.p.id }; drag = { mode: 'point', item: oe.p, i: oe.i }; delete oe.p.qdAuto; ev.preventDefault(); return;
   }
-  // the coupling on a let-go pipe end is its handle too: dragging it shortens or lengthens the pipe along its line
-  const cpl = ev.target.closest?.('[data-gid]'), cg = cpl && draft?.graphics.find(x => x.id === cpl.dataset.gid && x.kind === 'ip' && x.fitting === 'coupling');
-  const cp = cg && draft.graphics.find(x => x.kind === 'pipe' && !x.hose && !x.locked && (x.from === cg.id || x.to === cg.id));
-  if (cp && !onFit && endMoves(cp, cp.from === cg.id ? 0 : cp.points.length - 1) && !noMove()) {
-    if (redDotPress(cp, cp.from === cg.id ? 0 : cp.points.length - 1)) { ev.preventDefault(); return; }
-    sel = { kind: 'gfx', id: cp.id }; drag = { mode: 'point', item: cp, i: cp.from === cg.id ? 0 : cp.points.length - 1 }; ev.preventDefault(); return;
-  }
+  // a hose's add ring or bend point under the pointer wins, even when a joint's box or another item is drawn over it (OakBarn Brewery,
+  // 2026-12-24: "tried to bend the hose at the center blue ball"; on a short hose the ring sat inside the 50 px box of the joint at its
+  // end, so the press dragged the joint and the hose end with it, and the straight pipe on that joint let go)
+  const under = Number.isFinite(ev.clientX) ? document.elementsFromPoint(ev.clientX, ev.clientY) : [];
+  // only through a joint, IP or another pipe drawn over it: a Device or vessel picture over a hose is still grabbed itself
+  const thin = !!ev.target.closest?.('.gfx.ip, svg.pipes');
+  const onTop = css => ev.target.closest?.(css) || (thin && under.find(n => n.matches?.(css) && n.closest('#ws'))) || null;
+  const addRing = !noMove() && onTop('circle.addBend'), ah = addRing && findItem('gfx', addRing.dataset.gid);
   // a hose's add ring: a new bend point right there, held by the pointer so it drags at once (OakBarn Brewery, 2026-12-06: "I want a
   // means to add a pivot point on an existing hose"). ↩ Undo (Ctrl+Z) takes it away again.
-  const addRing = ev.target.closest('circle.addBend'), ah = addRing && !noMove() && findItem('gfx', addRing.dataset.gid);
   if (ah && ah.hose && !ah.locked) {
     const at = +addRing.dataset.at;
     pushUndo(`add a bend point to ${ah.label || ah.name || 'the hose'}`);
@@ -6858,7 +6858,14 @@ $('#ws').addEventListener('pointerdown', ev => {
     sel = { kind: 'gfx', id: ah.id }; drag = { mode: 'point', item: ah, i: at, moved: true }; bendTapAt = Date.now(); lastBendTap = null;
     renderWs(); ev.preventDefault(); return;
   }
-  const handle = ev.target.closest('circle.handle');
+  // the coupling on a let-go pipe end is its handle too: dragging it shortens or lengthens the pipe along its line
+  const cpl = ev.target.closest?.('[data-gid]'), cg = cpl && draft?.graphics.find(x => x.id === cpl.dataset.gid && x.kind === 'ip' && x.fitting === 'coupling');
+  const cp = cg && draft.graphics.find(x => x.kind === 'pipe' && !x.hose && !x.locked && (x.from === cg.id || x.to === cg.id));
+  if (cp && !onFit && endMoves(cp, cp.from === cg.id ? 0 : cp.points.length - 1) && !noMove()) {
+    if (redDotPress(cp, cp.from === cg.id ? 0 : cp.points.length - 1)) { ev.preventDefault(); return; }
+    sel = { kind: 'gfx', id: cp.id }; drag = { mode: 'point', item: cp, i: cp.from === cg.id ? 0 : cp.points.length - 1 }; ev.preventDefault(); return;
+  }
+  const bendUnder = onTop('circle.handle'), handle = ev.target.closest('circle.handle') || (bendUnder && findItem('gfx', bendUnder.dataset.gid)?.hose && +bendUnder.dataset.pi > 0 ? bendUnder : null);
   // two quick clicks on a bend point of a hose take it away (the hose then runs straight through from the points either side)
   if (handle && !noMove()) {
     const hh = findItem('gfx', handle.dataset.gid), hi = +handle.dataset.pi, now = Date.now();
@@ -7581,16 +7588,33 @@ function hoseClick({ c, id: ipId }) {
   }
   drawPts.push(c); renderPipes();
 }
+// The open end of a hose a few px off a straight pipe's line (OakBarn Brewery, 2026-12-24, his picture of a pipe drawn down from MV 3 to
+// the end of the pump's hose: "why did these ips not join?"; the hose end was 3 px left of the pipe's line, so the pipe stopped level
+// with it and got its own red end): a hose bends, so its end slides onto the pipe's line and the two join. Only an open hose end: a red
+// end only hoses use (or a hose's plain end), not locked, within REJOIN_PX. hoseSlide(id, c) says if it can; slideHoseEnd moves it.
+function hoseSlide(id, c, e) {
+  if (!id || !draft || Math.hypot(e[0] - c[0], e[1] - c[1]) > REJOIN_PX) return false;
+  if (id.startsWith('pend:')) { const [, pid] = id.split(':'), q = draft.graphics.find(g => g.id === pid); return !!(q && q.hose && !q.locked && !isQdHose(q)); }
+  const g = draft.graphics.find(x => x.id === id && x.kind === 'ip' && x.fitting === 'coupling'), on = g ? pipesOn(id, g.workspace) : [];
+  return !!(g && !g.locked && on.length && on.every(q => q.hose && !q.locked && !isQdHose(q)));
+}
+function slideHoseEnd(id, e) {
+  const g = draft.graphics.find(x => x.id === id && x.kind === 'ip' && x.fitting === 'coupling'); if (!g) return false;
+  for (const q of pipesOn(id, g.workspace)) { if (q.from === id) q.points[0] = [...e]; if (q.to === id) q.points[q.points.length - 1] = [...e]; }
+  g.x = e[0] - (+g.w || 30) / 2; g.y = e[1] - (+g.h || 30) / 2;
+  return true;
+}
 function drawStraight(ev, picked) {
   const at = ev.at || canvasPt(ev), s1 = picked || drawSnap(ev, at);
-  // with its start set, only the IPs the pipe can reach straight (Rule 5.19) are choices
-  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id);
+  // with its start set, only the IPs the pipe can reach straight (Rule 5.19) are choices, and open hose ends just off its line
+  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id || hoseSlide(x.id, x.c, angledEnd(drawPts[0], x.c).c));
   if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
   const s0 = s1, c = s0.c, id = bendJoint(s0.id);
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
   const a = drawPts[0], lv = picked?.id ? null : levelJoin(a, at);
   if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
   const e = straightEnd(a, c, id);
+  if (!e.id && id && hoseSlide(id, c, e.c) && !(e.c[0] === a[0] && e.c[1] === a[1]) && slideHoseEnd(id, e.c)) e.id = id;      // an open hose end just off the line comes onto it
   if (e.c[0] === a[0] && e.c[1] === a[1]) return;
   if (e.id && e.id === drawFrom) return;
   drawPts.push(e.c); finishPipe(e.id || undefined);
@@ -7756,7 +7780,11 @@ function finishPipe(to) {
   // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
   // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
   if (!String(g.label ?? '').trim()) g.label = g.name;      // its Label is its Name (Rule 18.15)
-  draft.graphics.push(g); sel = { kind: 'gfx', id: g.id }; renderWs(); reArm();
+  draft.graphics.push(g);
+  // on top of its Tab at once, saved or not (Rule 1.29: "A new item gets 1 (on top) and the others move down one"; OakBarn Brewery,
+  // 2026-12-24: "I added the Hose, why is it not layered on top of the burner?"): on a Tab not numbered yet, pipes were still drawn first
+  moveLayer(draft, wsName, g, 1);
+  sel = { kind: 'gfx', id: g.id }; renderWs(); reArm();
 }
 // Moving a straight pipe: it keeps its length and moves as one piece. Its own open-end couplings go with it; an end that was on
 // a shared IP (a fitting, pump, valve or vessel port) lets go. Dropped with an end on another IP, it joins that IP.
@@ -9369,6 +9397,9 @@ async function buildBrewery(a, how) {
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
+  // the pipes and hoses it made on top of their Tab, over the Gas Burners and other Devices it put there, like one drawn by hand (Rule
+  // 1.29: "A new item gets 1"; OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of the burner?")
+  for (const p of draft.graphics.filter(x => x.kind === 'pipe' && !was0.has(x.id))) moveLayer(draft, p.workspace, p, 1);
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)

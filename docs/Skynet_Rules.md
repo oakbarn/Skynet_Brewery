@@ -518,7 +518,9 @@ it, and so on. A **new item gets 1** (on top) and the others move down one. Typi
 that place and **numbers the whole Tab again, 1, 2, 3 ... with no gaps** (BruControl's up / down arrows). It sits in every
 Properties dialog right after Height (after Y or Tab when the item has no size); a Clone has its own. A Tab that was never numbered
 keeps the order Skynet always drew it in (pipes and hoses, vessels, pictures and text, Devices and Widgets, pipe fittings, then the
-IP markers, IP pipe fittings and Manual Valve Widgets), and **Save layout** numbers it. **Every item is in the list** (OakBarn
+IP markers, IP pipe fittings and Manual Valve Widgets), and **Save layout** numbers it. A **pipe or hose drawn by hand gets 1 at
+once**, saved or not, and the Tab is numbered then; so do the pipes and hoses **Save and Build all** makes (OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of
+the burner?"). **Every item is in the list** (OakBarn
 Brewery, 2026-11-09: "Layer order is Z Order and yes to every item needs that is becomes a universal Attribute"): pipes, hoses, IP
 markers, IP pipe fittings and Manual Valve Widgets too. A Process reads and sets it with **`.layer`** (`Pump_1.layer = 1` puts it on
 top while Processes run, the others move down one on the screen; a whole number from 1; `""` puts back its Properties' number).
@@ -3406,6 +3408,9 @@ joined by elbows when a Schema loads (Rule 15.2); the samples and the default Sc
   point with no other pipe on it moves back onto the pipe end instead. A click or double-click that wobbles under 4 pixels is not a
   drag, and only the pipe ends a drag pulls off let go (an end already off its IP stays joined, so moving one thing never cuts a pipe
   somewhere else on the Tab).
+- **A hose end just off the line** (OakBarn Brewery, 2026-12-24: "why did these ips not join?"): a straight pipe drawn to the open
+  end of a hose that is a few pixels off the pipe's line (within 25 px) joins it: the hose bends, so its end slides onto the pipe's
+  line. Before, the pipe stopped level with it and got its own red end, so the two looked joined but were not.
 - **Move it alone** (Fritz, 2026-11-07, Rule 5.37): grabbing something with pipes on it first asks whether to move it with its pipes
   (this Rule) or 🔓 Unlock its IPs so it moves alone; ↩ Undo (Ctrl+Z) undoes a move.
 
@@ -10613,6 +10618,11 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rules 5.19 and 1.29 notes, Rule 5.37 fix (OakBarn Brewery, testing his PR972 Build Tab: "why did these ips not join?";
+  "tried to bend the hose at the center blue ball"; "I added the Hose, why is it not layered on top of the burner?"): a straight pipe
+  drawn to an open hose end a few px off its line joins it (the hose end slides onto the line); a hose's add ring or bend point under a
+  joint's box or another pipe is grabbed first (it was the joint, which dragged the hose end off and let the straight pipe go); a pipe
+  or hose drawn by hand, and each one Save and Build all makes, gets Layer Order 1 at once, on a Tab not numbered yet too.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
 - 2026-12-24: Rule 6.52 bullet (OakBarn Brewery: "Ok", "A Big Warning that any Firmware on an Interface will be overwritten ...", "That will only Pop Up for BruControl Importers, other get a more generic Warning ..."): the red pop-up after Save and Build all (Load it now / Later, power off while loading) and the Big Warning on it, on ⚡ Load firmware and on 🔁 Switch every board; BruControl words only for a BruControl import, general words for everyone else. Follows Rule 11.3 as changed 2026-12-24 (BruControl named only to brewers who imported from it; written in PR 980). Help 260, 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
