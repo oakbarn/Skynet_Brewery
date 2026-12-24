@@ -2473,7 +2473,9 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Tap Water inlet. No valve left for it = the blue pop-up "Tap Water Supply: the least you need" (drinking water safe hose from a hose
   bib; a check valve or backflow preventer, ask your water department, many want an approved backflow preventer or a hose bib vacuum
   breaker; the hose bib opened and closed by hand when Skynet asks; "You are responsible for complying with all local code
-  requirements.").
+  requirements.") Two or three pumps are built as the picture (was: only the first pump's rows): each pump its own Return and Outlet
+  rows, one pair under the other; each vessel line meets each pump's row on a short branch with a gap (a valve's place); each pump under
+  its own drop with its two hoses; the Fermenter outlet on the last pump, the Tap Water inlet on the first.
 - **CHANGED 2026-12-24, ⧉ Copy Fermentor** (OakBarn Brewery: "Copy Fermentor 1, 2, n"; "Type, control and Volume"): from Fermentor 2 on,
   the fermentor's first page (What kind of fermentor?) has the same ⧉ Copy row as the vessels and pumps, one button per fermentor before
   it. It copies the Type, how it is cooled (with Skynet Control? and a Chamber's Method of Control) and its size, nothing else: never the
@@ -11910,6 +11912,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
-- 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up. Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up; 2 and 3 pumps built as the picture. Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.

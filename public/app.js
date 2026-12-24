@@ -9386,7 +9386,7 @@ async function buildBrewery(a, how) {
 // goes on further and turns down a riser, then left to an open end: a hose from the pump's Outlet to it. The Fermenter outlet (when
 // picked): a Tee on the riser, a pipe out to the right with a gap for its valve, and an Elbow turned down. Built without valves (his
 // words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
-// its line starts open under the vessel. Pumps after the first get their own rows later (one pump for now).
+// its line starts open under the vessel. Two or three pumps: premadeMulti, below.
 const PM_GAP = 60, PM_ROW = 60;
 function premadeBuild(vessels, pumps, plan, ws) {
   if (!vessels.length) return;
@@ -9437,6 +9437,9 @@ function premadeBuild(vessels, pumps, plan, ws) {
   // the drop: between the middle vessels (3 or more), past the last Outlet line on an Elbow for 1 or 2 vessels (OakBarn Brewery,
   // 2026-12-09, his "1 pump 2 vessels" Build Tab: the Outlet row ends on an Elbow down to the pump, right of the second vessel's line)
   const dropAt = outs0.length > 2 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[outs0.length - 1] + (outs0.length > 1 ? 160 : 190)), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
+  // two or three pumps (OakBarn Brewery, 2026-12-24: "pumps (0,1,2,3 only)"; built as the picture): each pump has its own Return and Outlet
+  // rows, one under the other; each vessel line goes down past them all and meets each pump's row on a short branch with a gap for a valve
+  if (+plan.pumps >= 2) return premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, L, R, U, D, dropAt, riserX });
   // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
   const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
   let prev = null;
@@ -9489,6 +9492,62 @@ function premadeBuild(vessels, pumps, plan, ws) {
     stampIpType(p); giveName(p, draft.graphics); draft.graphics.push(p); return p; };
   if (inIp) hose(pIn.to, pIn.points[1], inIp.id, inIp.c);
   if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
+}
+// The Pre-Made Manifold with 2 or 3 pumps, laid out as its picture (public/premanifold.js premadeLayout): pump p's Return row and Outlet row
+// PM_PUMP_GAP under pump p-1's; each vessel's Return line and Outlet line goes straight down, a Tee on it above each pump's row (an Elbow
+// above the last), right a short branch with a gap (the valve's place), an Elbow down onto the row. The rows, the drop to each pump's
+// Inlet, the riser from its Outlet and the Fermenter outlet (on the last pump) are as with one pump; each pump sits under its own drop.
+const PM_PUMP_GAP = 420, PM_STUB = 50, PM_DROP = 30;
+function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, L, R, U, D, dropAt, riserX }) {
+  const P = Math.min(3, +plan.pumps), ret = p => yR + p * PM_PUMP_GAP, out = p => ret(p) + PM_ROW;
+  const dX = dropAt + PM_STUB, rX = riserX + PM_STUB;
+  // each vessel line: down from its open end, a branch to each pump's row; returns { p: the Elbow arm that goes down onto row p } by line
+  const branchDown = (x, rowY) => { const downs = []; let prev = open([x, yUp]);
+    for (let p = 0; p < P; p++) { const y = rowY(p) - PM_DROP, last = p === P - 1;
+      const arms = last ? fit('elbow', [x, y], [U, R]) : fit('tee', [x, y], [U, D, R]);
+      if (prev.id) pipe(prev, arms[0]); else run(prev, arms[0]);
+      const right = last ? arms[1] : arms[2];
+      run(right, open([x + 15, y]));       // the valve's place: a gap between two open ends
+      const [eL, eD] = fit('elbow', [x + PM_STUB, y], [L, D]); run(open([x + PM_STUB - 15, y]), eL);
+      downs.push(eD); prev = last ? null : arms[1]; }
+    return downs; };
+  const retDowns = lines.map(l => ({ x: l.ret.c[0] + PM_STUB, d: branchDown(l.ret.c[0], ret) }));
+  const outDowns = lines.map(l => ({ x: l.out.c[0] + PM_STUB, d: branchDown(l.out.c[0], out) }));
+  for (let p = 0; p < P; p++) {
+    // the Return row: each branch down onto it, then on to the riser; down and left to the open end the pump's Outlet hose goes to
+    const rs = [...retDowns].sort((a, b) => a.x - b.x); let prev = null;
+    const tapHere = plan.tap && p === 0, ox = Math.min(...lines.map(q => q.out.c[0]));
+    rs.forEach((r, i) => { const [up, ...side] = i || tapHere ? fit('tee', [r.x, ret(p)], [U, L, R]) : fit('elbow', [r.x, ret(p)], [U, R]);
+      pipe(r.d[p], up);
+      if (!i && tapHere) { run(side[0], open([ox - 40, ret(p)])); run(open([ox - 100, ret(p)]), open([ox - 160, ret(p)])); }      // the Tap Water Supply
+      else if (prev) pipe(prev, side[0]);
+      prev = side[side.length - 1]; });
+    const [rL, rD] = fit('elbow', [rX, ret(p)], [L, D]); pipe(prev, rL);
+    // the Outlet row: each branch down onto it, its drop to the pump's Inlet
+    const stops = [...outDowns.map(o => ({ x: o.x, o })), { x: dX, drop: true }].sort((a, b) => a.x - b.x); let oD = null; prev = null;
+    stops.forEach((st, i) => { const first = !i, last = i === stops.length - 1, ways = [st.drop ? D : U, ...(first ? [] : [L]), ...(last ? [] : [R])];
+      const arms = fit(ways.length === 3 ? 'tee' : 'elbow', [st.x, out(p)], ways);
+      if (st.drop) oD = arms[0]; else pipe(st.o.d[p], arms[0]);
+      if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1]; });
+    const pIn = run(oD, open([dX, out(p) + 80]));
+    let riserTop = rD;
+    if (plan.fermenter && p === P - 1) {
+      const [fu, fd, fr] = fit('tee', [rX, out(p) + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
+      run(fr, open([rX + 70, out(p) + 20]));
+      const [eL, eD] = fit('elbow', [rX + 200, out(p) + 20], [L, D]); run(open([rX + 130, out(p) + 20]), eL); run(eD, open([rX + 200, out(p) + 70]));
+    }
+    const [bU, bL] = fit('elbow', [rX, out(p) + 150], [U, L]); pipe(riserTop, bU);
+    const pOut = run(bL, open([Math.max(dX + 60, rX - 160), out(p) + 150]));
+    const e = pumps[p]; if (!e) continue;
+    const gm = elGeom(e); e.x = Math.round(dX - 80 - (gm.w || 150)); e.y = Math.round(out(p) + 170);
+    if (e.type === MANUAL_PUMP_TYPE) { e.ipIn = 'right'; e.ipOut = 'top'; }
+    const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
+    const hose = (fromId, a, toId, b) => {
+      const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
+      stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
+    if (inIp) hose(pIn.to, pIn.points[1], inIp.id, inIp.c);
+    if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
+  }
 }
 // ---- The Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48, Help 254): circles with codes (EV, MV, P ...) dropped on a grid and
 // joined by lines; 🔨 Build lays it out on the 🔨 Build Tab, then one pop-up gives each piece that needs one its Interface and Port.

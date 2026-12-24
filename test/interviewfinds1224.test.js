@@ -71,3 +71,14 @@ console.log('interview finds 2026-12-24 ok');
   assert.equal(kept.roles.c2, 'fv'); assert.equal(kept.roles.amb, 'fv');
 }
 console.log('vessel parts fermentors ok');
+
+// Pre-Made Manifold with 2 or 3 pumps: the build lays out every pump's rows, as its picture (coordinator 2026-12-24)
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(/if \(\+plan\.pumps >= 2\) return premadeMulti\(/.test(src), 'premadeBuild hands 2-3 pumps to premadeMulti');
+  const body = src.slice(src.indexOf('function premadeMulti('), src.indexOf('// ---- The Manifold Grid'));
+  assert.ok(/for \(let p = 0; p < P; p\+\+\)/.test(body) && /pumps\[p\]/.test(body), 'each pump gets its own rows and hoses');
+  assert.ok(/plan\.fermenter && p === P - 1/.test(body) && /plan\.tap && p === 0/.test(body), 'Fermenter outlet on the last pump, Tap Water on the first');
+  console.log('premade multi pump ok');
+}
