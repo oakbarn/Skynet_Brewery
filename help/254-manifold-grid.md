@@ -59,6 +59,7 @@ same spot on that grid. If that spot is taken, it goes to the nearest open dot o
 | **CV** | A Check Valve (liquid goes one way only). Flip it if its arrow points the wrong way. |
 | **P** | A Pump, joined by hoses to the lines on its circle. It needs a Port. |
 | **FM** | A Flow Meter (a TC fitting) in the line. |
+| **Import hint** | With an Importer's file, a line over the grid names an imported RIMS or wort chiller item, to place a RIMS Tube or Counterflow Chiller circle (on the Setup Interview's grid, which only places: to add it on the Build Tab after Save and Build all). Nothing is added by itself. |
 | **TP** | A Temperature Probe Tee in the line: an Instrument Tee with a Thermowell in its branch. An imported probe with its Label (a HERMS probe on no vessel) goes in it. |
 | **CH** | A Counterflow Chiller, joined by hoses (on the Hot Side it can make a modified HERMS). |
 | **RIMS** | A RIMS tube, joined by hoses. |

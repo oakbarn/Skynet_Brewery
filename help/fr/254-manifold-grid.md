@@ -63,6 +63,7 @@ ou à gauche, le plus court (à droite quand les deux sont aussi proches). Une c
 | **CV** | Un clapet anti-retour (le liquide ne passe que dans un sens). Retournez-le si sa flèche pointe du mauvais côté. |
 | **P** | Une pompe, reliée par des tuyaux souples aux lignes de son cercle. Elle a besoin d'un port. |
 | **FM** | Un débitmètre (Flow Meter, un raccord TC) sur la ligne. |
+| **Indice d'import** | Avec un fichier de l'Importer, une ligne au-dessus de la grille nomme un élément RIMS ou refroidisseur de moût importé, pour placer un cercle RIMS Tube ou Counterflow Chiller (sur la grille du Setup Interview, qui ne fait que placer : l'ajouter sur le Build Tab après Save and Build all). Rien n'est ajouté tout seul. |
 | **TP** | Un té à sonde de température (Temperature Probe Tee) sur la ligne : un Instrument Tee avec un Thermowell dans sa branche. Une sonde importée avec son Label (une sonde HERMS sur aucune cuve) y va. |
 | **CH** | Un refroidisseur à contre-courant (Counterflow Chiller), relié par des tuyaux souples (côté chaud, il peut faire un HERMS modifié). |
 | **RIMS** | Un tube RIMS, relié par des tuyaux souples. |

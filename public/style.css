@@ -2656,6 +2656,7 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .mgNote.mgStep { font-size: 1.1em; font-weight: 600; color: #f2c94c; }      /* what to click next, over the grid (804 test: "How do you add a Pipe") */
 .mgProbs { margin: 4px 0; }
 .mgProbs.mgFlash { animation: mgFlash 0.6s 3; }      /* ✔ Use this clicked with a problem left: the list blinks */
+.mgHints .mgHint { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--accent, #4a90d9); background: var(--hhBg, #f3e9d2); color: var(--hhInk, #222); }      /* an import hint: a RIMS tube or wort chiller its names say (only a line) */
 @keyframes mgFlash { 50% { background: rgba(230, 60, 60, 0.35); } }
 .mgPic .mgBad { animation: mgBad 1s infinite; }      /* a circle with a problem, after ✔ Use this / 🔨 Build */
 @keyframes mgBad { 50% { opacity: 0.15; } }
