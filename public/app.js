@@ -1,5 +1,4 @@
 import { addEyes } from './eye.js';
-import { fromBruControl } from './bruimported.js';      // did this brewer import from the other program (Rule 11.3)
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
