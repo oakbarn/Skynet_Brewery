@@ -250,3 +250,7 @@ export function heatHysProblem(el, probe, offset = el?.onOffset ?? -1, delay = e
     return `${who} (Hardware Controller: ${r.word}): its Hysteresis On delay must be at least ${r.delay} seconds, so it does not wear out (Rule 6.29). It is ${d}.`;
   return null;
 }
+// Brew Process jobs (2026-12-24): a job set to None can be done by hand ('': the Process tells you to do it) or skipped (SKIP_JOB: left
+// out of the Process). Heating the strike water, the mash and the boil, and the temperatures those steps wait on, are never skipped.
+export const SKIP_JOB = '-';
+export const NO_SKIP_JOBS = ['HLT_Heater', 'HLT_Probe', 'Mash_Heater', 'Mash_Probe', 'Boil_Heater', 'Boil_Probe'];

@@ -39,6 +39,7 @@ import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
+import { SKIP_JOB } from './heatmethod.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
 export const BREWER_LEVELS = [
@@ -1621,7 +1622,7 @@ export function brewJobsAuto(a, list) {
 export const brewJobsNow = (a, list, saved) => ({ ...brewJobsAuto(a, list), ...brewJobsClean(saved, list) });
 // the answer: { job: id on the Device list, or '' for none (Skynet asks for it by hand) }; picks no longer on the list go
 export const brewJobsClean = (v, list) => { const ids = new Set(list.map(x => x.id)), o = {};
-  for (const [j, id] of Object.entries(v && typeof v === 'object' ? v : {})) if (BREW_JOB_KIND[j] && (id === '' || ids.has(id))) o[j] = id;
+  for (const [j, id] of Object.entries(v && typeof v === 'object' ? v : {})) if (BREW_JOB_KIND[j] && (id === '' || id === SKIP_JOB || ids.has(id))) o[j] = id;
   return o; };
 // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page, typos corrected): the words on its first page, and
 // the Manifold questions that lead to the best fit
@@ -2569,7 +2570,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'pumpModel'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {

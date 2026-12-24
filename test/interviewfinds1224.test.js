@@ -137,3 +137,15 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /'note', null, false, false, \{ keep: true \}\]\] : \[\]\),\n    \.\.\.\(on\('herms'\)/, 'kept as a line, not a tip');
   console.log('herms hint ok');
 }
+
+// two Nones on a Brew Process job: by hand ('') keeps the @else lines, skip it (SKIP_JOB) drops both; heating jobs are never skipped
+{
+  const bp = await import('../lib/brewprocess.js');
+  const t = '@if Chill_Pump\nPUMP\n@else\nask "Start the chill pump by hand"\n@end';
+  assert.equal(bp.expand(t, { Chill_Pump: '' }), 'ask "Start the chill pump by hand"', 'None by hand: the Process tells you');
+  assert.equal(bp.expand(t, { Chill_Pump: bp.SKIP_JOB }), '', 'None skip it: left out');
+  assert.ok(bp.NO_SKIP_JOBS.includes('HLT_Heater') && bp.NO_SKIP_JOBS.includes('Boil_Probe') && !bp.NO_SKIP_JOBS.includes('Chill_Pump'), 'heating and its probes are by hand only');
+  const si = await import('../public/setupinterview.js');
+  assert.equal(si.brewJobsClean({ Chill_Pump: bp.SKIP_JOB }, []).Chill_Pump, bp.SKIP_JOB, 'skip it is kept');
+  console.log('two nones ok');
+}

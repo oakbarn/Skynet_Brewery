@@ -2631,7 +2631,7 @@
  "Delete this brew from the report (Admins)": "Retirer ce brassin du rapport (Admins)",
  "An easier way to say it": "Une façon plus facile de le dire",
  "More than one vessel can do this job: pick the one the Brew Process uses, or None.": "Plus d'une cuve peut faire cette tâche : choisissez celle que le Brew Process utilise, ou None.",
- "The Device for this job. None: the Brew Process tells you to do it by hand, or leaves it out.": "Le Device de cette tâche. None : le Brew Process vous dit de la faire à la main, ou la laisse de côté.",
+ "The Device for this job. None by hand: the Brew Process tells you to do it. None skip it: the Brew Process leaves it out.": "Le Device pour cette tâche. None by hand : le Brew Process vous dit de le faire. None skip it : le Brew Process le laisse de côté.",
  "Move this {0} one place to the left.": "Déplacer {0} d'une place vers la gauche.",
  "Move this {0} one place to the right.": "Déplacer {0} d'une place vers la droite.",
  "Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.": "Garder cet ordre : Save and Build met vos cuves et pompes sur le Build Tab de cette façon.",

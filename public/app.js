@@ -45,7 +45,7 @@ import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHe
 import { tuneHighestDefault } from './autotune.js';
 import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday, gasMethodKeys, gasMethodChoices, MANUAL_CONTROL, MANUAL_CONTROL_WORDS, manualGasLine } from './gasburner.js';      // the Gas Burner (Rule 6.49)
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
-import { isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, chillerDutyShort, CHILLER_DUTY_START_MS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
+import { SKIP_JOB, NO_SKIP_JOBS, isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, chillerDutyShort, CHILLER_DUTY_START_MS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
@@ -9068,8 +9068,8 @@ function buildTabFor(name) {
 // pop-up (else the Importer's), its Voice Command, and a new Suggested Name for its new Tab. Returns { made: Labels, fails }
 // where an imported Hot Side Device with no Interview page goes on the Build Tab: { vessel } (a probe or float on its vessel), { manifold }
 // (a flow meter, pump or valve), or {} (the Widget Reservation Area). Its vessel: its Vessel parts pick, else a vessel whose Label or Type
-// is named in it (HLT or HERMS, Mash Tun / MT / MLT, Boil Kettle / BK / Kettle)
-const HOT_VESSEL_WORDS = [[/\bhlt\b|hot liquor|\bherms\b/i, /hlt|hot liquor/i], [/\bmash\b|\bmlt\b|\bmt\b/i, /mash/i], [/\bboil\b|\bbk\b|kettle/i, /boil|kettle|\bbk\b/i]];
+// is named in it (HLT, Mash Tun / MT / MLT, Boil Kettle / BK / Kettle)
+const HOT_VESSEL_WORDS = [[/\bhlt\b|hot liquor/i, /hlt|hot liquor/i], [/\bmash\b|\bmlt\b|\bmt\b/i, /mash/i], [/\bboil\b|\bbk\b|kettle/i, /boil|kettle|\bbk\b/i]];
 function hotPlace(e, key, ip) {
   const float = e.type === 'digitalIn' && /float|level/i.test(`${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`);
   if (e.type === 'flowMeter' || ['pump', 'valve'].includes(e.subtype)) return { manifold: true };
@@ -9078,6 +9078,9 @@ function hotPlace(e, key, ip) {
   const t = ip?.vessels?.[key], lab = t ? String((S.config.brewDefaults || {})[`${t}Label`] ?? '').trim().toLowerCase() : '';
   if (lab) { const g = vs.find(g => String(g.label || '').trim().toLowerCase() === lab); if (g) return { vessel: g }; }
   const words = `${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`.replace(/[_~]/g, ' ');
+  // a HERMS probe is never guessed (2026-12-24): on the vessel whose box has a HERMS Coil picked, else not on a vessel
+  if (/\bherms\b/i.test(words)) { const bd = S.config.brewDefaults || {}, n = VESSEL_NUMS.find(i => { const b = bd[`v${i}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; });
+    const lab = n ? String(bd[`v${n}Label`] ?? '').trim().toLowerCase() : ''; const g = lab && vs.find(x => String(x.label || '').trim().toLowerCase() === lab); return g ? { vessel: g } : {}; }
   const byLabel = vs.find(g => g.label && new RegExp(`\\b${String(g.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(words)); if (byLabel) return { vessel: byLabel };
   for (const [inName, inVessel] of HOT_VESSEL_WORDS) if (inName.test(words)) { const g = vs.find(g => inVessel.test(`${g.label || ''} ${g.vtype || ''}`)); if (g) return { vessel: g }; }
   return {};
@@ -9448,7 +9451,7 @@ async function buildBrewery(a, how) {
   // the premade Brew Processes ticked (Rule 2.75, 2026-12-08), each job on the Name its Device was saved with, built once this build is saved
   // each job also keeps its Device's Interface and Port, so it is found after Finish Build ... > Move to Tab adds the Tab ID to its name
   { const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsNow(a, list.filter(x => devs[x.id]?.name && !devs[x.id]?.leftOut), (a.brewJobsV ?? S.config.brewDefaults?.brewJobsV) === 2 ? a.brewJobs ?? S.config.brewDefaults?.brewJobs : {});
-    const jobOf = id => { const n = devs[id]?.name || '', e = n && draft.elements.find(x => x.name === n); return n ? { name: n, type: e?.type || '', ports: e ? portKeys(e) : [] } : null; };
+    const jobOf = id => { if (id === SKIP_JOB) return { name: SKIP_JOB, skip: true }; const n = devs[id]?.name || '', e = n && draft.elements.find(x => x.name === n); return n ? { name: n, type: e?.type || '', ports: e ? portKeys(e) : [] } : null; };
     await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), vesselCount: a.vesselCount } : null); }
   await keepBuildNow();
   waterAfterSave = waterPick(a.waterTabs);      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15); No Water Tab: the Transfer Profile rows only (2026-12-24)
@@ -9777,6 +9780,9 @@ function mgOrderDialog() {
 const ivOrderNeeded = a => { const g = a.mfPick === 'own' && (S.config.brewDefaults?.mfGrid || a.mfGrid);
   const pumps = /^skynet/.test(a.mfPick || '') ? [] : manifoldItems(a), n = buildTargets(a).length;
   return { vessels: !g && n > 1, pumps: !g && pumps.length > 0 && Math.max(n, pumps.length) > 1, any: !g && (n > 1 || (pumps.length > 0 && Math.max(n, pumps.length) > 1)) }; };
+// what the Order pop-up orders: the vessels' and pumps' names, sorted (a change in them asks the order again)
+const ivOrderKey = a => { const vl = t => ownerLabel(a, t) || t, ps = /^skynet/.test(a.mfPick || '') ? [] : manifoldItems(a);
+  return JSON.stringify([buildTargets(a).map(vl).sort(), ps.map(k => { try { return pumpOrderLabel(a, k); } catch { return String(k); } }).sort()]); };
 function ivOrderDialog(a) {
   return new Promise(res => {
     const need = ivOrderNeeded(a), vLabel = t => ownerLabel(a, t) || (t === 'vessel' ? 'Vessel 1' : `Vessel ${t.slice(1)}`);
@@ -22553,8 +22559,10 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return gasSave.then(() => askVesselOneDefaults(a, v1)).catch(e => toast(e.message, true)).finally(() => go(to));
         if (q.kind === 'vesselbox') return gasSave.finally(() => go(to));
         // leaving the Manifold step: the vessels (and pumps) put in order here, not on Save and Build (2026-12-24, his 7.1 picture)
-        if (q.step === 'Manifold' && qs[to]?.step !== 'Manifold' && ivOrderNeeded(a).any) return ivOrderDialog(a).then(ok => { if (!ok) return;
-          const bd = { ...(ctx.defaults || S.config.brewDefaults || {}), mfVesselOrder: a.mfVesselOrder, ...(a.mfPumpOrder ? { mfPumpOrder: a.mfPumpOrder } : {}) };
+        // asked once, and again only when the vessels or pumps have changed (their names, sorted, are the key kept with the order)
+        const oKey = ivOrderKey(a), oWas = (ctx.defaults || S.config.brewDefaults || {}).mfOrderKey;
+        if (q.step === 'Manifold' && qs[to]?.step !== 'Manifold' && ivOrderNeeded(a).any && oKey !== oWas) return ivOrderDialog(a).then(ok => { if (!ok) return;
+          const bd = { ...(ctx.defaults || S.config.brewDefaults || {}), mfVesselOrder: a.mfVesselOrder, mfOrderKey: oKey, ...(a.mfPumpOrder ? { mfPumpOrder: a.mfPumpOrder } : {}) };
           ctx.defaults = S.config.brewDefaults = bd; persist(); }).finally(() => go(to));
         go(to);
       };
@@ -23391,13 +23399,15 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               const askJob = j => auto.ask.includes(j) && !(j in mine);      // two or more vessels can do it (two HLTs): red until one is picked
               const keepJobs = () => keepBd({ brewJobs: a.brewJobs, brewJobsV: 2 }, 'the job');
               const nameOf = x => `${ownerLabel(a, x.t) || x.owner} ${x.words}${v[x.id]?.name ? ` (${v[x.id].name})` : ' (not Set yet)'}`;
-              // every job can be None: the Brew Process then tells you to do it by hand, or leaves it out where it is not needed (OakBarn
-              // Brewery, 2026-12-24: "None needs to be an option, when none, skipped in process or a text telling you to manually do it")
+              // every job has two Nones (OakBarn Brewery, 2026-12-24: "None needs to be an option, when none, skipped in process or a text telling
+              // you to manually do it"): by hand (the Brew Process tells you to do it) and skip it (left out); heating jobs only by hand
               const jobRow = j => h('tr', {}, h('td', {}, bp.fields[j]?.title || j),
-                h('td', {}, h('select', { 'data-job': j, class: askJob(j) ? 'mustEmpty' : '', title: askJob(j) ? 'More than one vessel can do this job: pick the one the Brew Process uses, or None.' : 'The Device for this job. None: the Brew Process tells you to do it by hand, or leaves it out.',
+                h('td', {}, h('select', { 'data-job': j, class: askJob(j) ? 'mustEmpty' : '', title: askJob(j) ? 'More than one vessel can do this job: pick the one the Brew Process uses, or None.' : 'The Device for this job. None by hand: the Brew Process tells you to do it. None skip it: the Brew Process leaves it out.',
                   onchange: e => { mine[j] = e.target.value; a.brewJobs = { ...mine }; e.target.classList.remove('mustEmpty'); keepJobs(); } },
                   ...(askJob(j) ? [h('option', { value: '__pick', selected: true, disabled: true }, '(pick which one: more than one vessel fits)')] : []),
-                  h('option', { value: '', ...(!askJob(j) && !jobs[j] ? { selected: true } : {}) }, '(none: Skynet tells you to do it by hand, or leaves it out)'),
+                  h('option', { value: '', ...(!askJob(j) && !jobs[j] ? { selected: true } : {}) }, 'None: Skynet tells you to do it by hand'),
+                  // skip it: left out of the Brew Process; never for heating the strike water, mash or boil or the temperatures they wait on
+                  ...(NO_SKIP_JOBS.includes(j) ? [] : [h('option', { value: SKIP_JOB, ...(!askJob(j) && jobs[j] === SKIP_JOB ? { selected: true } : {}) }, 'None: skip it (left out of the Brew Process)')]),
                   ...live.filter(x => brewJobFits(j, x)).map(x => h('option', { value: x.id, ...(!askJob(j) && jobs[j] === x.id ? { selected: true } : {}) }, nameOf(x))))));
               // only the jobs that still need a choice are shown; the ones your rows above already answer sit behind one line, to check or change
               // (2026-12-24: "this need cleaning up at the bottom as some are already controlled by skynet")
@@ -26347,7 +26357,7 @@ async function brewAfterBuild() {
   try {
     const bp = await api('GET', '/ui/brewprocess'), els = S.config.elements || [];
     const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf({ vesselCount: p.vesselCount }, st.key, bp.templates) : '']));
-    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, brewJobDevice(els, p.jobs?.[j])]));
+    const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, p.jobs?.[j]?.skip ? SKIP_JOB : brewJobDevice(els, p.jobs?.[j])]));
     const m = roleMatch(S.config, fields);
     Object.assign(fields, m.set);
     for (const x of m.ask) {
@@ -26955,9 +26965,10 @@ function renderBrewProcessTab(box) {
   const fits = f => els.filter(e => (BP.fields[f].types.includes(e.type) && (!BP.fields[f].subtype || e.subtype === BP.fields[f].subtype)) || (heaterJob(f) && e.type === 'digitalOut' && e.subtype === 'element'));
   const ft = h('tbody');
   for (const f of Object.keys(BP.fields).filter(k => used.includes(k))) {
-    const sel = h('select', dis, h('option', { value: '' }, '(none: Skynet asks you to do it by hand)'),
+    const sel = h('select', dis, h('option', { value: '' }, 'None: Skynet tells you to do it by hand'),
+      ...(NO_SKIP_JOBS.includes(f) ? [] : [h('option', { value: SKIP_JOB, ...(bpWork.fields[f] === SKIP_JOB ? { selected: true } : {}) }, 'None: skip it (left out of the Brew Process)')]),
       ...fits(f).map(e => h('option', { value: e.name, ...(e.name === bpWork.fields[f] ? { selected: true } : {}) }, (e.label && e.label !== e.name ? `${e.label}  (${e.name})` : e.name))));
-    if (bpWork.fields[f] && !fits(f).some(e => e.name === bpWork.fields[f])) sel.append(h('option', { value: bpWork.fields[f], selected: true }, `${bpWork.fields[f]} (not in this Schema)`));
+    if (bpWork.fields[f] && bpWork.fields[f] !== SKIP_JOB && !fits(f).some(e => e.name === bpWork.fields[f])) sel.append(h('option', { value: bpWork.fields[f], selected: true }, `${bpWork.fields[f]} (not in this Schema)`));
     sel.onchange = () => { bpWork.fields[f] = sel.value; };
     const pickBtn = admin && fits(f).length ? h('button', { title: 'Go to the Tab and click the item that does this job (the list is the backup)', onclick: () => startJobPick(f, fits(f).map(e => e.name)) }, '🎯 Click it on the Tab') : '';
     ft.append(h('tr', {}, h('td', {}, BP.fields[f].title), h('td', {}, sel), h('td', {}, pickBtn)));
