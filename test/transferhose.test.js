@@ -46,7 +46,7 @@ const hl = store.config.graphics.find(g => g.name === 'BK_Vessel'); hl.currentVo
 
 const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return f(); };
 const on = n => !!store.getProp(n, 'state');
-const p = 'th'; const said = []; eng.print = (q, m) => said.push(m); process.on('exit', () => { if (process.exitCode) console.log(said.slice(-6), JSON.stringify(eng.list().find(x => x.name === p))); });
+const p = 'th';
 const cur = () => eng.valveList().find(a => a.process === p);
 eng.write(p, '//t\ntransfer "Kettle to FV 1", 1\n');
 eng.start(p, 'user');
