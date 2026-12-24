@@ -2528,8 +2528,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   🔨 Save and Build all builds every Device of the Importer's file that the Interview has no page for, or that no Device of the Interview
   was given (a float switch, a flow meter, a Tilt, a glycol chiller, an ambient probe, a spare pump): each on its own Interface and Port,
   with its Label (from 🏷 Names, else the Importer's), its Voice Command, and a new Suggested Name for its Tab:
-  1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab in a row
-     under the pumps; ✅ Finish Build ... takes them to the Tab with the rest.
+  1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab;
+     ✅ Finish Build ... takes them to the Tab with the rest. CHANGED 2026-12-24 (OakBarn Brewery: "keep stuff out of the Manifold area
+     that is not part of a manifold. Temps go on vessels"): a flow meter, pump or valve goes in the Manifold Area under everything already
+     there; a Temperature Probe or a float goes beside its vessel on the right (its Vessel parts pick, else a vessel named in it: HLT or
+     HERMS, Mash Tun, Boil Kettle), one under the other; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
+     A vessel part set to 🚫 Leave it out on the Devices list shows no ⚠ on the Vessel Builder: a quiet "left out (no Port), add one
+     later" line instead.
   2. **Fermentor Tab**: anything to do with fermentation: a Hydrometer, a glycol chiller or glycol pump, an item set to Cold Side on the
      Importer's Review page, one with fermentation words in its name (Ferm, Glycol, Tilt, Chamber ...) or one on a fermentation Tab in the
      old program. Straight on the Fermentor Tab under the fermentors, as a fermentor's own Devices are (the Rule 4.1 exception); the
@@ -11954,6 +11959,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
+- 2026-12-24: Rule 2.75 CHANGED (imported Hot Side Devices placed by kind on the Build Tab: manifold parts in the Manifold Area, probes and floats beside their vessel, the rest in the Widget Reservation Area; a left-out vessel part is a quiet line, no ⚠) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 6.55 CHANGED: "Future Use: No Hardware Yet" is now "Tick if not wired yet" and goes on every Device on a Port, inputs too (no reading taken, a Process reading one stops with a message) (OakBarn Brewery: "Yes, reword, and why not on all entries?").
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4): the Label words move out of the Label column name onto the page, above the table; the example is now "Pump 1 could be called Wort Pump, and Pump 2 could be called Brewery Pump" (was an HLT gas valve called HLT Burner); column names sit at the bottom of the heading row (OakBarn Brewery, his Hydrometers page picture; "Wort Pump and Brewery Pump are good examples").

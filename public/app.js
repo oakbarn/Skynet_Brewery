@@ -9062,6 +9062,22 @@ function buildTabFor(name) {
 }
 // leftoverDevices built (see buildBrewery): each a copy of the file's Device on its own Interface and Port, with its Label from the Names
 // pop-up (else the Importer's), its Voice Command, and a new Suggested Name for its new Tab. Returns { made: Labels, fails }
+// where an imported Hot Side Device with no Interview page goes on the Build Tab: { vessel } (a probe or float on its vessel), { manifold }
+// (a flow meter, pump or valve), or {} (the Widget Reservation Area). Its vessel: its Vessel parts pick, else a vessel whose Label or Type
+// is named in it (HLT or HERMS, Mash Tun / MT / MLT, Boil Kettle / BK / Kettle)
+const HOT_VESSEL_WORDS = [[/\bhlt\b|hot liquor|\bherms\b/i, /hlt|hot liquor/i], [/\bmash\b|\bmlt\b|\bmt\b/i, /mash/i], [/\bboil\b|\bbk\b|kettle/i, /boil|kettle|\bbk\b/i]];
+function hotPlace(e, key, ip) {
+  const float = e.type === 'digitalIn' && /float|level/i.test(`${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`);
+  if (e.type === 'flowMeter' || ['pump', 'valve'].includes(e.subtype)) return { manifold: true };
+  if (e.type !== 'temperature' && !float) return {};
+  const vs = draft.graphics.filter(g => g.kind === 'vessel' && !g.attachTo && (g.vesselType || 'vessel') === 'vessel' && !/ferment/i.test(String(g.vtype || '')));
+  const t = ip?.vessels?.[key], lab = t ? String((S.config.brewDefaults || {})[`${t}Label`] ?? '').trim().toLowerCase() : '';
+  if (lab) { const g = vs.find(g => String(g.label || '').trim().toLowerCase() === lab); if (g) return { vessel: g }; }
+  const words = `${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`.replace(/[_~]/g, ' ');
+  const byLabel = vs.find(g => g.label && new RegExp(`\\b${String(g.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(words)); if (byLabel) return { vessel: byLabel };
+  for (const [inName, inVessel] of HOT_VESSEL_WORDS) if (inName.test(words)) { const g = vs.find(g => inVessel.test(`${g.label || ''} ${g.vtype || ''}`)); if (g) return { vessel: g }; }
+  return {};
+}
 function buildLeftovers(obj, ip, { tab, y, fermY }) {
   const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
     : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
@@ -9072,13 +9088,26 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
     const w = +e.w || 150, hh = +e.h || 100; if (p.x + w > W - 30 && p.x > 40) { p.x = ws === tab ? BUILD_AREAS.manifold.x : 40; p.y += p.row + 30; p.row = 0; }
     e.x = p.x; e.y = p.y; p.x += w + 30; p.row = Math.max(p.row, hh); };
   const tabName = k => k === 'hot' ? tab : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
+  const onVessel = {};
+  // under everything already in the Manifold Area (pipes, pumps, valves), so nothing lies over a pump
+  let mfY = null; const manifoldFreeY = () => mfY ??= Math.max(y, ...draft.graphics.filter(g => (+g.x || 0) >= BUILD_AREAS.manifold.x && (Array.isArray(g.points) ? g.points.some(q => q[1] >= BUILD_AREAS.manifold.y) : (+g.y || 0) >= BUILD_AREAS.manifold.y))
+    .map(g => Array.isArray(g.points) ? Math.max(...g.points.map(q => q[1])) : (+g.y || 0) + (+g.h || 60)), ...draft.elements.filter(e => (+e.x || 0) >= BUILD_AREAS.manifold.x && (+e.y || 0) >= BUILD_AREAS.manifold.y).map(e => (+e.y || 0) + (+e.h || 60))) + 40;
   for (const x of L.devices) {
     if (!(S.config.devices || []).some(d => d.name === x.el.device)) { fails.push(`${x.el.label || x.el.name}: its Interface ${x.el.device} is not in this Schema.`); continue; }
     const e = x.el, old = e.name, ws = tabName(x.tab);
     for (const k of ['x', 'y', 'layer', 'fermOf', 'buildTo', 'buildFrom', 'locked']) delete e[k];
     if (x.it) { e.label = startLabel(x.it, ip.labels || {}) || e.label; const v = ip.voices?.[x.key]; if (typeof v === 'string' && !apiNameProblem(v)) e.apiName = cleanApiName(v); }
     e.label = String(e.label || '').trim() || tidyLabel(e.bru?.display || e.bru?.name || old);
-    e.workspace = ws; spot(ws, e, y0(x.tab));
+    e.workspace = ws;
+    // the Hot Side ones (OakBarn Brewery, 2026-12-24, his Build Tab picture: "keep stuff out of the Manifold area that is not part of a
+    // manifold. Temps go on vessels"): a Temperature Probe or a float on its vessel (its Vessel parts pick, else a vessel named in it), beside it
+    // on the right, one under the other; a flow meter, pump or valve in the Manifold Area, under everything already there; the rest, and a
+    // probe or float with no vessel, in the Widget Reservation Area
+    if (x.tab === 'hot') { const k = hotPlace(e, x.key, ip); if (k.vessel) { const g = k.vessel, n = (onVessel[g.id] = (onVessel[g.id] || 0) + 1) - 1;
+        e.x = Math.round((+g.x || 0) + (+g.w || 200) + 14); e.y = Math.round((+g.y || 0) + 10 + n * ((+e.h || 60) + 12)); }
+      else if (k.manifold) spot(ws, e, manifoldFreeY());
+      else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); }
+    else spot(ws, e, y0(x.tab));
     const n = nameSuggestion(e); e.name = n && !nameTaken(n, e) ? n : uniqueName(n || old, q => nameTaken(q, e));
     if (x.tab === 'hot') { autoNamed.add(e); keepOnBuild(e); }      // the Hot Side: on the Build Tab with the rest, Finish Build ... takes it there
     stackNew(e); draft.elements.push(e); (by[ws] ??= []).push(e.label);
@@ -9185,6 +9214,9 @@ async function buildBrewery(a, how) {
       left = Math.max(ext()[1], (+g.x || 0) + (+g.w || 200)) + 60; }
     made.push(g.label || g.name); vMade.push(g); under[tg] = { x: +g.x || 0, y: (+g.y || 0) + (+g.h || 300) + 30, n: 0, w: +g.w || 200, g };
     aioPumpPut(g, tg);      // an All in One with no Template (Robobrew, Braumeister ...)
+    // a part set to 🚫 Leave it out on the Devices list: no ⚠ to pick on the Vessel Builder, only a quiet line to add one later (2026-12-24, his
+    // Build Tab picture: "Thermowell on the Temperature Probe: pick or add one" on a probe he had left out)
+    { const all = devPortsClean(a.devicePorts, a); for (const [k, kind] of Object.entries(g.vbWant || {})) if (POT_PORT_KINDS.includes(kind) && all[`${tg}_${BUILD_SPOT_DEV[k]}`]?.leftOut) (g.vbLeftOut ??= {})[k] = true; }
     const want = Object.entries(g.vbWant || {}).filter(([k, kind]) => POT_PORT_KINDS.includes(kind) && devs[`${tg}_${BUILD_SPOT_DEV[k]}`]);
     if (!want.length) continue;
     const o = {};
@@ -13290,7 +13322,7 @@ function vbAttach(g, k, kind, e) {
     const room = Math.max(0, (a1 - a0) * (+g.w || 200)), ew = +e.w || 170, gx = +g.x || 0, gw = +g.w || 200;
     e.x = Math.round(room >= ew ? gx + gw * a0 + (room - ew) / 2 : a1 < 0.92 ? gx + gw * a1 - ew : a0 > 0.08 ? gx + gw * a0 : gx + (gw - ew) / 2); }
   e.y = Math.round(g.y + (kind === 'element' ? Math.max(g.h * 0.36, g.h * 0.12 + 80) + n * 70 : kind === 'float' ? g.h * 0.7 + nf * 60 : g.h * 0.12));
-  delete g.vbWant[k]; if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
+  delete g.vbWant[k]; if (g.vbLeftOut) { delete g.vbLeftOut[k]; if (!Object.keys(g.vbLeftOut).length) delete g.vbLeftOut; } if (g.vbKinds) { delete g.vbKinds[k]; if (!Object.keys(g.vbKinds).length) delete g.vbKinds; }
   const parts = draft.elements.filter(x => x.integratedIn === g.id && isVPart(x)), probe = parts.find(x => x.type === 'temperature');
   if (probe) for (const x of parts) if (x.vpKind === 'element' && !x.input) x.input = probe.name;      // its Heating Element holds the temperature of its probe
   vbFermMake(g);
@@ -13384,8 +13416,9 @@ function renderVbPanel() {
   const w = curWs(); if (!editing || !w?.build || !draft) return;
   const g = draft.graphics.find(x => x.workspace === w.name && isVDev(x) && x.vbOpen); if (!g) return;
   const parts = draft.elements.filter(e => e.integratedIn === g.id && isVPart(e));
-  const rows = [...Object.entries(g.vbWant || {}).map(([k, kind]) => h('button', { type: 'button', class: 'vbRow vbTodo', onclick: () => vbPickPart(g, k) },
-      `⚠ ${VB_WHAT[kind]} on the ${g.ports?.[k]?.label || vpName(k)}: pick or add one ▸`)),
+  const rows = [...Object.entries(g.vbWant || {}).map(([k, kind]) => g.vbLeftOut?.[k]
+      ? h('button', { type: 'button', class: 'vbRow', title: 'You left it out (no Port) in the Setup Interview. Add one here when you have it.', onclick: () => vbPickPart(g, k) }, `${VB_WHAT[kind]} on the ${g.ports?.[k]?.label || vpName(k)}: left out (no Port), add one later ▸`)
+      : h('button', { type: 'button', class: 'vbRow vbTodo', onclick: () => vbPickPart(g, k) }, `⚠ ${VB_WHAT[kind]} on the ${g.ports?.[k]?.label || vpName(k)}: pick or add one ▸`)),
     ...parts.map(e => h('button', { type: 'button', class: 'vbRow vbDone', onclick: () => editItem('el', e.name) }, `✓ ${VP_WHAT[e.vpKind] || e.vpKind} on the ${g.ports?.[e.integratedAs.slice(3)]?.label || vpName(e.integratedAs.slice(3))}: ${e.name}`)),
     // the Fermentor Control (Rule 6.30): its Heat and Cooling to pick, then the Control itself
     ...Object.keys(g.vbFermWant || {}).map(side => h('button', { type: 'button', class: 'vbRow vbTodo', onclick: () => vbPickFerm(g, side) }, `⚠ ${FV_WHAT[side]} for the Fermentor Control: pick or add one ▸`)),

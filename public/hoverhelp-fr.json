@@ -2634,5 +2634,6 @@
  "The Device for this job. None: the Brew Process tells you to do it by hand, or leaves it out.": "Le Device de cette tâche. None : le Brew Process vous dit de la faire à la main, ou la laisse de côté.",
  "Move this {0} one place to the left.": "Déplacer {0} d'une place vers la gauche.",
  "Move this {0} one place to the right.": "Déplacer {0} d'une place vers la droite.",
- "Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.": "Garder cet ordre : Save and Build met vos cuves et pompes sur le Build Tab de cette façon."
+ "Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.": "Garder cet ordre : Save and Build met vos cuves et pompes sur le Build Tab de cette façon.",
+ "You left it out (no Port) in the Setup Interview. Add one here when you have it.": "Vous l'avez laissé de côté (pas de Port) dans le Setup Interview. Ajoutez-en un ici quand vous l'avez."
 }

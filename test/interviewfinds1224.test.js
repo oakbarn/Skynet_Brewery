@@ -109,3 +109,13 @@ console.log('vessel parts fermentors ok');
   assert.ok(bp.fieldFits('HLT_Heater', { type: 'digitalOut', typeCode: 'Valve_Sgas' }), 'the Brew Process takes a Gas Valve as a heater');
   console.log('brew jobs ok');
 }
+
+// imported Hot Side Devices: temps beside their vessel, manifold parts in the Manifold Area, a left-out vessel part a quiet line
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function hotPlace\(e, key, ip\)/, 'hotPlace picks where an imported Hot Side Device goes');
+  assert.match(app, /k\.vessel\) \{ const g = k\.vessel/, 'a probe goes beside its vessel');
+  assert.match(app, /else if \(k\.manifold\) spot\(ws, e, manifoldFreeY\(\)\)/, 'a flow meter goes under the Manifold Area parts');
+  assert.match(app, /g\.vbLeftOut\?\.\[k\]/, 'a left-out vessel part is a quiet line');
+  console.log('hot side places ok');
+}
