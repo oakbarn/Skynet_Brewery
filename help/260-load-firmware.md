@@ -122,6 +122,7 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
   **If the board can't be reached** when you press Emergency Off or turn the Fermentor Off, the board can't hear it and may still be
   heating or cooling. Skynet says so on the screen at once: turn that fermentor's heating and cooling power Off by hand. When the
   Brain reaches the board again, the hold ends.
+  The Brain remembers which boards hold a fermentor, so after a Brain restart it says the same if such a board still can't be reached.
 - The pins get their jobs from the Brain each time it connects. Loading the firmware again keeps the board's WiFi.
 - **Fermentation log:** an ESP32 or ESP8266 will log fermentation every 15 minutes for a minimum of one month if the connection to the
   Brain is lost, as long as the board is powered. It uses the board's own memory (no SD card needed). Every probe on the board is logged. When

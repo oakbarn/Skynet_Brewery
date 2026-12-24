@@ -195,7 +195,8 @@ let swJob = null;
 const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
-hw.logDir = path.join(DATA, 'logs', 'boards');      // Board settings: Diagnostic logging (Rule 6.27)
+hw.logDir = path.join(DATA, 'logs', 'boards');
+hw.holdFile = path.join(DATA, 'fermholds.json');      // each board's last confirmed fermentor holds (Rule 6.3), for the alert after a Brain restart      // Board settings: Diagnostic logging (Rule 6.27)
 const auth = new Auth(DATA);
 auth.passwordRules = () => store.config.passwordRules;    // Settings > Password rules
 const passwordRulesView = () => ({ ...auth.rules(), text: describePasswordRules(auth.rules()), choices: Object.fromEntries(Object.entries(PW_CHARSETS).map(([k, v]) => [k, v.text])), limits: PW_LIMITS });

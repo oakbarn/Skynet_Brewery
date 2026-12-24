@@ -131,6 +131,8 @@ régler un nouveau après avoir changé de routeur.
   **Si la carte est injoignable** quand vous appuyez sur Emergency Off ou éteignez le Fermentor, la carte ne l'entend pas et peut
   encore chauffer ou refroidir. Skynet le dit aussitôt à l'écran : coupez à la main l'alimentation de la chauffe et du refroidissement
   de ce fermenteur. Quand le Brain rejoint de nouveau la carte, le maintien s'arrête.
+  Le Brain retient quelles cartes tiennent un fermenteur : après un redémarrage du Brain, il dit la même chose si une telle carte reste
+  injoignable.
 - Les broches reçoivent leur rôle du Brain à chaque connexion. Recharger le firmware garde le WiFi de la carte.
 - **Journal de fermentation :** un ESP32 ou un ESP8266 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si
   la connexion avec le Brain est perdue, tant que la carte est alimentée. Il utilise la mémoire de la carte (aucune carte SD nécessaire). Toutes les

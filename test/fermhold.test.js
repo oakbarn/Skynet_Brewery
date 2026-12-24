@@ -91,3 +91,17 @@ console.log('fermhold safety ok');
   assert.match(srv, /store\.on\('holdwarn', m => \{ engine\.print\('system', m\); broadcast\('alert'/, 'the usual alert bar, no new pop-up');
 }
 console.log('fermhold unreached ok');
+// the last confirmed holds are kept over a Brain restart (data/fermholds.json), so the alert is not lost there
+{
+  const os = await import('node:os'), path = await import('node:path');
+  const { Hardware } = await import('../lib/hardware.js');
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fh-')), 'fermholds.json');
+  const hw = { holdFile: f, _holdKept: Hardware.prototype._holdKept, _holdKeep: Hardware.prototype._holdKeep };
+  hw._holdKeep({ name: 'ESP_A', holdAck: ['CFG HOLD 0 4 X 25 26 690 680 705 60 300 600 30 120 0', 'CFG HOLD 1 OFF'], holdName: ['FV1', null] });
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, 'utf8')), { ESP_A: ['FV1', null] });
+  const hw2 = { holdFile: f, _holdKept: Hardware.prototype._holdKept };
+  assert.deepEqual(hw2._holdKept().ESP_A, ['FV1', null], 'read back at start');
+  hw._holdKeep({ name: 'ESP_A', holdAck: ['CFG HOLD 0 OFF'], holdName: [null] });
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, 'utf8')), {}, 'an answered OFF clears it');
+}
+console.log('fermhold restart ok');
