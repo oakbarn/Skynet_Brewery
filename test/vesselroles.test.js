@@ -58,7 +58,7 @@ const gf = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g'
   assert.equal(!!r.store.getProp('BM_8_DO@H_Element_HLT~element_BH', 'state'), true, 'the HLT element is on');
   assert.equal(r.out[0], 'Hot liquor tank'); }
 { const r = await run(bz, 'skn_Brew~Kettle_1.setpoint = 66.7\nskn_Brew~Kettle_1.heater = on');
-  assert.ok(r.asked.some(a => /Set the Brewzilla .*temperature set point/.test(a)) && r.asked.some(a => /Heater 2 switch ON/.test(a)), `the Brewzilla's own buttons (${r.asked})`); }
+  assert.ok(r.asked.some(a => /Set the Brewzilla .*temperature set point/.test(a)) && r.asked.some(a => /Heater 2 switch (\(\d+ W\) )?ON/.test(a)), `the Brewzilla's own buttons (${r.asked})`); }
 // the BrewZilla Gen 4 (OakBarn Brewery, 2026-12-21: "User Choice as the Rapt is subscription based"): its controller's buttons to start,
 // the RAPT Portal's Manual Control when picked on its Controls
 for (const [setBy, set, heat] of [[undefined, /Set the Brewzilla Target to .+, in the RAPT App or on its Control Panel \(press Select until Target is highlighted, then Up or Down\)/, /Turn the Brewzilla heating ON, in the RAPT App or with Play\/Pause on its Control Panel/],
