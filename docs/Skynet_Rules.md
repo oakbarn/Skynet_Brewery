@@ -6107,7 +6107,7 @@ if any, Not Available"):
 - **☰ Menu > Voice Commands** (Admins, only while Use Voice Commands is on): the same table for every Device, Widget, Graph and Tab. A fix
   anywhere is a fix everywhere: one Voice Command per item (its API_Name, a Tab's own); a change unticks Voice Command same as Label.
 - **Graphs:** the Skynet-way first setup makes ONE Graphs Tab after Save and Build all with the imported file's Graphs (own lines, span,
-  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Tabs and Processes, a NEW
+  size, name; only those with an imported item; not twice). With the BruControl look (☰ Import my Workspaces and Scripts, a NEW
   Schema) each moves from the Graphs Tab back to its own Workspace's Tab, its name ending in that Tab's ID; an empty Graphs Tab is dropped. Every Graph: ⛶ fills the Tab's area
   (view only; ⛶, ✕ or Esc back) and ⬇ CSV (its lines over its span, even time steps, every cell filled, in the Units). Voice: "Open
   <Graph>" (Graph never said twice) goes to its Tab and fills it; "Close Graph" is reserved (Rule 6.18).
@@ -6569,6 +6569,21 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   with BruControl's Active Low ticked to Active Low and one without it to Active High, and ticks Invert on an input with Active Low; every
   pin is switched as it was. A cooler made from a heating control turned round with Active Low gets the other setting, so its pin still
   runs the chiller as it did.
+- **The firmware pop-up and the Big Warning** (OakBarn Brewery, 2026-12-24: "Ok" to a pop-up right after Save and Build all, then "A
+  Big Warning that any Firmware on an Interface will be overwritten and a Return to BruControl will require they reflash their cards
+  with the Firmware they were using, and that may require a USB connection. A USB connection is also required to flash the interfaces
+  for the Skynet Firmware", then "That will only Pop Up for BruControl Importers, other get a more generic Warning that any firmware will
+  be overwritten and a return to the previous firmware must be totally done by the User, as Skynet cannot know the exact firmware that
+  was on the interface"). After the Setup Interview's 🔨 Save and Build all has built, a red pop-up says "Your boards need the Skynet
+  firmware before anything will work", names each board still needing it, shows the Big Warning and "Keep the power to your heaters,
+  pumps and valves off while a board is loaded"; **⚡ Load it now** opens 🔁 Switch every board, **Later** says where it is. No pop-up
+  when no board needs it (only Raspberry Pis, or all on the Skynet firmware). The Big Warning (a red box) is also on ⚡ Load firmware and
+  on 🔁 Switch every board. **A brewery from a BruControl import** (the Importer's file is kept on the Brain) gets the words that name
+  BruControl: all firmware overwritten, a return to BruControl means loading the BruControl firmware it was using onto every board
+  again (it may need USB), the backup and ↩ Put the old firmware back (Firmware 46 only, not guaranteed), USB needed for the Skynet
+  firmware. **Everyone else** gets the general words, with no program named and no way back promised: any firmware is overwritten, a
+  return to the previous firmware must be done entirely by the user (Skynet cannot know the exact firmware that was on the board), USB
+  is needed. Load firmware makes no backup and says so. **↩ Put the old firmware back…** shows only to a brewery from a BruControl import (it puts back version 46 of that firmware); everyone else puts their own old firmware back themselves (Recommendation taken while OakBarn Brewery was away, easy to change back). Help 260, 261 (and French).
 - Next: the Mega's Skynet firmware with the pins set by the Brain and its own USB loader, then the Grand Central. Help 261.
 
 ## 8. Sign-in and roles
@@ -7239,6 +7254,11 @@ Help").
   - **A BruControl Read Me:** maybe one Read Me document **in the Importer** (never in the Panel, 2026-11-21) for BruControl users. It
     waits until the Import is done (Rule 14.3).
 
+  *Changed 2026-12-23* (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): the Panel may name
+  BruControl, and show BruControl-only items, **only to a brewer who imported from BruControl**. Everyone else never sees the word.
+  ONE test decides it everywhere (public/bruimported.js `fromBruControl`): the Schema's saved `brewDefaults.bruImported` mark (set when
+  an Importer's file is opened in the Setup Interview, kept by Clear the import, Start Over and every later save) or its Importer's
+  file. It is kept on the Brain, so it holds after a restart and on every screen. The Panel's Help pages still never name it.
 11.4 **Hover Help is the same as the Skynet Panel Help** (OakBarn Brewery, 2026-11-10: "The Hover Help will be the exact same as the
 Skynet Panel Help, with BruControl comments added for the Import Help"). A dialog's balloons (Rule 2.38) say the same thing as the Help
 page of that dialog, in the same words, with no BruControl comments (Rule 11.3). The Importer's own hover help is the same, with the
@@ -7942,14 +7962,16 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 (thread "Plan the BruControl config importer", Help 143; plan: docs/BruControl_Importer_Plan.md)
 ---
 
-15.5 **Import my Tabs and Processes** (OakBarn Brewery, 2026-12-18, spelling fixed: "start on the sandbox import things ... convert
+15.5 **Import my Workspaces and Scripts** (OakBarn Brewery, 2026-12-18, spelling fixed: "start on the sandbox import things ... convert
 [the] Workspaces to Tabs and his Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis
 for his Skynet .brucfg Schema, and use the name of the .brucfg as the default, but allow the user to change it before merging the vessels,
 Interfaces, manifolds with the other import items"). The later part of the import (Importer sandbox, Later_Pages.md and
 Sandbox_Schema_Plan.md), in the Skynet Panel:
-  1. **Where:** ☰ Menu > **📥 Import my Tabs and Processes**, Admins only, shown only once an Importer's file has been opened (the Setup
-     Interview's .brucfg import; OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file"). It reads that file's
-     `bru` part (Rule 15.4).
+  1. **Where:** ☰ Menu > **📥 Import my Workspaces and Scripts** (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts";
+     the old program's words for what comes in, which become Tabs and Processes), Admins only. It reads the `bru` part (Rule 15.4) of the
+     Importer's file the Setup Interview opened. It is on the Menu only for a brewer who imported from BruControl (OakBarn Brewery,
+     2026-12-23: "the Menu Item for Workspaces and Scripts only visible to BruControl importers"; the one test of Rule 11.3,
+     public/bruimported.js). If that file has since been moved or deleted, a short message says the import file can't be found.
   2. **Page 1, the name:** the new Schema's name starts as the .brucfg file's own name (mybrewery.brucfg -> mybrewery) and can be changed;
      **Start from** picks the Schema it is a copy of (the loaded one to start: the one the Setup Interview built from the import, with its
      vessels, Interfaces, manifolds, pipes and Processes). Nothing is made until ✔ Make the Schema.
@@ -7994,6 +8016,12 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
        Inspector, what it became and what sets it.
   6. **Page 4** lists what was made and each Process's ⚠ count, with **Load it now**. Every Process is to be checked, then tested with
      Testing on, before a real brew.
+  7. **Voice Commands** (OakBarn Brewery, 2026-12-23, his Importer Voice Commands page: "this goes on the BruControl Setup in Skynet, not
+     the original Import"; "Yes there"): the Importer has no Voice Commands page any more. With Use Voice Commands on, **Load it now**
+     loads the new Schema and opens ☰ Menu > Voice Commands on it: every Device and Widget with its Voice Command, ▶, and the Hard to say /
+     Easier to say suggestions (Rule 6.56), red rows for a repeat or a bad one, Save. A Device built without this menu step gets its
+     Voice Command from its Label as on the Build Tab (Rule 6.14), and ☰ Menu > Voice Commands changes any of them at any time. An
+     Importer's file made before this change still loads with the Voice Commands it carries (Rule 15.4).
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
 
 ## 16. The Brew Process
@@ -10596,6 +10624,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
+- 2026-12-24: Rule 6.52 bullet (OakBarn Brewery: "Ok", "A Big Warning that any Firmware on an Interface will be overwritten ...", "That will only Pop Up for BruControl Importers, other get a more generic Warning ..."): the red pop-up after Save and Build all (Load it now / Later, power off while loading) and the Big Warning on it, on ⚡ Load firmware and on 🔁 Switch every board; BruControl words only for a BruControl import, general words for everyone else. Follows Rule 11.3 as changed 2026-12-24 (BruControl named only to brewers who imported from it; written in PR 980). Help 260, 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used
@@ -11919,5 +11948,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 2.89 (when possible, no word wrap of data in a field; headings may wrap) (OakBarn Brewery, Importer test run).
 - 2026-12-23: Importer Boards and Tabs pages (Rule 15.4, Rule 2.89): the "Not used" note has its own Note column; every table says BruControl Display Name and BruControl Workspace; the Graphs page and Interface/Ports add a Skynet Tab column (every Graph on the Graphs Tab, its name ending in _GR; a Port item on the Brew House, Fermentor or Hold Tab); the Interface/Ports tables line up column for column; a tick column (Show, Import, Voice, Do Not Import) is as wide as its heading word, its old note now its Hover Help (OakBarn Brewery, Importer test run).
 - 2026-12-23: Rule 6.56 Graphs bullet CHANGED: with the BruControl look (Import my Tabs and Processes) each Graph moves back to its own Workspace's Tab, named with that Tab's ID; the Importer's suggested names of Port items end in their Skynet Tab's ID (BH, FE, HO) (OakBarn Brewery: "If the user elects the BruControl look, to Tabs named as in BruControl").
+- 2026-12-23: Rule 15.5 CHANGED: ☰ Import my Tabs and Processes is renamed **Import my Workspaces and Scripts**, is always on the Menu for Admins (a blue pop-up when there is no import file), and its Load it now opens ☰ Menu > Voice Commands; the Importer's Voice Commands page is taken out (OakBarn Brewery: "this goes on the BruControl Setup in Skynet, not the original Import"; "And Import my Workspaces and Scripts").
+- 2026-12-23: Rule 11.3 CHANGED (OakBarn Brewery: "Change the Rule. Use BruControl in Importers of BruControl only"): BruControl named in the Panel only to brewers who imported from it, one shared test (public/bruimported.js); ☰ Import my Workspaces and Scripts shown only to them (Rule 15.5), the no-import-file pop-up dropped. Importer Export page words updated (his picture).
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.

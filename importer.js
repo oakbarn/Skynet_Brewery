@@ -22,7 +22,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels, fermControls, applyVoices, applyPageVoices, applyHiddenVoices } from './public/importports.js';
+import { vesselsFromFile, pageVessels, fermControls, applyPageVoices, applyHiddenVoices } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -485,7 +485,11 @@ async function api(req, res, p, q) {
     // "Will you use Voice Commands?" (2026-12-19): Not now = each one made behind the curtain, a clash numbered and marked voiceFix; the
     // answer goes in the file (voiceCommands) for the Skynet Panel's Use Voice Commands default
     if (typeof voiceUse === 'boolean') out.voiceCommands = voiceUse;
-    const voicesBlank = voiceUse === false ? (applyHiddenVoices(out.schema.elements), []) : voices && typeof voices === 'object' ? (applyPageVoices(out.schema.elements, voices), []) : applyVoices(out.schema.elements);
+    // the Voice Commands page moved to Skynet (OakBarn Brewery, 2026-12-23: "this goes on the BruControl Setup in Skynet, not the original
+    // Import"; Rule 15.5): with no answers from it, every item gets one from its Label behind the curtain, a repeat numbered (as Not now),
+    // and they are set in Skynet (☰ Import my Workspaces and Scripts > Load it now > Voice Commands). Answers kept from the old page still count
+    const answered = voices && typeof voices === 'object' && Object.keys(voices).length > 0;
+    const voicesBlank = voiceUse === false || !answered ? (applyHiddenVoices(out.schema.elements), []) : (applyPageVoices(out.schema.elements, voices), []);
     if (voicesBlank.length) out.warnings = [...out.warnings, `${voicesBlank.length} Voice Command(s) made blank, because another item has the same one: ${voicesBlank.map(c => `${c.label} (${c.voice})`).join(', ')}.`];
     const nLinks = out.connect.links.length, nLoose = out.connect.loose.length;
     if (tabsOut.length) out.warnings = [...out.warnings, `${tabsOut.length} Tab(s) were left unticked and not imported${itemsDropped ? `, with their ${itemsDropped} item(s)` : ''}${holdersDropped ? `${itemsDropped ? ' and' : ', with their'} ${holdersDropped} Placeholder(s)` : ''}: ${tabsOut.join(', ')}.`];

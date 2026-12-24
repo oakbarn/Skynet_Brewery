@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -9,6 +9,7 @@ import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: t
 import { raise as raiseOnTop } from './ontop.js';
 import { watchDialogs } from './colwidth.js';
 import { planImportGraphs, graphWidgets, freeGraphsTab } from './importgraphs.js';
+import { fromBruControl, BRU_IMPORTED } from './bruimported.js';      // the one test: did this brewer import from the other program (Rule 11.3)
 import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP } from './voicecheck.js';      // ☰ Menu > Voice Commands (PR 965 test run, new item 13)      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
@@ -634,6 +635,9 @@ async function load() {
   for (const n of graphData.keys()) if (!S.config.elements.some(e => e.name === n)) graphData.delete(n);      // a Graph that is gone: its readings are let go
   document.body.classList.remove('role-viewer', 'role-operator', 'role-admin');
   document.body.classList.add('role-' + myRole());
+  // ↩ Put the old firmware back only for a brewery from a BruControl import (it puts back version 46 of that firmware); everyone else
+  // puts their own old firmware back themselves (Rule 6.52, 2026-12-24)
+  { const gb = document.getElementById('goBackFwBar'); if (gb) gb.hidden = !fromBruControl(S.config); }
   document.body.classList.toggle('touchRun', S.me.role === 'admin' && touchRun());
   // the BruControl Importer's Build page (OakBarn Brewery, 2026-11-08: "the Process Icon needs to be greyed Out"): the same Panel,
   // no board connected, Processes greyed out (they are a later Importer step)
@@ -9380,6 +9384,8 @@ async function buildBrewery(a, how) {
   if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
   portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
+  // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
+  await firmwareAfterBuild().catch(e => toast(e.message, true));
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -21137,6 +21143,26 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   }
 }
 $('#addIfaceBtn').onclick = guard(() => addInterfaceDialog());
+// The Big Warning box (Rule 6.52; public/boards.js fwWarnLines): any firmware on a board is overwritten, going back means loading the
+// old firmware again (it may need USB), and loading the Skynet firmware needs USB. backup: the page tries a backup first (the switch)
+// bru: the brewery came from a BruControl import (public/bruimported.js): only then is the program named
+const fwFromBru = () => fromBruControl(S.config);      // the one shared test (public/bruimported.js, Rule 11.3)
+const fwBigWarn = backup => h('div', { class: 'fwBigWarn', role: 'alert' }, h('b', {}, FW_WARN_TITLE), h('ul', {}, ...fwWarnLines({ bru: fwFromBru(), backup }).map(l => h('li', {}, l))));
+// After 🔨 Save and Build all: the boards need the Skynet firmware (OakBarn Brewery, 2026-12-24: "Ok", to a pop-up right after Save and
+// Build all with Load it now and Later, then "for BruControl (and Others that have other firmware) A Big Warning ..."; Rule 6.52). Skynet
+// knows every board by now. Not shown when no board needs it (only Raspberry Pis, or every board already on the Skynet firmware). Load it
+// now opens 🔁 Switch every board, which works from the Schema's Interfaces; Later says where it is.
+async function firmwareAfterBuild() {
+  if (!can('admin')) return;
+  let st; try { st = await api('GET', '/ui/fwswitch'); } catch { return; }
+  const need = fwNeedRows(st?.rows);
+  if (!need.length) return;
+  const boards = `${need.length === 1 ? 'Board' : 'Boards'}: ${need.map(r => `${r.name} (${r.boardName})`).join(', ')}.`;
+  const go = await setupPop('red', 'Your boards need the Skynet firmware before anything will work.', [['⚡ Load it now', true, 'primary'], ['Later', false]],
+    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
+  if (go) await switchBoardsDialog();
+  else toast('Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
+}
 // ---- ⚡ Load firmware (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it", then "And the way to add the ESP
 // to the available interfaces"; Rule 6.34, Help 260). The Skynet ESP32 firmware goes onto a board plugged into the Brain's USB, with its
 // WiFi, and then ➕ Add as an Interface opens Add Interface already filled in. No Arduino IDE, nothing typed into the firmware.
@@ -21185,6 +21211,7 @@ async function loadFirmwareDialog() {
     body.append(h('div', { class: 'fwForm' },
       ver ? h('p', {}, `Plug the board into this Brain's USB. The Skynet firmware for the ${bname} (${ver}) is written onto it, checked, and the board starts with it. It takes about a minute${w.board === 'mega' ? ' or two' : ''}. Anything else on the board is replaced.`)
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
+      fwBigWarn(false),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : [])]
@@ -21265,19 +21292,21 @@ async function switchBoardsDialog() {
   let st = await api('GET', '/ui/fwswitch');
   const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
     ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, SW_STATE[r.state] ?? r.state), h('td', { class: 'muted' }, r.state === 'ready' ? '' : r.why))));
+  // the sentence naming the other program only for a brewery that came from its import (Rule 11.3, OakBarn Brewery, 2026-12-24)
   const intro = h('p', {}, 'Every board of this Schema gets the Skynet firmware, or none does. Each board is switched in turn over a USB cable to this Brain. ' +
-    SW_BACK_WORDS + ' Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+    (fwFromBru() ? SW_BACK_WORDS : 'Skynet will attempt to back up each board first, but this is not guaranteed.') + ' Once a board has the Skynet firmware, the program it ran before can no longer use it.');
+  const warn = () => fwBigWarn(true);
   // 1. the check
   if (!st.check.canStart) {
-    await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
+    await layerDialog('🔁 Switch every board to the Skynet firmware', body => body.append(h('div', { class: 'fwForm' }, intro, warn(), table(st.rows), h('p', { class: 'bad' }, '⛔ ' + st.check.why))), false, { view: true });
     return;
   }
   if (!st.loader) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   let go = await layerDialog('🔁 Switch every board to the Skynet firmware', body => {
     // the boards whose Skynet firmware has not run on a real board yet: their words, once per kind of board
     const untested = [...new Set(st.rows.filter(r => r.state === 'ready').map(r => S.config.devices.find(d => d.name === r.name)?.board))].map(fwUntestedWords).filter(Boolean);
-    body.append(h('div', { class: 'fwForm' }, intro, table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
-      h('p', {}, 'Stop every Process first. The boards marked To switch are done one after the other.')));
+    body.append(h('div', { class: 'fwForm' }, intro, warn(), table(st.rows), ...untested.map(t => h('p', { class: 'bad fwUntested' }, '⚠ ' + t)),
+      h('p', {}, 'Stop every Process first. ' + FW_POWER_OFF + ' The boards marked To switch are done one after the other.')));
     const b = body.closest('dialog')?.querySelector('.miniHead .primary'); if (b) { b.textContent = 'Next ▶'; b.title = 'Write down each board\'s settings'; }
   });
   if (go !== 'ok') return;
@@ -21392,6 +21421,7 @@ const GB_TIP = {
 const GB_STATE = { ready: '○ To put back', back: '✔ Done', old: '✔ Never switched', skip: '– Skipped', noBackup: '⛔ No backup' };
 async function goBackDialog() {
   if (!can('admin')) { toast('Only an admin can put the old firmware back', true); return; }
+  if (!fromBruControl(S.config)) { toast('Put the old firmware back is only for a brewery imported from another program', true); return; }
   let st = await api('GET', '/ui/fwswitch/back');
   const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
     ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, GB_STATE[r.state] ?? r.state),
@@ -22306,7 +22336,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         if (put.full.length) toast(`No room for ${put.full.join(', ')}: the Setup Interview takes up to ${INTERFACES_MAX} Interfaces.`, true, 8000);
         const ifs = ifacesOf(a), keep = r.keep;
         if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs, a); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); await ivImportMore(keep, ifs); } }
-        const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
+        const bd = { ...(S.config.brewDefaults || {}), importPorts: keep, ...BRU_IMPORTED }; S.config.brewDefaults = bd; ctx.defaults = bd;
         await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); return true;
       };
       // ➕ Build a vessel on the grid's Select Widget (OakBarn Brewery, 2026-12-14: "We could add Build a vessel which would return to the
@@ -23287,7 +23317,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               // then the Shared Ports (only when there are any) and the Vessel parts; Close on either keeps what is done so far
               const ifs = ifacesOf(a), keep = r.keep;
               if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs, a); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); await ivImportMore(keep, ifs); } }
-              const bd = { ...(S.config.brewDefaults || {}), importPorts: keep }; S.config.brewDefaults = bd; ctx.defaults = bd;
+              const bd = { ...(S.config.brewDefaults || {}), importPorts: keep, ...BRU_IMPORTED }; S.config.brewDefaults = bd; ctx.defaults = bd;
               await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); });
           if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
             onclick: () => ifaceImport() }, '📥 Interfaces from the Importer\'s file…')));
@@ -24954,8 +24984,9 @@ function menuItems(list, go) {
   if (can('admin') && !S.importBuild) list.append(item('🍺 Sample Schemas', guard(openSamples), { title: 'Pick a ready-made brewery Schema to start from. Your own Schemas are kept.' }));
   // 🔨 Add Vessel (OakBarn Brewery, 2026-12-07: "But an Add Vessel on the Menu for a new one"): the Setup Interview's vessel questions, for a new vessel
   if (can('admin') && !S.importBuild) list.append(item('🔨 Add Vessel', guard(menuAddVessel), { title: 'Add a new vessel with the Setup Interview\'s questions: its size, Outlet, Tangential Inlet, Temperature Probe, Heating, Sparge Return ... It is built on the 🔨 Build Tab.' }));
-  // 📥 Import my Tabs and Processes: only once an Importer's file has been opened (OakBarn Brewery, 2026-12-17: "only if the user has imported a BruControl file")
-  if (can('admin') && !S.importBuild && S.config.brewDefaults?.importPorts?.file) list.append(item('📥 Import my Tabs and Processes', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
+  // 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts"; "the Menu Item for Workspaces
+  // and Scripts only visible to BruControl importers"; Rule 15.5): only for a brewer who imported (public/bruimported.js, the one test)
+  if (can('admin') && !S.importBuild && fromBruControl(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
   if (can('admin') && !S.importBuild) list.append(item('🧭 Setup Interview', guard(() => setupInterview()), { title: 'Ask the Setup questions again: Units, Help language, your airport and Elevation, Brewer Level, Brewer Type, Yeast Starter, pipe and hose sizes. Starts on your saved answers; nothing changes until ✔ Finish.' }));
   list.append(item('🐞 Report a Bug', () => reportDialog({}), { title: 'Tell OakBarn Brewery about a bug, on GitHub or by email. Your Skynet version and browser are filled in.' }));
   list.append(item('⭐ Request a Feature', guard(requestFeature), { title: 'Ask the OakBarn Brewery team for a new feature (a Patron perk)' }));
@@ -26130,7 +26161,7 @@ async function graphsAfterBuild() {
   let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
   const plan = planImportGraphs(S.config, r?.graphs);
   // none can be made (the items they draw are not in this brewery): said, so the brewer knows where they went
-  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Tabs and Processes brings them with their own Tab.` : '';
+  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Workspaces and Scripts brings them with their own Tab.` : '';
   try {
     const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
     const ws = { name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() }; work.workspaces.push(ws);
@@ -30315,7 +30346,7 @@ async function importSchemaFile() {
   else { S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); toast(`Schema "${r.made.name}" added. Pick it in the Schema list to load it.`); }
   alert(lines.join('\n'));
 }
-// ☰ Menu > 📥 Import my Tabs and Processes (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
+// ☰ Menu > 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
 // Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis ... use the name of the .brucfg
 // as the default, but allow the user to change it before merging"). Shown once an Importer's file has been opened (the Setup Interview's
 // import). Four pages: 1 the new Schema's name and the Schema it starts from, 2 the Tabs and Scripts to bring, 3 each Global, 4 the result.
@@ -30329,7 +30360,8 @@ const OWN_TIPS = {
   gname: 'The gGlobal\'s name. It starts with its Kind (gV_ gS_ gT_ gD_ gB_), which tells Skynet it is a gGlobal.',
 };
 async function ownImportDialog() {
-  const sum = await api('GET', '/ui/ownimport');
+  // the import was done but its file is gone (moved or deleted): a short plain word, nothing else opens
+  let sum; try { sum = await api('GET', '/ui/ownimport'); } catch (e) { if (/There is no file at/.test(e.message)) return toast('Your import file can\'t be found. It was moved or deleted.', true, 8000); throw e; }
   const w = { page: 1, name: sum.name, base: sum.active ?? sum.schemas[0]?.id ?? '', tabs: new Set(sum.tabs.map(t => t.name)), scripts: new Set(sum.scripts.map(x => x.id)),
     globals: Object.fromEntries(sum.globals.map(g => [g.id, g.suggest])), gnames: Object.fromEntries(sum.globals.map(g => [g.id, g.suggestName])), result: null };
   const d = h('dialog', { class: 'errLogDlg ownImportDlg', 'data-nomenu': true });
@@ -30383,9 +30415,11 @@ async function ownImportDialog() {
         h('div', { class: 'bar' }, h('button', { type: 'button', class: 'primary', onclick: guard(async () => {
           if (!await okToSwitch(r.made.name, 'Loading the Schema')) return;
           await api('POST', `/ui/schemas/${r.made.id}/load`); d.close(); await afterSchemaSwitch(`Schema "${r.made.name}" loaded`);
-        }) }, 'Load it now'))].filter(Boolean);
+          // the Voice Commands table, on the new Schema (OakBarn Brewery, 2026-12-23: "this goes on the BruControl Setup in Skynet"; Rule 15.5)
+          if (voiceOn()) openMenuTab('voices');
+        }) }, voiceOn() ? 'Load it now and set the Voice Commands' : 'Load it now'))].filter(Boolean);
     }
-    d.replaceChildren(h('div', { class: 'bar' }, h('h3', {}, `📥 Import my Tabs and Processes · ${w.page} of 4`), h('span', { class: 'spacer' }),
+    d.replaceChildren(h('div', { class: 'bar' }, h('h3', {}, `📥 Import my Workspaces and Scripts · ${w.page} of 4`), h('span', { class: 'spacer' }),
       h('span', { class: 'dlgBtnGroup' }, back, next, make, close, h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => d.close() }, '✕'))),
       h('div', { class: 'ownImportBody' }, ...body));
   };
