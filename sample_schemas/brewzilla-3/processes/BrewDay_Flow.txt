@@ -541,7 +541,7 @@ wait gV_Brew_Status == 605
 wgt_SW_Advance_BH.visible = false
 send_db "wgt_VAL_Original~gravity_RE"
 send_db "wgt_VAL_Into~fermenter_RE"
-fermentor_status "Yeast"
+fermentor_status "Yeasted"
 [Airlock]
 step 1.00031 "Airlock"
 //Brew Day step 23 (OakBarn Brewery, 2026-12-19: "Airlock or Blow Off"), then Clean (Rule 16.1: Clean is the last step of the Hot Side)

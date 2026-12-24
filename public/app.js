@@ -270,6 +270,13 @@ let ivIfaceAuto = null;      // the Setup Interview's Interface page that last o
 // an External Temperature picked anywhere (a vessel box, Build a Vessel, Default settings, a fermentor): one Acknowledge pop-up (OakBarn
 // Brewery, 2026-12-06: "treat like a Dial Gauge, Check it and acknowledgement")
 document.addEventListener('change', e => { const t = e.target; if (t?.tagName === 'SELECT' && /^(tempKind|_probe4|_defProbe4|defTempKind|f\d+Temp)$/.test(t.dataset?.k || '') && t.value === 'external') bluePopup(...EXTERNAL_ACK); }, true);
+// a Process ask's choices: one button each; more than six, a dropdown starting on Choose with OK (Rule 2.6)
+function askChoiceBtns(a) {
+  const send = v => api('POST', '/ui/valve/confirm', { name: a.name, value: v });
+  if (a.choices.length <= 6) return a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => send(v)) }, t));
+  const sel = h('select', { class: 'askChoiceSel', title: 'Pick one, then OK' }, h('option', { value: '', disabled: '', selected: '' }, 'Choose'), ...a.choices.map(([t], i) => h('option', { value: String(i) }, t)));
+  return h('span', { class: 'askChoicePick' }, sel, h('button', { class: 'primary', onclick: guard(() => { if (sel.value === '') return toast('Choose one first', true); return send(a.choices[+sel.value][1]); }) }, 'OK'));
+}
 function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one (an Interface turned Off)
   const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
   box.append(h('div', { class: 'boilAskNotice ' + cls, role: cls === 'bad' ? 'alert' : 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
@@ -357,7 +364,7 @@ function renderValves(all = []) {
     h('div', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}.`),
     // a choice of buttons (the Transfer Profile's new rate, Rule 16.15): each one answers the Process
     h('div', { class: 'bar' }, h('span', { class: 'spacer' }), !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
-      : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+      : a.choices ? askChoiceBtns(a)
       : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, ...(a.input ? { value: d.querySelector(`.askInput[data-ask="${CSS.escape(a.name)}"]`)?.value } : {}) })) }, '✔ Done'))) : h('div', { class: 'valveAsk' },
     // a Confirmation Widget (Rule 1.28) says TURN ON / TURN OFF (a valve OPEN / CLOSE), and Done shows it On or Off
     h('div', { class: 'valveDo' }, `${a.say || (a.open ? 'OPEN' : 'CLOSE')} ${a.label} by hand`),
@@ -573,7 +580,7 @@ function renderMvAsks(list) {
           // Fix the Set (Rule 16.17): a button opens the Manifold Set on Default settings; its choices answer the Process
           a.fixSet && can('admin') ? h('button', { title: 'Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.', onclick: () => { openMenuTab('default'); setTimeout(() => { const el = $('#sec-manifoldsets'); if (el) showPart(el); }, 50); } }, '✎ Open the Manifold Set') : '',
           !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
-            : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+            : a.choices ? askChoiceBtns(a)
             : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done'))));
       continue;
     }
