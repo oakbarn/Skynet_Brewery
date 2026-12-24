@@ -312,6 +312,9 @@
   { "id": 309, "file": "Alarms/Alarm_HopDrop.svg" },
   { "id": 310, "file": "Chillers/Skynet_Glycol_Chiller.svg" },
   { "id": 311, "file": "Other_Equipment/Skynet_TC15_Instrument_Tee_Thermowell_Branch.svg" },
-  { "id": 312, "file": "Other_Equipment/Skynet_TC15_Long_Tee_Thermowell_Branch.svg" }
+  { "id": 312, "file": "Other_Equipment/Skynet_TC15_Long_Tee_Thermowell_Branch.svg" },
+  { "id": 313, "file": "Other_Equipment/Skynet_TC15_Y.svg" },
+  { "id": 314, "file": "Valves/Manual_TC15_3Way_L_Valve_Horizontal.svg" },
+  { "id": 315, "file": "Vessels/Vessel_All_In_One.svg" }
  ]
 }

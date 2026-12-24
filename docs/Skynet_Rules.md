@@ -2786,6 +2786,11 @@ color-blind brewer.
   wrong color is worse than none. The brewer can turn Temperature Delta On, pick its Delta Probe and take out its Process lines that set it; the Brain then works it out.
 - Not colored in Edit layout. **Both programs:** the Importer has no running Tabs; the colors are the Panel's. Help 263.
 
+2.91 **A board's pins are written GPIO and a number, never IO and a number** (OakBarn Brewery, 2026-12-24: "The IO3 looks too much like
+103 so the IO should always be GPIO # and not IO#"). On every screen, pop-up and Help page, in the Panel and the Importer, an ESP32 or
+Raspberry Pi pin is GPIO3, never IO3 (he read IO3 as a Port 103 that doesn't exist). Code comments that quote his words may keep them.
+**Both programs.**
+
 ## 3. Names and file names
 
 3.1 **Device names** follow `InterfaceID_Port_GeneralType@DeviceTypeID_Label_TabID`, **one underscore between the parts** (Fritz, 2026-11-05:
@@ -2947,8 +2952,8 @@ Widget to the list"), in the groups of the **Add Widget** list, each row showing
 - **Manual:** **MV** Manual Valve, **MPmp** Manual Pump (and the Sump Pump by hand; was MP), **TWV** Tap Water Source Valve.
 - **Fitting, Equipment, Vessel** keep their own names (Pipe_1, Hose_1, Tee_1, Elbow_1, IP_1, QD_1 ...; OakBarn Brewery, 2026-12-20:
   "I like the names now so change the codes to match"): their codes are the start of those names.
-- Next work, not built yet: Manual 3 Way Valve (MV3), Manual Gas Burner (MGB), Manual Gas Igniter (MGI), RO Valve (MRO), Manual All in
-  One (MAn1), Fitting Y, QD Hose. Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
+- **Manual (2026-12-24, Rule 5.51):** **MV3** Manual 3 Way Valve, **MGB** Manual Gas Burner, **MGI** Manual Gas Igniter, **MRO** RO Valve. The
+  All in One is a vessel (it keeps the name its Label gives it); the Y fitting is **Y_1**; the QD Hose is **Hose_1** (Draw QD hose). Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
 gets _2, _3 ... before the Tab ID. A new Widget is made on the 🔨 Build Tab (Rule 4.1), so its name has no Tab ID until Finish Build ...
 > Move to Tab adds it. Its name **follows its Label and Tab** until a name of its own is typed (as a Device's does). Vessels, pipes,
 fittings and Clones keep their own names. **Every Widget gets a Suggested Name and a Label, and the Label is never blank** (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label"). Vessels, pipes, hoses and fittings keep their own name patterns (Pipe_1, Hose_1, Tee_1, Elbow_1); their Label starts as their Name in small letters (pipe_1, tee_1) and can be changed, but never left blank. A Widget made from a Template (a Chiller, Rule 5.41) gets its Suggested Name, Label and any preset .attributes from that Template. **Names already made never change by themselves** (Rule 3.5), with one exception: on 2026-12-20 a Schema's `wgt_ALM_` Alarms and `wgt_MP_` Manual Pumps get their new Type once when it is loaded (the rest of the name kept, mark `widgetCodes`, Processes follow; OakBarn Brewery: "Yes"). Older names such as w_Text_1, pic_Kettle,
@@ -4538,6 +4543,53 @@ have those widgets"; "With IPs if they need them").
   drawings, not in the Image Library).
 Help 2 (and French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
 
+
+5.51 **The items marked "coming" are built** (OakBarn Brewery, 2026-12-24: "Anything Coming need to be made"; "Y on previous page"; "there may be
+other that say coming"; Help 267). The Importer word list marked seven:
+- **Manual 3 Way Valve (MV3):** a Widget, no Port, the 3-Way L-Port valve's ends (In, A, B; Rule 5.49) with a hand lever (Skynet picture 314).
+  A Confirmation Widget (Rule 1.28): the pop-up says TURN to A / TURN to B. Off = In to A, On = In to B; the end it is not turned to is shut,
+  so the flow on the Tab goes only that way. The same flow now holds for the Motorized 3-Way valve (before, Off shut all three ends).
+- **Manual Gas Burner (MGB):** a Widget, no Port, the Burner pictures; the pop-up says LIGHT / TURN OFF and, under Done, the Hand Lit safety
+  line (the user is solely responsible for gas safety). It opens no gas valve of its own.
+- **Manual Gas Igniter (MGI):** a Widget, no Port, the Igniter pictures; TURN ON / TURN OFF by hand.
+- **RO Valve (MRO):** a Manual Valve Widget with `.ro`: it works as the Tap Water Valve (Rule 5.33: a water source, Blue flow, the Hose Bib
+  picture), Label ro_valve_1 ...
+- **All in One:** one Add row (Add Widget > Manual, and the Vessel list) and one pop-up with three musts, OK ⛔ until all are set (OakBarn
+  Brewery: "Dialog has the mandatory Items to Change and explain that the label is used in text during the process"; "Also size as
+  mandatory"): **Graphic** (BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, DigiBoil, Anvil Foundry: placed from its hand-set Skynet Vessel
+  Template, so a BrewZilla or DigiBoil keeps its Controls, Rule 5.39), **Label** (its Hover Help: the Label is the word a Process uses,
+  "Set the temperature on your BrewZilla to 162 °F"; its Controls and valves take the same Label) and **Size** (in the Units). The plain
+  Manual vessel row is replaced by it (saved Manual vessels keep working). Attributes, heater switches and the generic
+  electric drawing: Rule 5.52.
+- **Y fitting (Y_1):** a TC Pipe Fittings Widget (Template `Y`, kind tee, Skynet picture 313): stem down, arms at 45° up left and up right,
+  flow any way like a Tee.
+- **QD Hose:** already built (Rule 5.28, Draw QD hose); the list now shows its name, Hose_1.
+The Importer list also gets the row **Chimera: Devices and Widgets joined that become One** (OakBarn Brewery picked it over "Bundled
+Devices and Widgets ...", which would mix it up with a Bundle, Rule 1.12a).
+
+5.52 **An All in One has attributes and heater switches** (OakBarn Brewery, 2026-12-24: "do the all have a temperature controller and Pump. and
+how many outlets ... These might need to be attributes on an All in One"; "Electric Only and a generic one"; "some can default but with a
+caveat that they must be checked and set by the User once"; "add Heater Switches ... Brewzilla 3 has 3 different wattages with 3 switches and
+Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
+- **Electric only.** The All in One pop-up (Rule 5.51) adds **All in One (any other make)**: one generic electric drawing (Skynet picture
+  315, Skynet's own; no maker's picture), Template `Kettle_All_In_One`. A placed All in One is General Type **All In One** (it does every Hot
+  Side job).
+- **Attributes**, kept on the vessel and set on the pop-up and in its Properties: **Temperature Controller** (Built In / Separate), **Pump**
+  (Built In / External / None), **Outlets** ticks (Spigot, Bottom Drain, Pump Out, Recirculation Arm), **Grain Holder** (Malt Pipe /
+  Basket / Bag / None), **Heater Switches** (None, 1, 2, 3) and the **watts** of each (blank unless the brewer types them).
+- **A known make fills them in, to be checked once:** BrewZilla Gen 3, Gen 4, Grainfather, DigiBoil and Anvil Foundry start with Skynet's
+  values (watts always blank); a red line on the pop-up and in its Properties says to check each one and tick **Checked** once. The generic
+  one starts on Choose.
+- **Heater switches on Brew Day:** for each of Heating Strike Water, Mash, Heating to the Boil and Boil the brewer picks which switches are
+  On (or leaves Suggested: all to heat the water and reach the boil, the smallest in the Mash, all but the smallest to hold the boil). A
+  heat On step then asks "Turn ON only Switch 1 (1000 W) on your <Label>; the others OFF." A BrewZilla Gen 3 or DigiBoil asks for its own
+  switches (Rule 5.39), only those not already right. When the boil is reached (wait_boil) and the Boil pick differs, it asks once for the
+  Boil switches. Hover Help: too much power can scorch or caramelize the wort, and OakBarn Brewery's words: "Find the switch settings that
+  work for your brewery and environment. Brew size and ambient temperature can change the best choice on a Brew Day."
+- **Brew Day skips what it can't do:** Pump None = a pump step on it is skipped (a line in the Process log).
+- **Not yet:** an Outlet tick does not add or take away an IP (the Template's IPs stay); other skipped steps (no Grain Holder, no Bottom
+  Drain) come with the Brew Day steps that use them.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -5469,10 +5521,21 @@ Help 260):
   firmware reads the chip before writing: a chip that is not the Board picked stops with the Board to pick; a board on the chip's own
   USB that comes back under another port name is found again.
 - **GPIO0 and GPIO3** (OakBarn Brewery's BruControl ESP32 wiring map FW46; his 2026-11-13 goal "a pin BruControl allows, Skynet allows
-  for the same use"): GPIO0 (the BOOT button) is a Port on an ESP32, offered last. **CHANGED 2026-12-22** (OakBarn Brewery: "On an
-  esp-32 do not allow IO3"; replaces his 2026-11-14 rule "a USB ESP32 never lists pin 3"): GPIO3, the USB receive line, is never a Port
-  on an ESP32 or ESP32-EVB, on any connection, even though BruControl allows it. Picking it is refused with why; a Device imported on
-  it is shown at Save and Build all so the brewer moves it and its wire. The newer chips' GPIO3 is an ordinary Port.
+  for the same use"): GPIO0 (the BOOT button) is a Port on an ESP32, offered last. **CHANGED 2026-12-24** (OakBarn Brewery: "most of the time BruControl ESP-32
+  are Wifi connected"; "on a new Build or if GPIO is not used from A BruControl Import not listed a choice"; "Confirmation from User
+  that GPIO 3 on an ESP-32 can not be used again"; "a method for GPIO 3 to be changed to a Different PORT if there is a GPIO 3 used by a
+  BruControl User ... the Red Pop up about rewiring completed and permanent"; replaces his 2026-12-22 "On an esp-32 do not allow IO3"):
+  GPIO3, the USB receive line, is never offered on a new build. A Device the BruControl import had on it keeps it (el.importedGpio3), on
+  WiFi or Ethernet only (on USB it carries the link). Moving that Device to another Port (its Properties, or the switch-to-USB pop-up)
+  is one RED pop-up: move the wire first, and it is for good, GPIO3 is never offered on that board again; Cancel changes nothing, and
+  nothing is used up until the Device is saved. A Device with its Suggested Name gets the new one everywhere (followed by its hidden
+  key); a typed name stays. Changing an ESP32 to USB while GPIO3 is in use is a RED pop-up naming the Device (OakBarn Brewery: "That
+  would need to be a RED Popup IF a BruControl User was switching from Wifi Back to USB and had Port 3"). Every USB firmware load
+  (⚡ Load firmware, 🔁 Switch every board, the pop-up after Save and Build all) says to turn off the power to whatever is on GPIO3 first,
+  naming the Devices: GPIO3 carries the USB link while the board is loaded, so it can switch by itself. The Importer's 😳 pop-up names
+  only Devices on GPIO3 of an ESP32 that BruControl reached by USB. The Olimex ESP32-EVB never uses GPIO3. The newer chips' GPIO3 is an
+  ordinary Port. Later (not built): the same Port change for any Port, PWM, analog, counter, 1-Wire, SPI, I2C and built-in relays,
+  each with the rewiring caveat and a confirmation; only GPIO3's is permanent.
 - **No ESP32-H2** (OakBarn Brewery, 2026-12-21: "H2 Chips are out but we need to explain that in Help"): it has no WiFi (Bluetooth LE,
   Zigbee and Thread only), Skynet has no Bluetooth link to a board, and Bluetooth reaches only about 10 m indoors. Load firmware
   refuses it with that reason; Help 260 says why.
@@ -10783,6 +10846,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
 - 2026-12-24: Rule 6.59 added: Fixed or Movable floats (Properties, the Importer's Floats page, the Setup Interview, the fly sparge ask).
 - 2026-12-24: Rule 6.58 corrected: a move ask is answered only on its pop-up (the Alarm tap does not end it); an ask that ends with no answer never lets a heater or cooler run by the probe again.
@@ -12135,3 +12199,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Process Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector (a Script element that shows a variable) is never a Process Widget (OakBarn Brewery: "they were read only"), so the Process Widget row counts only the other Script elements and the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Help 165 (and French). Importer only.
+- 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
+- 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.

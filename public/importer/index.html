@@ -469,10 +469,10 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         <li>Test every output before you brew.</li>
       </ol>
       <p class="small">Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a
-        wire, change its Port in BruControl to match. The only exception is a Device on IO3 of an ESP32: Skynet doesn't use IO3, so that wire
-        moves to another Port.</p>
-      <p class="small">Skynet will attempt to back up the BruControl firmware before it loads its own, but this is not guaranteed. Keep a
-        copy of BruControl's Firmware Tool.</p>
+        wire, change its Port in BruControl to match. The only exception is GPIO3 of an ESP32: if GPIO3 is used, the ESP32 must connect by WiFi or
+        Ethernet in Skynet, or that wire moves to a different Port to switch to USB (also true in BruControl, where there is no easy way
+        to switch connection types). Skynet will attempt to back up the BruControl firmware before it loads its own, but this is not
+        guaranteed. Keep a copy of BruControl's Firmware Tool and the Firmware File.</p>
       <p><b>Or use new boards for Skynet.</b> Buy new boards, put the Skynet firmware on them, and keep your BruControl boards just as they
         are. Going back is then a swap of boards: easy on a Mega with a screw shield, where only the wires move from one board to the
         other.</p>
@@ -481,7 +481,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         <li>A new board needs a free network address of its own, or the old board's address while the old board is off.</li>
         <li>All or none still holds: every board Skynet uses has the Skynet firmware.</li>
       </ul>
-      <p><b>Pictures and sounds:</b> the picture paths and sounds are imported. <b>The files stay where they were</b>, and they are also
+      <p><b>Pictures and sounds:</b> the picture paths and sounds are imported. <b>BruControl files stay where they were</b>, and they are also
         copied into one folder with subfolders.</p>
       <p class="small">Every picture is copied into <code>media\Images\User</code> and every sound into <code>media\sounds\User</code> of the
         Skynet Panel, so they are all together if you move to a Pi or another computer. They are never deleted in their original
@@ -496,7 +496,8 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         <code>.webp</code>, <code>.bmp</code> or <code>.ico</code>. An animated <code>.gif</code> moves on the Tab. <b>Sounds</b> can be
         <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.m4a</code>, <code>.aac</code> or <code>.flac</code>.
         <b>Videos</b> are not brought over from BruControl. Skynet plays videos in a Video Widget: add <code>.mp4</code>,
-        <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.</p>
+        <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.
+        BruControl's file types are limited, so most of these will not work in BruControl.</p>
     </div>
     <div class="buttons"><button id="back4">◀ Back</button><span class="spacer"></span><button class="primary" id="next4">Next ▶</button></div>
   </section>

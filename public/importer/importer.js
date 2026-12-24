@@ -299,7 +299,7 @@ const ALL_WORDS = [
   [NEW, 'Widget: Manual > Gas Burner (MGB)'],
   [NEW, 'Widget: Manual > Gas Igniter (MGI)'],
   [NEW, 'Widget: Manual > RO Valve (MRO)'],
-  [NEW, 'Widget: Manual > All in One (MAn1)'],
+  [NEW, 'Widget: Manual > All in One (named from its Label)'],
   [NEW, 'Widget: Manual > Tap Water Source Valve (TWV)'],
   // Fittings, Equipment and Vessels keep the names Skynet gives them, shown in ( ) (OakBarn Brewery, 2026-12-20: "I like the names now so
   // change the codes to match", Rule 3.14); a Template's name starts grp1_ and ends with its Tab ID (BH here)
@@ -307,13 +307,13 @@ const ALL_WORDS = [
   [NEW, 'Widget: Fitting > Tee (Tee_1)'],
   [NEW, 'Widget: Fitting > Cross (Cross_1)'],
   [NEW, 'Widget: Fitting > U (U_Bend_1)'],
-  [NEW, 'Widget: Fitting > Y (coming)'],
+  [NEW, 'Widget: Fitting > Y (Y_1)'],
   [NEW, 'Widget: Fitting > Reducer (Reducer_1)'],
   [NEW, 'Widget: Fitting > Check Valve (Check_Valve_1)'],
   [NEW, 'Widget: Fitting > End Cap (Cap_1)'],
   [NEW, 'Widget: Fitting > Hose (Hose_1)'],
   [NEW, 'Widget: Fitting > Pipe (Pipe_1)'],
-  [NEW, 'Widget: Fitting > QD Hose (coming)'],
+  [NEW, 'Widget: Fitting > QD Hose (Hose_1, drawn with Draw QD hose)'],
   [NEW, 'Widget: Fitting > QD Quick Disconnect IP (QD_1)'],
   [NEW, 'Widget: Fitting > IP (IP_1)'],
   [NEW, 'Widget: Equipment > Chiller > Immersion (grp1_Immersion_Chiller_BH)'],
@@ -328,6 +328,7 @@ const ALL_WORDS = [
   [NEW, 'Widget: Equipment > Steam Slayer (SteamSlayer_1)'],
   [NEW, 'Widget: Vessel > Plain Vessel (named from its Label)'],
   [NEW, 'Widget: Vessel > Wort Grant (grp1_Wort_Grant_BH)'],
+  [NEW, 'Chimera: Devices and Widgets joined that become One'],
   [NEW, 'Chimera: Vessels'],
   [NEW, 'Chimera: Skynet Template'],
   [NEW, 'Chimera: User Template'],
@@ -366,24 +367,24 @@ const WORD_HELP = {
   'Widget: Alarms > Hop Drop (ALM~HD)': 'Made by Skynet for the Brew Day: tells you to add the hops now, with a picture for each addition.',
   'Widget: Override (OVR)': "Lets you end a timed wait in a running Process early, when you're ready to go on.",
   'Widget: Manual > Valve (MV)': 'A valve you turn by hand. A Process can ask you to open or close it and waits for Done.',
-  'Widget: Manual > 3 Way Valve (MV3)': 'A three way valve you turn by hand. Coming soon.',
+  'Widget: Manual > 3 Way Valve (MV3)': 'A three way valve you turn by hand: Off = In to A, On = In to B. A Process asks you to turn it and waits for Done.',
   'Widget: Manual > Pump (MPmp)': 'A pump you switch by hand. A Process asks you to turn it on or off.',
-  'Widget: Manual > Gas Burner (MGB)': 'A gas burner you light by hand. Coming soon.',
-  'Widget: Manual > Gas Igniter (MGI)': 'A gas igniter you work by hand. Coming soon.',
-  'Widget: Manual > RO Valve (MRO)': 'The valve of a Reverse Osmosis water filter, turned by hand. Coming soon.',
-  'Widget: Manual > All in One (MAn1)': 'An All in One brewer set by hand, like a BrewZilla or DigiBoil. Coming soon.',
+  'Widget: Manual > Gas Burner (MGB)': 'A gas burner you light by hand with a match or lighter. A Process asks you to light it and waits for Done.',
+  'Widget: Manual > Gas Igniter (MGI)': 'A gas igniter you spark by hand. A Process asks you to do it and waits for Done.',
+  'Widget: Manual > RO Valve (MRO)': 'The valve of a Reverse Osmosis water filter, turned by hand. Water comes out of it like a Tap Water Valve.',
+  'Widget: Manual > All in One (named from its Label)': 'An All in One brewer set by hand, like a BrewZilla, Grainfather or DigiBoil. Its Label is the word the Process uses when it asks you to set it.',
   'Widget: Manual > Tap Water Source Valve (TWV)': 'Your tap or hose bib: where the water comes from. Turned by hand.',
   'Widget: Fitting > Elbow (Elbow_1, or Elbow45_1)': 'A 90° or 45° pipe bend. Pipes join it at its ends.',
   'Widget: Fitting > Tee (Tee_1)': 'A pipe fitting with three ends, to split or join a flow.',
   'Widget: Fitting > Cross (Cross_1)': 'A pipe fitting with four ends.',
   'Widget: Fitting > U (U_Bend_1)': 'A pipe that turns all the way back.',
-  'Widget: Fitting > Y (coming)': 'A pipe fitting shaped like a Y. Coming soon.',
+  'Widget: Fitting > Y (Y_1)': 'A pipe fitting shaped like a Y: a stem and two arms at 45°. Flow goes any way through it, like a Tee.',
   'Widget: Fitting > Reducer (Reducer_1)': 'Joins a large pipe to a smaller one.',
   'Widget: Fitting > Check Valve (Check_Valve_1)': 'Lets the flow go one way only.',
   'Widget: Fitting > End Cap (Cap_1)': 'Closes the end of a pipe.',
   'Widget: Fitting > Hose (Hose_1)': 'A hose between two IPs. It shows the flow in its color.',
   'Widget: Fitting > Pipe (Pipe_1)': 'A pipe between two IPs. It shows the flow in its color.',
-  'Widget: Fitting > QD Hose (coming)': 'A hose with Quick Disconnects that you move by hand. Coming soon.',
+  'Widget: Fitting > QD Hose (Hose_1, drawn with Draw QD hose)': 'A hose with a Quick Disconnect end that you move by hand, even on Brew Day.',
   'Widget: Fitting > QD Quick Disconnect IP (QD_1)': 'A Quick Disconnect where a hose can be hooked on, by hand or when a Process asks.',
   'Widget: Fitting > IP (IP_1)': 'A join point where pipes and hoses meet.',
   'Widget: Equipment > Chiller > Immersion (grp1_Immersion_Chiller_BH)': 'A coil that sits in the kettle and cools the wort, with its water in and out.',
@@ -398,6 +399,7 @@ const WORD_HELP = {
   'Widget: Equipment > Steam Slayer (SteamSlayer_1)': 'Condenses the steam from the boil with a spray of cold water.',
   'Widget: Vessel > Plain Vessel (named from its Label)': 'A plain pot drawn to its size. Add its parts to build your vessel.',
   'Widget: Vessel > Wort Grant (grp1_Wort_Grant_BH)': 'A small vessel that catches the wort from the Mash Tun, with its Wort In and Wort Out built in.',
+  'Chimera: Devices and Widgets joined that become One': 'Devices and Widgets of both kinds joined into one item that moves and acts as one. A Bundle has only one kind.',
   'Chimera: Vessels': 'A vessel with its Devices and Widgets together, like a kettle with its heater, probe and valves. They move and act as one.',
   'Chimera: Skynet Template': 'A ready-made Skynet group of Devices and Widgets that you add in one go.',
   'Chimera: User Template': 'A group you saved yourself, like a Manifold drawn on the grid, to add again in one go.',
@@ -493,21 +495,22 @@ function ask3(title, html, yes, mid, no) {
     d.returnValue = ''; d.showModal(); $('#askYes').focus();
   });
 }
-// A Device on IO3 (GPIO3) of an ESP32 (OakBarn Brewery, 2026-12-22: "Add That Caveat to the No Need to Rewire and only give a Popup in the
-// Importer if it finds that [IO3] is used on an ESP-32. Start with and embarassement smilly face. Other wise leave as no rewiring required"):
-// Skynet never uses GPIO3 on a classic ESP32 (its USB receive line, Rule 6.34), so that one wire moves. One pop-up names every such Device,
-// once per config file.
+// A Device on GPIO3 of an ESP32 (OakBarn Brewery, 2026-12-22: "Add That Caveat to the No Need to Rewire and only give a Popup in the
+// Importer if it finds that [GPIO3] is used on an ESP-32. Start with and embarassement smilly face. Other wise leave as no rewiring required"):
+// GPIO3 is a classic ESP32's USB receive line. Since 2026-12-24 (Rule 6.34, "most of the time BruControl ESP-32 are Wifi connected") it is a
+// Port on WiFi and Ethernet, so only an ESP32 connected by USB (and an Olimex ESP32-EVB, on any connection) moves that one wire. One pop-up
+// names every such Device, once per config file. Never "IO" + number on screen: it reads as 103 (Rule 2.91).
 export const io3Devices = conv => {
-  const esp = new Set((conv?.devices ?? []).filter(d => d.board === 'esp32' || d.board === 'esp32evb').map(d => d.name));
+  const esp = new Set((conv?.devices ?? []).filter(d => (d.board === 'esp32' && d.connection !== 'esp32' && d.connection !== 'ethernet') || d.board === 'esp32evb').map(d => d.name));
   return (conv?.elements ?? []).filter(e => esp.has(e.device) && String(e.channel ?? '').trim() === '3');
 };
 async function io3Pop() {
   const l = io3Devices(state.r?.conv);
   if (!l.length || state.io3Shown === state.sel) return;
   state.io3Shown = state.sel;
-  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on IO3 of <b>${esc(e.device)}</b>.</li>`).join('');
+  const list = l.map(e => `<li><b>${esc(e.label || e.name)}</b> is on GPIO3 of <b>${esc(e.device)}</b>.</li>`).join('');
   await bluePop('😳 Well, this is embarrassing', `<p>Skynet requires no rewiring, except for ${l.length === 1 ? 'this one wire' : 'these wires'}:</p><ul>${list}</ul>
-    <p>Skynet doesn't use IO3 on an ESP32, because the USB cable needs it. Please move ${l.length === 1 ? 'that wire' : 'those wires'} to another Port.</p>`);
+    <p>GPIO3 is the ESP32's USB receive line. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet in Skynet, or ${l.length === 1 ? 'that wire' : 'those wires'} must move to a different Port to stay on USB. (In BruControl the same is true, but there is no easy way to switch connection types there.)</p>`);
 }
 // a blue pop-up that only tells, with ✔ Acknowledge (the Skynet Panel's blue note look)
 function bluePop(title, html) {
@@ -1648,17 +1651,11 @@ const moduleOfIfSafe = d => { const m = moduleOfIf(d); return m === 'WROVER' && 
 // a Graphic of which chip"; "Both"): the ESP32 Module drop-down is on the Interfaces page too (one answer per board, shared with the ID
 // page), with a Skynet drawing of where to look. The paragraphs that named each board are gone. A board that ran a Device on GPIO16 or
 // GPIO17 in BruControl must be a WROOM, so WROVER is not offered for it (it would leave those Devices on Ports that can't be used).
-const ESP32_CHIP_PICTURE = `<svg class="esp32Pic" viewBox="0 0 420 215" role="img" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
-  ${[['WROOM', 'ESP32-WROOM-32', 15, 70], ['WROVER', 'ESP32-WROVER-E', 225, 92]].map(([k, t, x, h]) => `<g transform="translate(${x} 6)">
-    <rect x="10" y="4" width="160" height="170" rx="6" fill="#1d4f91" stroke="#0c2c57"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `<circle cx="18" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/><circle cx="162" cy="${54 + i * 9}" r="2.6" fill="#d9b44a"/>`).join('')}
-    <rect x="30" y="10" width="120" height="${h}" rx="3" fill="#d4d7dc" stroke="#7d8288"/>
-    <rect x="30" y="10" width="120" height="12" fill="#2b2b2b"/>
-    <rect x="33" y="${13 + h / 2}" width="114" height="26" rx="4" fill="none" stroke="#e53935" stroke-width="2.5"/>
-    <text x="90" y="${30 + h / 2}" text-anchor="middle" font-size="11" font-weight="700" font-family="sans-serif" fill="#222">${t}</text>
-    <rect x="75" y="158" width="30" height="14" rx="2" fill="#9a9a9a"/>
-    <text x="90" y="200" text-anchor="middle" font-size="15" font-weight="700" font-family="sans-serif" fill="#1d4f91">${k}</text>
-  </g>`).join('')}</svg>`;
+// OakBarn Brewery, 2026-12-24 ("graphics not updated"): the two Skynet board drawings he approved for Help 206 (PR 973), side by side,
+// not the older flat drawing. The Importer serves them from media/help_pictures.
+const ESP32_CHIP_PICTURE = `<div class="esp32Pics" role="group" aria-label="Two ESP32 boards: read WROOM or WROVER on the metal cover of the module">
+  <img src="/media/help_pictures/ESP32_WROOM_Board.svg" alt="WROOM: Ports 16 and 17 are safe to use" width="720" height="460">
+  <img src="/media/help_pictures/ESP32_WROVER_Board.svg" alt="WROVER: never use Ports 16 and 17" width="720" height="460"></div>`;
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
   `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO16 or GPIO17 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;

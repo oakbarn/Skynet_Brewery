@@ -19,12 +19,26 @@ export const isManualPump = el => el?.type === MANUAL_PUMP_TYPE;
 // own thermostat holds the glycol and it is switched by hand. Its .state is true (ON) or false (OFF), set once someone presses Done.
 export const MANUAL_GLYCOL_TYPE = 'manualGlycol';
 export const isManualGlycol = el => el?.type === MANUAL_GLYCOL_TYPE;
+// The Manual Widgets of 2026-12-24 (OakBarn Brewery: "Anything Coming need to be made"; Rule 3.14's next work): each is drawn on a Tab
+// like its Device, but no Interface or Port turns it, so it is a Confirmation Widget: a click or a Process asks you to do it by hand.
+//   Manual 3 Way Valve (MV3): the 3-Way L-Port valve's three ends (In, A, B), turned by a hand lever. Off = In to A, On = In to B.
+//   Manual Gas Burner (MGB): a burner you light by hand with a match or lighter; its gas safety is the user's (the Hand Lit line).
+//   Manual Gas Igniter (MGI): an igniter you press by hand (a push button spark).
+export const MANUAL_VALVE3_TYPE = 'manualValve3', MANUAL_BURNER_TYPE = 'manualBurner', MANUAL_IGNITER_TYPE = 'manualIgniter';
+export const isManualValve3 = el => el?.type === MANUAL_VALVE3_TYPE;
+export const isManualBurner = el => el?.type === MANUAL_BURNER_TYPE;
+export const isManualIgniter = el => el?.type === MANUAL_IGNITER_TYPE;
+// every Manual Widget that is an element of its own with an ON / OFF .state (the Manual Valve Widget is an IP fitting, so not here)
+export const MANUAL_HAND_TYPES = [MANUAL_PUMP_TYPE, MANUAL_GLYCOL_TYPE, MANUAL_VALVE3_TYPE, MANUAL_BURNER_TYPE, MANUAL_IGNITER_TYPE];
+export const isManualHand = el => MANUAL_HAND_TYPES.includes(el?.type);
+// the line under Done on a Manual Gas Burner's pop-up (the same words as a Hand Lit burner's Manual Control line, public/gasburner.js)
+export const HAND_GAS_NOTE = 'You, the end user, are solely responsible for safety. Follow all the gas safety instructions from your gas supplier.';
 const manualValveDevice = el => el?.type === 'digitalOut' && el.subtype === 'valve' && el.valveType === 'manual';
 // a Manual Valve Widget: on a Tab it is an IP fitting (a graphic); in the Brain it is an element of type manualValve
 const manualValveWidget = el => el?.type === 'manualValve' || (el?.kind === 'ip' && el.fitting === 'manualValve');
 export const isManualValveThing = el => manualValveDevice(el) || manualValveWidget(el);
 // ticked to start (and when .confirmation was never set)
-export const confirmOnToStart = el => isManualValveThing(el) || isManualPump(el) || isManualGlycol(el);
+export const confirmOnToStart = el => isManualValveThing(el) || isManualHand(el);
 export const CONFIRM_TICKABLE = ['switch', 'led'];
 // something Skynet cannot read or run (a Peltier with no Skynet Control): its .byHandNote shows under the pop-up's Done (OakBarn Brewery,
 // 2026-12-03, his 4.25 picture: "manual to turn on with acknowledgement and message to Monitor as Skynet cannot")
@@ -33,6 +47,8 @@ export const canConfirm = el => confirmOnToStart(el) || CONFIRM_TICKABLE.include
 export const isConfirmation = el => canConfirm(el) && (confirmOnToStart(el) ? el.confirmation !== false : el.confirmation === true);
 // the words of the pop-up: OPEN / CLOSE a valve, TURN ON / TURN OFF anything else; and what it is once done
 export function byHandWords(el, on) {
+  if (isManualValve3(el)) return { say: on ? 'TURN to B (In to B)' : 'TURN to A (In to A)', is: on ? 'turned to B' : 'turned to A' };
+  if (isManualBurner(el)) return { say: on ? 'LIGHT' : 'TURN OFF', is: on ? 'lit' : 'off' };
   const valve = isManualValveThing(el);
   return { say: valve ? (on ? 'OPEN' : 'CLOSE') : (on ? 'TURN ON' : 'TURN OFF'), is: valve ? (on ? 'open' : 'closed') : (on ? 'on' : 'off') };
 }

@@ -1,0 +1,24 @@
+{
+  "tip": "An electric All in One of any make: its heater, controller and pump are set on it by hand.",
+  "vesselType": "vessel",
+  "vtype": "All In One",
+  "image": "Images/Skynet/Vessels/Vessel_All_In_One.svg",
+  "heatKind": "other",
+  "otherHeat": "Its own heater and controller (set by hand)",
+  "std": {
+    "type": "TC",
+    "size": 1.5
+  },
+  "size": [
+    180,
+    252
+  ],
+  "ports": {
+    "outlet": {
+      "installed": true,
+      "position": "Center Bottom",
+      "fitting": "Valve_90"
+    }
+  },
+  "notes": "A generic electric All in One (OakBarn Brewery, 2026-12-24: \"Electric Only and a generic one\"): for a make Skynet has no picture of. Its outlet is at the bottom middle. Its own thermometer is inside and the panel can't read it, so there is no probe to pick. Its attributes (controller, pump, outlets, grain holder, heater switches) are set on its Properties."
+}

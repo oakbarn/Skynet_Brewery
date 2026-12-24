@@ -6,7 +6,7 @@
 // Device name (Fritz, 2026-10-23; single _ 2026-11-05; General Type@ 2026-11-11): InterfaceID_Port_GeneralType@TypeID_ParsedLabel_TabID,
 //   e.g. MB_25_DO@Valve_E_Fly~Sparge~In_SP from the Label "Fly/Sparge In". The Label itself is left as typed; only the name uses the parsed Label.
 import { boardOf, linkOf } from './links.js';
-import { BOARD_INFO, analogPins, analogLabel, wroomOf, wroverOf, WROVER_PINS, WROVER_REFUSED } from './boards.js';
+import { BOARD_INFO, analogPins, analogLabel, wroomOf, wroverOf, WROVER_PINS, WROVER_REFUSED, GPIO3_NEW } from './boards.js';
 import { TYPE_METHOD } from './heatmethod.js';
 import { plainLetters } from './letters.js';
 
@@ -476,8 +476,11 @@ export function busCheck(el, elements, devices) {
   if (P.board === 'pi' && el.device) {
     const bad = piDeviceError(el, mine); if (bad) return { error: bad };
   }
+  if (el.device && P.importOnlyHides && mine.some(p => P.importOnlyHides.includes(p))) return { error: GPIO3_NEW };      // Rule 6.34
   const lp = P.linkHides && mine.find(p => P.linkHides.includes(p));
-  if (lp) { const dv0 = (devices ?? []).find(d => d.name === iface); return { error: `${P.label(lp)} on ${iface} is used by its ${LINK_WORDS[linkOf(dv0)] || linkOf(dv0)} connection, so it can't work. Pick another Port.` }; }
+  if (lp) { const dv0 = (devices ?? []).find(d => d.name === iface);
+    if (linkOf(dv0) === 'serial' && P.noPortWhy?.[lp]) return { error: P.noPortWhy[lp] };      // an ESP32's GPIO3 on USB: why, and the way out (Rule 6.34)
+    return { error: `${P.label(lp)} on ${iface} is used by its ${LINK_WORDS[linkOf(dv0)] || linkOf(dv0)} connection, so it can't work. Pick another Port.` }; }
   { const dv0 = (devices ?? []).find(d => d.name === iface); if (dv0 && ssInput(el, dv0, P)) return { error: `${P.label(P.ss)} on ${iface} is the SPI select pin, and its Ethernet shield needs it as an output: an input can't be on it. Pick another Port.` }; }
   if (P.board !== 'pi' && P.board !== 'mega' && el.device) {
     const bad = boardDeviceError(el, mine, P); if (bad) return { error: bad };
@@ -533,8 +536,11 @@ export function busCheck(el, elements, devices) {
 // the restriction if you wanted to switch connection types later" (Rule 6.51): a Port that works now but can't on another connection of
 // this board (linkPins) gets one heads-up when it is picked, so nobody wires to it unaware
 export const linkLaterWarning = (el, mine, dev) => {
-  if (!dev || linkOf(dev) !== 'serial') return null;      // set up on USB, the common case (a shield or WiFi bridge added later); WiFi boards are not nagged
-  const P0 = pinProfile(boardOf(dev)), links = [...new Set([...Object.keys(P0.linkPins ?? {}), ...(BOARD_INFO[boardOf(dev)]?.shield ? ['ethernet'] : [])])];
+  // set up on USB, the common case (a shield or WiFi bridge added later). A board on WiFi or Ethernet is told only about USB: an ESP32's
+  // GPIO3 works on WiFi and Ethernet but not on USB (OakBarn Brewery, 2026-12-24, Rule 6.34)
+  if (!dev) return null;
+  const P0 = pinProfile(boardOf(dev)), links = [...new Set([...Object.keys(P0.linkPins ?? {}), ...(BOARD_INFO[boardOf(dev)]?.shield ? ['ethernet'] : [])])]
+    .filter(l => linkOf(dev) === 'serial' || l === 'serial');
   for (const link of links) {
     if (link === linkOf(dev)) continue;
     const as = { ...dev, connection: link }; delete as.realConnection;
@@ -587,6 +593,9 @@ const linkBlocked = (d, P) => [...new Set([...(P.linkPins?.[linkOf(d)] ?? []), .
 // on Ethernet an input on the board's SPI select pin (a Mega's D53) stops SPI working: the shield needs it to be an output
 const ssInput = (e, d, P) => !!P.ss && ethernetMega(d) && pinsOn(e).includes(P.ss) && !OUTPUT_TYPES.includes(e.type);
 const profileOf = (el, devices) => { const d = (devices ?? []).find(x => x.name === el.device); let P = pinProfile(boardOf(d));
+  // an ESP32's GPIO3 only for the Device the BruControl import put on it (Rule 6.34, OakBarn Brewery, 2026-12-24)
+  const io = (P.importOnly ?? []).filter(p => !(el?.importedGpio3 && p === '3'));
+  if (io.length) P = { ...P, importOnlyHides: io, pins: P.pins.filter(p => !io.includes(p)), pwm: P.pwm.filter(p => !io.includes(p)), counter: P.counter.filter(p => !io.includes(p)), avoid: P.avoid.filter(p => !io.includes(p)) };
   const lb = linkBlocked(d, P); if (lb.length) P = { ...P, linkHides: lb, pins: P.pins.filter(p => !lb.includes(p)), pwm: P.pwm.filter(p => !lb.includes(p)), counter: P.counter.filter(p => !lb.includes(p)), avoid: P.avoid.filter(p => !lb.includes(p)) };
   return wroverOf(d) ? { ...P, wrover: true, pins: P.pins.filter(p => !WROVER_PINS.includes(p)), avoid: P.avoid.filter(p => !WROVER_PINS.includes(p)) } : P; };
 // can this Device's Port make true PWM? (a Mega: D2-D13, D44-D46; a Pi: every pin). A PWM Pump on another pin runs On/Off only.
@@ -616,6 +625,7 @@ function boardDeviceError(el, mine, P) {
   const name = BOARD_INFO[P.board]?.name || P.board, an = analogPins(P);
   const off = mine.find(p => !/^ADS\d$/.test(p) && !P.pins.includes(p) && !an.some(a => a === p || String(54 + +a.slice(1)) === p));
   if (off !== undefined && P.wrover && WROVER_PINS.includes(off)) return WROVER_REFUSED(off);
+  if (off !== undefined && P.importOnlyHides?.includes(off)) return GPIO3_NEW;      // Rule 6.34: a new Device never gets GPIO3
   if (off !== undefined && P.noPortWhy?.[off]) return P.noPortWhy[off];
   if (off !== undefined) return `${/^\d+$/.test(off) ? P.label(off).replace(/ \(.*$/, '') : off} is not a Port you can use on an ${name}. Pick one from the Port list.`;
   const ro = OUTPUT_TYPES.includes(el.type) && mine.find(p => P.inputOnly.includes(p));
@@ -762,7 +772,7 @@ Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable
 // Water Valve, TWV)
 export function widgetTypeId(e, tap = false) {
   if (!e) return '';
-  if (e.fitting === 'manualValve') return tap ? WIDGET_TYPE_IDS.tapValve : WIDGET_TYPE_IDS.manualValve;
+  if (e.fitting === 'manualValve') return e.ro ? 'MRO' : tap ? WIDGET_TYPE_IDS.tapValve : WIDGET_TYPE_IDS.manualValve;      // MRO: the RO Valve (2026-12-24)
   if (e.cloneId || e.cloneOf) return '';
   if (e.type === 'codeValueWidget') return 'CV';
   if (e.type === 'alarm') return alarmTypeId(e);      // ALM~SB, ALM~USR, ALM~PH, ALM~HD
@@ -774,6 +784,10 @@ export function widgetTypeId(e, tap = false) {
 Object.defineProperty(WIDGET_TYPE_IDS, 'manualPump', { value: 'MPmp', enumerable: false });
 // the Manual Glycol Chiller Widget (Rule 6.48, OakBarn Brewery, 2026-12-20): wgt_MGly_Glycol~1_FR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'manualGlycol', { value: 'MGly', enumerable: false });
+// the Manual Widgets of 2026-12-24 (OakBarn Brewery: "Anything Coming need to be made"; Rule 3.14's next work): the Manual 3 Way Valve,
+// Gas Burner and Gas Igniter. The RO Valve is a Manual Valve Widget with .ro (MRO, in widgetTypeId above). The All in One is a vessel, so
+// it keeps the name its Label gives it. On their own lines too.
+for (const [k, v] of [['manualValve3', 'MV3'], ['manualBurner', 'MGB'], ['manualIgniter', 'MGI']]) Object.defineProperty(WIDGET_TYPE_IDS, k, { value: v, enumerable: false });
 // the Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31, public/processwidget.js): wgt_PSW_Mash~Steps_BR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'processWidget', { value: 'PSW', enumerable: false });
 // the Boolean sub-Widgets that are a Switch inside (OakBarn Brewery, 2026-11-09, Rule 1.20, public/semi.js): wgt_SLD_Stir_BR
