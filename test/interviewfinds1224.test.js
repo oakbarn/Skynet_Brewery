@@ -82,3 +82,16 @@ console.log('vessel parts fermentors ok');
   assert.ok(/plan\.fermenter && p === P - 1/.test(body) && /plan\.tap && p === 0/.test(body), 'Fermenter outlet on the last pump, Tap Water on the first');
   console.log('premade multi pump ok');
 }
+
+// Names pop-up and ☰ Voice Commands: a Tick Box on each version, the ticked one is used ("Tick mark as to which to use")
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const vc = await import('../public/voicecheck.js');
+  assert.ok(vc.VOICE_PICK_TIP && vc.HARD_PICK_TIP && !/OakBarn|Rule \d/.test(vc.VOICE_PICK_TIP + vc.HARD_PICK_TIP), 'plain tips');
+  assert.equal((src.match(/class: 'vPickTick'/g) || []).length >= 4, true, 'two ticks on each page');
+  assert.ok(/voices\[it\.key\] = onSug \? s : c\.box\.value/.test(src), 'Names: the ticked version is the Voice Command');
+  assert.ok(/const v = cleanApiName\(chosen\(i\)\)/.test(src), 'Voice Commands: the ticked version is saved');
+  assert.ok(!/Put these words in the Voice Command box', onclick: \(\) => \{ c\.box\.value/.test(src), 'no Use button left on Names');
+  console.log('voice tick ok');
+}

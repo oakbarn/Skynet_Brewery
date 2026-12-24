@@ -2500,7 +2500,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      asked, with a note "Default settings updated: ...", no question. Vessel 1 keeps its one Yes / No question; a No there is kept.
   8. **🏷 Names** (the import pop-up): every Voice Command has a ▶ to hear it; one that may be hard to say gets an easier one to use
      (Use "..." and its own ▶), never put in by itself, from the same check as ☰ Menu > Voice Commands. A Gas Valve is never offered
-     "<vessel> Burner": that is its burner's Voice Command.
+     "<vessel> Burner": that is its burner's Voice Command. CHANGED 2026-12-24 (OakBarn Brewery: "Tick mark as to which to use"): the
+     two versions each have a Tick Box, one under the other and lined up the same in every row, one always ticked; the ticked one is the
+     Voice Command, saved and checked for Unique; the typed one starts ticked (never put in by itself). Same on ☰ Menu > Voice
+     Commands. The Importer's own Voice Commands page still has Use "...".
   9. **Gas Burner ⚙ Set** says its Gas Valve's Interface and Port at the frozen top: "Gas Valve: BR_Skynet, Port 16".
   10. **Gas Burner Voice Command clash** ("it is a stopper"): an imported Gas Valve whose Label or Voice Command is "<vessel> Burner"
      (the burner's own Voice Command) becomes "<vessel> Gas Valve", so ✔ Confirm and ⚙ Set save with no "already used" error.
@@ -11912,6 +11915,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
+- 2026-12-24: Rule 2.75 pt 8 CHANGED: 🏷 Names and ☰ Voice Commands, a Tick Box on each version of a Voice Command, the ticked one is used. Help 248, 144.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up; 2 and 3 pumps built as the picture. Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.

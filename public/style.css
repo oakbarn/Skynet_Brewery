@@ -2771,6 +2771,11 @@ dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 /* ☰ Menu > Voice Commands (PR 965 test run, new item 13): the same look as the Importer's Voice Commands page */
 .voiceCaveat { background: #fff3cd; color: #3a2e00; border-left: 4px solid #e0a800; padding: 6px 10px; border-radius: 4px; }
 .hardSay { color: #c26a00; font-weight: 600; }
+/* two versions of a Voice Command: a Tick Box on each, both lined up the same in every row, never wrapped (Rule: no word wrap of data) */
+.vPick { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.vPick .vPickTick { margin: 0; flex: none; }
+.vPick .vPickWords { padding: 2px 6px; border: 1px solid var(--line, #555); border-radius: 4px; }
+.ivVoiceHint .vPick, .voiceTable .vPick + .vPick { margin-top: 2px; }
 .voiceTable .voiceBox { width: 26ch; }
 .voiceTable tr.voiceDup td { background: rgba(229, 57, 53, .12); }
 .voiceTable .sayBtn { min-width: 30px; padding: 2px 8px; }

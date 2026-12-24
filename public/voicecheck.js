@@ -119,4 +119,7 @@ export function sayIt(text) {
 }
 export const SAY_TIP = 'Hear how it sounds, in your computer\'s own voice.';
 export const VOICE_CAVEAT = '▶ lets you hear how a Voice Command sounds. Skynet can\'t guarantee that Alexa, Google Home or Siri will understand it. If one does not work, you can change it later in Skynet: ☰ Menu > Voice Commands.';
+// the Names pop-up and ☰ Voice Commands: a row with two versions has a Tick Box on each (OakBarn Brewery, 2026-12-24: "Tick mark as to which to use")
+export const VOICE_PICK_TIP = 'Tick the version to use as the Voice Command. ▶ says each one out loud.';
+export const HARD_PICK_TIP = 'These words may be hard to say. Tick the version to use, or type your own words.';
 export const HARD_TIP = 'Hard to say? Click Use to put the suggestion in, or type your own words. ▶ says each one out loud.';

@@ -2617,5 +2617,7 @@
  "Every board Skynet switched gets its old firmware back from its backup, or none does: one at a time over USB.": "Chaque carte passée par Skynet retrouve son ancien firmware depuis sa sauvegarde, ou aucune : une à la fois, par USB.",
  "Skynet does not run this burner: you turn the gas on and off by hand.": "Skynet ne pilote pas ce brûleur : vous ouvrez et fermez le gaz à la main.",
  "Give Fermentor {0} the kind, cooling and size of Fermentor {1} (not its Label). Then change anything that differs.": "Donner au fermenteur {0} le type, le refroidissement et la taille du fermenteur {1} (pas son Label). Puis changez ce qui diffère.",
- "Only probes, heaters, gas valves and igniters are part of a Hot Side vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve du Hot Side"
+ "Only probes, heaters, gas valves and igniters are part of a Hot Side vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve du Hot Side",
+ "Tick the version to use as the Voice Command. ▶ says each one out loud.": "Cochez la version à utiliser comme commande vocale. ▶ dit chacune à voix haute.",
+ "These words may be hard to say. Tick the version to use, or type your own words.": "Ces mots peuvent être difficiles à dire. Cochez la version à utiliser, ou tapez vos propres mots."
 }
