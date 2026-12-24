@@ -4634,8 +4634,12 @@ sophisticated setup with motorized valves"; Help 269).
   real pipe or hose. Flow is worked out over every Tab joined by Tab Links as one network, and each Tab draws its own pipes: flow and its
   colors go in on one Tab and out on the other, a pump on one Tab moves liquid on the other, and no spray is drawn at a Tab Link.
 - **One partner only** (recommendation taken): several Fermentors are reached with Tees and a valve for each after the Tab Link, or by
-  moving a Quick Disconnect hose. A Tab Link with no partner (alone, three or more with one Link name, or both on one Tab) shows **No
-  partner**, has a red ring in Edit layout, says why in its Hover Help, and is shut like a cap: nothing flows through it.
+  moving a Quick Disconnect hose. A Tab Link with no partner (alone, three or more with one Link name, or both on one Tab) shows
+  **⚠ Open end** with an amber ring (red in Edit layout), says why in its Hover Help, and **is an open end** (CHANGED 2026-12-24, OakBarn
+  Brewery: "If open with no partner, a check valve or valve could be placed there by a brewer but if the hose was just hanging?"): flow
+  that reaches it pours out, as at any open end (Rule 5.28). A shut valve or a check valve before it stops the flow there, and an End Cap
+  on it closes it. It is a drawing only: nothing is asked and no pump is stopped ("No allow it to start because I also use it for other
+  things than cleaning. We cannot stop idiots").
 - **Its look:** Skynet's own drawing (a round plate with an arrow, made in code), the Tab it goes on to under it. On a running Tab a click
   opens that Tab.
 - **Adding:** Add equipment > Tab Link (also in the IPs, couplings and caps list), on the 🔨 Build Tab like every new item (Rule 4.1).
@@ -4645,14 +4649,23 @@ sophisticated setup with motorized valves"; Help 269).
 - **Quick Disconnect hoses** (Rule 5.34) are unchanged: a QD hose hangs from or connects to a Tab Link on its own Tab like any IP, and
   `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
 - Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
-- **A transfer and its Quick Disconnect hose** (2026-12-24, the coordinator picked "Ask on the blue check" for OakBarn Brewery, easy to
-  change): the hose on the way is a QD hose on the To vessel's Tab whose free end goes in vessel tops (the one already in the To vessel,
-  else the only one). Drawn somewhere else, it is moved first, before any pump: "PUT Hose_1 in the top of FV 1" with the words "Hose_1
-  is in FV 2, this transfer needs FV 1." and Done. Then the blue check (Rule 16.17) has the line "Hose_1 is in FV 1 (Quick Disconnect
-  hose)". A plain Transfer row (no Manifold Set) with a QD hose on the way now shows the same blue check (its valves, its pump and the
-  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before. Several QD hoses on that Tab and none in the To vessel: the one hanging from a Tab
-  Link is the one this transfer feeds; still not one (coordinator, 2026-12-24: "that is when a wrong transfer is most likely"), none is
-  moved and the blue check says "No QD hose is shown in FV 1. Connect one before the pump starts.", so the pump still waits for Yes.
+- **The Quick Disconnect hose into a Fermentor** (CHANGED 2026-12-24, OakBarn Brewery: "No, Make it part of the general Fermentor Check
+  on the Hotside PRIOR to sending WORT that we already should have"): its only home is the Fermentor check (Rule 16.22). The hose is a QD
+  hose on the Fermentor's Tab whose free end is inside a vessel top, on a vessel's fitting, or loose (the one already in that Fermentor,
+  else the only one, else the one hanging from a Tab Link). On a fitting or inside the top are both in place ("in some it is connected
+  to a fitting and others, just inside the top"). The check has one line for it: "Hose_1 (Quick Disconnect hose) is connected to FV 1's
+  fitting QD_1." or "... is inside the top of FV 1."; drawn elsewhere, "Hose_1 is inside the top of FV 2: put it on FV 1's fitting
+  QD_1." (a Fermentor with a free Quick Disconnect: "If the fermentor has a QD IP, it should connect"; else "put it inside the top of
+  FV 1"); when Skynet can't tell which hose, "No Quick Disconnect hose is shown in FV 1: put it ...". Done moves the drawing there and
+  always goes on. A transfer has no hose ask of its own: no hose move before the pump, and the Manifold Set's blue
+  check (Rule 16.17) is as it was. `Hose_1.connect` in a Process is unchanged (Rule 5.34).
+
+5.54 **Hoses, pipes, valves and fittings work the same on every Tab** (OakBarn Brewery, 2026-12-24: "If the fermentor has a QD IP, it
+should connect. I would have assumed it would on the hotside. Hose, Pipes, Valves and so on should be no different regardless of a
+tab"). Drawing, joining, rejoining, flow, Flow Colors, open ends, valves, Quick Disconnects and moving a QD hose follow the same Rules on
+the Hot Side, the Fermentor Tab and any other Tab. A Quick Disconnect hose end goes on a Fermentor's Quick Disconnect (or any IP) or
+inside its top, the same as on a kettle; `Hose_1.connect` works the same; both are "in place" for the Fermentor check (Rule 16.22).
+What stays per Tab: a hose and what it connects to are on one Tab (Rule 5.34); a Tab Link carries a line on to another Tab (Rule 5.53).
 
 ## 6. Devices, connections and safety
 
@@ -8861,7 +8874,9 @@ the next Hot Side brew (2026-12-20).
 check needs to be before the transfer of the WORT from the Hot Side to the Fermentor"; "Did we set the status of the fermentors"; "WE need
 the User to set the Status. And the Ready Status should be set at the end of Boil. and a recheck just prior to sending the Wort").
 **`ready_fermentor`** at the end of the boil (both samples: while the wort whirlpools or chills, so the timers run on) asks which fermentor
-when none is picked yet, then ONE check with ONE Done that holds the Process. **Wort goes only into a Ready fermentor**
+when none is picked yet, then ONE check with ONE Done that holds the Process. **Fermentor Ready means the fermentor is Sanitized and
+empty, with all valves set correctly and the wort supply in place** (OakBarn Brewery, 2026-12-24, his words; the wort supply is the hose
+or pipe line, named when it is a Quick Disconnect hose, Rule 5.53); every form of the check says those four. **Wort goes only into a Ready fermentor**
 (OakBarn Brewery, 2026-12-23: "Ready mean all hoses and valves checked, any sanitizer drains, so ready for WORT"; "The one to really worry
 about is Dirty"): the fermentor's name and its Status; it is clean and sanitized and any sanitizer is drained; its valves checked and
 closed and its lid on; the hose from the kettle (or the chiller) is on and clamped; and, only when the fermentor has a temperature
@@ -8869,7 +8884,9 @@ control, its heating and cooling lines are connected and the temperature it star
 first, then sanitize it"; another Status that is not Ready, Clean or Sanitize is named ("is it empty and clean?"). One the brewer already
 set Ready gets a short confirm only (a fermentor with no Status counts as Ready today, so it gets the whole list). **`pick_fermentor`** at
 the transfer (Rule 16.20) does not ask which fermentor again when `ready_fermentor` picked one; right before any pump or valve sends wort
-it asks the **recheck**, always: the drain and outlet valves are closed and the hose is on, clamped and goes to that fermentor. A fermentor
+it asks the **recheck**, always: the drain and outlet valves are closed and the hose is on, clamped and goes to that fermentor. Each
+form of the check (the whole list, the short confirm and the recheck) has one more line for a Quick Disconnect hose on the Fermentor's
+Tab (Rule 5.53, 2026-12-24): where it is, or where to put it; Done moves its drawing and goes on. A fermentor
 that is not Ready by then gets the whole check there instead, so nobody is stuck with finished wort. **Done = the brewer says it is ready, so its Status becomes Ready** (the
 brewer sets Ready, Rule 16.20); OG Sample follows when the wort is in. It is a Process alarm on the Alarm Widgets that show them (Rule 16.5)
 and, unlike a plain ask, it is **never skipped**: with no such Alarm it has its pop-up. The recheck is in `pick_fermentor` itself, so every
@@ -10962,6 +10979,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rules 5.53 and 16.22 CHANGED (OakBarn Brewery: "No, Make it part of the general Fermentor Check on the Hotside PRIOR to sending WORT"; "No allow it to start ... We cannot stop idiots"): the QD hose into a Fermentor is one line on the Fermentor check (Done moves its drawing, always goes on); the transfer hose move and blue check from the line below are taken out. A Tab Link with no partner is an open end (⚠ Open end), a drawing only. Added Rule 5.54 (hoses, pipes, valves and fittings work the same on every Tab). The Fermentor check line fits how the hose is drawn: "connected to FV 1's fitting QD_1" or "inside the top of FV 1"; with a Quick Disconnect on the Fermentor, Done connects the hose to it. Rule 16.22 also gets Fritz's definition: "Fermentor Ready means fermentor is Sanitized and empty with all Valves set Correctly and Wort Supply in Place". Help 269, Help 100.
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
 - 2026-12-24: Rule 6.3 bullet added: the Feather M0 keeps the fermentation log too (firmware m0-1.1, 8-byte readings in its own flash, about 41 days with 4 probes); no hold on it.
