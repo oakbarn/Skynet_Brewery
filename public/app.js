@@ -102,6 +102,7 @@ import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKinds
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
+import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
@@ -9118,6 +9119,7 @@ function hotPlace(e, key, ip) {
   const float = e.type === 'digitalIn' && /float|level/i.test(`${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`);
   if (e.type === 'flowMeter' || ['pump', 'valve'].includes(e.subtype)) return { manifold: true };
   if (e.type !== 'temperature' && !float) return {};
+  if (float && isMovableFloat(e)) return { manifold: true };      // a Movable float is on no vessel: where the pumps go (Rule 6.59)
   const vs = draft.graphics.filter(g => g.kind === 'vessel' && !g.attachTo && (g.vesselType || 'vessel') === 'vessel' && !/ferment/i.test(String(g.vtype || '')));
   const t = ip?.vessels?.[key], lab = t ? String((S.config.brewDefaults || {})[`${t}Label`] ?? '').trim().toLowerCase() : '';
   if (lab) { const g = vs.find(g => String(g.label || '').trim().toLowerCase() === lab); if (g) return { vessel: g }; }
@@ -9213,6 +9215,7 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
     // on the right, one under the other; a flow meter, pump or valve in the Manifold Area, under everything already there; the rest, and a
     // probe or float with no vessel, in the Widget Reservation Area
     if (x.tab === 'hot') { const k = hotPlace(e, x.key, ip); if (k.vessel) { const g = k.vessel;
+        if (isFloat(e)) { e.floatMount = 'fixed'; e.floatVessel = g.id; }      // a float on its vessel is Fixed on it (Rule 6.59)
         // on the vessel, under the parts already on it (its own probe ...)
         const y1 = Math.max((+g.y || 0) + 10, ...draft.elements.filter(q => q.workspace === g.workspace && (+q.x || 0) < (+g.x || 0) + (+g.w || 200) && (+q.x || 0) + (+q.w || 100) > (+g.x || 0)
           && (+q.y || 0) >= (+g.y || 0) && (+q.y || 0) < (+g.y || 0) + (+g.h || 200)).map(q => (+q.y || 0) + (+q.h || 60) + 8));
@@ -12721,7 +12724,7 @@ function ivHints(a, v) {
   if (h.herms.length && use === 'hlt' && !picked('herms')) out.herms = hintNames(h.herms);
   if (h.sparge.length && use === 'mlt' && !picked('sparge')) out.sparge = hintNames(h.sparge);
   if (h.whirlpool.length && ['bk', 'bkhlt'].includes(use) && !picked('tangential')) out.whirlpool = hintNames(h.whirlpool);
-  const floats = keptItems(ip).filter(isFloatItem);
+  const floats = keptItems(ip).filter(it => isFloatItem(it) && !it.movable);      // a Movable float is on no vessel (Rule 6.59)
   if (floats.length && boxes.reduce((t, b) => t + ['float1', 'float2'].filter(k => b[k] && b[k] !== 'none').length, 0) < floats.length) {
     // the vessel its name says (this vessel's Label, or HLT / Mash / Kettle words for its use), else every vessel
     const lab = String(a[v + 'Label'] ?? '').trim().toLowerCase(), USE_RE = { hlt: /\bhlt\b|hot liquor/i, mlt: /\bmash\b|\bmlt\b|\bmt\b/i, bk: /\bboil\b|\bbk\b|kettle/i };
@@ -14743,6 +14746,7 @@ const F = {
   switch: SEMI_FIELDS('switch'), pushButton: SEMI_FIELDS('pushButton'), pulseButton: SEMI_FIELDS('pulseButton'), led: SEMI_FIELDS('led'),
   digitalIn: it => [['inline', 'Inline in a pipe, e.g. a flow switch (gets IN and OUT IPs)', 'bool'], ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 30, or A8 = 62)', 'pin', 'digital'],
     ['mode', 'Input type', 'sel', [['switch', 'Switch / push button (ON while closed or held)'], ['toggle', 'Toggle (press once: ON, press again: OFF)'], ['momentary', 'Pulse (one short ON per press)'], ['latch', 'Latch (ON until reset)'], ['counter', 'Counter (counts presses)']]],
+    ...floatMountFields(it),      // Fixed or Movable float (Rule 6.59)
     ['pulse', 'Pulse: ON time per press (ms)', 'num', null, false, false, { def: 100 }], ['lockout', 'Pulse: lockout before the next press counts (ms, 3000 = 3 seconds)', 'num', null, false, false, { def: 3000 }],
     ...onPressFields(it),      // On Press (Rule 6.38): a DIN button runs a Process, Advances or cancels all alarms
     ['forceSecs', 'A click forces it ON for (seconds), then OFF', 'num', null, false, false, { tip: 'For a float you force by hand on the Tab (Force floats): one click makes it ON, and after this many seconds it goes OFF again by itself. 0 or empty: a click turns it ON and it stays ON until clicked again.' }],
@@ -16633,6 +16637,16 @@ function movableCheck(work, item) {
   const bad = movableProblem((draft || S.config)?.elements, { ...item, ...work, name: item.name });
   if (bad) { work.movable = false; toast(`${bad} It was saved not Movable.`, true, 8000); }
   else work.placeNow = placeNow({ ...item, ...work });
+}
+// ---- a Fixed or Movable float (OakBarn Brewery, 2026-12-24: "A float can be on a vessel or movable. It could have an Attribute of Movable
+// or Fixed, and if fixed, the vessel"; Rule 6.59, public/floatmount.js, Help 266): Fixed picks its vessel; a built-in float is Fixed on its own
+function floatMountFields(it) {
+  if (!isFloat(it)) return [];
+  const gs = (draft || S.config)?.graphics ?? [];
+  if (it.integratedIn) { const v = gs.find(g => g.id === it.integratedIn); return [['_floatFixed', 'Fixed or Movable', 'ro', `Fixed on ${v?.label || v?.name || 'its vessel'} (built in)`, false, false, { tip: FLOAT_BUILT_IN_TIP }]]; }
+  const vs = floatVesselChoices(gs);
+  return [['floatMount', 'Fixed or Movable', 'sel', FLOAT_MOUNTS, true, false, { tip: FLOAT_MOUNT_TIP }],
+    ...(floatMount(it) === 'fixed' ? [['floatVessel', 'Vessel', 'sel', [['', 'Choose Vessel'], ...vs], false, false, { tip: FLOAT_VESSEL_TIP }]] : [])];
 }
 // ---- the Hydrometer Device (OakBarn Brewery, 2026-11-09, Rule 6.25, public/hydrometer.js) ----
 // "add all the properties of the different Types to the General Hydrometer Properties but Grey it if not applicable to the type"

@@ -3,6 +3,8 @@
 // (the heading in lower case, every run of other characters turned into one "-"). test/helpmap.test.js checks they all exist.
 
 // the screens on the Menu Bar (data-view of each button)
+import { isFloat } from './floatmount.js';
+
 const VIEWS = {
   workspace: ['tabs'], scripts: ['scripts'], globals: ['variables'], log: ['log'], devices: ['devices'], media: ['media'],
   filemove: ['file-move'], import: ['import'], settings: ['settings'], help: ['editing-help'], config: ['schema-json'],
@@ -15,6 +17,7 @@ export function elementTopic(e) {
   if (!e) return null;
   if (e.type === 'fermentor') return ['fermentor-control'];      // the Fermentor Control (OakBarn Brewery, 2026-11-10, Rule 6.30, Help 182)
   if (e.integratedIn) return ['skynet-integrated-devices'];
+  if (isFloat(e)) return ['fixed-or-movable-floats'];      // a Fixed or Movable float (Rule 6.59, Help 266)
   // a Temperature Probe, plain, Thermowell or probe tee: the Pump's drill-down (Fritz, 2026-11-05, Rule 18.26, Help 138)
   if (e.type === 'temperature' && !e.template && !e.kind) return e.movable ? ['movable-temperature-probes', 'temperature-probe-device-properties'] : ['temperature-probe-device-properties'];      // a Movable probe: Help 264 first (Rule 6.58)
   if (e.subtype === 'thermowell') return ['probe-tees-and-thermowells-on-pipes', 'thermowells'];     // Rule 5.30, Help 132
