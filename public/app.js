@@ -52,7 +52,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
+import { tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -67,7 +67,7 @@ import { SEMI_KINDS, SEMI_CLASS, controllableNames, ledLinkGroups, LED_NONE, BOO
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
 import { reportDialog } from './report.js';      // 🐞 Report a problem (Rule 2.61)
-import { MANUAL_PUMP_TYPE, isManualPump, MANUAL_GLYCOL_TYPE, isManualGlycol, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE } from './confirm.js';
+import { MANUAL_PUMP_TYPE, isManualPump, MANUAL_GLYCOL_TYPE, isManualGlycol, isConfirmation, byHandWords, CONFIRM_TIP, MONITOR_NOTE, MANUAL_VALVE3_TYPE, MANUAL_BURNER_TYPE, MANUAL_IGNITER_TYPE, isManualValve3, isManualBurner, isManualIgniter, HAND_GAS_NOTE } from './confirm.js';
 import { PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD, PROCESS_WIDGET_SIZE, PROCESS_TIPS, isProcessWidget, processState, processButton, processPicture } from './processwidget.js';
 import { VIDEO_TYPE, VIDEO_WORD, VIDEO_FILE, VIDEO_TYPES_TEXT, isVideo, videoMuted } from './videowidget.js';      // the Video Widget (Rule 7.28)
 import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './onpress.js';      // a DIN button's On Press (Rule 6.38)
@@ -2565,6 +2565,7 @@ const MV_PICS = [['', 'Plain (the drawn valve)'], ['Images/Skynet/Valves/Manual_
 const TAP_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg';
 const isTapMv = g => isMv(g) && g.image === TAP_PIC;
 // the Label a new Tap Water Valve starts with (Rule 18.15): tap_water_n, the next number not used as a Label or Name
+const roLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name])); let n = 1; while (used.has('ro_valve_' + n)) n++; return 'ro_valve_' + n; };
 const tapLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name])); let n = 1; while (used.has('tap_water_' + n)) n++; return 'tap_water_' + n; };
 // Orientation and Left / Right of a Manual Valve Widget (OakBarn Brewery, 2026-11-18, "Panel Update Final 1" #5: "Orientation (Vertical,
 // Horizontal) and Left Right"; Rule 18.45). Horizontal: Right is the picture as drawn, Left is it mirrored. Vertical: the handle points
@@ -2823,7 +2824,7 @@ function buildIp(g) {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || (isInline(e) && !meterFitted(e)) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isManualValve3(e) || isPropValve(e) || (isInline(e) && !meterFitted(e)) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
 // a flow meter Device whose Flow Meter fitting is on its Tab (the two are one item, 2026-12-24): the fitting has the IPs, the Device shows the
 // reading beside it. Delete the fitting and the Device has its own IPs again
 const meterFitted = e => e?.type === 'flowMeter' && !!e.meterFit && !!(L()?.graphics || []).some(g => g.vesselType === 'bfit' && g.workspace === e.workspace && (g.fittings || []).some(f => f.meter === e.name));
@@ -3171,7 +3172,7 @@ function picFlow(path) {
   if (/(?:^|\/)Pump_[A-Za-z]+_Rip_(?:Off|On)\.(?:svg|png)$/i.test(String(path || ''))) return { k: 'P', ...OLD_PUMP_FLOW.Rip };
   if (/(?:^|\/)Pump_Sump_(?:Off|On)\.svg$/i.test(String(path || ''))) return { k: 'P', ...OLD_PUMP_FLOW.Sump };
   // the 3-Way L-Port Ball Valve (Rule 5.49): the level valve's two ends and its third, B, straight down from its body
-  if (/(?:^|\/)Motorized_TC15_3Way_L_Valve_Horizontal\.svg$/i.test(String(path || ''))) return { k: 'L3_H', ...VALVE_3WAY };
+  if (/(?:^|\/)(?:Motorized|Manual)_TC15_3Way_L_Valve_Horizontal\.svg$/i.test(String(path || ''))) return { k: 'L3_H', ...VALVE_3WAY };
   const om = String(path || '').match(/(?:^|\/)Motorized_TC15_Ball_Valve_(Horizontal|Vertical(?:_Left)?)\.svg$/i);      // _Left: mirrored, motor left (Rule 18.43)
   if (om) { const k = om[1] === 'Horizontal' ? 'OLD_H' : /Left$/i.test(om[1]) ? 'OLD_VL' : 'OLD_V'; return { k, ...PIC_FLOW[k] }; }
   const m = String(path || '').match(/(?:^|\/)Valve_(Motor_Ball|Manual|Manual_Butterfly|Gas_Solenoid|Motor_Butterfly)_(?:Open|Closed)(H|V_L|V_R|Front_Elbow|Front)C?\.svg$/);
@@ -4071,7 +4072,7 @@ function fillEl(n, e0) {
       if (isTempDelta(e)) text = fillDelta(n, vl, e, v);      // the Mash Delta / a Fermentor Delta (Rule 2.88)
       else if (n._dz) { n._dz = ''; vl.classList.remove('tdelta'); vl.style.backgroundColor = vl.style.color = ''; n._looked = true; }
       break;
-    case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE:
+    case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE: case MANUAL_VALVE3_TYPE: case MANUAL_BURNER_TYPE: case MANUAL_IGNITER_TYPE:
       on = !!v.state; text = on ? (e.onText ?? 'ON') : (e.offText ?? 'OFF');
       // a Heating Element run by a control method (Rule 6.19): what it is doing, like the PID's own "45 %  ▸ 152"
       if (isHeatElem(e) && on && v.method && heatMethodKey(v.method) !== 'onoff') {
@@ -4638,7 +4639,7 @@ function tapAction(e) {
 // a tap on a clone is a tap on its parent
 const elByName = n => S.config.elements.find(x => x.name === n) ?? S.config.elements.find(x => x.name === S.config.graphics.find(g => isClone(g) && g.name === n)?.of);
 const boolProp = t => t.type === 'alarm' || t.type === 'soundPlayer' || t.type === VIDEO_TYPE ? 'active' : t.type === 'digitalIn' ? 'raw' : isVarEl(t) ? 'value' : 'state';
-const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE, MANUAL_GLYCOL_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
+const isBoolEl = t => ['digitalOut', 'switch', 'pushButton', 'pulseButton', 'led', 'digitalIn', 'alarm', 'soundPlayer', VIDEO_TYPE, 'fermentor', MANUAL_PUMP_TYPE, MANUAL_GLYCOL_TYPE, MANUAL_VALVE3_TYPE, MANUAL_BURNER_TYPE, MANUAL_IGNITER_TYPE].includes(t.type) || (isVarEl(t) && t.dataType === 'bool');
 
 // One click on a Method Clone (Rule 4.4) acts as one on its parent, all in unison (Fritz, 2026-11-08: "Clones act just as if it was
 // the Parent That all act in Unison. Click One on, ALL on, cLICK ONE OFF , aLL oFF"), no pop-up: shown ON (the parent ON in its
@@ -5375,6 +5376,8 @@ function ipNode(id, ws) {
     // a tap water valve that is open is a source: water pushes out of its out end only (Fritz, 2026-10-21: one way; the tap end
     // takes nothing in), or out of both ends when it is set to Both
     // (Rule 5.46: its tap side is a node of its own, so computeFlow can see whether water reaches it along a pipe joined there)
+    // a 3-Way L-Port valve (Rule 5.49), motorized or turned by hand (MV3): Off = In to A, On = In to B; the end it is not turned to is shut
+    if (isThreeWay(e) && !tapWater(e)) return end === (on ? 'out' : 'b') ? { closed: true } : { key: 'dev:' + dn, pass: true };
     if (e.subtype === 'valve') return !on ? { closed: true } : tapWater(e) ? (tapOut(e) === end ? { key: id, push: true, tapValve: dn } : { key: id, tapValveIn: dn }) : { key: 'dev:' + dn, pass: true };
     if (isThermowell(e)) return { closed: true };       // a thermowell fills its opening: no flow (Rule 5.30)
     if (isInline(e)) return { key: 'dev:' + dn, pass: true };
@@ -7291,7 +7294,7 @@ function autoFit(g) {
 // ended on its IPs. A pipe drawn to the bend of one (where its pipes' center lines meet) turns it back into a joint, so an elbow
 // can become a tee. They are also added by hand (Add Widget > TC Pipe Fittings, and Elbows, Tees ... on the Edit layout bar).
 const TC_FIT_TPL = { elbow90: 'Elbow_90', elbow45: 'Elbow_45', tee: 'Tee', cross: 'Cross' };
-const TC_FIT_ADD = ['Elbow_90', 'Elbow_45', 'Tee', 'Instrument_Tee', 'Long_Tee_Thermowell', 'Instrument_Tee_Thermowell', 'Cross', 'U_Bend', 'Reducer', 'Reducer_2_1_Concentric', 'Reducer_2_1_Eccentric', 'Check_Valve', 'Priming_Tee', 'Sight_Glass', 'Sight_Glass_Caged', 'End_Cap', 'Elbow_Front', 'Reducer_2_1_Front'];
+const TC_FIT_ADD = ['Elbow_90', 'Elbow_45', 'Tee', 'Instrument_Tee', 'Long_Tee_Thermowell', 'Instrument_Tee_Thermowell', 'Cross', 'Y', 'U_Bend', 'Reducer', 'Reducer_2_1_Concentric', 'Reducer_2_1_Eccentric', 'Check_Valve', 'Priming_Tee', 'Sight_Glass', 'Sight_Glass_Caged', 'End_Cap', 'Elbow_Front', 'Reducer_2_1_Front'];
 const isTcFit = g => isPlainUnit(g);
 // A placed fitting keeps its own copy of what its Template said about its shape (Rule 2.62: "Templates are only for a Placement on a Tab
 // for Building and nothing else"): the bend, how thick its body is drawn, its size and whether it stands upright. g.fit is copied from
@@ -7305,7 +7308,7 @@ function fitOf(g) {
   g.fit = f; return f;
 }
 const tcBend = (g, t = fitOf(g)) => { const q = fracPos(t?.bend); return q ? unitPoint(g, q[1], q[2]) : null; };
-const tcName = (t, all) => { const k = (t.fittings || []).map(f => f.kind).find(k => k !== 'none'); const p = (t.name === 'Cross' ? 'Cross' : k === 'sightGlass' && t.fittings.some(f => f.caged) ? 'SightGlassCaged' : NAME_PREFIX[k]) || t.name;
+const tcName = (t, all) => { const k = (t.fittings || []).map(f => f.kind).find(k => k !== 'none'); const p = (t.name === 'Cross' || t.name === 'Y' ? t.name : k === 'sightGlass' && t.fittings.some(f => f.caged) ? 'SightGlassCaged' : NAME_PREFIX[k]) || t.name;
   const used = new Set(all.map(x => x.name)); let n = 1; while (used.has(p + '_' + n)) n++; return p + '_' + n; };
 // the unit IP that leaves its bend in direction v (unit vector), if any
 function tcArm(u, v) {
@@ -8291,6 +8294,12 @@ const MANUAL_PUMP_ROW = ['Manual Pump (Widget, no Port: you switch it by hand an
 // Widget with the Sump pump picture, its own row so it is easy to find (the same as Manual Pump, then Sump pump in step 2)
 const SUMP_BY_HAND_ROW = ['Sump Pump by hand (Manual Pump Widget, no Port: you plug it in and confirm)', () => addManualPump('sump')];
 const MANUAL_GLYCOL_ROW = ['Manual Glycol Chiller (Widget, no Port: its own thermostat; you switch it by hand and confirm)', () => addManualGlycol()];
+// the Manual Widgets of 2026-12-24 (Rule 3.14's next work): in the Add Widget Manual group, and in the Valves list as the Manual Valve is
+const MANUAL_VALVE3_ROW = ['3 Way Valve (Widget, no Port: you turn its lever by hand and confirm; Off = In to A, On = In to B)', () => addManualHand(MANUAL_VALVE3_TYPE)];
+const MANUAL_BURNER_ROW = ['Gas Burner (Widget, no Port: you light it by hand and confirm)', () => addManualHand(MANUAL_BURNER_TYPE)];
+const MANUAL_IGNITER_ROW = ['Gas Igniter (Widget, no Port: you spark it by hand and confirm)', () => addManualHand(MANUAL_IGNITER_TYPE)];
+const RO_VALVE_ROW = ['RO Valve (Reverse Osmosis water filter valve: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'ro')];
+const MANUAL_AIO_ROW = ['All in One (BrewZilla, Grainfather, DigiBoil ...: you set it by hand)', () => addAllInOne()];
 const ELEMENT = ['Heating element, on / off (relay, SSR or contactor)', 'element', 'H_Element'];
 // Fritz, 2026-11-05: "instead of the Electric Kettle, Basic have Vessel Device Template and Choose then Build"
 const VESSEL_ELEMENT = ['Vessel Device Template (choose the Vessel, then Build its Heating Element)', 'vesselElement', 'H_Element'];
@@ -8307,6 +8316,7 @@ const DEV_TYPES = () => [
     // Igniter"; the same creation flow on both, 2026-11-28): the Gas Valve IS the Burner, its Igniter built in
     ['Gas Burner (one Bundle: its Gas Valve, Igniter and Method; or Integrated)', 'gasBurner', 'GasValve'], am('➕ New User Defined Proportional Valve'), ['Manual Valve (Widget, no pin: only a click opens or closes it)', () => addIpFit('manualValve')],
     ['Tap Water Valve (household hose bib: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'tap')],
+    ['Manual ' + MANUAL_VALVE3_ROW[0], MANUAL_VALVE3_ROW[1]], RO_VALVE_ROW, ['Manual ' + MANUAL_BURNER_ROW[0], MANUAL_BURNER_ROW[1]],
     ...MF_ROWS()]],      // Valve Tees and Supply Manifolds (Rule 5.35): also in Elbows, Tees … on the Edit layout bar
   // OakBarn Brewery's markup ("Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4): each row makes ONE Heating Element that
   // starts on that Method and shows that Method's settings first (Rule 6.19, One Port One Device); the separate Duty Cycle, Hysteresis,
@@ -8344,6 +8354,9 @@ const WGT_TYPES = () => [
   ['manual', 'Manual (you do it by hand)', [[withCode('Manual Valve Widget (only a click opens or closes it)', 'MV'), () => addIpFit('manualValve')],
     [withCode(MANUAL_PUMP_ROW[0], WIDGET_TYPE_IDS.manualPump), MANUAL_PUMP_ROW[1]], [withCode(SUMP_BY_HAND_ROW[0], WIDGET_TYPE_IDS.manualPump), SUMP_BY_HAND_ROW[1]],
     [withCode(MANUAL_GLYCOL_ROW[0], WIDGET_TYPE_IDS.manualGlycol), MANUAL_GLYCOL_ROW[1]],
+    [withCode(MANUAL_VALVE3_ROW[0], WIDGET_TYPE_IDS.manualValve3), MANUAL_VALVE3_ROW[1]], [withCode(MANUAL_BURNER_ROW[0], WIDGET_TYPE_IDS.manualBurner), MANUAL_BURNER_ROW[1]],
+    [withCode(MANUAL_IGNITER_ROW[0], WIDGET_TYPE_IDS.manualIgniter), MANUAL_IGNITER_ROW[1]], [withCode(RO_VALVE_ROW[0], 'MRO'), RO_VALVE_ROW[1]],
+    MANUAL_AIO_ROW,      // a vessel: it keeps the name its Label gives it
     [withCode('Tap Water Source Valve (household hose bib Manual Valve Widget)', 'TWV'), () => addIpFit('manualValve', 'tap')]]],
   ['fittings', 'Fitting (elbows, tees, crosses, reducers, IPs, couplings and caps)', [...TC_FIT_ROWS(), ...FIT_ROWS()]],
   ['equipment', 'Equipment (chillers, filters, Sparge Arm, Steam Slayer)', EQUIP_ROWS()],
@@ -8351,7 +8364,7 @@ const WGT_TYPES = () => [
   ['gGlobal', 'gGlobal variables', amGroup('gGlobal').map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
 ];
 const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], ['Skynet Vessel Templates (build on them) ...', () => addVessel('widget')], ['Integrated vessel (ready-made) ...', () => addVessel('integrated')],
-  ['Manual vessel (BrewZilla, DigiBoil: you set it by hand)', () => { const r = am('Manual vessel'); return addThing(r[1], r[2], r[3]); }]];
+  MANUAL_AIO_ROW];
 // pipe fittings are TC Pipe Fittings now (Rule 5.25). Each row shows its plain name (it showed the hidden key, and did nothing, before)
 // then the Sparge Arm, the Steam Slayer and an Open IP (OakBarn Brewery, 2026-12-12: "In equipment add sparge arm and steam slayer and open IP";
 // Rule 5.47): the same pieces the Setup Interview and Vessel Device Builder put on a vessel, one by one, on the 🔨 Build Tab
@@ -13846,7 +13859,10 @@ function addIpFit(fit, kind, more = null) {      // more: set on it (the picture
   const g = { id: newId(), kind: 'ip', workspace: wsName, x: 60, y: 60, w: 30, h: 30, label: base + ' ' + i, color: fit === 'point' ? '#e8a33a' : '#8a8f96' };
   if (fit !== 'point') g.fitting = fit;
   if (isIpFit(g)) delete g.label;          // a pipe fitting's Label starts as its Skynet name in small letters (tee_1, Rule 3.14): giveName below
-  if (kind === 'tap') { g.image = TAP_PIC; g.label = tapLabel(draft.graphics); g.mvFlipH = g.mvFlipV = false; }       // the Tap Water Valve (Rule 5.33); its Inlet (TAP) starts on the left, Left to Right (Panel Update 14)
+  if (kind === 'tap' || kind === 'ro') { g.image = TAP_PIC; g.label = tapLabel(draft.graphics); g.mvFlipH = g.mvFlipV = false; }       // the Tap Water Valve (Rule 5.33); its Inlet (TAP) starts on the left, Left to Right (Panel Update 14)
+  // the RO Valve (MRO, 2026-12-24): the valve of a Reverse Osmosis water filter, turned by hand. Water comes out of it like a Tap Water Valve
+  // (the same picture, IPs and Blue flow); .ro gives it its own Type and Label
+  if (kind === 'ro') { g.ro = true; g.label = roLabel(draft.graphics); }       // the Tap Water Valve (Rule 5.33); its Inlet (TAP) starts on the left, Left to Right (Panel Update 14)
   if (fit === 'manualValve') g.confirmation = true;       // a Confirmation Widget to start (Rule 1.28)
   if (more) Object.assign(g, more);
   draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
@@ -13894,6 +13910,81 @@ function manualGlycolFields(it) {
     ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
     ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size }],
     wgtType('Manual Glycol Chiller', 'A glycol chiller with its own thermostat, plugged into a wall outlet and switched by hand: no Interface or Port turns it.')];
+}
+// The Manual 3 Way Valve (MV3), Manual Gas Burner (MGB) and Manual Gas Igniter (MGI) Widgets (2026-12-24, OakBarn Brewery: "Anything
+// Coming need to be made"; Rule 3.14's next work): each is drawn like its Device, with no Interface or Port, so it is a Confirmation
+// Widget: a click on it, or a Process line such as wgt_MV3_3~Way~1_BH.state = true, asks you to do it by hand and waits for Done.
+const MV3_PIC = 'Images/Skynet/Valves/Manual_TC15_3Way_L_Valve_Horizontal.svg';
+const IGNITER_OFF = 'Images/Skynet/Other_Equipment/Skynet_Igniter_Flat_Plate_Off.svg', IGNITER_ON = 'Images/Skynet/Other_Equipment/Skynet_Igniter_Flat_Plate_On.svg';
+const MANUAL_HAND = {
+  [MANUAL_VALVE3_TYPE]: { word: '3 Way ', title: 'Manual 3 Way Valve', what: 'A three way L-Port valve turned by hand: Off = In to A, On = In to B. No Interface or Port turns it.',
+    make: () => ({ subtype: 'valve', valve3: 'L', w: 150, h: 300, ipIn: 'left', ipOut: 'right', imageOff: MV3_PIC, imageOverlay: newOverlay('pump'), onText: 'B', offText: 'A' }) },
+  [MANUAL_BURNER_TYPE]: { word: 'Burner ', title: 'Manual Gas Burner', what: 'A gas burner you light by hand with a match or lighter, and turn off by hand. No Interface or Port turns it.',
+    make: () => ({ w: 150, h: 150, imageOff: BURNER_OFF, imageOn: BURNER_ON, onText: 'LIT', offText: 'OFF', byHandNote: HAND_GAS_NOTE }) },
+  [MANUAL_IGNITER_TYPE]: { word: 'Igniter ', title: 'Manual Gas Igniter', what: 'A gas igniter you work by hand, like a push button spark. No Interface or Port turns it.',
+    make: () => ({ w: 120, h: 120, imageOff: IGNITER_OFF, imageOn: IGNITER_ON, onText: 'ON', offText: 'OFF' }) } };
+function addManualHand(type) {
+  tabForNew();
+  const D = TD(), m = MANUAL_HAND[type];
+  let i = 1; while (draft.elements.some(e => e.type === type && e.label === m.word + i)) i++;
+  const e = { type, label: m.word + i, workspace: wsName, x: D.x, y: D.y, ...m.make(), hideValue: true, tap: 'toggle', confirmation: true };
+  if (!D.visible) e.visibility = 'hidden';
+  centerNew(e); stackNew(e);
+  e.name = widgetSuggestion(e); autoNamed.add(e);       // wgt_MV3_3~Way~1_BH, wgt_MGB_Burner~1_BH, wgt_MGI_Igniter~1_BH (Rule 3.14)
+  draft.elements.push(e); sel = { kind: 'el', id: e.name };
+  renderWs(); editItem('el', e.name);
+}
+// ➕ All in One (OakBarn Brewery, 2026-12-24: "A Manual all In one is the same as a Brewzilla? Just be able to change the Graphic, Name,
+// Size and it could be the All In One"; "change the Brewzilla to all in one and when one is created on a tab, Dialog has the mandatory
+// Items to Change and explain that the label is used in text during the process"; "Also size as mandatory"). One pop-up with three
+// musts: its Graphic (which All in One, placed from its Skynet Vessel Template, so a BrewZilla keeps its own Controls and steps), its
+// Label and its Size. The Label is the word a Process uses when it asks you to do something on it ("Set the temperature on your ...").
+const AIO_HAND = [['brewzilla', 'BrewZilla Gen 3'], ['brewzilla4', 'BrewZilla Gen 4'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Anvil Foundry']];
+const AIO_LABEL_TIP = 'Shown on the Tab, and used in the words a Process shows you, for example "Set the temperature on your BrewZilla to 162 °F" for the Strike Water. Never blank.';
+async function addAllInOne() {
+  if (!TPL) await loadTemplates().catch(() => {});
+  const metric = (S.config.brewDefaults?.units || 'US') === 'Metric', vu = metric ? 'L' : 'gal';
+  const rows = AIO_HAND.map(([k, w]) => [k, w, tplOf('vessel', AIO_TEMPLATES.aiomanual[k])]).filter(r => r[2]);
+  const pick = h('select', { 'data-must': '', title: 'Which All in One it is: its picture, and the steps Skynet asks for on it.' },
+    h('option', { value: '' }, 'Choose'), ...rows.map(([k, w]) => h('option', { value: k }, w)));
+  const img = h('img', { alt: '', style: 'width:110px;height:150px;object-fit:contain;display:block;margin:6px auto' });
+  const label = h('input', { type: 'text', maxlength: 60, 'data-must': '', title: AIO_LABEL_TIP });
+  const size = h('input', { type: 'number', min: 0, step: 'any', 'data-must': '', style: 'width:8em', title: `How much it holds, in ${vu}.` });
+  const ok = h('button', { type: 'button', class: 'primary' }, '✔ OK'), d = h('dialog', { class: 'pumpPick aioAdd', 'data-nomenu': '' });
+  const row = (w, tip, ...x) => h('div', { class: 'reviewRow' }, h('span', { class: 'tipLbl', 'data-help': tip }, w), ...x);
+  const check = () => { const good = pick.value && label.value.trim() && +size.value > 0; ok.disabled = !good; ok.textContent = good ? '✔ OK' : '⛔ OK'; };
+  pick.onchange = () => { const r = rows.find(([k]) => k === pick.value); img.src = r ? media(r[2].image) : ''; img.hidden = !r;
+    if (r && !label.value.trim()) label.value = r[1].replace(/ Gen \d$/, ''); check(); };
+  label.oninput = size.oninput = check;
+  const got = await new Promise(res => {
+    const close = v => { d.close(); d.remove(); res(v); };
+    ok.onclick = () => { if (ok.disabled) return; close({ r: rows.find(([k]) => k === pick.value), label: label.value.trim(), size: +size.value }); };
+    img.hidden = true;
+    d.append(h('h3', {}, 'All in One'), h('p', {}, 'Pick it, give it a Label and its Size. All three are needed.'),
+      row('Graphic', 'Which All in One it is: its picture, and the steps Skynet asks for on it.', pick), img,
+      row('Label', AIO_LABEL_TIP, label), row(`Size (${vu})`, `How much it holds, in ${vu}.`, size),
+      h('div', { class: 'bar' }, h('span', { class: 'spacer' }), ok, h('button', { type: 'button', onclick: () => close(false) }, '✖ Cancel')));
+    d.oncancel = ev => { ev.preventDefault(); close(false); };
+    document.body.append(d); d.showModal(); check(); pick.focus();
+  });
+  if (!got) return;
+  await new Promise(r => setTimeout(r));      // the message box goes back to the page once the pop-up has gone (public/ontop.js)
+  vesselToBuild(got.r[2], { label: got.label, volume: got.size, units: metric ? 'Metric' : 'US' });
+  const g = sel && draft.graphics.find(x => x.id === sel.id);       // its Controls (and valves) show the same Label
+  if (g) { for (const e of draft.elements.filter(e => e.integratedIn === g.id && /^av:/.test(e.integratedAs || ''))) e.label = e.integratedAs === 'av:controls' ? g.label : String(e.label || '').replace(/^.*? (Spigot|Pump out valve)$/, `${g.label} $1`); renderWs(); }
+}
+function manualHandFields(it) {
+  const T = DEVICE_TIPS, m = MANUAL_HAND[it.type];
+  return [...wgtHead({ name: `How a Process uses it, for example ${it.name || 'wgt_MGB_Burner~1_BH'}.state = true: a pop-up asks you to do it by hand, and the Process waits for Done. It must be unique.` }),
+    ['imageOff', 'Picture', 'gpick', null, false, false, { tip: 'The picture it shows on the Tab.' }],
+    ...(it.imageOn !== undefined ? [['imageOn', 'Picture when On', 'gpick', null, false, false, { tip: 'The picture it shows while it is On.' }]] : []),
+    ...(isManualValve3(it) ? [['imageOverlay', 'Overlay', 'sel', OVERLAY_CHOICES(it.imageOverlay, it), false, false, { tip: 'Drawn on top of its picture while it is turned to B.' }]] : []),
+    ['tap', 'Toggle', 'sel', TAP_CHOICES_FOR(it), false, false, { tip: T.toggle }],
+    ['confirmation', '.confirmation (done by hand, then Done)', 'bool', true, false, false, { tip: CONFIRM_TIP }],
+    ['byHandNote', 'Note on the pop-up', 'text', null, false, false, { tip: 'A line shown under Done on the pop-up that asks you to do it by hand.' }],
+    ['x', 'X (Horizontal)', 'num', null, false, false, { tip: T.xy }], ['y', 'Y (Vertical)', 'num', null, false, false, { tip: T.xy }],
+    ['w', 'Width (pixels)', 'num', null, false, false, { tip: T.size }], ['h', 'Height (pixels)', 'num', null, false, false, { tip: T.size }],
+    wgtType(m.title, m.what)];
 }
 // the Manual Pump Widget's Properties: a Pump Device's (Rule 18.21) without Interface and Port, and its .confirmation switch
 function manualPumpFields(it) {
@@ -18752,7 +18843,8 @@ async function editItem(kind, id) {
     if (isVideo(it)) return videoWidgetFields();      // the Video Widget (Rule 7.28)
     if (SEMI_KINDS[it.type] && !it.cloneId) return semiWidgetFields(it.type, it);
     if (isManualPump(it)) return manualPumpFields(it);
-    if (isManualGlycol(it)) return manualGlycolFields(it);       // the Manual Glycol Chiller Widget (Rule 6.48)       // the Manual Pump Widget (Rule 1.28)
+    if (isManualGlycol(it)) return manualGlycolFields(it);
+    if (isManualValve3(it) || isManualBurner(it) || isManualIgniter(it)) return manualHandFields(it);      // the Manual 3 Way Valve, Gas Burner and Gas Igniter Widgets (2026-12-24)       // the Manual Glycol Chiller Widget (Rule 6.48)       // the Manual Pump Widget (Rule 1.28)
     if (it.type === 'label') return labelWidgetFields();         // Picture Widget: the Pump's drill-down for a Widget (Rule 18.27)
     if (isGenDrill(it)) return genDeviceFields(it, item, oldF());      // every other Device: the Pump's drill-down (Fritz, 2026-11-07, Rule 18.31)
     const f = [...F.common.slice(0, 3), ...fieldsFor(it), ...(isPropValve(it) ? F.propValve.filter(x => x[0] !== 'imageOn' || it.imageOn) : []), ...(isInline(it) && !isProbeTee(it) ? F.inlineSides : []), ...F.common.slice(3)];
