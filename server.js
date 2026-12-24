@@ -1162,6 +1162,8 @@ async function route(req, res) {
       const bd = body.brewDefaults;
       if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending) bd.brewPending = store.config.brewDefaults.brewPending;
       if (bd.brewPending === null) delete bd.brewPending;
+      // imported from the other program (public/bruimported.js, Rule 11.3): once marked, it stays, whatever a later save leaves out
+      if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;
     }
     const voiceWas = voiceUsed(store.config);
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
@@ -1474,7 +1476,7 @@ async function route(req, res) {
     try { return ok(res, { graphs: importedGraphs(JSON.parse(fs.readFileSync(importFilePath(want), 'utf8').replace(/^\uFEFF/, ''))) }); }
     catch { return ok(res, { graphs: [] }); }
   }
-  // ☰ Menu > Import my Tabs and Processes (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
+  // ☰ Menu > Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18; lib/ownimport.js): the Importer's file the Setup Interview opened
   // (brewDefaults.importPorts.file), or a Path. GET: its Tabs, Scripts and Globals, and the Schemas to start from. POST: a NEW Schema, a
   // copy of the base one with the Tabs and the Scripts (as Processes) added; nothing else is changed. Admin only.
   if (p === '/ui/ownimport' && (m === 'GET' || m === 'POST')) {

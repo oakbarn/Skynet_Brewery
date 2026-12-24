@@ -1,4 +1,4 @@
-// BruControl Inspectors become Skynet Widgets in ☰ Menu > Import my Tabs and Processes (lib/inspectors.js, lib/ownimport.js,
+// BruControl Inspectors become Skynet Widgets in ☰ Menu > Import my Workspaces and Scripts (lib/inspectors.js, lib/ownimport.js,
 // OakBarn Brewery 2026-12-20): the Widget by the kind of variable its Script makes, a Clone when it only copies a Device, a Picture
 // Widget when it only showed a background picture; the Process from its Script sets the Widget.
 import assert from 'node:assert/strict';
