@@ -595,7 +595,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // two places, both opening: after the Welcome pages, and an unfinished interview opened again (2026-11-30)
   assert.equal((app.match(/nextOpen\(/g) || []).length, 2, 'nextOpen only where the interview opens');
-  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,700}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
+  assert.match(app, /answered\.add\(q\.id\); persist\(\);\n[\s\S]{0,200}const v1 = [^\n]*, to = langBack\(\);[\s\S]{0,1400}\n        go\(to\);/);      // langBack: at + 1 unless 9. Help Language was clicked from another page
 }
 
 // the Interface step (2026-11-28): first question Fritz's 4 Tick Boxes; No Automation skips the rest; New to IoT: Read Me then Plan;
@@ -1143,7 +1143,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.copyVessel({ v1Label: 'HLT', v1Use: 'hlt' }, 1, 2), {}, 'a copy keeps its own Label and Used for');
   assert.ok(!m.VESSEL_COPY_KEYS.includes('Use'), 'Used for is never copied (2026-12-15)');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /buildOrder\('Top Vessel Section'/); assert.match(app, /buildOrder\('Manifold Section'/);
+  // 2026-12-24 (his 7.1 picture: "done with the earlier easy layout and nothing here"): the order is set on Order your vessels as Next leaves the Manifold step
+  assert.ok(!/buildOrder\('Top Vessel Section'/.test(app) && /function ivOrderDialog\(a\)/.test(app) && /q\.step === 'Manifold' && qs\[to\]\?\.step !== 'Manifold' && ivOrderNeeded\(a\)\.any/.test(app));
   console.log('setup interview: Save and Build sections ok'); }
 
 // ---- the vessel box at 3.5 (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should go at 3.5 and then the old 3.5
@@ -1821,7 +1822,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(app.includes("own = ivOrder && t?.dataset?.k === port[0] && ivOrder.map(ivFld).find(Boolean)"), 'the Port goes on to the Igniter Type');
     assert.ok(app.includes("(ivOrder.slice(oi + 1).map(ivFld).find(Boolean) || oks[0])?.focus(); return true;"), 'Enter on Overlay goes to Save');
     assert.ok(!app.includes("igBox(); body.querySelector('[data-k=\"igniter\"]')?.focus();"), 'a blank Label keeps the focus'); }
-  assert.ok(app.includes("v.order.length > 1 ? buildOrder('Top Vessel Section'")); assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
+  assert.ok(!/Vessels, built one at a time/.test(app), 'no counts list');
   assert.ok(app.includes('if (!todo.length && !waits.length) return;'), 'no Vessel Builder panel with nothing to pick'); }
 console.log('setup interview: 2026-12-10 markups ok');
 // the Plan pot pages after Brewer Type (OakBarn Brewery, 2026-12-08): One Pot Brewer with no Skynet Control fills the Brewery questions (⛔)

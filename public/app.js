@@ -9653,10 +9653,16 @@ function setOrderOf(a) {
   const gvn = g ? g.nodes.filter(n => mgKind(n.code) === 'vessel' && n.label).sort(byCol) : [], gv = gvn.map(n => n.label);
   const pk = manifoldItems(a), keyOf = l => pk.find(k => manifoldLabel(a, k).toLowerCase() === String(l).trim().toLowerCase());
   const gp = g ? g.nodes.filter(n => n.code === 'P' && keyOf(n.label)).sort(byCol).map(n => [keyOf(n.label), n.c]) : [];
-  const vl = gv.length > 1 ? gv : bd.mfVesselOrder || [], out = {};
+  const vl = gv.length > 1 ? gv : a.mfVesselOrder || bd.mfVesselOrder || [], out = {};
   if (vl.length > 1) out.order = orderByLabels(buildTargets(a), vLabel, vl);
   // each grid pump in the spot of the vessel it sits nearest to (the vessels' grid columns, left to right)
   if (gp.length) out.mOrder = pumpSlotsFromCols(gvn.length ? gvn.map(n => n.c) : buildTargets(a).map((_, i) => i), [...new Map(gp).entries()]);
+  // else the pumps placed under the vessels on Order your vessels (brewDefaults.mfPumpOrder: a pump's Label, or '' for no pump, per spot)
+  else { const po = a.mfPumpOrder || bd.mfPumpOrder; if (Array.isArray(po) && po.length) { let x = 0; const used = new Set();
+    const keys = po.map(l => { const k = String(l || '').trim() && keyOf(l); if (k && !used.has(k)) { used.add(k); return k; } return null; });
+    const slots = pumpSlots(pk, buildTargets(a).length), rest = slots.filter(k => !isNoPump(k) && !used.has(k));
+    const m = keys.map(k => k ?? rest.shift() ?? `x${++x}`); for (const k of rest) m.push(k); while (m.length < slots.length) m.push(`x${++x}`);
+    out.mOrder = m.map(k => isNoPump(k) ? `x${++x}` : k); } }
   return out;
 }
 // the Hot Side vessels in the order picked (brewDefaults.mfVesselOrder, their Labels left to right); new ones at the end
@@ -9683,6 +9689,37 @@ function mgOrderDialog() {
     dlg.oncancel = ev => { ev.preventDefault(); done(false); };
     dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, 'Order your vessels'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)),
       h('p', {}, 'Put your Hot Side vessels in order, left to right, the way they stand. The Manifold Grid then places them this way.'), row);
+    draw(); dlg.showModal(); ok.focus();
+  });
+}
+// the Setup Interview's own Order your vessels (OakBarn Brewery, 2026-12-24, his 7.1 picture: "This should be done with the earlier easy
+// layout and nothing here"): asked as Next leaves the Manifold step, when the Manifold Grid did not place them. The vessels left to right, and
+// under them (not with a Pre-Made Manifold, which places its own pumps) a spot under each vessel for a pump, each moved with ◀ and ▶.
+// ✔ OK keeps both (brewDefaults.mfVesselOrder, mfPumpOrder); Close keeps what was there. Resolves true (OK) or false.
+const ivOrderNeeded = a => { const g = a.mfPick === 'own' && (S.config.brewDefaults?.mfGrid || a.mfGrid);
+  const pumps = /^skynet/.test(a.mfPick || '') ? [] : manifoldItems(a), n = buildTargets(a).length;
+  return { vessels: !g && n > 1, pumps: !g && pumps.length > 0 && Math.max(n, pumps.length) > 1, any: !g && (n > 1 || (pumps.length > 0 && Math.max(n, pumps.length) > 1)) }; };
+function ivOrderDialog(a) {
+  return new Promise(res => {
+    const need = ivOrderNeeded(a), vLabel = t => ownerLabel(a, t) || (t === 'vessel' ? 'Vessel 1' : `Vessel ${t.slice(1)}`);
+    const now = setOrderOf(a), vs = now.order || buildTargets(a), ps = need.pumps ? (now.mOrder || pumpSlots(manifoldItems(a), vs.length)) : [];
+    const dlg = h('dialog', { class: 'miniDlg mgOrderDlg', 'data-nomenu': '' }); document.body.append(dlg);
+    const vRow = h('div', { class: 'mgOrderRow' }), pRow = h('div', { class: 'mgOrderRow' });
+    const moves = (list, i, words) => h('div', {}, h('button', { type: 'button', disabled: !i, 'data-help': `Move this ${words} one place to the left.`, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
+      h('button', { type: 'button', disabled: i === list.length - 1, 'data-help': `Move this ${words} one place to the right.`, onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶'));
+    const draw = () => { vRow.replaceChildren(...vs.map((t, i) => h('div', { class: 'mgOrderPot' }, h('div', { class: 'mgOrderPic' }, h('b', {}, MG_USE_CODE[a[`${t}Use`]] || (t === 'vessel' ? '' : 'BK'))),
+        h('div', { class: 'mgOrderLbl' }, vLabel(t)), moves(vs, i, 'vessel'))));
+      pRow.replaceChildren(...ps.map((k, i) => h('div', { class: 'mgOrderPot' + (isNoPump(k) ? ' muted' : '') }, h('div', { class: 'mgOrderLbl' }, isNoPump(k) ? NO_PUMP_WORD : pumpOrderLabel(a, k)),
+        h('small', { class: 'muted' }, vs[i] ? `under ${vLabel(vs[i])}` : ''), moves(ps, i, 'pump')))); };
+    const done = ok => { if (ok) { a.mfVesselOrder = vs.map(vLabel); if (ps.length) a.mfPumpOrder = ps.map(k => isNoPump(k) ? '' : pumpOrderLabel(a, k)); }
+      dlg.close(); dlg.remove(); res(ok); };
+    const ok = h('button', { type: 'button', class: 'primary', 'data-help': 'Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.', onclick: () => done(true) }, '✔ OK');
+    const close = h('button', { type: 'button', title: 'Close: the order stays as it was.', onclick: () => done(false) }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => done(false) }, '✕');
+    dlg.oncancel = ev => { ev.preventDefault(); done(false); };
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, need.pumps ? 'Order your vessels and pumps' : 'Order your vessels'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, ok, close, x)),
+      h('p', {}, need.pumps ? 'Put your Hot Side vessels in order, left to right, the way they stand, and each pump under the vessel it sits under. Save and Build puts them on the Build Tab this way.' : 'Put your Hot Side vessels in order, left to right, the way they stand. Save and Build puts them on the Build Tab this way.'),
+      ...(vs.length > 1 ? [vRow] : []), ...(ps.length > 1 ? [h('h4', {}, 'Pumps'), pRow] : []));
     draw(); dlg.showModal(); ok.focus();
   });
 }
@@ -22402,6 +22439,10 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         const gasSave = q.kind === 'vesselbox' ? gasDefaultsSave(a, v1).then(() => isVesselOne(v1) ? null : boxDefaultsSave(a, v1)).catch(e => toast(e.message, true)) : Promise.resolve();      // any vessel's box: its Gas and Igniter
         if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return gasSave.then(() => askVesselOneDefaults(a, v1)).catch(e => toast(e.message, true)).finally(() => go(to));
         if (q.kind === 'vesselbox') return gasSave.finally(() => go(to));
+        // leaving the Manifold step: the vessels (and pumps) put in order here, not on Save and Build (2026-12-24, his 7.1 picture)
+        if (q.step === 'Manifold' && qs[to]?.step !== 'Manifold' && ivOrderNeeded(a).any) return ivOrderDialog(a).then(ok => { if (!ok) return;
+          const bd = { ...(ctx.defaults || S.config.brewDefaults || {}), mfVesselOrder: a.mfVesselOrder, ...(a.mfPumpOrder ? { mfPumpOrder: a.mfPumpOrder } : {}) };
+          ctx.defaults = S.config.brewDefaults = bd; persist(); }).finally(() => go(to));
         go(to);
       };
       // back to the page 9. Help Language was opened from, else the next page
@@ -23034,11 +23075,6 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // 🔨 Save and Build all (OakBarn Brewery, 2026-11-28: "Once all are SAVED we move them to the Build Tab"): a new Schema (most
           // common) or this one, then everything is built on the 🔨 Build Tab (buildBrewery)
           const v = a[q.id] = buildAllClean(a[q.id], { ...ctx, setOrder: setOrderOf(a) }, a), hasList = shownQuestions(a, ctx).some(x => x.kind === 'devports'), left = hasList ? devicesLeft(a) : [], nDev = hasList ? deviceList(a).length : 0;      // No Automation: no Devices list, nothing to SAVE
-          const buildOrder = (title, list, words, sub, under = null) => [h('h4', { class: 'setupSection' }, title), ...(sub ? [h('h4', { class: 'setupSubSection' }, sub)] : []), h('p', {}, h('b', {}, 'Left to right on the Build Tab:')),
-            h('div', { class: 'setupOrder' }, ...list.map((t, i) => h('div', { class: 'setupOrderItem' },
-              h('button', { type: 'button', title: 'Move it one place to the left', ...(i ? {} : { disabled: true }), onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
-              h('span', isNoPump(t) ? { class: 'muted' } : {}, `${i + 1}. ${words(t)}`, ...(under?.(i) ? [h('br'), h('small', { class: 'muted' }, `under ${under(i)}`)] : [])),
-              h('button', { type: 'button', title: 'Move it one place to the right', ...(i < list.length - 1 ? {} : { disabled: true }), onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶'))))];
           const buildAll = guard(async () => {
             if (mustMissing(qs, answered).length) return setupPop('red', setupMustMsg(qs), [['OK', true]]);
             if (endPop(qs)) return;
@@ -23060,8 +23096,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
             // the Build Tab, each by its Label: ◀ and ▶ move one
             // a section with one item or none has nothing to order: not shown, and no list of counts under them (OakBarn Brewery, 2026-12-10,
             // his 7.1 picture: "If there is only one choice or none in a section ... do not even show the dialog")
-            ...(v.order.length > 1 ? buildOrder('Top Vessel Section', v.order, t => targetLabel(a, t)) : []),
-            ...(v.mOrder.length > 1 ? buildOrder('Manifold Section', v.mOrder, k => isNoPump(k) ? NO_PUMP_WORD : pumpOrderLabel(a, k), 'Pumps', i => v.order[i] ? targetLabel(a, v.order[i]) : '') : []),
+            // the order is set earlier, on Order your vessels as Next leaves the Manifold step or on the Manifold Grid (OakBarn Brewery,
+            // 2026-12-24, his 7.1 picture: "This should be done with the earlier easy layout and nothing here")
             ...(left.length ? [h('p', { class: 'setupBuiltNote' }, `⚠ ${left.length} Devices not SAVED yet: ⚙ Set them on the Devices list first.`)] : []),
             // a new Schema: Click to proceed is 🔨 Save and Build all (no Next ▶); added to the Schema loaded now, Next ▶ is there too
             h('p', mustBuild(q, a) && !builtLock ? { class: 'setupProceed' } : {}, ...(mustBuild(q, a) && !builtLock ? [h('b', {}, SETUP_WELCOME.proceed), ' '] : []),
