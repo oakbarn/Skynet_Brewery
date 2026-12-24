@@ -182,6 +182,8 @@ const MENU_TOPICS = {
   brainmove: { '1. On the OLD Brain': ['move-brain', 'make-the-brain-move-file'], '2. On the NEW Brain': ['move-brain', 'bring-it-in-on-the-new-brain'], '3. On the NEW Brain': ['move-brain', 'usb-ports'], _: ['move-brain'] },
   buildtemplate: { _: ['build-template-tab'] },
   brewprocess: { 'Which Device': ['brew-process', 'which-device-does-each-job'], 'Recipe values': ['brew-process', 'recipe-values'], _: ['brew-process'] },
+  learned: { _: ['brew-volumes', 'learned-numbers'] },
+  brewreport: { _: ['brew-volumes', 'the-brew-report'] },
   schema: { 'Schemas on this Brain': ['schema-switching-and-cloning', 'clone-a-schema'], 'Add a Sample Schema': ['sample-schemas'], _: ['schema-switching-and-cloning'] },
 };
 export function menuTopic(key, heading, main = true) {

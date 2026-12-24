@@ -172,7 +172,7 @@ These words belong to the Process language, so none of them can be the name of a
 - **Values:** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Joining words:** `and`, `or`, `not`
 - **Kinds of variable:** `value`, `string`, `bool`, `time`, `datetime`
-- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`
+- **Commands:** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (after a name: `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `read_volume`, `brew_comment`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`
 - **Places:** `tab`, `workspace`
 - **Skynet Constants:** every name that starts with `skn_const_` (see above)
 
@@ -230,7 +230,22 @@ transfer_time "HLT to Mash tun", gV_Transfer_Minutes
 ```
 
 Skynet sets the valves of that row (with its Manifold Set and its check), starts the pump, lets it run the minutes given, then turns
-it all off. An Override stops it early. The Water Tab's Vessel to Vessel buttons use it when there is no SPG Tab.
+it all off. An Override stops it early. The Water Tab's Vessel to Vessel buttons use it when there is no SPG Tab. When the row has a
+saved rate, the vessels' Estimated Volumes move by the minutes run.
+
+## Brew Day volumes and comments: read_volume, brew_comment
+
+`read_volume` asks one Brew Day volume as an empty box with Skynet's estimate beside it; `brew_comment` asks a comment for the Brew
+Report, which may be left empty:
+
+```
+read_volume "preBoil"
+brew_comment "hot"
+```
+
+The readings are `strike`, `strikeAdd`, `firstRun`, `secondRun`, `flushPre`, `flushPost`, `preBoil`, `postBoil`, `postChill`,
+`intoFerm` and `packaged`. `brew_comment "hot"` goes after all the wort has left the Hot Side, `brew_comment "cold"` after kegging or
+bottling. See Brew Volumes and Learned Numbers.
 
 ## Wait until a time of day: wait_until
 
@@ -268,7 +283,7 @@ check_equipment
 
 `move_probe Mash_Probe, "Plate Chiller"` asks a person to move a Movable Temperature Probe to one of its places, and the
 Process waits for Moved or Not moved. Nothing is asked when the probe is already there. While it is somewhere else, whatever heats or
-cools by it stays Off. See [Movable Temperature Probes](264-movable-temperature-probes).
+cools by it stays Off. See [Movable Temperature Probes](265-movable-temperature-probes).
 
 ```
 move_probe Mash_Probe, "Plate Chiller"

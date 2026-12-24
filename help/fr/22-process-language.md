@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `read_volume`, `brew_comment`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -234,6 +234,21 @@ transfer_time "HLT to Mash tun", gV_Transfer_Minutes
 
 Skynet règle les vannes de cette ligne (avec son Manifold Set et sa vérification), démarre la pompe, la laisse tourner les minutes
 données, puis coupe tout. Un Override l'arrête plus tôt. Les boutons Vessel to Vessel du Tab Water l'utilisent quand il n'y a pas de Tab SPG.
+Quand la ligne a un débit enregistré, les Estimated Volumes des cuves bougent selon les minutes écoulées.
+
+## Volumes et commentaires du Brew Day : read_volume, brew_comment {#brew-day-volumes-and-comments-read-volume-brew-comment}
+
+`read_volume` demande un volume du Brew Day dans une case vide, avec l'estimation de Skynet à côté ; `brew_comment` demande un
+commentaire pour le Brew Report, qui peut rester vide :
+
+```
+read_volume "preBoil"
+brew_comment "hot"
+```
+
+Les lectures sont `strike`, `strikeAdd`, `firstRun`, `secondRun`, `flushPre`, `flushPost`, `preBoil`, `postBoil`, `postChill`,
+`intoFerm` et `packaged`. `brew_comment "hot"` se place quand tout le moût a quitté le Hot Side, `brew_comment "cold"` après la mise en
+fût ou en bouteilles. Voir Volumes de brassage et Learned Numbers.
 
 ## Attendre une heure du jour : wait_until {#wait-until-a-time-of-day-wait-until}
 
@@ -272,7 +287,7 @@ check_equipment
 
 `move_probe Mash_Probe, "Plate Chiller"` demande à une personne de déplacer une sonde de température Movable vers un de ses
 endroits, et le Process attend Moved ou Not moved. Rien n'est demandé quand la sonde y est déjà. Tant qu'elle est ailleurs, ce qui
-chauffe ou refroidit par elle reste Off. Voir [Sondes de température Movable](264-movable-temperature-probes).
+chauffe ou refroidit par elle reste Off. Voir [Sondes de température Movable](265-movable-temperature-probes).
 
 ```
 move_probe Mash_Probe, "Plate Chiller"

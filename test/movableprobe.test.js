@@ -1,4 +1,4 @@
-// Movable Temperature Probes (Rule 6.58, Help 264): node --no-warnings test/movableprobe.test.js
+// Movable Temperature Probes (Rule 6.58, Help 265): node --no-warnings test/movableprobe.test.js
 // OakBarn Brewery, 2026-12-24: "Moveable rule. I move the Sparge Return to the Plate Outlet"; "we could allow a couple ... an HLT is never
 // finished"; "You could move one in a sparge arm"; "it is up to the user to make sure that it is possible and safe to do so".
 import assert from 'node:assert/strict';
@@ -46,7 +46,7 @@ const probe = (o = {}) => ({ name: 'MT_Probe', type: 'temperature', movable: tru
 
 // --- the command is known everywhere a command is listed
 assert.ok(KEYWORDS.has('move_probe') && PROCESS_WORDS.has('move_probe') && COMMANDS.includes('move_probe') && SKYNET_SPECIAL.includes('move_probe'));
-for (const f of ['docs/Process_Skynet_Commands.md', 'docs/Skynet_Process_Notepad++.xml', 'help/22-process-language.md', 'help/fr/22-process-language.md', 'help/264-movable-temperature-probes.md', 'help/fr/264-movable-temperature-probes.md'])
+for (const f of ['docs/Process_Skynet_Commands.md', 'docs/Skynet_Process_Notepad++.xml', 'help/22-process-language.md', 'help/fr/22-process-language.md', 'help/265-movable-temperature-probes.md', 'help/fr/265-movable-temperature-probes.md'])
   assert.match(fs.readFileSync(f, 'utf8'), /move_probe/, f);
 assert.ok(compile('move_probe MT_Probe, "Sparge Arm"').stmts.some(s => s.op === 'moveprobe' && s.name === 'MT_Probe'));
 assert.match(compile('move_probe MT_Probe').errors[0]?.msg ?? '', /needs the probe and the place/);

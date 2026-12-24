@@ -1,4 +1,4 @@
-// Movable Temperature Probes (OakBarn Brewery, 2026-12-24, Rule 6.58, Help 264): "I move the Sparge Return to the Plate Outlet".
+// Movable Temperature Probes (OakBarn Brewery, 2026-12-24, Rule 6.58, Help 265): "I move the Sparge Return to the Plate Outlet".
 // A probe in a hollow thermowell tube can be moved by hand from place to place. It stays ONE probe on ONE Port (Rule 6.1 is kept);
 // it has a list of the places it can go (Place 1 is where it normally is) and where it is now. Anything Skynet heats or cools by
 // that probe works only while the probe is in that thing's place: anywhere else the probe gives it no reading, so it stays Off.
