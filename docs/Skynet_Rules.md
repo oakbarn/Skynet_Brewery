@@ -6112,6 +6112,23 @@ public/movableprobe.js, Help 265.
   Sparge Return"); its other places are added in its Properties. A third one is built not Movable, with a red toast.
 - **Not built yet:** the probe's drawing does not move on the Tab.
 
+6.59 **Fixed or Movable floats** (OakBarn Brewery, 2026-12-24: "A float can be on a vessel or movable. It could have an Attribute of
+Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
+- **A float** is a Digital Input that is a Float / level switch (Type ID Float, or float or level in its name).
+- **Fixed or Movable** (its Properties): **Fixed** stays on one vessel and picks that **Vessel** (every vessel on every Tab, starting on
+  Choose Vessel); **Movable** is moved by hand from vessel to vessel and is on no vessel. Every float starts Fixed. A float built into a
+  vessel (8. or 9. Float/Level on the vessel's box) is always Fixed on that vessel: its Properties show it, greyed out.
+- **The Importer's Floats page** has a **Fixed or Movable** column (beside Contact), starting on Fixed. The vessel of a Fixed float is
+  picked in the Setup Interview, as before. A Movable float gets no import hint on a vessel's box (Rule 2.75, 8. Float/Level) and is
+  built on the Hot Side Tab where the pumps go, never on a vessel; an imported float placed on its vessel is Fixed on it.
+- **In a Process:** `Float_Name.movable` is true for a Movable float, false for a Fixed one. Read only.
+- **Brew Day:** the Skynet_Mash Template's fly sparge asks a person to put a Movable mash tun float in the Mash Tun, and a Movable Wort
+  Grant float in the Wort Grant, before it starts, and waits for Done. A Fixed float is not asked about. Nothing else in Skynet uses a
+  float to keep a heater or pump safe today; the user is responsible for making sure a Movable float is in the right place, and that it
+  is safe (the ask and Help 266 say so).
+- **Not built yet:** places for a Movable float (as Rule 6.58 has for probes); a Mash Process already built from the Template keeps its own fly sparge
+  lines until its Brew Process is built again.
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -10767,6 +10784,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
+- 2026-12-24: Rule 6.59 added: Fixed or Movable floats (Properties, the Importer's Floats page, the Setup Interview, the fly sparge ask).
 - 2026-12-24: Rule 6.58 corrected: a move ask is answered only on its pop-up (the Alarm tap does not end it); an ask that ends with no answer never lets a heater or cooler run by the probe again.
 - 2026-12-24: Added Rule 6.58 Movable Temperature Probes (one probe, one Port, Rule 6.1 kept; at most 2, never an HLT; places with what heats or cools by it there and when Brew Day asks for the move; Off while the probe is somewhere else; `move_probe`; the user makes sure a move is possible and safe), Help 265.
 - 2026-12-24: Rules 5.19 and 1.29 notes, Rule 5.37 fix (OakBarn Brewery, testing his PR972 Build Tab: "why did these ips not join?";

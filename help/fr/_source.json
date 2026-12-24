@@ -258,5 +258,6 @@
  "262-future-use": "a58d918b9c2ab6ad",
  "263-mash-delta": "72e63631aae78b11",
  "264-brew-volumes": "8c1c98b9847e6376",
- "265-movable-temperature-probes": "61f8964996bbf451"
+ "265-movable-temperature-probes": "61f8964996bbf451",
+ "266-fixed-or-movable-floats": "30f465008342c53d"
 }
