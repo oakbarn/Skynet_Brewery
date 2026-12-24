@@ -9,7 +9,10 @@
 export const APPLIANCES = {
   digiboil: {
     name: 'DigiBoil',
-    switches: [['power', 'Power switch'], ['heat', 'Heater switch']],
+    // its two heater switches, left to right as you face it (OakBarn Brewery, 2026-12-24: "Left to right Digiboil 110 v 1000w and 500W
+    // switches"): named by their watts on Brew Day when the Heater Switches have them ("Turn the DigiBoil 1000 W switch OFF")
+    switches: [['power', 'left switch'], ['heat', 'right switch']],
+    wattsName: true,
     valves: [['spigot', 'Spigot (the silver BSP outlet valve)', 'outlet']],
     screen: { onOff: false, run: false },
   },

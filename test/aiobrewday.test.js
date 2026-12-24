@@ -98,6 +98,13 @@ for (const id of IDS) for (const units of ['US', 'Metric']) {
     assert.ok(r.prints.some(p => /DigiBoil has no pump: line \d+ skipped/.test(p)) && r.prints.some(p => /DigiBoil has no Pump out valve: line \d+ skipped/.test(p)), `${id}: skipped, in the log`);
     assert.ok(r.words.some(w => /^Lift and drain the BIAB bag/.test(w)) && r.words.includes('Bag Out?'), `${id}: the bag`);
     assert.ok(r.words.some(w => /The BIAB bag is in: lift it off the bottom, or stir/.test(w)), `${id}: lift or stir while it heats`);
+    // its switches by their watts, never "Power switch" (that reads like the whole unit), and heat off turns every one that is on off
+    if (units === 'US') {
+      assert.ok(r.asked.includes('Turn the DigiBoil 1000 W switch ON.') && r.asked.includes('Turn the DigiBoil 500 W switch ON.'), `${id}: switches by watts (${r.asked})`);
+      assert.ok(!r.asked.some(a => /Power switch|left switch|right switch/.test(a)), `${id}: no Power, left or right switch words (${r.asked})`);
+      const last = r.asked.filter(a => / W switch /.test(a)).slice(-2);
+      assert.deepEqual(last, ['Turn the DigiBoil 1000 W switch OFF.', 'Turn the DigiBoil 500 W switch OFF.'], `${id}: both off at the end (${r.asked})`);
+    }
   }
   if (process.env.DUMP && units === process.env.DUMP) console.log(`---- ${id}\n` + r.asked.map(a => "ASK " + a).join("\n") + "\n" + r.words.map(w => "SAY " + w).join("\n"));
   console.log(`${id} ${units}: brew day ran in ${r.secs.toFixed(1)} s, ${r.asked.length} pop-ups`);

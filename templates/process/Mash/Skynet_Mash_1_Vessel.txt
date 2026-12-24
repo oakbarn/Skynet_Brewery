@@ -25,7 +25,8 @@ elseif skn_rcp_Level == 3
 @if Boil_Heater
   {{Boil_Heater}} = off
 @else
-  ask "Turn the kettle heat off, so the extract does not scorch. Press Done when it is off."
+  //off, so the extract does not scorch
+  skn_Brew~Kettle_1.heater = off
 @end
   step "Add the extract"
   ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."
@@ -33,6 +34,9 @@ elseif skn_rcp_Level == 3
 else
 @if Mash_Pump
 {{Mash_Pump}} = true
+@else
+//its own pump, if it has one (skipped on a vessel with no pump; Rule 5.52)
+skn_Mash~Tun_1.pump = on
 @end
 @each_mash_step
 if skn_rcp_Mash_Steps >= {{n}}
@@ -41,6 +45,12 @@ if skn_rcp_Mash_Steps >= {{n}}
 @if Mash_Heater
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
   {{Mash_Heater}} = on
+@else
+  //nothing on a Port heats it: the vessel's own words (its Label, its Mash switches, where it is set; Rule 5.52)
+  skn_Mash~Tun_1.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
+  if {{n}} == 1
+    skn_Mash~Tun_1.heater = on
+  endif
 @end
   //heating with a BIAB bag in (Rule 5.52): the bag off the bottom, or a stir, so it does not scorch
   if {{n}} >= 2 and skn_Mash~Tun_1.grain == "BIAB bag"
@@ -49,7 +59,7 @@ if skn_rcp_Mash_Steps >= {{n}}
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Step_{{n}}_Temp - 1
 @else
-  ask "Bring the mash to " + skn_rcp_Mash_Step_{{n}}_Temp + skn_rcp_Temp_Units + " (" + skn_rcp_Mash_Step_{{n}}_Name + "). Press Done when it is there."
+  ask "Click when " + skn_Mash~Tun_1.panel + " shows " + skn_rcp_Mash_Step_{{n}}_Temp + skn_rcp_Temp_Units + " (" + skn_rcp_Mash_Step_{{n}}_Name + ")."
 @end
 @if Mash_Timer
   // the Mash hops first: their Alarm holds the Process until clicked, then the mash timer starts (2026-12-18)
@@ -73,6 +83,8 @@ step "Mash out"
 if skn_rcp_Mash_Out_Temp > 0
 @if Mash_Heater
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Out_Temp
+@else
+  skn_Mash~Tun_1.setpoint = skn_rcp_Mash_Out_Temp
 @end
   if skn_Mash~Tun_1.grain == "BIAB bag"
     ask "Heating to " + skn_rcp_Mash_Out_Temp + skn_rcp_Temp_Units + " for the mash out with the BIAB bag in: lift the bag off the bottom, or stir, while it heats so it does not scorch. Press Done when it is off the bottom."
@@ -80,11 +92,13 @@ if skn_rcp_Mash_Out_Temp > 0
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Out_Temp - 1
 @else
-  ask "Bring the mash to " + skn_rcp_Mash_Out_Temp + skn_rcp_Temp_Units + " for the mash out. Press Done when it is there."
+  ask "Click when " + skn_Mash~Tun_1.panel + " shows " + skn_rcp_Mash_Out_Temp + skn_rcp_Temp_Units + " for the mash out."
 @end
 endif
 @if Mash_Pump
 {{Mash_Pump}} = false
+@else
+skn_Mash~Tun_1.pump = off
 @end
 step "Lift the grain"
 hop_alert "1st Wort"
