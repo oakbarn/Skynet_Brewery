@@ -2790,6 +2790,11 @@ color-blind brewer.
 103 so the IO should always be GPIO # and not IO#"). On every screen, pop-up and Help page, in the Panel and the Importer, an ESP32 or
 Raspberry Pi pin is GPIO3, never IO3 (he read IO3 as a Port 103 that doesn't exist). Code comments that quote his words may keep them.
 **Both programs.**
+- **A space between GPIO and the number** (OakBarn Brewery, 2026-12-24: "always put a Space between GPIO and the # GPIO 25 reads
+  easier than GPIO25"): everything a person reads says **GPIO 25**: Port lists, pop-ups, warnings, the Importer, Help (English and
+  French) and Help pictures, and the board's own error words. The space is a no-break space, so GPIO and its number never land on two
+  lines. Names in the code, saved data and the messages sent to a board are not changed. Typing GPIO 17, GPIO17 or 17 all give the same
+  pin. The tests check it.
 
 ## 3. Names and file names
 
@@ -5505,8 +5510,15 @@ method: while its pin is on), the Brain watches its probe about once a second:
 Help 260):
 - **firmware/ESP32_Skynet** runs an ESP32 on its own (no Mega behind it). **No pin lists**: a pin gets its job from the Brain (DO / PWM
   / AO make it an output, remembered and set Off at every start; CFG DI, CFG FLOW, CFG OW, CFG RTD, CFG TC), like the Pi GPIO program.
-  GPIO 6-11 and 1, 3 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
-  DO 1 drives the pin LOW (as the Mega and the Pi); the Olimex ESP32-EVB's two relays switch On with HIGH and the firmware knows it.
+  GPIO 6-11 and 1 are refused, GPIO 34-39 are inputs only; the analog pins (ADC1: A0, A3-A7) are reported as `A <n> <0-1023>`.
+  DO 1 drives the pin HIGH on every board (Rule 6.53); an Active Low Port is turned round by the Brain (`CFG INV`). The Olimex
+  ESP32-EVB's two relays switch On with HIGH.
+- **GPIO3** (the USB receive line, RX0; OakBarn Brewery, 2026-12-24, PR 992's decision): refused unless the Brain sends `CFG U3 1`.
+  The Brain sends it after every connect, before the pin lines: `1` only when a Device on that ESP32 is on GPIO3 (an imported one)
+  and the link is WiFi or Ethernet, else `0`. The board refuses `CFG U3 1` that comes over USB. With `1` the board stops listening on
+  USB (it still writes there), GPIO3 takes its job, and the board keeps this in flash, so after a restart GPIO3 is set Off at once
+  and is never handed back to USB by itself. `0` sets GPIO3 Off, frees it and gives USB its receive line back (firmware esp32-1.2).
+  Loading the firmware by USB still works: the loader in the chip runs before the program.
   Not in it yet: stepper motors and HX711 load cells (a plain ERR says so).
 - **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
   (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
@@ -6200,6 +6212,20 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   is safe (the ask and Help 266 say so).
 - **Not built yet:** places for a Movable float (as Rule 6.58 has for probes); a Mash Process already built from the Template keeps its own fly sparge
   lines until its Brew Process is built again.
+
+6.60 **A classic ESP32's start-up pins ask first, on a RED pop-up** (OakBarn Brewery, 2026-12-24: "Are these offered on an ESP 32 as
+  ports in Skynet?", then "Yes and a Red Pop Up to make sure they want to use it regardless of the issues and they are resposible for
+  the safety"). GPIO 0, 2, 5, 12 and 15 of an ESP32 (and GPIO 2, 5, 12 and 15 of an Olimex ESP32-EVB, the same chip) stay offered, last
+  in every Port list, tagged **start-up pin ⚠**. Picking one in any Port list (Build Tab, Properties, the Setup Interview, Save and
+  Build all, the Wiring Table) opens one RED pop-up, "GPIO n is a start-up pin of the ESP32", with that pin's words:
+- GPIO 0: "If this Port is held low at power-up, the board waits for firmware and does not run."
+- GPIO 2: "If this Port is held high, loading firmware by USB can fail."
+- GPIO 5 and 15: "This Port can switch On for a moment at power-up. Do not use it for a heater, gas valve or pump."
+- GPIO 12: "If this Port is pulled high at power-up, the board will not start."
+- Then: "Use this Port anyway? You are responsible for the safety of your brewery and everything wired to this Port." **Use GPIO n
+  anyway** keeps it (not asked again in that list); **Cancel** or ✕ puts the list back as it was.
+- Nothing is asked for a Port that was not picked: a Device already saved on it, or put there by the Importer's file.
+- Help 206 (EN and FR). The tests check the words and the tag.
 
 ## 7. Pictures
 

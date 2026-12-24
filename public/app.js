@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -9029,10 +9029,10 @@ function megaSdNanny(ifaces) {
 // Cancel changes nothing. Written for one Port now; a later Port change for any Port can call the same pop-up with its own words.
 const gpio3Leaving = (e, work) => !!e?.importedGpio3 && String(e.channel) === '3' && (String(work.channel ?? e.channel) !== '3' || (work.device !== undefined && work.device !== e.device));
 const GPIO3_MOVE_WORDS = ['Move the wire on the board to the new Port before you turn the board back on. Skynet only changes the Port it uses.',
-  'This is for good: GPIO3 on this ESP32 can\'t be used again, and it is never offered as a Port on it again.',
+  'This is for good: GPIO\u00a03 on this ESP32 can\'t be used again, and it is never offered as a Port on it again.',
   'A Device with its Suggested Name gets the new Suggested Name everywhere it is used. A name you typed yourself stays as it is.'];
-const gpio3MoveOk = (names, iface) => setupPop('red', `Moving ${names.join(', ')} off GPIO3 of ${iface} is permanent`,
-  [['✔ The wire is moved: GPIO3 never again', true, 'primary'], ['Cancel', false]], { paras: GPIO3_MOVE_WORDS });
+const gpio3MoveOk = (names, iface) => setupPop('red', `Moving ${names.join(', ')} off GPIO\u00a03 of ${iface} is permanent`,
+  [['✔ The wire is moved: GPIO\u00a03 never again', true, 'primary'], ['Cancel', false]], { paras: GPIO3_MOVE_WORDS });
 // OakBarn Brewery, 2026-12-22 (Rule 6.51): an Interface changed to a connection that can't use some of its Ports (an ESP32 to Ethernet:
 // GPIO 19, 21, 22, 25, 26, 27; a Mega to its WiFi bridge: D18, D19; a shield board to Ethernet: D10) is not simply refused ("That was a
 // huge issue in BruControl"): one pop-up lists each Device in the way with the free Ports it fits, and the switch is made once all are
@@ -9088,7 +9088,7 @@ function linkMovePop(old, d, rows, els, devices, sdSlot) {
     sels.forEach((sel, i) => { sel.onchange = () => { picks[i] = sel.value; fill(); go.disabled = rows.some((r, j) => !r.field || !picks[j]); }; });
     fill();
     dl.append(h('h3', {}, rows.length ? `⚠ Move ${rows.length === 1 ? 'this Device' : 'these Devices'} to switch ${old.name} to ${L}` : `⚠ Switch ${old.name} to ${L}`),
-      ...(usbRx ? [h('p', { class: 'buildPortSay' }, `GPIO3 is used by ${rows.filter(r => r.pin === '3').map(r => r.el.label || r.el.name).join(', ')}. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet: on USB, GPIO3 carries the link to the Brain. To switch it to USB, move that wire to a different Port first.`)] : []),
+      ...(usbRx ? [h('p', { class: 'buildPortSay' }, `GPIO\u00a03 is used by ${rows.filter(r => r.pin === '3').map(r => r.el.label || r.el.name).join(', ')}. If GPIO\u00a03 is used, the ESP32 must connect by WiFi or Ethernet: on USB, GPIO\u00a03 carries the link to the Brain. To switch it to USB, move that wire to a different Port first.`)] : []),
       ...(rows.length ? [h('p', { class: 'buildPortSay' }, `On ${L}, ${old.name} can't use ${pins}: that connection needs ${pins.includes(',') ? 'them' : 'it'}. Pick a free Port for each Device below. Skynet moves them, then switches ${old.name} to ${L}.`)] : []),
       ...rows.map((r, i) => h('label', { class: 'reviewRow' }, h('span', {}, `${r.el.label || r.el.name}: now ${pinProfile(board).label(r.pin)}`), sels[i])),
       ...(sdSlot ? [h('p', { class: 'linkMoveSd' }, '⚠ Ensure there is no SD card in the slot. If there is one, remove it.')] : []),
@@ -21691,7 +21691,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         // WROVER picked with Devices already on GPIO16 or GPIO17: one warning naming them (they keep their Ports until moved)
         if (old && wroverOf(d) && !wroverOf(old)) {
           const on = (draft || S.config).elements.filter(e => e.device === old.name && [e.channel, e.dualThrowChannel].some(c => c != null && WROVER_PINS.includes(String(c))));
-          if (on.length) toast(`WROVER: GPIO16 and GPIO17 can't be used on this board. Give ${on.map(e => e.name).join(', ')} a new Port in ${on.length === 1 ? 'its' : 'their'} Properties.`, true);
+          if (on.length) toast(`WROVER: GPIO\u00a016 and GPIO\u00a017 can't be used on this board. Give ${on.map(e => e.name).join(', ')} a new Port in ${on.length === 1 ? 'its' : 'their'} Properties.`, true);
         }
         if (d.connection === 'simulator') delete d.port;
         const nanny = d.board === 'mega' && old?.board !== 'mega';      // a Mega added (or a board changed to a Mega): the SD card nanny
@@ -22578,6 +22578,26 @@ function vesselLayoutPop(parts, mrows, redraw) {
 // paras: more words under the first line; side: a second pop-up beside it, with the same buttons; any button closes both
 // (OakBarn Brewery, 2026-12-01, his Close Dialog picture: "Popup side by side. One close, both close")
 // the blue ones open with a round Circle i icon, a white circle with a bold blue i (OakBarn Brewery, 2026-12-18: "make the information i an Icon Circle i")
+// A classic ESP32's start-up pins, GPIO 0, 2, 5, 12 and 15 (OakBarn Brewery, 2026-12-24: yes to a warning, "and a Red Pop Up to make sure
+// they want to use it regardless of the issues and they are resposible for the safety"). Picking one in ANY Port list (Build Tab,
+// Properties, Setup Interview, Save and Build all) opens one RED pop-up with that pin's words: Use it anyway, or Cancel (the list goes back
+// to what it had). Asked once per list and Port. A Device already saved on the pin, or put there by the import, was not picked: no pop-up.
+const startPinSaid = new WeakMap();
+document.addEventListener('focusin', ev => { const s = ev.target; if (s?.tagName === 'SELECT') s.dataset.startPrev = s.value; }, true);
+const startPinGate = async ev => {
+  const s = ev.target; if (s?.tagName !== 'SELECT') return;
+  const n = startPinOf(s.selectedOptions?.[0]?.textContent), said = startPinSaid.get(s) || new Set();
+  if (n === null || said.has(s.value)) { if (ev.type === 'change') s.dataset.startPrev = s.value; return; }
+  ev.stopImmediatePropagation();
+  if (ev.type !== 'change') return;      // the list's own input handler waits for the answer
+  const val = s.value, prev = s.dataset.startPrev ?? '';
+  const yes = await setupPop('red', `GPIO\u00a0${n} is a start-up pin of the ESP32`, [[`Use GPIO\u00a0${n} anyway`, true, 'primary'], ['Cancel', false]],
+    { paras: [START_PIN_WARN[n], START_PIN_SAFETY] });
+  if (yes) { said.add(val); startPinSaid.set(s, said); s.dataset.startPrev = val; } else s.value = prev;
+  for (const t of ['input', 'change']) s.dispatchEvent(new Event(t, { bubbles: true }));
+};
+document.addEventListener('input', startPinGate, true);
+document.addEventListener('change', startPinGate, true);
 function setupPop(color, text, buttons, { paras, side } = {}) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop ' + color + (side ? ' setupPopPair' : ''), 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };

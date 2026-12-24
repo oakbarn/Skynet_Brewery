@@ -85,7 +85,7 @@ Les broches capables de PWM et de débitmètre font partie des broches numériqu
 |---|---|---|
 | WiFi | intégré | Liaison vers le Pi (modèles WiFi, par exemple ESP32 DevKit) |
 | Ethernet | 1 sur les modèles Ethernet (WT32-ETH01, Olimex ESP32-POE) | Liaison vers le Pi. Le meilleur pour tout ce qui chauffe ou pompe. |
-| Liaison série vers la Mega | 2 broches (GPIO17 TX, GPIO16 RX ; GPIO5 RX sur un WT32-ETH01) | Câblées aux broches 19 et 18 de la Mega. Le signal 5 V de la Mega passe par un diviseur de tension 1k/2k vers la broche 3,3 V de l'ESP32. |
+| Liaison série vers la Mega | 2 broches (GPIO 17 TX, GPIO 16 RX ; GPIO 5 RX sur un WT32-ETH01) | Câblées aux broches 19 et 18 de la Mega. Le signal 5 V de la Mega passe par un diviseur de tension 1k/2k vers la broche 3,3 V de l'ESP32. |
 | USB (micro-USB ou USB-C) | 1 | Alimentation (5 V) et chargement du sketch du pont |
 | Autres broches GPIO | environ 20 à 25 | **Pas encore utilisées par le panel** |
 

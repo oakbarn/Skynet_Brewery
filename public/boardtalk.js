@@ -13,6 +13,7 @@ export const BOARD_COMMANDS = [
   ['PWM', '<pin> <0-255>', 'both', 'PWM output: how much power on a pin, 0 (none) to 255 (full). 128 is about half.'],
   ['AO', '<pin> <0-1000>', 'to', 'Analog output in tenths of a percent: 0 = 0 V or 4 mA, 1000 = 10 V or 20 mA.'],
   ['CFG DI', '<pin> <PULLUP|NOPULL> <ms>', 'to', 'Set up a digital input: its pull-up on or off, and how long (ms) a change must hold before it counts (debounce).'],
+  ['CFG U3', '<0|1>', 'to', 'ESP32 only: 1 lets GPIO\u00a03 (the USB receive line) be a Port, for a Device your import had on it, while the board is on WiFi or Ethernet. 0 gives GPIO\u00a03 back to USB.'],
   ['CFG RTD', '<pin> <2|3|4>', 'to', 'Set up a PT100 / PT1000 probe board (MAX31865) on this chip-select pin, with 2, 3 or 4 wires.'],
   ['CFG TC', '<pin> <type>', 'to', 'Set up a thermocouple board (MAX31856 / MAX31855) on this chip-select pin, with its type letter (K, J, T ...).'],
   ['CFG FLOW', '<pin> S', 'to', 'Raspberry Pi only: count flow meter pulses on this pin.'],

@@ -82,7 +82,7 @@ export function removeTip(id, ifName, n) {
 const pinNorm = p => {
   const s = String(p ?? '').trim().toUpperCase(); if (!s) return '';
   let m = /^A(\d{1,2})$/.exec(s); if (m && +m[1] <= 15) return String(54 + +m[1]);
-  m = /^(?:GPIO|BCM)(\d+)$/.exec(s); if (m) return String(+m[1]);
+  m = /^(?:GPIO|BCM)\s*(\d+)$/.exec(s); if (m) return String(+m[1]);
   m = /^D?(\d+)$/.exec(s); return m ? String(+m[1]) : s;
 };
 export function devicesOffBoard(cfg, name, board) {
