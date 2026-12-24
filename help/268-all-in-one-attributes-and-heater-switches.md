@@ -15,10 +15,12 @@ Under **What it has**:
 - **Pump:** Built In, External (a pump beside it) or None.
 - **Outlets:** tick each one it has: Spigot, Bottom Drain, Pump Out, Recirculation Arm.
 - **Grain Holder:** Malt Pipe, Basket, Bag or None.
+- **Diameter** and **Height:** measured inside, like a Kettle, in cm or inches.
 - **Heater Switches:** how many (None, 1, 2 or 3) and the watts of each, if you know them.
 
-A known make fills these in for you. They are a starting point: check each one against your own All in One, then tick **Checked**
-in its Properties. The red line stays until you do. All of them can be changed later in its Properties.
+A known make fills these in for you from the makers' pages, and the Diameter and Height for the size nearest your Size. They are only
+guesses: makers change them by size, voltage and version, and sometimes list outside dimensions. When you make an All in One, a Blue
+pop-up says so. Set each one up for your own model, measure the inside Diameter and Height, then tick **Checked** in its Properties.
 
 ## Heater switches on Brew Day
 
@@ -30,8 +32,9 @@ switches are On for each part of the brew:
 - **Heating to the Boil**
 - **Boil**
 
-Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, the smallest in the Mash, and all but the smallest
-to hold the boil. Too much power can scorch or caramelize the wort, so the Mash usually needs the least.
+Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, all but the biggest in the Mash, and the biggest
+alone to hold the boil (as the BrewZilla manuals say). With no watts typed, Switch 1 is taken as the biggest. Too much power can scorch
+or caramelize the wort, so the Mash usually needs the least.
 
 When a Process turns the heat on, the pop-up says which switches, for example *Turn ON only Switch 1 (1000 W) on your BrewZilla; the
 others OFF.* When the boil is reached, it asks once more if the Boil switches are not the same.

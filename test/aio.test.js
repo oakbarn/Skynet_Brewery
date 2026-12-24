@@ -5,23 +5,31 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store } from '../lib/store.js'; import { Engine } from '../lib/engine.js';
-import { switchPicks, suggestedPick, switchesFor, switchAsk, jobOfRole, aioToCheck, aioDefaultsOf, AIO_SWITCH_NOTE } from '../public/aio.js';
+import { switchPicks, suggestedPick, switchesFor, switchAsk, jobOfRole, aioToCheck, aioDefaultsOf, aioDefaultsFor, aioGuessLines, AIO_SWITCH_NOTE } from '../public/aio.js';
 
 assert.deepEqual(switchPicks(2), ['1', '2', '1+2']);
 assert.equal(switchPicks(3).length, 7);
 const v = { aioSwitchN: '3', aioW1: 1900, aioW2: 1000, aioW3: 500 };
 assert.equal(suggestedPick(v, 'aioStrike'), '1+2+3', 'every switch to heat the water');
-assert.equal(suggestedPick(v, 'aioMash'), '3', 'the smallest in the Mash');
-assert.equal(suggestedPick(v, 'aioBoil'), '1+2', 'all but the smallest to hold the boil');
+assert.equal(suggestedPick(v, 'aioMash'), '2+3', 'all but the biggest in the Mash (KegLand: 1000 W and 500 W)');
+assert.equal(suggestedPick(v, 'aioBoil'), '1', 'the biggest alone holds the boil');
+assert.equal(suggestedPick({ aioSwitchN: '2' }, 'aioMash'), '2', 'no watts: Switch 1 taken as the biggest');
+assert.equal(suggestedPick({ aioSwitchN: '2', aioW1: 500, aioW2: 1900 }, 'aioBoil'), '2');
 assert.deepEqual(switchesFor({ ...v, aioMash: '2' }, 'aioMash'), [1], 'the brewer\'s own pick wins');
 assert.equal(switchesFor({}, 'aioMash'), null, 'no switches: nothing to pick');
-assert.equal(switchAsk(v, 'aioMash', 'BrewZilla'), 'Turn ON only Switch 3 (500 W) on your BrewZilla; the others OFF.');
+assert.equal(switchAsk(v, 'aioMash', 'BrewZilla'), 'Turn ON only Switch 2 (1000 W) and Switch 3 (500 W) on your BrewZilla; the others OFF.');
 assert.equal(switchAsk(v, 'aioStrike', 'BrewZilla'), 'Turn ON all its heater switches on your BrewZilla.');
 assert.deepEqual(['HLT', 'Mash~Tun'].map(r => jobOfRole(r, false)), ['aioStrike', 'aioMash']);
 assert.equal(jobOfRole('Brew~Kettle', false), 'aioToBoil'); assert.equal(jobOfRole('Brew~Kettle', true), 'aioBoil');
 assert.equal(aioToCheck({ aioMake: 'brewzilla' }), true, 'a make filled it in: to check once');
 assert.equal(aioToCheck({ aioMake: 'brewzilla', aioChecked: true }), false);
-assert.equal(aioToCheck({ aioMake: 'generic' }), false, 'the generic one starts on Choose');
+assert.equal(aioToCheck({ aioMake: 'generic' }), true, 'any All in One, the generic one too');
+assert.deepEqual(aioDefaultsFor('grainfather'), { aioMake: 'grainfather', aioChecked: false, ...aioDefaultsOf('grainfather') });
+assert.equal(aioDefaultsFor('robobrew').aioMake, 'generic', 'a make with no defaults is generic');
+assert.equal(aioDefaultsOf('grainfather').aioSwitchN, '0', 'the Grainfather sets its power on its control box');
+assert.equal(aioDefaultsOf('foundry').aioPump, undefined, 'the Foundry pump kit comes with some versions only: Choose');
+assert.deepEqual([1, 2, 3].map(i => aioDefaultsOf('brewzilla')['aioW' + i]), [2000, 1000, 500], 'KegLand 65 L (230 V)');
+assert.match(aioGuessLines(['Big Zilla']).join(' '), /Big Zilla is a guess.*Checked/);
 assert.equal(aioDefaultsOf('digiboil').aioSwitchN, '2'); assert.equal(aioDefaultsOf('brewzilla').aioSwitchN, '3');
 assert.match(AIO_SWITCH_NOTE, /Brew size and ambient temperature/);
 
@@ -67,5 +75,8 @@ const gen = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /\['generic', 'All in One \(any other make\)'\]/);
   assert.match(app, /\.\.\.aioFields\(it\)/, 'its Properties show its attributes');
-  assert.match(app, /vtype: 'All In One', aioMake: got\.r\[0\], aioChecked: false/); }
+  assert.match(app, /vtype: 'All In One', aioMake: got\.r\[0\], aioChecked: false/);
+  assert.match(app, /aioGuessPopup\(\[got\.label\]\)/, 'the Blue pop-up on the Add pop-up');
+  assert.match(app, /aioGuessPopup\(aioMadeNow\)/, 'and after a Setup Interview build');
+  assert.doesNotMatch(app, /AIO_CHECK_NOTE/, 'one warning: the red line is gone'); }
 console.log('aio ok');

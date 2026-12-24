@@ -2686,5 +2686,8 @@
  "How many watts this switch turns on (on its label or in its manual). Blank when not known.": "Combien de watts cet interrupteur allume (sur son étiquette ou dans son manuel). Vide si inconnu.",
  "Tick once you have checked each of these against your own All in One.": "Cochez une fois que vous avez vérifié chacun de ces points sur votre propre All in One.",
  "I checked these against my All in One.": "J'ai vérifié ces points sur mon All in One.",
- "An electric All in One of any make: its heater, controller and pump are set on it by hand.": "Un Tout-en-un électrique de toute marque : sa résistance, son régulateur et sa pompe se règlent à la main dessus."
+ "An electric All in One of any make: its heater, controller and pump are set on it by hand.": "Un Tout-en-un électrique de toute marque : sa résistance, son régulateur et sa pompe se règlent à la main dessus.",
+ "Its inside diameter, measured like a Kettle. A known make starts with the maker's number, which may be an outside size: measure your own.": "Son diamètre intérieur, mesuré comme une Kettle. Une marque connue commence avec le chiffre du fabricant, qui peut être une taille extérieure : mesurez le vôtre.",
+ "Its inside height, measured like a Kettle. A known make starts with the maker's number, which may be an outside size: measure your own.": "Sa hauteur intérieure, mesurée comme une Kettle. Une marque connue commence avec le chiffre du fabricant, qui peut être une taille extérieure : mesurez la vôtre.",
+ "I set these up for my own All in One.": "Je les ai réglés pour mon propre All in One."
 }
