@@ -455,8 +455,7 @@ on an empty value **stops the Process** and says in plain words which value is e
 name and not a Process word (Rule 3.4). Both programs follow this; the BruControl Import has no NULL to bring in. Help 22 (NULL and
 Reserved words).
 
-1.31 **Process Widget** (OakBarn Brewery, 2026-11-09, asked whether a BruControl Script element should come in as a Value Widget or a
-Push Button: "A Script Widget"; then, as Rule 1.4 says a script is a Process: "Process Widget"). A Widget that shows one **Process** on a Tab, as BruControl's Script element does: its **Label** as
+1.31 **Process Widget** (OakBarn Brewery, 2026-11-09, named "Process Widget" as Rule 1.4 says a script is a Process). A Widget that shows one **Process** on a Tab (new in Skynet: BruControl had none, OakBarn Brewery 2026-12-24): its **Label** as
 the title, what the Process is doing (**Running**, **Waiting**, **Stopped**, **Stopped on an error**; **No such Process** or **No
 Process picked** when it has none) and a **▶ Start** / **■ Stop** button.
 - **One click** anywhere on it (outside Edit layout) starts the Process when it is stopped and stops it when it runs, at once, with no
@@ -476,10 +475,11 @@ Process picked** when it has none) and a **▶ Start** / **■ Stop** button.
 - **Its name:** in Skynet a script is a Process (Rule 1.4), so it is the Process Widget (OakBarn Brewery, 2026-11-09: "Process Widget").
   It is a **Switch Widget that is a Process subclass** (OakBarn Brewery, 2026-11-18: "A Switch Widget that is a Process subclass"), so
   its type letters are **PSW** (P Process + SW Switch).
-- **BruControl Import:** checked against both programs. The Importer (and the older one-step import, taken out of the Panel 2026-11-21, Rule 11.3) make each BruControl **Script
-  element** a Process Widget that shows the BruControl Script of the same name (it is that Process once the Processes come in); the
-  Script element's variable is kept with what BruControl had (`.bru`), and one BruControl marked as not user controlled gets When
-  tapped: none (Rule 2.44). The Importer's Widget pages list it as Process Widget. Help 173.
+- **BruControl Import:** BruControl had no Process Widget (OakBarn Brewery, 2026-12-24: "A BruControl Script becomes a SKYNET PROCESS.
+  Has nothing to do with a Process Widget"). A BruControl Script becomes a Skynet **Process**; a BruControl Script element on a
+  Workspace is an **Inspector** (Various Case By Case on the Importer's Widgets page), never a Process Widget. The import file still
+  carries it under the internal Process Widget type with its variable (`.bru`), only so ☰ Import my Workspaces and Scripts can turn
+  it into a Text, Value, Time or Picture Widget or a Clone. Help 173.
 - **Hide while running** (OakBarn Brewery, 2026-11-20, Panel Update 8, item 21: "Not a switch! For a Process Start, a Process Widget a Once a Process is started,
   .visible = false"; item 9: "No Nanny. I clicked Start Brew Day ... I want to start the brew day, not CLICK Click Click! Violates one
   click rule"): a switch in its Properties, **Off** to start. On, the Brain sets the Widget's `.visible = false` once its Process starts
@@ -12207,6 +12207,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
+- 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Button Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector is never a Process Widget (OakBarn Brewery: "they were read only"), the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Importer only (no Help change: Fritz, not in production yet).
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
 - 2026-12-24: Rule 5.52 CHANGED: one Blue pop-up on every new All in One (guesses, outside dimensions), no red line; Diameter and Height; makers' defaults and Suggested switches corrected. Help 268.
 - 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.
+- 2026-12-24: Rule 1.31 CHANGED: the Process Widget is new in Skynet; BruControl had none (OakBarn Brewery: "Add Process Widget to New in Skynet - None in BruControl"). Every BruControl Script element is an Inspector (Various Case By Case) on the Importer's Widgets page. Importer only.
+- 2026-12-24: Rule 1.31 CHANGED again: its BruControl Import bullet now says a BruControl Script becomes a Skynet Process, never a Process Widget, and a Script element is an Inspector (OakBarn Brewery: "A BruControl Script become a SKYNET PROCESS. Has nothing to do with a Process Widget").

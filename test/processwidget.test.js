@@ -4,7 +4,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import assert from 'node:assert/strict';
 import { Store, mainProp, ELEMENT_TYPES } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
-import { processState, processButton, followProcessRename, PROCESS_WIDGET_TYPE, PROCESS_WIDGET_WORD } from '../public/processwidget.js';
+import { processState, processButton, followProcessRename, PROCESS_WIDGET_TYPE } from '../public/processwidget.js';
 import { widgetTypeId, suggestWidgetName, WIDGET_TYPE_IDS } from '../public/naming.js';
 import { elementTopic } from '../public/helpmap.js';
 import { importBruControl, APP_WIDGETS } from '../lib/bruimport.js';
@@ -50,8 +50,9 @@ engine.stop('Mash');
 await new Promise(r => setTimeout(r, 300));
 assert.equal(stateOf().word, 'Stopped');
 
-// the new BruControl Import: a Script element is a Process Widget that shows its Script (a Process of the same name later)
-assert.deepEqual(APP_WIDGETS.ScriptElement, [PROCESS_WIDGET_TYPE, 'Inspectors', PROCESS_WIDGET_WORD]);
+// the BruControl Import: a Script element is an Inspector (Various Case By Case), never a Process Widget (OakBarn Brewery, 2026-12-24);
+// the Process Widget type only carries it in the file, with the Script it names (a Skynet Process of the same name later)
+assert.deepEqual(APP_WIDGETS.ScriptElement, [PROCESS_WIDGET_TYPE, 'Inspectors', 'Various Case By Case']);
 const xml = `<?xml version="1.0"?><Configuration xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
 <Devices/><Workspaces><Workspace><Name>Brew House</Name><Elements>
  <Element i:type="ScriptElement"><ID>s1</ID><Name>insp_Mash</Name><DisplayName>Mash Steps</DisplayName><UserControl>true</UserControl><ProcessID>proc-1</ProcessID><VariableName>vV</VariableName><X>10</X><Y>20</Y><Width>120</Width><Height>60</Height></Element>
