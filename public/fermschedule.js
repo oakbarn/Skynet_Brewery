@@ -7,33 +7,43 @@
 //   Rule 2.59) and Days (empty = it holds until the brewer ends it). It is filled from the Recipe Interview answers (Primary, Secondary,
 //   Cold crash) or from the recipe file (BeerXML PRIMARY_AGE ..., BeerSmith's age profile).
 // - Every fermentor (a vessel whose Type is Fermenter) has a Status, read and set in a Process as Fermentor_1.status (Rule 16.20).
+//   The brewer can set it by hand at any time (the Status button on the fermentor, 2026-12-23: "WE need the User to set the Status").
 //   Only a Ready fermentor is offered when the Hot Side asks which fermentor the wort goes into.
 // Used by the Brain (lib/recipe.js, lib/engine.js), the Panel and the Recipe Interview, so all of them mean the same thing.
 
-// [key, the word shown and read back, what sets it]
+// [key, the word shown and read back, what sets it]. The list and its order (OakBarn Brewery, 2026-12-23, typing fixed: "A Fermentor can
+// have these status: 1: Owned (A Fermenter that is owned but in a standby mode, maybe Brand New but listed in the Equipment List of
+// fermenters) 2. Dirty 3. Clean, 4 Sanitized, 5 Ready, 6 Oxygenated, 7 Yeasted, 8. Fermenting, 8a. Secondary 9a Lagering, 9b
+// Conditioning, 10. Serving (if a UniTank), then back to 2. All start dirty"; and "Add those steps": Filled (the wort going in, so a
+// second brew is never offered it), OG Sample and FG Sample). A stage the beer does not use is skipped.
 export const FERM_STATUSES = [
-  ['ready', 'Ready', 'the brewer: sanitized and ready for wort'],
-  ['ogsample', 'OG Sample', 'Transfer to Fermentor: the wort is in, take the OG'],
-  ['oxygenating', 'Oxygenating', 'Transfer to Fermentor: aerating the wort'],
-  ['yeast', 'Yeast', 'Transfer to Fermentor: pitching the yeast'],
+  ['owned', 'Owned', 'the brewer: owned but standing by (never offered for wort)'],
+  ['dirty', 'Dirty', 'the fermentor\'s Process: emptied (every fermentor starts here)'],
+  ['clean', 'Clean', 'the fermentor\'s Process: cleaned'],
+  ['sanitized', 'Sanitized', 'the brewer: sanitized'],
+  ['ready', 'Ready', 'the brewer: ready for wort (only these are offered)'],
+  ['filled', 'Filled', 'pick_fermentor: the wort is going in'],
+  ['ogsample', 'OG Sample', 'Transfer to Fermentor: take the OG'],
+  ['oxygenated', 'Oxygenated', 'Transfer to Fermentor: the wort is aerated'],
+  ['yeasted', 'Yeasted', 'Transfer to Fermentor: the yeast is pitched'],
   ['fermenting', 'Fermenting', 'a schedule row'],
-  ['fgsample', 'FG Sample', 'the Ferment step: take the FG'],
+  ['secondary', 'Secondary', 'a schedule row'],
+  ['fgsample', 'FG Sample', 'the schedule: take the FG before Lagering or Conditioning (or at its end)'],
   ['lagering', 'Lagering', 'a schedule row'],
   ['conditioning', 'Conditioning', 'a schedule row'],
-  ['dirty', 'Dirty', 'the Ferment step: bottled or kegged, the fermentor is empty'],
-  ['clean', 'Clean', 'the brewer: cleaned'],
-  ['sanitize', 'Sanitize', 'the brewer: sanitizing'],
+  ['serving', 'Serving', 'the fermentor\'s Process: served from it (a Unitank only)'],
 ];
-export const FERM_STATUS_DEFAULT = 'ready';
+export const FERM_STATUS_DEFAULT = 'dirty';
 const squash = s => String(s ?? '').toLowerCase().replace(/[^a-z]/g, '');
 // the Status key from its key or its word ("FG Sample", "fg_sample", "fgsample"), or null
 export function fermStatusKey(v) {
   const s = squash(v);
   if (!s) return null;
   for (const [k, w] of FERM_STATUSES) if (k === s || squash(w) === s) return k;
-  return { sanitized: 'sanitize', sanitizing: 'sanitize', oxygenate: 'oxygenating', aerating: 'oxygenating', pitch: 'yeast', lager: 'lagering', condition: 'conditioning' }[s] ?? null;
+  // the words of the first list (2026-12-21) still read: a Process written then keeps working
+  return { sanitize: 'sanitized', sanitizing: 'sanitized', oxygenate: 'oxygenated', oxygenating: 'oxygenated', aerated: 'oxygenated', aerating: 'oxygenated', yeast: 'yeasted', pitch: 'yeasted', pitched: 'yeasted', lager: 'lagering', condition: 'conditioning', serve: 'serving', fill: 'filled', filling: 'filled' }[s] ?? null;
 }
-export const fermStatusWord = k => FERM_STATUSES.find(x => x[0] === (fermStatusKey(k) ?? FERM_STATUS_DEFAULT))?.[1] ?? 'Ready';
+export const fermStatusWord = k => FERM_STATUSES.find(x => x[0] === (fermStatusKey(k) ?? FERM_STATUS_DEFAULT))?.[1] ?? 'Dirty';
 export const fermStatusWords = () => FERM_STATUSES.map(x => x[1]).join(', ');
 // a fermentor: a vessel whose Type is Fermenter (the Setup Interview and the Equipment Profile Interview make them)
 export const isFermenterVessel = g => g?.kind === 'vessel' && g.vtype === 'Fermenter' && !!g.name;
@@ -41,10 +51,18 @@ export const fermentorStatus = g => fermStatusKey(g?.fermStatus) ?? FERM_STATUS_
 
 // ---- the schedule rows ----
 // the Statuses a row may set: the ones a stage of the schedule is
-export const FERM_ROW_STATUSES = ['fermenting', 'lagering', 'conditioning'];
+export const FERM_ROW_STATUSES = ['fermenting', 'secondary', 'lagering', 'conditioning'];
+// the rows after the FG (OakBarn Brewery, 2026-12-21 order: FG Sample, then Lagering or Conditioning)
+export const AFTER_FG = ['lagering', 'conditioning'];
+// a Unitank serves from itself (Serving); the Setup Interview's Type of the fermentor
+export const isUnitank = g => g?.fermPic === 'unitank';
+// the Status Process Widget's face (its Label): the fermentor and its Status now (Rule 16.20)
+export const fermStatusLabel = g => `${g?.label || g?.name}: ${fermStatusWord(fermentorStatus(g))}`;
+export const FERM_STATUS_PROC_PREFIX = 'Status_';
+export const fermStatusProcName = g => FERM_STATUS_PROC_PREFIX + String(g?.name ?? g ?? '');
 export const FERM_ROWS_MAX = 20;
 // a row's Status from its name when it has none: a lager or a cold crash is Lagering, a condition or an age is Conditioning
-export const rowStatusOf = name => /lager|crash|cold/i.test(name ?? '') ? 'lagering' : /condition|age|aging|ageing/i.test(name ?? '') ? 'conditioning' : 'fermenting';
+export const rowStatusOf = name => /lager|crash|cold/i.test(name ?? '') ? 'lagering' : /condition|age|aging|ageing|tertiary/i.test(name ?? '') ? 'conditioning' : /second/i.test(name ?? '') ? 'secondary' : 'fermenting';
 const nn = v => (v === '' || v === null || v === undefined || !Number.isFinite(+v)) ? null : +v;
 const txt = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 export function cleanFermRows(rows) {
@@ -60,7 +78,7 @@ const has = (...v) => v.some(x => nn(x) !== null);
 export function fermRowsFromInterview(iv = {}) {
   const out = [];
   if (has(iv.primaryTempC, iv.primaryDays)) out.push(row('Primary', iv.primaryTempC, iv.primaryDays, 'fermenting'));
-  if (iv.secondary === true && has(iv.secondaryTempC, iv.secondaryDays)) out.push(row('Secondary', iv.secondaryTempC, iv.secondaryDays, 'fermenting'));
+  if (iv.secondary === true && has(iv.secondaryTempC, iv.secondaryDays)) out.push(row('Secondary', iv.secondaryTempC, iv.secondaryDays, 'secondary'));
   if (has(iv.coldCrashTempC, iv.coldCrashDays)) out.push(row('Cold Crash', iv.coldCrashTempC, iv.coldCrashDays, 'lagering'));
   return out;
 }
@@ -71,7 +89,7 @@ export function fermRowsFromAges({ stages, primary, secondary, tertiary } = {}) 
   [['Primary', primary], ['Secondary', secondary], ['Tertiary', tertiary]].forEach(([name, a], i) => {
     if (!a || (n !== null && n >= 1 && i >= n)) return;
     const [t, d] = a;
-    if (has(t) && nn(d) !== null && nn(d) > 0) out.push(row(name, t, d, 'fermenting'));
+    if (has(t) && nn(d) !== null && nn(d) > 0) out.push(row(name, t, d));
   });
   return out;
 }
