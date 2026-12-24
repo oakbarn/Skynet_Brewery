@@ -5686,6 +5686,13 @@ largely be set up for their own Brewery with very little user help"; he picked b
 4. Only the Brew Process jobs change; the sample's own Processes are not rewritten (they follow renames, Rule 3.6).
 5. **Renames:** a renamed Device's Brew Process jobs follow the new name (as its Processes do, Rule 3.6), so the Brew_ Processes built
    again use it (2026-12-12).
+6. **CHANGED 2026-12-24** (OakBarn Brewery, his 6.8 picture: "Boil probe already answered this need cleaning up at the bottom as some
+   are already controlled by skynet"; "on all those bottom ones, None needs to be an option, when none, skipped in process or a text
+   telling you to manually do it"): a Gas Burner's Gas Valve is its vessel's heater (the HLT heater job said "by hand" with HLT GAS Cntl
+   on a Port; a Hand Lit one opens only after the lighter is confirmed, Rule 6.57). A Device left out (🚫 Leave it out) is never
+   offered or picked. Only the jobs still needing a choice show; the ones the rows above answer sit behind one line to check or
+   change, and follow a change to those rows (only the brewer's own picks are kept; picks saved before this start again from the
+   answers). Every job has None (the Brew Process tells you to do it by hand, or leaves it out where not needed), also a red one.
 Help 253.
 6.45 **Wiring Table Save asks for the Schema's name; a sample always saves to a new Schema** (OakBarn Brewery, 2026-12-12: "when you
 change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema").
@@ -11953,6 +11960,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
+- 2026-12-24: Rule 6.44 pt 6 CHANGED: Brew Process jobs (Gas Valve = heater, left-out never offered, answered jobs behind one line, None on every job). Help 248.
 - 2026-12-24: Rule 2.75 pt 8 CHANGED: 🏷 Names and ☰ Voice Commands, a Tick Box on each version of a Voice Command, the ticked one is used. Help 248, 144.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up; 2 and 3 pumps built as the picture. Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.

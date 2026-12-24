@@ -1592,7 +1592,8 @@ export const brewTemplateOf = (a, key, templates = []) => { const n = vesselCoun
 export const BREW_JOB_KIND = { HLT_Heater: 'element', HLT_Probe: 'probe', Mash_Heater: 'element', Mash_Probe: 'probe', Mash_Pump: 'pump',
   Boil_Heater: 'element', Boil_Probe: 'probe', Chill_Pump: 'pump', Wort_Probe: 'probe', Chill_Water: 'valve', Hop_Infuser_Valve: 'valve',
   Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump', Ferment_Probe: 'probe' };
-export const brewJobFits = (job, x) => !!x && x.kind === BREW_JOB_KIND[job] && x.k !== 'burner';      // a Gas Burner Valve is no water valve
+// a Gas Burner Valve is no water valve, but it is its vessel's heater (2026-12-24: HLT GAS Cntl on a Port, and the HLT heater job said "by hand")
+export const brewJobFits = (job, x) => !!x && (x.k === 'burner' ? BREW_JOB_KIND[job] === 'element' : x.kind === BREW_JOB_KIND[job]);
 // Skynet's pick for each job, from what each vessel is used for: { job: id on the Device list }
 const useOfTarget = (a, t) => t === 'vessel' ? 'one' : a?.[t + 'Use'];
 export function brewJobsAuto(a, list) {
@@ -1601,7 +1602,7 @@ export function brewJobsAuto(a, list) {
   // than a single vessel was an HLT, there could be a question for each instance"); brewJobsAuto(...).ask lists those jobs
   const fits = {}, may = (j, x) => { if (x && brewJobFits(j, x)) (fits[j] ??= new Set()).add(x.id); };
   for (const t of buildTargets(a)) {
-    const u = useOfTarget(a, t), heat = devOf(t, 'element'), probe = devOf(t, 'probe');
+    const u = useOfTarget(a, t), heat = devOf(t, 'element') || devOf(t, 'burner'), probe = devOf(t, 'probe');
     if (['hlt', 'bkhlt', 'one'].includes(u)) { may('HLT_Heater', heat); may('HLT_Probe', probe); }
     if (['mlt', 'one', 'aio'].includes(u)) { may('Mash_Heater', heat); may('Mash_Probe', probe); }
     if (['bk', 'bkhlt', 'one', 'aio'].includes(u)) { may('Boil_Heater', heat); may('Boil_Probe', probe); }
@@ -1615,6 +1616,9 @@ export function brewJobsAuto(a, list) {
   put('Ferment_Probe', list.find(x => x.t === 'f1' && x.k === 'probe'));
   return o;
 }
+// the jobs to build: Skynet's picks from the answers, then the brewer's own picks over them (a.brewJobs holds only what the brewer picked, so
+// a change to a row above moves its job; 2026-12-24, his 6.8 picture: "Boil probe already answered"). list: the Devices not left out
+export const brewJobsNow = (a, list, saved) => ({ ...brewJobsAuto(a, list), ...brewJobsClean(saved, list) });
 // the answer: { job: id on the Device list, or '' for none (Skynet asks for it by hand) }; picks no longer on the list go
 export const brewJobsClean = (v, list) => { const ids = new Set(list.map(x => x.id)), o = {};
   for (const [j, id] of Object.entries(v && typeof v === 'object' ? v : {})) if (BREW_JOB_KIND[j] && (id === '' || ids.has(id))) o[j] = id;
@@ -2565,7 +2569,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'pumpModel'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'pumpModel'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {

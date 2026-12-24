@@ -2629,5 +2629,7 @@
  "Save this brew as a CSV file (opens in a spreadsheet)": "Enregistrer ce brassin en fichier CSV (s'ouvre dans un tableur)",
  "Print this brew": "Imprimer ce brassin",
  "Delete this brew from the report (Admins)": "Retirer ce brassin du rapport (Admins)",
- "An easier way to say it": "Une façon plus facile de le dire"
+ "An easier way to say it": "Une façon plus facile de le dire",
+ "More than one vessel can do this job: pick the one the Brew Process uses, or None.": "Plus d'une cuve peut faire cette tâche : choisissez celle que le Brew Process utilise, ou None.",
+ "The Device for this job. None: the Brew Process tells you to do it by hand, or leaves it out.": "Le Device de cette tâche. None : le Brew Process vous dit de la faire à la main, ou la laisse de côté."
 }

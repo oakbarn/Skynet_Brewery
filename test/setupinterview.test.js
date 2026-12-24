@@ -1770,7 +1770,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.brewJobsClean({ Mash_Pump: 'p9_pump', Boil_Probe: '', Nope: 'v1_probe', HLT_Probe: 'v1_probe' }, list), { Boil_Probe: '', HLT_Probe: 'v1_probe' });
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');
-  assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...list.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
+  assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...live.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
   assert.ok(app.includes('else { setEditing(false); if (!snap) afterInterviewBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
   console.log('setup interview: premade Brew Processes ok');
 }
@@ -1852,7 +1852,7 @@ console.log('setup interview: Vessel 2 default Drain Valve ok');
 { const fs = await import('node:fs'); const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const keepBd = \(patch, what\) => \{ S\.config\.brewDefaults = \{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), \.\.\.patch \};/, 'kept here at once');
   assert.match(app, /saving = saving\.then\(\(\) => api\('PUT', '\/ui\/settings', \{ brewDefaults: S\.config\.brewDefaults \}\)\)/, 'sent as they are then, one after another');
-  assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs \}/);
+  assert.match(app, /const keepIp = o => keepBd\(\{ importPorts: o \}/); assert.match(app, /const keepJobs = \(\) => keepBd\(\{ brewJobs: a\.brewJobs, brewJobsV: 2 \}/);
   assert.ok(!/await api\('PUT', '\/ui\/settings', \{ brewDefaults: bd \}\); S\.config\.brewDefaults = bd; ctx\.defaults = bd;/.test(app), 'no save puts back an old copy after it is sent'); }
 console.log('setup interview save order tests passed');
 

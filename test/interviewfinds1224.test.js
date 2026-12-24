@@ -96,3 +96,16 @@ console.log('vessel parts fermentors ok');
   assert.ok(!/Put these words in the Voice Command box', onclick: \(\) => \{ c\.box\.value/.test(src), 'no Use button left on Names');
   console.log('voice tick ok');
 }
+
+// Brew Process jobs on Match each Device to a Port: a Gas Burner's valve is its vessel's heater; the brewer's picks over Skynet's
+{
+  const si = await import('../public/setupinterview.js'), bp = await import('../lib/brewprocess.js');
+  const burner = { id: 'v1_burner', t: 'v1', k: 'burner', kind: 'valve' };
+  assert.ok(si.brewJobFits('HLT_Heater', burner) && !si.brewJobFits('Chill_Water', burner), 'burner = heater, never a water valve');
+  const a = { vesselCount: '2', v1Use: 'hlt', v2Use: 'bk' }, list = [burner, { id: 'v1_probe', t: 'v1', k: 'probe', kind: 'probe' }, { id: 'v2_probe', t: 'v2', k: 'probe', kind: 'probe' }];
+  assert.equal(si.brewJobsNow(a, list, {}).HLT_Heater, 'v1_burner', 'the HLT heater is its gas valve');
+  assert.equal(si.brewJobsNow(a, list.filter(x => x.id !== 'v2_probe'), {}).Boil_Probe, undefined, 'a left-out probe is never picked');
+  assert.equal(si.brewJobsNow(a, list, { Boil_Probe: '' }).Boil_Probe, '', 'None picked stays None');
+  assert.ok(bp.fieldFits('HLT_Heater', { type: 'digitalOut', typeCode: 'Valve_Sgas' }), 'the Brew Process takes a Gas Valve as a heater');
+  console.log('brew jobs ok');
+}
