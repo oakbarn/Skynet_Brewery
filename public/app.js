@@ -1,5 +1,5 @@
 import { addEyes } from './eye.js';
-import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words } from './boards.js';
+import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -22578,6 +22578,26 @@ function vesselLayoutPop(parts, mrows, redraw) {
 // paras: more words under the first line; side: a second pop-up beside it, with the same buttons; any button closes both
 // (OakBarn Brewery, 2026-12-01, his Close Dialog picture: "Popup side by side. One close, both close")
 // the blue ones open with a round Circle i icon, a white circle with a bold blue i (OakBarn Brewery, 2026-12-18: "make the information i an Icon Circle i")
+// A classic ESP32's start-up pins, GPIO 0, 2, 5, 12 and 15 (OakBarn Brewery, 2026-12-24: yes to a warning, "and a Red Pop Up to make sure
+// they want to use it regardless of the issues and they are resposible for the safety"). Picking one in ANY Port list (Build Tab,
+// Properties, Setup Interview, Save and Build all) opens one RED pop-up with that pin's words: Use it anyway, or Cancel (the list goes back
+// to what it had). Asked once per list and Port. A Device already saved on the pin, or put there by the import, was not picked: no pop-up.
+const startPinSaid = new WeakMap();
+document.addEventListener('focusin', ev => { const s = ev.target; if (s?.tagName === 'SELECT') s.dataset.startPrev = s.value; }, true);
+const startPinGate = async ev => {
+  const s = ev.target; if (s?.tagName !== 'SELECT') return;
+  const n = startPinOf(s.selectedOptions?.[0]?.textContent), said = startPinSaid.get(s) || new Set();
+  if (n === null || said.has(s.value)) { if (ev.type === 'change') s.dataset.startPrev = s.value; return; }
+  ev.stopImmediatePropagation();
+  if (ev.type !== 'change') return;      // the list's own input handler waits for the answer
+  const val = s.value, prev = s.dataset.startPrev ?? '';
+  const yes = await setupPop('red', `GPIO\u00a0${n} is a start-up pin of the ESP32`, [[`Use GPIO\u00a0${n} anyway`, true, 'primary'], ['Cancel', false]],
+    { paras: [START_PIN_WARN[n], START_PIN_SAFETY] });
+  if (yes) { said.add(val); startPinSaid.set(s, said); s.dataset.startPrev = val; } else s.value = prev;
+  for (const t of ['input', 'change']) s.dispatchEvent(new Event(t, { bubbles: true }));
+};
+document.addEventListener('input', startPinGate, true);
+document.addEventListener('change', startPinGate, true);
 function setupPop(color, text, buttons, { paras, side } = {}) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop ' + color + (side ? ' setupPopPair' : ''), 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };

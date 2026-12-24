@@ -6213,6 +6213,20 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
 - **Not built yet:** places for a Movable float (as Rule 6.58 has for probes); a Mash Process already built from the Template keeps its own fly sparge
   lines until its Brew Process is built again.
 
+6.60 **A classic ESP32's start-up pins ask first, on a RED pop-up** (OakBarn Brewery, 2026-12-24: "Are these offered on an ESP 32 as
+  ports in Skynet?", then "Yes and a Red Pop Up to make sure they want to use it regardless of the issues and they are resposible for
+  the safety"). GPIO 0, 2, 5, 12 and 15 of an ESP32 (and GPIO 2, 5, 12 and 15 of an Olimex ESP32-EVB, the same chip) stay offered, last
+  in every Port list, tagged **start-up pin ⚠**. Picking one in any Port list (Build Tab, Properties, the Setup Interview, Save and
+  Build all, the Wiring Table) opens one RED pop-up, "GPIO n is a start-up pin of the ESP32", with that pin's words:
+- GPIO 0: "If this Port is held low at power-up, the board waits for firmware and does not run."
+- GPIO 2: "If this Port is held high, loading firmware by USB can fail."
+- GPIO 5 and 15: "This Port can switch On for a moment at power-up. Do not use it for a heater, gas valve or pump."
+- GPIO 12: "If this Port is pulled high at power-up, the board will not start."
+- Then: "Use this Port anyway? You are responsible for the safety of your brewery and everything wired to this Port." **Use GPIO n
+  anyway** keeps it (not asked again in that list); **Cancel** or ✕ puts the list back as it was.
+- Nothing is asked for a Port that was not picked: a Device already saved on it, or put there by the Importer's file.
+- Help 206 (EN and FR). The tests check the words and the tag.
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a

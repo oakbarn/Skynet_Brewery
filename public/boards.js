@@ -46,6 +46,21 @@ export const WROVER = 'GPIO\u00a016 and GPIO\u00a017: check the name printed on 
 // GPIO17 in BruControl, OakBarn Brewery 2026-12-17: "if they already are using Ports 16 and 17 in BruControl can it not be assumed they are
 // WROOM boards"). Such an Interface gets no GPIO16 / GPIO17 warning.
 export const ESP32_WROOM = 'WROOM', ESP32_WROVER = 'WROVER';
+// The start-up pins of a classic ESP32 (OakBarn Brewery, 2026-12-24: yes to a warning, "and a Red Pop Up to make sure they want to use it
+// regardless of the issues and they are resposible for the safety"): picking one opens one RED pop-up with that pin's words, then asks.
+// What the chip does with them at power-up (Espressif's ESP32 datasheet, strapping pins): GPIO 12 sets the flash voltage, GPIO 0 picks
+// load mode, GPIO 2 must be low to load by USB, GPIO 5 and 15 are pulled high (15 also sends the start-up text).
+export const START_PIN_WARN = {
+  0: 'If this Port is held low at power-up, the board waits for firmware and does not run.',
+  2: 'If this Port is held high, loading firmware by USB can fail.',
+  5: 'This Port can switch On for a moment at power-up. Do not use it for a heater, gas valve or pump.',
+  12: 'If this Port is pulled high at power-up, the board will not start.',
+  15: 'This Port can switch On for a moment at power-up. Do not use it for a heater, gas valve or pump.',
+};
+export const START_PIN_TAG = 'start-up pin ⚠';
+// the start-up pin a Port list's choice names ("GPIO 12  (start-up pin ⚠ ...)"), or null: only a classic ESP32's lists carry the ⚠ tag
+export const startPinOf = text => { const m = /^GPIO\s*(\d+)\b.*start-up pin ⚠/.exec(String(text ?? '')); return m && START_PIN_WARN[m[1]] ? m[1] : null; };
+export const START_PIN_SAFETY = 'Use this Port anyway? You are responsible for the safety of your brewery and everything wired to this Port.';
 export const WROVER_PINS = ['16', '17'];
 const ETH_RMII = 'Ethernet: not on an Ethernet connection', ETH_MAYBE = 'Ethernet on some boards: check yours';
 // An ESP32's GPIO3, its USB receive line (RX0). OakBarn Brewery, 2026-12-24 (Rule 6.34): only a Device the BruControl import put on it
@@ -103,7 +118,7 @@ export const BOARD_INFO = {
     // On USB, GPIO3 carries the USB link.
     linkPins: { ethernet: ['19', '21', '22', '25', '26', '27'], serial: ['3'] },
     sharedWith: { 19: ETH_RMII, 21: ETH_RMII, 22: ETH_RMII, 25: ETH_RMII, 26: ETH_RMII, 27: ETH_RMII, 0: ETH_MAYBE, 18: ETH_MAYBE, 23: ETH_MAYBE },
-    avoidWhy: { 0: 'start-up pin, and the BOOT button', 3: 'USB receive line: not on a USB connection', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO\u00a0${p}` },
+    startWarn: START_PIN_WARN, avoidWhy: { 0: 'start-up pin ⚠, and the BOOT button', 2: START_PIN_TAG, 5: START_PIN_TAG, 12: START_PIN_TAG, 15: START_PIN_TAG, 3: 'USB receive line: not on a USB connection', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO\u00a0${p}` },
   // Olimex ESP32-EVB (Rev K, ESP32-WROOM-32; OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it"). Olimex's and
   // Espressif's pin map (the esp32-evb board files): two relays on GPIO32 and GPIO33 (they switch ON with HIGH; the Skynet firmware knows),
   // button BUT1 on GPIO34, Ethernet (LAN8710) on GPIO0, 18, 19, 21, 22, 23, 25, 26, 27 (never offered), microSD on GPIO2, 14, 15 (SD cards are
@@ -115,7 +130,7 @@ export const BOARD_INFO = {
     spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
     sharedWith: { 2: 'microSD slot (SD cards are not used)', 14: 'microSD slot (SD cards are not used)', 15: 'microSD slot (SD cards are not used)' },
-    avoidWhy: { 2: 'start-up pin, and the UEXT SPI', 5: 'the CAN port', 12: 'start-up pin, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
+    startWarn: START_PIN_WARN, avoidWhy: { 2: 'start-up pin ⚠, and the UEXT SPI', 5: 'start-up pin ⚠, and the CAN port', 12: 'start-up pin ⚠, and the IR sender', 14: 'the UEXT SPI', 15: 'start-up pin ⚠, and the UEXT SPI', 35: 'the CAN port', 39: 'the IR receiver' },
     label: p => ({ 32: 'Relay 1 (GPIO\u00a032)', 33: 'Relay 2 (GPIO\u00a033)', 34: 'Button BUT1 (GPIO\u00a034)' }[p] || `GPIO\u00a0${p}`) },
   // The newer ESP32 chips (OakBarn Brewery, 2026-12-21: "Find out what those newer boards need and update the esp-32"). One Skynet firmware,
   // built for each chip. Ports from Espressif's datasheets and the Arduino ESP32 core's pin maps (variants/esp32xx/pins_arduino.h): never the

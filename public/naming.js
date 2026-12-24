@@ -699,7 +699,9 @@ export function pinTag(p, board, el) {
   const weak = P.weakOut?.includes(p) && 'low current, use last for outputs';      // Nano ESP32 D1 (a 499 ohm resistor in its line)
   // a Port shared with Ethernet, WiFi, USB or an SD card always says so (OakBarn Brewery, 2026-12-22: "should always have a Caveat")
   const cav = [P.shield && P.spi.includes(p) && 'SPI: not on Ethernet; shared with RTD boards', P.sharedWith?.[p]].filter(Boolean);
-  return [[t, weak].filter(Boolean).join(', ') || (P.spi.includes(p) && !P.shield ? 'SPI, for RTD boards' : p === P.onewire ? 'OneWire probes' : P.i2c.includes(p) ? 'I2C' : P.usb.includes(p) ? 'USB link' : P.avoid.includes(p) ? `${P.avoidWhy?.[p] || 'start-up pin'}, use last` : ''), ...cav].filter(Boolean).join(', ');
+  // a classic ESP32's start-up pin always shows its ⚠ tag: the RED pop-up when it is picked goes by it (app.js startPinGate)
+  const sp = P.startWarn?.[p] && (t || weak || !String(P.avoidWhy?.[p] ?? '').includes('⚠')) ? 'start-up pin ⚠' : '';
+  return [sp, [t, weak].filter(Boolean).join(', ') || (P.spi.includes(p) && !P.shield ? 'SPI, for RTD boards' : p === P.onewire ? 'OneWire probes' : P.i2c.includes(p) ? 'I2C' : P.usb.includes(p) ? 'USB link' : P.avoid.includes(p) ? `${P.avoidWhy?.[p] || 'start-up pin'}, use last` : ''), ...cav].filter(Boolean).join(', ');
 }
 // Fritz, 2026-10-23: the free pins a new Device can take on its Interface, best fit first (a relay gets plain pins before PWM or
 // counter pins, a PWM output PWM pins, a flow meter counter pins, analog inputs A0-A15)
