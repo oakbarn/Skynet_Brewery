@@ -149,3 +149,16 @@ console.log('vessel parts fermentors ok');
   assert.equal(si.brewJobsClean({ Chill_Pump: bp.SKIP_JOB }, []).Chill_Pump, bp.SKIP_JOB, 'skip it is kept');
   console.log('two nones ok');
 }
+
+// imported flow meters on the easy layout (the Manifold Grid): a Flow Meter circle each, with its Label, carried to the Build Tab
+{
+  const { mgPrefill } = await import('../public/manifoldgrid.js');
+  const m = mgPrefill({ vessels: [{ code: 'HLT', label: 'HLT' }, { code: 'MT', label: 'Mash Tun' }], pumps: [{ label: 'PUMP 1' }], meters: [{ label: 'SPARGE FLOW' }, { label: 'LAUTER RATE' }] });
+  const fm = m.nodes.filter(n => n.code === 'FM');
+  assert.deepEqual(fm.map(n => n.label), ['SPARGE FLOW', 'LAUTER RATE'], 'a Flow Meter circle for each imported flow meter');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /else if \(n\.code === 'FM'\) \{/, 'a placed Flow Meter circle is built as its fitting');
+  assert.match(app, /frees\.find\(g => lc\(g\.label\) && lc\(g\.label\) === lc\(e\.label\)\)/, 'the imported Device takes the fitting with its Label');
+  assert.match(app, /const meterFitted = e =>/, 'the fitting has the IPs while both are on the Tab');
+  console.log('flow meters on the grid ok');
+}

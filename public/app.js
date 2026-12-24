@@ -9092,7 +9092,8 @@ function hotPlace(e, key, ip) {
 // to the Widget Reservation Area
 function meterFitFor(e, ws, yAt) {
   // one drawn on the Manifold Grid with no Device yet takes it, where it is
-  const free = draft.graphics.find(g => g.workspace === ws && isMeterFit(g) && !(g.fittings || []).some(f => f.meter));
+  const frees = draft.graphics.filter(g => g.workspace === ws && isMeterFit(g) && !(g.fittings || []).some(f => f.meter)), lc = s => String(s || '').trim().toLowerCase();
+  const free = frees.find(g => lc(g.label) && lc(g.label) === lc(e.label)) || frees[0];      // the one with its Label, else the first
   if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; free.label = e.label || e.name; meterBeside(e, free); return free; }
   const t = tplOf('fitting', 'Flow_Meter'); if (!t) return null;
   const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; if (e.buildTo) u.buildTo = e.buildTo;
@@ -9100,13 +9101,13 @@ function meterFitFor(e, ws, yAt) {
   Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
   const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
   const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
-  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 230); u.y = yAt();      // room for its reading beside it
+  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 180); u.y = yAt();      // room for its reading beside it
   syncVesselPorts(u); meterBeside(e, u);
   return u;
 }
 // the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
 function meterBeside(e, u) {
-  Object.assign(e, { meterFit: true, w: 190, h: 70 }); u.fmBeside = true; u.labelVisible = false;
+  Object.assign(e, { meterFit: true, w: 140, h: 60 }); u.fmBeside = true; u.labelVisible = false;
   e.x = Math.round((+u.x || 0) + (+u.w || 90) + 10); e.y = Math.round((+u.y || 0) + ((+u.h || 90) - e.h) / 2);
 }
 const isMeterFit = g => isBfit(g) && (g.fittings || []).some(f => METERS.includes(f.kind));
@@ -10157,7 +10158,9 @@ function mgFromAnswers(side = 'hot') {
   const motor = Array.from({ length: motorN }, (_, i) => impEv[i] ? { label: impEv[i].label, port: impEv[i].port, vessel: vesselOf(impEv[i]) } : {});
   const pn = have && pumpTotalOf(a.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a.pumpTotal) ?? impP.length;
   const pumps = Array.from({ length: pn }, (_, i) => ({ label: pumpTotalOf(a.pumpTotal) >= i + 1 ? manifoldLabel(a, `p${i + 1}`) : impP[i]?.label, port: impP[i]?.port }));
-  return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps });
+  // the imported flow meters: a Flow Meter circle each (its Device is built from the import and shows its reading beside the fitting)
+  const meters = (ip?.items || []).filter(it => it.type === 'flowMeter' && ip.roles?.[it.key] !== 'discard').map(it => ({ label: (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.name, port: it.port ? { iface: it.iface, port: it.port } : null }));
+  return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps, meters });
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
 const MG_PLACE_ROW = 170;      // the Setup Interview grid's rows on the Build Tab: room for a 150 px pump
@@ -10207,7 +10210,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   // a Check Valve or a Flow Meter: its TC fitting Template, turned up and down on an up and down line
   function checkOn(p, dirs) {
     const fm = p.node?.code === 'FM', what = fm ? 'Flow Meter' : 'Check Valve', t = tplOf('fitting', fm ? 'Flow_Meter' : 'Check_Valve'); if (!t) throw new Error(`there is no ${what} Template`);
-    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped;
+    const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); u.labelVisible = false; delete u.grouped; if (fm && p.node?.label) u.label = label(p.node);
     const level = dirs[0][1] === 0;
     if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
     centerOn(u, p.at); syncVesselPorts(u);
@@ -10271,6 +10274,11 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     if (n.code === 'MV') { const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
       const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { rotate: 90 }) };
       centerOn(it, at(n)); draft.graphics.push(it); giveName(it, draft.graphics); out.items++; }
+    else if (n.code === 'FM') {      // a Flow Meter: its TC fitting, valve size, level or upright as its circle says; the imported Device takes it
+      const t = tplOf('fitting', 'Flow_Meter'); if (!t) continue;
+      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; Object.assign(u, { w: 150, h: 150, label: label(n), labelVisible: false });
+      if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
+      centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
     else if (n.code === 'EV' || n.code === 'P') {
       const e = n.code === 'EV' ? { ...(skyDevPreset(MBV_TPL) || clone(PRESETS.valve)), name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') }
         : { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };

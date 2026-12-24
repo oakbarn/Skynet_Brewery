@@ -372,7 +372,7 @@ export function mgVesselCols(n) {
 }
 // vessels: [{ code, label }] left to right; manual: how many Manual Valves; motor: [{ label?, port?, vessel? }] (vessel: the index of the
 // vessel it goes under, a guess; none: filled in from the left, two under each); pumps: [{ label?, port? }]
-export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [] } = {}) {
+export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], meters = [] } = {}) {
   const m = mgNew(), cols = mgVesselCols(vessels.length || 3), n = cols.length;
   // the nearest free point on that row, to the right first; then the row under it
   const put = (code, c, r, more = {}) => {
@@ -396,6 +396,9 @@ export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [] } =
     put('EV', Math.max(0, Math.min(MG.cols - 1, c)), Math.min(r, MG_ROWS_AT.pumps - 1), { dir: 'V', ...(v.label ? { label: String(v.label).slice(0, 40) } : {}), ...(v.port ? { port: { ...v.port } } : {}) });
   }
   pumps.forEach((p, i) => put('P', Math.max(0, cols[i % n] - 3), MG_ROWS_AT.pumps, { ...(p.label ? { label: String(p.label).slice(0, 40) } : {}), ...(p.port ? { port: { ...p.port } } : {}) }));
+  // the imported flow meters (and any other manifold part with a circle), on the row above the pumps, to move where they sit (2026-12-24:
+  // "and the layout here should come from the easy layout earlier", "and any other manifold part")
+  meters.forEach((f, i) => put('FM', Math.max(0, Math.min(MG.cols - 1, cols[i % n] + 1)), MG_ROWS_AT.pumps - 1, { dir: 'H', ...(f.label ? { label: String(f.label).slice(0, 40) } : {}), ...(f.port ? { port: { ...f.port } } : {}) }));
   return m;
 }
 // a grid with nothing on it but its vessels (and no lines): filled from the answers when it opens
