@@ -538,7 +538,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'aioPump', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol'];
+  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol', 'probeMove', 'spargeProbeMove'];
 const VESSEL_BOX_MAPS = ['extras', 'extraFits', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {

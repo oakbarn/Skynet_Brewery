@@ -80,3 +80,14 @@ export function movableProblem(elements, p) {
   if (others.length >= MOVABLE_MAX) return `Only ${MOVABLE_MAX} probes can be Movable. ${others.map(e => e.label || e.name).join(' and ')} already are.`;
   return '';
 }
+
+// the Setup Interview's Movable tick (OakBarn Brewery, 2026-12-24: "That might be an interview question about moving probes"; his standing
+// rule: a Tick choice, never a follow-up question): on a vessel's 4. Probe Type and 11C. Sparge Probe, never on an HLT's box
+export const MOVE_CAUTION = 'You are responsible for making sure a probe can be moved, and that it is safe to move it.';
+export const MOVE_TICK_TIP = 'Ticked: you move this probe by hand to other places during a brew (it sits in a hollow thermowell tube). Whatever heats or cools by it stays Off while it is somewhere else. Add its other places in its Properties. At most 2 probes, never one in an HLT.';
+export const canTickMovable = vtype => !NEVER_MOVES.includes(vtype);
+// what the tick puts on the probe it builds: Movable, and its Home Place (the vessel, or the vessel's Sparge Return)
+export function movableFromInterview(label, sparge) {
+  const home = `${String(label || '').trim() || 'Vessel'}${sparge ? ' Sparge Return' : ''}`;
+  return { movable: true, place1: home, placeNow: home };
+}

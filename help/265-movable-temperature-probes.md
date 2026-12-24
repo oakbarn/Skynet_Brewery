@@ -24,6 +24,9 @@ It is still **one probe on one Port**. Skynet only knows where it is because you
    - **Brew Day asks for the move**: the Brew Day step where Skynet asks you to move it there.
 4. **Where it is now** shows where Skynet thinks the probe is. Change it when you move the probe by hand.
 
+In the **Setup Interview**, tick **Movable** beside a vessel's **4. Probe Type** or **11C. Sparge Probe**. The probe is then built Movable,
+with that vessel (or its Sparge Return) as its Home Place. Add its other places in its Properties afterwards.
+
 ## Safety: Off while the probe is somewhere else
 
 Anything that heats or cools by a Movable probe works **only while the probe is in its place**. Something not picked for any place

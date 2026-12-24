@@ -25,6 +25,9 @@ C'est toujours **une sonde sur un Port**. Skynet sait où elle est seulement par
    - **Brew Day asks for the move** : l'étape du Brew Day où Skynet vous demande de la déplacer là.
 4. **Where it is now** montre où Skynet pense que la sonde se trouve. Changez-le quand vous déplacez la sonde à la main.
 
+Dans le **Setup Interview**, cochez **Movable** à côté de **4. Probe Type** ou de **11C. Sparge Probe** d'une cuve. La sonde est alors
+construite Movable, avec cette cuve (ou son Sparge Return) comme Home Place. Ajoutez ses autres endroits ensuite dans ses Properties.
+
 ## Sécurité : Off tant que la sonde est ailleurs {#safety-off-while-the-probe-is-somewhere-else}
 
 Tout ce qui chauffe ou refroidit par une sonde Movable marche **seulement tant que la sonde est à sa place**. Ce qui n'est choisi pour
