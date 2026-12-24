@@ -2619,5 +2619,15 @@
  "Give Fermentor {0} the kind, cooling and size of Fermentor {1} (not its Label). Then change anything that differs.": "Donner au fermenteur {0} le type, le refroidissement et la taille du fermenteur {1} (pas son Label). Puis changez ce qui diffère.",
  "Only probes, heaters, gas valves and igniters are part of a Hot Side vessel": "Seuls les sondes, résistances, vannes de gaz et allumeurs font partie d'une cuve du Hot Side",
  "Tick the version to use as the Voice Command. ▶ says each one out loud.": "Cochez la version à utiliser comme commande vocale. ▶ dit chacune à voix haute.",
- "These words may be hard to say. Tick the version to use, or type your own words.": "Ces mots peuvent être difficiles à dire. Cochez la version à utiliser, ou tapez vos propres mots."
+ "These words may be hard to say. Tick the version to use, or type your own words.": "Ces mots peuvent être difficiles à dire. Cochez la version à utiliser, ou tapez vos propres mots.",
+ "Learned Numbers": "Learned Numbers (chiffres appris)",
+ "The numbers Skynet worked out from your brews (grain absorption, Boil Off, losses): see them, and an Admin can change one": "Les chiffres que Skynet a calculés à partir de vos brassins (absorption du grain, Boil Off, pertes) : voyez-les, et un Admin peut en changer un",
+ "Brew Report": "Brew Report (rapport de brassage)",
+ "Every brew: its volumes, what was worked out, OG, efficiency and your comments. Print it or save a CSV": "Chaque brassin : ses volumes, ce qui a été calculé, l'OG, l'efficacité et vos commentaires. Imprimez-le ou enregistrez un CSV",
+ "Type a new number, then Change": "Tapez un nouveau chiffre, puis Change",
+ "Only an Admin can change this number": "Seul un Admin peut changer ce chiffre",
+ "Change this number by hand": "Changer ce chiffre à la main",
+ "Save this brew as a CSV file (opens in a spreadsheet)": "Enregistrer ce brassin en fichier CSV (s'ouvre dans un tableur)",
+ "Print this brew": "Imprimer ce brassin",
+ "Delete this brew from the report (Admins)": "Retirer ce brassin du rapport (Admins)"
 }

@@ -8246,6 +8246,13 @@ with their SPG Rate (seconds per gallon)").
   rate, 5 decimals, in the shown unit: off by 0.049 or less, a blue pop-up says the SPG (SPL) is good and the saved rate stays; off by
   more, one pop-up offers Save the new rate / Keep the saved rate, and the user decides. Each of these asks also turns On the Alarms
   that show the Process alarms (Rule 16.5, 2026-12-11: "an Ask could have Both").
+  CHANGED 2026-12-24 (OakBarn Brewery: "That is the way it worked in BruControl and seems fairly good", "the .049"; "keep 5 average"):
+  the 0.049 line stays, and Save keeps the history: the saved rate becomes the **average of the last 5** fills (the first Save is the
+  fill's own rate).
+- **Empty boxes with Skynet's estimate beside them** (ADDED 2026-12-24, Rule 16.24): the From and To confirm asks and the measured
+  volume after a transfer are empty boxes, with "Skynet estimates ..." beside each. Typing a number makes it a Measured Volume; leaving it
+  blank keeps the estimate (an Estimated Volume), and no rate is learned from a blank box. `transfer_time` (no SPG) now moves the
+  Estimated Volumes too (the volume = minutes run / the saved rate, when there is one).
 - **No rate yet:** the first fill is a **1 minute calibration**, or **30 seconds** into a vessel of 5 gal or less (OakBarn Brewery,
   2026-12-04: "If the vessel is small (5 gal or less) a 2 minute fill might overfill it. So I would say start with a minute for a Vessel
   > 5 g."; "I may change the initial test fill time"; was 2 minutes). Both times are boxes under **First fill** on the Transfer
@@ -8561,6 +8568,34 @@ Fermentor 1 now, while the wort boils"; one still Dirty: "Clean it first, saniti
 **Sanitized**. These alarms never hold the Brew Day, stay On until tapped (one after another on the Alarm that shows the Process alarms,
 Rule 16.5), and the tap is the brewer setting the Status: Skynet never assumes it. They go off by themselves when the Status is set some
 other way or the Process stops. With no such Alarm the log says it. Ready is set at the end of the boil (Rule 16.22). Help 100.
+
+16.24 **Estimated and Measured Volumes, the Brew Day readings and what Skynet learns from them** (OakBarn Brewery, 2026-12-23/24: "We
+need estimated and Measure separate Volumes"; "This all needs to be back house behind the curtain ... user input to the minimum";
+"Skynet becomes smarter as it brews"; plan in the private repo, Sandbox/Volumes_Plan):
+- **Two volumes per vessel.** Each vessel keeps an **Estimated Volume** (worked out by Skynet from transfers and losses) and a **Measured
+  Volume** (typed by the brewer, or later read by a scale), with the probe's temperature and the time. A Measured Volume is turned to
+  20 °C (68 °F) with the density of water, so a hot reading and a cold one compare. `.volume` stays the vessel's current number (the
+  Measured one when it is newer). All in litres (Rule 2.59).
+- **`read_volume "<reading>"`** asks one Brew Day reading, as an empty box with Skynet's estimate beside it: strike, strikeAdd, firstRun,
+  secondRun, flushPre, flushPost, preBoil, postBoil, postChill, intoFerm, packaged. A blank box keeps the estimate. When the vessel was
+  measured in the last 15 minutes and nothing moved since, it is not asked again. Readings are optional once the numbers have settled.
+- **What is learned, behind the curtain:** grain absorption, Boil Off (one for each Boil Profile on each kettle; a new one borrows the
+  kettle's other one), cooling shrinkage, system loss (trub, chiller, manifold and hoses) and fermenter loss. Only Measured readings
+  teach. Each keeps its last 5 brews and the number in use is their average. Brews 1 to 5: saved by themselves, a blue pop-up tells the
+  number. After 5: saved quietly, unless the change is **significant** (more than 2 standard deviations of the last 5, and at least 2 %
+  of the number); then one pop-up asks "leave this brew out (a spill?)" or "learn it", and the brewer decides (Rule 10.14). The learned
+  numbers go into the Tab's own Equipment numbers.
+- **Efficiency is not learned** (Rule 17.13 unchanged; OakBarn Brewery: "efficiency is by brew as it may vary by ingredients"): each
+  brew's efficiency is worked out at the fermenter reading from the OG and logged, locked, and the Recipe's number stays the brewer's.
+- **☰ Menu > Learned Numbers:** everyone sees them; only an **Admin** changes one, after a blue "Are you sure?" pop-up that says why
+  not (Change it / Keep Skynet's). A number typed by hand is marked so. Brew results (efficiency) are locked.
+- **☰ Menu > Brew Report:** every brew is kept on the Brain (the last 200): readings (measured or estimated, with the temperature),
+  what was worked out, OG, efficiency and two comments, asked by **`brew_comment "hot"`** after all the wort leaves the Hot Side and
+  **`brew_comment "cold"`** after Kegging or Bottling (blank is fine). Print it or save a CSV; an Admin can delete a brew.
+- **The 3 Vessel sample** asks the readings and the Hot Side comment; a saved Brew Day gets them once (lib/flowcatchup.js).
+- A **flow meter** (later) gives an Estimated Volume only; **scales** (docs/Scale_Equipment.md) would make every volume Measured.
+- Not built yet: the Kegging or Bottling Process (the `packaged` reading and the Cold Side comment), the end flush timed stop, scales
+  as a reading source, and the learned Boil Off in the Equipment Profile's "Check the volumes". Help 264.
 
 ## 17. Recipes
 
@@ -11919,3 +11954,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up; 2 and 3 pumps built as the picture. Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.
+- 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
