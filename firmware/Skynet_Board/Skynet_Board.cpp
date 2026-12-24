@@ -695,13 +695,13 @@ void holdStart() {
     hrun[i] = {false, false, false, false, 0, now, 0, now};
     n++;
   }
-  if (n) { holding = true; L.print("HOLD ON "); L.println(n); }
+  if (n) { holding = true; L.print("HOLDING ON "); L.println(n); }
 }
 void holdStop() {
   if (!holding) return;
   holding = false;
   for (uint8_t i = 0; i < 4; i++) if (H.set[i]) { holdPin(H.h[i].heat, false); holdPin(H.h[i].cool, false); hrun[i].h = hrun[i].c = false; }
-  L.println("HOLD OFF");
+  L.println("HOLDING OFF");
 }
 void holdStep() {
   unsigned long now = millis();
@@ -714,7 +714,7 @@ void holdStep() {
       if (h.idx >= 0) { if (owProbes[c]->getAddress(a, h.idx)) f = owProbes[c]->getTempF(a); }
       else f = owProbes[c]->getTempF(h.rom);
     }
-    if (f < -100) { holdOutputs(i, false, false); continue; }
+    if (f < -40 || f > 150) { holdOutputs(i, false, false); continue; }   // no reading, unplugged (-196.6) or nonsense (a DS18B20's 185 °F power-on value): both Off
     long pv = lroundf(f * 10.0f);
     bool hh = r.h, cc = r.c;
     if (hh && pv >= h.sp && now - r.hOn >= h.hMin * 1000UL) hh = false;
@@ -735,6 +735,7 @@ void holdConfig(int slot, const String& v) {
   if (slot < 0 || slot > 3) { L.println("ERR CFG HOLD: slot 0 to 3"); return; }
   if (v.equalsIgnoreCase("OFF")) {
     if (H.set[slot]) { if (holding) { holdPin(H.h[slot].heat, false); holdPin(H.h[slot].cool, false); } H.set[slot] = 0; holdSave(); }
+    L.print("HOLD "); L.print(slot); L.println(" OFF");
     return;
   }
   String t[13]; uint8_t n = 0; int from = 0;
@@ -750,8 +751,8 @@ void holdConfig(int slot, const String& v) {
   if (h.heat >= 0 && h.heat == h.cool) { L.println("ERR CFG HOLD: heat and cool on the same pin"); return; }
   h.sp = t[4].toInt(); h.hAt = t[5].toInt(); h.cAt = t[6].toInt();
   h.hDelay = t[7].toInt(); h.cDelay = t[8].toInt(); h.change = t[9].toInt(); h.hMin = t[10].toInt(); h.cMin = t[11].toInt();
-  if (H.set[slot] && !memcmp(&h, &H.h[slot], sizeof h)) return;
-  H.h[slot] = h; H.set[slot] = 1; holdSave();
+  if (!H.set[slot] || memcmp(&h, &H.h[slot], sizeof h)) { H.h[slot] = h; H.set[slot] = 1; holdSave(); }
+  L.print("HOLD "); L.print(slot); L.println(" SET");
 }
 #else
 void holdStart() {} void holdStop() {} void holdStep() {} void holdLoad() {}

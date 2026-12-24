@@ -53,3 +53,28 @@ for (const f of ['../firmware/ESP32_Skynet/ESP32_Skynet.cpp', '../firmware/Skyne
 assert.match(sb, /if \(cmd == "LOG\?"\) \{ sendLog\(\); return; \}/, 'the ESP8266 sends its log');
 assert.match(sb, /#include <LittleFS\.h>/);
 console.log('fermhold log ok');
+// safety (coordinator check, 2026-12-24): an Off reaches the board's flash and is confirmed; a bad reading turns both sides Off;
+// never both sides On
+{
+  const { Hardware } = await import('../lib/hardware.js');
+  const sentL = [], d = { name: 'ESP_A', cfg: dev.cfg, status: 'connected', send: l => sentL.push(l) };
+  const hw = { store, _holdSend: Hardware.prototype._holdSend };
+  hw._holdSend(d, true);
+  assert.equal(sentL.length, 4);
+  hw._holdSend(d); assert.equal(sentL.length, 4, 'not answered yet, but not sent again within 15 s');
+  d.holdAt = d.holdAt.map(t => t - 16000); hw._holdSend(d); assert.equal(sentL.length, 8, 'an unanswered line is sent again');
+  d.holdAck = [...d.holdSent]; d.holdAt = d.holdAt.map(t => t - 16000); hw._holdSend(d); assert.equal(sentL.length, 8, 'answered: not sent again');
+  props.FV1.state = false; hw._holdSend(d); assert.equal(sentL.at(-1), 'CFG HOLD 0 OFF', 'Emergency Off / Fermentor Off: OFF at once');
+  props.FV1.state = true;
+}
+const hwSrc = fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
+assert.match(hwSrc, /type === FERM_TYPE\) for \(const d of this\.devices\.values\(\)\) this\._holdSend\(d\)/, 'a Fermentor change is sent at once');
+assert.match(hwSrc, /case 'HOLD':[\s\S]{0,300}dev\.holdAck\[i\] = l/, 'the board\'s HOLD <slot> SET | OFF answer is kept');
+for (const f of ['../firmware/ESP32_Skynet/ESP32_Skynet.cpp', '../firmware/Skynet_Board/Skynet_Board.cpp']) {
+  const fw = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+  assert.match(fw, /if \(f < -40 \|\| f > 150\) \{ holdOutputs\(i, false, false\); continue; \}/, 'unplugged or nonsense: both Off');
+  assert.match(fw, /if \(!hh && !cc && !r\.h && !r\.c\) \{/, 'a side starts only when both are Off');
+  assert.match(fw, /\}\s*\n\s*else if \(h\.cool >= 0 && pv >= h\.cAt\)/, 'and only one of them');
+  assert.match(fw, /" SET"\);/); assert.match(fw, /" OFF"\);/);
+}
+console.log('fermhold safety ok');

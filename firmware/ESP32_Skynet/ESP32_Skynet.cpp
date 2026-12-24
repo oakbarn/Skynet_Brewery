@@ -446,13 +446,13 @@ void holdStart() {
     hrun[i] = {false, false, false, false, 0, now, 0, now};   // both just Off: each waits its On delay first
     n++;
   }
-  if (n) { holding = true; out(String("HOLD ON ") + n); }
+  if (n) { holding = true; out(String("HOLDING ON ") + n); }
 }
 void holdStop() {
   if (!holding) return;
   holding = false;
   for (uint8_t i = 0; i < 4; i++) if (holdSet[i]) { holdPin(holds[i].heat, false); holdPin(holds[i].cool, false); hrun[i].h = hrun[i].c = false; }
-  out("HOLD OFF");
+  out("HOLDING OFF");
 }
 void holdStep() {                                        // after each round of 1-Wire readings (every 2 s)
   unsigned long now = millis();
@@ -465,7 +465,7 @@ void holdStep() {                                        // after each round of 
       if (h.idx >= 0) { if (owProbes[c]->getAddress(a, h.idx)) f = owProbes[c]->getTempF(a); }
       else f = owProbes[c]->getTempF(h.rom);
     }
-    if (f < -100) { holdOutputs(i, false, false); continue; }   // no reading: both Off
+    if (f < -40 || f > 150) { holdOutputs(i, false, false); continue; }   // no reading, unplugged (-196.6) or nonsense (a DS18B20's 185 °F power-on value): both Off   // no reading: both Off
     long pv = lroundf(f * 10.0f);
     bool hh = r.h, cc = r.c;
     if (hh && pv >= h.sp && now - r.hOn >= h.hMin * 1000UL) hh = false;
@@ -487,6 +487,7 @@ void holdConfig(int slot, const String& v) {             // CFG HOLD <slot> ... 
   char k[8]; holdKey(slot, k);
   if (v.equalsIgnoreCase("OFF")) {
     if (holdSet[slot]) { if (holding) { holdPin(holds[slot].heat, false); holdPin(holds[slot].cool, false); } holdSet[slot] = false; prefs.remove(k); }
+    out(String("HOLD ") + slot + " OFF");                // the Brain knows it is gone from flash
     return;
   }
   String t[13]; uint8_t n = 0; int from = 0;
@@ -503,8 +504,8 @@ void holdConfig(int slot, const String& v) {             // CFG HOLD <slot> ... 
   h.sp = t[4].toInt(); h.hAt = t[5].toInt(); h.cAt = t[6].toInt();
   h.hDelay = t[7].toInt(); h.cDelay = t[8].toInt(); h.change = t[9].toInt(); h.hMin = t[10].toInt(); h.cMin = t[11].toInt();
   // t[12]: the Brain's reserve (0)
-  if (holdSet[slot] && !memcmp(&h, &holds[slot], sizeof h)) return;   // unchanged: flash is not written again
-  holds[slot] = h; holdSet[slot] = true; prefs.putBytes(k, &h, sizeof h);
+  if (!holdSet[slot] || memcmp(&h, &holds[slot], sizeof h)) { holds[slot] = h; holdSet[slot] = true; prefs.putBytes(k, &h, sizeof h); }   // unchanged: flash is not written again
+  out(String("HOLD ") + slot + " SET");
 }
 
 void configure(const String& kind, int pin, const String& v) {
