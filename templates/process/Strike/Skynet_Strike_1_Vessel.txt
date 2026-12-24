@@ -1,6 +1,6 @@
 //Skynet_Strike_1_Vessel
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: 1 Vessel: the grain into the basket a little at a time (dough in), then the recirculation on if there is a pump. No Boil: add the kit; Can Kit and Extract: add the extract; Partial Grain: the grain in to steep.
+//About: 1 Vessel: the grain into the basket, malt pipe or BIAB bag a little at a time (dough in), then the recirculation on if there is a pump. No Boil: add the kit; Can Kit and Extract: add the extract; Partial Grain: the grain in to steep.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
@@ -25,7 +25,13 @@ elseif skn_rcp_Level == 3
   ask "Put the crushed grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") in its bag into the hot water. Press Done when it is in."
 else
 step "Dough in"
-ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the basket slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+  ask "Put the BIAB bag in the hot water, then add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
+elseif skn_Mash~Tun_1.grain == "none"
+  ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the water slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
+else
+  ask "Add the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") to the " + skn_Mash~Tun_1.grain + " slowly: add, stir, add, stir, and stir out every dough ball. Press Done when it is all in."
+endif
 @if Mash_Pump
 step "Recirculate"
 ask "Put the recirculation arm (or top screen) in place. Press Done when it is on."

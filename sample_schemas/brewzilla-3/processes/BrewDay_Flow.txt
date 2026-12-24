@@ -8,7 +8,7 @@
 //The message box says what to do, the red label is the question, click the green switch to advance (gV_Brew_Status + 1).
 //There is no temperature probe: you read the Brewzilla screen and click when it is there.
 //Water: fill the Brewzilla from the Water Tab (Fire Hose or Manifold Supply buttons, automated valves) or by hand.
-//All Grain (Recipe Level 4): mash in the grain basket, lift it and sparge. Can Kit, Extract and Partial Grain (Levels 1 to 3): heat
+//All Grain (Recipe Level 4): mash in the grain holder (basket, malt pipe or BIAB bag), lift it and sparge. Can Kit, Extract and Partial Grain (Levels 1 to 3): heat
 //the water, steep and stir the extract in, then the boil.
 //An All in One (OakBarn Brewery, 2026-12-20/21): no Transfer Strike and no Transfer Wort (Brew Day steps 8, 13 and 15 skipped), and no
 //second Vorlauf (the pump recycles the mash). All the water is mixed in it, and everything but the strike water goes to the pot that
@@ -18,6 +18,8 @@
 step 1.00000 "Start"
 new string vSMsg
 new string vSHops
+new string vSGrainIn
+new string vSGrainOut
 new value vVScale
 new value vVLeft
 new time vT_Step
@@ -58,15 +60,22 @@ recipe_steps "PreBrew", "end"
 //the Spigot and the Pump out valve start closed, so the water stays in
 close_valve Brewzilla_Spigot
 close_valve Brewzilla_Pump_Out
-//Recipe Level 4 is All Grain: the grain basket and a mash. Levels 1 to 3 (Can Kit, Extract, Partial Grain) are extract brews
+//Recipe Level 4 is All Grain: the grain holder and a mash. Levels 1 to 3 (Can Kit, Extract, Partial Grain) are extract brews
+//the words follow the Grain Holder (Rule 5.52): a BIAB bag goes in at dough in, once the water is hot, so it never sits on a hot bottom
+vSGrainIn = ", and put the " + skn_Mash~Tun_1.grain + " in."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSGrainIn = ". The BIAB bag goes in at dough in, once the water is hot."
+elseif skn_Mash~Tun_1.grain == "none"
+	vSGrainIn = "."
+endif
 if skn_rcp_Level < 4
 	vSMsg = "Fill the Brewzilla with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water: use a Fire Hose or Manifold button on the Water Tab, or fill it by hand. Enter the volume on the Reporting Tab."
 else
-	vSMsg = "Fill the Brewzilla with all the water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge (a Fire Hose or Manifold button on the Water Tab, or by hand), and mix it. Then move the " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " of sparge water to the pot where you heat it, and put the grain basket in. Enter the strike volume on the Reporting Tab."
+	vSMsg = "Fill the Brewzilla with all the water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " strike + " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " sparge (a Fire Hose or Manifold button on the Water Tab, or by hand), and mix it. Then move the " + skn_rcp_Sparge_Volume + " " + skn_rcp_Volume_Units + " of sparge water to the pot where you heat it" + vSGrainIn + " Enter the strike volume on the Reporting Tab."
 endif
 //Rule 17.28: a Target water that is not Tap Water was built at Set Waters, so the strike water is in the Brewzilla already
 if skn_rcp_Water_Built == true
-	vSMsg = "Put the grain basket in. The strike water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + ", was built at Set Waters and is in the Brewzilla. Enter the strike volume on the Reporting Tab."
+	vSMsg = "The strike water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + ", was built at Set Waters and is in the Brewzilla" + vSGrainIn + " Enter the strike volume on the Reporting Tab."
 endif
 [Fill_Brewzilla]
 step 1.00002 "Fill_Brewzilla"
@@ -135,7 +144,12 @@ Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_1_Temp
 [Dough_In]
 step 1.00004 "Dough_In"
 gV_Brew_Status = 150
-vSMsg = "Dough in: stir the grain into the basket a little at a time, no dry clumps. Then put the top screen on. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+vSMsg = "Dough in: stir the grain into the " + skn_Mash~Tun_1.grain + " a little at a time, no dry clumps. Then put the top screen on. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSMsg = "Dough in: put the BIAB bag in the hot water, then stir the grain into it a little at a time, no dry clumps. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+elseif skn_Mash~Tun_1.grain == "none"
+	vSMsg = "Dough in: stir the grain into the water a little at a time, no dry clumps. Mash at " + skn_rcp_Mash_Step_1_Temp + " " + skn_rcp_Temp_Units + "."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -193,6 +207,9 @@ Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_2_Temp
 step 1.00007 "Heat_To_Mash_Step_2"
 gV_Brew_Status = 170
 vSMsg = "Mash step 2: heating to " + skn_rcp_Mash_Step_2_Temp + " " + skn_rcp_Temp_Units + ". Click when the Brewzilla screen shows it."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSMsg = vSMsg + " The BIAB bag is in: lift it off the bottom, or stir, while it heats so it does not scorch."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -226,6 +243,9 @@ Brewzilla_Controls.setpoint = skn_rcp_Mash_Step_3_Temp
 step 1.00009 "Heat_To_Mash_Step_3"
 gV_Brew_Status = 180
 vSMsg = "Mash step 3: heating to " + skn_rcp_Mash_Step_3_Temp + " " + skn_rcp_Temp_Units + ". Click when the Brewzilla screen shows it."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSMsg = vSMsg + " The BIAB bag is in: lift it off the bottom, or stir, while it heats so it does not scorch."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -258,6 +278,9 @@ endif
 step 1.00011 "Mash_Out"
 gV_Brew_Status = 230
 vSMsg = "Mash out (if the Recipe has one: " + skn_rcp_Mash_Out_Temp + " " + skn_rcp_Temp_Units + "). Click when it is there, or now if there is none."
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSMsg = vSMsg + " The BIAB bag is in: lift it off the bottom, or stir, while it heats so it does not scorch."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -275,17 +298,31 @@ hop_alert "1st Wort"
 [Lift_And_Sparge]
 step 1.00012 "Lift_And_Sparge"
 gV_Brew_Status = 300
-vSMsg = "Lift the grain basket and rest it on top to drain. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the Brewzilla has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
+//no Grain Holder (Rule 5.52): nothing to lift or drain, so the step is skipped
+if skn_Mash~Tun_1.grain == "none"
+	print "No grain holder: the lift and sparge step is skipped"
+	goto "Lift_Done"
+endif
+vSMsg = "Lift the " + skn_Mash~Tun_1.grain + " and rest it on top to drain. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the Brewzilla has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
+vSGrainOut = "Basket Out?"
+if skn_Mash~Tun_1.grain == "malt pipe"
+	vSGrainOut = "Malt Pipe Out?"
+endif
+if skn_Mash~Tun_1.grain == "BIAB bag"
+	vSMsg = "Lift and drain the BIAB bag. Sparge (rinse) the grain with water at " + skn_rcp_Sparge_Temp + " " + skn_rcp_Temp_Units + " until the Brewzilla has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Put any first wort hops in."
+	vSGrainOut = "Bag Out?"
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Lifting and Sparging"
 wgt_TXT_Step~text_BH = vSMsg
-wgt_TXT_Advance~label_BH = "Basket Out?"
+wgt_TXT_Advance~label_BH = vSGrainOut
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
+[Lift_Done]
 recipe_steps "Mash", "end"
 send_db "wgt_VAL_Pre~boil~volume_RE"
 send_db "wgt_VAL_Pre~boil~gravity_RE"
