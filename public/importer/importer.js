@@ -1037,8 +1037,10 @@ function tell(title, html, { skip = false } = {}) {
 // as one, then a page for each kind found, with the same Display Name, tick, Label and Show columns as the items.
 // every Widget that comes from a BruControl Element first, then the New in Skynet ones (OakBarn Brewery, 2026-12-20: "order all the
 // BruControl first")
-const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'], [PROCESS_WIDGET_WORD, 'Script'],
-  ['Graph Widget', 'Graph (Chart)'], ['Value Widget', ''], ['Time Widget', ''], ['DateTime Widget', ''],
+// BruControl has no Process Widget (OakBarn Brewery, 2026-12-24: "Add Process Widget to New in Skynet"): every BruControl Script element
+// is an Inspector, on the Various Case By Case rows after the Button Widget
+const SKYNET_WIDGETS = [['Timer Widget', 'Timer'], ['Alarm Widget', 'Alarm'], ['Boolean Widget', 'Toggle Switch'], ['Button Widget', 'Button'],
+  ['Graph Widget', 'Graph (Chart)'], [PROCESS_WIDGET_WORD, ''], ['Value Widget', ''], ['Time Widget', ''], ['DateTime Widget', ''],
   ['Code Value Widget', ''], ['Text Widget', ''], ['Label Widget', ''], ['Picture Widget', ''], ['Sound Player Widget', ''], ['Video Widget', ''], ['Manual Valve Widget', ''],
   ['Manual Pump Widget', ''], ['Override button Widget', '']];
 const widgetKeep = e => (state.keepTabs ?? new Set(state.r.tabs.map(t => t.name))).has(e.tab);
@@ -1129,9 +1131,9 @@ function widgetsPage(box) {
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
       ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])
-        // the Inspectors and the Globals right after the Process Widget (OakBarn Brewery markup, 2026-12-24): no one Skynet Widget, each
-        // is dealt with case by case
-        + (w === PROCESS_WIDGET_WORD ? [['Inspectors', inspectors.filter(e => e.inspector).length],
+        // the Inspectors and the Globals with the BruControl ones (OakBarn Brewery markup, 2026-12-24): no one Skynet Widget, each is
+        // dealt with case by case
+        + (w === 'Button Widget' ? [['Inspectors', inspectors.length],
           ['Globals', state.r.globals?.length ?? 0]]
           .map(([b2, n]) => row(['<b>Various Case By Case</b>', b2, n || '<span class="muted">0</span>'], ['', '', 'n'])).join('') : '')).join('')}</table>${WIDGETS_NOTE}</div>
       ${inspectorList(inspectors, state.r.globals?.length ?? 0)}

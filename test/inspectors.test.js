@@ -90,9 +90,9 @@ assert.match(main, new RegExp(`${pix.name}\\.background = 1`), 'a Script that pi
 assert.ok(!new RegExp(`${pix.name} = vSBlank`).test(main), 'a label-only Inspector needs no Process line');
 console.log('inspectors ok');
 
-// the Importer's Widgets table counts each Script element once (2026-12-24): one that shows a variable is an Inspector, a Run button is not
+// the Importer's Widgets table (2026-12-24): every BruControl Script element is an Inspector, never a Process Widget
 {
   const items = importBruControl(xml, { copy: false }).report.appItems;
   assert.equal(items.find(e => e.bruId === 'i1').inspector, true);
-  assert.equal(items.find(e => e.bruId === 's1').inspector, undefined, 'a Script button with no variable is a Process Widget');
+  assert.equal(items.find(e => e.bruId === 's1').inspector, true, 'BruControl has no Process Widget: every Script element is an Inspector');
 }
