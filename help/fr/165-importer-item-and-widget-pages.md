@@ -43,7 +43,9 @@ le Widget Skynet qui fait le même travail :
 | Graph (Chart) | Graph Widget ([aide 159](159-graph-widget)) |
 | Inspector | aucun : il reste un Placeholder gris |
 
-La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un. Puis il y a une page pour chaque sorte trouvée sur
+La première page liste chaque sorte de Widget Skynet et combien des vôtres en deviennent un. Vos **Inspectors** et vos **Globals** ont leurs propres
+lignes, *Various Case By Case*, avec leur nombre : ils sont apportés seulement au cas où vous reviendriez plus tard à l'aspect de
+BruControl ; la première Skynet Brewery n'utilise que vos Graphs. Puis il y a une page pour chaque sorte trouvée sur
 les Tabs que vous importez, donc *Timers (1 of 1)* quand les Timers sont la seule sorte.
 Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par exemple `wgt_TMR_Mash~Timer_BH`.
 

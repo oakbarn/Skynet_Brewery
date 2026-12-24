@@ -1051,14 +1051,22 @@ const pageWord = p => p === 'Graphs' ? 'Graphs (Charts)' : p;
 const GRAPH_TAB_TIP = 'The Skynet Tab this Graph goes on: the first setup puts every imported Graph on one Graphs Tab.';
 const widgetPages = () => [...new Set((state.r?.appItems ?? []).filter(widgetKeep).map(e => e.page))]
   .sort((a, b) => (WIDGET_ORDER.indexOf(a) + 1 || 99) - (WIDGET_ORDER.indexOf(b) + 1 || 99));
-// The note beside the Widgets table (OakBarn Brewery markup, 2026-12-14), word for word with typos corrected. This first Widgets page
+// The note beside the Widgets table (OakBarn Brewery markups, 2026-12-14 and 2026-12-24), word for word with typos corrected. This first Widgets page
 // only informs, so its button is Next, not Accept.
 const WIDGETS_NOTE = `<div class="tabNote">
     <p>Skynet Widgets are what are called Application Elements in BruControl. They were the Timers, Alarms, Inspectors, Switches and Buttons.
       In Skynet these are called Widgets, and there are additional ones that were not available in BruControl. One that was needed was a Manual
       Valve. Skynet has that. And these manual valves are in some ways treated like a Device (a regular Element like a Motorized Valve in
-      BruControl), in that in a Process (Script) they can be turned “On”. Skynet cannot magically turn them “On”, but it can ask if you did.
-      In addition to the Manual Valve and the ones from BruControl, there are:</p>
+      BruControl), in that in a Process (Script) they can be turned “On”. Skynet cannot magically turn them “On”, but it can ask if you did.</p>
+    <p>Your Application Elements, your Inspectors and your Globals are all brought over in case you want to revert to the BruControl look and
+      feel for the Skynet Panel. But remember that switching to that look and feel, although comfortable for you, will require some work and
+      possibly coding on your part, and you will lose many of the built-in behind-the-curtain items unless you add them yourself once the BruControl
+      Import Schema is created later by you.</p>
+    <p>When you first import, the Skynet Brewery uses your Elements to populate the Elements, Pumps, Valves and other things that are wired or
+      connected to your brewery, but it uses its own Processes and Brew Day Flow to get you brewing. With the exception of Graphs, these are
+      not used in the Skynet Brewery Schema that was first created for you to get brewing quickly, and are only used if you decide to use your
+      old brewery look later.</p>
+    <p>The Skynet Schema includes new items not available in BruControl:</p>
     <ol>
       <li>Manual Pumps</li>
       <li>Text Boxes (Messages on the Tab (Workspace))</li>
@@ -1111,13 +1119,18 @@ function widgetsPage(box) {
   const i = state.wPage ?? 0;
   if (i === 0) {
     const count = w => all.filter(e => e.widget === w && widgetKeep(e)).length;
+    const inspectors = all.filter(e => e.page === 'Inspectors' && widgetKeep(e));
     box.innerHTML = `<div class="card"><p>BruControl's <b>Application Elements</b> are the things on a Workspace that are not wired to an
         Interface (board): Timers, Alarms, Toggle Switches, Scripts, Graphs (Charts) and so on. Each one comes into Skynet as the Skynet <b>Widget</b>
         that does the same job. This list has every kind of Skynet Widget, and how many of yours become one. The next
         page${pages.length === 1 ? '' : 's'} give${pages.length === 1 ? 's' : ''} each kind found its Labels, the same way as the items on your boards.</p>
       <div class="tabRow"><table class="itemTable"><tr><th>Skynet Widget</th><th>BruControl Element it comes from</th><th>How many of yours</th></tr>
-      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])).join('')}</table>${WIDGETS_NOTE}</div>
-      ${inspectorList(all.filter(e => e.page === 'Inspectors' && widgetKeep(e)), state.r.globals?.length ?? 0)}
+      ${SKYNET_WIDGETS.map(([w, b]) => row([`<b>${esc(w)}</b>`, b ? esc(b) : '<span class="muted nowrap">New in Skynet - none from BruControl</span>', count(w) || '<span class="muted">0</span>'], ['', '', 'n'])
+        // the Inspectors and the Globals right after the Process Widget (OakBarn Brewery markup, 2026-12-24): no one Skynet Widget, each
+        // is dealt with case by case
+        + (w === PROCESS_WIDGET_WORD ? [['Inspectors', inspectors.length], ['Globals', state.r.globals?.length ?? 0]]
+          .map(([b2, n]) => row(['<b>Various Case By Case</b>', b2, n || '<span class="muted">0</span>'], ['', '', 'n'])).join('') : '')).join('')}</table>${WIDGETS_NOTE}</div>
+      ${inspectorList(inspectors, state.r.globals?.length ?? 0)}
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
