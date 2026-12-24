@@ -111,6 +111,10 @@ the ESP8266 and Feather M0 come next. It speaks the protocol above over USB (115
 - `ETHIP DHCP | ETHIP <address> [gateway] [mask] | ETHIP OFF` (Mega, Grand Central, Feather M0 with an Ethernet FeatherWing, m0-1.1): starts the Ethernet shield now and keeps it on the
   board (never started by itself). Refused with `ETHIP FAIL pin <n> ...` while a Device holds D10 (and D50-D52 on a Mega). `ETHIP OK <address>`.
 - `WIFI <name as hex> <password as hex> [fixed address]` (ESP8266, Feather M0), and a Skynet-Setup hotspot page when no WiFi is set.
+  On a Mega or Grand Central (mega-1.1, gc-1.1) the same line starts a WINC1500 WiFi shield: refused while the Ethernet shield is set
+  or a Device holds D5, D7, D10 (and D50-D52 on a Mega); no hotspot. `WIFI OFF` forgets it (USB only).
+- `WIFIFW?`: the WINC1500 chip's own firmware, `WIFIFW <installed> <A|B> <latest>` (model A or B chip; latest = the WiFi101 library's),
+  or `WIFIFW NONE` (no WiFi chip, or no WiFi set on a shield: its pins are never woken). The Brain shows a caution when it is older.
 - `CFG TIME` is taken and ignored; `LOG?` is answered `LOG END 0` (no fermentation log on the Mega and Grand Central). The ESP8266 (esp8266-1.1) and the Feather M0 (m0-1.1) keep the same fermentation log as the ESP32 and answer `LOG?` / `LOG CLEAR` the same way (the Feather M0 keeps 8-byte readings in its own flash, 0x20000 to 0x3F000, about 41 days with 4 probes; it has no `CFG HOLD`).
 - SD card: on a Mega or Grand Central with nothing on D4, the card is checked once at start (Rule 6.11).
 

@@ -69,7 +69,7 @@ hw.devices.set('M', dev); hw.probesSeen.set('M', {});
 hw._resendOutputs(dev);
 // a Mega has the Skynet board firmware (Rule 6.54): its board, the clock and the log ask, the ADS1115 started, and the flow meter's pin
 assert.match(sent[2], /^CFG TIME \d+$/);
-assert.deepEqual(sent.filter((l, i) => i !== 2), ['CFG WD 10 S', 'CFG BOARD mega', 'LOG?', 'CFG INV 5 1', 'CFG ADS 0 S', 'DO 5 1', 'PWM 44 0', 'AO 45 0', 'CFG DI 30 PULLUP 20', 'CFG RTD 49 4', 'CFG TC 48 J', 'CFG FLOW 18 S']);
+assert.deepEqual(sent.filter((l, i) => i !== 2), ['CFG WD 10 S', 'CFG BOARD mega', 'LOG?', 'WIFIFW?', 'CFG INV 5 1', 'CFG ADS 0 S', 'DO 5 1', 'PWM 44 0', 'AO 45 0', 'CFG DI 30 PULLUP 20', 'CFG RTD 49 4', 'CFG TC 48 J', 'CFG FLOW 18 S']);
 sent.length = 0;
 store.setProp('Relay', 'state', true); store.setProp('Pump_Speed', 'value', 50); store.setProp('VFD', 'value', 45);
 assert.deepEqual(sent, ['DO 5 0', 'PWM 44 128', 'AO 45 750']);
@@ -186,3 +186,14 @@ assert.throws(() => store.setProp('Kettle', 'value', 1), /cannot be set by a pro
   hw3.stop?.();
 }
 console.log('devices test: all passed');
+
+// the WINC1500 WiFi chip's own firmware (Feather M0 WiFi, WiFi shield on a Mega or Grand Central): an older one is a caution only
+{
+  const { wifiFwOld } = await import('../lib/hardware.js');
+  assert.match(wifiFwOld('WIFIFW 19.4.4 B 19.6.1'), /older than 19\.6\.1/);
+  assert.equal(wifiFwOld('WIFIFW 19.6.1 B 19.6.1'), '');
+  assert.equal(wifiFwOld('WIFIFW 19.4.4 A 19.4.4'), '');      // a model A chip's newest is 19.4.4
+  assert.equal(wifiFwOld('WIFIFW NONE'), '');
+  assert.match(wifiFwOld('WIFIFW -Err- B 19.6.1'), /does not match/);
+  console.log('WiFi chip firmware caution ok');
+}
