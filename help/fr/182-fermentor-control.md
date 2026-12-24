@@ -45,6 +45,8 @@ nommé d'après le Label de la cuve.
 - **Si le Brain s'en va :** sur un ESP32 ou un ESP8266 qui a la sonde 1-Wire du Fermentor et ses sorties de chauffe et de
   refroidissement, la carte garde le Fermentor à sa dernière consigne (Setpoint) toute seule jusqu'au retour du Brain, même après une
   coupure de courant (aide 260). Sur toute autre carte, le Fermentor passe sur Off.
+  Si sa carte est injoignable quand vous éteignez le Fermentor (ou appuyez sur Emergency Off), Skynet le dit à l'écran : il peut
+  encore chauffer ou refroidir, coupez donc son alimentation à la main.
 
 ## Dans un Process {#in-a-process}
 

@@ -46,6 +46,8 @@ named after the vessel's Label.
 - **If the Brain goes away:** on an ESP32 or ESP8266 that has the Fermentor's 1-Wire probe and its heat and cooling outputs, the
   board keeps the Fermentor at its last Setpoint by itself until the Brain is back, also after a power cut (Help 260). On any other
   board the Fermentor turns Off.
+  If its board can't be reached when you turn the Fermentor Off (or press Emergency Off), Skynet says so on the screen: it may still
+  be heating or cooling, so turn its power Off by hand.
 
 ## In a Process
 

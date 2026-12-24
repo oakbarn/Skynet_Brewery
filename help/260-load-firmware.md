@@ -119,6 +119,9 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
   outputs all on one ESP32 or ESP8266, is held by the board at its **last Setpoint** while the Brain is away, also after a power cut
   of the board. It waits the On delays first, so a fridge compressor never starts the moment power is back. When the Brain is back
   it takes over again. The schedule's next steps wait for the Brain. A Mega, Grand Central or Feather M0 turns its fermentors Off.
+  **If the board can't be reached** when you press Emergency Off or turn the Fermentor Off, the board can't hear it and may still be
+  heating or cooling. Skynet says so on the screen at once: turn that fermentor's heating and cooling power Off by hand. When the
+  Brain reaches the board again, the hold ends.
 - The pins get their jobs from the Brain each time it connects. Loading the firmware again keeps the board's WiFi.
 - **Fermentation log:** an ESP32 or ESP8266 will log fermentation every 15 minutes for a minimum of one month if the connection to the
   Brain is lost, as long as the board is powered. It uses the board's own memory (no SD card needed). Every probe on the board is logged. When

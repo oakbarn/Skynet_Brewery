@@ -4661,6 +4661,10 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
   **Fermentation log, 2026-12-24** (OakBarn Brewery: "The real issue in my mind is the log"): the ESP8266 keeps the same log as the
   ESP32, and both boards keep the 1-Wire pins the Brain set up last in flash, so after the board's own power cut with no Brain the log
   (and a held fermentor) reads them again.
+  **An Off that can't reach the board** (coordinator check, 2026-12-24): the board answers each `CFG HOLD` once it is in flash, and
+  the Brain sends an Off at once and again until answered. When a held Fermentor is turned Off (Emergency Off, by hand, a Process)
+  while its board can't be reached, the screen says so at once with the usual alert bar (no new pop-up): it may still be heating or
+  cooling, turn its power Off by hand. A reading under -40 °F or over 150 °F turns both sides Off.
 - **Lost Comm (s) is a must-fill box on the Interface dialog** (named Lost Link until OakBarn Brewery, 2026-11-15: "Lost Link (s)
   Change to Lost Comm") (OakBarn Brewery, 2026-11-14: "Make it a Mandatory Field on a New
   Interface, edited on the Interface Dialog. Set all Interfaces and existing Templates to the recommended setting"): 3 to 600

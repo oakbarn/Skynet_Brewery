@@ -68,7 +68,7 @@ console.log('fermhold log ok');
   props.FV1.state = true;
 }
 const hwSrc = fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
-assert.match(hwSrc, /type === FERM_TYPE\) for \(const d of this\.devices\.values\(\)\) this\._holdSend\(d\)/, 'a Fermentor change is sent at once');
+assert.match(hwSrc, /type === FERM_TYPE\) \{\n\s+for \(const d of this\.devices\.values\(\)\) this\._holdSend\(d\)/, 'a Fermentor change is sent at once');
 assert.match(hwSrc, /case 'HOLD':[\s\S]{0,300}dev\.holdAck\[i\] = l/, 'the board\'s HOLD <slot> SET | OFF answer is kept');
 for (const f of ['../firmware/ESP32_Skynet/ESP32_Skynet.cpp', '../firmware/Skynet_Board/Skynet_Board.cpp']) {
   const fw = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -78,3 +78,16 @@ for (const f of ['../firmware/ESP32_Skynet/ESP32_Skynet.cpp', '../firmware/Skyne
   assert.match(fw, /" SET"\);/); assert.match(fw, /" OFF"\);/);
 }
 console.log('fermhold safety ok');
+// an Off that can't reach a holding board says so on the screen (coordinator check, 2026-12-24)
+{
+  const { Hardware } = await import('../lib/hardware.js');
+  const { unreachedWords } = await import('../lib/fermhold.js');
+  const d = { name: 'ESP_A', status: 'disconnected', holdAck: ['CFG HOLD 0 4 X 25 26 690 680 705 60 300 600 30 120 0', 'CFG HOLD 1 OFF'], holdName: ['FV1', null] };
+  const hw = { devices: new Map([['ESP_A', d]]), unreachedHolds: Hardware.prototype.unreachedHolds };
+  assert.deepEqual(hw.unreachedHolds(['FV1']), [{ fermentor: 'FV1', device: 'ESP_A' }]);
+  d.status = 'connected'; assert.deepEqual(hw.unreachedHolds(['FV1']), [], 'a reachable board gets the Off');
+  assert.match(unreachedWords([{ fermentor: 'FV1', device: 'ESP_A' }]), /^FV1 \(on ESP_A\): its board can't be reached, so it may still be heating or cooling by itself\. Turn its heating and cooling power Off by hand\.$/);
+  const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.match(srv, /store\.on\('holdwarn', m => \{ engine\.print\('system', m\); broadcast\('alert'/, 'the usual alert bar, no new pop-up');
+}
+console.log('fermhold unreached ok');

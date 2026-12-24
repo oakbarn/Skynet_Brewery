@@ -233,7 +233,8 @@ setInterval(() => store.tickTimers(timerDt() / 1000), 100);   // timers follow t
 setInterval(() => store.pollFiles(), 1000);
 setInterval(() => { try { deltaTick(store); } catch (e) { console.error(`Delta not worked out: ${e.message}`); } }, 1000);      // the Mash and Fermentor Deltas (Rule 2.90)            // Long String gGlobals follow their text files
 store.on('warn', m => engine.print('system', m));
-store.on('sdcard', m => { engine.print('system', m); broadcast('alert', { text: m }); });   // an SD card in an Ethernet Mega's shield (Skynet Rule 6.11)
+store.on('sdcard', m => { engine.print('system', m); broadcast('alert', { text: m }); });
+store.on('holdwarn', m => { engine.print('system', m); broadcast('alert', { text: m }); });   // a held Fermentor turned Off while its board can't be reached (Rule 6.3)   // an SD card in an Ethernet Mega's shield (Skynet Rule 6.11)
 const pictures = new Pictures(store, () => store.mediaRoots());     // PNG/JPG pictures get a sharp SVG copy (lib/vectorize.js)
 const mediaFiles = new MediaFiles(() => store.mediaRoots());
 const skynetPics = new SkynetPictures(() => store._findMedia('Images'), { source: store.config.skynetPictures });   // ☰ Menu > Get Skynet pictures        // Media page: add / rename / delete pictures and sounds
