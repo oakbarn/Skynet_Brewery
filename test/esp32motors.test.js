@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const fw = fs.readFileSync(new URL('../firmware/ESP32_Skynet/ESP32_Skynet.cpp', import.meta.url), 'utf8');
-assert.match(fw, /FIRMWARE = "esp32-1\.3"/);
+assert.match(fw, /FIRMWARE = "esp32-1\.[34]"/);
 assert.match(fw, /#include <HX711\.h>/); assert.match(fw, /#include <AccelStepper\.h>/);
 assert.match(fw, /kind == "HX"/); assert.match(fw, /say\("W", hxDt\[i\]/, 'W <DT pin> <raw>, as the Mega');
 assert.match(fw, /kind == "STEP" \|\| kind == "STEP4"/); assert.match(fw, /kind == "HOME"/);

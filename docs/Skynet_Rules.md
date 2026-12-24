@@ -4692,6 +4692,21 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
   fermentor's temperature (heat and cool Hysteresis, and its schedule kept in the ESP32's own flash) when the link is lost. Every other
   output on that board still turns off after the Lost Comm delay. The hold needs the fermentor's probe and its heat and cool outputs on
   that same ESP32. The Brain takes it back when the link returns.
+  **CHANGED 2026-12-24** (OakBarn Brewery: "Can the 8266 do the same with power loss (continue with last until reconnected)"; picked
+  "Change Rule 6.3: ESP32 and ESP8266"): **the ESP8266 holds a fermentor too**, and the hold also goes on after the **board's own power
+  cut** with no Brain (it is kept in the board's flash; the board starts with everything Off, then picks the hold up after the Lost
+  Comm delay, each side waiting its On delay first so a compressor never starts the moment power is back). **BUILT** (firmware
+  esp32-1.4 and esp8266-1.1, `CFG HOLD`, lib/fermhold.js): the probe must be a DS18B20 (1-Wire); the board holds the **last Setpoint**
+  (Heat / Cool On offsets, On delays, Shortest runs, Changeover, Mode; no Predictive); up to 4 fermentors per board. The schedule's
+  later steps wait for the Brain. Not built yet: the hold through a Schema switch (Rule 6.4). The Mega, Grand Central and Feather M0
+  never hold (they turn everything Off on a lost link).
+  **Fermentation log, 2026-12-24** (OakBarn Brewery: "The real issue in my mind is the log"): the ESP8266 keeps the same log as the
+  ESP32, and both boards keep the 1-Wire pins the Brain set up last in flash, so after the board's own power cut with no Brain the log
+  (and a held fermentor) reads them again.
+  **An Off that can't reach the board** (coordinator check, 2026-12-24): the board answers each `CFG HOLD` once it is in flash, and
+  the Brain sends an Off at once and again until answered. When a held Fermentor is turned Off (Emergency Off, by hand, a Process)
+  while its board can't be reached, the screen says so at once with the usual alert bar (no new pop-up): it may still be heating or
+  cooling, turn its power Off by hand. A reading under -40 °F or over 150 °F turns both sides Off.
 - **Lost Comm (s) is a must-fill box on the Interface dialog** (named Lost Link until OakBarn Brewery, 2026-11-15: "Lost Link (s)
   Change to Lost Comm") (OakBarn Brewery, 2026-11-14: "Make it a Mandatory Field on a New
   Interface, edited on the Interface Dialog. Set all Interfaces and existing Templates to the recommended setting"): 3 to 600
@@ -5574,7 +5589,7 @@ Help 260):
   loop, which does not pause while a motor moves (one 1 ms rest every 0.1 s for the chip's own work); the one-core chips can make
   a step a little late at high speed.
 - **Links**: USB (115200) and the network (TCP port 4100) at once; Lost Comm (`CFG WD`) turns every output Off, as on every board
-  (Rules 6.3 and 6.4, with their Fermentation exception, not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
+  (Rules 6.3 and 6.4, with their Fermentation exception: a running Fermentor whose 1-Wire probe and heat / cool outputs are on this board is held at its last Setpoint, `CFG HOLD`, firmware esp32-1.4; the Schema-switch part is not built yet). `CFG BOARD esp32|esp32evb` is sent after every connect: the
   board keeps it and restarts once when it changes (an ESP32-EVB starts its Ethernet and keeps the Ethernet pins).
 - **WiFi**: set over the USB cable by Load firmware (`WIFI <name hex> <password hex> [fixed address]`), or with a phone on the board's
   own **Skynet-Setup-XXXX** WiFi (made when no WiFi is set, or none found for 2 minutes). The password is never shown or logged.
@@ -10936,6 +10951,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
+- 2026-12-24: Rule 6.3 CHANGED (OakBarn Brewery: "Can the 8266 do the same with power loss (continue with last until reconnected)"): the Fermentation exception now covers the ESP8266 too and the board's own power cut; BUILT as `CFG HOLD` (firmware esp32-1.4, esp8266-1.1, lib/fermhold.js), last Setpoint, DS18B20 probes, up to 4 per board; the Schema-switch part (Rule 6.4) still not built.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
 - 2026-12-24: Rule 6.59 added: Fixed or Movable floats (Properties, the Importer's Floats page, the Setup Interview, the fly sparge ask).

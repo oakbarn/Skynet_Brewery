@@ -97,7 +97,7 @@ repères **D0-D8**.
   D3, D4 et D8 décident du démarrage de la carte, donc ils sont proposés en dernier. D0 n'a pas de PWM et ne peut pas compter un
   débitmètre. Le seul Port analogique est **A0** (0 à 3,3 V sur une NodeMCU ou une D1 Mini).
 - Ses broches acceptent **3,3 V au plus**.
-- Pas de journal de fermentation sur cette carte : seule une ESP32 en tient un.
+- **Journal de fermentation** et **maintien du fermenteur**, comme sur un ESP32 (plus bas ; firmware esp8266-1.1).
 
 ## Adafruit Feather M0 (WiFi) {#adafruit-feather-m0-wifi}
 
@@ -123,14 +123,25 @@ régler un nouveau après avoir changé de routeur.
 
 - Toutes les sorties sont **Off** quand la carte démarre.
 - Si le Brain se tait pendant le temps **Lost Comm** de l'Interface, la carte met toutes les sorties sur **Off**.
+- **Les fermenteurs continuent (ESP32 et ESP8266) :** un Fermentor Control allumé, dont la sonde 1-Wire et les sorties de chauffe
+  et de refroidissement sont toutes sur un même ESP32 ou ESP8266, est tenu par la carte à sa **dernière consigne** (Setpoint) tant que
+  le Brain est absent, même après une coupure de courant de la carte. Elle attend d'abord les délais On, pour qu'un compresseur de
+  frigo ne démarre jamais dès le retour du courant. Quand le Brain revient, il reprend la main. Les étapes suivantes du programme
+  attendent le Brain. Une Mega, une Grand Central ou une Feather M0 met ses fermenteurs sur Off.
+  **Si la carte est injoignable** quand vous appuyez sur Emergency Off ou éteignez le Fermentor, la carte ne l'entend pas et peut
+  encore chauffer ou refroidir. Skynet le dit aussitôt à l'écran : coupez à la main l'alimentation de la chauffe et du refroidissement
+  de ce fermenteur. Quand le Brain rejoint de nouveau la carte, le maintien s'arrête.
+  Le Brain retient quelles cartes tiennent un fermenteur : après un redémarrage du Brain, il dit la même chose si une telle carte reste
+  injoignable.
 - Les broches reçoivent leur rôle du Brain à chaque connexion. Recharger le firmware garde le WiFi de la carte.
-- **Journal de fermentation :** un ESP32 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si la connexion
-  avec le Brain est perdue, tant que l'ESP32 est alimenté. Il utilise la mémoire de la carte (aucune carte SD nécessaire). Toutes les
+- **Journal de fermentation :** un ESP32 ou un ESP8266 enregistre la fermentation toutes les 15 minutes pendant au moins un mois si
+  la connexion avec le Brain est perdue, tant que la carte est alimentée. Il utilise la mémoire de la carte (aucune carte SD nécessaire). Toutes les
   sondes de la carte sont enregistrées. Quand le Brain revient, il prend les relevés dans sa base de données (les Graphes et les
   fichiers Log les montrent) et la carte efface son journal. Après une coupure de courant, la carte repart de la dernière heure
   enregistrée (elle garde deux copies de la date et de l'heure) ; le Brain remet la bonne heure à la reconnexion. Les relevés d'avant
   une deuxième coupure sont gardés avec une heure estimée. Une carte avec le premier firmware Skynet (esp32-1.0) doit être rechargée
-  pour cela.
+  pour cela. Après une coupure de courant de **la carte elle-même** sans Brain, elle relit les broches des sondes 1-Wire que le Brain a
+  réglées en dernier, et le journal continue (firmware esp32-1.4 et esp8266-1.1 ; les cartes RTD et thermocouple attendent le Brain).
 
 ## Sondes de température 1-Wire (DS18B20) {#1-wire-temperature-probes-ds18b20}
 
