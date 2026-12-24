@@ -4703,6 +4703,9 @@ Analog pins use BruControl numbers (A0 = 54, A5 = 59). (2026-10-23, PR #97)
   **Fermentation log, 2026-12-24** (OakBarn Brewery: "The real issue in my mind is the log"): the ESP8266 keeps the same log as the
   ESP32, and both boards keep the 1-Wire pins the Brain set up last in flash, so after the board's own power cut with no Brain the log
   (and a held fermentor) reads them again.
+  **Feather M0 fermentation log, 2026-12-24** (OakBarn Brewery: "OK that is the plan"; "Ok THat seems like a plan"): the Feather M0
+  (firmware m0-1.1) keeps the same log in its own flash with an 8-byte reading (about 41 days with 4 probes), and keeps the 1-Wire
+  pins the same way. It still never holds a fermentor.
   **An Off that can't reach the board** (coordinator check, 2026-12-24): the board answers each `CFG HOLD` once it is in flash, and
   the Brain sends an Off at once and again until answered. When a held Fermentor is turned Off (Emergency Off, by hand, a Process)
   while its board can't be reached, the screen says so at once with the usual alert bar (no new pop-up): it may still be heating or
@@ -10954,6 +10957,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
+- 2026-12-24: Rule 6.3 bullet added: the Feather M0 keeps the fermentation log too (firmware m0-1.1, 8-byte readings in its own flash, about 41 days with 4 probes); no hold on it.
 - 2026-12-24: Rule 6.3 CHANGED (OakBarn Brewery: "Can the 8266 do the same with power loss (continue with last until reconnected)"): the Fermentation exception now covers the ESP8266 too and the board's own power cut; BUILT as `CFG HOLD` (firmware esp32-1.4, esp8266-1.1, lib/fermhold.js), last Setpoint, DS18B20 probes, up to 4 per board; the Schema-switch part (Rule 6.4) still not built.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
