@@ -51,4 +51,15 @@ La première ligne met le bout libre du boyau dans le haut de FV_1, la deuxième
 Le boyau et le Tab Link doivent être sur le même onglet. Le jour de brassage attend que vous appuyiez sur **Done** après avoir déplacé
 le boyau.
 
+## Les transferts et le boyau {#transfers-and-the-hose}
+
+Quand un transfert va dans un fermenteur, sur un onglet qui a un boyau à raccord rapide, Skynet vérifie où est le boyau avant qu'une pompe
+démarre :
+
+- Si le boyau est dessiné dans un autre fermenteur, ou libre, Skynet vous demande d'abord de le déplacer, par exemple **Hose_1 is in
+  FV 2, this transfer needs FV 1**. Déplacez le vrai boyau et appuyez sur **Done**.
+- Ensuite, la vérification bleue, **Is it set correctly?**, liste aussi le boyau : **Hose_1 is in FV 1**. La pompe attend **Yes**.
+
+Une ligne de transfert sans Manifold Set montre aussi cette vérification bleue quand un boyau à raccord rapide est sur son chemin.
+
 Voir aussi : boyaux à raccord rapide, Manifold Sets.

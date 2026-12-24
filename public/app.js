@@ -358,6 +358,7 @@ function renderValves(all = []) {
   d.append(h('h3', {}, list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand'), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
     // Hose_1.connect = QD_1 in a Process (Rule 5.34): the hose is already drawn there; a person moves the real one and presses Done
     h('div', { class: 'valveDo' }, `PUT ${a.label} ${a.where}`),
+    a.note ? h('div', {}, a.note) : '',      // why it moves: a transfer needs it somewhere else (Rule 5.53)
     h('div', { class: 'muted' }, `It is drawn there on the ${a.tab || ''} Tab. The Process ${a.process} waits until you press Done.`),
     h('div', { class: 'bar' }, a.tab && a.tab !== curWs()?.name ? h('button', { onclick: () => { d.close(); wsName = a.tab; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); } }, `Go to ${a.tab}`) : '',
       h('span', { class: 'spacer' }), can('operator')

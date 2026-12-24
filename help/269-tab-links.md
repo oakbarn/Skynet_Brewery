@@ -48,4 +48,14 @@ The first line puts the hose's free end in the top of FV_1, the second onto the 
 
 The hose and the Tab Link must be on the same Tab. Brew Day waits for you to press **Done** after you move the hose.
 
+## Transfers and the hose
+
+When a transfer goes into a fermenter on a Tab with a Quick Disconnect hose, Skynet checks where the hose is before any pump starts:
+
+- If the hose is drawn in another fermenter, or loose, Skynet asks you to move it first, for example **Hose_1 is in FV 2, this transfer
+  needs FV 1**. Move the real hose and press **Done**.
+- Then the blue check, **Is it set correctly?**, lists the hose too: **Hose_1 is in FV 1**. The pump waits for **Yes**.
+
+A Transfer row with no Manifold Set shows this blue check too when a Quick Disconnect hose is on its way.
+
 See also: Quick Disconnect hoses, Manifold Sets.

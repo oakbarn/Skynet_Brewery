@@ -4623,6 +4623,12 @@ sophisticated setup with motorized valves"; Help 269).
 - **Quick Disconnect hoses** (Rule 5.34) are unchanged: a QD hose hangs from or connects to a Tab Link on its own Tab like any IP, and
   `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
 - Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
+- **A transfer and its Quick Disconnect hose** (2026-12-24, the coordinator picked "Ask on the blue check" for OakBarn Brewery, easy to
+  change): the hose on the way is a QD hose on the To vessel's Tab whose free end goes in vessel tops (the one already in the To vessel,
+  else the only one). Drawn somewhere else, it is moved first, before any pump: "PUT Hose_1 in the top of FV 1" with the words "Hose_1
+  is in FV 2, this transfer needs FV 1." and Done. Then the blue check (Rule 16.17) has the line "Hose_1 is in FV 1 (Quick Disconnect
+  hose)". A plain Transfer row (no Manifold Set) with a QD hose on the way now shows the same blue check (its valves, its pump and the
+  hose line, Yes / No) before the pump; No = set it by hand as listed, then Ready. With no QD hose on the way a plain row is as before.
 
 ## 6. Devices, connections and safety
 
@@ -10901,6 +10907,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.
 - 2026-12-24: Rule 6.34 CHANGED (OakBarn Brewery: "most of the time BruControl ESP-32 are Wifi connected"; "not listed a choice"; "the Red Pop up about rewiring completed and permanent"): ESP32 GPIO3 only for a Device the import had on it, on WiFi or Ethernet; moving it off = RED confirm, for good; red pop-up when changing to USB; turn off power to GPIO3 Devices before a USB firmware load. Added Rule 2.91 (GPIO + number, never IO + number on screen; he had read IO3 as Port 103). Help 143, 260, 261. Next free Rule 2.92.
 - 2026-12-24: Rule 6.58 bullet added: the Setup Interview Movable tick (4. Probe Type and 11C. Sparge Probe, not on an HLT).
