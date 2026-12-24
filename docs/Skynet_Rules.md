@@ -2532,14 +2532,17 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   1. **Hot Side** (the Brew House Tab): the manifold items, pumps, valves, float switches and flow meters, on the 🔨 Build Tab;
      ✅ Finish Build ... takes them to the Tab with the rest. CHANGED 2026-12-24 (OakBarn Brewery: "keep stuff out of the Manifold area
      that is not part of a manifold. Temps go on vessels"): a flow meter, pump or valve goes in the Manifold Area under everything already
-     there; a Temperature Probe or a float goes beside its vessel on the right (its Vessel parts pick, else a vessel named in it: HLT or
-     HERMS, Mash Tun, Boil Kettle), one under the other; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
+     there; a Temperature Probe or a float goes beside its vessel inside it (its Vessel parts pick, else a vessel named in it: HLT, Mash
+     Tun, Boil Kettle), under the parts already there, as big as the vessel's own reading; a HERMS probe is never guessed: on the vessel
+     whose box has a HERMS Coil picked, else in the Widget Reservation Area; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
      A vessel part set to 🚫 Leave it out on the Devices list shows no ⚠ on the Vessel Builder: a quiet "left out (no Port), add one
      later" line instead.
      A flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs",
      "size like a valve and H an V easy to change"): a Flow Meter TC fitting with an IP at each end, as big as the manifold's valves, showing
-     its Device's rate and total; ↔ Horizontal and ↕ Vertical on the Build Tab bar turn it. The Device (its reading) goes in the Widget
-     Reservation Area. A Flow Meter drawn on the Manifold Grid with no Device yet takes the imported one where it is.
+     its Device's rate and total; ↔ Horizontal and ↕ Vertical on the Build Tab bar turn it. The two are one item: the Device shows its
+     reading beside the fitting and has no IPs of its own while its fitting is on the Tab (delete the fitting and they come back). On the
+     easy layout (the Manifold Grid), each imported flow meter gets a Flow Meter circle with its Label on the row above the pumps, to move
+     where it sits; it is built there, and the imported Device takes the fitting with its Label (else the first free one).
      A HERMS hint (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is a Hint
      like the HERMs Temp"): when an imported item is named HERMS and no vessel has a HERMS Coil yet, the HLT's box shows a line under 13.
      HERMS Coil naming that item. Nothing is added until the brewer picks; None stays.
@@ -4429,8 +4432,9 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   Manual and Motorized Valves on their own rows, pumps one per vessel from the left.
 - **Save and Build starts from the order already set** (OakBarn Brewery, 2026-12-21, typos fixed: "Order was set before and it did not come here"): the Top Vessel Section and the Manifold Section of Save and Build your Brewery start in the order set before: the vessels and pumps left to right as placed on the Manifold Grid (Draw my Own), else the vessels of the Order your vessels pop-up. When that order changes there later, it comes to Save and Build again; ◀ ▶ there win until it does. A built pump goes to the grid circle with its Label. The Pumps row has a spot under every vessel (OakBarn Brewery, 2026-12-21, his 7.1 markup, typos fixed: "allow a spot under any vessel for a pump, able to move the No pump as well"): fewer pumps than vessels adds No pump spots that move with ◀ ▶ like a pump; the n-th spot is built under the n-th vessel; a grid pump starts in the spot of its nearest vessel. CHANGED 2026-12-24 (OakBarn Brewery, his 7.1 picture: "This should be done with the earlier easy layout and nothing here"): Save
   and Build your Brewery has no order sections; the order is set on the Manifold Grid (Draw my Own), else on Order your vessels (and
-  pumps, with no Pre-Made Manifold, which places its own pumps) that opens as Next leaves the Manifold step whenever there is something
-  to order (brewDefaults.mfVesselOrder, mfPumpOrder); an order saved on 7.1 before is kept until that order changes.
+  pumps, with no Pre-Made Manifold, which places its own pumps) that opens as Next leaves the Manifold step when there is something
+  to order (brewDefaults.mfVesselOrder, mfPumpOrder); an order saved on 7.1 before is kept until that order changes. It is asked once,
+  and again only when the vessels or pumps have changed (their names are kept with the order, mfOrderKey).
 - **A circle moves to the other tab** (OakBarn Brewery, 2026-12-21, his markup on the Interview's grid: "able to move to different tab in
   same position, if conflict move Right or Left till open, shortest way"): with a valve or pump picked, a click on the other tab (🔥 Hot
   Side / 🧊 Fermentors) moves it there, same point; a taken point = the nearest free point on its row, Right first on a tie; its lines
@@ -5708,7 +5712,10 @@ largely be set up for their own Brewery with very little user help"; he picked b
    on a Port; a Hand Lit one opens only after the lighter is confirmed, Rule 6.57). A Device left out (🚫 Leave it out) is never
    offered or picked. Only the jobs still needing a choice show; the ones the rows above answer sit behind one line to check or
    change, and follow a change to those rows (only the brewer's own picks are kept; picks saved before this start again from the
-   answers). Every job has None (the Brew Process tells you to do it by hand, or leaves it out where not needed), also a red one.
+   answers). Every job has two Nones (CHANGED 2026-12-24): **None: Skynet tells you to do it by hand** (the Process's own by-hand lines)
+   and **None: skip it** (left out of the Brew Process: neither its Device lines nor its by-hand lines). Heating the strike water, the
+   mash and the boil, and the temperatures those steps wait on (HLT, Mash and Boil heater and probe), have only the by-hand None; a skip
+   saved for one of them is built as by hand. Also on ☰ Menu > Brew Process.
 Help 253.
 6.45 **Wiring Table Save asks for the Schema's name; a sample always saves to a new Schema** (OakBarn Brewery, 2026-12-12: "when you
 change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema").
@@ -12003,6 +12010,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 6.56 (the Importer's second test run: Voice Commands easy to say, ☰ Menu > Voice Commands, Graphs Tab, ⛶ and ⬇ CSV, CSV in the Units, the glycol chiller with the Fermentation Schedules, a second import) and Rule 16.21 (check_equipment); Rule 2.79 bullet (same width in a column); Rule 2.75 changed (a new import after a finished setup asks Keep my brewery / Start Over); Rule 6.18: Close Graph reserved (OakBarn Brewery, PR 965 test run, 2026-12-22).
 - 2026-12-23: Rule 2.75 CHANGED (the Setup Interview after an import, ten finds from OakBarn Brewery's run with his own import.json): Plan page Import tick first, Start Over only when something is lost, top Next on a ticked page, vessel box focus top to bottom (replaces the fixed chain), ⧉ Copy on Size and Parts, the last imported vessel taken without the pop-up, box Defaults set the first time, Names ▶ and easier Voice Commands, the Gas Valve Port line, the Gas Burner Voice Command clash, an imported probe starts ticked, ☰ Voice Commands never gives a Gas Valve its burner's words; ✔ Confirm all keeps the Interface ID; ⚙ Set works after a row is left out. Help 248 (and French).
 - 2026-12-23: Rule 6.56 bullet: the follow-up to items 9 and 11 (fermentor band from the import, one Fermentor Control per Ports, hydrometer CSV columns, Voice Commands carried to the Interview, imported RTD pin on the Match page, Graphs Tab height).
+- 2026-12-24: Rule 2.75 / 5.48 / 6.44 CHANGED (Order pop-up asked once; HERMS probe never guessed; flow meter Device and fitting one item, reading beside it, a Flow Meter circle on the Manifold Grid for each imported one; Brew Process jobs two Nones, heating by hand only). Help 248 (and French).
 - 2026-12-24: Rule 16.15 CHANGED (a typed transfer time teaches the SPG only when the vessel was measured before and after; an estimate never teaches it) (recommendation taken). Help 250 (and French).
 - 2026-12-24: Rule 2.75 CHANGED (imported Hot Side Devices placed by kind on the Build Tab: manifold parts in the Manifold Area, probes and floats beside their vessel, the rest in the Widget Reservation Area; a left-out vessel part is a quiet line, no ⚠; a flow meter drawn as a Flow Meter fitting with IPs, valve size, ↔/↕; a HERMS-named import shows a line on the HLT's 13. HERMS Coil) (OakBarn Brewery). Help 248 (and French).
 - 2026-12-23: Rule 2.75 CHANGED (every imported Device is built: manifold items on the Hot Side, fermentation on the Fermentor Tab, the rest on a new Hold Tab; moved with the Tab box of its Properties, its Suggested Name following the new Tab) (OakBarn Brewery). Help 248 (and French).
