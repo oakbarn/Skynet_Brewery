@@ -33,8 +33,9 @@ const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.1"; const char* 
 #elif defined(ADAFRUIT_FEATHER_M0)
 #define SK_M0 1
 #define SK_WIFI 1
+#define SK_ETH 1                                         // an Ethernet FeatherWing (W5500, CS on D10), as BruControl allows
 #define SK_SAMD 1
-const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.0"; const char* PREFIX = "M0";
+const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.1"; const char* PREFIX = "M0";   // 1.1: the fermentation log and the Ethernet FeatherWing
 #else
 #error "Skynet_Board: build it for an Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Adafruit Feather M0"
 #endif
@@ -89,7 +90,7 @@ struct Saved {
   uint32_t magic;
   uint8_t outs[12], pwms[12], inv[12];
   uint8_t id[2];                                         // the board's own number (its name: MEGA-1A2B ...)
-  uint8_t useEth, ethStatic, eip[4], egw[4], emask[4];   // Ethernet (Mega, Grand Central): ETHIP
+  uint8_t useEth, ethStatic, eip[4], egw[4], emask[4];   // Ethernet (Mega, Grand Central, Feather M0): ETHIP
   char ssid[33], pass[65]; uint8_t wifiStatic, wip[4], wgw[4], wmask[4], wdns[4];   // WiFi (ESP8266, Feather M0): WIFI
 };
 const uint32_t MAGIC = 0x534B4E31UL;                     // "SKN1"
@@ -122,7 +123,7 @@ void load() {
 #if SK_ETH
 EthernetServer ethServer(TCP_PORT);
 EthernetClient ethClient;
-EthernetUDP udp;
+EthernetUDP eudp;
 bool ethOn = false;
 #endif
 #if SK_WIFI
@@ -363,7 +364,7 @@ void allOff() {
   }
 }
 
-// ---- Ethernet (Mega, Grand Central): ETHIP <address> [gateway] [mask] | ETHIP DHCP | ETHIP OFF ----
+// ---- Ethernet (Mega, Grand Central, Feather M0 with an Ethernet FeatherWing): ETHIP <address> [gateway] [mask] | ETHIP DHCP | ETHIP OFF ----
 #if SK_ETH
 // SD card check (Rule 6.11): one quick CMD0 on the shield's SD select pin (D4). A card answers 0x01; an empty slot nothing (0xFF).
 int sdState = -1; unsigned long lastSd = 0;
@@ -383,6 +384,9 @@ bool sdCardIn() {
   return r == 0x01;
 }
 void checkSd(bool always) {
+#if SK_M0
+  return;                                                // the Ethernet FeatherWing has no SD slot (and D4 is the WiFi chip's reset)
+#endif
   if (!ethOn || getBit(S.outs, 4) || getBit(S.pwms, 4) || isTaken(4)) return;   // a Device on D4 (OakBarn Brewery, 2026-12-22: "Keep it working"): no check, it would switch it
   int now = sdCardIn() ? 1 : 0;
   if (always || now != sdState) { L.print("SD "); L.println(now); }
@@ -391,24 +395,30 @@ void checkSd(bool always) {
 void mac(uint8_t* m) { m[0] = 0x02; m[1] = 'S'; m[2] = 'K'; m[3] = CHIP[0]; m[4] = S.id[0]; m[5] = S.id[1]; }   // a local address, the same every start
 void startEth() {
   if (!S.useEth) return;
+#if !SK_M0
   if (!getBit(S.outs, 4) && !getBit(S.pwms, 4)) { pinMode(4, OUTPUT); digitalWrite(4, HIGH); }   // the SD slot is never selected (SD cards are not used)
+#endif
   uint8_t m[6]; mac(m);
   Ethernet.init(10);
   if (S.ethStatic) Ethernet.begin(m, IPAddress(S.eip), IPAddress(S.egw), IPAddress(S.egw), IPAddress(S.emask));
   else Ethernet.begin(m, 8000, 2000);                   // DHCP, 8 s at most (no cable: USB still works)
   if (Ethernet.hardwareStatus() == EthernetNoHardware) { L.println("ERR no Ethernet shield found (D10)"); ethOn = false; return; }
   ethOn = true;
-  ethServer.begin(); udp.begin(FIND_PORT);
+  ethServer.begin(); eudp.begin(FIND_PORT);
 }
-String ipText() { if (!ethOn) return "none"; IPAddress a = Ethernet.localIP(); return a == IPAddress(0, 0, 0, 0) ? String("none") : String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
-String netText() { return "NET " + ipText() + (ethOn && Ethernet.linkStatus() != LinkOFF ? " ETH" : ""); }
+String ethIpText() { if (!ethOn) return "none"; IPAddress a = Ethernet.localIP(); return a == IPAddress(0, 0, 0, 0) ? String("none") : String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+bool ethLinked() { return ethOn && Ethernet.linkStatus() != LinkOFF; }
+#if !SK_WIFI
+String ipText() { return ethIpText(); }
+String netText() { return "NET " + ipText() + (ethLinked() ? " ETH" : ""); }
+#endif
 bool ipFrom(const String& s, uint8_t* out) { IPAddress a; if (!a.fromString(s)) return false; for (uint8_t i = 0; i < 4; i++) out[i] = a[i]; return true; }
 void ethCommand(String a) {
   a.trim();
   if (a.equalsIgnoreCase("OFF")) { S.useEth = 0; save(); L.println("ETHIP OK OFF (USB only; restart the board to free D10)"); return; }
   const int ETH_PINS[] = {10, 50, 51, 52};
   for (int p : ETH_PINS) {
-#if SK_GC
+#if SK_GC || SK_M0
     if (p != 10) continue;
 #endif
     if (isTaken(p) || getBit(S.outs, p) || getBit(S.pwms, p)) { L.print("ETHIP FAIL pin "); L.print(p); L.println(" has a Device: the Ethernet shield needs it (move that Device first)"); return; }
@@ -423,7 +433,7 @@ void ethCommand(String a) {
     S.useEth = 1; S.ethStatic = 1;
   }
   save(); startEth();
-  L.print("ETHIP OK "); L.println(ipText());
+  L.print("ETHIP OK "); L.println(ethIpText());
 }
 #endif
 
@@ -432,10 +442,18 @@ void ethCommand(String a) {
 bool setupMode = false; unsigned long wifiSince = 0;
 bool noWifiChip = false;                                 // a Feather M0 with no ATWINC1500: USB only, no Skynet-Setup WiFi
 bool wifiUp() { return WiFi.status() == WL_CONNECTED; }
-String ipText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+String wifiIpText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
+#if SK_ETH                                               // a Feather M0 with an Ethernet FeatherWing: Ethernet first, then WiFi
+String ipText() { return ethLinked() ? ethIpText() : wifiIpText(); }
+String netText() { return ethLinked() ? "NET " + ethIpText() + " ETH" : "NET " + wifiIpText() + (wifiUp() ? " WIFI" : ""); }
+#else
+String ipText() { return wifiIpText(); }
 String netText() { return "NET " + ipText() + (wifiUp() ? " WIFI" : ""); }
+#endif
 String setupName() { char b[8]; snprintf(b, sizeof b, "%02X%02X", S.id[0], S.id[1]); return String("Skynet-Setup-") + b; }
+#if !SK_ETH
 bool ipFrom(const String& s, uint8_t* out) { IPAddress a; if (!a.fromString(s)) return false; for (uint8_t i = 0; i < 4; i++) out[i] = a[i]; return true; }
+#endif
 bool waitJoin(unsigned long ms) { unsigned long t = millis(); while (!wifiUp() && millis() - t < ms) { delay(200); if (WiFi.status() == WL_CONNECT_FAILED) break; } return wifiUp(); }
 bool joinWifi(const String& ssid, const String& pass, const String& fixed, String& why) {
 #if SK_8266
@@ -650,6 +668,153 @@ void setClock(uint32_t t) {
 }
 #endif
 
+#if SK_M0
+// ---- the fermentation log, Feather M0 (OakBarn Brewery, 2026-12-24: "OK that is the plan", the 8-byte reading): the same LOG? /
+// LOG CLEAR / CFG TIME lines as the ESP32 and ESP8266, in the chip's own flash above the program (0x20000 to 0x3F000, about 124 KB:
+// about 41 days of 4 probes every 15 minutes). One reading = 8 bytes: time (4), tenths of a degree or raw count (2), probe (1: its
+// place in the ROM id list, or the chip-select pin), kind + power-up + estimated (1). The ROM ids are kept once, in the first row (up to
+// 32), erased only with the whole log. Readings go round in a ring of 256-byte rows (32 readings): the row after the newest is always
+// kept empty (erased just before it is reached), which is how the board finds its place after a power cut. The clock: the newest
+// reading's time, plus a clock mark every 15 minutes while nothing else is written, so after a power cut the board goes on from it,
+// marked estimated. The 1-Wire pins the Brain set last are a mark in the ring too, so the log reads them after a power cut. No fermentor
+// hold on this board (Rule 6.3 is the ESP32 and ESP8266). A program grown past 0x20000 turns the log off (checked at start).
+const unsigned long LOG_EVERY_MS = 15UL * 60UL * 1000UL;
+const uint32_t LOG_TABLE = 0x20000UL, LOG_RING = LOG_TABLE + 256, LOG_END = 0x3F000UL, ROWB = 256, NREC = (LOG_END - LOG_RING) / 8, ROWREC = ROWB / 8;
+struct Rec8 { uint32_t t; int16_t v; uint8_t slot; uint8_t f; };   // f: bits 0-2 kind, 3-6 power-up (count mod 16), 7 estimated
+const uint8_t K_T = 0, K_R = 1, K_C = 2, K_CLOCK = 3, K_PINS = 4;
+FlashClass logFlash(nullptr, 8);
+bool fsOk = false;
+uint8_t bootNo = 0;
+uint32_t logPos = 0;                                     // the next reading's place in the ring
+uint32_t epochAt = 0; unsigned long millisAt = 0, lastRecMs = 0;
+bool clockEst = true; int32_t corr = 0; bool haveCorr = false;
+unsigned long lastLog = 0, lastSave = 0; bool logging = false;
+uint8_t owPins[4] = {255, 255, 255, 255};                // the 1-Wire pins kept in the ring (the newest pins mark)
+bool owRest[4]; uint8_t owNew[4], nOwNew = 0;
+extern uint32_t __etext, __data_start__, __data_end__;
+uint32_t timeNow() { return epochAt + (millis() - millisAt) / 1000UL; }
+const Rec8* recAt(uint32_t i) { return (const Rec8*)(LOG_RING + i * 8); }
+bool recUsed(uint32_t i) { return recAt(i)->t != 0xFFFFFFFFUL || recAt(i)->f != 0xFF; }
+void recPut(uint8_t kind, uint8_t slot, long v, uint32_t t) {
+  if (!fsOk) return;
+  Rec8 r; r.t = t; r.v = (int16_t)constrain(v, -32768L, 32767L); r.slot = slot;
+  r.f = (kind & 7) | ((bootNo & 15) << 3) | (clockEst && kind != K_PINS ? 128 : 0);
+  logFlash.write((const void*)(LOG_RING + logPos * 8), &r);
+  logPos = (logPos + 1) % NREC; lastRecMs = millis();
+  if (logPos % ROWREC == 0) logFlash.erase((const void*)(LOG_RING + logPos * 8), ROWB);   // the next row is the oldest: it goes now
+}
+int romSlot(const uint8_t* rom) {                        // the probe's place in the ROM id list (added if new); -1 = list full
+  for (uint8_t i = 0; i < 32; i++) {
+    const uint8_t* p = (const uint8_t*)(LOG_TABLE + i * 8);
+    if (!memcmp(p, rom, 8)) return i;
+    bool empty = true; for (uint8_t b = 0; b < 8; b++) empty &= p[b] == 0xFF;
+    if (empty) { uint8_t buf[8]; memcpy(buf, rom, 8); logFlash.write((const void*)p, buf); return i; }
+  }
+  return -1;
+}
+void saveTime(bool force = false) {                      // a clock mark, unless a reading was written in the last 15 minutes
+  if (force || millis() - lastRecMs > LOG_EVERY_MS - 5000) recPut(K_CLOCK, 255, 0, timeNow());
+}
+void pinsMark(const uint8_t* l) { memcpy(owPins, l, 4); uint32_t t; memcpy(&t, l, 4); recPut(K_PINS, 254, 0, t); }
+void owListSave() {
+  uint8_t l[4] = {255, 255, 255, 255}; memcpy(l, owNew, nOwNew);
+  if (memcmp(l, owPins, 4)) pinsMark(l);
+}
+void logStart() {
+  fsOk = (uint32_t)&__etext + ((uint32_t)&__data_end__ - (uint32_t)&__data_start__) < LOG_TABLE;
+  if (!fsOk) return;
+  // the newest reading: a used one with an unused one right after it
+  uint32_t newest = NREC; bool any = false;
+  for (uint32_t i = 0; i < NREC; i++) if (recUsed(i)) { any = true; if (!recUsed((i + 1) % NREC)) { newest = i; break; } }
+  if (any && newest == NREC) {                           // a power cut between a write and the erase ahead: the newest time wins
+    uint32_t best = 0; for (uint32_t i = 0; i < NREC; i++) if ((recAt(i)->f & 7) != K_PINS && recAt(i)->t >= best) { best = recAt(i)->t; newest = i; }
+    if (newest == NREC) newest = NREC - 1;
+  }
+  if (!any) { logFlash.erase((const void*)LOG_RING, ROWB); logPos = 0; bootNo = 0; return; }
+  logPos = (newest + 1) % NREC;
+  if (recUsed(logPos)) {                                 // no empty place after it: the next row is the oldest, it goes now
+    logPos = (newest / ROWREC + 1) * ROWREC % NREC; logFlash.erase((const void*)(LOG_RING + logPos * 8), ROWB);
+  }
+  bootNo = ((recAt(newest)->f >> 3) + 1) & 15;
+  bool gotClock = false, gotPins = false;                // the newest time and the newest pins mark, walking back
+  for (uint32_t k = 0; k < NREC && !(gotClock && gotPins); k++) {
+    uint32_t i = (newest + NREC - k) % NREC; if (!recUsed(i)) break;
+    const Rec8* r = recAt(i);
+    if (!gotClock && (r->f & 7) != K_PINS) { epochAt = r->t; millisAt = millis(); gotClock = true; }
+    if (!gotPins && (r->f & 7) == K_PINS) { memcpy(owPins, &r->t, 4); gotPins = true; }
+  }
+  clockEst = true;
+  if (gotClock) saveTime(true);                          // this power-up's first mark
+}
+void logWrite(uint8_t kind, uint8_t slot, long v) { if (fsOk && epochAt) recPut(kind, slot, v, timeNow()); }
+void logProbes() {
+  DeviceAddress a;
+  for (uint8_t c = 0; c < nOw; c++) {
+    uint8_t n = owProbes[c]->getDeviceCount();
+    for (uint8_t i = 0; i < n; i++) { if (!owProbes[c]->getAddress(a, i)) continue; float f = owProbes[c]->getTempF(a); int s = romSlot(a); if (f > -100 && s >= 0) logWrite(K_T, s, lroundf(f * 10.0f)); }
+  }
+  for (uint8_t i = 0; i < nRtd; i++) { uint16_t raw = rtd[i]->readRTD(); if (rtd[i]->readFault()) { rtd[i]->clearFault(); continue; } logWrite(K_R, rtdCs[i], raw & 0x7FFF); }
+  for (uint8_t i = 0; i < nTc; i++) {
+    double c; bool bad;
+    if (tcs[i].a) { c = tcs[i].a->readThermocoupleTemperature(); bad = tcs[i].a->readFault(); } else { c = tcs[i].b->readCelsius(); bad = isnan(c); }
+    if (!bad) logWrite(K_C, tcs[i].cs, lround(c * 10.0));
+  }
+}
+void sendLog() {
+  uint32_t n = 0;
+  if (fsOk) for (uint32_t k = 0; k < NREC; k++) {       // oldest first: from just after the newest, round to it
+    uint32_t i = (logPos + k) % NREC;
+    if (!recUsed(i)) continue;
+    const Rec8* r = recAt(i); uint8_t kind = r->f & 7; if (kind > K_C) continue;
+    bool est = r->f & 128; uint32_t t = r->t;
+    if (est && ((r->f >> 3) & 15) == bootNo && haveCorr) { t += corr; est = false; }
+    String s = String("LOG ") + t + ' ' + (est ? 1 : 0) + ' ';
+    if (kind == K_T) {
+      if (r->slot >= 32) continue;
+      const uint8_t* rom = (const uint8_t*)(LOG_TABLE + r->slot * 8);
+      String id; for (uint8_t b = 0; b < 8; b++) { if (rom[b] < 16) id += '0'; id += String(rom[b], HEX); } id.toUpperCase();
+      s += "T "; s += id; s += ' '; s += String(r->v / 10.0f, 1);
+    } else if (kind == K_R) s += String("RTD ") + r->slot + ' ' + (uint16_t)r->v;
+    else s += String("TC ") + r->slot + ' ' + String(r->v / 10.0f, 1);
+    L.println(s); n++;
+    if ((n & 31) == 0) delay(2);
+  }
+  L.print("LOG END "); L.println(n);
+}
+void clearLog() {
+  if (fsOk) {
+    uint8_t keep[4]; memcpy(keep, owPins, 4);
+    logFlash.erase((const void*)LOG_TABLE, LOG_END - LOG_TABLE); logPos = 0;
+    if (keep[0] != 255) pinsMark(keep);                  // the 1-Wire pins and the clock are kept
+    if (epochAt) saveTime(true);
+  }
+  haveCorr = false; L.println("LOG CLEARED");
+}
+void setClock(uint32_t t) {
+  if (clockEst && !haveCorr) { corr = (int32_t)(t - timeNow()); haveCorr = true; }
+  epochAt = t; millisAt = millis(); clockEst = false; saveTime(true);
+}
+void owDropRest() {
+  for (int i = nOw - 1; i >= 0; i--) if (owRest[i]) {
+    delete owProbes[i]; delete owBus[i]; setBit(taken, owPin[i], false); pinMode(owPin[i], INPUT);
+    for (uint8_t j = i; j + 1 < nOw; j++) { owBus[j] = owBus[j + 1]; owProbes[j] = owProbes[j + 1]; owPin[j] = owPin[j + 1]; owRest[j] = owRest[j + 1]; }
+    nOw--;
+  }
+}
+uint8_t owRestore() {                                    // the Brain went quiet: the 1-Wire pins it set last read again (none after a power cut)
+  uint8_t n = 0;
+  for (uint8_t k = 0; k < 4; k++) {
+    uint8_t pin = owPins[k]; if (pin == 255 || !canPin(pin)) continue;
+    uint8_t i = 0; while (i < nOw && owPin[i] != pin) i++;
+    if (i < nOw) { n++; continue; }
+    if (isTaken(pin) || nOw >= 4) continue;
+    owBus[i] = new OneWire(pin); owProbes[i] = new DallasTemperature(owBus[i]); owProbes[i]->begin();
+    owProbes[i]->setWaitForConversion(false); owPin[i] = pin; owRest[i] = true; nOw++; setBit(taken, pin, true); n++;
+  }
+  return n;
+}
+#endif
+
 #if SK_8266
 // ---- the fermentor hold, ESP8266 only (Rule 6.3, its Fermentation exception; OakBarn Brewery, 2026-12-24: "Can the 8266 do the same
 // with power loss (continue with last until reconnected)"): the same CFG HOLD lines and the same rules as the ESP32 firmware
@@ -770,14 +935,14 @@ void configure(const String& kind, int pin, const String& v) {
   }
   if (kind == "WD") {
     watchdogMs = constrain(pin, 3, 600) * 1000UL;
-#if SK_8266
+#if SK_8266 || SK_M0
     owDropRest(); nOwNew = 0; owListSave();               // the Brain's set-up starts: its 1-Wire pins come next
 #endif
     return;
   }
   if (kind == "INV") { if (canPin(pin)) { bool was = getBit(S.inv, pin); setBit(S.inv, pin, v == "1"); if (was != (v == "1")) save(); } return; }   // CFG INV <pin> <0|1>: Active Low
   if (kind == "TIME") {                                  // CFG TIME <Unix seconds>: the fermentation log's clock (ESP8266; the others keep no log)
-#if SK_8266
+#if SK_8266 || SK_M0
     if (pin > 0) setClock((uint32_t)pin);
 #endif
     return;
@@ -814,7 +979,7 @@ void configure(const String& kind, int pin, const String& v) {
       owProbes[i]->setWaitForConversion(false); owPin[i] = pin; nOw++; setBit(taken, pin, true);
     }
     owProbes[i]->setResolution(constrain(v.toInt(), 9, 12));
-#if SK_8266
+#if SK_8266 || SK_M0
     owRest[i] = false;
     if (nOwNew < 4) { bool have = false; for (uint8_t j = 0; j < nOwNew; j++) have |= owNew[j] == pin; if (!have) { owNew[nOwNew++] = pin; owListSave(); } }
 #endif
@@ -910,11 +1075,11 @@ void handle(String cmd) {
 #if SK_ETH || SK_WIFI
   if (cmd == "NET") { L.println(netText()); return; }
 #endif
-#if SK_8266
+#if SK_8266 || SK_M0
   if (cmd == "LOG?") { sendLog(); return; }
   if (cmd == "LOG CLEAR") { clearLog(); return; }
 #else
-  if (cmd == "LOG?") { L.println("LOG END 0"); return; }       // no fermentation log on this board (the ESP32 and ESP8266 have one)
+  if (cmd == "LOG?") { L.println("LOG END 0"); return; }       // no fermentation log on the Mega and Grand Central
 #endif
   if (cmd == "LOG CLEAR") { L.println("LOG CLEARED"); return; }
   if (cmd.startsWith("CFG BOARD ")) {                    // CFG BOARD <board>: the Interface's Board must be this one
@@ -938,7 +1103,7 @@ void handle(String cmd) {
     fixed.trim();
     if (!ssid.length()) { L.println("WIFI FAIL no WiFi name"); return; }
     if (noWifiChip) { L.println("WIFI FAIL this board has no WiFi chip (a Feather M0 without WiFi): it works over USB"); return; }
-    if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(ipText()); if (setupMode) { delay(300); restartBoard(); } }
+    if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(wifiIpText()); if (setupMode) { delay(300); restartBoard(); } }
     else { L.print("WIFI FAIL "); L.println(why); }
     return;
   }
@@ -987,7 +1152,7 @@ void readLink(Stream& s, String& buf) {
 void setup() {
   load();
   holdLoad();
-#if SK_8266
+#if SK_8266 || SK_M0
   logStart();                                            // the fermentation log and its clock
 #endif
   for (int p = 0; p < MAX_PIN; p++) {                    // outputs used before: Off at once, at their real Off level
@@ -1016,8 +1181,8 @@ void loop() {
     if (c) { if (ethClient) ethClient.stop(); ethClient = c; netLine = ""; }
     if (ethClient && ethClient.connected()) readLink(ethClient, netLine);
     if (!S.ethStatic) Ethernet.maintain();
-    int n = udp.parsePacket();
-    if (n > 0) { char b[16] = {0}; udp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { udp.beginPacket(udp.remoteIP(), udp.remotePort()); udp.print("SKYNET " + deviceName + ' ' + ipText() + ' ' + FIRMWARE); udp.endPacket(); } }
+    int n = eudp.parsePacket();
+    if (n > 0) { char b[16] = {0}; eudp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { eudp.beginPacket(eudp.remoteIP(), eudp.remotePort()); eudp.print("SKYNET " + deviceName + ' ' + ethIpText() + ' ' + FIRMWARE); eudp.endPacket(); } }
   }
 #endif
 #if SK_WIFI
@@ -1039,7 +1204,7 @@ void loop() {
   readLink(Serial, usbLine);
   unsigned long now = millis();
   if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; L.println("ERR watchdog: no messages, all outputs OFF"); holdStart(); }   // ESP8266: a held fermentor goes on (Rule 6.3)
-#if SK_8266
+#if SK_8266 || SK_M0
   static bool wasTripped = false;                        // the Brain just went quiet: the 1-Wire pins it last set read again (after a power
   if (watchdogTripped && !wasTripped && owRestore()) { logging = true; lastLog = now - LOG_EVERY_MS + 5000; }   // cut the board has none), first log in 5 s
   wasTripped = watchdogTripped;

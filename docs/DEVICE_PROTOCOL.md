@@ -108,10 +108,10 @@ the ESP8266 and Feather M0 come next. It speaks the protocol above over USB (115
 - `CFG HX <DT pin> <SCK pin>`: one HX711 board of a Scale (up to 4); the Brain sends one line per DT pin, the SCK pin shared. It reports `W <DT pin> <raw>`.
 - `CFG ADS 0 S`: start I2C and an ADS1115 at 0x48 (sent only when an analog input uses one: starting I2C pulls its pins up). It reports `ADS <channel 0-3> <raw>`.
 - `A <n> <0-1023>` for the analog pins with no other job (Mega A0-A15; Grand Central A0-A15, read at 10 bits).
-- `ETHIP DHCP | ETHIP <address> [gateway] [mask] | ETHIP OFF` (Mega, Grand Central): starts the Ethernet shield now and keeps it on the
+- `ETHIP DHCP | ETHIP <address> [gateway] [mask] | ETHIP OFF` (Mega, Grand Central, Feather M0 with an Ethernet FeatherWing, m0-1.1): starts the Ethernet shield now and keeps it on the
   board (never started by itself). Refused with `ETHIP FAIL pin <n> ...` while a Device holds D10 (and D50-D52 on a Mega). `ETHIP OK <address>`.
 - `WIFI <name as hex> <password as hex> [fixed address]` (ESP8266, Feather M0), and a Skynet-Setup hotspot page when no WiFi is set.
-- `CFG TIME` is taken and ignored; `LOG?` is answered `LOG END 0` (no fermentation log on the Mega, Grand Central and Feather M0). The ESP8266 (esp8266-1.1) keeps the same fermentation log as the ESP32 and answers `LOG?` / `LOG CLEAR` the same way.
+- `CFG TIME` is taken and ignored; `LOG?` is answered `LOG END 0` (no fermentation log on the Mega and Grand Central). The ESP8266 (esp8266-1.1) and the Feather M0 (m0-1.1) keep the same fermentation log as the ESP32 and answer `LOG?` / `LOG CLEAR` the same way (the Feather M0 keeps 8-byte readings in its own flash, 0x20000 to 0x3F000, about 41 days with 4 probes; it has no `CFG HOLD`).
 - SD card: on a Mega or Grand Central with nothing on D4, the card is checked once at start (Rule 6.11).
 
 ## Element settings that use the protocol

@@ -76,7 +76,7 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
 - **Grand Central**: its pins take **3.3 V at most**. 5 V on any pin can damage it.
 - Every output is **Off** when the board starts (an Active Low output too), and all turn **Off** if the Brain is quiet for the
   Interface's **Lost Comm** time.
-- No fermentation log on these boards: only an ESP32 keeps one.
+- No fermentation log on these boards: an ESP32, an ESP8266 or a Feather M0 keeps one.
 
 ## ESP8266 (NodeMCU or D1 Mini)
 
@@ -101,9 +101,13 @@ back, press its **RESET** button twice quickly (the red light pulses), then pres
 
 - **WiFi**: the Feather M0 **WiFi** has it built in (its ATWINC1500 chip). Type the **WiFi name** and **WiFi password**, or leave them
   blank to use USB. A Feather M0 without the WiFi chip works over USB only.
+- **Ethernet**: an **Ethernet FeatherWing** (W5500) under the board. Tick **Use the
+  Ethernet FeatherWing** on the Load page and plug the cable in first. It uses **D10**, so D10 is not offered on an Interface on Ethernet.
+  With the WiFi set too, Ethernet is used while its cable is plugged in.
 - **Ports**: D0, D1, D5, D6 and D9-D13, and the analog Ports **A0-A5**. The WiFi chip's pins (D2, D4, D7, D8) are never offered.
 - Its pins take **3.3 V at most**.
-- No fermentation log on this board: only an ESP32 keeps one.
+- **Fermentation log**, the same as an ESP32 (below; firmware m0-1.1), for about 41 days with 4 probes. No **fermentor hold**: if
+  the Brain is lost, its outputs turn Off (Skynet Rule 6.3 is the ESP32 and ESP8266 only).
 
 ## WiFi without a USB cable
 
@@ -124,13 +128,13 @@ this WiFi when its own WiFi is gone for 2 minutes, so you can set a new one afte
   Brain reaches the board again, the hold ends.
   The Brain remembers which boards hold a fermentor, so after a Brain restart it says the same if such a board still can't be reached.
 - The pins get their jobs from the Brain each time it connects. Loading the firmware again keeps the board's WiFi.
-- **Fermentation log:** an ESP32 or ESP8266 will log fermentation every 15 minutes for a minimum of one month if the connection to the
+- **Fermentation log:** an ESP32, ESP8266 or Feather M0 will log fermentation every 15 minutes for a minimum of one month if the connection to the
   Brain is lost, as long as the board is powered. It uses the board's own memory (no SD card needed). Every probe on the board is logged. When
   the Brain is back, it takes the readings into its database (Graphs and Log files show them) and the board clears its log. After a
-  power cut the board goes on from the last time it saved (it keeps two copies of the date and time); the Brain sets the right time when
+  power cut the board goes on from the last time it saved (an ESP32 or ESP8266 keeps two copies of the date and time; a Feather M0 keeps it with the readings); the Brain sets the right time when
   it reconnects. Readings from before a second power cut are kept with an estimated time. A board with the first Skynet firmware (esp32-1.0)
   needs the firmware loaded again for this. After the **board's own** power cut with no Brain, it reads the 1-Wire probe pins the
-  Brain set up last again, so the log goes on (firmware esp32-1.4 and esp8266-1.1; RTD and thermocouple boards wait for the Brain).
+  Brain set up last again, so the log goes on (firmware esp32-1.4, esp8266-1.1 and m0-1.1; RTD and thermocouple boards wait for the Brain).
 
 ## 1-Wire temperature probes (DS18B20)
 

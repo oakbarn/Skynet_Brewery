@@ -48,6 +48,8 @@ named after the vessel's Label.
   board the Fermentor turns Off.
   If its board can't be reached when you turn the Fermentor Off (or press Emergency Off), Skynet says so on the screen: it may still
   be heating or cooling, so turn its power Off by hand.
+- **After the Brain restarts** (a power cut, or it was switched off by accident): a Fermentor that was On comes back On at its last
+  Setpoint, and the screen says so once. One you turned Off (or Emergency Off turned Off) stays Off.
 
 ## In a Process
 
