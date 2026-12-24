@@ -828,3 +828,32 @@ export function leftoverDevices(obj, ip, taken = () => false) {
   const ifaces = [...new Set(out.map(x => x.el.device))].map(n => s.devices.find(d => d.name === n)).filter(Boolean).map(d => JSON.parse(JSON.stringify(d)));
   return { devices: out, ifaces };
 }
+
+// ---- Import hints (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is a Hint
+// like the HERMs Temp"): an imported item whose name hints at a part the Interview asks about. Fixed word rules, no AI. A hint only offers:
+// the Interview shows a line naming the item beside the question, None stays a pick, and nothing is added until the brewer picks it.
+// herms: a HERMS coil (13. HERMS Coil, the HLT); sparge: a Sparge Return (11., the Mash Tun); float: a float or level switch (8. Float/Level,
+// the vessel its name says, else every vessel); whirlpool: a Tangential Inlet (5., the Boil Kettle); rims and chiller: a RIMS tube or a wort
+// chiller in the manifold (a circle on the Manifold Grid). Only Hot Side items: nothing to do with fermentation (a glycol chiller is not a
+// wort chiller), nothing Discarded.
+export const HINT_WORDS = {
+  herms: /\bherms\b/i, sparge: /\bsparge\b/i, whirlpool: /\bwhirl\s*pool\b|\bwhirlpool\b|\bwhirl\b/i, rims: /\brims\b/i,
+  chiller: /\b(chill\w*|counter\s*flow|plate\s*chiller|immersion\s*chiller|wort\s*chill\w*|cfc)\b/i };
+export const hintLabel = it => { const n = str(it?.name), d = str(it?.display) || str(it?.lbl); return n ? (d && d !== n ? `${n} (${d})` : n) : d; };      // its name, as on Match each Device to a Port: Sparge FM (SPARGE FLOW)
+const hintWords = it => `${it?.name ?? ''} ${it?.display ?? ''} ${it?.lbl ?? ''}`.replace(/[_~.@-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/(\d)([A-Za-z])/g, '$1 $2');
+export const isFloatItem = it => it?.type === 'digitalIn' && /\b(float|level)\b/i.test(hintWords(it));
+export function importHints(ip) {
+  const out = { herms: [], sparge: [], float: [], whirlpool: [], rims: [], chiller: [] };
+  for (const it of keptItems(ip)) {
+    const w = hintWords(it);
+    if (it.type === 'hydrometer' || it.subtype === 'fermChiller' || it.brewSide === 'cold' || ip?.kinds?.[it.key] === 'gchiller' || FERM_WORDS.test(w)) continue;
+    const lab = hintLabel(it); if (!lab) continue;
+    for (const k of ['herms', 'sparge', 'whirlpool', 'rims']) if (HINT_WORDS[k].test(w) && !(k === 'sparge' && isFloatItem(it))) out[k].push(lab);      // a float named Sparge is a float
+    if (isFloatItem(it)) out.float.push(lab);
+    if (HINT_WORDS.chiller.test(w) && it.type !== 'temperature') out.chiller.push(lab);
+  }
+  for (const k of Object.keys(out)) out[k] = [...new Set(out[k])];
+  return out;
+}
+// the hint's items in words: "SPARGE FLOW", "SPARGE FLOW and Sparge Pump", "A, B and C"
+export const hintNames = l => l.length < 2 ? (l[0] || '') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;

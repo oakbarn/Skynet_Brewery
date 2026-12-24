@@ -80,7 +80,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -9906,7 +9906,8 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
         while (c < MG.cols - 1 && (mgNodeAt(g, c, 0) || mgCornerAt(g, c, 0))) c++; if (c >= MG.cols - 1) break;
         const r = mgAddNode(g, v.code, c, 0); if (!r.error) r.label = v.label; c += 3; } }
     const dlg = h('dialog', { class: 'mgDlg', 'data-nomenu': '' }); document.body.append(dlg);
-    const pic = h('div', { class: 'mgPic' }), probs = h('div', { class: 'mgProbs' }), note = h('div', { class: 'mgNote mgStep', role: 'status' });
+    const pic = h('div', { class: 'mgPic' }), probs = h('div', { class: 'mgProbs' }), note = h('div', { class: 'mgNote mgStep', role: 'status' }), hintsEl = h('div', { class: 'mgHints' });
+    const impHints = importHints(importPortsClean(S.config?.brewDefaults?.importPorts));
     const tools = h('div', { class: 'mgTools' });
     // his picture row first (OakBarn Brewery, 2026-12-14: "Like this to place devices and widgets on the Manifold Build"): each with its
     // Skynet picture, Vertical or Horizontal set by the pick; then the circles that have no picture of their own (Check Valve, Chiller,
@@ -9973,6 +9974,14 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       undoBtn.disabled = !hist.length;
       const bad = new Set(), pr = mgProblems(m, bad, { loose: place });
       pic.innerHTML = mgSvg(m, { sel: pick, from, media, bad: showBad ? bad : null, help: mgHelpOf }); probs.replaceChildren(...pr.map(t => h('div', { class: 'warnTxt' }, '⚠ ' + t)));
+      // the import hints for the manifold (2026-12-24, as the HERMS one): a RIMS tube or a wort chiller its names say; only a line, while the
+      // Hot Side grid has none; nothing is added until the brewer places its circle
+      const hasCode = c => m.nodes.some(n => n.code === c);
+      hintsEl.replaceChildren(...(side !== 'hot' ? [] : [
+        ...(impHints.rims.length && !hasCode('RIMS') ? [h('div', { class: 'mgHint' }, place ? `Your import has ${hintNames(impHints.rims)}. If a RIMS tube is in your manifold, add it on the Build Tab after Save and Build all (Add equipment > RIMS tube). Nothing is added by itself.`
+          : `Your import has ${hintNames(impHints.rims)}. If a RIMS tube is in your manifold, put a RIMS Tube circle where it sits. Nothing is added until you place it.`)] : []),
+        ...(impHints.chiller.length && !hasCode('CH') ? [h('div', { class: 'mgHint' }, place ? `Your import has ${hintNames(impHints.chiller)}. If a wort chiller is in your manifold, add it on the Build Tab after Save and Build all (Add equipment > Counterflow, Plate or Immersion chiller). Nothing is added by itself.`
+          : `Your import has ${hintNames(impHints.chiller)}. If a wort chiller is in your manifold, put a Counterflow Chiller circle (Select Device) where it sits. Nothing is added until you place it.`)] : [])]));
       del.disabled = !pick;
       const hz = !!m.hoseNext;
       pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
@@ -10137,7 +10146,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       ...(sides.length ? [h('div', { class: 'bar mgSides' }, ...sides)] : []),
       // placing only: nothing at the top but ✔ Placement Good (OakBarn Brewery, 2026-12-19: "So only thing at top is a placement good
       // button"); the keys still work: Delete, Ctrl+Z, H and V
-      ...(place ? [] : [tools, h('div', { class: 'bar' }, del, undoBtn, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, fill, open, saveF, clear, fileIn)]), note, pic, probs);
+      ...(place ? [] : [tools, h('div', { class: 'bar' }, del, undoBtn, hBtn, vBtn, leftBtn, rightBtn, pipeBtn, hoseBtn, impF, fromImp, fill, open, saveF, clear, fileIn)]), note, hintsEl, pic, probs);
     drawTools(); draw(); dlg.showModal();
     // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
     // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
@@ -12693,11 +12702,28 @@ const procOpts = (w, vt) => { const l = vesselProcesses(vt).map(x => [x, x]); re
 const PROC_SHARED_TIP = 'More than one vessel can do this job: pick its name here, or on Brewing Processes after the last vessel. None: this vessel does not do it.';
 const procTip = (w, vt, tip) => (w._procShared || []).includes(vt) ? tip + '\n\n' + PROC_SHARED_TIP : tip;
 // the imported item that hints at a HERMS coil (its name says HERMS), for the HLT's box when no vessel has a coil yet; '' when none
-function ivHermsHint(a, v) {
-  if (a[v + 'Use'] !== 'hlt') return '';
-  if (VESSEL_NUMS.some(n => { const b = a[`v${n}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; })) return '';
-  const it = ((a.importPorts || S.config?.brewDefaults?.importPorts)?.items || []).find(x => /\bherms\b/i.test(`${x.lbl || ''} ${x.display || ''} ${x.name || ''}`));
-  return it ? String(it.lbl || it.display || it.name) : '';
+function ivHermsHint(a, v) { return ivHints(a, v).herms || ''; }
+// The import hints for vessel v's box (importHints, Rule 2.75): { herms, sparge, float, whirlpool }, each the imported items in words, only
+// where its question is on this vessel and no vessel has that part picked yet (a float: while fewer floats are picked than the import has).
+// HERMS on the HLT, Sparge on the Mash Tun, Whirlpool on the Boil Kettle (or BK and HLT), a float on the vessel its name says, else on every
+// vessel. They only offer: nothing is added until the brewer picks
+function ivHints(a, v) {
+  const ip = importPortsClean(a.importPorts || S.config?.brewDefaults?.importPorts); if (!ip) return {};
+  const h = importHints(ip), use = a[v + 'Use'], boxes = VESSEL_NUMS.map(n => a[`v${n}Box`]).filter(b => b && typeof b === 'object');
+  const picked = k => boxes.some(b => b[k] && b[k] !== 'none'), out = {};
+  if (h.herms.length && use === 'hlt' && !picked('herms')) out.herms = hintNames(h.herms);
+  if (h.sparge.length && use === 'mlt' && !picked('sparge')) out.sparge = hintNames(h.sparge);
+  if (h.whirlpool.length && ['bk', 'bkhlt'].includes(use) && !picked('tangential')) out.whirlpool = hintNames(h.whirlpool);
+  const floats = keptItems(ip).filter(isFloatItem);
+  if (floats.length && boxes.reduce((t, b) => t + ['float1', 'float2'].filter(k => b[k] && b[k] !== 'none').length, 0) < floats.length) {
+    // the vessel its name says (this vessel's Label, or HLT / Mash / Kettle words for its use), else every vessel
+    const lab = String(a[v + 'Label'] ?? '').trim().toLowerCase(), USE_RE = { hlt: /\bhlt\b|hot liquor/i, mlt: /\bmash\b|\bmlt\b|\bmt\b/i, bk: /\bboil\b|\bbk\b|kettle/i };
+    const says = it => { const t = `${it.name || ''} ${it.display || ''} ${it.lbl || ''}`.replace(/[_~]/g, ' ');
+      return VESSEL_NUMS.map(n => [n, String(a[`v${n}Label`] ?? '').trim().toLowerCase(), a[`v${n}Use`]]).filter(([, l, u]) => (l.length >= 2 && t.toLowerCase().includes(l)) || (USE_RE[u === 'bkhlt' ? 'bk' : u]?.test(t))).map(([n]) => `v${n}`); };
+    const mine = floats.filter(it => { const ns = says(it); return ns.length ? ns.includes(v) : true; });
+    if (mine.length) out.float = hintNames([...new Set(mine.map(hintLabel))]);
+  }
+  return out;
 }
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
@@ -12761,9 +12787,13 @@ function ivVesselFields(w) {
       ['processHlt', '4E. HLT Process', 'sel', procOpts(w, 'HLT'), false, false, { tip: 'A Process Item: in any Process line while it heats water, this name is the Temperature its probe reads.' }]) : []),
     ...(el && !w.oneAll ? [['process', '4C. Process', 'sel', vesselProcesses(w.vtype).length ? procOpts(w, w.vtype) : [['', 'None']], false, false, { tip: procTip(w, w.vtype, 'A Process Item: in any Process line, this name is the Temperature this probe reads. For example, the line wait skn_HLT_Temp_1 >= 168 waits until this probe reads 168 or more. The names come from the General Type.') }]] : []),
     ...two(tk(['tangential', '5. Tangential Inlet', 'sel', POT_TANGENTIAL, true, false, { tip: LAYOUT_TIP(POT_TANGENTIAL_TIP) }]), on('tangential') ? ['tangentialValve', '5A. Tangential Valve', 'sel', POT_VALVES_CHOOSE, false, false, { tip: 'The valve on the Tangential Inlet, or Open IP. A Motorized one is run by Skynet from a Port.' }] : null),      // OakBarn Brewery, 2026-11-30, his picture: "5a. Tangential Valve"
+    // the other import hints (2026-12-24, as the HERMS one): a line naming the imported item beside its question, only while it is None
+    ...(w._whirlpoolHint && !on('tangential') ? [['_whirlpoolHint', w._noPart?.tangential ? `Your import has ${w._whirlpoolHint}. If a whirlpool return comes in low on the side of this vessel, tick Tangential Inlet on its parts page (◀ Back), then pick where in 5. Tangential Inlet (leave it unticked if it has none).`
+      : `Your import has ${w._whirlpoolHint}. If a whirlpool return comes in low on the side of this vessel, pick where in 5. Tangential Inlet (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
     ...two(tk(['sight', '6. Sight Gauge', 'sel', POT_SIGHT, false, false, { enterSkip: true, tip: LAYOUT_TIP('Its Bottom IP 1 in off the bottom, its Top IP directly above, 1 in off the top.') }]),
       ['volSensor', '7. Volume Pressure Sensor', 'sel', POT_VOLSENSOR, false, false, { enterSkip: true, tip: LAYOUT_TIP('It goes 1 in off the bottom.') }]),
     ...two(['float1', '8. Float/Level 1', 'sel', POT_FLOAT_LOC, true, false, { enterSkip: true, tip: LAYOUT_TIP('A float switch that tells Skynet the liquid is up to it.') }], ['float2', '9. Float/Level 2', 'sel', POT_FLOAT_LOC, true, false, { enterSkip: true, tip: LAYOUT_TIP('A second float switch, for example a low one and a high one.') }]),
+    ...(w._floatHint && !on('float1') ? [['_floatHint', `Your import has ${w._floatHint}. If a float or level switch is in this vessel, pick where in 8. Float/Level 1 (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
     ...[1, 2].flatMap(n => on('float' + n) ? two([`float${n}Ht`, `${n + 7}A. Float/Level ${n}: Height (${u})`, 'num', null, false, false, { tip: 'How high the float is, from the bottom.' }], [`float${n}Nc`, `${n + 7}B. Open or Closed`, 'sel', POT_FLOAT_NC, false, false, { tip: 'Normally Open or Normally Closed: what the switch does when the liquid is below it.' }]) : []),
     // a Heating Element: its Method and Where on the How Heated row, Heater 2 under it (OakBarn Brewery, 2026-12-06, his 4.5 picture: "Method
     // DDLB and Where only visible if Heating Element in 10b"; Method "Hysteresis (Default), PID, Duty Cycle, Direct On/Off (100% Duty Cycle)";
@@ -12779,6 +12809,8 @@ function ivVesselFields(w) {
         on('heater2') ? ['heater2Ht', `10D. Heater 2 Height (${u})`, 'num', null, false, false, { tip: 'How high the second element is, from the bottom.' }] : null),
       tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }])])
       : two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.' }], tk(['sparge', '11. Sparge Return', 'sel', POT_SPARGE, true, false, { enterSkip: true, tip: LAYOUT_TIP('The inlet near the top where wort or water comes back in.') }]))),
+    ...(w._spargeHint && !on('sparge') ? [['_spargeHint', w._noPart?.sparge ? `Your import has ${w._spargeHint}. If sparge water comes back in at the top of this vessel, tick Sparge Arm on its parts page (◀ Back), then pick where in 11. Sparge Return (leave it unticked if it has none).`
+      : `Your import has ${w._spargeHint}. If sparge water comes back in at the top of this vessel, pick where in 11. Sparge Return (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The gas the burner runs on. A must: pick one.' }], ['igniter', '10B. Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))], true, false, { tip: IGNITER_10B_TIP }]),
       // the Gas Burner's Method (Rule 6.49): Direct, Hysteresis or Duty Cycle; none with Integrated, which runs itself
       // Hand Lit: Direct only; no gas valve Skynet runs: Manual Control only, with its safety line; no probe: no Hysteresis (2026-12-24)
@@ -23125,7 +23157,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
             probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
             ...(w0.aio ? { skynet: a[v + 'Skynet'] !== false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
-          { const hint = ivHermsHint(a, v); if (hint) work._hermsHint = hint; }
+          { const hs = ivHints(a, v); if (hs.herms) work._hermsHint = hs.herms; for (const k of ['sparge', 'float', 'whirlpool']) if (hs[k]) work['_' + k + 'Hint'] = hs[k]; }
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype), sh = (work._procShared || []).includes(work.vtype);
             if (sh && ['', 'none'].includes(work.process ?? '')) return;      // Choose or None: a job other vessels could do too
