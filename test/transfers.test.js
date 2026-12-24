@@ -28,7 +28,7 @@ assert.equal(T.judge([1], sl(6.04), sl(6)).ask, false, '0.04 s/gal off: good');
 assert.equal(T.judge([1], sl(6.05), sl(6)).ask, true, '0.05 s/gal off: offered');
 assert.equal(T.judge([1], 1.06, 1, 'Metric').ask, true, 'Metric: 0.06 s/L off: offered');
 assert.equal(T.rateShown(sl(6.123456), 'US'), 6.12346, '5 decimals');
-{ const r = T.cleanRow({ name: 'x', to: 'A' }); T.learn(r, 'low', 4, true); T.learn(r, 'low', 6, 'keep'); assert.deepEqual(r.low, { hist: [4, 6], rate: 4 }, 'good: the saved rate stays'); T.learn(r, 'low', 9, false); assert.equal(r.low.hist.length, 2, 'Keep the saved rate keeps nothing'); T.learn(r, 'low', 5, true); assert.equal(r.low.rate, 5); }
+{ const r = T.cleanRow({ name: 'x', to: 'A' }); T.learn(r, 'low', 4, true); T.learn(r, 'low', 6, 'keep'); assert.deepEqual(r.low, { hist: [4, 6], rate: 5 }, 'good: it counts, the saved rate is the average (Rule 16.15, keep 5 and average)'); T.learn(r, 'low', 9, false); assert.equal(r.low.hist.length, 2, 'Keep the saved rate keeps nothing'); T.learn(r, 'low', 5, true); assert.equal(r.low.rate, 5); for (const x of [10, 10, 10, 10, 10]) T.learn(r, 'low', x, true); assert.equal(r.low.rate, 10, 'only the last 5 count'); }
 assert.equal(T.findRow([{ name: 'Tap Water to HLT' }], 'tap_water~to  hlt')?.name, 'Tap Water to HLT', 'any capitals, ~ or _');
 {
   const rows = T.suggestRows([{ name: 'HLT_Vessel', label: 'HLT' }, { name: 'MLT_Vessel', label: 'Mash tun' }], [{ name: 'Mine', from: 'Tap Water', to: 'HLT_Vessel', open: ['a'] }]);
@@ -73,7 +73,9 @@ const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i+
 const on = n => !!store.getProp(n, 'state');
 const asked = p => eng.valveList().find(a => a.ask && a.process === p);
 // 1. and 2. the From and To volumes are confirmed first (OakBarn Brewery, 2026-12-04); Tap Water is not asked
-const passVols = async (p, words) => { for (const w of words) { const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
+// a vessel measured in the last 15 minutes with nothing moved since is not asked again (Rule 16.24): here, as if measured long ago
+const measuredLongAgo = () => { for (const g of store.config.graphics.filter(x => x.kind === 'vessel')) g.measAt = 0; };
+const passVols = async (p, words) => { for (const w of words) { measuredLongAgo(); const a = await until(() => asked(p)?.label?.includes(`(${w}), then press Done`) && asked(p)); assert.ok(a, `${p}: the ${w} volume is confirmed first`); eng.confirmValve(a.name, a.input.value); await until(() => !asked(p)?.label?.includes(`(${w}), then press Done`)); } };
 // the manifold check (Rule 16.17), asked before every flow: Yes
 const passCheck = async p => { const a = await until(() => asked(p)?.good && /set correctly/.test(asked(p).label) && asked(p)); assert.ok(a, `${p}: the manifold check`); eng.confirmValve(a.name, 'yes'); await until(() => asked(p) !== a); };
 const row = n => store.config.transfers.find(r => r.name === n);
@@ -107,8 +109,9 @@ assert.ok(clock.now() - t0 >= 5500, 'plus 3 s for the motorized valves\' travel 
 assert.ok(!on(PUMP) && !on(HLTOUT) && !on(TOMLT), 'everything Skynet switches is off before the question');
 assert.ok(on(MVHLT), 'the Manual outlet valve stays open: the pump and motorized valves stopped the flow');
 assert.match(a.label, /HLT to Mash tun: the flow ran 3 s\. Measure the volume in Mash tun and type it \(gal\)\./);
-assert.equal(a.input.value, '7.93', 'filled with what it should hold now, in gallons');
-assert.throws(() => eng.confirmValve(a.name, ''), /Type the answer first/);
+assert.equal(a.input.value, '', 'the box is empty (Rule 16.24): only a typed number is a Measured Volume');
+assert.equal(a.input.est, '7.93 gal', 'Skynet\'s estimate beside it, in gallons');
+assert.match(a.label, /Skynet estimates 7\.93 gal/);
 eng.confirmValve(a.name, '7.93');            // about 30 L: close to the saved rate
 a = await until(() => asked('t_strike')?.good && asked('t_strike'));
 assert.match(a.label, /The SPG is good\./, 'the blue pop-up'); eng.confirmValve(a.name);
@@ -198,7 +201,7 @@ eng.confirmValve(a.name, 'yes');
 assert.ok(await until(() => on(MAN)), 'the rest (about 3.2 gal) runs at the new rate');
 a = await until(() => asked('t_fill')?.label?.includes('the flow ran') && asked('t_fill'));
 assert.ok(!on(MAN), 'off again');
-assert.equal(a.input.value, '13.21', 'it should hold 50 L now');
+assert.equal(a.input.est, '13.21 gal', 'it should hold 50 L now (Skynet\'s estimate beside the empty box)');
 eng.confirmValve(a.name, '13.2');
 a = await until(() => (asked('t_fill')?.choices || asked('t_fill')?.good) && asked('t_fill'));      // 12.1 L moved: the 2nd Regular rate
 assert.ok(a, 'the 2nd rate is checked');

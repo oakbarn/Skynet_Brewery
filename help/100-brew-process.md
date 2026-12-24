@@ -163,7 +163,7 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 4. **Start Brew Day**: tap the lamp when you are there and ready to brew. The **Brew day** timer starts here.
 5. **Heat Strike Water**: it goes on at once when the water is already hot.
 6. Strike water to the mash tun, **Add Grain**, **Vorlauf**, then the mash steps. The HLT stays at the strike temperature until the grain is in (more water may be needed), then heats the sparge water while the mash runs.
-7. The runnings, the sparge and the boil. With about 15 minutes left in the boil, it says to sanitize the chiller and get the fermenter clean, sanitized and ready.
+7. The runnings, the sparge and the boil. With 45 minutes left in the boil the Sanitize reminder comes (see Brew Day Reminders on the Recipe tab Help), and with about 15 minutes left it says to sanitize the chiller and have the sanitized fermenter ready.
 8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
@@ -205,11 +205,21 @@ When the Recipe's **Sparge Type** is **Fly**, the **Mash** Brew Process Template
 | `Sparge_Float` | the float in the mash tun: made when the water over the grain is high enough |
 | `Wort_Pump` | the pump that moves the wort to the boil kettle |
 | `Grant_Float` | the float in the Wort Grant: made when there is wort in the Grant |
+| `Wort_Flow` | a flow meter on the wort going to the boil kettle |
+| `Sparge_Flow` | a flow meter on the sparge water going into the mash tun |
 
 - **With a float:** the sparge water runs while the mash tun float is not made and stops when it is. With a Wort Grant float, the wort pump runs only while there is wort in the Grant, so it never runs dry.
 - **2 pump way (no float):** both pumps run; set the flow with the hand valves so the water in goes as fast as the wort out.
 
 Skynet checks every 2 seconds. Press **Override** when the boil kettle has the Recipe's boil volume; both pumps are then turned off.
+
+**With flow meters** (the alarms show on every Alarm with **Shows the Process alarms** switched on; the sparge keeps running while they show):
+
+- **Light the Boil Kettle:** once the wort meter has counted the kettle's **Safe Element Volume** (a quarter of the boil volume when it has none), an Alarm says to turn the kettle heat on, or to light the burner on a gas kettle.
+- **Low flow:** after the first minute, a flow slower than half of what fills the boil volume in an hour, for 6 seconds, turns on a Low flow Alarm. It goes by itself when the flow comes back. The sparge water is checked only while its pump or valve is on, and the wort only while its pump runs, so a float stopping them is not a low flow.
+- **Stop the lauter:** when the wort meter has counted the Recipe's boil volume, Skynet turns the sparge pump (or valve) and the wort pump off by itself, and an Alarm asks you to close the valves. You can still press **Override** to stop sooner.
+
+Without a wort flow meter Skynet can't tell how much is in the kettle, so the Override is the only stop, as above.
 
 The 3 Vessel sample's own Brew Day still batch sparges.
 
@@ -217,11 +227,18 @@ The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day yo
 
 ## Which fermentor, and its Status
 
-Each fermentor (a vessel whose Type is Fermenter) has a **Status**: **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** or **Sanitize**. A fermentor with none yet is Ready.
+Each fermentor (a vessel whose Type is Fermenter) has a **Status**. In order: **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** or **Conditioning**, **Serving** (a Unitank only), then back to **Dirty**. Every fermentor starts **Dirty**. A stage your brew doesn't use is skipped.
 
-- When the transfer starts, a pop-up asks **Which fermentor does the wort go into?** The fermentors that are Ready are the buttons. With none Ready, every fermentor is there with its Status, and you pick.
+- **Owned** is a fermentor you have but aren't using now, such as a new one in your equipment. It is never offered for a brew.
+- **Ready** means all hoses and valves are checked and any sanitizer is drained, so it is ready for wort. Wort only goes into a Ready fermentor.
+- You don't set anything up for this. Skynet moves the Status itself wherever it knows it from the Brew Day and the schedule (Filled onward). **You set Clean, Sanitized and Ready**: Skynet never guesses those.
+- **The Status button:** on the Fermentation Tab, under each fermentor's schedule, Skynet puts a button that shows the fermentor and its Status, such as **Fermentor 1: Dirty**. Click it and pick the new Status from the list, or **Keep**. If Skynet thinks there is beer in it and you pick Owned, Clean, Sanitized or Ready, it first asks **Is this fermentor empty?** Yes ends its schedule. So a Status set by mistake can always be put back.
+- **At PreBrew, right after the Recipe**, Skynet asks **Which fermentor will this brew use?**, then **Another fermentor?** until you press **That is all** (one brew can fill more than one). Only free fermentors are listed (not Owned, no beer in them), each with its Status. If one you pick is **Dirty**, one warning says to clean it before the boil ends. Clean or Sanitized ones get no warning: you can sanitize while the wort boils.
+- At the end of the boil, while the wort whirlpools or chills, the **Fermentor check** holds the Brew Day until **Done** (it asks **Which fermentor does the wort go into?** then, from the ones you picked at PreBrew, Ready ones first, each with its Status, and not again at the transfer): the fermentor and its Status, clean and sanitized with any sanitizer drained, its valves checked and closed and its lid on, the hose on and clamped, and (only when it has a temperature control) its heating and cooling lines connected and the temperature it starts at. Wort goes only into a Ready fermentor: a Dirty one says to clean it first, then sanitize it. One you already set Ready gets a short confirm. Done sets its Status to **Ready**: you set it, Skynet never assumes it.
+- Just before the wort is sent, a short **recheck** always comes: its drain and outlet valves are closed, and the hose is on, clamped and goes to that fermentor. A fermentor not Ready by then gets the whole check there. Only then is it **Filled**, so another brew is never offered it.
+- **Alarms for the fermentors of this brew** (the ones picked at PreBrew). When the strike water (or an Extract brew's water) starts heating, each one that is **Dirty** gets an Alarm: clean it now. With 45 minutes left in the boil, the Sanitize reminder names them, and each one not yet Sanitized or Ready gets an Alarm: sanitize it now (a Dirty one says to clean it first). These Alarms never hold the Brew Day. Your tap on one sets its Status (**Clean**, or **Sanitized**), so you set it, not Skynet.
 - The fermentor you pick gets its own copy of the Recipe's Fermentation Schedule (the Recipe's **Ferment** tab), so the next Brew Day can load another Recipe without changing it.
-- Its Status follows the wort: **OG Sample** when the wort is in, **Oxygenating** while you aerate, **Yeast** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Lagering** or **Conditioning** for each row, **FG Sample**, **Dirty** once it is bottled or kegged (its temperature control goes Off), and **Clean** (the schedule has ended).
+- Its Status follows the wort: **OG Sample** when you take the OG, **Oxygenated** once you aerate, **Yeasted** when you pitch. Then the fermentor's schedule sets **Fermenting**, **Secondary**, **Lagering** or **Conditioning** for each row. **FG Sample** comes before the first Lagering or Conditioning row, or at the end. Then **Dirty** once it is bottled, kegged or (a Unitank) served out, and its temperature control goes Off. Last comes **Clean**: the schedule has ended.
 - In a Process: `Fermentor_1.status` reads it, `Fermentor_1.status = "Clean"` sets it. `pick_fermentor` asks which fermentor, and `fermentor_status "OG Sample"` sets the Status of the one picked. `skn_Fermentor` is the fermentor picked. A Schema with no fermentor is not asked.
 
 A Brew Day you already have, still the way Skynet shipped it, gets these lines once when Skynet starts or the Schema is loaded.
@@ -233,7 +250,8 @@ Every fermentor has its own Process, **Ferment_Fermentor_1** and so on, made by 
 - **It starts** when the airlock is on (`start_fermentor`). The Hot Side goes on to Clean; the fermentor runs by itself from then on.
 - **Each row** of its schedule sets its Status, then its temperature on the fermentor's Fermentor Control, and turns it On. A fermentor with no Fermentor Control gets a reminder instead: **Set Fermentor 1 to 66.2 °F for Primary**, once per row.
 - **By the clock:** a row with Days ends when its days are up, and the next row starts. A row with no Days holds until you press its **Override**. Override also ends a row early.
-- **When the last row ends**, the last temperature is held while you take the FG and bottle or keg. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
+- **The FG** is asked before the first Lagering or Conditioning row, or after the last row.
+- **When the last row ends**, the last temperature is held while you bottle or keg. A Unitank (its picture is the Unitank one) is **Serving** instead: you serve from it until it is empty. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
 - **On the Fermentation Tab**, Skynet puts three things for you, once: a display beside each fermentor (the Recipe, the Status, the row it is on, the days left and the next row), an **Override** button under it that moves only that fermentor, and a **Fermentors** Alarm that shows the FG, the bottling, the clean and the reminders. Delete one and it is not put back. Keep the Fermentors Alarm: with no Alarm showing the Process alarms, those questions are skipped.
 - A Process you changed is never written over.
 
@@ -293,7 +311,7 @@ A Template is a Process with a few build lines that are used when the Brew Day i
 | `@if HLT_Heater` ... `@else` ... `@end` | lines used only when a Device is picked for that job (or, after `@else`, when none is) |
 | `@each_mash_step` ... `@end` | the lines once for each possible mash step; `{{n}}` is 1, 2, 3 ... |
 
-Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
 
 A line `//About: ...` near the top is the Template's description on the Brew Process screen.
 

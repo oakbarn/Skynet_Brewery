@@ -39,7 +39,8 @@ export function elementTopic(e) {
     case 'videoWidget': return ['video-widget'];      // the Video Widget (Rule 7.28, Help 257)
     case 'timer': return ['timer-widget'];
     case 'graph': return ['graph-widget'];      // the Graph Widget (was Chart), Rule 1.26
-    case 'valueWidget': case 'timeWidget': case 'dateTimeWidget': return ['value-time-and-datetime-widgets'];     // Rule 1.23 (Fritz, 2026-11-05)      // Timer Widget Properties (Fritz, 2026-10-29)
+    case 'valueWidget': if (e.tempDelta) return ['mash-delta-and-fermentor-deltas', 'value-time-and-datetime-widgets'];      // Rule 2.90, Help 263
+    case 'timeWidget': case 'dateTimeWidget': return ['value-time-and-datetime-widgets'];     // Rule 1.23 (Fritz, 2026-11-05)      // Timer Widget Properties (Fritz, 2026-10-29)
     case 'codeValueWidget': return ['code-value-widget'];      // Rule 1.27 (OakBarn Brewery, 2026-11-08)
     case 'processWidget': return ['process-widget'];      // Rule 1.31 (OakBarn Brewery, 2026-11-09)
     case 'gGlobal':       // the six variable Kinds have their own page (Fritz, 2026-11-02); the on-screen kinds stay on Variables
@@ -181,6 +182,8 @@ const MENU_TOPICS = {
   brainmove: { '1. On the OLD Brain': ['move-brain', 'make-the-brain-move-file'], '2. On the NEW Brain': ['move-brain', 'bring-it-in-on-the-new-brain'], '3. On the NEW Brain': ['move-brain', 'usb-ports'], _: ['move-brain'] },
   buildtemplate: { _: ['build-template-tab'] },
   brewprocess: { 'Which Device': ['brew-process', 'which-device-does-each-job'], 'Recipe values': ['brew-process', 'recipe-values'], _: ['brew-process'] },
+  learned: { _: ['brew-volumes', 'learned-numbers'] },
+  brewreport: { _: ['brew-volumes', 'the-brew-report'] },
   schema: { 'Schemas on this Brain': ['schema-switching-and-cloning', 'clone-a-schema'], 'Add a Sample Schema': ['sample-schemas'], _: ['schema-switching-and-cloning'] },
 };
 export function menuTopic(key, heading, main = true) {

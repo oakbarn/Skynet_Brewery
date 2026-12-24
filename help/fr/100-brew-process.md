@@ -163,7 +163,7 @@ Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet
 4. **Start Brew Day** : touchez la lampe quand vous êtes là et prêt à brasser. La minuterie **Brew day** démarre ici.
 5. **Heat Strike Water** : elle continue tout de suite si l'eau est déjà chaude.
 6. L'eau d'empâtage dans la cuve d'empâtage, **Add Grain**, **Vorlauf**, puis les paliers. Le HLT reste à la température d'empâtage jusqu'à ce que le grain soit dedans (il faut parfois plus d'eau), puis chauffe l'eau de rinçage pendant l'empâtage.
-7. Les jus, le rinçage et l'ébullition. Environ 15 minutes avant la fin de l'ébullition, il dit de désinfecter le refroidisseur et de préparer le fermenteur : propre, désinfecté et prêt.
+7. Les jus, le rinçage et l'ébullition. 45 minutes avant la fin de l'ébullition arrive le rappel Sanitize (voir Brew Day Reminders dans l'aide de l'onglet Recipe), et environ 15 minutes avant la fin il dit de désinfecter le refroidisseur et d'avoir le fermenteur désinfecté prêt.
 8. Whirlpool et refroidissement, le transfert au fermenteur, la densité initiale, l'aération, la levure, puis **Airlock** (un barboteur ou un tube de débordement).
 9. **Clean** et **Rinse** : la dernière étape du Hot Side.
 
@@ -205,11 +205,21 @@ Quand le **Sparge Type** de la recette est **Fly**, le Brew Process Template **M
 | `Sparge_Float` | le flotteur de la cuve d'empâtage : fermé quand l'eau au-dessus du grain est assez haute |
 | `Wort_Pump` | la pompe qui envoie le moût vers la cuve d'ébullition |
 | `Grant_Float` | le flotteur du Wort Grant : fermé quand il y a du moût dans le Grant |
+| `Wort_Flow` | un débitmètre sur le moût qui va vers la cuve d'ébullition |
+| `Sparge_Flow` | un débitmètre sur l'eau de rinçage qui entre dans la cuve d'empâtage |
 
 - **Avec un flotteur :** l'eau de rinçage coule tant que le flotteur de la cuve d'empâtage n'est pas fermé et s'arrête quand il l'est. Avec un flotteur de Wort Grant, la pompe à moût ne tourne que s'il y a du moût dans le Grant, elle ne tourne donc jamais à sec.
 - **À 2 pompes (sans flotteur) :** les deux pompes tournent ; réglez le débit avec les vannes manuelles pour que l'eau entre aussi vite que le moût sort.
 
 Skynet vérifie toutes les 2 secondes. Appuyez sur **Override** quand la cuve d'ébullition a le volume d'ébullition de la recette ; les deux pompes sont alors arrêtées.
+
+**Avec des débitmètres** (les alarmes s'affichent sur chaque Alarm dont **Shows the Process alarms** est activé ; le rinçage continue pendant qu'elles s'affichent) :
+
+- **Allumer la cuve d'ébullition :** dès que le débitmètre du moût a compté le **Safe Element Volume** de la cuve (un quart du volume d'ébullition si elle n'en a pas), une Alarm dit d'allumer le chauffage de la cuve, ou le brûleur pour une cuve au gaz.
+- **Débit faible :** après la première minute, un débit plus lent que la moitié de celui qui remplit le volume d'ébullition en une heure, pendant 6 secondes, allume une Alarm de débit faible. Elle s'en va toute seule quand le débit revient. L'eau de rinçage n'est vérifiée que pendant que sa pompe ou sa vanne est ouverte, et le moût que pendant que sa pompe tourne, donc un flotteur qui les arrête n'est pas un débit faible.
+- **Arrêter la filtration :** quand le débitmètre du moût a compté le volume d'ébullition de la recette, Skynet arrête tout seul la pompe (ou la vanne) de rinçage et la pompe à moût, et une Alarm vous demande de fermer les vannes. Vous pouvez toujours appuyer sur **Override** pour arrêter plus tôt.
+
+Sans débitmètre sur le moût, Skynet ne peut pas savoir combien il y a dans la cuve, donc l'Override est le seul arrêt, comme ci-dessus.
 
 Le Brew Day de l'échantillon 3 Vessel fait toujours un rinçage par lots.
 
@@ -217,11 +227,18 @@ Les houblons viennent de la recette comme alertes de houblonnage, à part des é
 
 ## Quel fermenteur, et son statut {#which-fermentor-and-its-status}
 
-Chaque fermenteur (un récipient dont le Type est Fermenter) a un **Status** : **Ready**, **OG Sample**, **Oxygenating**, **Yeast**, **Fermenting**, **FG Sample**, **Lagering**, **Conditioning**, **Dirty**, **Clean** ou **Sanitize**. Un fermenteur qui n'en a pas encore est Ready.
+Chaque fermenteur (un récipient dont le Type est Fermenter) a un **Status**. Dans l'ordre : **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** ou **Conditioning**, **Serving** (un Unitank seulement), puis de nouveau **Dirty**. Chaque fermenteur commence **Dirty**. Une étape que votre brassin n'utilise pas est sautée.
 
-- Quand le transfert commence, une fenêtre demande **Which fermentor does the wort go into?** Les fermenteurs Ready sont les boutons. S'il n'y en a aucun Ready, chaque fermenteur est là avec son statut, et vous choisissez.
+- **Owned** est un fermenteur que vous avez mais que vous n'utilisez pas maintenant, par exemple un neuf dans votre équipement. Il n'est jamais proposé pour un brassin.
+- **Ready** veut dire que tous les tuyaux et vannes sont vérifiés et que le désinfectant est vidé : il est prêt pour le moût. Le moût ne va que dans un fermenteur Ready.
+- Vous n'avez rien à préparer pour cela. Skynet change le statut lui-même quand il le sait par le jour de brassage et le programme (de Filled en avant). **C'est vous qui mettez Clean, Sanitized et Ready** : Skynet ne les devine jamais.
+- **Le bouton du statut :** sur l'onglet de fermentation, sous le programme de chaque fermenteur, Skynet met un bouton qui montre le fermenteur et son statut, par exemple **Fermentor 1: Dirty**. Cliquez dessus et choisissez le nouveau statut dans la liste, ou **Keep**. Si Skynet pense qu'il y a de la bière dedans et que vous choisissez Owned, Clean, Sanitized ou Ready, il demande d'abord **Is this fermentor empty?** Oui termine son programme. Ainsi, un statut mis par erreur peut toujours être corrigé.
+- **Au PreBrew, juste après la recette**, Skynet demande **Which fermentor will this brew use?**, puis **Another fermentor?** jusqu'à ce que vous appuyiez sur **That is all** (un brassin peut remplir plus d'un fermenteur). Seuls les fermenteurs libres sont listés (pas Owned, sans bière dedans), chacun avec son statut. Si un fermenteur choisi est **Dirty**, un seul avertissement dit de le nettoyer avant la fin de l'ébullition. Ceux qui sont Clean ou Sanitized n'ont pas d'avertissement : vous pouvez désinfecter pendant que le moût bout.
+- À la fin de l'ébullition, pendant que le moût tourne en whirlpool ou refroidit, le **Fermentor check** retient le Brew Day jusqu'à **Done** (le fermenteur est demandé à ce moment-là, pas de nouveau au transfert) : le fermenteur et son statut, propre et désinfecté avec le désinfectant vidé, ses vannes vérifiées et fermées et son couvercle en place, le tuyau branché et serré, et (seulement s'il a un contrôle de température) ses lignes de chauffage et de refroidissement branchées et la température à laquelle il démarre. Le moût ne va que dans un fermenteur Ready : un fermenteur Dirty dit de le nettoyer d'abord, puis de le désinfecter. Un fermenteur que vous avez déjà mis Ready n'a qu'une courte confirmation. Done met son statut à **Ready** : c'est vous qui le mettez, Skynet ne le suppose jamais.
+- Juste avant l'envoi du moût, une courte **vérification** vient toujours : ses vannes de vidange et de sortie sont fermées, et le tuyau est branché, serré et va à ce fermenteur. Un fermenteur pas encore Ready à ce moment-là a la vérification complète. Seulement alors il devient **Filled**, pour qu'un autre brassin ne le propose jamais.
+- **Des alarmes pour les fermenteurs de ce brassin** (ceux choisis au PreBrew). Quand l'eau d'empâtage (ou l'eau d'un brassin Extract) commence à chauffer, chacun qui est **Dirty** a une alarme : nettoyez-le maintenant. 45 minutes avant la fin de l'ébullition, le rappel Sanitize les nomme, et chacun qui n'est pas encore Sanitized ou Ready a une alarme : désinfectez-le maintenant (un fermenteur Dirty dit de le nettoyer d'abord). Ces alarmes ne retiennent jamais le Brew Day. Votre appui sur l'une met son statut (**Clean**, ou **Sanitized**) : c'est vous qui le mettez, pas Skynet.
 - Le fermenteur choisi reçoit sa propre copie du programme de fermentation de la recette (l'onglet **Ferment** de la recette), pour que le jour de brassage suivant puisse charger une autre recette sans le changer.
-- Son statut suit le moût : **OG Sample** quand le moût est dedans, **Oxygenating** pendant l'aération, **Yeast** à l'ensemencement. Ensuite le programme du fermenteur met **Fermenting**, **Lagering** ou **Conditioning** pour chaque ligne, **FG Sample**, **Dirty** une fois mis en bouteilles ou en fût (son contrôle de température s'éteint), et **Clean** (le programme est terminé).
+- Son statut suit le moût : **OG Sample** quand vous prenez la DI, **Oxygenated** une fois aéré, **Yeasted** à l'ensemencement. Ensuite le programme du fermenteur met **Fermenting**, **Secondary**, **Lagering** ou **Conditioning** pour chaque ligne. **FG Sample** vient avant la première ligne Lagering ou Conditioning, ou à la fin. Ensuite **Dirty** une fois mis en bouteilles, en fût ou (un Unitank) servi jusqu'au bout, et son contrôle de température s'éteint. En dernier vient **Clean** : le programme est terminé.
 - Dans un Process : `Fermentor_1.status` le lit, `Fermentor_1.status = "Clean"` le change. `pick_fermentor` demande quel fermenteur, et `fermentor_status "OG Sample"` change le statut de celui choisi. `skn_Fermentor` est le fermenteur choisi. Un Schema sans fermenteur ne pose pas la question.
 
 Un jour de brassage que vous avez déjà, encore tel que Skynet l'a livré, reçoit ces lignes une fois au démarrage de Skynet ou au chargement du Schema.
@@ -233,7 +250,8 @@ Chaque fermenteur a son propre Process, **Ferment_Fermentor_1** et ainsi de suit
 - **Il démarre** quand le barboteur est en place (`start_fermentor`). Le côté chaud passe au nettoyage ; le fermenteur tourne seul à partir de là.
 - **Chaque ligne** de son programme met son statut, puis sa température sur le Fermentor Control du fermenteur, et l'allume. Un fermenteur sans Fermentor Control reçoit un rappel à la place : **Set Fermentor 1 to 66.2 °F for Primary**, une fois par ligne.
 - **Selon l'horloge :** une ligne avec des jours (Days) finit quand ses jours sont écoulés, et la ligne suivante commence. Une ligne sans jours attend que vous appuyiez sur son **Override**. Override finit aussi une ligne plus tôt.
-- **Quand la dernière ligne finit**, la dernière température est gardée pendant que vous prenez la FG et mettez en bouteilles ou en fût. Ensuite **Dirty** (son contrôle s'éteint), le nettoyage, et **Clean** : le programme est terminé.
+- **La FG** est demandée avant la première ligne Lagering ou Conditioning, ou après la dernière ligne.
+- **Quand la dernière ligne finit**, la dernière température est gardée pendant que vous mettez en bouteilles ou en fût. Un Unitank (son image est celle de l'Unitank) est **Serving** à la place : vous servez depuis lui jusqu'à ce qu'il soit vide. Ensuite **Dirty** (son contrôle s'éteint), le nettoyage, et **Clean** : le programme est terminé.
 - **Sur l'onglet de fermentation**, Skynet met trois choses pour vous, une fois : un affichage à côté de chaque fermenteur (la recette, le statut, la ligne en cours, les jours qui restent et la ligne suivante), un bouton **Override** en dessous qui ne fait avancer que ce fermenteur, et une Alarm **Fermentors** qui montre la FG, la mise en bouteilles, le nettoyage et les rappels. Si vous en supprimez une, elle n'est pas remise. Gardez l'Alarm Fermentors : sans Alarm qui montre les alarmes de Process, ces questions sont sautées.
 - Un Process que vous avez changé n'est jamais remplacé.
 
@@ -293,7 +311,7 @@ Un Template est un Process avec quelques lignes de construction qui servent quan
 | `@if HLT_Heater` ... `@else` ... `@end` | des lignes utilisées seulement quand un Device est choisi pour ce travail (ou, après `@else`, quand aucun ne l'est) |
 | `@each_mash_step` ... `@end` | les lignes une fois pour chaque palier d'empâtage possible ; `{{n}}` vaut 1, 2, 3 ... |
 
-Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
 
 Une ligne `//About: ...` près du haut est la description du Template sur l'écran Brew Process.
 

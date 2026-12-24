@@ -18,6 +18,7 @@ import { attachAutofill } from './autofill.js';
 import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FIELDS } from './waterbuild.js';      // where a Target water is built (Rule 17.28)
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
+import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
 import { classify, toHtml, processXml, notepadPlusPlus, LEGEND } from './colorize.js';
@@ -72,7 +73,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
@@ -94,6 +95,7 @@ import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
+import { isTempDelta, deltaLines, deltaZone, deltaText, DELTA_ZONES, DELTA_BAND_C } from './mashdelta.js';      // the Mash and Fermentor Deltas (Rule 2.90)
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
@@ -269,6 +271,13 @@ let ivIfaceAuto = null;      // the Setup Interview's Interface page that last o
 // an External Temperature picked anywhere (a vessel box, Build a Vessel, Default settings, a fermentor): one Acknowledge pop-up (OakBarn
 // Brewery, 2026-12-06: "treat like a Dial Gauge, Check it and acknowledgement")
 document.addEventListener('change', e => { const t = e.target; if (t?.tagName === 'SELECT' && /^(tempKind|_probe4|_defProbe4|defTempKind|f\d+Temp)$/.test(t.dataset?.k || '') && t.value === 'external') bluePopup(...EXTERNAL_ACK); }, true);
+// a Process ask's choices: one button each; more than six, a dropdown starting on Choose with OK (Rule 2.6)
+function askChoiceBtns(a) {
+  const send = v => api('POST', '/ui/valve/confirm', { name: a.name, value: v });
+  if (a.choices.length <= 6) return a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => send(v)) }, t));
+  const sel = h('select', { class: 'askChoiceSel', title: 'Pick one, then OK' }, h('option', { value: '', disabled: '', selected: '' }, 'Choose'), ...a.choices.map(([t], i) => h('option', { value: String(i) }, t)));
+  return h('span', { class: 'askChoicePick' }, sel, h('button', { class: 'primary', onclick: guard(() => { if (sel.value === '') return toast('Choose one first', true); return send(a.choices[+sel.value][1]); }) }, 'OK'));
+}
 function bluePopup(title, lines, cls = 'blue') {      // cls 'bad': the red one (an Interface turned Off)
   const box = h('div', { class: 'bluePopBox center' }), shut = () => box.remove();
   box.append(h('div', { class: 'boilAskNotice ' + cls, role: cls === 'bad' ? 'alert' : 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: shut }, '✕'),
@@ -352,11 +361,13 @@ function renderValves(all = []) {
     // it is the gGlobal's own Set pop-up (the same title and box as a tap on a gGlobal Value Widget, Type Time), inside the ask
     a.input ? h('div', { class: 'askBox' }, h('div', { class: 'vdTitle' }, a.input.label || a.input.name),
       h('input', { class: 'vdInput askInput', 'data-ask': a.name, value: a.input.value ?? '', inputmode: a.input.kind === 'value' ? 'decimal' : 'text',
-        placeholder: a.input.kind === 'time' ? 'hh:mm:ss' : '', title: a.input.kind === 'time' ? 'Type the time as hh:mm:ss, for example 00:02:30' : a.input.kind === 'value' ? 'Type a number' : 'Type the answer' })) : '',
+        placeholder: a.input.kind === 'time' ? 'hh:mm:ss' : a.input.blankOk ? (a.input.kind === 'value' ? 'Type what you measure' : 'May be left empty') : '', title: a.input.kind === 'time' ? 'Type the time as hh:mm:ss, for example 00:02:30' : a.input.kind === 'value' ? 'Type a number' : 'Type the answer' }),
+      // Skynet's estimate beside the empty box (Rule 16.24): only a typed number is a Measured Volume
+      a.input.est ? h('span', { class: 'askEst' }, `Skynet estimates ${a.input.est}`) : '') : '',
     h('div', { class: 'muted' }, `The Process ${a.process} waits until you ${a.choices ? 'pick one' : 'press Done'}.`),
     // a choice of buttons (the Transfer Profile's new rate, Rule 16.15): each one answers the Process
     h('div', { class: 'bar' }, h('span', { class: 'spacer' }), !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
-      : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+      : a.choices ? askChoiceBtns(a)
       : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, ...(a.input ? { value: d.querySelector(`.askInput[data-ask="${CSS.escape(a.name)}"]`)?.value } : {}) })) }, '✔ Done'))) : h('div', { class: 'valveAsk' },
     // a Confirmation Widget (Rule 1.28) says TURN ON / TURN OFF (a valve OPEN / CLOSE), and Done shows it On or Off
     h('div', { class: 'valveDo' }, `${a.say || (a.open ? 'OPEN' : 'CLOSE')} ${a.label} by hand`),
@@ -572,7 +583,7 @@ function renderMvAsks(list) {
           // Fix the Set (Rule 16.17): a button opens the Manifold Set on Default settings; its choices answer the Process
           a.fixSet && can('admin') ? h('button', { title: 'Opens the Manifold Sets on Default settings. Fix the Set, press Save, then Run it again.', onclick: () => { openMenuTab('default'); setTimeout(() => { const el = $('#sec-manifoldsets'); if (el) showPart(el); }, 50); } }, '✎ Open the Manifold Set') : '',
           !can('operator') ? h('span', { class: 'muted' }, `An operator or admin must ${a.choices ? 'pick one' : 'press Done'}.`)
-            : a.choices ? a.choices.map(([t, v], i) => h('button', { class: i ? '' : 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name, value: v })) }, t))
+            : a.choices ? askChoiceBtns(a)
             : h('button', { class: 'primary', onclick: guard(() => api('POST', '/ui/valve/confirm', { name: a.name })) }, '✔ Done'))));
       continue;
     }
@@ -3993,6 +4004,17 @@ function burnerIgSpot(n, e) {
   if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
   else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
 }
+// The Mash Delta and Fermentor Deltas (Rule 2.90, public/mashdelta.js): the difference in the Units with its sign and a word, on Blue
+// (below the Floor), Green (between) or Red (above the Roof); --- on grey when there is nothing to show. The Floor and Roof come from
+// the Brain (.floor, .roof: what holds the probe), else the Widget's own Band. Not colored in Edit layout.
+function fillDelta(n, vl, e, v) {
+  const lines = Number.isFinite(v.floor) && Number.isFinite(v.roof) ? { floor: v.floor, roof: v.roof } : deltaLines(e.deltaBand ?? DELTA_BAND_C);
+  const z = editing ? 'none' : deltaZone(v.value, lines, n._dz || 'none'), Z = DELTA_ZONES[z];
+  n._dz = z; vl.classList.add('tdelta'); vl.dataset.zone = z;
+  vl.style.backgroundColor = Z.bg; vl.style.color = Z.fg; vl.style.textShadow = 'none';
+  const t = deltaText(v.value, showUnits(), v.precision ?? e.precision ?? 1);
+  return Z.word ? `${t}  ${Z.word}` : t;
+}
 function fillEl(n, e0) {
   // a clone shows its parent's values, with its own Visible (a Process moving the parent leaves the clone where it is)
   let v0 = e0.cloneOf ? { ...S.values[e0.cloneOf], visibility: e0.visibility === 'hidden' ? 'hidden' : 'visible', hidden: false, xposition: '', yposition: '' } : S.values[e0.name] || {};
@@ -4034,6 +4056,8 @@ function fillEl(n, e0) {
       text = (e.type === 'valueWidget' && (v.numformat || e.numFormat) ? formatNumber(v.value, v.numformat || e.numFormat, v.precision ?? e.precision, e.currencySign || CURRENCY_SIGN_DEFAULT) : fmtVal(e, v.value)) + (e.units ? ' ' + e.units : '');      // its Format (Panel Update 8)
       { const f = v.showas || e.showAs, dt = f && e.type !== 'valueWidget' ? dataWDt(e) : '';      // its format (Rule 2.45)
         if (dt === 'time') text = formatTime(v.value, f); else if (dt === 'datetime') text = formatDateTime(v.value, f); }
+      if (isTempDelta(e)) text = fillDelta(n, vl, e, v);      // the Mash Delta / a Fermentor Delta (Rule 2.88)
+      else if (n._dz) { n._dz = ''; vl.classList.remove('tdelta'); vl.style.backgroundColor = vl.style.color = ''; n._looked = true; }
       break;
     case 'digitalOut': case 'switch': case 'digitalIn': case 'pushButton': case 'pulseButton': case 'led': case MANUAL_PUMP_TYPE: case MANUAL_GLYCOL_TYPE:
       on = !!v.state; text = on ? (e.onText ?? 'ON') : (e.offText ?? 'OFF');
@@ -15524,12 +15548,22 @@ const DATAW_TIPS = {
   size: 'Its size on the Tab in pixels.',
   type: 'A Widget lives only in the app: it has no Interface or Port.',
   format: 'How the Value is shown and typed: a Number (with Units and Decimals), a Time (hh:mm:ss) or a DateTime (mm/dd/yyyy hh:mm:ss).',
+  tempDelta: 'On: it shows a temperature difference, such as the Mash Delta, with its sign and Cold, On Temp or Hot, on Blue, Green or Red. Grey with --- when there is nothing to show.',
+  deltaProbe: 'The probe it follows: the Brain shows the reading minus the Setpoint every second. Mash Tun follows the mash tun\'s probe. None: a Process sets the value.',
+  deltaBand: 'How far from the Setpoint is still On Temp, in the Units. Below it is Cold (Blue), above it is Hot (Red). A heater or cooler on the probe can widen it to where it turns On.',
   code: 'Process code (the same words as a Process) that runs once each time a person sets the Value: a tap and Set on the Tab, or the .API. {value} stands for the Value of the Widget, for example MB_25_DO@H_Element_Brew~Kettle_BH.setpoint = {value}. A Process setting the Value does not run it. Problems show in the Console.',
 };
 const DATAW_ALIGN = ALIGN_LCR;
 const DATAW_NUM_POP = { title: 'Number settings', fields: [['currencySign', 'Currency sign ($ when empty)', 'text', null, false, false, { tip: 'The sign the Accounting, Currency and Currency rounded Formats show, for example $, € or £.' }], ['step', 'Step for − and + (1 when empty)', 'num'], ['min', 'Lowest', 'num', null, false, false, { tip: 'Empty: none.' }], ['max', 'Highest', 'num', null, false, false, { tip: 'Empty: none.' }]] };
 const DATAW_LOOK_POP = { title: 'Value look', fields: [['valueAlign', 'Alignment', 'sel', DATAW_ALIGN]] };      // Fore and Back color are on their own lines (Rule 18.50 #2)
 const SHOWAS_TIP = 'How the time shows on the Tab. A Process can set any format with.showas, for example wgt_TM_Boil_BH.showas = "mm:ss" or wgt_DT_Clock_BH.showas = "ddd h:mm tt"; "" puts back this pick. Help 176.';
+// the probes a Delta can follow (Rule 2.90): the mash tun's (its Skynet role), then every Temperature Probe
+function deltaProbeChoices(it) {
+  const probes = (draft || S.config).elements.filter(e => e.type === 'temperature');
+  const l = [['', 'None (a Process sets it)'], ['skn_Mash~Tun_1', 'Mash Tun'], ...probes.map(p => [p.name, p.label && p.label !== p.name ? `${p.label} (${p.name})` : p.name])];
+  if (it.deltaProbe && !l.some(([k]) => k === it.deltaProbe)) l.push([it.deltaProbe, it.deltaProbe]);
+  return l;
+}
 function dataWidgetFields(it) {
   const cv = isCodeValue(it), dt = dataWDt(it), val = dt === 'value', T = DATAW_TIPS;
   const start = { value: 'Start value', time: 'Start value (hh:mm:ss)', datetime: 'Start value (mm/dd/yyyy hh:mm:ss)' }[dt];
@@ -15542,6 +15576,9 @@ function dataWidgetFields(it) {
     ...(dt === 'time' || dt === 'datetime' ? [['showAs', 'Shows as', 'sel', formatChoices(dt === 'time' ? TIME_FORMATS : DATETIME_FORMATS, it.showAs), false, false, { tip: SHOWAS_TIP }]] : []),      // Rule 2.45
     ...(val && !cv ? [['numFormat', 'Format', 'sel', NUM_FORMATS, false, false, { tip: T.numFormat }], ['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : cv && val ? [['precision', 'Decimals', 'num', null, false, false, { tip: T.decimals }]] : []),      // Panel Update 8
     ...(val ? [['units', 'Units', 'text', null, false, false, { tip: T.units, attr: DATAW_NUM_POP }]] : []),
+    ...(it.type === 'valueWidget' ? [['tempDelta', 'Temperature Delta', 'bool', null, true, false, { tip: T.tempDelta }]] : []),      // Rule 2.90
+    ...(isTempDelta(it) ? [['deltaProbe', 'Delta Probe', 'sel', deltaProbeChoices(it), false, false, { tip: T.deltaProbe }],
+      ['deltaBand', 'Band (±)', 'num', null, false, false, { tip: T.deltaBand, def: DELTA_BAND_C }]] : []),
     ['readOnly', 'Read only', 'bool', null, false, false, { tip: T.readOnly, dbPop: true }],      // Database and .API ⬢ on its line, as the Pump's Overlay
     ...(cv ? [['code', 'Code (runs when the Value is set)', 'area', null, false, false, { tip: T.code }]] : []),
     ...NOGFX_LOOK('foreColor', { attr: DATAW_LOOK_POP }),
@@ -17063,6 +17100,7 @@ function tempBox(key, obj) {
   if (!obj || typeof obj !== 'object') return null;
   let kind, own;
   if (obj.type === 'temperature') { kind = TEMP_PROBE_KEYS[key]; own = obj.units || '°F'; }
+  else if (obj.type === 'valueWidget' && key === 'deltaBand') { kind = 'diff'; own = '°C'; }      // the Delta's Band, kept in °C (Rule 2.90)
   else if (obj.type === 'graph' && /^ch\dY(Min|Max)$/.test(key)) { if (graphTemps(obj)[key[2]]) { kind = 'abs'; own = '°C'; } }      // a Graph's temperature axis, kept in °C
   else if (QTY_DIAL_KEYS.includes(key) && obj.type === 'analogIn') return qNeedsTurn(obj.units, showUnits(), obj.metricPressure) ? { kind: 'q', own: obj.units, as: obj.metricPressure ?? '' } : null;      // a pressure or Level Dial (Rule 2.59 live side)
   else if (TEMP_HOLD_KEYS[key] && (isHeatElem(obj) || SP_OLD.includes(obj.type) || isFermentor(obj) || isCoolPump(obj) || isGasBurner(obj))) { kind = TEMP_HOLD_KEYS[key]; own = probeOf(obj)?.units; }
@@ -24635,6 +24673,8 @@ const MENU = [
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
   { key: 'voices', title: 'Voice Commands', tip: 'Every Voice Command in this Schema in one table: hear each one, see the suggestions, change any of them (shown while Use Voice Commands is on)', render: renderVoicesTab, admin: true, when: () => voiceOn() },
   { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
+  { key: 'learned', title: 'Learned Numbers', tip: 'The numbers Skynet worked out from your brews (grain absorption, Boil Off, losses): see them, and an Admin can change one', render: renderLearnedTab },
+  { key: 'brewreport', title: 'Brew Report', tip: 'Every brew: its volumes, what was worked out, OG, efficiency and your comments. Print it or save a CSV', render: renderBrewReportTab },
   // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
   // Tap Water section as on Default settings
   { key: 'tapwater', title: 'Tap Water', tip: 'Update your tap water numbers from the Water Department\'s report or a Test Kit', render: renderTapWaterTab },
@@ -25853,9 +25893,23 @@ const panelSetFields = w => [
     ['hopAlertSound', 'Sound before each hop alert (a sound in your media folders, for example sounds/alarm_beep.wav, or a web link to an MP3)', 'text', null, false, false, { tip: 'Empty: none.' }],
     ['preHopSound', 'Pre-Hop warning sound (it shows 14 s, then goes Off by itself)', 'text', null, false, false, { tip: 'Empty: the Westminster Chime Short. A drop plays the hop Alarm\'s own sound.' }],
     ['speakAlerts', 'Say each hop alert out loud (its voice file in media/Audio/Hops, or the browser\'s own voice)', 'bool', true],
-    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]]];
+    ['voiceName', 'Browser voice', 'sel', [['', '(the usual voice)'], ...(window.speechSynthesis?.getVoices() || []).map(v => [v.name, `${v.name} (${v.lang})`])]],
+    // the Brew Day Reminders (Rule 17.30): Skynet's own reminders for every Recipe, each on to start, with its minutes and its words
+    ['_rmd', 'Brew Day Reminders', 'head'],
+    ['_rmdn', 'Skynet reminds you of these on Brew Day, like the hop alerts. The yeast and ice bath ones only come when the Recipe needs them.', 'note'],
+    ...BREW_REMINDERS.flatMap(x => [
+      [`rmd_${x.key}`, x.label, 'bool', true, false, false, { tip: REMINDER_TIPS[x.key] }],
+      ...(x.when === 'left' ? [[`rmd_${x.key}_min`, `${x.label}: minutes left in the boil`, 'num', null, false, false, { def: x.min, tip: 'How many minutes before the end of the boil it comes. A shorter boil has it at the start of the boil.' }]] : []),
+      [`rmd_${x.key}_text`, `${x.label}: words`, 'text', null, false, false, { def: x.text, tip: 'The words it shows and says. Empty: the Skynet words.' }]])];
+// the Brew Day Reminders' Hover Help (plain, short, Rule 2.77)
+const REMINDER_TIPS = {
+  sanitize: 'On: during the boil, a reminder to mix the sanitizer and sanitize the fermenter, the airlock and the hoses.',
+  yeastOut: 'On: at the start of Brew Day, a reminder to take liquid yeast out of the fridge. Only when the Recipe has liquid yeast.',
+  yeastDry: 'On: during the boil, a reminder to rehydrate dry yeast. Only when the Recipe has dry yeast.',
+  iceBath: 'On: near the end of the boil, a reminder to get the ice bath ready. Only for Extract Recipes.' };
+const REMINDER_KEYS = BREW_REMINDERS.flatMap(x => [`rmd_${x.key}`, ...(x.when === 'left' ? [`rmd_${x.key}_min`] : []), `rmd_${x.key}_text`]);
 const PANEL_SET_KEYS = ['units', 'shutDownBrain', 'tabStyle', 'hideMenuBar', 'soundOnStart', 'startZoom', 'startFullScreen', 'textLarge', 'hoverDelay', 'pushLockout', 'touchEdit', 'touchMove',
-  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName'];
+  'grainLabelVisible', 'ppgLabel', 'boilTimerLabel', 'mashTimerLabel', 'whirlpoolTimerLabel', 'hopWarnMinutes', 'alertMergeMinutes', 'hopAlertSound', 'preHopSound', 'speakAlerts', 'voiceName', ...REMINDER_KEYS];
 function menuOrderTable(admin) {
   return h('table', { class: 'grid menuOrder' }, h('thead', {}, h('tr', {}, h('th', {}, 'Order'), h('th', {}, 'Menu tab'), h('th', {}, ''))),
     h('tbody', {}, ...menuSorted().map((m, i) => {
@@ -25875,6 +25929,14 @@ function renderPanelSettings() {
     const cur = { ...(S.config.brewDefaults || {}) };
     for (const k of PANEL_SET_KEYS) if (d[k] === undefined || d[k] === '' || d[k] === null) delete cur[k]; else cur[k] = d[k];
     for (const [k, t] of [['hopWarnMinutes', 'Warning before each hop drop'], ['alertMergeMinutes', 'Alerts this close together']]) if (cur[k] !== undefined && !(+cur[k] >= 0 && +cur[k] <= 600)) throw new Error(`${t} must be from 0 to 600 minutes`);
+    // a Brew Day Reminder: on, Skynet's own minutes and words are not kept (so a later Skynet wording reaches it); minutes 0 to 600
+    for (const x of BREW_REMINDERS) {
+      if (cur[`rmd_${x.key}`] !== false) delete cur[`rmd_${x.key}`];
+      const mk = `rmd_${x.key}_min`, tk = `rmd_${x.key}_text`;
+      if (cur[mk] !== undefined && !(+cur[mk] >= 0 && +cur[mk] <= 600)) throw new Error(`${x.label}: minutes left in the boil must be from 0 to 600`);
+      if (cur[mk] !== undefined && +cur[mk] === x.min) delete cur[mk];
+      if (cur[tk] !== undefined && String(cur[tk]).trim() === x.text) delete cur[tk];
+    }
     if (cur.textLarge !== undefined && !(+cur.textLarge > TEXT_NORMAL && +cur.textLarge <= 200)) throw new Error(`\\L Rich Text Code Size must be more than ${TEXT_NORMAL} (normal text) and at most 200`);
     if (cur.hoverDelay !== undefined && !(Number.isInteger(+cur.hoverDelay) && +cur.hoverDelay >= 0 && +cur.hoverDelay <= HOVER_DELAY_MAX)) throw new Error(`Hover Delay must be a whole number from 0 to ${HOVER_DELAY_MAX} ms (or empty: at once)`);
     if (cur.pushLockout !== undefined && !(+cur.pushLockout >= 0.1 && +cur.pushLockout <= 60)) throw new Error('Push Lockout must be 0.1 to 60 seconds (or empty: 3)');      // empty: what a fresh install has
@@ -26122,6 +26184,69 @@ function renderWaterTabsTab(box) {
     try { const t = await makeWaterTabs(w.pick); out.replaceChildren(h('p', {}, t)); toast(t, false, 9000); } catch (e) { out.replaceChildren(h('p', { class: 'bad' }, e.message)); } finally { go.disabled = false; }
   });
   box.append(h('h3', {}, 'Water and SPG Tabs'), h('p', { class: 'muted' }, WATER_TAB_TIP), h('div', { class: 'menuNarrow' }, ...radios), h('div', { class: 'bar' }, go), out);
+}
+
+// ---- ☰ Menu > Learned Numbers (OakBarn Brewery, 2026-12-24: "a Tab where that can pop up off the Hamburger menu where a Viewer can
+// see (and manually change) those figures"; then "Admins only and a Popup to Nanny Are you sure and explain why not"; Rule 16.24) ----
+// Everyone sees them; only an Admin changes one, after a blue "Are you sure?". Measured brew results (efficiency) are locked here.
+const LEARN_WHY_NOT = 'Skynet works this number out from your own measured brews (the average of the last 5). A number typed by hand is used until the next brew is saved, and a wrong one makes every estimate wrong: the strike water, the sparge, the pre-boil and what reaches the fermenter.';
+function learnedSure(what) {
+  return new Promise(res => {
+    const box = h('div', { class: 'bluePopBox center' }), done = v => { box.remove(); res(v); };
+    box.append(h('div', { class: 'boilAskNotice blue', role: 'status' }, h('button', { type: 'button', class: 'boilAskClose', title: 'Close', onclick: () => done(false) }, '✕'),
+      h('div', { class: 'boilAskText' }, h('b', {}, `Are you sure you want to change ${what}?`), h('div', {}, LEARN_WHY_NOT),
+        h('div', { class: 'boilAskAck' }, h('button', { type: 'button', onclick: () => done(false) }, 'Keep Skynet\'s'), ' ', h('button', { type: 'button', class: 'primary', onclick: () => done(true) }, 'Change it')))));
+    document.body.append(box); raiseOnTop(box);
+  });
+}
+const bpName = id => S.boilProfiles?.find(x => x.id === id)?.name ?? id;
+function renderLearnedTab(box) {
+  const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', admin = can('admin');
+  const tabs = (S.config.workspaces || []).filter(w => w._ref && !w.build && !w.template);
+  const rows = [];
+  for (const w of tabs) for (const e of entriesOf(S.config, w._ref, t => t?._ref)) {
+    const [name, kind] = LEARNED[e.key] ?? [e.key, 'vol'];
+    const shown = learnedShown(kind, e.value, units), inp = h('input', { type: 'number', step: 'any', value: shown, class: 'orderNum', disabled: !admin, title: admin ? 'Type a new number, then Change' : 'Only an Admin can change this number' });
+    const go = h('button', { disabled: !admin, title: 'Change this number by hand' }, 'Change');
+    go.onclick = guard(async () => {
+      if (inp.value === '' || !Number.isFinite(+inp.value)) return toast('Type a number first', true);
+      if (!await learnedSure(name)) { inp.value = shown; return; }
+      await api('POST', '/ui/learned', { tab: w._ref, key: e.key, bp: e.bp ?? '', value: learnedStored(kind, +inp.value, units) });
+      await load(); toast(`${name} changed`); openMenuTab('learned');
+    });
+    const n = (e.hist ?? []).length;
+    rows.push(h('tr', {}, h('td', {}, w.name), h('td', {}, name + (e.key === 'boilOff' ? ` (${bpName(e.bp)})` : '')),
+      h('td', {}, h('span', { class: 'oneLine' }, inp, ' ', learnedUnit(kind, units))), h('td', {}, e.hand ? 'typed by hand' : `${n} brew${n === 1 ? '' : 's'}`), h('td', {}, go)));
+  }
+  const effs = (S.config.brewLog || []).filter(b => b.eff !== undefined).slice(-10).reverse();
+  box.append(h('h3', {}, 'Learned Numbers'),
+    h('p', { class: 'muted' }, 'The numbers Skynet worked out from your brews: grain absorption, Boil Off for each Boil Profile, cooling shrinkage, system loss and fermenter loss. Each is the average of your last 5 brews.' + (admin ? '' : ' Only an Admin can change them.')),
+    rows.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Tab'), h('th', {}, 'Number'), h('th', {}, 'In use'), h('th', {}, 'From'), h('th', {}, ''))), h('tbody', {}, ...rows))
+      : h('p', {}, 'Nothing learned yet. Skynet fills this in from the volumes you confirm on a Brew Day.'),
+    h('h4', {}, 'Efficiency of each brew (locked)'),
+    h('p', { class: 'muted' }, 'Measured on the day, so it is never changed here. Efficiency can vary with the ingredients, so the number in your Recipe stays yours.'),
+    effs.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Date'), h('th', {}, 'Recipe'), h('th', {}, 'Efficiency'))),
+      h('tbody', {}, ...effs.map(b => h('tr', {}, h('td', {}, b.date), h('td', {}, b.recipe), h('td', {}, `${b.eff} %`))))) : h('p', {}, 'No brews yet.'));
+}
+// ---- ☰ Menu > Brew Report (OakBarn Brewery, 2026-12-24: "these are things that need to be sent to the data base for Brew Report to be
+// exported or printed"; Rule 16.24): every brew's readings, what was worked out, OG, efficiency and the two comments ----
+function renderBrewReportTab(box) {
+  const units = S.config.brewDefaults?.units === 'Metric' ? 'Metric' : 'US', log = [...(S.config.brewLog || [])].reverse();
+  const sel = h('select', {}, ...log.map((b, i) => h('option', { value: String(i) }, `${b.date} ${b.recipe || '(no Recipe)'}`))), out = h('div', {});
+  const show = () => {
+    const b = log[+sel.value]; if (!b) return out.replaceChildren(h('p', {}, 'No brews yet. A Brew Day that asks the volumes fills this in.'));
+    const rows = reportRows(b, units);
+    const csv = h('button', { title: 'Save this brew as a CSV file (opens in a spreadsheet)' }, '⬇ CSV'), prt = h('button', { title: 'Print this brew' }, '🖨 Print');
+    const del = h('button', { disabled: !can('admin'), title: 'Delete this brew from the report (Admins)' }, '🗑 Delete');
+    csv.onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([csvOf(rows)], { type: 'text/csv' })), download: `Brew_${b.date}_${(b.recipe || 'brew').replace(/[^\w-]+/g, '_')}.csv` }); a.click(); };
+    prt.onclick = () => { const wdw = window.open('', '_blank'); if (!wdw) return toast('Allow pop-ups to print', true); wdw.document.title = `Brew ${b.date}`; const t = wdw.document.createElement('table'); for (const r of rows) { const tr = t.insertRow(); for (const c of r) tr.insertCell().textContent = c; } wdw.document.body.append(t); wdw.print(); };
+    del.onclick = guard(async () => { if (!await skyConfirm(`Delete the brew of ${b.date} (${b.recipe}) from the Brew Report?`, { ok: '🗑 Delete' })) return; await api('DELETE', `/ui/brewlog/${b.id}`); await load(); toast('Brew deleted'); openMenuTab('brewreport'); });
+    out.replaceChildren(h('table', { class: 'grid' }, h('tbody', {}, ...rows.map(r => h('tr', {}, ...r.map((c, i) => i ? h('td', {}, c) : h('th', {}, c)))))), h('div', { class: 'bar' }, csv, prt, del));
+  };
+  sel.onchange = show;
+  box.append(h('h3', {}, 'Brew Report'), h('p', { class: 'muted' }, 'Each brew: the volumes (measured or estimated), what Skynet worked out from them, the Original Gravity, the efficiency and your comments.'),
+    log.length ? h('div', { class: 'bar' }, sel) : '', out);
+  show();
 }
 
 // ---- the Transfer Profile (OakBarn Brewery, 2026-11-20 and 2026-12-03, Rule 16.15; public/transfers.js) ----

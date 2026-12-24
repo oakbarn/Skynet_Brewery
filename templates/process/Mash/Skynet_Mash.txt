@@ -83,6 +83,10 @@ endif
 {{Mash_Pump}} = false
 @end
 step "First wort"
+@if Wort_Flow
+// the wort flow meter counts what goes to the boil kettle from the first wort on (Rule 16.23)
+{{Wort_Flow}}.total = 0
+@end
 hop_alert "1st Wort"
 ask "Put any first wort hops in the boil kettle now. Then set the valves to run the first wort from the mash tun to the kettle. Press Done when it is running."
 if skn_rcp_Sparge_Type == "fly"
@@ -92,8 +96,29 @@ if skn_rcp_Sparge_Type == "fly"
   step "Fly sparge"
   ask "Fly sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the Hot Liquor Tank. Set the valves for the sparge water into the mash tun and the wort out to the boil kettle. Press Done when they are set."
   show_Override "Press when the boil kettle has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort"
+@if Wort_Flow
+  print "Fly sparge: collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort. The wort flow meter stops the sparge there, and says when to turn the kettle heat on."
+@else
   print "Fly sparge: collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort. Turn the kettle heat on once the wort covers the heating element."
+@end
+  // the flow meters (Rule 16.23): Low Flow, Light the Boil Kettle and Stop the Lauter. vV_Fly_Loops counts the 2 second turns of the loop
+  // (the flows settle for the first minute); a flow is low only after 3 low turns in a row, and only while its pump runs
+  new value vV_Fly_Loops
+  new value vV_Wort_Low
+  new value vV_Sparge_Low
+  new value vV_Sparge_On
+  new value vV_Kettle_Lit
+  new value vV_Low_Flow
+  new value vV_Light_At
+  // low: slower than half the flow that collects the Boil Volume in an hour (litres a minute)
+  vV_Low_Flow = skn_rcp_Boil_Volume / 120
+  // the kettle heat: once its Safe Element Volume is in it, else a quarter of the Boil Volume
+  vV_Light_At = skn_Brew~Kettle_1.safeVolume
+  if vV_Light_At <= 0
+    vV_Light_At = skn_rcp_Boil_Volume / 4
+  endif
   [Fly_Sparge_Loop]
+  vV_Fly_Loops += 1
 @if Sparge_Pump
 @if Sparge_Float
   if {{Sparge_Float}} == true
@@ -116,14 +141,81 @@ if skn_rcp_Sparge_Type == "fly"
   {{Wort_Pump}} = true
 @end
 @end
+@if Wort_Flow
+  // Stop the Lauter: the boil kettle has its Boil Volume
+  if skn_rcp_Boil_Volume > 0 and {{Wort_Flow}}.total >= skn_rcp_Boil_Volume
+    goto "Fly_Sparge_Full"
+  endif
+  // Light the Boil Kettle: once
+  if vV_Kettle_Lit == 0 and vV_Light_At > 0 and {{Wort_Flow}}.total >= vV_Light_At
+    vV_Kettle_Lit = 1
+    if skn_Brew~Kettle_1.heat == "Electric"
+      show_Alarm "The wort covers the Boil Kettle heating element: turn the kettle heat on now."
+    elseif skn_Brew~Kettle_1.heat == "Gas Integrated" or skn_Brew~Kettle_1.heat == "Gas Electronic" or skn_Brew~Kettle_1.heat == "Gas Pilot" or skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+      show_Alarm "Light the Boil Kettle now."
+    else
+      show_Alarm "Enough wort is in the Boil Kettle: start heating it now."
+    endif
+  endif
+  // Low Flow into the boil kettle (not while the Wort Grant float holds the wort pump off)
+  if vV_Fly_Loops > 30 and {{Wort_Flow}}.rate < vV_Low_Flow
+@if Wort_Pump
+    if {{Wort_Pump}} == true
+      vV_Wort_Low += 1
+    endif
+@else
+    vV_Wort_Low += 1
+@end
+  else
+    vV_Wort_Low = 0
+    hide_Alarm "Low flow: the wort to the boil kettle has slowed. The mash may be stuck: check the grain bed and the valves."
+  endif
+  if vV_Wort_Low >= 3
+    show_Alarm "Low flow: the wort to the boil kettle has slowed. The mash may be stuck: check the grain bed and the valves."
+  endif
+@end
+@if Sparge_Flow
+@if Sparge_Pump
+  // Low Flow of the sparge water, only once its pump or valve has been on 10 seconds (the mash tun float stops it on purpose)
+  if {{Sparge_Pump}} == true
+    vV_Sparge_On += 1
+  else
+    vV_Sparge_On = 0
+  endif
+  if vV_Fly_Loops > 30 and vV_Sparge_On > 5 and {{Sparge_Flow}}.rate < vV_Low_Flow
+@else
+  if vV_Fly_Loops > 30 and {{Sparge_Flow}}.rate < vV_Low_Flow
+@end
+    vV_Sparge_Low += 1
+  else
+    vV_Sparge_Low = 0
+    hide_Alarm "Low flow: the sparge water into the mash tun has slowed. Check the Hot Liquor Tank valve and the sparge arm."
+  endif
+  if vV_Sparge_Low >= 3
+    show_Alarm "Low flow: the sparge water into the mash tun has slowed. Check the Hot Liquor Tank valve and the sparge arm."
+  endif
+@end
   sleep 2000
   goto "Fly_Sparge_Loop"
+  [Fly_Sparge_Full]
   hide_Override
 @if Sparge_Pump
   {{Sparge_Pump}} = false
 @end
 @if Wort_Pump
   {{Wort_Pump}} = false
+@end
+@if Wort_Flow
+  hide_Alarm "Low flow: the wort to the boil kettle has slowed. The mash may be stuck: check the grain bed and the valves."
+@end
+@if Sparge_Flow
+  hide_Alarm "Low flow: the sparge water into the mash tun has slowed. Check the Hot Liquor Tank valve and the sparge arm."
+@end
+@if Wort_Flow
+  if skn_rcp_Boil_Volume > 0 and {{Wort_Flow}}.total >= skn_rcp_Boil_Volume
+    step "Stop the lauter"
+    ask "Stop the lauter: the boil kettle has its " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort, so Skynet turned the sparge off. Close the sparge and wort valves. Press Done when they are closed."
+  endif
 @end
   print "Fly sparge done"
 else

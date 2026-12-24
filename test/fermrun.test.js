@@ -81,8 +81,8 @@ const fv = n => store.config.graphics.find(x => x.name === n);
 const state = n => eng.list().find(x => x.name === n)?.state;
 // the Process and the display, once each
 const made = addFermentProcesses(store, eng, false, T0);
-assert.deepEqual(made.processes, ['Ferment_Fermentor_1', 'Ferment_Fermentor_2']);
-assert.deepEqual(made.displays, ['wgt_TXT_Fermentor~1~Schedule_FM', 'wgt_OVR_Fermentor~1~Override_FM', 'wgt_TXT_Fermentor~2~Schedule_FM', 'wgt_OVR_Fermentor~2~Override_FM', 'wgt_ALM~USR_Fermentors_FM']);
+assert.deepEqual(made.processes, ['Ferment_Fermentor_1', 'Status_Fermentor_1', 'Ferment_Fermentor_2', 'Status_Fermentor_2']);
+assert.deepEqual(made.displays, ['wgt_TXT_Fermentor~1~Schedule_FM', 'wgt_OVR_Fermentor~1~Override_FM', 'wgt_TXT_Fermentor~2~Schedule_FM', 'wgt_OVR_Fermentor~2~Override_FM', 'wgt_PSW_Fermentor~1~Status_FM', 'wgt_PSW_Fermentor~2~Status_FM', 'wgt_ALM~USR_Fermentors_FM']);
 assert.equal(store.get('wgt_ALM~USR_Fermentors_FM')?.processAlarms, true, 'the Fermentation Tab shows the Process alarms, so the FG and the clean are never skipped');
 assert.equal(store.config.graphics.find(x => x.name === 'wgt_OVR_Fermentor~1~Override_FM')?.process, 'Ferment_Fermentor_1', 'its Override moves only its own Process');
 assert.equal(eng.check(eng.read('Ferment_Fermentor_1')).errors.length, 0, JSON.stringify(eng.check(eng.read('Ferment_Fermentor_1')).errors));
@@ -93,7 +93,26 @@ assert.ok(disp.x >= 200 + 190, 'beside the picture, right of its Fermentor Contr
 assert.equal(fv('Fermentor_1').fermDisplay, disp.name);
 const alarmEl = store.config.elements.find(e => e.name === 'wgt_ALM~USR_Fermentors_FM'), ovrG = store.config.graphics.find(x => x.name === 'wgt_OVR_Fermentor~1~Override_FM');
 const hit = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-assert.ok(!hit(alarmEl, disp) && !hit(alarmEl, ovrG) && !hit(ovrG, disp), 'nothing Skynet put there covers another');
+const psw = store.config.elements.find(e => e.name === 'wgt_PSW_Fermentor~1~Status_FM');
+assert.ok(!hit(alarmEl, disp) && !hit(alarmEl, ovrG) && !hit(ovrG, disp) && !hit(psw, disp) && !hit(psw, ovrG) && !hit(psw, alarmEl), 'nothing Skynet put there covers another');
+assert.equal(psw.label, 'Fermentor 1: Dirty', 'its face shows the Status; every fermentor starts Dirty'); assert.equal(psw.process, 'Status_Fermentor_1');
+assert.equal(eng.check(eng.read('Status_Fermentor_1')).errors.length, 0);
+// one click on it: one list of every Status (more than six: a dropdown on the screen), Keep first
+eng.start('Status_Fermentor_1', 'user');
+const sa = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && x.choices));
+assert.equal(sa.choices[0][0], 'Keep Dirty'); assert.ok(sa.choices.some(c => c[1] === 'filled') && !sa.choices.some(c => c[1] === 'dirty'), 'the whole list but the one it is');
+eng.confirmValve(sa.name, 'sanitized');
+assert.ok(await until(() => fv('Fermentor_1').fermStatus === 'sanitized'));
+assert.ok(await until(() => store.config.elements.find(e => e.name === 'wgt_PSW_Fermentor~1~Status_FM').label === 'Fermentor 1: Sanitized'));
+fv('Fermentor_1').fermBatch = { recipe: 'X', rows: [] };
+assert.throws(() => eng.setFermStatusByHand('Fermentor_1', 'Ready'), /has beer in it/);
+// set Filled by mistake: Ready with one confirm, Is it empty?
+eng.start('Status_Fermentor_1', 'user');
+const sb = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && x.choices));
+eng.confirmValve(sb.name, 'ready');
+const sc = await until(() => eng.valveList().find(x => x.process === 'Status_Fermentor_1' && /Is Fermentor 1 empty\?/.test(x.label)));
+eng.confirmValve(sc.name, 'yes');
+assert.ok(await until(() => fv('Fermentor_1').fermStatus === 'ready')); assert.equal(fv('Fermentor_1').fermBatch, undefined);
 eng.write('Ferment_Fermentor_2', '//mine\nprint "my own"\n');
 store.config.graphics = store.config.graphics.filter(x => x.name !== 'wgt_TXT_Fermentor~2~Schedule_FM'); store.saveLayout({ graphics: store.config.graphics });
 assert.deepEqual(addFermentProcesses(store, eng, false, T0), { processes: [], displays: [] }, 'once: a brewer\'s own Process and a deleted display stay as they are');
@@ -107,11 +126,16 @@ assert.ok(lines.some(t => /has no beer in it/.test(t)), lines.join(' | ')); asse
 
 // the Hot Side: pick the fermentor, then start_fermentor at the airlock; the next step knows the fermentor (skn_Fermentor)
 store.config.recipe = { name: 'Pale', ingredients: { yeasts: [{ name: 'US-05' }] }, ferment: rows };
-eng.write('t_hot', '//t\npick_fermentor\nfermentor_status "Yeast"\nstart "t_next"\n');
+eng.write('t_hot', '//t\npick_fermentor\nfermentor_status "Yeasted"\nstart "t_next"\n');
 eng.write('t_next', '//t\nprint "next knows " + skn_Fermentor\nstart_fermentor\n');
+fv('Fermentor_1').fermStatus = 'clean';      // not Ready yet: the whole Fermentor check
 eng.start('t_hot', 'user');
 const a = await until(() => eng.valveList().find(x => x.process === 't_hot' && x.choices));
 eng.confirmValve(a.name, 'Fermentor_1');
+// the Fermentor check (Rule 16.22): with a control, its lines and the temperature it starts at
+const chk = await until(() => eng.valveList().find(x => x.process === 't_hot' && /^Fermentor check/.test(x.label ?? '')));
+assert.match(chk.label, /heating and cooling lines are connected/); assert.match(chk.label, /it starts at .+\(Primary\)/);
+eng.confirmValve(chk.name, true);
 assert.ok(await until(() => state('Ferment_Fermentor_1') === 'running'), 'start_fermentor started its own Process');
 assert.ok(lines.some(t => /next knows Fermentor_1/.test(t)));
 const g1 = () => fv('Fermentor_1');
@@ -124,23 +148,25 @@ assert.ok(await until(() => /Row 1 of 3: Primary/.test(store.getProp(disp.name, 
 clock.jump(10 * DAY + 1000);
 assert.ok(await until(() => store.getProp('FV1_Ctl', 'setpoint') === 69.8), String(store.getProp('FV1_Ctl', 'setpoint')));
 assert.equal(g1().fermBatch.row, 1);
-// Override ends the row it is on: row 3, Lagering
+// Override ends the row it is on; row 3 is Lagering, so the FG comes first (FG Sample before Lagering, Rule 16.20)
 eng.override('user', 'Ferment_Fermentor_1');
+const fg = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1'));
+assert.match(fg?.label ?? '', /take a gravity reading \(the FG\)/, 'the FG before the Cold Crash');
+assert.equal(g1().fermStatus, 'fgsample'); assert.equal(store.getProp('FV1_Ctl', 'setpoint'), 69.8, 'row 2 held while the FG is taken');
+eng.confirmValve(fg.name, true);
 assert.ok(await until(() => g1().fermStatus === 'lagering'), g1().fermStatus);
 assert.equal(store.getProp('FV1_Ctl', 'setpoint'), 33.8);
-assert.ok(Number.isFinite(g1().fermBatch.ends[1]));
+assert.ok(Number.isFinite(g1().fermBatch.ends[1])); assert.equal(g1().fermBatch.fgDone, true);
 // a power cut: the Process stops; the Brain comes back 4 days later and goes on where it is now (the schedule is done), the time off counted
 eng.stop('Ferment_Fermentor_1'); assert.ok(await until(() => state('Ferment_Fermentor_1') !== 'running'));
 store.setProp('FV1_Ctl', 'state', false);
 clock.jump(4 * DAY);
 lines.length = 0; eng.start('Ferment_Fermentor_1', 'restart');
-const fg = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1'));
-assert.match(fg.label, /take a gravity reading \(the FG\)/, 'all rows done: on to the FG');
-assert.equal(g1().fermStatus, 'fgsample'); assert.equal(g1().fermBatch.row, 3);
+const bottle = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1' && /bottle or keg/i.test(x.label)));
+assert.ok(bottle, 'all rows done, the FG already taken: straight on to bottle or keg');
+assert.equal(g1().fermBatch.row, 3);
 assert.equal(store.getProp('FV1_Ctl', 'state'), true, 'off at the restart: the beer is still in it, so the last row\'s temperature is held again');
 assert.equal(store.getProp('FV1_Ctl', 'setpoint'), 33.8);
-eng.confirmValve(fg.name, true);
-const bottle = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_1' && /bottle or keg/.test(x.label)));
 eng.confirmValve(bottle.name, true);
 assert.ok(await until(() => g1().fermStatus === 'dirty'));
 assert.equal(store.getProp('FV1_Ctl', 'state'), false, 'Dirty: empty, its control Off');
@@ -159,7 +185,7 @@ assert.deepEqual(B.runningFermentors(store.config), [], 'nothing to start again 
 assert.match(store.getProp(disp.name, 'text'), /Fermentor 1: Clean\. No beer in it\./);
 
 // ---- a fermentor with no control: a reminder to set it by hand, once per row (not again after a restart)
-{ const g2 = fv('Fermentor_2'); g2.fermBatch = { recipe: 'Lager', rows: [{ name: 'Primary', status: 'fermenting', tempC: 10, days: 14 }], startedAt: eng.skyNow(), filledAt: eng.skyNow() };
+{ const g2 = fv('Fermentor_2'); g2.fermStatus = 'filled'; g2.fermBatch = { recipe: 'Lager', rows: [{ name: 'Primary', status: 'fermenting', tempC: 10, days: 14 }], startedAt: eng.skyNow(), filledAt: eng.skyNow() };
   eng.start('Ferment_Fermentor_2', 'restart');
   const ask = await until(() => eng.valveList().find(x => x.process === 'Ferment_Fermentor_2'));
   assert.equal(ask.label, 'Set Fermentor 2 to 50 °F for Primary. Press Done when it is done.');
@@ -183,5 +209,11 @@ eng.fermClock.offset = 3600000; assert.ok(Math.abs(eng.skyNow() - clock.now() - 
 assert.match(eng.check('start_fermentor 3').errors[0]?.msg ?? '', /takes nothing after it/);
 assert.match(eng.check('ferment_schedule').errors[0]?.msg ?? '', /needs the fermentor/);
 assert.equal(eng.check('ferment_schedule "Fermentor_1"').errors.length, 0);
+// ---- a Unitank serves from itself (Serving), then Dirty; any other fermentor is bottled or kegged; no FG step (ferment_schedule asks it)
+{ const u = fermProcText({ ...fv('Fermentor_1'), fermPic: 'unitank' }), o = fermProcText(fv('Fermentor_1'));
+  assert.match(u, /fermentor_status "Serving"/); assert.doesNotMatch(u, /Bottle or keg/i);
+  assert.doesNotMatch(o, /Serving/); assert.match(o, /bottle or keg/i);
+  assert.doesNotMatch(o, /gravity reading/); assert.equal(eng.check(u).errors.length, 0, JSON.stringify(eng.check(u).errors));
+}
 console.log('fermrun ok');
 process.exit(0);
