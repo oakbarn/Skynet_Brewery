@@ -38,7 +38,7 @@ import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
-import { premadeSvg } from './premanifold.js';
+import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
 export const BREWER_LEVELS = [
@@ -1635,12 +1635,40 @@ export const MF_MOTOR_WIRING = [['reverse', '2 Wire\nReverse Polarity'], ['sprin
 // the Ports each kind takes
 export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5: 1 };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
-export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermenter outlet"]];
+export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermenter outlet"],
+  ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermenter outlet and TAP Water Supply"]];
+// the choices that fit the answers so far (OakBarn Brewery, 2026-12-24: "This needs to be dynamic with some equipment choices earlier in the
+// interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"): more than 3 vessels or 3 pumps =
+// Draw my Own only; 0 pumps = no Fermenter outlet (it is on a pump's outlet)
+// no pump: the same choices as Gravity ones ("Gravity fill as an Option"): the vessels drain down the Outlet row, no pump
+export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.vessels, pl.pumps)) return MF_PICKS.filter(([k]) => k === 'own');
+  return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
+export const mfPickWords = a => { const pl = mfPlanOf(a);
+  return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermenter outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
+    : `Skynet's Pre-Made Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels and 0 to ${PREMADE_MAX_PUMPS} pumps. You have ${pl.vessels} vessel${pl.vessels === 1 ? '' : 's'} and ${pl.pumps} pump${pl.pumps === 1 ? '' : 's'}, so Draw my Own it is.`; };
 // the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermenter outlet, the
 // valves answered (OakBarn Brewery, 2026-12-08, his 3 vessel 1 pump pictures)
+// the Tap Water Supply with no valve on it (no Manual or Motorized Valve left for its place): the hose bib is opened by hand. The words of
+// the pop-up (OakBarn Brewery, 2026-12-24: "If there are no valves for the Water, simply a popup with required equipment minimum for a
+// Tap water Connection (can be as simple as a hose connected to a Hose bib and then connected to the manifold (caveat about water
+// departments may require a check valve (good idea regardless) so any back flow does not contaminate the tap water source")
+export const TAP_MIN_TITLE = 'Tap Water Supply: the least you need';
+export const TAP_MIN_LINES = ['• A drinking water safe hose from a hose bib (an outside tap) to the manifold\'s Tap Water inlet. That is enough.',
+  '• A check valve or backflow preventer, so nothing can flow back and contaminate your tap water. It is a good idea anyway, and your water department may require one: many want an approved backflow preventer or a hose bib vacuum breaker, so ask yours.',
+  '• With no valve that Skynet turns, you open and close the hose bib by hand. Skynet asks you when.',
+  'You are responsible for complying with all local code requirements.'];
+// the Water page (OakBarn Brewery, 2026-12-24: "add that the Water Tab and SPG are basically built behind the curtain and this is generally
+// to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab and spg as the
+// default but explain if not found to work correctly it needs a tap water source and valve to control the flow")
+export const WATER_BEHIND = 'Skynet builds the water transfers (the Transfer Profile rows and their SPG gGlobals) by itself for the standard Brew Day, whatever you pick here. This choice decides if you see them on a Tab, with some options of your own, and how a transfer is timed.';
+export const WATER_TAP_NOTE = 'Tap water fills need a tap water source and a valve to control the flow to work correctly. Your answers so far have none: until there is one, Skynet asks you to fill a vessel from the tap by hand. Vessel to vessel transfers are not affected.';
+// an imported valve that looks like the tap water one (its name or label says tap, water or hose bib)
+export const tapValveKnown = ctx => (Array.isArray(ctx?.importValves) ? ctx.importValves : []).some(it => /\b(tap|water|hose\s*bib|city)\b/i.test(`${it?.name ?? ''} ${it?.label ?? ''} ${it?.displayName ?? ''}`));
+export const tapNoValve = a => { const pl = { ...mfPlanOf(a), fermenter: true, tap: true };
+  return valvesOnPlaces(premadeLayout(pl.vessels, pl.pumps, pl), pl.manual, pl.motor).some(s => s.side === 'tap' && !s.valve); };
 export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
-  fermenter: a?.mfPick === 'skynetFerm',
+  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
   labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
@@ -2048,12 +2076,15 @@ export const SETUP_QUESTIONS = [
     // box, then what each choice means
     safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
     belowTicks: [
-      'No Water Tab means that you control the transfer and filling of vessels by your own methods. Simply watch the transfers, or set up your own or modify Standard Skynet Processes (scripts) to control the transfer of liquids or fill vessels. Basically, you are the Main Control and Safety.',
+      WATER_BEHIND,
+      'No Water Tab: the Brew Day asks you how many minutes each transfer runs, instead of using an SPG. You can still watch the transfers, or set up your own or change the Standard Skynet Processes (scripts).',
       'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
       'Water Tab and SPG Tab. The SPG is a Seconds per Gallon transfer rate. It is built by trial and error and can be updated on a regular basis based on actual transfers. It is set by a Setting Process or the first time a transfer is made. It constantly self-improves the rate (with your choice to update or not). It requires that the pumps and manifold be the same, or the rate may change. It also requires that the pressure of the tap water is the same for any tap water fills. A constant pressure reducer can be placed on the tap water outlet to maintain a constant pressure.',
       'You can change your choice under the ☰ Menu > Water and SPG Tabs.',
       'A Water Profile in a Recipe can have some effect on how vessels are filled or not.'],
-    start: ctx => waterPick(ctx.defaults?.waterTabs) },
+    // Water Tab and SPG Tab to start (2026-12-24: "have water tab and spg as the default"); a saved answer is kept
+    start: ctx => WATER_PICKS.some(([k]) => k === ctx.defaults?.waterTabs) ? ctx.defaults.waterTabs : 'spg',
+    under: (a, ctx) => tapValveKnown(ctx) ? [] : [WATER_TAP_NOTE] },
 
   // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page): first the words, then the Manifold now; Yes: its
   // pumps and valves; No: plan one now or draw your own; then the Manifolds to pick from, then the Processes
@@ -2099,9 +2130,10 @@ export const SETUP_QUESTIONS = [
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermenter outlet is a valve on the pump's outlet that sends the wort to a fermenter. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
-    choices: MF_PICKS, start: ctx => MF_PICKS.some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
+    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return w ? [w] : []; },
+    start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
-    svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
+    svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
   // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved

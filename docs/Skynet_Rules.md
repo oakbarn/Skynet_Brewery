@@ -2447,6 +2447,25 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   by its **Label** too: "Vessel 2 of 6 (Brew Kettle): What is Vessel 2 used for?". **A saved Used for is never lost**: opening the
   page starts on the use still needed (2026-12-10) **only when nothing is saved for it**; before, it replaced a saved answer, and from
   Vessel 4 on (or after a Vessel 1 used for Other) it wiped it blank. Help 248. Checked against both programs: Panel only.
+- **CHANGED 2026-12-24, the Water page** (OakBarn Brewery: "add that the Water Tab and SPG are basically built behind the curtain and this
+  is generally to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab
+  and spg as the default but explain if not found to work correctly it needs a tap water source and valve to control the flow"). Water Tab
+  and SPG Tab starts ticked (a saved answer is kept). The Transfer Profile rows and their SPG gGlobals are made after Save and Build all
+  whatever the pick (No Water Tab only leaves out the Tabs), and the page says so. No Water Tab: the Brew Day asks the minutes of each
+  transfer instead of using an SPG. No tap water valve known (none imported): a line says tap water fills need a tap water source and a
+  valve to work correctly; it blocks nothing.
+- **CHANGED 2026-12-24, Pick a Pre-Made Manifold** (OakBarn Brewery: "This needs to be dynamic with some equipment choices earlier in the
+  interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"; "Gravity fill as an Option"; his
+  fourth choice "Skynet's Pre-Made Manifold with a Fermenter outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
+  popup with required equipment minimum for a Tap water Connection ... water departments may require a check valve (good idea
+  regardless) so any back flow does not contaminate the tap water source"; "Local code"). Pre-Made Manifolds only for 1 to 3 vessels and 0
+  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. No pump =
+  Gravity ones (an Outlet row down to the Gravity outlet, the Fermenter outlet's valve place on it; no riser, no pump), and the page
+  says gravity needs the drained vessel higher. The TAP Water Supply = the Return row on past the first vessel to a valve place and the
+  Tap Water inlet. No valve left for it = the blue pop-up "Tap Water Supply: the least you need" (drinking water safe hose from a hose
+  bib; a check valve or backflow preventer, ask your water department, many want an approved backflow preventer or a hose bib vacuum
+  breaker; the hose bib opened and closed by hand when Skynet asks; "You are responsible for complying with all local code
+  requirements.").
 - **CHANGED 2026-12-24, ⧉ Copy Fermentor** (OakBarn Brewery: "Copy Fermentor 1, 2, n"; "Type, control and Volume"): from Fermentor 2 on,
   the fermentor's first page (What kind of fermentor?) has the same ⧉ Copy row as the vessels and pumps, one button per fermentor before
   it. It copies the Type, how it is cooled (with Skynet Control? and a Chamber's Method of Control) and its size, nothing else: never the
@@ -11883,3 +11902,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-23: Added Rule 16.23 (fly sparge flow meters Wort_Flow / Sparge_Flow: Light the Boil Kettle, Low Flow, Stop the Lauter; `show_Alarm` / `hide_Alarm`, a Process alarm that does not hold its Process); Rule 1.18: `.safeVolume` on a vessel role (OakBarn Brewery: "Stop the Lauter for a Fly Sparge I think"). Help 100, 22 (and French). Checked against both programs: Panel only (the Importer's Script translation is not changed).
 - 2026-12-24: Rule 6.49 CHANGED bullet (Hand Lit = Direct only; vessel box Manual Control with no gas valve Skynet runs, its safety line; no probe = no Hysteresis) and added Rule 6.57 (a Hand Lit burner's gas opens only after a person's Done on a screen, one Done per opening, voice and MQTT can't confirm). Help 197, 248.
 - 2026-12-24: Rule 2.75 CHANGED bullet: ⧉ Copy Fermentor (Type, cooling and size only). Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: Pick a Pre-Made Manifold follows the vessels and pumps (1-3 and 0-3), Gravity with no pump, the TAP Water Supply choice and its pop-up. Help 248.
+- 2026-12-24: Rule 2.75 CHANGED bullet: the Water page (Water Tab and SPG Tab to start, Transfer Profile rows always made, No Water Tab = typed minutes, tap water note). Help 248.
