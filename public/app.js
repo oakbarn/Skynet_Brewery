@@ -2264,7 +2264,7 @@ function buildVessel(g) {
     const vs = k === 'volSensor';    // a Volume Sensor's spot: V (Rule 19.12)
     n.append(h('div', { class: 'twell' + (el ? ' elmark' : vs ? ' volmark' : ''), title: vPortLabel(g, k, p) + (el && g.heater ? ': ' + g.heater : !el && !vs && g.probe ? ': ' + g.probe : ''), style: `left:${q[1] * 100}%;top:${q[2] * 100}%` }, el ? 'E' : vs ? 'V' : 'T'));
   }
-  if (t === 'bfit' && (g.fittings || []).some(f => METERS.includes(f.kind) && f.meter)) n.append(h('div', { class: 'fmRead', 'data-gid': g.id }, meterText(g)));
+  if (t === 'bfit' && (g.fittings || []).some(f => METERS.includes(f.kind) && f.meter && !(g.fmBeside && (L()?.elements || []).some(e => e.name === f.meter && e.workspace === g.workspace)))) n.append(h('div', { class: 'fmRead', 'data-gid': g.id }, meterText(g)));
   const lbl = g.label || (g.template ? g.name : '');       // a Tab_Vessel or Tab_Fitting: empty Label = its Name
   // in Edit layout a vessel's Label always shows, white on black, with its Properties hotspot just right of it (OakBarn Brewery, 2026-12-07:
   // "Always Show Vessel Labels on Build Tab. Display as Black Background with White Text. Double Click for Vessel Properties"; the hotspot
@@ -2819,7 +2819,10 @@ function buildIp(g) {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || (isInline(e) && !e.meterFit) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isPropValve(e) || (isInline(e) && !meterFitted(e)) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
+// a flow meter Device whose Flow Meter fitting is on its Tab (the two are one item, 2026-12-24): the fitting has the IPs, the Device shows the
+// reading beside it. Delete the fitting and the Device has its own IPs again
+const meterFitted = e => e?.type === 'flowMeter' && !!e.meterFit && !!(L()?.graphics || []).some(g => g.vesselType === 'bfit' && g.workspace === e.workspace && (g.fittings || []).some(f => f.meter === e.name));
 // (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception; a Gas Burner Valve is the
 // Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75)
 // Inline sensors sit in a pipe and always let flow through: a flow meter (from the PLC device library), or any input marked
@@ -9090,18 +9093,21 @@ function hotPlace(e, key, ip) {
 function meterFitFor(e, ws, yAt) {
   // one drawn on the Manifold Grid with no Device yet takes it, where it is
   const free = draft.graphics.find(g => g.workspace === ws && isMeterFit(g) && !(g.fittings || []).some(f => f.meter));
-  if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; e.meterFit = true; free.label = e.label || e.name; Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) }); return free; }
+  if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; free.label = e.label || e.name; meterBeside(e, free); return free; }
   const t = tplOf('fitting', 'Flow_Meter'); if (!t) return null;
   const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; if (e.buildTo) u.buildTo = e.buildTo;
   const v = draft.elements.find(q => q.workspace === ws && q.subtype === 'valve' && !q.gasValve && !isInline(q)), pre = v || skyDevPreset(MBV_TPL) || PRESETS.valve, sz = Math.round(Math.min(+pre?.w || 150, +pre?.h || 150));
   Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
   const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
-  e.meterFit = true;
   const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
-  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 60); u.y = yAt();
-  syncVesselPorts(u);
-  Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, ws) });
+  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 230); u.y = yAt();      // room for its reading beside it
+  syncVesselPorts(u); meterBeside(e, u);
   return u;
+}
+// the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
+function meterBeside(e, u) {
+  Object.assign(e, { meterFit: true, w: 190, h: 70 }); u.fmBeside = true; u.labelVisible = false;
+  e.x = Math.round((+u.x || 0) + (+u.w || 90) + 10); e.y = Math.round((+u.y || 0) + ((+u.h || 90) - e.h) / 2);
 }
 const isMeterFit = g => isBfit(g) && (g.fittings || []).some(f => METERS.includes(f.kind));
 const meterFitOrient = g => (((+g.rot || 0) % 180) + 180) % 180 === 90 ? 'v' : 'h';
