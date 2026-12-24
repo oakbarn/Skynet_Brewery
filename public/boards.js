@@ -216,8 +216,9 @@ export function analogLabel(p, b) {
   return b?.a0 !== undefined ? `${p}/${b.a0 + n}` : p;
 }
 // BruControl's board type names (its Interface "Type") to a Skynet board, for the BruControl Import ('' = not known: the Interface
-// pop-up asks for it). Most exact first.
-export const BRU_BOARD_NAMES = [[/nano.*esp32/i, 'nanoEsp32'], [/esp32.?evb/i, 'esp32evb'], [/grand\s*central/i, 'grandCentral'], [/feather/i, 'featherM0'], [/esp\s*8266|esp8285|nodemcu|wemos|sonoff/i, 'esp8266'],
-  [/esp|m5stack/i, 'esp32'], [/mega/i, 'mega'], [/\bdue\b/i, 'due'], [/giga/i, 'giga'], [/uno.*r4|r4.*(minima|wifi)/i, 'unoR4'], [/\buno\b/i, 'uno'],
+// pop-up asks for it). Most exact first. The chip's name wins over "Feather" (a Feather HUZZAH ESP8266 is an ESP8266); a Feather with a chip
+// Skynet has no firmware for (M4, nRF52, RP2040) is not known. BruControl's own list names only "Adafruit Feather M0".
+export const BRU_BOARD_NAMES = [[/nano.*esp32/i, 'nanoEsp32'], [/esp32.?evb/i, 'esp32evb'], [/grand\s*central/i, 'grandCentral'], [/esp\s*8266|esp8285|nodemcu|wemos|sonoff/i, 'esp8266'],
+  [/esp|m5stack|huzzah\s*32/i, 'esp32'], [/feather(?!.*(m4|nrf|rp\s*2040|huzzah))/i, 'featherM0'], [/mega/i, 'mega'], [/\bdue\b/i, 'due'], [/giga/i, 'giga'], [/uno.*r4|r4.*(minima|wifi)/i, 'unoR4'], [/\buno\b/i, 'uno'],
   [/nano.*every/i, 'nanoEvery'], [/nano/i, 'nano'], [/leonardo/i, 'leonardo'], [/\bmicro\b/i, 'micro']];
 export const boardFromBru = type => BRU_BOARD_NAMES.find(([re]) => re.test(String(type ?? '')))?.[1] ?? '';
