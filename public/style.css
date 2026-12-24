@@ -441,8 +441,9 @@ div.zoomBox { pointer-events: auto; }
 #ws .gfx.ip.tablink { z-index: 3; cursor: pointer; pointer-events: auto; }
 #ws .gfx.ip.tablink > .tlPic { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 2px #000); }
 #ws .gfx.ip.tablink > .tlTo { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; white-space: nowrap; font: 700 12px/1.2 system-ui, sans-serif; color: #fafafa; background: #2b5f8f; border-radius: 4px; padding: 1px 6px; display: block !important; visibility: visible !important; }
-#ws .gfx.ip.tablink.unpaired > .tlPic { opacity: .55; }
-#ws .gfx.ip.tablink.unpaired > .tlTo { background: #6b6b6b; }
+#ws .gfx.ip.tablink.unpaired > .tlPic { opacity: .8; }
+#ws .gfx.ip.tablink.unpaired > .tlTo { background: #f2b600; color: #1a1a1a; }
+#ws .gfx.ip.tablink.unpaired { box-shadow: 0 0 0 3px #f2b600; border-radius: 50%; }
 #ws.editing .gfx.ip.tablink.unpaired { box-shadow: 0 0 0 3px #e01b12; border-radius: 50%; }
 #ws.editing .gfx.ip.tablink { cursor: move; }
 #ws .gfx.ip .vlabel { font-size: 12px; }

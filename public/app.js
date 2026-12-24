@@ -2830,7 +2830,7 @@ function buildIp(g) {
 
 // A Tab Link (Rule 5.53; OakBarn Brewery, 2026-12-24: "a need for a Connection device between Tabs"): Skynet's own drawing, made here in
 // code: a round plate with an arrow going through it, and under it the Tab the pipe goes on to. On a running Tab a click opens that Tab.
-// With no partner it shows "No partner" and, in Edit layout, a red ring.
+// With no partner it shows "⚠ Open end" with an amber ring, and flow that reaches it pours out (a hose hanging there).
 const TABLINK_SVG = '<svg viewBox="0 0 40 40" class="tlPic"><circle cx="20" cy="20" r="17" fill="#2b5f8f" stroke="#fafafa" stroke-width="2.5"/>'
   + '<circle cx="20" cy="20" r="11" fill="none" stroke="#9cc3e6" stroke-width="1.5" stroke-dasharray="3 2"/>'
   + '<path d="M9 20h17M21 13l8 7-8 7" fill="none" stroke="#fafafa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2838,9 +2838,9 @@ function tabLinkLook(n, g) {
   const o = tabPartner(L().graphics, g), nm = String(g.tabLink).trim();
   n.classList.add('has-img', 'tablink'); if (!o) n.classList.add('unpaired');
   n.innerHTML = TABLINK_SVG;
-  n.append(h('span', { class: 'tlTo' }, o ? `➜ ${o.workspace}` : 'No partner'));
+  n.append(h('span', { class: 'tlTo' }, o ? `➜ ${o.workspace}` : '⚠ Open end'));
   n.dataset.help = o ? `Tab Link ${nm}: the pipe or hose goes on to the ${o.workspace} Tab. Flow goes through it to that Tab. Click it to open that Tab.`
-    : `Tab Link ${nm}: ${linkProblem(L().graphics, g)} Until it has a partner, nothing flows through it.`;
+    : `Tab Link ${nm}: ${linkProblem(L().graphics, g)} Until it has a partner, it is an open end, like a hose hanging there: flow that reaches it pours out. A shut valve or a check valve before it stops the flow.`;
   if (!editing && o) n.addEventListener('click', ev => { ev.stopPropagation(); wsName = o.workspace; setView('workspace'); renderTabs(); renderWs(); renderValves(S.valves); });
 }
 // ➕ Tab Link (Rule 5.53): made on the 🔨 Build Tab like every new thing (Rule 4.1), with the next free Link name. Its partner is a second
@@ -5418,8 +5418,15 @@ function ipNode(id, ws) {
     return on ? { key: id, push: end === 'out', pull: end === 'in' } : { key: 'dev:' + dn, pass: true };
   }
   const g = L().graphics.find(g => g.id === id && g.workspace === ws);
-  // a Tab Link (Rule 5.53): both ends of a pair are one node, so flow goes in on one Tab and out on the other; with no partner it is shut
-  if (isTabLink(g) && !g.port) { const o = tabPartner(L().graphics, g); return o ? { key: 'link:' + [g.id, o.id].sort().join('|'), pass: true } : { closed: true }; }
+  // a Tab Link (Rule 5.53): both ends of a pair are one node, so flow goes in on one Tab and out on the other. With no partner it is an
+  // open end, as a hose just hanging there would be (OakBarn Brewery, 2026-12-24: "If open with no partner, a check valve or valve could be
+  // placed there by a brewer but if the hose was just hanging?"): flow that reaches it pours out; a shut valve or check valve before it
+  // stops the flow there, and an End Cap on it closes it
+  if (isTabLink(g) && !g.port) {
+    const o = tabPartner(L().graphics, g);
+    if (o) return { key: 'link:' + [g.id, o.id].sort().join('|'), pass: true };
+    return g.fitting === 'cap' || cappedIps().has(id) ? { closed: true } : { key: id, end: true, linkOpen: true };
+  }
   if (g?.port) {      // a port of an equipment widget: ports on the same circuit pass flow (chiller side, coil, filter, fitting)
     const v = L().graphics.find(x => x.id === g.attachTo), c = eqClass(v)?.ports[g.port]?.circuit;
     if (isVDev(v)) { const r = vpFlow(v, g.port); if (r) return r; }       // a Vessel Device: its HERMS coil, or a part built into the IP
@@ -15094,7 +15101,7 @@ const F = {
       ['image', 'Picture (the Skynet Manual Ball Valve drawings, or the Tap Water Valve hose bib: its one IP is on the hose outlet and, open, it is a tap water source)', 'sel', MV_PICS], ...FIT_PLACE(it)] : [...ipAdapterNote(it), ...F.ipPoint],
   // a Tab Link (Rule 5.53): its Link name pairs it with the Tab Link of the same name on another Tab
   tabLink: it => { const o = tabPartner(draft?.graphics || L().graphics, it);
-    return [['_tl', o ? `Tab Link: the pipe or hose on it goes on to the ${o.workspace} Tab, to the Tab Link with the same Link name. Flow goes through it.` : `Tab Link: ${linkProblem(draft?.graphics || L().graphics, it)} Until it has a partner, nothing flows through it.`, 'note'],
+    return [['_tl', o ? `Tab Link: the pipe or hose on it goes on to the ${o.workspace} Tab, to the Tab Link with the same Link name. Flow goes through it.` : `Tab Link: ${linkProblem(draft?.graphics || L().graphics, it)} Until it has a partner, it is an open end: flow that reaches it pours out.`, 'note'],
       ['tabLink', 'Link name', 'text', null, false, false, { tip: 'Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.' }],
       ['label', 'Label', 'text', null, false, false, { tip: 'Its name on the Tab.' }], ['labelVisible', 'Show label', 'yn'],
       ['workspace', 'Tab', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'], ['locked', 'Lock position (no drag or resize)', 'lock']]; },
