@@ -211,7 +211,7 @@ sortie sans Active Low arrive en Active High. Une entrée (un interrupteur ou un
 coché.
 
 Skynet essaiera de sauvegarder le firmware BruControl avant de charger le sien, mais ce n'est pas garanti. Gardez une copie du
-Firmware Tool de BruControl.
+Firmware Tool de BruControl et du fichier de firmware.
 
 **Ou utilisez de nouvelles cartes pour Skynet.** Achetez de nouvelles cartes, mettez-y le firmware Skynet et gardez vos cartes
 BruControl telles quelles. Revenir en arrière, c'est alors changer de cartes : facile sur une Mega avec un shield à bornier à vis, où
