@@ -137,7 +137,7 @@
  "140-label-cannot-be-blank": "900245c19a1d808b",
  "141-tap-water-valve": "0578333b60cbadd4",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
- "143-brucontrol-importer": "e3bb78b5a7fc401d",
+ "143-brucontrol-importer": "6a9095932f8d7323",
  "144-api-name-for-voice-commands": "979dfdc5aac45adf",
  "145-make-a-gglobal-in-a-process": "abf436f722fda316",
  "146-valve-tees-and-supply-manifolds": "914751f41095ba13",
@@ -260,7 +260,7 @@
  "264-brew-volumes": "8c1c98b9847e6376",
  "265-movable-temperature-probes": "61f8964996bbf451",
  "266-fixed-or-movable-floats": "30f465008342c53d",
- "267-manual-widgets-y-fitting-all-in-one": "711f3e9cec60d114",
- "268-all-in-one-attributes-and-heater-switches": "251e32f5f3a9a619",
+ "267-manual-widgets-y-fitting-all-in-one": "e6814276d3c0d3cc",
+ "268-all-in-one-attributes-and-heater-switches": "a19c7dfbf4975769",
  "269-tab-links": "d44d398c8962e23f"
 }

@@ -63,8 +63,8 @@ assert.match(app, /'Cross', 'Y', 'U_Bend'/, 'the Y fitting is in the fittings li
 assert.match(app, /t\.name === 'Cross' \|\| t\.name === 'Y' \? t\.name/, 'named Y_1');
 assert.match(app, /if \(isThreeWay\(e\) && !tapWater\(e\)\) return end === \(on \? 'out' : 'b'\) \? \{ closed: true \}/, 'Off = In to A, On = In to B');
 assert.match(app, /\(\?:Motorized\|Manual\)_TC15_3Way_L_Valve_Horizontal/, 'the manual 3-Way picture has the 3-Way ends');
-assert.match(app, /const MANUAL_AIO_ROW = \['All in One \(BrewZilla, Grainfather, DigiBoil \.\.\.: you set it by hand\)', \(\) => addAllInOne\(\)\]/);
-assert.match(app, /const good = pick\.value && label\.value\.trim\(\) && \+size\.value > 0;/, 'Graphic, Label and Size are all musts');
+assert.match(app, /const MANUAL_AIO_ROW = \['All in One \(BrewZilla, Grainfather, Anvil Foundry \.\.\.: you set it by hand\)', \(\) => addAllInOne\(\)\]/);
+assert.match(app, /const good = pick\.value && label\.value\.trim\(\) && \+size\.value > 0 && \(!kettle \|\| job\.value\);/, 'Graphic, Label and Size are all musts (and a DigiBoil\'s Job)');
 assert.match(app, /const AIO_LABEL_TIP = 'Shown on the Tab, and used in the words a Process shows you/);
 assert.match(app, /if \(kind === 'ro'\) \{ g\.ro = true; g\.label = roLabel\(draft\.graphics\); \}/);
 

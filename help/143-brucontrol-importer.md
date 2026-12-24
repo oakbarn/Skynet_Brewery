@@ -198,7 +198,9 @@ firmware on **every** board: all of them or none. Once a board has the Skynet fi
 
 Skynet requires no rewiring. Any physical wiring change you make affects both Skynet and BruControl, so if you moved a wire,
 change its Port in BruControl to match. The only exception is GPIO 3 of an ESP32: if GPIO 3 is used, the ESP32 must connect by WiFi or Ethernet
-in Skynet, or that wire moves to a different Port to switch to USB (the Importer says so in a pop-up when your file has one).
+in Skynet, or that wire moves to a different Port to switch to USB (the Importer says so in a pop-up when your file has one). That pop-up also
+warns that GPIO 3 is pulled high for under a second at every power-up (in BruControl too), so an output there can switch On for that
+moment: never leave a heater, gas valve or pump on GPIO 3, and move it to a free Port when you can.
 
 Every Port is switched the same way it was in BruControl. An output with Active Low ticked comes in set to Active Low, and one
 without it comes in as Active High. An input (a switch or a float) with Active Low ticked comes in with Invert ticked.

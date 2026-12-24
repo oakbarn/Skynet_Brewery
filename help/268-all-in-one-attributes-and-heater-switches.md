@@ -1,6 +1,6 @@
 # All in One attributes and heater switches
 
-An All in One (a BrewZilla, Grainfather, DigiBoil, Anvil Foundry or any other electric make) does the whole Hot Side in one pot.
+An All in One (a BrewZilla, Grainfather, Anvil Foundry or any other electric make) does the whole Hot Side in one pot.
 Skynet keeps what it has, so Brew Day asks only for what your unit can do (Skynet Rule 5.52).
 
 ## Adding one
@@ -22,6 +22,13 @@ A known make fills these in for you from the makers' pages, and the Diameter and
 guesses: makers change them by size, voltage and version, and sometimes list outside dimensions. When you make an All in One, a Blue
 pop-up says so. Set each one up for your own model, measure the inside Diameter and Height, then tick **Checked** in its Properties.
 
+## The DigiBoil
+
+A DigiBoil is an electric Kettle, not an All in One. **Add** > **Vessel** > **DigiBoil** opens the same pop-up with its **Job** as a
+must: **HLT**, **Brew Kettle**, or **BIAB vessel** (mash and boil in it with the grain in a bag; it then works like an All in One).
+It has no Controller, Pump or Grain Holder rows, but it has its Spigot, Diameter and Height, and its two heater switches (a 110 V
+DigiBoil: Switch 1 = 1000 W, Switch 2 = 500 W, left to right). The same Blue pop-up says these are guesses.
+
 ## Heater switches on Brew Day
 
 A BrewZilla Gen 3 has three heater switches and a DigiBoil has two, each turning on part of the heater. In its Properties, pick which
@@ -32,8 +39,9 @@ switches are On for each part of the brew:
 - **Heating to the Boil**
 - **Boil**
 
-Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, all but the biggest in the Mash, and the biggest
-alone to hold the boil (as the BrewZilla manuals say). With no watts typed, Switch 1 is taken as the biggest. Too much power can scorch
+Left on **Suggested**, Skynet uses all of them to heat the water and reach the boil, and all but the biggest in the Mash. To hold the
+boil it uses the biggest alone when it is 1900 W or more (as the BrewZilla manuals say), otherwise all of them (a 110 V DigiBoil boils
+on both, 1500 W). With no watts typed, Switch 1 is taken as the biggest and the boil uses all of them. Too much power can scorch
 or caramelize the wort, so the Mash usually needs the least.
 
 When a Process turns the heat on, the pop-up says which switches, for example *Turn ON only Switch 1 (1000 W) on your BrewZilla; the

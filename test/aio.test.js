@@ -14,6 +14,11 @@ assert.equal(suggestedPick(v, 'aioStrike'), '1+2+3', 'every switch to heat the w
 assert.equal(suggestedPick(v, 'aioMash'), '2+3', 'all but the biggest in the Mash (KegLand: 1000 W and 500 W)');
 assert.equal(suggestedPick(v, 'aioBoil'), '1', 'the biggest alone holds the boil');
 assert.equal(suggestedPick({ aioSwitchN: '2' }, 'aioMash'), '2', 'no watts: Switch 1 taken as the biggest');
+assert.equal(suggestedPick({ aioSwitchN: '2' }, 'aioBoil'), '1+2', 'no watts: every switch to boil');
+{ const d = aioDefaultsOf('digiboil', true);
+  assert.deepEqual([d.aioW1, d.aioW2], [1000, 500], 'his DigiBoil 110 V, left to right');
+  assert.equal(suggestedPick(d, 'aioMash'), '2', 'Mash: 500 W'); assert.equal(suggestedPick(d, 'aioBoil'), '1+2', 'Boil: both, 1500 W (1000 W alone is under 1900 W)');
+  assert.equal(aioDefaultsOf('digiboil').aioW1, undefined, 'Metric (230 V): blank, the order is not known'); }
 assert.equal(suggestedPick({ aioSwitchN: '2', aioW1: 500, aioW2: 1900 }, 'aioBoil'), '2');
 assert.deepEqual(switchesFor({ ...v, aioMash: '2' }, 'aioMash'), [1], 'the brewer\'s own pick wins');
 assert.equal(switchesFor({}, 'aioMash'), null, 'no switches: nothing to pick');
@@ -28,7 +33,6 @@ assert.deepEqual(aioDefaultsFor('grainfather'), { aioMake: 'grainfather', aioChe
 assert.equal(aioDefaultsFor('robobrew').aioMake, 'generic', 'a make with no defaults is generic');
 assert.equal(aioDefaultsOf('grainfather').aioSwitchN, '0', 'the Grainfather sets its power on its control box');
 assert.equal(aioDefaultsOf('foundry').aioPump, undefined, 'the Foundry pump kit comes with some versions only: Choose');
-assert.deepEqual([1, 2, 3].map(i => aioDefaultsOf('brewzilla')['aioW' + i]), [2000, 1000, 500], 'KegLand 65 L (230 V)');
 assert.match(aioGuessLines(['Big Zilla']).join(' '), /Big Zilla is a guess.*Checked/);
 assert.equal(aioDefaultsOf('digiboil').aioSwitchN, '2'); assert.equal(aioDefaultsOf('brewzilla').aioSwitchN, '3');
 assert.match(AIO_SWITCH_NOTE, /Brew size and ambient temperature/);
@@ -63,10 +67,15 @@ const gen = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g
   assert.deepEqual(r.asked, ['Turn the heat on your Big Pot ON.']); }
 // a Brewzilla Gen 3: its own Heater switches, only the one picked for the Mash
 { const bz = JSON.parse(fs.readFileSync('sample_schemas/brewzilla-3/config.json', 'utf8'));
-  Object.assign(bz.graphics.find(x => x.name === 'Brewzilla'), { aioSwitchN: '3', aioMash: '2' });
+  Object.assign(bz.graphics.find(x => x.name === 'Brewzilla'), { aioSwitchN: '3', aioMash: '2', aioW2: 1000 });
   const r = await run(bz, 'skn_Mash~Tun_1.heater = on');
   const heat = r.asked.filter(a => /Heater \d switch/.test(a));
-  assert.ok(heat.length === 1 && /Heater 2 switch/.test(heat[0]), `only Heater 2 (${r.asked})`); }
+  assert.ok(heat.length === 1 && /Heater 2 switch \(1000 W\) ON/.test(heat[0]), `only Heater 2, with its watts (${r.asked})`); }
+// his BrewZilla 65 L (230 V): 500, 1000, 2000 W; the picks by watts, not number
+{ const d = aioDefaultsOf('brewzilla');
+  assert.deepEqual([1, 2, 3].map(i => d['aioW' + i]), [500, 1000, 2000]);
+  assert.equal(suggestedPick(d, 'aioMash'), '1+2', 'Mash: 500 W + 1000 W'); assert.equal(suggestedPick(d, 'aioBoil'), '3', 'Boil: 2000 W');
+  assert.equal(switchAsk(d, 'aioBoil', 'BrewZilla'), 'Turn ON only Switch 3 (2000 W) on your BrewZilla; the others OFF.'); }
 
 // the generic drawing and its Template; the Panel's rows
 { const t = JSON.parse(fs.readFileSync('templates/vessel/Kettle_All_In_One.json', 'utf8'));
@@ -75,8 +84,12 @@ const gen = { brewDefaults: { units: 'US' }, graphics: [{ kind: 'vessel', id: 'g
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /\['generic', 'All in One \(any other make\)'\]/);
   assert.match(app, /\.\.\.aioFields\(it\)/, 'its Properties show its attributes');
-  assert.match(app, /vtype: 'All In One', aioMake: got\.r\[0\], aioChecked: false/);
-  assert.match(app, /aioGuessPopup\(\[got\.label\]\)/, 'the Blue pop-up on the Add pop-up');
-  assert.match(app, /aioGuessPopup\(aioMadeNow\)/, 'and after a Setup Interview build');
-  assert.doesNotMatch(app, /AIO_CHECK_NOTE/, 'one warning: the red line is gone'); }
+  assert.match(app, /vtype: kettle \? got\.job : 'All In One', aioMake: got\.r\[0\], aioChecked: false/);
+  assert.match(app, /aioGuessPopup\(kettle \? \[\] : \[got\.label\]/, 'the Blue pop-up on the Add pop-up');
+  assert.match(app, /aioGuessPopup\(aioMadeNow, kettleMadeNow\)/, 'and after a Setup Interview build');
+  assert.doesNotMatch(app, /AIO_CHECK_NOTE/, 'one warning: the red line is gone');
+  assert.doesNotMatch(app, /const AIO_HAND = \[.*'digiboil'/, 'the DigiBoil is not an All in One');
+  assert.match(app, /const DIGIBOIL_ROW = \['DigiBoil \(electric Kettle/, 'it has its own Vessel row');
+  assert.match(app, /\['All In One', 'BIAB vessel/, 'or a BIAB vessel'); }
+assert.doesNotMatch(aioGuessLines(['DB'], true).join(' '), /Pump|Grain Holder|Temperature Controller/, 'a Kettle\'s words');
 console.log('aio ok');
