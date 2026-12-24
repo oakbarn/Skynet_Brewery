@@ -772,7 +772,7 @@ Object.defineProperty(WIDGET_TYPE_IDS, 'videoWidget', { value: 'VID', enumerable
 // Water Valve, TWV)
 export function widgetTypeId(e, tap = false) {
   if (!e) return '';
-  if (e.fitting === 'manualValve') return tap ? WIDGET_TYPE_IDS.tapValve : WIDGET_TYPE_IDS.manualValve;
+  if (e.fitting === 'manualValve') return e.ro ? 'MRO' : tap ? WIDGET_TYPE_IDS.tapValve : WIDGET_TYPE_IDS.manualValve;      // MRO: the RO Valve (2026-12-24)
   if (e.cloneId || e.cloneOf) return '';
   if (e.type === 'codeValueWidget') return 'CV';
   if (e.type === 'alarm') return alarmTypeId(e);      // ALM~SB, ALM~USR, ALM~PH, ALM~HD
@@ -784,6 +784,10 @@ export function widgetTypeId(e, tap = false) {
 Object.defineProperty(WIDGET_TYPE_IDS, 'manualPump', { value: 'MPmp', enumerable: false });
 // the Manual Glycol Chiller Widget (Rule 6.48, OakBarn Brewery, 2026-12-20): wgt_MGly_Glycol~1_FR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'manualGlycol', { value: 'MGly', enumerable: false });
+// the Manual Widgets of 2026-12-24 (OakBarn Brewery: "Anything Coming need to be made"; Rule 3.14's next work): the Manual 3 Way Valve,
+// Gas Burner and Gas Igniter. The RO Valve is a Manual Valve Widget with .ro (MRO, in widgetTypeId above). The All in One is a vessel, so
+// it keeps the name its Label gives it. On their own lines too.
+for (const [k, v] of [['manualValve3', 'MV3'], ['manualBurner', 'MGB'], ['manualIgniter', 'MGI']]) Object.defineProperty(WIDGET_TYPE_IDS, k, { value: v, enumerable: false });
 // the Process Widget (OakBarn Brewery, 2026-11-09, Rule 1.31, public/processwidget.js): wgt_PSW_Mash~Steps_BR. On its own line too.
 Object.defineProperty(WIDGET_TYPE_IDS, 'processWidget', { value: 'PSW', enumerable: false });
 // the Boolean sub-Widgets that are a Switch inside (OakBarn Brewery, 2026-11-09, Rule 1.20, public/semi.js): wgt_SLD_Stir_BR

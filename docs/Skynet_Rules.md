@@ -2952,8 +2952,8 @@ Widget to the list"), in the groups of the **Add Widget** list, each row showing
 - **Manual:** **MV** Manual Valve, **MPmp** Manual Pump (and the Sump Pump by hand; was MP), **TWV** Tap Water Source Valve.
 - **Fitting, Equipment, Vessel** keep their own names (Pipe_1, Hose_1, Tee_1, Elbow_1, IP_1, QD_1 ...; OakBarn Brewery, 2026-12-20:
   "I like the names now so change the codes to match"): their codes are the start of those names.
-- Next work, not built yet: Manual 3 Way Valve (MV3), Manual Gas Burner (MGB), Manual Gas Igniter (MGI), RO Valve (MRO), Manual All in
-  One (MAn1), Fitting Y, QD Hose. Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
+- **Manual (2026-12-24, Rule 5.51):** **MV3** Manual 3 Way Valve, **MGB** Manual Gas Burner, **MGI** Manual Gas Igniter, **MRO** RO Valve. The
+  All in One is a vessel (it keeps the name its Label gives it); the Y fitting is **Y_1**; the QD Hose is **Hose_1** (Draw QD hose). Spaces in the Label become `~`, as in Rule 3.1 (`wgt_PIX_Kettle~Element`); a taken name
 gets _2, _3 ... before the Tab ID. A new Widget is made on the 🔨 Build Tab (Rule 4.1), so its name has no Tab ID until Finish Build ...
 > Move to Tab adds it. Its name **follows its Label and Tab** until a name of its own is typed (as a Device's does). Vessels, pipes,
 fittings and Clones keep their own names. **Every Widget gets a Suggested Name and a Label, and the Label is never blank** (OakBarn Brewery, 2026-11-15: "All Widgets get a name and label"). Vessels, pipes, hoses and fittings keep their own name patterns (Pipe_1, Hose_1, Tee_1, Elbow_1); their Label starts as their Name in small letters (pipe_1, tee_1) and can be changed, but never left blank. A Widget made from a Template (a Chiller, Rule 5.41) gets its Suggested Name, Label and any preset .attributes from that Template. **Names already made never change by themselves** (Rule 3.5), with one exception: on 2026-12-20 a Schema's `wgt_ALM_` Alarms and `wgt_MP_` Manual Pumps get their new Type once when it is loaded (the rest of the name kept, mark `widgetCodes`, Processes follow; OakBarn Brewery: "Yes"). Older names such as w_Text_1, pic_Kettle,
@@ -4542,6 +4542,30 @@ have those widgets"; "With IPs if they need them").
   on the vessel's outlet IP). Y Strainer, Bazooka Screen and Water filter are Trub filter types. Skynet pictures 303 to 306 (own
   drawings, not in the Image Library).
 Help 2 (and French). Checked against both programs: the BruControl Import makes none of these by itself; nothing changes there.
+
+
+5.51 **The items marked "coming" are built** (OakBarn Brewery, 2026-12-24: "Anything Coming need to be made"; "Y on previous page"; "there may be
+other that say coming"; Help 267). The Importer word list marked seven:
+- **Manual 3 Way Valve (MV3):** a Widget, no Port, the 3-Way L-Port valve's ends (In, A, B; Rule 5.49) with a hand lever (Skynet picture 314).
+  A Confirmation Widget (Rule 1.28): the pop-up says TURN to A / TURN to B. Off = In to A, On = In to B; the end it is not turned to is shut,
+  so the flow on the Tab goes only that way. The same flow now holds for the Motorized 3-Way valve (before, Off shut all three ends).
+- **Manual Gas Burner (MGB):** a Widget, no Port, the Burner pictures; the pop-up says LIGHT / TURN OFF and, under Done, the Hand Lit safety
+  line (the user is solely responsible for gas safety). It opens no gas valve of its own.
+- **Manual Gas Igniter (MGI):** a Widget, no Port, the Igniter pictures; TURN ON / TURN OFF by hand.
+- **RO Valve (MRO):** a Manual Valve Widget with `.ro`: it works as the Tap Water Valve (Rule 5.33: a water source, Blue flow, the Hose Bib
+  picture), Label ro_valve_1 ...
+- **All in One:** one Add row (Add Widget > Manual, and the Vessel list) and one pop-up with three musts, OK ⛔ until all are set (OakBarn
+  Brewery: "Dialog has the mandatory Items to Change and explain that the label is used in text during the process"; "Also size as
+  mandatory"): **Graphic** (BrewZilla Gen 3, BrewZilla Gen 4, Grainfather, DigiBoil, Anvil Foundry: placed from its hand-set Skynet Vessel
+  Template, so a BrewZilla or DigiBoil keeps its Controls, Rule 5.39), **Label** (its Hover Help: the Label is the word a Process uses,
+  "Set the temperature on your BrewZilla to 162 °F"; its Controls and valves take the same Label) and **Size** (in the Units). The plain
+  Manual vessel row is replaced by it (saved Manual vessels keep working). Attributes (Temperature Controller, Pump, Outlets, Grain Holder)
+  and one generic electric drawing: next, in their own PR.
+- **Y fitting (Y_1):** a TC Pipe Fittings Widget (Template `Y`, kind tee, Skynet picture 313): stem down, arms at 45° up left and up right,
+  flow any way like a Tee.
+- **QD Hose:** already built (Rule 5.28, Draw QD hose); the list now shows its name, Hose_1.
+The Importer list also gets the row **Chimera: Devices and Widgets joined that become One** (OakBarn Brewery picked it over "Bundled
+Devices and Widgets ...", which would mix it up with a Bundle, Rule 1.12a).
 
 ## 6. Devices, connections and safety
 
@@ -12151,3 +12175,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 2.75 CHANGED bullet: Vessel parts Fermentors column open on every probe, heater and plain output; coolers guessed by name and probe. Help 248.
 - 2026-12-24: Added Rule 16.24 (Estimated and Measured Volumes, `read_volume`, `brew_comment`, the learned losses, ☰ Menu Learned Numbers and Brew Report); Rule 16.15 CHANGED (Save = average of the last 5; empty confirm boxes with Skynet's estimate; `transfer_time` moves the Estimated Volumes). Help 264 (and French). Panel only.
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
+- 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.

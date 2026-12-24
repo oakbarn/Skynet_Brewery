@@ -94,6 +94,17 @@ Add Widget > Manual (you do it by hand) > Manual Glycol Chiller. Widget Type ID 
 The same generic Skynet glycol chiller picture as the Ferment Chiller Device (picture 310), Bolt Overlay while On, **Glycol Return** IP
 (left) and **Glycol Out** IP (right). A Confirmation Widget (`.confirmation` on): a click or `.state = true` asks for it by hand, then Done.
 
+
+### Manual 3 Way Valve, Manual Gas Burner and Manual Gas Igniter Widgets (`manualValve3`, `manualBurner`, `manualIgniter`, 2026-12-24, Rule 5.51, Help 267)
+
+Add Widget > Manual (you do it by hand). Widget Type IDs **MV3** (`wgt_MV3_3~Way~1_BH`), **MGB** (`wgt_MGB_Burner~1_BH`), **MGI**
+(`wgt_MGI_Igniter~1_BH`). Confirmation Widgets with no Port: a click or `.state = true` asks for it by hand and waits for Done. The 3 Way
+Valve has In, A and B IPs (Off = In to A, On = In to B, Skynet picture 314); the Gas Burner shows the gas safety line under Done.
+
+### RO Valve (a Manual Valve Widget with `.ro`, 2026-12-24, Rule 5.51)
+
+Add Widget > Manual > RO Valve, or the Valves list. Widget Type ID **MRO** (`wgt_MRO_ro_valve_1_BH`). Works as the Tap Water Valve (Rule 5.33).
+
 ### Manual Pump Widget (`manualPump`, 2026-11-08, Rules 1.28 and 5.15a, Help 162)
 A pump plugged into a wall outlet and switched **by hand**: no Interface or Port turns it. Added from Device Type > Pumps or Widget Type > Semi_Widgets_Devices; step 2 picks the pump from the same list as Add Pump (March 809 / 815, Chugger, Blichmann Riptide, Topsflo TD5, KegLand MKII) or the Sump pump. Name `wgt_MPmp_Label_TabID` (Label starts Pump 1, Pump 2 ...). 150 x 150.
 **Sump Pump by hand** (2026-11-15, Help 162): its own row in the same two lists, a Manual Pump with the Sump pump picture made in one step; its Label starts Sump 1 (`wgt_MPmp_Sump~1_BR`). Inside an Ice Water Can it draws the can's water.
@@ -634,3 +645,4 @@ gKonstant and gAPI became one class, gGlobal, on 2026-10-30 (Skynet Rule 1.16, H
 - 2026-12-19: Lighted Button Style: Button or Lamp only (Rule 1.20, Help 112); the samples' Brew Day Advance switch is a Lamp only Lighted Button. (thread "Add Style choices to the Switch Widget")
 - 2026-12-19: Switch, Slider, Checkbox and Lighted Button get a Style list and can change among those four at any time, keeping their Name (Rule 1.20 changed, Help 112).
 - 2026-12-20: Added the Manual Glycol Chiller Widget (`manualGlycol`, MGly; Rule 6.48, Help 259). (thread "Add Glycol Chiller subclasses")
+- 2026-12-24: Added the Manual 3 Way Valve (MV3), Manual Gas Burner (MGB), Manual Gas Igniter (MGI) Widgets and the RO Valve (MRO); the Y fitting (Y_1) is a TC Pipe Fittings Template (Rule 5.51, Help 267). (thread "Build everything marked coming")
