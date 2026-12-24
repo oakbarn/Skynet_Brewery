@@ -6545,6 +6545,21 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   with BruControl's Active Low ticked to Active Low and one without it to Active High, and ticks Invert on an input with Active Low; every
   pin is switched as it was. A cooler made from a heating control turned round with Active Low gets the other setting, so its pin still
   runs the chiller as it did.
+- **The firmware pop-up and the Big Warning** (OakBarn Brewery, 2026-12-24: "Ok" to a pop-up right after Save and Build all, then "A
+  Big Warning that any Firmware on an Interface will be overwritten and a Return to BruControl will require they reflash their cards
+  with the Firmware they were using, and that may require a USB connection. A USB connection is also required to flash the interfaces
+  for the Skynet Firmware", then "That will only Pop Up for BruControl Importers, other get a more generic Warning that any firmware will
+  be overwritten and a return to the previous firmware must be totally done by the User, as Skynet cannot know the exact firmware that
+  was on the interface"). After the Setup Interview's 🔨 Save and Build all has built, a red pop-up says "Your boards need the Skynet
+  firmware before anything will work", names each board still needing it, shows the Big Warning and "Keep the power to your heaters,
+  pumps and valves off while a board is loaded"; **⚡ Load it now** opens 🔁 Switch every board, **Later** says where it is. No pop-up
+  when no board needs it (only Raspberry Pis, or all on the Skynet firmware). The Big Warning (a red box) is also on ⚡ Load firmware and
+  on 🔁 Switch every board. **A brewery from a BruControl import** (the Importer's file is kept on the Brain) gets the words that name
+  BruControl: all firmware overwritten, a return to BruControl means loading the BruControl firmware it was using onto every board
+  again (it may need USB), the backup and ↩ Put the old firmware back (Firmware 46 only, not guaranteed), USB needed for the Skynet
+  firmware. **Everyone else** gets the general words, with no program named and no way back promised: any firmware is overwritten, a
+  return to the previous firmware must be done entirely by the user (Skynet cannot know the exact firmware that was on the board), USB
+  is needed. Load firmware makes no backup and says so. **↩ Put the old firmware back…** shows only to a brewery from a BruControl import (it puts back version 46 of that firmware); everyone else puts their own old firmware back themselves (Recommendation taken while OakBarn Brewery was away, easy to change back). Help 260, 261 (and French).
 - Next: the Mega's Skynet firmware with the pins set by the Brain and its own USB loader, then the Grand Central. Help 261.
 
 ## 8. Sign-in and roles
@@ -10589,6 +10604,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
   joint's box or another pipe is grabbed first (it was the joint, which dragged the hose end off and let the straight pipe go); a pipe
   or hose drawn by hand, and each one Save and Build all makes, gets Layer Order 1 at once, on a Tab not numbered yet too.
 - 2026-12-23: Rule 2.90 added (OakBarn Brewery: "if there is a Mash, A Mash Delta is always good", 1 °C, "Hysteresis Floor and Roof", "Cool Roof", "Fermnetors Good as well"): the Mash Delta and Fermentor Deltas, Value Widget Temperature Delta, Delta Probe, Band (±). Help 263. Next free Rule 2.91, Help 264.
+- 2026-12-24: Rule 6.52 bullet (OakBarn Brewery: "Ok", "A Big Warning that any Firmware on an Interface will be overwritten ...", "That will only Pop Up for BruControl Importers, other get a more generic Warning ..."): the red pop-up after Save and Build all (Load it now / Later, power off while loading) and the Big Warning on it, on ⚡ Load firmware and on 🔁 Switch every board; BruControl words only for a BruControl import, general words for everyone else. Follows Rule 11.3 as changed 2026-12-24 (BruControl named only to brewers who imported from it; written in PR 980). Help 260, 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: Rule 6.52 bullet ↩ Put the old firmware back (OakBarn Brewery asked for Skynet firmware that BruControl could also use; that clashes with Rule 6.16, which stays; he picked "C", the quick way back: "OK We can do C but that does mean over USB. And Only work with Firmware 46"): all or none, version 46 Tick, over USB, Emergency Off first, Interface turned off after, switch turns it on again. Help 261 (and French). Checked against both programs: Panel only; the Importer is unchanged.
 - 2026-12-23: PR 965 test run sandbox built (OakBarn Brewery: "fix items in the sand Box and Merge"): new Rule 6.55 Future Use: No
   Hardware Yet (Help 262); Rule 15.4 Importer changes (Next ⛔ until a file is picked, Set Skynet for Voice Commands button, Where Used

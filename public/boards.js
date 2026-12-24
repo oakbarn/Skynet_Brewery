@@ -148,6 +148,31 @@ export const BOARD_INFO = {
 // firmware for it, but with the Caveat that the hardware has not been tested"): shown where the board is picked and before its firmware
 // is loaded. '' for a board that has passed its bench test.
 export const fwUntestedWords = b => (BOARD_INFO[b]?.fwUntested ? `This firmware has not been tested on a real ${BOARD_INFO[b].name}. Test every output with nothing connected before you use it.` : '');
+// The Big Warning before the Skynet firmware goes onto a board (OakBarn Brewery, 2026-12-24: "A Big Warning that any Firmware on an
+// Interface will be overwritten and a Return to BruControl will require they reflash their cards with the Firmware they were using, and
+// that may require a USB connection. A USB connection is also required to flash the interfaces for the Skynet Firmware", then "That will
+// only Pop Up for BruControl Importers, other get a more generic Warning that any firmware will be overwritten and a return to the
+// previous firmware must be totally done by the User, as Skynet cannot know the exact firmware that was on the interface"; Rules 6.52 and
+// 11.3). Shown on the pop-up after Save and Build all, on ⚡ Load firmware and on 🔁 Switch every board.
+// bru: this brewery came from a BruControl import (the only case that names it, Rule 11.3); backup: the page tries a backup first (the
+// switch), Load firmware makes none. The general words promise no way back: the user does it all.
+export const FW_WARN_TITLE = '⚠ Any firmware already on a board is overwritten';
+export const fwWarnLines = ({ bru = false, backup = true } = {}) => bru ? [
+  'Any firmware on an Interface is overwritten by the Skynet firmware, the BruControl firmware too.',
+  'A return to BruControl requires every board to be loaded again with the BruControl firmware it was using, and that may need a USB cable to each board.',
+  backup ? 'Skynet will attempt to back up each board first. ↩ Put the old firmware back… can return BruControl Firmware 46 from those backups, but a backup is not guaranteed.'
+    : 'Load firmware makes no backup. To keep one, use 🔁 Switch every board… on the Interfaces page instead.',
+  'A USB cable that carries data is also needed to load the Skynet firmware onto each board.',
+] : [
+  'Any firmware on a board is overwritten by the Skynet firmware.',
+  'A return to the previous firmware must be done entirely by you: Skynet cannot know the exact firmware that was on the board.',
+  'A USB cable that carries data is needed to load the Skynet firmware onto each board.',
+];
+// equipment off while a board is loaded: its pins can switch on and off while the firmware is written
+export const FW_POWER_OFF = 'Keep the power to your heaters, pumps and valves off while a board is loaded.';
+// The boards that still need the Skynet firmware, from the rows of the switch's check (lib/fwswitch.js switchRows): the ones to switch,
+// and the ones with no Skynet firmware yet. A Raspberry Pi (no firmware) and a board already on the Skynet firmware need nothing.
+export const fwNeedRows = (rows = []) => rows.filter(r => r?.state === 'ready' || r?.state === 'noFw');
 // The Board list, in this order: the Mega first (the board most brewers have), the other Arduino boards, then the ESP and Pi boards
 export const BOARD_ORDER = ['mega', 'uno', 'unoR4', 'nano', 'nanoEvery', 'leonardo', 'micro', 'due', 'giga', 'nanoEsp32', 'grandCentral', 'featherM0', 'opta', 'esp32', 'esp32evb', 'esp32s2', 'esp32s3', 'esp32c3', 'esp32c6', 'esp8266', 'pi'];
 // the analog Ports of a board, A0 first ('A0', 'A1' ...)

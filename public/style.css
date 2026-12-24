@@ -2774,6 +2774,13 @@ dialog.linkMovePop .reviewRow > select { width: 100%; max-width: 100%; }
 .voiceTable .voiceBox { width: 26ch; }
 .voiceTable tr.voiceDup td { background: rgba(229, 57, 53, .12); }
 .voiceTable .sayBtn { min-width: 30px; padding: 2px 8px; }
+/* the Big Warning before the Skynet firmware is loaded (Rule 6.52): red, boxed, hard to miss */
+.fwBigWarn { border: 2px solid var(--bad, #e53935); background: rgba(229, 57, 53, .10); border-radius: 6px; padding: .5em .8em; margin: .6em 0; }
+.fwBigWarn b { color: var(--bad, #e53935); font-size: 1.1em; }
+.fwBigWarn ul { margin: .3em 0 0 1.1em; padding: 0; }
+dialog.setupPop.red .fwBigWarn { border-color: #fafafa; background: rgba(0, 0, 0, .2); }
+dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 /* a Process ask with more than six choices: a dropdown starting on Choose, then OK (Rule 2.6) */
 .askChoicePick { display: inline-flex; gap: 8px; align-items: center; }
 .askChoicePick .askChoiceSel { position: static; width: auto; min-width: 12em; font-size: 15px; }
+#goBackFwBar[hidden] { display: none !important; }      /* only for a brewery from a BruControl import (Rule 6.52) */

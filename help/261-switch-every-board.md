@@ -5,6 +5,21 @@ Skynet runs a brewery only when **every** board of the Schema has the **Skynet f
 
 Open **☰ Menu > Interfaces** and press **🔁 Switch every board…**.
 
+## After Save and Build all
+
+When the Setup Interview's **🔨 Save and Build all** is done, a red pop-up says **Your boards need the Skynet firmware before
+anything will work**, names each board that still needs it, and shows the warning below. **⚡ Load it now** opens this page.
+**Later** closes it: open **☰ Menu > Interfaces > 🔁 Switch every board…** when you are ready. There is no pop-up when no board needs
+the firmware (only Raspberry Pis, or every board already has it). Keep the power to your heaters, pumps and valves off while a board
+is loaded.
+
+## The warning
+
+**Any firmware already on a board is overwritten.** A return to the previous firmware must be done entirely by you: Skynet cannot know
+the exact firmware that was on the board. A USB cable that carries data is needed to load the Skynet firmware onto each board. If your
+brewery came from an import, the warning names the program you used before, says that going back to it needs its old firmware loaded
+onto every board again (which may need a USB cable to each board), and says what the backup below can do.
+
 ## 1. The check
 
 Every Interface of the Schema is listed with where it stands:
@@ -52,7 +67,7 @@ If a board can't be loaded, the switch stops and says so. Don't brew until every
 
 Once a board has the Skynet firmware, the program it ran before can no longer use it. There are three ways back.
 
-**↩ Put the old firmware back…** (Admin only, on the Interfaces page, under the switch) puts back the backups this Brain made:
+**↩ Put the old firmware back…** (Admin only, on the Interfaces page, under the switch) puts back the backups this Brain made. It is there only when your brewery came from an import:
 
 - **All or none.** Every board Skynet switched must have a backup on this Brain. One without = nothing is put back.
 - **Version 46 only.** Skynet can't tell which version of the old firmware a backup holds, so you tick that every board ran

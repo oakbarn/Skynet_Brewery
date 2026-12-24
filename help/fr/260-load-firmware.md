@@ -21,6 +21,11 @@ choisir.
 **⚠ Aucun de ces firmwares n'a encore été testé sur une vraie carte.** Quand vous choisissez une carte, la page le dit : testez
 chaque sortie sans rien de branché avant de l'utiliser.
 
+**⚠ Tout firmware déjà sur la carte est écrasé.** La page le dit dans un cadre rouge. Load firmware ne fait pas de sauvegarde :
+revenir au firmware d'avant se fait entièrement par vous, car Skynet ne peut pas savoir quel firmware exact était sur la carte. Pour
+garder une sauvegarde, utilisez plutôt **🔁 Switch every board…** (Aide : Switch every board). Un câble USB qui transporte les données
+est nécessaire. Gardez le courant de vos résistances, pompes et vannes coupé pendant que la carte est chargée.
+
 ## Pourquoi pas l'ESP32-H2 {#why-not-the-esp32-h2}
 
 L'**ESP32-H2** n'a pas de WiFi. Il n'a que le Bluetooth LE, Zigbee et Thread. Skynet parle à ses cartes par USB, WiFi ou Ethernet, et
