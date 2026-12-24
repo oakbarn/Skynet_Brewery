@@ -67,7 +67,7 @@ If a board can't be loaded, the switch stops and says so. Don't brew until every
 
 Once a board has the Skynet firmware, the program it ran before can no longer use it. There are three ways back.
 
-**↩ Put the old firmware back…** (Admin only, on the Interfaces page, under the switch) puts back the backups this Brain made:
+**↩ Put the old firmware back…** (Admin only, on the Interfaces page, under the switch) puts back the backups this Brain made. It is there only when your brewery came from an import:
 
 - **All or none.** Every board Skynet switched must have a backup on this Brain. One without = nothing is put back.
 - **Version 46 only.** Skynet can't tell which version of the old firmware a backup holds, so you tick that every board ran

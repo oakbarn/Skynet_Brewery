@@ -6554,7 +6554,7 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   again (it may need USB), the backup and ↩ Put the old firmware back (Firmware 46 only, not guaranteed), USB needed for the Skynet
   firmware. **Everyone else** gets the general words, with no program named and no way back promised: any firmware is overwritten, a
   return to the previous firmware must be done entirely by the user (Skynet cannot know the exact firmware that was on the board), USB
-  is needed. Load firmware makes no backup and says so. Help 260, 261 (and French).
+  is needed. Load firmware makes no backup and says so. **↩ Put the old firmware back…** shows only to a brewery from a BruControl import (it puts back version 46 of that firmware); everyone else puts their own old firmware back themselves (Recommendation taken while OakBarn Brewery was away, easy to change back). Help 260, 261 (and French).
 - Next: the Mega's Skynet firmware with the pins set by the Brain and its own USB loader, then the Grand Central. Help 261.
 
 ## 8. Sign-in and roles

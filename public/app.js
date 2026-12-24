@@ -631,6 +631,9 @@ async function load() {
   for (const n of graphData.keys()) if (!S.config.elements.some(e => e.name === n)) graphData.delete(n);      // a Graph that is gone: its readings are let go
   document.body.classList.remove('role-viewer', 'role-operator', 'role-admin');
   document.body.classList.add('role-' + myRole());
+  // ↩ Put the old firmware back only for a brewery from a BruControl import (it puts back version 46 of that firmware); everyone else
+  // puts their own old firmware back themselves (Rule 6.52, 2026-12-24)
+  { const gb = document.getElementById('goBackFwBar'); if (gb) gb.hidden = !fromBruControl(S.config); }
   document.body.classList.toggle('touchRun', S.me.role === 'admin' && touchRun());
   // the BruControl Importer's Build page (OakBarn Brewery, 2026-11-08: "the Process Icon needs to be greyed Out"): the same Panel,
   // no board connected, Processes greyed out (they are a later Importer step)
@@ -21376,6 +21379,7 @@ const GB_TIP = {
 const GB_STATE = { ready: '○ To put back', back: '✔ Done', old: '✔ Never switched', skip: '– Skipped', noBackup: '⛔ No backup' };
 async function goBackDialog() {
   if (!can('admin')) { toast('Only an admin can put the old firmware back', true); return; }
+  if (!fromBruControl(S.config)) { toast('Put the old firmware back is only for a brewery imported from another program', true); return; }
   let st = await api('GET', '/ui/fwswitch/back');
   const table = rows => h('table', { class: 'swTable' }, h('tr', {}, h('th', {}, 'Interface'), h('th', {}, 'Board'), h('th', {}, 'Now'), h('th', {}, '')),
     ...rows.map(r => h('tr', { class: 'sw_' + r.state }, h('td', {}, r.name), h('td', {}, r.boardName), h('td', {}, GB_STATE[r.state] ?? r.state),

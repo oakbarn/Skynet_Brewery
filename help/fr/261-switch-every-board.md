@@ -71,7 +71,7 @@ Skynet : ouvrez de nouveau **🔁 Switch every board…** et il continue avec le
 
 Une fois qu'une carte a le firmware Skynet, le programme qu'elle avait avant ne peut plus l'utiliser. Il y a trois façons de revenir.
 
-**↩ Put the old firmware back…** (Admin seulement, sur la page Interfaces, sous le passage) remet les sauvegardes faites par ce Brain :
+**↩ Put the old firmware back…** (Admin seulement, sur la page Interfaces, sous le passage) remet les sauvegardes faites par ce Brain. Il n'est là que si votre brasserie vient d'un import :
 
 - **Toutes ou aucune.** Chaque carte passée par Skynet doit avoir une sauvegarde sur ce Brain. Une seule sans = rien n'est remis.
 - **Version 46 seulement.** Skynet ne peut pas savoir quelle version de l'ancien firmware une sauvegarde contient : vous cochez que

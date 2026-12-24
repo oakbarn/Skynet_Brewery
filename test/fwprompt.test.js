@@ -29,4 +29,7 @@ assert.match(app, /gridPortsDlg\(gridAfter\.ports, gridAfter\.start\);[^\n]*\n[^
 assert.match(app, /Anything else on the board is replaced\.`\)[\s\S]{0,200}fwBigWarn\(false\)/);
 assert.equal((app.match(/intro, warn\(\), table\(st\.rows\)/g) || []).length, 2, 'both Switch every board pages');
 assert.match(app, /fwFromBru\(\) \? SW_BACK_WORDS :/, 'the BruControl sentence only for a BruControl import');
+assert.match(app, /gb\.hidden = !fromBruControl\(S\.config\)/, 'Put the old firmware back hidden unless a BruControl import');
+assert.match(app, /async function goBackDialog\(\) \{\n[^\n]*\n\s*if \(!fromBruControl\(S\.config\)\) \{/);
+assert.match(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'), /id="goBackFwBar"/);
 console.log('fwprompt ok');
