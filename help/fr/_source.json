@@ -137,7 +137,7 @@
  "140-label-cannot-be-blank": "900245c19a1d808b",
  "141-tap-water-valve": "0578333b60cbadd4",
  "142-connect-a-qd-hose-from-a-process": "f403e006b3c11b20",
- "143-brucontrol-importer": "1749b72f6f15e6aa",
+ "143-brucontrol-importer": "a6edb758c45e565a",
  "144-api-name-for-voice-commands": "979dfdc5aac45adf",
  "145-make-a-gglobal-in-a-process": "abf436f722fda316",
  "146-valve-tees-and-supply-manifolds": "914751f41095ba13",
@@ -253,11 +253,12 @@
  "257-video-widget": "e5be4686cd137218",
  "258-import-my-tabs-and-processes": "e40c4706c1436c5d",
  "259-ferment-chiller": "64d7ad12d5c67e1b",
- "260-load-firmware": "102368c8cf547d8d",
- "261-switch-every-board": "bc66d55d674491d5",
+ "260-load-firmware": "4ab14d5a542de254",
+ "261-switch-every-board": "50357897c88f46f0",
  "262-future-use": "a58d918b9c2ab6ad",
  "263-mash-delta": "72e63631aae78b11",
  "264-brew-volumes": "8c1c98b9847e6376",
  "265-movable-temperature-probes": "61f8964996bbf451",
- "267-manual-widgets-y-fitting-all-in-one": "704324ca62a29738"
+ "267-manual-widgets-y-fitting-all-in-one": "704324ca62a29738",
+ "266-fixed-or-movable-floats": "30f465008342c53d"
 }

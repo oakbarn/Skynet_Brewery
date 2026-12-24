@@ -2672,5 +2672,8 @@
  "A gas igniter you work by hand, like a push button spark. No Interface or Port turns it.": "Un allumeur à gaz que vous actionnez à la main, comme un bouton d'étincelle. Aucune Interface ni aucun Port ne le commande.",
  "Which All in One it is: its picture, and the steps Skynet asks for on it.": "Quel Tout-en-un c'est : son image, et les étapes que Skynet demande dessus.",
  "How much it holds, in {0}.": "Ce qu'il contient, en {0}.",
- "Shown on the Tab, and used in the words a Process shows you, for example \"Set the temperature on your BrewZilla to 162 °F\" for the Strike Water. Never blank.": "Montré sur l'Onglet, et utilisé dans les mots qu'un Process vous montre, par exemple « Set the temperature on your BrewZilla to 162 °F » pour l'eau d'empâtage. Jamais vide."
+ "Shown on the Tab, and used in the words a Process shows you, for example \"Set the temperature on your BrewZilla to 162 °F\" for the Strike Water. Never blank.": "Montré sur l'Onglet, et utilisé dans les mots qu'un Process vous montre, par exemple « Set the temperature on your BrewZilla to 162 °F » pour l'eau d'empâtage. Jamais vide.",
+ "Fixed: the float stays on one vessel. Pick that vessel. Movable: you move the float by hand from vessel to vessel, so before a Process uses it, Brew Day asks you to put it in place.": "Fixe : le flotteur reste sur une seule cuve. Choisissez cette cuve. Mobile : vous déplacez le flotteur à la main d'une cuve à l'autre, alors avant qu'un Process l'utilise, le jour de brassage vous demande de le mettre en place.",
+ "The vessel this float is on.": "La cuve sur laquelle se trouve ce flotteur.",
+ "This float is built into its vessel, so it is always Fixed on it.": "Ce flotteur est intégré à sa cuve, il y est donc toujours Fixe."
 }

@@ -48,8 +48,13 @@ export const WROVER = 'GPIO16 and GPIO17: check the name printed on the metal co
 export const ESP32_WROOM = 'WROOM', ESP32_WROVER = 'WROVER';
 export const WROVER_PINS = ['16', '17'];
 const ETH_RMII = 'Ethernet: not on an Ethernet connection', ETH_MAYBE = 'Ethernet on some boards: check yours';
-// An ESP32's GPIO3 (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): BruControl allows it, Skynet never uses it
-const USB_RX = 'GPIO3 is the ESP32\'s USB receive line (RX0), so Skynet never uses it, on any connection. Move this Device and its wire to another free Port.';
+// An ESP32's GPIO3, its USB receive line (RX0). OakBarn Brewery, 2026-12-24 (Rule 6.34): only a Device the BruControl import put on it
+// keeps it (importOnly; el.importedGpio3), on WiFi or Ethernet ("most of the time BruControl ESP-32 are Wifi connected"), never on USB
+// (linkPins.serial). A new build never gets it, and once that Device is moved off it (confirmed) GPIO3 is never offered on that board again.
+// The Olimex ESP32-EVB (no BruControl board) never uses it.
+const USB_RX = 'GPIO3 is the ESP32\'s USB receive line (RX0), so Skynet can\'t use it while the ESP32 is connected by USB. If GPIO3 is used, the ESP32 must connect by WiFi or Ethernet. To use USB, move this Device and its wire to a different Port first.';
+export const GPIO3_NEW = 'GPIO3 is the ESP32\'s USB receive line (RX0). Skynet keeps it only for a Device your import had on it. Pick another Port.';
+const USB_RX_EVB = 'GPIO3 is the ESP32\'s USB receive line (RX0), so Skynet never uses it on an Olimex ESP32-EVB. Move this Device and its wire to another free Port.';
 export const wroomOf = d => d?.board === 'esp32' && d?.module === ESP32_WROOM;
 // The ESP32 Module pick on the Interface dialog (OakBarn Brewery, 2026-12-17: "Yes do that and for WROVER Board Ports 16 & 17 not even
 // shown"; 2026-12-20 "Not sure" renamed Unknown, as on the Importer's ID page): Unknown (one warning on GPIO16 / GPIO17, as before), WROOM (no warning), WROVER (GPIO16 and GPIO17 are not offered, and refused)
@@ -88,23 +93,24 @@ export const BOARD_INFO = {
   featherM0: { name: 'Adafruit Feather M0 (WiFi)', volts: 3.3, family: 'wifi', skynetFw: true, fwUntested: true, pins: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], pwm: ['5', '6', '9', '10', '11', '12', '13'],
     counter: ['0', '1', '5', '6', '9', '10', '11', '12', '13'], spi: [], onewire: '12', i2c: [], analog: 6, usb: [], label: D, wifi: 'WiFi (Feather M0 WiFi only)', noEthernet: true },
   // GPIO0 as BruControl's ESP32 wiring map (FW46) has it (OakBarn Brewery, 2026-11-13: a pin BruControl allows, Skynet allows for the same use):
-  // a start-up pin (the BOOT button), offered last. GPIO3 never (OakBarn Brewery, 2026-12-22: "On an esp-32 do not allow IO3"): it is the
-  // USB receive line, refused with why (noPortWhy).
-  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, fwUntested: true, pins: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
-    pwm: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['0', '2', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
+  // a start-up pin (the BOOT button), offered last. GPIO3, the USB receive line: a Port on WiFi and Ethernet, offered last, never on USB
+  // (linkPins.serial, refused with why: noPortWhy; OakBarn Brewery, 2026-12-24, Rule 6.34).
+  esp32: { name: 'ESP32', volts: 3.3, family: 'wifi', strict: true, skynetFw: true, fwUntested: true, pins: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'],
+    pwm: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33'], counter: ['0', '2', '3', '4', '5', ...range(12, 19), '21', '22', '23', '25', '26', '27', '32', '33', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
     spi: ['18', '19', '23'], onewire: '4', i2c: ['21', '22'], analog: ['A0', 'A3', 'A4', 'A5', 'A6', 'A7'], aGpio: { A0: 36, A3: 39, A4: 32, A5: 33, A6: 34, A7: 35 },
-    inputOnly: ['34', '35', '36', '39'], avoid: ['0', '2', '5', '12', '15', '16', '17'], usb: ['1', '3'],
-    // an ESP32 with an Ethernet port (WT32-ETH01, Olimex ...): its LAN8720 uses the fixed RMII pins; the clock and control pins differ by board
-    linkPins: { ethernet: ['19', '21', '22', '25', '26', '27'] },
+    inputOnly: ['34', '35', '36', '39'], avoid: ['0', '2', '3', '5', '12', '15', '16', '17'], usb: ['1'], importOnly: ['3'],
+    // an ESP32 with an Ethernet port (WT32-ETH01, Olimex ...): its LAN8720 uses the fixed RMII pins; the clock and control pins differ by board.
+    // On USB, GPIO3 carries the USB link.
+    linkPins: { ethernet: ['19', '21', '22', '25', '26', '27'], serial: ['3'] },
     sharedWith: { 19: ETH_RMII, 21: ETH_RMII, 22: ETH_RMII, 25: ETH_RMII, 26: ETH_RMII, 27: ETH_RMII, 0: ETH_MAYBE, 18: ETH_MAYBE, 23: ETH_MAYBE },
-    avoidWhy: { 0: 'start-up pin, and the BOOT button', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
+    avoidWhy: { 0: 'start-up pin, and the BOOT button', 3: 'USB receive line: not on a USB connection', 16: 'not on WROVER boards', 17: 'not on WROVER boards' }, pinWarn: { 16: WROVER, 17: WROVER }, label: p => `GPIO${p}` },
   // Olimex ESP32-EVB (Rev K, ESP32-WROOM-32; OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it"). Olimex's and
   // Espressif's pin map (the esp32-evb board files): two relays on GPIO32 and GPIO33 (they switch ON with HIGH; the Skynet firmware knows),
   // button BUT1 on GPIO34, Ethernet (LAN8710) on GPIO0, 18, 19, 21, 22, 23, 25, 26, 27 (never offered), microSD on GPIO2, 14, 15 (SD cards are
   // not used, Rule 6.11, so they are free; GPIO14, 15 and 2 are also the UEXT SPI the RTD and thermocouple boards use), CAN on GPIO5 and 35,
   // IR on GPIO12 and 39, UEXT I2C on GPIO13 and 16, UEXT serial on GPIO4 and 36, GPIO17 on UEXT. A WROOM module: GPIO16 and GPIO17 are safe.
   esp32evb: { name: 'Olimex ESP32-EVB', volts: 3.3, family: 'wifi', strict: true, eth: 'Ethernet (built in)', skynetFw: true, fwUntested: true,
-    pins: ['32', '33', '4', '13', '16', '17', '2', '5', '12', '14', '15', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX },
+    pins: ['32', '33', '4', '13', '16', '17', '2', '5', '12', '14', '15', '34', '35', '36', '39'], noPortWhy: { 3: USB_RX_EVB },
     pwm: ['4', '13', '16', '17', '2', '5', '12', '14', '15'], counter: ['4', '13', '16', '17', '2', '5', '12', '14', '15', '35', '36', '39'],
     spi: ['14', '15', '2'], onewire: '4', i2c: ['13', '16'], analog: ['A0', 'A3', 'A7'], aGpio: { A0: 36, A3: 39, A7: 35 },
     inputOnly: ['34', '35', '36', '39'], avoid: ['2', '5', '12', '14', '15', '35', '39'], usb: ['1', '3'], relays: ['32', '33'],
@@ -170,6 +176,14 @@ export const fwWarnLines = ({ bru = false, backup = true } = {}) => bru ? [
 ];
 // equipment off while a board is loaded: its pins can switch on and off while the firmware is written
 export const FW_POWER_OFF = 'Keep the power to your heaters, pumps and valves off while a board is loaded.';
+// An ESP32's GPIO3 carries the USB link while the firmware is loaded, so whatever is wired to it can switch by itself (OakBarn Brewery,
+// 2026-12-24, Rule 6.34): the Devices on GPIO3 of an ESP32 in this Schema, named, so their power is turned off first
+export const FW_GPIO3 = 'An ESP32 is loaded over USB, and GPIO3 carries that USB link, so whatever is wired to GPIO3 can switch on and off by itself. Turn off the power to it first.';
+export const gpio3Devices = (devices = [], elements = []) => {
+  const esp = new Set((devices ?? []).filter(d => d?.board === 'esp32').map(d => d.name));
+  return (elements ?? []).filter(e => esp.has(e.device) && ['channel', 'dualThrowChannel', 'pin2', 'pin3', 'pin4', 'sckPin', 'dirPin', 'enablePin', 'homePin'].some(f => String(e[f] ?? '') === '3'));
+};
+export const fwGpio3Words = (devices, elements) => { const l = gpio3Devices(devices, elements); return l.length ? `⚠ ${FW_GPIO3} On GPIO3 now: ${l.map(e => `${e.label || e.name} (${e.device})`).join(', ')}.` : ''; };
 // The boards that still need the Skynet firmware, from the rows of the switch's check (lib/fwswitch.js switchRows): the ones to switch,
 // and the ones with no Skynet firmware yet. A Raspberry Pi (no firmware) and a board already on the Skynet firmware need nothing.
 export const fwNeedRows = (rows = []) => rows.filter(r => r?.state === 'ready' || r?.state === 'noFw');

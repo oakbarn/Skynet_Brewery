@@ -28,7 +28,7 @@ assert.match(css, /#whereDlg \{ margin: auto auto auto 8px;/);
 assert.deepEqual(ESP32_MODULES.map(([, t]) => t), ['Unsure (Not Known)', 'WROOM', 'WROVER']);
 assert.match(MODULE_TIP, /Unsure \(Not Known\): they are offered last/);
 assert.match(imp, /<th>Enabled<\/th><th>Import<\/th>\$\{r\.interfaces\.some\(d => d\.board === 'esp32'\)/);
-assert.match(imp, /const ESP32_CHIP_PICTURE = `<svg class="esp32Pic"/);
+assert.match(imp, /const ESP32_CHIP_PICTURE = `<div class="esp32Pics"/); assert.match(imp, /ESP32_WROOM_Board\.svg/); assert.match(imp, /ESP32_WROVER_Board\.svg/);
 assert.match(imp, /v === 'WROVER' && ranOn1617\(d\) \? ' disabled/);
 // 7. a glycol chiller's probe follows it to Cold Side
 assert.match(imp, /FERMW\.test\(`\$\{e\.bru\} \$\{e\.display \?\? ''\}`\) \|\| glycolProbe\(e\) \? 'cold' : 'hot'/);

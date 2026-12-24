@@ -207,7 +207,7 @@ await import('./graph.test.js');
   assert.equal(itemKind({ type: 'digitalOut', subtype: 'valve', gasBurner: true, label: 'HLT Fire', bru: { name: 'X' } }), 'burner', 'a Gas Valve stays a Gas Burner whatever its Label');
   assert.equal(PART_PAGES.find(p => p.kind === 'heater').title, 'Electric Temperature Control');
   assert.deepEqual(PART_PAGES.find(p => p.kind === 'heater').fields.map(f => f.k), ['source'], 'no Watts or Volts');
-  assert.deepEqual(PART_PAGES.find(p => p.kind === 'float').fields.map(f => f.k), ['contact'], 'the Panel Float has no Float type');
+  assert.deepEqual(PART_PAGES.find(p => p.kind === 'float').fields.map(f => f.k), ['contact', 'mount'], 'the Panel Float has no Float type; Fixed or Movable (Rule 6.59)');
   assert.equal(guessPartDetails({ type: 'digitalIn', activeLow: true, bru: { name: 'HLT Float' } }, 'float').contact, 'nc');
   assert.equal(itemKind({ type: 'digitalOut', subtype: 'element', bru: { name: 'HLT Heat' } }), 'heater');
   assert.equal(itemKind({ type: 'temperature', bru: { name: 'HLT Temp' } }), 'probe');

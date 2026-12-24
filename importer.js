@@ -267,6 +267,7 @@ function applyFloats(elements, details) {
     const el = by.get(it.name); if (el?.type !== 'digitalIn') continue;
     for (const [k, v] of Object.entries(FLOAT_LOOK)) if (el[k] === undefined) el[k] = v;
     if (it.contact === 'nc') el.activeLow = true; else if (it.contact === 'no') el.activeLow = false;
+    if (it.mount === 'movable') el.floatMount = 'movable'; else if (it.mount === 'fixed') el.floatMount = 'fixed';      // Fixed or Movable (Rule 6.59)
   }
 }
 // the Gas Burners page (OakBarn Brewery, 2026-12-15): as in the Panel the Gas Valve IS the Burner (Rule 2.75); its Gas Type, Flame Out
@@ -591,6 +592,7 @@ const server = http.createServer(async (req, res) => {
     // the Connect your brewery song and rhyme (Fritz's own files, free to use) from the Panel's media\sounds\Skynet
     // the Skynet drawings of a vessel, a pump and a valve for the picture screen (read only, Skynet's own pictures)
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
+    if (/^\/media\/help_pictures\/ESP32_(WROOM|WROVER)_Board\.svg$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));      // the ESP32 board drawings (Help 206)
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
     if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js', '/gasburner.js', '/safetyfirst.js', '/futureuse.js', '/colwidth.js', '/voicecheck.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
