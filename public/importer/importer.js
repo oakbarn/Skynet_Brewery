@@ -118,7 +118,7 @@ function render(list) {
   empty.classList.toggle('hidden', list.exists && own > 0);
   $('#pickBtn').classList.toggle('primary', !list.exists || !own);
   if (state.sel && !list.files.some(f => f.path === state.sel)) { state.sel = ''; $('#peek').classList.add('hidden'); }
-  setNext();
+  setNext(); pickedNote();
 }
 
 async function look(folder, remember = true) {
@@ -130,9 +130,9 @@ async function look(folder, remember = true) {
 
 async function select(i) {
   const f = state.files[i]; if (!f) return;
-  state.sel = f.path;
+  state.sel = f.path; state.autoPicked = false;
   for (const tr of document.querySelectorAll('#files tbody tr[data-i]')) { const on = Number(tr.dataset.i) === i; tr.classList.toggle('sel', on); tr.querySelector('input').checked = on; }
-  setNext();
+  setNext(); pickedNote();
   const box = $('#peek'); box.classList.remove('hidden');
   $('#peekName').textContent = f.name;
   $('#peekBody').innerHTML = '<p class="muted">Looking inside…</p>';
@@ -198,7 +198,7 @@ async function init() {
   try {
     state.start = await api('GET', '/api/start');
     $('#ver').textContent = state.start.version ? 'Panel version ' + state.start.version : '';
-    state.sel = state.start.file || '';
+    state.sel = '';      // nothing kept from an earlier pick: the newest backup starts picked on page 3 (OakBarn Brewery, 2026-12-25)
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
     if (state.start.exported) { $('#exportedWhen').textContent = `(${new Date(state.start.exported).toLocaleString()})`; $('#exportedBox').classList.remove('hidden'); }      // PR 965 test run, new item 14
@@ -410,7 +410,30 @@ $('#moreWords').onclick = () => {
   $('#wordsDlg').showModal(); $('#wordsOk').focus();
 };
 $('#wordsOk').onclick = () => $('#wordsDlg').close();
-$('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); if (state.sel) { const i = state.files.findIndex(f => f.path === state.sel); if (i >= 0) select(i); } };
+$('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); pickNewest(); };
+// the latest backup (.bak) starts picked (OakBarn Brewery, 2026-12-25: "Maybe pick the latest .bak as the default"); the list can hold
+// backups of more than one config file, so the page names it and asks the brewer to check it is the one they want
+const rootOf = b => String(b ?? '').replace(/_Backup_\d{4}-\d\d-\d\d$/, '').toLowerCase();      // abenaki_Backup_2026-12-24 -> abenaki
+function pickNewest() {
+  // "The latest backup could be different, so make the latest (last used) in BruControl the default" (same day): the newest backup of
+  // the config BruControl saved last, else that config itself, else the newest backup
+  const lu = state.start?.lastUsed, same = f => lu && rootOf(f.base) === rootOf(lu.base);
+  let i = state.sel ? state.files.findIndex(f => f.path === state.sel) : -1;
+  if (i < 0 && lu) i = state.files.findIndex(f => f.isBackup && same(f));
+  if (i < 0 && lu) i = state.files.findIndex(f => !f.isBackup && same(f));
+  if (i < 0) i = state.files.findIndex(f => f.isBackup);
+  if (i >= 0) { select(i); state.autoPicked = same(state.files[i]) ? 'last' : 'newest'; }
+  pickedNote();
+}
+function pickedNote() {
+  const f = state.files.find(x => x.path === state.sel), n = $('#pickedNote');
+  if (!n) return;
+  const lu = state.start?.lastUsed;
+  const why = state.autoPicked === 'last' ? `Picked to start, from <b>${esc(lu.name)}</b>, the config file BruControl saved last: `
+    : state.autoPicked ? 'The newest backup is picked to start: ' : 'Picked: ';
+  n.innerHTML = f ? `${why}<b>${esc(f.name)}</b>. Check that it is the brewery you want to import; if not, click the right one.` : '';
+  n.classList.toggle('hidden', !f);
+}
 for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
 for (const id of ['#next3', '#next3a']) $(id).onclick = next;
 $('#lookBtn').onclick = () => look($('#folder').value);
@@ -442,6 +465,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.shiftKey && i === 0) { ev.preventDefault(); all[all.length - 1].focus(); }
 });
 $('#homeBtn').onclick = () => look(state.start?.defaultFolder ?? '');
+$('#backupBtn').onclick = () => look(state.start?.backupFolder || state.start?.defaultFolder || '');
 $('#pickBtn').onclick = async () => {
   try {
     folderMsg('The Browse For Folder box is open. If you do not see it, look on the taskbar.');
@@ -2066,7 +2090,8 @@ for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
 };
 function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
-  $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
+  $('#schemaName').value = schemaNameFor(f);
+  nameCheck();
   $('#importDir').textContent = state.start?.importFolder ?? '';
   $('#saveResult').classList.add('hidden'); exportShown(true);
   state.exportFrom = from;
@@ -2086,7 +2111,22 @@ function withDetails(c) {
 // the frozen bars follow the window's width (the top bar and the step strip wrap onto more lines when it is narrow)
 window.addEventListener('resize', () => { for (const [v, id] of [['--headH', '#top'], ['--stepsH', '#steps']]) document.documentElement.style.setProperty(v, `${$(id)?.offsetHeight ?? 0}px`); });
 function exportShown(on) { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); }
-$('#schemaName').addEventListener('input', () => exportShown(true));
+// BruControl's default config (OakBarn Brewery, 2026-12-25: "90 % will likely have default.bak as the latest file and we need to save it
+// to something other than default"): the Schema name starts blank, and Export waits for a name of the brewer's own that is not "default"
+const isDefaultName = n => /^default(_Backup_\d{4}-\d\d-\d\d)?$/i.test(String(n ?? '').trim());
+function schemaNameFor(f) {
+  const n = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\.\d{8}\.bak$/i, '').replace(/\s+/g, '_');
+  return isDefaultName(n.replace(/_Backup_\d{4}-\d\d-\d\d$/, '')) ? '' : n;
+}
+function nameCheck() {
+  const v = $('#schemaName').value.trim(), bad = !v || isDefaultName(v);
+  $('#schemaName').classList.toggle('blankField', bad);
+  $('#schemaName').placeholder = 'Your brewery\'s name, for example';
+  $('#nameNote').classList.toggle('hidden', !bad);
+  $('#saveBtn').disabled = bad;
+  return !bad;
+}
+$('#schemaName').addEventListener('input', () => { exportShown(true); nameCheck(); });
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
@@ -2152,7 +2192,7 @@ async function clearPage() {
     for (const r of document.querySelectorAll('input[name=units]')) r.checked = r.value === state.unitsGuess;
     for (const r of document.querySelectorAll('input[name=names]')) r.checked = r.value === 'skynet';
   }
-  if (n === 8) { const f = state.files.find(x => x.path === state.sel); $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_'); }
+  if (n === 8) { const f = state.files.find(x => x.path === state.sel); $('#schemaName').value = schemaNameFor(f); nameCheck(); }
   if (n === 6) { resetConnect(state.connect, { toast }); state.buildPage = 0; drawBuildPages(); }
   if (n === 5) {
     const s = state.sub5;

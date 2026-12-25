@@ -416,3 +416,15 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 /* a list beside a note keeps its rows close, so the page fits the window (2026-12-25) */
 :is(#convBody, #noId) .tabRow > table.itemTable :is(td, th) { padding-top: 1px; padding-bottom: 1px; }
 .ifCard .esp32Note.ifNote { margin-top: 14px; }
+/* page 3 fits the window: the file list scrolls up and down inside its box, the file's details stand beside it (2026-12-25) */
+.pickGrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.pickGrid:has(#peek.hidden) { grid-template-columns: minmax(0, 1fr); }
+.pickGrid > .card { margin: 0; }
+#step3 .tableWrap { max-height: max(220px, calc(100vh - 560px)); overflow-y: auto; }
+#step3 #files thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+#step3 #files th, #step3 #files td { padding-top: 4px; padding-bottom: 4px; }
+#peek { max-height: calc(100vh - 380px); overflow-y: auto; }
+.pickLatest { margin: 6px 0; }
+.pickedNote { margin: 4px 0; color: var(--warn, #e0b000); }
+@media (max-width: 1100px) { .pickGrid { grid-template-columns: minmax(0, 1fr); } }
+.nameNote { color: #ff8a80; font-weight: 600; margin: 4px 0; }

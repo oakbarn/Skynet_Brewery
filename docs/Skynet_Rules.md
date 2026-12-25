@@ -8289,6 +8289,16 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   BruControl may keep a default config there too; it is listed and marked as BruControl's default. If no config file is there
   (or only the default one), the user is asked to **point to the folder** that holds theirs (Fritz, 2026-11-06). Clicking a file
   shows what is in it.
+- **Page 3 starts in Config Backup, on the last used config** (OakBarn Brewery, 2026-12-25: "Default to Documents\BruControl\Backup because
+  that is what BruControl does ... but also have a button for Documents\BruControl. Tell the user to select the latest backup of the file
+  they want to import"; "make the latest (last used) in BruControl the default"). The folder starts on Documents\BruControl\Config Backup,
+  with **⌂ Config Backup** and **⌂ Documents\BruControl** buttons. Nothing is kept from an earlier pick: the newest backup of the config
+  BruControl saved last (the newest .brucfg in Documents\BruControl, as BruControl records no last-used file Skynet can read) starts
+  picked, else that .brucfg, else the newest backup; a line names it and asks the brewer to check it is the right brewery. The file
+  list scrolls inside its box, with the file's details beside it.
+- **A Schema is never named default** (same day: "90 % will likely have default.bak as the latest file and we need to save it to
+  something other than default"): when the config is BruControl's default one, the Schema name on the Export page starts blank, and
+  **Export the file** waits for a name of the brewer's own.
 - **One config file, one Schema.** A user may have more than one config file; each one is imported on its own into its
   own Schema, and config files are never combined (Fritz, 2026-11-06).
 - The Oakbarn Schema is the first one built with it. For each BruControl item the Importer asks the brewer questions, so the
@@ -11052,6 +11062,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-25: Rule 15.4 bullets: the config file page starts in Config Backup on the newest backup of the config BruControl saved last; a Schema is never named default.
 - 2026-12-25: Rule 2.77 bullet: no Rule numbers in any dialog, pop-up or Help page (all removed). Rule 2.84 bullet: Importer pages use the whole window so they do not scroll; vertical scroll only when a list is longer than the window.
 - 2026-12-25: Added Rule 10.15 (a new or imported Schema starts in Simulation until first switched to Real; `ask_mode`, the blue Start in Real mode? pop-up, is the Brew Day's first step; firmware pop-up words). Rule 6.31 bullet: brewing_now.json keeps the Schema and Real/Simulation, Resume only into the same. Help 77, 100, 190.
 - 2026-12-24: Rule 6.54 bullets added: the WINC1500 WiFi shield on a Mega or Grand Central (mega-1.1, gc-1.1), and the WiFi chip's own firmware check (WIFIFW?, a caution only). Help 260.

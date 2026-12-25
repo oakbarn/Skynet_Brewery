@@ -386,24 +386,30 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
   <section class="step hidden" id="step3">
     <div class="buttons top"><button id="back3a">◀ Back</button><span class="spacer"></span><button class="primary" id="next3a" disabled>Next ▶</button></div>
     <h1>Pick your BruControl config file</h1>
-    <p class="lead">BruControl saves its whole setup in one config file that ends in <code>.brucfg</code>. Pick the one you want to bring into Skynet.
-    A BruControl backup (a file that ends in <code>.bak</code>, like <code>default.brucfg.20260615.bak</code>) is the same file inside, so you can pick one of those too.
-    <b>One config file makes one Schema.</b> If you have more than one, import each one on its own; they are never combined.</p>
+    <p class="lead">BruControl saves its whole setup in one config file that ends in <code>.brucfg</code>, and each time it saves, it keeps a
+    backup (a file that ends in <code>.bak</code>, like <code>default.brucfg.20260615.bak</code>) in <code>Documents\BruControl\Config Backup</code>.
+    A backup is the same file inside. <b>One config file makes one Schema.</b> If you have more than one, import each one on its own; they are never combined.</p>
+    <!-- OakBarn Brewery, 2026-12-25 (typos corrected): "Default to Documents\BruControl\Backup because that is what BruControl does ... but also
+         have a button for Documents\BruControl. Tell the user to select the latest backup of the file they want to import. (Using a .bak is
+         an extra level of safety, as Skynet does not even copy a .brucfg file.)" Nothing starts picked: a new install can't know an old pick. -->
+    <p class="pickLatest"><b>Pick the latest backup of the file you want to import</b> (the list is newest first). A backup is one more level of
+    safety: Skynet does not even copy your <code>.brucfg</code> file. The file you pick is only read and is never changed.</p>
     <p class="fwCaveat">⚠ This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked.</p>
-    <p class="muted">The list shows BruControl's backups (<code>.bak</code>) from <code>Documents\BruControl\Config Backup</code> first, newest first,
-    then the config files (<code>.brucfg</code>) in <code>Documents\BruControl</code>. The file you pick is only read and is never changed.</p>
 
+    <div class="pickGrid">
     <div class="card">
-      <div class="buttons"><button class="primary" id="browseBtn" title="Windows' Open box, in Documents\BruControl, where BruControl keeps its config files and backups (.brucfg or .bak)">📄 Browse for the config file…</button>
-        <span class="muted">Opens in Documents\BruControl, where BruControl keeps it. Or pick one from the list below.</span></div>
+      <div class="buttons"><button class="primary" id="browseBtn" title="Windows' Open box, in the folder shown below, where BruControl keeps its backups (.bak) and config files (.brucfg)">📄 Browse for the config file…</button>
+        <span class="muted">Opens in the folder below. Or pick one from the list.</span></div>
       <div class="folderRow">
         <label>Folder</label>
         <input id="folder" spellcheck="false" title="The folder to look in. Type or paste a folder and press Enter, or use Change folder.">
         <button id="lookBtn" title="Look in the folder typed in the box">Look</button>
         <button id="pickBtn" title="Pick a folder with Windows' Browse For Folder box">📁 Change folder…</button>
-        <button id="homeBtn" title="Look in Documents\BruControl again: its .brucfg config files, and the .bak backups in its Config Backup folder">⌂ Documents\BruControl</button>
+        <button id="backupBtn" title="Look in Documents\BruControl\Config Backup: the backups (.bak) BruControl keeps each time it saves">⌂ Config Backup</button>
+        <button id="homeBtn" title="Look in Documents\BruControl: its .brucfg config files, and the .bak backups in its Config Backup folder">⌂ Documents\BruControl</button>
       </div>
       <p id="folderNote" class="muted"></p>
+      <p id="pickedNote" class="pickedNote hidden"></p>
 
       <div class="tableWrap">
         <table id="files">
@@ -418,6 +424,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     <div class="card hidden" id="peek">
       <h2 id="peekName"></h2>
       <div id="peekBody"></div>
+    </div>
     </div>
 
     <div class="buttons"><button id="back3">◀ Back</button><span class="spacer"></span><button class="primary" id="next3" disabled>Next ▶</button></div>
@@ -616,6 +623,7 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
       the Skynet Panel can open it (Schema.json &gt; <b>Open a Schema file</b>).</p>
     <div class="card">
       <div class="folderRow"><label for="schemaName">Schema name</label><input id="schemaName" spellcheck="false" maxlength="80"></div>
+      <p class="nameNote hidden" id="nameNote">Give the Schema a name of your own, like your brewery's name. It can't be called <b>default</b>: BruControl's default config would otherwise become a Schema named default. <b>Export the file</b> waits for the name.</p>
       <p class="muted small">Saved in <code id="importDir"></code> as <i>name</i>_<i>date</i>T<i>time</i>.json. BruControl's own files are not changed.</p>
       <!-- OakBarn Brewery markup, 2026-12-16, and his new words of 2026-12-23 (his Export page picture; spelling fixed) -->
       <div class="note" id="draftNote"><p>Your Interfaces and Elements will be used to create a Skynet Schema that sets up a Brewery using the Skynet Processes (Scripts) for a Standard Skynet Brew Day without any coding on your part.</p>

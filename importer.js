@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { defaultFolders, findConfigs, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules, applyLinks } from './lib/importer.js';
+import { defaultFolders, findConfigs, BACKUP_FOLDER, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules, applyLinks } from './lib/importer.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { CHILLER_AS_KEYS, BURNER_AS_KEYS, GENERIC_TYPE } from './public/importer/connect.js';
@@ -291,9 +291,15 @@ async function api(req, res, p, q) {
   if (p === '/api/start' && m === 'GET') {
     // Always Documents\BruControl first (Fritz, 2026-11-06); the person points elsewhere when their config is not there
     const home = CANDIDATES[0] ?? '';
+    // the page starts in BruControl's Config Backup folder (OakBarn Brewery, 2026-12-25: "Default to Documents\BruControl\Backup because
+    // that is what BruControl does"), Documents\BruControl when there is none
+    // the config BruControl used last (OakBarn Brewery, 2026-12-25: "make the latest (last used) in BruControl the default"): BruControl
+    // keeps no record of it that Skynet can read, so it is the .brucfg in Documents\BruControl that was saved last
+    let lastUsed = null; try { lastUsed = findConfigs(home).files.filter(f => !f.isBackup && !f.sub).sort((a, b) => String(b.modified).localeCompare(String(a.modified)))[0] ?? null; } catch { /* none */ }
+    let backups = ''; try { const d = fs.readdirSync(home, { withFileTypes: true }).find(e => e.isDirectory() && BACKUP_FOLDER.test(e.name)); if (d) backups = path.join(home, d.name); } catch { /* no folder */ }
     // a file already exported (PR 965 test run, new item 14): its time, for the big red box on the Welcome page
     let exported = null; try { exported = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; } catch { /* none yet */ }
-    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, folder: home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
+    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, lastUsed: lastUsed ? { name: lastUsed.name, base: lastUsed.base } : null, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
   }
   // the Safety First pop-up was acknowledged on this computer (OakBarn Brewery, 2026-12-21): kept with its date, never asked again
   if (p === '/api/safety' && m === 'POST') { settings.safetyAck = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }
@@ -460,6 +466,8 @@ async function api(req, res, p, q) {
   if (p === '/api/save' && m === 'POST') {
     const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, ifModules, ifLinks, voices, voiceUse } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
+    // a Schema is never named default (OakBarn Brewery, 2026-12-25): BruControl's default config gets a name of the brewer's own
+    if (!String(name ?? '').trim() || /^default(_Backup_\d{4}-\d\d-\d\d)?$/i.test(String(name).trim())) return json(res, 400, { error: 'Give the Schema a name of your own. It can\'t be called default.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)
     // what was built on the Build page comes back in (its Tabs, Devices and Widgets), when it was made from this same Import Copy
     const built = readBuild(converted.copy);
