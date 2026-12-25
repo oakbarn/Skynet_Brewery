@@ -556,7 +556,7 @@ const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is 
   'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Import my Workspaces and Scripts</b> opens the Voice Commands table, where you give each one the words you want.',
   'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
   'And enter the new Voice Command.',
-  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.',
+  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Default settings > Admin Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
 // later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens; the answer is carried to Skynet's
@@ -568,7 +568,11 @@ function voicePage() {
   show(3.5);
   $('#voiceYes').focus();
 }
-const voiceAnswer = yes => { state.voiceUse = yes; saveProgress(); show(4); };
+// Not now gets a blue pop-up saying it can be changed later (OakBarn Brewery, 2026-12-25: "if the answer is not yet ... a Blue Pop-up with
+// Acknowledge that it can be changed later under ... (Hamburger Menu)")
+const VOICE_LATER = '<p>Voice Commands are not used for now. Skynet still gives every item a Voice Command behind the curtain, and shows you nothing about them.</p>'
+  + '<p>You can change this later in Skynet: <b>☰ Menu > Default settings > Admin Settings > MQTT and voice</b>, tick <b>Use Voice Commands</b>, then <b>Save MQTT and voice</b>.</p>';
+const voiceAnswer = async yes => { state.voiceUse = yes; saveProgress(); if (!yes) await bluePop('Voice Commands: not now', VOICE_LATER); show(4); };
 $('#voiceYes').onclick = () => voiceAnswer(true);
 $('#voiceNo').onclick = () => voiceAnswer(false);
 $('#backV').onclick = () => show(3);

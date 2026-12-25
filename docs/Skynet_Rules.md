@@ -8299,6 +8299,8 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 - **Voice Commands is a page, right after the config file** (OakBarn Brewery, 2026-12-25: "Make the Voice Command a dialog instead of a
   pop-up and put it after the file selection"). The Labels and Voice Commands words, with **Not now** and **Set Skynet for Voice
   Commands**, are their own Importer page between Your BruControl config and Names (no blue pop-up over Names any more).
+  **Not now** shows a blue pop-up with **✔ Acknowledge** ("a Blue Pop-up with Acknowledge that it can be changed later under ...
+  (Hamburger Menu)"): it can be changed later in ☰ Menu > Default settings > Admin Settings > MQTT and voice, Use Voice Commands.
 - **A Schema is never named default** (same day: "90 % will likely have default.bak as the latest file and we need to save it to
   something other than default"): when the config is BruControl's default one, the Schema name on the Export page starts blank, and
   **Export the file** waits for a name of the brewer's own.
