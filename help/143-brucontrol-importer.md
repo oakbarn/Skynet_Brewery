@@ -178,7 +178,7 @@ How your items are named in Skynet (this choice is greyed out for now: **it is m
 gets its Skynet name):
 
 - **Skynet names (recommended).** Every name tells you its Interface, Port, Type, Label and Tab at a glance (Rule 3.1), for
-  example `MB_28_do_ManualAlarm_B1` becomes `BR_28_DO_Manually_BB`.
+  example a Brew Pump named **Pump 1** on the Main Brewery Interface at Port 26, on the Brew House Tab, becomes `MB_26_DO_Pump~1_BH`.
 - **Keep my BruControl names.** Allowed, but two warnings come first, like Start Fresh: **"Do you really want to keep your
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
   characters a name may not have still change.

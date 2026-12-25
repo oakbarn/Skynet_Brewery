@@ -37,6 +37,15 @@
   <!-- Step 1: Welcome -->
   <section class="step" id="step1">
     <div class="buttons top"><span class="spacer"></span><button class="primary" id="next1a">Next ▶</button></div>
+    <!-- Not a BruControl Importer? (OakBarn Brewery, 2026-12-19: "a text box about not trying to import BruControl with a Launch Skynet
+         Button"; moved to the top with Fritz's own words, 2026-12-24 markup, spelling corrected) -->
+    <div class="card noImport">
+      <p><b class="noImportHead">Not a BruControl Importer?</b> This interview is for a user to import a BruControl Configuration file
+        (.brucfg or .bak). If you are unsure of this, then you are on the wrong interview by mistake (wrong button on the installer). Don't
+        worry. Be happy. To get you to the correct interview, simply click the Launch Skynet button and it will close this and take you
+        straight to the Skynet Panel and the interview for a new Skynet Brewer. Welcome aboard!</p>
+      <p class="noImportBtn"><button type="button" class="launchBtn" id="launchSkynet1" title="Start the Skynet Panel in your default browser and close the Importer. Nothing is imported."><img src="/favicon.svg" alt=""> Launch Skynet</button></p>
+    </div>
     <h1>Welcome, BruControl brewer</h1>
     <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
     boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
@@ -61,14 +70,6 @@
         be upgraded or changed, for example an Element that becomes a different type of Device in Skynet, we will explain why.</p>
       <p>That is the first difference: <b>where you added an Element in BruControl, you add a Device in Skynet.</b> Let's look at
         the differences now.</p>
-    </div>
-    <!-- Not importing (OakBarn Brewery, 2026-12-19: "We need to add a text box about not trying to import BruControl with a Launch
-         Skynet Button") -->
-    <div class="card noImport">
-      <p class="launchRow"><span><b>Not importing from BruControl?</b> You don't need the Importer to use Skynet. To look around, or to
-        set up a new brewery with the Setup Interview, click <b>Launch Skynet</b>: the Skynet Panel opens and the Importer closes. You
-        can start the Importer again any time from its shortcut.</span>
-        <button type="button" class="launchBtn" id="launchSkynet1" title="Start the Skynet Panel in your default browser and close the Importer. Nothing is imported."><img src="/favicon.svg" alt=""> Launch Skynet</button></p>
     </div>
     <div class="buttons"><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
   </section>
@@ -442,11 +443,15 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     </div>
     <h2>Names</h2>
     <div class="card">
-      <label class="choice"><input type="radio" name="names" value="skynet" checked disabled> <b>Skynet names (recommended)</b></label>
-      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance (Rule 3.1), for example
-        <code>MB_28_do_ManualAlarm_B1</code> becomes <code>BR_28_DO_Manually_BB</code>. Your BruControl DisplayName becomes the
-        Label, the name shown on the Tab.</p>
-      <label class="choice"><input type="radio" name="names" value="bru" disabled> Keep my BruControl names</label>
+      <!-- no round buttons (OakBarn Brewery, 2026-12-24: "I got rid of the bullet points as they looked like a choice. I tried clicking
+           them and thought it was a bug"): the choice is made later, so these are headings only -->
+      <p class="namesHead"><b>Skynet names (recommended)</b></p>
+      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance (Rule 3.1). As an example, a Brew Pump
+        named <b>Pump 1</b> on the Main Brewery Interface at Port 26, on the Workspace named Brew House, would become
+        <code>MB_26_DO_Pump~1_BH</code>. It tells you right away that this Pump is on the Main Brewery Interface (Arduino) on Port 26,
+        that it is a Direct Output with a Label of Pump 1, found on the Brew House Tab (Workspace). And don't worry. Be happy! Coding in
+        Skynet is much easier, as you will likely never have to type the full name.</p>
+      <p class="namesHead">Keep my BruControl names</p>
       <p class="small">Allowed, but not the Skynet way. Two warnings come first. Spaces and characters a name may not have still change.</p>
       <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p>
     </div>
