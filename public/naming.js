@@ -429,7 +429,7 @@ const usbMega = d => !!d && boardOf(d) === 'mega' && linkOf(d) !== 'ethernet';
 const ethernetMega = d => !!d && !!BOARD_INFO[boardOf(d)]?.shield && linkOf(d) === 'ethernet';
 // A plain message when Interface d is (or is being changed to) an Ethernet Mega and a Device on it uses pin 10, or null
 // A plain message when Interface d is (or is being changed to) a connection that needs some of its Ports (linkPins) and a Device uses one
-const LINK_WORDS = { esp32: 'WiFi', ethernet: 'Ethernet', serial: 'USB' };
+const LINK_WORDS = { esp32: 'WiFi', ethernet: 'Ethernet', serial: 'USB', wifishield: 'the WiFi shield' };
 export function linkPinError(d, elements) {
   if (!d) return null;
   const P = pinProfile(boardOf(d)), lb = linkBlocked(d, P); if (!lb.length && !P.ss) return null;
@@ -540,7 +540,7 @@ export const linkLaterWarning = (el, mine, dev) => {
   // GPIO3 works on WiFi and Ethernet but not on USB (OakBarn Brewery, 2026-12-24, Rule 6.34)
   if (!dev) return null;
   const P0 = pinProfile(boardOf(dev)), links = [...new Set([...Object.keys(P0.linkPins ?? {}), ...(BOARD_INFO[boardOf(dev)]?.shield ? ['ethernet'] : [])])]
-    .filter(l => linkOf(dev) === 'serial' || l === 'serial');
+    .filter(l => (linkOf(dev) === 'serial' || l === 'serial') && l !== 'wifishield');      // a WiFi shield is rare: no heads-up for D5, D7 on every USB board, only when switching to it
   for (const link of links) {
     if (link === linkOf(dev)) continue;
     const as = { ...dev, connection: link }; delete as.realConnection;

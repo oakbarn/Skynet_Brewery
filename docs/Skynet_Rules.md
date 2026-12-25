@@ -6427,6 +6427,13 @@ if any, Not Available"):
 - **ESP8266** (NodeMCU ESP-12E with CP2102, D1 Mini ESP-12F; OakBarn Brewery, 2026-12-22: "Continue with the 8266 as I will have
   it tommow so I can test it as well"): loaded with Espressif's loader like the ESP32 (one file at 0x0, chip checked, MD5
   read back), WiFi or USB, the same backup as an ESP32. Untested mark on.
+- **WINC1500 WiFi shield** on a Mega or Grand Central (OakBarn Brewery, 2026-12-24: "Make sure all the intefaces can be imported
+  ... as they are allowed in BruControl"; firmware mega-1.1, gc-1.1): its own Connection, "WiFi (WINC1500 WiFi shield)". It uses
+  D5, D7 and D10 (and D50-D52 on a Mega), is started only once a WiFi name is set, never with the Ethernet shield, and makes no
+  Skynet-Setup WiFi. Untested mark on.
+- **The WiFi chip's own firmware** (Feather M0 WiFi, WINC1500 WiFi shield): the Brain asks `WIFIFW?` at each connect; an older chip
+  firmware than the WiFi101 library asks for is a caution line on the Interface, never a block. Help 260 tells how to update it, and
+  that the updater replaces Skynet's firmware (load it again; a Feather M0's settings and log are erased).
 
 6.55 **Tick if not wired yet** (was "Future Use: No Hardware Yet"; OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future
   Use: No Hardware Yet and if on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel
@@ -11011,6 +11018,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-24: Rule 6.54 bullets added: the WINC1500 WiFi shield on a Mega or Grand Central (mega-1.1, gc-1.1), and the WiFi chip's own firmware check (WIFIFW?, a caution only). Help 260.
 - 2026-12-24: Rules 5.53 and 16.22 CHANGED (OakBarn Brewery: "No, Make it part of the general Fermentor Check on the Hotside PRIOR to sending WORT"; "No allow it to start ... We cannot stop idiots"): the QD hose into a Fermentor is one line on the Fermentor check (Done moves its drawing, always goes on); the transfer hose move and blue check from the line below are taken out. A Tab Link with no partner is an open end (⚠ Open end), a drawing only. Added Rule 5.54 (hoses, pipes, valves and fittings work the same on every Tab). The Fermentor check line fits how the hose is drawn: "connected to FV 1's fitting QD_1" or "inside the top of FV 1"; with a Quick Disconnect on the Fermentor, Done connects the hose to it. Rule 16.22 also gets Fritz's definition: "Fermentor Ready means fermentor is Sanitized and empty with all Valves set Correctly and Wort Supply in Place". Help 269, Help 100.
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.
 - 2026-12-24: Added Rule 5.53 Tab Link (one pipe or hose across two Tabs, one partner, flow and colors go through, no spray, click opens the other Tab, QD hose can connect to it). Help 269.

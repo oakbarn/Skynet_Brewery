@@ -189,7 +189,7 @@ class FakeSam extends EventEmitter {
 assert.deepEqual(LOADABLE.slice(-4), ['mega', 'grandCentral', 'esp8266', 'featherM0']);
 assert.ok(canLoad('mega') && canLoad('grandCentral') && canLoad('esp8266') && canLoad('featherM0') && canLoad('esp32') && !canLoad('uno'));
 assert.deepEqual(SWITCH_READY, LOADABLE, 'the all or none switch takes every loadable board');
-assert.deepEqual(NO_WIFI, ['mega', 'grandCentral']);
+assert.deepEqual(NO_WIFI, []);      // a Mega or Grand Central joins WiFi with a WINC1500 WiFi shield (mega-1.1, gc-1.1)
 for (const b of Object.keys(BOARD_FW)) {
   const f = boardFiles(b);
   assert.ok(f.data.length > 10000, `${b} firmware file is there`);
@@ -214,7 +214,7 @@ assert.ok(code.includes(`FIRMWARE = "${versionOf('mega')}"`) && code.includes(`F
   let wrote = null;
   const r = await loadBoard({ board: 'mega', SerialPort: {}, portPath: 'COM5', ethIp: 'DHCP', wifi: { ssid: 'Brewery', password: 'x' }, talkTo, writeMega: async a => { wrote = a; return { pages: 1 }; } });
   assert.match(wrote.hex, /^:/, 'the Mega gets its .hex');
-  assert.deepEqual(said.slice(0, 3), ['HELLO', 'CFG BOARD mega', 'ETHIP DHCP'], 'no WiFi line to a Mega: it has none');
+  assert.deepEqual(said.slice(0, 3), ['HELLO', 'CFG BOARD mega', 'ETHIP DHCP'], 'no WiFi line to a Mega on Ethernet: the WiFi shield never goes with the Ethernet shield');
   assert.equal(r.net, '192.168.1.60'); assert.equal(r.via, 'eth'); assert.equal(r.version, versionOf('mega')); assert.equal(r.port, 'COM5');
   // the Grand Central: SAM-BA, and no Ethernet asked = one NET try, USB
   said.length = 0;

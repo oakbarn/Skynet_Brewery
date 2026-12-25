@@ -69,8 +69,13 @@ Central M4** comme **Board** (Règle Skynet 6.54).
 - **Adafruit Grand Central M4** : Skynet la redémarre lui-même dans son bootloader. Son port USB peut changer de nom après le
   redémarrage : Skynet le retrouve. Si le Load dit que la carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET**
   (le voyant pulse), puis appuyez de nouveau sur **⚡ Load**.
-- **Pas de WiFi sur ces cartes.** Pour un réseau, utilisez un **shield Ethernet** : cochez **Use the Ethernet shield**, puis tapez
-  une **Fixed Ethernet address**, ou laissez vide pour que le routeur en choisisse une. Sans la coche, la carte marche par USB.
+- **Réseau** : un **shield Ethernet** ou un **shield WiFi WINC1500** (firmware mega-1.1, gc-1.1). Pour l'Ethernet, cochez **Use the
+  Ethernet shield**, puis tapez une **Fixed Ethernet address**, ou laissez vide pour que le routeur en choisisse une. Pour le shield
+  WiFi, laissez la coche vide et tapez le **WiFi name** et le **WiFi password** (WiFi 2,4 GHz seulement). Sans l'un ni l'autre, la carte
+  marche par USB.
+- Le **shield WiFi** utilise **D5, D7 et D10**, et aussi **D50, D51 et D52** sur un Mega. Il ne démarre qu'une fois un nom de WiFi
+  réglé, et jamais avec le shield Ethernet. Il ne crée pas de WiFi **Skynet-Setup** : réglez son WiFi par USB. Sa puce a son propre
+  firmware : voir **Mettre à jour la puce WiFi** plus bas.
 - Le shield Ethernet n'est démarré que si vous le cochez, jamais de lui-même : le démarrer utilise des broches qui peuvent porter vos
   Devices. Il a besoin de **D10** sur les deux cartes, et aussi de **D50, D51 et D52** sur un Mega. Un Device sur l'une d'elles est
   nommé, et le shield n'est pas démarré tant qu'il n'est pas déplacé.
@@ -115,6 +120,27 @@ carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voy
 - Ses broches acceptent **3,3 V au plus**.
 - **Journal de fermentation**, le même que sur une ESP32 (plus bas ; firmware m0-1.1), pendant environ 41 jours avec 4 sondes. Pas de
   **maintien du fermenteur** : si le Brain est perdu, ses sorties passent à Off (la Règle Skynet 6.3 ne vaut que pour l'ESP32 et l'ESP8266).
+
+## Mettre à jour la puce WiFi {#update-the-wifi-chip}
+
+La puce WiFi WINC1500 (sur un Feather M0 WiFi et sur un shield WiFi WINC1500) a son **propre firmware**, à part de celui de Skynet.
+Quand il est plus ancien que celui pour lequel Skynet est construit, l'Interface affiche **⚠ WiFi chip firmware ... is older than ...**.
+Le WiFi marche souvent quand même : c'est une mise en garde, pas un blocage. Si le WiFi tombe ou ne se connecte pas, mettez la puce à
+jour une fois, sous Windows :
+
+1. Installez l'**Arduino IDE 1.8** (le « Legacy IDE (1.8.X) » d'arduino.cc). Le guide d'Adafruit dit que l'outil a besoin de celui-ci.
+2. Dans **Tools ▸ Manage Libraries**, installez **WiFi101**. Dans **Tools ▸ Board**, choisissez votre carte (installez d'abord
+   **Adafruit SAMD Boards** pour un Feather M0 ou un Grand Central).
+3. Ouvrez **File ▸ Examples ▸ WiFi101 ▸ FirmwareUpdater**. Sur un **Feather M0 WiFi**, ajoutez `WiFi.setPins(8, 7, 4, 2);` en
+   première ligne de `setup()`. Sur un **shield WiFi** sur un Mega ou un Grand Central, ajoutez `WiFi.setPins(10, 7, 5, -1);`.
+4. Fermez le Board Talk de Skynet et tout Serial Monitor, puis faites **Upload** du sketch.
+5. Ouvrez **Tools ▸ WiFi101 / WiFiNINA Firmware Updater**. Choisissez le **port USB** de la carte, appuyez sur **Test connection**,
+   choisissez le firmware **WINC1500** le plus récent de la liste, et appuyez sur **Update Firmware**. Gardez le câble USB branché ;
+   cela prend une minute ou deux.
+6. **Le sketch de mise à jour a remplacé le firmware Skynet sur la carte.** Rechargez le firmware Skynet depuis cette page
+   (**⚡ Load**). Les réglages enregistrés sont gardés dans l'EEPROM d'un Mega, mais sur un **Feather M0** et un **Grand Central** ils
+   sont effacés, ainsi que le **journal de fermentation** d'un Feather M0 : laissez d'abord le Brain lire le journal, puis retapez le
+   WiFi sur la page Load.
 
 ## Le WiFi sans câble USB {#wifi-without-a-usb-cable}
 

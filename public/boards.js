@@ -87,7 +87,7 @@ export const BOARD_INFO = {
     counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
     // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
     sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only on Ethernet or with RTD boards' },
-    linkPins: { esp32: ['18', '19'] }, ss: '53' },
+    linkPins: { esp32: ['18', '19'], wifishield: ['5', '7', '10', '50', '51', '52'] }, ss: '53' },
   uno: { name: 'Arduino Uno R3', volts: 5, family: 'arduino', shield: true, ...UNO_SHAPE, analog: 6, a0: 14 },
   unoR4: { name: 'Arduino Uno R4 (Minima or WiFi)', volts: 5, family: 'arduino', shield: true, wifi: 'WiFi (Uno R4 WiFi only)', ...UNO_SHAPE, pins: range(0, 13), counter: ['0', '1', '2', '3', '8'], usb: [], analog: 6, a0: 14 },      // Arduino's Uno R4 Minima and WiFi pinouts: D0-D3, D8 are interrupts on both, each its own
   nano: { name: 'Arduino Nano', volts: 5, family: 'arduino', shield: true, eth: 'Ethernet (W5500 module, CS on D10)', ...UNO_SHAPE, analog: 8, a0: 14 },
@@ -99,7 +99,9 @@ export const BOARD_INFO = {
   due: { name: 'Arduino Due', volts: 3.3, family: 'arduino', shield: true, pins: range(2, 53), pwm: range(2, 13), counter: range(2, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, a0: 54, usb: ['0', '1'], label: D },
   giga: { name: 'Arduino GIGA R1 WiFi', volts: 3.3, family: 'wifi', shield: true, pins: range(0, 53), pwm: range(2, 13), counter: range(0, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, usb: [], label: D },
   nanoEsp32: { name: 'Arduino Nano ESP32', volts: 3.3, family: 'wifi', noEthernet: true, weakOut: ['1'], wifiAdc2: ['A4', 'A5', 'A6', 'A7'], pins: range(0, 13), pwm: range(0, 13), counter: range(0, 13), spi: ['11', '12', '13'], onewire: '8', i2c: [], analog: 8, usb: [], label: D },
-  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, pins: range(0, 53),
+  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, wifiShield: true,
+    // the WINC1500 WiFi shield: select D10, interrupt D7, reset D5
+    linkPins: { wifishield: ['5', '7', '10'] }, pins: range(0, 53),
     pwm: [...range(2, 9), '11', ...range(13, 45), '48', ...range(50, 53)],
     // counter: one per interrupt (INT 0-15), so every flow meter has its own. (The spi, onewire and i2c lists were cut off by this
     // comment before 2026-12-13, so any Port pick on a Grand Central failed: "Cannot read properties of undefined")

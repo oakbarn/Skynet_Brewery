@@ -14,18 +14,22 @@
 // Feather M0 WiFi on WiFi (WIFI line from the Brain, or the Skynet-Setup WiFi page from a phone). TCP port 4100, UDP find 4101.
 //
 // Libraries: OneWire, DallasTemperature, Adafruit MAX31865, MAX31856, MAX31855, Adafruit ADS1X15, HX711 (Rob Tillaart), AccelStepper,
-// Ethernet (Mega, Grand Central), WiFi101 (Feather M0), FlashStorage_SAMD (Grand Central, Feather M0: they have no EEPROM; LGPL, its
+// Ethernet (Mega, Grand Central), WiFi101 (Feather M0; a WINC1500 WiFi shield on a Mega or Grand Central), FlashStorage_SAMD (Grand Central, Feather M0: they have no EEPROM; LGPL, its
 // source is public). Built by .github/workflows/board-firmware.yml into firmware/Skynet_Board/bin/<board>/.
 
 #if defined(ARDUINO_AVR_MEGA2560)
 #define SK_MEGA 1
 #define SK_ETH 1
-const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.0"; const char* PREFIX = "MEGA";
+#define SK_WIFI 1
+#define SK_WSHIELD 1                                     // a WINC1500 WiFi shield (D10, D7, D5), as BruControl allows; only once WIFI is set
+const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.1"; const char* PREFIX = "MEGA";
 #elif defined(ADAFRUIT_GRAND_CENTRAL_M4)
 #define SK_GC 1
 #define SK_ETH 1
+#define SK_WIFI 1
+#define SK_WSHIELD 1
 #define SK_SAMD 1
-const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.0"; const char* PREFIX = "GC";
+const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.1"; const char* PREFIX = "GC";
 #elif defined(ESP8266)
 #define SK_8266 1
 #define SK_WIFI 1
@@ -70,8 +74,9 @@ const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.1"; const char* PRE
 #include <DNSServer.h>
 #include <WiFiUdp.h>
 #include <LittleFS.h>
-#elif SK_M0
+#elif SK_M0 || SK_WSHIELD
 #include <WiFi101.h>
+#include <driver/source/nmasic.h>                     // GET_CHIPID: which WINC1500 model (A or B) for WIFIFW?
 #include <WiFiUdp.h>
 #endif
 #if SK_8266
@@ -186,6 +191,12 @@ const uint8_t M0_OK[] = {0, 1, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 
 bool boardPin(int p) { for (uint8_t i = 0; i < sizeof M0_OK; i++) if (M0_OK[i] == p) return true; return false; }
 #endif
 bool ethPin(int p) {
+#if SK_WSHIELD
+  if (S.ssid[0] && !S.useEth && (p == 10 || p == 7 || p == 5)) return true;   // the WiFi shield: select, interrupt and reset pins
+#if SK_MEGA
+  if (S.ssid[0] && !S.useEth && (p == 50 || p == 51 || p == 52)) return true;
+#endif
+#endif
 #if SK_ETH
   if (!S.useEth) return false;
   if (p == 10) return true;                              // the Ethernet chip's select pin
@@ -416,6 +427,9 @@ bool ipFrom(const String& s, uint8_t* out) { IPAddress a; if (!a.fromString(s)) 
 void ethCommand(String a) {
   a.trim();
   if (a.equalsIgnoreCase("OFF")) { S.useEth = 0; save(); L.println("ETHIP OK OFF (USB only; restart the board to free D10)"); return; }
+#if SK_WSHIELD
+  if (S.ssid[0]) { L.println("ETHIP FAIL the WiFi shield is set and uses D10 too (send WIFI OFF first)"); return; }
+#endif
   const int ETH_PINS[] = {10, 50, 51, 52};
   for (int p : ETH_PINS) {
 #if SK_GC || SK_M0
@@ -441,7 +455,12 @@ void ethCommand(String a) {
 #if SK_WIFI
 bool setupMode = false; unsigned long wifiSince = 0;
 bool noWifiChip = false;                                 // a Feather M0 with no ATWINC1500: USB only, no Skynet-Setup WiFi
-bool wifiUp() { return WiFi.status() == WL_CONNECTED; }
+#if SK_WSHIELD
+bool wifiOn = false;                                     // a Mega or Grand Central: the WiFi shield is used only once WIFI is set (D5, D7, D10 untouched before)
+#else
+const bool wifiOn = true;
+#endif
+bool wifiUp() { return wifiOn && WiFi.status() == WL_CONNECTED; }
 String wifiIpText() { if (!wifiUp()) return "none"; IPAddress a = WiFi.localIP(); return String(a[0]) + '.' + a[1] + '.' + a[2] + '.' + a[3]; }
 #if SK_ETH                                               // a Feather M0 with an Ethernet FeatherWing: Ethernet first, then WiFi
 String ipText() { return ethLinked() ? ethIpText() : wifiIpText(); }
@@ -487,9 +506,30 @@ bool joinWifi(const String& ssid, const String& pass, const String& fixed, Strin
   save();
   return true;
 }
+#if SK_M0 || SK_WSHIELD
+// the WINC1500 WiFi chip carries its own firmware, apart from Skynet's. An old one can make WiFi drop or fail, so the Brain asks
+// WIFIFW? and shows a caution on the Interface (a caution, never a block). Model A (ATWINC1500-MR210PA) and model B (MR210PB) chips
+// take different latest versions: the WiFi101 library's own numbers. Answers WIFIFW <installed> <A|B> <latest>, or WIFIFW NONE.
+void wifiFwCommand() {
+#if SK_WSHIELD
+  if (!wifiOn) { L.println("WIFIFW NONE"); return; }      // never wake the shield's pins when no WiFi is set
+#else
+  if (noWifiChip) { L.println("WIFIFW NONE"); return; }
+#endif
+  String fv = WiFi.firmwareVersion();
+  bool b = REV(GET_CHIPID()) >= REV_3A0;
+  L.print("WIFIFW "); L.print(fv); L.print(b ? " B " : " A "); L.println(b ? WIFI_FIRMWARE_LATEST_MODEL_B : WIFI_FIRMWARE_LATEST_MODEL_A);
+}
+#endif
 void startWifi() {
 #if SK_8266
   WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true); WiFi.setSleepMode(WIFI_NONE_SLEEP);
+#elif SK_WSHIELD
+  if (!S.ssid[0] || S.useEth) return;                    // no WiFi set: the shield's pins are never touched
+  WiFi.setPins(10, 7, 5, -1);                            // the WINC1500 WiFi shield (Arduino WiFi Shield 101, Adafruit WINC1500 shield)
+  if (WiFi.status() == WL_NO_SHIELD) { L.println("ERR no WiFi shield found (D10, D7, D5): it works over USB"); return; }
+  wifiOn = true;
+  wifiServer.begin(); udp.begin(FIND_PORT);
 #else
   WiFi.setPins(8, 7, 4, 2);                              // the Feather M0 WiFi's ATWINC1500
   if (WiFi.status() == WL_NO_SHIELD) { noWifiChip = true; L.println("ERR no WiFi chip found (a Feather M0 without WiFi?): it works over USB"); return; }
@@ -505,6 +545,7 @@ void startWifi() {
   WiFi.begin(S.ssid, S.pass);
 }
 String fromHex(const String& h) { String s; for (unsigned i = 0; i + 1 < h.length(); i += 2) s += (char)strtol(h.substring(i, i + 2).c_str(), nullptr, 16); return s; }
+#if !SK_WSHIELD                                          // the Skynet-Setup WiFi page (not on a WiFi shield: it is set over USB)
 String esc(const String& s) { String o; for (unsigned i = 0; i < s.length(); i++) { char c = s[i]; if (c == '<') o += "&lt;"; else if (c == '>') o += "&gt;"; else if (c == '&') o += "&amp;"; else if (c == '"') o += "&quot;"; else o += c; } return o; }
 String pageForm() {
   return String("<!DOCTYPE html><meta name=viewport content='width=device-width'><title>Skynet Setup</title>"
@@ -565,6 +606,10 @@ void setupLoop() {
   if (joinWifi(ssid, formArg(body, "p"), formArg(body, "i"), why)) { delay(1500); restartBoard(); }
   else { setupMode = false; startSetupMode(); }
 }
+#endif
+#else
+void startSetupMode() {}
+void setupLoop() {}
 #endif
 #endif
 
@@ -1094,7 +1139,15 @@ void handle(String cmd) {
 #endif
   int s1 = cmd.indexOf(' '), s2 = cmd.indexOf(' ', s1 + 1);
   String op = s1 < 0 ? cmd : cmd.substring(0, s1);
+#if SK_M0 || SK_WSHIELD
+  if (cmd == "WIFIFW?") { wifiFwCommand(); return; }
+#else
+  if (cmd == "WIFIFW?") { L.println("WIFIFW NONE"); return; }
+#endif
 #if SK_WIFI
+#if SK_WSHIELD
+  if (cmd == "WIFI OFF") { S.ssid[0] = 0; S.pass[0] = 0; save(); L.println("WIFI OK OFF (USB only; restart the board to free D5, D7 and D10)"); return; }
+#endif
   if (op == "WIFI") {                                    // WIFI <name hex> <password hex> [fixed address]
     int s3 = cmd.indexOf(' ', s2 + 1);
     String ssid = fromHex(cmd.substring(s1 + 1, s2 < 0 ? cmd.length() : s2));
@@ -1103,6 +1156,20 @@ void handle(String cmd) {
     fixed.trim();
     if (!ssid.length()) { L.println("WIFI FAIL no WiFi name"); return; }
     if (noWifiChip) { L.println("WIFI FAIL this board has no WiFi chip (a Feather M0 without WiFi): it works over USB"); return; }
+#if SK_WSHIELD
+    if (S.useEth) { L.println("WIFI FAIL the Ethernet shield is set and uses D10 too (send ETHIP OFF first)"); return; }
+    if (!wifiOn) {
+#if SK_MEGA
+      const int WS_PINS[] = {10, 7, 5, 50, 51, 52};
+#else
+      const int WS_PINS[] = {10, 7, 5};
+#endif
+      for (int p : WS_PINS) if (isTaken(p) || getBit(S.outs, p) || getBit(S.pwms, p)) { L.print("WIFI FAIL pin "); L.print(p); L.println(" has a Device: the WiFi shield needs it (move that Device first)"); return; }
+      WiFi.setPins(10, 7, 5, -1);
+      if (WiFi.status() == WL_NO_SHIELD) { L.println("WIFI FAIL no WiFi shield found (D10, D7, D5)"); return; }
+      wifiOn = true; wifiServer.begin(); udp.begin(FIND_PORT);
+    }
+#endif
     if (joinWifi(ssid, pass, fixed, why)) { L.print("WIFI OK "); L.println(wifiIpText()); if (setupMode) { delay(300); restartBoard(); } }
     else { L.print("WIFI FAIL "); L.println(why); }
     return;
@@ -1167,9 +1234,13 @@ void setup() {
 #endif
 #if SK_WIFI
   startWifi();
+#if !SK_WSHIELD
   wifiServer.begin(); udp.begin(FIND_PORT);
+#endif
   wifiSince = millis();
-  if (!S.ssid[0]) startSetupMode();
+#if !SK_WSHIELD
+  if (!S.ssid[0]) startSetupMode();                      // (a WiFi shield never makes the Skynet-Setup WiFi: it is set over USB)
+#endif
 #endif
   lastRx = millis();
 }
@@ -1186,6 +1257,7 @@ void loop() {
   }
 #endif
 #if SK_WIFI
+  if (wifiOn) {
 #if SK_8266
   if (wifiServer.hasClient()) { if (wifiClient && wifiClient.connected()) wifiClient.stop(); wifiClient = wifiServer.accept(); wifiClient.setNoDelay(true); netLine = ""; }
 #else
@@ -1195,10 +1267,13 @@ void loop() {
   if (wifiClient && wifiClient.connected()) readLink(wifiClient, netLine);
   if (setupMode) setupLoop();
   else if (wifiUp()) wifiSince = millis();
+#if !SK_WSHIELD
   else if (millis() - wifiSince > 120000) startSetupMode();     // no WiFi for 2 minutes: offer the setup WiFi too
+#endif
   if (!setupMode) {
     int n = udp.parsePacket();
     if (n > 0) { char b[16] = {0}; udp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { udp.beginPacket(udp.remoteIP(), udp.remotePort()); udp.print("SKYNET " + deviceName + ' ' + ipText() + ' ' + FIRMWARE); udp.endPacket(); } }
+  }
   }
 #endif
   readLink(Serial, usbLine);

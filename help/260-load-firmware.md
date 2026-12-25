@@ -65,8 +65,12 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
 - **Adafruit Grand Central M4**: Skynet restarts it into its bootloader by itself. Its USB Port can get a new name after it
   restarts: Skynet finds it again. If the Load says the board did not come back, press its **RESET** button twice quickly (the
   light pulses), then press **⚡ Load** again.
-- **No WiFi on these boards.** For a network, use an **Ethernet shield**: tick **Use the Ethernet shield**, then type a **Fixed
-  Ethernet address**, or leave it blank to let the router pick one. Without the tick, the board works over USB.
+- **Network**: an **Ethernet shield** or a **WINC1500 WiFi shield** (firmware mega-1.1, gc-1.1). For Ethernet, tick **Use the
+  Ethernet shield**, then type a **Fixed Ethernet address**, or leave it blank to let the router pick one. For the WiFi shield, leave
+  the tick off and type the **WiFi name** and **WiFi password** (2.4 GHz WiFi only). With neither, the board works over USB.
+- The **WiFi shield** uses **D5, D7 and D10**, and **D50, D51 and D52** too on a Mega. It is only started once a WiFi name is set,
+  and never together with the Ethernet shield. It makes no **Skynet-Setup** WiFi: set its WiFi over USB. Its chip has its own
+  firmware: see **Update the WiFi chip** below.
 - The Ethernet shield is only started when you tick it, never by itself: starting it uses pins that may hold your Devices. It needs
   **D10** on both boards, and **D50, D51 and D52** too on a Mega. A Device on one of them is named, and the shield is not started
   until it is moved.
@@ -108,6 +112,24 @@ back, press its **RESET** button twice quickly (the red light pulses), then pres
 - Its pins take **3.3 V at most**.
 - **Fermentation log**, the same as an ESP32 (below; firmware m0-1.1), for about 41 days with 4 probes. No **fermentor hold**: if
   the Brain is lost, its outputs turn Off (Skynet Rule 6.3 is the ESP32 and ESP8266 only).
+
+## Update the WiFi chip
+
+The WINC1500 WiFi chip (on a Feather M0 WiFi and on a WINC1500 WiFi shield) has its **own firmware**, apart from Skynet's. When it
+is older than the one Skynet is built for, the Interface shows **⚠ WiFi chip firmware ... is older than ...**. WiFi often works anyway,
+so this is a caution, not a block. If WiFi drops or won't join, update the chip once, on Windows:
+
+1. Install the **Arduino IDE 1.8** (the "Legacy IDE (1.8.X)" from arduino.cc). Adafruit's guide says the updater needs this one.
+2. In **Tools ▸ Manage Libraries**, install **WiFi101**. In **Tools ▸ Board**, pick your board (install **Adafruit SAMD Boards** first
+   for a Feather M0 or Grand Central).
+3. Open **File ▸ Examples ▸ WiFi101 ▸ FirmwareUpdater**. On a **Feather M0 WiFi**, add `WiFi.setPins(8, 7, 4, 2);` as the first line
+   of `setup()`. On a **WiFi shield** on a Mega or Grand Central, add `WiFi.setPins(10, 7, 5, -1);`.
+4. Close Skynet's Board Talk and any Serial Monitor, then **Upload** the sketch.
+5. Open **Tools ▸ WiFi101 / WiFiNINA Firmware Updater**. Pick the board's **USB Port**, press **Test connection**, pick the newest
+   **WINC1500** firmware in the list, and press **Update Firmware**. Keep the USB cable in; it takes a minute or two.
+6. **The updater sketch replaced Skynet's firmware on the board.** Load the Skynet firmware again from this page (**⚡ Load**).
+   The board's saved settings are kept by a Mega's EEPROM, but on a **Feather M0** and a **Grand Central** they are erased, and so
+   is a Feather M0's **fermentation log**: let the Brain read the log first, then type the WiFi again on the Load page.
 
 ## WiFi without a USB cable
 
