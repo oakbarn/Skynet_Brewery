@@ -11,6 +11,13 @@ Les deux font la même chose. **Pas pendant le brassage :** quand un Process Flo
 
 Une Interface dont la Connection est **Simulator** (comme le Mega fictif que fait un Skynet Schema Template quand il n'y a pas de vraie carte) reste fictive même en Real boards. Changez sa Connection avec **⚙ Change** sur la page Devices une fois la carte câblée (aide : [Interfaces](76-interfaces)).
 
+## Un nouveau Schema démarre dans le simulateur {#a-new-schema-starts-in-the-simulator}
+
+Un **nouveau Schema** (fait à partir de rien, comme copie, à partir d'un Equipment Profile, ou par **🔨 Save and Build all**) et un Schema **importé** (Open a Schema file) mettent tout le panneau dans le simulateur quand il est chargé, pour que rien de réel ne soit commuté par erreur. Ses cartes peuvent attendre le firmware Skynet : un Brew Day tourne dans le simulateur sans lui.
+
+- **La première étape de chaque Brew Day** demande, dans une fenêtre bleue, tant que le panneau est dans le simulateur : **🔌 Start in Real mode** ou **🧪 Stay in Simulation**. Start in Real mode passe le panneau sur les vraies cartes comme d'habitude (chaque Process s'arrête, chaque sortie s'éteint), puis le Brew Day repart de sa première étape sur les vraies cartes. Sur les vraies cartes, le Brew Day continue tout de suite, sans fenêtre.
+- **Une fois qu'un Schema est passé sur les vraies cartes** (par cette fenêtre ou par 🔌 Real), il reste comme vous le laissez, aussi après un redémarrage.
+
 ## Ce que fait le simulateur {#what-the-simulator-does}
 
 - Les **minuteries** tournent comme maintenant, plus vite si vous réglez une Speed, et **+1 min**, **Skip to next event** et **Auto skip** marchent comme avant (aide : [Mode simulation](20-simulation)).

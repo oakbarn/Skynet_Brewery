@@ -11,6 +11,13 @@ Both do the same. **Not while brewing:** while a Flow, Sub or Repeat Process run
 
 An Interface whose Connection is **Simulator** (like the pretend Mega a Skynet Schema Template makes when there is no real board) stays pretend even on Real boards. Change its Connection with **⚙ Change** on the Devices page once the board is wired (Help: [Interfaces](76-interfaces)).
 
+## A new Schema starts in the Simulator
+
+A **new Schema** (made from scratch, as a copy, from an Equipment Profile, or by **🔨 Save and Build all**) and an **imported** one (Open a Schema file) put the whole panel in the Simulator when it is loaded, so nothing real is switched by mistake. Its boards can wait for the Skynet firmware: a Brew Day runs in the Simulator without it.
+
+- **The first step of every Brew Day** asks, in one blue pop-up, while the panel is in the Simulator: **🔌 Start in Real mode** or **🧪 Stay in Simulation**. Start in Real mode switches the panel to the Real boards the usual way (every Process stops, every output turns off), then the Brew Day starts again from its first step on the real boards. On the Real boards the Brew Day goes straight on with no pop-up.
+- **Once a Schema has been switched to the Real boards** (by that pop-up or by 🔌 Real), it stays as you leave it, also after a restart.
+
 ## What the Simulator does
 
 - **Timers** run as now, faster if you set a Speed, and **+1 min**, **Skip to next event** and **Auto skip** work as before (Help: [Simulation mode](20-simulation)).

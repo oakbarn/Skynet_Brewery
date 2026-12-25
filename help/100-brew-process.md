@@ -284,6 +284,7 @@ A fermentation runs for days or weeks, so a power cut is likely sometime. Skynet
 | `all_pumps_off` | turns every pump off |
 | `ask_recipe` | with no Recipe loaded, the **No Recipe Found** pop-up (above); the Process waits until a Recipe is opened, IMPORTed or saved. With one loaded, it goes straight on. Skynet Rule 16.14. |
 | `pick_recipe` | the **New Brew Day** pop-up (above), even with a Recipe loaded: **Keep** goes on at once; another Recipe goes on once it is opened, IMPORTed or saved. With no Recipe loaded it is **No Recipe Found**. Skynet Rule 16.16. |
+| `ask_mode` | the Brew Day's first step: in Simulation mode, one blue pop-up with **🔌 Start in Real mode** (the panel goes to the Real boards and the Brew Day starts again from its top) or **🧪 Stay in Simulation**; on the Real boards it goes straight on. Skynet Rule 10.15. |
 | `wait_boil -1` | waits until the Boil Probe is 1 degree (in your Units) under today's boil temperature. See [Boil temperature](238-boil-temperature). Skynet Rule 1.18. |
 | `start skn_Boil_Timer` | starts the Skynet Boil Timer from the Recipe's boil time; the hop alerts follow it. See [The Skynet Brew Timers](246-skynet-brew-timers). Skynet Rule 2.68. |
 | `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. Skynet Rule 6.15. |

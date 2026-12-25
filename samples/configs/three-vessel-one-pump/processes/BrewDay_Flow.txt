@@ -17,6 +17,8 @@
 //Can Kit, Extract and Partial Grain (Recipe Levels 1 to 3) skip the strike, mash, runnings and sparge: the water goes in the kettle,
 //a Partial Grain steeps its grain there, then the extract is stirred in and the boil goes on as always.
 step 1.00000 "Start"
+//Simulation or Real (Rule 10.15): in Simulation, one blue pop-up to Start in Real mode or Stay in Simulation; on the Real boards it goes straight on
+ask_mode
 new string vSMsg
 new string vSHops
 new string vSYeast

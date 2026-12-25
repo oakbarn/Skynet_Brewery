@@ -21808,6 +21808,9 @@ const fwBigWarn = backup => h('div', { class: 'fwBigWarn', role: 'alert' }, h('b
 // Build all with Load it now and Later, then "for BruControl (and Others that have other firmware) A Big Warning ..."; Rule 6.52). Skynet
 // knows every board by now. Not shown when no board needs it (only Raspberry Pis, or every board already on the Skynet firmware). Load it
 // now opens 🔁 Switch every board, which works from the Schema's Interfaces; Later says where it is.
+// Not ready yet (OakBarn Brewery, 2026-12-24: "you can run a Brew Day in Simulation mode without the firmware update to Skynet Firmware and
+// continue to use BruControl as Normal. It is easy to Update the Boards later"; Rule 10.15). The BruControl words only for its importers (Rule 11.3).
+const fwSimWords = () => `Not ready yet? A new Schema starts in Simulation mode: you can run a Brew Day in Simulation without the Skynet firmware${fwFromBru() ? ' and keep using BruControl as normal' : ''}. It is easy to load the boards later.`;
 async function firmwareAfterBuild() {
   if (!can('admin')) return;
   let st; try { st = await api('GET', '/ui/fwswitch'); } catch { return; }
@@ -21815,7 +21818,7 @@ async function firmwareAfterBuild() {
   if (!need.length) return;
   const boards = `${need.length === 1 ? 'Board' : 'Boards'}: ${need.map(r => `${r.name} (${r.boardName})`).join(', ')}.`;
   const go = await setupPop('red', 'Your boards need the Skynet firmware before anything will work.', [['⚡ Load it now', true, 'primary'], ['Later', false]],
-    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, ...(fwGpio3Words(S.config.devices, S.config.elements) ? [fwGpio3Words(S.config.devices, S.config.elements)] : []), 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
+    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, ...(fwGpio3Words(S.config.devices, S.config.elements) ? [fwGpio3Words(S.config.devices, S.config.elements)] : []), fwSimWords(), 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
   if (go) await switchBoardsDialog();
   else toast('Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
 }
@@ -24936,7 +24939,8 @@ async function afterSchemaSwitch(msg) {
   if (!['schema', 'about'].includes(keep)) leaveMenuTab();
   await load(); soundOnStart();
   if (['schema', 'about'].includes(keep)) openMenuTab(keep); else setView('workspace');
-  toast(msg + '. Every output was switched off.');
+  // a new or imported Schema starts in Simulation (Rule 10.15)
+  toast(msg + '. Every output was switched off.' + (S.config?.startSim ? ' A new Schema starts in Simulation: the Brew Day asks at its first step whether to start in Real mode.' : ''));
 }
 // A new Schema from a Skynet Schema Template with no real Interface to use gets one simulated Arduino Mega 2560 (Fritz,
 // 2026-10-27), and the panel switches to Simulator mode. Tell the admin, then ask for a name that means something and the
