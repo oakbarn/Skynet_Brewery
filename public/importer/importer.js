@@ -1101,24 +1101,8 @@ const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspec
       BruControl, but should be what you would call it when talking to a fellow Brewer. If you are not sure, take a guess, as it can be
       changed later regardless. So do your best to put in a plain, understandable Label and not anything cryptic.<br>
       (And Don't Worry, Be Happy: they will be available to import even if you skipped setting the Labels.)</p></div>`;
-// The Inspectors are listed on the first Widgets page (OakBarn Brewery, 2026-12-17: "This page needs to list the Inspectors and they need
-// to be dealt with on a One to one basis, so List them here, but the one by one will be in the import BruControl schema in the Skynet
-// Panel"): a list only; each one is dealt with later, in the Skynet Panel
-// PR 965 test run, new item 5 (OakBarn Brewery, 2026-12-22, word for word as approved): the first setup makes a Skynet Brewery; the
-// Inspectors and the Globals come in only with ☰ Menu > Import my Workspaces and Scripts in the Skynet Panel, where Skynet converts them
-const SKYNET_WAY_WORDS = `<p>This first setup makes a Skynet Brewery, so you can use everything new in Skynet without any coding and get brewing as
-    quickly as possible.</p>
-  <p>Try the Skynet way for a couple of brews before you decide to go back to the BruControl look and feel. If you do go back, some coding
-    may be needed to fix what did not translate well.</p>`;
-const globalsWords = n => n ? `<p>Your ${n} BruControl <b>Globals</b> come in at the same step.</p>` : '';
-const inspectorList = (list, globals = 0) => !list.length ? (globals ? `<div class="card">${SKYNET_WAY_WORDS}<p>Your BruControl Globals are listed here
-    only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel (☰ Menu &gt; Import my Workspaces and Scripts),
-    Skynet converts them for you. If not, you don't need them.</p></div>` : '') : `<div class="card"><h3>Your BruControl Inspectors (${list.length})</h3>
-    ${SKYNET_WAY_WORDS}
-    <p>Your Inspectors are listed here only. If you later bring in your own BruControl Tabs and Processes in the Skynet Panel
-      (☰ Menu &gt; Import my Workspaces and Scripts), Skynet converts them for you. If not, you don't need them.</p>${globalsWords(globals)}
-    <div class="tabRow"><table class="itemTable"><tr><th>#</th><th>BruControl name</th><th>BruControl Display Name</th><th>BruControl Workspace</th></tr>
-    ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), e.display ? esc(e.display) : '', esc(e.tab)], ['n'])).join('')}</table></div></div>`;
+// The Inspectors list on the first Widgets page (2026-12-17) was taken out (OakBarn Brewery markup, 2026-12-24: a red X over the whole box);
+// the Various Case By Case rows above still count the Inspectors and Globals, and both still go into the import file.
 function widgetsPage(box) {
   const pages = widgetPages(), all = state.r.appItems ?? [];
   if ((state.wPage ?? 0) > pages.length) state.wPage = 0;      // a Tab was left out since: that kind has no page now
@@ -1137,7 +1121,6 @@ function widgetsPage(box) {
         + (w === 'Button Widget' ? [['Inspectors', inspectors.length],
           ['Globals', state.r.globals?.length ?? 0]]
           .map(([b2, n]) => row(['<b>Various Case By Case</b>', b2, n || '<span class="muted">0</span>'], ['', '', 'n'])).join('') : '')).join('')}</table>${WIDGETS_NOTE}</div>
-      ${inspectorList(inspectors, state.r.globals?.length ?? 0)}
       ${(state.r.appHolders ?? []).length ? `<p class="small">These have <b>no Skynet Widget</b> (for example a BruControl <b>Button</b>), so they stay a grey <b>Placeholder</b> on their Tab:
         ${state.r.appHolders.map(h => `${esc(h.bru)} <span class="muted">(${esc(h.kind)}, ${esc(h.tab)})</span>`).join(', ')}.</p>` : ''}
       ${pages.length ? '' : '<p>No Application Elements were found on the Tabs you are importing, so there are no Widget pages. Press <b>Next</b>.</p>'}</div>`;
@@ -1677,9 +1660,13 @@ function esp32Note(list, here = 'if') {
     <ul><li><b>WROOM</b>: GPIO\u00a016 and GPIO\u00a017 are normal Ports, safe to use. No warning.</li>
       <li><b>WROVER</b>: inside the module, GPIO\u00a016 and GPIO\u00a017 run its extra memory (PSRAM), so Skynet keeps them off the Port lists.</li>
       <li><b>Unsure (Not Known)</b>: one warning when you put a Device on GPIO\u00a016 or GPIO\u00a017 in Skynet, to check the chip first.</li></ul>
-    <p class="small">A board that already ran a Device on GPIO\u00a016 or GPIO\u00a017 starts on WROOM. Set the <b>ESP32 Module</b> column; it is the same answer on this page and the ${here === 'id' ? 'Interfaces' : 'ID'} page.</p></div>
+    <p class="small">${ESP32_WROOM_WORDS}</p></div>
     ${ESP32_CHIP_PICTURE}</div>`;
 }
+// the line under the ESP32 list, the same on the Interfaces page and the ID page (OakBarn Brewery, 2026-12-24, his words; "it is not
+// mandatory as they will get a warning if they try to use GPIO 17 or 16")
+const ESP32_WROOM_WORDS = 'An ESP32 board that already ran an Element on GPIO\u00a016 or GPIO\u00a017 in BruControl is a WROOM version and is marked as such. '
+  + 'For any other ESP32 board, look at the chip on the board and set it here. It isn\'t a must: left on Unsure, Skynet warns you if you put a Device on GPIO\u00a016 or GPIO\u00a017.';
 const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' : which === 'id' ? 'The ID column: new in Skynet' : which === 'tabs' ? 'Your Tabs (workspaces)'
   : which === 'widgets' ? ((state.wPage ?? 0) ? `${widgetPages()[state.wPage - 1] === 'Inspectors' ? 'BruControl Inspectors' : widgetPages()[state.wPage - 1] === 'Graphs' ? 'Your Graphs (Charts)' : `Your Widgets: ${widgetPages()[state.wPage - 1]}`} (${state.wPage} of ${widgetPages().length})` : 'Your Widgets (BruControl Application Elements)')
   : which === 'vessels' ? 'Your vessels' : which === 'items' ? 'Interface/Ports: the items on each Interface' : which === 'assign' ? 'Assign: the items Skynet did not know'
@@ -2279,8 +2266,11 @@ function exampleName() {
   const e = heaters.find(hlt) ?? heaters[0];
   const ifc = e ? state.r.interfaces.find(d => d.name === e.device)?.id : '';
   const tab = e ? state.r.tabs.find(t => t.name === e.tab)?.id : '';
+  // e.name is the Skynet suggested name the Importer gave it (a plain BruControl name such as Pump 1 in, the Skynet name out; OakBarn
+  // Brewery, 2026-12-24: "Fix any references to a BruControl name that is not plain text"). Its parts are read from the item itself,
+  // never split out of a name: a Type such as DO@H_Element has a _ of its own
   const parts = e && e.name.split('_');
-  const x = parts && parts.length >= 5 ? { name: e.name, ifc: ifc || parts[0], port: parts[1], label: parts.slice(3, -1).join(' ').replace(/~/g, ' '), tab: tab || parts.at(-1) }
+  const x = parts && parts.length >= 5 ? { name: e.name, ifc: ifc || parts[0], port: String(e.port ?? parts[1]), label: e.label || e.display || e.bru, tab: tab || parts.at(-1) }
     : { name: 'MB_42_DO@H_Element_HLT~Heat_BH', ifc: 'MB', port: '42', label: 'HLT Heat', tab: 'BH' };
   for (const n of document.querySelectorAll('.exName')) { n.textContent = n.dataset.ex === 'method' ? x.name + '.PID' : x.name; n.dataset.help = GLOSSARY['suggested skynet names']; n.classList.add('gloss'); }
   const put = (sel, v, help) => { for (const n of document.querySelectorAll(sel)) { n.textContent = v; n.dataset.help = help; n.classList.add('gloss'); } };

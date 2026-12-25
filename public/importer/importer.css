@@ -306,7 +306,9 @@ body.widePage2 .cards.sameDiff { grid-template-columns: minmax(320px, 1fr) minma
 table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 #wordsDlg { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(1000px, 94vw); box-sizing: border-box; }
 #wordsDlg table.words { width: 100%; }
-#wordsDlg thead th { position: sticky; top: 0; }
+/* the frozen heading row: no gap above it and a solid back, so no row shows through above or under it while scrolling (2026-12-24) */
+#wordsDlg table.words { margin: 0; border-collapse: separate; border-spacing: 0; }
+#wordsDlg thead th { position: sticky; top: 0; z-index: 1; background: var(--panel2); box-shadow: 0 1px 0 var(--line); }
 #wordsDlg .wordsScroll { max-height: 60vh; overflow: auto; }
 #wordsDlg::backdrop { background: rgba(0, 0, 0, 0.5); }
 #wordsDlg h2 { margin-top: 0; }
@@ -380,3 +382,9 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .itemTable th.tickHead, .ifTable th.tickHead, .vesTable th.tickHead, .tabTable th.tickHead { width: 1%; white-space: nowrap; text-align: center; }
 /* the headings may wrap, between words ("The Column Headings can word wrap but not the fields"): the data sets a column's width */
 .itemTable th:not(.tickHead) { white-space: normal; }
+
+/* Welcome page: the Not a BruControl Importer? box at the top, its Launch Skynet button centred under the words (2026-12-24) */
+.noImport .noImportHead { font-size: 1.25em; }
+.noImport .noImportBtn { text-align: center; margin: 8px 0 0; }
+/* Names page: the two name choices are headings, not round buttons (2026-12-24) */
+.namesHead { margin: 10px 0 2px; }
