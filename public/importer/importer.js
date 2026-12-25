@@ -62,7 +62,7 @@ function show(n) {
   state.reached = Math.max(state.reached ?? 1, n);
   document.body.classList.remove('wideStep');
   document.body.classList.toggle('widePage2', n === 2);      // page 2 is wider, so less scrolling (OakBarn Brewery markup, 2026-12-20)
-  for (const s of document.querySelectorAll('.step')) s.classList.toggle('hidden', s.id !== 'step' + n);
+  for (const s of document.querySelectorAll('.step')) s.classList.toggle('hidden', s.id !== 'step' + String(n).replace('.', '_'));
   for (const li of document.querySelectorAll('#steps li')) {
     const k = Number(li.dataset.step);
     li.classList.toggle('now', k === n); li.classList.toggle('done', k < n);
@@ -71,7 +71,7 @@ function show(n) {
   }
   // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
   // and on every other page in its own frozen bar, beside Back and Next (OakBarn Brewery, 2026-12-15: "these in the importer also need the header treatment")
-  const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
+  const tools = $('#pageTools'), bar = $(`#step${String(n).replace('.', '_')} > .buttons.top`);
   if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
   document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
   document.documentElement.style.setProperty('--stepsH', `${$('#steps')?.offsetHeight ?? 0}px`);      // and under the step strip
@@ -180,8 +180,7 @@ async function next() {
         if (pr.data.units) document.querySelector(`input[name=units][value=${pr.data.units === 'Metric' ? 'Metric' : 'US'}]`).checked = true;
       }
     } catch { /* nothing kept */ }
-    show(4);
-    if (!state.voiceShown) { state.voiceShown = true; voiceAsk(); }
+    voicePage();
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
@@ -487,7 +486,7 @@ $('#browseBtn').onclick = async () => {
 };
 $('#files tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) select(Number(tr.dataset.i)); };
 $('#files tbody').ondblclick = async e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; await select(Number(tr.dataset.i)); next(); };
-for (const id of ['#back4', '#back4a']) $(id).onclick = () => show(3);
+for (const id of ['#back4', '#back4a']) $(id).onclick = () => voicePage();
 
 // a question box whose No is the default (Enter or Esc = No), like Start Fresh (Rule 9.8)
 function ask(title, html, yes, no, red = false) {
@@ -562,18 +561,17 @@ const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is 
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
 // later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens; the answer is carried to Skynet's
 // defaults. Either way the Voice Commands are made behind the curtain: their page is in Skynet now (OakBarn Brewery, 2026-12-23, Rule 15.5)
-function voiceAsk() {
-  const d = $('#ask'); $('#askTitle').textContent = 'Your Labels can be your Voice Commands';
-  $('#askText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
-  // PR 965 test run, item 3 (OakBarn Brewery, 2026-12-22): the Yes button reads "Set Skynet for Voice Commands", on the right, with the
-  // focus; Not now on the left. The right-hand button of this pop-up is #askNo, so the two buttons swap words and answers here
-  $('#askYes').textContent = 'Not now'; $('#askNo').textContent = 'Set Skynet for Voice Commands'; $('#askMid').classList.add('hidden'); $('#askNo').classList.remove('hidden');
-  $('#askYes').onclick = () => d.close('no'); $('#askNo').onclick = () => d.close('yes');
-  d.classList.add('askBlue');
-  d.oncancel = ev => ev.preventDefault();      // an answer is needed
-  d.onclose = () => { d.classList.remove('askBlue'); d.oncancel = null; state.voiceUse = d.returnValue === 'yes'; saveProgress(); };
-  d.returnValue = ''; d.showModal(); $('#askNo').focus();
+function voicePage() {
+  $('#voiceText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
+  // the answer given before (come back later) shows on its button
+  $('#voiceYes').classList.toggle('picked', state.voiceUse === true); $('#voiceNo').classList.toggle('picked', state.voiceUse === false);
+  show(3.5);
+  $('#voiceYes').focus();
 }
+const voiceAnswer = yes => { state.voiceUse = yes; saveProgress(); show(4); };
+$('#voiceYes').onclick = () => voiceAnswer(true);
+$('#voiceNo').onclick = () => voiceAnswer(false);
+$('#backV').onclick = () => show(3);
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';

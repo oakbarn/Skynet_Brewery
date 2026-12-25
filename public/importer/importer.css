@@ -428,3 +428,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .pickedNote { margin: 4px 0; color: var(--warn, #e0b000); }
 @media (max-width: 1100px) { .pickGrid { grid-template-columns: minmax(0, 1fr); } }
 .nameNote { color: #ff8a80; font-weight: 600; margin: 4px 0; }
+/* the Voice Commands page (2026-12-25): the words of the old blue pop-up, on a page of its own */
+.voiceCard { max-width: 1100px; }
+.voiceCard p { margin: 0 0 10px; }
+#step3_5 .buttons.top button + button { margin-left: 8px; }
+#step3_5 button.picked { outline: 2px solid var(--accent, #4a90e2); }
