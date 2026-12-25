@@ -225,7 +225,11 @@ no such vessel), **`.control`** (Skynet when its heater is on an Interface Port,
 All in One's own pump), **`.spigot`** and **`.pumpOut`** (on / off: the Spigot or Pump out valve built into it, a hand valve asking as
 open_valve does; else asked for when its Outlet is ticked; else skipped with a line in the Process log) and **`.boil = on`** (the boil
 is reached on a vessel set by hand: the Boil switches from now on, as wait_boil does with a probe; ADDED 2026-12-24, Rule 5.52).
-`place_Chiller` and `remove_Chiller` take a role for the vessel too (`place_Chiller = Immersion_Chiller, skn_Brew~Kettle_1`). Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
+`place_Chiller` and `remove_Chiller` take a role for the vessel too (`place_Chiller = Immersion_Chiller, skn_Brew~Kettle_1`).
+Read only, for a Manifold (ADDED 2026-12-24, Rule 5.52): **`.fermRow`** (the Transfer Profile row from the vessel to a fermentor, the
+one pick_fermentor filled when several have one), **`.fillRow`** (the row into it from another vessel, never Tap or RO Water; two
+vessels filling it = none) and **`.hose`** (its Quick Disconnect hose in the Fermentor check's words), each "" when there is none, so a
+Process can take the row or its hand step (`if skn_Brew~Kettle_1.fermRow != ""`). `transfer` itself never falls back. Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
 buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
 that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
 stops the Process when it is set. The Brew Day reads them (Rule 16.1), so one Process fits any brewery and a changed vessel needs no new
@@ -4617,6 +4621,13 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
   Device on a Port, or a Manual Pump Widget. On Brew Day (`skn_Mash~Tun_1.pump = on`, Rule 1.18) a pump on a Port is turned On and Off by
   Skynet, nothing asked; a Manual Pump asks by its Label ("Turn Pump 1 ON."); By hand asks "Turn the pump beside your <Label> ON." A Built
   In pump asks for the unit's own pump (a BrewZilla Gen 3 for its own button, Rule 5.39).
+- **The Manifold for an All in One** (ADDED 2026-12-24; the coordinator's picks A and B, not OakBarn Brewery's own, from "Could have a
+  Manual or automatic pump and even a manifold. That could also be true for an All In One"): the one Brew Day asks `.fillRow` after the
+  lift (a Transfer Profile row from another vessel into it, such as a DigiBoil used as the HLT: its sparge water goes by the row, its
+  Quick Disconnect hose named in the lift step's words before any pump runs) and `.fermRow` after `pick_fermentor` (the wort goes by
+  the row, only after the Fermentor check, Rule 16.22). No row: the hand steps as before (the sparge rinse, the Spigot). A Manual Pump
+  on a Transfer Profile row is asked On and Off by its Label, and the Process waits for Done. Recirculation and cleaning by Manifold:
+  later.
 - **One Brew Day for every All in One and BIAB vessel** (ADDED 2026-12-24, OakBarn Brewery: "get the All in One and BIAB processes corrected
   as they will be very similar. Create a Brewzilla Gen 4 with Rapt and then and All in One (Only difference is that the Text says change
   either by the Rapt App or on the Brewzilla Control Panel versus set on the All in One Control Panel)"; any other make "with just some
@@ -12368,6 +12379,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 6.41 CHANGED, item 7: what Emergency Off stops is picked ahead of time on Default settings: Everything (the start), Hot Side only, or By the List (only ticked items stop, all ticked to start, red safety pop-up once when picked); still one click, no pop-up; a Fermentor Control now goes Off with the heaters (OakBarn Brewery). Help 244 (and French). Checked against both programs: the BruControl Import has no Emergency Off.
 - 2026-12-24: BruControl Importer, first Widgets page (OakBarn Brewery markup): two **Various Case By Case** rows after the Button Widget, one for Inspectors and one for Globals, each with how many of yours; an Inspector is never a Process Widget (OakBarn Brewery: "they were read only"), the Inspectors page says Various Case By Case; the note beside the table gets his new paragraphs (Elements, Inspectors and Globals brought over in case of a return to the BruControl look and feel; the first Skynet Brewery uses only the Graphs) and the list now opens "The Skynet Schema includes new items not available in BruControl". Importer only (no Help change: Fritz, not in production yet).
 - 2026-12-24: Added Rule 5.51 (the "coming" items built: Manual 3 Way Valve, Manual Gas Burner, Manual Gas Igniter, RO Valve, All in One pop-up, Y fitting; QD Hose name; Chimera row). Rule 3.14 Manual list CHANGED. Help 267.
+- 2026-12-24: Rule 5.52: the Manifold for an All in One (sparge water in by `.fillRow`, wort to the fermentor by `.fermRow`, a Manual Pump on a Transfer Profile row asked On and Off; the Chilled? switch shows after the fermentor's Ready check); Rule 1.18: `.fermRow`, `.fillRow`, `.hose`. Help 268.
 - 2026-12-24: Rule 5.52: the 1 Vessel Process Templates use the vessel's role lines (saved Brew_n_ ones rebuilt once when unchanged); DigiBoil switches = left / right, by watts on Brew Day ("1000 W switch"), heat off turns every switch off. Help 62, 158.
 - 2026-12-24: Rule 5.52: one Brew Day for every All in One and BIAB (the vessel roles, no make named); Sample Schemas BrewZilla Gen 4, All in One and DigiBoil BIAB; Rule 1.18: .panel, .spigot, .pumpOut, .boil, place_Chiller with a role; Rule 9.13: four extra samples. Help 83, 100, 184, 268.
 - 2026-12-24: Rule 5.52: an All in One's External pump has Pump run by (By hand, a pump on a Port that Skynet runs, or a Manual Pump that is asked for). Help 268.
