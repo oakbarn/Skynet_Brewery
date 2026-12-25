@@ -221,7 +221,9 @@ async function runOfficialCheck() {
 }
 if (!IMPORT_BUILD) setTimeout(runOfficialCheck, 1500);   // after the panel is up, so the start is not slowed
 const sim = new Simulation({ store, engine, hw });          // Simulator (settings on the Simulator bar): no real boards, faster time
+sim.forNewSchema({ boot: true });                           // a new Schema not yet switched to Real starts in Simulation (Rule 10.15)
 sim.apply();
+engine.onRealMode = name => sim.realForBrewDay(name);       // the Brew Day's first step picked Start in Real mode (ask_mode, Rule 10.15)
 hw.start();
 const control = new Control(store);
 control.start();
@@ -312,7 +314,7 @@ const catchUpNewBrewDay = () => {
   // Use Voice Commands = No (Rule 6.18, lib/voicecurtain.js): every Voice Command kept Unique behind the curtain
   try { const v = voiceCurtain(store); if (v.length) { console.log(`Voice Commands set behind the curtain: ${v.length}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
 };
-schemas.onLoaded = catchUpNewBrewDay;
+schemas.onLoaded = () => { sim.forNewSchema(); catchUpNewBrewDay(); };      // a new or imported Schema starts in Simulation (Rule 10.15)
 // Mash and Boil Profiles (Menu > Mash Profile / Boil Profile), shared by every Schema
 const brewProfiles = Object.fromEntries(Object.keys(PROFILE_KINDS).map(k => [k, new ProfileStore(path.join(path.dirname(CONFIG), 'profiles', k), k)]));
 schemas.tabLooks = brewProfiles.tab;      // a Tab Profile is only copied onto a Tab, never linked (Rule 2.62 #9)

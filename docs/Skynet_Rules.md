@@ -5540,6 +5540,10 @@ never stops a brew. On every Brain (Windows, Mac, Linux, Pi):
    **▶ Resume** (Operator or Admin). One click turns back On what was On (outputs, PWM, controls, running timers) and starts each
    Process again **at its step** (no step: the line it was on) with its variables; a Stepper never moves by itself. After 15 minutes
    the button is gone.
+   **The Schema and the mode** (OakBarn Brewery, 2026-12-25: "there needs to be something to track if real and what Schema was active and
+   what process was running and where"; "That way, even during a Brew it could recover"): data/brewing_now.json also keeps the loaded
+   Schema and Real or Simulation; the notice names them, and Resume is refused (with what to do) when another Schema is loaded or the
+   panel is in the other mode (Rule 10.15).
 4. **A notice on every screen:** after a stop or a sleep during a brew, it says when, what was On, and which Process was on which
    step and line; when Windows has an update waiting to restart, a yellow notice says to restart before brewing. ✕ closes it on
    every screen (Operator or Admin).
@@ -7580,6 +7584,26 @@ error later"; "I might even be able to swap a Heater!"; "I could just re route t
 - The "Next time this error happens" dropdown (Auto with a 5 second pop-up / Auto with no pop-up, 2026-11-25) is **replaced** by
   choice 4 (OakBarn Brewery picked it 2026-11-26; Design Rule #1 is suspended until Production).
 **Both programs:** the BruControl Import runs no Processes, so nothing changes there. (Help 247)
+
+10.15 **A new or imported Schema starts in Simulation; the Brew Day's first step asks for Real** (OakBarn Brewery, 2026-12-25: "I think always
+start in simulation mode, with a Blue Pop up to start in Real Mode As the very first step on a Brew Day"; he picked A, "as it is only a single
+click and would have save me once or twice": Simulation until the Schema is first switched to Real, and restarts stay Real).
+1. **New or imported:** a Schema made new (Add new Schema, a copy, Clone, from an Equipment Profile, the Wiring Table's Save as a new Schema,
+   🔨 Save and Build all) or from a file (Open a Schema file, the Import folder) is marked `startSim`. Loading it, or starting the Brain with
+   it loaded, puts the whole panel in Simulation (Rule 10.4, as a Sample does, Rule 10.6). Its boards can wait for the Skynet firmware.
+2. **Until first switched to Real:** the first switch to the Real boards while it is loaded (🔌 Real, ☰ Menu, or the pop-up below) takes the
+   mark off. From then on the panel stays as it is left, a restart too. A Schema made before this has no mark: nothing changes for it.
+3. **The Brew Day's first step** is `ask_mode` (right under `step 1.00000 "Start"` of every BrewDay_Flow; one already on the Brain gets
+   it once, lib/flowcatchup.js). In Simulation: ONE blue pop-up, "This Brew Day is in Simulation mode: nothing real is switched. Start it
+   in Real mode, on your boards?" with **🔌 Start in Real mode** and **🧪 Stay in Simulation** (Operators and Admins answer, like any Brew
+   Day pop-up). Real: the panel switches the usual way (every Process stopped, every output off, Rule 10.3), then the Brew Day starts again
+   from its top, where `ask_mode` goes straight on. On the Real boards there is no pop-up. A 🧪 Check (Rule 10.13) never asks.
+4. **The firmware pop-up** after Save and Build all (Rule 6.52) says: "Not ready yet? A new Schema starts in Simulation mode: you can run
+   a Brew Day in Simulation without the Skynet firmware (and keep using BruControl as normal: its importers only, Rule 11.3). It is easy
+   to load the boards later."
+5. **A stop during a brew** (Rule 6.31) writes down which Schema was loaded and whether it was Real or Simulation; Resume works only with
+   that Schema loaded and in that mode.
+**Both programs:** the BruControl Import has no Simulator, so nothing changes there. (Help 77, 100, 190)
 
 ## 11. Help pages
 
@@ -11018,6 +11042,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-25: Added Rule 10.15 (a new or imported Schema starts in Simulation until first switched to Real; `ask_mode`, the blue Start in Real mode? pop-up, is the Brew Day's first step; firmware pop-up words). Rule 6.31 bullet: brewing_now.json keeps the Schema and Real/Simulation, Resume only into the same. Help 77, 100, 190.
 - 2026-12-24: Rule 6.54 bullets added: the WINC1500 WiFi shield on a Mega or Grand Central (mega-1.1, gc-1.1), and the WiFi chip's own firmware check (WIFIFW?, a caution only). Help 260.
 - 2026-12-24: Rules 5.53 and 16.22 CHANGED (OakBarn Brewery: "No, Make it part of the general Fermentor Check on the Hotside PRIOR to sending WORT"; "No allow it to start ... We cannot stop idiots"): the QD hose into a Fermentor is one line on the Fermentor check (Done moves its drawing, always goes on); the transfer hose move and blue check from the line below are taken out. A Tab Link with no partner is an open end (⚠ Open end), a drawing only. Added Rule 5.54 (hoses, pipes, valves and fittings work the same on every Tab). The Fermentor check line fits how the hose is drawn: "connected to FV 1's fitting QD_1" or "inside the top of FV 1"; with a Quick Disconnect on the Fermentor, Done connects the hose to it. Rule 16.22 also gets Fritz's definition: "Fermentor Ready means fermentor is Sanitized and empty with all Valves set Correctly and Wort Supply in Place". Help 269, Help 100.
 - 2026-12-24: Rule 5.53 bullet added: a transfer moves its QD hose first when it is drawn elsewhere and puts the hose on the blue check; a plain Transfer row with a QD hose on the way gets the blue check too. Help 269.

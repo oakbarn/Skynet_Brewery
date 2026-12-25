@@ -19,6 +19,8 @@
 //a plain Extract does not.
 //Testing switch on: every minute runs as one second.
 step 1.00000 "Start"
+//Simulation or Real (Rule 10.15): in Simulation, one blue pop-up to Start in Real mode or Stay in Simulation; on the Real boards it goes straight on
+ask_mode
 new string vSMsg
 new string vSHops
 new string vSGrainIn

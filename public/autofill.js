@@ -41,6 +41,7 @@ export const COMMANDS = [
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
   ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],
+  ['ask_mode', 'the Brew Day\'s first step: in Simulation, the blue Start in Real mode? pop-up; on the Real boards it goes straight on'],
   ['read_volume "preBoil"', 'asks one Brew Day volume as an empty box with Skynet\'s estimate beside it: strike, firstRun, secondRun, preBoil, postBoil, postChill, intoFerm, packaged ...'],
   ['brew_comment "hot"', 'asks a comment for the Brew Report ("hot" after the Hot Side, "cold" after kegging or bottling); it may be left empty'],
   ['ready_fermentor', 'the fermentor\'s Ready check at the end of the boil: one list with Done, and Done sets it Ready'],
