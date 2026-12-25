@@ -413,24 +413,18 @@ $('#wordsOk').onclick = () => $('#wordsDlg').close();
 $('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); pickNewest(); };
 // the latest backup (.bak) starts picked (OakBarn Brewery, 2026-12-25: "Maybe pick the latest .bak as the default"); the list can hold
 // backups of more than one config file, so the page names it and asks the brewer to check it is the one they want
-const rootOf = b => String(b ?? '').replace(/_Backup_\d{4}-\d\d-\d\d$/, '').toLowerCase();      // abenaki_Backup_2026-12-24 -> abenaki
 function pickNewest() {
-  // "The latest backup could be different, so make the latest (last used) in BruControl the default" (same day): the newest backup of
-  // the config BruControl saved last, else that config itself, else the newest backup
-  const lu = state.start?.lastUsed, same = f => lu && rootOf(f.base) === rootOf(lu.base);
+  // BruControl backs up the config it has selected every day (OakBarn Brewery, 2026-12-25: "BruControl makes a .bak every day at
+  // midnight of the last selected configuration ... 99.9% will likely only have one configuration"), so the newest backup is the last used one
   let i = state.sel ? state.files.findIndex(f => f.path === state.sel) : -1;
-  if (i < 0 && lu) i = state.files.findIndex(f => f.isBackup && same(f));
-  if (i < 0 && lu) i = state.files.findIndex(f => !f.isBackup && same(f));
   if (i < 0) i = state.files.findIndex(f => f.isBackup);
-  if (i >= 0) { select(i); state.autoPicked = same(state.files[i]) ? 'last' : 'newest'; }
+  if (i >= 0) { select(i); state.autoPicked = state.files[i].isBackup; }
   pickedNote();
 }
 function pickedNote() {
   const f = state.files.find(x => x.path === state.sel), n = $('#pickedNote');
   if (!n) return;
-  const lu = state.start?.lastUsed;
-  const why = state.autoPicked === 'last' ? `Picked to start, from <b>${esc(lu.name)}</b>, the config file BruControl saved last: `
-    : state.autoPicked ? 'The newest backup is picked to start: ' : 'Picked: ';
+  const why = state.autoPicked ? 'The newest backup, of the config BruControl used last, is picked to start: ' : 'Picked: ';
   n.innerHTML = f ? `${why}<b>${esc(f.name)}</b>. Check that it is the brewery you want to import; if not, click the right one.` : '';
   n.classList.toggle('hidden', !f);
 }

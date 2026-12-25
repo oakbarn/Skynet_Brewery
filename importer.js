@@ -293,13 +293,10 @@ async function api(req, res, p, q) {
     const home = CANDIDATES[0] ?? '';
     // the page starts in BruControl's Config Backup folder (OakBarn Brewery, 2026-12-25: "Default to Documents\BruControl\Backup because
     // that is what BruControl does"), Documents\BruControl when there is none
-    // the config BruControl used last (OakBarn Brewery, 2026-12-25: "make the latest (last used) in BruControl the default"): BruControl
-    // keeps no record of it that Skynet can read, so it is the .brucfg in Documents\BruControl that was saved last
-    let lastUsed = null; try { lastUsed = findConfigs(home).files.filter(f => !f.isBackup && !f.sub).sort((a, b) => String(b.modified).localeCompare(String(a.modified)))[0] ?? null; } catch { /* none */ }
     let backups = ''; try { const d = fs.readdirSync(home, { withFileTypes: true }).find(e => e.isDirectory() && BACKUP_FOLDER.test(e.name)); if (d) backups = path.join(home, d.name); } catch { /* no folder */ }
     // a file already exported (PR 965 test run, new item 14): its time, for the big red box on the Welcome page
     let exported = null; try { exported = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; } catch { /* none yet */ }
-    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, lastUsed: lastUsed ? { name: lastUsed.name, base: lastUsed.base } : null, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
+    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
   }
   // the Safety First pop-up was acknowledged on this computer (OakBarn Brewery, 2026-12-21): kept with its date, never asked again
   if (p === '/api/safety' && m === 'POST') { settings.safetyAck = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }
