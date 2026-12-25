@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execSync } from 'node:child_process';
 import { Store } from '../lib/store.js'; import { Engine } from '../lib/engine.js';
 import { grainOf, roleVessel } from '../public/vesselroles.js';
-import { grainFlowText, grainBrewText, catchUpGrainWords, catchUpFlow } from '../lib/flowcatchup.js';
+import { grainFlowText, grainBrewText, handBrewText, catchUpGrainWords, catchUpFlow } from '../lib/flowcatchup.js';
+import { PREV_1_VESSEL } from '../lib/prevtemplates.js';
 import { expand } from '../lib/brewprocess.js';
 
 assert.equal(grainOf({ aioGrain: 'bag' }), 'BIAB bag');
@@ -44,7 +45,8 @@ assert.deepEqual(grainFlowText(bzNow).done, [], 'the new one needs nothing');
 let bzOld = null; try { bzOld = execSync('git show f6647a6d:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
 if (bzOld) {
   const r = grainFlowText(bzOld.replace(/\n/g, '\r\n'));
-  assert.deepEqual(r.done, ['Grain Holder words']); assert.equal(r.text, bzNow, 'a saved one becomes the sample as it is now');
+  let bz1002 = null; try { bz1002 = execSync('git show 88be69a7:sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  assert.deepEqual(r.done, ['Grain Holder words']); if (bz1002) assert.equal(r.text, bz1002, 'a saved one gets the words as PR 1002 shipped them');
   assert.deepEqual(grainFlowText(bzOld.replace('Basket Out?', 'Grain Out?')).done, [], 'one the brewer changed is left alone');
 }
 
@@ -60,20 +62,40 @@ for (const [step, t] of [['Heat_Strike', 'Skynet_Heat_Strike_1_Vessel'], ['Strik
     if (!old) continue;
     const r = grainBrewText(head(t) + expand(old, fields));
     assert.deepEqual(r.done, ['Grain Holder words'], `${t} ${Object.keys(fields).length}`);
-    assert.equal(r.text, built, `${t} with ${Object.keys(fields).join(', ') || 'no picks'}: the same as a new build`);
+    assert.equal(handBrewText(r.text, fields).text, built, `${t} with ${Object.keys(fields).join(', ') || 'no picks'}: the same as a new build`);
   }
 }
 assert.deepEqual(grainBrewText(head('Skynet_Mash') + 'ask "Lift the grain basket"\n').done, [], 'only the 1 Vessel ones');
+
+// the 1 Vessel words (2026-12-24): a Brew_n_ built from the Template as PR 1002 shipped it, with any picks, becomes the new build; one
+// changed by the brewer is left alone
+for (const [step, t] of [['Heat_Strike', 'Skynet_Heat_Strike_1_Vessel'], ['Strike', 'Skynet_Strike_1_Vessel'], ['Mash', 'Skynet_Mash_1_Vessel']]) {
+  const now = fs.readFileSync(`templates/process/${step}/${t}.txt`, 'utf8');
+  let g1002 = null; try { g1002 = execSync(`git show 88be69a7:templates/process/${step}/${t}.txt`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  if (g1002) assert.equal(PREV_1_VESSEL[t], g1002, `${t}: kept as PR 1002 shipped it`);
+  for (const fields of [{}, { Mash_Heater: 'BZ_Controls', Mash_Probe: 'BZ_Temp', HLT_Heater: 'BZ_Controls', HLT_Probe: 'BZ_Temp', Mash_Pump: 'BZ_Pump', Mash_Timer: 'wgt_TMR_Mash', Boil_Heater: 'BZ_Controls' },
+    { Mash_Probe: 'P1', Mash_Pump: '-', Boil_Probe: 'P1' }, { Mash_Timer: 'T', HLT_Probe: 'P2', Wort_Probe: 'P3' }]) {
+    const r = handBrewText(head(t) + expand(PREV_1_VESSEL[t], fields), fields);
+    assert.equal(r.text, head(t) + expand(now, fields), `${t} with ${JSON.stringify(fields)}`);
+    assert.deepEqual(handBrewText(r.text).done, [], `${t}: once`);
+  }
+  if (t === 'Skynet_Mash_1_Vessel') assert.deepEqual(handBrewText(head(t) + expand(PREV_1_VESSEL[t], { Mash_Pump: '-' })).done, [], 'skipped or by hand built the same before: no saved picks, left alone');
+  const mine = head(t) + expand(PREV_1_VESSEL[t], {}).replace('Press Done', 'Press Done now');
+  assert.deepEqual(handBrewText(mine).done, [], `${t}: changed by the brewer, left alone`);
+}
+const noHeat = handBrewText(head('Skynet_Mash_1_Vessel') + expand(PREV_1_VESSEL.Skynet_Mash_1_Vessel, {}), {}).text;
+assert.match(noHeat, /skn_Mash~Tun_1\.setpoint = skn_rcp_Mash_Step_1_Temp/, 'nothing on a Port heats it: the role lines');
+assert.match(noHeat, /"Click when " \+ skn_Mash~Tun_1\.panel \+ " shows "/);
 
 // the catch-up on the Brain: only the Brew Day Processes, once
 if (bzOld) {
   const tpl = fs.readFileSync('templates/process/Mash/Skynet_Mash_1_Vessel.txt', 'utf8');
   let oldMash = null; try { oldMash = execSync('git show f6647a6d:templates/process/Mash/Skynet_Mash_1_Vessel.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
   const files = { BrewDay_Flow: bzOld, Brew_4_Mash: head('Skynet_Mash_1_Vessel') + expand(oldMash, {}), Mine: 'ask "Lift the grain basket"\n' }, wrote = [];
-  const e = { names: () => Object.keys(files), read: n => files[n], write: (n, t) => { files[n] = t; wrote.push(n); }, check: x => eng.check(x) };
+  const e = { fields: {}, names: () => Object.keys(files), read: n => files[n], write: (n, t) => { files[n] = t; wrote.push(n); }, check: x => eng.check(x) };
   assert.deepEqual(catchUpGrainWords(e), ['Brew_4_Mash'], 'the BrewDay_Flow is catchUpFlow\'s');
-  assert.deepEqual(catchUpFlow({ ...e, exists: () => true, read: () => files.BrewDay_Flow, write: (n, t) => { files[n] = t; } }), ['Grain Holder words']);
-  assert.equal(files.BrewDay_Flow, bzNow);
+  assert.deepEqual(catchUpFlow({ ...e, exists: () => true, read: () => files.BrewDay_Flow, write: (n, t) => { files[n] = t; } }), ['Grain Holder words', 'One All in One Brew Day']);
+  assert.equal(files.BrewDay_Flow, bzNow, 'then the one All in One Brew Day');
   assert.equal(files.Brew_4_Mash, head('Skynet_Mash_1_Vessel') + expand(tpl, {}));
   assert.deepEqual(catchUpGrainWords(e), [], 'once');
 }

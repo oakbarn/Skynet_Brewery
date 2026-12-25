@@ -9,7 +9,10 @@
 export const APPLIANCES = {
   digiboil: {
     name: 'DigiBoil',
-    switches: [['power', 'Power switch'], ['heat', 'Heater switch']],
+    // its two heater switches, left to right as you face it (OakBarn Brewery, 2026-12-24: "Left to right Digiboil 110 v 1000w and 500W
+    // switches"): named by their watts on Brew Day when the Heater Switches have them ("Turn the DigiBoil 1000 W switch OFF")
+    switches: [['power', 'left switch'], ['heat', 'right switch']],
+    wattsName: true,
     valves: [['spigot', 'Spigot (the silver BSP outlet valve)', 'outlet']],
     screen: { onOff: false, run: false },
   },
@@ -81,9 +84,11 @@ export function handAsk(app, label, prop, value, units, setBy = 'unit') {
 // button; or the RAPT Portal: the BrewZilla's Manual Control, Target, ENABLE HEATING, ENABLE PUMP)
 function gen4Ask(who, p, value, units, setBy) {
   const rapt = setBy === 'rapt', v = Number(value);
+  // On the controller (the default) the words give both ways (OakBarn Brewery, 2026-12-24: "change either by the Rapt App or on the
+  // Brewzilla Control Panel"); picked RAPT on its Controls: the RAPT Portal only
   if (p === 'setpoint') return rapt ? `In the RAPT Portal, open the ${who} Manual Control and set Target to ${setpointWords(v, units)}.`
-    : `On the ${who} controller, press Select until Target is highlighted, then Up or Down to ${setpointWords(v, units)}.`;
-  if (p === 'pump') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE PUMP ${value ? 'ON' : 'OFF'}.` : `Press the Pump button on the ${who} controller to turn the pump ${value ? 'ON' : 'OFF'}.`;
-  if (p === 'heat') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE HEATING ${value ? 'ON' : 'OFF'}.` : `Press Play/Pause on the ${who} controller to turn the heating ${value ? 'ON' : 'OFF'}.`;
+    : `Set the ${who} Target to ${setpointWords(v, units)}, in the RAPT App or on its Control Panel (press Select until Target is highlighted, then Up or Down).`;
+  if (p === 'pump') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE PUMP ${value ? 'ON' : 'OFF'}.` : `Turn the ${who} pump ${value ? 'ON' : 'OFF'}, in the RAPT App or with the Pump button on its Control Panel.`;
+  if (p === 'heat') return rapt ? `In the RAPT Portal Manual Control of the ${who}, turn ENABLE HEATING ${value ? 'ON' : 'OFF'}.` : `Turn the ${who} heating ${value ? 'ON' : 'OFF'}, in the RAPT App or with Play/Pause on its Control Panel.`;
   return `Turn the ${who} ${p} ${value ? 'ON' : 'OFF'}.`;
 }

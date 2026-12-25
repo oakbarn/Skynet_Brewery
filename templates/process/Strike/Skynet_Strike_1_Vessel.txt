@@ -15,7 +15,8 @@ elseif skn_rcp_Level <= 2
 @if Boil_Heater
   {{Boil_Heater}} = off
 @else
-  ask "Turn the kettle heat off, so the extract does not scorch. Press Done when it is off."
+  //off, so the extract does not scorch
+  skn_Brew~Kettle_1.heater = off
 @end
   step "Add the extract"
   ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."

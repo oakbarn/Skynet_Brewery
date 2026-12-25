@@ -169,7 +169,7 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 
 
 **Extract and Partial Grain** (Recipe Levels 1 to 3) skip the strike, the mash, the runnings and the sparge. The boil water goes straight into the kettle, you tap the lamp to start the Brew day timer, and a **Partial Grain** steeps its grain in a bag at the first mash step temperature for its time (a plain Extract skips the steep). Then the kettle heats near a boil, the heat goes off while you stir the extract in, and the boil goes on as always.
 
-**All in One** (the Brewzilla 3 sample): there is no strike transfer and no wort transfer, and no second Vorlauf because the pump recirculates the mash. Fill it with all the water and mix it, then move everything but the strike water to the pot where you heat the sparge water: an All in One's sparge water is always heated somewhere else. Once the mash has begun, it asks you to start heating that sparge water. Then come the Airlock and Clean, as on the 3 Vessel.
+**All in One** (the Brewzilla 3, BrewZilla Gen 4, All in One and DigiBoil BIAB samples, one Brew Day for every make: its words, switches, pump, outlets and grain holder come from the vessel's own settings): there is no strike transfer and no wort transfer, and no second Vorlauf because the pump recirculates the mash. Fill it with all the water and mix it, then move everything but the strike water to the pot where you heat the sparge water: an All in One's sparge water is always heated somewhere else. Once the mash has begun, it asks you to start heating that sparge water. Then come the Airlock and Clean, as on the 3 Vessel.
 
 ### Your vessels by their job
 

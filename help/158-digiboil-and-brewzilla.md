@@ -19,8 +19,8 @@ Its switches and screen are its **Controls**, the box beside it (for example **D
 | Line | What happens |
 |---|---|
 | `DigiBoil_Controls.setpoint = 152` | a pop-up: "Set the DigiBoil temperature set point to 152 °F (that is 66.7 °C)" |
-| `DigiBoil_Controls.power = on` | a pop-up: "Turn the DigiBoil Power switch ON" |
-| `DigiBoil_Controls.heat = on` | the Heater switch (on the Brewzilla, Heater 1; `.heat2` and `.heat3` are Heater 2 and 3) |
+| `DigiBoil_Controls.power = on` | a pop-up: "Turn the DigiBoil left switch ON" ("Turn the DigiBoil 1000 W switch ON" once its Heater Switches have their watts) |
+| `DigiBoil_Controls.heat = on` | the DigiBoil's right switch (on the Brewzilla, Heater 1; `.heat2` and `.heat3` are Heater 2 and 3) |
 | `Brewzilla_Controls.pump = on` | the Brewzilla Pump switch |
 | `Brewzilla_Controls.power = on` | the On/Off button on the Brewzilla screen |
 | `Brewzilla_Controls.run = on` | "Press Run on the Brewzilla screen" |

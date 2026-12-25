@@ -37,7 +37,7 @@ Elles ont la résistance intégrée, elles n'existent donc qu'en Templates élec
 |---|---|
 | **Kettle_Brewzilla_Electric** | Haute, bras de recirculation sur le côté gauche, robinet en bas au milieu |
 | **Kettle_DigiBoil_Electric** | Haute avec un couvercle bombé, robinet en bas au milieu |
-| **Kettle_DigiBoil** | Une DigiBoil réglée à la main : interrupteurs Power et Heater, consigne et écran, robinet BSP. Voir [DigiBoil et Brewzilla, réglées à la main](158-digiboil-and-brewzilla) |
+| **Kettle_DigiBoil** | Une DigiBoil réglée à la main : ses deux interrupteurs de chauffe (gauche et droit), consigne et écran, robinet BSP. Voir [DigiBoil et Brewzilla, réglées à la main](158-digiboil-and-brewzilla) |
 | **Kettle_Brewzilla_65L** | Une Brewzilla de 65 L réglée à la main : interrupteurs Pump et 3 Heater, consigne et écran avec On/Off et Run, robinet BSP et vanne de sortie de pompe. Voir [DigiBoil et Brewzilla, réglées à la main](158-digiboil-and-brewzilla) |
 | **Kettle_Grainfather_Electric** | Haute sur un socle noir, bras de recirculation sur le côté droit et par-dessus le couvercle, sortie en bas au milieu |
 | **Kettle_Foundry_Electric** | Large et basse avec un couvercle noir, vanne de vidange sur l'avant près du bas |

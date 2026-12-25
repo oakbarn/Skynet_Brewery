@@ -14,7 +14,9 @@ if skn_rcp_No_Boil == true
   {{Boil_Heater}}.setpoint = skn_rcp_Boil_Start_Temp + 5
   {{Boil_Heater}} = on
 @else
-  ask "Turn the kettle heat on full. Press Done when it is on."
+  //nothing on a Port heats it: the vessel's own words (its Label, its switches, where it is set; Rule 5.52)
+  skn_Brew~Kettle_1.setpoint = skn_rcp_Boil_Start_Temp + 5
+  skn_Brew~Kettle_1.heater = on
 @end
 @if Boil_Probe
   wait {{Boil_Probe}} >= skn_rcp_Boil_Start_Temp
@@ -23,7 +25,7 @@ if skn_rcp_No_Boil == true
 @if Boil_Heater
   {{Boil_Heater}} = off
 @else
-  ask "Turn the kettle heat off. Press Done when it is off."
+  skn_Brew~Kettle_1.heater = off
 @end
   step "Cool the water"
 @if Wort_Probe
@@ -41,12 +43,13 @@ elseif skn_rcp_Level <= 2
   {{Boil_Heater}}.setpoint = 70
   {{Boil_Heater}} = on
 @else
-  ask "Turn the kettle heat on. Press Done when it is on."
+  skn_Brew~Kettle_1.setpoint = 70
+  skn_Brew~Kettle_1.heater = on
 @end
 @if Boil_Probe
   wait {{Boil_Probe}} >= 70
 @else
-  ask "Press Done when the water is steaming hot, about 70 °C (158 °F)."
+  ask "Click when " + skn_Brew~Kettle_1.panel + " shows about 70 °C (158 °F): the water is steaming hot."
 @end
   print "Water hot for the extract"
 elseif skn_rcp_Level == 3
@@ -57,12 +60,13 @@ elseif skn_rcp_Level == 3
   {{Boil_Heater}}.setpoint = skn_rcp_Mash_Step_1_Temp
   {{Boil_Heater}} = on
 @else
-  ask "Turn the kettle heat on and set it to " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units + ". Press Done when it is on."
+  skn_Brew~Kettle_1.setpoint = skn_rcp_Mash_Step_1_Temp
+  skn_Brew~Kettle_1.heater = on
 @end
 @if Boil_Probe
   wait {{Boil_Probe}} >= skn_rcp_Mash_Step_1_Temp
 @else
-  ask "Press Done when the water reaches " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units + "."
+  ask "Click when " + skn_Brew~Kettle_1.panel + " shows " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units + "."
 @end
   print "Steep water at " + skn_rcp_Mash_Step_1_Temp + skn_rcp_Temp_Units
 else
@@ -80,12 +84,13 @@ step "Heat the strike water"
 {{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp
 {{HLT_Heater}} = on
 @else
-ask "Turn the heat on and set it to " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units + ". Press Done when it is on."
+skn_HLT_1.setpoint = skn_rcp_Strike_Temp
+skn_HLT_1.heater = on
 @end
 @if HLT_Probe
 wait {{HLT_Probe}} >= skn_rcp_Strike_Temp
 @else
-ask "Press Done when the water reaches " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units + "."
+ask "Click when " + skn_HLT_1.panel + " shows " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units + "."
 @end
 hop_alert "Pre Boil"
 print "Strike water at " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units

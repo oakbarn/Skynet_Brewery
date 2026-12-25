@@ -54,6 +54,19 @@ mêmes.
 Trouvez les réglages d'interrupteurs qui conviennent à votre brasserie et à votre environnement. La taille du brassin et la
 température ambiante peuvent changer le meilleur choix un Jour de Brassage.
 
+## Un seul Jour de Brassage pour chaque Tout-en-un {#one-brew-day-for-every-all-in-one}
+
+Chaque Tout-en-un et chaque cuve BIAB font le même Jour de Brassage. Ses mots viennent de la cuve : son Label, l'endroit où vous lisez
+et réglez sa température, et ce qu'elle a. Par exemple :
+
+- un BrewZilla Gen 4 : *Set the BrewZilla Gen 4 Target to 152 °F, in the RAPT App or on its Control Panel* (réglez la cible dans la
+  RAPT App ou sur son Control Panel) ;
+- toute autre marque : *Set the temperature on your Grainfather to 152 °F*, puis *Click when the Grainfather Control Panel shows it*.
+
+Skynet ne peut ni lire ni changer la température d'un appareil réglé à la main : il vous le demande et attend **Done**. Une pompe
+qu'il n'a pas, ou une sortie non cochée, est sautée. Les Sample Schemas **Brewzilla 3**, **BrewZilla Gen 4**, **All in One** et
+**DigiBoil BIAB** l'utilisent tous.
+
 ## La pompe le Jour de Brassage {#the-pump-on-brew-day}
 
 Avec **Pump: External**, ses Propriétés montrent **Pump run by** :
