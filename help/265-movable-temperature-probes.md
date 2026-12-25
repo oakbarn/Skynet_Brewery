@@ -2,7 +2,7 @@
 
 A **Movable** probe sits in a hollow thermowell tube, so you can take it out and move it to another place during a brew. For
 example, one probe can read the **Mash Tun** until the mash is finished, the **Sparge Arm** during the sparge, and the **Plate
-Chiller** outlet while you chill (Skynet Rule 6.58).
+Chiller** outlet while you chill.
 
 It is still **one probe on one Port**. Skynet only knows where it is because you tell it.
 

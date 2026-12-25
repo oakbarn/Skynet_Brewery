@@ -1,6 +1,6 @@
 # Hysteresis de chauffe : ce qui commande la résistance {#heat-hysteresis-what-switches-the-element}
 
-Une résistance dit ce qui la met en marche et l'arrête : son **Hardware Controller** (Règle Skynet 6.29). Cela décide jusqu'où son **Hysteresis**
+Une résistance dit ce qui la met en marche et l'arrête : son **Hardware Controller**. Cela décide jusqu'où son **Hysteresis**
 peut tenir le Setpoint de près, pour que la pièce qui commute dure.
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.

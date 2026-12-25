@@ -12,7 +12,7 @@ La sonde et la résistance sont deux Devices à part, chacun avec son propre Por
 
 ## En faire une {#making-one}
 
-Elle se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > Electric kettle, basic** dans la liste Add et appuyez sur Add. La fenêtre **New Device: electric kettle** demande, dans le même ordre que pour chaque Device (le modèle Blichmann, règle Skynet 18.47) :
+Elle se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > Electric kettle, basic** dans la liste Add et appuyez sur Add. La fenêtre **New Device: electric kettle** demande, dans le même ordre que pour chaque Device (le modèle Blichmann) :
 
 1. **Label** (il commence à Kettle), avec **Label Visible** dessous.
 2. **Interface** : la carte à laquelle la bouilloire est câblée, avec les **Available Ports** de la résistance à côté.

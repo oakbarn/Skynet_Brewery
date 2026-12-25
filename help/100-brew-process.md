@@ -38,7 +38,7 @@ Any step can be set to **(skip this step)** in its dropdown. A skipped step is g
 
 Each major step has its own **minor steps** (the `step "..."` lines you see on the Processes screen while it runs, like **House cleaning: pumps off, valves closed**).
 
-**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page; Skynet Rule 17.24). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one at a time, on the **Brew Day** Alarm (any Alarm with **Shows the Process alarms** on); tap it Off when each is done. With none, nothing shows. The standard steps never change.
+**Recipe Steps:** a Recipe can add its own extra steps to any major step, at its start or its end, or with minutes left in the boil (☰ Menu > Recipe > Recipe Steps, or the Recipe Interview's last page). Each Skynet Process Template has a `recipe_steps` line at its start and its end that shows them, one at a time, on the **Brew Day** Alarm (any Alarm with **Shows the Process alarms** on); tap it Off when each is done. With none, nothing shows. The standard steps never change.
 
 ## Process Templates
 
@@ -69,7 +69,7 @@ A new Recipe needs no new build: the Processes read the Recipe when they run.
 
 ## Recipe values
 
-Templates read the Recipe through names that start with **`skn_rcp_`**. They are read only in a Process (change them in the Recipe). Behind the scenes a Process works in metric, so a temperature is in °C, a volume in liters and a weight in kilograms, whatever Units says (Skynet Rule 2.59): `{{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp` is right in US too. In a message (text joined with `+` in an `ask`, `print` or `show`, or a `print` of the value alone) the number shows in your Units (☰ Menu > Settings > Units), so `"Heat to " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units` reads **Heat to 165.2°F** in US. A number added to one in a formula is in °C (`skn_rcp_Boil_Start_Temp + 5` is 5 °C hotter). Recipe items in their own unit (a hop's oz or g, Irish Moss or Yeast Nutrient in grams, a yeast's Packs) are never turned: they are only for you to read.
+Templates read the Recipe through names that start with **`skn_rcp_`**. They are read only in a Process (change them in the Recipe). Behind the scenes a Process works in metric, so a temperature is in °C, a volume in liters and a weight in kilograms, whatever Units says: `{{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp` is right in US too. In a message (text joined with `+` in an `ask`, `print` or `show`, or a `print` of the value alone) the number shows in your Units (☰ Menu > Settings > Units), so `"Heat to " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units` reads **Heat to 165.2°F** in US. A number added to one in a formula is in °C (`skn_rcp_Boil_Start_Temp + 5` is 5 °C hotter). Recipe items in their own unit (a hop's oz or g, Irish Moss or Yeast Nutrient in grams, a yeast's Packs) are never turned: they are only for you to read.
 
 | Name | What it is |
 |---|---|
@@ -94,7 +94,7 @@ While no Recipe is loaded, the values come from the **☰ Menu > Default** tab: 
 
 ## No Recipe Found
 
-On a Brew Day, there is ALWAYS a Recipe, from the simplest to the most complex. Even a Can Extract Kit has some details that need to be set. (Skynet Rule 16.14)
+On a Brew Day, there is ALWAYS a Recipe, from the simplest to the most complex. Even a Can Extract Kit has some details that need to be set.
 
 So PreBrew starts with `ask_recipe`. With a Recipe loaded it goes straight on. With none, the **No Recipe Found** pop-up shows on every screen. Pick one in its dropdown, then **Open ▶**:
 
@@ -105,7 +105,7 @@ The dropdown starts on your **Brewer Type** (☰ Menu > Default settings). You c
 
 ## New Brew Day
 
-To brew again from the start, press **New Brew Day** on the Brew House Tab (beside **Start Brew Day** and **Stop (all off)**). It works any time, even in the middle of a brew day. (Skynet Rule 16.16)
+To brew again from the start, press **New Brew Day** on the Brew House Tab (beside **Start Brew Day** and **Stop (all off)**). It works any time, even in the middle of a brew day.
 
 The **New Brew Day** pop-up starts on **Keep:** and the name of the Recipe now open. Pick it to brew that Recipe again, or pick **Saved Recipe** or a NEW Recipe, the same choices as No Recipe Found. Then **Open ▶**.
 
@@ -121,7 +121,7 @@ The Brew Process screen shows every value as it is now.
 
 ## Testing: Restart Step and Restart Process
 
-While the **Testing** switch on the Tab is On and a Process is running, a bar at the bottom of the screen has two buttons (Skynet Rule 16.18):
+While the **Testing** switch on the Tab is On and a Process is running, a bar at the bottom of the screen has two buttons:
 
 - **↻ Restart Step**: the running Process starts again at the start of the step it is on (for example Mash Step 1), with the values it has now.
 - **↻ Restart Process**: the running Process stops and starts over from its first line.
@@ -132,7 +132,7 @@ A Section is a line with a name in square brackets, such as `[Fill_HLT]`. `goto 
 
 ## The Brew House step panel
 
-On the 3 Vessel sample's **Brew House** Tab, the left side follows the brew day from top to bottom (Skynet Rule 16.19):
+On the 3 Vessel sample's **Brew House** Tab, the left side follows the brew day from top to bottom:
 
 - **Step text** (wgt_TXT_Step~Text~Top_BH): what to do now, in a tall box.
 - **Next** (wgt_TXT_Step~Next_BH): the question on a green bar, for example **Grain Added?**, with the round **Advance** lamp beside it. Tap the lamp when it is done.
@@ -155,7 +155,7 @@ A Schema you already have gets the new names once, when Skynet starts or the Sch
 
 ## The standard Brew Day steps
 
-The 3 Vessel sample's Brew Day follows the standard Brew Day steps (Skynet Rule 16.1):
+The 3 Vessel sample's Brew Day follows the standard Brew Day steps:
 
 1. **Check Recipe**: a Brew Day always has a Recipe.
 2. **Set Waters** and **Fill HLT**: the strike and sparge water. With a Target water that is not Tap Water, the water is built at Set Waters and the tap water fill is skipped.
@@ -276,18 +276,18 @@ A fermentation runs for days or weeks, so a power cut is likely sometime. Skynet
 | Command | What it does |
 |---|---|
 | `ask "Add the grain, then press Done"` | a **Process alarm**: it turns On every Alarm with **Shows the Process alarms** on (the **Brew Day** Alarm), its words as the Alarm's Text, in that Alarm's own look, pictures and sound. The Process waits until the Alarm is tapped Off (or Done or Alarm Off is said). With no such Alarm on a Tab, for now it is skipped: no pop-up, no wait, and the Process console keeps its words. Text codes work (`\b`, `\n` ...). |
-| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. It has **both**: the **Brew Day** Alarm comes On too ("Answer it in the pop-up."), and answering turns it Off. Skynet Rule 16.5. |
-| `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. Skynet Rule 16.5. |
-| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). Skynet Rule 1.34. |
+| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | the same pop-up with a **box for the answer**, filled with what the gGlobal, Value Widget, Time Widget or DateTime Widget holds now; **✔ Done** puts the answer in it (a time as hh:mm:ss, a number, or words), then the Process goes on. It has **both**: the **Brew Day** Alarm comes On too ("Answer it in the pop-up."), and answering turns it Off. |
+| `ask_Tab "Set the manifold, then click Done when ready"` | the same ask with **✔ Done**, as a bar on top instead of a pop-up, so the Tab can still be run while it is up (valves, pumps, Override ...). Edit layout waits until Done. Put `show "Brew House"` before it to take every screen to the Tab it is about. |
+| `newSec vV_Seconds = wgt_TMR_Boil_BH` | makes the Process variable **vV_Seconds** and puts in it the **seconds** of a Timer, a Time Widget or a time in any format (`01:02:03`, `02:03` is mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). To keep it in a gGlobal that already exists: `gV_Seconds = vV_Seconds`. To show it: `wgt_TM_Elapsed_BH = vV_Seconds` (a Time Widget shows 90 as 00:01:30). |
 | `close_all_valves` | closes every valve on the **Close all valves** list (tap water valves always), then asks **Have you closed all Manual Valves?** and waits for **✔ Done** |
 | `open_all_valves` | opens every valve on the **Open all valves** list (never a tap water valve; how things are left after cleaning), then asks **Have you opened all Manual Valves?** and waits for **✔ Done** |
 | `all_pumps_off` | turns every pump off |
-| `ask_recipe` | with no Recipe loaded, the **No Recipe Found** pop-up (above); the Process waits until a Recipe is opened, IMPORTed or saved. With one loaded, it goes straight on. Skynet Rule 16.14. |
-| `pick_recipe` | the **New Brew Day** pop-up (above), even with a Recipe loaded: **Keep** goes on at once; another Recipe goes on once it is opened, IMPORTed or saved. With no Recipe loaded it is **No Recipe Found**. Skynet Rule 16.16. |
-| `ask_mode` | the Brew Day's first step: in Simulation mode, one blue pop-up with **🔌 Start in Real mode** (the panel goes to the Real boards and the Brew Day starts again from its top) or **🧪 Stay in Simulation**; on the Real boards it goes straight on. Skynet Rule 10.15. |
-| `wait_boil -1` | waits until the Boil Probe is 1 degree (in your Units) under today's boil temperature. See [Boil temperature](238-boil-temperature). Skynet Rule 1.18. |
-| `start skn_Boil_Timer` | starts the Skynet Boil Timer from the Recipe's boil time; the hop alerts follow it. See [The Skynet Brew Timers](246-skynet-brew-timers). Skynet Rule 2.68. |
-| `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. Skynet Rule 6.15. |
+| `ask_recipe` | with no Recipe loaded, the **No Recipe Found** pop-up (above); the Process waits until a Recipe is opened, IMPORTed or saved. With one loaded, it goes straight on. |
+| `pick_recipe` | the **New Brew Day** pop-up (above), even with a Recipe loaded: **Keep** goes on at once; another Recipe goes on once it is opened, IMPORTed or saved. With no Recipe loaded it is **No Recipe Found**. |
+| `ask_mode` | the Brew Day's first step: in Simulation mode, one blue pop-up with **🔌 Start in Real mode** (the panel goes to the Real boards and the Brew Day starts again from its top) or **🧪 Stay in Simulation**; on the Real boards it goes straight on. |
+| `wait_boil -1` | waits until the Boil Probe is 1 degree (in your Units) under today's boil temperature. See [Boil temperature](238-boil-temperature). |
+| `start skn_Boil_Timer` | starts the Skynet Boil Timer from the Recipe's boil time; the hop alerts follow it. See [The Skynet Brew Timers](246-skynet-brew-timers). |
+| `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. |
 | `open_valve DigiBoil_Spigot` | opens any one valve. A Manual one (a Manual valve, a Manual Valve Widget, a DigiBoil or Brewzilla Spigot) pops up and waits until it is done by hand; a motorized one is switched at once. See [DigiBoil and Brewzilla](158-digiboil-and-brewzilla) |
 | `close_valve DigiBoil_Spigot` | closes any one valve, the same way |
 | `hop_alert "Hop Stand High"` | sends one hop alert that comes before or after the boil: `"Pre Boil"` (Strike reached), `"Mash"` (the Mash Timer started), `"1st Wort"` (just before the First Run starts), `"Hop Stand High"`, `"Middle"` or `"Low"` (the wort at that stand), `"Fermenter"` (every Fermenter filled). Pre Boil, Mash and 1st Wort are for All Grain only. No Recipe or no such hops: nothing is sent. See [Recipe tab](99-recipe-tab) |

@@ -2,7 +2,7 @@
 
 ## Centrées sur le tuyau {#centered-on-the-pipe}
 
-Une vanne ou une pompe est posée **juste sur ses tuyaux** (Règle Skynet 5.23). Le tuyau la traverse tout droit : dans le propre tuyau de la vanne
+Une vanne ou une pompe est posée **juste sur ses tuyaux**. Le tuyau la traverse tout droit : dans le propre tuyau de la vanne
 ou l'End Fitting de la pompe d'un côté et ressort de l'autre, pareil dans chaque Orientation.
 
 - **Les tuyaux restent où ils sont ; c'est la vanne ou la pompe qui bouge** sur la ligne du tuyau : à gauche ou à droite sur un tuyau vertical,
@@ -18,7 +18,7 @@ ou l'End Fitting de la pompe d'un côté et ressort de l'autre, pareil dans chaq
 ## Un éclair quand c'est On {#a-lightning-bolt-when-on}
 
 Tant qu'une vanne est **ouverte**, qu'une pompe **tourne** ou qu'une Proportional Valve est au-dessus de **0 %**, un **éclair** rouge à bord
-jaune s'affiche au milieu de son image (Règle Skynet 7.15). C'est l'**On overlay** appelé **Lightning Bolt**
+jaune s'affiche au milieu de son image. C'est l'**On overlay** appelé **Lightning Bolt**
 (voir l'aide 58). Il reste fixe. Si vous voulez qu'il clignote, choisissez plutôt **Flashing Lightning Bolt**.
 
 - Chaque nouvelle vanne motorisée, Proportional Valve et pompe commence avec lui, et les vannes Skynet l'ont toujours.

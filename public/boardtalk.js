@@ -39,7 +39,7 @@ export const BOARD_COMMANDS = [
   ['W', '<pin> <raw>', 'from', 'Load-cell (HX711) board on this DT pin: its raw reading. Every second.'],
   ['SP', '<step> <steps> <moving> <homed>', 'from', 'Stepper motor: where it is (in steps), moving (1) or not (0), homed (1) or not (0).'],
   ['SH', '<step> <1|0>', 'from', 'Stepper motor homing done: 1 = found the switch, 0 = gave up.'],
-  ['SD', '<0|1>', 'from', 'Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out (Rule 6.11).'],
+  ['SD', '<0|1>', 'from', 'Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out.'],
   ['ERR', '<text>', 'from', 'The board reports a problem, in its own words.'],
 ];
 

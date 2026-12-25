@@ -54,7 +54,7 @@ Les tailles sont dessinées en proportion : un tuyau de 1" est deux fois plus é
 
 ## Type d'IP {#ip-type}
 
-Chaque tuyau et flexible a un **IP Type at start** et un **IP Type at end** : le raccord à chaque bout, avec sa taille (Règle Skynet 5.40). Les types sont :
+Chaque tuyau et flexible a un **IP Type at start** et un **IP Type at end** : le raccord à chaque bout, avec sa taille. Les types sont :
 
 - **Tri-Clamp** : TC1/2, TC3/4, TC1.5, TC2 ... jusqu'à TC6. Un Tri-Clamp se mesure par son collier : les tubes de 1/2", 3/4" et 1" utilisent souvent tous le **TC1.5** courant.
 - **Filetage de tuyau (NPT)** : **FPT** est femelle et **MPT** est mâle, de 1/8" à 6" (FPT1/2, MPT1 ...). Un MPT va sur un FPT de même taille.

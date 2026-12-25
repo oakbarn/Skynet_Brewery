@@ -1,6 +1,6 @@
 # Skynet Constants
 
-Skynet Constants are fixed numbers built into Skynet for the conversions brewers use most: weight, fractions and water, volume (US and Imperial), pressure, temperature, brewing ratios, length, power and time. They are part of Skynet, so nobody can change them (Skynet Rule 3.11), and they are the same on every Brain.
+Skynet Constants are fixed numbers built into Skynet for the conversions brewers use most: weight, fractions and water, volume (US and Imperial), pressure, temperature, brewing ratios, length, power and time. They are part of Skynet, so nobody can change them, and they are the same on every Brain.
 
 Each one has a **name** and a **Label**:
 
@@ -28,7 +28,7 @@ if Kettle_Pressure * skn_const_kPa_p_PSI > 70
 sleep 5 * skn_const_Ms_p_Min                        // sleep counts in milliseconds
 ```
 
-Skynet keeps its data in metric (Rule 2.59), so a Process seldom needs a constant to read a value. They are for numbers you type or show.
+Skynet keeps its data in metric, so a Process seldom needs a constant to read a value. They are for numbers you type or show.
 
 ## Temperature
 
@@ -57,7 +57,7 @@ Where a value can go, start typing and the matching Skynet Constants are listed 
 
 ## New constants
 
-When a new Skynet feature needs a conversion that is not here, it is added to this list with the feature (Rule 1.17).
+When a new Skynet feature needs a conversion that is not here, it is added to this list with the feature.
 
 ## The Skynet Constants
 

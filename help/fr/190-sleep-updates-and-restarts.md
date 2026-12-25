@@ -2,7 +2,7 @@
 
 La plupart des brasseurs commencent avec un PC Windows comme Brain. Un PC se met en veille, Windows le redémarre pour les mises à jour, et parfois vous le redémarrez vous-même. Cette page dit ce que fait Skynet dans chaque cas, et quoi régler sur le PC pour qu'un brassage ne soit pas interrompu.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 Après tout arrêt, vérifiez vos cuves avant de remettre une résistance en marche. Une résistance sans liquide au-dessus peut griller ou provoquer un incendie.
 

@@ -1,6 +1,6 @@
 # Alarm Email: an Alarm can send you an email
 
-An Alarm can send an email each time it goes off (Skynet Rule 7.17). The email goes out through **your own email account and
+An Alarm can send an email each time it goes off. The email goes out through **your own email account and
 the mail server you pick**: Gmail, Outlook.com or any other. Skynet never uses a built-in mail server or the Microsoft one that
 Windows picks on its own.
 

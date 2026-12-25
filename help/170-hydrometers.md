@@ -1,6 +1,6 @@
 # Hydrometers (Tilt, iSpindel, RAPT Pill ...)
 
-A **Hydrometer** is one Device for every kind of floating hydrometer (Skynet Rule 6.25). Add one from **Add Device >
+A **Hydrometer** is one Device for every kind of floating hydrometer. Add one from **Add Device >
 Hydrometers**, and pick its **Template**: the kind you have. Every Hydrometer has the same Properties. The settings its Template
 does not use are **greyed out**, so you can see what is there but can't change it.
 

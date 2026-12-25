@@ -4,7 +4,7 @@ Une **Hysteresis** met sa sortie **en marche** à Setpoint + **Offset** (l'Offse
 la lecture revient au Setpoint. Mais une résistance (ou un refroidisseur) ne s'arrête pas au moment où on la coupe : la chaleur
 déjà dans la résistance continue d'aller dans le liquide, et la lecture **dépasse** le Setpoint.
 
-**Predictive** corrige cela (Règle Skynet 6.23). Elle est **activée pour toute Hysteresis** : le Device Hysteresis, la méthode Hysteresis d'une
+**Predictive** corrige cela. Elle est **activée pour toute Hysteresis** : le Device Hysteresis, la méthode Hysteresis d'une
 résistance et une Cool / Warm Pump.
 
 ## Comment ça marche {#how-it-works}
@@ -27,4 +27,4 @@ Le seul coût : le point bas de chaque cycle est plus bas de la même quantité 
 
 Ouvrez les **Properties** du Device et désactivez **Predictive**. Elle marche alors de la façon simple.
 
-L'Hysteresis d'une résistance respecte aussi la plage d'Offset de ce qui la commande (Règle 6.29) : voir [aide 181](181-heat-hysteresis-switched-by).
+L'Hysteresis d'une résistance respecte aussi la plage d'Offset de ce qui la commande : voir [aide 181](181-heat-hysteresis-switched-by).

@@ -2,13 +2,13 @@
 
 An **Ice Water Can** is a big trash can (or a tub or cooler) full of ice and water. Many brewers pump that cold water through
 their chiller and let it run back into the can, so the same water goes round and round. It is a Widget with no Devices and no
-IPs of its own (Skynet Rule 19.8): nothing in it is wired to a board. Skynet draws it for you, the can, its rim, its handles, the
+IPs of its own: nothing in it is wired to a board. Skynet draws it for you, the can, its rim, its handles, the
 water and the ice, in the shape of its box.
 
 ## Add one
 
 In **Edit layout**, open **Add equipment ➕** and pick **Ice Water Can**. Like every new Widget it is made on the 🔨 Build Tab
-first (Rule 4.1); **✅ Finish Build ... > Move to Tab** puts it on its Tab. Its Label starts **Ice Water**. Drag its corner to
+first; **✅ Finish Build ... > Move to Tab** puts it on its Tab. Its Label starts **Ice Water**. Drag its corner to
 make it taller or wider.
 
 ## The ice water loop
@@ -37,7 +37,7 @@ On the Tab:
 
 1. Draw the ice water loop above, through **Plate Chiller 1**'s Water In and Water Out.
 2. Add a **Tap Water Valve** (Help 31) and draw a hose from it to **Plate Chiller 1**'s other side (Wort In). Each side of a
-   plate chiller is its own path and never mixes with the other (Rule 5.41), so it does not matter that this side is named Wort.
+   plate chiller is its own path and never mixes with the other, so it does not matter that this side is named Wort.
 3. Draw a hose from **Plate Chiller 1**'s Wort Out to **Plate Chiller 2**'s Water In.
 4. Put a plain **IP** where the waste water leaves (Widget Type > IPs, couplings and caps), give it the Label **Lawn**, and
    draw a hose from **Plate Chiller 2**'s Water Out to it. Every hose end sits on an IP.
@@ -56,5 +56,5 @@ Properties if you like (Help 116).
 - Its Name has no spaces: `Ice_Water_Can_1`. A Process puts a hose in its top with `Hose_1.connect = Ice_Water_Can_1` and then
   waits for someone to press **Done** (Help 142).
 - A running pump whose inlet is inside an Ice Water Can, with nothing joined to that inlet, draws from the can. Its flow takes the
-  can's Out flow color (Rule 5.21).
+  can's Out flow color.
 - **Graphic:** leave it empty and Skynet draws it. Pick a picture of your own and that picture is used instead.

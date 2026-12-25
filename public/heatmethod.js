@@ -51,9 +51,9 @@ export function offsetSignProblem(el, prop, v) {
   if (!el || !Number.isFinite(n) || n === 0) return null;
   // an output brought in to cool (its Offset already plus, the Importer's Direction Cooling, 2026-12-16) keeps cooling
   const heatOnly = (p === 'heatoffset' && el.type === 'fermentor') || (p === 'onoffset' && el.type === 'digitalOut' && (el.subtype === 'element' || isBurnerDev(el)) && !(Number(el.onOffset) > 0));
-  if (heatOnly && n > 0) return `${el.name} heats, so its .${p} has a minus: -${n} turns it On ${n} degrees below the Setpoint (Rule 6.19).`;
-  if (p === 'onoffset' && isFermChiller(el) && n < 0) return `${el.name} is a Ferment Chiller: it cools, so its .onoffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
-  if (p === 'cooloffset' && el.type === 'fermentor' && n < 0) return `${el.name}'s Cooling cools, so its .cooloffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint (Rule 6.19).`;
+  if (heatOnly && n > 0) return `${el.name} heats, so its .${p} has a minus: -${n} turns it On ${n} degrees below the Setpoint.`;
+  if (p === 'onoffset' && isFermChiller(el) && n < 0) return `${el.name} is a Ferment Chiller: it cools, so its .onoffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint.`;
+  if (p === 'cooloffset' && el.type === 'fermentor' && n < 0) return `${el.name}'s Cooling cools, so its .cooloffset has a plus: ${-n} turns it On ${-n} degrees above the Setpoint.`;
   return null;
 }
 export const isCoolPump = el => el?.type === 'digitalOut' && el.subtype === 'pump' && (!!el.heatMethod || el.typeCode === 'CPMP');
@@ -243,11 +243,11 @@ export function heatHysRange(el, probe) {
 export function heatHysProblem(el, probe, offset = el?.onOffset ?? -1, delay = el?.onDelay ?? 0) {
   if (!isHeatElem(el) || !allowedMethods(el).includes('hysteresis')) return null;
   const o = Number(offset), d = Number(delay) || 0, r = heatHysRange(el, probe), who = el.name || 'This Heating Element';
-  if (Number.isFinite(o) && o > 0) return `${who} heats, so its Hysteresis Offset has a minus: -${o} turns it On ${o} ${r.u} below the Setpoint (Rule 6.19).`;
+  if (Number.isFinite(o) && o > 0) return `${who} heats, so its Hysteresis Offset has a minus: -${o} turns it On ${o} ${r.u} below the Setpoint.`;
   if (Number.isFinite(o) && (-o < Math.min(r.min, r.minX) - 1e-6 || -o > Math.max(r.max, r.maxX) + 1e-6))
-    return `${who} (Hardware Controller: ${r.word}): its Hysteresis Offset (-) must be -${r.min} to -${r.max} ${r.u} (Rule 6.29). It is ${o}.`;
+    return `${who} (Hardware Controller: ${r.word}): its Hysteresis Offset (-) must be -${r.min} to -${r.max} ${r.u}. It is ${o}.`;
   if (Number.isFinite(o) && d < r.delay)
-    return `${who} (Hardware Controller: ${r.word}): its Hysteresis On delay must be at least ${r.delay} seconds, so it does not wear out (Rule 6.29). It is ${d}.`;
+    return `${who} (Hardware Controller: ${r.word}): its Hysteresis On delay must be at least ${r.delay} seconds, so it does not wear out. It is ${d}.`;
   return null;
 }
 // Brew Process jobs (2026-12-24): a job set to None can be done by hand ('': the Process tells you to do it) or skipped (SKIP_JOB: left

@@ -1,10 +1,10 @@
 # Widgets de tuyauterie des dessins Skynet {#pipe-widgets-from-the-skynet-drawings}
 
-Nouveaux dessins Skynet des raccords de tuyauterie TC, de la vanne à bille manuelle et de deux vannes motorisées. Ils sont dessinés en SVG (Règle 7.1). Le passage va dans les deux sens dans tous ; aucun n'a de sens de passage (un clapet anti-retour est toujours le seul raccord à sens unique).
+Nouveaux dessins Skynet des raccords de tuyauterie TC, de la vanne à bille manuelle et de deux vannes motorisées. Ils sont dessinés en SVG. Le passage va dans les deux sens dans tous ; aucun n'a de sens de passage (un clapet anti-retour est toujours le seul raccord à sens unique).
 
 ## Où sont les IP {#where-the-ips-are}
 
-La règle pour chaque Device et Widget (Règle 5.20) :
+La règle pour chaque Device et Widget :
 
 - **Sur un Widget de tuyauterie TC** (coudes, tés, réductions ...) et sur une vanne à viroles, chaque IP est au **centre de la face extérieure de la virole** : le bout plat où va le collier. Chaque bout ouvert a son propre IP.
 - **Sur une vue de face** (vous regardez dans le tuyau), l'IP est au **centre de l'ouverture**. Un élément droit vu de face a ses deux IP là : un pour le tuyau qui vient vers vous, un pour le tuyau qui s'éloigne.

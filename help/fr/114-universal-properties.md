@@ -51,7 +51,7 @@ Chaque élément a un Layer Order : les tuyaux, les flexibles, les marques d'IP,
 
 **Caché sous un autre élément :** dans **Edit layout**, un Device ou un Widget que les éléments au-dessus de lui couvrent (presque en entier) montre un petit **👁** sur son coin en haut à gauche. Posez la souris dessus pour voir pourquoi ; **cliquez** dessus pour ouvrir les Properties de cet élément et lui donner un **Layer Order** plus petit (1 est au-dessus), ou déplacez-le pour qu'on le voie. La marque ne se montre jamais le jour de brassage.
 
-**Dans un Vessel Device** (Règle Skynet 1.29) : un Device intégré dans un Vessel Device (sa Heating Element, sa Temperature Probe et les
+**Dans un Vessel Device** : un Device intégré dans un Vessel Device (sa Heating Element, sa Temperature Probe et les
 autres parties intégrées) a un Layer Order qui ne compte **qu'à l'intérieur de cette cuve**. 1 est sa partie du dessus, 2 est en dessous, et ainsi de suite. Elles ne sont
 pas dans la liste du Tab. La place de toute la cuve parmi les autres éléments du Tab est le **propre Layer Order du Vessel Device**, et ses
 parties intégrées vont toujours avec elle, dessinées par-dessus la cuve. Un Process marche de la même façon : `HLT_Vessel.hE_1.layer = 1` met cette partie

@@ -1,6 +1,6 @@
 # Deadband Device
 
-A **Deadband** Device holds a temperature (or any other reading) close to a **Setpoint** (Skynet Rule 6.17). It is gentler and slower than a PID: every **Calc Time** it nudges its output % up or
+A **Deadband** Device holds a temperature (or any other reading) close to a **Setpoint**. It is gentler and slower than a PID: every **Calc Time** it nudges its output % up or
 down by a set step, and when the reading is close to the Setpoint it leaves the output alone.
 
 For a heater, add a **Heating Element** on the Deadband Method: **Device Type > Heating Element > Heating Element: Deadband**
@@ -43,7 +43,7 @@ where it is. At 153 °F it drops 1 % every 10 seconds.
 
 A Process uses the same names in lower case: `DBand_HLT.setpoint = 152`, `DBand_HLT.deadbandoffset = 0.5`,
 `DBand_HLT.innerbanddrive = 1`, and reads the output with `DBand_HLT.value`. Like a PID it counts as **on while Enabled**
-(Rule 7.9) and can share a heater's port with a PID or Hysteresis (Rule 6.1).
+ and can share a heater's port with a PID or Hysteresis.
 
 ## When to use it
 

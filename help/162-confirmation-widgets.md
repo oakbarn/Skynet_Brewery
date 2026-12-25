@@ -1,7 +1,7 @@
 # Confirmation Widgets
 
 Some things on a brewery are done **by hand**: no Interface (board) turns them on. A **Confirmation Widget** stands for one of
-these on a Tab, so your Tab and your Processes still know whether it is On (Skynet Rule 1.28).
+these on a Tab, so your Tab and your Processes still know whether it is On.
 
 The Confirmation Widgets today are:
 
@@ -23,7 +23,7 @@ screen or by **Process code** such as `Pump~7.state = true` (On) or `Pump~7.stat
 A Process that commands one waits, and the Widget blinks on its Tab, until someone confirms. This is how the Manual Valve has
 always worked ([Help 87](87-pipe-fittings-and-manual-valves)).
 
-Everything else on a Tab turns On or Off with one click and no pop-up (Skynet Rule 2.44). Confirmation Widgets are the one
+Everything else on a Tab turns On or Off with one click and no pop-up. Confirmation Widgets are the one
 exception, because the pop-up is not a question before switching: it is you telling Skynet that you did it.
 
 ## The .confirmation switch
@@ -34,7 +34,7 @@ Widget. It starts on for Manual Valves, Manual Pumps and QD Hoses, and off for e
 ## A Sump Pump you plug in
 
 Most brewers turn a **sump pump** on by plugging it in or switching its outlet by hand: no relay or SSR. In Skynet it is a
-**Manual Pump** with the Sump pump picture (Skynet Rule 5.15a). To add one, pick **Sump Pump by hand** in Widget Type >
+**Manual Pump** with the Sump pump picture. To add one, pick **Sump Pump by hand** in Widget Type >
 Semi_Widgets_Devices (or Device Type > Pumps). It is the same as picking Manual Pump, then Sump pump in step 2. Its Label
 starts **Sump 1**, so its name is `wgt_MPmp_Sump~1_BR` on the Brew Tab.
 

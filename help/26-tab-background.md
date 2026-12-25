@@ -32,13 +32,13 @@ When you are done, press **💾 Save** at the top of the box, then **Save layout
 | Box | What it does |
 |---|---|
 | **Name** | The name of this Tab, shown on its button at the top of the panel, for example Brew House. Each Tab needs a name of its own, and it cannot be blank. A Hidden Tab's name always starts with Hidden_. Renaming a Tab is safe: everything on it goes with it, and the Suggested Names of its Devices use the Tab ID, not the name. A saved Tab shows 🔒 and **✏ Change name**. |
-| **Tab ID** | A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). Skynet suggests a unique one, and it follows the Name until you type your own. The Tab ID follows Rule 3.2. Check it before you Save. Once it is saved, it is greyed out. |
+| **Tab ID** | A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). Skynet suggests a unique one, and it follows the Name until you type your own. Check it before you Save. Once it is saved, it is greyed out. |
 
 ## Background
 
 | Box | What it does |
 |---|---|
-| **Copy Profile** | Pick a Tab Profile to copy onto this Tab when you Save: its background color goes into Color, and its look (colors and value style) becomes the look a new Device or Widget on this Tab starts with. None = copy nothing. Profiles are made on ☰ Menu > Tab Profile ([Tab, Valve and Pump Profiles](36-tab-and-valve-profiles)). It is a copy, not a link (Skynet Rule 2.62): changing or deleting the Profile later never changes this Tab. |
+| **Copy Profile** | Pick a Tab Profile to copy onto this Tab when you Save: its background color goes into Color, and its look (colors and value style) becomes the look a new Device or Widget on this Tab starts with. None = copy nothing. Profiles are made on ☰ Menu > Tab Profile ([Tab, Valve and Pump Profiles](36-tab-and-valve-profiles)). It is a copy, not a link: changing or deleting the Profile later never changes this Tab. |
 | **Color** | The color behind everything on this Tab. It shows wherever the Picture does not cover. Default = the panel's normal color. None = no color. Custom opens the Color Picker for a color of your own, and its **Color (RGB)** box shows below it. A Tab Profile picked in Copy Profile copies its color in here when you Save. |
 | **Picture** | A picture behind everything on this Tab. Pick Skynet pictures or your own, a group, then the picture. Only Skynet pictures from the Tab Background folder are listed here (there are none yet, so the list starts on Both and shows your own). None = no picture. Add new ... takes the name of another picture in media/Images; the [File Move](32-file-move) page copies a picture from your computer there. The Color shows wherever the picture does not cover. |
 | **Picture Left** / **Picture Top** | Where the left edge and the top edge of the Picture go, in pixels from the left and the top of the Tab. |

@@ -1,7 +1,5 @@
 # Moving something without its pipes, swapping a pump, and Undo
 
-(Skynet Rule 5.37.)
-
 ## The pop-up when you grab something with pipes on it
 
 In **Edit layout**, the first time you drag a Device, Widget, Fitting or Pipe that has pipes joined to it, it stays where it is and
@@ -22,7 +20,7 @@ a small pop-up asks what you want:
 
 ## Unlock its IPs from Properties
 
-An IP has no Properties of its own: it is part of the item it belongs to (Rule 2.9). So the **title line** of the Properties of
+An IP has no Properties of its own: it is part of the item it belongs to. So the **title line** of the Properties of
 anything with IPs (a Device, Widget, Manual Valve, Hose Bib, fitting or vessel) has a **🔓 Unlock its IPs** button and a **↔ Move with pipes** button, and a Pipe or
 Hose has **🔓 Unlock its ends**. Use it when a pipe or hose joined something you did not want, for example a hose that snapped onto a
 Tee's IP:
@@ -87,14 +85,14 @@ A pipe or hose can change after it is saved, once its ends are let go:
    IPs**).
 2. Each end that let go has a small round handle. Drag it:
    - a **pipe** end slides along the pipe's own line, so the pipe gets **shorter or longer** and stays Horizontal, Vertical or 45
-     (Rule 5.19). It is never shorter than 10 pixels.
+. It is never shorter than 10 pixels.
    - a **hose** end goes **anywhere**, and the hose bends to follow. The round handles in the middle of a hose change its bends.
 
 **Adding or taking away a bend point on a hose.** In **Edit layout**, an unlocked hose has a small hollow ring halfway between each two
 of its points. Click a ring and a new bend point (a round handle) is made right there; keep the button down and drag it to shape the
 hose. Two quick clicks on a bend point take it away, and the hose runs on through the points either side. Its ends do not move, and a
 🔒 locked hose has no rings. **↩ Undo** (Ctrl+Z) undoes each one, and **Save layout** keeps the new shape. A pipe has no rings: it
-stays straight and turns only at fittings (Rule 5.19).
+stays straight and turns only at fittings.
 3. Drop the end on an IP (within 14 pixels) and it joins that IP. Dropped anywhere else, it stays an open end.
 
 A let-go end can be grabbed even where it sits on a pump, valve or vessel IP. On a fitting (a tee, an elbow, any fitting) the
@@ -111,8 +109,8 @@ pump's pipes at once. The old pump goes where the new one was.
 Or by hand: grab the old pump, pick **🔓 Unlock its IPs**, drag it away, then drag the new pump onto the same spot. A pump with no
 pipes on it always has free IPs. When you drop it close to the open pipe ends (within about 30 pixels), it slides the last bit into
 place, its **inlet** goes on the spot where the old pump's inlet was and its **outlet** where the old outlet was (any of its 8 IPs,
-whichever side the old pump faced), and the pipes join it. Every Skynet pump has its IPs in the same spots (the Pump Standard,
-Rule 5.27), so two pumps of the same size line up. A valve or Manual Valve with no pipes slides onto its open ends the same way.
+whichever side the old pump faced), and the pipes join it. Every Skynet pump has its IPs in the same spots (the Pump Standard),
+so two pumps of the same size line up. A valve or Manual Valve with no pipes slides onto its open ends the same way.
 
 ## ↩ Undo (Ctrl+Z)
 

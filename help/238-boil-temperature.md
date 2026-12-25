@@ -68,7 +68,7 @@ Only real air pressures are used. The lowest ever at sea level was about 870 hPa
 
 ## In a Process
 
-This Skynet internal Global is set by Skynet and is read only (Rule 1.18):
+This Skynet internal Global is set by Skynet and is read only:
 
 | Name | What it is |
 |---|---|

@@ -1,9 +1,9 @@
 # Sécurité Flame Out pour brûleurs à gaz {#flame-out-safety-for-gas-burners}
 
-> **⚠ Le gaz peut exploser ou tuer. OakBarn Brewery et Skynet ne sont ni électriciens, ni plombiers, ni experts en chauffage et climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.** (Règle 6.20)
+> **⚠ Le gaz peut exploser ou tuer. OakBarn Brewery et Skynet ne sont ni électriciens, ni plombiers, ni experts en chauffage et climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.**
 
 Un brûleur à gaz peut s'éteindre alors que le gaz continue de couler : un coup de vent, un débordement, ou une bouteille presque vide. Le gaz non brûlé
-s'échappe alors, et il peut prendre feu ou exploser. La **sécurité Flame Out**, c'est Skynet qui surveille la cuve pour vous (Règle Skynet 6.33).
+s'échappe alors, et il peut prendre feu ou exploser. La **sécurité Flame Out**, c'est Skynet qui surveille la cuve pour vous.
 
 Un brûleur allumé fait chauffer la cuve. Tant que la vanne de gaz du brûleur est ouverte, Skynet surveille donc la température de la cuve. Si
 la température **baisse**, ou **ne monte pas** après quelques minutes de chauffe, la flamme est sans doute éteinte. Skynet alors :
@@ -253,4 +253,4 @@ goto "Average"
   Une qui reste 10 secondes est réelle (la sonde a été déplacée), et la moyenne repart d'elle.
 - Éteindre le brûleur, ou une pause, fait repartir tous les comptes.
 - Après un déclenchement, `.flameout_tripped` vaut true jusqu'à ce que le brûleur soit rallumé. L'avis reste sur tous les écrans jusqu'à ce qu'on le ferme.
-  Le Brain ne rallume rien (comme la Règle 6.31).
+  Le Brain ne rallume rien.

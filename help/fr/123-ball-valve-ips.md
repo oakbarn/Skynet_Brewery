@@ -1,8 +1,8 @@
 # IP des vannes à bille et des pompes {#ips-on-ball-valves-and-pumps}
 
-Chaque vanne à bille a **deux IP**, un à chaque bout de tuyau, donc un tuyau se joint de chaque côté (Règle Skynet 5.24). C'est vrai pour
+Chaque vanne à bille a **deux IP**, un à chaque bout de tuyau, donc un tuyau se joint de chaque côté. C'est vrai pour
 le **Device Skynet Motorized Ball Valve** et pour le **Widget Manual Valve** (la vanne à bille tournée à la main), dans chaque
-Orientation. Les IP sont là où la Règle 5.20 les met : au centre de l'ouverture, ce qui sur une vanne TC est le centre de la
+Orientation. Les IP sont au centre de l'ouverture, ce qui sur une vanne TC est le centre de la
 face extérieure de la virole (le bout plat où va le collier).
 
 ## Skynet Motorized Ball Valve (un Device) {#skynet-motorized-ball-valve-a-device}
@@ -30,14 +30,14 @@ du tuyau, comme pour toutes les autres Orientations. Cela marche pour chaque des
 | Une image à vous | le milieu de ses côtés gauche et droit |
 
 - **Rotate 45** dans la barre Edit layout tourne la vanne, et ses IP tournent avec elle. Deux pas la mettent debout (Vertical).
-- Une vanne manuelle est **centrée sur ses tuyaux**, comme toute autre vanne (Règle 5.23).
+- Une vanne manuelle est **centrée sur ses tuyaux**, comme toute autre vanne.
 - Une vanne manuelle fermée bloque toujours ses deux bouts ; ouverte, le passage la traverse dans les deux sens.
 - Son nom (ManualValve_1) et son `.state` sont les mêmes qu'avant. Seule la façon dont les tuyaux s'y joignent a changé.
 
 ## Pompes Skynet {#skynet-pumps}
 
 Chaque pompe Skynet a un **IP sur son entrée** (IN) et un **IP sur sa sortie** (OUT), dans les deux Orientations (Right et Left) et
-avec n'importe quel Cover (Règle Skynet 5.24).
+avec n'importe quel Cover.
 
 Ils sont sur deux des **8 IP** de la pompe (les 4 coins et le milieu de chaque côté de sa case, les mêmes sur chaque pompe) : son
 **Inlet IP** et son **Outlet IP**, fixés par le tuyau ou le flexible qui y est joint (aide 130). Une pompe Skynet commence avec son entrée au milieu à droite et sa
@@ -51,4 +51,4 @@ Changer l'Orientation plus tard laisse ses IP où elles sont, et le Hose ou Pipe
 
 Avant cela, un Widget Manual Valve n'avait qu'**un** IP, au milieu. Quand un Tab avec une ancienne vanne manuelle s'affiche (et une fois
 quand vous ouvrez **Edit layout**), chaque tuyau qui était joint à son milieu est joint plutôt au bout le plus proche ; deux tuyaux prennent un bout
-chacun (Règle 15.2). Appuyez sur **Save layout** pour le garder.
+chacun. Appuyez sur **Save layout** pour le garder.

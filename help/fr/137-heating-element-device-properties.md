@@ -1,10 +1,10 @@
 # Properties du Device résistance chauffante {#heating-element-device-properties}
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 Ajouter un **Heating Element** se fait comme pour une pompe (voir [Properties du Device Pump (le détail)](115-pump-device-properties)) et une
 vanne à bille motorisée (voir [Properties du Device Motorized Ball Valve](128-motorized-ball-valve-device-properties)) : **une résistance chauffante
-n'a pas de Cover**. (Règle Skynet 18.24)
+n'a pas de Cover**.
 
 ## Ajouter une résistance chauffante {#adding-a-heating-element}
 
@@ -23,7 +23,7 @@ n'a pas de Cover**. (Règle Skynet 18.24)
    - **X**, **Y**, **Width** et **Height**, et le **Device Type** grisé (**DO**).
    **Entrée** vous fait passer par Label, Interface, Available Ports, Tab, Orientation, puis **➕ Add Device**.
 4. Appuyez sur **➕ Add Device**. La résistance est créée sur le 🔨 [Build Tab](55-build-tab) et ses Properties s'ouvrent ; **✅ Finish Build ...** la déplace sur le Tab choisi. L'**Interface** et le **Port**
-   sont maintenant grisés et fixés (c'est le câblage). Sur le Tab, un clic dessus la met en marche ou à l'arrêt tout de suite, comme une pompe (Règle 2.33).
+   sont maintenant grisés et fixés (c'est le câblage). Sur le Tab, un clic dessus la met en marche ou à l'arrêt tout de suite, comme une pompe.
 
 ## Vessel Device Template : choisir, puis construire {#vessel-device-template-choose-then-build}
 
@@ -36,8 +36,8 @@ Dans la liste **Heating Element**, **Vessel Device Template** remplace *Electric
    et lié à la nouvelle résistance (l'Element rougeoie quand elle est en marche). Appuyez sur **✅ Finish Build ... > Move to Tab** : le Tab que vous
    avez choisi est proposé en premier, et les deux y vont.
 
-La cuve n'a toujours pas de Devices à elle (Règle 5.7) : la résistance est son propre Device, et l'emplacement Element de la cuve s'y lie
-(Règle 5.31). *Electric kettle, basic* est toujours dans la liste complète **Add Device** (Devices : Skynet).
+La cuve n'a toujours pas de Devices à elle : la résistance est son propre Device, et l'emplacement Element de la cuve s'y lie
+. *Electric kettle, basic* est toujours dans la liste complète **Add Device** (Devices : Skynet).
 
 ## Les Labels se remplissent {#labels-fill-in}
 
@@ -64,13 +64,13 @@ nom se lit comme `MB_25_DO@H_Element_HLT_BH`.
    méthode. Un clic pendant le brassage ou un Process la change : voir [Une seule résistance, choisissez comment elle chauffe](150-heating-method).
 8. **X (Horizontal)**, **Y (Vertical)**, **Width**, **Height**, et le **Device Type** grisé (**DO**).
 
-Les résistances intégrées à un RIMS tube ou à une cuve Integrated gardent leur fenêtre actuelle (Règle 18.10), avec la Heating method
-ajoutée (Règle 6.19). Les anciennes résistances séparées PID, Hysteresis, Deadband et Duty Cycle gardent aussi la leur.
+Les résistances intégrées à un RIMS tube ou à une cuve Integrated gardent leur fenêtre actuelle, avec la Heating method
+ajoutée. Les anciennes résistances séparées PID, Hysteresis, Deadband et Duty Cycle gardent aussi la leur.
 
 ## Intégrée à un Vessel Device : l'exemple de la HLT {#built-into-a-vessel-device-the-hlt-example}
 
 Les bulles de cette fenêtre (gardez la souris sur le nom d'une case) prennent comme exemple l'**HLT element** de l'exemple **3 Vessel 1 Pump**
-(Règle Skynet 11.7). Elle est intégrée à la cuve **HLT_Vessel**, donc sa fenêtre s'appelle **Integrated Heating Element Device**.
+. Elle est intégrée à la cuve **HLT_Vessel**, donc sa fenêtre s'appelle **Integrated Heating Element Device**.
 Ce que disent les bulles :
 
 | Case | L'HLT element |
@@ -82,7 +82,7 @@ Ce que disent les bulles :
 | **Device Type** | **HE**, une résistance chauffante. |
 | **Toggle** | Toggle : un clic la met en marche ou à l'arrêt tout de suite, en Hysteresis, en tenant 150 °F. |
 | **Current Method** | **Hysteresis** : en marche sous son Setpoint de 150 °F, arrêtée à celui-ci. |
-| **Hardware Controller** | **Optical SSR**, donc son Offset de -1 °F est dans la plage (-0.5 à -3 °F, Règle 6.29). |
+| **Hardware Controller** | **Optical SSR**, donc son Offset de -1 °F est dans la plage (-0.5 à -3 °F). |
 | **Enabled** et **Control Method** | Hysteresis, avec Duty Cycle et PID activés aussi : quatre bulles, Direct, Duty Cycle, Hysteresis et PID. |
 | **Temperature Probe** | `BM1w1_1_HLT_BH`, la sonde DS18B20 intégrée à la même cuve. |
 | **Setpoint** | **150** °F. |
@@ -101,4 +101,4 @@ HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.display = "Setpoint"
 
 Ces lignes règlent la consigne à 168, passent la méthode en PID, mettent la résistance en marche et affichent sa consigne.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**

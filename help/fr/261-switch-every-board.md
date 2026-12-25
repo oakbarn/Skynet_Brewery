@@ -1,7 +1,7 @@
 # Switch every board : le firmware Skynet sur chaque carte {#switch-every-board-to-the-skynet-firmware}
 
 Skynet fait marcher une brasserie seulement quand **chaque** carte du Schema a le **firmware Skynet** (son programme). C'est toutes
-ou aucune (Règle Skynet 6.52) : une brasserie avec des cartes sur un autre programme, ce sont deux systèmes, et un Process ne peut
+ou aucune : une brasserie avec des cartes sur un autre programme, ce sont deux systèmes, et un Process ne peut
 pas faire marcher les deux.
 
 Ouvrez **☰ Menu > Interfaces** et appuyez sur **🔁 Switch every board…**.

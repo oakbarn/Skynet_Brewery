@@ -1,6 +1,6 @@
 # Two-part paths (.path and .file)
 
-Every picture and sound has a path in two parts: the **folder** it is in (**.path** holds the whole path) and its **file name** (**.file**). Most of the time you only need the file name: Skynet adds the folder (Skynet Rule 7.23).
+Every picture and sound has a path in two parts: the **folder** it is in (**.path** holds the whole path) and its **file name** (**.file**). Most of the time you only need the file name: Skynet adds the folder.
 
 ## The four default folders
 

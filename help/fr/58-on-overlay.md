@@ -21,7 +21,7 @@ Maintenant l'élément montre son image tout le temps, et la superposition appar
 
 La liste **On overlay** contient :
 
-- **Lightning Bolt** : un éclair rouge à bord jaune au milieu. Les vannes que vous pouvez commander, les Proportional Valves et les pompes commencent avec lui (Règle Skynet 7.15, voir l'aide 121).
+- **Lightning Bolt** : un éclair rouge à bord jaune au milieu. Les vannes que vous pouvez commander, les Proportional Valves et les pompes commencent avec lui (voir l'aide 121).
 - **Flashing Lightning Bolt** : le même éclair, qui clignote.
 - **Corner Badge Bolt** : un petit éclair jaune dans le coin en haut à droite.
 - **See Through Lightning Bolt** : un grand éclair à moitié transparent au milieu.

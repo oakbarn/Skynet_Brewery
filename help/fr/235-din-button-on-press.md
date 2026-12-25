@@ -1,6 +1,6 @@
 # Bouton DIN : À l'appui {#din-button-on-press}
 
-Un **bouton-poussoir DIN** de votre tableau peut faire **une seule chose** quand on l'appuie, sans écrire de code (Règle Skynet 6.38).
+Un **bouton-poussoir DIN** de votre tableau peut faire **une seule chose** quand on l'appuie, sans écrire de code.
 C'est un **Device Digital Input** sur un Port d'une carte, installé comme n'importe quel bouton-poussoir (voir
 [Pas à pas : câbler des interrupteurs et des flotteurs](233-step-by-step-wire-switches-and-float-switches)). Sa ligne
 **On Press** dans ses Properties choisit ce que fait un appui :

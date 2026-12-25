@@ -110,7 +110,7 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 **Integrated Device**: one item with Devices built into it, such as the RIMS tube (its heating element and probe) or a Vessel Device. What is built in can never be taken out. See [Skynet Integrated Devices](64-skynet-integrated-devices).
 
-**Interface**: a board (PLC) Devices are wired to. Its **Interface ID** (like `MB_`, Rule 3.2) starts the names of its Devices. See [Interface, Tab and Device names](46-interface-tab-device-names).
+**Interface**: a board (PLC) Devices are wired to. Its **Interface ID** (like `MB_`) starts the names of its Devices. See [Interface, Tab and Device names](46-interface-tab-device-names).
 
 **IP (Initial Point)**: a small round marker where a flow starts or ends (a pump outlet, a vessel port, a drain). Pipes start and end on IPs. IPs only show in Edit layout, as a **small dot**, so IPs close together never cover each other. A **green** dot is joined to a pipe or hose; a **red** dot is open (nothing joined yet). Rest the mouse on a dot (or select it) and it grows into a white circle inside a colored ring with its letters and name.
 
@@ -216,7 +216,7 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 **Tab**: one brewery screen.
 
-**Tab ID**: the short ID (like `SP`) that ends the names of new Devices on a tab; it follows Rule 3.2. See [Interface, Tab and Device names](46-interface-tab-device-names).
+**Tab ID**: the short ID (like `SP`) that ends the names of new Devices on a tab; once saved it never changes. See [Interface, Tab and Device names](46-interface-tab-device-names).
 
 **Tab Profile**: a background color and the look (colors, placement, LED / Text / Gauge) new devices and widgets start with, copied onto a tab (never linked). See [Tab and Valve Profiles](36-tab-and-valve-profiles).
 
@@ -280,9 +280,9 @@ The pictures used on a Tab, the Build Tab and the Setup Interview for the parts 
 
 The parts and technical words in the wiring lists, in plain words: what each one does, what Skynet needs, and parts to compare. The suggested parts are examples to compare, not endorsements. **Where to buy** links will come later; until then each one shows what to search for.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
-> **⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.** (Rule 6.20)
+> **⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.**
 
 ### 0-10 V Signal
 
@@ -329,14 +329,14 @@ The parts and technical words in the wiring lists, in plain words: what each one
 *Chip Select.*
 
 - **In plain words:** The one wire that tells an SPI board "you are the one being talked to now". Each SPI board needs its own.
-- **What Skynet needs:** Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53 for an RTD (Rule 6.9).
+- **What Skynet needs:** Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53 for an RTD.
 
 ### DAC
 
 *Digital to Analog Converter.*
 
 - **What it does:** Turns the board's on/off (digital) signal into a smooth voltage, for example 0 to 10 V, so a heater, valve or pump can be set to any % instead of only On or Off.
-- **What Skynet needs:** Skynet sends a % from a **True PWM Port**, so the DAC it needs is a **PWM to 0-10 V Module** (input 0-5 V PWM from a Mega, or 3.3 V from an ESP32 or Pi; output 0-10 V or 0-5 V, set by a jumper or screw). A separate DAC chip board that talks over I2C (MCP4725, GP8403) is **not** read by the Skynet board program yet. Rule 6.24 lets you match the % to the real volts with a meter.
+- **What Skynet needs:** Skynet sends a % from a **True PWM Port**, so the DAC it needs is a **PWM to 0-10 V Module** (input 0-5 V PWM from a Mega, or 3.3 V from an ESP32 or Pi; output 0-10 V or 0-5 V, set by a jumper or screw). A separate DAC chip board that talks over I2C (MCP4725, GP8403) is **not** read by the Skynet board program yet. The Measured volts table lets you match the % to the real volts with a meter.
 - **How to wire it:** [Step by Step: Wire a DAC (0-10 V)](209-step-by-step-wire-a-dac)
 - **Suggested parts:** PWM to 0-10 V converter module (LC-LM358-PWM2V type, 0-5 V or 0-10 V selectable); a DIN-rail PWM to 0-10 V signal converter
 - **Where to buy:** *(link coming)* Search Amazon for "PWM to 0-10V module".
@@ -423,7 +423,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### H-Bridge Board
 
 - **What it does:** A small motor board with four electronic switches that can send power to a DC motor one way or the other way, so a 2-wire reverse polarity valve opens and closes with no relay and no click.
-- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port (Rule 6.22), both on **Active High** (the start). Rated for the valve's volts: **L298N** (up to about 35 V, 2 A) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made: a homemade one can short the supply (shoot-through).
+- **What Skynet needs:** Two Ports per valve (IN1 and IN2), the second one set as the **Dual Throw** second Port, both on **Active High** (the start). Rated for the valve's volts: **L298N** (up to about 35 V, 2 A) or **DRV8871** (up to 45 V, 3.6 A); a **DRV8833** is only for up to about 10 V. Buy it ready-made: a homemade one can short the supply (shoot-through).
 - **How to wire it:** [Step by Step: Wire a Motorized Ball Valve](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
 - **Suggested parts:** L298N dual H-bridge module (one board runs two valves); DRV8871 single motor driver board
 - **Where to buy:** *(link coming)* Search Amazon for "L298N motor driver module".
@@ -488,7 +488,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### Motorized Ball Valve
 
 - **What it does:** A ball valve with a small motor on top that opens and closes it when power is switched.
-- **What Skynet needs:** 12 V or 24 V DC; stainless body for wort; the wiring on its label: **one control wire** (one relay) or **Open and Close wires** (two relays, Dual Throw, Rule 6.22), or **2 reverse polarity wires** (a relay with NC and NO contacts, or an [H-Bridge Board](#h-bridge-board)). Sellers' wire codes (CR02, CR03, CR05...) differ, so read the label.
+- **What Skynet needs:** 12 V or 24 V DC; stainless body for wort; the wiring on its label: **one control wire** (one relay) or **Open and Close wires** (two relays, Dual Throw), or **2 reverse polarity wires** (a relay with NC and NO contacts, or an [H-Bridge Board](#h-bridge-board)). Sellers' wire codes (CR02, CR03, CR05...) differ, so read the label.
 - **How to wire it:** [Step by Step: Wire a Motorized Ball Valve](217-step-by-step-wire-a-motorized-ball-valve)
 - **Suggested parts:** Stainless 3-wire motorized ball valves (US Solid, Tsai Fan types), 1/2" NPT or TC 1.5
 - **Where to buy:** *(link coming)* Search Amazon for "motorized ball valve stainless 12V 3 wire".
@@ -554,7 +554,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 *PT100 or PT1000, with a MAX31865 Board.*
 
 - **What it does:** The most accurate kind of temperature probe. The MAX31865 board reads it for the Arduino.
-- **What Skynet needs:** One MAX31865 board per probe; its jumpers set for 2, 3 or 4 wires (3 is the start). SPI Ports (Mega D50-D52) and one CS Port (Rule 6.9). PT100 reference resistor 430 ohm, PT1000 4300 ohm.
+- **What Skynet needs:** One MAX31865 board per probe; its jumpers set for 2, 3 or 4 wires (3 is the start). SPI Ports (Mega D50-D52) and one CS Port. PT100 reference resistor 430 ohm, PT1000 4300 ohm.
 - **How to wire it:** [Step by Step: Wire a PT100 Probe](213-step-by-step-wire-a-pt100-probe) and [Step by Step: Wire a PT1000 Probe](214-step-by-step-wire-a-pt1000-probe)
 - **Suggested parts:** Adafruit MAX31865 board (or a clone); 3-wire PT100 probes with a 1/2" NPT fitting
 - **Where to buy:** *(link coming)* Search Amazon for "MAX31865 PT100 board".
@@ -603,7 +603,7 @@ The parts and technical words in the wiring lists, in plain words: what each one
 ### Thermocouple Gas Safety Valve
 
 - **What it does:** A gas valve held open by a pilot flame heating a thermocouple. If the flame goes out, it shuts all gas by itself, with no power.
-- **What Skynet needs:** **UL or CSA listed**, for LP, the right pressure (low-pressure VR8200 type, or high-pressure BASO H19 type) and BTU. Fitted by a licensed gas professional. Recommended (Rule 6.33).
+- **What Skynet needs:** **UL or CSA listed**, for LP, the right pressure (low-pressure VR8200 type, or high-pressure BASO H19 type) and BTU. Fitted by a licensed gas professional. Recommended.
 - **Suggested parts:** Honeywell VR8200 type (low pressure); BASO H19 series (high pressure)
 - **Where to buy:** *(link coming)* Search Amazon for "BASO H19 safety pilot valve".
 

@@ -1,7 +1,7 @@
 # Ferment Chiller et Manual Glycol Chiller {#ferment-chiller-and-manual-glycol-chiller}
 
 Un refroidisseur de glycol refroidit un réservoir de glycol avec un compresseur ; des pompes ou des vannes envoient le glycol froid
-aux serpentins ou aux doubles parois des fermenteurs, puis il revient. Skynet a deux sortes de refroidisseur de glycol (Règle Skynet 6.48).
+aux serpentins ou aux doubles parois des fermenteurs, puis il revient. Skynet a deux sortes de refroidisseur de glycol.
 Les deux montrent la même image Skynet de refroidisseur de glycol, avec un IP **Glycol Return** à gauche et un IP **Glycol Out** à
 droite, pour que les tuyaux et les tubes s'y joignent. Le glycol traverse son réservoir comme un tuyau : c'est la pompe sur sa ligne qui le fait avancer.
 

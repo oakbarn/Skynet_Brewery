@@ -1,6 +1,6 @@
 # Voyants {#sight-glasses}
 
-Un **Sight Glass** (voyant) permet de voir le moût ou l'eau qui passe dans un tuyau. Skynet en a deux, tous deux des **TC Pipe Fittings** (Règle Skynet 5.32,
+Un **Sight Glass** (voyant) permet de voir le moût ou l'eau qui passe dans un tuyau. Skynet en a deux, tous deux des **TC Pipe Fittings** (
 voir la page TC Pipe Fittings) :
 
 | Sight Glass | À quoi il ressemble |
@@ -13,7 +13,7 @@ Chacun a un **IP sur la face extérieure de chaque férule** (gauche et droite),
 ## En ajouter un {#adding-one}
 
 En **Edit layout**, choisissez **Elbows, Tees … > Sight Glass** (ou Sight Glass Caged), ou **Add Widget > TC Pipe Fittings**. Il va sur
-le Build Tab comme tout nouvel élément (Règle 4.1), long de 6 pouces. Son **Label** commence par **site_glass_1**, **site_glass_2** et ainsi de suite (vous pouvez le changer,
+le Build Tab comme tout nouvel élément, long de 6 pouces. Son **Label** commence par **site_glass_1**, **site_glass_2** et ainsi de suite (vous pouvez le changer,
 mais il ne peut pas être vide).
 
 Posez-le sur un tuyau droit et Skynet coupe le tuyau et y insère le voyant, comme pour un té.

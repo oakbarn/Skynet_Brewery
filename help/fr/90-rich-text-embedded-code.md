@@ -1,6 +1,6 @@
 # Rich Text Embedded Code (codes de texte enrichi) {#rich-text-embedded-code}
 
-Un Rich Text Embedded Code est un code court, qui commence par une barre oblique inverse `\`, que vous tapez dans un texte pour changer son aspect. Il marche dans chaque texte que le panel montre : un Text sur un Tab, les Labels, les Names et Values des Devices et des Widgets, les valeurs string qu'un Process règle, les lignes `print` dans la sortie du Process, et les fenêtres comme le message d'une vanne manuelle. Dans un Process, mettez le code dans le texte entre guillemets (Règle Skynet 3.19).
+Un Rich Text Embedded Code est un code court, qui commence par une barre oblique inverse `\`, que vous tapez dans un texte pour changer son aspect. Il marche dans chaque texte que le panel montre : un Text sur un Tab, les Labels, les Names et Values des Devices et des Widgets, les valeurs string qu'un Process règle, les lignes `print` dans la sortie du Process, et les fenêtres comme le message d'une vanne manuelle. Dans un Process, mettez le code dans le texte entre guillemets.
 
 ## Les aspects (interrupteurs) {#looks-switches}
 

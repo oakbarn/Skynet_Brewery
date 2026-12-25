@@ -1,6 +1,6 @@
 # Code Value Widget
 
-A **Code Value Widget** is a Value Widget that **does something** when you set it (Skynet Rule 1.27). It shows its **Value** on a Tab in the **Format** you pick, with the normal **Label** of a Value Widget, and it
+A **Code Value Widget** is a Value Widget that **does something** when you set it. It shows its **Value** on a Tab in the **Format** you pick, with the normal **Label** of a Value Widget, and it
 holds a few lines of **Process code** in its **Code** attribute. Each time you set the Value, that code runs once.
 
 For example, a Code Value Widget for the Brew Kettle's temperature Setpoint. The Setpoint belongs to the Kettle's **Heating
@@ -14,7 +14,7 @@ Tap the Widget, type **152**, press **Set**: the Widget shows 152 and the Brew K
 
 Add one in **Edit layout > Add Widget > Value, Time and DateTime Widgets > Code Value Widget**, or with **Code Value ➕** on
 the 🔨 Build Tab. Like every Widget it lives only in the app (no PLC port), its Label is never blank, and a double-click opens
-its Properties. Its Name follows `wgt_CV_` + the Label + the Tab ID, for example `wgt_CV_Kettle~SP_BH` (Rule 3.14).
+its Properties. Its Name follows `wgt_CV_` + the Label + the Tab ID, for example `wgt_CV_Kettle~SP_BH`.
 
 ## {value}: the Value of the Widget
 
@@ -48,7 +48,7 @@ as `wgt_CV_Kettle~SP_BH (code)`, with `NOT RUN` and the line, and nothing in the
 
 ## Properties
 
-They look like the Pump's Properties (Skynet Rule 18.30), the same as a Value Widget's
+They look like the Pump's Properties, the same as a Value Widget's
 ([Value, Time and DateTime Widgets](134-value-time-and-datetime-widgets)). Rest the mouse on a field's name to see what it is
 for (hover help).
 

@@ -654,7 +654,7 @@ async function load() {
     for (const b of document.querySelectorAll('#views button[data-view="scripts"], #procTab')) { b.disabled = true; b.title = 'Processes are greyed out on the BruControl Importer\'s Build page: your Scripts become Processes in a later Importer step'; }
     $('#title').textContent = 'BruControl Importer: Build page';
   }
-  if (S.me.role === 'admin' && touchRun() && !load.told) { load.told = true; toast('📱 Phone or tablet: run mode. Editing and building are done on a computer (Rule 2.35)', false, 5000); }
+  if (S.me.role === 'admin' && touchRun() && !load.told) { load.told = true; toast('📱 Phone or tablet: run mode. Editing and building are done on a computer', false, 5000); }
   if (S.me.role === 'admin' && !touchRun()) load.told = false;
   $('#code').readOnly = !can('admin');
   rememberTheme(applyTheme(document, S.config.theme).key);     // the Look of this Schema (Rule 2.39)
@@ -1347,7 +1347,7 @@ function flowPopup(g) {
   const [lab, field] = fieldOne(['flowColor', 'Out flow color', 'flowc', 'vessel'], g), name = g.label || g.name;
   const ok = h('button', { class: 'primary' }, '💾 Save'), cancel = h('button', {}, '✖ Cancel');
   const box = h('div', { id: 'vpop', class: 'vpop', title: '' }, h('div', { class: 'vpop-head' }, `${name}: Out flow color`),
-    h('p', {}, 'Flow that begins at this vessel takes this color, through the pump and on to wherever it goes (Rule 5.21). It is the same Out flow color as in the vessel\'s Properties. Save layout keeps it.'),
+    h('p', {}, 'Flow that begins at this vessel takes this color, through the pump and on to wherever it goes. It is the same Out flow color as in the vessel\'s Properties. Save layout keeps it.'),
     h('div', { class: 'form' }, lab, field), h('div', { class: 'btns' }, cancel, ok));
   cancel.onclick = () => box.remove();
   ok.onclick = () => { const v = box.querySelector('[data-k="flowColor"]').value; if (v) g.flowColor = v; else delete g.flowColor; box.remove(); renderWs(); toast(`${name}: Out flow color ${v ? flowName(v) : 'None'} (Save layout keeps it)`); };
@@ -1416,7 +1416,7 @@ function vpParts(g, at, s, W) {
       style: `left:${left}px;top:${top}px;width:${w}px;height:${hh}px;background-image:url("${media(pic)}");transform:scaleX(${fl})` }));
     if (ovp) out.push(h('div', { class: 'vwPart vpOvl' + (turnsOn(e.name) ? ' on' : ''), 'data-dev': e.name,      // its On Overlay while it is on (Rule 7.8, Rule 2.41)
       style: `left:${left}px;top:${top}px;width:${w}px;height:${hh}px;background-image:url("${media(ovp)}")` }));
-    if (editing) out.push(propsHotspot('vpHot vpHot-' + e.vpKind, `${e.label || e.name}: one click opens this built in ${VP_WHAT[e.vpKind] || 'part'}'s own Properties (Rule 5.38)`, () => editItem('el', e.name),
+    if (editing) out.push(propsHotspot('vpHot vpHot-' + e.vpKind, `${e.label || e.name}: one click opens this built in ${VP_WHAT[e.vpKind] || 'part'}'s own Properties`, () => editItem('el', e.name),
       `left:${left + w / 2 - 9}px;top:${top - 9}px`));      // every built in part (Heating Element, Temperature Probe, Thermowell, Valve): on the middle of its top edge
   }
   return out;
@@ -1591,7 +1591,7 @@ async function addMf(tname, kind) {
       } catch (err) { toast(err.message, true); }
     }
   } finally { dlgEnterSeq = null; body.oninput = body.onchange = null; for (const b of oks) { b.textContent = was[0]; b.disabled = false; b.title = ''; b.classList.remove('waitStep'); } for (const b of cancels) b.textContent = was[1]; }
-  if (made) toast(`${I.what} placed on the 🔨 Build Tab as ${keys.length} Long Tee${keys.length > 1 ? 's' : ''} and ${keys.length} valve${keys.length > 1 ? 's' : ''}, each its own Device or Widget (Rule 5.35). Double-click any one for its Properties.`, false, 8000);
+  if (made) toast(`${I.what} placed on the 🔨 Build Tab as ${keys.length} Long Tee${keys.length > 1 ? 's' : ''} and ${keys.length} valve${keys.length > 1 ? 's' : ''}, each its own Device or Widget. Double-click any one for its Properties.`, false, 8000);
 }
 // the valve settings of the dialog's work: each valve's kind and Port, and the Interface
 const mfOf = w => Object.fromEntries(Object.keys(w).filter(k => /_(mfk|mfpin)$/.test(k) || k === 'mfIface').map(k => [k, w[k]]));
@@ -2283,7 +2283,7 @@ function buildVessel(g) {
   if ((g.labelVisible !== false || editLbl) && lbl && !isPlainUnit(g)) n.append(lbEl = widgetLabel({ ...g, label: lbl }, 'top'));     // a pipe fitting has no label
   if (lbEl && editLbl) { lbEl.classList.add('vlabelEdit'); lbEl.style.color = '#fafafa'; lbEl.style.backgroundColor = '#000'; lbEl.style.textShadow = 'none'; }
   if (editing) { editDeco(n, g); if (sel?.kind === 'gfx' && sel.id === g.id) n.classList.add('sel'); }
-  if (editing && isVDev(g)) { const hot = propsHotspot('vdHot', `${g.label || g.name || 'Vessel'}: one click opens this Vessel Device's own Properties (Rule 2.41)`, () => editItem('gfx', g.id)); if (lbEl) { hot.classList.add('inLabel'); lbEl.append(hot); } else n.append(hot); }
+  if (editing && isVDev(g)) { const hot = propsHotspot('vdHot', `${g.label || g.name || 'Vessel'}: one click opens this Vessel Device's own Properties`, () => editItem('gfx', g.id)); if (lbEl) { hot.classList.add('inLabel'); lbEl.append(hot); } else n.append(hot); }
   return n;
 }
 // ---- The Vessel Widget class (Fritz, 2026-11-05, Rule 5.31): a Skynet vessel whose Template has every spot Fritz can think of
@@ -3412,7 +3412,7 @@ function splitPipeFor(it) {
     // the pipe at its IPs too short to cut: it stays and says so, never jumps to another pipe that runs through its box (OakBarn Brewery,
     // 2026-12-08: "I made the pipe longer and it linked properly")
     const along = (p.points[0][1] === p.points[1][1]) === (Math.abs(ports[0].c[0] - ports[1].c[0]) >= Math.abs(ports[0].c[1] - ports[1].c[1]));      // runs the way its IPs do
-    if (!plan.ok) { if (!why || (along ? d : Infinity) < why.d) why = { ok: false, d: along ? d : Infinity, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again (Rule 5.26).` }; continue; }
+    if (!plan.ok) { if (!why || (along ? d : Infinity) < why.d) why = { ok: false, d: along ? d : Infinity, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Flip it or move it and drop it again.` }; continue; }
     if (!best || d < best.d) best = { p, plan, d };
   }
   if (why && (!best || why.d < best.d)) best = null;
@@ -3435,8 +3435,8 @@ function applySplit(it, p, plan, who, rule) {
   const idOf = k => k === 'A' || k === 'B' ? ends[k] : /^J\d$/.test(k) ? joints[+k[1]] : k;
   const made = [];
   cutPieces(p, plan.pieces, idOf, newId).forEach((q, i) => { if (i) { giveName(q, draft.graphics); draft.graphics.push(q); made.push(q.name); } });      // every piece keeps the pipe's settings
-  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${who}${made.length ? ` (new: ${made.join(', ')})` : ''} (Rule ${rule}).`
-    : `${p.name} was cut in two at ${who}: ${[p.name, ...made].join(', ')} (Rule ${rule}).` };
+  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${who}${made.length ? ` (new: ${made.join(', ')})` : ''}.`
+    : `${p.name} was cut in two at ${who}: ${[p.name, ...made].join(', ')}.` };
 }
 // A tee with a Temperature Probe put on a pipe cuts it as a tee does (Fritz, 2026-11-05: "The tees need to Break a Line if added to
 // a Pipe or hose just as normal tees", Rule 5.30). Its two IPs face away from its bend. A probe in the branch leaves the run
@@ -3456,7 +3456,7 @@ function probeTeeOnPipe(it) {
   const own = devIps(it).flatMap(q => pipesOn(q.id, ws));
   if (own.length) {
     const p = pipes().find(p => !own.includes(p) && planOn(p));
-    return p ? { ok: false, text: `${p.name || 'The pipe'} was not cut: ${it.name} is still joined to other pipes. Take those pipes off it first (Rule 5.30).` } : null;
+    return p ? { ok: false, text: `${p.name || 'The pipe'} was not cut: ${it.name} is still joined to other pipes. Take those pipes off it first.` } : null;
   }
   const keep = { x: it.x, y: it.y, w: it.w, h: it.h, rot: it.rot }, back = st => { for (const [k, v] of Object.entries(st)) if (v === undefined) delete it[k]; else it[k] = v; };
   const b0 = elPicPt(it, ...t.bend), base = elRot(it);
@@ -3469,7 +3469,7 @@ function probeTeeOnPipe(it) {
     let best = null;
     for (const p of pipes()) {
       const plan = planOn(p); if (!plan) continue;
-      if (!plan.ok) { why = why || { ok: false, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Move it and drop it again (Rule 5.30).` }; continue; }
+      if (!plan.ok) { why = why || { ok: false, text: `${p.name || 'The pipe'} was not cut: ${plan.why}. Move it and drop it again.` }; continue; }
       const d = p.points[0][1] === p.points[1][1] ? Math.abs(p.points[0][1] - b1[1]) : Math.abs(p.points[0][0] - b1[0]);
       if (!best || d < best.d) best = { p, plan, d };
     }
@@ -3510,7 +3510,7 @@ function teeOnHose(u) {
     q.points = r.pieces[1].pts; q.from = r.pieces[1].from; q.to = p.to;
     p.points = r.pieces[0].pts; p.to = r.pieces[0].to;
     giveName(q, draft.graphics); draft.graphics.push(q);
-    return { ok: true, text: `${p.name || 'The hose'} was cut in two at ${u.name}: ${[p.name, q.name].filter(Boolean).join(', ')} (Rule 5.30).` };
+    return { ok: true, text: `${p.name || 'The hose'} was cut in two at ${u.name}: ${[p.name, q.name].filter(Boolean).join(', ')}.` };
   }
   return null;
 }
@@ -5774,7 +5774,7 @@ function letGoBentEnds(skip = null) {
       p[k] = endCoupling(p.points, i, j); gone.push(p.name || 'a pipe');
     }
   }
-  if (gone.length) { renderWs(); toast(`${[...new Set(gone)].join(', ')} let go: pipes run only Horizontal, Vertical or 45 (Rule 5.19). Join it again in line, or with an elbow or tee. An end still within ${REJOIN_PX} px of an IP joins it again on Save layout.`, true); }
+  if (gone.length) { renderWs(); toast(`${[...new Set(gone)].join(', ')} let go: pipes run only Horizontal, Vertical or 45. Join it again in line, or with an elbow or tee. An end still within ${REJOIN_PX} px of an IP joins it again on Save layout.`, true); }
 }
 // Save layout joins pipe ends back on (Fritz, 2026-11-05, Rule 5.19): an open end (a coupling only that pipe uses) within
 // REJOIN_PX of an IP joins it again. A straight pipe joins only if it stays Horizontal, Vertical or 45; if not, a free IP point
@@ -5888,11 +5888,11 @@ function propsUnlockIps(it, onLetGo) {
   const pipe = it.kind === 'pipe', word = pipe ? '🔓 Unlock its ends' : '🔓 Unlock its IPs', who = pipe ? (it.name || (it.hose ? 'This hose' : 'This pipe')) : lockName(it);
   const joins = grabJoins(it), n = joins.length;
   const why = profileFrozen(it) ? 'The equipment on this Tab is locked (lock_Equipment); unlock_Equipment first.'
-    : it.locked ? `${who} is 🔒 locked (Rule 2.12). Unlock it first (the 🔒 in this title line, then Save), then open its Properties again.`
+    : it.locked ? `${who} is 🔒 locked. Unlock it first (the 🔒 in this title line, then Save), then open its Properties again.`
     : !n ? (pipe ? 'Neither end is joined to anything.' : 'No pipe or hose is joined to its IPs.') : '';
   const tip = (pipe ? `Its ${n === 1 ? 'end lets' : 'ends let'} go of what ${n === 1 ? 'it is' : 'they are'} joined to and stay open, so the ${it.hose ? 'hose' : 'pipe'} moves alone.`
     : `The ${n === 1 ? 'pipe end' : n + ' pipe ends'} on its IPs let go and stay where they are (open ends), so it moves alone and the pipes and fittings stay.`)
-    + ' It happens at once; ↩ Undo (Ctrl+Z) joins them again (Rule 5.37).' + (why ? `\n\nNot now: ${why}` : '');
+    + ' It happens at once; ↩ Undo (Ctrl+Z) joins them again.' + (why ? `\n\nNot now: ${why}` : '');
   const b = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': tip, disabled: !!why || null }, word);
   b.onclick = ev => {
     ev.preventDefault(); if (b.disabled) return;
@@ -6380,7 +6380,7 @@ function setEditing(on) {
   if (on && editing && draft) { renderTabs(); renderWs(); return; }
   if (on && eqv) eqViewClose(true);          // Edit layout leaves the Equipment Profile view
   if (on && !editing && askTabUp()) { toast('✋ Edit layout waits until the Process asking on the bar at the top gets its ✔ Done', true); return; }
-  if (on && touchRun()) { toast('📱 Edit layout is not on phones and tablets: editing and building are done on a computer (Rule 2.35)', true); return; }
+  if (on && touchRun()) { toast('📱 Edit layout is not on phones and tablets: editing and building are done on a computer', true); return; }
   if (on && menuTab) leaveMenuTab();         // Edit layout works on the screen tabs
   previewing = false;
   // older pipes and fittings get their Skynet names (saved with the next layout save). Before editing turns on: a name needs its Tab
@@ -6396,11 +6396,11 @@ function setEditing(on) {
   buildJustSaved = false;
   buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
-  if (on) { const up = uprightKettles(draft.graphics); if (up.length) setTimeout(() => toast(`Set upright: ${up.join(', ')}. Kettles flip Horizontal only, never Vertical (Rule 5.5). Save layout keeps it.`), 300); }
+  if (on) { const up = uprightKettles(draft.graphics); if (up.length) setTimeout(() => toast(`Set upright: ${up.join(', ')}. Kettles flip Horizontal only, never Vertical. Save layout keeps it.`), 300); }
   // the valve boxes are fitted first (Rule 5.29), so each valve is lined up on its pipes with its IPs where they will be drawn
   // (OakBarn Brewery, 2026-11-24: "It may be they are joined to the Valves, but the IPs are not aligned")
   // a Valve Tee or Supply Manifold placed before it broke apart breaks apart now (Rule 5.35), kept with the next Save layout
-  if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget (Rule 5.35). Save layout keeps it.`, false, 8000); }
+  if (on && TPL) { const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length; if (n) toast(`${n} Valve Tee or Supply Manifold${n > 1 ? 's' : ''} broke apart into Long Tees and valves, each its own Device or Widget. Save layout keeps it.`, false, 8000); }
   if (on) { fitValveBoxes(draft); centerOnPipes(draft); openLostEnds(draft); plainLonelyEnds(draft); quietPortLabels(draft); labelFromName(draft); seatIgniters(draft); }              // valves and pumps on their pipes (Rule 5.23), kept with the next Save layout
   if (on) (TPL ? Promise.resolve(TPL) : loadTemplates()).then(() => { if (draft && refreshSkyFits()) renderWs(); }).catch(() => {});
   if (!on) wsName = curWs()?.name;          // leaving Edit layout on a Hidden_ Tab goes to the first Tab you can see
@@ -7513,7 +7513,7 @@ function tcFitOnPipe(u) {
   const own = A0.arms.flatMap(q => pipesOn(q.id, ws));
   if (own.length) {           // already on its pipes: nothing is cut, but say so when it was dropped on another pipe
     const p = draft.graphics.find(p => p.kind === 'pipe' && p.straight && !p.hose && p.workspace === ws && (p.points || []).length === 2 && !own.includes(p) && fitOnPipe(p.points[0], p.points[1], A0.b, A0.arms, { near }));
-    return p ? { ok: false, text: `${p.name || 'The pipe'} was not cut: ${u.name} is still joined to other pipes. Take those pipes off it first (Rule 5.25).` } : null;
+    return p ? { ok: false, text: `${p.name || 'The pipe'} was not cut: ${u.name} is still joined to other pipes. Take those pipes off it first.` } : null;
   }
   const opts = p => ({ near, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p) });
   const offOf = p => { const [a, b] = p.points, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs(((A0.b[0] - a[0]) * (a[1] - b[1]) + (A0.b[1] - a[1]) * (b[0] - a[0])) / L); };
@@ -7532,8 +7532,8 @@ function tcFitOnPipe(u) {
     Object.assign(u, { x: keep.x, y: keep.y }); plan = null;
   }
   const back = () => { for (const k of ['rot', 'turn']) if (keep[k] === undefined) delete u[k]; else u[k] = keep[k]; Object.assign(u, { x: keep.x, y: keep.y }); placeUnitParts(u); };
-  if (!plan) { back(); return { ok: false, text: `${u.name} was not put into ${p.name || 'the pipe'}: none of its ends are in line with it (Rule 5.25).` }; }
-  if (!plan.ok) { back(); return { ok: false, text: `${u.name} was not put into ${p.name || 'the pipe'}: ${plan.why}. Move it and drop it again (Rule 5.25).` }; }
+  if (!plan) { back(); return { ok: false, text: `${u.name} was not put into ${p.name || 'the pipe'}: none of its ends are in line with it.` }; }
+  if (!plan.ok) { back(); return { ok: false, text: `${u.name} was not put into ${p.name || 'the pipe'}: ${plan.why}. Move it and drop it again.` }; }
   u.x = +((u.x || 0) + plan.shift[0]).toFixed(2); u.y = +((u.y || 0) + plan.shift[1]).toFixed(2); placeUnitParts(u);
   const ends = { A: p.from, B: p.to };
   if (plan.drop) { const own = ownCoupling(ends[plan.drop], p); if (own) draft.graphics = draft.graphics.filter(g => g !== own); }
@@ -7545,8 +7545,8 @@ function tcFitOnPipe(u) {
   for (const q of pieces) for (const [k, i] of [['from', 0], ['to', 1]]) {
     const ip = armIds.has(q[k]) && draft.graphics.find(x => x.id === q[k]); if (ip) q.points[i] = ipCenter(ip).map(Math.round);
   }
-  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name} (Rule 5.25).`
-    : `${p.name} was cut in two at ${u.name}: ${[p.name, ...made].join(', ')} (Rule 5.25).` };
+  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name}.`
+    : `${p.name} was cut in two at ${u.name}: ${[p.name, ...made].join(', ')}.` };
 }
 const TC_FIT_ROWS = () => TC_FIT_ADD.map(n => tplOf('fitting', n)).filter(Boolean).map(t => [`${t.name.replace(/_/g, ' ')}`, () => addTcFit(t.name)]);
 // Drawing: the pointer snaps onto an IP when it is close to one, else to the 5 px grid
@@ -8478,7 +8478,7 @@ function fillAddType() {
   fillPick($('#addBoolean'), 'Boolean ➕', [['', amGroup('Boolean Widgets').map(r => [r[0], () => addThing(r[1], r[2], r[3])])]]);     // Rule 4.5: the list first, like Probe
   fillPick($('#vesselPick'), 'Vessel', TPL_GROUPS());
   fillPick($('#addVesselType'), 'Add equipment ➕', [['', EQUIP_ROWS()]]);
-  fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
+  fillPick($('#addIpType'), 'Elbows, Tees …', [['TC Pipe Fittings', TC_FIT_ROWS()], ['Valve Tees and Supply Manifolds', MF_ROWS()], ['IPs, couplings and caps', FIT_ROWS()]]);
   fillClones(); fillBuildPics();
 }
 // picking a Type opens its Add list at once (OakBarn Brewery, 2026-12-13: "The choice now says chillers, coils, filters and it does
@@ -8909,16 +8909,16 @@ const pinsOf = e => portKeys(e).map(k => k.split('|')[1]);
 let portQuiet = false;
 const portOk = msg => portQuiet || confirm(msg);
 function portError(e, self, wired = false) {      // wired: the Port the Importer's file had for it, already wired
-  if (hasDualThrow(e) && samePin(e.channel, e.dualThrowChannel)) return `The Dual Throw second Port can't be the Device's own Port ${e.channel}. Pick another Port, or None (Rule 6.22).`;
+  if (hasDualThrow(e) && samePin(e.channel, e.dualThrowChannel)) return `The Dual Throw second Port can't be the Device's own Port ${e.channel}. Pick another Port, or None.`;
   const els = (draft || S.config).elements.filter(x => x !== self), c = portClash(e, els);
   const iface = d => `${ifaceIdOf(d) ? ifaceIdOf(d) + '_ ' : ''}${d}`;
-  if (c) return `Port ${c.pin} on ${iface(c.device)} is already used by ${c.other}. One Interface Port, one Device (Rule 6.1).`;
+  if (c) return `Port ${c.pin} on ${iface(c.device)} is already used by ${c.other}. One Interface Port, one Device.`;
   // One Interface Port, one Device (Fritz, 2026-11-07, Rule 6.1): only two that already shared a port in the saved Schema (made
   // before this Rule) may go on sharing it. A heater's other ways of control are its heating methods (Rule 6.19).
   const was = self && S.config.elements.find(x => x.name === self.name), old = new Set(was ? portSharers(was, S.config.elements).map(x => x.name) : []);
   const share = portSharers(e, els).find(o => !old.has(o.name) && !instanceFamily(e, o));      // an Integrated Instance shares its Device's Port (Rule 6.1)
-  if (share) return `Port ${pinsOf(e).find(p => pinsOf(share).includes(p)) ?? ''} on ${iface(e.device)} is already used by ${share.name}. One Interface Port, one Device (Rule 6.1).` +
-    (isHeatElem(e) || isHeatElem(share) || HEAT_CTL_TYPES.includes(share.type) ? ' To control a heater another way, pick its Heating method (Rule 6.19).' : '');
+  if (share) return `Port ${pinsOf(e).find(p => pinsOf(share).includes(p)) ?? ''} on ${iface(e.device)} is already used by ${share.name}. One Interface Port, one Device.` +
+    (isHeatElem(e) || isHeatElem(share) || HEAT_CTL_TYPES.includes(share.type) ? ' To control a heater another way, pick its Heating method.' : '');
   const b = busCheck(e, els, S.config.devices);      // RTD / thermocouple SPI pins, the OneWire data pin, few PWM and counter pins (Fritz, 2026-10-23)
   if (b?.error) return b.error;
   const pin = pinsOf(e).find(Boolean);
@@ -10765,7 +10765,7 @@ const ivIfaceIdOf = (it, ifaces) => ifaces.find(i => i.name === it.iface)?.id ||
 // Read only: what each one becomes. Resolves true (OK) or null.
 function ivSharedPorts(ip, ifaces) {
   const sh = sharedPorts(ip.items); if (!sh.length) return Promise.resolve(true);
-  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet there is a One Interface One Port Rule. Heating Elements on the same Skynet Port can have different methods of control (Hysteresis, PID, Deadband,...). The same Port can change methods of heating either through a Process (code) or on screen. You still have full control of the heating element. So shared Ports become one Device in Skynet rather than separate Elements.')],
+  return ivTablePop('🔗 Shared Ports', [h('p', {}, 'In Skynet, one Interface Port has only one Device. Heating Elements on the same Skynet Port can have different methods of control (Hysteresis, PID, Deadband,...). The same Port can change methods of heating either through a Process (code) or on screen. You still have full control of the heating element. So shared Ports become one Device in Skynet rather than separate Elements.')],
     ['Interface', 'Port', 'Items on it', 'Becomes'], sh.map(({ item: it, names }) => h('tr', {}, h('td', {}, ivIfaceIdOf(it, ifaces)), h('td', {}, itemPortWords(it)), h('td', {}, names.join(' + ')),
       h('td', {}, it.also.some(x => x.method) || ['hysteresis', 'pid', 'dutyCycle', 'deadband'].includes(it.type) ? 'One Heating Element' : `One Device (${it.name})`))), () => true, 'OK');
 }
@@ -11972,12 +11972,12 @@ function wellOnIp(e) {
       if (e.plainProbe) return wellOff(e);
       if (!e.front) return null;
       const mid = elPicPt(e, 0.5, 0.5); setWellFront(e, false); moveElBy(e, elPicPt(e, 0.5, 0.5), mid);
-      return { ok: true, text: `${e.name} is off the IP: it shows from the side again (Rule 5.30).` };
+      return { ok: true, text: `${e.name} is off the IP: it shows from the side again.` };
     }
     const front = frontIp(hit.id, hit.c);
     if (e.plainProbe && !front) return wellOff(e);
     setWellFront(e, front); moveElBy(e, devIps(e)[0].c, hit.c);
-    return { ok: true, text: `${e.name} is on ${ipLabel(hit.id, ws)}${front ? ', a front facing IP: it shows from the front' : ''} (Rule 5.30).` };
+    return { ok: true, text: `${e.name} is on ${ipLabel(hit.id, ws)}${front ? ', a front facing IP: it shows from the front' : ''}.` };
   }
   if (e.subtype || hasIps(e)) return null;
   const gm = elGeom(e), mid = [(gm.x || 0) + (gm.w || 120) / 2, (gm.y || 0) + (gm.h || 60) / 2], hit = nearIp(ws, mid, []);
@@ -11985,14 +11985,14 @@ function wellOnIp(e) {
   e.plainProbe = { w: e.w, h: e.h, x: e.x, y: e.y, backpath: e.backpath, background: e.background, look: e.look };      // to be the plain probe again
   e.subtype = 'thermowell'; e.thermowell = 'Short'; delete e.look; delete e.backpath;
   setWellFront(e, true); moveElBy(e, devIps(e)[0].c, hit.c);
-  return { ok: true, text: `${e.name} is on ${ipLabel(hit.id, ws)}, a front facing IP: a probe there has a Thermowell, so it shows as one from the front (Rule 5.30).` };
+  return { ok: true, text: `${e.name} is on ${ipLabel(hit.id, ws)}, a front facing IP: a probe there has a Thermowell, so it shows as one from the front.` };
 }
 function wellOff(e) {          // a plain probe that had an implicit Thermowell, taken off its front IP
   const p = e.plainProbe, mid = elPicPt(e, 0.5, 0.5);
   for (const k of ['subtype', 'thermowell', 'front', 'plainProbe', 'backpath', 'background', 'look', 'rot', 'flipH', 'flipV']) delete e[k];
   for (const [k, v] of Object.entries(p)) if (v !== undefined && !['x', 'y'].includes(k)) e[k] = v;
   const gm = elGeom(e); moveElBy(e, [(gm.x || 0) + (gm.w || 120) / 2, (gm.y || 0) + (gm.h || 60) / 2], mid);
-  return { ok: true, text: `${e.name} is off the front facing IP: it is a plain Temperature Probe again (Rule 5.30).` };
+  return { ok: true, text: `${e.name} is off the front facing IP: it is a plain Temperature Probe again.` };
 }
 const ipLabel = (id, ws) => allIps(ws).find(q => q.id === id)?.label || 'the IP';
 
@@ -12291,7 +12291,7 @@ function flipValveKey(it, op) {
 function turnSel(op) {
   const g = sel && findItem(sel.kind, sel.id), k = turnKind(g);
   if (!k) return;
-  if (k === 'kettle' && op !== 'h') return toast(isUprightFit(g) ? 'A Priming Tee\'s valve always points up: it can Flip Horizontal, never Flip Vertical or turn.' : 'A kettle stays upright: it can Flip Horizontal, never Flip Vertical or turn (Rule 5.5).', true);
+  if (k === 'kettle' && op !== 'h') return toast(isUprightFit(g) ? 'A Priming Tee\'s valve always points up: it can Flip Horizontal, never Flip Vertical or turn.' : 'A kettle stays upright: it can Flip Horizontal, never Flip Vertical or turn.', true);
   if (lockedRiders(g).length) return toast(`${g.label || g.name} has a 🔒 locked part, so it can't turn.`, true);
   if (isMf(g)) {         // Fritz, 2026-11-06: "Supply Manifold No Flips just Rotate 3 Choices: Horizontal, Left Vertical 90, Right Vertical 90"
     delete g.turn;
@@ -14211,7 +14211,7 @@ $('#addWs').onclick = async () => {
   const w = makeTab(); if (!w) return;
   if (from && !(await copyWholeTab(from, w))) { draft.workspaces = draft.workspaces.filter(x => x !== w); return; }
   wsName = w.name; renderTabs(); renderWs();
-  toast(`Tab ${w.name} added, Tab ID ${w.id}${from ? `, a copy of ${from}` : ''}. Change the Tab ID in Tab settings before you Save: once saved it never changes (Rule 3.2)`, false, 6000);
+  toast(`Tab ${w.name} added, Tab ID ${w.id}${from ? `, a copy of ${from}` : ''}. Change the Tab ID in Tab settings before you Save: once saved it never changes`, false, 6000);
 };
 // Copy a whole Tab (OakBarn Brewery, Panel Updates Sandbox entry 18, Rule 4.8, Help 236): every Device becomes a Clone (the same "who",
 // another picture; a Process commands only the parent), pipes, hoses, IPs, fittings, vessels, pictures and text are new items with new
@@ -15901,7 +15901,7 @@ function pumpMethodFields(it, x = {}) {
   const m = PUMP_METHOD_KEYS.includes(startMethod(it)) ? startMethod(it) : 'onoff', T = DEVICE_TIPS;
   const temps = [['', '(none)'], ...(draft || S.config).elements.filter(e => e.type === 'temperature').map(e => [e.name, e.name]).sort((a, b) => a[0].localeCompare(b[0]))];
   if (it.input && !temps.some(t => t[0] === it.input)) temps.push([it.input, it.input]);
-  return [['_pumpHead', 'Cool / Warm Pump: its Method (Rule 6.21)', 'head', null, false, false, x],
+  return [['_pumpHead', 'Cool / Warm Pump: its Method', 'head', null, false, false, x],
     ['heatMethod', 'Method (it starts with)', 'sel', HEAT_METHODS.filter(([k]) => PUMP_METHOD_KEYS.includes(k)).map(([k, w, , d]) => [k, methodLabel(`${w} (${d})`, k, coolsBy(it))]), true, false,
       { tip: 'One pump, one Device: Direct runs it by a click or a Process; Hysteresis runs it by its Probe, to cool (a plus Offset, a glycol pump: On above the Setpoint) or to warm (a minus Offset: On below it). A Process changes it with.method.', ...x }],
     ...(m === 'hysteresis' ? [['input', 'Temperature Probe', 'sel', temps, false, false, { tip: T.heatProbe, ...x }],
@@ -16556,7 +16556,7 @@ const VP_DRILL_SKIP = new Set(['_pv', 'imageOff', 'imageOn', '_ppath', 'rot', 'x
 function vpPartFields(it, item) {
   const T = DEVICE_TIPS, base = it.vpKind === 'element' ? elemDeviceFields(it, item) : probeDeviceFields(it, item);
   const inst = isInstance(it) ? f => f[0] !== 'device' ? f      // an Integrated Instance: its Device's Interface and Port, greyed for good (Rule 6.1)
-    : ['_instPort', '2. Interface and Port', 'ro', `${it.device ?? ''} Port ${it.channel ?? ''}: the Port of ${it.instanceOf}. An Integrated Instance shares it and can't change it; the last one turned On or Off has the Port (Rule 6.1).`, false, false, { tip: it.vpKind === 'element' ? T.eIface : T.iface }] : f => f;
+    : ['_instPort', '2. Interface and Port', 'ro', `${it.device ?? ''} Port ${it.channel ?? ''}: the Port of ${it.instanceOf}. An Integrated Instance shares it and can't change it; the last one turned On or Off has the Port.`, false, false, { tip: it.vpKind === 'element' ? T.eIface : T.iface }] : f => f;
   return [...base.flatMap(f => f[0] === '_or' ? (f[6]?.with ? [f[6].with] : []) : VP_DRILL_SKIP.has(f[0]) ? [] : [f]).map(inst).map(f => f[0] !== 'workspace' ? f
     : ['_builtIn', '3. Built into', 'ro', builtInHost(it), false, false, { tip: builtInTip(it) }]),
     ['typeCode', 'Device Type', 'ro', shownType(it), false, false, { tip: it.vpKind === 'element' ? T.eType : typeTip(it) }]];
@@ -16566,7 +16566,7 @@ function vpxApply(g, x) {
   const none = v => v === undefined || v === null || v === '';
   for (const e of draft.elements.filter(q => q.integratedIn === g.id && isVPart(q))) {
     const k = e.integratedAs.slice(3), p = `vpx_${k}_`; if (!(p + 'label' in x)) continue;
-    const lab = String(x[p + 'label'] ?? '').trim(); if (!lab) throw new Error(`${e.name}: its Label can not be blank (Rule 18.15)`);
+    const lab = String(x[p + 'label'] ?? '').trim(); if (!lab) throw new Error(`${e.name}: its Label can not be blank`);
     e.label = lab;      // its Interface and Port are never changed (OakBarn Brewery, 2026-11-09, Rule 6.1)
     if (e.vpKind === 'element') { if (!none(x[p + 'heatMethod'])) e.heatMethod = x[p + 'heatMethod']; if (none(x[p + 'input'])) delete e.input; else e.input = x[p + 'input']; if (none(x[p + 'target'])) delete e.target; else e.target = +x[p + 'target']; }
     else { if (!none(x[p + 'units'])) e.units = x[p + 'units']; if (none(x[p + 'offset'])) delete e.offset; else e.offset = +x[p + 'offset']; }
@@ -18490,7 +18490,7 @@ const INFO = {
     ['Two subclasses', ', picked when it is made and never changed: the Basic Skynet Alarm (the Skynet bell) and the User Alarm (your own pictures).'],
     ['Basic Skynet Alarm layers', ', bottom to top: Layer 4 Back (colored by .back), Layer 3 Fore (the bell, colored by .fore), Layer 2 Set Graphic (a Skynet picture or None), Layer 1 Active overlay (on top while it is active, or None). The bell picture itself is set by Skynet.'],
     ['User Alarm', ': a background picture (Image Path 1; the ⬢ Graphic Dialog has the others), any picture as its Set Graphic, an Active overlay, and a Back color behind them.'],
-    ['Label', ' first, never blank, with Show label, the ⬆ bigger box and the ⬢ Label attributes. A new Alarm\'s Name follows its Label: wgt_ALM~SB_Label_TabID for a Basic Skynet Alarm, ALM~USR for a User Alarm, ALM~PH for a Pre-Hop Alarm, ALM~HD for a Hop Drop Alarm (Rule 3.14).'],
+    ['Label', ' first, never blank, with Show label, the ⬆ bigger box and the ⬢ Label attributes. A new Alarm\'s Name follows its Label: wgt_ALM~SB_Label_TabID for a Basic Skynet Alarm, ALM~USR for a User Alarm, ALM~PH for a Pre-Hop Alarm, ALM~HD for a Hop Drop Alarm.'],
     ['Alarm settings', ': Kind of alarm (Brew Flow 1, Hop 2, Pre-Hop 3, General 4, Sound only 5), its timer or Hop Alarm, the sound and Repeat.'],
     ['All Widgets have', ' Position (.x and .y), Size (.width and .height), Visibility (.visible and .hiddenlock), Layer Order (.layer, 1 is on top), Lock and Tab properties.']],
     attributes: [['.active', 'true = the alarm is on'], ['.back', 'Layer 4 on a Basic Skynet Alarm; the color behind a User Alarm'], ['.fore', 'Layer 3, the bell (Basic Skynet Alarm)'], ['.label'], ['.visible'], ['.hiddenlock'],
@@ -18519,9 +18519,9 @@ const INFO = {
     example: 'show_Override "Boil is rolling"' },
   dataw: { title: 'Value, Time and DateTime Widgets', properties: [
     ['What they are', ': Widgets that show one value on a Tab (a Value, a Time hh:mm:ss, or a Date and Time) for you to look at. A tap and Set changes it, unless it is Read only.'],
-    ['Name', ' (wgt_VAL_, wgt_CV_, wgt_TM_ or wgt_DT_ + the Label + the Tab ID, Rule 3.14) and a Label (never blank, Rule 18.15) with its own font, size, colors and alignment.'],
+    ['Name', ' (wgt_VAL_, wgt_CV_, wgt_TM_ or wgt_DT_ + the Label + the Tab ID) and a Label (never blank) with its own font, size, colors and alignment.'],
     ['Value', ': a Start value; a Value Widget also has Units, Decimals, a +/- Step, a Lowest and a Highest.'],
-    ['Code Value Widget', ': a Value Widget with a Format (Number, Time or DateTime) and a Code: Process code that runs once each time a person sets the Value, with {value} for the Value, for example MB_25_DO@H_Element_Brew~Kettle_BH.setpoint = {value} (Rule 1.27).'],
+    ['Code Value Widget', ': a Value Widget with a Format (Number, Time or DateTime) and a Code: Process code that runs once each time a person sets the Value, with {value} for the Value, for example MB_25_DO@H_Element_Brew~Kettle_BH.setpoint = {value}.'],
     ['Any Process', ' reads and sets it by its Name (w_Value_1 = 5.2, w_Value_1.value), like every Device and Widget. It keeps its value when the Brain restarts.'],
     ['Database and .API', ': When Clicked sends it each time someone sets it on its Tab; in a Database Group it is sent only while one of its Groups is started.'],
     ['All Widgets have', ' Position (.x and .y), Size (.width and .height), Visibility (.visible and .hiddenlock), Layer Order (.layer, 1 is on top), Lock and Tab properties.']] },
@@ -19295,7 +19295,7 @@ async function editItem(kind, id) {
         if (!(work.priority >= 0 && work.priority <= 99)) throw new Error('Priority is a number from 0 to 99, such as 1, 1.1 or 1.15');
         work.priority = Math.round(work.priority * 100) / 100;
       }
-      if (work.type === 'alarm' && work.alarmClass && !String(work.label ?? '').trim()) throw new Error('The Label can\'t be blank (Rule 18.3): type a Label');
+      if (work.type === 'alarm' && work.alarmClass && !String(work.label ?? '').trim()) throw new Error('The Label can\'t be blank: type a Label');
       if (work.type === 'hydrometer') {      // a Tilt's Color, every other type's Hardware ID: mandatory and never shared (Rule 6.25)
         work.connection = hydroConnection(work);
         if (hydroWeb(work)) work.api = 'get';      // it talks through the web: .API on, Read only, greyed out (OakBarn Brewery, 2026-11-09)
@@ -20853,7 +20853,7 @@ function dbFields(it) {
     ...(f === 'datetime' ? [['db_at', 'Date and time', 'text', null, false, false, { tip: DB_TIPS.date }]] : []),
     ...(f !== 'none' ? [['db_attribute', 'What to send', 'sel', [['', 'Its main value'], ...attrs.filter(a => a).map(a => [a.toLowerCase(), '.' + a])], false, false, { tip: DB_TIPS.what }],
       ['db_groups', 'Database Groups', 'dbgroups', null, false, false, { tip: DB_TIPS.groups }]] : []),
-    ['api', '.API', 'sel', Object.entries(API_LABEL), false, false, hydroWeb(it) ? { grey: 'This Hydrometer talks to Skynet through the web, so its .API is always on (Read only): Rule 6.25', tip: DB_TIPS.api } : { tip: DB_TIPS.api }],
+    ['api', '.API', 'sel', Object.entries(API_LABEL), false, false, hydroWeb(it) ? { grey: 'This Hydrometer talks to Skynet through the web, so its .API is always on (Read only)', tip: DB_TIPS.api } : { tip: DB_TIPS.api }],
     // API_Name (Fritz, 2026-11-06, Rule 6.18): what a Voice Command says; Unique in the Schema; may be blank, with a warning
     ['apiName', 'Voice Command', 'text', null, true, false, { tip: DB_TIPS.apiName }],      // called Voice Command on the pop-up (his picture); it is still the API_Name
     ...(cleanApiName(it.apiName) || (it._apiSame && cleanApiName(it.label)) ? [] : [['_apiw', '⚠ Voice Command is blank: a Voice Command can\'t be used for this item.', 'note']]),
@@ -27353,7 +27353,7 @@ function renderBuildTemplateTab(box) {
   if (!list.some(t => t.name === btPick)) btPick = list[0]?.name || null;
   box.append(h('h3', {}, 'Build Template'),
     h('p', { class: 'muted' }, TPL.locked ? 'The Skynet Templates are locked: they can only be cloned. Templates made here are User Bundled Templates.'
-      : 'Skynet is still building its Templates: every Template made or changed here is a Skynet Template. They are locked when the Skynet Templates are finished (Skynet Rules 5.16 and 5.18).'));
+      : 'Skynet is still building its Templates: every Template made or changed here is a Skynet Template. They are locked when the Skynet Templates are finished.'));
   const pick = h('select', { title: 'The Template to see or change' }, ...list.map(t => h('option', { value: t.name, ...(t.name === btPick ? { selected: true } : {}) }, `${t.title || t.name}  (${t.name})`)));
   pick.onchange = () => { btPick = pick.value; renderMenuPane(); };
   const mk = async from => {
@@ -27631,7 +27631,7 @@ function renderAboutTab(box) {
       ...item('Panel version', panelVersionBox()),
       ...item('Report', h('button', { title: 'Report a bug, or a better French wording for a Help page, on GitHub or by email. Your Skynet version and browser are filled in.', onclick: () => reportDialog({}) }, '🐞 Report a problem')),      // Rule 2.61
       ...(S.importBuild ? [] : item('Official Skynet', officialBox())),
-      ...item('Signed in as', `${S.me.name} (${S.me.role})${S.me.role === 'admin' && touchRun() ? ', run mode on this phone or tablet (Rule 2.35)' : ''}`),
+      ...item('Signed in as', `${S.me.name} (${S.me.role})${S.me.role === 'admin' && touchRun() ? ', run mode on this phone or tablet' : ''}`),
       ...item('Schema', schemaSelect()),
       ...item('Schema version', act.version || 'No version yet'),
       ...(row?.updated ? item('Last saved', new Date(row.updated).toLocaleString()) : [])),
@@ -29645,7 +29645,7 @@ const PK = { mash: { title: 'Mash Profile', list: () => S.mashProfiles, start: '
   water: { title: 'Water Profile', list: () => S.waterProfiles, start: 'Distilled water (nothing in it)',
     about: 'Your water as the water report gives it (ppm), and how much of it is cut with distilled or RO water. Skynet works out the water you brew with. A Recipe picks its Water Profile from a dropdown.' },
   tab: { title: 'Tab Profile', list: () => S.tabProfiles, start: 'Default colors, values as Text', noUnits: true,
-    about: 'A background color, and the look a new device or widget starts with, to copy onto a Tab: when a new Tab is made, with Copy Profile in Tab settings, or with Copy onto it below. It is a copy, not a link (Rule 2.62): changing or deleting this profile never changes a Tab. A device or widget takes the Tab\'s look only when it is made; after that, change it in its properties (or from a Process, for example Pump_1.valueColor = "Red").' },
+    about: 'A background color, and the look a new device or widget starts with, to copy onto a Tab: when a new Tab is made, with Copy Profile in Tab settings, or with Copy onto it below. It is a copy, not a link: changing or deleting this profile never changes a Tab. A device or widget takes the Tab\'s look only when it is made; after that, change it in its properties (or from a Process, for example Pump_1.valueColor = "Red").' },
   valve: { title: 'Valve Profile', list: () => S.valveProfiles, start: 'The vertical ball valve pictures', noUnits: true,
     about: 'The pictures, orientation and Overlay a new valve starts with. The new valve\'s Add box picks the one marked Default first, and you can pick another there; after that, change the valve in its properties.' },
   pump: { title: 'Pump Profile', list: () => S.pumpProfiles, start: 'Shown Right, no Cover, Hose, the Overlay of the Default Pump Profile', noUnits: true,
@@ -29787,7 +29787,7 @@ function tabsUsing(p, admin) {
       h('td', { class: 'muted' }, ws.color ? h('span', {}, h('span', { style: `display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #888;background:${ws.color}` }), ' ', ws.color) : ''));
   });
   return h('div', { class: 'eqPane' }, h('h3', {}, `Tabs of the Schema "${S.schemas.active?.name}"`),
-    h('p', { class: 'muted' }, saved ? 'Copy onto it copies this Tab Profile\'s background color and look onto that Tab, once. It is a copy, not a link: changing or deleting this Tab Profile later never changes a Tab (Rule 2.62).' : 'Save this Tab Profile first, then copy it onto a Tab.'),
+    h('p', { class: 'muted' }, saved ? 'Copy onto it copies this Tab Profile\'s background color and look onto that Tab, once. It is a copy, not a link: changing or deleting this Tab Profile later never changes a Tab.' : 'Save this Tab Profile first, then copy it onto a Tab.'),
     h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Tab'), h('th', {}, ''), h('th', {}, 'Its color now'))), h('tbody', {}, ...rows)));
 }
 // Rule 18.14 (OakBarn Brewery, 2026-11-13: "Like all the choices but explain good in the help what it means and have a User Add";

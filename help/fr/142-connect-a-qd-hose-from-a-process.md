@@ -1,7 +1,7 @@
 # Brancher un flexible QD depuis un Process {#connect-a-qd-hose-from-a-process}
 
 Le jour du brassage, le même flexible passe souvent d'une cuve à l'autre. Un Process peut dire où va ensuite le **flexible à raccord rapide (Quick Disconnect)** (aide 127),
-puis attendre qu'une personne l'y ait vraiment mis (Règle Skynet 5.34).
+puis attendre qu'une personne l'y ait vraiment mis.
 
 ## La ligne {#the-line}
 
@@ -24,7 +24,7 @@ Ces trois lignes branchent le flexible sur un raccord rapide (l'étoile rouge) d
 1. Le flexible est **dessiné tout de suite là où il va**, sur chaque écran, pour que vous voyiez où il doit être.
 2. Une fenêtre dit **PUT Hose_1 in the top of Mash_Tun** (ou *on QD_1*), et le flexible **clignote** sur son Tab. Si vous êtes sur un autre
    Tab, **Go to** vous y emmène.
-3. Le Process **attend**, comme pour une vanne manuelle (Règle 5.13), qu'un opérateur ou un admin déplace le vrai flexible et appuie sur
+3. Le Process **attend**, comme pour une vanne manuelle, qu'un opérateur ou un admin déplace le vrai flexible et appuie sur
    **✔ Done: the hose is on**.
 
 Si le flexible y est déjà, rien n'est demandé et le Process continue directement. **Arrêt** (Stop) sur le Process enlève la fenêtre.

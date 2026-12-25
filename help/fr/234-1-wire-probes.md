@@ -10,7 +10,7 @@ Chaque sonde DS18B20 a un **1-Wire Index** : son Interface, son circuit et son n
 - **BM1w1_2** = la deuxième sonde sur ce même circuit.
 - **BM1w2_1** = la première sonde d'un deuxième circuit sur la même Interface.
 
-La broche n'est pas dans l'Index : c'est un réglage du circuit. Le Suggested Name d'une sonde est son Index, son Label et son Tab, par exemple **BM1w1_1_HLT_BH** (Rule 3.1). Comme il commence par l'Interface ID, taper **BM** dans l'éditeur de Process le montre avec les autres Devices de cette Interface.
+La broche n'est pas dans l'Index : c'est un réglage du circuit. Le Suggested Name d'une sonde est son Index, son Label et son Tab, par exemple **BM1w1_1_HLT_BH**. Comme il commence par l'Interface ID, taper **BM** dans l'éditeur de Process le montre avec les autres Devices de cette Interface.
 
 Un numéro de circuit n'est jamais réutilisé après la suppression de son circuit. Un trou dans les numéros ne gêne pas.
 

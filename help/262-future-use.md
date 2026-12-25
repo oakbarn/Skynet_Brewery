@@ -2,7 +2,7 @@
 
 Some Devices are wired only part of the way. A relay may be on the board with its Port, but the heater, pump or valve it will switch
 is not installed yet. A probe, float switch, flow meter or hydrometer may be set up in Skynet before it is fitted. Tick such a Device
-**Tick if not wired yet** (Skynet Rule 6.55). Every Device on a Port has the tick, outputs and inputs alike.
+**Tick if not wired yet**. Every Device on a Port has the tick, outputs and inputs alike.
 
 ## What it does
 

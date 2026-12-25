@@ -1,6 +1,6 @@
 # Téléphones et tablettes {#phones-and-tablets}
 
-**Un téléphone ou une tablette sert à faire tourner et à surveiller la brasserie, pas à modifier ni à construire** (Règle 2.35). Modifiez et construisez sur un ordinateur (Windows, Mac ou Linux) avec une souris et un clavier.
+**Un téléphone ou une tablette sert à faire tourner et à surveiller la brasserie, pas à modifier ni à construire**. Modifiez et construisez sur un ordinateur (Windows, Mac ou Linux) avec une souris et un clavier.
 
 ## Le mode marche (run mode) : ce qui marche sur un téléphone ou une tablette {#run-mode-what-works-on-a-phone-or-tablet}
 

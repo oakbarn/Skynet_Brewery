@@ -13,7 +13,7 @@ Posez la souris sur le nom d'une colonne pour son Hover Help :
 
 | Colonne | Ce qu'elle montre |
 |---|---|
-| **ID** | L'Interface ID : il commence le nom suggéré de chaque Device sur cette Interface (MB_25_DO@Pump_Wort_BH). Les Interface ID suivent la Rule 3.2 : une fois enregistré, il ne change jamais. |
+| **ID** | L'Interface ID : il commence le nom suggéré de chaque Device sur cette Interface (MB_25_DO@Pump_Wort_BH). Une fois enregistré, l'Interface ID ne change jamais. |
 | **Name** | Le nom de l'Interface, celui que vous lui avez donné en l'ajoutant : Hot Side, Fermentation, le nom de votre brasserie. |
 | **Board** | Le type de carte : l'Arduino Mega (la norme), une autre carte Arduino, un ESP32 ou un Raspberry Pi. Voir [Cartes Skynet](206-skynet-boards). |
 | **Mode** | Simulator : le panel fait semblant d'être cette carte, et rien ne va à une vraie carte. Real : le panel parle à la vraie carte. Le panel passe de l'un à l'autre sur la barre Simulator. |
@@ -22,7 +22,7 @@ Posez la souris sur le nom d'une colonne pour son Hover Help :
 | **Lost Comm** | Lost Comm : si la carte n'entend rien du Brain pendant ce temps, elle met toutes ses sorties sur OFF |
 | **Status** | La carte parle-t-elle au Brain : connected, connecting, no answer ou disabled. Posez la souris dessus pour en savoir plus (le programme de la carte et sa version, ou ce qui ne va pas). |
 
-Quand quelque chose ne va pas (no answer, une erreur de la carte), la raison est aussi écrite sous le Status. La case ID est verrouillée : elle montre l'ID bien lisible mais on ne peut pas y taper (Rule 3.2).
+Quand quelque chose ne va pas (no answer, une erreur de la carte), la raison est aussi écrite sous le Status. La case ID est verrouillée : elle montre l'ID bien lisible mais on ne peut pas y taper.
 
 ## Ajouter une Interface {#adding-an-interface}
 
@@ -44,14 +44,14 @@ La fenêtre demande (posez la souris sur chaque nom pour son Hover Help) :
 
 Le **Simulator** n'est pas une Connection : il appartient au panel, pas à une carte. Il s'allume et s'éteint sur la barre du simulateur.
 
-**Les boutons** (✖ Cancel et Add) sont figés en haut, avec le titre, et il n'y a pas de rangée de boutons en bas : le modèle (Règle 2.51). Choisir une autre Connection garde l'Interface ID suggéré.
+**Les boutons** (✖ Cancel et Add) sont figés en haut, avec le titre, et il n'y a pas de rangée de boutons en bas : le modèle. Choisir une autre Connection garde l'Interface ID suggéré.
 
-**Les touches.** Le **Name** et le **USB Port** (ou la **Network address**) sont les cases où va la touche **Entrée** : Entrée sur le Name va au USB Port, et Entrée sur un USB Port rempli, avec un Name, ajoute (ou enregistre) l'Interface. La touche **Tab** fait le tour de chaque case de la fenêtre, de la dernière à la première. Le **?** Help, **✖ Cancel** et **Add** sont pour la souris. Le même ordre que le [Blichmann RipTide Dialog 1](115-pump-device-properties) (Rule 18.39).
+**Les touches.** Le **Name** et le **USB Port** (ou la **Network address**) sont les cases où va la touche **Entrée** : Entrée sur le Name va au USB Port, et Entrée sur un USB Port rempli, avec un Name, ajoute (ou enregistre) l'Interface. La touche **Tab** fait le tour de chaque case de la fenêtre, de la dernière à la première. Le **?** Help, **✖ Cancel** et **Add** sont pour la souris. Le même ordre que le [Blichmann RipTide Dialog 1](115-pump-device-properties).
 
 ## L'Interface ID {#the-interface-id}
 
 - L'Interface ID **devient une partie du Suggested Name de chaque Device sur cette Interface**. C'est le début du nom : une pompe sur la broche 25 de l'Interface **HS** est proposée sous le nom `HS_25_DO@Pump_Wort_HS`.
-- Les Interface IDs suivent la **Rule 3.2** : voir [La règle des ID](46-interface-tab-device-names). Une fois enregistré, il ne change jamais, même pas par un Admin.
+- Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names). Une fois enregistré, il ne change jamais, même pas par un Admin.
 
 Skynet propose l'ID à partir du Name pendant que vous le tapez : les premières lettres de ses deux premiers mots (*Hot Side* = **HS**). Quand cet ID est pris, 3 lettres (**HSI**), et seulement quand tous les 3 sont pris, 4. Son Hover Help est le même que le Hover Help de l'Interface de la Pump, avec l'ID (en rouge) et le Name de cette Interface.
 
@@ -70,7 +70,7 @@ le port de chaque Device en un seul endroit. Une carte au format Mega sur un **B
 Le Brain (Skynet Panel) n'alimente jamais lui-même une pompe ou un chauffage. Si le Brain est sur un ordinateur, l'ordinateur ne peut fournir aucun
 courant de 120 VAC à un appareil branché. Il faut d'autres pièces de matériel, et pas une seule. C'est une chaîne :
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 Brain -> IO de l'Arduino (Port) -> Commande (le Brain dit d'allumer la pompe rouge) -> signal de 5 V ou 3.3 V envoyé à -> SSR ou contacteur (le
 120 VAC se branche ici) -> la pompe reçoit le courant
@@ -81,7 +81,7 @@ passe (par le SSR), et s'il est Off, le SSR n'envoie plus de courant. Comme un i
 
 ## Changer une Interface {#changing-an-interface}
 
-**⚙ Change** dans la ligne d'une Interface sur la page Devices ouvre la même fenêtre. Utilisez-le pour donner à une carte fictive son vrai **USB Port** ou son adresse réseau une fois câblée, pour choisir un autre USB Port, pour changer ses Board Settings ou pour faire un **Test Communication**. Le nom d'une Interface qui a des Devices reste tel quel, et un ID enregistré ne change jamais (Rule 3.2).
+**⚙ Change** dans la ligne d'une Interface sur la page Devices ouvre la même fenêtre. Utilisez-le pour donner à une carte fictive son vrai **USB Port** ou son adresse réseau une fois câblée, pour choisir un autre USB Port, pour changer ses Board Settings ou pour faire un **Test Communication**. Le nom d'une Interface qui a des Devices reste tel quel, et un ID enregistré ne change jamais.
 
 **La liste des USB Ports.** Le USB Port se choisit dans une liste des ports que Skynet trouve sur ce Brain maintenant. Sous Windows c'est un numéro (COM3 s'affiche 3). Sur un Raspberry Pi ou Linux c'est un nom comme /dev/ttyACM0. Vous ne savez pas lequel est la carte ? Débranchez-la et choisissez **🔄 Look again** : celui qui a disparu est la carte. Un port enregistré avant qui n'est pas sur ce Brain maintenant reste dans la liste, en rouge, marqué « not found on this Brain », pour qu'il ne soit jamais perdu sans que vous le voyiez. Quand le panel tourne en **Simulator**, une ligne grise montre le vrai port : il sert quand vous repassez sur Real boards, et vous pouvez encore le changer.
 
@@ -102,7 +102,7 @@ Poser la souris sur **Remove** montre un grand avertissement avec le nombre de D
 - **▶ Move them** (recommandé) : choisissez une autre Interface, ou ➕ Add new Interface, et chaque Device y est déplacé avec son nom et tous ses réglages. Un Device dont le Port (ou le 1-Wire Index) est déjà pris sur la nouvelle Interface reste où il est, et la boîte le liste avec la raison, pour que vous puissiez le corriger et appuyer de nouveau sur Move. Quand tout est déplacé, rien n'utilise plus l'Interface et elle peut être retirée sans risque.
 - **La retirer quand même :** un seul avertissement. Tapez l'Interface ID (par exemple BM) pour allumer **🗑 Delete**.
 
-Une sauvegarde du Schema est toujours faite d'abord (Règle 9.17) : une Interface retirée peut être remise à partir d'elle.
+Une sauvegarde du Schema est toujours faite d'abord : une Interface retirée peut être remise à partir d'elle.
 
 Rien de ce qui utilisait l'Interface n'est supprimé (Règle de conception n° 1) : les Devices, Widgets et Processes gardent tous leurs réglages. Un Device dont l'Interface a été retirée montre **⚠ No Interface** en rouge dans sa case Interface, et ne fait rien tant qu'il n'est pas déplacé vers une Interface. Un Process s'arrête à une ligne qui en utilise un.
 

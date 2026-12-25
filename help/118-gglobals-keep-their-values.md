@@ -41,7 +41,7 @@ gS_Brewer_Note = ""
 
 The sample brew days already do this.
 
-Installing a new version keeps every gGlobal value. Only the installer's **Start Fresh** (Skynet Rule 9.8, after its second
+Installing a new version keeps every gGlobal value. Only the installer's **Start Fresh** (after its second
 warning) deletes them, with the Schemas.
 
 ## Not included

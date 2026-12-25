@@ -1,6 +1,6 @@
 # Widget Vessel {#vessel-widget}
 
-Le **Vessel Widget** est une classe de cuve (Règle Skynet 5.31). Il part d'**un seul Skynet Template, Skynet_Vessel_Widget**, qui
+Le **Vessel Widget** est une classe de cuve. Il part d'**un seul Skynet Template, Skynet_Vessel_Widget**, qui
 a tous les emplacements qu'une cuve de brassage peut avoir, chacun avec un curseur **Place** :
 
 - **16 IP**, disposés d'après le dessin Skynet Vessel IP Template :
@@ -35,20 +35,20 @@ Device ou Widget qui a son propre IP, comme un Pipe, un Hose, un Fitting, ou tou
   Properties pour lister les emplacements Not Placed (pour pouvoir en placer un) et voir des marques pâles là où ils iraient (un anneau en pointillés pour un
   IP, une image pâle pour la sonde ou l'Element). Appuyez sur **🙈 Hide Not Placed** pour les cacher de nouveau (Règle Vessel 19.4).
 
-Les emplacements sont fixés par le Template : **personne ne peut les déplacer**. Une cuve verrouillée ne se déplace que par son X et son Y (Règle 2.12), et ses IP
+Les emplacements sont fixés par le Template : **personne ne peut les déplacer**. Une cuve verrouillée ne se déplace que par son X et son Y, et ses IP
 la suivent.
 
 ## En créer un {#making-one}
 
 Edit layout > **Vessel** > **Vessel Widget ...**, puis choisissez **Skynet_Vessel_Widget** sous **Vessel Widget**. Il va sur le
-🔨 Build Tab (Règle 4.1). Double-cliquez dessus pour ouvrir **Vessel Widget Properties** et régler les curseurs Place, le type de sonde et les
+🔨 Build Tab. Double-cliquez dessus pour ouvrir **Vessel Widget Properties** et régler les curseurs Place, le type de sonde et les
 Devices.
 
 ## La sonde et l'Element {#the-probe-and-the-element}
 
 Quand la sonde de température ou l'Element Port est placé, choisissez le Device qu'il utilise sous **Devices** (une sonde de température, ou une
 sortie de résistance chauffante comme Hysteresis ou PID). Créer ce Device directement depuis la cuve (en choisissant son Interface, son Port et son
-type de sonde) attend une décision sur la Règle 5.7.
+type de sonde) attend une décision.
 
 ## Le Vessel Device {#the-vessel-device}
 
@@ -75,7 +75,7 @@ bouton vers les Properties de la pièce. Quand la cuve n'en a pas, cette section
 **Une fois construite, seul ce qui peut vraiment changer reste dans ses Properties.** Une fois la cuve construite (avec le Vessel Device Builder,
 ou enregistrée sur un Tab), ses Properties montrent son Name (✏ Change name), son Type (grisé), son Label, Visible, Hidden Locked, le Label et
 la position, et les sections Heating Element et Thermowell / Probe. Celles-ci peuvent changer : Label, méthode de chauffe, Setpoint, Units,
-etc. Leurs **Interface et Port sont grisés pour toujours** : la cuve les verrouille (Règle Skynet 5.31), et une pièce intégrée ne peut pas être
+etc. Leurs **Interface et Port sont grisés pour toujours** : la cuve les verrouille, et une pièce intégrée ne peut pas être
 remplacée par une autre. Si la résistance ou la sonde elle-même s'use, posez-en une neuve câblée exactement pareil sur le même Port ; rien ne change dans
 Skynet. Sa **taille** peut encore changer : Gallons, Method, Diameter et Height, avec le **Calculated Volume** en lecture seule, le Dead space et le Safe
 Element Volume (aide : Vessel sizing). Ses IP, son serpentin HERMS, sa vidange, son Tangential et son Sparge / Steam Slayer ne peuvent pas changer, ils ne sont donc pas affichés.
@@ -88,7 +88,7 @@ caché et aucun tuyau ni flexible ne peut s'y joindre. Seuls les IP ouverts s'af
 
 **Une fois construite et enregistrée, pas de retour en arrière.** Après ✅ Finish Build ... > Move to Tab et Save layout, ses IP, les pièces intégrées
 et son serpentin HERMS sont verrouillés pour toujours, et elle ne peut pas être dégroupée. Son Name, ses Labels, ses Gallons, son Tab et sa position peuvent encore
-changer. (Une exception aux Règles Skynet 5.7 et 5.31.)
+changer. (Une exception.)
 
 ## Vos propres ajouts {#your-own-additions}
 
@@ -102,7 +102,7 @@ La cuve d'eau chaude, la cuve d'empâtage et la cuve d'ébullition de l'exemple 
 its Temperature Probe** intégré dans son IP **Left Element**. La cuve d'eau chaude et la cuve d'ébullition ont leur **Heating Element**
 intégré dans l'IP **Right Element**, et la cuve d'empâtage et la cuve d'ébullition ont leur IP **Left Sparge** placé pour le tuyau d'arrivée en
 haut. Les sondes et les résistances sont les mêmes Devices qu'avant, avec les mêmes Ports. Depuis le 2026-11-08 elles portent les noms Skynet
-(BM1w1_1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH, etc., Règle 3.1), et les Processes du jour de brassage utilisent ces noms.
+(BM1w1_1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH, etc.), et les Processes du jour de brassage utilisent ces noms.
 
 ## Taille {#size}
 

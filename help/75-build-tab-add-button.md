@@ -21,7 +21,7 @@ Click a Skynet fitting (an elbow, tee, U ...) or a Skynet vessel in Edit layout.
 | **⟲ 45** | Turn 45 degrees Left |
 | **⟳ 45** | Turn 45 degrees Right |
 
-The 90 degree buttons are retired (Skynet Rule 5.5): the Flips do left and right, and a quarter turn (a tee standing up) is two presses of a 45 button.
+The 90 degree buttons are retired: the Flips do left and right, and a quarter turn (a tee standing up) is two presses of a 45 button.
 
 The picture, its IPs and the fittings joined to it all follow. For an IP fitting (the small drawn tee, elbow, cross or manual valve) only the turn buttons work, because its shape looks the same flipped. The buttons don't show for a 🔒 locked item. The same settings are still in the item's Properties (Flip Horizontal, Flip Vertical, Rotate).
 

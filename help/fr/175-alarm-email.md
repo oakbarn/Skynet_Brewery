@@ -1,6 +1,6 @@
 # Alarm Email : une alarme peut vous envoyer un e-mail {#alarm-email-an-alarm-can-send-you-an-email}
 
-Une alarme peut envoyer un e-mail chaque fois qu'elle se déclenche (Règle Skynet 7.17). L'e-mail part par **votre propre compte de messagerie et
+Une alarme peut envoyer un e-mail chaque fois qu'elle se déclenche. L'e-mail part par **votre propre compte de messagerie et
 le serveur de courrier que vous choisissez** : Gmail, Outlook.com ou un autre. Skynet n'utilise jamais un serveur de courrier intégré ni celui de Microsoft que
 Windows choisit tout seul.
 

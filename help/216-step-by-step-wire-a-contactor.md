@@ -2,7 +2,7 @@
 
 A **contactor** is a heavy-duty relay. On a **240 V heating element** it cuts **both** hot wires, so the element is truly Off when Skynet says Off; the SSR does the fast switching. This guide wires the contactor's **coil** from Port **D23** through one relay channel.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 
@@ -48,6 +48,6 @@ With the 240 V **off**, turn the Device On: the contactor clunks closed. Off: it
 
 ## The technical side
 
-- A contactor wears each time it closes: use **Direct** or **Hysteresis** on it, never fast PID or Duty Cycle (Rule 6.29).
+- A contactor wears each time it closes: use **Direct** or **Hysteresis** on it, never fast PID or Duty Cycle.
 - An AC coil (120 V) is wired the same way, but then the relay side is mains too: a Licensed Electrician only.
 - On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS`.

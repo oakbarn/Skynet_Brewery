@@ -1,7 +1,7 @@
 # Mash Delta et Fermentor Deltas {#mash-delta-and-fermentor-deltas}
 
 Un **Delta** montre l'écart entre une température et celle qu'elle devrait avoir : la lecture moins le Setpoint. C'est un **Value
-Widget** avec **Temperature Delta** sur On (Règle Skynet 2.90).
+Widget** avec **Temperature Delta** sur On.
 
 | Il affiche | Couleur | Quand |
 |---|---|---|

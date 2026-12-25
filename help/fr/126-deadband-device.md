@@ -1,6 +1,6 @@
 # Device Deadband {#deadband-device}
 
-Un Device **Deadband** (zone morte) tient une température (ou toute autre mesure) près d'un **Setpoint** (consigne, Règle Skynet 6.17). Il est plus doux et plus lent qu'un PID : à chaque **Calc Time**, il pousse son % de sortie vers le haut ou
+Un Device **Deadband** (zone morte) tient une température (ou toute autre mesure) près d'un **Setpoint** (consigne). Il est plus doux et plus lent qu'un PID : à chaque **Calc Time**, il pousse son % de sortie vers le haut ou
 vers le bas d'un pas fixé, et quand la mesure est proche du Setpoint, il laisse la sortie tranquille.
 
 Pour un chauffage, ajoutez une **résistance chauffante** sur la méthode Deadband : **Device Type > Heating Element > Heating Element: Deadband**
@@ -43,7 +43,7 @@ où elle est. À 153 °F, elle baisse de 1 % toutes les 10 secondes.
 
 Un Process utilise les mêmes noms en minuscules : `DBand_HLT.setpoint = 152`, `DBand_HLT.deadbandoffset = 0.5`,
 `DBand_HLT.innerbanddrive = 1`, et lit la sortie avec `DBand_HLT.value`. Comme un PID, il compte comme **On tant qu'il est Enabled**
-(Règle 7.9) et peut partager le port d'un chauffage avec un PID ou une Hysteresis (Règle 6.1).
+ et peut partager le port d'un chauffage avec un PID ou une Hysteresis.
 
 ## Quand l'utiliser {#when-to-use-it}
 

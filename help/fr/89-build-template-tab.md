@@ -1,6 +1,6 @@
 # Build Template Tab
 
-**☰ Menu > Build Template** (Admins seulement) est l'endroit où les Device Templates sont faits et changés (Règle Skynet 5.18).
+**☰ Menu > Build Template** (Admins seulement) est l'endroit où les Device Templates sont faits et changés.
 
 ## Choisir un Template {#picking-a-template}
 
@@ -26,7 +26,7 @@ Chaque attribut du Device est listé avec :
 - sa **valeur dans le Template**, avec laquelle commence chaque User version, et
 - une case **User can set**. **Cochée** veut dire que l'attribut s'affiche dans les Properties des Devices faits à partir de ce Template, et qu'un
   utilisateur peut le changer. **Non cochée** veut dire qu'il est fixé : il est caché, et le Brain le remet à la valeur du Template chaque
-  fois que la disposition est enregistrée (Règle 5.16).
+  fois que la disposition est enregistrée.
 
 Certains attributs sont **toujours fixés** : les images, Kind, Valve type, Service, Look, Digits, When tapped, Tap target, Ask before
 changing, le fond et les images de fond (.backpath ...). Leur case est grisée.

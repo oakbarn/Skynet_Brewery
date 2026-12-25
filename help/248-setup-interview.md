@@ -1,6 +1,6 @@
 # Setup Interview
 
-The **Setup Interview** sets your Skynet settings, one question at a time (Skynet Rule 2.75). It opens by itself when an Admin opens
+The **Setup Interview** sets your Skynet settings, one question at a time. It opens by itself when an Admin opens
 Skynet, **every time, until the interview is complete** (✔ Finish pressed). Closed part way, it opens again the next time Skynet is
 opened, on the first question not answered yet. An Admin can run it again any time from **☰ Menu > 🧭 Setup Interview**.
 
@@ -13,7 +13,7 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
   **6. Initial Build** has the ⛔ until every Device has its Interface and Port (Match each Device to a Port). The Done page comes after the last question; it is not in the strip.
 - Each page is numbered in the title by its step: **1.1** is the first page of 1. Units, **3.2** the second page of 3. Brewery, and so on. The numbers follow the pages you see, so they change with your answers.
 - **◀ Back** goes to the question before. **Next ▶** keeps your answer and goes on. A choice of 6 or fewer is a box: one click picks
-  it and goes on. A choice of more than 6 is a dropdown (Rule 2.6).
+  it and goes on. A choice of more than 6 is a dropdown.
 - Only the first two steps must be answered: **US or Metric** (always the first question) and **Brewer Type**. Until one of them is
   answered, its **Skip** and **Next ▶** have the ⛔ Do Not Enter sign and do nothing: click an answer. Once it is answered, Skip keeps
   your answer and goes on. **◀ Back** always works (not on the Welcome page: nothing is before it).
@@ -93,8 +93,8 @@ Main Safety and Control. Click **✔ Acknowledge** to go on.
 
 | Step | Question | What it sets | Skynet's answer |
 |---|---|---|---|
-| 1 | **US or Metric?** (must be answered) | Units: what every amount, temperature and Recipe shows in. Skynet keeps every number in metric inside (Rule 2.59), so changing it never changes a saved number | US |
-| 2 | **What type of Brewer are you now?** (must be answered) | Six **Tick Boxes** on one screen: Extract Kit, Extract Brewer add Own Hops, BIAB (Brew in a Bag), All In One Brewer, All Grain, All Grain Mill own Grain. This is your Brewer Type. It is simply an aid to make the Panel look like YOUR Brewery, and it does not restrict any tool: even a novice brewer can build a complicated automated system. Choose the one that best fits you, or the next level if you are ready. Every Next has the ⛔ until a box is ticked. The No Recipe Found pop-up starts on it (Rule 16.14) | All Grain |
+| 1 | **US or Metric?** (must be answered) | Units: what every amount, temperature and Recipe shows in. Skynet keeps every number in metric inside, so changing it never changes a saved number | US |
+| 2 | **What type of Brewer are you now?** (must be answered) | Six **Tick Boxes** on one screen: Extract Kit, Extract Brewer add Own Hops, BIAB (Brew in a Bag), All In One Brewer, All Grain, All Grain Mill own Grain. This is your Brewer Type. It is simply an aid to make the Panel look like YOUR Brewery, and it does not restrict any tool: even a novice brewer can build a complicated automated system. Choose the one that best fits you, or the next level if you are ready. Every Next has the ⛔ until a box is ticked. The No Recipe Found pop-up starts on it | All Grain |
 | 2 Brewer Type | **Plan** (right after Brewer Type) | Starts with: *What is YOUR current setup? How do YOU brew?* It only guides the interview and does not restrict any features; Skynet can grow with you if you change. One Tick Box: **One Pot Brewer**, **Two Pot Brewer**, **Three Pot Brewer**, **Multi Pot Brewer**, **All in One Brewer** or **BIAB Brewer**. Your Plan is made from it. Last, **.brucfg Import** (the first Tick Box, with its words under it): when the Import folder (C:\Brewing\Import) already has the Importer's file, words about importing show above it and it starts ticked, and Next ▶ starts the interview for an import (another Tick Box starts from scratch); with no file there yet, ticking it starts the Importer program and opens it in a new tab of your browser (on the Brain computer; from another computer or a phone, open http://localhost:8095 on the Brain computer), and closes the interview (your answers so far are saved). With .brucfg Import ticked, **Number of Hot Side Vessels** starts on the number of Hot Side vessels the Importer's file found (fermentors and retired ones left out) and names them under the box; change the number if you have more or fewer. Skip leaves it not set. Also on Default settings | not set |
 | 2 Brewer Type | **Plan: One Pot Brewer** (One Pot Brewer only) | A row of Tick Boxes for each answer, one ticked on each row: **Pot Outlet** (No Outlet, Spigot, Ball Valve), **Pot Heated** (Not Heated, Stove Top, Turkey Fryer, Internal Heating Element) and, only when Internal Heating Element is ticked, **Internal Heating Element** (External Controller, or the Skynet picture for Skynet Control). The first one on each row starts ticked. Without Skynet Control these answers fill in the Brewery questions: Number of Hot Side Vessels (1) and How is the vessel heated? show them with the ⛔ (change them here), the parts, the vessel box and the Size pages are left out, and one page, **One Pot Brewer: your Pot**, asks the **Stated Volume**, the **Inside Height** and **Inside Diameter**, the **4. Temperature Probe** Tick Box and, when ticked, its **4. Probe Type** (the probes, Analog Gauge, External Controlled, Floating Thermometer or Instant Read Thermometer). The vessel's Label is on How is the vessel heated? as always. A Spigot or a Ball Valve is a Manual Ball Valve on the Outlet. With Skynet Control the Brewery questions are asked as usual, starting on these answers. The other Pot Brewers' pages are still to come | No Outlet, Not Heated |
 | 2 Brewer Type | **Use Voice Commands** (must be answered, after Brewer Type and the Plan) | Yes: every Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read & Control. No: nothing about Voice Commands shows; Skynet keeps them behind the scenes (a number added when two are the same), and a new item starts with its .API Off. Also in Settings > MQTT and voice. With **.brucfg Import** ticked on the Plan and the Importer's file holding your answer to its Voice question, this page starts on that answer and Next ▶ on the Plan goes past it; ◀ Back and the step strip still open it to change it. An answer you gave here or in Settings is never replaced by the file | Yes |
@@ -182,7 +182,7 @@ The New Schema Interview starts a new Brewing Tab on the Level that fits your Br
 
 ## Where the answers are kept
 
-Every answer is on **☰ Menu > Default settings** too (Rule 2.42), the same saved value: change it there any time. The Help language
+Every answer is on **☰ Menu > Default settings** too, the same saved value: change it there any time. The Help language
 is also on the **?** Help window. Running the Setup Interview again starts on your saved answers and on the first question that is
 not green; it changes nothing until ✔ Finish (or Close, which saves the answers so far).
 

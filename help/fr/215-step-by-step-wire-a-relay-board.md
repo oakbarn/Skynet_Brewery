@@ -2,7 +2,7 @@
 
 Une **carte relais** (module relais) permet à un Port de commuter quelque chose de plus gros : une pompe, une vanne, une lampe, ou la bobine d'un contacteur. Le Port ne fait bouger qu'un petit aimant ; ce sont les contacts du relais qui portent la puissance. Ce guide câble la **Pump** de l'exemple 3 Vessel sur le Port **D22**.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Vous êtes responsable de votre propre sécurité.** Ce guide montre une façon simple et très générale de câbler cette pièce. Il ne peut pas connaître votre câblage, vos pièces ni votre installation électrique. Lisez la fiche technique de chaque pièce avant de la câbler, et faites faire ou vérifier par un électricien qualifié tout ce qui est sur le courant alternatif (secteur). Câblez hors tension, la carte débranchée.
 
@@ -44,4 +44,4 @@ Avec l'alimentation de la charge **coupée**, mettez le Device On : le relais cl
 ## Le côté technique {#the-technical-side}
 
 - Une bobine de relais tire environ 70 mA ; une carte opto-isolée ne prend que quelques mA au Port. Ne câblez jamais une bobine de relais nue directement sur un Port.
-- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). On = HIGH sur toutes les cartes ; Active Low l'inverse pour ce Port (Règle 6.53).
+- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). On = HIGH sur toutes les cartes ; Active Low l'inverse pour ce Port.

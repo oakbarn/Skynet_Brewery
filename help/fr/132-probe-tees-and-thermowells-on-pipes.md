@@ -1,7 +1,7 @@
 # Tés à sonde et doigts de gant sur les tuyaux {#probe-tees-and-thermowells-on-pipes}
 
 Les tés avec une sonde de température et les doigts de gant sont des **Devices de température** avec des **IP**, donc les tuyaux et les flexibles s'y joignent comme à tout
-raccord (Règle Skynet 5.30).
+raccord.
 
 ## Tés avec une sonde de température {#tees-with-a-temperature-probe}
 
@@ -16,7 +16,7 @@ Dans ses Properties : **Flip Horizontal**, **Flip Vertical** et **Rotate** (0, 9
 En **Edit layout**, faites glisser un té à sonde (sans tuyau dessus pour l'instant) sur un tuyau droit et lâchez :
 
 - **Sonde dans la branche :** ses deux bouts ouverts vont le long du tuyau (il tourne s'il était en travers du tuyau), et le tuyau est **coupé en deux**,
-  un morceau à chaque bout. C'est pareil qu'un Tee normal (Règle 5.25).
+  un morceau à chaque bout. C'est pareil qu'un Tee normal.
 - **Sonde entrant par le bout :** son bout ouvert va sur le tuyau, et sa branche est reliée au reste du tuyau en contournant avec des **coudes à 90
   degrés**, comme pour une pompe.
 - Lâché sur un **bout ouvert** d'un tuyau, le tuyau est **raccourci** et joint à lui.

@@ -1,7 +1,7 @@
 # PID Auto-tune: let Skynet find Kp, Ki and Kd
 
 **Auto-tune** works out the **Kp**, **Ki** and **Kd** of a Heating Element for you, so you do not have to guess them. **PID** and
-**Precise** use the same three numbers (Rule 6.19), so one Auto-tune serves both. It also finds the **Hold output %** that Precise
+**Precise** use the same three numbers, so one Auto-tune serves both. It also finds the **Hold output %** that Precise
 starts from (Help 156).
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.
@@ -66,4 +66,4 @@ small band around the Setpoint (0.5 °F or 0.3 °C) so the probe's steps do not 
 cools, so after each swing the bias moves until the heating and resting halves take about as long; the bias it ends on is the
 Hold output %. Each swing gives Ku = 4 d / (π √(a² − band²)), where a is half the swing, and the period Tu. The first swing is the
 warm-up and is not used; the last three are averaged. The Tyreus-Luyben rules turn them into Kp = Ku / 2.2, Ki = Kp / (2.2 Tu) and
-Kd = Kp × Tu / 6.3. Rule 6.39, public/autotune.js.
+Kd = Kp × Tu / 6.3.

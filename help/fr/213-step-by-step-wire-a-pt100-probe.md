@@ -2,7 +2,7 @@
 
 Une **PT100** est une sonde RTD, le type de sonde de température le plus précis. La carte la lit par une **carte MAX31865** faite pour la PT100 (sa résistance de référence est de **430 ohm**). La MAX31865 parle au Mega sur les Ports **SPI** partagés et son propre Port **CS**. Ce guide utilise le Port CS **D48**.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Vous êtes responsable de votre propre sécurité.** Ce guide montre une façon simple et très générale de câbler cette pièce. Il ne peut pas connaître votre câblage, vos pièces ni votre installation électrique. Lisez la fiche technique de chaque pièce avant de la câbler, et faites faire ou vérifier par un électricien qualifié tout ce qui est sur le courant alternatif (secteur). Câblez hors tension, la carte débranchée.
 
@@ -11,7 +11,7 @@ La carte de l'exemple est l'**Arduino Mega 2560**, la carte standard de Skynet. 
 ## Il vous faut {#you-need}
 
 - Les Ports **SPI** (Mega **D50, D51, D52**), partagés par toutes les cartes MAX31865 et thermocouple.
-- Un **Port CS** libre pour cette carte (Mega : seulement D14-D17, D22-D39, D41-D43, D47-D49, D53 ; Règle 6.9). Ce guide utilise **D48**.
+- Un **Port CS** libre pour cette carte (Mega : seulement D14-D17, D22-D39, D41-D43, D47-D49, D53 ). Ce guide utilise **D48**.
 - Une **carte MAX31865** pour une **PT100** (résistance de référence de 430 ohm). Pour une PT1000, voir [Pas à pas : câbler une sonde PT1000](214-step-by-step-wire-a-pt1000-probe).
 - Une **sonde PT100**, 3 fils le plus souvent (voir [RTD](13-glossary#rtd)).
 

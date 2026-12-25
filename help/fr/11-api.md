@@ -22,7 +22,7 @@ Les programmes envoient l'**API key** (clé d'API) de **Settings** dans l'en-tê
 | `GET /api/log?name=&from=&to=&limit=` | Les lectures dans la base de données (y compris les anciens noms d'un élément) |
 | `GET /api/log.csv?...` | La même chose en CSV |
 
-`/api/gapi` et `/api/globals` ont disparu (Règle Skynet 15.2) : un programme qui les utilisait passe à `/api/items`.
+`/api/gapi` et `/api/globals` ont disparu : un programme qui les utilisait passe à `/api/items`.
 
 ## Garde-fous {#safeguards}
 

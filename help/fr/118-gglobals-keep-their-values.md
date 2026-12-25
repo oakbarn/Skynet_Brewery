@@ -41,7 +41,7 @@ gS_Brewer_Note = ""
 
 Les journées de brassage exemples le font déjà.
 
-Installer une nouvelle version garde chaque valeur de gGlobal. Seul le **Start Fresh** de l'installateur (Règle Skynet 9.8, après son second
+Installer une nouvelle version garde chaque valeur de gGlobal. Seul le **Start Fresh** de l'installateur (après son second
 avertissement) les supprime, avec les Schemas.
 
 ## Pas compris {#not-included}

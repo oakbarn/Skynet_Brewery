@@ -1,7 +1,7 @@
 # Valve Tees and Supply Manifolds
 
 A **Valve Tee** is a TC 1.5 Long Tee with a valve built into its branch. A **Supply Manifold** is two or three of them joined end to
-end, the way many home brewers build a manifold to send liquid from one source to several places (Skynet Rule 5.35).
+end, the way many home brewers build a manifold to send liquid from one source to several places.
 
 | Fitting | Tees | Valves | IPs |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ end, the way many home brewers build a manifold to send liquid from one source t
 ## It breaks apart once placed
 
 Once it is placed, it is **no longer one fitting**: each part becomes its own Device or Widget so it can be moved, turned, deleted or
-changed by itself (Skynet Rule 5.35):
+changed by itself:
 
 - each tee becomes a **Long Tee** (TC Pipe Fittings), joined to the next one end to end;
 - each **Motorized** valve becomes a **Skynet Motorized Ball Valve** Device, with the same Name, Label, Interface and Port;
@@ -35,7 +35,7 @@ In **Edit layout**, open **Elbows, Tees …** and pick one from **Valve Tees and
 **Device Type > Valves**. Each fitting has two rows: **..., Manual valves** (every valve starts Manual) and
 **..., Motorized valves** (every valve starts Motorized).
 
-The **Add box** works like a Pump's (Skynet Rule 18.29). Hover the name of any field for its help.
+The **Add box** works like a Pump's. Hover the name of any field for its help.
 
 1. **Label**: filled in for you (**valve_tee_1**, **manifold_2_1**, **manifold_3_1**). You can change it, but it can't be blank.
 2. **Interface** (the board): the board its Motorized valves are wired to (one board for all of them).
@@ -90,6 +90,6 @@ Each valve is drawn with the same TC 1.5 ferrules as the tees: the top one is cl
 valve's IP. Dropped on a straight pipe in Edit layout, its run goes along the pipe and the pipe is cut in two, one piece on each open
 end, the same as a tee. It keeps its own size, so it has no Autosize to pipe.
 
-**Its size** (Skynet Rule 5.36): it now sizes to its pipes like a tee. Its tees take the size most of the pipes
+**Its size**: it now sizes to its pipes like a tee. Its tees take the size most of the pipes
 and hoses on its IPs have (a tie takes the bigger), and its valves grow or shrink with it. With no pipe on it, it takes the Default pipe size (☰ Menu > Default settings, [Help 155](155-default-settings)).
 This replaces "It keeps its own size, so it has no Autosize to pipe" above.

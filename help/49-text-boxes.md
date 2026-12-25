@@ -18,7 +18,7 @@ Every piece of text on a Tab is a **text box**, and every text box has the same 
 | Width, Height | its size in pixels | `w_Text_1.width = 300` |
 | X and Y position | its place in pixels from the left and top of the Tab: **x** is **h**orizontal (across), **y** is **v**ertical (up and down). The old names `.xPosition` and `.yPosition` still work. | `w_Text_1.x_hPosition = 400`, `w_Text_1.y_vPosition = 120` |
 
-- **Word wrap is always on** in every Text Box and Label: a long text goes onto more lines inside its box. There is no switch for it. To start a new line where you want it, use Rich Text: type `\n` or press **Shift + Enter** ([Rich Text Embedded Code](90-rich-text-embedded-code)). A reading with its unit (127.3 °F) stays on one line and gets smaller to fit (Skynet Rule 2.56).
+- **Word wrap is always on** in every Text Box and Label: a long text goes onto more lines inside its box. There is no switch for it. To start a new line where you want it, use Rich Text: type `\n` or press **Shift + Enter** ([Rich Text Embedded Code](90-rich-text-embedded-code)). A reading with its unit (127.3 °F) stays on one line and gets smaller to fit.
 - **Codes inside text** work in every text box: `\b` bold, `\L` large, `\n` a new line, `\t` an indent, `\deg` a degree sign and the others in [Rich Text Embedded Code](90-rich-text-embedded-code).
 - **Shortcut keys** type the codes for you: Shift+Enter `\n`, Ctrl+B (⌘+B) `\b`, Ctrl+Shift+D (⌘+Shift+D) °F or °C. See [Shortcut keys](113-shortcut-keys).
 
@@ -48,7 +48,7 @@ A new install starts with:
 
 - **Tab's font**: each Tab uses its Tab Style's font, and the panel's normal font when its Tab Style has none. So every Tab always
   has a font. A font picked on the Default tab is used where a Tab Style has none.
-- **Defaults are for new things only** (Skynet Rule 2.42). A **new** item left on **Default** in its properties uses what the Default
+- **Defaults are for new things only**. A **new** item left on **Default** in its properties uses what the Default
   tab said when it was made (its Tab Style still comes first). Changing the Default tab later changes only items made after that:
   **items already made keep how they look**. Pick a color of its own in the item's properties and that item keeps it.
 - **The Value of a Device or Widget** follows the Text Boxes colors only once you change them from what a new install has, so a new install
@@ -77,7 +77,7 @@ if w_Text_1.visible == true
 endif
 ```
 
-- Each new **Text Widget** starts with the name `wgt_TXT_Text_1_BH` (Skynet Rule 3.14; older ones are `w_Text_1`, `w_Text_2` ...) (it can be changed: see [Text Widget](91-text-widget)). `w_Text_1 = "..."` (or `w_Text_1.text = "..."`) changes what it says.
+- Each new **Text Widget** starts with the name `wgt_TXT_Text_1_BH` (older ones are `w_Text_1`, `w_Text_2` ...) (it can be changed: see [Text Widget](91-text-widget)). `w_Text_1 = "..."` (or `w_Text_1.text = "..."`) changes what it says.
 - Colors are a name (Red, Black ...) or a code like `#ffffff`.
 - Alignment is `Left`, `Center` or `Right` (`"Left justified"` and `"Centered"` work too).
 - Width, Height, X and Y are whole numbers of pixels. Reading one (`if w_Text_1.width > 200`) gives the size or place it has now.

@@ -21,7 +21,7 @@ Cliquez sur un raccord Skynet (un coude, un té, un U ...) ou une cuve Skynet en
 | **⟲ 45** | Tourner de 45 degrés à gauche |
 | **⟳ 45** | Tourner de 45 degrés à droite |
 
-Les boutons de 90 degrés sont retirés (Règle Skynet 5.5) : les Flips font gauche et droite, et un quart de tour (un té debout) se fait en deux appuis sur un bouton 45.
+Les boutons de 90 degrés sont retirés : les Flips font gauche et droite, et un quart de tour (un té debout) se fait en deux appuis sur un bouton 45.
 
 L'image, ses IP et les raccords qui y sont joints suivent tous. Pour un raccord d'IP (le petit té, coude, croix ou vanne manuelle dessiné), seuls les boutons pour tourner marchent, car sa forme a le même aspect retournée. Les boutons ne s'affichent pas pour un élément verrouillé 🔒. Les mêmes réglages sont toujours dans les Properties de l'élément (Flip Horizontal, Flip Vertical, Rotate).
 

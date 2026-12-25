@@ -2,7 +2,7 @@
 
 La plupart des brasseurs mettent un refroidisseur à immersion dans la Brew Kettle à la main vers la fin de l'ébullition, y
 font passer l'eau du robinet, et laissent l'eau partir à l'égout ou dehors. Puis ils le retirent. Un Process le montre sur le
-Tab avec deux lignes (règle Skynet 5.42) :
+Tab avec deux lignes :
 
     place_Chiller = Immersion_Chiller, BK_Vessel
     remove_Chiller = BK_Vessel
@@ -19,7 +19,7 @@ Le refroidisseur est dessiné **par-dessus la cuve**. Deux flexibles sont dessin
   jusqu'à l'entrée du refroidisseur.
 - **Out :** de la sortie du refroidisseur jusqu'à l'**IP d'égout** de ce Tab (une IP avec « Drain » ou « outside » dans son Label).
 
-L'eau traverse le refroidisseur seulement tant que cette Tap Water Valve est ouverte, comme un tuyau (règle 5.41).
+L'eau traverse le refroidisseur seulement tant que cette Tap Water Valve est ouverte, comme un tuyau.
 
 Le refroidisseur prend son Name et son Label de son Template : `wgt_CHL_Immersion~chiller_BH`, Label **Immersion chiller**. Ses
 flexibles prennent les prochains noms Hose libres (Hose_3, Label hose_3).
@@ -54,7 +54,7 @@ Un refroidisseur à immersion avec sa propre arrivée peut être enregistré com
 ([Build Tab](55-build-tab)).
 Ses tuyaux souples restent sur son In et son Out et le suivent : un tuyau depuis sa propre arrivée (un Ice Water Can avec une
 pompe de puisard) ou un tuyau à raccord rapide depuis une arrivée sur le Tab (une Tap Water Valve), et son tuyau d'évacuation. Un
-refroidisseur est comme un tuyau (règle 5.41), donc le déplacer ne change pas ce qui coule.
+refroidisseur est comme un tuyau, donc le déplacer ne change pas ce qui coule.
 
 - **De l'eau coule dedans :** un avertissement le dit et il ne bouge pas. Coupez ce qui l'alimente (la Tap Water Valve ou la pompe
   de puisard) ; l'avertissement se ferme tout seul quand plus rien ne coule.

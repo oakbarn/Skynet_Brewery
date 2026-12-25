@@ -353,7 +353,7 @@ const templates = new Templates(path.join(ROOT, 'templates'), path.join(path.dir
 // units is turned into metric once, the old file kept beside it (.before_metric). Skynet does this in the Background and needs no user input.
 try {
   const n = Object.values(brewProfiles).reduce((a, ps) => a + ps.keepMetric(), 0) + profiles.keepMetric() + templates.keepMetric();
-  if (n) console.log(`Kept in metric (Rule 2.59): ${n} saved profile${n > 1 ? 's' : ''} and template${n > 1 ? 's' : ''} turned from US units`);
+  if (n) console.log(`Kept in metric: ${n} saved profile${n > 1 ? 's' : ''} and template${n > 1 ? 's' : ''} turned from US units`);
 } catch (e) { console.log('Metric numbers: ' + e.message); }
 engine.mqtt = mqtt;      // ha_power_on, wait_ha, shutdown_ha: Home Assistant powered by a relay only on brew days (Rule 6.42)
 engine.templates = templates;      // place_Chiller = Immersion_Chiller, BK_Vessel picks a Chiller Template (Rule 5.42)

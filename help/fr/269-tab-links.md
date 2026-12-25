@@ -1,6 +1,6 @@
 # Liens entre onglets {#tab-links}
 
-Un **Tab Link** relie un tuyau ou un boyau d'un onglet à un tuyau ou un boyau d'un autre onglet (Règle Skynet 5.53). Utilisez-le
+Un **Tab Link** relie un tuyau ou un boyau d'un onglet à un tuyau ou un boyau d'un autre onglet. Utilisez-le
 quand un seul vrai tuyau ou boyau va d'un équipement montré sur un onglet à un équipement montré sur un autre, par exemple du
 refroidisseur du Hot Side aux fermenteurs de l'onglet des fermenteurs, ou d'un onglet pour vos autres cuves au Hot Side.
 
@@ -63,7 +63,7 @@ lui (voir la page Brew Process) :
 - **Hose_1 is inside the top of FV 2: put it on FV 1's fitting QD_1.** quand il est dessiné ailleurs (sans raccord rapide sur le
   fermenteur : **put it inside the top of FV 1**). Déplacez le vrai boyau et appuyez sur **Done** : Skynet déplace aussi son dessin.
 
-Les boyaux, tuyaux, vannes et raccords fonctionnent de la même façon sur chaque onglet (règle Skynet 5.54) : un boyau à raccord rapide se
+Les boyaux, tuyaux, vannes et raccords fonctionnent de la même façon sur chaque onglet : un boyau à raccord rapide se
 branche sur le raccord rapide d'un fermenteur comme sur le Hot Side.
 
 Avec deux boyaux à raccord rapide ou plus sur cet onglet et aucun dans le fermenteur, Skynet prend celui qui pend d'un Tab Link. S'il ne

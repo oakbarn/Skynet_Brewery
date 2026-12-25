@@ -22,7 +22,7 @@ Programs send the **API key** from **Settings** in the header `X-API-Key: <key>`
 | `GET /api/log?name=&from=&to=&limit=` | Readings in the database (an item's older names included) |
 | `GET /api/log.csv?...` | The same as CSV |
 
-`/api/gapi` and `/api/globals` are gone (Skynet Rule 15.2): a program that used them changes to `/api/items`.
+`/api/gapi` and `/api/globals` are gone: a program that used them changes to `/api/items`.
 
 ## Safeguards
 

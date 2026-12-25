@@ -29,12 +29,12 @@ Un onglet de menu ne s'affiche qu'une fois que vous l'avez choisi. Il s'ouvre à
 - Chaque onglet de menu a aussi **Close** et un **✕** encadré dans son coin en haut à droite. L'un ou l'autre ferme l'onglet de menu que vous regardez. La page Help et la page File Move les ont aussi ; là, ils vous ramènent là où vous étiez.
 - La Top Line s'affiche toujours sur un onglet de menu (seuls vos propres Tabs la cachent, voir [La Menu Bar](40-menu-bar)).
 - Si un onglet de menu a des changements non enregistrés, le panel demande avant de le fermer ou de passer ailleurs.
-- **✔ Saved :** quand vous appuyez sur **Save** et restez sur le même écran (un onglet de menu, Settings, Default settings, un profil ...), une case **✔ Saved** s'affiche au milieu de l'écran pendant 2 secondes et part toute seule. Il n'y a rien à cliquer (Règle Skynet 2.54). Toutes les autres notes courtes s'affichent dans la même grande case au milieu de l'écran : bleue pour une information, rouge pour un avertissement ou un problème.
-- **Delete, Save, Undo, Close et ✕** sont ensemble, dans cet ordre, figés dans le coin en haut à droite de Default settings, de l'Equipment Profile, de la Recipe et de chaque onglet de profil (Pump, Valve, Tab, Mash, Boil, Water). **Save** enregistre et l'onglet reste ouvert. **Undo** revient au dernier enregistrement et l'onglet reste ouvert (il remplace Cancel). **Close** (et le ✕ encadré) ferme l'onglet du Menu ; s'il y a des changements non enregistrés, Skynet demande d'abord (Règle Skynet 2.54).
+- **✔ Saved :** quand vous appuyez sur **Save** et restez sur le même écran (un onglet de menu, Settings, Default settings, un profil ...), une case **✔ Saved** s'affiche au milieu de l'écran pendant 2 secondes et part toute seule. Il n'y a rien à cliquer. Toutes les autres notes courtes s'affichent dans la même grande case au milieu de l'écran : bleue pour une information, rouge pour un avertissement ou un problème.
+- **Delete, Save, Undo, Close et ✕** sont ensemble, dans cet ordre, figés dans le coin en haut à droite de Default settings, de l'Equipment Profile, de la Recipe et de chaque onglet de profil (Pump, Valve, Tab, Mash, Boil, Water). **Save** enregistre et l'onglet reste ouvert. **Undo** revient au dernier enregistrement et l'onglet reste ouvert (il remplace Cancel). **Close** (et le ✕ encadré) ferme l'onglet du Menu ; s'il y a des changements non enregistrés, Skynet demande d'abord.
 
 Tout le monde peut regarder les onglets de menu. Seul un Admin peut les changer (un Operator peut verrouiller et déverrouiller le Equipment Profile).
 
-**L'onglet Default s'appelle maintenant Default settings** (2026-11-07). Il ne contient que ce avec quoi commence une **nouvelle** chose (Règle Skynet 2.42). Voir [Réglages par défaut](155-default-settings).
+**L'onglet Default s'appelle maintenant Default settings** (2026-11-07). Il ne contient que ce avec quoi commence une **nouvelle** chose. Voir [Réglages par défaut](155-default-settings).
 
 ## L'onglet Default {#the-default-tab}
 

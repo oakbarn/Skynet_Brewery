@@ -1,7 +1,7 @@
 # Vessel sizing by gallons
 
-Vessels have their own Rules (Skynet Rules section 19). They apply **only to Vessel Widgets and Vessel Devices**:
-for them they take the place of Rule 2.20 (resize grab points), Rule 1.21 (`.width` and `.height`) and the faint marks of Rule 5.31.
+Vessels size their own way, **only Vessel Widgets and Vessel Devices**:
+for them it takes the place of the usual resize grab points, `.width` and `.height`, and the faint marks.
 
 ## Gallons
 
@@ -46,7 +46,7 @@ pick it under **Size > Vessel Sizer**. The Master shows a 📏 in its corner in 
   at its Gallons (1 gallon = 197 x 237, or the scale of the Tab it is going to).
 
 Each Vessel stands where it stood when it is resized: the middle of its bottom stays put. Its IPs, fittings and End Caps go with
-it. A straight pipe never bends to follow (Rule 5.19): a pipe end that no longer lines up lets go.
+it. A straight pipe never bends to follow: a pipe end that no longer lines up lets go.
 
 ## Not Placed spots: hidden until Show All
 

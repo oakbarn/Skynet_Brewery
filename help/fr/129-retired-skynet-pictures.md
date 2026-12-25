@@ -1,6 +1,6 @@
 # Images Skynet retirées et renommées {#retired-and-renamed-skynet-pictures}
 
-Les images Skynet ont été mises en ordre (Règles Skynet 7.8 et 15.3). Les images retirées sont déplacées dans le dossier **Delete**
+Les images Skynet ont été mises en ordre. Les images retirées sont déplacées dans le dossier **Delete**
 du dépôt GitHub, jamais jetées, et tout ce qui venait avec Skynet utilise maintenant l'image qui les a remplacées.
 
 ## Les vannes se montrent ouvertes avec une superposition {#valves-show-open-with-an-overlay}
@@ -9,7 +9,7 @@ Les vannes Skynet ne passent plus à une seconde image « Open ». Une vanne gar
 **On overlay** est dessinée par-dessus : l'éclair rouge et jaune sur une vanne motorisée, ou le petit rond vert d'ouverture sur un
 Widget Manual Valve. Chaque Template de vanne Skynet, les Schemas exemples et le Schema par défaut marchent ainsi.
 
-Vos propres images peuvent toujours venir en paire On et Off si vous le voulez (Règle 7.8) ; celles de Skynet, non.
+Vos propres images peuvent toujours venir en paire On et Off si vous le voulez ; celles de Skynet, non.
 
 ## Renommées {#renamed}
 

@@ -2,13 +2,13 @@
 
 Un **Ice Water Can** est une grande poubelle (ou un bac, ou une glacière) remplie de glace et d'eau. Beaucoup de brasseurs pompent cette
 eau froide à travers leur refroidisseur (chiller) et la laissent revenir dans le bac, pour que la même eau tourne en boucle. C'est un
-Widget sans Devices et sans IP à lui (Règle Skynet 19.8) : rien n'y est câblé à une carte. Skynet le dessine pour vous, le bac, son
+Widget sans Devices et sans IP à lui : rien n'y est câblé à une carte. Skynet le dessine pour vous, le bac, son
 bord, ses poignées, l'eau et la glace, à la forme de son cadre.
 
 ## En ajouter un {#add-one}
 
 En **Edit layout**, ouvrez **Add equipment ➕** et choisissez **Ice Water Can**. Comme chaque nouveau Widget, il est fait d'abord sur le
-🔨 Build Tab (Règle 4.1) ; **✅ Finish Build ... > Move to Tab** le met sur son Tab. Son Label commence à **Ice Water**. Tirez son coin
+🔨 Build Tab ; **✅ Finish Build ... > Move to Tab** le met sur son Tab. Son Label commence à **Ice Water**. Tirez son coin
 pour le rendre plus haut ou plus large.
 
 ## La boucle d'eau glacée {#the-ice-water-loop}
@@ -37,7 +37,7 @@ Sur le Tab :
 
 1. Tracez la boucle d'eau glacée ci-dessus, par le Water In et le Water Out du **Plate Chiller 1**.
 2. Ajoutez une **Tap Water Valve** (aide 31) et tracez un flexible de celle-ci à l'autre côté du **Plate Chiller 1** (Wort In). Chaque
-   côté d'un refroidisseur à plaques est son propre chemin et ne se mélange jamais avec l'autre (Règle 5.41), donc peu importe que ce
+   côté d'un refroidisseur à plaques est son propre chemin et ne se mélange jamais avec l'autre, donc peu importe que ce
    côté s'appelle Wort.
 3. Tracez un flexible du Wort Out du **Plate Chiller 1** au Water In du **Plate Chiller 2**.
 4. Placez un **IP** simple là où l'eau perdue sort (Widget Type > IPs, couplings and caps), donnez-lui le Label **Lawn**, et
@@ -57,5 +57,5 @@ Properties si vous voulez (aide 116).
 - Son nom n'a pas d'espaces : `Ice_Water_Can_1`. Un Process met un flexible dans son haut avec `Hose_1.connect = Ice_Water_Can_1`,
   puis attend que quelqu'un appuie sur **Done** (aide 142).
 - Une pompe en marche dont l'entrée est dans un Ice Water Can, sans rien de raccordé à cette entrée, pompe dans le bac. Son débit prend
-  la Out flow color du bac (Règle 5.21).
+  la Out flow color du bac.
 - **Graphic :** laissez-le vide et Skynet le dessine. Choisissez une image à vous et c'est elle qui est utilisée.

@@ -91,7 +91,7 @@ The dialog follows the General Dialog Rules (Skynet Rules section 18):
   choice starts on **No Change**. See [The Alarm Chain](172-alarm-chain).
 - **Properties**: Hidden Locked, Tab, X, Y, Width, Height and Lock. Visible is automatic (above).
 - **COPY** saves it and makes a copy on the 🔨 Build Tab. The orange **?** lists its Properties and Attributes.
-- **✖ Cancel** in the ⬆ and ⬢ pop-ups asks first when something was changed: discard the changes, or go back (Rule 18.11).
+- **✖ Cancel** in the ⬆ and ⬢ pop-ups asks first when something was changed: discard the changes, or go back.
 
 ## In a Process
 

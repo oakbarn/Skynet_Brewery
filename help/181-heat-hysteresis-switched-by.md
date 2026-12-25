@@ -1,6 +1,6 @@
 # Heat Hysteresis: what switches the element
 
-A Heating Element says what turns it on and off: its **Hardware Controller** (Skynet Rule 6.29). That decides how close its **Hysteresis**
+A Heating Element says what turns it on and off: its **Hardware Controller**. That decides how close its **Hysteresis**
 may hold the Setpoint, so the part that does the switching lasts.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed

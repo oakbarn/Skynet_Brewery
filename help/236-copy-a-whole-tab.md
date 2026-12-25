@@ -1,13 +1,13 @@
 # Copy a Whole Tab
 
-A new Tab can start as a **copy of a whole Tab**: everything on it, in the same places (Skynet Rule 4.8). Pipes can't be moved to
+A new Tab can start as a **copy of a whole Tab**: everything on it, in the same places. Pipes can't be moved to
 another Tab one by one; copying the whole Tab is the way.
 
 ## How
 
 1. Open **Edit layout** and press **New tab**.
 2. Pick **Copy of** the Tab you want (or **Empty Tab** for a plain new Tab). Tabs with nothing on them are not in the list.
-3. Type the new Tab's name. It gets its own Tab ID (Rule 3.2); change it in Tab settings before you **Save layout** if you want another.
+3. Type the new Tab's name. It gets its own Tab ID; change it in Tab settings before you **Save layout** if you want another.
 4. If the Tab has Widgets, pick what they become (below).
 5. If you picked new Widgets and some Processes use them, one question asks: **Copy the N Processes?**
 6. **Save layout** keeps it all. Leave Edit layout without saving and nothing is made, not even the Process copies.
@@ -25,7 +25,7 @@ another Tab one by one; copying the whole Tab is the way.
 
 - **i) Clones**: each Widget is shown on the new Tab too. Both are the same Widget: change one, the other changes.
 - **ii) New Widgets**: each one is a new Widget of its own, with a new Suggested Name that ends with the new Tab ID
-  (`wgt_SW_Testing_BH` becomes `wgt_SW_Testing_B2`, Rule 3.14). A name with no Tab ID gets `_2`.
+  (`wgt_SW_Testing_BH` becomes `wgt_SW_Testing_B2`). A name with no Tab ID gets `_2`.
 - **iii) Case by case**: Skynet asks for each Widget: **Clone** or **New Widget**.
 
 ## Copy the Processes

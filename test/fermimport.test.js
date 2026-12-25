@@ -29,7 +29,7 @@ assert.deepEqual([f.target, f.heatOffset, f.coolOffset, f.mode], [64, -1.5, 2, '
 assert.equal(f.coolDelay, 600, 'a longer BruControl On delay is kept');
 assert.equal(f.heatDelay, 60, 'a shorter one gets the safe start');
 assert.deepEqual(fermProblems(f, n => !!by(n)), [], 'it can be saved as it is');
-assert.ok(r.conv.warnings.some(n => /Fermentor Control \(Rule 6\.30\)/.test(n)), 'it is listed in the Import notes');
+assert.ok(r.conv.warnings.some(n => /Fermentor Control: one Setpoint/.test(n)), 'it is listed in the Import notes');
 
 // one Hysteresis alone stays as it was
 const one = importBruControl(xml.replace(/<DevicePort i:type="HysteresisPort"><ID>c1<\/ID>.*?<\/DevicePort>/s, '').replace(/<Element i:type="DeviceElement"><ID>e3<\/ID>.*?<\/Element>/s, ''));

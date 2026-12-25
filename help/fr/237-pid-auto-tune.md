@@ -1,7 +1,7 @@
 # PID Auto-tune : laissez Skynet trouver Kp, Ki et Kd {#pid-auto-tune-let-skynet-find-kp-ki-and-kd}
 
 **Auto-tune** calcule pour vous le **Kp**, le **Ki** et le **Kd** d'un Heating Element, pour ne pas avoir à les deviner. **PID** et
-**Precise** utilisent les trois mêmes nombres (Règle 6.19), donc un seul Auto-tune sert aux deux. Il trouve aussi le **Hold output %**
+**Precise** utilisent les trois mêmes nombres, donc un seul Auto-tune sert aux deux. Il trouve aussi le **Hold output %**
 dont part Precise (Help 156).
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.
@@ -66,4 +66,4 @@ bande autour du Setpoint (0,5 °F ou 0,3 °C) pour que les pas de la sonde ne le
 qu'une cuve ne refroidit, donc après chaque oscillation le biais bouge jusqu'à ce que les moitiés chauffe et repos durent à peu près
 autant ; le biais final est le Hold output %. Chaque oscillation donne Ku = 4 d / (π √(a² − bande²)), où a est la moitié de
 l'oscillation, et la période Tu. La première oscillation est la mise en chauffe et n'est pas utilisée ; les trois dernières sont
-moyennées. Les règles de Tyreus-Luyben en font Kp = Ku / 2,2, Ki = Kp / (2,2 Tu) et Kd = Kp × Tu / 6,3. Règle 6.39, public/autotune.js.
+moyennées. Les règles de Tyreus-Luyben en font Kp = Ku / 2,2, Ki = Kp / (2,2 Tu) et Kd = Kp × Tu / 6,3.

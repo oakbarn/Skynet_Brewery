@@ -1,7 +1,7 @@
 # Cliquer sur une température pour changer son Setpoint {#click-a-temperature-to-change-its-setpoint}
 
 Quand la brasserie tourne (pas en Edit layout), **un clic** sur une température ouvre la **fenêtre SetPoint** de la résistance
-qui tient cette température (Règle Skynet 2.43). Cela marche sur :
+qui tient cette température. Cela marche sur :
 
 - une **Temperature Probe** sur un Tab, et sa lecture (aussi quand elle est affichée en Skynet Dial),
 - un **Thermowell** ou un **té à sonde**,
@@ -21,12 +21,12 @@ Sur un Tab en marche, l'affichage de chaque Temperature Probe montre deux lignes
   - Une sonde que rien n'utilise garde la couleur de son affichage.
 - **SV** dessous, dans une **case verte** : sa **consigne** (Setpoint), par exemple **152.0 °F**.
 
-Les deux lignes s'affichent dans **☰ Menu > Default settings > Units** (Skynet Rule 2.59) : **°F** en US, **°C** en Métrique, quelles que soient
+Les deux lignes s'affichent dans **☰ Menu > Default settings > Units** : **°F** en US, **°C** en Métrique, quelles que soient
 les unités où la sonde garde ses nombres. Une sonde gardée en °C (le 3 Vessel Sample) affiche **150.0 °F** en US ; une consigne tapée en °F est
 enregistrée en °C. Chaque ligne garde tous ses chiffres et son °F ou °C ensemble sur une seule ligne, dans l'affichage ; un long nombre rend les deux lignes
 plus petites pour qu'elles tiennent. Il n'y a pas d'interrupteur Visible : PV et SV font partie de l'affichage.
 
-**Un clic sur la case verte SV** permet d'y taper directement une nouvelle consigne (sans fenêtre, Règle 2.44). Appuyez sur **Entrée** pour la
+**Un clic sur la case verte SV** permet d'y taper directement une nouvelle consigne (sans fenêtre). Appuyez sur **Entrée** pour la
 régler (ou cliquez ailleurs après l'avoir changée) ; **Échap** la remet comme avant. Une nouvelle consigne ne met jamais rien en marche ni à
 l'arrêt. Un clic ailleurs sur la sonde ouvre toujours la fenêtre SetPoint ci-dessous.
 
@@ -55,7 +55,7 @@ Simulator, une sonde sans résistance ouvre toujours sa fenêtre **Simulated rea
 - Dessous : à qui est le Setpoint, s'il est ON ou OFF, et sa méthode de chauffe.
 - Le **Setpoint** avec **−** et **+** (ou tapez un nombre ; Entrée le règle).
 - **Set + ON** règle le Setpoint et met en marche, **OFF** le règle et arrête, **Set** le règle seulement (ON ou OFF reste comme il
-  était). Rien ne se met en marche sauf si vous cliquez sur **Set + ON** (Règle 2.33).
+  était). Rien ne se met en marche sauf si vous cliquez sur **Set + ON**.
 - **Heating method…** ouvre la fenêtre de la résistance (aide 150) pour sa méthode, son Duty cycle et ON / OFF.
 - **Cancel** la ferme sans rien changer.
 
@@ -64,4 +64,4 @@ On/Off ou en Duty Cycle, la fenêtre le dit, et **Set** la passe à la première
 Quand aucune de ses méthodes permises n'en tient, la fenêtre dit d'en cocher une dans ses Properties.
 
 Les opérateurs et les admins peuvent changer un Setpoint ; un compte en lecture seule ne le peut pas. Le double-clic ouvre toujours les Properties en Edit layout
-(Règle 2.9).
+.

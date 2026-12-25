@@ -24,7 +24,7 @@ Essayez une journée de brassage sans toucher au matériel, avec le temps qui pa
 
 ## Déplacé dans Default settings {#moved-to-default-settings}
 
-Depuis le 2026-11-21 (Règle Skynet 2.42), la **Boil temperature**, les **Panel settings** (Title, Look, Media folders, Default folders,
+Depuis le 2026-11-21, la **Boil temperature**, les **Panel settings** (Title, Look, Media folders, Default folders,
 API key, BeerXML mapping, les Processes qui démarrent avec le serveur, la limite de redémarrages et son Alarm), les réglages **screen,
 Tabs and alerts** et l'**Ordre du Menu** sont dans **☰ Menu > [Réglages par défaut](155-default-settings)**, enregistrés par son seul
 **Save**. Cette page s'appelle maintenant **Admin Settings** : comptes, utilisateurs, mots de passe, Approved Devices, envoi des codes et

@@ -137,7 +137,7 @@ Le minimum qu'il vous faut pour chaque type d'appareil que le panel gère, le po
 
 ### Densimètres (la densité pendant la fermentation) {#hydrometers-gravity-during-fermentation}
 
-**Le Hydrometer Device** (Règle Skynet 6.25, Help 170) a un Template pour chaque type. Comment chacun se connecte :
+**Le Hydrometer Device** (Help 170) a un Template pour chaque type. Comment chacun se connecte :
 
 | Densimètre | Comment il communique | Ce qu'il lui faut | État |
 |---|---|---|---|

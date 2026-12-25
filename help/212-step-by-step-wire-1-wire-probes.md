@@ -2,7 +2,7 @@
 
 **DS18B20** probes talk on **1-Wire** (OneWire): many probes share the same three wires and one Port, each with its own number. The **HLT**, **Mash** and **Kettle** probes of the 3 Vessel sample are DS18B20 probes. On a Mega the 1-Wire Port is **D40**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 

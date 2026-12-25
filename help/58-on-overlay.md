@@ -21,7 +21,7 @@ Now the item shows its picture all the time, and the overlay appears on top of i
 
 The **On overlay** dropdown has:
 
-- **Lightning Bolt**: a red bolt with a yellow edge over the middle. Valves you can switch, Proportional Valves and Pumps start with it (Skynet Rule 7.15, see Help 121).
+- **Lightning Bolt**: a red bolt with a yellow edge over the middle. Valves you can switch, Proportional Valves and Pumps start with it (see Help 121).
 - **Flashing Lightning Bolt**: the same bolt, flashing.
 - **Corner Badge Bolt**: a small yellow bolt in the top right corner.
 - **See Through Lightning Bolt**: a large half see-through bolt over the middle.

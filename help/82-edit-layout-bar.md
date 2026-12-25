@@ -1,6 +1,6 @@
 # Edit layout bar
 
-The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has five rows, each one line on a 1920 px wide screen. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first (Rule 4.1), and **✅ Finish Build ...** then puts it on the Tab picked for it.
+The **Edit layout** bar (press the blue Edit layout button beside **☰ Menu**) has five rows, each one line on a 1920 px wide screen. Every new Device and Widget is made on the 🔨 [Build Tab](55-build-tab) first, and **✅ Finish Build ...** then puts it on the Tab picked for it.
 
 | Row | What is on it |
 |---|---|
@@ -74,7 +74,7 @@ Row 1 is tight so it all fits on the top line in a window about 1900 pixels wide
 On the 🔨 Build Tab the bar shows two dropdowns: **Interface** and **Tab**. They are the **Default Interface** (the one a new
 Device's Add box starts on) and the **Default Tab** (the one a new Device or Widget goes to when the Build is done). They are the same
 defaults as **☰ Menu > Default settings > New Devices and Widgets (the Build)**: change one here and it changes there too.
-**➕ Add new Tab…** in an Add box sets the new Tab as the Default Tab. (Skynet Rule 4.6)
+**➕ Add new Tab…** in an Add box sets the new Tab as the Default Tab.
 
 ## Row 2: the pictures
 

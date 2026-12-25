@@ -1,7 +1,7 @@
 # Panel Looks (themes)
 
 A **Look** (theme) is how the whole Panel looks: its back color, its Tabs and boxes, and the colors of its text and Labels
-(Skynet Rule 2.39).
+.
 
 ## The Looks
 

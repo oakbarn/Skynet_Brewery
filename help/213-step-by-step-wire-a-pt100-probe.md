@@ -2,7 +2,7 @@
 
 A **PT100** is an RTD probe, the most accurate kind of temperature probe. The board reads it through a **MAX31865 board** made for the PT100 (its reference resistor is **430 ohm**). The MAX31865 talks to the Mega on the shared **SPI** Ports and its own **CS** Port. This guide uses CS Port **D48**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 
@@ -11,7 +11,7 @@ The example board is the **Arduino Mega 2560**, the standard Skynet board. Other
 ## You need
 
 - The **SPI** Ports (Mega **D50, D51, D52**), shared by every MAX31865 and thermocouple board.
-- One free **CS Port** for this board (Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53; Rule 6.9). This guide uses **D48**.
+- One free **CS Port** for this board (Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53). This guide uses **D48**.
 - One **MAX31865 board** for a **PT100** (430 ohm reference resistor). For a PT1000 use [Step by Step: Wire a PT1000 Probe](214-step-by-step-wire-a-pt1000-probe).
 - One **PT100 probe**, 3 wires is the usual (see [RTD](13-glossary#rtd)).
 

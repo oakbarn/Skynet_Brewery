@@ -1,7 +1,7 @@
 # Tés à vanne et collecteurs d'alimentation {#valve-tees-and-supply-manifolds}
 
 Un **Valve Tee** (té à vanne) est un Long Tee TC 1.5 avec une vanne intégrée dans sa branche. Un **Supply Manifold** (collecteur d'alimentation) en est deux ou trois joints bout
-à bout, comme beaucoup de brasseurs amateurs construisent un collecteur pour envoyer le liquide d'une source vers plusieurs endroits (Règle Skynet 5.35).
+à bout, comme beaucoup de brasseurs amateurs construisent un collecteur pour envoyer le liquide d'une source vers plusieurs endroits.
 
 | Raccord | Tés | Vannes | IP |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Un **Valve Tee** (té à vanne) est un Long Tee TC 1.5 avec une vanne intégrée
 ## Il se sépare une fois posé {#it-breaks-apart-once-placed}
 
 Une fois posé, ce n'est **plus un seul raccord** : chaque partie devient son propre Device ou Widget, pour être déplacée, tournée,
-supprimée ou changée seule (Règle Skynet 5.35) :
+supprimée ou changée seule :
 
 - chaque té devient un **Long Tee** (TC Pipe Fittings), joint au suivant bout à bout ;
 - chaque vanne **Motorized** devient un Device **Skynet Motorized Ball Valve**, avec le même Name, Label, Interface et Port ;
@@ -35,7 +35,7 @@ En **Edit layout**, ouvrez **Elbows, Tees …** et choisissez-en un dans **Valve
 **Device Type > Valves**. Chaque raccord a deux lignes : **..., Manual valves** (toutes les vannes commencent manuelles) et
 **..., Motorized valves** (toutes les vannes commencent motorisées).
 
-La **case d'ajout** marche comme celle d'une pompe (Règle Skynet 18.29). Posez la souris sur le nom de n'importe quel champ pour son aide.
+La **case d'ajout** marche comme celle d'une pompe. Posez la souris sur le nom de n'importe quel champ pour son aide.
 
 1. **Label** : rempli pour vous (**valve_tee_1**, **manifold_2_1**, **manifold_3_1**). Vous pouvez le changer, mais il ne peut pas être vide.
 2. **Interface** (la carte) : la carte à laquelle ses vannes motorisées sont câblées (une seule carte pour toutes).
@@ -90,6 +90,6 @@ Chaque vanne est dessinée avec les mêmes férules TC 1.5 que les tés : celle 
 IP de la vanne. Posé sur un tuyau droit en Edit layout, son corps suit le tuyau et le tuyau est coupé en deux, un morceau sur chaque bout
 ouvert, comme pour un té. Il garde sa propre taille, donc il n'a pas d'Autosize to pipe.
 
-**Sa taille** (Règle Skynet 5.36) : il se dimensionne maintenant selon ses tuyaux comme un té. Ses tés prennent la taille qu'ont la plupart des tuyaux
+**Sa taille** : il se dimensionne maintenant selon ses tuyaux comme un té. Ses tés prennent la taille qu'ont la plupart des tuyaux
 et flexibles de ses IP (en cas d'égalité, la plus grande), et ses vannes grandissent ou rapetissent avec lui. Sans tuyau, il prend le Default pipe size (☰ Menu > Default settings, [aide 155](155-default-settings)).
 Ceci remplace « Il garde sa propre taille, donc il n'a pas d'Autosize to pipe » plus haut.

@@ -2,7 +2,7 @@
 
 A **gGlobal** is a variable that every Process can use, and it keeps its value even when the Brain is turned off
 (Help 108 and 118). Besides the **gGlobal** screen (☰ Menu > Variables), a gGlobal can also be made by a line in a
-Process (Skynet Rule 1.24).
+Process.
 
 ## Three ways to write it
 
@@ -38,13 +38,13 @@ you. Then type the rest of the name, for example `Mash_Temp`, and add `= 152` if
 - **The first time** the line runs, the gGlobal is made. It is saved in the Schema, the same as one made on the gGlobal
   screen, and shows there in the list of its Kind. The `= 152` is its **first value** (with none, a Value starts at 0, a String
   empty, a Boolean false).
-- **After that** the gGlobal is already there, so the line does nothing. It keeps the value it has (Rule 1.22), even if a
+- **After that** the gGlobal is already there, so the line does nothing. It keeps the value it has, even if a
   Process changed it to 160. To start from a fresh value every time, set it on its own line: `gV_Mash_Temp = 152`.
 - The Output window says `Made the gGlobal gV_Mash_Temp` the one time it is made.
 
 ## A gGlobal takes only its own Kind of value
 
-Each gGlobal holds **one Kind** of value, and nothing else goes in (Skynet Rule 1.30):
+Each gGlobal holds **one Kind** of value, and nothing else goes in:
 
 ```
 gT_HopDrop_1 = 00:15:00            // fine: a Time takes a time
@@ -93,8 +93,8 @@ Read, they give the whole time in minutes or seconds: at 01:02:06, `gT_HopDrop_1
 | `new value gS_Note` | `gS_` is for a String, but `value` is a number. Write `new string gS_Note` or `new gS gS_Note`. |
 | `new gGlobalValue Mash_Temp` | A gGlobalValue name starts `gV_`: write `gV_Mash_Temp`. |
 | `new gV gV_Pump` when a Device is named `gV_Pump` | The name is already used: pick another name. |
-| `gT_HopDrop_1 = "My Hop Drop"` | A Time gGlobal takes only a time, such as `00:15:00` (Rule 1.30). |
-| `new gS gS_Old` when `gS_Old` is already a Value gGlobal | A gGlobal's Kind can't change (Rule 1.19): use its own word, or delete it and make it again. |
+| `gT_HopDrop_1 = "My Hop Drop"` | A Time gGlobal takes only a time, such as `00:15:00`. |
+| `new gS gS_Old` when `gS_Old` is already a Value gGlobal | A gGlobal's Kind can't change: use its own word, or delete it and make it again. |
 
 A name with no gGlobal start (such as `vCount`) after `new value` is still a normal Process variable: only that Process can use
 it, and it is cleared every time the Process starts.

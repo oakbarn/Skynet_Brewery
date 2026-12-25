@@ -1,7 +1,7 @@
 # Les Looks du panneau (thèmes) {#panel-looks-themes}
 
 Un **Look** (thème) est l'apparence de tout le panneau : sa couleur de fond, ses Tabs et ses cases, et les couleurs de son texte et de ses Labels
-(Règle Skynet 2.39).
+.
 
 ## Les Looks {#the-looks}
 

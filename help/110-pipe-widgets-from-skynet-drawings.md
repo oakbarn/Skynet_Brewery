@@ -1,10 +1,10 @@
 # Pipe Widgets from the Skynet drawings
 
-new Skynet drawings of the TC pipe fittings, the Manual Ball Valve and two motorized valves. They are drawn as SVG (Rule 7.1). Flow goes either way through all of them; none of them has a flow direction (a check valve is still the only one-way fitting).
+new Skynet drawings of the TC pipe fittings, the Manual Ball Valve and two motorized valves. They are drawn as SVG. Flow goes either way through all of them; none of them has a flow direction (a check valve is still the only one-way fitting).
 
 ## Where the IPs are
 
-The rule for every Device and Widget (Rule 5.20):
+The rule for every Device and Widget:
 
 - **On a TC pipe Widget** (elbows, tees, reducers ...) and on a valve with ferrules, each IP is at the **center of the ferrule's outer face**: the flat end where the clamp goes. Every open end has its own IP.
 - **On a front view** (you are looking down the pipe), the IP is at the **center of the opening**. A straight item seen from the front has both of its IPs there: one for the pipe coming toward you, one for the pipe going away.

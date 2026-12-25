@@ -1,6 +1,6 @@
 # The Label Cannot Be Blank
 
-Every Device and Widget has a **Label**, and a Label can't be blank (Skynet Rules 18.15 and 18.28).
+Every Device and Widget has a **Label**, and a Label can't be blank.
 
 ## What you see
 

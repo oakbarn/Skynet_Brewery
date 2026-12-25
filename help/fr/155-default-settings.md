@@ -1,6 +1,6 @@
 # Réglages par défaut {#default-settings}
 
-**☰ Menu > Default settings** a **tous les réglages par défaut** de Skynet (Règle Skynet 2.42) : chaque réglage par défaut **doit** être sur cette page, et il **peut** aussi être dans d'autres endroits, comme les Properties d'un Device. Où qu'il soit aussi, c'est le même réglage : changez-le à un endroit et chaque endroit le montre. Il ne s'ouvre que depuis le
+**☰ Menu > Default settings** a **tous les réglages par défaut** de Skynet : chaque réglage par défaut **doit** être sur cette page, et il **peut** aussi être dans d'autres endroits, comme les Properties d'un Device. Où qu'il soit aussi, c'est le même réglage : changez-le à un endroit et chaque endroit le montre. Il ne s'ouvre que depuis le
 **☰ Menu**. Il s'appelait autrefois le Tab **Default**. Depuis le 2026-11-21, il a aussi la Boil temperature, les Panel settings et
 l'Ordre du Menu, qui étaient sur la page Settings ; cette page s'appelle maintenant **Admin Settings** (comptes, utilisateurs, mots de
 passe, Approved Devices, envoi des codes et Patron), et le bouton **🔐 Admin Settings** en haut de ce Tab l'ouvre ([Admin Settings](09-settings)).
@@ -8,7 +8,7 @@ passe, Approved Devices, envoi des codes et Patron), et le bouton **🔐 Admin S
 Ces réglages appartiennent au **panneau**, donc ils sont les mêmes dans chaque Schema. Les **Admins** les changent et appuient sur **Save** ; tous les
 autres peuvent regarder.
 
-**Les sections, dans l’ordre** (règle Skynet 2.42) : **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport,
+**Les sections, dans l’ordre** : **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport,
 Elevation, **Piped Manifold**), **Size Defaults** avec ses deux sous-sections Sizes et IP Types (toujours montrées), **New Build** (sous-section New Devices
 and Widgets), **Hot Side Vessel Default**, **New User Recipes** (avec Yeast Starter usually), puis le reste. Les parties ci-dessous expliquent
 chaque réglage.
@@ -18,7 +18,7 @@ chaque réglage.
 | Réglage | Ce qu'il fait |
 |---|---|
 | **Brewery Name** | Un avantage Patron : le nom de votre brasserie, affiché sur la Menu Bar de chaque Tab et dans l'éditeur de Processes, et le Copyright et le Created by de chaque nouveau Process. Sans être Patron : grisé, et la Menu Bar affiche Skynet Panel. Vide : le nom inscrit sur votre code Patron. Voir [Patron](198-patron). |
-| **Units** | US (gallons, livres, °F) ou Métrique (litres, kilogrammes, °C). Chaque quantité et température s'affiche dans ce choix. Skynet garde chaque nombre en métrique, donc il change seulement ce que vous voyez et tapez (Règle Skynet 2.59). |
+| **Units** | US (gallons, livres, °F) ou Métrique (litres, kilogrammes, °C). Chaque quantité et température s'affiche dans ce choix. Skynet garde chaque nombre en métrique, donc il change seulement ce que vous voyez et tapez. |
 | *Boil temperature (air pressure)* | Les deux cases ci-dessous, sous leur propre titre. |
 | **Airport (ICAO)** | Le code à 4 lettres de l'aéroport le plus proche qui a un bulletin météo (sa station METAR), par exemple `KDFW`. Skynet lit sa pression de l'air pour trouver la température à laquelle l'eau bout ici (`skn_Boil_Temp`). |
 | **Elevation** | L'altitude de votre brasserie au-dessus du niveau de la mer : en pieds pour les Units US, en mètres pour Métrique (gardée en mètres). |
@@ -71,11 +71,11 @@ Le raccord par défaut qu'un nouveau tuyau souple a aux deux bouts : Tri-Clamp, 
 
 Chaque Tab peut encore changer sa **Pipe Size** et sa **Hose Size** dans **Tab Settings**. Un Tab fait avant qu'il y ait une Hose Size dessine ses tuyaux souples à sa Pipe Size, comme avant. Les cases Pixels sont dans chaque **Tab Profile** (voir **New Tabs** plus bas).
 
-Le côté technique : les tailles vont de 1/4" à 6", avec la taille en mm à côté de chacune ; Skynet commence à 1/2" pour les deux, Tri-Clamp pour les tuyaux et Quick Disconnect pour les flexibles ([Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses), Règle Skynet 5.40). Un nouveau Device, Pipe Fitting ou élément avec des IP (pompes, vannes, débitmètres, coudes, tés, Valve Tees, tés à sonde ...) est dessiné pour la Default Pipe Size jusqu'à ce qu'un tuyau y soit. Les éléments déjà faits gardent la taille qu'ils avaient : la changer ici n'atteint que les nouvelles choses (Règle Skynet 2.42). La case des pixels va de 2 à 100 (vide = 10).
+Le côté technique : les tailles vont de 1/4" à 6", avec la taille en mm à côté de chacune ; Skynet commence à 1/2" pour les deux, Tri-Clamp pour les tuyaux et Quick Disconnect pour les flexibles ([Tuyaux, tuyaux souples et réducteurs](24-pipes-and-hoses)). Un nouveau Device, Pipe Fitting ou élément avec des IP (pompes, vannes, débitmètres, coudes, tés, Valve Tees, tés à sonde ...) est dessiné pour la Default Pipe Size jusqu'à ce qu'un tuyau y soit. Les éléments déjà faits gardent la taille qu'ils avaient : la changer ici n'atteint que les nouvelles choses. La case des pixels va de 2 à 100 (vide = 10).
 
 ### IP Types
 
-Une case à cocher pour chaque IP Type et chaque taille : Tri-Clamp (TC1/2 à TC6), filetage de tuyau (FPT femelle et MPT mâle, de 1/8" à 6"), BSP, métrique (DN6 à DN150), Quick Disconnect inox (FMSSQD femelle et MSSQD mâle) et Camlock (CAMF coupleur femelle et CAMM adaptateur mâle, de 1/2" à 6"). Seules les cochées apparaissent dans les listes IP Type des tuyaux, flexibles, pompes et Stove Top Vessels, avec celles déjà utilisées dans le Schema. Aucune n'est cochée au départ : cochez celles que vous utilisez ([Tuyaux, flexibles et réducteurs](24-pipes-and-hoses), Règle Skynet 5.40).
+Une case à cocher pour chaque IP Type et chaque taille : Tri-Clamp (TC1/2 à TC6), filetage de tuyau (FPT femelle et MPT mâle, de 1/8" à 6"), BSP, métrique (DN6 à DN150), Quick Disconnect inox (FMSSQD femelle et MSSQD mâle) et Camlock (CAMF coupleur femelle et CAMM adaptateur mâle, de 1/2" à 6"). Seules les cochées apparaissent dans les listes IP Type des tuyaux, flexibles, pompes et Stove Top Vessels, avec celles déjà utilisées dans le Schema. Aucune n'est cochée au départ : cochez celles que vous utilisez ([Tuyaux, flexibles et réducteurs](24-pipes-and-hoses)).
 
 ### Comment les choses se dimensionnent selon leurs tuyaux {#how-things-size-to-their-pipes}
 
@@ -93,7 +93,7 @@ avant. Un raccord posé sur une ouverture de cuve sans tuyau garde sa taille. Vo
 | **Default Tab** | Le Tab où va un nouveau Device ou Widget quand le Build est fini (✅ Finish Build ... > Move to Tab). Vide : le Tab d'où venait le Build Tab. **➕ Add new Tab…** dans une case d'ajout le règle aussi. |
 
 Ce sont les deux mêmes listes déroulantes que sur la barre Edit layout du 🔨 Build Tab. Elles sont gardées par l'ID d'Interface et l'ID de Tab, donc un Schema
-sans cette Interface ou ce Tab commence à l'ancienne façon. (Règle Skynet 4.6)
+sans cette Interface ou ce Tab commence à l'ancienne façon.
 
 ## Brewer Type {#brewer-type}
 
@@ -149,7 +149,7 @@ Et si vous brassez avec l'eau du robinet et faites de la Bonne bière, pourquoi 
 
 ### Hop Stands {#hop-stands}
 
-Plus dans Default settings : il n'y a pas de Hop Stands par défaut. Une Recette demande le stand, sa température et sa durée quand un houblon Whirlpool est ajouté, avec les chiffres courants dans l'aide au survol ([Profils d'empâtage, d'ébullition et d'eau](35-mash-and-boil-profiles#the-three-hop-stands), Règle Skynet 17.14).
+Plus dans Default settings : il n'y a pas de Hop Stands par défaut. Une Recette demande le stand, sa température et sa durée quand un houblon Whirlpool est ajouté, avec les chiffres courants dans l'aide au survol ([Profils d'empâtage, d'ébullition et d'eau](35-mash-and-boil-profiles#the-three-hop-stands)).
 
 ### Water to Grain Ratio {#water-to-grain-ratio}
 
@@ -200,13 +200,13 @@ Certaines choses n'ont pas de case parce qu'elles sont toujours pareilles (par e
 ## Dossiers par défaut {#default-folders}
 
 **User Graphic** et **User Audio** : où sont vos propres images et sons (vide : `Images` et `sounds`). Un Process peut donner seulement
-un nom de fichier et Skynet cherche ici d'abord ([Chemins en deux parties](194-two-part-paths), Règle Skynet 7.23).
+un nom de fichier et Skynet cherche ici d'abord ([Chemins en deux parties](194-two-part-paths)).
 
 ## Panel settings {#panel-settings}
 
 La façon dont tout le panneau marche, donc un changement atteint les choses déjà faites. Ils étaient sur la page Settings jusqu'au 2026-11-21 :
 
-- **Units** (US ou Métrique) : chaque quantité, température et Recette s'affiche dans ce choix. Skynet garde chaque nombre en métrique (°C, litres, kilogrammes, cm) : Units change seulement ce que vous voyez et tapez, et le changer ne change jamais un nombre enregistré (Skynet Rule 2.59). Les Mash, Boil et Equipment Profiles, les Vessels et les Vessel Templates affichent leurs nombres dans ce choix à l'ouverture ; leur propre case Units est grisée et suit celle-ci ; sur un Tab en marche, chaque température s'affiche aussi dans ce choix : la lecture d'une sonde (PV), sa consigne (SV), son Dial, et la consigne et les Offsets d'un Heating Element ou d'un Fermentor Control, aussi dans leurs Properties et leurs fenêtres. Une sonde gardée en °C (le 3 Vessel Sample) affiche 150.0 °F en US, et une sonde gardée en °F affiche des °C en Métrique ; ce que vous tapez est enregistré dans les unités de la sonde, et un nombre que vous n'avez pas changé est enregistré exactement comme avant. Un Offset se convertit par 1,8 seulement (1 °C = 1,8 °F), jamais avec le 32. Les articles d'une Recette qui ont leur propre unité la gardent (un ajout en grammes, une levure en Packs ; les houblons sont gardés en kg et s'affichent en oz ou g) ;
+- **Units** (US ou Métrique) : chaque quantité, température et Recette s'affiche dans ce choix. Skynet garde chaque nombre en métrique (°C, litres, kilogrammes, cm) : Units change seulement ce que vous voyez et tapez, et le changer ne change jamais un nombre enregistré. Les Mash, Boil et Equipment Profiles, les Vessels et les Vessel Templates affichent leurs nombres dans ce choix à l'ouverture ; leur propre case Units est grisée et suit celle-ci ; sur un Tab en marche, chaque température s'affiche aussi dans ce choix : la lecture d'une sonde (PV), sa consigne (SV), son Dial, et la consigne et les Offsets d'un Heating Element ou d'un Fermentor Control, aussi dans leurs Properties et leurs fenêtres. Une sonde gardée en °C (le 3 Vessel Sample) affiche 150.0 °F en US, et une sonde gardée en °F affiche des °C en Métrique ; ce que vous tapez est enregistré dans les unités de la sonde, et un nombre que vous n'avez pas changé est enregistré exactement comme avant. Un Offset se convertit par 1,8 seulement (1 °C = 1,8 °F), jamais avec le 32. Les articles d'une Recette qui ont leur propre unité la gardent (un ajout en grammes, une levure en Packs ; les houblons sont gardés en kg et s'affichent en oz ou g) ;
 - **Tab Style** (l'aspect de chaque Tab qui n'a pas de Tab Style à lui) ;
 - **Top Line**, **Sound**, **On startup** (Zoom, plein écran) ;
 - **\L Rich Text Code Size** ;
@@ -266,4 +266,4 @@ Les réglages de vannes nommés du Schema ouvert : chaque Set liste ses vannes d
 toutes avec `set_manifold "Name"` ; les vannes motorisées bougent toutes seules, les manuelles se règlent à la main. Voir
 [Manifold Sets](256-manifold-sets).
 
-Les titres des parties de ce Tab ont un fond bleu, pour trouver chaque partie facilement. Le titre et **Save** restent en haut pendant que le reste défile (Règle Skynet 2.51).
+Les titres des parties de ce Tab ont un fond bleu, pour trouver chaque partie facilement. Le titre et **Save** restent en haut pendant que le reste défile.

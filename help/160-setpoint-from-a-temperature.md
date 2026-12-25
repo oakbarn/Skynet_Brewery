@@ -1,7 +1,7 @@
 # Click a temperature to change its Setpoint
 
 When the brewery is running (not in Edit layout), **one click** on a temperature opens the **SetPoint pop-up** of the Heating
-Element that holds that temperature (Skynet Rule 2.43). This works on:
+Element that holds that temperature. This works on:
 
 - a **Temperature Probe** on a Tab, and its reading (also when it is shown as a Skynet Dial),
 - a **Thermowell** or a **probe tee**,
@@ -21,11 +21,11 @@ Every Temperature Probe's display on a running Tab shows two lines, like a panel
   - A probe nothing uses keeps its own Display color.
 - **SV** under it, in a **green box**: its **Setpoint**, for example **152.0 °F**.
 
-Both lines show in **☰ Menu > Default settings > Units** (Skynet Rule 2.59): **°F** in US, **°C** in Metric, whatever the probe keeps its
+Both lines show in **☰ Menu > Default settings > Units**: **°F** in US, **°C** in Metric, whatever the probe keeps its
 numbers in. A probe kept in °C (the 3 Vessel Sample) shows **150.0 °F** in US; a Setpoint typed in °F is saved in °C. Each line keeps all its digits and its °F or °C together on one line, inside the display; a long number makes both lines smaller
 to fit. There is no Visible switch: PV and SV are part of the display.
 
-**One click on the green SV box** lets you type a new Setpoint right in it (no pop-up, Rule 2.44). Press **Enter** to set it (or
+**One click on the green SV box** lets you type a new Setpoint right in it (no pop-up). Press **Enter** to set it (or
 click somewhere else after changing it); **Esc** puts it back. A new Setpoint never turns anything On or Off. A click anywhere else
 on the probe still opens the SetPoint pop-up below.
 
@@ -54,7 +54,7 @@ Simulator, a probe with no Heating Element still opens its **Simulated reading**
 - Under it: whose Setpoint it is, whether it is ON or OFF, and its heating method.
 - The **Setpoint** with **−** and **+** (or type a number; Enter sets it).
 - **Set + ON** sets the Setpoint and turns it on, **OFF** sets it and turns it off, **Set** only sets it (ON or OFF stays as it
-  was). Nothing turns on unless you click **Set + ON** (Rule 2.33).
+  was). Nothing turns on unless you click **Set + ON**.
 - **Heating method…** opens the Heating Element pop-up (Help 150) for its method, Duty cycle and ON / OFF.
 - **Cancel** closes it and changes nothing.
 
@@ -63,4 +63,4 @@ On/Off or Duty Cycle now, the pop-up says so, and **Set** switches it to the fir
 When none of its allowed methods holds one, the pop-up says to tick one in its Properties.
 
 Operators and admins can change a Setpoint; a view only account cannot. Double-click still opens Properties in Edit layout
-(Rule 2.9).
+.

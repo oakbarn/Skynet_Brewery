@@ -2,7 +2,7 @@
 
 Un **SSR** (relais statique) permet à un petit signal de la carte de commuter une pompe ou une résistance sur le courant alternatif, sans bruit et sans pièce mobile. Ce guide câble le côté basse tension d'un SSR au Port **D23** pour une résistance. Le côté alternatif est pour un électricien qualifié.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Vous êtes responsable de votre propre sécurité.** Ce guide montre une façon simple et très générale de câbler cette pièce. Il ne peut pas connaître votre câblage, vos pièces ni votre installation électrique. Lisez la fiche technique de chaque pièce avant de la câbler, et faites faire ou vérifier par un électricien qualifié tout ce qui est sur le courant alternatif (secteur). Câblez hors tension, la carte débranchée.
 
@@ -56,4 +56,4 @@ Avec le courant alternatif **coupé**, mettez le Device On dans Skynet : le peti
 
 - L'entrée d'un SSR demande environ 10 mA ; un Port de Mega donne jusqu'à 20 mA. Un Port d'Uno R4 ne donne que 8 mA : utilisez un SSR avec son propre circuit de commande.
 - Un SSR laisse passer un tout petit courant quand il est Off : un multimètre peut montrer des volts sur la charge. Débranchez toujours avant de toucher.
-- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). On = HIGH sur toutes les cartes (Règle 6.53).
+- Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS` (D22-D25 y sont au départ). On = HIGH sur toutes les cartes.

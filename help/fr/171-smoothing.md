@@ -1,7 +1,7 @@
 # Lisser une lecture qui saute {#smoothing-a-jumpy-reading}
 
 Certaines lectures sautent : une sonde thermistance (NTC) sur un long fil, un débitmètre qui compte des impulsions, une balance avec un agitateur
-en marche. Le **Smoothing** (lissage, Règle Skynet 6.24) les calme.
+en marche. Le **Smoothing** (lissage) les calme.
 
 ## Comment ça marche {#how-it-works}
 

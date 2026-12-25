@@ -1,7 +1,7 @@
 # Move Brain
 
-Skynet runs the same on a **Raspberry Pi** and on a **Windows, Linux or Mac computer** (Skynet Rule 1.7). Many people start with
-a computer as the Brain and move to a Pi later. **☰ Menu > Move Brain** (Admins) moves everything in three steps (Skynet Rule 9.9):
+Skynet runs the same on a **Raspberry Pi** and on a **Windows, Linux or Mac computer**. Many people start with
+a computer as the Brain and move to a Pi later. **☰ Menu > Move Brain** (Admins) moves everything in three steps:
 
 1. On the **old** Brain: make a **Brain Move file**.
 2. On the **new** Brain: bring the file in. The panel restarts with everything from the old Brain.
@@ -18,7 +18,7 @@ Everything that is yours:
   Profiles, Mash, Boil, Water, Tab and Valve Profiles, Recipes, your own Vessel, Fitting, Device and Process Templates.
 - **Processes**, and the Processes in the Recycle Bin.
 - **Pictures and sounds** in the Brain's media folder.
-- **Saved values**: every gGlobal keeps its value (Skynet Rule 1.22), for every Schema.
+- **Saved values**: every gGlobal keeps its value, for every Schema.
 - **Logins**: every user, password and role, and the recovery code. You sign in on the new Brain with the **old** Brain's user
   name and password.
 - **The brew log**: every reading in the database, and the messaging (texts and e-mail) settings.
@@ -31,7 +31,7 @@ Settings > Media folders. The panel lists those; copy them over with the [File M
 On the **old** Brain, open **☰ Menu > Move Brain**:
 
 1. Type a **Move password** twice (at least 6 characters). The file is **locked** with it, because it holds your logins and the
-   hidden keys (Skynet Rule 3.10). Nobody can open the file without it, so a copy left on a USB stick is safe.
+   hidden keys. Nobody can open the file without it, so a copy left on a USB stick is safe.
 2. Click **⬇ Make a Brain Move file**. Everything is saved first, then the file downloads to this computer's Downloads folder,
    named like `Skynet_Brain_Move_20261103T162600.skynetmove` (the date and time it was made).
 

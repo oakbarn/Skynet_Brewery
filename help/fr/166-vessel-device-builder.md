@@ -1,6 +1,6 @@
 # Construire un Vessel Device pas à pas {#build-a-vessel-device-step-by-step}
 
-Le **Vessel Device Builder** demande ce qu'a votre cuve, puis la construit pour vous comme **Vessel Device** (Règles Skynet 19.5 et 5.31).
+Le **Vessel Device Builder** demande ce qu'a votre cuve, puis la construit pour vous comme **Vessel Device**.
 Ses résistances et sa sonde de température y sont **intégrées**, comme celles du RIMS tube, donc elles ne peuvent pas être perdues ni supprimées
 seules.
 

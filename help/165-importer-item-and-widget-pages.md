@@ -23,7 +23,7 @@ There is no "tick them all" box, on purpose. Each item must be looked at: a BruC
 knows, like `M_6_B_1`, while its Label should say what it is in your brewery, like *HLT*.
 
 When a page opens, its first Label box has the cursor (the first blank one, if any), so you can type at once. No Label may be blank, on
-every page, the Widget pages too: untick **Import** to leave an item out instead. A box marked **(optional)** may stay blank; every other box must be filled in (Rule 18.33). A box is needed only when the
+every page, the Widget pages too: untick **Import** to leave an item out instead. A box marked **(optional)** may stay blank; every other box must be filled in. A box is needed only when the
 program or the board needs it to work, like the Pulses of a Hall effect flow meter. Information that has no place in Skynet is not asked. A box needed by some types only is greyed out for the others; for a type that needs it, leaving it blank brings up a
 pop-up, so you fill it in or leave the page with **◀ Back**. Every list starts at **Pick one…** (Choose Probe for a Probe Type) and holds only the Skynet Panel's own choices.
 **Accept ▶** marks a blank box in red and tells you how many there are.

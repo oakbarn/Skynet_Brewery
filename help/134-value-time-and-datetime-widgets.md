@@ -1,6 +1,6 @@
 # Value, Time and DateTime Widgets
 
-Three Widgets that show **one value on a Tab** for you to look at (Skynet Rule 1.23):
+Three Widgets that show **one value on a Tab** for you to look at:
 
 | Widget | Shows | Starts as |
 |---|---|---|
@@ -24,7 +24,7 @@ It keeps its value when the Brain restarts.
 
 ## Properties
 
-They look like the Pump's Properties (Skynet Rule 18.30).
+They look like the Pump's Properties.
 Rest the mouse on a field's name to see what it is for (hover help).
 
 - **The title line:** the 🔓 lock, **Visible** and **Hidden Locked**.

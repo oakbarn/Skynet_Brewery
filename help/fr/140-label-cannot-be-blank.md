@@ -1,6 +1,6 @@
 # Le Label ne peut pas être vide {#the-label-cannot-be-blank}
 
-Chaque Device et chaque Widget a un **Label**, et un Label ne peut pas être vide (Règles Skynet 18.15 et 18.28).
+Chaque Device et chaque Widget a un **Label**, et un Label ne peut pas être vide.
 
 ## Ce que vous voyez {#what-you-see}
 

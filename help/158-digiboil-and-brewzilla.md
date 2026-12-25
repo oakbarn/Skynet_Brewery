@@ -1,6 +1,6 @@
 # DigiBoil and Brewzilla, set by hand
 
-A **DigiBoil** and a **65 L Brewzilla** heat by themselves (the Brewzilla pumps too). Skynet can't switch any of it, so Skynet tells you what to set and waits for you (Skynet Rule 5.39).
+A **DigiBoil** and a **65 L Brewzilla** heat by themselves (the Brewzilla pumps too). Skynet can't switch any of it, so Skynet tells you what to set and waits for you.
 
 Put one on a Tab from **☰ Menu > Vessel Templates**: **Kettle_DigiBoil** or **Kettle_Brewzilla_65L**. The OakBarn Schema Template has both.
 

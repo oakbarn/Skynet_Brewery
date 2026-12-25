@@ -22,7 +22,7 @@ Seule l'aide est traduite, comme en français : les pages d'aide, les bulles (Ho
 
 Chaque page et chaque bulle est comparée à son anglais avant d'être prise : les mêmes titres, liens, images, code, parties {0} et marques (⬢ ⬆ ⚠). Un morceau qui échoue reste en anglais, et **un seul** avertissement liste tous les morceaux restés en anglais. Tout ce qui est bon est gardé. Importez de nouveau la partie après un nouvel essai avec l'IA.
 
-L'avertissement électrique en rouge (Rule 6.20) est toujours là : une page traduite utilise la phrase d'avertissement de la langue, ou la phrase anglaise si l'IA n'en a pas donné.
+L'avertissement électrique en rouge est toujours là : une page traduite utilise la phrase d'avertissement de la langue, ou la phrase anglaise si l'IA n'en a pas donné.
 
 ## Mots Keep English {#keep-english-words}
 

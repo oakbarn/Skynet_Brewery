@@ -15,7 +15,7 @@ The idea: the things you set most are on the dialog itself. Everything else is o
    **Suggested Name** shows, made from them. The cursor starts in the **Label**. **Enter** goes only between the **Label** and the
    **Port** (Enter in an empty Label stays there). The **Tab** key goes Label, ⬆, ⬢, Label Visible, Interface, Port, Tab and back
    to the Label, and you can click any of them at any time, even before the Label is typed. The ? Help, ✖ Cancel and ➕ Add Device
-   are for the mouse (Skynet Rule 18.38). The **Graphic** shows the pump; set its **Orientation**, **Cover**, **X**, **Y**, **Width** and **Height** if you like. If **➕ Add Device** looks faded, press it: it tells you what is still missing. The **Device Type** (Pump) is shown greyed out: it comes from the list you picked.
+   are for the mouse. The **Graphic** shows the pump; set its **Orientation**, **Cover**, **X**, **Y**, **Width** and **Height** if you like. If **➕ Add Device** looks faded, press it: it tells you what is still missing. The **Device Type** (Pump) is shown greyed out: it comes from the list you picked.
    Once the **Interface** and **Port** are picked, the **Review** pop-up shows them greyed out with: *You MUST Confirm the
    Interface and Port Number. Once Confirmed, they cannot be changed. If a Change is needed now, Click the Back Button.*
    **✔ Confirm** greys out the **Interface** and **Available Ports** line (it is the wiring; press Cancel to start again). Their
@@ -34,7 +34,7 @@ The idea: the things you set most are on the dialog itself. Everything else is o
 | **⬢** red hexagon | Pops up a **Properties dialog** with more settings for that field |
 | **⬆** red up arrow | Pops up a **String dialog**: a bigger box to type the text in (Rich Text codes like `\b` work) |
 
-Every pop-up has **💾 Keep**, **Close** and **✕** frozen at the top (Rule 2.54). Keep in a pop-up puts the changes into the dialog;
+Every pop-up has **💾 Keep**, **Close** and **✕** frozen at the top. Keep in a pop-up puts the changes into the dialog;
 nothing is really saved until you press **💾 Save** on the dialog. Close with changes made asks first.
 
 ## From the top
@@ -42,7 +42,7 @@ nothing is really saved until you press **💾 Save** on the dialog. Close with 
 Only these belong to a Pump (a Skynet pump drawing or your own User pump):
 
 1. The title is the pump, for example **Blichmann Riptide**, with the **🔓 lock** (locks its place: no drag or resize),
-   **Visible** and **Hidden Locked** beside it. Then **Delete · Save · Close · ✕** in the upper right corner (Rule 2.54). The title and these buttons (no ☰ while you build, Rule 2.52) stay
+   **Visible** and **Hidden Locked** beside it. Then **Delete · Save · Close · ✕** in the upper right corner. The title and these buttons (no ☰ while you build) stay
    at the top while the rest of the box scrolls, so the buttons are always in view (there is no second row at the bottom).
 2. **1. Label ⬆ ⬢**: what shows on the Tab (see **The Label** below). The ⬆ opens a 2 Line Label Text Dialog; the ⬢ opens
    the **Label Attributes** Dialog: Label, Visible, Font Size, Font, Bold, Fore Color, Back Color and Alignment. Font Size, Font,
@@ -60,13 +60,13 @@ Only these belong to a Pump (a Skynet pump drawing or your own User pump):
    picture can be changed. The Graphic changes as soon as you pick another Orientation or Cover.
 7. **Orientation**: ![Right and Left](help_pictures/Pump_Right_Left.png)
    **Horizontal** is greyed out (a pump is always level), with **Left / Right** beside it, the same look as the Hose Bib
-   (Skynet Rule 18.49): **Right** (as drawn) or **Left** (mirrored). The Graphic here and the pump on the Tab turn. Switching the Orientation
+: **Right** (as drawn) or **Left** (mirrored). The Graphic here and the pump on the Tab turn. Switching the Orientation
    leaves the Inlet IP and the Outlet IP where they are, so the pipes and hoses joined to them stay put; the Hose or Pipe inside
    the pump is drawn again to reach them.
 8. **Cover** (Help 111, Skynet pump drawings only) and **Toggle** on one line. ![No Cover and Red Cover](help_pictures/Pump_Cover.png) The Toggle is what happens when the pump is
    clicked on the Tab: **On/Off** (one click turns it on or off, most common), **Push Button** (on only while held), **Dual
    Action** (a click turns it on or off; pressed and held for more than half a second, it is on only while held, handy for topping
-   off a vessel by hand) or **None** (the picture does nothing when clicked). Rule 2.50.
+   off a vessel by hand) or **None** (the picture does nothing when clicked).
    Just below them, **Overlay**: what is drawn on top while the pump is On. ![Every Overlay choice](help_pictures/Pump_Overlays.png)
    On the same line, **Database and .API ⬢**: the hexagon opens its settings (Help 98).
    Below them, **Model** (the Pump Model you choose from Available Common Brewery Pumps; its Properties can be displayed with the
@@ -135,7 +135,7 @@ There is a Daisy Chain:
 
 ![The Daisy Chain: Brain, Arduino, SSR, Red Pump](help_pictures/Pump_Daisy_Chain.png)
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 Brain -> Arduino IO (Port) -> Trigger (Brain says Turn on Red Pump) -> 5 V or 3.3 V signal sent to -> SSR or Contactor (Hook
 the 120 VAC Here) -> Pump Gets Power
@@ -151,7 +151,7 @@ is Direct Output. If the State of the Device is true, the power is on (through t
 power. Similar to a Light Switch.
 
 When an Interface is added to the Brain, it has an ID. The ID is a Skynet required field, and while a suggestion is made, it is a
-free form Field that you can Edit. Interface IDs follow Rule 3.2 ([The ID Rule](46-interface-tab-device-names)). Our
+free form Field that you can Edit. See [Interface, Tab and Device names](46-interface-tab-device-names). Our
 example Interface is: BM: Brewery Mega
 
 The ID is important as it is Part of the Suggested Name.
@@ -185,7 +185,7 @@ are available on that Tab), there are also Special Skynet Tabs (like this Build 
 control things, but only a workshop to build something to be placed on a Normal User Tab.
 
 When a Tab is added to the Brain, it has an ID. The ID is a Skynet required field, and while a suggestion is made, it is a free form
-Field that you can Edit. Tab IDs follow Rule 3.2 ([The ID Rule](46-interface-tab-device-names)). Our example Tab
+Field that you can Edit. See [Interface, Tab and Device names](46-interface-tab-device-names). Our example Tab
 is: BH: Brew House
 The ID is important as it is Part of the Suggested Name.
 BM_15_DO@Pump_Red~Pump_**BH**
@@ -200,7 +200,7 @@ limited only to those devices assigned a Port on the BM: Brewery Mega Arduino wi
 in the Predictive Text List Box.
 
 You always send select Builds like a Vessel Template to the Special Skynet Tab: Templates.
-**➕ Add new Tab…** makes a new Tab and comes back here and sets it as the default for the Build Tab (Skynet Rule 4.6).
+**➕ Add new Tab…** makes a new Tab and comes back here and sets it as the default for the Build Tab.
 
 ## The Device Type
 
@@ -254,8 +254,8 @@ edited individually (**💾 Update to Suggested** changes one name). It is highl
 that format. The features still exist, but may be worthless if the Names vary from the Suggested Name Format.
 
 In Edit layout, **🏷 Suggested Names** lists every Device and Widget whose Name is not
-its Suggested Name; tick the ones to change and press **💾 Convert**, then **Save layout** (Rule 3.18). One name at a time: **💾 Update
-to Suggested** in its Name Change box (Rule 3.16).
+its Suggested Name; tick the ones to change and press **💾 Convert**, then **Save layout**. One name at a time: **💾 Update
+to Suggested** in its Name Change box.
 
 ## The Inlet IP, Outlet IP and Hose or Pipe
 

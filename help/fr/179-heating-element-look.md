@@ -1,6 +1,6 @@
 # Les résistances et les vannes à l'écran {#heating-elements-and-valves-on-the-screen}
 
-L'aspect d'une résistance et d'une vanne sur un Tab, et comment elles répondent à un clic (Règles Skynet 2.46, 6.19 et 7.8).
+L'aspect d'une résistance et d'une vanne sur un Tab, et comment elles répondent à un clic.
 
 ## L'On overlay {#the-on-overlay}
 

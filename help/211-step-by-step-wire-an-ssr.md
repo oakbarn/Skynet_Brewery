@@ -2,7 +2,7 @@
 
 An **SSR** (Solid State Relay) lets a small signal from the board switch a pump or a heating element on AC power, silently and with no moving parts. This guide wires the low voltage side of an SSR to Port **D23** for a heating element. The AC side is for a Licensed Electrician.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 
@@ -56,4 +56,4 @@ With the AC power **off**, turn the Device On in Skynet: the SSR's little light 
 
 - An SSR's input needs about 10 mA; a Mega Port gives up to 20 mA. An Uno R4 Port gives only 8 mA: use an SSR with its own driver.
 - An SSR leaks a tiny current when Off: a meter can show volts at the load. Always unplug before touching.
-- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). On = HIGH on every board (Rule 6.53).
+- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). On = HIGH on every board.

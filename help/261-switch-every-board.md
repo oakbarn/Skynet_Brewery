@@ -1,7 +1,7 @@
 # Switch every board to the Skynet firmware
 
 Skynet runs a brewery only when **every** board of the Schema has the **Skynet firmware** (its program). It is all of them or none
-(Skynet Rule 6.52): a brewery with some boards on another program is two systems, and one Process can't run both.
+: a brewery with some boards on another program is two systems, and one Process can't run both.
 
 Open **☰ Menu > Interfaces** and press **🔁 Switch every board…**.
 

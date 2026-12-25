@@ -2,7 +2,7 @@
 
 Certaines vannes ont **deux fils de commande** : un fil fait **ouvrir** la vanne, l'autre la fait **fermer**. Certains moteurs tournent en avant
 sur un relais et en arrière sur un autre. Les deux demandent deux sorties qui ne sont **jamais en marche en même temps**. Dans Skynet, c'est un seul Digital Out
-avec un second Port **Dual Throw** (Règle Skynet 6.22).
+avec un second Port **Dual Throw**.
 
 ## Comment il bascule {#how-it-switches}
 
@@ -26,7 +26,7 @@ le second Port : ON ouvre la vanne, OFF la ferme.
    où elle est allée et s'affiche toujours ouverte ou fermée. Vide prend le **Valve Run time** de ☰ Menu > Default settings > Motorized
    Valves (vide là = l'alimentation reste) ; **0** garde l'alimentation pour celle-ci (une vanne avec fins de course s'arrête seule).
 
-Le second Port appartient maintenant à ce Device : aucun autre Device ne peut l'utiliser (un port d'Interface, un Device, Règle 6.1).
+Le second Port appartient maintenant à ce Device : aucun autre Device ne peut l'utiliser (un port d'Interface, un Device).
 **Active Low** (On met le Port à LOW ; Active High est le départ) vaut pour les deux Ports.
 
 ## Bon à savoir {#good-to-know}

@@ -2,7 +2,7 @@
 
 Adding a **PWM output** or an **Analog output** (0-10 V or 4-20 mA) works the same way as adding a Pump (see
 [Pump Device Properties](115-pump-device-properties)), with a few differences: it has **no Cover**, **no Orientation** (it has no
-pipe ends) and **no Toggle** (a tap opens the box where you set its %). (Skynet Rule 18.25)
+pipe ends) and **no Toggle** (a tap opens the box where you set its %).
 
 ## Adding a PWM or Analog output
 

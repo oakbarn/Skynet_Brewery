@@ -2,7 +2,7 @@
 
 Une **mise à jour officielle de Skynet** est une version de Skynet qu'**OakBarn Brewery** a construite et publiée sur sa propre page Releases de GitHub.
 Chaque fois que Skynet démarre, il vérifie que ses fichiers du programme sont toujours exactement ceux qu'OakBarn Brewery a envoyés. Si quelque chose a
-été changé, il **vous avertit** (Règle Skynet 9.14).
+été changé, il **vous avertit**.
 
 ## Skynet est open source {#skynet-is-open-source}
 
@@ -83,7 +83,7 @@ ne peut pas les rendre impossibles. Pour votre brasserie, les bonnes habitudes s
   quelque chose, la Release est cachée jusqu'à ce qu'OakBarn Brewery l'ait regardée. Une analyse propre ajoute une ligne **Virus check** aux notes
   de la Release. Une fois la clé VirusTotal gratuite d'OakBarn Brewery configurée, environ 70 antivirus examinent aussi chaque `.exe`, et les notes de la
   Release donnent le compte.
-- **Le Setup reçoit la signature d'OakBarn Brewery** (Règle Skynet 9.10) une fois la signature configurée, pour que Windows puisse montrer qui l'a fait.
+- **Le Setup reçoit la signature d'OakBarn Brewery** une fois la signature configurée, pour que Windows puisse montrer qui l'a fait.
 
 ### Vérifier vous-même un Setup .exe, gratuitement {#check-a-setup-exe-yourself-for-free}
 

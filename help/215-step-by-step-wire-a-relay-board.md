@@ -2,7 +2,7 @@
 
 A **relay board** (relay module) lets a Port switch something bigger: a pump, a valve, a light, or a contactor's coil. The Port only moves a small magnet; the relay's own contacts carry the power. This guide wires the **Pump** of the 3 Vessel sample on Port **D22**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 
@@ -44,4 +44,4 @@ With the load's power **off**, turn the Device On: the relay clicks and its litt
 ## The technical side
 
 - A relay coil draws about 70 mA; an opto-isolated board takes only a few mA from the Port. Never wire a bare relay coil straight to a Port.
-- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). On = HIGH on every board; Active Low swaps it for that Port (Rule 6.53).
+- On the Mega program (`Mega_BrewPanel.ino`), the Port must be in `OUTPUT_PINS` (D22-D25 are there to start). On = HIGH on every board; Active Low swaps it for that Port.

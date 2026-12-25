@@ -1,6 +1,6 @@
 # Patron {#patron}
 
-Skynet est gratuit. Un **Patron** (mécène) aide à le financer et reçoit quelques avantages en plus (Règle Skynet 12.4).
+Skynet est gratuit. Un **Patron** (mécène) aide à le financer et reçoit quelques avantages en plus.
 
 ## Ce que reçoit un Patron {#what-a-patron-gets}
 

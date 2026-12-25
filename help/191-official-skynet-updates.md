@@ -2,7 +2,7 @@
 
 An **Official Skynet update** is a version of Skynet that **OakBarn Brewery** built and sent out on its own Releases page on GitHub.
 Every time Skynet starts, it checks that its program files are still exactly the ones OakBarn Brewery sent. If anything was
-changed, it **warns you** (Skynet Rule 9.14).
+changed, it **warns you**.
 
 ## Skynet is open source
 
@@ -83,7 +83,7 @@ can't make them impossible. For your brewery, the safe habits are:
   anything, the Release is hidden until OakBarn Brewery has looked at it. A clean scan adds a **Virus check** line to the Release
   notes. Once OakBarn Brewery's free VirusTotal key is set up, about 70 virus scanners look at each `.exe` too, and the Release
   notes give the count.
-- **The Setup gets OakBarn Brewery's signature** (Skynet Rule 9.10) once signing is set up, so Windows can show who made it.
+- **The Setup gets OakBarn Brewery's signature** once signing is set up, so Windows can show who made it.
 
 ### Check a Setup .exe yourself, for free
 

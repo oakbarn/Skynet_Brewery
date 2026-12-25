@@ -66,7 +66,7 @@ export const RECIPE_QUESTIONS = [
   { id: 'E1a', branch: 'Extract Kit', ask: 'Is the Kit in Metric or US?', why: 'Type every amount just as the kit\'s sheet says it. Beside each box Skynet shows the same amount in your own Units. The Recipe tab shows it in your Units.',
     boxes: [{ k: 'kitUnits', kind: 'pick', choices: KIT_UNITS }], next: 'E12' },
   { id: 'E1', branch: 'Extract Kit', ask: 'The kit\'s name and style?', boxes: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'style', label: 'Style', kind: 'text' }], next: 'E2' },
-  { id: 'E2', branch: 'Extract Kit', ask: 'What kind of kit?', why: 'It sets the Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain (Rule 17.11). Steeping grains make it Level 3.', boxes: [{ k: 'E2_kind', kind: 'pick', choices: KIT_KINDS }], next: 'E3' },
+  { id: 'E2', branch: 'Extract Kit', ask: 'What kind of kit?', why: 'It sets the Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain. Steeping grains make it Level 3.', boxes: [{ k: 'E2_kind', kind: 'pick', choices: KIT_KINDS }], next: 'E3' },
   { id: 'E3', branch: 'Extract Kit', ask: 'How much beer does it make (into the fermenter)?', boxes: [{ k: 'batch', label: 'Batch', kind: 'vol' }], next: 'E4' },
   { id: 'E4', branch: 'Extract Kit', ask: 'The sheet\'s targets?', why: 'Compared with what you measure on Brew Day. Leave empty what the sheet does not say.',
     boxes: [{ k: 'og', label: 'OG', kind: 'sg' }, { k: 'fg', label: 'FG', kind: 'sg' }, { k: 'ibu', label: 'IBU', kind: 'num' }, { k: 'abv', label: 'ABV %', kind: 'pct' }], next: 'E4a' },
@@ -176,7 +176,7 @@ export const RECIPE_QUESTIONS = [
 
   // ---- Branch B: Brew Day (what the Recipe cannot know; the OG, the volume and the FG are asked on the Brew Day itself)
   { id: 'B1', branch: 'Brew Day', ask: 'Brew Day date and start time?', boxes: [{ k: 'brewDate', label: 'Date and time', kind: 'datetime' }], next: 'B2' },
-  { id: 'B2', branch: 'Brew Day', ask: 'The Actual AAU % of each hop (from its package)?', why: 'Calculate needs it above 0. A Recipe saved to the library keeps it at 0 for next time (Rule 17.21).',
+  { id: 'B2', branch: 'Brew Day', ask: 'The Actual AAU % of each hop (from its package)?', why: 'Calculate needs it above 0. A Recipe saved to the library keeps it at 0 for next time.',
     show: a => (a.hops || []).some(h => h?.name), boxes: [{ k: 'hopsActual', kind: 'hopsActual' }], next: 'B3' },
   { id: 'B3', branch: 'Brew Day', ask: 'Everything in hand?', why: 'The list from your answers. PreBrew asks it again on Brew Day.', boxes: [{ k: 'inHand', kind: 'yesno' }], next: 'B4' },
   // Recipe Steps (Rule 17.24; OakBarn Brewery, 2026-11-29: "we need a way to add any extra steps that are not in there on a case by case

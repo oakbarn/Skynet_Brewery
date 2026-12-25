@@ -1,10 +1,10 @@
 # Skynet in its own clean window
 
-On Windows, Skynet Panel opens the panel in **your default browser**, the one Windows uses for web links (Skynet Rule 2.36). Skynet never opens Microsoft Edge unless Edge is your default browser.
+On Windows, Skynet Panel opens the panel in **your default browser**, the one Windows uses for web links. Skynet never opens Microsoft Edge unless Edge is your default browser.
 
 ## How it works
 
-- Double-click **Skynet Panel** on the Desktop. It starts the Brain in the Background (no black window stays open, Skynet Rule 6.32), and a few seconds later the panel opens. **Open Skynet Panel** in the Start menu (Skynet Panel folder) opens just the panel (it starts the Brain first if it is not running).
+- Double-click **Skynet Panel** on the Desktop. It starts the Brain in the Background (no black window stays open), and a few seconds later the panel opens. **Open Skynet Panel** in the Start menu (Skynet Panel folder) opens just the panel (it starts the Brain first if it is not running).
 - **Chrome, Edge, Brave or Vivaldi** as your default browser: the panel opens in **a clean window of its own**, with **no address bar, no bookmarks bar and no tabs**, filling the screen.
 - **Any other default browser** (DuckDuckGo, Firefox, Opera and others): the panel opens in **a normal tab** of that browser. These browsers cannot make a clean window for a web page.
 - To change which browser opens Skynet, change your default browser in Windows: **Settings > Apps > Default apps**. The next time you double-click **Skynet Panel**, the new one opens it.

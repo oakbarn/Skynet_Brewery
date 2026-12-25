@@ -2,7 +2,7 @@
 
 Un capteur de pression, un transmetteur de niveau, un débitmètre et une balance de cuve affichent leurs lectures selon
 **☰ Menu > Settings > Units** : **US Standard** affiche psi, gal, gal/min et lb ; **Metric** affiche bar, L, L/min et kg.
-Changer les Units ne change que ce que vous voyez. Cela ne change jamais un nombre enregistré (Règle 2.59).
+Changer les Units ne change que ce que vous voyez. Cela ne change jamais un nombre enregistré.
 
 ## Gardé en : les unités propres du capteur {#kept-in-the-sensor-s-own-units}
 

@@ -2,7 +2,7 @@
 
 Every Interface and every tab has a short **ID**, and a new Device gets a name made from them. You can tell at a glance which board, port and tab a Device belongs to.
 
-## The ID Rule (Rule 3.2)
+## The ID Rule
 
 Every Interface, every Tab, and any other item you give an ID follows this one Rule:
 
@@ -67,7 +67,7 @@ More rules:
 - A name with `~` or `@` in it works in a Process as it is, with no quotes: `MB_25_DO@Valve_E_Fly~Sparge_SP = true`.
 - Every special character and what it does in a name: [Special characters in names](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Special_Characters.md).
 - While a new Device is not saved yet, its name keeps following the suggestion if you change the Label, Device Type or Tab in its properties. Once you type your own name, it stays.
-- **One Interface Port, one Device** (Rule 6.1). Two Devices can't use the same port on the same Interface. A heater is one Heating Element and you pick its heating method ([One Heating Element, pick how it heats](150-heating-method)).
+- **One Interface Port, one Device**. Two Devices can't use the same port on the same Interface. A heater is one Heating Element and you pick its heating method ([One Heating Element, pick how it heats](150-heating-method)).
 - **Older Schemas:** two Devices that already share a port keep working (the last one turned on wins, the others on that port are turned off) and can still be saved. No new ones can be made.
 
 ## What the Suggested Name tells you
@@ -89,7 +89,7 @@ Mega {Arduino}), on Port 15, Pump Type, labeled as Red Pump, and finally on Tab 
 **Predictive Text**: in a Process you never type this long name. Type BM and the List Box shows only the Devices on the BM
 Interface; pick Red Pump from it. The Suggested Name is what makes that work.
 
-In Skynet a name can be changed quite easily: each name has its own **💾 Update to Suggested** button (Rule 3.16), and
+In Skynet a name can be changed quite easily: each name has its own **💾 Update to Suggested** button, and
 **🏷 Suggested Names** converts many at once (below). More in
 [The Name of a pump](115-pump-device-properties#the-name).
 
@@ -98,7 +98,7 @@ In Skynet a name can be changed quite easily: each name has its own **💾 Updat
 In **Edit layout**, an Admin presses **🏷 Suggested Names** (on the Edit layout bar). A list shows every Device and Widget, on every
 Tab, whose Name is not its Suggested Name: its Tab, the Name now and the Suggested Name. Each one starts ticked; untick any you want
 to keep (**☑ Tick all** and **☐ Untick all** help). Press **💾 Convert**, then **Save layout**. Every Process that uses a name is
-changed to the new name for you, and Clones follow their parent. **Exit** without saving keeps the old names (Skynet Rule 3.18).
+changed to the new name for you, and Clones follow their parent. **Exit** without saving keeps the old names.
 
 Not in the list: Integrated Instances (their names are VesselName.DeviceName), and things with no Suggested Name, such as vessels,
 pipes, fittings and Text.
@@ -107,7 +107,7 @@ pipes, fittings and Text.
 
 Some probes share pins on the board. On an Arduino Mega with the Skynet sketch:
 
-- **RTD and thermocouple probes** (PT100, PT1000, MAX31855 / MAX31856 boards) all use the **SPI pins 50, 51 and 52**. Each board also has one pin of its own, its chip-select (CS) pin, and that is the Port in its name, for example `MB_48_TEMP@RTD_HLT_HL`. For a **thermocouple** the CS pin can be any free pin except 50, 51 and 52. For an **RTD** (PT100 / PT1000, MAX31865 board) on an Arduino Mega the CS pin can **only** be **D14-D17, D22-D39, D41-D43, D47-D49 or D53** (Skynet Rule 6.9). Those pins are not PWM, counter, SPI, OneWire (40) or Ethernet shield (4, 10) pins. The pin list in the New Device box and in the RTD's Properties shows only those pins, and the panel refuses any other pin with a message. **One exception:** an RTD that comes in from the Importer's file keeps the CS pin it is already wired to, for good, so nothing is rewired. Moved to another pin, or a new RTD, follows the list again.
+- **RTD and thermocouple probes** (PT100, PT1000, MAX31855 / MAX31856 boards) all use the **SPI pins 50, 51 and 52**. Each board also has one pin of its own, its chip-select (CS) pin, and that is the Port in its name, for example `MB_48_TEMP@RTD_HLT_HL`. For a **thermocouple** the CS pin can be any free pin except 50, 51 and 52. For an **RTD** (PT100 / PT1000, MAX31865 board) on an Arduino Mega the CS pin can **only** be **D14-D17, D22-D39, D41-D43, D47-D49 or D53**. Those pins are not PWM, counter, SPI, OneWire (40) or Ethernet shield (4, 10) pins. The pin list in the New Device box and in the RTD's Properties shows only those pins, and the panel refuses any other pin with a message. **One exception:** an RTD that comes in from the Importer's file keeps the CS pin it is already wired to, for good, so nothing is rewired. Moved to another pin, or a new RTD, follows the list again.
 - **DS18B20 (OneWire) probes** share the data pin of their **1-Wire circuit** (the first one on a Mega is usually **pin 40**). An Interface can have more circuits, each on its own pin. Each probe gets its 1-Wire Index in its name instead (`MB1w1_1`).
 
 What the panel does:
@@ -116,7 +116,7 @@ What the panel does:
 - **Heads up:** if no such probe is there yet and you put something else on pin 50, 51, 52 or 40, the panel asks first. It tells you that while that Device is on the pin, you can't add RTD, thermocouple or DS18B20 probes to that Interface. Press **Cancel** to pick another pin.
 - **Not allowed the other way round either:** if a pump already sits on pin 51, you can't add an RTD to that Interface until you move the pump.
 
-On a Mega on **Ethernet**, pin **D10** belongs to the Ethernet shield and can't be used by any Device (Skynet Rule 6.10, see Help: Connection ratings). Pin **D4** is the shield's SD card pin: you may use it, but the panel warns you: SD Card Not Supported. Never insert an SD Card! (Rule 6.11)
+On a Mega on **Ethernet**, pin **D10** belongs to the Ethernet shield and can't be used by any Device (see Help: Connection ratings). Pin **D4** is the shield's SD card pin: you may use it, but the panel warns you: SD Card Not Supported. Never insert an SD Card!
 
 Tip: keep pins 40 and 50-52 free, even if you have no such probes yet. Then you can add them later without rewiring.
 
@@ -160,7 +160,7 @@ An NTC thermistor is read on an analog pin with a series resistor, using its **o
 
 Devices made before this keep their names, so your Processes still work. Their old type codes (`PmP`, `VlV` ...) are changed to the new Device Type IDs by themselves. Their properties show the **Suggested Name**; you can give it that name with **✏ Change name** beside the **Name** if you like. Your Processes are changed to the new name by themselves when you save the layout (see [Renaming Devices and Widgets](53-renaming)).
 
-Interfaces and tabs from before get an ID by themselves the first time the Schema opens. Once saved, an ID never changes (Rule 3.2), so a Device's name always matches its Interface and Tab.
+Interfaces and tabs from before get an ID by themselves the first time the Schema opens. Once saved, an ID never changes, so a Device's name always matches its Interface and Tab.
 
 ## Who can change things
 

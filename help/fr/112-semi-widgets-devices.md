@@ -1,7 +1,7 @@
 # Semi_Widgets_Devices
 
 Les **Semi_Widgets_Devices** sont une classe entre un Widget et un Device. Comme un Widget, ils n'existent que dans l'application : pas de carte, pas de
-broche (Règle 1.2). Comme un Device, ils ont un **état ON / OFF** (`.state`, true ou false). (Règle 1.20)
+broche. Comme un Device, ils ont un **état ON / OFF** (`.state`, true ou false).
 
 | Semi_Widgets_Device | Ce qu'il fait | Device commandé |
 |---|---|---|
@@ -37,7 +37,7 @@ Slider, ou n'importe où ailleurs sur le Switch, le met sur ON ou sur OFF.
 
 En Edit layout, **Widget Type > Semi_Widgets_Devices**, puis choisissez Switch, Slider, Checkbox, Lighted Button, Push Button,
 Pulse Button, LED ou Manual Valve Widget (ou utilisez **Boolean ➕** dans la barre Edit layout). Comme chaque nouveau Widget, il est fait sur le 🔨 Build Tab et ses Properties s'ouvrent ; **Finish Build ...** l'envoie vers un Tab.
-Les nouveaux noms sont `wgt_SW_...`, `wgt_SLD_...` (Slider), `wgt_CHK_...` (Checkbox), `wgt_LTB_...` (Lighted Button), `wgt_PB_...`, `wgt_PL_...` et `wgt_LED_...`, puis le Label et l'ID du Tab (Règle Skynet 3.14), par exemple `wgt_SW_Mash_Stir_BH` ; un Widget Manual Valve est `wgt_MV_...` et une Tap Water Valve `wgt_TWV_...`. Les anciens noms (`sw_1`, `ManualValve_1`) continuent de marcher.
+Les nouveaux noms sont `wgt_SW_...`, `wgt_SLD_...` (Slider), `wgt_CHK_...` (Checkbox), `wgt_LTB_...` (Lighted Button), `wgt_PB_...`, `wgt_PL_...` et `wgt_LED_...`, puis le Label et l'ID du Tab, par exemple `wgt_SW_Mash_Stir_BH` ; un Widget Manual Valve est `wgt_MV_...` et une Tap Water Valve `wgt_TWV_...`. Les anciens noms (`sw_1`, `ManualValve_1`) continuent de marcher.
 
 ## Linked Device
 
@@ -57,7 +57,7 @@ Choisissez un Device et les deux **se suivent, comme un Clone** :
 - La **LED** s'allume tant que le Device est ON. Un Process qui règle la LED (`led_Pump = true`) commande aussi le Device.
 
 **Seuls les Devices qui ont un état ON / OFF sont listés :** les pompes, les vannes et les autres sorties on/off qu'un Process peut commander, et les commandes
-de chauffage (Duty Cycle, Hysteresis, PID), qui comptent comme ON tant qu'elles sont **Enabled** (Règle 7.9). Pas listés : un Device **Manual valve**
+de chauffage (Duty Cycle, Hysteresis, PID), qui comptent comme ON tant qu'elles sont **Enabled**. Pas listés : un Device **Manual valve**
 (on la tourne à la main et un Process attend son Done), une **entrée** (elle est lue depuis sa carte), et les autres Widgets (sauf pour la LED, voir plus bas).
 
 ### À quoi une LED peut être liée {#what-an-led-can-be-linked-to}

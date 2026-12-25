@@ -1,12 +1,12 @@
 # Une seule résistance, choisissez comment elle chauffe {#one-heating-element-pick-how-it-heats}
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Ce qui décide de la précision :** la **sonde** (une DS18B20 lit à environ ±0,9 °F près), **sa place**, le **mélange** du liquide
 > et son **étalonnage** comptent bien plus que la façon de commuter la résistance. Réglez-les d'abord.
 
 Une résistance chauffante est **un seul Device**, quelle que soit la façon de la commander. Sa façon de chauffer est sa **méthode de chauffe**, et vous pouvez la changer
-pendant le brassage, d'un clic ou depuis un Process (Règle Skynet 6.19).
+pendant le brassage, d'un clic ou depuis un Process.
 
 | Méthode de chauffe | Ce qu'elle fait | Demande une sonde de température |
 |---|---|---|
@@ -42,7 +42,7 @@ La ligne **PWM** propose d'abord les ports PWM et commence avec le Hardware Cont
 
 Rien dans la fenêtre ne se met en marche avant que vous cliquiez sur **Set + ON** ou **ON**, avec une exception : en **Duty Cycle**, le % est aussi sa marche et son
 arrêt. Un Duty cycle % de **0 arrête la résistance**, et **au-dessus de 0 la met en marche** si elle était arrêtée, que vous le régliez ici ou qu'un
-Process le règle (Règle Skynet 6.19).
+Process le règle.
 
 **Changez le % ou le Setpoint directement sur le Tab.** L'affichage de la résistance montre ce qu'elle fait et, dans une case verte sur la
 même ligne, le nombre que vous réglez, comme le **SV** d'un régulateur de tableau :
@@ -96,7 +96,7 @@ s'arrête à 150 °F.
   24 secondes, plus ce que la cuve perd dans l'air. Une bande plus large donne des cycles plus longs et moins nombreux.
 - **Pourquoi les plages du Hardware Controller.** Un Optical SSR (relais statique) n'a pas de pièces mobiles et bascule quand l'onde alternative
   passe par zéro, donc il peut basculer souvent : −0.5 à −3 °F. Un contacteur ou un relais mécanique n'est prévu que pour un certain nombre de fermetures, et chaque
-  fermeture fait un petit arc. C'est pourquoi il lui faut une bande plus large (−1 à −5 °F) et un Delay d'au moins 10 secondes (Règle 6.29).
+  fermeture fait un petit arc. C'est pourquoi il lui faut une bande plus large (−1 à −5 °F) et un Delay d'au moins 10 secondes.
 
 ⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.
 
@@ -201,7 +201,7 @@ réglages dans les Properties ; ils sont enregistrés quand vous faites Save dan
 
 La **Temperature Probe** et le **Setpoint** sont partagés : réglez-les dans la fenêtre d'une méthode et les autres utilisent les mêmes.
 
-Choisir une méthode, ou mettre son Use Method sur On, **ne met jamais la résistance en marche** (Règle 6.19).
+Choisir une méthode, ou mettre son Use Method sur On, **ne met jamais la résistance en marche**.
 
 ## Boutons de méthode en un clic {#one-click-method-spots}
 
@@ -244,7 +244,7 @@ Heater continue de chauffer en PID.
 
 ## Method Clones : une tuile par méthode {#method-clones-one-tile-per-method}
 
-Pour montrer une résistance en tuiles séparées, une par méthode côte à côte, ajoutez un **Method Clone** (Règle 4.4) :
+Pour montrer une résistance en tuiles séparées, une par méthode côte à côte, ajoutez un **Method Clone** :
 en Edit layout, ouvrez **⧉ Clone Device** et choisissez la résistance sous **Method Clone**. Il peut aller sur le Tab de la résistance elle-même. Dans ses
 Properties, choisissez la **Control Method** qu'il représente et, si vous voulez, son propre **Label**.
 
@@ -289,14 +289,14 @@ Elle est câblée directement à son port, vers un SSR ou un contacteur, ou vers
   marchent aussi). Le lire donne le mot, par exemple `if hE_HLT_1.method == "PID"`.
 - `hE_HLT_1 = on` la met **en marche** dans sa méthode ; `hE_HLT_1 = off` l'**arrête**. Toutes les méthodes marchent ainsi, Hysteresis et PID aussi.
 - **Choisir une méthode ne la met jamais en marche** : un bouton de méthode, les boutons de méthode de la fenêtre ou un Process ne changent que la méthode. La mettre
-  en marche ou l'arrêter, c'est son image, un Clone, ou un Duty cycle % (Règle Skynet 6.19).
+  en marche ou l'arrêter, c'est son image, un Clone, ou un Duty cycle %.
 - Changer la méthode **pendant qu'elle est en marche** continue tout de suite dans la nouvelle méthode, **sauf** vers **Direct** : cela l'arrête d'abord, pour qu'
   une résistance ne saute jamais d'elle-même de 40 % à pleine puissance. Remettez-la en marche pour la pleine puissance.
 - Chaque méthode garde ses propres réglages : `.power` (PWM, par exemple `hE_HLT_1.power = 60`) ; `.dutycycle`, `.interval` (Duty Cycle) ; `.setpoint`, `.onoffset` (avec son moins : `-1`), `.ondelay` (Hysteresis) ;
   `.setpoint`, `.kp`, `.ki`, `.kd`, `.maxoutput`, `.maxintegral`, `.calctime`, `.outtime` (PID) ; `.setpoint`, `.deadbandoffset`,
   `.innerbandoffset`, `.initialoutput`, `.innerbanddrive`, `.outerbanddrive`, `.maxoutput`, `.calctime`, `.outtime` (Deadband) ; ceux du PID plus `.holdoutput`, `.smoothing` (Precise).
   Les mêmes noms qu'avaient les anciens Devices séparés Duty Cycle, Hysteresis, PID et Deadband.
-- **`.setpoint` est le Setpoint** (la température qu'elle tient), en lecture ou en réglage. Les fenêtres l'appellent **Setpoint** (Règle Skynet 6.19).
+- **`.setpoint` est le Setpoint** (la température qu'elle tient), en lecture ou en réglage. Les fenêtres l'appellent **Setpoint**.
 - `.value` est le % de sortie que calcule un PID, un Deadband ou un Precise (en PWM c'est le Power %) (`.pv` est la lecture lissée que tient Precise). `.output` est sa broche en ce moment (lecture seule).
 - **`.method` est le mot pour tout Device qui a plus d'une méthode de régulation** (aujourd'hui la résistance chauffante). Dans l'éditeur de Process,
   tapez `hE_HLT_1.method =` et la liste montre ses méthodes à choisir, entre guillemets. Un Device avec une seule façon de régulation
@@ -312,14 +312,14 @@ mêmes réglages.
 
 ## Un port d'Interface, un Device {#one-interface-port-one-device}
 
-Règle 6.1 : dans Skynet, **chaque port d'une Interface n'a qu'un seul Device**. La liste Available
+Dans Skynet, **chaque port d'une Interface n'a qu'un seul Device**. La liste Available
 Ports ne propose jamais un port déjà utilisé, et un Device ne peut pas y être enregistré. Pour commander une résistance autrement, changez sa
 méthode de chauffe au lieu d'ajouter un second Device.
 
 Les anciens Schemas Skynet qui ont déjà deux Devices sur un port continuent de marcher comme avant (le dernier mis en marche l'emporte), et ces
 deux peuvent encore être enregistrés ; vous ne pouvez simplement pas en créer de nouveaux.
 
-Voir aussi : [Hysteresis de chauffe : ce qui commande la résistance](181-heat-hysteresis-switched-by) (Règle 6.29).
+Voir aussi : [Hysteresis de chauffe : ce qui commande la résistance](181-heat-hysteresis-switched-by).
 
 > **Ce qui décide de la précision :** la **sonde** (une DS18B20 lit à environ ±0,9 °F près), **sa place**, le **mélange** du liquide
 > et son **étalonnage** comptent bien plus que la façon de commuter la résistance. Réglez-les d'abord.

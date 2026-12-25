@@ -1,6 +1,6 @@
 # Widget Timer {#timer-widget}
 
-Un **Timer Widget** (minuterie) compte vers le haut ou vers le bas en heures, minutes et secondes. Ajoutez-en un en Edit layout avec **Widget Type > Timer** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget). Double-cliquez dessus en Edit layout pour ouvrir ses **Timer Widget Properties**, du même aspect que celles de la pompe (Règle Skynet 18.30). **Un Widget Timer n'a pas d'images.**
+Un **Timer Widget** (minuterie) compte vers le haut ou vers le bas en heures, minutes et secondes. Ajoutez-en un en Edit layout avec **Widget Type > Timer** (il est d'abord fait sur le 🔨 Build Tab, comme chaque nouveau Widget). Double-cliquez dessus en Edit layout pour ouvrir ses **Timer Widget Properties**, du même aspect que celles de la pompe. **Un Widget Timer n'a pas d'images.**
 
 ## Styles
 
@@ -18,7 +18,7 @@ Posez la souris sur le nom d'un champ pour voir à quoi il sert (aide au survol)
 
 - **La ligne du titre :** le cadenas 🔓, **Visible** et **Hidden Locked**.
 - **1. Label** (la barre de titre) avec ⬆ (une case plus grande) et ⬢ (sa police, sa taille, ses couleurs et son alignement), puis **Label Visible**.
-- **2. Tab** et **3. Name**. Une nouvelle minuterie est nommée **wgt_TMR_** + le Label + l'ID du Tab, par exemple **wgt_TMR_Mash_BH** (Règle 3.14).
+- **2. Tab** et **3. Name**. Une nouvelle minuterie est nommée **wgt_TMR_** + le Label + l'ID du Tab, par exemple **wgt_TMR_Mash_BH**.
   Une fois enregistré, le nom est verrouillé 🔒 ; **✏ Change name** le change et chaque Process qui l'utilise suit.
 - **Count** (Count up ou Count down : vers le haut ou vers le bas), **Start value** et **Reset value** (hh:mm:ss).
 - **Running at start** (elle compte déjà quand le Brain démarre), avec **Database and .API ⬢** sur sa ligne.

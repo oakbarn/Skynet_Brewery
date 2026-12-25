@@ -1,7 +1,7 @@
 # Data Display: pick which value shows
 
 Some Devices have more than one value. A Flow meter has its Rate and its Total, and a PID has its Output % and its Setpoint.
-**Data Display** (Skynet Rule 6.26) picks which of them shows on the Tab. Skynet lists every value the Device has.
+**Data Display** picks which of them shows on the Tab. Skynet lists every value the Device has.
 
 ## The choices
 

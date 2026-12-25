@@ -2,7 +2,7 @@
 
 A **10K NTC thermistor** is the cheapest temperature probe: its resistance changes with heat. The board reads it on an **Analog Port** with one extra resistor. This guide wires one to Port **A0**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 
@@ -44,7 +44,7 @@ If your probe came with **Steinhart-Hart** numbers (A, B and C), type them in it
 
 ## Other boards
 
-- **A 3.3 V board:** wire the resistor to **3.3V**, never 5V (Rule 6.35).
+- **A 3.3 V board:** wire the resistor to **3.3V**, never 5V.
 - **Arduino Opta:** a 10K NTC needs a **0-10 V transmitter** on the Opta; see [Skynet Boards](206-skynet-boards).
 
 ## The technical side

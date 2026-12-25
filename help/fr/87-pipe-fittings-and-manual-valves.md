@@ -19,7 +19,7 @@ Un raccord de tuyauterie n'a pas d'autres réglages que :
 - **Tournez-le ou retournez-le avec les boutons pour tourner** de la barre Edit layout (ils s'affichent quand il est choisi). Ils ne sont plus dans ses Properties.
 - **Les raccords de tuyauterie n'ont pas de Clone** : ni sur le Tab, ni dans la fenêtre Template d'un Template de raccord Skynet. Ajoutez-en un autre à la place.
 - Un **End Cap** a aussi **Autosize to pipe** : sur une ouverture d'un raccord, il prend la taille de la virole de ce raccord. Sur une réduction, un Valve Tee ou un Supply Manifold, ou une ouverture de cuve, il garde sa taille.
-- **Tout prend la taille de ses tuyaux quand vous enregistrez** (Règle Skynet 5.36) : appuyer sur **Save layout**, ou sur 💾 Save dans les Properties d'un raccord ou d'un tuyau, donne à chaque raccord de chaque Tab la taille qu'ont **la plupart des tuyaux et flexibles qui y sont joints**. En cas d'égalité (un de 1" et un de 1/2"), il prend le plus gros. Passez une ligne de tuyaux à 1" et enregistrez, et ses coudes et tés grandissent à 1". C'est pareil pour les **Valve Tees et Supply Manifolds**, les **tés avec une sonde de température**, les **vannes** et les **débitmètres**, qui suivent aussi leurs tuyaux. Les **pompes** suivent aussi leurs tuyaux (depuis le 2026-11-07). Ce qui n'a pas de tuyau prend la **Default pipe size** réglée dans ☰ Menu > Default settings ([aide 155](155-default-settings)) ; un raccord sur une ouverture de cuve sans tuyau garde sa taille.
+- **Tout prend la taille de ses tuyaux quand vous enregistrez** : appuyer sur **Save layout**, ou sur 💾 Save dans les Properties d'un raccord ou d'un tuyau, donne à chaque raccord de chaque Tab la taille qu'ont **la plupart des tuyaux et flexibles qui y sont joints**. En cas d'égalité (un de 1" et un de 1/2"), il prend le plus gros. Passez une ligne de tuyaux à 1" et enregistrez, et ses coudes et tés grandissent à 1". C'est pareil pour les **Valve Tees et Supply Manifolds**, les **tés avec une sonde de température**, les **vannes** et les **débitmètres**, qui suivent aussi leurs tuyaux. Les **pompes** suivent aussi leurs tuyaux (depuis le 2026-11-07). Ce qui n'a pas de tuyau prend la **Default pipe size** réglée dans ☰ Menu > Default settings ([aide 155](155-default-settings)) ; un raccord sur une ouverture de cuve sans tuyau garde sa taille.
 - Un **clapet anti-retour** est aussi un raccord de tuyauterie : le passage ne va que dans un sens, et son orientation (la flèche sur son image) montre lequel. Tournez-le ou retournez-le pour orienter la flèche.
 - Une vanne ou un débitmètre dans un raccord est un **Device**, et un té avec doigt de gant (ou un doigt de gant sur un IP de cuve) est une sorte de **Temperature Probe**, ils gardent donc leurs propres réglages pour l'instant : voir [Raccords Skynet](60-skynet-fittings).
 
@@ -29,11 +29,11 @@ Une **Manual Valve** (vanne manuelle) est un Widget spécial : un raccord qu'on 
 
 - Son **.state** est vrai (ouverte) ou faux (fermée). Une vanne manuelle fermée arrête le passage dans les tuyaux qui y sont ; une vanne ouverte le laisse passer dans le sens où il allait.
 - **Un clic dessus sur son Tab l'ouvre ou la ferme, à tout moment.** C'est la seule façon dont son .state change. Les Operators et les Admins peuvent cliquer dessus ; les Viewers non. Chaque écran montre le changement.
-- C'est un **Confirmation Widget** (2026-11-08, Règle Skynet 1.28, [Widgets de confirmation](162-confirmation-widgets)) : son interrupteur **.confirmation** dans ses Properties est activé. Un clic affiche une fenêtre, **✋ OPEN Kettle drain by hand, then press Done** (ouvrez la vidange de la bouilloire à la main, puis appuyez sur Done) : ouvrez la vraie vanne, puis appuyez sur **Done**, et seulement alors elle se montre ouverte. **Cancel** la laisse comme elle était. Désactivez .confirmation et un clic l'ouvre ou la ferme tout de suite.
+- C'est un **Confirmation Widget** (2026-11-08, [Widgets de confirmation](162-confirmation-widgets)) : son interrupteur **.confirmation** dans ses Properties est activé. Un clic affiche une fenêtre, **✋ OPEN Kettle drain by hand, then press Done** (ouvrez la vidange de la bouilloire à la main, puis appuyez sur Done) : ouvrez la vraie vanne, puis appuyez sur **Done**, et seulement alors elle se montre ouverte. **Cancel** la laisse comme elle était. Désactivez .confirmation et un clic l'ouvre ou la ferme tout de suite.
 - Tant qu'elle est ouverte, la **superposition ouverte** (Images/Skynet/On_Off/Overlay_Manual_Valve_Open.svg, un petit rond vert avec une marque jaune d'ouverture) est dessinée par-dessus. Dans Edit layout elle n'est pas dessinée, pour ne pas cacher la vanne pendant la construction.
 - Un Label laissé vide est son Name : quand elle est construite, quand Save layout la garde, et quand Edit layout s'ouvre. C'est pareil pour chaque Widget, tuyau rigide et tuyau souple.
-- Elle a **deux IP**, un à chaque bout de tuyau, donc un tuyau se joint de chaque côté (Règle Skynet 5.24, aide 123).
-- **Deux sortes** (Skynet Rule 18.45) : une Manual Valve **Straight** (droite) est dans une ligne de tuyaux et prend la taille de
+- Elle a **deux IP**, un à chaque bout de tuyau, donc un tuyau se joint de chaque côté (aide 123).
+- **Deux sortes** : une Manual Valve **Straight** (droite) est dans une ligne de tuyaux et prend la taille de
   ses tuyaux, ses deux bouts sur la ligne du tuyau, donc les tuyaux ne bougent pas. Un **Hose Bib** (le Tap Water Valve) a un seul
   IP, se dimensionne à la main comme une Pump et a sa propre fenêtre (voir la page Tap Water Valve).
 - Ses Properties, de haut en bas :
@@ -43,7 +43,7 @@ Une **Manual Valve** (vanne manuelle) est un Widget spécial : un raccord qu'on 
   - **1. Label** (utilisé dans le message « à la main ») et **Label Visible**. Dès que le Label change, la case Change Name
     prend le Suggested Name fait avec le nouveau Label, et une fenêtre bleue propose **✏ Change Name** avec lui.
   - **2. Tab** : le Tab où elle se trouve. Choisissez un autre Tab pour l'y déplacer (les tuyaux qui y sont joints restent sur
-    l'ancien Tab). **Layer Order** est dessous, comme sur la Pump (Skynet Rule 18.48).
+    l'ancien Tab). **Layer Order** est dessous, comme sur la Pump.
   - **3. Name**, grisé, et dessous la case **Change Name**, qui commence avec le Name actuel. Tapez un nouveau Name (ou changez
     le Label pour avoir le Suggested Name) et appuyez sur **✏ Change Name** : le nouveau Name va dans le Name et est gardé quand vous appuyez
     sur 💾 Save, et chaque Process qui utilise l'ancien Name le suit. La case Change Name et ses boutons sont pour la souris seulement.
@@ -51,7 +51,7 @@ Une **Manual Valve** (vanne manuelle) est un Widget spécial : un raccord qu'on 
   - **Graphic** : la vanne telle qu'elle sera dans le Tab, tenue à jour pendant que vous choisissez.
   - **Picture**, puis **Orientation** (Horizontal ou Vertical) avec **Flip Horizontal** et **Flip Vertical** sur sa ligne (OakBarn
     Brewery, Panel Update 14 : « L'image de la Manual Valve se retourne de gauche à droite. Le sens d'écoulement est toujours dans les
-    deux sens, mais l'image montre la poignée dans l'autre sens à cause du retournement » ; Règle Skynet 18.52). Horizontal est l'image
+    deux sens, mais l'image montre la poignée dans l'autre sens à cause du retournement » ). Horizontal est l'image
     telle qu'elle est dessinée (poignée en haut) ; Vertical la tourne d'un quart de tour, la poignée à gauche. Flip Horizontal la
     retourne de gauche à droite (la poignée pointe de l'autre côté), Flip Vertical de haut en bas (la poignée sous le tuyau). Une vue de
     face (dans l'axe du tuyau) n'a ni Orientation ni Flips. Ses bouts (IP) tournent avec elle, donc joignez les tuyaux après avoir
@@ -78,6 +78,6 @@ L'ancien **Valve type Manual** sur un Device de vanne marche toujours comme avan
 
 ## Le Widget Manual Pump {#the-manual-pump-widget}
 
-Une **Manual Pump** (pompe manuelle, 2026-11-08, Règle Skynet 5.15a) est une pompe branchée sur une prise murale, que vous allumez à la main : aucune Interface ni aucun Port ne la commande. Ajoutez-en une depuis **Device Type > Pumps** ou **Widget Type > Semi_Widgets_Devices**, puis choisissez la pompe dans la même liste que **Add Pump** (ou la pompe de puisard). Elle a l'aspect d'un Device Pump et se joint aux tuyaux comme lui (le même dessin, les IP d'entrée et de sortie, Cover et Overlay). Son nom est **wgt_MPmp_** + Label + ID du Tab, par exemple `wgt_MPmp_Pump~1_BH`.
+Une **Manual Pump** (pompe manuelle, 2026-11-08) est une pompe branchée sur une prise murale, que vous allumez à la main : aucune Interface ni aucun Port ne la commande. Ajoutez-en une depuis **Device Type > Pumps** ou **Widget Type > Semi_Widgets_Devices**, puis choisissez la pompe dans la même liste que **Add Pump** (ou la pompe de puisard). Elle a l'aspect d'un Device Pump et se joint aux tuyaux comme lui (le même dessin, les IP d'entrée et de sortie, Cover et Overlay). Son nom est **wgt_MPmp_** + Label + ID du Tab, par exemple `wgt_MPmp_Pump~1_BH`.
 
 C'est aussi un Confirmation Widget : un clic dessus, ou une ligne de Process comme `wgt_MPmp_Pump~1_BH.state = true`, affiche **✋ TURN ON Pump 1 by hand, then press Done** (allumez la pompe 1 à la main, puis appuyez sur Done). Allumez la pompe, appuyez sur **Done**, et elle se montre ON (un Process attend jusque-là).

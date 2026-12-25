@@ -1,6 +1,6 @@
 # Rich Text Embedded Code
 
-Rich Text Embedded Code is a short code, starting with a backslash `\`, that you type inside text to change how it looks. It works in every text the panel shows: a Text on a Tab, Labels, Device and Widget Names and Values, string values a Process sets, `print` lines in the Process output, and pop-ups such as a manual valve's message. In a Process, put the code inside the text in quotes (Skynet Rule 3.19).
+Rich Text Embedded Code is a short code, starting with a backslash `\`, that you type inside text to change how it looks. It works in every text the panel shows: a Text on a Tab, Labels, Device and Widget Names and Values, string values a Process sets, `print` lines in the Process output, and pop-ups such as a manual valve's message. In a Process, put the code inside the text in quotes.
 
 ## Looks (switches)
 

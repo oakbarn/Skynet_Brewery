@@ -1,6 +1,6 @@
 # Default settings
 
-**☰ Menu > Default settings** has **every default** in Skynet (Skynet Rule 2.42): every default setting **must** be on this page, and it **may** also be in other places as well, such as a Device's Properties. Wherever else it shows, it is the same setting: change it in one place and every place shows it. It opens only from the
+**☰ Menu > Default settings** has **every default** in Skynet: every default setting **must** be on this page, and it **may** also be in other places as well, such as a Device's Properties. Wherever else it shows, it is the same setting: change it in one place and every place shows it. It opens only from the
 **☰ Menu**. It used to be called the **Default** tab. Since 2026-11-21 it also has the Boil temperature, the Panel settings and the
 Order of the Menu, which were on the Settings page; that page is now **Admin Settings** (accounts, users, passwords, Approved Devices,
 sending codes and Patron), and the **🔐 Admin Settings** button at the top of this tab opens it ([Admin Settings](09-settings)).
@@ -8,7 +8,7 @@ sending codes and Patron), and the **🔐 Admin Settings** button at the top of 
 These settings belong to the **panel**, so they are the same in every Schema. **Admins** change them and press **Save**; everyone
 else can look.
 
-**The sections, in order** (Skynet Rule 2.42): **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport, Elevation,
+**The sections, in order**: **Mandatory** (Units, Brewer Type), **Your Brewery** (Brewery Name, Airport, Elevation,
 **Piped Manifold**), **Size Defaults** with its two sub-sections Sizes and IP Types (always shown), **New Build** (sub-section New Devices and Widgets), **Hot Side Vessel Default**,
 **New User Recipes** (with Yeast Starter usually), then the rest. The parts below explain each setting.
 
@@ -17,7 +17,7 @@ else can look.
 | Setting | What it does |
 |---|---|
 | **Brewery Name** | A Patron perk: your brewery's name, shown on every Tab's Menu Bar and in the Process Editor, and the Copyright and Created by of every new Process. Not a Patron: greyed out, and the Menu Bar shows Skynet Panel. Empty: the name on your Patron code. See [Patron](198-patron). |
-| **Units** | US (gallons, pounds, °F) or Metric (liters, kilograms, °C). Every amount and temperature shows in it. Skynet keeps every number in metric, so it only changes what you see and type (Skynet Rule 2.59). |
+| **Units** | US (gallons, pounds, °F) or Metric (liters, kilograms, °C). Every amount and temperature shows in it. Skynet keeps every number in metric, so it only changes what you see and type. |
 | *Boil temperature (air pressure)* | The two boxes below, under their own title. |
 | **Airport (ICAO)** | The 4 letter code of your nearest airport with a weather report (its METAR station), for example `KDFW`. Skynet reads its air pressure to work out the temperature water boils at here (`skn_Boil_Temp`). |
 | **Elevation** | Your brewery's height above sea level: feet for US Units, metres for Metric (kept in metres). |
@@ -70,11 +70,11 @@ The default connector a new Hose has on both ends: Tri-Clamp, NPT, BSP or Quick 
 
 Each Tab can still change its own **Pipe Size** and **Hose Size** in **Tab Settings**. A Tab made before there was a Hose Size draws its hoses at its Pipe Size, as before. The Pixels boxes are in each **Tab Profile** (see **New Tabs** below).
 
-The technical side: the sizes are 1/4" to 6", with the mm size beside each; Skynet starts at 1/2" for both, Tri-Clamp for pipes and Quick Disconnect for hoses ([Pipes, hoses and reducers](24-pipes-and-hoses), Skynet Rule 5.40). A new Device, Pipe Fitting or item with IPs (pumps, valves, flow meters, elbows, tees, Valve Tees, probe tees ...) is drawn for the Default Pipe Size until a pipe is on it. Items already made keep the size they had: changing it here only reaches new things (Skynet Rule 2.42). The Pixels box is from 2 to 100 (empty = 10).
+The technical side: the sizes are 1/4" to 6", with the mm size beside each; Skynet starts at 1/2" for both, Tri-Clamp for pipes and Quick Disconnect for hoses ([Pipes, hoses and reducers](24-pipes-and-hoses)). A new Device, Pipe Fitting or item with IPs (pumps, valves, flow meters, elbows, tees, Valve Tees, probe tees ...) is drawn for the Default Pipe Size until a pipe is on it. Items already made keep the size they had: changing it here only reaches new things. The Pixels box is from 2 to 100 (empty = 10).
 
 ### IP Types
 
-A tick box for every IP Type and size: Tri-Clamp (TC1/2 to TC6), pipe thread (FPT female and MPT male, 1/8" to 6"), BSP, metric (DN6 to DN150), stainless Quick Disconnect (FMSSQD female and MSSQD male) and Camlock (CAMF female coupler and CAMM male adapter, 1/2" to 6"). Only the ticked ones show in the IP Type lists of pipes, hoses, pumps and Stove Top Vessels, with any already used in the Schema. None are ticked to start: tick the ones you use ([Pipes, hoses and reducers](24-pipes-and-hoses), Skynet Rule 5.40).
+A tick box for every IP Type and size: Tri-Clamp (TC1/2 to TC6), pipe thread (FPT female and MPT male, 1/8" to 6"), BSP, metric (DN6 to DN150), stainless Quick Disconnect (FMSSQD female and MSSQD male) and Camlock (CAMF female coupler and CAMM male adapter, 1/2" to 6"). Only the ticked ones show in the IP Type lists of pipes, hoses, pumps and Stove Top Vessels, with any already used in the Schema. None are ticked to start: tick the ones you use ([Pipes, hoses and reducers](24-pipes-and-hoses)).
 
 ### How things size to their pipes
 
@@ -92,7 +92,7 @@ before that. A fitting sitting on a vessel opening with no pipe keeps its size. 
 | **Default Tab** | The Tab a new Device or Widget goes to when the Build is done (✅ Finish Build ... > Move to Tab). Empty: the Tab the Build Tab came from. **➕ Add new Tab…** in an Add box sets it too. |
 
 They are the same two dropdowns as on the 🔨 Build Tab's Edit layout bar. They are kept by the Interface ID and Tab ID, so a Schema
-without that Interface or Tab starts the old way. (Skynet Rule 4.6)
+without that Interface or Tab starts the old way.
 
 ## Brewer Type
 
@@ -148,7 +148,7 @@ And if you have been Brewing with your tap water and making Good beer, why rock 
 
 ### Hop Stands
 
-Not on Default settings any more: there are no Hop Stand defaults. A Recipe asks for the stand, its temperature and its time when a Whirlpool hop is added, with the common numbers in the Hover Help ([Mash, Boil and Water Profiles](35-mash-and-boil-profiles#the-three-hop-stands), Skynet Rule 17.14).
+Not on Default settings any more: there are no Hop Stand defaults. A Recipe asks for the stand, its temperature and its time when a Whirlpool hop is added, with the common numbers in the Hover Help ([Mash, Boil and Water Profiles](35-mash-and-boil-profiles#the-three-hop-stands)).
 
 ### Water to Grain Ratio
 
@@ -199,13 +199,13 @@ Some things have no box because they are always the same (for example the Pump a
 ## Default folders
 
 **User Graphic** and **User Audio**: where your own pictures and sounds are (empty: `Images` and `sounds`). A Process can give only a
-file name and Skynet looks here first ([Two-part paths](194-two-part-paths), Skynet Rule 7.23).
+file name and Skynet looks here first ([Two-part paths](194-two-part-paths)).
 
 ## Panel settings
 
 How the whole panel works, so a change reaches things already made. They were on the Settings page until 2026-11-21:
 
-- **Units** (US or Metric): every amount, temperature and Recipe shows in it. Skynet keeps every number in metric (°C, liters, kilograms, cm), so Units only changes what you see and type; switching it never changes a saved number (Skynet Rule 2.59). Mash, Boil and Equipment Profiles, Vessels and Vessel Templates show their numbers in it when they open; the Units box in each of them is greyed out and follows this one; on a running Tab every temperature shows in it too: a probe's reading (PV), its Setpoint (SV), its Dial, and the Setpoint and Offsets of a Heating Element or Fermentor Control, in their Properties and pop-ups as well. A probe kept in °C (the 3 Vessel Sample) shows 150.0 °F in US, and a probe kept in °F shows °C in Metric; what you type is saved in the probe's own units, and a number you did not change is saved exactly as it was. An Offset turns by 1.8 only (1 °C = 1.8 °F), never with the 32. Recipe items that come in their own unit keep it (an addition in grams, a yeast in Packs; hops are kept in kg and show in oz or g);
+- **Units** (US or Metric): every amount, temperature and Recipe shows in it. Skynet keeps every number in metric (°C, liters, kilograms, cm), so Units only changes what you see and type; switching it never changes a saved number. Mash, Boil and Equipment Profiles, Vessels and Vessel Templates show their numbers in it when they open; the Units box in each of them is greyed out and follows this one; on a running Tab every temperature shows in it too: a probe's reading (PV), its Setpoint (SV), its Dial, and the Setpoint and Offsets of a Heating Element or Fermentor Control, in their Properties and pop-ups as well. A probe kept in °C (the 3 Vessel Sample) shows 150.0 °F in US, and a probe kept in °F shows °C in Metric; what you type is saved in the probe's own units, and a number you did not change is saved exactly as it was. An Offset turns by 1.8 only (1 °C = 1.8 °F), never with the 32. Recipe items that come in their own unit keep it (an addition in grams, a yeast in Packs; hops are kept in kg and show in oz or g);
 - **Tab Style** (the look of every Tab that has no Tab Style of its own);
 - **Top Line**, **Sound**, **On startup** (Zoom, Full screen);
 - **\L Rich Text Code Size**;
@@ -264,4 +264,4 @@ See [Transfer Profile](250-transfer-profile).
 Named valve settings of the open Schema: each Set lists its valves in order, each Open or Close. A Process sets them all with
 `set_manifold "Name"`; motorized valves move by themselves, Manual ones are set by hand. See [Manifold Sets](256-manifold-sets).
 
-The section titles on this tab have a blue back, so each part is easy to find. The title and **Save** stay at the top while the rest scrolls (Skynet Rule 2.51).
+The section titles on this tab have a blue back, so each part is easy to find. The title and **Save** stay at the top while the rest scrolls.

@@ -1,6 +1,6 @@
 # Sorties numériques d'alarme : une alarme peut commander un voyant ou un klaxon {#alarm-digital-outputs-an-alarm-can-switch-a-light-or-a-horn}
 
-Une alarme peut mettre jusqu'à **2 Devices** en marche tant qu'elle sonne, et les arrêter quand elle s'arrête (Règle Skynet 7.19). Utilisez-la pour un voyant
+Une alarme peut mettre jusqu'à **2 Devices** en marche tant qu'elle sonne, et les arrêter quand elle s'arrête. Utilisez-la pour un voyant
 d'avertissement, un klaxon, un buzzer ou un relais.
 
 ## La régler {#set-it-up}

@@ -1,6 +1,6 @@
 # Sight Glasses
 
-A **Sight Glass** lets you see the wort or water going through a pipe. Skynet has two, both **TC Pipe Fittings** (Skynet Rule 5.32,
+A **Sight Glass** lets you see the wort or water going through a pipe. Skynet has two, both **TC Pipe Fittings** (
 see the TC Pipe Fittings page):
 
 | Sight Glass | What it looks like |
@@ -13,7 +13,7 @@ Each has an **IP on the outer face of each ferrule** (left and right), so a pipe
 ## Adding one
 
 In **Edit layout**, pick **Elbows, Tees … > Sight Glass** (or Sight Glass Caged), or **Add Widget > TC Pipe Fittings**. It goes on
-the Build Tab like every new item (Rule 4.1), 6 inches long. Its **Label** starts as **site_glass_1**, **site_glass_2** and so on (you can change it,
+the Build Tab like every new item, 6 inches long. Its **Label** starts as **site_glass_1**, **site_glass_2** and so on (you can change it,
 but it can't be blank).
 
 Drop it on a straight pipe and Skynet cuts the pipe and puts the sight glass in, the same as a tee.

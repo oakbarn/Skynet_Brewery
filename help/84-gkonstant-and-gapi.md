@@ -34,7 +34,7 @@ Prefixes are a hint, never required: any allowed name works.
 
 ## Your older Schemas and Processes
 
-Everything is brought up to the new standard; the old words are not kept (Skynet Rule 15.2). The first time the Brain starts after this update:
+Everything is brought up to the new standard; the old words are not kept. The first time the Brain starts after this update:
 
 - Every vKonstant becomes a gKonstant and every vAPI a gAPI, in every Schema.
 - Every gKonstant or gAPI whose name starts `vK..._` or `vA..._` is renamed `gK..._` or `gA..._` (`vKV_Strike` becomes `gKV_Strike`). If that name is taken, `_2` is added.

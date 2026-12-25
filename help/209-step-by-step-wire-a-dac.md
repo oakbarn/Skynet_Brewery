@@ -2,7 +2,7 @@
 
 A **DAC** turns a % from Skynet into a smooth 0-10 V signal, so a heater, a proportional valve or a pump speed control can be set to any % instead of only On or Off. On a Mega the DAC is a **PWM to 0-10 V Module** on a **True PWM Port**. This guide wires one to a **0-10 V Power Controller** for a heating element, on Port **D44**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 

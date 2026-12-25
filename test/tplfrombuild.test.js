@@ -22,5 +22,5 @@ assert.match(ins, /\{ stay: !!menuTab \}/, 'you stay on the Templates');
 assert.match(ins, /x\.dataset\.tpl === full\.name\)\?\.focus\(\)/, 'the same Template keeps the focus');
 assert.match(app, /if \(menuTab && !stay\) leaveMenuTab\(\);/, 'Add to Tab and Clone still go to the Build Tab');
 assert.match(rules, /^4\.10 \*\*The Templates open from the 🔨 Build Tab, and B or Insert puts a copy on it\*\*/m, 'Rule 4.10');
-for (const f of ['55-build-tab.md', 'fr/55-build-tab.md', '50-vessel-and-fitting-templates.md', 'fr/50-vessel-and-fitting-templates.md']) assert.match(help(f), /4\.10\)/, `Help ${f}`);
+for (const f of ['55-build-tab.md', 'fr/55-build-tab.md', '50-vessel-and-fitting-templates.md', 'fr/50-vessel-and-fitting-templates.md']) assert.doesNotMatch(help(f), /\b(Rule|Règle)s? (Skynet )?\d/, `Help ${f}`);      // no Rule numbers in Help (2026-12-25)
 console.log('tplfrombuild ok');

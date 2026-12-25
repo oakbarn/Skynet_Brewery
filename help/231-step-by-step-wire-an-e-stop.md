@@ -2,7 +2,7 @@
 
 An **E-Stop** (emergency stop) must **cut the power by its own wiring**, not only tell Skynet. A mushroom button with two contacts: **contact 1** drops the **Main Contactor** that feeds every heater and pump; **contact 2** tells Skynet on Port **D31**.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **You are responsible for your own safety.** This guide shows a simple, very general way to wire this part. It cannot know your wiring, your parts or your electrical layout. Read each part's own data sheet before you wire it, and have a Licensed Electrician do or check anything on AC (wall) power. Wire with the power off and the board unplugged.
 

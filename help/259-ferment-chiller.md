@@ -1,7 +1,7 @@
 # Ferment Chiller and Manual Glycol Chiller
 
 A glycol chiller cools a tank of glycol with a compressor; pumps or valves send the cold glycol to the fermentor coils or
-jackets and back. Skynet has two kinds of glycol chiller (Skynet Rule 6.48). Both show the same Skynet glycol chiller picture, with a
+jackets and back. Skynet has two kinds of glycol chiller. Both show the same Skynet glycol chiller picture, with a
 **Glycol Return** IP on the left and a **Glycol Out** IP on the right, so hoses and pipes join them. Glycol passes through its tank
 the same as through a pipe: the pump on its line moves it.
 

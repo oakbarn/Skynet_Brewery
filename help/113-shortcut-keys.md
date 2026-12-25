@@ -1,7 +1,7 @@
 # Shortcut keys
 
 These keys work in **every text and string box** in Skynet Panel: Properties dialogs, Labels, Texts, Names, the String
-Entry Dialogs (the red ⬆ Up Arrow, Rule 18.1), the Process editor and Schema.json. (Rule 2.32)
+Entry Dialogs (the red ⬆ Up Arrow), the Process editor and Schema.json.
 
 ## Skynet keys
 
@@ -20,7 +20,7 @@ Everything these keys type can be taken back with Undo, like any other typing.
 > ⚠ **Big warning: Ctrl + H works only inside a big text editor.** Click in the text of the Process Editor, Schema.json,
 > the Process Template editor or the Help text editor first, then press **Ctrl + H** to open Find and Replace. Anywhere else
 > the browser keeps Ctrl + H for itself: in Edge and Chrome it opens the browser's **History**. Nothing is lost; close the
-> History and click back in the text. (Panel Update 9, item 9; Rule 2.65)
+> History and click back in the text. (Panel Update 9, item 9)
 
 | Windows and Linux | Mac | What it does |
 |---|---|---|

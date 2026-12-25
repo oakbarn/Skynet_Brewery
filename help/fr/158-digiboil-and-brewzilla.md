@@ -1,6 +1,6 @@
 # DigiBoil et Brewzilla, réglées à la main {#digiboil-and-brewzilla-set-by-hand}
 
-Une **DigiBoil** et une **Brewzilla 65 L** chauffent seules (la Brewzilla pompe aussi). Skynet ne peut rien en commander, donc Skynet vous dit quoi régler et vous attend (Règle Skynet 5.39).
+Une **DigiBoil** et une **Brewzilla 65 L** chauffent seules (la Brewzilla pompe aussi). Skynet ne peut rien en commander, donc Skynet vous dit quoi régler et vous attend.
 
 Mettez-en une sur un Tab depuis **☰ Menu > Vessel Templates** : **Kettle_DigiBoil** ou **Kettle_Brewzilla_65L**. Le Schema Template OakBarn a les deux.
 

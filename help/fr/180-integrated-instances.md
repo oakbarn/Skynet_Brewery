@@ -1,10 +1,10 @@
 # Résistances intégrées à une cuve {#heating-elements-built-into-a-vessel}
 
-Ce qui se passe quand une résistance est intégrée à un Vessel Device, et comment marchent ses Properties (Règles Skynet 2.47, 3.16, 6.1 et 6.28).
+Ce qui se passe quand une résistance est intégrée à un Vessel Device, et comment marchent ses Properties.
 
 ## Un Clone : un Device, plusieurs endroits {#a-clone-one-device-many-places}
 
-Un Clone (Règle Skynet 4.4) n'est pas un nouveau Device. Lui et son Device ont **un seul jeu de Properties** : changez l'un et l'autre change.
+Un Clone n'est pas un nouveau Device. Lui et son Device ont **un seul jeu de Properties** : changez l'un et l'autre change.
 Mettez-en un en marche et ils sont tous en marche. Pensez à un Device et ses Clones comme à UN SEUL.
 
 ![Un Device et ses Clones ne font qu'un](help_pictures/Clone_Hive_Cube.svg)
@@ -27,7 +27,7 @@ Une Instance ressemble plus à **Bob** du Bobiverse (*We Are Legion*) qu'à un C
 
 *Plus sur Bob : la [page Bob du Wiki Bobiverse](https://bobiverse.fandom.com/wiki/Bob).*
 
-**La dernière commande** (Règle 6.28, « Un pour tous, tous pour un ») : une seule d'entre elles peut être en marche à la fois.
+**La dernière commande** (« Un pour tous, tous pour un ») : une seule d'entre elles peut être en marche à la fois.
 
 ![Un pour tous, tous pour un](help_pictures/Musketeers_All_For_One.svg)
 
@@ -37,7 +37,7 @@ Une Instance ressemble plus à **Bob** du Bobiverse (*We Are Legion*) qu'à un C
 ## Dans un Process {#in-a-process}
 
 Chaque Device intégré à un Vessel Device (une résistance, une sonde ou un Thermowell) est appelé par le nom de la cuve, un point et son propre
-nom : `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = On` (Règle Skynet 5.31). Son nom seul est refusé, pour qu'un Process dise toujours de quelle
+nom : `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = On`. Son nom seul est refusé, pour qu'un Process dise toujours de quelle
 cuve il parle. Le nom propre d'une Instance est déjà le nom de la cuve, un point et le nom de la résistance. Les majuscules ne comptent pas.
 Quand un Device ou une cuve est renommé, chaque Process est changé pour vous.
 

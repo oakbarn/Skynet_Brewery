@@ -1,6 +1,6 @@
 # Widgets Value, Time et DateTime {#value-time-and-datetime-widgets}
 
-Trois Widgets qui affichent **une valeur sur un Tab** pour que vous la regardiez (Règle Skynet 1.23) :
+Trois Widgets qui affichent **une valeur sur un Tab** pour que vous la regardiez :
 
 | Widget | Affiche | Commence comme |
 |---|---|---|
@@ -24,7 +24,7 @@ Il garde sa valeur quand le Brain redémarre.
 
 ## Properties
 
-Elles ressemblent aux Properties de la pompe (Règle Skynet 18.30).
+Elles ressemblent aux Properties de la pompe.
 Posez la souris sur le nom d'un champ pour voir à quoi il sert (hover help).
 
 - **La ligne de titre :** le cadenas 🔓, **Visible** et **Hidden Locked**.

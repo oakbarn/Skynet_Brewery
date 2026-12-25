@@ -65,7 +65,7 @@ assert.match(css, /dialog#dlg:has\(#dlgBody \.mSet\) \.dlgBottomBar \{ display: 
   const eng = new Engine(store, path.join(d, 'p'), { logNow() { } });
   const errs = t => eng.check(t).errors.map(e => e.msg);
   assert.deepEqual(errs('hE_1.method = "Duty Cycle"\nhE_1.DutyC\nhE_1.DO\nhE_1.HYS\n'), [], 'Direct, Hysteresis (the Current Method) and Duty Cycle (Use Method On)');
-  assert.deepEqual(errs('hE_1.method = "PID"\n'), ['hE_1 may only use Direct, Duty Cycle, Hysteresis: the Use Method of PID is Off (its Properties, Method Settings, ⬢ PID, Rule 6.19)']);
+  assert.deepEqual(errs('hE_1.method = "PID"\n'), ['hE_1 may only use Direct, Duty Cycle, Hysteresis: the Use Method of PID is Off (its Properties, Method Settings, ⬢ PID)']);
   assert.equal(errs('hE_1.DeadB\n').length, 1, 'the short way too');
   assert.throws(() => store.setProp('hE_1', 'method', 'PID'), /switch its Use Method On/, 'and the Brain refuses it when it runs');
   store.setProp('hE_1', 'method', 'Duty Cycle');

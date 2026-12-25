@@ -23,7 +23,7 @@ Il n'y a pas de case « tout cocher », exprès. Chaque élément doit être reg
 connaît, comme `M_6_B_1`, alors que son Label devrait dire ce qu'il est dans votre brasserie, comme *HLT*.
 
 Quand une page s'ouvre, sa première case Label a le curseur (la première vide, s'il y en a une), pour taper tout de suite. Aucun Label ne peut
-être vide, sur toutes les pages, les pages des Widgets aussi : décochez **Import** pour laisser un élément de côté. Une case marquée **(optional)** peut rester vide ; toutes les autres cases doivent être remplies (Règle 18.33). Une case n'est nécessaire que quand le
+être vide, sur toutes les pages, les pages des Widgets aussi : décochez **Import** pour laisser un élément de côté. Une case marquée **(optional)** peut rester vide ; toutes les autres cases doivent être remplies. Une case n'est nécessaire que quand le
 programme ou la carte en a besoin pour marcher, comme les Pulses d'un débitmètre à effet Hall. Une information qui n'a pas de place dans Skynet n'est pas demandée. Une case nécessaire seulement pour certains types est grisée pour les autres ; pour un type qui en a besoin, la laisser vide fait apparaître une
 fenêtre, donc vous la remplissez ou vous quittez la page avec **◀ Back**. Chaque liste commence à **Pick one…** (Choose Probe pour un Probe Type) et ne contient que les propres choix du Skynet Panel.
 **Accept ▶** marque une case vide en rouge et vous dit combien il y en a.

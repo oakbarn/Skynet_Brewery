@@ -1,7 +1,7 @@
 # A pump or valve cuts a pipe
 
 In **Edit layout**, drop a **Pump**, a **Valve** (on/off or Proportional) or a **Manual Valve** right on a pipe you have
-already drawn, and Skynet joins it into the pipe for you (Skynet Rule 5.26). It works the same when you add a new Pump or Valve
+already drawn, and Skynet joins it into the pipe for you. It works the same when you add a new Pump or Valve
 that lands on a pipe.
 
 ## Dropped between the pipe's ends
@@ -12,7 +12,7 @@ The pipe is **cut into separate pipes**, one joined to each IP of the pump or va
 - A pump: the pipe on the side its **inlet** faces runs straight into the inlet. Its **outlet** opens on top, across the pipe,
   so that piece is **taken round with elbows**: up out of the outlet, across past the side of the pump, and back down onto the
   pipe's line. A pipe that runs up and down is the same the other way: straight into the outlet, round to the inlet.
-- The pump or valve moves across (not along) so it sits right on the pipe's line (Rule 5.23).
+- The pump or valve moves across (not along) so it sits right on the pipe's line.
 - The first piece keeps the pipe's Name, Label, size and Flow Color. The new pieces get the next Pipe_N names and the same size
   and Flow Color.
 

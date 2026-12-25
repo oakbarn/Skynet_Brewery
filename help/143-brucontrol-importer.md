@@ -1,12 +1,12 @@
 # BruControl Importer
 
-The **Skynet BruControl Importer** turns a BruControl setup into a Skynet Schema (Skynet Rule 15.4; OakBarn Brewery, 2026-11-06). It is
+The **Skynet BruControl Importer** turns a BruControl setup into a Skynet Schema. It is
 the second door of the same Skynet program: it uses the Panel's own Devices, Widgets, Templates, pictures and Rules, so what it
 makes is exactly what the Panel makes.
 
 - **Windows only**, on the **same computer as BruControl** (BruControl runs only on Windows).
 - It only **reads** BruControl's files. BruControl and its files are never changed.
-- It needs no Brain, no boards and no sign-in. It opens in its own clean window, like the Panel (Rule 2.36).
+- It needs no Brain, no boards and no sign-in. It opens in its own clean window, like the Panel.
 - **It was made for BruControl Firmware 46 and earlier.** Later firmware has not been checked. A BruControl config file does not say
   which firmware its boards run, so the Importer shows this on its first page and on the page where you pick the file.
 
@@ -99,7 +99,7 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
   Change folder box opens at the folder you picked last.
 - **⌂ Documents\BruControl** goes back to the usual folder.
 - **One config file makes one Schema.** You may have more than one config file: pick one, and import any other one on
-  its own afterwards. Config files are never combined (Rule 15.4).
+  its own afterwards. Config files are never combined.
 - **Click** a file to see what is in it: its Interfaces (boards), Tabs (workspaces), how many Devices and Widgets (elements),
   Processes (scripts) and gGlobals it has.
 - **Double-click** a file (or click it and **Next ▶**) to pick it and go on. Back and Next are at the top and the bottom.
@@ -177,7 +177,7 @@ when you press Accept.
 How your items are named in Skynet (this choice is greyed out for now: **it is made much later in the Import**, and every item
 gets its Skynet name):
 
-- **Skynet names (recommended).** Every name tells you its Interface, Port, Type, Label and Tab at a glance (Rule 3.1), for
+- **Skynet names (recommended).** Every name tells you its Interface, Port, Type, Label and Tab at a glance, for
   example a Brew Pump named **Pump 1** on the Main Brewery Interface at Port 26, on the Brew House Tab, becomes `MB_26_DO_Pump~1_BH`.
 - **Keep my BruControl names.** Allowed, but two warnings come first, like Start Fresh: **"Do you really want to keep your
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
@@ -257,7 +257,7 @@ The steps are explained one by one below:
    row has its **ESP32 Module** drop-down (the same answer as on the ID page, see below). **Next ▶**.
 2. **The ID column: new in Skynet.** Skynet gives every Interface an **ID** of up to four letters. It is the first part of the
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
-   parts, a space in the Label becomes `~` (Rule 3.1), for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
+   parts, a space in the Label becomes `~`, for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
    gets `_2` before its Tab ID, so every name is unique. The Importer chose the IDs for you; you may change them (up to 4 letters,
    **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
@@ -304,7 +304,7 @@ The steps are explained one by one below:
    defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
-   become a **Confirmation Widget** (Rule 1.28): Skynet asks you to do it by hand and confirm it is done.
+   become a **Confirmation Widget**: Skynet asks you to do it by hand and confirm it is done.
    A pulse **flow meter** comes in as a Skynet Flow meter: its pulses per unit come from its Rate Divider, its Units from its Suffix. An
    analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
    marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap
@@ -471,5 +471,5 @@ always makes the Import folder, as BeerSmith or other programs may save their fi
 
 The import is built one step at a time with OakBarn Brewery: next come the other BruControl items (each Placeholder becomes the right
 Skynet Device, Widget or Template, with a few plain questions; for each Vessel these include its **other openings**: Not there,
-Open, or Plugged with a Thermowell, End Cap or Heating Element, where a plugged opening shows no IP), then Processes, with a report of every change (Rule 15.1).
+Open, or Plugged with a Thermowell, End Cap or Heating Element, where a plugged opening shows no IP), then Processes, with a report of every change.
 How the older import code did each part is in `docs/BruControl_Old_Import_Method.md`.

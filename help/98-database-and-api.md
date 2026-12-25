@@ -53,7 +53,7 @@ HLT_PID.setpoint DBSend      // sends its .setpoint now
 HLT_Temp DBSend              // the same as send_db HLT_Temp
 ```
 
-Both ways work; use whichever reads better to you. The attribute is kept with the reading in the database. It was `log Name`; older Processes are changed to `send_db` when the Brain starts (Skynet Rule 15.2).
+Both ways work; use whichever reads better to you. The attribute is kept with the reading in the database. It was `log Name`; older Processes are changed to `send_db` when the Brain starts.
 
 ### Database Groups: send only when you want
 
@@ -86,7 +86,7 @@ Your database only has that probe's data during the Mash. If the probe is also i
 - A Group has a hidden key that never changes; its items point to that key. **✏ Change name** in the Group dialog changes its Name, and **every Process** with `send_db_group`, `start_db_group` or `stop_db_group Old_Name` is changed to the new Name at once (Update All). A running Process keeps the old text until it is restarted.
 - **Check** in the Process editor says when one of these lines names a Group that is not there.
 
-The old choices **Once** and **In a Group** are gone (Skynet Rule 6.14). When a Schema loads, every item that was set to Once or In a Group becomes **On demand** and stays in its Group (Once items get the Group named **Once**), so a Process line `send_db_group Once` still sends them as before.
+The old choices **Once** and **In a Group** are gone. When a Schema loads, every item that was set to Once or In a Group becomes **On demand** and stays in its Group (Once items get the Group named **Once**), so a Process line `send_db_group Once` still sends them as before.
 
 ### Time and hidden key
 
@@ -112,7 +112,7 @@ The choices were called Get only and Get and Put until 2026-11-06. Skynet uses p
 
 gKonstant and gAPI are now one class, **gGlobal**, with name prefixes `gG_`, `gS_`, `gV_`, `gT_`, `gD_`, `gB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (hints only). See [Variables](04-variables).
 
-The first time the Brain starts after this update (Skynet Rule 15.2, nothing old is kept):
+The first time the Brain starts after this update (nothing old is kept):
 
 - Every gKonstant and gAPI (and any vKonstant or vAPI still around) becomes a gGlobal, in every Schema.
 - Names starting `gK..._`, `gA..._` (or `vK..._`, `vA..._`) become `gG..._`: `gKV_Strike` is `gGV_Strike`, `gAS_Note` is `gGS_Note`. If the new name is taken, `_2` is added.

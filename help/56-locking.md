@@ -2,7 +2,7 @@
 
 A locked item can't be dragged or resized, not even in **Edit layout**. Only unlocked items move. A locked item shows a 🔒 padlock in Edit layout.
 
-This also covers **changing a pipe's length** and **redrawing a hose** (Skynet Rule 2.12): only an unlocked pipe or hose, with its end let go and that end's IP unlocked, can be made shorter or longer or redrawn (see [Move alone, Swap, Undo](153-move-alone-swap-put-back)).
+This also covers **changing a pipe's length** and **redrawing a hose**: only an unlocked pipe or hose, with its end let go and that end's IP unlocked, can be made shorter or longer or redrawn (see [Move alone, Swap, Undo](153-move-alone-swap-put-back)).
 
 You can still open a locked item's properties (double-click it) and change it there, including its **X**, **Y**, **Width** and **Height**.
 
@@ -19,7 +19,7 @@ Locking or unlocking a vessel does the same to its ports (IPs) and the fittings 
 
 ## Moving a locked vessel by X and Y
 
-A 🔒 locked vessel can't be moved with the mouse, but you can still move it by its **X** and **Y** (Skynet Rule 2.12). This is handy for a small touch-up: moving a vessel 1 pixel left can make the screen look much better.
+A 🔒 locked vessel can't be moved with the mouse, but you can still move it by its **X** and **Y**. This is handy for a small touch-up: moving a vessel 1 pixel left can make the screen look much better.
 
 1. In **Edit layout**, double-click the vessel to open its Properties.
 2. Type the new **X** (left and right) and **Y** (up and down). One more is 1 pixel right (or down); one less is 1 pixel left (or up).
@@ -54,7 +54,7 @@ Unlock those items too (click each one and press **🔓 Unlock**), or press **�
 
 ## No Unlock: an IP or fitting that Unlock All passes by
 
-An IP or a pipe fitting (a Quick Disconnect, a tee, an elbow, a Manual Valve ...) can be set to **No Unlock** (Skynet Rule 2.12).
+An IP or a pipe fitting (a Quick Disconnect, a tee, an elbow, a Manual Valve ...) can be set to **No Unlock**.
 **🔓 Unlock All** then passes it by, so it stays where it is while you move everything else.
 
 1. In **Edit layout**, double-click the IP or fitting to open its Properties.

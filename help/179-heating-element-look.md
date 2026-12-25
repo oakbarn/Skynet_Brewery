@@ -1,6 +1,6 @@
 # Heating Elements and Valves on the screen
 
-How a Heating Element and a Valve look and answer a click on a Tab (Skynet Rules 2.46, 6.19 and 7.8).
+How a Heating Element and a Valve look and answer a click on a Tab.
 
 ## The On overlay
 

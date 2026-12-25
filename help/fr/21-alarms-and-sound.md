@@ -50,7 +50,7 @@ alm_PreHop_1.before = 00:05:00
 
 (La faire sonner ; attendre ici que le brasseur l'arrête d'un toucher ; l'arrêter ; déplacer l'ajout de houblon à 20:00 restantes.)
 
-`alm_Hops_1 = On` et `alm_Hops_1 = Off` marchent comme true et false (Règle 16.9). Un Process n'écrit jamais `.active`. Une seule Alarm peut changer son apparence et son son étape par étape : voir [L'Alarm Chain : une alarme, plusieurs étapes](172-alarm-chain).
+`alm_Hops_1 = On` et `alm_Hops_1 = Off` marchent comme true et false. Un Process n'écrit jamais `.active`. Une seule Alarm peut changer son apparence et son son étape par étape : voir [L'Alarm Chain : une alarme, plusieurs étapes](172-alarm-chain).
 
 **Une Brew Flow Alarm retient son Process :** quand un Process met une Brew Flow Alarm Widget sur On (`alm_Mash_Done = On`), il attend sur cette ligne jusqu'à ce que le brasseur l'arrête d'un toucher, comme si `wait alm_Mash_Done == false` suivait. Tous les attributs d'une Alarm (`.path`, `.string`, `.playtime` ...) sont dans [Les attributs d'une Alarm](195-alarm-attributes).
 
@@ -75,7 +75,7 @@ wgt_AUD_Music_BH.play = true
 wgt_AUD_Music_BH.play = false
 ```
 
-Il n'a pas de `.visible` : une ligne de Process qui le règle est une erreur, puisque `.play` l'affiche et le cache (Règle 7.27). Sans
+Il n'a pas de `.visible` : une ligne de Process qui le règle est une erreur, puisque `.play` l'affiche et le cache. Sans
 image à lui, il montre l'image du dossier Audio Skynet où se trouve son son : **Songs**, **Text_to_voice**, **Fanfare**, **Beep**,
 **Nature** ou **Go_to_work** (dans `media/sounds/Skynet`, chacun avec les six mêmes dossiers sous **Patron**).
 

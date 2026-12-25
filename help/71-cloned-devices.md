@@ -59,7 +59,7 @@ A Clone is **not used in Processes**. A Process uses the parent's name, and ever
 ## Method Clones (Devices with more than one Control Method)
 
 A Device with more than one Control Method, like a Heating Element (On/Off, Duty Cycle, Hysteresis, PID, Deadband), can have
-**Method Clones** (Rule 4.4): each one is a tile that stands for one method, with its own Label. They can go on the Device's own
+**Method Clones**: each one is a tile that stands for one method, with its own Label. They can go on the Device's own
 Tab: **⧉ Clone Device > Method Clone**. It shows ON only while the Device is ON in that method. One click on a Method Clone acts just
 as a click on the Device, all in unison, with no pop-up: when it shows ON, the click turns the Device Off; when it shows OFF, the
 click switches the Device to its method and turns it On. See [One Heating Element, pick how it heats](150-heating-method).

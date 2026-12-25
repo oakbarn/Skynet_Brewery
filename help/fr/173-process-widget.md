@@ -1,7 +1,7 @@
 # Widget Process {#process-widget}
 
 Un **Process Widget** met un **Process** sur un Tab, pour que vous voyiez ce qu'il fait et le démarriez ou l'arrêtiez d'un clic
-(Règle Skynet 1.31).
+.
 
 Il montre trois choses :
 
@@ -11,12 +11,12 @@ Il montre trois choses :
 
 Ajoutez-en un dans **Edit layout > Add Widget > Widgets (app only, no board pin) > Process Widget**. Comme tout Widget, il est d'abord créé sur le
 🔨 Build Tab et n'existe que dans l'application (pas d'Interface ni de Port). Son Name suit `wgt_PSW_` + le Label + l'ID du Tab, par
-exemple `wgt_PSW_Mash~Steps_BH` (Règle 3.14).
+exemple `wgt_PSW_Mash~Steps_BH`.
 
 ## Un clic le démarre ou l'arrête {#one-click-starts-or-stops-it}
 
 Hors Edit layout, **un clic n'importe où sur le Widget** démarre son Process quand il est arrêté, et l'arrête quand il tourne. Il n'y a
-pas de fenêtre d'abord (Règle 2.44 : ce que vous faites tous les jours est à un clic). Si le Process ne peut pas démarrer (par exemple il a une
+pas de fenêtre d'abord (ce que vous faites tous les jours est à un clic). Si le Process ne peut pas démarrer (par exemple il a une
 erreur dans son code), un message en haut de l'écran dit pourquoi, et le Widget affiche **Stopped on an error**.
 
 - Activez **Ask before starting or stopping** dans ses Properties si vous voulez que le clic demande d'abord.

@@ -137,7 +137,7 @@ The least you need for each kind of device the panel supports, which Mega port i
 
 ### Hydrometers (gravity during fermentation)
 
-**The Hydrometer Device** (Skynet Rule 6.25, Help 170) has a Template for each kind. How each one connects:
+**The Hydrometer Device** (Help 170) has a Template for each kind. How each one connects:
 
 | Hydrometer | How it talks | What it needs | Status |
 |---|---|---|---|

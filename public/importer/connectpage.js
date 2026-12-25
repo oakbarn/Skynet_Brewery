@@ -113,9 +113,9 @@ function nextN(kind) { const ns = S.chains.flatMap(c => [c.start, ...c.steps.map
 // the extra answers a QD or a Supply Manifold needs
 function extras(e, path) {
   if (e?.kind === 'qd') return `<select data-x="${path}" data-f="sex" title="Male or Female: it mates with the other kind, on the hose or the manifold"><option value="male"${e.sex !== 'female' ? ' selected' : ''}>Male</option><option value="female"${e.sex === 'female' ? ' selected' : ''}>Female</option></select>
-    <select data-x="${path}" data-f="shut" title="Open: flow passes whether or not its mate is on. Shut-off: flow passes only while its mate is connected (Rule 5.28)"><option value="open"${!e.shut ? ' selected' : ''}>Open</option><option value="shut"${e.shut ? ' selected' : ''}>Shut-off</option></select>
+    <select data-x="${path}" data-f="shut" title="Open: flow passes whether or not its mate is on. Shut-off: flow passes only while its mate is connected"><option value="open"${!e.shut ? ' selected' : ''}>Open</option><option value="shut"${e.shut ? ' selected' : ''}>Shut-off</option></select>
     <input data-x="${path}" data-f="n" type="number" min="1" max="99" value="${e.n || 1}" title="Which QD (the same number is the same QD)" class="num">`;
-  if (e?.kind === 'manifold') return `<input data-x="${path}" data-f="n" type="number" min="1" max="99" value="${e.n || 1}" title="Which Supply Manifold (the same number is the same one, Rule 5.35)" class="num">`;
+  if (e?.kind === 'manifold') return `<input data-x="${path}" data-f="n" type="number" min="1" max="99" value="${e.n || 1}" title="Which Supply Manifold (the same number is the same one)" class="num">`;
   return '';
 }
 const SOURCE = { name: 'guess from the names', script: 'guess from the Scripts', picture: 'guess from the BruControl picture', ai: 'from the AI, check it', guess: 'guess' };

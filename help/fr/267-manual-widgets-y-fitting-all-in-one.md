@@ -1,6 +1,6 @@
 # Widgets manuels, le raccord en Y et le Tout-en-un {#manual-widgets-the-y-fitting-and-the-all-in-one}
 
-Ils étaient marqués « coming » dans la liste de mots de l'Importateur. Ils sont maintenant dans le Panel (Règle Skynet 5.51).
+Ils étaient marqués « coming » dans la liste de mots de l'Importateur. Ils sont maintenant dans le Panel.
 
 ## Les Widgets manuels {#the-manual-widgets}
 

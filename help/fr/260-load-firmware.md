@@ -61,7 +61,7 @@ son bouton **RST** et réglez son WiFi avec **Skynet-Setup** (plus bas).
 ## Arduino Mega 2560 et Adafruit Grand Central M4 {#arduino-mega-2560-and-adafruit-grand-central-m4}
 
 Elles reçoivent le **firmware Skynet des cartes**, installé de la même façon : choisissez **Arduino Mega 2560** ou **Adafruit Grand
-Central M4** comme **Board** (Règle Skynet 6.54).
+Central M4** comme **Board**.
 
 - **Arduino Mega 2560** : écrit par le propre bootloader du Mega, celui qu'utilise l'Arduino IDE. Le bootloader n'est jamais touché.
   Cela prend une minute ou deux, car chaque partie est relue et vérifiée. Skynet vérifie que la puce est bien un Mega 2560 avant
@@ -89,7 +89,7 @@ Central M4** comme **Board** (Règle Skynet 6.54).
 
 ## ESP8266 (NodeMCU ou D1 Mini) {#esp8266-nodemcu-or-d1-mini}
 
-Choisissez **ESP8266 (NodeMCU or D1 Mini)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes (Règle Skynet 6.54).
+Choisissez **ESP8266 (NodeMCU or D1 Mini)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes.
 Il marche sur une **NodeMCU** (module ESP-12E, puce USB CP2102) et une **D1 Mini** (module ESP-12F) : la même puce, et les mêmes
 repères **D0-D8**.
 
@@ -106,7 +106,7 @@ repères **D0-D8**.
 
 ## Adafruit Feather M0 (WiFi) {#adafruit-feather-m0-wifi}
 
-Choisissez **Adafruit Feather M0 (WiFi)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes (Règle Skynet 6.54),
+Choisissez **Adafruit Feather M0 (WiFi)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes,
 installé comme sur une Grand Central : Skynet la redémarre lui-même dans son bootloader et retrouve son port USB. Si le Load dit que la
 carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voyant rouge pulse), puis appuyez de nouveau sur **⚡ Load**.
 
@@ -119,7 +119,7 @@ carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voy
   jamais proposées.
 - Ses broches acceptent **3,3 V au plus**.
 - **Journal de fermentation**, le même que sur une ESP32 (plus bas ; firmware m0-1.1), pendant environ 41 jours avec 4 sondes. Pas de
-  **maintien du fermenteur** : si le Brain est perdu, ses sorties passent à Off (la Règle Skynet 6.3 ne vaut que pour l'ESP32 et l'ESP8266).
+  **maintien du fermenteur** : si le Brain est perdu, ses sorties passent à Off (seulement l'ESP32 et l'ESP8266).
 
 ## Mettre à jour la puce WiFi {#update-the-wifi-chip}
 

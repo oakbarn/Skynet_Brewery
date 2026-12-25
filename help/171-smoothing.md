@@ -1,7 +1,7 @@
 # Smoothing a jumpy reading
 
 Some readings jump about: a thermistor (NTC) probe on a long wire, a flow meter that counts pulses, a scale with a stirrer
-running. **Smoothing** (Skynet Rule 6.24) calms them.
+running. **Smoothing** calms them.
 
 ## How it works
 

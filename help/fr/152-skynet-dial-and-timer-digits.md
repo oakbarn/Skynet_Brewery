@@ -1,6 +1,6 @@
 # Le cadran Skynet et les chiffres du minuteur {#skynet-dial-and-timer-digits}
 
-Skynet dessine sa propre jauge de température et ses propres chiffres de minuteur (Règle Skynet 2.40). Ce sont **les propres dessins de Skynet**,
+Skynet dessine sa propre jauge de température et ses propres chiffres de minuteur. Ce sont **les propres dessins de Skynet**,
 faits de lignes (SVG), donc ils restent nets à toute taille et sur les téléphones. Skynet ne copie jamais les images, le code ou les noms de style
 d'une autre société.
 
@@ -52,7 +52,7 @@ Chaque minuteur a aussi, dans ses Properties :
 
 ## Réglages de jauge : forme, graduations, la Skynet Bar et les styles de couleur {#gauge-settings-shape-tick-marks-the-skynet-bar-and-color-styles}
 
-Le même ⬢ contient les **Gauge settings** (Règle Skynet 2.40 point 4), les sortes de réglages qu'ont la plupart des programmes de jauges, tous dessinés par Skynet :
+Le même ⬢ contient les **Gauge settings**, les sortes de réglages qu'ont la plupart des programmes de jauges, tous dessinés par Skynet :
 
 | Réglage | Ce qu'il fait |
 |---|---|

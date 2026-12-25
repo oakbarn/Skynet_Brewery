@@ -1,6 +1,6 @@
 # Skynet Picture numbers
 
-Every picture that comes with Skynet has its own **number**. The number never changes and is never given to another picture, even if the picture is renamed (Skynet Rule 7.22).
+Every picture that comes with Skynet has its own **number**. The number never changes and is never given to another picture, even if the picture is renamed.
 
 ## Where you see the numbers
 

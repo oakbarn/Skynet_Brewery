@@ -62,7 +62,7 @@ Après l'ébullition, le refroidissement s'arrête à chaque **Hop Stand** (infu
 | **Middle** | 150 à 160 °F (65 à 71 °C), le plus souvent 154 °F (68 °C) | 20 à 30 min | Goût et arôme, peu d'amertume. |
 | **Low** | environ la température d'ensemencement, 60 à 70 °F (16 à 21 °C) | 30 min ou plus | Le plus d'arôme, presque pas d'amertume. |
 
-Ce sont les chiffres **courants**. Skynet n'en remplit aucun : il n'y a **pas de valeurs par défaut** (Règle Skynet 17.14).
+Ce sont les chiffres **courants**. Skynet n'en remplit aucun : il n'y a **pas de valeurs par défaut**.
 
 **Les questions Whirlpool.** Quand vous activez l'interrupteur **Whirlpool** d'un houblon sur l'onglet **Hops** de la Recipe, Skynet demande :
 - **Hop Stand** : High, Middle ou Low.
