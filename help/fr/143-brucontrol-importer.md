@@ -1,12 +1,12 @@
 # BruControl Importer
 
-Le **Skynet BruControl Importer** transforme une installation BruControl en Schema Skynet (Règle Skynet 15.4 ; OakBarn Brewery, 2026-11-06). C'est
+Le **Skynet BruControl Importer** transforme une installation BruControl en Schema Skynet. C'est
 la seconde porte du même programme Skynet : il utilise les propres Devices, Widgets, Templates, images et Règles du panneau, donc ce qu'il
 crée est exactement ce que crée le panneau.
 
 - **Windows seulement**, sur le **même ordinateur que BruControl** (BruControl ne tourne que sous Windows).
 - Il ne fait que **lire** les fichiers de BruControl. BruControl et ses fichiers ne sont jamais changés.
-- Il n'a besoin ni de Brain, ni de cartes, ni de connexion. Il s'ouvre dans sa propre fenêtre épurée, comme le panneau (Règle 2.36).
+- Il n'a besoin ni de Brain, ni de cartes, ni de connexion. Il s'ouvre dans sa propre fenêtre épurée, comme le panneau.
 - **Il a été fait pour BruControl Firmware 46 et avant.** Les firmwares plus récents n'ont pas été vérifiés. Un fichier de configuration
   BruControl ne dit pas quel firmware utilisent ses cartes, donc l'Importer l'affiche sur sa première page et sur la page où vous choisissez le fichier.
 
@@ -99,7 +99,7 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
   boîte Change folder s'ouvre sur le dernier dossier choisi.
 - **⌂ Documents\BruControl** revient au dossier habituel.
 - **Un fichier de configuration fait un Schema.** Vous pouvez avoir plus d'un fichier de configuration : choisissez-en un, et importez chaque autre
-  séparément ensuite. Les fichiers de configuration ne sont jamais combinés (Règle 15.4).
+  séparément ensuite. Les fichiers de configuration ne sont jamais combinés.
 - **Cliquez** sur un fichier pour voir ce qu'il contient : ses Interfaces (cartes), ses Tabs (workspaces), combien de Devices et Widgets (éléments),
   de Processes (scripts) et de gGlobals il a.
 - **Double-cliquez** sur un fichier (ou cliquez dessus puis **Next ▶**) pour le choisir et continuer. Back et Next sont en haut et en bas.
@@ -181,7 +181,7 @@ Aucune fenêtre n'apparaît quand vous appuyez sur Accept.
 Comment vos éléments sont nommés dans Skynet (ce choix est grisé pour l'instant : **il est fait bien plus tard dans l'Import**, et chaque élément
 reçoit son nom Skynet) :
 
-- **Skynet names (recommandé).** Chaque nom vous dit d'un coup d'œil son Interface, son Port, son Type, son Label et son Tab (Règle 3.1), par
+- **Skynet names (recommandé).** Chaque nom vous dit d'un coup d'œil son Interface, son Port, son Type, son Label et son Tab, par
   exemple une pompe nommée **Pump 1** sur l'Interface Main Brewery au Port 26, sur le Tab Brew House, devient `MB_26_DO_Pump~1_BH`.
 - **Keep my BruControl names.** Permis, mais deux avertissements viennent d'abord, comme pour Start Fresh : **"Do you really want to keep your
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
@@ -267,7 +267,7 @@ Les étapes sont expliquées une par une ci-dessous :
    pas d'avertissement pour ces deux Ports sur lui. **Next ▶**.
 2. **La colonne ID : nouvelle dans Skynet.** Skynet donne à chaque Interface un **ID** de quatre lettres au plus. C'est la première partie du
    **Suggested Name Skynet** de chaque Device de cette carte : *ID d'Interface*_*Port*_*ID de Type*_*Label*_*ID de Tab*, un `_` entre les
-   parties, une espace dans le Label devient `~` (Règle 3.1), par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
+   parties, une espace dans le Label devient `~`, par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
    **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
    le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
@@ -314,7 +314,7 @@ Les étapes sont expliquées une par une ci-dessous :
    defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
-   deviendra un **Confirmation Widget** (Règle 1.28) : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
+   deviendra un **Confirmation Widget** : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
    Un **débitmètre** à impulsions arrive comme un Débitmètre Skynet : ses impulsions par unité viennent de son diviseur de débit (Rate
    Divider), ses unités de son suffixe. Un débitmètre analogique (par exemple un débitmètre magnétique 4-20 mA) ou un **capteur de volume**
    arrive comme une entrée analogique avec ses propres étalonnages, marquée débitmètre analogique ou capteur de volume quand ses unités ou
@@ -481,5 +481,5 @@ crée toujours le dossier Import, car BeerSmith ou d'autres programmes peuvent a
 
 L'import est construit une étape à la fois avec OakBarn Brewery : ensuite viennent les autres éléments BruControl (chaque Placeholder devient le bon
 Device, Widget ou Template Skynet, avec quelques questions simples ; pour chaque cuve, celles-ci comprennent ses **autres ouvertures** : Not there,
-Open, ou Plugged (bouchée) avec un Thermowell, un End Cap ou une résistance, où une ouverture bouchée ne montre pas d'IP), puis les Processes, avec un rapport de chaque changement (Règle 15.1).
+Open, ou Plugged (bouchée) avec un Thermowell, un End Cap ou une résistance, où une ouverture bouchée ne montre pas d'IP), puis les Processes, avec un rapport de chaque changement.
 La façon dont l'ancien code d'import faisait chaque partie est dans `docs/BruControl_Old_Import_Method.md`.

@@ -269,7 +269,7 @@ export function lockedIdError(before, after, what) {
   for (const b of after ?? []) {
     const a = keyOf(b) ? (before ?? []).find(x => x.id && keyOf(x) === keyOf(b)) : (before ?? []).find(x => x.id && !keyOf(x) && x.name === b.name);
     if (a && String(b.id ?? '').toUpperCase() !== String(a.id).toUpperCase())
-      return `The ${what} ID ${a.id} of ${a.name} can never be changed, not even by an Admin (Rule 3.2). To use another ID, make a new ${what}.`;
+      return `The ${what} ID ${a.id} of ${a.name} can never be changed, not even by an Admin. To use another ID, make a new ${what}.`;
   }
   return '';
 }
@@ -401,7 +401,7 @@ export function rtdPinError(el, devices) {
   // to the rule, and only during the Import"): an RTD that came in from the Importer's file keeps the select pin it came with, for good.
   // Moved to another pin, or new: the Rule again.
   if (el.importedCs !== undefined && pinKey(el.importedCs) === cs) return null;
-  return RTD_CS_PINS.includes(cs) ? null : `${el.name && el.name !== '\0new' ? el.name + ': p' : 'P'}in ${/^\d+$/.test(cs) ? 'D' + cs : cs} can't be the chip-select (CS) pin of an RTD board on an Arduino Mega. Use ${RTD_CS_TEXT} (Skynet Rule 6.9).`;
+  return RTD_CS_PINS.includes(cs) ? null : `${el.name && el.name !== '\0new' ? el.name + ': p' : 'P'}in ${/^\d+$/.test(cs) ? 'D' + cs : cs} can't be the chip-select (CS) pin of an RTD board on an Arduino Mega. Use ${RTD_CS_TEXT}.`;
 }
 // Fritz, 2026-10-27 (Skynet Rule 6.10): the Ethernet shield on a Mega uses pin D10. A Device on an Ethernet Mega can't use D10, and a
 // Mega Interface can't be changed to Ethernet while a Device is on D10: that Device and its wiring move to another free pin first.
@@ -409,7 +409,7 @@ export const ETHERNET_PIN = '10';
 export const SD_PIN = '4';
 // OakBarn Brewery, 2026-12-22: "Best to just say leave the card out as it could interfere with a connection to the Brain and that skynet
 // has no code to access the SD Card regardless so it of NO use in Skynet on a Mega"
-export const SD_WARNING = 'Pin D4 is the SD card pin of the Ethernet shield. SD Card Not Supported. Never insert an SD Card! Leave the SD card out: it could interfere with the connection to the Brain. Skynet has no code to read or write an SD card, so it is of NO use in Skynet{on}. (Skynet Rule 6.11)';
+export const SD_WARNING = 'Pin D4 is the SD card pin of the Ethernet shield. SD Card Not Supported. Never insert an SD Card! Leave the SD card out: it could interfere with the connection to the Brain. Skynet has no code to read or write an SD card, so it is of NO use in Skynet{on}.';
 const sdWarning = P => SD_WARNING.replace('{on}', P?.board === 'mega' ? ' on a Mega' : '');
 // the boards that take an Ethernet shield with an SD card slot (a board with its own Ethernet module words, eth, has no SD card)
 const sdBoard = P => !!P.shield && !P.eth;
@@ -422,7 +422,7 @@ const onPinOf = (p, P) => { const n = +p - 54; return /^\d+$/.test(p) && n >= 0 
 // Give warning about Ethernet no longer Available as an Option because of PIN 10 being used. The reservation is not a fixed thing but a
 // warning to the User"; then "It can be in order but can it be a Different color on the DDLB?" (Rule 6.10): a Mega not on Ethernet keeps D10
 // in its place in the Port list, in another color with "Reserved for Ethernet: see Help" beside it, and picking it gives one warning.
-export const ETHERNET_PIN_WARNING = 'Pin D10 is the pin an Ethernet shield needs. While a Device uses D10, this Mega can\'t be changed to Ethernet (Skynet Rule 6.10). Pick another pin to keep Ethernet as a choice.';
+export const ETHERNET_PIN_WARNING = 'Pin D10 is the pin an Ethernet shield needs. While a Device uses D10, this Mega can\'t be changed to Ethernet. Pick another pin to keep Ethernet as a choice.';
 export const pinKept = (p, d) => String(p) === ETHERNET_PIN && usbMega(d);
 export const KEPT_FOR_ETHERNET = 'Reserved for Ethernet: see Help';      // OakBarn Brewery, 2026-11-19: "Only pin 10 gets ethernet warning and Reserved for Ethernet: see Help"
 const usbMega = d => !!d && boardOf(d) === 'mega' && linkOf(d) !== 'ethernet';
@@ -458,7 +458,7 @@ export const linkWord = d => LINK_WORDS[linkOf(d)] || linkOf(d);
 export function ethernetPinError(d, elements) {
   if (!ethernetMega(d)) return null;
   const on10 = (elements ?? []).filter(e => e.device === d.name && pinsOn(e).includes(ETHERNET_PIN)).map(e => e.name);
-  return on10.length ? `${d.name} can't be on Ethernet while pin D10 is in use: the Ethernet shield needs pin 10. Move ${on10.join(', ')} (and the wiring) to another free pin first, then change ${d.name} to Ethernet (Skynet Rule 6.10).` : null;
+  return on10.length ? `${d.name} can't be on Ethernet while pin D10 is in use: the Ethernet shield needs pin 10. Move ${on10.join(', ')} (and the wiring) to another free pin first, then change ${d.name} to Ethernet.` : null;
 }
 const usesSpi = e => e.type === 'temperature' && ['pt100', 'pt1000', 'thermocouple'].includes(e.sensor);
 const isProbe = e => e.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
@@ -485,7 +485,7 @@ export function busCheck(el, elements, devices) {
   if (P.board !== 'pi' && P.board !== 'mega' && el.device) {
     const bad = boardDeviceError(el, mine, P); if (bad) return { error: bad };
   }
-  if (mine.includes(ETHERNET_PIN) && ethernetMega((devices ?? []).find(d => d.name === iface))) return { error: `Pin D10 on ${iface} is used by its Ethernet shield. Pick another pin (Skynet Rule 6.10).` };
+  if (mine.includes(ETHERNET_PIN) && ethernetMega((devices ?? []).find(d => d.name === iface))) return { error: `Pin D10 on ${iface} is used by its Ethernet shield. Pick another pin.` };
   if (P.aOn && iface) {      // Leonardo, Micro: A6-A11 are D4, D6, D8, D9, D10, D12, one pin under two names
     const phys = new Set(mine.map(p => onPinOf(p, P)));
     const o = others.find(o => o.device === iface && pinsOn(o).some(p => phys.has(onPinOf(p, P)) && !mine.includes(p)));

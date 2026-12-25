@@ -110,7 +110,7 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 
 **Integrated Device** (Device intégré) : un seul élément avec des Devices construits dedans, comme le tube RIMS (son élément chauffant et sa sonde) ou un Vessel Device. Ce qui est construit dedans ne peut jamais en être sorti. Voir [Devices intégrés Skynet](64-skynet-integrated-devices).
 
-**Interface** : une carte (automate, PLC) à laquelle les Devices sont câblés. Son **Interface ID** (comme `MB_`, Rule 3.2) commence le nom de ses Devices. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names).
+**Interface** : une carte (automate, PLC) à laquelle les Devices sont câblés. Son **Interface ID** (comme `MB_`) commence le nom de ses Devices. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names).
 
 **IP (Initial Point)** (point de départ) : un petit repère rond là où un écoulement commence ou finit (une sortie de pompe, un port de cuve, une vidange). Les tuyaux commencent et finissent sur des IP. Les IP ne s'affichent que dans Edit layout, sous forme de **petit point**, pour que des IP proches ne se cachent jamais les unes les autres. Un point **vert** est joint à un tuyau ou un tuyau souple ; un point **rouge** est libre (rien de joint encore). Posez la souris sur un point (ou sélectionnez-le) et il grandit en cercle blanc dans un anneau de couleur, avec ses lettres et son nom.
 
@@ -216,7 +216,7 @@ Chaque mot spécial de Skynet, de A à Z. Choisissez une lettre pour y sauter, o
 
 **Tab** : un écran de la brasserie.
 
-**Tab ID** : l'ID court (comme `SP`) qui termine le nom des nouveaux Devices d'un Tab ; il suit la Rule 3.2. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names).
+**Tab ID** : l'ID court (comme `SP`) qui termine le nom des nouveaux Devices d'un Tab ; une fois enregistré, il ne change jamais. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names).
 
 **Tab Profile** : une couleur de fond et l'apparence (couleurs, placement, LED / Text / Gauge) avec laquelle commencent les nouveaux Devices et Widgets, copiées sur un Tab (jamais liées). Voir [Tab Profiles et Valve Profiles](36-tab-and-valve-profiles).
 
@@ -280,9 +280,9 @@ Les images utilisées sur un Tab, le Build Tab et le Setup Interview pour les pi
 
 Les pièces et les mots techniques des listes de câblage, en mots simples : ce que fait chacun, ce dont Skynet a besoin, et des pièces à comparer. Les pièces suggérées sont des exemples à comparer, pas des recommandations. Les liens **Où acheter** viendront plus tard ; d'ici là, chacun montre quoi chercher.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
-> **⚠ Le gaz peut exploser ou tuer. OakBarn Brewery et Skynet ne sont ni électriciens, ni plombiers, ni experts en chauffage et climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.** (Règle 6.20)
+> **⚠ Le gaz peut exploser ou tuer. OakBarn Brewery et Skynet ne sont ni électriciens, ni plombiers, ni experts en chauffage et climatisation. Consultez un électricien, un plombier ou un professionnel du chauffage et de la climatisation agréé.**
 
 ### 0-10 V Signal {#0-10-v-signal}
 
@@ -329,14 +329,14 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 *Chip Select (sélection de puce).*
 
 - **En mots simples :** le fil qui dit à une carte SPI « c'est à toi qu'on parle maintenant ». Chaque carte SPI a besoin du sien.
-- **Ce dont Skynet a besoin :** Mega : seulement D14-D17, D22-D39, D41-D43, D47-D49, D53 pour une RTD (Règle 6.9).
+- **Ce dont Skynet a besoin :** Mega : seulement D14-D17, D22-D39, D41-D43, D47-D49, D53 pour une RTD.
 
 ### DAC {#dac}
 
 *Digital to Analog Converter (convertisseur numérique-analogique).*
 
 - **Ce qu'il fait :** transforme le signal tout ou rien (numérique) de la carte en une tension continue et lisse, par exemple de 0 à 10 V, pour régler un chauffage, une vanne ou une pompe à n'importe quel %, et pas seulement On ou Off.
-- **Ce dont Skynet a besoin :** Skynet envoie un % depuis un **True PWM Port**, donc le DAC qu'il lui faut est un **module PWM vers 0-10 V** (entrée PWM 0-5 V d'une Mega, ou 3,3 V d'un ESP32 ou d'un Pi ; sortie 0-10 V ou 0-5 V, réglée par un cavalier ou une vis). Une carte DAC séparée qui parle en I2C (MCP4725, GP8403) n'est **pas** encore lue par le programme de la carte Skynet. La Règle 6.24 permet d'accorder le % aux vrais volts avec un multimètre.
+- **Ce dont Skynet a besoin :** Skynet envoie un % depuis un **True PWM Port**, donc le DAC qu'il lui faut est un **module PWM vers 0-10 V** (entrée PWM 0-5 V d'une Mega, ou 3,3 V d'un ESP32 ou d'un Pi ; sortie 0-10 V ou 0-5 V, réglée par un cavalier ou une vis). Une carte DAC séparée qui parle en I2C (MCP4725, GP8403) n'est **pas** encore lue par le programme de la carte Skynet. Le tableau Measured volts permet d'accorder le % aux vrais volts avec un multimètre.
 - **Comment le câbler :** [Pas à pas : câbler un DAC (0-10 V)](209-step-by-step-wire-a-dac)
 - **Pièces suggérées :** module convertisseur PWM vers 0-10 V (type LC-LM358-PWM2V, 0-5 V ou 0-10 V au choix) ; un convertisseur de signal PWM vers 0-10 V sur rail DIN
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "PWM to 0-10V module".
@@ -423,7 +423,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### H-Bridge Board {#h-bridge-board}
 
 - **Ce qu'il fait :** une petite carte moteur à quatre interrupteurs électroniques qui envoie le courant à un moteur continu dans un sens ou dans l'autre, pour qu'une vanne à 2 fils à inversion de polarité s'ouvre et se ferme sans relais et sans clic.
-- **Ce dont Skynet a besoin :** deux Ports par vanne (IN1 et IN2), le second réglé comme **Dual Throw** second Port (Règle 6.22), les deux sur **Active High** (le départ). Prévue pour la tension de la vanne : **L298N** (jusqu'à environ 35 V, 2 A) ou **DRV8871** (jusqu'à 45 V, 3,6 A) ; une **DRV8833** ne va que jusqu'à environ 10 V. Achetez-la toute faite : une carte faite maison peut court-circuiter l'alimentation (shoot-through).
+- **Ce dont Skynet a besoin :** deux Ports par vanne (IN1 et IN2), le second réglé comme **Dual Throw** second Port, les deux sur **Active High** (le départ). Prévue pour la tension de la vanne : **L298N** (jusqu'à environ 35 V, 2 A) ou **DRV8871** (jusqu'à 45 V, 3,6 A) ; une **DRV8833** ne va que jusqu'à environ 10 V. Achetez-la toute faite : une carte faite maison peut court-circuiter l'alimentation (shoot-through).
 - **Comment la câbler :** [Pas à pas : câbler une vanne à bille motorisée](217-step-by-step-wire-a-motorized-ball-valve#2-wires-reverse-polarity-an-h-bridge)
 - **Pièces suggérées :** module double pont en H L298N (une carte commande deux vannes) ; carte de commande moteur simple DRV8871
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "L298N motor driver module".
@@ -488,7 +488,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### Motorized Ball Valve {#motorized-ball-valve}
 
 - **Ce qu'il fait :** une vanne à boisseau avec un petit moteur dessus qui l'ouvre et la ferme quand le courant est commuté.
-- **Ce dont Skynet a besoin :** 12 V ou 24 V continu ; corps inox pour le moût ; le câblage indiqué sur son étiquette : **un fil de commande** (un relais) ou **un fil Open et un fil Close** (deux relais, Dual Throw, Règle 6.22), ou **2 fils à inversion de polarité** (un relais avec contacts NC et NO, ou une [H-Bridge Board](#h-bridge-board)). Les codes de fils des vendeurs (CR02, CR03, CR05...) diffèrent, donc lisez l'étiquette.
+- **Ce dont Skynet a besoin :** 12 V ou 24 V continu ; corps inox pour le moût ; le câblage indiqué sur son étiquette : **un fil de commande** (un relais) ou **un fil Open et un fil Close** (deux relais, Dual Throw), ou **2 fils à inversion de polarité** (un relais avec contacts NC et NO, ou une [H-Bridge Board](#h-bridge-board)). Les codes de fils des vendeurs (CR02, CR03, CR05...) diffèrent, donc lisez l'étiquette.
 - **Comment le câbler :** [Pas à pas : câbler une vanne à bille motorisée](217-step-by-step-wire-a-motorized-ball-valve)
 - **Pièces suggérées :** vannes à boisseau motorisées inox 3 fils (types US Solid, Tsai Fan), 1/2" NPT ou TC 1.5
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "motorized ball valve stainless 12V 3 wire".
@@ -554,7 +554,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 *PT100 ou PT1000, avec une carte MAX31865.*
 
 - **Ce qu'il fait :** le type de sonde de température le plus précis. La carte MAX31865 la lit pour l'Arduino.
-- **Ce dont Skynet a besoin :** une carte MAX31865 par sonde ; ses cavaliers réglés pour 2, 3 ou 4 fils (3 pour commencer). Ports SPI (Mega D50-D52) et un CS Port (Règle 6.9). Résistance de référence 430 ohms pour une PT100, 4300 ohms pour une PT1000.
+- **Ce dont Skynet a besoin :** une carte MAX31865 par sonde ; ses cavaliers réglés pour 2, 3 ou 4 fils (3 pour commencer). Ports SPI (Mega D50-D52) et un CS Port. Résistance de référence 430 ohms pour une PT100, 4300 ohms pour une PT1000.
 - **Comment le câbler :** [Pas à pas : câbler une sonde PT100](213-step-by-step-wire-a-pt100-probe) et [Pas à pas : câbler une sonde PT1000](214-step-by-step-wire-a-pt1000-probe)
 - **Pièces suggérées :** carte Adafruit MAX31865 (ou un clone) ; sondes PT100 3 fils avec raccord 1/2" NPT
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "MAX31865 PT100 board".
@@ -603,7 +603,7 @@ Les pièces et les mots techniques des listes de câblage, en mots simples : ce 
 ### Thermocouple Gas Safety Valve {#thermocouple-gas-safety-valve}
 
 - **Ce qu'il fait :** une vanne de gaz tenue ouverte par une veilleuse qui chauffe un thermocouple. Si la flamme s'éteint, elle coupe tout le gaz d'elle-même, sans courant.
-- **Ce dont Skynet a besoin :** **homologuée UL ou CSA**, pour le LP, la bonne pression (basse pression type VR8200, ou haute pression type BASO H19) et les bons BTU. Posée par un professionnel du gaz agréé. Recommandée (Règle 6.33).
+- **Ce dont Skynet a besoin :** **homologuée UL ou CSA**, pour le LP, la bonne pression (basse pression type VR8200, ou haute pression type BASO H19) et les bons BTU. Posée par un professionnel du gaz agréé. Recommandée.
 - **Pièces suggérées :** type Honeywell VR8200 (basse pression) ; série BASO H19 (haute pression)
 - **Où acheter :** *(lien à venir)* Cherchez sur Amazon "BASO H19 safety pilot valve".
 

@@ -1,7 +1,7 @@
 # Data Display : choisir quelle valeur s'affiche {#data-display-pick-which-value-shows}
 
 Certains Devices ont plus d'une valeur. Un débitmètre a son débit et son total, et un PID a son % de sortie et son Setpoint.
-**Data Display** (Règle Skynet 6.26) choisit laquelle s'affiche sur le Tab. Skynet liste toutes les valeurs qu'a le Device.
+**Data Display** choisit laquelle s'affiche sur le Tab. Skynet liste toutes les valeurs qu'a le Device.
 
 ## Les choix {#the-choices}
 

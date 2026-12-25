@@ -1,8 +1,8 @@
 # TC Pipe Fittings
 
-**TC Pipe Fittings** is a kind (subclass) of Widget: every elbow, tee and cross on a Tab (Skynet Rule 5.25). Each one is a Skynet
-drawing with an **IP on the outer face of every ferrule** (the flat end the clamp goes on, Rule 5.20), and it takes the size of
-the pipes joined to it (**Autosize to pipe**). A TC Pipe Fitting has no flow direction (Rule 5.20) and no Clone (Rule 5.14).
+**TC Pipe Fittings** is a kind (subclass) of Widget: every elbow, tee and cross on a Tab. Each one is a Skynet
+drawing with an **IP on the outer face of every ferrule** (the flat end the clamp goes on), and it takes the size of
+the pipes joined to it (**Autosize to pipe**). A TC Pipe Fitting has no flow direction and no Clone.
 
 | TC Pipe Fitting | Its open ends |
 | --- | --- |
@@ -16,7 +16,7 @@ the pipes joined to it (**Autosize to pipe**). A TC Pipe Fitting has no flow dir
 
 ## Skynet puts them in for you
 
-Pipes run only Horizontal, Vertical or at 45 degrees (Rule 5.19). Where you join two pipes at a corner, or three or four pipes at
+Pipes run only Horizontal, Vertical or at 45 degrees. Where you join two pipes at a corner, or three or four pipes at
 one point, Skynet puts in the TC Pipe Fitting that the pipes need, turned the right way. Its bend sits where the pipes met, and
 each pipe ends on one of its IPs.
 
@@ -35,9 +35,9 @@ each pipe ends on one of its IPs.
 - **Add Widget > TC Pipe Fittings**.
 
 One pick adds it at once, with no Properties box, and you stay in Edit layout. The new fitting goes on the Build Tab like every
-new item (Rule 4.1), except when the Zoom box is open: then it goes in the middle of the Zoom box, on the Tab you are zooming.
+new item, except when the Zoom box is open: then it goes in the middle of the Zoom box, on the Tab you are zooming.
 Double-click it for its Properties. Turn and flip it there (Flip Horizontal, Flip Vertical and Rotate), with the turn buttons
-on the Edit layout bar, or with the keys H, V and R (Rule 5.5), then join pipes to its IPs. A pipe end it no longer meets lets go.
+on the Edit layout bar, or with the keys H, V and R, then join pipes to its IPs. A pipe end it no longer meets lets go.
 
 ## Dropping a tee or a cross on a pipe
 
@@ -56,9 +56,9 @@ Press **Save layout** to keep it, or **Exit** without saving to put everything b
 ## Fittings with a Temperature Probe
 
 A tee with a Temperature Probe in it is **not** a TC Pipe Fitting. It is a **Temperature Device** (subtype Probe Tee), because it
-has a probe that is wired to a PLC (Rule 5.20). Add it from the Temperature Devices list.
+has a probe that is wired to a PLC. Add it from the Temperature Devices list.
 
 ## Older Schemas
 
 An elbow, tee or cross made before TC Pipe Fittings (a plain IP fitting) becomes its TC Pipe Fitting the first time its Tab is
-shown in Edit layout (Rule 15.2). Save layout keeps it.
+shown in Edit layout. Save layout keeps it.

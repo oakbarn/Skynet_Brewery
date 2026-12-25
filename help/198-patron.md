@@ -1,6 +1,6 @@
 # Patron
 
-Skynet is free. A **Patron** helps pay for it, and gets a few extras (Skynet Rule 12.4).
+Skynet is free. A **Patron** helps pay for it, and gets a few extras.
 
 ## What a Patron gets
 

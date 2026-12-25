@@ -1,6 +1,6 @@
 # Build a Vessel Device step by step
 
-The **Vessel Device Builder** asks what your vessel has, then builds it for you as a **Vessel Device** (Skynet Rules 19.5 and 5.31).
+The **Vessel Device Builder** asks what your vessel has, then builds it for you as a **Vessel Device**.
 Its Heating Elements and its Temperature probe are **built into it**, like the RIMS tube's, so they can't be lost or deleted on
 their own.
 

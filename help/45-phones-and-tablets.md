@@ -1,6 +1,6 @@
 # Phones and tablets
 
-**A phone or a tablet is for running and watching the brewery, not for editing or building** (Rule 2.35). Edit and build on a computer (Windows, Mac or Linux) with a mouse and keyboard.
+**A phone or a tablet is for running and watching the brewery, not for editing or building**. Edit and build on a computer (Windows, Mac or Linux) with a mouse and keyboard.
 
 ## Run mode: what works on a phone or tablet
 

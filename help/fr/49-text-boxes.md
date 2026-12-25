@@ -18,7 +18,7 @@ Chaque morceau de texte sur un Tab est une **zone de texte** (text box), et chaq
 | Width, Height | sa taille en pixels | `w_Text_1.width = 300` |
 | Position X et Y | sa place en pixels depuis la gauche et le haut du Tab : **x** est **h**orizontal (en travers), **y** est **v**ertical (de haut en bas). Les anciens noms `.xPosition` et `.yPosition` marchent toujours. | `w_Text_1.x_hPosition = 400`, `w_Text_1.y_vPosition = 120` |
 
-- **Le retour à la ligne (word wrap) est toujours actif** dans chaque Text Box et chaque Label : un long texte passe sur plusieurs lignes dans sa case. Il n'y a pas d'interrupteur pour ça. Pour commencer une nouvelle ligne là où vous voulez, utilisez le Rich Text : tapez `\n` ou appuyez sur **Shift + Enter** ([Rich Text Embedded Code](90-rich-text-embedded-code)). Une lecture avec son unité (127.3 °F) reste sur une ligne et devient plus petite pour tenir (Règle Skynet 2.56).
+- **Le retour à la ligne (word wrap) est toujours actif** dans chaque Text Box et chaque Label : un long texte passe sur plusieurs lignes dans sa case. Il n'y a pas d'interrupteur pour ça. Pour commencer une nouvelle ligne là où vous voulez, utilisez le Rich Text : tapez `\n` ou appuyez sur **Shift + Enter** ([Rich Text Embedded Code](90-rich-text-embedded-code)). Une lecture avec son unité (127.3 °F) reste sur une ligne et devient plus petite pour tenir.
 - **Les codes dans le texte** marchent dans chaque zone de texte : `\b` gras, `\L` grand, `\n` nouvelle ligne, `\t` retrait, `\deg` signe degré et les autres dans [Rich Text Embedded Code](90-rich-text-embedded-code).
 - **Les raccourcis clavier** tapent les codes pour vous : Maj+Entrée `\n`, Ctrl+B (⌘+B) `\b`, Ctrl+Maj+D (⌘+Maj+D) °F ou °C. Voir [Raccourcis clavier](113-shortcut-keys).
 
@@ -48,7 +48,7 @@ Une nouvelle installation commence avec :
 
 - **Tab's font** : chaque Tab utilise la police de son Tab Style, et la police normale du panel quand son Tab Style n'en a pas. Ainsi
   chaque Tab a toujours une police. Une police choisie sur l'onglet Default est utilisée là où un Tab Style n'en a pas.
-- **Les réglages par défaut sont seulement pour les nouvelles choses** (Règle Skynet 2.42). Un **nouvel** élément laissé sur **Default**
+- **Les réglages par défaut sont seulement pour les nouvelles choses**. Un **nouvel** élément laissé sur **Default**
   dans ses propriétés utilise ce que disait l'onglet Default quand il a été créé (son Tab Style passe quand même en premier). Changer
   l'onglet Default plus tard ne change que les éléments créés après : **les éléments déjà faits gardent leur aspect**. Choisissez une
   couleur à lui dans les propriétés de l'élément et cet élément la garde.
@@ -79,7 +79,7 @@ if w_Text_1.visible == true
 endif
 ```
 
-- Chaque nouveau **Text Widget** commence avec le nom `wgt_TXT_Text_1_BH` (Règle Skynet 3.14 ; les plus anciens sont `w_Text_1`, `w_Text_2` ...) (il peut être changé : voir [Widget Text](91-text-widget)). `w_Text_1 = "..."` (ou `w_Text_1.text = "..."`) change ce qu'il dit.
+- Chaque nouveau **Text Widget** commence avec le nom `wgt_TXT_Text_1_BH` (les plus anciens sont `w_Text_1`, `w_Text_2` ...) (il peut être changé : voir [Widget Text](91-text-widget)). `w_Text_1 = "..."` (ou `w_Text_1.text = "..."`) change ce qu'il dit.
 - Les couleurs sont un nom (Red, Black ...) ou un code comme `#ffffff`.
 - L'alignement est `Left`, `Center` ou `Right` (`"Left justified"` et `"Centered"` marchent aussi).
 - Width, Height, X et Y sont des nombres entiers de pixels. En lire un (`if w_Text_1.width > 200`) donne la taille ou la place qu'il a maintenant.

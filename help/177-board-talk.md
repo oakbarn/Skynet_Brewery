@@ -1,7 +1,7 @@
 # Board settings and Board Talk
 
 Each Interface (a board your Devices are wired to) has **Board settings**, and **Board Talk** shows every line the Brain and the
-board send each other, in plain words (Skynet Rule 6.27). Use them to find or fix a problem with a board. Only an admin can change
+board send each other, in plain words. Use them to find or fix a problem with a board. Only an admin can change
 them.
 
 ## Board settings
@@ -63,7 +63,7 @@ On the **Devices** page click **💬 Board Talk** on the Interface. A window ope
 | `W <pin> <raw>` | board → Brain | Load-cell (HX711) board on this DT pin: its raw reading. Every second. |
 | `SP <step> <steps> <moving> <homed>` | board → Brain | Stepper motor: where it is (in steps), moving (1) or not (0), homed (1) or not (0). |
 | `SH <step> <1\|0>` | board → Brain | Stepper motor homing done: 1 = found the switch, 0 = gave up. |
-| `SD <0\|1>` | board → Brain | Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out (Rule 6.11). |
+| `SD <0\|1>` | board → Brain | Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out. |
 | `ERR <text>` | board → Brain | The board reports a problem, in its own words. |
 
 A line the Skynet programs do not use is shown as "The Skynet programs do not use this line". A board running another program

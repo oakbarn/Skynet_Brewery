@@ -2,7 +2,7 @@
 
 Une **thermistance 10K NTC** est la sonde de température la moins chère : sa résistance change avec la chaleur. La carte la lit sur un **Port analogique** avec une résistance en plus. Ce guide en câble une sur le Port **A0**.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Vous êtes responsable de votre propre sécurité.** Ce guide montre une façon simple et très générale de câbler cette pièce. Il ne peut pas connaître votre câblage, vos pièces ni votre installation électrique. Lisez la fiche technique de chaque pièce avant de la câbler, et faites faire ou vérifier par un électricien qualifié tout ce qui est sur le courant alternatif (secteur). Câblez hors tension, la carte débranchée.
 
@@ -44,7 +44,7 @@ Si votre sonde est fournie avec des valeurs **Steinhart-Hart** (A, B et C), tape
 
 ## Autres cartes {#other-boards}
 
-- **Une carte 3,3 V :** câblez la résistance au **3.3V**, jamais au 5V (Règle 6.35).
+- **Une carte 3,3 V :** câblez la résistance au **3.3V**, jamais au 5V.
 - **Arduino Opta :** une 10K NTC demande un **transmetteur 0-10 V** sur l'Opta ; voir [Skynet Boards](206-skynet-boards).
 
 ## Le côté technique {#the-technical-side}

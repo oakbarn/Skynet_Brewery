@@ -41,7 +41,7 @@ Un nom ou un code de couleur dans **.background** (`my_Widget.background = "red"
 
 ## Les anciens noms ont disparu {#the-old-names-are-gone}
 
-**.imagePath_1**, **.imagePath_2** et **.imagePath_3** sont maintenant **.backpath**, **.backpath_2** et **.backpath_3** (Règle Skynet 15.2 : rien d'ancien n'est gardé). Quand le panel démarre, chaque Schema et chaque Process passe tout seul aux nouveaux noms, et un Process est d'abord sauvegardé. Un élément plus ancien qui avait une image et un fond vide reçoit **.background = 1**, donc il montre toujours son image.
+**.imagePath_1**, **.imagePath_2** et **.imagePath_3** sont maintenant **.backpath**, **.backpath_2** et **.backpath_3** (rien d'ancien n'est gardé). Quand le panel démarre, chaque Schema et chaque Process passe tout seul aux nouveaux noms, et un Process est d'abord sauvegardé. Un élément plus ancien qui avait une image et un fond vide reçoit **.background = 1**, donc il montre toujours son image.
 
 La première fois que vous changez Image Path 2 ou 3 dans les Properties, un **avertissement** s'affiche : dans Skynet, un seul chemin d'image suffit, car `.image` peut donner à n'importe quel Device ou Widget autant d'images que vous voulez. Cochez **Do not show this again** pour ne plus le voir.
 

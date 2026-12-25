@@ -1,6 +1,6 @@
 # Recipe Interview
 
-The **Recipe Interview** makes the Recipe by asking you about it, one page at a time (Skynet Rule 17.22): every amount, every time
+The **Recipe Interview** makes the Recipe by asking you about it, one page at a time: every amount, every time
 and every temperature, like the things a BeerSmith file carries. Open it with **🧭 INTERVIEW** on **☰ Menu > Recipe** (beside IMPORT
 and NEW), or with **🧭 Recipe Interview** on the **No Recipe Found** pop-up of a Brew Day.
 
@@ -18,14 +18,14 @@ The answers pick the questions that come next:
    Seltzer, Wine Kit, Other ...) and the **Other Brews** questions.
 
 Every branch then asks **Ferment** (yeast, starter, aerate, pitch, primary, secondary, dry hops, cold crash), **Package** (bottles and
-priming sugar, or a keg) and **Brew Day** (date and time, the Actual AAU of each hop, everything in hand, and any extra steps of your own: the Recipe Steps, Rule 17.24).
+priming sugar, or a keg) and **Brew Day** (date and time, the Actual AAU of each hop, everything in hand, and any extra steps of your own: the Recipe Steps).
 
 Some questions only come when they fit: steeping grains only for a kit with steeping grains, hops not for a Can Kit, "Is the grain
 milled?" only when your Brewer Type is All Grain (own Grain Mill), the nutrient schedule only for Mead.
 
 For an Extract Kit, a page before the extracts says: **follow your recipe sheet**. A recipe file (BeerSmith or BeerXML) has no time for
 an extract added late, and can not split one extract into parts added at different times. Skynet can: give each part its own line,
-with when it goes in. **Start of the boil** fills **Minutes to end of boil** with the Boil's minutes (you can change it). "Minutes to end of boil" goes in the Fermentable's **Add at** box, and the Boil gives it an alert (Rule 17.23).
+with when it goes in. **Start of the boil** fills **Minutes to end of boil** with the Boil's minutes (you can change it). "Minutes to end of boil" goes in the Fermentable's **Add at** box, and the Boil gives it an alert.
 
 A kit starts with three questions: **Is the Kit in Metric or US?** (no Skip), then the **Boil** and how many minutes (0 = No Boil),
 then **how much water goes in the kettle** (the water to heat, or with No Boil the water to start with). Then the kit's name, style
@@ -49,10 +49,10 @@ Adjunct, so the Boil gives it an alert like a hop.
 ## How it works
 
 - Each page has its question, a short explanation, and its boxes. A choice of 6 or fewer is a box: one click picks it. More than 6 is a
-  dropdown (Rule 2.6).
+  dropdown.
 - A list (each extract, each grain, each hop ...) is a table: **➕ Add another** adds a row, **🗑** takes one out.
 - Amounts are typed in your **Units** (gallons, pounds, ounces, °F, or liters, kilograms, grams, °C), and a kit's in the kit's own units
-  with your Units beside them. Skynet keeps them in metric (Rule 2.59).
+  with your Units beside them. Skynet keeps them in metric.
 - **◀ Back** goes to the page before, **Skip** leaves a page empty, **Next ▶** goes on. The first questions, the ones that pick the
   branch, and the kit's units have no Skip.
 - **Done** shows every page you answered, with **✎** to go back to it. **✔ Finish** makes the Recipe at its Level (a Can Kit is Level
@@ -60,7 +60,7 @@ Adjunct, so the Boil gives it an alert like a hop.
   tab. **Close** or **✕** changes nothing.
 
 On the Recipe tab, **Calculate** and **Save** work as always. **Library ... > 💾 Save this Recipe** keeps it in the library to use
-again (Rule 17.21). A Brew Day waiting on **No Recipe Found** goes on once the interview's Recipe is made.
+again. A Brew Day waiting on **No Recipe Found** goes on once the interview's Recipe is made.
 
 ## Answers with no Recipe box yet
 

@@ -1,6 +1,6 @@
 # Fix before next Brew Day (the Process Error Log)
 
-**☰ Menu > 🔧 Fix before next Brew Day** is a list of what needs fixing before your next brew (Skynet Rule 10.13). The number
+**☰ Menu > 🔧 Fix before next Brew Day** is a list of what needs fixing before your next brew. The number
 beside it is how many are still open. Everyone can read it. Brewers and Admins can add to it, check entries and tick them off.
 
 ## Every Process error is written here by itself
@@ -47,7 +47,7 @@ Process open in the Process Editor) is written with it. It stays on the list unt
 
 ## Resume after an error
 
-When a Process stops on an error during a brew (Skynet Rule 10.14), **everything is left as it is** and a red pop-up shows on every
+When a Process stops on an error during a brew, **everything is left as it is** and a red pop-up shows on every
 screen with the Process, the line, the line itself, the error and why it failed. The first time an error happens, Skynet always waits for you to
 pick:
 

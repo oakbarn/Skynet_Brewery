@@ -38,7 +38,7 @@ Toute étape peut être réglée sur **(skip this step)** (sauter cette étape) 
 
 Chaque grande étape a ses propres **petites étapes** (les lignes `step "..."` que vous voyez sur l'écran Processes pendant qu'elle tourne, comme **House cleaning: pumps off, valves closed**).
 
-**Recipe Steps :** une recette peut ajouter ses propres étapes en plus à n'importe quelle grande étape, à son début ou à sa fin, ou avec des minutes qui restent dans l'ébullition (☰ Menu > Recipe > Recipe Steps, ou la dernière page de la Recipe Interview ; règle Skynet 17.24). Chaque Skynet Process Template a une ligne `recipe_steps` à son début et à sa fin qui les montre, une à la fois, dans l'Alarm **Brew Day** (toute Alarm avec **Shows the Process alarms** sur On) ; touchez-la pour l'éteindre quand chacune est faite. S'il n'y en a pas, rien ne se montre. Les étapes standard ne changent jamais.
+**Recipe Steps :** une recette peut ajouter ses propres étapes en plus à n'importe quelle grande étape, à son début ou à sa fin, ou avec des minutes qui restent dans l'ébullition (☰ Menu > Recipe > Recipe Steps, ou la dernière page de la Recipe Interview ). Chaque Skynet Process Template a une ligne `recipe_steps` à son début et à sa fin qui les montre, une à la fois, dans l'Alarm **Brew Day** (toute Alarm avec **Shows the Process alarms** sur On) ; touchez-la pour l'éteindre quand chacune est faite. S'il n'y en a pas, rien ne se montre. Les étapes standard ne changent jamais.
 
 ## Process Templates
 
@@ -69,7 +69,7 @@ Une nouvelle recette n'a pas besoin d'une nouvelle construction : les Processes 
 
 ## Valeurs de la recette {#recipe-values}
 
-Les Templates lisent la recette par des noms qui commencent par **`skn_rcp_`**. Ils sont en lecture seule dans un Process (changez-les dans la recette). En coulisse, un Process travaille en métrique : une température est en °C, un volume en litres et un poids en kilogrammes, quel que soit Units (Skynet Rule 2.59) : `{{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp` est juste en US aussi. Dans un message (un texte joint avec `+` dans un `ask`, `print` ou `show`, ou un `print` de la valeur seule), le nombre s'affiche dans vos Units (☰ Menu > Settings > Units) : `"Heat to " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units` donne **Heat to 165.2°F** en US. Un nombre ajouté dans une formule est en °C (`skn_rcp_Boil_Start_Temp + 5` est 5 °C plus chaud). Les ingrédients de la recette dans leur propre unité (les oz ou g d'un houblon, l'Irish Moss ou le Yeast Nutrient en grammes, les Packs d'une levure) ne sont jamais convertis : ils sont seulement à lire.
+Les Templates lisent la recette par des noms qui commencent par **`skn_rcp_`**. Ils sont en lecture seule dans un Process (changez-les dans la recette). En coulisse, un Process travaille en métrique : une température est en °C, un volume en litres et un poids en kilogrammes, quel que soit Units : `{{HLT_Heater}}.setpoint = skn_rcp_Strike_Temp` est juste en US aussi. Dans un message (un texte joint avec `+` dans un `ask`, `print` ou `show`, ou un `print` de la valeur seule), le nombre s'affiche dans vos Units (☰ Menu > Settings > Units) : `"Heat to " + skn_rcp_Strike_Temp + skn_rcp_Temp_Units` donne **Heat to 165.2°F** en US. Un nombre ajouté dans une formule est en °C (`skn_rcp_Boil_Start_Temp + 5` est 5 °C plus chaud). Les ingrédients de la recette dans leur propre unité (les oz ou g d'un houblon, l'Irish Moss ou le Yeast Nutrient en grammes, les Packs d'une levure) ne sont jamais convertis : ils sont seulement à lire.
 
 | Nom | Ce que c'est |
 |---|---|
@@ -94,7 +94,7 @@ Tant qu'aucune recette n'est chargée, les valeurs viennent du Tab **☰ Menu > 
 
 ## Aucune recette trouvée {#no-recipe-found}
 
-Un jour de brassage, il y a TOUJOURS une recette, de la plus simple à la plus complexe. Même un kit d'extrait en boîte a quelques détails à régler. (Skynet Rule 16.14)
+Un jour de brassage, il y a TOUJOURS une recette, de la plus simple à la plus complexe. Même un kit d'extrait en boîte a quelques détails à régler.
 
 PreBrew commence donc par `ask_recipe`. Avec une recette chargée, il continue tout de suite. Sans recette, la fenêtre **No Recipe Found** s'affiche sur chaque écran. Choisissez dans sa liste, puis **Open ▶** :
 
@@ -105,7 +105,7 @@ La liste commence sur votre **Brewer Type** (☰ Menu > Default settings). Vous 
 
 ## Nouvelle journée de brassage {#new-brew-day}
 
-Pour brasser à nouveau depuis le début, appuyez sur **New Brew Day** sur le Tab Brew House (à côté de **Start Brew Day** et **Stop (all off)**). Cela marche à tout moment, même au milieu d'une journée de brassage. (Skynet Rule 16.16)
+Pour brasser à nouveau depuis le début, appuyez sur **New Brew Day** sur le Tab Brew House (à côté de **Start Brew Day** et **Stop (all off)**). Cela marche à tout moment, même au milieu d'une journée de brassage.
 
 La fenêtre **New Brew Day** commence sur **Keep:** et le nom de la recette ouverte. Choisissez-la pour brasser à nouveau cette recette, ou choisissez **Saved Recipe** ou une NOUVELLE recette, les mêmes choix que No Recipe Found. Puis **Open ▶**.
 
@@ -121,7 +121,7 @@ L'écran Brew Process montre chaque valeur telle qu'elle est maintenant.
 
 ## Testing : Restart Step et Restart Process {#testing-restart-step-and-restart-process}
 
-Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une barre en bas de l'écran a deux boutons (Skynet Rule 16.18) :
+Quand l'interrupteur **Testing** du Tab est sur On et qu'un Process tourne, une barre en bas de l'écran a deux boutons :
 
 - **↻ Restart Step** : le Process en cours repart au début de l'étape où il est (par exemple Mash Step 1), avec les valeurs qu'il a maintenant.
 - **↻ Restart Process** : le Process en cours s'arrête et repart de sa première ligne.
@@ -132,7 +132,7 @@ Une Section est une ligne avec un nom entre crochets, comme `[Fill_HLT]`. `goto 
 
 ## Le panneau des étapes du Brew House {#the-brew-house-step-panel}
 
-Sur le Tab **Brew House** de l'exemple 3 Vessel, le côté gauche suit la journée de brassage de haut en bas (Skynet Rule 16.19) :
+Sur le Tab **Brew House** de l'exemple 3 Vessel, le côté gauche suit la journée de brassage de haut en bas :
 
 - **Step text** (wgt_TXT_Step~Text~Top_BH) : ce qu'il faut faire maintenant, dans une grande case.
 - **Next** (wgt_TXT_Step~Next_BH) : la question sur une barre verte, par exemple **Grain Added?**, avec le voyant rond **Advance** à côté. Touchez le voyant quand c'est fait.
@@ -155,7 +155,7 @@ Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet 
 
 ## Les étapes standard du jour de brassage {#the-standard-brew-day-steps}
 
-Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard (Skynet Rule 16.1) :
+Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard :
 
 1. **Check Recipe** : un jour de brassage a toujours une recette.
 2. **Set Waters** et **Fill HLT** : l'eau d'empâtage et l'eau de rinçage. Avec une eau cible qui n'est pas Tap Water, l'eau est préparée à Set Waters et le remplissage à l'eau du robinet est sauté.
@@ -276,18 +276,18 @@ Une fermentation dure des jours ou des semaines, donc une coupure de courant arr
 | Commande | Ce qu'elle fait |
 |---|---|
 | `ask "Add the grain, then press Done"` | une **alarme de Process** : elle allume chaque Alarm avec **Shows the Process alarms** sur On (l'Alarm **Brew Day**), ses mots comme Text de l'Alarm, avec l'aspect, les images et le son de cette Alarm. Le Process attend qu'on touche l'Alarm pour l'éteindre (ou qu'on dise Done ou Alarm Off). Sans une telle Alarm sur un Tab, pour l'instant elle est sautée : pas de fenêtre, pas d'attente, et la console du Process garde ses mots. Les codes de texte marchent (`\b`, `\n` ...). |
-| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | la même fenêtre avec une **case pour la réponse**, remplie avec ce que le gGlobal, le Value Widget, le Time Widget ou le DateTime Widget contient maintenant ; **✔ Done** y met la réponse (un temps en hh:mm:ss, un nombre ou des mots), puis le Process continue. Il a **les deux** : l'Alarm **Brew Day** s'allume aussi (« Answer it in the pop-up. »), et répondre l'éteint. Règle Skynet 16.5. |
-| `ask_Tab "Set the manifold, then click Done when ready"` | la même demande avec **✔ Done**, en barre en haut au lieu d'une fenêtre, pour que l'onglet marche toujours pendant ce temps (vannes, pompes, Override ...). Edit layout attend le Done. Mettez `show "Brew House"` avant pour amener chaque écran sur l'onglet concerné. Règle Skynet 16.5. |
-| `newSec vV_Seconds = wgt_TMR_Boil_BH` | crée la variable de Process **vV_Seconds** et y met les **secondes** d'un Timer, d'un Time Widget ou d'un temps écrit de n'importe quelle façon (`01:02:03`, `02:03` est mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). Pour la garder dans un gGlobal qui existe déjà : `gV_Seconds = vV_Seconds`. Pour l'afficher : `wgt_TM_Elapsed_BH = vV_Seconds` (un Time Widget montre 90 comme 00:01:30). Règle Skynet 1.34. |
+| `ask "Set the Run Time (hh:mm:ss)" wgt_TM_Set~Timer_BH` | la même fenêtre avec une **case pour la réponse**, remplie avec ce que le gGlobal, le Value Widget, le Time Widget ou le DateTime Widget contient maintenant ; **✔ Done** y met la réponse (un temps en hh:mm:ss, un nombre ou des mots), puis le Process continue. Il a **les deux** : l'Alarm **Brew Day** s'allume aussi (« Answer it in the pop-up. »), et répondre l'éteint. |
+| `ask_Tab "Set the manifold, then click Done when ready"` | la même demande avec **✔ Done**, en barre en haut au lieu d'une fenêtre, pour que l'onglet marche toujours pendant ce temps (vannes, pompes, Override ...). Edit layout attend le Done. Mettez `show "Brew House"` avant pour amener chaque écran sur l'onglet concerné. |
+| `newSec vV_Seconds = wgt_TMR_Boil_BH` | crée la variable de Process **vV_Seconds** et y met les **secondes** d'un Timer, d'un Time Widget ou d'un temps écrit de n'importe quelle façon (`01:02:03`, `02:03` est mm:ss, `1h 30m`, `90 s`, `7:30 PM` ...). Pour la garder dans un gGlobal qui existe déjà : `gV_Seconds = vV_Seconds`. Pour l'afficher : `wgt_TM_Elapsed_BH = vV_Seconds` (un Time Widget montre 90 comme 00:01:30). |
 | `close_all_valves` | ferme chaque vanne de la liste **Close all valves** (toujours les vannes d'eau du robinet), puis demande **Have you closed all Manual Valves?** et attend **✔ Done** |
 | `open_all_valves` | ouvre chaque vanne de la liste **Open all valves** (jamais une vanne d'eau du robinet ; l'état dans lequel on laisse tout après le nettoyage), puis demande **Have you opened all Manual Valves?** et attend **✔ Done** |
 | `all_pumps_off` | arrête chaque pompe |
-| `ask_recipe` | sans recette chargée, la fenêtre **No Recipe Found** (ci-dessus) ; le Process attend qu'une recette soit ouverte, importée ou enregistrée. Avec une recette chargée, il continue tout de suite. Skynet Rule 16.14. |
-| `pick_recipe` | la fenêtre **New Brew Day** (ci-dessus), même avec une recette chargée : **Keep** continue tout de suite ; une autre recette continue dès qu'elle est ouverte, importée ou enregistrée. Sans recette chargée, c'est **No Recipe Found**. Skynet Rule 16.16. |
-| `ask_mode` | la première étape du Brew Day : en mode Simulation, une fenêtre bleue avec **🔌 Start in Real mode** (le panneau passe sur les vraies cartes et le Brew Day repart du début) ou **🧪 Stay in Simulation** ; sur les vraies cartes il continue tout de suite. Skynet Rule 10.15. |
-| `wait_boil -1` | attend que la Boil Probe soit 1 degré (dans vos Units) sous la température d'ébullition du jour. Voir [Température d'ébullition](238-boil-temperature). Règle Skynet 1.18. |
-| `start skn_Boil_Timer` | démarre le Skynet Boil Timer avec le temps d'ébullition de la Recipe ; les alertes houblon le suivent. Voir [Les Skynet Brew Timers](246-skynet-brew-timers). Règle Skynet 2.68. |
-| `all_heaters_off` | arrête chaque chauffage : chaque Heating Element (quelle que soit sa méthode, pour que son PID ou son Hysteresis ne le rallume pas), tout ancien contrôle PID, Hysteresis, Duty Cycle ou Deadband, et chaque brûleur à gaz (sa Solenoid Gas Valve fermée, son allumeur arrêté). Les mêmes chauffages que l'Emergency Off. Règle Skynet 6.15. |
+| `ask_recipe` | sans recette chargée, la fenêtre **No Recipe Found** (ci-dessus) ; le Process attend qu'une recette soit ouverte, importée ou enregistrée. Avec une recette chargée, il continue tout de suite. |
+| `pick_recipe` | la fenêtre **New Brew Day** (ci-dessus), même avec une recette chargée : **Keep** continue tout de suite ; une autre recette continue dès qu'elle est ouverte, importée ou enregistrée. Sans recette chargée, c'est **No Recipe Found**. |
+| `ask_mode` | la première étape du Brew Day : en mode Simulation, une fenêtre bleue avec **🔌 Start in Real mode** (le panneau passe sur les vraies cartes et le Brew Day repart du début) ou **🧪 Stay in Simulation** ; sur les vraies cartes il continue tout de suite. |
+| `wait_boil -1` | attend que la Boil Probe soit 1 degré (dans vos Units) sous la température d'ébullition du jour. Voir [Température d'ébullition](238-boil-temperature). |
+| `start skn_Boil_Timer` | démarre le Skynet Boil Timer avec le temps d'ébullition de la Recipe ; les alertes houblon le suivent. Voir [Les Skynet Brew Timers](246-skynet-brew-timers). |
+| `all_heaters_off` | arrête chaque chauffage : chaque Heating Element (quelle que soit sa méthode, pour que son PID ou son Hysteresis ne le rallume pas), tout ancien contrôle PID, Hysteresis, Duty Cycle ou Deadband, et chaque brûleur à gaz (sa Solenoid Gas Valve fermée, son allumeur arrêté). Les mêmes chauffages que l'Emergency Off. |
 | `open_valve DigiBoil_Spigot` | ouvre une seule vanne. Une vanne manuelle (une Manual valve, un Widget Manual Valve, un robinet de DigiBoil ou de Brewzilla) affiche une fenêtre et attend que ce soit fait à la main ; une vanne motorisée est commandée tout de suite. Voir [DigiBoil et Brewzilla, réglées à la main](158-digiboil-and-brewzilla) |
 | `close_valve DigiBoil_Spigot` | ferme une seule vanne, de la même façon |
 | `hop_alert "Hop Stand High"` | envoie une alerte houblon d'avant ou d'après l'ébullition : `"Pre Boil"` (température Strike atteinte), `"Mash"` (le Mash Timer a démarré), `"1st Wort"` (juste avant le début du First Run), `"Hop Stand High"`, `"Middle"` ou `"Low"` (le moût à ce stand), `"Fermenter"` (chaque fermenteur rempli). Pre Boil, Mash et 1st Wort sont pour All Grain seulement. Sans recette ou sans ces houblons : rien n'est envoyé. Voir [Recipe tab](99-recipe-tab) |

@@ -1,6 +1,6 @@
 # Flotteurs fixes ou mobiles {#fixed-or-movable-floats}
 
-Un flotteur (un interrupteur à flotteur ou de niveau) est soit **Fixe**, soit **Mobile** (Règle Skynet 6.59).
+Un flotteur (un interrupteur à flotteur ou de niveau) est soit **Fixe**, soit **Mobile**.
 
 - **Fixe** : le flotteur reste sur une seule cuve. Choisissez cette cuve dans ses Propriétés. Tout flotteur commence ainsi.
 - **Mobile** : vous déplacez le flotteur à la main d'une cuve à l'autre, par exemple un flotteur sur une tige que vous mettez dans la

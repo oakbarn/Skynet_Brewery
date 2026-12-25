@@ -23,7 +23,7 @@ assert.equal(offsetSignProblem(pump, 'onoffset', -1.5), null);
 assert.match(offsetSignProblem(fv, 'heatoffset', 1), /minus/);
 assert.match(offsetSignProblem(fv, 'cooloffset', -1), /plus/);
 assert.equal(heatHysProblem(he, null, -1, 0), null, '-1 on an Optical SSR is fine');
-assert.match(heatHysProblem(he, null, -4, 0), /must be -0.5 to -3 °F \(Rule 6.29\)\. It is -4/);
+assert.match(heatHysProblem(he, null, -4, 0), /must be -0.5 to -3 °F\. It is -4/);
 assert.match(heatHysProblem(he, null, 1, 0), /has a minus/);
 
 // a plus sign before a number

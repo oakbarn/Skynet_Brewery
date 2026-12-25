@@ -30,7 +30,7 @@ for (const [n, tees] of [['Valve_Tee', 1], ['Supply_Manifold_2', 2], ['Supply_Ma
   assert.deepEqual(graphicTopic({ kind: 'vessel', vesselType: 'bfit', templateCls: 'skynet', fittings: t.fittings }), ['valve-tees-and-supply-manifolds']);
 }
 const app = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
-assert.ok(app.includes("['Valve Tees and Supply Manifolds (Rule 5.35)', MF_ROWS()]"), 'on the Elbows, Tees … list');
+assert.ok(app.includes("['Valve Tees and Supply Manifolds', MF_ROWS()]"), 'on the Elbows, Tees … list');
 assert.ok(/\.\.\.MF_ROWS\(\)\]\]/.test(app), 'on the Valves list');
 assert.ok(app.includes("valveType: motor ? 'electric' : 'manual'"), 'each valve is a valve Device, Manual or Motorized');
 assert.ok(app.includes("if (isMf(v)) { const r = mfFlow(v, g.port); if (r) return r; }"), 'a closed valve shuts its IP');

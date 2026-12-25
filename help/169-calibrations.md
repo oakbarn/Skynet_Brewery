@@ -2,7 +2,7 @@
 
 ## Calibrations on a reading
 
-A **Temperature Probe**, an **Analog In** and a **Flow meter** can have a list of **Calibrations** (Skynet Rule 6.24). They work like
+A **Temperature Probe**, an **Analog In** and a **Flow meter** can have a list of **Calibrations**. They work like
 layers: each one changes the result of the one before, top to bottom, and the last result is what the Device shows and what a
 Process reads.
 

@@ -1,6 +1,6 @@
 # Time and DateTime formats: pick how a time shows
 
-A Time Widget, a DateTime Widget and a Timer can each show their time in the way you like (Skynet Rule 2.45). Only the look
+A Time Widget, a DateTime Widget and a Timer can each show their time in the way you like. Only the look
 changes: a Process still reads the same value.
 
 ## Pick one

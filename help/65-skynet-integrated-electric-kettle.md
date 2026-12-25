@@ -12,7 +12,7 @@ The probe and the element are two Devices of their own, each with its own Port. 
 
 ## Making one
 
-It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > Electric kettle, basic** in the Add list and press Add. The **New Device: electric kettle** box asks, in the same order as every Device (the Blichmann Model, Skynet Rule 18.47):
+It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > Electric kettle, basic** in the Add list and press Add. The **New Device: electric kettle** box asks, in the same order as every Device (the Blichmann Model):
 
 1. **Label** (it starts as Kettle), with **Label Visible** under it.
 2. **Interface**: the board the kettle is wired to, with the heating element's **Available Ports** beside it.

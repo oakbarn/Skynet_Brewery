@@ -1,7 +1,7 @@
 # Mash Delta and Fermentor Deltas
 
 A **Delta** shows how far a temperature is from where it should be: the reading minus the Setpoint. It is a **Value Widget** with
-**Temperature Delta** On (Skynet Rule 2.90).
+**Temperature Delta** On.
 
 | It shows | Color | When |
 |---|---|---|

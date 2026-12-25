@@ -1,7 +1,7 @@
 # Connect a QD hose from a Process
 
 On Brew Day the same hose is often moved from vessel to vessel. A Process can say where the **Quick Disconnect hose** (Help 127)
-goes next, and then wait until a person has really put it there (Skynet Rule 5.34).
+goes next, and then wait until a person has really put it there.
 
 ## The line
 
@@ -22,7 +22,7 @@ Hose_1.connect = none          // take it off: the end is loose, no flow
 1. The hose is **drawn where it goes at once**, on every screen, so you can see where it should be.
 2. A pop-up says **PUT Hose_1 in the top of Mash_Tun** (or *on QD_1*), and the hose **blinks** on its Tab. If you are on another
    Tab, **Go to** takes you there.
-3. The Process **waits**, the same as for a Manual valve (Rule 5.13), until an operator or admin moves the real hose and presses
+3. The Process **waits**, the same as for a Manual valve, until an operator or admin moves the real hose and presses
    **✔ Done: the hose is on**.
 
 If the hose is already there, nothing is asked and the Process goes straight on. **Stop** on the Process takes the pop-up away.

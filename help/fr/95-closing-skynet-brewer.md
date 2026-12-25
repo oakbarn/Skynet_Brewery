@@ -1,6 +1,6 @@
 # Fermer Skynet Panel et la mise en veille (Standby) {#closing-skynet-panel-and-standby}
 
-Le **Brain** est l'ordinateur (ou le Raspberry Pi) qui fait tourner Skynet. Sur un PC Windows, le Brain tourne **en arrière-plan**, sans fenêtre à lui (règle Skynet 6.32). La fenêtre du panel, comme chaque téléphone ou autre ordinateur, n'est qu'un navigateur qui affiche le Brain.
+Le **Brain** est l'ordinateur (ou le Raspberry Pi) qui fait tourner Skynet. Sur un PC Windows, le Brain tourne **en arrière-plan**, sans fenêtre à lui. La fenêtre du panel, comme chaque téléphone ou autre ordinateur, n'est qu'un navigateur qui affiche le Brain.
 
 ## Fermer la fenêtre du panel {#closing-the-panel-window}
 
@@ -34,7 +34,7 @@ Le Brain reste en veille, même après un redémarrage ou une coupure de courant
 
 ## ☰ Menu > ⏼ Shut down the Brain's computer {#menu-shut-down-the-brain-s-computer}
 
-Éteint l'ordinateur (ou le Raspberry Pi) sur lequel tourne le Brain, pas seulement Skynet (règle Skynet 6.40). Pratique pour un Raspberry Pi sans écran ni clavier : éteignez-le depuis votre téléphone avant de le débrancher. Admins seulement, depuis n'importe quel écran, et aussi depuis la page Standby.
+Éteint l'ordinateur (ou le Raspberry Pi) sur lequel tourne le Brain, pas seulement Skynet. Pratique pour un Raspberry Pi sans écran ni clavier : éteignez-le depuis votre téléphone avant de le débrancher. Admins seulement, depuis n'importe quel écran, et aussi depuis la page Standby.
 
 C'est **désactivé** jusqu'à ce qu'un Admin l'active, pour que personne ne se fasse demander « Éteindre le Brain ? » chaque fois qu'un navigateur se ferme : **☰ Menu > Default settings > The Brain > Shut Down Brain Option**, puis **Save**. Désactivé, le choix n'est pas du tout dans le ☰ Menu.
 

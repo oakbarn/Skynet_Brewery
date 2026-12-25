@@ -2,7 +2,7 @@
 
 Un **contacteur** est un relais de puissance. Sur une **résistance en 240 V**, il coupe **les deux** phases, pour que la résistance soit vraiment Off quand Skynet dit Off ; le SSR fait la commutation rapide. Ce guide câble la **bobine** du contacteur depuis le Port **D23** par un canal de relais.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 > **Vous êtes responsable de votre propre sécurité.** Ce guide montre une façon simple et très générale de câbler cette pièce. Il ne peut pas connaître votre câblage, vos pièces ni votre installation électrique. Lisez la fiche technique de chaque pièce avant de la câbler, et faites faire ou vérifier par un électricien qualifié tout ce qui est sur le courant alternatif (secteur). Câblez hors tension, la carte débranchée.
 
@@ -48,6 +48,6 @@ Avec le 240 V **coupé**, mettez le Device On : le contacteur se ferme avec un b
 
 ## Le côté technique {#the-technical-side}
 
-- Un contacteur s'use à chaque fermeture : utilisez **Direct** ou **Hysteresis**, jamais un PID ou un Duty Cycle rapide (Règle 6.29).
+- Un contacteur s'use à chaque fermeture : utilisez **Direct** ou **Hysteresis**, jamais un PID ou un Duty Cycle rapide.
 - Une bobine AC (120 V) se câble de la même façon, mais le côté relais est alors aussi sur le secteur : électricien qualifié seulement.
 - Dans le programme du Mega (`Mega_BrewPanel.ino`), le Port doit être dans `OUTPUT_PINS`.

@@ -128,9 +128,9 @@ console.log('fwswitch ok');
   const { rtdPinError } = await import('../public/naming.js');
   const md = [{ name: 'MB', board: 'mega', connection: 'serial', port: 'COM3' }];
   const rtd = { name: 'R', device: 'MB', type: 'temperature', sensor: 'pt100', channel: 7 };
-  assert.match(rtdPinError(rtd, md), /Rule 6\.9/, 'new RTD on D7: refused');
+  assert.match(rtdPinError(rtd, md), /can't be the chip-select/, 'new RTD on D7: refused');
   assert.equal(rtdPinError({ ...rtd, importedCs: '7' }, md), null, 'imported on D7: kept');
-  assert.match(rtdPinError({ ...rtd, importedCs: '7', channel: 8 }, md), /Rule 6\.9/, 'moved to D8: the Rule again');
+  assert.match(rtdPinError({ ...rtd, importedCs: '7', channel: 8 }, md), /can't be the chip-select/, 'moved to D8: the Rule again');
   console.log('fwswitch rtd ok');
 }
 

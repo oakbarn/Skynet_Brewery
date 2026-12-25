@@ -1,6 +1,6 @@
 # Fermentor Control : chauffer et refroidir avec l'Hysteresis {#fermentor-control-heat-and-cool-with-hysteresis}
 
-Un **Fermentor Control** tient la bière à un seul **Setpoint** en la chauffant et en la refroidissant (Règle Skynet 6.30). Il est intégré à un
+Un **Fermentor Control** tient la bière à un seul **Setpoint** en la chauffant et en la refroidissant. Il est intégré à un
 Vessel Device fermenteur avec trois Devices :
 
 1. **Heat (chauffage) :** un tapis chauffant, une ceinture chauffante, un émetteur céramique ou une lampe : une résistance, une Light ou une simple sortie.

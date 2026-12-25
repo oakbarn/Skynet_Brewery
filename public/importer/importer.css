@@ -1,8 +1,8 @@
 /* Skynet BruControl Importer: on top of the Panel's own style.css (one look, Rule 15.4) */
-main { max-width: 1100px; margin: 0 auto; }
+main { max-width: min(1880px, calc(100vw - 32px)); margin: 0 auto; }      /* use the window's width so pages scroll as little as possible (OakBarn Brewery, 2026-12-25: "Make dialogs to use horizontal and vertical space so as not to ever scroll if possible") */
 h1 { font-size: 22px; margin: 14px 0 6px; }
 h2 { font-size: 16px; margin: 0 0 8px; color: var(--accent); }
-.lead { font-size: 15px; max-width: 900px; }
+.lead { font-size: 15px; }
 /* the firmware the Importer was made for (always shown: a .brucfg does not say its firmware) */
 .fwCaveat { max-width: 900px; padding: 6px 10px; border-left: 4px solid #c88a00; background: #fff6dd; color: #4a3800; }
 .small { font-size: 12px; }
@@ -63,10 +63,10 @@ body { height: auto; min-height: 100%; }
 #peekBody .counts { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
 #peekBody .counts b { font-size: 18px; color: var(--accent); }
 #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--bad); padding: 8px 14px; border-radius: 8px; z-index: 50; max-width: 90vw; }
-.welcome p { font-size: 15px; max-width: 900px; }
+.welcome p { font-size: 15px; }
 .card ul ul { margin-top: 4px; }
 .topic h3 { font-size: 15px; margin: 14px 0 4px; }
-.topic p { max-width: 980px; }
+.topic p { }
 .topic pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow-x: auto; font-family: var(--mono); }
 .cards.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .cards.two > div { background: var(--panel2); border-radius: 8px; padding: 8px 12px; }
@@ -192,6 +192,9 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .tabRow { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
 .tabRow > table { flex: 0 0 auto; }
 .tabNote { flex: 1 1 320px; max-width: 640px; font-weight: 600; line-height: 1.45; }
+/* a note beside a table uses the rest of the window, in two columns when it is wide (OakBarn Brewery, 2026-12-25: no scrolling) */
+.tabRow > .tabNote:not(.esp32Note) { max-width: none; }
+@media (min-width: 1400px) { .tabRow > .tabNote:not(.esp32Note) { column-count: 2; column-gap: 28px; } .tabRow > .tabNote:not(.esp32Note) > * { break-inside: avoid; } }
 .tabNote p { margin: 0 0 12px; }
 .tabNote ol { margin: 0 0 12px; padding-left: 24px; }
 .tabNote li { margin: 2px 0; }
@@ -223,7 +226,7 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable code.nmLabel { word-break: break-all; }
 /* the Interface/Ports page (OakBarn Brewery, 2026-12-16: "Explain that the user needs to review them all and that the Accept button is at the bottom of the screen") */
 .reviewAll { border-left: 4px solid var(--warn); padding-left: 10px; }
-.skynetText p { font-size: 16px; line-height: 1.5; max-width: 1100px; }
+.skynetText p { font-size: 16px; line-height: 1.5; }
 /* a warning pop-up (a cooling system's short cycling, 2026-12-16): red border and title */
 #ask.askRed { border: 2px solid var(--bad, #c62828); }
 #ask.askRed h2 { color: var(--bad, #c62828); }
@@ -332,8 +335,9 @@ table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 .esp32Note { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
 .esp32Note .esp32Words { flex: 1 1 320px; }
 /* the two board drawings side by side, readable: each about 440 px wide, one under the other on a narrow window */
-.esp32Note .esp32Pics { flex: 1 1 100%; display: flex; gap: 12px; flex-wrap: wrap; }
-.esp32Note .esp32Pics img { flex: 1 1 380px; max-width: 520px; width: 100%; height: auto; background: #fafafa; border-radius: 6px; }
+.esp32Note .esp32Pics, .esp32PicRow .esp32Pics { flex: 1 1 100%; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.esp32Note .esp32Pics img, .esp32PicRow .esp32Pics img { flex: 0 1 auto; height: min(300px, 32vh); width: auto; max-width: 48%; background: #fafafa; border-radius: 6px; }
+.esp32PicRow { margin: 12px 0 0; }
 /* the Floats page: the drawings small at the top right of the table's box, Double Click to Enlarge (PR 965 test run, item 10) */
 .card.floatRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
 .card.floatRow > .vesWrap { flex: 1 1 520px; min-width: 0; }
@@ -357,7 +361,13 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 
 /* PR 965 test run, new item 4 (OakBarn Brewery, 2026-12-22: "No coloring outside the lines!"): the ID page's left card is as wide as its
    table (the ESP32 Module column included), the help beside it takes the rest; narrow, they stack */
-.cards.two.idCards { grid-template-columns: max-content minmax(300px, 1fr); }
+.cards.two.idCards { grid-template-columns: max-content minmax(0, 1fr); align-items: start; }
+.cards.two.idCards.withPics { grid-template-columns: max-content minmax(0, 1fr) auto; }
+.cards.two.idCards > .card:first-child { width: min-content; min-width: 30em; }
+/* the ID page's ESP32 pictures: one above the other, beside the words, so the page fits the window with no scroll (OakBarn Brewery, 2026-12-25) */
+.idCards .esp32PicCol { background: none; padding: 0; }
+.idCards .esp32PicCol .esp32Pics { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.idCards .esp32PicCol .esp32Pics img { width: min(360px, 22vw); height: auto; background: #fafafa; border-radius: 6px; }
 @media (max-width: 1100px) { .cards.two.idCards { grid-template-columns: 1fr; } }
 .card table { max-width: 100%; }
 .tabRow, .card { min-width: 0; }
@@ -388,3 +398,21 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .noImport .noImportBtn { text-align: center; margin: 8px 0 0; }
 /* Names page: the two name choices are headings, not round buttons (2026-12-24) */
 .namesHead { margin: 10px 0 2px; }
+
+/* the Interfaces page: the ESP32 words beside its two pictures, side by side and centered, under the table, so it fits with no scroll (OakBarn Brewery, 2026-12-25) */
+.esp32Note.ifNote { max-width: none; margin-top: 10px; }
+.ifCard { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+.ifCard .ifLeft { min-width: 0; }
+.ifCard .esp32PicCol .esp32Pics { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.ifCard .esp32PicCol .esp32Pics img { width: min(360px, 22vw); height: auto; background: #fafafa; border-radius: 6px; }
+@media (max-width: 1100px) { .ifCard { grid-template-columns: 1fr; } }
+/* the Names page side by side, and long cards in two columns, so the page fits the window (OakBarn Brewery, 2026-12-25) */
+.namesCard { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; align-items: start; }
+.namesCard > div > p:first-child { margin-top: 0; }
+.twoCol { column-count: 2; column-gap: 32px; }
+.twoCol > * { break-inside: avoid; }
+.twoCol > :first-child { margin-top: 0; }
+@media (max-width: 1100px) { .namesCard { grid-template-columns: 1fr; } .twoCol { column-count: 1; } }
+/* a list beside a note keeps its rows close, so the page fits the window (2026-12-25) */
+:is(#convBody, #noId) .tabRow > table.itemTable :is(td, th) { padding-top: 1px; padding-bottom: 1px; }
+.ifCard .esp32Note.ifNote { margin-top: 14px; }

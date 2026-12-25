@@ -2,7 +2,7 @@
 
 A Pressure transducer, a Level transmitter, a Flow meter and a Vessel scale show their readings in **☰ Menu > Settings >
 Units**: **US Standard** shows psi, gal, gal/min and lb; **Metric** shows bar, L, L/min and kg. Switching Units only changes what
-you see. It never changes a saved number (Rule 2.59).
+you see. It never changes a saved number.
 
 ## Kept in: the sensor's own units
 

@@ -1,7 +1,7 @@
 # Raccourcis clavier {#shortcut-keys}
 
 Ces touches marchent dans **chaque case de texte** de Skynet Panel : fenêtres Properties, Labels, Texts, Names, les fenêtres
-String Entry (la flèche rouge ⬆, Règle 18.1), l'éditeur de Process et Schema.json. (Règle 2.32)
+String Entry (la flèche rouge ⬆), l'éditeur de Process et Schema.json.
 
 ## Touches Skynet {#skynet-keys}
 
@@ -21,7 +21,7 @@ Tout ce que tapent ces touches peut être annulé avec Annuler, comme toute autr
 > de Process, de Schema.json, de l'éditeur de Process Template ou de l'éditeur de texte de l'aide, puis appuyez sur **Ctrl + H**
 > pour ouvrir Rechercher et remplacer. Partout ailleurs, le navigateur garde Ctrl + H pour lui : dans Edge et Chrome, il ouvre
 > l'**Historique** du navigateur. Rien n'est perdu ; fermez l'Historique et cliquez de nouveau dans le texte. (Panel Update 9,
-> point 9 ; Règle 2.65)
+> point 9 )
 
 | Windows et Linux | Mac | Ce qu'elle fait |
 |---|---|---|

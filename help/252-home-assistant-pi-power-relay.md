@@ -5,7 +5,7 @@ brewing and shut it down from its web page afterwards. With **Pi Auto Shutdown**
 the Pi, and the Brew Day does it for you: on at PreBrew, and off at the end of Clean, but only after Home Assistant has shut itself
 down. Skynet never cuts its power while it is still running.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 ![Home Assistant Pi powered by a relay](help_pictures/HA_Pi_Power_Relay.svg)
 

@@ -13,7 +13,7 @@ Rest the mouse on a column name for its Hover Help:
 
 | Column | What it shows |
 |---|---|
-| **ID** | The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Interface IDs follow Rule 3.2: once saved, it never changes. |
+| **ID** | The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Once saved, the Interface ID never changes. |
 | **Name** | The Interface's Name, the one you gave it when you added it: Hot Side, Fermentation, your brewery name. |
 | **Board** | The kind of board: the Arduino Mega (the standard), another Arduino board, an ESP32 or a Raspberry Pi. See [Skynet Boards](206-skynet-boards). |
 | **Mode** | Simulator: the panel pretends to be this board, and nothing goes to a real board. Real: the panel talks to the real board. The panel is switched between them on the Simulator bar. |
@@ -22,7 +22,7 @@ Rest the mouse on a column name for its Hover Help:
 | **Lost Comm** | Lost Comm: if the board hears nothing from the Brain this long, it turns all outputs OFF |
 | **Status** | Is the board talking to the Brain: connected, connecting, no answer or disabled. Rest the mouse on it for more (the board's program and version, or what went wrong). |
 
-When something is wrong (no answer, an error from the board), the reason is also written under the Status. The ID box is locked: it shows the ID in plain view but cannot be typed in (Rule 3.2).
+When something is wrong (no answer, an error from the board), the reason is also written under the Status. The ID box is locked: it shows the ID in plain view but cannot be typed in.
 
 ## Adding an Interface
 
@@ -44,14 +44,14 @@ The pop-up asks (rest the mouse on each name for its Hover Help):
 
 The **Simulator** is not a Connection: it belongs to the panel, not to a board. It is switched on and off on the Simulator bar.
 
-**The buttons** (✖ Cancel and Add) are frozen at the top, with the title, and there is no row of buttons at the bottom: the model (Rule 2.51). Picking another Connection keeps the suggested Interface ID.
+**The buttons** (✖ Cancel and Add) are frozen at the top, with the title, and there is no row of buttons at the bottom: the model. Picking another Connection keeps the suggested Interface ID.
 
-**The keys.** The **Name** and the **USB Port** (or **Network address**) are the boxes the **Enter** key goes to: Enter on the Name goes to the USB Port, and Enter on a filled-in USB Port with a Name adds (or saves) the Interface. The **Tab** key goes round every box of the pop-up, the last back to the first. The **?** Help, **✖ Cancel** and **Add** are for the mouse. The same order as the [Blichmann RipTide Dialog 1](115-pump-device-properties) (Rule 18.39).
+**The keys.** The **Name** and the **USB Port** (or **Network address**) are the boxes the **Enter** key goes to: Enter on the Name goes to the USB Port, and Enter on a filled-in USB Port with a Name adds (or saves) the Interface. The **Tab** key goes round every box of the pop-up, the last back to the first. The **?** Help, **✖ Cancel** and **Add** are for the mouse. The same order as the [Blichmann RipTide Dialog 1](115-pump-device-properties).
 
 ## The Interface ID
 
 - The Interface ID **becomes part of the Suggested Name of every Device on this Interface**. It is the start of the name: a pump on pin 25 of the Interface **HS** is suggested as `HS_25_DO@Pump_Wort_HS`.
-- Interface IDs follow **Rule 3.2**: see [The ID Rule](46-interface-tab-device-names). Once saved, it never changes, not even by an Admin.
+- See [Interface, Tab and Device names](46-interface-tab-device-names). Once saved, it never changes, not even by an Admin.
 
 Skynet suggests the ID from the Name as you type it: the first letters of its first two words (*Hot Side* = **HS**). When that ID is taken, 3 letters (**HSI**), and only when every 3 is taken, 4. Its Hover Help is the same as the Pump's Interface Hover Help, with this Interface's own ID (in red) and Name put in.
 
@@ -70,7 +70,7 @@ Device in one place. A Mega format board on a **BruControl MEGA UniShield** pick
 The Brain (Skynet Panel) never powers a pump or a heater itself. If the Brain is on a Computer, the computer cannot supply any
 120 VAC power for any connected device. It takes other pieces of Hardware, and not just one. There is a Daisy Chain:
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 Brain -> Arduino IO (Port) -> Trigger (Brain says Turn on Red Pump) -> 5 V or 3.3 V signal sent to -> SSR or Contactor (Hook
 the 120 VAC Here) -> Pump Gets Power
@@ -81,7 +81,7 @@ is on (through the SSR), and if Off the SSR no longer sends power. Similar to a 
 
 ## Changing an Interface
 
-**⚙ Change** in an Interface's row on the Devices page opens the same pop-up. Use it to give a pretend board its real **USB Port** or network address once it is wired, to pick another USB Port, to change its Board Settings or to **Test Communication**. The name of an Interface that has Devices on it stays as it is, and a saved ID never changes (Rule 3.2).
+**⚙ Change** in an Interface's row on the Devices page opens the same pop-up. Use it to give a pretend board its real **USB Port** or network address once it is wired, to pick another USB Port, to change its Board Settings or to **Test Communication**. The name of an Interface that has Devices on it stays as it is, and a saved ID never changes.
 
 **The USB Port list.** The USB Port is picked from a list of the ports Skynet finds on this Brain right now. On Windows it is a number (COM3 shows as 3). On a Raspberry Pi or Linux it is a name like /dev/ttyACM0. Not sure which one is the board? Unplug it and pick **🔄 Look again**: the one that is gone is the board. A port saved before that is not on this Brain now stays in the list, in red, marked "not found on this Brain", so it is never lost without you seeing it. While the panel runs the **Simulator**, a grey line shows the real port: it is used when you switch back to Real boards, and you may still change it.
 
@@ -102,7 +102,7 @@ Resting the mouse on **Remove** shows a large warning with how many Devices, Wid
 - **▶ Move them** (recommended): pick another Interface, or ➕ Add new Interface, and every Device moves to it with its name and all its settings. A Device whose Port (or 1-Wire Index) is already taken on the new Interface stays where it is, and the box lists it with the reason, so you can fix it and press Move again. When everything has moved, nothing uses the Interface and it can be removed safely.
 - **Remove anyway:** one warning. Type the Interface ID (for example BM) to light up **🗑 Delete**.
 
-A backup of the Schema is made first, every time (Rule 9.17), so a removed Interface can be put back from it.
+A backup of the Schema is made first, every time, so a removed Interface can be put back from it.
 
 Nothing that used the Interface is deleted (Design Rule #1): the Devices, Widgets and Processes keep every setting. A Device whose Interface was removed shows **⚠ No Interface** in red in its Interface box, and does nothing until it is moved to an Interface. A Process stops at a line that uses one.
 

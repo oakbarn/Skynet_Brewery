@@ -23,7 +23,7 @@ Something with an ON / OFF state (a pump, valve, switch) can only be an LED or T
 - Or in Edit layout, open **⚙ Tab Settings**, pick it under **Background > Copy Profile** and Save.
 - A new tab gets a copy of the **Tab Profile for a new tab** (see below).
 
-The profile's background color goes into the tab's own **Background > Color**, and its look is kept on the tab for the next new device or widget. **It is a copy, not a link** (Skynet Rule 2.62): changing or deleting a Tab Profile later never changes a tab. To give a tab the changed profile, copy it onto the tab again.
+The profile's background color goes into the tab's own **Background > Color**, and its look is kept on the tab for the next new device or widget. **It is a copy, not a link**: changing or deleting a Tab Profile later never changes a tab. To give a tab the changed profile, copy it onto the tab again.
 
 ### New Tabs
 

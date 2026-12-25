@@ -2,7 +2,7 @@
 
 Une **Cool / Warm Pump** est une pompe commandée par une température : une pompe à glycol qui refroidit un fermenteur, ou une pompe qui y amène de l'eau
 tiède. Dans Skynet c'est **un seul Device pompe sur son port** (un Port, un Device), jamais une pompe plus un Device Hysteresis
-séparé (Règle Skynet 6.21).
+séparé.
 
 ## Son nom {#its-name}
 

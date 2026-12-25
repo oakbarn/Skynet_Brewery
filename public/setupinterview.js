@@ -2232,7 +2232,7 @@ export const SETUP_QUESTIONS = [
     why: 'The rest of the Skynet settings this interview asks about. Next ▶ starts them. Skip keeps Skynet\'s own answers for all of them; every one is on ☰ Menu > Default settings.' },
   { id: 'breweryName', step: 'Other Defaults', kind: 'text', save: 'defaults',
     ask: 'What is your brewery called?',
-    why: 'It shows at the top of every Tab. A Patron perk (Rule 12.4).',
+    why: 'It shows at the top of every Tab. A Patron perk.',
     show: (a, ctx) => !!ctx.patron,
     start: ctx => ctx.defaults?.breweryName || '' },
   // pair: the Elevation is asked on the Airport's page, with Test beside it (his picture)

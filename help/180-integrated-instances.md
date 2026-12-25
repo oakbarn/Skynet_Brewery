@@ -1,10 +1,10 @@
 # Heating Elements built into a vessel
 
-What happens when a Heating Element is built into a Vessel Device, and how its Properties work (Skynet Rules 2.47, 3.16, 6.1 and 6.28).
+What happens when a Heating Element is built into a Vessel Device, and how its Properties work.
 
 ## A Clone: one Device, many places
 
-A Clone (Skynet Rule 4.4) is not a new Device. It and its Device have **one set of Properties**: change one and the other changes.
+A Clone is not a new Device. It and its Device have **one set of Properties**: change one and the other changes.
 Turn one On and they are all On. Think of a Device and its Clones as ONE.
 
 ![A Device and its Clones are one](help_pictures/Clone_Hive_Cube.svg)
@@ -27,7 +27,7 @@ An Instance is more like **Bob** of the Bobiverse (*We Are Legion*) than a Clone
 
 *More about Bob: the [Bob page of the Bobiverse Wiki](https://bobiverse.fandom.com/wiki/Bob).*
 
-**Last One Rules** (Rule 6.28, "All for One, One For All"): only one of them can be On at a time.
+**Last One Rules** ("All for One, One For All"): only one of them can be On at a time.
 
 ![All for One, One For All](help_pictures/Musketeers_All_For_One.svg)
 
@@ -37,7 +37,7 @@ An Instance is more like **Bob** of the Bobiverse (*We Are Legion*) than a Clone
 ## In a Process
 
 Every Device built into a Vessel Device (a Heating Element, Probe or Thermowell) is called by the vessel's name, a dot and its own
-name: `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = On` (Skynet Rule 5.31). Its plain name alone is refused, so a Process always says which
+name: `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = On`. Its plain name alone is refused, so a Process always says which
 vessel it means. An Instance's own name already is the vessel's name, a dot and the Heating Element's name. Capitals don't matter.
 When a Device or a vessel is renamed, every Process is changed for you.
 

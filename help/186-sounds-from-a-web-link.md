@@ -1,6 +1,6 @@
 # Sounds from a web link
 
-A sound does not have to be a file on the Brain. It can be a **web link to an MP3** (Skynet Rule 7.20). The browser that shows the
+A sound does not have to be a file on the Brain. It can be a **web link to an MP3**. The browser that shows the
 panel plays it straight from the web, so the file never has to be on your computer. Use it when you don't want the music on the Brain.
 
 ## Use one
@@ -39,7 +39,7 @@ A **GitHub Release** is free and gives every file its own lasting link. On GitHu
 right-click a file in the Release and pick **Copy link**. GitHub changes spaces in a file name to dots, so copy the link instead of
 typing it.
 
-Only put up sounds you have the right to share (Skynet Rule 9.12).
+Only put up sounds you have the right to share.
 
 ## The technical side
 

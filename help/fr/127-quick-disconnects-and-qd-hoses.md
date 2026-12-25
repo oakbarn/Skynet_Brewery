@@ -1,7 +1,7 @@
 # Raccords rapides et flexibles QD {#quick-disconnects-and-qd-hoses}
 
 Beaucoup de brasseurs amateurs ont un collecteur de vannes et déplacent un flexible d'une source à l'autre le jour du brassage. Skynet fait la même chose avec un
-**Widget Quick Disconnect** (raccord rapide) et un **Quick Disconnect hose** (flexible QD) (Règle Skynet 5.28).
+**Widget Quick Disconnect** (raccord rapide) et un **Quick Disconnect hose** (flexible QD).
 
 ## Le Widget Quick Disconnect {#the-quick-disconnect-widget}
 
@@ -9,7 +9,7 @@ Un Quick Disconnect est posé sur un **IP**, le plus souvent l'IP d'un bout de v
 centre gris** pour être facile à voir sur un Tab, jamais plus petit que 40 pixels.
 
 1. En **Edit layout**, ouvrez **Elbows, Tees …** (ou **Add Widget**) et choisissez **Quick Disconnect** sous *IPs, couplings and caps*.
-   Comme chaque nouveau Widget, il est d'abord fait sur le 🔨 Build Tab (Règle 4.1) ; envoyez-le vers son Tab.
+   Comme chaque nouveau Widget, il est d'abord fait sur le 🔨 Build Tab ; envoyez-le vers son Tab.
 2. Faites-le glisser sur l'IP d'une vanne (ou tout autre IP). À environ 30 pixels, il **s'accroche sur l'IP** et un message le dit.
    Dès lors il reste sur cet IP : quand la vanne bouge, le Quick Disconnect la suit.
 3. Faites-le glisser ailleurs pour le retirer de l'IP.
@@ -68,6 +68,6 @@ Les operators et les admins peuvent le déplacer ; un viewer non. Un flexible **
 
 ## Passage et couleurs du passage {#flow-and-flow-colors}
 
-Le passage traverse le flexible de la même façon que tout flexible (Règle 5.10, Règle 5.21) : depuis une pompe qui tourne, à travers les vannes ouvertes.
+Le passage traverse le flexible de la même façon que tout flexible : depuis une pompe qui tourne, à travers les vannes ouvertes.
 Un flexible dans le haut d'une cuve est un endroit où le passage finit ou commence, comme un orifice de cuve. Pompez depuis une cuve qui a une **Out flow
-color** et le flexible prend cette couleur. L'ordre des couleurs du passage est le même que pour chaque tuyau et flexible (Règle 5.21).
+color** et le flexible prend cette couleur. L'ordre des couleurs du passage est le même que pour chaque tuyau et flexible.

@@ -10,7 +10,7 @@ Each DS18B20 probe has a **1-Wire Index**: its Interface, its circuit and its nu
 - **BM1w1_2** = the second probe on that same circuit.
 - **BM1w2_1** = the first probe on a second circuit on the same Interface.
 
-The pin is not in the Index: it is a setting of the circuit. The Suggested Name of a probe is its Index, its Label and its Tab, for example **BM1w1_1_HLT_BH** (Rule 3.1). Because it starts with the Interface ID, typing **BM** in the Process editor lists it with the other Devices on that Interface.
+The pin is not in the Index: it is a setting of the circuit. The Suggested Name of a probe is its Index, its Label and its Tab, for example **BM1w1_1_HLT_BH**. Because it starts with the Interface ID, typing **BM** in the Process editor lists it with the other Devices on that Interface.
 
 A circuit number is never used again after its circuit is deleted. A gap in the numbers does no harm.
 

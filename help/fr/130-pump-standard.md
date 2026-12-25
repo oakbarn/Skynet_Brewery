@@ -1,6 +1,6 @@
 # Le standard des pompes : échanger une pompe contre une autre {#the-pump-standard-swap-one-pump-for-another}
 
-Chaque pompe a **8 IP aux mêmes places**, et chaque image de pompe Skynet est dessinée dans la **même case de 300 x 300** (Règle Skynet 5.27).
+Chaque pompe a **8 IP aux mêmes places**, et chaque image de pompe Skynet est dessinée dans la **même case de 300 x 300**.
 Vous pouvez donc retirer une pompe, en mettre une autre au **même X et Y à la même taille**, et elle reste jointe aux mêmes tuyaux.
 
 ## Les 8 IP {#the-8-ips}
@@ -38,7 +38,7 @@ Skynet la choisit pour vous : le Hose ou Pipe arrive du même sens que le tuyau 
 joint, il arrive le long du côté, et il tourne pour suivre dès qu'un tuyau ou un flexible est joint. Il n'y a rien à choisir.
 
 **Inlet IP Fitting** et **Outlet IP Fitting** sont l'End Fitting (le raccord) sur les IP In et Out de la pompe, avec sa taille (FPT1/2, TC1.5 ...)
-(Règle Skynet 5.40). Une nouvelle pompe commence avec le **Default pipe IP Type** (une pompe enregistrée avec l'ancien choix Ports commence avec lui), et
+. Une nouvelle pompe commence avec le **Default pipe IP Type** (une pompe enregistrée avec l'ancien choix Ports commence avec lui), et
 les deux peuvent être différents. Un bout de tuyau sur la pompe va avec elle de lui-même (un bout MPT1/2 sur un End Fitting FPT1/2). L'End Fitting est
 une information seulement, sauf un Quick Disconnect, où un bout de flexible peut être décroché et déplacé.
 
@@ -64,12 +64,12 @@ Le Hose ou le Pipe commence là.
 ## Remplacer une pompe {#replacing-a-pump}
 
 1. Ouvrez **Edit layout** et notez le **X** et le **Y** de l'ancienne pompe (et sa taille, 150 x 150 au départ).
-2. Ajoutez la nouvelle pompe avec la même Orientation, et mettez-la au même X et Y (ou utilisez 🔁 Swap places, Règle 5.37).
+2. Ajoutez la nouvelle pompe avec la même Orientation, et mettez-la au même X et Y (ou utilisez 🔁 Swap places).
 3. Son entrée et sa sortie libres vont aux places les plus proches quand les bouts de tuyau la rejoignent. **Save layout**.
 
 ## Anciens Schemas {#older-schemas}
 
 La première fois qu'un Schema est ouvert, chaque pompe (et chaque Picture montrant une pompe Skynet) passe à 150 x 150 autour de son milieu, et elle est
-remise sur ses tuyaux (Règle 5.23).
+remise sur ses tuyaux.
 
 La **pompe de puisard** est dans le liquide et aspire par sa grille, elle garde donc sa propre taille et ses deux propres IP.

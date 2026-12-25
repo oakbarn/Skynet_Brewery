@@ -2,7 +2,7 @@
 
 Most brewers put an immersion chiller into the Brew Kettle by hand near the end of the boil, run tap water through it, and
 let the water out down a drain or outside. Then they take it out again. A Process shows this on the Tab with two lines
-(Skynet Rule 5.42):
+:
 
     place_Chiller = Immersion_Chiller, BK_Vessel
     remove_Chiller = BK_Vessel
@@ -19,7 +19,7 @@ The chiller is drawn **over the vessel**, on top of it. Two hoses are drawn with
 - **In:** from the **Tap Water Valve** on the vessel's Tab (one with "chill" in its Label first) to the chiller's In.
 - **Out:** from the chiller's Out to the **drain IP** on that Tab (an IP with "Drain" or "outside" in its Label).
 
-Water flows through the chiller only while that Tap Water Valve is open, the same as a pipe (Rule 5.41).
+Water flows through the chiller only while that Tap Water Valve is open, the same as a pipe.
 
 The chiller gets its Name and Label from its Template: `wgt_CHL_Immersion~chiller_BH`, Label **Immersion chiller**. Its hoses
 get the next free Hose names (Hose_3, Label hose_3).
@@ -51,7 +51,7 @@ way you move a Quick Disconnect hose end ([Quick Disconnect hoses](127-quick-dis
 
 An immersion chiller with its own supply can be saved as one **Chiller Bundle** Equipment Template ([Build Tab](55-build-tab)).
 Its hoses stay on its In and Out and follow it: a hose from its own supply (an Ice Water Can with a Sump Pump) or a Quick
-Disconnect hose from a supply on the Tab (a Tap Water Valve), and its waste hose. A chiller is the same as a pipe (Rule 5.41), so
+Disconnect hose from a supply on the Tab (a Tap Water Valve), and its waste hose. A chiller is the same as a pipe, so
 moving it does not change what flows.
 
 - **Water flowing through it:** a warning says so and it does not move. Turn Off what feeds it (the Tap Water Valve or the sump

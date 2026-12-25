@@ -2,7 +2,7 @@
 
 A board needs the **Skynet firmware** (its program) before Skynet can use it. An ESP32 gets the Skynet ESP32 firmware; an Arduino
 Mega 2560 and an Adafruit Grand Central M4 get the Skynet board firmware. Skynet puts it on for you, over a USB
-cable, from the Interfaces page. You never open the Arduino IDE and never type anything into the program (Skynet Rule 6.34).
+cable, from the Interfaces page. You never open the Arduino IDE and never type anything into the program.
 
 Boards it works on:
 
@@ -57,7 +57,7 @@ its WiFi with **Skynet-Setup** (below).
 ## Arduino Mega 2560 and Adafruit Grand Central M4
 
 They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega 2560** or **Adafruit Grand Central M4** as the
-**Board** (Skynet Rule 6.54).
+**Board**.
 
 - **Arduino Mega 2560**: written through the Mega's own bootloader, the one the Arduino IDE uses. The bootloader is never touched.
   It takes a minute or two, because every part is read back and checked. Skynet checks that the chip is a Mega 2560 before it
@@ -84,7 +84,7 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
 
 ## ESP8266 (NodeMCU or D1 Mini)
 
-Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board firmware too (Skynet Rule 6.54). It works on a
+Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board firmware too. It works on a
 **NodeMCU** (ESP-12E module, CP2102 USB chip) and a **D1 Mini** (ESP-12F module): the same chip, and the same **D0-D8** labels.
 
 - Type the **WiFi name** and **WiFi password** as for an ESP32 (2.4 GHz WiFi only), or leave them blank to use USB. A board with no
@@ -99,7 +99,7 @@ Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board
 
 ## Adafruit Feather M0 (WiFi)
 
-Pick **Adafruit Feather M0 (WiFi)** as the **Board**. It gets the Skynet board firmware too (Skynet Rule 6.54), loaded the same way as
+Pick **Adafruit Feather M0 (WiFi)** as the **Board**. It gets the Skynet board firmware too, loaded the same way as
 a Grand Central: Skynet restarts it into its bootloader by itself and finds its USB Port again. If the Load says the board did not come
 back, press its **RESET** button twice quickly (the red light pulses), then press **⚡ Load** again.
 
@@ -111,7 +111,7 @@ back, press its **RESET** button twice quickly (the red light pulses), then pres
 - **Ports**: D0, D1, D5, D6 and D9-D13, and the analog Ports **A0-A5**. The WiFi chip's pins (D2, D4, D7, D8) are never offered.
 - Its pins take **3.3 V at most**.
 - **Fermentation log**, the same as an ESP32 (below; firmware m0-1.1), for about 41 days with 4 probes. No **fermentor hold**: if
-  the Brain is lost, its outputs turn Off (Skynet Rule 6.3 is the ESP32 and ESP8266 only).
+  the Brain is lost, its outputs turn Off (the ESP32 and ESP8266 only).
 
 ## Update the WiFi chip
 

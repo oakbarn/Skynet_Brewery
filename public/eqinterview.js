@@ -58,7 +58,7 @@ export function ivProblems(a) {
   if (!String(a.tab ?? '').trim()) out.push('Pick the Tab it is for');
   if (!a.vessels?.length) out.push('An Equipment Profile needs at least one vessel');
   const labels = [...(a.vessels ?? []), ...(a.pumps ?? []), ...(a.valves ?? []), ...(a.manual ?? [])].map(x => String(x.label ?? '').trim());
-  if (labels.some(l => !l)) out.push('Every vessel, pump and valve needs a Label (Rule 3.1)');
+  if (labels.some(l => !l)) out.push('Every vessel, pump and valve needs a Label');
   const dup = labels.find((l, i) => l && labels.findIndex(x => x.toLowerCase() === l.toLowerCase()) !== i);
   if (dup) out.push(`Two have the Label "${dup}": give each its own`);
   if (((a.pumps?.length ?? 0) || (a.valves?.length ?? 0)) && !a.iface) out.push('Pick the Interface (board) the pumps and valves are wired to');

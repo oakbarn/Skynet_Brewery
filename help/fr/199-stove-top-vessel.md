@@ -1,7 +1,7 @@
 # Cuve de cuisinière (Stove Top Vessel) {#stove-top-vessel}
 
 Une **Cuve de cuisinière** (Stove Top Vessel) est une marmite de brassage posée sur la cuisinière ou sur un brûleur. C'est un
-Widget avec des IP et sans Devices (règle Skynet 19.7) : rien n'y est relié à une carte. Skynet la dessine pour vous, la
+Widget avec des IP et sans Devices : rien n'y est relié à une carte. Skynet la dessine pour vous, la
 marmite, son rebord et ses deux poignées, à la forme de sa Hauteur et de sa Largeur : une haute marmite et une marmite large et
 basse ont toutes les deux le bon air.
 
@@ -14,7 +14,7 @@ En **Edit layout**, ouvrez **Add equipment ➕** et choisissez :
 | **Stove Top Vessel** | Aucune sortie. Seulement son haut pour suspendre un tuyau. |
 | **Stove Top Vessel, Bottom Outlet** | Son haut pour suspendre un tuyau, et une IP **Bottom Outlet** (sortie du bas) au centre du fond. |
 
-Comme tout nouveau Widget, elle est faite d'abord sur l'onglet 🔨 Build (règle 4.1) ; **✅ Finish Build ... > Move to Tab** la
+Comme tout nouveau Widget, elle est faite d'abord sur l'onglet 🔨 Build ; **✅ Finish Build ... > Move to Tab** la
 met sur son onglet.
 
 ## Le haut pour suspendre un tuyau {#the-hose-hang-top}
@@ -51,6 +51,6 @@ a la taille du tuyau qui y est relié.
 - Son Name n'a pas d'espaces : `Stove_Top_Vessel_1`, `Stove_Top_Vessel_Bottom_Outlet_1`. Un Process l'utilise après
   `.connect =`.
 - Sa Hauteur est enregistrée sous `vheight` et sa Largeur sous `diameter` (la largeur d'une marmite ronde est son diamètre),
-  comme pour une Vessel dessinée par son Diameter (règle 19.2). Son Bottom Outlet IP Type est enregistré sous `ipTypeOut` :
+  comme pour une Vessel dessinée par son Diameter. Son Bottom Outlet IP Type est enregistré sous `ipTypeOut` :
   `tc`, `npt`, `bsp` ou `qd`.
 - **Graphic :** laissez-le vide et Skynet la dessine. Choisissez une image à vous et c'est cette image qui sert.

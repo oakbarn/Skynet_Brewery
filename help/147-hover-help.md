@@ -1,6 +1,6 @@
 # Hover help in dialogs
 
-Skynet keeps its dialogs as clean as possible (Skynet Rule 2.38). A dialog shows short field names and the
+Skynet keeps its dialogs as clean as possible. A dialog shows short field names and the
 fields themselves. The explanation of a field is in its **hover help**.
 
 ## See the help of a field
@@ -36,13 +36,13 @@ A hot spot, or a link from one Help page to another, is checked before it opens.
 **nothing opens and nothing goes to the web**. A pop-up says **This Help link is broken** and shows the details: where you clicked,
 the link, what is wrong, the page, the browser and the time. Press **✉ Send** to send them to OakBarn Brewery
 (support@oakbarnbrewery.com) so it can be fixed, or **✖ Close**. Send uses the Brain's email when it is set up (Settings > Sending
-codes); otherwise your own mail program opens with the details filled in, and you press its Send. (Skynet Rule 11.10)
+codes); otherwise your own mail program opens with the details filled in, and you press its Send.
 
-Help links to a web page outside Skynet only where OakBarn Brewery asked for one (Skynet Rule 11.10).
+Help links to a web page outside Skynet only where OakBarn Brewery asked for one.
 
 ## On a phone or tablet
 
-Phones and tablets are for running the brewery (Rule 2.35), and they have no mouse. **Tap the name** to open the small pop-up
+Phones and tablets are for running the brewery, and they have no mouse. **Tap the name** to open the small pop-up
 with **Close**.
 
 ## What stays on the dialog
@@ -53,7 +53,7 @@ with **Close**.
 
 ## Widget dialogs
 
-Every Widget's Properties look like the Pump's (Skynet Rule 18.30): the 🔓 lock, Visible and Hidden Locked in the title line, then
+Every Widget's Properties look like the Pump's: the 🔓 lock, Visible and Hidden Locked in the title line, then
 **1. Label** (⬆ a bigger box, ⬢ its font, size and colors) and Label Visible, **2. Tab**, **3. Name**, the Widget's own fields with
 the extras behind a ⬢, its place and size, and the **Widget Type** greyed out last. A new Widget is named
-**wgt_Type_Label_TabID**, for example **wgt_DT_DateTime_1_BH** (Rule 3.14).
+**wgt_Type_Label_TabID**, for example **wgt_DT_DateTime_1_BH**.

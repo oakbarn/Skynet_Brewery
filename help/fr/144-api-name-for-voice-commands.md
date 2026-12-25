@@ -2,7 +2,7 @@
 
 Chaque Device et Widget qui a une valeur a une case API_Name, appelée **Voice Command**, sur la troisième ligne de ses Properties, juste
 sous **Label Visible**. Cochez **Voice Command same as Label** (à côté de Label Visible) et c'est le Label, qui suit le Label quand
-il change. Elle est cochée au départ, et vous pouvez la décocher pour taper une autre Voice Command. Tout cela n'apparaît que quand **Use Voice Commands** est coché (☰ Menu > Settings > MQTT and voice, ou le Setup Interview) ; pas coché, Skynet garde chaque Voice Command pour vous en coulisse (voir [MQTT and voice](15-mqtt-and-voice)). Avec **Use Voice Commands** coché, un nouveau Device ou Widget commence aussi avec son **.API** à **Read & Control** (une lecture de carte à Read Only), pour qu'une Voice Command marche tout de suite. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale, Règle Skynet 6.18).
+il change. Elle est cochée au départ, et vous pouvez la décocher pour taper une autre Voice Command. Tout cela n'apparaît que quand **Use Voice Commands** est coché (☰ Menu > Settings > MQTT and voice, ou le Setup Interview) ; pas coché, Skynet garde chaque Voice Command pour vous en coulisse (voir [MQTT and voice](15-mqtt-and-voice)). Avec **Use Voice Commands** coché, un nouveau Device ou Widget commence aussi avec son **.API** à **Read & Control** (une lecture de carte à Read Only), pour qu'une Voice Command marche tout de suite. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale).
 
 ## Unique
 
@@ -10,7 +10,7 @@ il change. Elle est cochée au départ, et vous pouvez la décocher pour taper u
 comptent pas, donc `Mash Temp`, `mash temp` et `Mash  Temp` sont le même API_Name. Enregistrer un nom déjà utilisé dit quel élément
 l'a, et rien n'est enregistré tant qu'il n'est pas changé. Cela compte chaque Device et chaque Widget, un Hose Bib aussi.
 
-**Chaque commande vocale est unique aussi** (Règle Skynet 6.18). Un élément sans API_Name est appelé par son Label. Quand deux
+**Chaque commande vocale est unique aussi**. Un élément sans API_Name est appelé par son Label. Quand deux
 éléments ont le même Label (ou qu'un Label est l'API_Name d'un autre élément), un assistant vocal ne pourrait pas les distinguer,
 donc chacun est appelé par son propre Name, qui est toujours unique. Pour lui donner un nom facile à dire, remplissez son API_Name.
 
@@ -37,7 +37,7 @@ l'atteindre.
   `apiName` de chaque élément.
 - Les **Voice Commands** dans Skynet lui-même sont une étape future ; elles utiliseront l'API_Name.
 
-L'API_Name n'est pas le Name de l'élément : le Name (Règle Skynet 3.1) reste ce qu'utilisent les Processes, et changer l'API_Name
+L'API_Name n'est pas le Name de l'élément : le Name reste ce qu'utilisent les Processes, et changer l'API_Name
 ne change jamais un Process.
 
 Un nom de commande vocale réservée (Done, Override, Stop all processes ...) ne peut pas être un API_Name : l'enregistrer est refusé. Voir

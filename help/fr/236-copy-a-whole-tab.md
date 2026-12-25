@@ -1,13 +1,13 @@
 # Copier un onglet entier {#copy-a-whole-tab}
 
-Un nouvel onglet peut commencer comme **copie d'un onglet entier** : tout ce qui s'y trouve, aux mêmes places (Règle Skynet 4.8). Les
+Un nouvel onglet peut commencer comme **copie d'un onglet entier** : tout ce qui s'y trouve, aux mêmes places. Les
 tuyaux ne peuvent pas être déplacés un par un vers un autre onglet ; copier l'onglet entier est la façon de le faire.
 
 ## Comment {#how}
 
 1. Ouvrez **Edit layout** et appuyez sur **New tab**.
 2. Choisissez **Copy of** l'onglet voulu (ou **Empty Tab** pour un nouvel onglet vide). Les onglets vides ne sont pas dans la liste.
-3. Tapez le nom du nouvel onglet. Il reçoit son propre Tab ID (Règle 3.2) ; changez-le dans Tab settings avant **Save layout** si vous en voulez un autre.
+3. Tapez le nom du nouvel onglet. Il reçoit son propre Tab ID ; changez-le dans Tab settings avant **Save layout** si vous en voulez un autre.
 4. Si l'onglet a des Widgets, choisissez ce qu'ils deviennent (plus bas).
 5. Si vous avez choisi de nouveaux Widgets et que des Processes les utilisent, une seule question : **Copy the N Processes?**
 6. **Save layout** garde le tout. Quittez Edit layout sans enregistrer et rien n'est fait, pas même les copies de Processes.
@@ -25,7 +25,7 @@ tuyaux ne peuvent pas être déplacés un par un vers un autre onglet ; copier l
 
 - **i) Clones** : chaque Widget est aussi montré sur le nouvel onglet. Les deux sont le même Widget : changez l'un, l'autre change.
 - **ii) New Widgets** : chacun est un nouveau Widget à part, avec un nouveau Suggested Name qui finit par le nouveau Tab ID
-  (`wgt_SW_Testing_BH` devient `wgt_SW_Testing_B2`, Règle 3.14). Un nom sans Tab ID reçoit `_2`.
+  (`wgt_SW_Testing_BH` devient `wgt_SW_Testing_B2`). Un nom sans Tab ID reçoit `_2`.
 - **iii) Case by case** : Skynet demande pour chaque Widget : **Clone** ou **New Widget**.
 
 ## Copier les Processes {#copy-the-processes}

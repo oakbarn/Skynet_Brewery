@@ -1,12 +1,12 @@
 # One Heating Element, pick how it heats
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 > **What decides how close it holds:** the **probe** (a DS18B20 reads to about ±0.9 °F), **where it sits**, how well the liquid is
 > **mixed** and its **calibration** matter far more than how the element is switched. Get those right first.
 
 A heating element is **one Device**, however you control it. How it heats is its **heating method**, and you can change that
-while brewing, with a click or from a Process (Skynet Rule 6.19).
+while brewing, with a click or from a Process.
 
 | Heating method | What it does | Needs a Temperature Probe |
 |---|---|---|
@@ -41,7 +41,7 @@ The **PWM** row offers PWM Ports first and starts on Hardware Controller **DAC /
 
 Nothing in the pop-up turns on until you click **Set + ON** or **ON**, with one exception: in **Duty Cycle** the % is its On and
 Off too. A Duty cycle % of **0 turns the Element Off**, and **above 0 turns it On** if it was Off, whether you set it here or a
-Process sets it (Skynet Rule 6.19).
+Process sets it.
 
 **Change the % or the Setpoint right on the Tab.** The Element's display shows what it is doing and, in a green box on the same
 line, the number you set, like the **SV** on a panel controller:
@@ -95,7 +95,7 @@ stops at 150 °F.
   24 seconds, plus whatever the vessel loses to the air. A wider band means longer, fewer cycles.
 - **Why the Hardware Controller ranges.** An Optical SSR (solid state relay) has no moving parts and switches when the AC wave
   crosses zero, so it can switch often: −0.5 to −3 °F. A contactor or mechanical relay is rated for only so many closings, and each
-  close makes a small arc. That is why it needs a wider band (−1 to −5 °F) and at least a 10 second Delay (Rule 6.29).
+  close makes a small arc. That is why it needs a wider band (−1 to −5 °F) and at least a 10 second Delay.
 
 ⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.
 
@@ -196,7 +196,7 @@ the settings in the Properties; they are saved when you Save the Properties.
 
 The **Temperature Probe** and the **Setpoint** are shared: set them in one method's dialog and the others use the same ones.
 
-Picking a method, or switching its Use Method On, **never turns the Element On** (Rule 6.19).
+Picking a method, or switching its Use Method On, **never turns the Element On**.
 
 ## One-click method spots
 
@@ -238,7 +238,7 @@ Heater keeps heating in PID.
 
 ## Method Clones: one tile per method
 
-To show one Element as separate tiles, one for each method side by side, add a **Method Clone** (Rule 4.4):
+To show one Element as separate tiles, one for each method side by side, add a **Method Clone**:
 in Edit layout, open **⧉ Clone Device** and pick the Element under **Method Clone**. It can go on the Element's own Tab. In its
 Properties pick the **Control Method** it stands for and, if you like, its own **Label**.
 
@@ -280,14 +280,14 @@ It is wired straight to its port, going to an SSR or contactor, or to a DAC. Ele
   work too). Reading it gives the word, for example `if hE_HLT_1.method == "PID"`.
 - `hE_HLT_1 = on` turns it **On** in its method; `hE_HLT_1 = off` turns it **Off**. Every method works this way, Hysteresis and PID too.
 - **Picking a method never turns it On**: a method spot, the pop-up's method buttons or a Process only change the method. Turning
-  it On or Off is its picture, a Clone, or a Duty cycle % (Skynet Rule 6.19).
+  it On or Off is its picture, a Clone, or a Duty cycle %.
 - Changing the method **while it is ON** goes on at once in the new method, **except** to **Direct**: that turns it OFF first, so
   an Element never jumps from 40 % to full power by itself. Turn it ON again for full power.
 - Every method keeps its own settings: `.power` (PWM, for example `hE_HLT_1.power = 60`); `.dutycycle`, `.interval` (Duty Cycle); `.setpoint`, `.onoffset` (with its minus: `-1`), `.ondelay` (Hysteresis);
   `.setpoint`, `.kp`, `.ki`, `.kd`, `.maxoutput`, `.maxintegral`, `.calctime`, `.outtime` (PID); `.setpoint`, `.deadbandoffset`,
   `.innerbandoffset`, `.initialoutput`, `.innerbanddrive`, `.outerbanddrive`, `.maxoutput`, `.calctime`, `.outtime` (Deadband); the PID's own plus `.holdoutput`, `.smoothing` (Precise).
   The same names the old separate Duty Cycle, Hysteresis, PID and Deadband Devices had.
-- **`.setpoint` is the Setpoint** (the temperature it holds), read or set. Dialogs call it **Setpoint** (Skynet Rule 6.19).
+- **`.setpoint` is the Setpoint** (the temperature it holds), read or set. Dialogs call it **Setpoint**.
 - `.value` is the output % a PID, Deadband or Precise works out (in PWM it is the Power %) (`.pv` is the smoothed reading Precise holds). `.output` is its pin right now (read only).
 - **`.method` is the word for every Device with more than one method of control** (today the Heating Element). In the Process
   editor, type `hE_HLT_1.method =` and the list shows its methods to pick from, in quotes. A Device with only one way of control
@@ -302,14 +302,14 @@ same settings.
 
 ## One Interface Port, one Device
 
-Rule 6.1: in Skynet **each port on an Interface has only one Device**. The Available
+In Skynet **each port on an Interface has only one Device**. The Available
 Ports list never offers a port that is in use, and a Device can't be saved on one. To control a heater another way, change its
 heating method instead of adding a second Device.
 
 Older Skynet Schemas that already have two Devices on one port keep working as before (the last one turned on wins), and those
 two can still be saved; you just can't make new ones.
 
-See also: [Heat Hysteresis: what switches the element](181-heat-hysteresis-switched-by) (Rule 6.29).
+See also: [Heat Hysteresis: what switches the element](181-heat-hysteresis-switched-by).
 
 > **What decides how close it holds:** the **probe** (a DS18B20 reads to about ±0.9 °F), **where it sits**, how well the liquid is
 > **mixed** and its **calibration** matter far more than how the element is switched. Get those right first.

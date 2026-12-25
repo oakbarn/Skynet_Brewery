@@ -173,7 +173,7 @@
             only be set in a BruControl dialog (such as the alignment of the DisplayName), while others could also be changed by a
             Script (<code>myElement visibility = visible</code>). In Skynet they may still be called Properties, but the name
             <b>attribute</b> better describes what can be controlled with code (a Skynet <b>Process</b>, a BruControl Script). And
-            unlike BruControl, Skynet can change the alignment of the <b>Label</b> (BruControl DisplayName) with a Process attribute
+            unlike BruControl, Skynet can change the alignment of the <b>Label</b> (BruControl Display Name) with a Process attribute
             (<code>mySkynetDevice.label_alignment = top_centered</code>). Don't get bogged down in coding yet: we will visit the coding
             quicksand much later.</li>
           <li><b>Themes (the Look).</b> BruControl's <i>Settings &gt; Environment &gt; Theme</i> (for example <i>Office 2019 Black</i>,
@@ -234,7 +234,7 @@
         You can give your own Name instead of the suggested one when you add a new Device (Element). <b>Names cannot have spaces</b>:
         the underscore <code>_</code> separates the parts of a Name, and a space in the Label part becomes a tilde <code>~</code>.</p>
       <p><b>When importing</b>, your BruControl Names are changed to the Skynet naming convention, like everything else that comes
-        in (Skynet Rule 15.1). Every change is listed in the import report, and Processes are updated to the new Names. You may choose
+        in. Every change is listed in the import report, and Processes are updated to the new Names. You may choose
         to keep your BruControl Names instead, but we will ask you twice, because <b>the Skynet way is better in the end</b>: one look at
         a Name tells you the Interface, port, type, Label and Tab, and every new Device you add will have a Skynet Name anyway.</p>
       <p class="example">Example: <code>MB_A0_TEMP@10KNTC_Mash~Tun_SP</code> &nbsp;=&nbsp; Interface <i>MB</i>, port <i>A0</i>, type
@@ -442,23 +442,23 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
       <p class="small" id="unitsNote"></p>
     </div>
     <h2>Names</h2>
-    <div class="card">
+    <div class="card namesCard">
       <!-- no round buttons (OakBarn Brewery, 2026-12-24: "I got rid of the bullet points as they looked like a choice. I tried clicking
            them and thought it was a bug"): the choice is made later, so these are headings only -->
-      <p class="namesHead"><b>Skynet names (recommended)</b></p>
-      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance (Rule 3.1). As an example, a Brew Pump
+      <div><p class="namesHead"><b>Skynet names (recommended)</b></p>
+      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance. As an example, a Brew Pump
         named <b>Pump 1</b> on the Main Brewery Interface at Port 26, on the Workspace named Brew House, would become
         <code>MB_26_DO_Pump~1_BH</code>. It tells you right away that this Pump is on the Main Brewery Interface (Arduino) on Port 26,
         that it is a Direct Output with a Label of Pump 1, found on the Brew House Tab (Workspace). And don't worry. Be happy! Coding in
-        Skynet is much easier, as you will likely never have to type the full name.</p>
-      <p class="namesHead">Keep my BruControl names</p>
+        Skynet is much easier, as you will likely never have to type the full name.</p></div>
+      <div><p class="namesHead">Keep my BruControl names</p>
       <p class="small">Allowed, but not the Skynet way. Two warnings come first. Spaces and characters a name may not have still change.</p>
-      <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p>
+      <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p></div>
     </div>
     <!-- OakBarn Brewery markup, 2026-12-15 (typos corrected): "Change this to BruControl and Skynet ... (Big Red Caveat)" -->
     <!-- 2026-12-22 (OakBarn Brewery): "while it is possible to revert to BruControl, Steps need to be taken to do that"; and new boards for Skynet, old ones kept (Rule 6.52) -->
     <h2>BruControl and Skynet</h2>
-    <div class="card">
+    <div class="card twoCol">
       <p>The Importer changes <b>nothing at all</b> in BruControl. It only reads the <code>.brucfg</code> or <code>.bak</code> file that you
         point to, so BruControl keeps working as it did before, until your boards get the Skynet firmware.</p>
       <p>To run your brewery, Skynet needs its own firmware on <b>every</b> board: all of them or none. Once a board has the Skynet

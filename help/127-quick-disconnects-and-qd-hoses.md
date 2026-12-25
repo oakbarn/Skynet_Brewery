@@ -1,7 +1,7 @@
 # Quick Disconnects and QD hoses
 
 Many home brewers have a valve manifold and move one hose from source to source on Brew Day. Skynet does the same with a
-**Quick Disconnect Widget** and a **Quick Disconnect hose** (QD hose) (Skynet Rule 5.28).
+**Quick Disconnect Widget** and a **Quick Disconnect hose** (QD hose).
 
 ## The Quick Disconnect Widget
 
@@ -9,7 +9,7 @@ A Quick Disconnect sits on an **IP**, most often the IP on one end of a valve. I
 grey center** so it is easy to see on a Tab, never smaller than 40 pixels.
 
 1. In **Edit layout**, open **Elbows, Tees …** (or **Add Widget**) and pick **Quick Disconnect** under *IPs, couplings and caps*.
-   Like every new Widget it is made on the 🔨 Build Tab first (Rule 4.1); send it to its Tab.
+   Like every new Widget it is made on the 🔨 Build Tab first; send it to its Tab.
 2. Drag it onto the IP of a valve (or any other IP). Within about 30 pixels it **snaps onto the IP** and a message says so.
    From then on it stays on that IP: when the valve moves, the Quick Disconnect goes with it.
 3. Drag it off again to take it off the IP.
@@ -68,6 +68,6 @@ Operators and admins can move it; a viewer can't. A **locked** hose (🔒) does 
 
 ## Flow and Flow Colors
 
-Flow runs through the hose the same way as through any hose (Rule 5.10, Rule 5.21): from a running pump, through open valves.
+Flow runs through the hose the same way as through any hose: from a running pump, through open valves.
 A hose in the top of a vessel is a place where flow ends or begins, like a vessel port. Pump from a vessel with an **Out flow
-color** and the hose takes that color. The order of Flow Colors is the same as for every pipe and hose (Rule 5.21).
+color** and the hose takes that color. The order of Flow Colors is the same as for every pipe and hose.

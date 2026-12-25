@@ -34,7 +34,7 @@ Les préfixes sont une indication, jamais une obligation : tout nom permis march
 
 ## Vos anciens Schemas et Processes {#your-older-schemas-and-processes}
 
-Tout est mis au nouveau standard ; les anciens mots ne sont pas gardés (Règle Skynet 15.2). La première fois que le Brain démarre après cette mise à jour :
+Tout est mis au nouveau standard ; les anciens mots ne sont pas gardés. La première fois que le Brain démarre après cette mise à jour :
 
 - Chaque vKonstant devient un gKonstant et chaque vAPI un gAPI, dans chaque Schema.
 - Chaque gKonstant ou gAPI dont le nom commence par `vK..._` ou `vA..._` est renommé `gK..._` ou `gA..._` (`vKV_Strike` devient `gKV_Strike`). Si ce nom est pris, `_2` est ajouté.

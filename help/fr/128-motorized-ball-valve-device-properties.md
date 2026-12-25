@@ -1,10 +1,10 @@
 # Properties du Device Motorized Ball Valve {#motorized-ball-valve-device-properties}
 
 Ajouter une **Motorized Ball Valve** (vanne à bille motorisée) se fait comme ajouter une pompe (voir [Properties du Device Pump (le détail)](115-pump-device-properties)),
-avec une différence : **une vanne n'a pas de Cover**. (Règle Skynet 18.23)
+avec une différence : **une vanne n'a pas de Cover**.
 
 Chaque fenêtre ici suit le Blichmann Model, comme la pompe : le titre et les boutons restent en haut pendant que le reste
-défile, il n'y a pas de rangée de boutons en bas, et chaque fenêtre ⬢ ou ⬆ a **💾 Keep**, **Close** et **✕** en haut (Rule 2.54). (Règle Skynet 18.41)
+défile, il n'y a pas de rangée de boutons en bas, et chaque fenêtre ⬢ ou ⬆ a **💾 Keep**, **Close** et **✕** en haut.
 
 ## Ajouter une Motorized Ball Valve {#adding-a-motorized-ball-valve}
 
@@ -60,19 +60,19 @@ et pas une seule. Il y a une chaîne (Daisy Chain) :
 
 ![La chaîne : Brain, Arduino, relais ou SSR, Mash Valve](help_pictures/Valve_Daisy_Chain.png)
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 Brain -> Arduino IO (Port) -> déclenchement (le Brain dit d'ouvrir la Mash Valve) -> signal de 5 V ou 3,3 V envoyé au -> relais
 ou SSR (branchez ici le courant de la vanne : 12 V DC, 24 V ou 120 VAC) -> la vanne reçoit le courant et s'ouvre
 
 Les bulles Interface, Available Ports, Tab, Name et Device Type sont celles de la pompe ([Properties du Device Pump](115-pump-device-properties)),
 avec la vanne dans les exemples : **Mash Valve**, Device Type **DO@Valve_E** (une vanne électrique sur un Digital Out), et le Suggested
-Name **BM_15_DO@Valve_E_Mash~Valve_BH**. (Règle Skynet 18.42)
+Name **BM_15_DO@Valve_E_Mash~Valve_BH**.
 
 ## Properties, du haut vers le bas {#properties-from-the-top}
 
 1. Le titre est la vanne (**Skynet Motorized Ball Valve** ou **User Defined Motorized Ball Valve**), avec le **cadenas 🔓**,
-   **Visible** et **Hidden Locked** à côté, tous sur une ligne. Puis **Delete · Save · Close · ✕**, qui restent dans le coin en haut à droite (Rule 2.54).
+   **Visible** et **Hidden Locked** à côté, tous sur une ligne. Puis **Delete · Save · Close · ✕**, qui restent dans le coin en haut à droite.
 2. **1. Label ⬆ ⬢** et **Label Visible**. Un Label n'est jamais vide : laissez-le vide et il devient le Name.
 3. **2. Interface** et **Available Ports**, grisés (la carte et la broche auxquelles elle est câblée).
 4. **3. Tab**, **Layer Order** et **4. Name** (le Suggested Name ; vous pouvez taper le vôtre).
@@ -83,8 +83,8 @@ Name **BM_15_DO@Valve_E_Mash~Valve_BH**. (Règle Skynet 18.42)
    **Tap Water flows** (sens de l'eau du robinet) à la place, et est toujours sur la Close List et jamais sur l'Open List ; les boutons de ces deux interrupteurs montrent alors le signe Sens interdit ⛔ (ils ne peuvent pas être changés). Une vanne d'eau du robinet a aussi **Water Supply** (arrivée d'eau : None, Pipe ou Hose) : la conduite d'eau de la maison dessinée de son côté TAP, toujours avec l'eau bleue qui coule (voir [Tap water valves](31-tap-water-valves)).
 8. **X (Horizontal)**, **Y (Vertical)**, **Width** et **Height** sur une ligne, et le **Device Type** grisé (**DO@Valve_E** : une vanne électrique, Valve_E, sur une sortie numérique, DO ; le même DO@Valve_E est dans son Suggested Name).
 
-Le Suggested Name suit le format de nommage (Règle 3.1) : Interface ID, Port, `Valve_E`, Label, ID du Tab, comme
-`22_E_Valve_E_MBV1__BR`. Les vannes ajoutées avant le 2026-11-05 gardent leurs noms `E_L_Vlv` (les noms ne changent jamais tout seuls, Règle 3.5).
+Le Suggested Name suit le format de nommage : Interface ID, Port, `Valve_E`, Label, ID du Tab, comme
+`22_E_Valve_E_MBV1__BR`. Les vannes ajoutées avant le 2026-11-05 gardent leurs noms `E_L_Vlv` (les noms ne changent jamais tout seuls).
 
 ## Skynet ou User Defined {#skynet-or-user-defined}
 
@@ -99,7 +99,7 @@ Les réglages que ces fenêtres ne montrent plus (Invert, One-shot, Text when on
 
 ## Orientation et Flips {#orientation-and-flips}
 
-OakBarn Brewery, Panel Update 14 (Règles Skynet 18.43 et 6.15) :
+OakBarn Brewery, Panel Update 14 :
 
 1. Orientation, deux choix seulement : **Horizontal** et **Vertical**.
 2. Ajouter les deux cases Flip : **Flip Horizontal** et **Flip Vertical**.
@@ -126,7 +126,7 @@ Ce que cela veut dire dans la fenêtre et sur le Tab :
 ## Une image, quatre vues (User Defined) {#one-picture-four-looks-user-defined}
 
 Donnez à la User Defined Motorized Ball Valve **une seule image**, dessinée **Horizontal** : le tuyau de gauche à droite et le
-moteur en haut. Skynet en fait les autres vues, vous n'avez donc jamais besoin d'une deuxième image. (Règle Skynet 18.43)
+moteur en haut. Skynet en fait les autres vues, vous n'avez donc jamais besoin d'une deuxième image.
 
 | Orientation et Flips | Ce que Skynet fait de votre image |
 |---|---|

@@ -5,7 +5,7 @@ vous allumez le Pi avant de brasser et vous l'éteignez depuis sa page web ensui
 Ports de votre Interface alimente le Pi, et le Brew Day le fait pour vous : allumé au PreBrew, et éteint à la fin du Clean, mais
 seulement après que Home Assistant s'est éteint lui-même. Skynet ne coupe jamais son alimentation tant qu'il tourne encore.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 ![Pi de Home Assistant alimenté par un relais](help_pictures/HA_Pi_Power_Relay.svg)
 

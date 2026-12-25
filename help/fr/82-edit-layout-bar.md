@@ -1,6 +1,6 @@
 # Barre Edit layout {#edit-layout-bar}
 
-La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a cinq lignes, chacune sur une ligne sur un écran de 1920 px. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab) (Règle 4.1), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
+La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **☰ Menu**) a cinq lignes, chacune sur une ligne sur un écran de 1920 px. Chaque nouveau Device et Widget est d'abord fait sur le 🔨 [Build Tab](55-build-tab), puis **✅ Finish Build ...** le met sur le Tab choisi pour lui.
 
 | Ligne | Ce qu'il y a dessus |
 |---|---|
@@ -74,7 +74,7 @@ La ligne 1 est serrée pour que tout tienne sur la ligne du haut dans une fenêt
 Sur le 🔨 Build Tab, la barre montre deux listes : **Interface** et **Tab**. Ce sont la **Default Interface** (celle sur laquelle commence la fenêtre Add
 d'un nouveau Device) et le **Default Tab** (celui où va un nouveau Device ou Widget quand la construction est finie). Ce sont les mêmes
 valeurs par défaut que **☰ Menu > Default settings > New Devices and Widgets (the Build)** : changez-en une ici et elle change là aussi.
-**➕ Add new Tab…** dans une fenêtre Add fait du nouveau Tab le Default Tab. (Règle Skynet 4.6)
+**➕ Add new Tab…** dans une fenêtre Add fait du nouveau Tab le Default Tab.
 
 ## Ligne 2 : les images {#row-2-the-pictures}
 

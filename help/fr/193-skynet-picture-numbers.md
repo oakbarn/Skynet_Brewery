@@ -1,6 +1,6 @@
 # Numéros des images Skynet {#skynet-picture-numbers}
 
-Chaque image livrée avec Skynet a son propre **numéro**. Le numéro ne change jamais et n'est jamais donné à une autre image, même si l'image est renommée (Skynet Rule 7.22).
+Chaque image livrée avec Skynet a son propre **numéro**. Le numéro ne change jamais et n'est jamais donné à une autre image, même si l'image est renommée.
 
 ## Où vous voyez les numéros {#where-you-see-the-numbers}
 

@@ -1,6 +1,6 @@
 # The Pump Standard: swap one pump for another
 
-Every pump has **8 IPs in the same spots**, and every Skynet pump picture is drawn in the **same 300 x 300 box** (Skynet Rule 5.27).
+Every pump has **8 IPs in the same spots**, and every Skynet pump picture is drawn in the **same 300 x 300 box**.
 So you can take one pump out, put a different one in the **same X and Y at the same size**, and it stays joined to the same pipes.
 
 ## The 8 IPs
@@ -38,7 +38,7 @@ picks it for you: the Hose or Pipe comes in the same way as the pipe or hose joi
 in along the side, and it turns to follow as soon as a pipe or hose is joined. There is nothing to pick.
 
 **Inlet IP Fitting** and **Outlet IP Fitting** are the End Fitting (the connector) on the pump's In and Out IPs, with its size (FPT1/2, TC1.5 ...)
-(Skynet Rule 5.40). A new pump starts with the **Default pipe IP Type** (a pump saved with the older Ports pick starts from it), and
+. A new pump starts with the **Default pipe IP Type** (a pump saved with the older Ports pick starts from it), and
 the two can be different. A pipe end on the pump fits it by itself (an MPT1/2 end on an FPT1/2 End Fitting). The End Fitting is
 information only, except a Quick Disconnect, where a hose end can be unhooked and moved.
 
@@ -64,12 +64,12 @@ The Hose or Pipe starts there.
 ## Replacing a pump
 
 1. Open **Edit layout** and note the old pump's **X** and **Y** (and its size, 150 x 150 to start).
-2. Add the new pump with the same Orientation, and put it at the same X and Y (or use 🔁 Swap places, Rule 5.37).
+2. Add the new pump with the same Orientation, and put it at the same X and Y (or use 🔁 Swap places).
 3. Its free inlet and outlet go to the nearest spots as the pipe ends join it. **Save layout**.
 
 ## Older Schemas
 
 The first time a Schema is opened, each Pump (and each Picture showing a Skynet pump) becomes 150 x 150 about its middle, and it is
-moved back onto its pipes (Rule 5.23).
+moved back onto its pipes.
 
 The **sump pump** sits in the liquid and draws in through its screen, so it keeps its own size and its own two IPs.

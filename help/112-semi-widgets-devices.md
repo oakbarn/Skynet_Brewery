@@ -1,7 +1,7 @@
 # Semi_Widgets_Devices
 
 **Semi_Widgets_Devices** are a class between a Widget and a Device. Like a Widget they live only in the app: no board, no
-pin (Rule 1.2). Like a Device they have an **ON / OFF state** (`.state`, true or false). (Rule 1.20)
+pin. Like a Device they have an **ON / OFF state** (`.state`, true or false).
 
 | Semi_Widgets_Device | What it does | Device controlled |
 |---|---|---|
@@ -37,7 +37,7 @@ anywhere else on the Switch, turns it ON or OFF.
 
 In Edit layout, **Widget Type > Semi_Widgets_Devices**, then pick Switch, Slider, Checkbox, Lighted Button, Push Button,
 Pulse Button, LED or Manual Valve Widget (or use **Boolean ➕** on the Edit layout bar). Like every new Widget it is made on the 🔨 Build Tab and its Properties open; **Finish Build ...** sends it to a Tab.
-New names are `wgt_SW_...`, `wgt_SLD_...` (Slider), `wgt_CHK_...` (Checkbox), `wgt_LTB_...` (Lighted Button), `wgt_PB_...`, `wgt_PL_...` and `wgt_LED_...`, then the Label and the Tab ID (Skynet Rule 3.14), for example `wgt_SW_Mash_Stir_BH`; a Manual Valve Widget is `wgt_MV_...` and a Tap Water Valve `wgt_TWV_...`. Older names (`sw_1`, `ManualValve_1`) keep working.
+New names are `wgt_SW_...`, `wgt_SLD_...` (Slider), `wgt_CHK_...` (Checkbox), `wgt_LTB_...` (Lighted Button), `wgt_PB_...`, `wgt_PL_...` and `wgt_LED_...`, then the Label and the Tab ID, for example `wgt_SW_Mash_Stir_BH`; a Manual Valve Widget is `wgt_MV_...` and a Tap Water Valve `wgt_TWV_...`. Older names (`sw_1`, `ManualValve_1`) keep working.
 
 ## Linked Device
 
@@ -55,7 +55,7 @@ Pick a Device and the two **follow each other, like a Clone**:
 - The **LED** lights while the Device is ON. A Process that sets the LED (`led_Pump = true`) switches the Device too.
 
 **Only Devices with an ON / OFF state are listed:** pumps, valves and other on/off outputs a Process can switch, and the heater
-controls (Duty Cycle, Hysteresis, PID), which count as ON while **Enabled** (Rule 7.9). Not listed: a **Manual valve** Device
+controls (Duty Cycle, Hysteresis, PID), which count as ON while **Enabled**. Not listed: a **Manual valve** Device
 (it is turned by hand and a Process waits for its Done), an **input** (it is read from its board), and other Widgets (but see the LED below).
 
 ### What an LED can be linked to

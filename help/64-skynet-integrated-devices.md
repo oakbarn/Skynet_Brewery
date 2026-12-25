@@ -10,7 +10,7 @@ The RIMS tube has one picture (no choice): TC openings at the top left (wort in)
 
 ### Making a RIMS tube
 
-It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > RIMS tube** in the Add list and press Add. The **New Device: RIMS tube** box asks, in the same order as every Device (the Blichmann Model, Skynet Rule 18.47):
+It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > RIMS tube** in the Add list and press Add. The **New Device: RIMS tube** box asks, in the same order as every Device (the Blichmann Model):
 
 1. **Label**, with **Label Visible** under it.
 2. **Interface**: the board the RIMS tube is wired to, with the heating element's **Available Ports** beside it: the same Choose Port dropdown as every Device, showing the free Ports on that Interface, best first.

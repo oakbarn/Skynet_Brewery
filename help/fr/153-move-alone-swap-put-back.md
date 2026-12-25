@@ -1,7 +1,5 @@
 # Déplacer quelque chose sans ses tuyaux, échanger une pompe, et Undo {#moving-something-without-its-pipes-swapping-a-pump-and-undo}
 
-(Règle Skynet 5.37.)
-
 ## La fenêtre quand vous attrapez quelque chose avec des tuyaux dessus {#the-pop-up-when-you-grab-something-with-pipes-on-it}
 
 En **Edit layout**, la première fois que vous traînez un Device, un Widget, un Fitting ou un Pipe auquel des tuyaux sont joints, il reste où il est et
@@ -22,7 +20,7 @@ une petite fenêtre demande ce que vous voulez :
 
 ## Unlock its IPs depuis les Properties {#unlock-its-ips-from-properties}
 
-Un IP n'a pas de Properties à lui : il fait partie de l'objet auquel il appartient (Règle 2.9). Donc la **ligne de titre** des
+Un IP n'a pas de Properties à lui : il fait partie de l'objet auquel il appartient. Donc la **ligne de titre** des
 Properties de tout ce qui a des IPs (un Device, un Widget, une Manual Valve, un Hose Bib, un raccord ou une cuve) a un bouton
 **🔓 Unlock its IPs** et un bouton **↔ Move with pipes**, et un Pipe ou un Hose a **🔓 Unlock its ends**. Servez-vous-en quand un tuyau ou un tuyau souple s'est joint à
 quelque chose sans que vous le vouliez, par exemple un tuyau souple qui s'est accroché à l'IP d'un Tee :
@@ -89,7 +87,7 @@ Un tuyau (pipe) ou un tuyau souple (hose) peut changer après avoir été enregi
    IPs**).
 2. Chaque bout détaché a une petite poignée ronde. Traînez-la :
    - un bout de **tuyau** glisse le long de la propre ligne du tuyau, donc le tuyau devient **plus court ou plus long** et reste Horizontal, Vertical ou à 45
-     (Règle 5.19). Il n'est jamais plus court que 10 pixels.
+. Il n'est jamais plus court que 10 pixels.
    - un bout de **tuyau souple** va **n'importe où**, et le tuyau souple se courbe pour suivre. Les poignées rondes au milieu d'un tuyau souple changent ses courbes.
 
 **Ajouter ou enlever un point de courbe sur un tuyau souple.** En **Edit layout**, un tuyau souple non verrouillé a un petit anneau creux à
@@ -97,7 +95,7 @@ mi-chemin entre chaque paire de ses points. Cliquez sur un anneau et un nouveau 
 gardez le bouton enfoncé et traînez-le pour donner sa forme au tuyau souple. Deux clics rapides sur un point de courbe l'enlèvent, et le
 tuyau souple passe alors droit par les points de chaque côté. Ses bouts ne bougent pas, et un tuyau souple 🔒 verrouillé n'a pas
 d'anneaux. **↩ Undo** (Ctrl+Z) annule chaque changement, et **Save layout** garde la nouvelle forme. Un tuyau (pipe) n'a pas
-d'anneaux : il reste droit et ne tourne qu'aux raccords (Règle 5.19).
+d'anneaux : il reste droit et ne tourne qu'aux raccords.
 3. Lâchez le bout sur un IP (à moins de 14 pixels) et il se joint à cet IP. Lâché ailleurs, il reste un bout ouvert.
 
 Un bout détaché peut être attrapé même là où il est posé sur un IP de pompe, de vanne ou de cuve. Sur un raccord (un té, un coude,
@@ -114,7 +112,7 @@ ancienne. L'ancienne pompe va là où était la nouvelle.
 Ou à la main : attrapez l'ancienne pompe, choisissez **🔓 Unlock its IPs**, traînez-la ailleurs, puis traînez la nouvelle pompe au même endroit. Une pompe sans
 tuyau a toujours des IP libres. Quand vous la lâchez près des bouts de tuyau ouverts (à environ 30 pixels), elle glisse le dernier bout en place, son **entrée** va
 sur l'endroit où était l'entrée de l'ancienne pompe et sa **sortie** là où était l'ancienne sortie (l'un de ses 8 IP, quel que soit le côté de l'ancienne pompe),
-et les tuyaux se joignent à elle. Chaque pompe Skynet a ses IP aux mêmes endroits (le Pump Standard, Règle 5.27), donc deux pompes de même taille
+et les tuyaux se joignent à elle. Chaque pompe Skynet a ses IP aux mêmes endroits (le Pump Standard), donc deux pompes de même taille
 s'alignent. Une vanne ou une Manual Valve sans tuyau glisse sur ses bouts ouverts de la même façon.
 
 ## ↩ Undo (Ctrl+Z)

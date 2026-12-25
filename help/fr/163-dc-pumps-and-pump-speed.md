@@ -1,6 +1,6 @@
 # Pompes DC, vitesse des pompes et caractéristiques des pompes {#dc-pumps-pump-speed-and-pump-facts}
 
-Chaque pompe peut dire avec quoi elle est alimentée, à quoi elle sert, à quelle vitesse elle tourne et ses caractéristiques (Règle Skynet 18.32). Toute pompe peut être
+Chaque pompe peut dire avec quoi elle est alimentée, à quoi elle sert, à quelle vitesse elle tourne et ses caractéristiques. Toute pompe peut être
 mise en marche et arrêtée ; une pompe DC sur un Port PWM peut aussi tourner plus lentement (vitesse PWM). La liste des pompes est dans le
 document DC Brewing Pumps (docs/DC_Brewing_Pumps.md).
 
@@ -22,7 +22,7 @@ et la pompe tourne seulement à pleine vitesse ou à l'arrêt.
 
 ## L'utiliser {#using-it}
 
-- **Un clic** sur la pompe la met toujours en marche ou l'arrête (Règle Skynet 2.33). Une pompe PWM tourne à son **Speed %** tant qu'elle est en marche.
+- **Un clic** sur la pompe la met toujours en marche ou l'arrête. Une pompe PWM tourne à son **Speed %** tant qu'elle est en marche.
 - **Gardez la souris sur une pompe** pour voir ses caractéristiques : modèle, alimentation, usage, vitesse, débit, hauteur, liquide le plus chaud, Inlet et Outlet IP Fittings.
 - Un **Process** peut changer la vitesse : `Pump_Name.speed = 60` (et la lire : `if Pump_Name.speed < 50`).
 

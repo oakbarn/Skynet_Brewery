@@ -1,6 +1,6 @@
 # Widget Code Value {#code-value-widget}
 
-Un **Code Value Widget** est un Value Widget qui **fait quelque chose** quand vous le réglez (Règle Skynet 1.27). Il montre sa **Value** sur un Tab dans le **Format** que vous choisissez, avec le **Label** normal d'un Value Widget, et il
+Un **Code Value Widget** est un Value Widget qui **fait quelque chose** quand vous le réglez. Il montre sa **Value** sur un Tab dans le **Format** que vous choisissez, avec le **Label** normal d'un Value Widget, et il
 contient quelques lignes de **code Process** dans son attribut **Code**. Chaque fois que vous réglez la Value, ce code s'exécute une fois.
 
 Par exemple, un Code Value Widget pour le Setpoint de température de la cuve d'ébullition. Le Setpoint appartient à la **résistance** de la cuve (son `.setpoint`), celle qui lit la sonde de température de la cuve :
@@ -13,7 +13,7 @@ Appuyez sur le Widget, tapez **152**, appuyez sur **Set** : le Widget affiche 15
 
 Ajoutez-en un dans **Edit layout > Add Widget > Value, Time and DateTime Widgets > Code Value Widget**, ou avec **Code Value ➕** sur
 le 🔨 Build Tab. Comme tout Widget, il n'existe que dans l'application (pas de port PLC), son Label n'est jamais vide, et un double-clic ouvre
-ses Properties. Son Name suit `wgt_CV_` + le Label + l'ID du Tab, par exemple `wgt_CV_Kettle~SP_BH` (Règle 3.14).
+ses Properties. Son Name suit `wgt_CV_` + le Label + l'ID du Tab, par exemple `wgt_CV_Kettle~SP_BH`.
 
 ## {value} : la Value du Widget {#value-the-value-of-the-widget}
 
@@ -47,7 +47,7 @@ comme `wgt_CV_Kettle~SP_BH (code)`, avec `NOT RUN` et la ligne, et rien du Code 
 
 ## Properties
 
-Elles ressemblent aux Properties de la pompe (Règle Skynet 18.30), les mêmes que celles d'un Value Widget
+Elles ressemblent aux Properties de la pompe, les mêmes que celles d'un Value Widget
 ([Widgets Value, Time et DateTime](134-value-time-and-datetime-widgets)). Posez la souris sur le nom d'un champ pour voir à quoi il
 sert (hover help).
 

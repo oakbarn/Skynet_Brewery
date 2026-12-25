@@ -93,7 +93,7 @@ La fenêtre suit les règles générales des fenêtres (Règles Skynet section 1
   choix commence sur **No Change**. Voir [L'Alarm Chain : une alarme, plusieurs étapes](172-alarm-chain).
 - **Properties** : Hidden Locked, Tab, X, Y, Width, Height et Lock. Visible est automatique (ci-dessus).
 - **COPY** l'enregistre et en fait une copie sur le 🔨 Build Tab. Le **?** orange liste ses Properties et ses Attributes.
-- **✖ Cancel** dans les fenêtres ⬆ et ⬢ demande d'abord si quelque chose a été changé : abandonner les changements, ou revenir (Règle 18.11).
+- **✖ Cancel** dans les fenêtres ⬆ et ⬢ demande d'abord si quelque chose a été changé : abandonner les changements, ou revenir.
 
 ## Dans un Process {#in-a-process}
 

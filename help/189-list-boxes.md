@@ -2,7 +2,7 @@
 
 A **list box** (also called a **dropdown** or **drop down list box**) is a box with a small ▼ at its right end. Click it and a
 list of choices opens; click one and it is picked. Skynet uses a list box wherever there are **more than two answers**
-(a plain Yes / No is a switch instead, Rule 2.5).
+(a plain Yes / No is a switch instead).
 
 ## In a few words
 
@@ -12,12 +12,12 @@ list of choices opens; click one and it is picked. Skynet uses a list box wherev
 - **Type a name quickly** (keys less than about a second apart) to jump to the first choice that starts with those letters:
   in the HLT element's **Temperature Probe** list, typing **BM1w1_1** jumps to **BM1w1_1_HLT_BH**.
 - **Up and Down arrows** move one choice at a time. **Enter** or **Tab** keeps it and goes to the next box.
-- The choice picked now has a **Cyan** background when the list is open (Rule 2.34).
+- The choice picked now has a **Cyan** background when the list is open.
 - **➕ Add new ...** first in a list (after a "(pick ...)" line, if there is one) makes a new choice. The dialog waits, the new thing is made in its own dialog, then you
-  come back with it picked and nothing you typed lost (Rule 18.14).
-- **Double-click** a list box that picks a Device, Widget, Tab, vessel or IP to open the Properties of the one picked (Rule 2.19).
+  come back with it picked and nothing you typed lost.
+- **Double-click** a list box that picks a Device, Widget, Tab, vessel or IP to open the Properties of the one picked.
 - **Rest the mouse on the name** in front of the list box for its Hover Help. The list itself never shows a balloon, so the
-  help never covers a choice (Rule 2.38).
+  help never covers a choice.
 
 ## How a list box is filled
 
@@ -30,8 +30,8 @@ Every list box gets its choices from one of three places:
 | **A list that grows** (pictures, Styles, units, colors ...) | The Tab list: **➕ Add new Tab…**, then **BH: Brew House** | Yes: what you add stays in the list for next time |
 
 - Names are listed **A to Z**, so BM1w1_1 comes before BM1w1_2.
-- Interfaces and Tabs read **ID: Name**, for example **BM: Brewery Mega** and **BH: Brew House** (Rule 18.17).
-- Each choice is **short and in plain English**; what a choice does is in the Hover Help (Rule 2.38).
+- Interfaces and Tabs read **ID: Name**, for example **BM: Brewery Mega** and **BH: Brew House**.
+- Each choice is **short and in plain English**; what a choice does is in the Hover Help.
 
 ## How the choices are limited
 
@@ -44,7 +44,7 @@ A list box only offers what can go there. You never have to scroll past things t
 
 ### Typing BM_ to see only one board's Devices
 
-Every Device name starts with its **Interface ID** (Rule 3.1): `BM_8_DO@H_Element_HLT~element_BH` is on **BM: Brewery Mega**,
+Every Device name starts with its **Interface ID**: `BM_8_DO@H_Element_HLT~element_BH` is on **BM: Brewery Mega**,
 port 8. So when Suggested Names are used, the first letters of a name tell you which board a Device is on.
 
 - **In the Process editor** (Predictive Text, Help 79), typing **BM_** shows **only** the names that start with BM_, which
@@ -58,10 +58,10 @@ A name you typed yourself (not the Suggested Name) may not start with an Interfa
 ## The technical side
 
 - A list box is the browser's own `<select>` box, so it looks a little different on Windows, Mac, Android and iPhone. On an
-  iPhone or iPad it opens as a spinning wheel and the Cyan background does not show (Rule 2.35: phones and tablets are for
+  iPhone or iPad it opens as a spinning wheel and the Cyan background does not show (phones and tablets are for
   running the brewery, not for building it).
 - Behind each list is a list of pairs: the **text** you see and the **value** that is saved. A Process reads the value
-  (Rule 2.6). For a Device the value is its name; for a built-in list it is a short word or a number.
+. For a Device the value is its name; for a built-in list it is a short word or a number.
 - Jumping by typing is done by the browser: one letter (or the same letter again) steps through the choices starting with it;
   letters typed less than about a second apart are searched as one word, matched against the **start** of the choice's text.
   Where a choice shows a Label first (for example **HLT: BM1w1_1_HLT_BH**), type the Label's letters.

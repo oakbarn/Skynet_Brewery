@@ -1,6 +1,6 @@
 # Densimètres (Tilt, iSpindel, RAPT Pill ...) {#hydrometers-tilt-ispindel-rapt-pill}
 
-Un **Hydrometer** est un seul Device pour toutes les sortes de densimètres flottants (Règle Skynet 6.25). Ajoutez-en un depuis **Add Device >
+Un **Hydrometer** est un seul Device pour toutes les sortes de densimètres flottants. Ajoutez-en un depuis **Add Device >
 Hydrometers**, et choisissez son **Template** : la sorte que vous avez. Chaque Hydrometer a les mêmes Properties. Les réglages que son Template
 n'utilise pas sont **grisés**, pour que vous voyiez ce qui existe sans pouvoir le changer.
 

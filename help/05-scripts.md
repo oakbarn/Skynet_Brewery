@@ -64,7 +64,7 @@ gS_Brewery_Top.label = "Mash"
 
 ## Temperatures in a Process
 
-Type a temperature in your **Settings > Units**: `152` is 152 °F in US and 152 °C in Metric (Skynet Rule 2.59). When you save, Skynet
+Type a temperature in your **Settings > Units**: `152` is 152 °F in US and 152 °C in Metric. When you save, Skynet
 keeps it in °C with its sign (`66.6667°C`), so the Process means the same if Units is switched later, and when you open the Process it
 shows `152` again (or `66.67` in Metric).
 

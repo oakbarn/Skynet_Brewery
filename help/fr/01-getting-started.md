@@ -46,7 +46,7 @@ Ce que vous voyez dépend de votre rôle. Un **Admin** voit tout ; un **Operator
 
 ## Répondre à une question : case à cocher et liste déroulante {#answering-a-question-tick-box-and-drop-down-list}
 
-Dans Skynet (le Setup Interview, règle 2.75, et les autres entretiens), on répond aux questions de deux façons. Ce sont les mêmes
+Dans Skynet (le Setup Interview, et les autres entretiens), on répond aux questions de deux façons. Ce sont les mêmes
 exemples que le Setup Interview montre avant sa première question.
 
 **1. Une case à cocher (Tick Box).** Cliquez sur la case de votre réponse ; un ✔ vert montre qu’elle est cochée.

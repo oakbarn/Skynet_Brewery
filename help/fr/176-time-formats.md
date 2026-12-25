@@ -1,6 +1,6 @@
 # Formats Time et DateTime : choisir comment une heure s'affiche {#time-and-datetime-formats-pick-how-a-time-shows}
 
-Un Time Widget, un DateTime Widget et un minuteur peuvent chacun afficher leur heure comme vous voulez (Règle Skynet 2.45). Seul l'aspect
+Un Time Widget, un DateTime Widget et un minuteur peuvent chacun afficher leur heure comme vous voulez. Seul l'aspect
 change : un Process lit toujours la même valeur.
 
 ## En choisir un {#pick-one}

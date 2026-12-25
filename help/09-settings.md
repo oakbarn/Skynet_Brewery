@@ -24,7 +24,7 @@ Try a brew day without touching any hardware, with time running faster or skippi
 
 ## Moved to Default settings
 
-Since 2026-11-21 (Skynet Rule 2.42) the **Boil temperature**, the **Panel settings** (Title, Look, Media folders, Default folders,
+Since 2026-11-21 the **Boil temperature**, the **Panel settings** (Title, Look, Media folders, Default folders,
 API key, BeerXML mapping, the Processes that start with the server, the restart limit and its Alarm), the **screen, Tabs and alerts**
 settings and the **Order of the Menu** are on **☰ Menu > [Default settings](155-default-settings)**, saved by its one **Save**. This page
 is now called **Admin Settings**: accounts, users, passwords, Approved Devices, sending codes and Patron. Default settings has a

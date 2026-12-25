@@ -53,7 +53,7 @@ Sizes are drawn in proportion: a 1" pipe is twice as thick as a 1/2" one. **Tabâ
 
 ## IP Type
 
-Every pipe and hose has an **IP Type at start** and an **IP Type at end**: the connector on each end, with its size (Skynet Rule 5.40). The types are:
+Every pipe and hose has an **IP Type at start** and an **IP Type at end**: the connector on each end, with its size. The types are:
 
 - **Tri-Clamp**: TC1/2, TC3/4, TC1.5, TC2 ... up to TC6. A Tri-Clamp is sized by its clamp: 1/2", 3/4" and 1" tube often all use the common **TC1.5**.
 - **Pipe thread (NPT)**: **FPT** is female and **MPT** is male, 1/8" to 6" (FPT1/2, MPT1 ...). An MPT fits an FPT of the same size.

@@ -2,7 +2,7 @@
 
 Certains Devices ne sont câblés qu'en partie. Un relais peut être sur la carte avec son Port, mais l'élément chauffant, la pompe ou la
 vanne qu'il commandera n'est pas encore installé. Une sonde, un interrupteur à flotteur, un débitmètre ou un hydromètre peut être
-réglé dans Skynet avant d'être posé. Cochez pour un tel Device **Tick if not wired yet** (Règle Skynet 6.55). Chaque Device sur un
+réglé dans Skynet avant d'être posé. Cochez pour un tel Device **Tick if not wired yet**. Chaque Device sur un
 Port a cette case, sorties et entrées.
 
 ## Ce que cela fait {#what-it-does}

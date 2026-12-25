@@ -1,7 +1,7 @@
 # Probe tees and thermowells on pipes
 
 Tees with a Temperature Probe and Thermowells are **Temperature Devices** with **IPs**, so pipes and hoses join them like any
-fitting (Skynet Rule 5.30).
+fitting.
 
 ## Tees with a Temperature Probe
 
@@ -16,7 +16,7 @@ In its Properties: **Flip Horizontal**, **Flip Vertical** and **Rotate** (0, 90,
 In **Edit layout**, drag a probe tee (with no pipes on it yet) onto a straight pipe and let go:
 
 - **Probe in the branch:** its two open ends go along the pipe (it turns if it was across the pipe), and the pipe is **cut in two**,
-  one piece on each end. This is the same as a normal Tee (Rule 5.25).
+  one piece on each end. This is the same as a normal Tee.
 - **Probe in from the end:** its open end goes on the pipe, and its branch is taken round to the rest of the pipe with **90 degree
   elbows**, as for a pump.
 - Dropped over an **open end** of a pipe, the pipe is made **shorter** and joined to it.

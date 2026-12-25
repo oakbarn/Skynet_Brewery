@@ -1,6 +1,6 @@
 # Color Picker
 
-Every color box in every dialog picks colors the same way (Skynet Rule 2.48).
+Every color box in every dialog picks colors the same way.
 
 ## Pick a color
 
@@ -8,7 +8,7 @@ Each color box is one dropdown with a swatch in front of it:
 
 1. **Default** keeps the item's normal color.
 2. **None** means no color at all (see-through).
-3. The standard colors by name, each with its swatch. **White (Opaque)** is RGB 250 250 250, the White of all white text on the screen. **White (Transparent)** is RGB 255 255 255 and see-through, like None (Rule 2.7).
+3. The standard colors by name, each with its swatch. **White (Opaque)** is RGB 250 250 250, the White of all white text on the screen. **White (Transparent)** is RGB 255 255 255 and see-through, like None.
 4. Your own colors, shown by their RGB numbers, for example **RGB 32 178 170**.
 5. **Custom (add new) ...** pops up the **Color Picker** at once.
 
@@ -38,7 +38,7 @@ the Cover. Pick the color and press **Save**: the cover is drawn in that color o
 
 ## Flow colors
 
-A Flow Color (pipes, hoses, vessels, IPs and the Tab, Rule 5.21) picks **RGB (pick your own color) ...** the same way: the Color
+A Flow Color (pipes, hoses, vessels, IPs and the Tab) picks **RGB (pick your own color) ...** the same way: the Color
 Picker pops up and the Color (RGB) line shows below it.
 
 ## The technical side

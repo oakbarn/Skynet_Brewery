@@ -1,6 +1,6 @@
 # Retired and renamed Skynet pictures
 
-The Skynet pictures were cleaned up (Skynet Rules 7.8 and 15.3). Retired pictures are moved to the **Delete**
+The Skynet pictures were cleaned up. Retired pictures are moved to the **Delete**
 folder in the GitHub repo, never thrown away, and everything that came with Skynet now uses the picture that replaced them.
 
 ## Valves show open with an Overlay
@@ -9,7 +9,7 @@ Skynet valves no longer swap to a second "Open" picture. A valve keeps its one p
 **On overlay** is drawn on top: the red and yellow lightning bolt on a motorized valve, or the small green open dot on a
 Manual Valve Widget. Every Skynet valve Template, the sample Schemas and the default Schema work this way.
 
-Your own pictures can still come in an On and Off pair if you want that (Rule 7.8); Skynet's just don't.
+Your own pictures can still come in an On and Off pair if you want that; Skynet's just don't.
 
 ## Renamed
 

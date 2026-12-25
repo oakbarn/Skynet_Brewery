@@ -1,7 +1,7 @@
 # The Valve Standard: swap one valve for another
 
 Every valve picture is drawn in the **same 300 x 300 box**, with its pipe running **through the middle**, so its **two IPs are always
-in the same spots** (Skynet Rule 5.29). You can change a Ball valve for a Butterfly, or a Manual valve for a Motorized one, at the
+in the same spots**. You can change a Ball valve for a Butterfly, or a Manual valve for a Motorized one, at the
 **same X and Y and the same size**, and it stays joined to the same pipes.
 
 ## Where the IPs are
@@ -39,7 +39,7 @@ For a **User Defined Motorized Ball Valve**, a **User Defined Proportional Valve
 ## Older Schemas
 
 The first time a Schema is opened, each valve with a picture becomes **square about its middle**: 150 x 150, or smaller if a pipe joined
-to it is too short for the IPs to move out that far. It is then moved back onto its pipes (Rule 5.23). **Save layout** keeps it.
+to it is too short for the IPs to move out that far. It is then moved back onto its pipes. **Save layout** keeps it.
 
 The **Manual Valve Widget** sizes itself to its pipe, like a pipe fitting, so it is not part of this standard. The **check valve** is a
 pipe fitting.

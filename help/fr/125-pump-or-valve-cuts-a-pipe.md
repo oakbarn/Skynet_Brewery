@@ -1,7 +1,7 @@
 # Une pompe ou une vanne coupe un tuyau {#a-pump-or-valve-cuts-a-pipe}
 
 En **Edit layout**, lâchez une **pompe**, une **vanne** (on/off ou Proportional) ou une **vanne manuelle** juste sur un tuyau que vous avez
-déjà tracé, et Skynet la joint au tuyau pour vous (Règle Skynet 5.26). Ça marche pareil quand vous ajoutez une nouvelle pompe ou vanne
+déjà tracé, et Skynet la joint au tuyau pour vous. Ça marche pareil quand vous ajoutez une nouvelle pompe ou vanne
 qui tombe sur un tuyau.
 
 ## Lâchée entre les bouts du tuyau {#dropped-between-the-pipe-s-ends}
@@ -12,7 +12,7 @@ Le tuyau est **coupé en tuyaux séparés**, un joint à chaque IP de la pompe o
 - Une pompe : le tuyau du côté où regarde son **entrée** va tout droit dans l'entrée. Sa **sortie** s'ouvre en haut, en travers du tuyau,
   donc ce morceau est **contourné avec des coudes** : vers le haut depuis la sortie, en travers le long du côté de la pompe, et de nouveau vers le bas sur la
   ligne du tuyau. Un tuyau vertical est pareil dans l'autre sens : tout droit dans la sortie, en contournant vers l'entrée.
-- La pompe ou la vanne se déplace en travers (pas le long) pour être juste sur la ligne du tuyau (Règle 5.23).
+- La pompe ou la vanne se déplace en travers (pas le long) pour être juste sur la ligne du tuyau.
 - Le premier morceau garde le Name, le Label, la taille et la Flow Color du tuyau. Les nouveaux morceaux prennent les noms Pipe_N suivants et la même taille
   et la même Flow Color.
 

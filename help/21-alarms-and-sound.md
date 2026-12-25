@@ -48,7 +48,7 @@ alm_Hops_1.at = 00:20:00   move the hop drop to 20:00 left
 alm_PreHop_1.before = 00:05:00
 ```
 
-`alm_Hops_1 = On` and `alm_Hops_1 = Off` work the same as true and false (Rule 16.9). A Process never writes `.active`. One Alarm can change its look and sound step by step: see [The Alarm Chain](172-alarm-chain).
+`alm_Hops_1 = On` and `alm_Hops_1 = Off` work the same as true and false. A Process never writes `.active`. One Alarm can change its look and sound step by step: see [The Alarm Chain](172-alarm-chain).
 
 **A Brew Flow Alarm holds its Process:** turning a Brew Flow Alarm Widget On in a Process (`alm_Mash_Done = On`) waits on that line until the brewer taps it Off, as if `wait alm_Mash_Done == false` followed it. Every attribute an Alarm has (`.path`, `.string`, `.playtime` ...) is in [The Alarm attributes](195-alarm-attributes).
 
@@ -73,7 +73,7 @@ wgt_AUD_Music_BH.play = true
 wgt_AUD_Music_BH.play = false
 ```
 
-It has no `.visible`: a Process line that sets it is an error, since `.play` shows and hides it (Rule 7.27). With no picture of its
+It has no `.visible`: a Process line that sets it is an error, since `.play` shows and hides it. With no picture of its
 own, it shows the picture of the Skynet Audio folder its sound is in: **Songs**, **Text_to_voice**, **Fanfare**, **Beep**, **Nature** or
 **Go_to_work** (in `media/sounds/Skynet`, each with the same six folders under **Patron**).
 

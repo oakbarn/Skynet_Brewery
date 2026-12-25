@@ -1,7 +1,7 @@
 # Déplacer le Brain {#move-brain}
 
-Skynet tourne de la même façon sur un **Raspberry Pi** et sur un **ordinateur Windows, Linux ou Mac** (Règle Skynet 1.7). Beaucoup de gens commencent avec
-un ordinateur comme Brain et passent à un Pi plus tard. **☰ Menu > Move Brain** (Admins) déplace tout en trois étapes (Règle Skynet 9.9) :
+Skynet tourne de la même façon sur un **Raspberry Pi** et sur un **ordinateur Windows, Linux ou Mac**. Beaucoup de gens commencent avec
+un ordinateur comme Brain et passent à un Pi plus tard. **☰ Menu > Move Brain** (Admins) déplace tout en trois étapes :
 
 1. Sur l'**ancien** Brain : faites un **fichier de déménagement du Brain** (Brain Move file).
 2. Sur le **nouveau** Brain : faites entrer le fichier. Le panel redémarre avec tout ce qui venait de l'ancien Brain.
@@ -18,7 +18,7 @@ Tout ce qui est à vous :
   Profiles, les profils Mash, Boil, Water, Tab et Valve, les recettes, vos propres Templates de cuves, de raccords, de Devices et de Processes.
 - **Processes**, et les Processes de la corbeille.
 - **Images et sons** dans le dossier media du Brain.
-- **Valeurs enregistrées** : chaque gGlobal garde sa valeur (Règle Skynet 1.22), pour chaque Schema.
+- **Valeurs enregistrées** : chaque gGlobal garde sa valeur, pour chaque Schema.
 - **Connexions** : chaque utilisateur, mot de passe et rôle, et le code de récupération. Vous vous connectez sur le nouveau Brain avec le nom d'utilisateur
   et le mot de passe de l'**ancien** Brain.
 - **Le journal de brassage** : chaque mesure de la base de données, et les réglages des messages (SMS et e-mail).
@@ -31,7 +31,7 @@ Settings > Media folders. Le panel les liste ; copiez-les avec la page [File Mov
 Sur l'**ancien** Brain, ouvrez **☰ Menu > Move Brain** :
 
 1. Tapez deux fois un **Move password** (mot de passe de déménagement, au moins 6 caractères). Le fichier est **verrouillé** avec lui, car il contient vos connexions et les
-   clés cachées (Règle Skynet 3.10). Personne ne peut ouvrir le fichier sans lui, donc une copie oubliée sur une clé USB ne craint rien.
+   clés cachées. Personne ne peut ouvrir le fichier sans lui, donc une copie oubliée sur une clé USB ne craint rien.
 2. Cliquez sur **⬇ Make a Brain Move file**. Tout est d'abord enregistré, puis le fichier se télécharge dans le dossier Téléchargements de cet ordinateur,
    avec un nom comme `Skynet_Brain_Move_20261103T162600.skynetmove` (la date et l'heure où il a été fait).
 

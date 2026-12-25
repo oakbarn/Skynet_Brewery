@@ -23,7 +23,7 @@ Ce qui a un état ON / OFF (une pompe, une vanne, un interrupteur) ne peut être
 - Ou dans Edit layout, ouvrez **⚙ Tab Settings**, choisissez-le sous **Background > Copy Profile** et faites Save.
 - Un nouveau Tab reçoit une copie du **Tab Profile for a new tab** (voir plus bas).
 
-La couleur de fond du profil va dans la **Background > Color** du Tab lui-même, et son apparence est gardée sur le Tab pour le prochain nouveau Device ou Widget. **C'est une copie, pas un lien** (Règle Skynet 2.62) : changer ou supprimer un Tab Profile plus tard ne change jamais un Tab. Pour donner à un Tab le profil changé, copiez-le de nouveau sur le Tab.
+La couleur de fond du profil va dans la **Background > Color** du Tab lui-même, et son apparence est gardée sur le Tab pour le prochain nouveau Device ou Widget. **C'est une copie, pas un lien** : changer ou supprimer un Tab Profile plus tard ne change jamais un Tab. Pour donner à un Tab le profil changé, copiez-le de nouveau sur le Tab.
 
 ### New Tabs
 

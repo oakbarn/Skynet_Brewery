@@ -1,7 +1,7 @@
 # Board settings et Board Talk {#board-settings-and-board-talk}
 
 Chaque Interface (une carte à laquelle vos Devices sont câblés) a des **Board settings** (réglages de carte), et **Board Talk** montre chaque ligne que le Brain et la
-carte s'envoient, en mots simples (Règle Skynet 6.27). Utilisez-les pour trouver ou corriger un problème de carte. Seul un admin peut les
+carte s'envoient, en mots simples. Utilisez-les pour trouver ou corriger un problème de carte. Seul un admin peut les
 changer.
 
 ## Board settings
@@ -63,7 +63,7 @@ Sur la page **Devices**, cliquez sur **💬 Board Talk** sur l'Interface. Une fe
 | `W <pin> <raw>` | carte → Brain | Carte de capteur de pesée (HX711) sur cette broche DT : sa lecture brute. Chaque seconde. |
 | `SP <step> <steps> <moving> <homed>` | carte → Brain | Moteur pas à pas : où il est (en pas), en mouvement (1) ou non (0), à l'origine (1) ou non (0). |
 | `SH <step> <1\|0>` | carte → Brain | Mise à l'origine du moteur pas à pas finie : 1 = interrupteur trouvé, 0 = abandon. |
-| `SD <0\|1>` | carte → Brain | Cartes Ethernet : 1 = une carte SD est dans le shield. Les cartes SD ne sont pas prises en charge : retirez-la (Règle 6.11). |
+| `SD <0\|1>` | carte → Brain | Cartes Ethernet : 1 = une carte SD est dans le shield. Les cartes SD ne sont pas prises en charge : retirez-la. |
 | `ERR <text>` | carte → Brain | La carte signale un problème, dans ses propres mots. |
 
 Une ligne que les programmes Skynet n'utilisent pas s'affiche comme « The Skynet programs do not use this line ». Une carte qui fait tourner un autre programme

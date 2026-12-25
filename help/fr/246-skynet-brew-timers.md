@@ -1,6 +1,6 @@
 # Les Skynet Brew Timers {#the-skynet-brew-timers}
 
-Skynet a trois minuteries à lui pour le jour de brassage (Règle Skynet 2.68) :
+Skynet a trois minuteries à lui pour le jour de brassage :
 
 | Nom | Ce qu'elle chronomètre | D'où `start` prend son temps |
 |---|---|---|

@@ -51,7 +51,7 @@ Every item has a Layer Order: pipes, hoses, IP markers, pipe fittings and Manual
 
 **Hidden under another item:** in **Edit layout**, a Device or Widget that the items above it cover (almost all of it) shows a small **👁** on its top left corner. Rest the mouse on it to see why; **click** it to open that item's Properties and give it a lower **Layer Order** (1 is on top), or move it so it can be seen. The mark never shows on Brew Day.
 
-**Inside a Vessel Device** (Skynet Rule 1.29): a Device built into a Vessel Device (its Heating Element, Temperature Probe and the
+**Inside a Vessel Device**: a Device built into a Vessel Device (its Heating Element, Temperature Probe and the
 other built-in parts) has a Layer Order that counts **only inside that vessel**. 1 is its top part, 2 is under it, and so on. They are
 not in the Tab's list. Where the whole vessel sits among the other items on the Tab is the **Vessel Device's own Layer Order**, and its
 built-in parts always go with it, drawn on top of the vessel. A Process works the same way: `HLT_Vessel.hE_1.layer = 1` puts that part

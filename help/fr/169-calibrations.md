@@ -2,7 +2,7 @@
 
 ## Étalonnages sur une lecture {#calibrations-on-a-reading}
 
-Une **Temperature Probe**, un **Analog In** et un **débitmètre** peuvent avoir une liste de **Calibrations** (Règle Skynet 6.24). Ils marchent comme
+Une **Temperature Probe**, un **Analog In** et un **débitmètre** peuvent avoir une liste de **Calibrations**. Ils marchent comme
 des couches : chacun change le résultat du précédent, de haut en bas, et le dernier résultat est ce que montre le Device et ce que
 lit un Process.
 

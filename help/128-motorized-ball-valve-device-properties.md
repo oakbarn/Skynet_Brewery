@@ -1,10 +1,10 @@
 # Motorized Ball Valve Device Properties
 
 Adding a **Motorized Ball Valve** works the same way as adding a Pump (see [Pump Device Properties](115-pump-device-properties)),
-with one difference: **a valve has no Cover**. (Skynet Rule 18.23)
+with one difference: **a valve has no Cover**.
 
 Every dialog here follows the Blichmann Model, the same as the Pump: the title and buttons stay at the top while the rest
-scrolls, there is no row of buttons at the bottom, and every ⬢ or ⬆ pop-up has **💾 Keep**, **Close** and **✕** at its top (Rule 2.54). (Skynet Rule 18.41)
+scrolls, there is no row of buttons at the bottom, and every ⬢ or ⬆ pop-up has **💾 Keep**, **Close** and **✕** at its top.
 
 ## Adding a Motorized Ball Valve
 
@@ -60,19 +60,19 @@ There is a Daisy Chain:
 
 ![The Daisy Chain: Brain, Arduino, Relay or SSR, Mash Valve](help_pictures/Valve_Daisy_Chain.png)
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 Brain -> Arduino IO (Port) -> Trigger (Brain says Open the Mash Valve) -> 5 V or 3.3 V signal sent to -> Relay or SSR (Hook the
 Valve's power Here: 12 V DC, 24 V or 120 VAC) -> Valve Gets Power and Opens
 
 The Interface, Available Ports, Tab, Name and Device Type balloons are the Pump's ([Pump Device Properties](115-pump-device-properties)),
 with the valve in the examples: **Mash Valve**, Device Type **DO@Valve_E** (an electric valve on a Digital Out), and the Suggested
-Name **BM_15_DO@Valve_E_Mash~Valve_BH**. (Skynet Rule 18.42)
+Name **BM_15_DO@Valve_E_Mash~Valve_BH**.
 
 ## Properties, from the top
 
 1. The title is the valve (**Skynet Motorized Ball Valve** or **User Defined Motorized Ball Valve**), with the **🔓 lock**,
-   **Visible** and **Hidden Locked** beside it, all on one line. Then **Delete · Save · Close · ✕**, which stay in the upper right corner (Rule 2.54).
+   **Visible** and **Hidden Locked** beside it, all on one line. Then **Delete · Save · Close · ✕**, which stay in the upper right corner.
 2. **1. Label ⬆ ⬢** and **Label Visible**. A Label is never blank: leave it empty and it becomes the Name.
 3. **2. Interface** and **Available Ports**, greyed out (the board and pin it is wired to).
 4. **3. Tab**, **Layer Order** and **4. Name** (the Suggested Name; you may type your own).
@@ -83,8 +83,8 @@ Name **BM_15_DO@Valve_E_Mash~Valve_BH**. (Skynet Rule 18.42)
    **Tap Water flows** instead, and is always on the Close List and never on the Open List; the knobs of those two switches then show the Do Not Enter sign ⛔ (they can't be changed). A tap water valve also has **Water Supply** (None, Pipe or Hose): the house water line drawn on its TAP side, always flowing blue (see [Tap water valves](31-tap-water-valves)).
 8. **X (Horizontal)**, **Y (Vertical)**, **Width** and **Height** on one line, and the **Device Type** greyed out (**DO@Valve_E**: an electric valve, Valve_E, on a Digital Out, DO; the same DO@Valve_E is in its Suggested Name).
 
-The Suggested Name follows the naming format (Rule 3.1): Interface ID, Port, `Valve_E`, Label, Tab ID, such as
-`22_E_Valve_E_MBV1__BR`. Valves added before 2026-11-05 keep their `E_L_Vlv` names (names never change by themselves, Rule 3.5).
+The Suggested Name follows the naming format: Interface ID, Port, `Valve_E`, Label, Tab ID, such as
+`22_E_Valve_E_MBV1__BR`. Valves added before 2026-11-05 keep their `E_L_Vlv` names (names never change by themselves).
 
 ## Skynet or User Defined
 
@@ -99,7 +99,7 @@ Settings these dialogs no longer show (Invert, One-shot, Text when on / off, Fli
 
 ## Orientation and Flips
 
-OakBarn Brewery, Panel Update 14 (Skynet Rules 18.43 and 6.15):
+OakBarn Brewery, Panel Update 14:
 
 1. Orientation only two Choices: **Horizontal** and **Vertical**.
 2. Add the two Flip Boxes: **Flip Horizontal** and **Flip Vertical**.
@@ -126,7 +126,7 @@ What that means on the dialog and on the Tab:
 ## One picture, four looks (User Defined)
 
 Give the User Defined Motorized Ball Valve **one picture**, drawn **Horizontal**: the pipe running left to right and the motor on
-top. Skynet makes the other looks from it, so you never need a second picture. (Skynet Rule 18.43)
+top. Skynet makes the other looks from it, so you never need a second picture.
 
 | Orientation and Flips | What Skynet does with your picture |
 |---|---|

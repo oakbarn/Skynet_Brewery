@@ -1,6 +1,6 @@
 # DIN Button: On Press
 
-A physical **DIN push button** on your panel can do **one thing** when it is pressed, with no code to write (Skynet Rule 6.38).
+A physical **DIN push button** on your panel can do **one thing** when it is pressed, with no code to write.
 It is a **Digital Input Device** on a board Port, set up like any push button (see
 [Step by Step: Wire Switches and Float Switches](233-step-by-step-wire-switches-and-float-switches)). Its **On Press** row in its
 Properties picks what a press does:

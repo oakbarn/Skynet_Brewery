@@ -59,7 +59,7 @@ Un Clone **n'est pas utilisé dans les Processes**. Un Process utilise le nom du
 ## Method Clones (Devices avec plus d'une méthode de commande) {#method-clones-devices-with-more-than-one-control-method}
 
 Un Device avec plus d'une méthode de commande, comme une Heating Element (On/Off, Duty Cycle, Hysteresis, PID, Deadband), peut avoir
-des **Method Clones** (Règle 4.4) : chacun est une tuile qui représente une méthode, avec son propre Label. Ils peuvent aller sur le
+des **Method Clones** : chacun est une tuile qui représente une méthode, avec son propre Label. Ils peuvent aller sur le
 Tab du Device lui-même : **⧉ Clone Device > Method Clone**. Il montre ON seulement tant que le Device est ON dans cette méthode. Un clic sur un Method Clone agit
 exactement comme un clic sur le Device, tout à l'unisson, sans fenêtre : quand il montre ON, le clic éteint le Device ; quand il montre OFF, le
 clic passe le Device à sa méthode et l'allume. Voir [Une seule résistance, choisissez comment elle chauffe](150-heating-method).

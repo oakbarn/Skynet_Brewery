@@ -89,9 +89,9 @@ Vous n'avez pas à fermer votre Build pour voir les Templates. En Edit layout, *
 - Vous voyez ce que vous obtenez : **Add to Tab**, **Clone** ou un **tenir et glisser** met la copie sur le Build Tab, comme toujours.
 - **B** (ou **Flèche droite** ou **Insert**) : cliquez une fois sur l'icône d'un Template, puis appuyez sur **B** (pour Build), **→** (Flèche droite) ou **Insert**. Une copie va sur le Build Tab et vous restez sur les Templates, pour en ajouter plusieurs.
 - Pendant qu'une page de Templates est affichée, la barre Edit layout s'efface. Cliquez sur le **🔨 Build Tab** (ou **✖ Close**) pour revenir à votre Build, tout y est comme vous l'avez laissé.
-- Les autres onglets du Menu attendent toujours que vous appuyiez sur **Save layout** ou **Exit** (Règle Skynet 2.52).
+- Les autres onglets du Menu attendent toujours que vous appuyiez sur **Save layout** ou **Exit**.
 
-(Règle Skynet 4.10)
+
 
 ## Finish Build
 

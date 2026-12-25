@@ -2,7 +2,7 @@
 
 Some valves have **two control wires**: one wire drives the valve **open**, the other drives it **closed**. Some motors turn forward
 on one relay and backward on another. Both need two outputs that are **never on at the same time**. In Skynet that is one Digital Out
-with a **Dual Throw** second Port (Skynet Rule 6.22).
+with a **Dual Throw** second Port.
 
 ## How it switches
 
@@ -26,7 +26,7 @@ the second Port: ON opens the valve, OFF closes it.
    Closed. Empty uses **Valve Run time** on ☰ Menu > Default settings > Motorized Valves (empty there = the power stays on); **0** keeps
    the power on for this one (a valve with limit switches stops itself).
 
-The second Port now belongs to this Device: no other Device can use it (One Interface Port, one Device, Rule 6.1).
+The second Port now belongs to this Device: no other Device can use it (One Interface Port, one Device).
 **Active Low** (On pulls the Port LOW; Active High is the start) applies to both Ports.
 
 ## Good to know

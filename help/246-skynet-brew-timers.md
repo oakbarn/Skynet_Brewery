@@ -1,6 +1,6 @@
 # The Skynet Brew Timers
 
-Skynet has three timers of its own for brew day (Skynet Rule 2.68):
+Skynet has three timers of its own for brew day:
 
 | Name | What it times | Where `start` takes its time from |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Skynet Dial and Timer Digits
 
-Skynet draws its own temperature gauge and timer digits (Skynet Rule 2.40). They are **Skynet's own drawings**,
+Skynet draws its own temperature gauge and timer digits. They are **Skynet's own drawings**,
 made from lines (SVG), so they stay sharp at any size and on phones. Skynet never copies
 another company's pictures, code or style names.
 
@@ -52,7 +52,7 @@ Each Timer also has, in its Properties:
 
 ## Gauge settings: shape, tick marks, the Skynet Bar and color styles
 
-The same ⬢ holds **Gauge settings** (Skynet Rule 2.40 point 4), the kinds of settings most gauge programs have, all drawn by Skynet:
+The same ⬢ holds **Gauge settings**, the kinds of settings most gauge programs have, all drawn by Skynet:
 
 | Setting | What it does |
 |---|---|

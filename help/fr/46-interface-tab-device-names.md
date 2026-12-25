@@ -2,7 +2,7 @@
 
 Chaque Interface et chaque Tab a un court **ID**, et un nouveau Device reçoit un nom fait à partir d'eux. Vous voyez d'un coup d'œil à quelle carte, quel port et quel Tab appartient un Device.
 
-## La règle des ID (Rule 3.2) {#the-id-rule-rule-3-2}
+## La règle des ID {#the-id-rule}
 
 Chaque Interface, chaque Tab, et tout autre élément auquel vous donnez un ID suit cette seule règle :
 
@@ -67,7 +67,7 @@ D'autres règles :
 - Un nom qui contient `~` ou `@` marche tel quel dans un Process, sans guillemets : `MB_25_DO@Valve_E_Fly~Sparge_SP = true`.
 - Chaque caractère spécial et ce qu'il fait dans un nom : [Special characters in names](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Special_Characters.md).
 - Tant qu'un nouveau Device n'est pas encore enregistré, son nom continue de suivre la suggestion si vous changez le Label, le Device Type ou le Tab dans ses propriétés. Une fois que vous tapez votre propre nom, il reste.
-- **Un port d'Interface, un Device** (Règle 6.1). Deux Devices ne peuvent pas utiliser le même port sur la même Interface. Un chauffage est un seul Heating Element et vous choisissez sa méthode de chauffe ([Une seule résistance, choisissez comment elle chauffe](150-heating-method)).
+- **Un port d'Interface, un Device**. Deux Devices ne peuvent pas utiliser le même port sur la même Interface. Un chauffage est un seul Heating Element et vous choisissez sa méthode de chauffe ([Une seule résistance, choisissez comment elle chauffe](150-heating-method)).
 - **Les Schemas plus anciens :** deux Devices qui partagent déjà un port continuent de marcher (le dernier allumé gagne, les autres sur ce port sont éteints) et peuvent toujours être enregistrés. Aucun nouveau ne peut être créé.
 
 ## Ce que vous apprend le Suggested Name {#what-the-suggested-name-tells-you}
@@ -89,7 +89,7 @@ Mega {Arduino}), sur le port 15, de type pompe, avec le label Red Pump, et enfin
 **Predictive Text** (texte prédictif) : dans un Process, vous ne tapez jamais ce long nom. Tapez BM et la liste ne montre que les Devices de l'Interface BM ;
 choisissez-y Red Pump. C'est le Suggested Name qui permet cela.
 
-Dans Skynet, un nom se change très facilement : chaque nom a son propre bouton **💾 Update to Suggested** (Règle 3.16), et
+Dans Skynet, un nom se change très facilement : chaque nom a son propre bouton **💾 Update to Suggested**, et
 **🏷 Suggested Names** en convertit beaucoup d'un coup (plus bas). Plus de détails dans
 [Properties du Device Pump (le détail)](115-pump-device-properties#the-name).
 
@@ -98,7 +98,7 @@ Dans Skynet, un nom se change très facilement : chaque nom a son propre bouton 
 Dans **Edit layout**, un Admin appuie sur **🏷 Suggested Names** (sur la barre Edit layout). Une liste montre chaque Device et Widget, sur chaque
 Tab, dont le Name n'est pas son Suggested Name : son Tab, le Name actuel et le Suggested Name. Chacun commence coché ; décochez ceux que vous voulez
 garder (**☑ Tick all** et **☐ Untick all** aident). Appuyez sur **💾 Convert**, puis sur **Save layout**. Chaque Process qui utilise un nom passe
-au nouveau nom pour vous, et les Clones suivent leur parent. **Exit** sans enregistrer garde les anciens noms (Règle Skynet 3.18).
+au nouveau nom pour vous, et les Clones suivent leur parent. **Exit** sans enregistrer garde les anciens noms.
 
 Pas dans la liste : les Integrated Instances (leurs noms sont VesselName.DeviceName), et ce qui n'a pas de Suggested Name, comme les cuves,
 les tuyaux, les raccords et les Text.
@@ -107,7 +107,7 @@ les tuyaux, les raccords et les Text.
 
 Certaines sondes partagent des broches sur la carte. Sur une Arduino Mega avec le sketch Skynet :
 
-- **Les sondes RTD et les thermocouples** (PT100, PT1000, cartes MAX31855 / MAX31856) utilisent toutes les **broches SPI 50, 51 et 52**. Chaque carte a aussi une broche à elle, sa broche de sélection (CS), et c'est le Port dans son nom, par exemple `MB_48_TEMP@RTD_HLT_HL`. Pour un **thermocouple**, la broche CS peut être n'importe quelle broche libre sauf 50, 51 et 52. Pour une **RTD** (PT100 / PT1000, carte MAX31865) sur une Arduino Mega, la broche CS ne peut être **que** **D14-D17, D22-D39, D41-D43, D47-D49 ou D53** (Règle Skynet 6.9). Ces broches ne sont ni des broches PWM, ni de comptage, ni SPI, ni OneWire (40), ni du shield Ethernet (4, 10). La liste des broches de la fenêtre New Device et des Properties de la RTD ne montre que ces broches, et le panel refuse toute autre broche avec un message. **Une exception :** une RTD qui vient du fichier de l'Importer garde la broche CS sur laquelle elle est déjà câblée, pour de bon, donc rien n'est recâblé. Déplacée sur une autre broche, ou une nouvelle RTD, suit de nouveau la liste.
+- **Les sondes RTD et les thermocouples** (PT100, PT1000, cartes MAX31855 / MAX31856) utilisent toutes les **broches SPI 50, 51 et 52**. Chaque carte a aussi une broche à elle, sa broche de sélection (CS), et c'est le Port dans son nom, par exemple `MB_48_TEMP@RTD_HLT_HL`. Pour un **thermocouple**, la broche CS peut être n'importe quelle broche libre sauf 50, 51 et 52. Pour une **RTD** (PT100 / PT1000, carte MAX31865) sur une Arduino Mega, la broche CS ne peut être **que** **D14-D17, D22-D39, D41-D43, D47-D49 ou D53**. Ces broches ne sont ni des broches PWM, ni de comptage, ni SPI, ni OneWire (40), ni du shield Ethernet (4, 10). La liste des broches de la fenêtre New Device et des Properties de la RTD ne montre que ces broches, et le panel refuse toute autre broche avec un message. **Une exception :** une RTD qui vient du fichier de l'Importer garde la broche CS sur laquelle elle est déjà câblée, pour de bon, donc rien n'est recâblé. Déplacée sur une autre broche, ou une nouvelle RTD, suit de nouveau la liste.
 - **Les sondes DS18B20 (OneWire)** partagent la broche de données de leur **circuit 1-Wire** (le premier sur un Mega est d'habitude la **broche 40**). Une Interface peut avoir plus de circuits, chacun sur sa broche. Chaque sonde reçoit à la place son 1-Wire Index dans son nom (`MB1w1_1`).
 
 Ce que fait le panel :
@@ -116,7 +116,7 @@ Ce que fait le panel :
 - **Avertissement :** s'il n'y a pas encore de telle sonde et que vous mettez autre chose sur la broche 50, 51, 52 ou 40, le panel demande d'abord. Il vous dit que tant que ce Device est sur la broche, vous ne pouvez pas ajouter de sondes RTD, de thermocouples ou de sondes DS18B20 à cette Interface. Appuyez sur **Cancel** pour choisir une autre broche.
 - **Pas permis dans l'autre sens non plus :** si une pompe est déjà sur la broche 51, vous ne pouvez pas ajouter de RTD à cette Interface tant que vous n'avez pas déplacé la pompe.
 
-Sur une Mega en **Ethernet**, la broche **D10** appartient au shield Ethernet et ne peut servir à aucun Device (Règle Skynet 6.10, voir Help : Connection ratings). La broche **D4** est la broche de la carte SD du shield : vous pouvez l'utiliser, mais le panel vous prévient : SD Card Not Supported. Never insert an SD Card! (carte SD non prise en charge, n'insérez jamais de carte SD ; Règle 6.11)
+Sur une Mega en **Ethernet**, la broche **D10** appartient au shield Ethernet et ne peut servir à aucun Device (voir Help : Connection ratings). La broche **D4** est la broche de la carte SD du shield : vous pouvez l'utiliser, mais le panel vous prévient : SD Card Not Supported. Never insert an SD Card! (carte SD non prise en charge, n'insérez jamais de carte SD )
 
 Astuce : gardez libres les broches 40 et 50-52, même si vous n'avez pas encore de telles sondes. Vous pourrez alors les ajouter plus tard sans recâbler.
 
@@ -160,7 +160,7 @@ Une thermistance NTC se lit sur une broche analogique avec une résistance en s�
 
 Les Devices faits avant ceci gardent leurs noms, donc vos Processes marchent toujours. Leurs anciens codes de type (`PmP`, `VlV` ...) sont changés tout seuls en nouveaux Device Type IDs. Leurs propriétés montrent le **Suggested Name** ; vous pouvez leur donner ce nom avec **✏ Change name** à côté du **Name** si vous voulez. Vos Processes passent tout seuls au nouveau nom quand vous enregistrez la disposition (voir [Renommer des Devices et des Widgets](53-renaming)).
 
-Les Interfaces et les Tabs d'avant reçoivent un ID tout seuls la première fois que le Schema s'ouvre. Une fois enregistré, un ID ne change jamais (Rule 3.2), donc le nom d'un Device correspond toujours à son Interface et à son Tab.
+Les Interfaces et les Tabs d'avant reçoivent un ID tout seuls la première fois que le Schema s'ouvre. Une fois enregistré, un ID ne change jamais, donc le nom d'un Device correspond toujours à son Interface et à son Tab.
 
 ## Qui peut changer les choses {#who-can-change-things}
 

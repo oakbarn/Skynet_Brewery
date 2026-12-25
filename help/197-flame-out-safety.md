@@ -1,9 +1,9 @@
 # Flame Out safety for gas burners
 
-> **⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.** (Rule 6.20)
+> **⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed Electrician, Plumber or HVAC professional.**
 
 A gas burner can go out while the gas keeps flowing: a gust of wind, a boil over, or a low tank. Unburned gas then pours out,
-which can catch fire or explode. The **Flame Out safety** is Skynet keeping an eye on the pot for you (Skynet Rule 6.33).
+which can catch fire or explode. The **Flame Out safety** is Skynet keeping an eye on the pot for you.
 
 A lit burner makes the pot get hotter. So while the burner's gas valve is open, Skynet watches the temperature of the pot. If
 the temperature **falls**, or **does not rise** after some minutes of burning, the flame is probably out. Skynet then:
@@ -251,4 +251,4 @@ goto "Average"
   One that stays 10 seconds is real (the probe was moved), and the average starts again from it.
 - Turning the burner Off, or a pause, starts every count again.
 - After a trip, `.flameout_tripped` is true until the burner is turned back On. The notice stays on every screen until it is closed.
-  Nothing is turned back on by the Brain (as Rule 6.31).
+  Nothing is turned back on by the Brain.

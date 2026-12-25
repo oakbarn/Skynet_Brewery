@@ -1,6 +1,6 @@
 # Vessel Widget
 
-The **Vessel Widget** is a class of vessel (Skynet Rule 5.31). It starts from **one Skynet Template, Skynet_Vessel_Widget**, that
+The **Vessel Widget** is a class of vessel. It starts from **one Skynet Template, Skynet_Vessel_Widget**, that
 has every spot a brew vessel can have, each with a **Place** slider:
 
 - **16 IPs**, laid out from the Skynet Vessel IP Template drawing:
@@ -33,22 +33,22 @@ Device or Widget that has its own IP, such as a Pipe, a Hose, a Fitting, or anyt
 - **Place off (Not Placed):** it is not there at all. Nothing shows on the Tab, and no pipe or Process can use it. It is hidden
   even on the 🔨 Build Tab and in Edit layout, and its slider is hidden in Vessel Widget Properties. Press **👁 Show All** in the
   Properties to list the Not Placed spots (so you can Place one) and to see faint marks where they would go (a dashed ring for an
-  IP, a faint picture for the Probe or Element). Press **🙈 Hide Not Placed** to hide them again (Vessel Rule 19.4).
+  IP, a faint picture for the Probe or Element). Press **🙈 Hide Not Placed** to hide them again.
 
-The spots are set by the Template: **nobody can move them**. A locked vessel moves only by its X and Y (Rule 2.12), and its IPs go
+The spots are set by the Template: **nobody can move them**. A locked vessel moves only by its X and Y, and its IPs go
 with it.
 
 ## Making one
 
 Edit layout > **Vessel** > **Vessel Widget ...**, then pick **Skynet_Vessel_Widget** under **Vessel Widget**. It goes on the
-🔨 Build Tab (Rule 4.1). Double-click it to open **Vessel Widget Properties** and set the Place sliders, the Probe type, and the
+🔨 Build Tab. Double-click it to open **Vessel Widget Properties** and set the Place sliders, the Probe type, and the
 Devices.
 
 ## The Probe and the Element
 
 When the Temperature Probe or the Element Port is Placed, pick the Device it uses under **Devices** (a Temperature Probe, or a
 heating element output such as a Hysteresis or PID). Making that Device right from the vessel (picking its Interface, Port and
-Probe Type) is waiting on a decision about Rule 5.7.
+Probe Type) is waiting on a decision.
 
 ## The Vessel Device
 
@@ -75,7 +75,7 @@ button to the part's own Properties. When the vessel has none, that section is e
 **After it is built, only what can really change is in its Properties.** Once the vessel is built (with the Vessel Device Builder,
 or saved on a Tab) its Properties show its Name (✏ Change name), its Type (greyed out), its Label, Visible, Hidden Locked, Label and
 place, and the Heating Element and Thermowell / Probe sections. Those you can change: Label, Heating method, Setpoint, Units and
-so on. Their **Interface and Port are greyed out for good**: the vessel locks them (Skynet Rule 5.31), and a built in part can't be
+so on. Their **Interface and Port are greyed out for good**: the vessel locks them, and a built in part can't be
 swapped. If the heater or probe itself wears out, put in a new one wired exactly the same way to the same Port; nothing changes in
 Skynet. Its **Size** can still change: Gallons, Method, Diameter and Height, with the read only **Calculated Volume**, Dead space and Safe
 Element Volume (Help: Vessel sizing). Its IPs, HERMS coil, Drain, Tangential and Sparge / Steam Slayer can't change, so they are not shown.
@@ -88,7 +88,7 @@ them, and the two IPs become the coil's two ends: flow that goes in one comes ou
 
 **Once it is built and saved there is no way back.** After ✅ Finish Build ... > Move to Tab and Save layout, its IPs, the parts built
 into them and its HERMS coil are locked for good, and it can't be un-bundled. Its Name, Labels, Gallons, Tab and place can still
-change. (One exception to Skynet Rules 5.7 and 5.31.)
+change. (One exception.)
 
 ## Your own additions
 
@@ -102,7 +102,7 @@ The **Three Vessel** sample's Hot liquor tank, Mash tun and Boil kettle are **Ve
 its Temperature Probe** built into its **Left Element** IP. The Hot liquor tank and the Boil kettle have their **Heating Element**
 built into the **Right Element** IP, and the Mash tun and the Boil kettle have their **Left Sparge** IP Placed for the pipe in at
 the top. The probes and elements are the same Devices as before, with the same Ports. Since 2026-11-08 they have the Skynet names
-(BM1w1_1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH and so on, Rule 3.1), and the brew day Processes use those names.
+(BM1w1_1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH and so on), and the brew day Processes use those names.
 
 ## Size
 

@@ -2,7 +2,7 @@
 
 Most brewers start with a Windows PC as the Brain. A PC goes to sleep, Windows restarts it for updates, and sometimes you restart it yourself. This page says what Skynet does in each case, and what to set on the PC so a brew is not cut short.
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 After any stop, check your vessels before you turn a heater back On. A heater with no liquid over it can burn out or start a fire.
 

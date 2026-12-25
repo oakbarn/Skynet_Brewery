@@ -13,5 +13,5 @@ assert.match(app, /if \(it\.type === 'alarm' && it\.alarmClass\) return alarmWid
 // nothing taken away (Design Rule 1)
 for (const k of ['bell', 'backColor', 'foreColor', 'setGraphic', 'backpath', 'kind', 'timer', 'hopAlarm', 'before', 'priority', 'string', 'playTime', 'EMAIL_FIELDS', 'ALARM_OUT_FIELDS', 'A.sound', 'A.loop'])
   assert.ok(fn.includes(k), k);
-assert.match(fs.readFileSync(new URL('../help/148-every-device-dialog.md', import.meta.url), 'utf8'), /\*\*Alarm Widgets\*\* \(Skynet Rule 18\.50/);
+assert.match(fs.readFileSync(new URL('../help/148-every-device-dialog.md', import.meta.url), 'utf8'), /\*\*Alarm Widgets\*\* \(the "Recheck dialogs" pass\)/);
 console.log('recheck part 1 (Alarm Widgets) ok');

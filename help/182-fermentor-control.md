@@ -1,6 +1,6 @@
 # Fermentor Control: heat and cool with Hysteresis
 
-A **Fermentor Control** holds the beer at one **Setpoint** by heating it and cooling it (Skynet Rule 6.30). It is built into a
+A **Fermentor Control** holds the beer at one **Setpoint** by heating it and cooling it. It is built into a
 Fermentor Vessel Device with three Devices:
 
 1. **Heat:** a heat mat, a heat wrap (belt), a ceramic heat emitter or a lamp: a Heating Element, a Light or a plain output.

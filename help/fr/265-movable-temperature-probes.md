@@ -2,7 +2,7 @@
 
 Une sonde **Movable** est dans un doigt de gant creux : vous pouvez la sortir et la déplacer à un autre endroit pendant un brassage.
 Par exemple, une seule sonde peut lire la **Mash Tun** jusqu'à la fin de l'empâtage, le **Sparge Arm** pendant le rinçage, et la
-sortie du **Plate Chiller** pendant le refroidissement (Règle Skynet 6.58).
+sortie du **Plate Chiller** pendant le refroidissement.
 
 C'est toujours **une sonde sur un Port**. Skynet sait où elle est seulement parce que vous le lui dites.
 

@@ -1,6 +1,6 @@
 # Alarm Digital Outputs: an Alarm can switch a light or a horn
 
-An Alarm can turn up to **2 Devices** ON while it is going off, and OFF again when it stops (Skynet Rule 7.19). Use it for a warning
+An Alarm can turn up to **2 Devices** ON while it is going off, and OFF again when it stops. Use it for a warning
 light, a horn, a buzzer or a relay.
 
 ## Set it up

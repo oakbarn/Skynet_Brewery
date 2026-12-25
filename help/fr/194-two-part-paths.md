@@ -1,6 +1,6 @@
 # Chemins en deux parties (.path et .file) {#two-part-paths-path-and-file}
 
-Chaque image et chaque son a un chemin en deux parties : le **dossier** où il se trouve (**.path** contient le chemin entier) et son **nom de fichier** (**.file**). La plupart du temps, il suffit du nom du fichier : Skynet ajoute le dossier (Skynet Rule 7.23).
+Chaque image et chaque son a un chemin en deux parties : le **dossier** où il se trouve (**.path** contient le chemin entier) et son **nom de fichier** (**.file**). La plupart du temps, il suffit du nom du fichier : Skynet ajoute le dossier.
 
 ## Les quatre dossiers par défaut {#the-four-default-folders}
 

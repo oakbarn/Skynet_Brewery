@@ -4,7 +4,7 @@ A **Hysteresis** turns its output **ON** at Setpoint + **Offset** (a heater's Of
 the reading gets back to the Setpoint. But a heating element (or a chiller) does not stop the moment it is switched off: the heat
 already in the element keeps going into the liquid, and the reading **overshoots** past the Setpoint.
 
-**Predictive** fixes that (Skynet Rule 6.23). It is **on for every Hysteresis**: the Hysteresis Device, a Heating Element's
+**Predictive** fixes that. It is **on for every Hysteresis**: the Hysteresis Device, a Heating Element's
 Hysteresis method and a Cool / Warm Pump.
 
 ## How it works
@@ -27,4 +27,4 @@ The one cost: the low point of each swing is lower by the same amount (for cooli
 
 Open the Device's **Properties** and turn **Predictive** off. It then works the plain way.
 
-A heating element's Hysteresis also keeps to the Offset range of what switches it (Rule 6.29): see [Help 181](181-heat-hysteresis-switched-by).
+A heating element's Hysteresis also keeps to the Offset range of what switches it: see [Help 181](181-heat-hysteresis-switched-by).

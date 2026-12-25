@@ -1,6 +1,6 @@
 # Sélecteur de couleur {#color-picker}
 
-Chaque case de couleur de chaque fenêtre choisit les couleurs de la même façon (Règle Skynet 2.48).
+Chaque case de couleur de chaque fenêtre choisit les couleurs de la même façon.
 
 ## Choisir une couleur {#pick-a-color}
 
@@ -8,7 +8,7 @@ Chaque case de couleur est une liste déroulante avec un échantillon devant :
 
 1. **Default** garde la couleur normale de l'élément.
 2. **None** veut dire pas de couleur du tout (transparent).
-3. Les couleurs standard par leur nom, chacune avec son échantillon. **White (Opaque)** est RGB 250 250 250, le blanc de tout texte blanc à l'écran. **White (Transparent)** est RGB 255 255 255 et transparent, comme None (Règle 2.7).
+3. Les couleurs standard par leur nom, chacune avec son échantillon. **White (Opaque)** est RGB 250 250 250, le blanc de tout texte blanc à l'écran. **White (Transparent)** est RGB 255 255 255 et transparent, comme None.
 4. Vos propres couleurs, affichées par leurs nombres RGB, par exemple **RGB 32 178 170**.
 5. **Custom (add new) ...** fait apparaître tout de suite le **Color Picker**.
 
@@ -38,7 +38,7 @@ le Cover. Choisissez la couleur et appuyez sur **Save** : le capot est dessiné 
 
 ## Les couleurs de débit {#flow-colors}
 
-Une Flow Color (tuyaux, flexibles, cuves, IP et le Tab, Règle 5.21) choisit **RGB (pick your own color) ...** de la même façon : le Color
+Une Flow Color (tuyaux, flexibles, cuves, IP et le Tab) choisit **RGB (pick your own color) ...** de la même façon : le Color
 Picker apparaît et la ligne Color (RGB) s'affiche dessous.
 
 ## Le côté technique {#the-technical-side}

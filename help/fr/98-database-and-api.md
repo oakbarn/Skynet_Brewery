@@ -44,7 +44,7 @@ send_db HLT_Temp
 send_db "gV_Mash_pH"
 ```
 
-`send_db Name` écrit la mesure tout de suite, quelle que soit sa fréquence, même quand elle est **Off**. C'était `log Name` ; les anciens Processes sont changés en `send_db` quand le Brain démarre (Règle Skynet 15.2).
+`send_db Name` écrit la mesure tout de suite, quelle que soit sa fréquence, même quand elle est **Off**. C'était `log Name` ; les anciens Processes sont changés en `send_db` quand le Brain démarre.
 
 Pour envoyer **un seul attribut**, mettez **DBSend** après le nom et l'attribut (OakBarn Brewery, 2026-11-13) :
 
@@ -86,7 +86,7 @@ Votre base de données n'a les données de cette sonde que pendant l'empâtage. 
 - Un groupe a une clé cachée qui ne change jamais ; ses éléments pointent vers cette clé. **✏ Change name** dans la fenêtre du groupe change son nom, et **chaque Process** avec `send_db_group`, `start_db_group` ou `stop_db_group Old_Name` est changé tout de suite pour le nouveau nom (Update All). Un Process qui tourne garde l'ancien texte jusqu'à ce qu'il soit redémarré.
 - **Check** dans l'éditeur de Process dit quand une de ces lignes nomme un groupe qui n'existe pas.
 
-Les anciens choix **Once** et **In a Group** ont disparu (Règle Skynet 6.14). Quand un Schema se charge, chaque élément réglé sur Once ou In a Group devient **On demand** et reste dans son groupe (les éléments Once reçoivent le groupe nommé **Once**), donc une ligne de Process `send_db_group Once` les envoie toujours comme avant.
+Les anciens choix **Once** et **In a Group** ont disparu. Quand un Schema se charge, chaque élément réglé sur Once ou In a Group devient **On demand** et reste dans son groupe (les éléments Once reçoivent le groupe nommé **Once**), donc une ligne de Process `send_db_group Once` les envoie toujours comme avant.
 
 ### Heure et clé cachée {#time-and-hidden-key}
 
@@ -112,7 +112,7 @@ Les choix s'appelaient Get only et Get and Put jusqu'au 2026-11-06. Skynet utili
 
 gKonstant et gAPI sont maintenant une seule classe, **gGlobal**, avec les préfixes de noms `gG_`, `gS_`, `gV_`, `gT_`, `gD_`, `gB_`, `gGSW_`, `gGPB_`, `gGMB_`, `gGList_`, `gGStep_` (indications seulement). Voir [Variables](04-variables).
 
-La première fois que le Brain démarre après cette mise à jour (Règle Skynet 15.2, rien d'ancien n'est gardé) :
+La première fois que le Brain démarre après cette mise à jour (rien d'ancien n'est gardé) :
 
 - Chaque gKonstant et gAPI (et tout vKonstant ou vAPI qui traîne encore) devient une gGlobal, dans chaque Schema.
 - Les noms qui commencent par `gK..._`, `gA..._` (ou `vK..._`, `vA..._`) deviennent `gG..._` : `gKV_Strike` devient `gGV_Strike`, `gAS_Note` devient `gGS_Note`. Si le nouveau nom est pris, `_2` est ajouté.

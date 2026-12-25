@@ -12,7 +12,7 @@ L'idée : ce que vous réglez le plus est dans la fenêtre elle-même. Tout le r
    KegLand MKII. L'image que vous choisissez est la Picture de la pompe.
 3. La fenêtre Add s'ouvre avec le nom de la pompe comme titre. Remplissez-la dans l'ordre : 1 le **Label** (le ⬢ à côté règle sa police
    et ses couleurs) et **Label Visible**, 2 l'**Interface** (la carte), 3 un **Available Port**, 4 le **Tab**. Puis 5 le
-   **Suggested Name** s'affiche, fait à partir d'eux. Le curseur commence dans le **Label**. **Entrée** va seulement entre le **Label** et le **Port** (Entrée dans un Label vide y reste). La touche **Tab** va Label, ⬆, ⬢, Label Visible, Interface, Port, Tab puis revient au Label, et vous pouvez cliquer sur chacun à tout moment, même avant de taper le Label. L'aide ?, ✖ Cancel et ➕ Add Device sont pour la souris (Règle Skynet 18.38). Le **Graphic** montre la pompe ; réglez son **Orientation**, son **Cover**, **X**, **Y**, **Width** et **Height** si vous voulez. Si **➕ Add Device** a l'air pâle, appuyez dessus : il vous dit ce qui manque encore. Le **Device Type** (Pump) est montré grisé : il vient de la liste où vous avez choisi.
+   **Suggested Name** s'affiche, fait à partir d'eux. Le curseur commence dans le **Label**. **Entrée** va seulement entre le **Label** et le **Port** (Entrée dans un Label vide y reste). La touche **Tab** va Label, ⬆, ⬢, Label Visible, Interface, Port, Tab puis revient au Label, et vous pouvez cliquer sur chacun à tout moment, même avant de taper le Label. L'aide ?, ✖ Cancel et ➕ Add Device sont pour la souris. Le **Graphic** montre la pompe ; réglez son **Orientation**, son **Cover**, **X**, **Y**, **Width** et **Height** si vous voulez. Si **➕ Add Device** a l'air pâle, appuyez dessus : il vous dit ce qui manque encore. Le **Device Type** (Pump) est montré grisé : il vient de la liste où vous avez choisi.
    Une fois l'**Interface** et le **Port** choisis, la fenêtre **Review** (vérification) les montre grisés avec : *You MUST Confirm the
    Interface and Port Number. Once Confirmed, they cannot be changed. If a Change is needed now, Click the Back Button.* (Vous DEVEZ
    confirmer l'Interface et le numéro de Port. Une fois confirmés, ils ne peuvent plus être changés. S'il faut changer maintenant, cliquez sur Back.)
@@ -32,7 +32,7 @@ L'idée : ce que vous réglez le plus est dans la fenêtre elle-même. Tout le r
 | **⬢** hexagone rouge | Ouvre une **fenêtre Properties** avec plus de réglages pour ce champ |
 | **⬆** flèche rouge vers le haut | Ouvre une **fenêtre String** : une case plus grande pour taper le texte (les codes Rich Text comme `\b` marchent) |
 
-Chaque petite fenêtre a **💾 Keep**, **Close** et **✕** figés en haut (Rule 2.54). Keep dans une petite fenêtre met les changements dans la fenêtre principale ;
+Chaque petite fenêtre a **💾 Keep**, **Close** et **✕** figés en haut. Keep dans une petite fenêtre met les changements dans la fenêtre principale ;
 rien n'est vraiment enregistré tant que vous n'appuyez pas sur **💾 Save** dans la fenêtre principale. Close avec des changements faits demande d'abord.
 
 ## Du haut vers le bas {#from-the-top}
@@ -40,7 +40,7 @@ rien n'est vraiment enregistré tant que vous n'appuyez pas sur **💾 Save** da
 Seuls ceux-ci appartiennent à une pompe (un dessin de pompe Skynet ou votre propre pompe User) :
 
 1. Le titre est la pompe, par exemple **Blichmann Riptide**, avec le **cadenas 🔓** (verrouille sa place : pas de glisser ni de redimensionnement),
-   **Visible** et **Hidden Locked** à côté. Puis **Delete · Save · Close · ✕** dans le coin en haut à droite (Rule 2.54). Le titre et ces boutons (pas de ☰ pendant que vous construisez, Rule 2.52) restent
+   **Visible** et **Hidden Locked** à côté. Puis **Delete · Save · Close · ✕** dans le coin en haut à droite. Le titre et ces boutons (pas de ☰ pendant que vous construisez) restent
    en haut pendant que le reste de la fenêtre défile, donc les boutons sont toujours visibles (il n'y a pas de seconde ligne en bas).
 2. **1. Label ⬆ ⬢** : ce qui s'affiche sur le Tab (voir **Le Label** plus bas). Le ⬆ ouvre une fenêtre de texte de Label à 2 lignes ; le ⬢ ouvre
    la fenêtre **Label Attributes** : Label, Visible, Font Size, Font, Bold, Fore Color, Back Color et Alignment. Font Size, Font,
@@ -58,13 +58,13 @@ Seuls ceux-ci appartiennent à une pompe (un dessin de pompe Skynet ou votre pro
    image peut être changée. Le Graphic change dès que vous choisissez une autre Orientation ou un autre Cover.
 7. **Orientation** : ![Right et Left](help_pictures/Pump_Right_Left.png)
    **Horizontal** est grisé (une pompe est toujours à plat), avec **Left / Right** à côté, le même aspect que le Hose Bib
-   (Règle Skynet 18.49) : **Right** (comme dessinée) ou **Left** (en miroir). Le Graphic ici et la pompe sur le Tab tournent. Changer l'Orientation
+ : **Right** (comme dessinée) ou **Left** (en miroir). Le Graphic ici et la pompe sur le Tab tournent. Changer l'Orientation
    laisse l'Inlet IP et l'Outlet IP où elles sont, donc les tuyaux et les flexibles qui y sont joints ne bougent pas ; le Hose ou
    Pipe dans la pompe est redessiné pour les rejoindre.
 8. **Cover** (aide 111, dessins de pompes Skynet seulement) et **Toggle** sur une ligne. ![No Cover and Red Cover](help_pictures/Pump_Cover.png) Le Toggle est ce qui se passe quand on clique sur la pompe
    sur le Tab : **On/Off** (un clic l'allume ou l'éteint, le plus courant), **Push Button** (allumée seulement tant qu'on appuie), **Dual
    Action** (un clic l'allume ou l'éteint ; appuyée et tenue plus d'une demi-seconde, elle est allumée seulement tant qu'on appuie, pratique pour compléter
-   une cuve à la main) ou **None** (l'image ne fait rien quand on clique). Règle 2.50.
+   une cuve à la main) ou **None** (l'image ne fait rien quand on clique).
    Juste en dessous, **Overlay** : ce qui est dessiné par-dessus quand la pompe est On. ![Every Overlay choice](help_pictures/Pump_Overlays.png)
    Sur la même ligne, **Database and .API ⬢** : l'hexagone ouvre ses réglages (aide 98).
    En dessous, **Model** (le modèle de pompe choisi parmi les pompes de brasserie courantes ; ses propriétés s'affichent avec le
@@ -133,7 +133,7 @@ matériel, et pas une seule. C'est une chaîne :
 
 ![La chaîne: Brain, Arduino, SSR, Red Pump](help_pictures/Pump_Daisy_Chain.png)
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 Brain -> IO de l'Arduino (Port) -> Commande (le Brain dit d'allumer la pompe rouge) -> signal de 5 V ou 3.3 V envoyé à -> SSR ou contacteur (le
 120 VAC se branche ici) -> la pompe reçoit le courant
@@ -149,7 +149,7 @@ est Direct Output. Si l'état du Device est vrai, le courant passe (par le SSR),
 courant. Comme un interrupteur de lumière.
 
 Quand une Interface est ajoutée au Brain, elle a un ID. L'ID est un champ obligatoire de Skynet, et même si une suggestion est faite, c'est un
-champ libre que vous pouvez modifier. Les Interface IDs suivent la Rule 3.2 ([La règle des ID](46-interface-tab-device-names)). Notre
+champ libre que vous pouvez modifier. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names). Notre
 Interface d'exemple est : BM: Brewery Mega
 
 L'ID est important car il fait partie du Suggested Name.
@@ -183,7 +183,7 @@ sont sur ce Tab), il y a aussi des Tabs spéciaux Skynet (comme ce Build Tab) au
 commander, seulement d'atelier pour construire quelque chose qui sera placé sur un Tab normal de l'utilisateur.
 
 Quand un Tab est ajouté au Brain, il a un ID. L'ID est un champ obligatoire de Skynet, et même si une suggestion est faite, c'est un champ
-libre que vous pouvez modifier. Les Tab IDs suivent la Rule 3.2 ([La règle des ID](46-interface-tab-device-names)). Notre Tab d'exemple
+libre que vous pouvez modifier. Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names). Notre Tab d'exemple
 est : BH: Brew House
 L'ID est important car il fait partie du Suggested Name.
 BM_15_DO@Pump_Red~Pump_**BH**
@@ -198,7 +198,7 @@ limités aux seuls devices qui ont un Port sur BM : l'Arduino Brewery Mega sera 
 dans la liste du texte prédictif.
 
 Vous envoyez toujours certaines constructions, comme un Vessel Template, vers le Tab spécial Skynet : Templates.
-**➕ Add new Tab…** fait un nouveau Tab, revient ici et le règle comme Tab par défaut du Build Tab (Règle Skynet 4.6).
+**➕ Add new Tab…** fait un nouveau Tab, revient ici et le règle comme Tab par défaut du Build Tab.
 
 ## Le Device Type {#the-device-type}
 
@@ -252,8 +252,8 @@ modifiés un par un (**💾 Update to Suggested** change un seul nom). Il est fo
 prévues pour ce format. Ces fonctions existent toujours, mais peuvent ne servir à rien si les noms s'écartent du format Suggested Name.
 
 En Edit layout, **🏷 Suggested Names** liste chaque Device et Widget dont le Name n'est pas
-son Suggested Name ; cochez ceux à changer et appuyez sur **💾 Convert**, puis **Save layout** (Règle 3.18). Un nom à la fois : **💾 Update
-to Suggested** dans sa fenêtre Name Change (Règle 3.16).
+son Suggested Name ; cochez ceux à changer et appuyez sur **💾 Convert**, puis **Save layout**. Un nom à la fois : **💾 Update
+to Suggested** dans sa fenêtre Name Change.
 
 ## L'Inlet IP, l'Outlet IP et Hose or Pipe {#the-inlet-ip-outlet-ip-and-hose-or-pipe}
 

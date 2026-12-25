@@ -2592,6 +2592,11 @@ Language. Do not cite rules in Hover Help. TMI"; "add that task to all Hover hel
 build notes. A Template's `notes` are for building it and are never hover help; a Skynet Vessel Template has a plain `tip` (English,
 French in hoverhelp-fr.json), shown as its hover help and under its picture in the vessel pickers. A test fails on a balloon with a
 personal name or a Rule number. Help 66.
+- **No Rule numbers anywhere a user reads** (OakBarn Brewery, 2026-12-25: "remove any reference to a Skynet rule anywhere in any dialog
+  or help. Those are my rules and not available to the user directly in the Skynet programs"; "Get rid of all Rule references in any
+  dialog anywhere!"). No dialog, pop-up, grey line, toast, Importer page or Help page (English or French) names a Rule or its number;
+  it says what the Rule means in plain words instead. Rule numbers stay only in this file, code comments and test names. The
+  Process-file comments Skynet writes into a Process (lines that start `//`) are left as they are.
 
 2.78 **Get Boil Temperature when the Boil starts** (OakBarn Brewery, 2026-11-28: "Add a Get Boil Temperature on screen when the
 Boil Process Starts to get the latest one from ICAO"; "Once clicked it disappears"; "If successful Pop Blue dialog with the data and
@@ -2688,6 +2693,11 @@ dialog**, number boxes that go together and take only a few characters sit on **
 Cycle Time**; **Start Value, Decimals**; **Calibration Offset, Smoothing %, Setpoint** (only when they come one after the other, as X Y Width Height already do, Rule 18.44). Every box
 keeps its own name, Kp too. A dialog first combines boxes like these, then grows wider, before it gets a scroll bar. A new dialog with
 small boxes adds its group to `SHORT_LINES`.
+- **No scrolling, Importer pages first** (OakBarn Brewery, 2026-12-25: "Get rid of all Scrolling if possible. Make dialogs to use
+  horizontal and vertical space so as not to ever scroll if possible and vertical scrolling vs Horizontal is preferred if scrolling is
+  necessary"). Importer pages use the whole window width (up to 1880 px); words beside a table run in two columns, pictures stand
+  beside the table they belong to, and two short cards sit side by side. A page that still has more than fits, such as a long list of
+  every Device, scrolls up and down, never sideways.
 - **The Importer's pages too** (OakBarn Brewery, 2026-12-16, his Electric Temperature Control markup: "Make Dialog wider so no horizontal scrolling. That is a Rule. If a Dialog can be made so there is no vertical scrolling, do so. If possible to make no horizontal scrolling, do so."): every dialog and Importer page avoids a **sideways** scroll bar by growing wider (the Importer's tables take the whole window) and by letting long names wrap in their column; it avoids an **up-and-down** scroll bar too when it can.
 - **The Setup Interview's vessel box** (OakBarn Brewery, 2026-12-16, his Vessel # 2 picture: "compact the top and try to get rid of vertical scroll"): the interview's title sits on the buttons' line (every interview page, one look); the vessel box page has one heading line, **Vessel # n, as Skynet will build it:**, with the inch fractions beside it; its rows sit closer and its gas and Open IP warnings use smaller words (same words), so the whole box fits with no scroll bar on a 1080p screen.
 - **The Setup Interview's Recipe Defaults page** (OakBarn Brewery, 2026-12-19, his 9.1 markup: "resize the text and /or make wider so no scroll bars"): his words about imports, the Equipment Profile, your own standards and the Hop Profile sit under the **It asks** list in the dialog's own font, and the page fits at the interview's normal width with no scroll bar. 9.3 (Batch Size) has no words under the question (his markup: "TMI"); its unit follows the Units (gallons or liters), and a longer number (18.93) shows whole in its box.
@@ -11042,6 +11052,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-25: Rule 2.77 bullet: no Rule numbers in any dialog, pop-up or Help page (all removed). Rule 2.84 bullet: Importer pages use the whole window so they do not scroll; vertical scroll only when a list is longer than the window.
 - 2026-12-25: Added Rule 10.15 (a new or imported Schema starts in Simulation until first switched to Real; `ask_mode`, the blue Start in Real mode? pop-up, is the Brew Day's first step; firmware pop-up words). Rule 6.31 bullet: brewing_now.json keeps the Schema and Real/Simulation, Resume only into the same. Help 77, 100, 190.
 - 2026-12-24: Rule 6.54 bullets added: the WINC1500 WiFi shield on a Mega or Grand Central (mega-1.1, gc-1.1), and the WiFi chip's own firmware check (WIFIFW?, a caution only). Help 260.
 - 2026-12-24: Rules 5.53 and 16.22 CHANGED (OakBarn Brewery: "No, Make it part of the general Fermentor Check on the Hotside PRIOR to sending WORT"; "No allow it to start ... We cannot stop idiots"): the QD hose into a Fermentor is one line on the Fermentor check (Done moves its drawing, always goes on); the transfer hose move and blue check from the line below are taken out. A Tab Link with no partner is an open end (⚠ Open end), a drawing only. Added Rule 5.54 (hoses, pipes, valves and fittings work the same on every Tab). The Fermentor check line fits how the hose is drawn: "connected to FV 1's fitting QD_1" or "inside the top of FV 1"; with a Quick Disconnect on the Fermentor, Done connects the hose to it. Rule 16.22 also gets Fritz's definition: "Fermentor Ready means fermentor is Sanitized and empty with all Valves set Correctly and Wort Supply in Place". Help 269, Help 100.

@@ -1,6 +1,6 @@
 # Build Template Tab
 
-**☰ Menu > Build Template** (Admins only) is where Device Templates are made and changed (Skynet Rule 5.18).
+**☰ Menu > Build Template** (Admins only) is where Device Templates are made and changed.
 
 ## Picking a Template
 
@@ -26,7 +26,7 @@ Every attribute of the Device is listed with:
 - its **value in the Template**, which every User version starts with, and
 - a **User can set** box. **Ticked** means the attribute shows in the Properties of the Devices made from this Template, and a
   user can change it. **Not ticked** means it is fixed: it is hidden, and the Brain puts it back to the Template's value every
-  time the layout is saved (Rule 5.16).
+  time the layout is saved.
 
 Some attributes are **always fixed**: the pictures, Kind, Valve type, Service, Look, Digits, When tapped, Tap target, Ask before
 changing, background and background pictures (.backpath ...). Their box is greyed out.

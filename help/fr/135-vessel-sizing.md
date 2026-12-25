@@ -1,7 +1,7 @@
 # Dimensionner une cuve par ses gallons {#vessel-sizing-by-gallons}
 
-Les cuves ont leurs propres Règles (Règles Skynet, section 19). Elles s'appliquent **seulement aux Vessel Widgets et aux Vessel Devices** :
-pour eux, elles remplacent la Règle 2.20 (poignées de redimensionnement), la Règle 1.21 (`.width` et `.height`) et les marques pâles de la Règle 5.31.
+Les cuves se dimensionnent à leur façon, **seulement les Vessel Widgets et les Vessel Devices** :
+pour eux, cela remplace les poignées de redimensionnement habituelles, `.width` et `.height`, et les marques pâles.
 
 ## Gallons
 
@@ -46,7 +46,7 @@ choisissez-la sous **Size > Vessel Sizer**. Le Master affiche un 📏 dans son c
   selon ses Gallons (1 gallon = 197 x 237, ou l'échelle du Tab où elle va).
 
 Chaque cuve reste où elle était quand elle est redimensionnée : le milieu de son fond ne bouge pas. Ses IP, raccords et End Caps la
-suivent. Un tuyau droit ne se plie jamais pour suivre (Règle 5.19) : un bout de tuyau qui n'est plus aligné se détache.
+suivent. Un tuyau droit ne se plie jamais pour suivre : un bout de tuyau qui n'est plus aligné se détache.
 
 ## Emplacements Not Placed : cachés jusqu'à Show All {#not-placed-spots-hidden-until-show-all}
 

@@ -2,7 +2,7 @@
 
 ## Centered on the pipe
 
-A valve or pump sits **right on its pipes** (Skynet Rule 5.23). The pipe runs straight on through it: into the valve's own pipe
+A valve or pump sits **right on its pipes**. The pipe runs straight on through it: into the valve's own pipe
 or the pump's End Fitting on one side and out the other, the same in every Orientation.
 
 - **The pipes stay where they are; the valve or pump moves** across onto the pipe's line: left or right on an up-and-down pipe,
@@ -18,7 +18,7 @@ or the pump's End Fitting on one side and out the other, the same in every Orien
 ## A lightning bolt when On
 
 While a valve is **open**, a pump is **running** or a Proportional Valve is above **0 %**, a red **lightning bolt** with a yellow
-edge shows over the middle of its picture (Skynet Rule 7.15). It is the **On overlay** called **Lightning Bolt**
+edge shows over the middle of its picture. It is the **On overlay** called **Lightning Bolt**
 (see Help 58). It stays still. If you want it to flash, pick **Flashing Lightning Bolt** instead.
 
 - Every new motorized valve, Proportional Valve and Pump starts with it, and the Skynet valves always have it.

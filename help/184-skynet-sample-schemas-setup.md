@@ -34,4 +34,4 @@ Most of the time another brewer will send you a single `.json` file instead (mad
 
 - Updating the panel adds new Skynet samples to `sample_schemas` and replaces a Skynet sample that was fixed. Your own Schemas are never touched.
 - The samples older versions of the panel had (Two vessels, one pump; BrewZilla brew day; OakBarn Brewery) are moved, not deleted, to `backups/old_samples_<date>` the first time you update, so only the 3 Vessel sample is listed. A Schema you already made from one of them is yours and stays.
-- Uninstalling the panel deletes `sample_schemas` with everything else (Rule 9.19). The Full Setup puts every Skynet sample back on a new install.
+- Uninstalling the panel deletes `sample_schemas` with everything else. The Full Setup puts every Skynet sample back on a new install.

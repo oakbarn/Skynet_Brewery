@@ -1,6 +1,6 @@
 # DC pumps, pump speed and pump facts
 
-Every Pump can say what it runs on, what it is used for, how fast it runs and its facts (Skynet Rule 18.32). Any Pump can be
+Every Pump can say what it runs on, what it is used for, how fast it runs and its facts. Any Pump can be
 turned On and Off; a DC pump on a PWM Port can also run slower (PWM speed). The list of pumps is in the
 DC Brewing Pumps document (docs/DC_Brewing_Pumps.md).
 
@@ -22,7 +22,7 @@ and the pump only runs full speed or off.
 
 ## Using it
 
-- **One click** on the pump still turns it On or Off (Skynet Rule 2.33). A PWM pump runs at its **Speed %** while it is On.
+- **One click** on the pump still turns it On or Off. A PWM pump runs at its **Speed %** while it is On.
 - **Hold the mouse on a pump** to see its facts: model, power, use, speed, flow, lift, hottest liquid, Inlet and Outlet IP Fittings.
 - A **Process** can change the speed: `Pump_Name.speed = 60` (and read it: `if Pump_Name.speed < 50`).
 

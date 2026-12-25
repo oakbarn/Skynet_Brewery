@@ -1,6 +1,6 @@
 # Hover help dans les fenêtres {#hover-help-in-dialogs}
 
-Skynet garde ses fenêtres aussi épurées que possible (Règle Skynet 2.38). Une fenêtre montre des noms de champs courts et les
+Skynet garde ses fenêtres aussi épurées que possible. Une fenêtre montre des noms de champs courts et les
 champs eux-mêmes. L'explication d'un champ est dans son **hover help** (l'aide au survol).
 
 ## Voir l'aide d'un champ {#see-the-help-of-a-field}
@@ -36,13 +36,13 @@ Un point actif, ou un lien d'une page d'aide à une autre, est vérifié avant d
 **rien ne s'ouvre et rien ne part sur le web**. Une fenêtre dit **This Help link is broken** (ce lien d'aide est cassé) et montre les détails : où vous avez cliqué,
 le lien, ce qui ne va pas, la page, le navigateur et l'heure. Appuyez sur **✉ Send** pour les envoyer à OakBarn Brewery
 (support@oakbarnbrewery.com) pour qu'il soit corrigé, ou **✖ Close**. Send utilise l'e-mail du Brain quand il est configuré (Settings > Sending
-codes) ; sinon votre propre programme de messagerie s'ouvre avec les détails remplis, et vous appuyez sur son Send. (Règle Skynet 11.10)
+codes) ; sinon votre propre programme de messagerie s'ouvre avec les détails remplis, et vous appuyez sur son Send.
 
-L'aide ne renvoie vers une page web hors de Skynet que là où OakBarn Brewery l'a demandé (Règle Skynet 11.10).
+L'aide ne renvoie vers une page web hors de Skynet que là où OakBarn Brewery l'a demandé.
 
 ## Sur un téléphone ou une tablette {#on-a-phone-or-tablet}
 
-Les téléphones et les tablettes servent à faire tourner la brasserie (Règle 2.35), et ils n'ont pas de souris. **Appuyez sur le nom** pour ouvrir la petite fenêtre
+Les téléphones et les tablettes servent à faire tourner la brasserie, et ils n'ont pas de souris. **Appuyez sur le nom** pour ouvrir la petite fenêtre
 avec **Close**.
 
 ## Ce qui reste sur la fenêtre {#what-stays-on-the-dialog}
@@ -53,7 +53,7 @@ avec **Close**.
 
 ## Les fenêtres des Widgets {#widget-dialogs}
 
-Les Properties de chaque Widget ressemblent à celles de la pompe (Règle Skynet 18.30) : le cadenas 🔓, Visible et Hidden Locked sur la ligne de titre, puis
+Les Properties de chaque Widget ressemblent à celles de la pompe : le cadenas 🔓, Visible et Hidden Locked sur la ligne de titre, puis
 **1. Label** (⬆ une case plus grande, ⬢ sa police, sa taille et ses couleurs) et Label Visible, **2. Tab**, **3. Name**, les champs propres au Widget avec
 les extras derrière un ⬢, sa position et sa taille, et le **Widget Type** grisé en dernier. Un nouveau Widget est nommé
-**wgt_Type_Label_TabID**, par exemple **wgt_DT_DateTime_1_BH** (Règle 3.14).
+**wgt_Type_Label_TabID**, par exemple **wgt_DT_DateTime_1_BH**.

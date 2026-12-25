@@ -2,7 +2,7 @@
 
 Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
 under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
-it changes. It starts ticked, and you can untick it to type a different Voice Command. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses (Skynet Rule 6.18).
+it changes. It starts ticked, and you can untick it to type a different Voice Command. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses.
 
 ## Unique
 
@@ -10,7 +10,7 @@ it changes. It starts ticked, and you can untick it to type a different Voice Co
 count, so `Mash Temp`, `mash temp` and `Mash  Temp` are the same API_Name. Saving one that is already used says which item
 has it, and nothing is saved until it is changed. This counts every Device and every Widget, a Hose Bib too.
 
-**Every Voice Command is Unique too** (Skynet Rule 6.18). An item with no API_Name is called by its Label. When two items have
+**Every Voice Command is Unique too**. An item with no API_Name is called by its Label. When two items have
 the same Label (or a Label is another item's API_Name), a voice assistant could not tell them apart, so each of them is called by
 its own Name instead, which is always Unique. To give it a name you can say, fill in its API_Name.
 
@@ -37,7 +37,7 @@ reach it.
   `apiName`.
 - **Voice Commands** in Skynet itself are a later step; they will use the API_Name.
 
-The API_Name is not the item's Name: the Name (Skynet Rule 3.1) is still what Processes use, and changing the API_Name
+The API_Name is not the item's Name: the Name is still what Processes use, and changing the API_Name
 never changes a Process.
 
 A reserved Voice Command name (Done, Override, Stop all processes ...) can't be an API_Name: saving one is refused. See

@@ -65,7 +65,7 @@ export function pastePlan(c, tab, pieces, build = '') {
     const other = els.find(e => e.device === b.name && !onTab(e) && e.workspace !== build);
     if (other) return { blocked: `The board "${b.name}" is already used on the Tab "${other.workspace}" (${other.label || other.name}). One board is never split between Tabs by a paste, so nothing was pasted. Paste onto the Tab "${other.workspace}", or start a new Schema from this profile.` };
     const twin = !boards.some(d => d.name === b.name) && b.id && boards.find(d => String(d.id ?? '').toUpperCase() === String(b.id).toUpperCase());
-    if (twin) return { blocked: `The board "${b.name}" has the Interface ID ${b.id}, and the Interface "${twin.name}" of this Schema already has it. Interface IDs are unique and never change (Rule 3.2), so nothing was pasted.` };
+    if (twin) return { blocked: `The board "${b.name}" has the Interface ID ${b.id}, and the Interface "${twin.name}" of this Schema already has it. Interface IDs are unique and never change, so nothing was pasted.` };
   }
   const ports = new Map(pieces.elements.map(e => [portOf(e), e]).filter(([k]) => k)), slots = new Map(pieces.elements.filter(e => e.eqSlot).map(e => [e.eqSlot, e]));
   const vNames = new Map(pieces.graphics.filter(g => g.kind === 'vessel' && g.name).map(g => [low(g.name), g]));
@@ -80,7 +80,7 @@ export function pastePlan(c, tab, pieces, build = '') {
   for (const e of els) {
     if (onTab(e) || gone.has(e)) continue;
     const n = ports.get(portOf(e));
-    if (n) return { blocked: `${e.label || e.name} on ${e.workspace === build ? 'the 🔨 Build Tab' : `the Tab "${e.workspace}"`} already has the Port of ${n.label || n.name} (${n.device}). A Port is never given to two Devices (Rule 6.1), so nothing was pasted.` };
+    if (n) return { blocked: `${e.label || e.name} on ${e.workspace === build ? 'the 🔨 Build Tab' : `the Tab "${e.workspace}"`} already has the Port of ${n.label || n.name} (${n.device}). A Port is never given to two Devices, so nothing was pasted.` };
   }
   // everything on what goes, and the pipes joined to it
   const goneIds = () => new Set([...gone].map(x => x.id).filter(Boolean)), goneNames = () => new Set([...gone].map(x => x.name).filter(Boolean));

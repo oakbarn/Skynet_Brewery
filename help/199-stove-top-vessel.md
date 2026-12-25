@@ -1,7 +1,7 @@
 # Stove Top Vessel
 
 A **Stove Top Vessel** is a brew pot that sits on your kitchen stove or a burner. It is a Widget with IPs and no Devices
-(Skynet Rule 19.7): nothing in it is wired to a board. Skynet draws it for you, the pot, its rim and its two handles, in the
+: nothing in it is wired to a board. Skynet draws it for you, the pot, its rim and its two handles, in the
 shape of its Height and Width, so a tall stock pot and a wide short pot both look right.
 
 ## Two of them
@@ -13,7 +13,7 @@ In **Edit layout**, open **Add equipment ➕** and pick one:
 | **Stove Top Vessel** | No outlets. Only its hose hang top. |
 | **Stove Top Vessel, Bottom Outlet** | Its hose hang top, and one **Bottom Outlet** IP at the center of the bottom. |
 
-Like every new Widget it is made on the 🔨 Build Tab first (Rule 4.1); **✅ Finish Build ... > Move to Tab** puts it on its Tab.
+Like every new Widget it is made on the 🔨 Build Tab first; **✅ Finish Build ... > Move to Tab** puts it on its Tab.
 
 ## The hose hang top
 
@@ -46,5 +46,5 @@ or hose joined to it.
 
 - Its Name has no spaces: `Stove_Top_Vessel_1`, `Stove_Top_Vessel_Bottom_Outlet_1`. A Process uses it after `.connect =`.
 - Its Height is saved as `vheight` and its Width as `diameter` (a round pot's width is its diameter), the same as a Vessel drawn
-  by its Diameter (Rule 19.2). Its Bottom Outlet IP Type is saved as `ipTypeOut`: `tc`, `npt`, `bsp` or `qd`.
+  by its Diameter. Its Bottom Outlet IP Type is saved as `ipTypeOut`: `tc`, `npt`, `bsp` or `qd`.
 - **Graphic:** leave it empty and Skynet draws it. Pick a picture of your own and that picture is used instead.

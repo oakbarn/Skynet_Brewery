@@ -62,7 +62,7 @@ After the boil the chill stops at each **Hop Stand** that has Whirlpool hops, hi
 | **Middle** | 150 to 160 °F (65 to 71 °C), most often 154 °F (68 °C) | 20 to 30 min | Flavor and aroma, little bitterness. |
 | **Low** | about the pitch temperature, 60 to 70 °F (16 to 21 °C) | 30 min or more | The most aroma, almost no bitterness. |
 
-These are the **common** numbers. Skynet fills none of them in: there are **no Defaults** (Skynet Rule 17.14).
+These are the **common** numbers. Skynet fills none of them in: there are **no Defaults**.
 
 **The Whirlpool questions.** When you turn on a hop's **Whirlpool** switch on the Recipe's **Hops** tab, Skynet asks:
 - **Hop Stand**: High, Middle or Low.

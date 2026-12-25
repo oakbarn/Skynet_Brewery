@@ -1,7 +1,7 @@
 # Caractéristiques du Tout-en-un et interrupteurs de chauffe {#all-in-one-attributes-and-heater-switches}
 
 Un Tout-en-un (BrewZilla, Grainfather, Anvil Foundry ou toute autre marque électrique) fait tout le Hot Side dans une seule
-cuve. Skynet garde ce qu'il a, pour que le Jour de Brassage ne demande que ce que votre appareil sait faire (Règle Skynet 5.52).
+cuve. Skynet garde ce qu'il a, pour que le Jour de Brassage ne demande que ce que votre appareil sait faire.
 
 ## En ajouter un {#adding-one}
 

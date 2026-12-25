@@ -1,7 +1,7 @@
 # All in One attributes and heater switches
 
 An All in One (a BrewZilla, Grainfather, Anvil Foundry or any other electric make) does the whole Hot Side in one pot.
-Skynet keeps what it has, so Brew Day asks only for what your unit can do (Skynet Rule 5.52).
+Skynet keeps what it has, so Brew Day asks only for what your unit can do.
 
 ## Adding one
 

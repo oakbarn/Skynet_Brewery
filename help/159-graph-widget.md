@@ -1,7 +1,7 @@
 # Graph Widget
 
 A **Graph Widget** draws a **line graph over time** on a Tab, for example your fermenter temperature over the last 5 days, or an
-iSpindel's gravity over 2 weeks (Skynet Rule 1.26). It used to be called the Chart Widget.
+iSpindel's gravity over 2 weeks. It used to be called the Chart Widget.
 Each Graph draws up to **two** Devices or Widgets:
 
 - **Channel 1** uses the **left** axis.
@@ -30,7 +30,7 @@ Like every Widget it also has a Tab, X, Y, Width, Height, Visible, Hidden Locked
 ## Temperatures
 
 A temperature line and its axis show in your **Units** (☰ Menu > Settings > Units): °F in US Standard, °C in Metric. You type
-**Axis lowest** and **Axis highest** in your Units too; Skynet keeps them in °C, like every number it keeps (Rule 2.59), so
+**Axis lowest** and **Axis highest** in your Units too; Skynet keeps them in °C, like every number it keeps, so
 switching Units never moves the line.
 
 A **hydrometer** has two readings. Its gravity is drawn unless the Channel's **Draws** is set to **A hydrometer's temperature**.
@@ -46,7 +46,7 @@ wgt_GPH_Conical_CT.ch1linecolor = "#00B050"
 ```
 
 A Graph made before the new name keeps its old name (`wgt_CHT_...`) and works the same; names already made never change by
-themselves (Rule 3.5).
+themselves.
 
 ## Fill the Tab, and Download CSV
 

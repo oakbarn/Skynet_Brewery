@@ -1,10 +1,10 @@
 # Device Templates Skynet {#skynet-device-templates}
 
-Un **Template Skynet** est fixé par Skynet et ne peut pas être changé par un utilisateur (Règle Skynet 5.16). Quand vous faites un Device à partir de l'un d'eux, vous obtenez
+Un **Template Skynet** est fixé par Skynet et ne peut pas être changé par un utilisateur. Quand vous faites un Device à partir de l'un d'eux, vous obtenez
 votre propre **User version** (version de l'utilisateur). Elle reçoit une copie de tout le Template quand elle est posée. Vous ne pouvez régler que
 certains de ses attributs, et seuls ceux-là s'affichent dans ses Properties. Lesquels dépend de la sorte de Device, et cette liste est copiée sur elle aussi. Une fois posée, le Template
 n'est plus jamais lu : un Template plus récent ou changé ne change jamais un Device déjà sur un Tab. Choisir une autre **Orientation** copie
-l'image de cette Orientation à ce moment-là (Règle Skynet 2.62).
+l'image de cette Orientation à ce moment-là.
 
 ## Le Device Skynet Motorized Ball Valve {#the-skynet-motorized-ball-valve-device}
 
@@ -22,7 +22,7 @@ Une vanne se tient Horizontal, Vertical Left ou Vertical Right : ce sont les tro
 the pipe)** et **45 degrees** s'affichent encore sur une vanne déjà posée ainsi, pour qu'elle continue de marcher.
 
 L'image et ses IP suivent l'Orientation : chacune a ses propres places d'IP, donc tourner la vanne déplace aussi ses IP.
-(En coulisses, chaque Orientation est son propre Template Skynet de la même vanne, Règle Skynet 5.17 ; vous n'avez jamais à les choisir.)
+(En coulisses, chaque Orientation est son propre Template Skynet de la même vanne ; vous n'avez jamais à les choisir.)
 
 ### Ce qui est fixé par le Template {#what-is-set-by-the-template}
 
@@ -63,7 +63,7 @@ vanne avec un fil Open et un fil Close.
 
 ## Tourner et retourner {#turning-and-flipping}
 
-Rotate 90 est retiré (Règle 5.5). Utilisez les Flips pour gauche et droite, et des pas de 45 degrés pour tourner. Un quart de tour, c'est deux pas de 45.
+Rotate 90 est retiré. Utilisez les Flips pour gauche et droite, et des pas de 45 degrés pour tourner. Un quart de tour, c'est deux pas de 45.
 
 ## Construire des Templates {#building-templates}
 
@@ -76,7 +76,7 @@ Sous les vannes Skynet dans la liste **Valves** se trouve la **User Defined Moto
 Elle marche comme une vanne Skynet (ouverte / fermée par sa broche, Tap water, les listes Close all et Open all), mais vous choisissez son image et
 dites où sont les bouts de son tuyau :
 
-- **Picture when on / off** et **Image Path 1, 2, 3** (Règle Skynet 7.10), comme pour tout Device.
+- **Picture when on / off** et **Image Path 1, 2, 3**, comme pour tout Device.
 - **In IP across % / In IP down %** et **Out IP across % / Out IP down %** : où se trouve chaque IP sur l'élément, en % de sa Width
   (0 = le bord gauche, 100 = le bord droit) et de sa Height (0 = le haut, 100 = le bas). Par exemple In 0 / 50 et Out 100 / 50 les mettent
   au milieu des bords gauche et droit. Laissez-les vides et Skynet les place pour vous comme avant.
@@ -86,4 +86,4 @@ Les IP suivent l'élément quand vous le déplacez, le redimensionnez ou le reto
 ## Manual Valve dans la liste Valves {#manual-valve-in-the-valves-list}
 
 La dernière ligne de la liste **Valves** est la **Manual Valve**. Elle fait le même Widget Manual Valve que le bouton **Manual Valve ➕**
-de la barre Edit layout. C'est toujours un Widget sans broche (Règle Skynet 1.2) : seul un clic sur le Tab l'ouvre ou la ferme.
+de la barre Edit layout. C'est toujours un Widget sans broche : seul un clic sur le Tab l'ouvre ou la ferme.

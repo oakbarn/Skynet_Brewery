@@ -1,7 +1,7 @@
 # Properties hotspots on a Vessel Device
 
-A **Vessel Device** (a vessel built from a Vessel Widget Template, Skynet Rule 5.31) has small **tools hotspots** (a white dot with a hammer and square on it) in **Edit layout**.
-**One click** on a hotspot opens a Properties dialog (Skynet Rule 5.38).
+A **Vessel Device** (a vessel built from a Vessel Widget Template) has small **tools hotspots** (a white dot with a hammer and square on it) in **Edit layout**.
+**One click** on a hotspot opens a Properties dialog.
 
 | Where the tools hotspot sits | What one click opens |
 |---|---|
@@ -30,8 +30,8 @@ under Flip Horizontal). The 🎨 just puts it one click away, right where the pi
 
 ## On Overlay on built in parts
 
-A Heating Element or Valve built into a Vessel Device shows the **On Overlay** (the red and yellow lightning bolt, Skynet Rule 7.8)
-while it is on. A Heating Element is on while it is Enabled (Skynet Rule 7.9), and it still glows orange as well.
+A Heating Element or Valve built into a Vessel Device shows the **On Overlay** (the red and yellow lightning bolt)
+while it is on. A Heating Element is on while it is Enabled, and it still glows orange as well.
 
 ## Why hotspots
 
@@ -39,8 +39,8 @@ Why: the parts are built into the vessel and sit on top of it, so a double-click
 part instead of the vessel. The tools hotspot beside the Label always opens the vessel itself, and each part has its own tools hotspot so it is clear which
 one will open.
 
-- **Double-click still works** the same as before (Skynet Rule 2.9): on the vessel for the vessel, on a part for that part.
+- **Double-click still works** the same as before: on the vessel for the vessel, on a part for that part.
 - A click on a tools hotspot **never moves anything**: it does not start a drag of the vessel or its pipes.
 - Hold the mouse over a tools hotspot to see what it will open.
 - The hotspots show **only in Edit layout**, where Properties are changed. While brewing, the vessel looks as it always does.
-- Phones and tablets are for running the brewery (Skynet Rule 2.35), so they do not get them.
+- Phones and tablets are for running the brewery, so they do not get them.

@@ -1,6 +1,6 @@
 # Constantes Skynet {#skynet-constants}
 
-Les constantes Skynet (Skynet Constants) sont des nombres fixes intégrés à Skynet pour les conversions que les brasseurs utilisent le plus : poids, fractions et eau, volume (américain et impérial), pression, température, rapports de brassage, longueur, puissance et temps. Elles font partie de Skynet, donc personne ne peut les changer (Règle Skynet 3.11), et elles sont les mêmes sur chaque Brain.
+Les constantes Skynet (Skynet Constants) sont des nombres fixes intégrés à Skynet pour les conversions que les brasseurs utilisent le plus : poids, fractions et eau, volume (américain et impérial), pression, température, rapports de brassage, longueur, puissance et temps. Elles font partie de Skynet, donc personne ne peut les changer, et elles sont les mêmes sur chaque Brain.
 
 Chacune a un **nom** et un **Label** :
 
@@ -28,7 +28,7 @@ if Kettle_Pressure * skn_const_kPa_p_PSI > 70
 sleep 5 * skn_const_Ms_p_Min                        // sleep counts in milliseconds
 ```
 
-Skynet garde ses données en métrique (Règle 2.59), donc un Process a rarement besoin d'une constante pour lire une valeur. Elles servent aux nombres que vous tapez ou montrez.
+Skynet garde ses données en métrique, donc un Process a rarement besoin d'une constante pour lire une valeur. Elles servent aux nombres que vous tapez ou montrez.
 
 ## Température {#temperature}
 
@@ -57,7 +57,7 @@ Là où une valeur peut aller, commencez à taper et les constantes Skynet qui c
 
 ## Nouvelles constantes {#new-constants}
 
-Quand une nouvelle fonction de Skynet a besoin d'une conversion qui n'est pas ici, elle est ajoutée à cette liste avec la fonction (Règle 1.17).
+Quand une nouvelle fonction de Skynet a besoin d'une conversion qui n'est pas ici, elle est ajoutée à cette liste avec la fonction.
 
 ## Les constantes Skynet {#the-skynet-constants}
 

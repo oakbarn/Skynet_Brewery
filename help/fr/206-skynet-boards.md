@@ -4,7 +4,7 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
 
 **Skynet est prévu et câblé pour l'Arduino Mega 2560** (une carte 5 V). Toutes les autres cartes de la liste peuvent aussi servir. Une carte doit être On et parler au Brain pour faire quoi que ce soit.
 
-> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.** (Règle 6.20)
+> **⚠ L'électricité peut tuer. OakBarn Brewery et Skynet ne sont pas électriciens et ne peuvent donner aucun conseil en électricité. Consultez un électricien qualifié.**
 
 ## Les cartes {#the-boards}
 
@@ -43,8 +43,8 @@ Une **carte** (une **Interface**) est l'Arduino, l'ESP ou le Raspberry Pi auquel
   retirez-la.) Sans Device sur le chemin, le changement se fait tout de suite.
 - **Les broches de démarrage viennent en dernier.** Sur un ESP32 (GPIO 0, 2, 5, 12, 15) et un ESP8266 (GPIO 0, 2, 15), certains Ports décident de la façon dont la carte démarre. Skynet les propose en dernier.
 - **Uno R4 : 8 mA par Port.** Un Port d'un Uno R4 donne au plus 8 mA (un Uno R3 ou un Mega donne 20 mA). Utilisez un module relais ou un SSR qui a son propre circuit de commande ; ne branchez jamais une bobine de relais nue ou une LED puissante directement sur le Port.
-- **L'Ethernet utilise D10.** Sur une carte connectée par un shield ou un module Ethernet, D10 est au shield et n'est pas proposé. Sur un Mega qui n'est pas en Ethernet, D10 est proposé en orange avec *Reserved for Ethernet: see Help*, et le choisir donne un avertissement (Règle 6.10).
-- **D4 est la broche de carte SD** d'un shield Ethernet. Sur toute carte qui prend un shield, D4 porte *SD card pin* et le choisir donne un avertissement : **SD Card Not Supported. Never insert an SD Card!** (Carte SD non prise en charge. N'insérez jamais de carte SD !) Laissez la carte SD dehors : elle pourrait gêner la connexion avec le Brain. Skynet n'a aucun code pour lire ou écrire une carte SD, elle ne sert donc à RIEN dans Skynet sur un Mega. D4 marche quand même pour un Device en Ethernet (chargez le nouveau programme du Mega). Chaque fois qu'un Mega est ajouté ou importé, une fenêtre rappelle de retirer toute carte SD de son shield. (Règle 6.11)
+- **L'Ethernet utilise D10.** Sur une carte connectée par un shield ou un module Ethernet, D10 est au shield et n'est pas proposé. Sur un Mega qui n'est pas en Ethernet, D10 est proposé en orange avec *Reserved for Ethernet: see Help*, et le choisir donne un avertissement.
+- **D4 est la broche de carte SD** d'un shield Ethernet. Sur toute carte qui prend un shield, D4 porte *SD card pin* et le choisir donne un avertissement : **SD Card Not Supported. Never insert an SD Card!** (Carte SD non prise en charge. N'insérez jamais de carte SD !) Laissez la carte SD dehors : elle pourrait gêner la connexion avec le Brain. Skynet n'a aucun code pour lire ou écrire une carte SD, elle ne sert donc à RIEN dans Skynet sur un Mega. D4 marche quand même pour un Device en Ethernet (chargez le nouveau programme du Mega). Chaque fois qu'un Mega est ajouté ou importé, une fenêtre rappelle de retirer toute carte SD de son shield.
 - **Leonardo et Micro : A6-A11 sont aussi D4, D6, D8, D9, D10, D12.** Une broche, deux noms : un Device sur A6 prend D4, donc D4 n'est plus proposé (et l'inverse).
 - **Grand Central : un débitmètre par interruption.** Ses 16 Ports compteurs ont chacun leur propre interruption, donc tous les débitmètres peuvent tourner en même temps.
 - **Nano ESP32 :** D1 donne peu de courant (une résistance est sur sa ligne), il est donc proposé en dernier pour les sorties. A4-A7 ne peuvent pas lire quand le WiFi de la carte est allumé : en WiFi, en choisir un donne un avertissement.

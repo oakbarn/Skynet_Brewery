@@ -87,7 +87,7 @@ const TILT_COLORS = [PICK, ...TILT_COLOR_NAMES.map(c => [c, c])];
 // each with a tick box, and a last column that picks the Primary method by its number. A method that is not recommended for the
 // kind of item unticks itself and says why, with a button to use it anyway. On/Off is always allowed (Rule 6.19).
 export const METHOD_COLS = [['onoff', 'On/Off'], ['pwm', 'Speed (PWM)'], ['dutyCycle', 'Duty Cycle'], ['hysteresis', 'Hysteresis'], ['pid', 'PID'], ['deadband', 'Deadband'], ['precise', 'Precise']];
-const PUMP_WHY = 'A pump is not run this way. This method switches the pump on and off many times a minute to hold a number: it wears out the motor and its relay, and a pump does not hold a temperature by itself. Use On/Off, Speed (PWM) or Hysteresis (a Cool / Warm Pump, Rule 6.21).';
+const PUMP_WHY = 'A pump is not run this way. This method switches the pump on and off many times a minute to hold a number: it wears out the motor and its relay, and a pump does not hold a temperature by itself. Use On/Off, Speed (PWM) or Hysteresis (a Cool / Warm Pump).';
 // the On/Off column's name: a Heating Element always has its On/Off button (Rule 6.19), so for it the column is "On/Off Only", a heater
 // controlled by nothing else (OakBarn Brewery, 2026-11-08: "On/Off column should be On/Off Only ... Every heater has on off as the means
 // to turn it on")

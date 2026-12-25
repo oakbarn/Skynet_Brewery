@@ -10,7 +10,7 @@ Le tube RIMS a une seule image (pas de choix) : des ouvertures TC en haut à gau
 
 ### Faire un tube RIMS {#making-a-rims-tube}
 
-Il se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > RIMS tube** dans la liste Add et appuyez sur Add. La fenêtre **New Device: RIMS tube** demande, dans le même ordre que pour chaque Device (le modèle Blichmann, règle Skynet 18.47) :
+Il se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Skynet > RIMS tube** dans la liste Add et appuyez sur Add. La fenêtre **New Device: RIMS tube** demande, dans le même ordre que pour chaque Device (le modèle Blichmann) :
 
 1. **Label**, avec **Label Visible** dessous.
 2. **Interface** : la carte à laquelle le tube RIMS est câblé, avec les **Available Ports** de la résistance à côté : la même liste Choose Port que pour chaque Device, qui montre les Ports libres de cette Interface, les meilleurs en premier.

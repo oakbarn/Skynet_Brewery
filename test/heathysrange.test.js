@@ -11,7 +11,7 @@ const he = (x = {}) => ({ name: 'hE', type: 'digitalOut', subtype: 'element', he
 assert.equal(switchedBy(he()), 'ssr', 'an Optical SSR to start');
 assert.equal(heatHysProblem(he(), { units: '°F' }), null);
 assert.match(heatHysProblem(he({ onOffset: -0.2 })), /-0\.5 to -3 °F/);
-assert.match(heatHysProblem(he({ onOffset: -4 })), /Rule 6\.29/);
+assert.match(heatHysProblem(he({ onOffset: -4 })), /-0\.5 to -3|Delay|delay/);
 assert.match(heatHysProblem(he({ onOffset: 6 })), /heats, so its Hysteresis Offset has a minus/, 'a heater never gets a plus (Rule 6.19)');
 assert.match(heatHysProblem(he({ switchedBy: 'contactor', onOffset: -0.5, onDelay: 10 })), /-1 to -5 °F/);
 assert.match(heatHysProblem(he({ switchedBy: 'contactor', onOffset: -3, onDelay: 5 })), /10 seconds/);
@@ -34,7 +34,7 @@ fs.writeFileSync(cfg, JSON.stringify({ devices: [{ name: 'MB', connection: 'simu
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 assert.throws(() => store.setProp('hE', 'onoffset', -6), /-0\.5 to -3 °F/, 'a Process may not set -6 on an SSR');
 store.setProp('hE', 'onoffset', -2.5); assert.equal(store.getProp('hE', 'onoffset'), -2.5);
-assert.throws(() => store.setProp('hC', 'ondelay', 5), /Rule 6\.29/);
+assert.throws(() => store.setProp('hC', 'ondelay', 5), /must be -1 to -5 °F/);
 const ctl = new Control(store);
 store.setProp('hC', 'state', true);
 store.setProp('T', 'value', 149.5); ctl.tick(1000);

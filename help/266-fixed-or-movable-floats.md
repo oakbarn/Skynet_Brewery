@@ -1,6 +1,6 @@
 # Fixed or Movable Floats
 
-A float (a Float or level switch) is either **Fixed** or **Movable** (Skynet Rule 6.59).
+A float (a Float or level switch) is either **Fixed** or **Movable**.
 
 - **Fixed**: the float stays on one vessel. Pick that vessel in its Properties. This is where every float starts.
 - **Movable**: you move the float by hand from vessel to vessel, for example a float on a wand that you put in the Mash Tun for the

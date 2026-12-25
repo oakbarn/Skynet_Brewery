@@ -1,7 +1,7 @@
 # Process Widget
 
 A **Process Widget** puts one **Process** on a Tab, so you can see what it is doing and start or stop it with one click
-(Skynet Rule 1.31).
+.
 
 It shows three things:
 
@@ -11,12 +11,12 @@ It shows three things:
 
 Add one in **Edit layout > Add Widget > Widgets (app only, no board pin) > Process Widget**. Like every Widget it is made on the
 🔨 Build Tab first and lives only in the app (no Interface or Port). Its Name follows `wgt_PSW_` + the Label + the Tab ID, for
-example `wgt_PSW_Mash~Steps_BH` (Rule 3.14).
+example `wgt_PSW_Mash~Steps_BH`.
 
 ## One click starts or stops it
 
 Outside Edit layout, **one click anywhere on the Widget** starts its Process when it is stopped, and stops it when it runs. There
-is no pop-up first (Rule 2.44: what you do every day is one click away). If the Process can't start (for example it has a
+is no pop-up first (what you do every day is one click away). If the Process can't start (for example it has a
 mistake in its code), a message at the top of the screen says why, and the Widget shows **Stopped on an error**.
 
 - Turn on **Ask before starting or stopping** in its Properties if you want the click to ask first.

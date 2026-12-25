@@ -1,6 +1,6 @@
 # Manual Widgets, the Y fitting and the All in One
 
-These were marked "coming" in the Importer's word list. They are in the Panel now (Skynet Rule 5.51).
+These were marked "coming" in the Importer's word list. They are in the Panel now.
 
 ## The Manual Widgets
 

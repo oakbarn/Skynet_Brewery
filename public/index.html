@@ -391,7 +391,7 @@
     <div class="pageTabs" role="tablist"><button class="pageTab on" data-pane="paneIfaces" role="tab">🔌 Interfaces</button><button class="pageTab" data-pane="paneOneWire" role="tab">🌡 OneWire Probes</button></div>
     <div id="paneIfaces" class="pagePane">
     <h3 id="sec-interfaces">Interfaces (boards)</h3>
-    <p class="muted">An Interface is a board (PLC) the Devices are wired to. Its ID starts the suggested name of every Device on it, for example MB_25_DO@Pump_Wort_BH. Interface IDs follow Rule 3.2.</p>
+    <p class="muted">An Interface is a board (PLC) the Devices are wired to. Its ID starts the suggested name of every Device on it, for example MB_25_DO@Pump_Wort_BH. Once saved, an Interface ID never changes.</p>
     <table class="grid" data-hover-titles><thead><tr><th data-help="The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Once saved, it never changes.">ID</th><th data-help="The Interface's Name, the one you gave it when you added it: Hot Side, Fermentation, your brewery name.">Name</th><th data-help="The kind of board: Arduino Mega, ESP32 or Raspberry Pi. Skynet has a program for each.">Board</th><th data-help="Simulator: the panel pretends to be this board, and nothing goes to a real board. Real: the panel talks to the real board. The panel is switched between them on the Simulator bar.">Mode</th><th data-help="How the board is connected to the Brain: USB, Ethernet or WiFi. Rest the mouse on it to see its USB Port or Network address.">Connection</th><th data-help="How safe the Connection is for this board: Best, Good, OK or Poor. USB is the safest; Ethernet and WiFi depend on your network.">Rating</th><th data-help="Lost Comm: if the board hears nothing from the Brain this long, it turns all outputs OFF">Lost Comm</th><th data-help="Is the board talking to the Brain: connected, connecting, no answer or disabled. Rest the mouse on it for more (the board's program and version, or what went wrong).">Status</th><th></th></tr></thead><tbody id="devBody"></tbody></table>
     <h3 id="sec-addInterface" class="admin-only">Add Interface</h3>
     <div class="bar admin-only"><button id="addIfaceBtn" class="primary">➕ Add Interface…</button><span class="muted">opens the Add Interface pop-up (the same one as "➕ Add new Interface…" in the New Device box).</span></div>
@@ -402,7 +402,7 @@
     </div>
     <div id="paneOneWire" class="pagePane hidden">
     <h3 id="sec-owCircuits">1-Wire circuits</h3>
-    <p class="muted">A 1-Wire circuit is one data pin on an Interface, with its 4.7k pull-up resistor; all its DS18B20 probes share it. An Interface can have several. Each probe has a 1-Wire Index on its circuit: BM1w1_2 = Interface BM, circuit 1, probe 2 (Rule 6.37).</p>
+    <p class="muted">A 1-Wire circuit is one data pin on an Interface, with its 4.7k pull-up resistor; all its DS18B20 probes share it. An Interface can have several. Each probe has a 1-Wire Index on its circuit: BM1w1_2 = Interface BM, circuit 1, probe 2.</p>
     <table class="grid"><thead><tr><th>Circuit</th><th>Interface</th><th>Pin</th><th>Powered by</th><th>Resolution</th><th>Probes</th><th></th></tr></thead><tbody id="owBody"></tbody></table>
     <div class="form row admin-only"><button id="addOwCircuit">➕ Add 1-Wire circuit…</button></div>
     <h3 id="sec-probeIndex">1-Wire Indexes</h3>

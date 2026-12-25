@@ -66,7 +66,7 @@ gS_Brewery_Top.label = "Mash"
 
 ## Les températures dans un Process {#temperatures-in-a-process}
 
-Tapez une température dans vos **Settings > Units** : `152` veut dire 152 °F en US et 152 °C en Métrique (Skynet Rule 2.59). À
+Tapez une température dans vos **Settings > Units** : `152` veut dire 152 °F en US et 152 °C en Métrique. À
 l'enregistrement, Skynet la garde en °C avec son signe (`66.6667°C`), pour que le Process dise la même chose si Units change plus tard ;
 quand vous ouvrez le Process, il affiche de nouveau `152` (ou `66.67` en Métrique).
 

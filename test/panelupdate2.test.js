@@ -35,5 +35,5 @@ assert.ok(fr['The Tab this Widget is on. Pick another Tab to move it there; the 
 // the Rule and the Help
 assert.match(rules, /^18\.48 \*\*Panel Update Final 2/m);
 for (const f of ['141-tap-water-valve.md', 'fr/141-tap-water-valve.md', '87-pipe-fittings-and-manual-valves.md', 'fr/87-pipe-fittings-and-manual-valves.md', '148-every-device-dialog.md', 'fr/148-every-device-dialog.md'])
-  assert.match(fs.readFileSync(new URL('../help/' + f, import.meta.url), 'utf8'), /18\.48/, f);
+  assert.doesNotMatch(fs.readFileSync(new URL('../help/' + f, import.meta.url), 'utf8'), /\b(Rule|Règle)s? (Skynet )?\d/, f);      // Rule numbers are never shown in Help (OakBarn Brewery, 2026-12-25)
 console.log('panel update 2 tests passed');

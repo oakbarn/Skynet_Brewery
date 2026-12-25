@@ -1,7 +1,7 @@
 # Le standard des vannes : échanger une vanne contre une autre {#the-valve-standard-swap-one-valve-for-another}
 
 Chaque image de vanne est dessinée dans la **même case de 300 x 300**, avec son tuyau qui passe **par le milieu**, donc ses **deux IP sont toujours
-aux mêmes places** (Règle Skynet 5.29). Vous pouvez changer une vanne à bille pour une vanne papillon, ou une vanne manuelle pour une motorisée, au
+aux mêmes places**. Vous pouvez changer une vanne à bille pour une vanne papillon, ou une vanne manuelle pour une motorisée, au
 **même X et Y et à la même taille**, et elle reste jointe aux mêmes tuyaux.
 
 ## Où sont les IP {#where-the-ips-are}
@@ -38,7 +38,7 @@ Pour une **User Defined Motorized Ball Valve**, une **User Defined Proportional 
 ## Anciens Schemas {#older-schemas}
 
 La première fois qu'un Schema est ouvert, chaque vanne avec une image devient **carrée autour de son milieu** : 150 x 150, ou plus petite si un tuyau joint
-à elle est trop court pour que les IP s'éloignent autant. Elle est ensuite remise sur ses tuyaux (Règle 5.23). **Save layout** la garde ainsi.
+à elle est trop court pour que les IP s'éloignent autant. Elle est ensuite remise sur ses tuyaux. **Save layout** la garde ainsi.
 
 Le **Widget Manual Valve** prend la taille de son tuyau, comme un raccord de tuyauterie, il ne fait donc pas partie de ce standard. Le **clapet anti-retour** est un
 raccord de tuyauterie.

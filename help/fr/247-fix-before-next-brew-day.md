@@ -1,6 +1,6 @@
 # Fix before next Brew Day (le journal des erreurs de Process) {#fix-before-next-brew-day-the-process-error-log}
 
-**☰ Menu > 🔧 Fix before next Brew Day** est la liste de ce qu'il faut réparer avant votre prochain brassage (Règle Skynet 10.13).
+**☰ Menu > 🔧 Fix before next Brew Day** est la liste de ce qu'il faut réparer avant votre prochain brassage.
 Le nombre à côté est le nombre d'entrées encore ouvertes. Tout le monde peut la lire. Les Brewers et les Admins peuvent y ajouter,
 vérifier les entrées et les cocher.
 
@@ -55,7 +55,7 @@ Tapez un problème dans la case du haut, par exemple *la vanne du HLT colle*, et
 
 ## Reprendre après une erreur {#resume-after-an-error}
 
-Quand un Process s'arrête sur une erreur pendant un brassage (Règle Skynet 10.14), **tout est laissé tel quel** et une fenêtre
+Quand un Process s'arrête sur une erreur pendant un brassage, **tout est laissé tel quel** et une fenêtre
 rouge s'affiche sur tous les écrans avec le Process, la ligne, la ligne elle-même, l'erreur et pourquoi elle a échoué. La première fois qu'une erreur arrive,
 Skynet vous attend toujours pour choisir :
 

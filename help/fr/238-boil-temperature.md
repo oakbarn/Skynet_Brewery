@@ -74,7 +74,7 @@ environ 600 hPa (17,7 inHg) à 4 000 mètres.
 
 ## Dans un Process {#in-a-process}
 
-Ce Global interne de Skynet est mis par Skynet et en lecture seule (Règle 1.18) :
+Ce Global interne de Skynet est mis par Skynet et en lecture seule :
 
 | Nom | Ce que c'est |
 |---|---|

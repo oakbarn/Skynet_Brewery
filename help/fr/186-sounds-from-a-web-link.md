@@ -1,6 +1,6 @@
 # Des sons depuis un lien web {#sounds-from-a-web-link}
 
-Un son n'a pas besoin d'être un fichier sur le Brain. Il peut être un **lien web vers un MP3** (Règle Skynet 7.20). Le navigateur qui affiche le
+Un son n'a pas besoin d'être un fichier sur le Brain. Il peut être un **lien web vers un MP3**. Le navigateur qui affiche le
 panneau le joue directement depuis le web, donc le fichier n'a jamais besoin d'être sur votre ordinateur. Utilisez-le quand vous ne voulez pas la musique sur le Brain.
 
 ## En utiliser un {#use-one}
@@ -39,7 +39,7 @@ Une **GitHub Release** est gratuite et donne à chaque fichier son propre lien d
 faites un clic droit sur un fichier de la Release et choisissez **Copy link**. GitHub change les espaces d'un nom de fichier en points, donc copiez le lien au lieu de
 le taper.
 
-Ne mettez en ligne que des sons que vous avez le droit de partager (Règle Skynet 9.12).
+Ne mettez en ligne que des sons que vous avez le droit de partager.
 
 ## Le côté technique {#the-technical-side}
 

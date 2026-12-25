@@ -22,7 +22,7 @@ Only the Help is translated, as in French: the Help pages, the balloons (Hover H
 
 Each page and balloon is checked against its English before it is taken: the same headings, links, pictures, code, {0} parts and marks (⬢ ⬆ ⚠). A piece that fails stays English, and **one** warning lists every piece that stayed English. Everything good is kept. Import the part again after a new try with the AI.
 
-The red electrical warning (Rule 6.20) is always there: a translated page uses the language's own warning sentence, or the English one if the AI gave none.
+The red electrical warning is always there: a translated page uses the language's own warning sentence, or the English one if the AI gave none.
 
 ## Keep English words
 

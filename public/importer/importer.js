@@ -974,7 +974,7 @@ function itemsHtml(r) {
       suggested <b>Skynet name</b> made with your Label (greyed and made with the Display Name until you type one), and its <b>Tab</b>. An item on a Tab you left out on the Tabs step is not imported.</p>
       <p class="reviewAll"><b>Review them all</b>, every Interface, down to the last line: this is your last look at each item before it goes into Skynet.
         The <b>Accept ▶</b> button is at the <b>bottom of the screen</b>, under the last table.</p>
-      <h3>Labels</h3>
+      <div class="twoCol"><h3>Labels</h3>
       <p>In BruControl each item had a <b>Display Name</b>, the words shown with it on the screen. The Importer brings over the Display Name
       settings and puts them in the item's <b>Label</b> in Skynet. The Label can be shown on the Tab just like the Display Name was in BruControl
       (the <b>Show</b> box, ticked as BruControl showed it), and it is also the <b>Label part of the suggested Skynet name</b>.</p>
@@ -994,7 +994,7 @@ function itemsHtml(r) {
         the Label and the Tab at a glance.</li>
         <li><b>No Label may be blank.</b> When every Label is filled in, press <b>Accept</b> at the bottom of the page. The suggested Skynet
         names are then made again with your Labels.</li>
-      </ul></div>
+      </ul></div></div>
     ${LABEL_NOTE}
     ${r.interfaces.filter(d => ifOn(d.name)).map((d, _, shown) => {
       const list = all.filter(e => e.device === d.name && !dniOf(e)).sort((a, b) => String(a.port).localeCompare(String(b.port), undefined, { numeric: true }));
@@ -1133,9 +1133,9 @@ function widgetsPage(box) {
     ${list.map((e, n) => row([`${n + 1}`, esc(e.bru), ...pickCells(e), esc(e.widget), nameCell(e), importCell(e), ...noteCells(list, e), esc(e.tab)], ['n'])).join('')}</table></div></div>`
     : `<div class="card"><p>Your BruControl <b>${esc(pageWord(page))}</b>, each now a Skynet <b>${esc(list[0]?.widget ?? 'Widget')}</b>. Give each one a
       <b>Label</b> (it starts as the Display Name; untick <b>Import</b> to leave one out), and keep <b>Show</b> ticked to show the Label on the Tab. A Widget's suggested
-      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID (Rule 3.14). Fill in every Label: none may be blank. Then <b>Accept</b>.</p>
+      Skynet name is <code>wgt_</code>, its kind, the Label and the Tab ID. Fill in every Label: none may be blank. Then <b>Accept</b>.</p>
       
-      ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b> (Rule 1.20). Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
+      ${bool ? `<p>Each one becomes a Skynet <b>Boolean Widget</b>. Pick <b>Becomes</b>: which Boolean Widget it is (Switch, Slider, Checkbox,
       Lighted Button, Push Button, Pulse Button or LED). Each is its own Widget, so once imported a Slider stays a Slider. Pick a <b>Linked
       Device</b> to make it act like a Clone of that Device: turn one ON and the other turns ON too, on any Tab, with no Process. Only your
       imported Devices with an ON / OFF state are listed. The Linked Device can be changed later in its Properties.</p>` : ''}</div>
@@ -1654,14 +1654,14 @@ const ESP32_CHIP_PICTURE = `<div class="esp32Pics" role="group" aria-label="Two 
 const ranOn1617 = d => d.module === 'WROOM';
 const moduleSelect = d => d.board !== 'esp32' ? '' : `<select class="ifModule" data-name="${esc(d.name)}" title="${esc(MODULE_TIP)}" aria-label="ESP32 Module for ${esc(d.name)}">${ESP32_MODULES.map(([v, t]) =>
   `<option value="${v}"${moduleOfIfSafe(d) === v ? ' selected' : ''}${v === 'WROVER' && ranOn1617(d) ? ' disabled title="Not possible: this board ran a Device on GPIO\u00a016 or GPIO\u00a017 in BruControl, so it is a WROOM"' : ''}>${t}</option>`).join('')}</select>`;
-function esp32Note(list, here = 'if') {
+function esp32Note(list, here = 'if', pics = true) {
   if (!list.some(d => d.board === 'esp32')) return '';
-  return `<div class="tabNote esp32Note"><div class="esp32Words"><p><b>ESP32 boards: WROOM or WROVER?</b> Look at the chip: the name is printed on the metal cover of the module.</p>
+  return `<div class="tabNote esp32Note${here === 'if' ? ' ifNote' : ''}"><div class="esp32Words"><p><b>ESP32 boards: WROOM or WROVER?</b> Look at the chip: the name is printed on the metal cover of the module.</p>
     <ul><li><b>WROOM</b>: GPIO\u00a016 and GPIO\u00a017 are normal Ports, safe to use. No warning.</li>
       <li><b>WROVER</b>: inside the module, GPIO\u00a016 and GPIO\u00a017 run its extra memory (PSRAM), so Skynet keeps them off the Port lists.</li>
       <li><b>Unsure (Not Known)</b>: one warning when you put a Device on GPIO\u00a016 or GPIO\u00a017 in Skynet, to check the chip first.</li></ul>
     <p class="small">${ESP32_WROOM_WORDS}</p></div>
-    ${ESP32_CHIP_PICTURE}</div>`;
+    ${pics ? ESP32_CHIP_PICTURE : ''}</div>`;
 }
 // the line under the ESP32 list, the same on the Interfaces page and the ID page (OakBarn Brewery, 2026-12-24, his words; "it is not
 // mandatory as they will get a warning if they try to use GPIO 17 or 16")
@@ -1696,13 +1696,15 @@ function sub5(which) {
     // the Import box (OakBarn Brewery, 2026-11-08): an Interface with items starts ticked, an empty one unticked; any can be changed.
     // The Interfaces are all settled here, at the start (the summary no longer asks about them).
     state.keepIfs ??= new Set(r.interfaces.filter(d => d.items).map(d => d.name));
-    box.innerHTML = `<div class="card"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
+    const espIf = r.interfaces.some(d => d.board === 'esp32');
+    // the chip pictures stand beside the table and its words, so the page fits the window (OakBarn Brewery, 2026-12-25: no scrolling)
+    box.innerHTML = `<div class="card${espIf ? ' ifCard' : ''}"><div class="ifLeft"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
       <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
       <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th>${r.interfaces.some(d => d.board === 'esp32') ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), linkCell(d), d.enabled ? '✓' : '✗',
         `<input type="checkbox" class="keepIf" data-name="${esc(d.name)}"${state.keepIfs.has(d.name) ? ' checked' : ''} title="Ticked: this Interface (board) is imported with its items. Unticked: it is left out." aria-label="Import ${esc(d.name)}">`, ...(r.interfaces.some(x => x.board === 'esp32') ? [moduleSelect(d)] : [])], ['', '', 'n', '', '', 'c', 'c', ''])).join('')}</table>
-      ${esp32Note(r.interfaces)}</div>`;
+      ${esp32Note(r.interfaces, 'if', false)}</div>${espIf ? `<div class="esp32PicCol">${ESP32_CHIP_PICTURE}</div>` : ''}</div>`;
     state.ifModules ??= {};
     box.onchange = e => {
       if (e.target.classList.contains('keepIf')) { if (e.target.checked) state.keepIfs.add(e.target.dataset.name); else state.keepIfs.delete(e.target.dataset.name); saveProgress(); }
@@ -1719,23 +1721,24 @@ function sub5(which) {
     state.ifModules ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
     const espOn = on.some(d => d.board === 'esp32'), modCell = moduleSelect;
-    box.innerHTML = `<div class="cards two idCards"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
+    box.innerHTML = `<div class="cards two idCards${espOn ? ' withPics' : ''}"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`, ...(espOn ? [modCell(d)] : [])])).join('')}</table>
-      <p class="small" id="idNote"></p>${esp32Note(on, 'id')}</div>
+      <p class="small" id="idNote"></p>${esp32Note(on, 'id', false)}</div>
       <div class="card idHelp"><p><b>The ID column is something new in Skynet.</b> Skynet gives every Interface (board) a short <b>ID</b> of up to
-        four letters or numbers (Rule 3.2). The ID becomes the first part of the <b>suggested Skynet name</b> of every Device on that board, so you can tell at a
+        four letters or numbers. The ID becomes the first part of the <b>suggested Skynet name</b> of every Device on that board, so you can tell at a
         glance which board a Device is wired to.</p>
         <p>The suggested Skynet name is always unique, and it is built from five parts, with one <code>_</code> between them:</p>
         <ol><li><b>Interface ID</b>: the board, for example <code>MP</code> for Main Panel.</li>
           <li><b>Port</b>: the pin it is wired to, for example <code>45</code> or <code>A0</code>.</li>
           <li><b>Type ID</b>: what kind of Device it is, for example <code>DO</code> (a digital output), <code>H_Element</code> (a Heating Element), <code>10KNTC</code> (a probe).</li>
-          <li><b>Label</b>: your own name for it, the BruControl DisplayName. A space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
-          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on (Rule 3.2).</li></ol>
-        <p>For example <code>${esc(ex)}</code>. Because of the <b>One Port, One Device</b> Rule, two suggested names can never come out the same.</p>
-        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to 4 letters or numbers, starting with a letter, but <b>2 are preferred</b>, because a short ID keeps every
+          <li><b>Label</b>: your own name for it, the BruControl Display Name. A space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
+          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on.</li></ol>
+        <p>For example <code>${esc(ex)}</code>. Each Port has only one Device, so two suggested names can never come out the same.</p>
+        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to four letters or numbers, starting with a letter, but <b>two are preferred</b>, because a short ID keeps every
         name short. Each ID must be different. Accept them, or change them and then Accept, before going on. <b>Once the Schema is saved, an ID can never
-        be changed, not even by an Admin</b> (Rule 3.2), because it is part of every Device name on that board.</p></div></div>
+        be changed, not even by an Admin</b>, because it is part of every Device name on that board.</p></div>
+      ${espOn ? `<div class="esp32PicCol">${ESP32_CHIP_PICTURE}</div>` : ''}</div>
 `;
     const check = () => {
       const vals = [...box.querySelectorAll('.ifId')].map(i => i.value.trim().toUpperCase());
@@ -1743,7 +1746,7 @@ function sub5(which) {
       const nms = [...box.querySelectorAll('.ifName')].map(i => i.value.trim());
       const nameBad = nms.map((n, k) => !n ? 'Give every Interface a Skynet Interface Name.' : /[<>:"/\\|?*]/.test(n) ? `The Skynet Interface Name "${esc(n)}" can't have < > : " / \\ | ? or * in it.`
         : nms.some((o, j) => j !== k && o.toLowerCase() === n.toLowerCase()) ? `Two Interfaces can't both be called ${esc(n)}.` : '').find(Boolean);
-      $('#idNote').innerHTML = bad ? `<span class="note">Use ${ID_RULE} (Rule 3.2), no spaces.</span>` : dup ? '<span class="note">Each ID must be different.</span>'
+      $('#idNote').innerHTML = bad ? `<span class="note">Use ${ID_RULE}, no spaces.</span>` : dup ? '<span class="note">Each ID must be different.</span>'
         : nameBad ? `<span class="note">${nameBad}</span>` : long ? 'An ID longer than 2 characters is allowed; 2 keep the names shorter.' : '';
       for (const id of ['#next5', '#next5a']) $(id).disabled = bad || dup || !!nameBad;
     };
@@ -2231,7 +2234,7 @@ function drawBuildPages() {
     <ul><li><b>Manual valves</b>: <b>Manual Valve ➕</b> (a ball or butterfly valve you turn by hand).</li>
       <li><b>Tees and elbows</b>: <b>Elbows, Tees ...</b>, then join them with <b>▬ Pipe</b> or <b>〰 Hose</b>.</li>
       <li><b>Quick Disconnect hoses</b>: <b>Draw QD hose</b>; the free end is moved to a vessel or another QD.</li>
-      <li><b>Manual pumps</b> and other things done by hand: these become <b>Confirmation Widgets</b> (Skynet Rule 1.28, Help 162): Skynet
+      <li><b>Manual pumps</b> and other things done by hand: these become <b>Confirmation Widgets</b>: Skynet
         asks you to do it by hand and confirm. They are coming in the Panel; for now add the pump with <b>Pumps</b> and leave its board
         port empty.</li></ul>
     <p class="small muted">Your Vessels and the items on this Tab will be placed for you once the Vessel Templates are built (the Vessel
@@ -2276,7 +2279,7 @@ function exampleName() {
   const put = (sel, v, help) => { for (const n of document.querySelectorAll(sel)) { n.textContent = v; n.dataset.help = help; n.classList.add('gloss'); } };
   put('.exIf', x.ifc, `${x.ifc}: the ID of the Interface (board) this Device is on (the first part of its name).`);
   put('.exPort', x.port, `${x.port}: the Port (Pin) on that Interface (the second part of its name).`);
-  put('.exLabel', x.label, `${x.label}: its Label (BruControl DisplayName), the fourth part of its name, with ~ for each space.`);
+  put('.exLabel', x.label, `${x.label}: its Label (BruControl Display Name), the fourth part of its name, with ~ for each space.`);
   put('.exTab', x.tab, `${x.tab}: the ID of the Tab (BruControl Workspace) it is on (the last part of its name).`);
 }
 exampleName();

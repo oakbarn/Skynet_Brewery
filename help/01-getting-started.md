@@ -46,7 +46,7 @@ What you can see depends on your role. An **Admin** sees everything; an **Operat
 
 ## Answering a question: Tick Box and Drop Down list
 
-Questions in Skynet (the Setup Interview, Rule 2.75, and other interviews) are answered in two methods. These are the same
+Questions in Skynet (the Setup Interview, and other interviews) are answered in two methods. These are the same
 samples the Setup Interview shows before its first question.
 
 **1. A Tick Box.** Click the box of your answer; a green ✔ shows it is checked.

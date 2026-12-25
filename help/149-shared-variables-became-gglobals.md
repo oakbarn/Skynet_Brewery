@@ -2,7 +2,7 @@
 
 There used to be a **Shared variable**: a value that Processes could pass to each other, with no place on a Tab, in the
 database or for outside programs. A **gGlobal** does the same job, so the Shared variable is gone from Skynet
-completely (Skynet Rule 1.25).
+completely.
 
 ## An older Schema that still has one
 

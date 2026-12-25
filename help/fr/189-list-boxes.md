@@ -2,7 +2,7 @@
 
 Une **list box** (aussi appelée **dropdown** ou **liste déroulante**) est une case avec un petit ▼ au bout à droite. Cliquez dessus et une
 liste de choix s'ouvre ; cliquez sur un choix et il est choisi. Skynet utilise une liste déroulante partout où il y a **plus de deux réponses**
-(un simple Oui / Non est un interrupteur à la place, Règle 2.5).
+(un simple Oui / Non est un interrupteur à la place).
 
 ## En quelques mots {#in-a-few-words}
 
@@ -12,12 +12,12 @@ liste de choix s'ouvre ; cliquez sur un choix et il est choisi. Skynet utilise u
 - **Tapez un nom vite** (touches à moins d'environ une seconde d'écart) pour sauter au premier choix qui commence par ces lettres :
   dans la liste **Temperature Probe** de l'HLT element, taper **BM1w1_1** saute à **BM1w1_1_HLT_BH**.
 - Les **flèches haut et bas** déplacent d'un choix à la fois. **Entrée** ou **Tab** le garde et passe à la case suivante.
-- Le choix actuel a un fond **Cyan** quand la liste est ouverte (Règle 2.34).
+- Le choix actuel a un fond **Cyan** quand la liste est ouverte.
 - **➕ Add new ...** en premier dans une liste (après une ligne « (pick ...) », s'il y en a une) crée un nouveau choix. La fenêtre attend, la nouvelle chose est créée dans sa propre fenêtre, puis vous
-  revenez avec elle choisie et rien de ce que vous aviez tapé n'est perdu (Règle 18.14).
-- **Double-cliquez** sur une liste déroulante qui choisit un Device, un Widget, un Tab, une cuve ou un IP pour ouvrir les Properties de celui choisi (Règle 2.19).
+  revenez avec elle choisie et rien de ce que vous aviez tapé n'est perdu.
+- **Double-cliquez** sur une liste déroulante qui choisit un Device, un Widget, un Tab, une cuve ou un IP pour ouvrir les Properties de celui choisi.
 - **Posez la souris sur le nom** devant la liste déroulante pour son Hover Help. La liste elle-même ne montre jamais de bulle, donc
-  l'aide ne cache jamais un choix (Règle 2.38).
+  l'aide ne cache jamais un choix.
 
 ## Comment une liste déroulante est remplie {#how-a-list-box-is-filled}
 
@@ -30,8 +30,8 @@ Chaque liste déroulante tire ses choix d'un de ces trois endroits :
 | **Une liste qui grandit** (images, Styles, unités, couleurs ...) | La liste des Tabs : **➕ Add new Tab…**, puis **BH: Brew House** | Oui : ce que vous ajoutez reste dans la liste pour la fois suivante |
 
 - Les noms sont listés **de A à Z**, donc BM1w1_1 vient avant BM1w1_2.
-- Les Interfaces et les Tabs se lisent **ID: Name**, par exemple **BM: Brewery Mega** et **BH: Brew House** (Règle 18.17).
-- Chaque choix est **court et en anglais simple** ; ce que fait un choix est dans le Hover Help (Règle 2.38).
+- Les Interfaces et les Tabs se lisent **ID: Name**, par exemple **BM: Brewery Mega** et **BH: Brew House**.
+- Chaque choix est **court et en anglais simple** ; ce que fait un choix est dans le Hover Help.
 
 ## Comment les choix sont limités {#how-the-choices-are-limited}
 
@@ -44,7 +44,7 @@ Une liste déroulante ne propose que ce qui peut aller là. Vous n'avez jamais �
 
 ### Taper BM_ pour ne voir que les Devices d'une carte {#typing-bm-to-see-only-one-board-s-devices}
 
-Chaque nom de Device commence par son **Interface ID** (Règle 3.1) : `BM_8_DO@H_Element_HLT~element_BH` est sur **BM: Brewery Mega**,
+Chaque nom de Device commence par son **Interface ID** : `BM_8_DO@H_Element_HLT~element_BH` est sur **BM: Brewery Mega**,
 port 8. Donc quand les Suggested Names sont utilisés, les premières lettres d'un nom disent sur quelle carte est un Device.
 
 - **Dans l'éditeur de Process** (Predictive Text, aide 79), taper **BM_** montre **seulement** les noms qui commencent par BM_, c'est-à-dire
@@ -58,10 +58,10 @@ Un nom que vous avez tapé vous-même (pas le Suggested Name) peut ne pas commen
 ## Le côté technique {#the-technical-side}
 
 - Une liste déroulante est la case `<select>` propre au navigateur, donc elle a un aspect un peu différent sous Windows, Mac, Android et iPhone. Sur un
-  iPhone ou un iPad elle s'ouvre comme une roue qui tourne et le fond Cyan ne s'affiche pas (Règle 2.35 : les téléphones et tablettes servent à
+  iPhone ou un iPad elle s'ouvre comme une roue qui tourne et le fond Cyan ne s'affiche pas (les téléphones et tablettes servent à
   faire tourner la brasserie, pas à la construire).
 - Derrière chaque liste, il y a une liste de paires : le **texte** que vous voyez et la **valeur** qui est enregistrée. Un Process lit la valeur
-  (Règle 2.6). Pour un Device, la valeur est son nom ; pour une liste intégrée, c'est un mot court ou un nombre.
+. Pour un Device, la valeur est son nom ; pour une liste intégrée, c'est un mot court ou un nombre.
 - Sauter en tapant est fait par le navigateur : une lettre (ou la même lettre encore) passe d'un choix à l'autre parmi ceux qui commencent par elle ;
   les lettres tapées à moins d'environ une seconde d'écart sont cherchées comme un seul mot, comparé au **début** du texte du choix.
   Là où un choix montre d'abord un Label (par exemple **HLT: BM1w1_1_HLT_BH**), tapez les lettres du Label.

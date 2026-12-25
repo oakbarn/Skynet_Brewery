@@ -1,10 +1,10 @@
 # Heating Element Device Properties
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**
 
 Adding a **Heating Element** works the same way as adding a Pump (see [Pump Device Properties](115-pump-device-properties)) and a
 Motorized Ball Valve (see [Motorized Ball Valve Device Properties](128-motorized-ball-valve-device-properties)): **a Heating Element
-has no Cover**. (Skynet Rule 18.24)
+has no Cover**.
 
 ## Adding a Heating Element
 
@@ -23,7 +23,7 @@ has no Cover**. (Skynet Rule 18.24)
    - **X**, **Y**, **Width** and **Height**, and the **Device Type** greyed out (**DO**).
    **Enter** takes you through Label, Interface, Available Ports, Tab, Orientation, then **➕ Add Device**.
 4. Press **➕ Add Device**. The Heating Element is made on the 🔨 [Build Tab](55-build-tab) and its Properties open; **✅ Finish Build ...** moves it to the Tab you picked. The **Interface** and **Port**
-   are now greyed out and set (they are the wiring). On the Tab, one click on it turns it ON or OFF at once, like a Pump (Rule 2.33).
+   are now greyed out and set (they are the wiring). On the Tab, one click on it turns it ON or OFF at once, like a Pump.
 
 ## Vessel Device Template: choose, then Build
 
@@ -36,8 +36,8 @@ In the **Heating Element** list, **Vessel Device Template** takes the place of *
    and linked to the new Heating Element (the Element glows while it is on). Press **✅ Finish Build ... > Move to Tab**: the Tab you
    picked is offered first, and both go there.
 
-The Vessel still has no Devices of its own (Rule 5.7): the Heating Element is its own Device, and the Vessel's Element spot links to
-it (Rule 5.31). *Electric kettle, basic* is still in the full **Add Device** list (Devices: Skynet).
+The Vessel still has no Devices of its own: the Heating Element is its own Device, and the Vessel's Element spot links to
+it. *Electric kettle, basic* is still in the full **Add Device** list (Devices: Skynet).
 
 ## Labels fill in
 
@@ -64,13 +64,13 @@ name reads like `MB_25_DO@H_Element_HLT_BH`.
    method's settings. A click while brewing or a Process changes it: see [One Heating Element, pick how it heats](150-heating-method).
 8. **X (Horizontal)**, **Y (Vertical)**, **Width**, **Height**, and the **Device Type** greyed out (**DO**).
 
-Heating elements built into a RIMS tube or an Integrated kettle keep their present dialog (Rule 18.10), with the Heating method
-added (Rule 6.19). The old separate PID, Hysteresis, Deadband and Duty Cycle heaters keep theirs too.
+Heating elements built into a RIMS tube or an Integrated kettle keep their present dialog, with the Heating method
+added. The old separate PID, Hysteresis, Deadband and Duty Cycle heaters keep theirs too.
 
 ## Built into a Vessel Device: the HLT example
 
 The balloons of this dialog (hold the mouse on a box's name) use the **HLT element** of the **3 Vessel 1 Pump** sample as their
-example (Skynet Rule 11.7). It is built into the vessel **HLT_Vessel**, so its dialog is called **Integrated Heating Element Device**.
+example. It is built into the vessel **HLT_Vessel**, so its dialog is called **Integrated Heating Element Device**.
 What the balloons say:
 
 | Box | The HLT element |
@@ -82,7 +82,7 @@ What the balloons say:
 | **Device Type** | **HE**, a Heating Element. |
 | **Toggle** | Toggle: one click turns it On or Off at once, in Hysteresis, holding 150 °F. |
 | **Current Method** | **Hysteresis**: on below its Setpoint of 150 °F, off at it. |
-| **Hardware Controller** | **Optical SSR**, so its Offset of -1 °F is in range (-0.5 to -3 °F, Rule 6.29). |
+| **Hardware Controller** | **Optical SSR**, so its Offset of -1 °F is in range (-0.5 to -3 °F). |
 | **Enabled** and **Control Method** | Hysteresis, with Duty Cycle and PID switched on too: four balloons, Direct, Duty Cycle, Hysteresis and PID. |
 | **Temperature Probe** | `BM1w1_1_HLT_BH`, the DS18B20 probe built into the same vessel. |
 | **Setpoint** | **150** °F. |
@@ -99,4 +99,4 @@ HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.display = "Setpoint"
 ```
 
-> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.** (Rule 6.20)
+> **⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.**

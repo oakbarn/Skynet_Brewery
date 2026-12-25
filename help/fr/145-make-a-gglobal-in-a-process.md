@@ -2,7 +2,7 @@
 
 Un **gGlobal** est une variable que chaque Process peut utiliser, et elle garde sa valeur même quand le Brain est éteint
 (aides 108 et 118). En plus de l'écran **gGlobal** (☰ Menu > Variables), un gGlobal peut aussi être créé par une ligne dans un
-Process (Règle Skynet 1.24).
+Process.
 
 ## Trois façons de l'écrire {#three-ways-to-write-it}
 
@@ -38,13 +38,13 @@ vous. Tapez ensuite le reste du nom, par exemple `Mash_Temp`, et ajoutez `= 152`
 - **La première fois** que la ligne s'exécute, le gGlobal est créé. Il est enregistré dans le Schema, comme un gGlobal créé sur l'écran
   gGlobal, et apparaît là dans la liste de sa sorte. Le `= 152` est sa **première valeur** (sans elle, une Value commence à 0, une String
   vide, un Boolean à faux).
-- **Ensuite** le gGlobal existe déjà, donc la ligne ne fait rien. Il garde la valeur qu'il a (Règle 1.22), même si un
+- **Ensuite** le gGlobal existe déjà, donc la ligne ne fait rien. Il garde la valeur qu'il a, même si un
   Process l'a changée en 160. Pour repartir d'une valeur neuve à chaque fois, réglez-la sur sa propre ligne : `gV_Mash_Temp = 152`.
 - La fenêtre Output dit `Made the gGlobal gV_Mash_Temp` la seule fois où il est créé.
 
 ## Un gGlobal ne prend que sa propre sorte de valeur {#a-gglobal-takes-only-its-own-kind-of-value}
 
-Chaque gGlobal contient **une seule sorte** de valeur, et rien d'autre n'y entre (Règle Skynet 1.30) :
+Chaque gGlobal contient **une seule sorte** de valeur, et rien d'autre n'y entre :
 
 ```
 gT_HopDrop_1 = 00:15:00            // fine: a Time takes a time
@@ -97,8 +97,8 @@ gT_HopDrop_1.minute += 5        // five minutes more
 | `new value gS_Note` | `gS_` est pour une String, mais `value` est un nombre. Écrivez `new string gS_Note` ou `new gS gS_Note`. |
 | `new gGlobalValue Mash_Temp` | Un nom gGlobalValue commence par `gV_` : écrivez `gV_Mash_Temp`. |
 | `new gV gV_Pump` quand un Device s'appelle `gV_Pump` | Le nom est déjà pris : choisissez-en un autre. |
-| `gT_HopDrop_1 = "My Hop Drop"` | Un gGlobal Time ne prend qu'une heure, comme `00:15:00` (Règle 1.30). |
-| `new gS gS_Old` quand `gS_Old` est déjà un gGlobal Value | La sorte d'un gGlobal ne peut pas changer (Règle 1.19) : utilisez son propre mot, ou supprimez-le et recréez-le. |
+| `gT_HopDrop_1 = "My Hop Drop"` | Un gGlobal Time ne prend qu'une heure, comme `00:15:00`. |
+| `new gS gS_Old` quand `gS_Old` est déjà un gGlobal Value | La sorte d'un gGlobal ne peut pas changer : utilisez son propre mot, ou supprimez-le et recréez-le. |
 
 Un nom sans début de gGlobal (comme `vCount`) après `new value` reste une variable de Process normale : seul ce Process peut l'utiliser,
 et elle est effacée chaque fois que le Process démarre.
