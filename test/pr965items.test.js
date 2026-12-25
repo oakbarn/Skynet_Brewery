@@ -15,9 +15,11 @@ const imp = read('public/importer/importer.js'), css = read('public/importer/imp
 // 2. page 3's Next: greyed with the ⛔ until a file is picked
 assert.match(css, /\.buttons button:disabled::after[^{]*\{ content: '⛔'/);
 assert.match(imp, /b\.title = state\.sel \? '' : 'Pick a config file first\.'/);
-// 3. the Voice pop-up: "Set Skynet for Voice Commands" on the right with the focus; "unique" said once
-assert.match(imp, /\$\('#askNo'\)\.textContent = 'Set Skynet for Voice Commands'/);
-assert.match(imp, /\$\('#askNo'\)\.onclick = \(\) => d\.close\('yes'\)/);
+// 3. the Voice question, now its own page (2026-12-25): "Set Skynet for Voice Commands" on the right with the focus; "unique" said once
+const html3 = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+assert.match(html3, /<button id="voiceNo">Not now ▶<\/button><button class="primary" id="voiceYes">Set Skynet for Voice Commands ▶<\/button>/);
+assert.match(imp, /\$\('#voiceYes'\)\.onclick = \(\) => voiceAnswer\(true\)/);
+assert.match(imp, /\$\('#voiceYes'\)\.focus\(\)/);
 assert.equal((imp.match(/Each Voice Command must be unique/g) ?? []).length, 1);
 // 4. the same-name pop-up: no Covered by column, a Where Used in BruControl pop-up with Close, far left
 assert.ok(!/>Covered by</.test(imp));
