@@ -62,7 +62,7 @@ function show(n) {
   state.reached = Math.max(state.reached ?? 1, n);
   document.body.classList.remove('wideStep');
   document.body.classList.toggle('widePage2', n === 2);      // page 2 is wider, so less scrolling (OakBarn Brewery markup, 2026-12-20)
-  for (const s of document.querySelectorAll('.step')) s.classList.toggle('hidden', s.id !== 'step' + n);
+  for (const s of document.querySelectorAll('.step')) s.classList.toggle('hidden', s.id !== 'step' + String(n).replace('.', '_'));
   for (const li of document.querySelectorAll('#steps li')) {
     const k = Number(li.dataset.step);
     li.classList.toggle('now', k === n); li.classList.toggle('done', k < n);
@@ -71,7 +71,7 @@ function show(n) {
   }
   // Clear Page and Restart Fresh sit in the frozen bar on Boards and Tabs, else under the page list
   // and on every other page in its own frozen bar, beside Back and Next (OakBarn Brewery, 2026-12-15: "these in the importer also need the header treatment")
-  const tools = $('#pageTools'), bar = $(`#step${n} > .buttons.top`);
+  const tools = $('#pageTools'), bar = $(`#step${String(n).replace('.', '_')} > .buttons.top`);
   if (tools) { if (n === 5) $('#toolsSlot').append(tools); else if (bar) bar.append(tools); else $('#steps').after(tools); }
   document.documentElement.style.setProperty('--headH', `${$('#top')?.offsetHeight ?? 46}px`);      // the frozen bar sits under the window's own top bar
   document.documentElement.style.setProperty('--stepsH', `${$('#steps')?.offsetHeight ?? 0}px`);      // and under the step strip
@@ -118,7 +118,7 @@ function render(list) {
   empty.classList.toggle('hidden', list.exists && own > 0);
   $('#pickBtn').classList.toggle('primary', !list.exists || !own);
   if (state.sel && !list.files.some(f => f.path === state.sel)) { state.sel = ''; $('#peek').classList.add('hidden'); }
-  setNext();
+  setNext(); pickedNote();
 }
 
 async function look(folder, remember = true) {
@@ -130,9 +130,9 @@ async function look(folder, remember = true) {
 
 async function select(i) {
   const f = state.files[i]; if (!f) return;
-  state.sel = f.path;
+  state.sel = f.path; state.autoPicked = false;
   for (const tr of document.querySelectorAll('#files tbody tr[data-i]')) { const on = Number(tr.dataset.i) === i; tr.classList.toggle('sel', on); tr.querySelector('input').checked = on; }
-  setNext();
+  setNext(); pickedNote();
   const box = $('#peek'); box.classList.remove('hidden');
   $('#peekName').textContent = f.name;
   $('#peekBody').innerHTML = '<p class="muted">Looking inside…</p>';
@@ -180,8 +180,7 @@ async function next() {
         if (pr.data.units) document.querySelector(`input[name=units][value=${pr.data.units === 'Metric' ? 'Metric' : 'US'}]`).checked = true;
       }
     } catch { /* nothing kept */ }
-    show(4);
-    if (!state.voiceShown) { state.voiceShown = true; voiceAsk(); }
+    voicePage();
   } catch (e) { toast(e.message); }
 }
 $('#resumeYes').onclick = () => { const d = state.resume; if (d) convert({ restore: d }); };
@@ -198,7 +197,7 @@ async function init() {
   try {
     state.start = await api('GET', '/api/start');
     $('#ver').textContent = state.start.version ? 'Panel version ' + state.start.version : '';
-    state.sel = state.start.file || '';
+    state.sel = '';      // nothing kept from an earlier pick: the newest backup starts picked on page 3 (OakBarn Brewery, 2026-12-25)
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
     setHoverDelay(state.panel.hoverDelay);      // the same Hover Delay as the Panel (Rule 2.38)
     if (state.start.exported) { $('#exportedWhen').textContent = `(${new Date(state.start.exported).toLocaleString()})`; $('#exportedBox').classList.remove('hidden'); }      // PR 965 test run, new item 14
@@ -410,7 +409,24 @@ $('#moreWords').onclick = () => {
   $('#wordsDlg').showModal(); $('#wordsOk').focus();
 };
 $('#wordsOk').onclick = () => $('#wordsDlg').close();
-$('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); if (state.sel) { const i = state.files.findIndex(f => f.path === state.sel); if (i >= 0) select(i); } };
+$('#startBtn').onclick = $('#startBtnTop').onclick = async () => { show(3); await look(state.start?.folder ?? '', false); pickNewest(); };
+// the latest backup (.bak) starts picked (OakBarn Brewery, 2026-12-25: "Maybe pick the latest .bak as the default"); the list can hold
+// backups of more than one config file, so the page names it and asks the brewer to check it is the one they want
+function pickNewest() {
+  // BruControl backs up the config it has selected every day (OakBarn Brewery, 2026-12-25: "BruControl makes a .bak every day at
+  // midnight of the last selected configuration ... 99.9% will likely only have one configuration"), so the newest backup is the last used one
+  let i = state.sel ? state.files.findIndex(f => f.path === state.sel) : -1;
+  if (i < 0) i = state.files.findIndex(f => f.isBackup);
+  if (i >= 0) { select(i); state.autoPicked = state.files[i].isBackup; }
+  pickedNote();
+}
+function pickedNote() {
+  const f = state.files.find(x => x.path === state.sel), n = $('#pickedNote');
+  if (!n) return;
+  const why = state.autoPicked ? 'The newest backup, of the config BruControl used last, is picked to start: ' : 'Picked: ';
+  n.innerHTML = f ? `${why}<b>${esc(f.name)}</b>. Check that it is the brewery you want to import; if not, click the right one.` : '';
+  n.classList.toggle('hidden', !f);
+}
 for (const id of ['#back3', '#back3a']) $(id).onclick = () => show(2);
 for (const id of ['#next3', '#next3a']) $(id).onclick = next;
 $('#lookBtn').onclick = () => look($('#folder').value);
@@ -442,6 +458,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.shiftKey && i === 0) { ev.preventDefault(); all[all.length - 1].focus(); }
 });
 $('#homeBtn').onclick = () => look(state.start?.defaultFolder ?? '');
+$('#backupBtn').onclick = () => look(state.start?.backupFolder || state.start?.defaultFolder || '');
 $('#pickBtn').onclick = async () => {
   try {
     folderMsg('The Browse For Folder box is open. If you do not see it, look on the taskbar.');
@@ -469,7 +486,7 @@ $('#browseBtn').onclick = async () => {
 };
 $('#files tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) select(Number(tr.dataset.i)); };
 $('#files tbody').ondblclick = async e => { const tr = e.target.closest('tr[data-i]'); if (!tr) return; await select(Number(tr.dataset.i)); next(); };
-for (const id of ['#back4', '#back4a']) $(id).onclick = () => show(3);
+for (const id of ['#back4', '#back4a']) $(id).onclick = () => voicePage();
 
 // a question box whose No is the default (Enter or Esc = No), like Start Fresh (Rule 9.8)
 function ask(title, html, yes, no, red = false) {
@@ -539,23 +556,26 @@ const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is 
   'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Import my Workspaces and Scripts</b> opens the Voice Commands table, where you give each one the words you want.',
   'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
   'And enter the new Voice Command.',
-  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item\'s .API is Read & Control.',
+  'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Default settings > Admin Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
 // later if they decide to use it"): asked in the blue Labels pop-up the first time the Names page opens; the answer is carried to Skynet's
 // defaults. Either way the Voice Commands are made behind the curtain: their page is in Skynet now (OakBarn Brewery, 2026-12-23, Rule 15.5)
-function voiceAsk() {
-  const d = $('#ask'); $('#askTitle').textContent = 'Your Labels can be your Voice Commands';
-  $('#askText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
-  // PR 965 test run, item 3 (OakBarn Brewery, 2026-12-22): the Yes button reads "Set Skynet for Voice Commands", on the right, with the
-  // focus; Not now on the left. The right-hand button of this pop-up is #askNo, so the two buttons swap words and answers here
-  $('#askYes').textContent = 'Not now'; $('#askNo').textContent = 'Set Skynet for Voice Commands'; $('#askMid').classList.add('hidden'); $('#askNo').classList.remove('hidden');
-  $('#askYes').onclick = () => d.close('no'); $('#askNo').onclick = () => d.close('yes');
-  d.classList.add('askBlue');
-  d.oncancel = ev => ev.preventDefault();      // an answer is needed
-  d.onclose = () => { d.classList.remove('askBlue'); d.oncancel = null; state.voiceUse = d.returnValue === 'yes'; saveProgress(); };
-  d.returnValue = ''; d.showModal(); $('#askNo').focus();
+function voicePage() {
+  $('#voiceText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
+  // the answer given before (come back later) shows on its button
+  $('#voiceYes').classList.toggle('picked', state.voiceUse === true); $('#voiceNo').classList.toggle('picked', state.voiceUse === false);
+  show(3.5);
+  $('#voiceYes').focus();
 }
+// Not now gets a blue pop-up saying it can be changed later (OakBarn Brewery, 2026-12-25: "if the answer is not yet ... a Blue Pop-up with
+// Acknowledge that it can be changed later under ... (Hamburger Menu)")
+const VOICE_LATER = '<p>Voice Commands are not used for now. Skynet still gives every item a Voice Command behind the curtain, and shows you nothing about them.</p>'
+  + '<p>You can change this later in Skynet: <b>☰ Menu > Default settings > Admin Settings > MQTT and voice</b>, tick <b>Use Voice Commands</b>, then <b>Save MQTT and voice</b>.</p>';
+const voiceAnswer = async yes => { state.voiceUse = yes; saveProgress(); if (!yes) await bluePop('Voice Commands: not now', VOICE_LATER); show(4); };
+$('#voiceYes').onclick = () => voiceAnswer(true);
+$('#voiceNo').onclick = () => voiceAnswer(false);
+$('#backV').onclick = () => show(3);
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {
   const pick = document.querySelector('input[name=names]:checked')?.value ?? 'skynet';
@@ -2066,7 +2086,8 @@ for (const id of ['#next5', '#next5a']) $(id).onclick = () => {
 };
 function toExport(from) {
   const f = state.files.find(x => x.path === state.sel);
-  $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_');
+  $('#schemaName').value = schemaNameFor(f);
+  nameCheck();
   $('#importDir').textContent = state.start?.importFolder ?? '';
   $('#saveResult').classList.add('hidden'); exportShown(true);
   state.exportFrom = from;
@@ -2086,7 +2107,22 @@ function withDetails(c) {
 // the frozen bars follow the window's width (the top bar and the step strip wrap onto more lines when it is narrow)
 window.addEventListener('resize', () => { for (const [v, id] of [['--headH', '#top'], ['--stepsH', '#steps']]) document.documentElement.style.setProperty(v, `${$(id)?.offsetHeight ?? 0}px`); });
 function exportShown(on) { $('#saveBtn').closest('.buttons').classList.toggle('hidden', !on); }
-$('#schemaName').addEventListener('input', () => exportShown(true));
+// BruControl's default config (OakBarn Brewery, 2026-12-25: "90 % will likely have default.bak as the latest file and we need to save it
+// to something other than default"): the Schema name starts blank, and Export waits for a name of the brewer's own that is not "default"
+const isDefaultName = n => /^default(_Backup_\d{4}-\d\d-\d\d)?$/i.test(String(n ?? '').trim());
+function schemaNameFor(f) {
+  const n = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\.\d{8}\.bak$/i, '').replace(/\s+/g, '_');
+  return isDefaultName(n.replace(/_Backup_\d{4}-\d\d-\d\d$/, '')) ? '' : n;
+}
+function nameCheck() {
+  const v = $('#schemaName').value.trim(), bad = !v || isDefaultName(v);
+  $('#schemaName').classList.toggle('blankField', bad);
+  $('#schemaName').placeholder = 'Your brewery\'s name, for example';
+  $('#nameNote').classList.toggle('hidden', !bad);
+  $('#saveBtn').disabled = bad;
+  return !bad;
+}
+$('#schemaName').addEventListener('input', () => { exportShown(true); nameCheck(); });
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
@@ -2152,7 +2188,7 @@ async function clearPage() {
     for (const r of document.querySelectorAll('input[name=units]')) r.checked = r.value === state.unitsGuess;
     for (const r of document.querySelectorAll('input[name=names]')) r.checked = r.value === 'skynet';
   }
-  if (n === 8) { const f = state.files.find(x => x.path === state.sel); $('#schemaName').value = (f?.base || f?.name || 'Imported_Schema').replace(/\.(brucfg|config)$/i, '').replace(/\s+/g, '_'); }
+  if (n === 8) { const f = state.files.find(x => x.path === state.sel); $('#schemaName').value = schemaNameFor(f); nameCheck(); }
   if (n === 6) { resetConnect(state.connect, { toast }); state.buildPage = 0; drawBuildPages(); }
   if (n === 5) {
     const s = state.sub5;
