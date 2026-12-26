@@ -22,7 +22,7 @@ test('picking an open end joins it: it gets its coupling, which the new pipe joi
   const s = body('bendJoint');
   assert.match(s, /startsWith\('pend:'\)/);
   assert.match(s, /q\[k\] = endCoupling\(/);
-  assert.match(app, /The open end of \$\{/, 'the picker names it');
+  assert.match(app, /if \(x\.id\.startsWith\('pend:'\)\) return pipeWord\(/, 'the picker names it: Left pipe ... (2026-12-26 plain words)');
 });
 
 test('a red end counts as a let-go end', () => {

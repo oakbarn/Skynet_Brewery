@@ -34,3 +34,16 @@ console.log('herms gauge ok');
 assert.match(app, /premadeShift\(vessels, pumps, ws, info, g0, at0\); premadeReturns\(/); assert.match(app, /const PM_PUMP_GAP = 520,/);
 assert.match(app, /e\.x = Math\.round\(dropX \+ 40\)/);
 console.log('manifold below burners ok');
+// pipes never tilt; 45 Off; a fitting dropped at a pipe end on a fitting joins it IP to IP (2026-12-26)
+{ const pf = await import('../public/pipefit.js');
+  const arms = [{ id: 'w', c: [160, 0], v: [-1, 0] }, { id: 'e', c: [220, 0], v: [1, 0] }, { id: 's', c: [190, 30], v: [0, 1] }];
+  const r = pf.fitOnPipe([0, 0], [200, 0], [190, 0], arms, { bFit: true });
+  assert.ok(r.ok && r.butt === 'B' && r.arm === 'e' && r.pieces[0].pts[1][0] === 140, 'Tee joined to the Elbow, pipe made shorter');
+  assert.equal(pf.fitOnPipe([0, 0], [200, 0], [190, 0], arms, {}).ok, false, 'an end on something else still refuses'); }
+assert.match(app, /oneLine\(p1\.points\)\) p1\.points = \[p1\.points\[0\], p1\.points\.at\(-1\)\];/);
+assert.match(app, /const okAngle = /); assert.match(app, /\$\('#no45'\)/);
+console.log('pipes straight, 45 off, tee to elbow ok');
+// the join pop-up in plain words (2026-12-26)
+assert.match(app, /`Join the \$\{drawHose \? 'hose' : 'pipe'\} to which one\?`/); assert.match(app, /h\('p', \{\}, 'Click its number\.'\)/);
+assert.ok(!app.includes('IPs are in the join area'));
+console.log('join words ok');
