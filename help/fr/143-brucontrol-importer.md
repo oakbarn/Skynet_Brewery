@@ -149,8 +149,9 @@ un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils 
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.
 
-Les **Units** ne sont pas demandées ici : l'Interview de configuration de Skynet les demande en premier. Pour cet import, l'Importer
-utilise ce que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon les Units du Skynet Panel de cet ordinateur.
+Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). Elles partent de ce
+que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon des Units du Skynet Panel de cet ordinateur. Les changer
+convertit tout Volume déjà tapé dans les nouvelles unités.
 
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur

@@ -158,7 +158,7 @@ async function next() {
     await api('POST', '/api/choose', { file: state.sel });
     state.converted = false; state.reached = Math.min(state.reached ?? 1, 4); state.max5 = 0;
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
-    // Units (OakBarn Brewery, 2026-11-08): asked at the start; when BruControl's probes show what it used, the question confirms it
+    // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
     $('#unitsNote').textContent = '';
     try {
       const u = (await api('GET', '/api/peek?file=' + encodeURIComponent(state.sel))).units ?? {};
@@ -168,6 +168,7 @@ async function next() {
       $('#unitsNote').textContent = u.guess ? `Your BruControl probes use ${u.guess === 'US' ? '°F (Fahrenheit)' : '°C (Celsius)'}, so ${u.guess} is picked. Please confirm it, or change it.`
         : pu ? `Your BruControl file does not say which units it used, so the Skynet Panel's Units on this computer (${pu}) are picked. Please confirm it, or change it.`
         : 'Your BruControl file does not say which units it used. Please pick one.';
+      state.unitsGuessWhy = $('#unitsNote').textContent;      // said again beside the Units question on the Vessels page
     } catch { /* the question still stands */ }
     // answers kept from last time for this file: offered on top of the page (come back later)
     state.resume = null; $('#resume').classList.add('hidden');
@@ -674,6 +675,23 @@ function tabsHtml(r) {
 // Valves column the import cannot know (None to start). The answers go with the vessel into the Schema file.
 // The choices are the Skynet Panel's Setup Interview's own (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the interview
 // in the skynet panel"), from public/vesselpot.js; the valve lists start on Choose, as there
+// The Units question, back in the Importer on the first page that shows any units: the Vessels page's Volume (OakBarn Brewery,
+// 2026-12-26: "Add the question on the dialog that first has any units"). It starts on the guess from the BruControl probes (°F is US,
+// °C is Metric), else the Skynet Panel's Units, else US. Changing it turns the Volumes already typed into the new units.
+const L_PER_GAL = 3.785411784;
+function unitsAsk() {
+  const m = state.units === 'Metric', g = state.unitsGuessWhy && state.units === (state.unitsGuess || 'US') ? `<span class="small muted">${esc(state.unitsGuessWhy)}</span>` : '';
+  return `<p class="unitsAsk"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${m ? '' : ' checked'}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
+    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}</p>`;
+}
+function setUnits(u) {
+  u = u === 'Metric' ? 'Metric' : 'US'; if (u === state.units) return;
+  const f = u === 'Metric' ? L_PER_GAL : 1 / L_PER_GAL;      // a Volume already typed keeps its size: 20 gal becomes 75.71 L
+  for (const v of state.connect?.parts?.vessels ?? []) if (v.details && +v.details.volume > 0) v.details = { ...v.details, volume: String(Math.round(+v.details.volume * f * 100) / 100) };
+  state.units = u;
+  for (const r of document.querySelectorAll('input[name=units]')) r.checked = r.value === u;
+  api('POST', '/api/units', { file: state.sel, units: u }).catch(() => { /* sent again with Save */ });
+}
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
@@ -691,6 +709,7 @@ function vesselsHtml() {
       <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
       already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
+    ${unitsAsk()}
     <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume (${state.units === 'Metric' ? 'L' : 'gal'})<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
@@ -1861,7 +1880,9 @@ function sub5(which) {
   if (which === 'vessels') {
     box.innerHTML = vesselsHtml();
     box.onchange = e => {
-      const t = e.target; if (!t.classList.contains('vd')) return;
+      const t = e.target;
+      if (t.classList.contains('vUnits')) { setUnits(t.value); state.connect.vv = (state.connect.vv ?? 0) + 1; box.innerHTML = vesselsHtml(); return; }
+      if (!t.classList.contains('vd')) return;
       const v = state.connect.parts.vessels.find(x => x.key === t.dataset.v); if (!v) return;
       state.connect.vv = (state.connect.vv ?? 0) + 1;          // the Connect page picks up the change
       if (t.dataset.k === 'name') { v.name = t.value.trim() || v.name; return; }
@@ -2119,7 +2140,7 @@ $('#schemaName').addEventListener('input', () => { exportShown(true); nameCheck(
 $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
-    const r = await api('POST', '/api/save', { file: state.sel, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
+    const r = await api('POST', '/api/save', { file: state.sel, units: state.units, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
       keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
       ifModules: Object.fromEntries(state.r.interfaces.filter(d => d.board === 'esp32').map(d => [d.name, moduleOfIfSafe(d)])),

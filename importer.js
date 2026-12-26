@@ -440,6 +440,13 @@ async function api(req, res, p, q) {
     fs.writeFileSync(PROGRESS, text);
     return json(res, 200, { ok: true });
   }
+  // The Units picked on the Vessels page (OakBarn Brewery, 2026-12-26): the converted file follows the new pick
+  if (p === '/api/units' && m === 'POST') {
+    const { file, units } = await body(req);
+    if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
+    converted.conv.units = converted.report.units = units === 'Metric' ? 'Metric' : 'US';
+    return json(res, 200, { units: converted.conv.units });
+  }
   // Every Skynet vessel format (the Vessel Templates), for "which template matches your vessel the best" (OakBarn Brewery, 2026-11-08)
   if (p === '/api/vessel-templates' && m === 'GET') {
     const dir = path.join(ROOT, 'templates', 'vessel'), out = [];
@@ -461,8 +468,9 @@ async function api(req, res, p, q) {
   }
   // Save the Schema into Brewing\Import, for the Panel to open (Schema.json > Open a Schema file)
   if (p === '/api/save' && m === 'POST') {
-    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, ifModules, ifLinks, voices, voiceUse } = await body(req);
+    const { file, name, connect, keepEmpty, keepTabs, tabsPicked, parts, keepIfs, ifNames, ifModules, ifLinks, voices, voiceUse, units } = await body(req);
     if (!converted || converted.file !== file) return json(res, 400, { error: 'Go back to Names and click Next first, so the config file is converted.' });
+    if (units === 'Metric' || units === 'US') converted.conv.units = converted.report.units = units;      // the Vessels page's Units (2026-12-26)
     // a Schema is never named default (OakBarn Brewery, 2026-12-25): BruControl's default config gets a name of the brewer's own
     if (!String(name ?? '').trim() || /^default(_Backup_\d{4}-\d\d-\d\d)?$/i.test(String(name).trim())) return json(res, 400, { error: 'Give the Schema a name of your own. It can\'t be called default.' });
     // an Interface (board) with no items comes in only when its tick box was ticked (Fritz, 2026-11-08)

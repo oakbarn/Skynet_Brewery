@@ -145,8 +145,9 @@ here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import*
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 
-**Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
-probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.
+**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). They start on what your
+BruControl probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer. Changing them turns any
+Volume already typed into the new units.
 
 **Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on

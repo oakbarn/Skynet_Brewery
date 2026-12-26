@@ -8151,8 +8151,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     Interface and a Port**. Everything else on a Tab is a **Placeholder** (a grey box with the BruControl name) at the same
     place and size, until a later step brings it in; a hidden item's Placeholder stays hidden.
     **Units first** (OakBarn Brewery, 2026-11-08: "add a Question in the beginning of the Import if he is Metric or US"): US (Gallons,
-    °F, inches) or Metric (Liters, °C, cm), on the Names page; when BruControl's probe ports show °F or °C, that one is picked and the
-    question is a confirmation. Every temperature, size and volume after it uses it.
+    °F, inches) or Metric (Liters, °C, cm), on the **Vessels** page, the first page that shows any units (OakBarn Brewery, 2026-12-26:
+    "Add the question on the dialog that first has any units"; it was taken off the Names page on 2026-12-15); when BruControl's probe
+    ports show °F or °C, that one is picked and the question is a confirmation, else the Panel's Units, else US. Changing it turns the
+    Volumes already typed into the new units. Every temperature, size and volume uses it.
     **The brewer confirms what comes in, in small steps** (a drill-down, OakBarn Brewery 2026-11-08): first the Interfaces found (read
     only, the ID greyed), then the **ID column** explained with the Importer's IDs editable (Rule 3.2, 2 preferred) and
     **Accept**, then **the Tabs** (one row per Tab: ID, Items, a column for each kind of Placeholder, an **Import Tab** box, and **Accept**;
@@ -11102,6 +11104,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 15.4 changed (OakBarn Brewery: "Add the question on the dialog that first has any units"): the Importer asks the Units again, on the Vessels page beside the Volume, starting on the probe guess; a change converts typed Volumes and reaches the saved file. Help 143 EN+FR.
 - 2026-12-26: Rule 15.4 wording (OakBarn Brewery: "Change that everywhere to Belongs To"): the Importer's "Belongs on" column and lists are now "Belongs To" everywhere (pages, Hover Help, Help 143/165 EN+FR).
 - 2026-12-26: Rule 6.18 changed (OakBarn Brewery: "If someone starts typing in the Voice Command field, can the tick box be unclicked automatically?"): the Voice Command box is no longer locked while "Voice Command same as Label" is ticked; typing in it unticks the box. Importer Voice page and Help 143, 144, 248 (EN+FR) say so.
 - 2026-12-26: Rule 5.29 CHANGED again: valves, check valves and flow meters all 75 long IP to IP for a 1/2" pipe (drop-in swap); Manual Ball, Manual Butterfly and Motorized Butterfly pictures redrawn on the Motorized Ball Valve's body; burner 100, no IPs. Rule 2.75 bullet: the Tab areas (Widget, Gauge, Vessel, Burner, Manifold, Control Widget), each vessel fits its slot, all in proportion.

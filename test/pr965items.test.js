@@ -154,3 +154,6 @@ console.log('pr965items tests passed');
   assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
 // the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
 assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>'));
+// the Units question on the Vessels page, the first page with units (OakBarn Brewery, 2026-12-26)
+assert.ok(imp.includes('${unitsAsk()}') && imp.includes("if (t.classList.contains('vUnits')) { setUnits(t.value);") && imp.includes("api('POST', '/api/units', { file: state.sel, units: u })"));
+{ const srv = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8'); assert.ok(srv.includes("if (p === '/api/units' && m === 'POST') {") && srv.includes("if (units === 'Metric' || units === 'US') converted.conv.units = converted.report.units = units;")); }
