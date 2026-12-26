@@ -1229,7 +1229,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
   assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /else if \(sv\) \{ part\(sv, VL, VL, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* VL; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /else if \(sv\) \{ part\(sv, ML, MA, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* ML; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
   assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, out > 0 \? 0 : 1, TY, xx, y, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
   // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
   assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg',\n  instrumentWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Thermowell_Branch\.svg', longWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Thermowell_Branch\.svg' \}/);

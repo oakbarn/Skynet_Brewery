@@ -49,7 +49,7 @@ assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tigh
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
 
 assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
-assert.match(app, /const W = chainBase\(g\), EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(W \* 0\.13\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to each other, sized by the fittings on its Tab (2026-12-07)');
+assert.match(app, /const W = chainBase\(g\), EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(EL \* 0\.56 \* 150 \/ 40\.7\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to each other, sized by the fittings on its Tab (2026-12-07)');
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);
 { const rs = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', 'fitting', 'Steam_Slayer_Reducer.json'), 'utf8'));
@@ -87,7 +87,7 @@ assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.w
 // the Sparge Return's Manual Ball Valve under its Elbow: its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL, \.\.\.\(elbow && out < 0 \? \{ mvFlipH: false, mvFlipV: true \} : \{\}\) \}\)/);
 assert.match(app, /if \(v\.mvFlipH !== undefined \|\| v\.mvFlipV !== undefined\) Object\.assign\(m, \{ mvFlipH: !!v\.mvFlipH, mvFlipV: !!v\.mvFlipV \}\);/);
-assert.match(app, /part\(sv, VL, VL, 0, 0\.5, cx, yy, svTip, out < 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/);
+assert.match(app, /part\(sv, ML, MA, 0, 0\.5, cx, yy, svTip, out < 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/);
 console.log('sparge valve handle away from the vessel ok');
 // vessels at the Three Vessel sample's scale; the Steam Slayer sized by its vessel; chains move with their vessel (2026-12-06)
 assert.match(app, /const BUILD_V_SCALE = 128\.3514;/);

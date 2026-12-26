@@ -13347,7 +13347,9 @@ function potSpargeBuild(g, w) {
   // every piece in proportion to the vessel and to each other (OakBarn Brewery, 2026-12-06: "The fitting on the vessel should be much smaller
   // and only about as wide as a TC Flange. The Ball Valve is out of proportion"): the Elbow about as wide as the vessel's TC flange (0.08 of
   // its width), the Tee's pipe as thick as the Elbow's (0.168), the Ball Valve about one and a half Elbows long (0.13), as real TC parts
-  const W = chainBase(g), EL = Math.round(W * 0.08), VL = Math.round(W * 0.13), TW = Math.round(W * 0.168);
+  // VL: the Manual Ball Valve's pipe, its ferrules as big as the Elbow's (56 of 100) on the Valve Standard body (40.7 across, 150 long), as on
+  // the Interview's picture (OakBarn Brewery, 2026-12-26: "Make the Valve Bigger and the Sparge return joined")
+  const W = chainBase(g), EL = Math.round(W * 0.08), VL = Math.round(EL * 0.56 * 150 / 40.7), TW = Math.round(W * 0.168);
   if (elbow) put('elbow', { fitH: EL });
   if (shut !== 'none') { const motor = /motor/i.test(shut), e = motor ? potMbv(g, w, 'spargeValve', !elbow) : null;
     if (e) put('valve', { dev: e.name }); else if (!motor) put('valve', { mv: POT_MV_SIDE, px: VL, ...(elbow && out < 0 ? { mvFlipH: false, mvFlipV: true } : {}) }); }      // a Motorized one with no Device on the list: none; under an Elbow its handle away from the vessel (OakBarn Brewery, 2026-12-06: "The Ball Valve Handle is on the wrong side", after it was turned toward the vessel)
@@ -13638,14 +13640,16 @@ function potLook(w, mode, PW = 240) {
         box.append(h('div', { title: `${p.name}: Elbow`, style: `position:absolute;left:${out > 0 ? ix : ix - EL}px;top:${eTop}px;width:${EL}px;height:${EL}px;background:url("${media('Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg')}") center/100% 100% no-repeat${out > 0 ? ';transform:scaleX(-1)' : ''}` }));
         let yy = eTop + EL;      // the Elbow's bottom IP
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.v, MA, ML, 0.5, 0, cx, yy, svTip); yy += ML; }
-        else if (sv) { part(sv, VL, VL, 0, 0.5, cx, yy, svTip, out < 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += VL; }      // its pipe up and down, from its top IP; its handle away from the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side", "The Ball Valve Handle is on the wrong side")
+        // the Manual Ball Valve on the Valve Standard body: its pipe ML long, ferrules as big as the Elbow's and Tee's, ends touching them
+        // (OakBarn Brewery, 2026-12-26, his 4.15 picture: "Make the Valve Bigger and the Sparge return joined")
+        else if (sv) { part(sv, ML, MA, 0, 0.5, cx, yy, svTip, out < 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += ML; }      // its pipe up and down, from its top IP; its handle away from the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side", "The Ball Valve Handle is on the wrong side")
         if (teeSrc) { part(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 ? 'rotate(90deg) scaleY(-1)' : 'rotate(90deg)'); yy += TW; }
         end(cx, yy, `${p.name}: open end`); box._spargeEnd = [cx, yy, true];      // the end of its chain: a hose or pipe joins there
       } else {
         // out the side: the valve on the IP, then the Tee, its run level, its branch straight down
         let xx = wall;
         if (sv && motor) { part(SPARGE_MOTOR_SIDE.h, ML, MA, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * ML; }
-        else if (sv) { part(sv, VL, VL, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * VL; }
+        else if (sv) { part(sv, ML, MA, out > 0 ? 0 : 1, 0.5, xx, y, svTip); xx += out * ML; }      // the Valve Standard body, as above
         if (teeSrc) { part(teeSrc, TW, TH, out > 0 ? 0 : 1, TY, xx, y, teeTip); xx += out * TW; }
         end(xx, y, sv || teeSrc ? `${p.name}: open end` : p.name); box._spargeEnd = [xx, y, false];
       }
@@ -13971,6 +13975,11 @@ function vbPlaceValve(v, ws, at, D, join) {
     if (v.mvFlipH !== undefined || v.mvFlipV !== undefined) Object.assign(m, { mvFlipH: !!v.mvFlipH, mvFlipV: !!v.mvFlipV });      // which way its handle points
     if (D[1] && !v.upright && !/_Front(_Elbow)?_(Open|Closed)\.svg$/.test(v.mv || '')) m.rotate = 90;      // an up and down picture (upright) is never turned      // a front view is never turned: its elbow faces down (OakBarn Brewery, 2026-11-27)
     draft.graphics.push(m); giveName(m, draft.graphics);
+    // a Valve Standard picture (the Motorized Ball body, its pipe ends at a quarter in from each side) is made bigger, so its pipe ends
+    // are as far apart as the picture's own box was meant for: the valve the size of the Elbow and Tee it joins, end to end (OakBarn
+    // Brewery, 2026-12-26: "Make the Valve Bigger and the Sparge return joined")
+    { const e = mvEnds(m), span = e.length === 2 ? Math.hypot(e[0].c[0] - e[1].c[0], e[0].c[1] - e[1].c[1]) / w : 0;
+      if (span > 0.2 && span < 0.9) m.w = m.h = Math.round(w / span); }
     ends = () => mvEnds(m); move = (dx, dy) => { m.x = Math.round(m.x + dx); m.y = Math.round(m.y + dy); };
   } else {
     const e = draft.elements.find(x => x.name === v.dev); if (!e) throw new Error(`${v.dev} is not there`);
