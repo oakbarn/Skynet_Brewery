@@ -46,7 +46,7 @@ wgt_TMR_Brew~day_BH = 00:00:00
 wgt_TMR_Step~timer_BH.label = ""
 stop_hop_alerts
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -238,7 +238,7 @@ wait gV_Brew_Status == 105
 wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -273,7 +273,7 @@ wgt_TXT_Step~Next_BH.forecolor = ""
 wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 107
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -308,7 +308,7 @@ recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
 wgt_VAL_Mash~Delta_BH.setpoint = skn_rcp_Mash_Step_1_Temp
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -378,7 +378,7 @@ if skn_rcp_Mash_Step_2_Time == 00:00:00
 	goto "Mash_Steps_Done"
 endif
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -406,7 +406,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 221
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -448,7 +448,7 @@ if skn_rcp_Mash_Step_3_Time == 00:00:00
 	goto "Mash_Steps_Done"
 endif
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -476,7 +476,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 231
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -516,7 +516,7 @@ stop "wgt_TMR_Step~timer_BH"
 step 1.00015 "Mash Steps Done"
 wgt_VAL_Mash~Delta_BH.setpoint = NULL
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -550,7 +550,7 @@ wait gV_Brew_Status == 301
 wgt_SW_Advance_BH.visible = false
 wgt_ALM~SB_Step~alarm_BH = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -583,7 +583,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 303
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -592,7 +592,7 @@ BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
 sleep 1000
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -627,7 +627,7 @@ wgt_TXT_Step~Next_BH.forecolor = ""
 wgt_TXT_Step~Text~Top_BH = vSMsg
 gV_Brew_Status = 305
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -655,7 +655,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 307
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -687,7 +687,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 309
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -1038,7 +1038,7 @@ wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 501
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -1105,7 +1105,7 @@ wgt_TXT_Step~Next_BH.backcolor = ""
 wgt_TXT_Step~Next_BH.forecolor = ""
 wgt_TXT_Step~Text~Top_BH = vSMsg
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -1143,7 +1143,7 @@ pick_fermentor
 read_volume "postChill"
 send_db "wgt_VAL_Post~boil~volume_RE"
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
@@ -1176,7 +1176,7 @@ hop_alert "Fermenter"
 fermentor_status "OG Sample"
 wgt_SW_Advance_BH.visible = false
 BM_22_DO@Pump_Pump_BH = false
-wgt_MV_HLT~out_2_BH = false
+BM_24_DO@Valve_E_HLT~out_BH = false
 BM_25_DO@Valve_E_Mash~tun~out_BH = false
 BM_26_DO@Valve_E_Kettle~out_BH = false
 BM_27_DO@Valve_E_To~mash~tun_BH = false
