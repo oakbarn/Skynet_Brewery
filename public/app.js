@@ -12861,6 +12861,10 @@ const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1
 // but I changed to US but did not resize the numbers to inches"); skn_const_Cm_p_In. The questions start in the Default settings Units
 // ("In a rebuild it should be in the default format (US or Metric) so user does not have to change units")
 // the fractions of an inch as decimals, above the Size boxes, in US Units only (OakBarn Brewery, 2026-12-13, his 4.7 picture)
+// under "Type the inside Diameter and Height" on every vessel's Size page, US and Metric alike (OakBarn Brewery, 2026-12-26, his 4.6
+// markup, spelling and grammar fixed; "The Measurement can use up to 3 decimal places so OCD types can be as precise as that"; "And limit
+// the precision to 3": sizeTyped keeps at most 3 decimals, a longer pasted number is cut to 3)
+const SIZE_PRECISION_WORDS = 'The measurements do not need to be precise. Their only use is to calculate the true volume of a vessel, as most are slightly larger than what they are sold as. In addition, it is good to know the dead space of a vessel. The measurements can use up to 3 decimal places, so OCD types can be as precise as that. And for brewing, that is adequate, if not overkill.';
 const inchFractions = units => units === 'Metric' ? [] : [h('table', { class: 'inchFrac', title: 'Fractions of an inch as decimals: type 22 3/8 in as 22.375.' },
   h('tr', {}, ...INCH_FRACTIONS.map(([f]) => h('td', {}, f))), h('tr', {}, ...INCH_FRACTIONS.map(([, d]) => h('td', {}, d))))];
 const POT_LENGTHS = ['vheight', 'diameter', 'falseBottom', 'float1Ht', 'float2Ht', 'heaterHt', 'heater2Ht'];
@@ -24142,7 +24146,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               ...(k === 'deadspace' ? { readonly: '', tabindex: '-1', class: 'setupWorkedOut' } : {}) }),
             h('span', { class: 'muted' }, sizeUnit(kind, units)))));
           follow(); showCalc();
-          body.append(...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
+          body.append(h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
           // the focus on the first empty box, so a size filled in before (the vessel box) is not typed over (OakBarn Brewery, 2026-11-30: "Focus Here")
           queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
         } else if (q.kind === 'iplayout') {

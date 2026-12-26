@@ -2819,3 +2819,4 @@ dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 /* a Flow Meter read like a probe (2026-12-25): its total on the small line, green as a probe SV */
 .el .vl .pvsv .pvRow.fmRow { justify-content: flex-start; }      /* overflow to the right, so the fit can see it and make it smaller */
 .el .vl .pvsv .pvRow.fmTotal { font-size: .62em; color: #43e06b; }
+.setupSizeWhy { margin: 2px 0 10px; max-width: 900px; }      /* the measurements paragraph on a vessel's Size page (2026-12-26) */

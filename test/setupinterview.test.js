@@ -2050,3 +2050,6 @@ console.log('setup interview Other General Type tests passed');
   assert.match(src, /a\[q\.lbl\] = e\.target\.value; if \(sugTick\) sugTick\.checked = false;/);
   assert.match(src, /h\('label', \{ class: 'setupLabelSugBox' \}, h\('b', \{\}, 'Use Suggested'\), sugTick\)/);
   console.log('Fermentor Use Suggested ok'); }
+// the measurements paragraph on a vessel's Size page, and at most 3 decimals (OakBarn Brewery, 2026-12-26)
+{ const appSrc = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  if (!appSrc.includes("body.append(h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units)") || !appSrc.includes('The measurements can use up to 3 decimal places, so OCD types can be as precise as that.')) throw new Error('Size page words'); }
