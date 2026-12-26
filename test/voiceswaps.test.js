@@ -48,5 +48,11 @@ assert.match(app, /`Join the \$\{drawHose \? 'hose' : 'pipe'\} to which one\?`/)
 assert.ok(!app.includes('IPs are in the join area'));
 console.log('join words ok');
 // a red valve with a hose on its other end joins the pump outlet IP to IP when dragged onto it (2026-12-26)
-assert.match(app, /it\.locked \|\| grabJoins\(it\)\.some\(j => !j\.p\.hose\)\) return null;/);
+assert.match(app, /if \(plan\.blocked\.length\) return \{ refused:/);
 console.log('ip on ip with hoses ok');
+// any IP joins any IP; a click right on one IP joins it; valve at a pipe end on a fitting joins both (2026-12-26)
+assert.match(app, /function pipesFollow\(it, dx, dy, ws\)/); assert.match(app, /function clearOne\(s, at\)/); assert.match(app, /function endOnIp\(p, k, self = null\)/);
+{ const pf = await import('../public/pipefit.js');
+  const r = pf.splitAt([0, 50], [200, 50], { x: 150, y: 20, w: 75, h: 60 }, [{ id: 'i', c: [150, 50], f: [-1, 0] }, { id: 'o', c: [225, 50], f: [1, 0] }], { bFit: true });
+  assert.ok(r.ok && r.butt === 'B' && r.arm === 'o' && r.pieces[0].to === 'i' && r.pieces[0].pts[1][0] === 125, 'valve joined to the fitting and the pipe'); }
+console.log('any IP to any IP ok');

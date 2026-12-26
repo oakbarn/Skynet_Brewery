@@ -3707,9 +3707,12 @@ straight Horizontal or Vertical pipe (or added right on one):
   End Cap, is not open either: it shows joined, as a Sight Glass's IPs do (OakBarn Brewery, 2026-12-13: "why are all the IPs on the
   vessel not connected?").
 
-  - CHANGED 2026-12-26 (OakBarn Brewery: "red circle pump to pump outlet will not join"; "Dragged the red circle valve to the pump outlet"):
-    a Device or Manual Valve (a red valve too) with only hoses on its other IPs joins IP to IP the same way when let go with an open IP
-    within 25 px of another; its hoses bend to follow. A straight pipe on it still stops the join, so no pipe is pulled off its line.
+  - CHANGED 2026-12-26 (OakBarn Brewery: "red circle pump to pump outlet will not join"; "make sure any IP can join another IP. It is IP
+    to IP and that is what joins"): ANY open IP joins any open IP when let go within 25 px, whatever the two items are. A straight pipe on
+    the item's other IPs gets longer or shorter, or moves along when its far end is free, and stays Horizontal, Vertical or 45; a hose
+    bends. When a pipe could only tilt, the other item slides instead; when neither can, nothing moves and a message says what is needed
+    (an Elbow or a hose). A pump, valve, Manual Valve or fitting dropped on a pipe at an end that is on another IP joins that IP IP to IP,
+    and the pipe is made shorter and joined to its other IP: both joins in one drop.
 5.27 **The Pump Standard: every pump in the same 300 x 300 box, with its 8 IPs in the same spots** (Fritz, 2026-11-05: "They could
 comply with the rule if we drew everyone in the same Ratio Box. We could make it a 300 x 300 for all Pump Drawings and by default
 display as 150 x 150 which was the Size of my Rip Off Pump svgs"; thread "Standardize pump size and IPs", Help 130).
@@ -4251,6 +4254,8 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   hose. Green circle could be larger"): while drawing a pipe or hose the circle under the pointer is the join area, 40 px on the screen
   at any zoom (was 16); green when an IP is in it. More than one IP in it (for a straight pipe, the ones it can reach straight, Rule
   5.19): a pop-up shows the area enlarged, each IP numbered; the one picked is joined. Help 24.
+  CHANGED 2026-12-26 (OakBarn Brewery: "I meant one"; "Make all the fixes I ask for"): a click right on one IP (within 10 px on the screen,
+  the next one at least 8 px farther) joins it with no pop-up; the pop-up asks only when two are too close to tell.
   CHANGED 2026-12-26 (OakBarn Brewery: "I meant one but text is super confusing"): its words are plain: "Join the pipe (hose) to which
   one?", "Click its number.", and each choice by what and where: "Left pipe", "Upper Elbow", "HLT Tangential Inlet", "HLT Sight Gauge
   Bottom"; no coupling names or ids. The same words twice get a number.

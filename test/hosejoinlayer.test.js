@@ -15,7 +15,7 @@ test('an open hose end just off a straight pipe line slides onto it and joins', 
   assert.match(s, /q\.points\[0\] = \[\.\.\.e\]/);
   assert.match(s, /g\.x = e\[0\] - \(\+g\.w \|\| 30\) \/ 2/, 'the coupling goes with the hose end');
   const d = body('drawStraight');
-  assert.match(d, /hoseSlide\(x\.id, x\.c, angledEnd\(drawPts\[0\], x\.c\)\.c\)/, 'a slidable hose end stays a choice in the join area');
+  assert.match(d, /hoseSlide\(x\.id, x\.c, pipeEnd\(drawPts\[0\], x\.c\)\.c\)/, 'a slidable hose end stays a choice in the join area');
   assert.match(d, /if \(!e\.id && id && hoseSlide\(id, c, e\.c\)[^\n]*slideHoseEnd\(id, e\.c\)\) e\.id = id;/);
 });
 
