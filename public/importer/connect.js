@@ -156,7 +156,7 @@ export const CHILLER_AS_TIP = 'What it becomes in Skynet: a Ferment Chiller on i
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
-  // keep the Label, Show, Belongs on and Import columns; the Panel's Properties and the Setup Interview ask the rest
+  // keep the Label, Show, Belongs To and Import columns; the Panel's Properties and the Setup Interview ask the rest
   { kind: 'pump', title: 'Pumps', one: 'Pump', fields: [] },
   // "Heating Elements is not a good name for both Heating and Cooling, maybe Electric Temperature Control" (OakBarn Brewery, 2026-12-16):
   // the Importer page only; the Panel's Heating Element Device keeps its name
@@ -215,12 +215,12 @@ export const PART_PAGES = [
       colHelp: 'The temperature probe in the glycol. With Hysteresis it turns the chiller On and Off; with the other choices it only shows the glycol temperature. It starts on the probe named for the chiller or the glycol.' }] },
   // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
   // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
-  // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs on greys out the ones that do not fit
+  // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs To greys out the ones that do not fit
   { kind: 'gdo', title: 'Digital Output (Relay / SSR)', one: 'Digital Output', fields: [], generic: 'digitalOut' },
   { kind: 'gdi', title: 'Digital Input', one: 'Digital Input', fields: [], generic: 'digitalIn' },
   { kind: 'gai', title: 'Analog Input', one: 'Analog Input', fields: [], generic: 'analogIn' },
   { kind: 'gpwm', title: 'PWM Output', one: 'PWM Output', fields: [], generic: 'pwmOut' },
-  // Other items: Label, Show, Belongs on and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
+  // Other items: Label, Show, Belongs To and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
 const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];

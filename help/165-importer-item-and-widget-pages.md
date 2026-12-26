@@ -54,7 +54,7 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 
 - A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
   straight past it, and the Summary lists the pages skipped (if you have any, they are easy to add in Skynet). Only the **Vessels** page can add one the Importer missed.
-- **Belongs on** moves a line to the page it belongs on, for example a flow meter that landed in Other items.
+- **Belongs To** moves a line to the page it belongs to, for example a flow meter that landed in Other items.
 
 | Page | It asks |
 |---|---|
@@ -72,7 +72,7 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 | Digital Inputs | **Device type** (needed): the Panel's digital input list (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
 | Ferment Heating | A fermentor's heater (heat wrap, heat belt or heat pad), named for a fermentor (Ferm1Heat ...) or run with a cooler on the same probe. **Primary Control**, as on Electric Temperature Control; it heats |
 | Ferment Cooling | A fermentor's cooler (freezer, fridge, glycol valve or chiller), named for a fermentor (Ferm1Cool ...) or run with a heater on the same probe. **Primary Control**, as on Electric Temperature Control; it cools, so Hysteresis is recommended. A heater and a cooler on the same probe are run as one Fermentor Control (**Dead Band**). Which fermentor each one belongs to is set in the Setup Interview |
-| Other items | Nothing more: Label, Show, Belongs on and Import |
+| Other items | Nothing more: Label, Show, Belongs To and Import |
 
 Every list is the **Skynet Panel's own list, with the same words**, and every answer is set on the Skynet Device, the same way the
 Panel's Add menu sets it. A box the Panel has no place for is not asked.

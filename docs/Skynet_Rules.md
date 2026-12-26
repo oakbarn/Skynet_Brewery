@@ -8244,7 +8244,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     are a volume (gal, qt, L ...) or whose name says volume or level gets **Vol** (Volume sensor). Fixed rules, no AI.
   - **The item pages** (one per kind: Pumps, Heating Elements, Temperature Probes, Valves, Flow Meters, **pH Meters, Pressure Sensors
     (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs**, Other items) each start with How many, have the same Display Name,
-    Label and Show columns, a **Belongs on** dropdown that moves an item to its right page, and on every empty line a dropdown of the
+    Label and Show columns, a **Belongs To** dropdown that moves an item to its right page, and on every empty line a dropdown of the
     items no page has taken yet. **No answer can stay "Not sure"**: every list starts at Pick one… and ends with **User defined**
     (its own words box). Probes list the Skynet probe types; Valves list the Skynet valves, a **Connection** (TC, NPT or BSP: how the
     valve is built into the manifold, so a BSP valve with BSP to NPT adapters and female TCs is TC), **Sizes** up to 4 inch with
@@ -8314,7 +8314,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   Fermentor Control switches (Accept stays only at the bottom of Interface/Ports); a glycol chiller's probe starts on Cold Side when it
   sits on a board with a Glycol Chiller or is named for the glycol; the Interface/Ports page puts every item not imported in its own
   **Do Not Import** section, Side **DNI**; the Floats page shows its drawings small beside the table, **Double Click to Enlarge**;
-  moving an item with Belongs on to a page already accepted starts again at the first item page (Pumps) on Accept, with one pop-up,
+  moving an item with Belongs To to a page already accepted starts again at the first item page (Pumps) on Accept, with one pop-up,
   every answer kept (a move to a page still ahead does not); with Voice Commands picked, an item page with duplicate Labels shows a
   blue note for 7 seconds the first time it opens ("HEAT is used twice. Change a Label here, or give each one its own Voice Command near
   the end."), Accept is not held and the Voice Commands page still settles them; the Glycol Chillers page adds **On/Off (Not
@@ -8405,7 +8405,7 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
 - **Review page, right after Assign** (OakBarn Brewery, 2026-12-21, typos fixed: "after this dialog we need to list all the Devices
   found with their assigned category for a user to look over and re-assign as needed"; "2 tick boxes, Hot Side (Brewery) and Cold
   Side (Fermentation)"; "each Device gets one, and only one box can be checked"; "pre-fill them but a User can change"): every Device
-  on a Port of the Interfaces and Tabs being imported, in Interface and Port order, with its **Belongs on** (the page it is on now; picking
+  on a Port of the Interfaces and Tabs being imported, in Interface and Port order, with its **Belongs To** (the page it is on now; picking
   another moves it there, the row stays put and says what it was), **Side** (one drop-down, Hot Side / Cold Side (Fermenter), the same
   one as the Vessels page, and also on Interface/Ports beside Skynet type, the same value on both pages, Fritz: "either make the Hot Side Cold Side a DDLB in both or both Tick Marks"; first guess Cold Side for Ferment Heating, Ferment Cooling, Glycol Chillers, Hydrometers, a Fermentor Control's heater or
   cooler, or a name with Ferm, FV, Conical or Unitank; Hot Side for the rest) and **Do Not Import**. A count per page sits above the
@@ -8415,9 +8415,9 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
   with Do Not Import ticked (Import unticked on its page) and a short grey note why; the brewer can tick it back in. Fixed rules, no AI. A Device turned off in BruControl
   is NOT left out (Fritz, 2026-12-21: "Were the Hydrometers displayed on a Worksheet? Also the Ambient Temperatures. Even hidden they
   could be set to view with the show all"): it is on a Tab, shown or hidden, so it is kept.
-  **Plain Panel types on Belongs on** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
+  **Plain Panel types on Belongs To** (Fritz: "all categories need to be in the DDLB including generic ones"; he picked the plain Panel
   types): four more pages before Other items, **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input**, **PWM Output**, on
-  every Belongs on list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
+  every Belongs To list (Assign, Review, each item page). A Device put there comes in as that plain Device: what its name made the
   Importer guess (pump, valve, heater, gas valve, glycol chiller) is dropped and its suggested Skynet name is made again with the plain
   type. Only a plain type its BruControl Port can be is offered; the others are greyed with the reason (Digital Output: any output Port;
   PWM Output: a PWM or PID Port; Digital Input: a Digital In or Counter Port; Analog Input: an Analog In Port).
@@ -11102,6 +11102,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 15.4 wording (OakBarn Brewery: "Change that everywhere to Belongs To"): the Importer's "Belongs on" column and lists are now "Belongs To" everywhere (pages, Hover Help, Help 143/165 EN+FR).
 - 2026-12-26: Rule 6.18 changed (OakBarn Brewery: "If someone starts typing in the Voice Command field, can the tick box be unclicked automatically?"): the Voice Command box is no longer locked while "Voice Command same as Label" is ticked; typing in it unticks the box. Importer Voice page and Help 143, 144, 248 (EN+FR) say so.
 - 2026-12-26: Rule 5.29 CHANGED again: valves, check valves and flow meters all 75 long IP to IP for a 1/2" pipe (drop-in swap); Manual Ball, Manual Butterfly and Motorized Butterfly pictures redrawn on the Motorized Ball Valve's body; burner 100, no IPs. Rule 2.75 bullet: the Tab areas (Widget, Gauge, Vessel, Burner, Manifold, Control Widget), each vessel fits its slot, all in proportion.
 - 2026-12-26: Rule 5.29 CHANGED (OakBarn Brewery, his Brew House markup: "All valves, flow meters should be the same fixed size ... But on a vessel on a normal tab, they are reduced to the 30% when bundled with the vessel, but only on the normal tab"): every valve and flow meter fitting one fixed size (the Motorized valve size, the same length); Save and Build all draws each vessel at 30% with its bundled valves, fittings and pipes (`vk`), smaller only on a normal Tab, full size on a Build Tab except the Sight Glass (30% on both); hoses never. Rule 2.75 bullet: Save and Build all starts the Brew House with 7 grey gauge places across the top of the Vessel Area (shown only with a gauge in one), the vessels centered under the right-hand places, each vessel's temperature reading in its place, flow meter readings shown like a probe in the free places from the left, and every burner at one level under its vessel.

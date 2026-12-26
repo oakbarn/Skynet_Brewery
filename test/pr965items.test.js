@@ -34,7 +34,7 @@ assert.match(imp, /const ESP32_CHIP_PICTURE = `<div class="esp32Pics"/); assert.
 assert.match(imp, /v === 'WROVER' && ranOn1617\(d\) \? ' disabled/);
 // 7. a glycol chiller's probe follows it to Cold Side
 assert.match(imp, /FERMW\.test\(`\$\{e\.bru\} \$\{e\.display \?\? ''\}`\) \|\| glycolProbe\(e\) \? 'cold' : 'hot'/);
-// 9. Belongs on to a page already accepted: back to the first item page on Accept, with one pop-up
+// 9. Belongs To to a page already accepted: back to the first item page on Accept, with one pop-up
 assert.match(imp, /if \(to >= 0 && to < stepAt\(\)\)/);
 assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);/);
 // 10. Floats: the drawings large, right of the table, one above the other (2026-12-25; were small with Double Click to Enlarge)

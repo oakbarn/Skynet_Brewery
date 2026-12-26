@@ -43,7 +43,7 @@ assert.deepEqual(unusedOf({ bru: { name: 'Old', off: true } }, sc), {}, 'turned 
 assert.deepEqual(unusedOf({ bru: { name: 'Hydrometer 1' }, enabled: false }, sc), {});
 assert.deepEqual(unusedOf({ bru: { name: 'Fan' } }, sc), {});
 assert.match(imp, /typeof pickOf\(e\)\?\.skip === 'boolean' \? pickOf\(e\)\.skip : !!e\.unused/);
-// ---- the plain Panel types on Belongs on (2026-12-21, he picked "Plain Panel types")
+// ---- the plain Panel types on Belongs To (2026-12-21, he picked "Plain Panel types")
 for (const k of ['gdo', 'gdi', 'gai', 'gpwm']) assert.ok(PART_PAGES.some(p => p.kind === k), k);
 assert.equal(PART_PAGES.at(-1).kind, 'other');
 assert.ok(genericFits('gdo', 'HysteresisPort') && !genericFits('gdo', 'AnalogInPort') && genericFits('pump', 'AnalogInPort'));
