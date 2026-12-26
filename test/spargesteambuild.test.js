@@ -48,7 +48,7 @@ assert.match(app, /join = face \|\| onWall \|\| \(tight && i\) \? id => \{ const
 assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false, pipeIn = 0\)/);
 assert.match(app, /else if \(tight\) at = \[\.\.\.prevC\];/, 'each piece straight on the one before');
 
-assert.match(app, /if \(pieces\.length\) vbChainBuild\(g, 'sparge', pieces, how, null, true\);/);
+assert.match(app, /if \(pieces\.length\) spargeEnds\.set\(g, vbChainBuild\(g, 'sparge', pieces, how, null, true\)\);/);
 assert.match(app, /const W = chainBase\(g\), EL = Math\.round\(W \* 0\.08\), VL = Math\.round\(EL \* 0\.56 \* 150 \/ 40\.7\), TW = Math\.round\(W \* 0\.168\);/, 'in proportion to each other, sized by the fittings on its Tab (2026-12-07)');
 assert.match(app, /if \(elbow\) put\('elbow', \{ fitH: EL \}\);/);
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL,/);

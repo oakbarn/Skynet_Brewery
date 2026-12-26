@@ -10201,10 +10201,12 @@ async function manifoldGridDialog(opts = {}) {
 async function mgColdItems() {
   const a = S.config.brewDefaults || {}, out = [];
   if (/^skynetFerm/.test(String(a.mfPick || ''))) out.push({ label: 'Tab Link from the Hot Side', key: 'tablink', icon: 'TL' });
-  const icon = e => e.type === 'hydrometer' ? 'Tilt' : e.type === 'temperature' ? 'T' : e.subtype === 'pump' ? 'P' : e.subtype === 'valve' ? 'EV' : /chill|glycol/i.test(`${e.label} ${e.name}`) ? 'GC' : /heat/i.test(`${e.label} ${e.name}`) ? 'H' : /cool/i.test(`${e.label} ${e.name}`) ? 'C' : 'D';
+  const icon = e => e.subtype === 'pump' ? 'P' : e.subtype === 'valve' ? 'EV' : /chill|glycol/i.test(`${e.label} ${e.name}`) ? 'GC' : /heat/i.test(`${e.label} ${e.name}`) ? 'H' : /cool/i.test(`${e.label} ${e.name}`) ? 'C' : 'D';
   const ip = importPortsClean(a.importPorts); if (!ip) return out;
   const ex = await ivLeftoverFile(ip).catch(() => ({})); if (!ex?.obj) return out;
-  for (const x of leftoverDevices(ex.obj, ip).devices.filter(d => d.tab === 'ferm'))
+  // only what is part of a manifold, a vessel or equipment: temperature probes and hydrometers are not placed here (OakBarn Brewery,
+  // 2026-12-26), they still go on the Fermentor Tab beside the fermentors as before
+  for (const x of leftoverDevices(ex.obj, ip).devices.filter(d => d.tab === 'ferm' && !['temperature', 'hydrometer'].includes(d.el.type)))
     out.push({ label: (x.it && startLabel(x.it, ip.labels || {})) || x.el.label || tidyLabel(x.el.bru?.display || x.el.bru?.name || x.el.name), key: x.key, icon: icon(x.el) });
   return out;
 }
@@ -10307,6 +10309,8 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null, 
     for (const n of grids.hot.nodes.filter(n => n.code === 'FV')) mgDelNode(grids.hot, n.id);
     // a grid with nothing drawn yet starts filled from the answers (Rule 5.48, 2026-12-19); one already drawn stays as it was left
     for (const k of ['hot', 'ferm']) if (grids[k] && mgBare(grids[k])) grids[k] = mgFromAnswers(k, k === 'ferm' ? { items: coldItems } : {});
+    // a circle for a Device that is no longer offered (a temperature probe or hydrometer, OakBarn Brewery 2026-12-26) goes
+    if (grids.ferm && !build) for (const n of grids.ferm.nodes.filter(n => n.code === 'D' && !coldItems.some(d => d.key === n.key))) mgDelNode(grids.ferm, n.id);
     // a cold side Device not on the Fermentors' grid yet (imported after it was placed): put on a free point
     if (grids.ferm) for (const d of coldItems.filter(d => !grids.ferm.nodes.some(n => n.code === 'D' && n.key === d.key))) {
       let done = false; for (let r = 3; r < MG.rows && !done; r++) for (let c = 1; c < MG.cols - 1 && !done; c++) { if (mgNodeAt(grids.ferm, c, r)) continue; const x = mgAddNode(grids.ferm, 'D', c, r); if (!x.error) { x.label = String(d.label).slice(0, 40); x.key = d.key; done = true; } } }

@@ -15,3 +15,5 @@ assert.match(app, /const toFerm = n > at && qs\[at\]\?\.id === 'mfPick' && \/\^s
 assert.match(app, /if \(n\.code === 'D'\) \{ if \(n\.key\) \(out\.spots \|\|= new Map\(\)\)\.set\(n\.key, at\(n\)\); continue; \}/, 'its spot on the Fermentor Tab');
 assert.match(app, /else if \(x\.tab === 'ferm' && coldSpots\?\.get\(x\.key\)\)/, 'the import builds it there, once');
 console.log('fermentor placement ok');
+// temperature probes and hydrometers are not part of a manifold, vessel or equipment: never circles on Fermentors' Easy Placement
+assert.match(app, /d\.tab === 'ferm' && !\['temperature', 'hydrometer'\]\.includes\(d\.el\.type\)/); console.log('no probes or hydrometers on the grid ok');
