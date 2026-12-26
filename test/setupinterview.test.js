@@ -1312,7 +1312,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(m.SETUP_INTRO.map(p => m.SETUP_INTRO_NUMS[p]), ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6']);
   assert.match(m.SETUP_HOTSPOTS.click, /\{n\}\. Other Defaults/); assert.ok(m.SETUP_DROP.tryIt);
   assert.match(src, /HS\.click\.replace\('\{n\}', SETUP_STEPS\.indexOf\(HS\.sample\) \+ 1\)/);
-  assert.match(src, /class: 'setupDrop setupDropPicked', onchange: e => \{ was\.textContent = `\$\{e\.target\.value\} was selected\.`/);
+  // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
+  assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
+  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, h\('select', \{ class: 'setupDrop setupDropPicked' \},/); assert.doesNotMatch(src, /was\.textContent/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)

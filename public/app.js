@@ -24222,14 +24222,13 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       else if (page === 'drop') body.replaceChildren(...D.intro.map(t => h('p', { class: 'setupGuideIntro' }, t)), tryIt, said,
         h('p', { class: 'setupGuideIntro' }, D.arrow), h('div', { class: 'setupDropRow setupPtrRoom' }, shut(D.ask, '', true)),
         h('p', { class: 'setupGuideIntro' }, D.pick),
-        h('div', { class: 'setupDropRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
-          ...D.choices.map((c, i) => i === D.picked ? h('div', { class: 'setupDropHi setupAt' }, c, clickPointer('82%', '50%')) : h('div', {}, c)))),
-        // the last box can be tried: it opens on Chocolate every time, and a pick changes it and the line over it (OakBarn Brewery,
-        // 2026-12-01, his 1.4 picture: "Make this interactive ... But have it defaulted to Chocolate every time this dialog opens")
-        ...(() => { const was = h('p', { class: 'setupGuideIntro' }, D.done);
-          const pickIt = h('select', { class: 'setupDrop setupDropPicked', onchange: e => { was.textContent = `${e.target.value} was selected.`; } },
-            ...D.choices.map((c, i) => h('option', { value: c, ...(i === D.picked ? { selected: true } : {}) }, c)));
-          return [was, h('div', { class: 'setupDropTry' }, pickIt, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))]; })(), proceed);
+        // the open list picture with the box to try beside it, on the same row, and no "was selected" line: the box itself shows the pick
+        // (OakBarn Brewery, 2026-12-25, his 1.4 picture: "Make a DDLB that works like a real one ... Which it already does. Just placement")
+        h('div', { class: 'setupDropRow setupDropTryRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
+          ...D.choices.map((c, i) => i === D.picked ? h('div', { class: 'setupDropHi setupAt' }, c, clickPointer('82%', '50%')) : h('div', {}, c))),
+          h('div', { class: 'setupDropTry' }, h('select', { class: 'setupDrop setupDropPicked' },
+            ...D.choices.map((c, i) => h('option', { value: c, ...(i === D.picked ? { selected: true } : {}) }, c))),
+            h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed);
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),
