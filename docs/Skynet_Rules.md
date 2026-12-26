@@ -2580,6 +2580,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   they are on come in from the file when the Schema has not got them. The file is read again from its Path on the Brain (kept with the
   import); a file read from the computer (📂) is read again only while the page stays open. Help 248. Checked against both programs:
   Panel only (the Importer already writes these Devices).
+- **Where Save and Build all starts the Brew House** (OakBarn Brewery, 2026-12-25, his Brew House markup, typos fixed: "On a Build tab,
+  anything can be placed anywhere but always start with these parameters"; "Grey Rectangles spacing place holders and only visible when
+  a Gauge is in them. Vessels are centered under them. The Vessels drawn here are 30% of what you have now. The Burners are closer to the
+  Vessels"; "There is room for up to 7 vessels"; "And this is where to start. A user can move as they see fit"): 7 grey gauge places
+  across the top of the Vessel Area, each shown only with a gauge in it and moving with it. The vessels (30% of their full size, Rule
+  5.29) are centered under the right-hand places, each vessel's temperature reading in the place above it; a flow meter's reading is
+  shown like a probe (rate over total) in the free places from the left, apart from its fitting. Every burner starts at one level, right
+  under the lowest vessel and its valves, with just room for its Label between, and at half its full size (100), on a normal Tab
+  and a Build Tab alike (2026-12-25: "the burner in comparison is about 50% full size and should be that on a normal and build Tab"). Everything can be moved after.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
@@ -3789,6 +3798,15 @@ thread "Standardize valve size and IPs", Help 131).
   a level valve is **75 x 93** on a Tab with its pipe (and IPs) **146 / 186 down**, and an upright one **93 x 75** with its pipe 146 / 186
   from its motor's side. All Skynet side-view valves keep one box and IP spots, so one still replaces another in place. A box is
   fitted keeping its pipe line where it was. *Changed (Fritz, 2026-12-04, the 3 Vessel Brew House Tab: "Why are these Smaller? All Valves same size!"):* every Skynet side-view valve comes out the **same size**, 75 x 93 (93 x 75 upright). A short pipe stub no longer cuts a valve to about half size when an older Schema is made square, and a valve already cut that way grows back to the standard size once per Schema, about its middle, as far as its pipes let it. A size the user sets after that stays. A valve turned 45 degrees or mirrored keeps the 75 x 150 box (its picture is drawn whole). Pumps (OakBarn Brewery: "Make the connections at the edge of the box that look like the end of the valve or Pump"): the
+  *Changed (Fritz, 2026-12-25, his Brew House markup: "All valves, flow meters should be the same fixed size (and length wise flow meters
+  and valves are the same length) ... a user can change the size if they want. But on a vessel on a normal tab, they are reduced to the
+  30% when bundled with the vessel, but only on the normal tab. It will be different on a Build tab"):* every valve, Manual or Motorized,
+  and every flow meter fitting has **one fixed size**, the size of the Motorized valves (half a pump for the Default pipe size), the
+  same length end to end; a user can still change one's size. **The one exception:** Save and Build all draws a vessel at **30%** of its
+  full size with everything bundled on it (its valves, elbows, Sparge Return, probe tees and the pipes between them, each marked `vk`),
+  and on a **normal Tab** those are drawn at 30% of their pipe size. On a **Build Tab** they are drawn full size, all but the Sight Glass, which is part of the vessel's drawing and stays at 30% there
+  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). A hose, or a pipe a
+  user joins on later, is never made smaller.
   Hose or Pipe from the pump to its Inlet IP and Outlet IP ends in a **TC ferrule** on its spot (Rule 5.27).
 - **The IPs are always on the same spots:** Horizontal at the middle of the left and right sides, **(0, 150)** and **(300, 150)**;
   Vertical Left and Vertical Right at the middle of the top and bottom, **(150, 0)** and **(150, 300)**; 45 degrees on the
@@ -11072,6 +11090,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 5.29 CHANGED (OakBarn Brewery, his Brew House markup: "All valves, flow meters should be the same fixed size ... But on a vessel on a normal tab, they are reduced to the 30% when bundled with the vessel, but only on the normal tab"): every valve and flow meter fitting one fixed size (the Motorized valve size, the same length); Save and Build all draws each vessel at 30% with its bundled valves, fittings and pipes (`vk`), smaller only on a normal Tab, full size on a Build Tab except the Sight Glass (30% on both); hoses never. Rule 2.75 bullet: Save and Build all starts the Brew House with 7 grey gauge places across the top of the Vessel Area (shown only with a gauge in one), the vessels centered under the right-hand places, each vessel's temperature reading in its place, flow meter readings shown like a probe in the free places from the left, and every burner at one level under its vessel.
 - 2026-12-25: Rule 5.29 bullet (OakBarn Brewery: "In a Manifold need a way to change to a motorized Valve ... Have the processes written so they would be changed to the new valve"; "And a way for a motorized valve to be a manual one"): a valve's Properties in Edit layout have 🔁 Make it Motorized (Manual Valve Widget -> Motorized Valve Device, its Add box picks the Interface and Port) and 🔁 Make it Manual (Motorized Valve -> Manual Valve Widget, Port freed). Same spot, Label, Tab and pipes; the old name is renamed to the new one in every Process, Manifold Set, Transfer row and Brew Process job when the layout is saved.
 - 2026-12-25: Rules 2.75 and 19.13 (OakBarn Brewery, his two HERMS pictures: "Have Left and Right choices instead of the Drop In"): 13. HERMS Coil (Immersion) **Drop In** becomes **Drop In Left** and **Drop In Right**: both ends come up out of the coil, over the rim and out past that wall to the two IPs (the Inlet, the coil's top end, is the lower IP). Help 248.
 - 2026-12-25: Rule 15.4 bullets: the config file page starts in Config Backup on the newest backup; a Schema is never named default; Voice Commands is its own page after the config file.

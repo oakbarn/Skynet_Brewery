@@ -946,6 +946,7 @@ function drawWs() {
   for (const o of alwaysTop(withParts(L(), runStack(layerStack(tabItems(L(), w.name, gTab))), runStack)).reverse()) {      // a vessel's parts just above it (Rule 1.29)      // a Process can move a Text Widget to another Tab (.tab)
     if (!gfxs.has(o)) {
       if (burnerOfIg(o)) continue;      // a Burner's built-in Igniter: drawn on its Burner, just above it
+      if (Array.isArray(o.gaugeSlot)) ws.append(gaugeSlotEl(o));      // its grey rectangle in the Gauge Area, just under it
       ws.append(buildEl(o)); const ig = burnerIgniter(o); if (ig && ig.workspace === w.name) ws.append(buildEl(ig));
     }
     else if (isClone(o)) { const e = cloneEl(o); if (e) { clones.push(e); ws.append(buildEl(e)); } }
@@ -990,7 +991,12 @@ function markHidden(ws) {
 const noMove = () => editing && touchOnly() && !S.config.brewDefaults?.touchMove;   // the Default tab switch lets them move again
 
 const tabProfileOf = w => w?.tabProfile ? (S.tabProfiles || []).find(p => p.id === w.tabProfile) : null;
-function place(node, o) { node.style.left = (o.x || 0) + 'px'; node.style.top = (o.y || 0) + 'px'; node.style.width = (o.w || 120) + 'px'; node.style.height = (o.h || 60) + 'px'; }
+function place(node, o) { node.style.left = (o.x || 0) + 'px'; node.style.top = (o.y || 0) + 'px'; node.style.width = (o.w || 120) + 'px'; node.style.height = (o.h || 60) + 'px';
+  if (Array.isArray(o.gaugeSlot) && o.name) { const g = node.parentNode?.querySelector(`:scope > .gaugeSlot[data-for="${CSS.escape(o.name)}"]`); if (g) slotPlace(g, o); } }
+// a gauge's grey rectangle (Gauge Area, Save and Build all): centered on the gauge, so it goes wherever the gauge is moved
+function slotPlace(n, o) { const [sw, sh] = o.gaugeSlot.map(v => +v || 0), w = +o.w || 120, h = +o.h || 60;
+  Object.assign(n.style, { left: `${(+o.x || 0) - (sw - w) / 2}px`, top: `${(+o.y || 0) - (sh - h) / 2}px`, width: `${sw}px`, height: `${sh}px` }); }
+function gaugeSlotEl(o) { const n = h('div', { class: 'gaugeSlot', 'data-for': o.name || '' }); slotPlace(n, o); if (o.visibility === 'hidden' && !editing) n.style.display = 'none'; return n; }
 
 // Bundle (Fritz): a vessel and the IPs attached to it move as one unit and can't be edited until it is un-bundled
 // A Tab_Fitting joined to a vessel port is part of that vessel's bundle too.
@@ -2697,7 +2703,14 @@ function sizeInches(p) {
   if (p.size === 'custom') { const c = +p.sizeCustom; return c > 0 ? (p.sizeUnits === 'mm' ? c / 25.4 : c) : 0.5; }
   return +p.size > 0 ? +p.size : 0.5;
 }
-const pipeWidth = p => (p.hose ? hoseSize(p.workspace) : pipeSize(p.workspace)) * sizeInches(p) / 0.5;
+const pipeWidth = (p, bySize) => (p.hose ? hoseSize(p.workspace) : pipeSize(p.workspace)) * sizeInches(p) / 0.5 * (p.hose || bySize ? 1 : vkOf(p));      // bySize: its pipe size, not how big it is drawn
+// a vessel drawn smaller with everything on it (Save and Build all draws a vessel at 30%, OakBarn Brewery, 2026-12-25: "For a Normal Tab
+// Option #1 is best"): its own pipes, valves and fittings carry vk, how much smaller they are drawn than their pipe size makes them.
+// A hose never (2026-12-25: "Hose need to be normal size"), and a pipe or hose a user joins on later has none, so it is full size.
+// Only on a normal Tab: on a Build Tab they are drawn full size (2026-12-25: "on a vessel on a normal tab, they are reduced to the 30%
+// when bundled with the vessel, but only on the normal tab. It will be different on a Build tab").
+// A Sight Glass is part of its vessel's drawing: 30% on a Build Tab too (2026-12-25: "Except for one thing: Sight Glass at 30%").
+const vkOf = o => +o?.vk > 0 && +o.vk < 1 && (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build) ? +o.vk : 1;
 // The Default pipe size and hose size (☰ Menu > Default settings; Fritz, 2026-11-07: "setting a Default Pipe size and have all the
 // devices with Ips conform to that size", Rules 2.42 and 5.36): a new pipe or hose starts at it, and a Device, Pipe Fitting or other
 // item with IPs that has no pipe on it is drawn for the Default pipe size. 1/2" when not set.
@@ -2761,9 +2774,9 @@ const ipSight = g => g.kind === 'ip' && g.attachTo && ((/^sight(Top|Bottom)$/.te
 const pipesOn = (ipId, ws) => L().graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && (p.from === ipId || p.to === ipId));
 // The pipe thickness a fitting takes (Fritz, 2026-11-07: "should size to the majority of the pipes or hoses", Rule 5.36): the size
 // most of the pipes and hoses joined to it have. On a tie (one 1" and one 1/2", as on a Reducer) it takes the bigger. 0 = none joined.
-function majorityWidth(pipes) {
+function majorityWidth(pipes) {      // by pipe size, not how big a pipe is drawn (vk)
   const count = new Map();
-  for (const p of new Set(pipes)) { const w = +pipeWidth(p).toFixed(2); count.set(w, (count.get(w) || 0) + 1); }
+  for (const p of new Set(pipes)) { const w = +pipeWidth(p, true).toFixed(2); count.set(w, (count.get(w) || 0) + 1); }
   let best = 0, n = 0;
   for (const [w, c] of count) if (c > n || (c === n && w > best)) { best = w; n = c; }
   return best;
@@ -2773,7 +2786,7 @@ function majorityWidth(pipes) {
 function sizeFitting(g) {
   if (!autoSized(g)) return;
   const on = [g.id, ...(isMv(g) ? eqPorts(g).map(q => q.id) : [])].flatMap(id => pipesOn(id, g.workspace));     // a Manual Valve: the pipes on its two ends
-  const S = 5 * majorityWidth(on) || 5 * defaultWidth(g.workspace, g), [cx, cy] = ipCenter(g);      // no pipe on it: the Default pipe size
+  const S = (5 * majorityWidth(on) || 5 * defaultWidth(g.workspace, g)) * vkOf(g), [cx, cy] = ipCenter(g);      // no pipe on it: the Default pipe size
   g.w = g.h = S; g.x = cx - S / 2; g.y = cy - S / 2;
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
@@ -3996,6 +4009,12 @@ function fillPvSv(vl, text, sv) {
   if (sv.color) pv.classList.add('pv-' + sv.color);      // Blue below, Green at, Red above the Setpoint; Grey while Off
   vl.replaceChildren(h('span', { class: 'pvsv' }, pv, box));
 }
+// a Flow Meter in the LCD or LED look (OakBarn Brewery, 2026-12-25, his Brew House markup: "The Sparge flow qt/min needs to be like a probe and
+// separated from the valve to be placed elsewhere"): its rate on the big line, as a probe's PV, and its total on the small line under it
+function fillFlowLcd(vl, e, v) {
+  const u = e.units || 'gal', row = (t, tag, cls) => h('span', { class: cls }, h('span', { class: 'pvNum' }, t), h('span', { class: 'svTag' }, tag));
+  vl.replaceChildren(h('span', { class: 'pvsv' }, row(qtyTxt(e, v.rate ?? 0, u + '/min'), 'FLOW', 'pvRow fmRow'), row(qtyTxt(e, v.total ?? 0, u), 'TOTAL', 'pvRow fmRow fmTotal')));
+}
 function fitPvSv(vl) {
   const w = vl.querySelector('.pvsv');
   if (!w) return;
@@ -4226,7 +4245,8 @@ function fillEl(n, e0) {
     vl.innerHTML = dialSvg(qt || ed, turn(rd), turn(sp0), v.fault ? 'FAULT' : null);
   }
   else if (vl._svEdit) { /* a new SV or Duty cycle % is being typed in it: left alone until Enter or Esc */ }
-  else if (sv?.k === 'probe') fillPvSv(vl, text, sv);      // a Temperature Probe's PV over its SV (Panel Updates 41)
+  else if (sv?.k === 'probe') fillPvSv(vl, text, sv);
+  else if (e.type === 'flowMeter' && ['lcd', 'led'].includes(e.look)) fillFlowLcd(vl, e, v);      // read like a probe: its rate over its total (2026-12-25)      // a Temperature Probe's PV over its SV (Panel Updates 41)
   else if (sv) fillSv(vl, (fromSkyTpl(e) ? !e.showOnOffText : e.hideValue) ? '' : text, sv, svStatWidth(e, sv));      // a Heating Element's text and its SV box
   else setRich(vl, (fromSkyTpl(e) ? !e.showOnOffText : e.hideValue) ? '' : text);     // a User version of a Skynet Template shows its On / Off text only with Text On/Off on
   // the Timer look (Fritz, 2026-10-29): seven-segment digits on an orange-red panel in a grey bezel, its Label as the title bar
@@ -4281,6 +4301,7 @@ function fillEl(n, e0) {
   n.classList.toggle('has-img', !!img);
   if (e.fontSize) vl.style.fontSize = e.fontSize + 'px';
   if (sv?.k === 'probe') { if (!vl._svEdit) { fitOneLine(n, vl, null); fitPvSv(vl); } }      // PV and SV each on one line inside the display
+  else if (e.type === 'flowMeter' && ['lcd', 'led'].includes(e.look)) { fitOneLine(n, vl, null); fitPvSv(vl); }      // a Flow Meter's rate and total too
   else if (!vl._svEdit) fitOneLine(n, vl, fitsOneLine(e, n, dial || tmLook) ? (sv ? `${vl.textContent}` : text) : null);      // a reading stays on one line (Rule 2.56)
   n.classList.toggle('stretch', stretch);    // imported BruControl pictures fill the item
   // a Skynet side-view valve's picture is cut to the valve band, so its box hugs the valve (OakBarn Brewery, 2026-11-24: "Valve box more like this")
@@ -9095,7 +9116,66 @@ function reviewWire(iface, port, portName = 'Available Ports') {
 // left open on the Build Tab: Save (or ✅ Finish Build ...) as for any build.
 // Save and Build's three areas of the Brewing Tab (OakBarn Brewery, 2026-12-06, his Build layout picture): the Widget Reservation Area
 // down the left side, the Vessel Reservation Area along the top right, the Manifold Area under it
+// the size of every valve the Manifold Grid builds, Manual or Motorized, and of its Flow Meter fittings (OakBarn Brewery, 2026-12-25, his Brew
+// House markup: "The Pump, the Motorized valves are a good size relation to the screen. The flow valve is not and should be as wide (L to R)
+// as the horizontal valve. The manual vertical valve should be the same size as the motorized one"): half a pump for the Default pipe size
+const gridValveW = ws => Math.round(5 * pipeSize(ws) * 1.5 / 0.5 * 1.5);
 const BUILD_AREAS = { widget: { x: 20, w: 400 }, vessel: { x: 440, y: 20 }, manifold: { x: 440, y: 360 } };
+// The Gauge Area (OakBarn Brewery, 2026-12-25, his Brew House markup: "Grey Rectangles spacing place holders and only visible when a Gauge is
+// in them. Vessels are centered under them ... To start all burners at same vertical Level but all can be moved Grey Rectangles with gauges
+// too"; "There is room for up to 7 vessels"; "And this is where to start. A User can move as they see fit"): a row of GAUGE_SLOTS places
+// across the top of the Vessel Area. Save and Build all puts each vessel's temperature readout in a place, the vessel centered under it (the
+// vessels in the right-hand places, in their order), and the other gauges (a flow meter's reading, shown like a probe) in the places left
+// from the left. A gauge put in a place has its grey rectangle (gaugeSlot) behind it, which goes where the gauge goes.
+const GAUGE_SLOTS = 7, GAUGE_SLOT_H = 86, VESSEL_START = 0.3;
+// a burner starts at half its full 200 size, on a normal Tab and a Build Tab alike (OakBarn Brewery, 2026-12-25: "the burner in comparison
+// is about 50% full size and should be that on a normal and build Tab so make that the initial fixed size of a burner")
+const BURNER_START = 100;      // a vessel built by Save and Build all: 30% of its full drawing
+const gaugeSlotW = VR => Math.floor((VR - BUILD_AREAS.vessel.x) / GAUGE_SLOTS);
+const tabVR = tab => (+draft.workspaces.find(x => x.name === tab)?.width || 1920) - FIT_MARGIN - Math.max(0, FIT_MARGIN - BUILD_AREAS.widget.x);      // as Save and Build all's vessel pass
+const isGaugeEl = e => !!e && !e.kind && (e.type === 'temperature' || e.type === 'flowMeter') && ['lcd', 'led', 'dial', 'bar'].includes(e.look);
+function gaugeRowPlace(tab, VR, ng, ne, vessels, under, pre = 1) {
+  const A = BUILD_AREAS.vessel.x, SW = gaugeSlotW(VR), Y = BUILD_AREAS.vessel.y, vs = vessels.filter(g => g.workspace === tab).sort((p, q) => (+p.x || 0) - (+q.x || 0));
+  if (!vs.length) return;
+  const cx = o => Array.isArray(o.points) ? o.points.reduce((t, q) => t + q[0], 0) / o.points.length : (+o.x || 0) + (+o.w || 0) / 2;
+  const near = o => vs.reduce((b, g) => Math.abs(cx(g) - cx(o)) < Math.abs(cx(b) - cx(o)) ? g : b, vs[0]);
+  const mine = new Map(vs.map(g => [g, []])); for (const o of [...ng, ...ne]) mine.get(near(o)).push(o);
+  const move = (o, dx, dy) => { if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...r]) => [px + dx, py + dy, ...r]); else { o.x = Math.round((+o.x || 0) + dx); o.y = Math.round((+o.y || 0) + dy); } };
+  const inSlot = (e, i) => { e.x = Math.round(A + SW * i + (SW - (+e.w || 170)) / 2); e.y = Math.round(Y + (GAUGE_SLOT_H - (+e.h || 74)) / 2); e.gaugeSlot = [SW - 6, GAUGE_SLOT_H]; };
+  const top = Y + GAUGE_SLOT_H + 34, first = Math.max(0, GAUGE_SLOTS - vs.length);      // under the places, room for its Label
+  let bottom = 0;
+  for (const [i, g] of vs.entries()) {
+    const items = mine.get(g), gauges = items.filter(e => isGaugeEl(e) && e.type === 'temperature'), rest = items.filter(o => !gauges.includes(o));
+    // drawn at 30% with everything on it, its valves, elbows, probes and chains too (OakBarn Brewery, 2026-12-25: "Vessel drawn too big and
+    // take up too much of the screen"; "For a Normal Tab Option #1 is best"); pipes and hoses keep their own width
+    { const k = Math.min(1, VESSEL_START / pre), gx = +g.x || 0, gy = +g.y || 0;
+      for (const o of rest) { if (o !== g && !isEl(o) && !o.hose) o.vk = VESSEL_START;      // 30% of its pipe size, whatever the fit did
+        if (+o.fitW > 0) o.fitW = Math.round(o.fitW * k); if (+o.fitH > 0) o.fitH = Math.round(o.fitH * k);
+        if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...r]) => [gx + (px - gx) * k, gy + (py - gy) * k, ...r]);
+        else { o.x = Math.round(gx + ((+o.x || 0) - gx) * k); o.y = Math.round(gy + ((+o.y || 0) - gy) * k); if (+o.w) o.w = Math.max(4, Math.round(o.w * k)); if (+o.h) o.h = Math.max(4, Math.round(o.h * k)); } } }
+    const dx = A + SW * (first + i) + SW / 2 - cx(g), dy = top - (+g.y || 0);
+    for (const o of rest) move(o, dx, dy);
+    for (const u of Object.values(under)) if (u.g === g) { u.x = +g.x || 0; u.w = +g.w || 200; }      // what goes under it (its burner) follows it
+    if (gauges[0]) inSlot(gauges[0], first + i);
+    // under its valves too, as big as they are drawn on this Build Tab (full size, Rule 5.29)
+    bottom = Math.max(bottom, ...rest.filter(o => !Array.isArray(o.points)).map(o => (+o.y || 0) + (+o.h || 0) / 2 + (+o.h || 0) / 2 / (o.vk && !isSightGlass(o) ? o.vk : 1)));
+  }
+  // every burner at one level (they are placed under their vessel later, from `under`): right under the lowest vessel bottom
+  // (2026-12-25: "leave just enough space for a label between the bottom of the lowest vessel valve or bottom and the burner"); a burner
+  // goes 20 above u.y, its Label on its top
+  for (const u of Object.values(under)) if (vs.includes(u.g)) u.y = bottom + 20 + 4;
+  gaugeFill(tab, VR, ne.filter(e => e.type === 'flowMeter' && !e.gaugeSlot));
+}
+// the other gauges (a flow meter's reading, shown like a probe) in the free places from the left; returns how many were placed
+function gaugeFill(tab, VR, list) {
+  const A = BUILD_AREAS.vessel.x, SW = gaugeSlotW(VR), Y = BUILD_AREAS.vessel.y;
+  const used = new Set(draft.elements.filter(e => e.workspace === tab && e.gaugeSlot).map(e => Math.floor(((+e.x || 0) + (+e.w || 0) / 2 - A) / SW)));
+  let i = 0, n = 0;
+  for (const e of list) { while (used.has(i)) i++; if (i >= GAUGE_SLOTS) break;
+    Object.assign(e, { look: 'lcd', w: Math.min(190, SW - 12), h: 74, hideName: false, precision: e.precision ?? 1 });
+    e.x = Math.round(A + SW * i + (SW - e.w) / 2); e.y = Math.round(Y + (GAUGE_SLOT_H - e.h) / 2); e.gaugeSlot = [SW - 6, GAUGE_SLOT_H]; used.add(i); n++; }
+  return n;
+}
 // the next free spot in the Widget Reservation Area of a Tab: under what is already there
 // a new vessel goes in the Vessel Reservation Area (OakBarn Brewery, 2026-12-06: "place the vessel in vessel area"), to the right of the
 // vessels already there
@@ -9523,15 +9603,17 @@ async function buildBrewery(a, how) {
     // then has nothing to make smaller, so the pumps keep their size and nothing is moved to the middle of the Tab.
     // its right edge: where Finish Build's fit (FIT_MARGIN all round, the Widget Reservation Area at its left) would start making it smaller
     const VR = W - FIT_MARGIN - Math.max(0, FIT_MARGIN - BUILD_AREAS.widget.x);
+    let pre = 1;      // how much smaller that made them
     { const all = [...ng, ...ne], b0 = itemsBox(all), k0 = b0 ? Math.min(1, (VR - BUILD_AREAS.vessel.x) / Math.max(1, b0[2] - b0[0])) : 1;
       if (k0 < 0.999 && fitInto(all, { width: VR - BUILD_AREAS.vessel.x + 2 * FIT_MARGIN, height: 1e6 }))
-        for (const u of Object.values(under)) { u.x = Math.round(b0[0] + (u.x - b0[0]) * k0); u.y = Math.round(b0[1] + (u.y - b0[1]) * k0); u.w = Math.round(u.w * k0); } }
+        for (const u of Object.values(under)) { pre = k0; u.x = Math.round(b0[0] + (u.x - b0[0]) * k0); u.y = Math.round(b0[1] + (u.y - b0[1]) * k0); u.w = Math.round(u.w * k0); } }
     for (const x of ng) if (Array.isArray(x.points)) for (const [px] of x.points) xs.push(px, px); else xs.push(+x.x || 0, (+x.x || 0) + (+x.w || 0));
     for (const e of ne) xs.push(+e.x || 0, (+e.x || 0) + (+e.w || 0));
     if (xs.length) { const lo = Math.min(...xs), hi = Math.max(...xs), A = BUILD_AREAS.vessel.x, R = VR, dx = Math.round(A + Math.max(0, (R - A - (hi - lo)) / 2) - lo);
       if (dx) { for (const x of ng) { if (Array.isArray(x.points)) x.points = x.points.map(([px, py, ...r]) => [px + dx, py, ...r]); else x.x = (+x.x || 0) + dx; }
         for (const e of ne) e.x = (+e.x || 0) + dx;
-        for (const u of Object.values(under)) u.x += dx; } } }
+        for (const u of Object.values(under)) u.x += dx; } }
+    gaugeRowPlace(vt, VR, ng, ne, vMade, under, pre); }
   // the Manifold Section (OakBarn Brewery, 2026-11-30, his Save and Build picture): the pumps in one row under the vessels, left to right
   // in the order picked, each a Skynet pump (as saved on the list) or a Manual Pump
   const mY = Math.max(BUILD_AREAS.manifold.y, ...Object.values(under).map(u => u.y + 200)), mOrder = how?.mOrder?.length ? how.mOrder : manifoldItems(a);
@@ -9613,7 +9695,7 @@ async function buildBrewery(a, how) {
     // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
     // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
     if (x.k === 'burner') burnerFromBox(e, a, x.t);      // its Burner kind, Igniter and Method from its vessel's box (Rule 6.49)
-    if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); burnerPicsFit(e);
+    if (x.k === 'burner' && !u.burner) { const bw = BURNER_START; burnerPicsFit(e);
       Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = e; u.y += bw - 10; }
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
     else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
@@ -9656,7 +9738,7 @@ async function buildBrewery(a, how) {
     // a gas burner lit and turned by hand: a Burner under its vessel, its flames on once it is turned ON (after its confirmation), as a
     // Skynet Gas Burner (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Manual Burner Should look like a Burner and Be under the
     // Vessel. When ON it should have flames after confirmation")
-    if (t[0] !== 'f' && gas && !u.burner) { const bw = Math.min(200, u.w || 200);
+    if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
       Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
     // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
     else if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
@@ -9672,6 +9754,7 @@ async function buildBrewery(a, how) {
   // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
   if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)) }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
+  { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }      // a flow meter's reading in the Gauge Area
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
@@ -10480,13 +10563,13 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     const n = p.node, at = p.vAt || p.at, level = p.vAt ? p.vLevel : n.dir ? n.dir === 'H' : p.arms[0].d[1] === 0;      // set H or V on the grid wins (a valve on a Hose turn)
     let it;
     if (n.code === 'MV') {
-      const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
+      const w = gridValveW(ws);
       it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { rotate: 90 }) };
       centerOn(it, at); draft.graphics.push(it); giveName(it, draft.graphics);
     } else if (n.code === 'EV') {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
       it = { ...pre, name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
-      it.w = it.h = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
+      it.w = it.h = gridValveW(ws);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
       centerOn(it, at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
     } else continue;
     out.items++;
@@ -10517,12 +10600,12 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     const pe = n.code === 'P' && pumpFor(n);
     if (pe) { centerOn(pe, at(n)); out.items++; continue; }
     const level = n.dir === 'H';
-    if (n.code === 'MV') { const w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);
+    if (n.code === 'MV') { const w = gridValveW(ws);
       const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { rotate: 90 }) };
       centerOn(it, at(n)); draft.graphics.push(it); giveName(it, draft.graphics); out.items++; }
     else if (n.code === 'FM') {      // a Flow Meter: its TC fitting, valve size, level or upright as its circle says; the imported Device takes it
       const t = tplOf('fitting', 'Flow_Meter'); if (!t) continue;
-      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null), w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5); delete u.grouped; Object.assign(u, { w, h: w, label: label(n), labelVisible: false });      // the Manual Valves' size (2026-12-25)
+      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null), w = gridValveW(ws); delete u.grouped; Object.assign(u, { w, h: w, label: label(n), labelVisible: false });      // the Manual Valves' size (2026-12-25)
       if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
       centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
     else if (n.code === 'TP') {      // a Temperature Probe Tee: an open Thermowell Tee where its circle is; the imported probe takes it (probeTeeSpot)
@@ -10533,7 +10616,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     else if (n.code === 'EV' || n.code === 'P') {
       const e = n.code === 'EV' ? { ...(skyDevPreset(MBV_TPL) || clone(PRESETS.valve)), name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') }
         : { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
-      if (n.code === 'EV') e.w = e.h = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
+      if (n.code === 'EV') e.w = e.h = gridValveW(ws);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
       else if (!e.w) e.w = e.h = 150;
       centerOn(e, at(n)); draft.elements.push(e); out.ports.push(e); if (n.port) out.start.set(e.name, n.port); out.items++; }
   }
@@ -28519,7 +28602,8 @@ function refreshSkyFits() {
 const FIT_BODY = 0.28;
 function autoSizeUnit(g) {
   const ips = draft.graphics.filter(x => x.kind === 'ip' && x.attachTo === g.id && x.port);
-  const pw = majorityWidth(ips.flatMap(ip => pipesOn(ip.id, g.workspace))) || (g.onVessel ? 0 : defaultWidth(g.workspace, g)); if (!pw) return;      // most of its pipes, else the Default pipe size (Rule 5.36)
+  const pw0 = majorityWidth(ips.flatMap(ip => pipesOn(ip.id, g.workspace))) || (g.onVessel ? 0 : defaultWidth(g.workspace, g)); if (!pw0) return;
+  const pw = pw0 * vkOf(g);      // on a vessel drawn smaller (vk, Rule 5.29)      // most of its pipes, else the Default pipe size (Rule 5.36)
   const t = fitOf(g), [tw, th] = t?.size || [90, 90];
   let w = Math.round(pw / (t?.body || FIT_BODY)), hh = Math.round(w * th / tw);    // body: how thick the pipe is on its picture (a 2 to 1 reducer's big end is 55 %)
   if (isSightGlass(g)) { hh = Math.round(pw / SG_BODY); w = Math.round(hh * sgRatio(g.sgLength)); }       // a Sight Glass: as thick as its pipe, as long as its Length (Rule 5.32)

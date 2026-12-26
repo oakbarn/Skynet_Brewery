@@ -63,7 +63,7 @@ assert.ok(app.includes('const autoSized = g => isPipeFit(g) || (isMv(g) && !isTa
 assert.ok(app.includes("const followsPipe = e => hasIps(e) && !isProbeTee(e) && !isThermowell(e);"), 'valves and pumps follow');
 assert.ok(app.includes('return (w || defaultWidth(e.workspace, e)) / 10;'), 'a Device with no pipe: the Default pipe size');
 assert.ok(app.includes('5 * majorityWidth(on) || 5 * defaultWidth(g.workspace, g)'), 'an IP fitting with no pipe: the Default pipe size');
-assert.ok(app.includes('|| (g.onVessel ? 0 : defaultWidth(g.workspace, g)); if (!pw) return;'), 'a TC fitting with no pipe: the Default pipe size, on a vessel it keeps its size');
+assert.ok(app.includes('|| (g.onVessel ? 0 : defaultWidth(g.workspace, g)); if (!pw0) return;'), 'a TC fitting with no pipe: the Default pipe size, on a vessel it keeps its size');
 assert.ok(app.includes("size: String(hose ? defHoseIn() : defPipeIn()) };"), 'a new pipe or hose starts at the Default size');
 assert.ok(/\['defPipeSize', 'Default Pipe Size/.test(app) && /\['defHoseSize', 'Default Hose Size/.test(app), 'the Default settings tab has them');
 assert.ok(app.includes("x.kind === 'pipe' && !x.hose && x !== g && x.workspace === wsName") && /if \(!hose\) \{\n    const id = [^\n]*\n    if \(id\) takeNeighbour\(g, /.test(app), 'a new pipe joined to a pipe takes its size; a hose never does (Rule 2.42, 2026-11-16)');

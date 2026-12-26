@@ -121,7 +121,7 @@ test('the Igniter: its type, its picture group and pictures; the Gas Burner unde
   assert.ok(app.includes("...(e.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES,"), 'and on its Add box');
   assert.ok(app.includes("g === IGNITER_GROUP ? IGNITER_PICS.has(p)") && app.includes("if (ign) groups.unshift([IGNITER_GROUP, 'Igniter']);") && app.includes('let g = ign ? IGNITER_GROUP'), 'the Igniter group, picked to start');
   assert.ok(app.includes("await choose(IGNITER_LEAVE, [['Back', 'back'], ['Change groups', 'change']], 'back', true)) !== 'change') { gs.value = g; return; }"), 'leaving it: one warning, Back or Change groups');
-  assert.ok(app.includes("if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); burnerPicsFit(e);") && !app.includes('follow: dv.name'), 'the Gas Burner IS the Burner picture (no picture that follows it, 2026-12-07)');
+  assert.ok(app.includes("if (x.k === 'burner' && !u.burner) { const bw = BURNER_START; burnerPicsFit(e);") && !app.includes('follow: dv.name'), 'the Gas Burner IS the Burner picture (no picture that follows it, 2026-12-07)');
   assert.ok(!app.includes('and Igniter (${word(POT_IGNITER, w.igniter)}): come in the next update'), 'no longer "next update"');
 });
 

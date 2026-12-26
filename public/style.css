@@ -2812,3 +2812,10 @@ dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 #goBackFwBar[hidden] { display: none !important; }      /* only for a brewery from a BruControl import (Rule 6.52) */
 /* the Fermentor's Use Suggested Tick Box, beside its Label (2026-12-25) */
 .setupDlg .setupLabelSugBox { display: inline-flex; align-items: center; gap: 10px; margin-left: 18px; }
+
+/* a gauge's grey rectangle in the Gauge Area (Save and Build all, 2026-12-25): behind the gauge, moves with it */
+#ws .gaugeSlot { position: absolute; background: #c4c4c4; border: 1px solid #a8a8a8; border-radius: 2px; pointer-events: none; }
+
+/* a Flow Meter read like a probe (2026-12-25): its total on the small line, green as a probe SV */
+.el .vl .pvsv .pvRow.fmRow { justify-content: flex-start; }      /* overflow to the right, so the fit can see it and make it smaller */
+.el .vl .pvsv .pvRow.fmTotal { font-size: .62em; color: #43e06b; }
