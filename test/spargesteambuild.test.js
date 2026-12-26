@@ -77,7 +77,7 @@ console.log('sparge return and steam slayer build ok');
 // a vessel's readouts never over its Sight Gauge (2026-12-06)
 assert.match(app, /if \(\/\^Sight Gauge\/\.test\(p\.name \|\| ''\)\) \{ if \(\+p\.x >= 0\.5\) a1 = Math\.min\(a1, \+p\.x - 0\.08\); else a0 = Math\.max\(a0, \+p\.x \+ 0\.08\); \}/);
 // Save and Build's three areas (his Build layout picture, 2026-12-06)
-assert.match(app, /const BUILD_AREAS = \{ widget: \{ x: 20, w: 400 \}, vessel: \{ x: 440, y: 20 \}, manifold: \{ x: 440, y: 360 \} \};/);
+assert.match(app, /const BUILD_AREAS = \{ widget: \{ x: 20, w: 520 \}, vessel: \{ x: 552, y: 0 \}, manifold: \{ x: 552, y: 310 \}, control: \{ x: 552, y: 795 \} \};/);
 assert.match(app, /let left = BUILD_AREAS\.vessel\.x;/); assert.match(app, /let mx = BUILD_AREAS\.manifold\.x, mp = 0;/);
 // on the Build Tab: the three areas drawn, a new vessel (Build a Vessel, a Vessel Template) in the Vessel Reservation Area
 assert.match(app, /function drawBuildAreas\(\)/); assert.match(app, /function drawBuildMark\(\) \{\n  drawBuildAreas\(\);/);

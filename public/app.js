@@ -1745,7 +1745,7 @@ function applyMf(g, w, tab, label, loose = false) {
 // Interface and Port), a Manual one a Manual Valve Widget (Manual Ball Valve, side view). The tees are joined end to end IP to IP, each
 // valve IP to IP on its tee's branch (Rule 5.26), on the same spots as before; a pipe that was on the fitting goes on the piece now there.
 // The fitting itself goes. Returns the new pieces (with their IPs and joins), or null when it is not one.
-const MF_MANUAL_PIC = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';
+const MF_MANUAL_PIC = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';      // the Motorized Ball Valve's body with a lever (OakBarn Brewery, 2026-12-26: "replaces the manual Valve")
 function breakMf(g) {
   const teeT = tplOf('fitting', 'Tee');
   if (!draft || !isMf(g) || !teeT) return null;
@@ -2562,7 +2562,7 @@ const hbCoverDiv = c => h('div', { class: 'hbCover', style: `background:${PUMP_C
 const mvOverPic = g => g?.mvOverlay && !String(g.mvOverlay).startsWith('tint:') ? g.mvOverlay : MV_OVERLAY;
 // Fritz's Manual Ball Valve drawings (2026-11-02): pictures a Manual Valve can have. While open the Tab shows the open overlay on
 // top of it (Fritz, 2026-11-05: the _Open pictures are retired to Delete/, an Overlay shows open)
-const MV_PICS = [['', 'Plain (the drawn valve)'], ['Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg', 'Manual Ball Valve, side view'],
+const MV_PICS = [['', 'Plain (the drawn valve)'], ['Images/Skynet/Valves/Valve_Manual_ClosedH.svg', 'Manual Ball Valve, side view'],
   ['Images/Skynet/Valves/Manual_Ball_Valve_Front_Closed.svg', 'Manual Ball Valve, front view (looking down the pipe)'],
   ['Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', 'Manual Ball Valve on a front elbow'],
   // a Manual Butterfly Valve seen from the front, as on the face of a vessel at its Low Center Outlet (OakBarn Brewery, 2026-11-26:
@@ -2670,7 +2670,9 @@ const MV_ENDS = { plain: [[0, 0.5], [1, 0.5]], Side: [[0.015, 0.5], [0.985, 0.5]
 function mvEnds(g) {
   const m = String(g.image || '').match(/Manual_(?:Ball|Butterfly)_Valve_(Side|Front_Elbow|Front)_(?:Open|Closed)\.svg$/);      // a Manual Butterfly front view has the Ball's ends (2026-11-26)
   const L = mvLook(g);
-  let ends = !g.image ? MV_ENDS.plain : isTapMv(g) ? [hbSpotAt(g), HB_INLET] : m ? MV_ENDS[m[1]] : L.vert ? MV_ENDS.vert : MV_ENDS.plain;      // a Hose Bib: its IP spot (Rule 18.45)
+  // a Valve Standard picture (150 x 300, Rule 5.29) sits in the middle half of its square box, so its ends are a quarter in from each side
+  const std = valveSide(L.src), stdEnds = std === 'h' ? [[0.25, 0.5], [0.75, 0.5]] : [[0.5, 0.25], [0.5, 0.75]];
+  let ends = !g.image ? MV_ENDS.plain : isTapMv(g) ? [hbSpotAt(g), HB_INLET] : m ? MV_ENDS[m[1]] : std ? stdEnds : L.vert ? MV_ENDS.vert : MV_ENDS.plain;      // a Hose Bib: its IP spot (Rule 18.45)
   if (L.flip) ends = ends.map(([fx, fy]) => [1 - fx, fy]);      // Left: mirrored, so its ends are too (Rule 18.45)
   if (L.flipY) ends = ends.map(([fx, fy]) => [fx, 1 - fy]);     // upside down before the turn (a Vertical Hose Bib, Rule 18.52)
   const x = g.x || 0, y = g.y || 0, w = g.w || 30, hh = g.h || 30, cx = x + w / 2, cy = y + hh / 2, r = (L.rot + (+g.rotate || 0)) * Math.PI / 180;
@@ -2789,7 +2791,7 @@ function sizeFitting(g) {
   let S = (5 * majorityWidth(on) || 5 * defaultWidth(g.workspace, g)) * vkOf(g); const [cx, cy] = ipCenter(g);      // no pipe on it: the Default pipe size
   // a Manual Valve with a length (a side view): as long, end to end, as every other valve, check valve and flow meter (inlineLen)
   if (isMv(g) && !isTapMv(g)) { const e = mvEnds(g), span = e.length === 2 && +g.w > 0 ? Math.hypot(e[0].c[0] - e[1].c[0], e[0].c[1] - e[1].c[1]) / g.w : 0;
-    if (span > 0.5) S = inlineLen(S / 5) / span; }
+    if (span > 0.4) S = inlineLen(S / 5) / span; }
   g.w = g.h = S; g.x = cx - S / 2; g.y = cy - S / 2;
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
@@ -2872,12 +2874,13 @@ function addTabLink() {
 
 // Pumps and valves are Digital Output devices of kind "pump" or "valve". Each comes with two built-in IPs on the sides of its box:
 // a pump has an inlet and an outlet, a valve has one at each end (flow can go either way through it).
-const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isManualValve3(e) || isPropValve(e) || (isInline(e) && !meterFitted(e)) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
+const hasIps = e => e && !isVPart(e) && !isMfPart(e) && !isAvPart(e) && !e.gasValve && !e.burnerKind && !e.flameIgniter && !isBurnerPic(e.imageOff) && (((e.type === 'digitalOut' || isManualPump(e) || isManualGlycol(e)) && (e.subtype === 'pump' || e.subtype === 'valve' || e.subtype === 'fermChiller')) || isManualValve3(e) || isPropValve(e) || (isInline(e) && !meterFitted(e)) || isThermowell(e));      // a flow meter drawn by its Flow Meter fitting: the fitting has the IPs
 // a flow meter Device whose Flow Meter fitting is on its Tab (the two are one item, 2026-12-24): the fitting has the IPs, the Device shows the
 // reading beside it. Delete the fitting and the Device has its own IPs again
 const meterFitted = e => e?.type === 'flowMeter' && !!e.meterFit && !!(L()?.graphics || []).some(g => g.vesselType === 'bfit' && g.workspace === e.workspace && (g.fittings || []).some(f => f.meter === e.name));
 // (a part built into a Vessel Device's IP has no IPs of its own: it sits in the vessel's IP, Rule 5.31 exception; a Gas Burner Valve is the
-// Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75)
+// Burner, with no wort IPs: gas is not piped on a Tab, Rule 2.75; any burner, by its kind, igniter or picture: OakBarn Brewery,
+// 2026-12-25: "Burners have no IPs")
 // Inline sensors sit in a pipe and always let flow through: a flow meter (from the PLC device library), or any input marked
 // "Inline in a pipe" (for example a flow switch). They get IN and OUT IPs.
 const isInline = e => e && (e.type === 'flowMeter' || (e.inline === true && ['digitalIn', 'analogIn'].includes(e.type)) || isProbeTee(e));
@@ -13191,7 +13194,7 @@ function underTick(p) {
   requestAnimationFrame(place); addEventListener('resize', place, { passive: true });
   return p;
 }
-const POT_MV_SIDE = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';
+const POT_MV_SIDE = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';
 // on a Tangential Inlet an "Elbow with ..." Manual valve is built like the Outlet's: the front Elbow valve picture right on its IP, no Elbow
 // out the side and no pipe (OakBarn Brewery, 2026-12-21, his Build Tab markup: "This should be on the Tangentaial Ip and look similar to the
 // Outlet"; picked "Change the Rule")

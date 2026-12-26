@@ -11,14 +11,14 @@ assert.ok(app.includes('function gaugeFill(tab, VR, list)'), 'flow meter reading
 assert.ok(app.includes("if (Array.isArray(o.gaugeSlot)) ws.append(gaugeSlotEl(o));"), 'the grey place drawn only with a gauge in it');
 assert.ok(css.includes('#ws .gaugeSlot {'), 'grey place style');
 assert.ok(app.includes('const VALVE_LEN = 75, inlineLen = pw => Math.round(VALVE_LEN * pw / 10);') && app.includes('const gridValveW = ws => 2 * VALVE_LEN;'), 'one length for valves, check valves and flow meters');
-assert.ok(app.includes("const INLINE_FITS = ['check', 'flowMeter', 'flowMeterTemp']") && app.includes('if (span > 0.5) S = inlineLen(S / 5) / span;'), 'check valves, flow meters and Manual Valves sized to that length');
+assert.ok(app.includes("const INLINE_FITS = ['check', 'flowMeter', 'flowMeterTemp']") && app.includes('if (span > 0.4) S = inlineLen(S / 5) / span;'), 'check valves, flow meters and Manual Valves sized to that length');
 assert.ok(app.includes("control: { x: 552, y: 795 }") && app.includes('VESSEL_LABEL_H = 28'), 'the Tab areas; each vessel fits its slot');
 assert.ok(app.includes('function fillFlowLcd(vl, e, v)'), 'flow meter reading shown like a probe');
 // a vessel's bundled parts: 30% on a normal Tab, full size on a Build Tab, the Sight Glass 30% on both, a hose never smaller
 const vk = app.match(/const vkOf = o => [^\n]+/)?.[0] || '';
 assert.ok(vk.includes('isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build'), 'vk only on a normal Tab, Sight Glass always');
 assert.ok(app.includes('(p.hose || bySize ? 1 : vkOf(p))'), 'a hose is never drawn smaller');
-assert.ok(app.includes('* vkOf(g), [cx, cy] = ipCenter(g);'), 'a Manual Valve on a vessel drawn smaller');
+assert.ok(app.includes('5 * defaultWidth(g.workspace, g)) * vkOf(g); const [cx, cy] = ipCenter(g);'), 'a Manual Valve on a vessel drawn smaller');
 assert.ok(app.includes('const pw = pw0 * vkOf(g);'), 'a TC fitting on a vessel drawn smaller');
 assert.ok(app.includes("if (o !== g && !isEl(o) && !o.hose) o.vk = +K.toFixed(3);"), 'the bundled parts get vk');
 assert.ok(app.includes('const BURNER_START = 100;') && !app.includes('const bw = Math.min(200, u.w || 200);'), 'a burner starts at half size');
