@@ -9254,7 +9254,7 @@ function meterFitFor(e, ws, yAt) {
   Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
   const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
   const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
-  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 180); u.y = yAt();      // room for its reading beside it
+  u.x = BUILD_AREAS.manifold.x + others.length * (sz + 60); u.y = yAt();
   syncVesselPorts(u); meterBeside(e, u);
   return u;
 }
@@ -9266,9 +9266,10 @@ function meterPal(it) {
   return null;
 }
 // the Device beside its fitting, on the right, showing the flow and total (the fitting shows no reading of its own then)
+// no reading box beside the fitting (OakBarn Brewery, 2026-12-25: "The Flow meter graphic is fine but the extra qt/min is not. But needs to
+// size to the valve"): the fitting, sized like the Tab's valves, shows its Label; the Device's reading stays in the Widget Reservation Area
 function meterBeside(e, u) {
-  Object.assign(e, { meterFit: true, w: 140, h: 60 }); u.fmBeside = true; u.labelVisible = false;
-  e.x = Math.round((+u.x || 0) + (+u.w || 90) + 10); e.y = Math.round((+u.y || 0) + ((+u.h || 90) - e.h) / 2);
+  e.meterFit = true; u.fmBeside = true; u.labelVisible = true;
 }
 const isMeterFit = g => isBfit(g) && (g.fittings || []).some(f => METERS.includes(f.kind));
 const meterFitOrient = g => (((+g.rot || 0) % 180) + 180) % 180 === 90 ? 'v' : 'h';
@@ -10423,7 +10424,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     } else if (n.code === 'EV') {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
       it = { ...pre, name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
-      if (!it.w) it.w = it.h = 150;
+      it.w = it.h = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
       centerOn(it, at); draft.elements.push(it); out.ports.push(it); if (n.port) out.start.set(it.name, n.port);
     } else continue;
     out.items++;
@@ -10459,7 +10460,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
       centerOn(it, at(n)); draft.graphics.push(it); giveName(it, draft.graphics); out.items++; }
     else if (n.code === 'FM') {      // a Flow Meter: its TC fitting, valve size, level or upright as its circle says; the imported Device takes it
       const t = tplOf('fitting', 'Flow_Meter'); if (!t) continue;
-      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; Object.assign(u, { w: 150, h: 150, label: label(n), labelVisible: false });
+      const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null), w = Math.round(5 * pipeSize(ws) * 1.5 / 0.5); delete u.grouped; Object.assign(u, { w, h: w, label: label(n), labelVisible: false });      // the Manual Valves' size (2026-12-25)
       if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
       centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
     else if (n.code === 'TP') {      // a Temperature Probe Tee: an open Thermowell Tee where its circle is; the imported probe takes it (probeTeeSpot)
@@ -10470,7 +10471,8 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     else if (n.code === 'EV' || n.code === 'P') {
       const e = n.code === 'EV' ? { ...(skyDevPreset(MBV_TPL) || clone(PRESETS.valve)), name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') }
         : { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
-      if (!e.w) e.w = e.h = 150;
+      if (n.code === 'EV') e.w = e.h = Math.round(5 * pipeSize(ws) * 1.5 / 0.5);      // every valve the same size, Manual or Motorized (OakBarn Brewery, 2026-12-25)
+      else if (!e.w) e.w = e.h = 150;
       centerOn(e, at(n)); draft.elements.push(e); out.ports.push(e); if (n.port) out.start.set(e.name, n.port); out.items++; }
   }
   // pumps, chillers, RIMS tubes and the Hose Bib: on their circle, joined by hoses to the open ends beside it
