@@ -92,7 +92,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { isDropIn, heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -13262,7 +13262,9 @@ function hermsCoilSvg(w, a, b, cx, PW, BW, BH, up = null) {      // up: a Drop I
   const loLead = loBehind ? `<path d="M${f(L)} ${f(lo[1])} H${f(lo[0])}" fill="none" stroke="${back}" stroke-width="3.5" stroke-linecap="round"/>` : tube(`M${f(L)} ${f(lo[1])} H${f(lo[0])}`);
   const d = h('div', { class: 'potLookHerms', style: `position:absolute;left:0;top:0;width:${BW}px;height:${BH}px;pointer-events:none` });
   d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}"><g style="pointer-events:visiblePainted"><title>HERMS Coil: ${word}</title>`
-    + (up ? `${backs}${fronts}${tube(`M${f(R)} ${f(hi[1])} H${f(up[0][0])} V${f(up[0][1])}`)}${tube(`M${f(L)} ${f(lo[1] - 1)} H${f(up[1][0])} V${f(up[1][1])}`)}${ring(up[0])}${ring(up[1])}</g></svg>`
+    // a Drop In: each end comes in a little from its side of the coil, straight up over the rim, then out past the wall to its IP; the top end
+    // to the lower IP, the bottom end, in front, to the higher one, so the two never cross (his Drop In Left and Right pictures, 2026-12-25)
+    + (up ? `${backs}${fronts}${tube(`M${f(R)} ${f(hi[1])} H${f(cx + sg * rx * 0.2)} V${f(up[0][1])} H${f(up[0][0])}`)}${tube(`M${f(L)} ${f(lo[1] - 1)} H${f(cx - sg * rx * 0.4)} V${f(up[1][1])} H${f(up[1][0])}`)}${ring(up[0])}${ring(up[1])}</g></svg>`
       : `${loBehind ? loLead : ''}${backs}${fronts}${tube(`M${f(hi[0])} ${f(hi[1])} H${f(R)}`)}${loBehind ? '' : loLead}${ring(hi)}${ring(lo)}</g></svg>`);
   return d;
 }
@@ -13384,11 +13386,12 @@ function valveConnPic(w, list, PW = 170) {
   return wrap;
 }
 function potLook(w, mode, PW = 240) {
-  const PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + 24}px` });
-  const pot = h('div', { style: `position:absolute;left:${M}px;top:12px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
+  // TOP: room over the rim; a HERMS Drop In's two IPs sit up there, over the rim (2026-12-25)
+  const TOP = isDropIn(w.herms) ? 40 : 12, PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + TOP + 12}px` });
+  const pot = h('div', { style: `position:absolute;left:${M}px;top:${TOP}px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
   box.append(pot);
-  if (w.base && mode !== 'build') { box.style.height = `${PH + M + 24 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${12 + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
-  const spots = potSpots(w), X = p => M + p.x * PW, Y = p => 12 + p.y * PH, ends = box._ends = [], end = (x, y, name) => ends.push({ x, y, name });
+  if (w.base && mode !== 'build') { box.style.height = `${PH + M + TOP + 12 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${TOP + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
+  const spots = potSpots(w), X = p => M + p.x * PW, Y = p => TOP + p.y * PH, ends = box._ends = [], end = (x, y, name) => ends.push({ x, y, name });
   const pic = (src, x, y, ww, hh, tip, turn = '') => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat${turn ? `;transform:${turn}` : ''}` }));
   const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
   // on the Build Tab (OakBarn Brewery, 2026-11-28: "on the right what it looks like on a Build Tab"): as Built, with a small red IP
@@ -13407,10 +13410,11 @@ function potLook(w, mode, PW = 240) {
   // the HERMS Coil inside, seen through the wall, in its own metal, with its two ends out to its Inlet and Outlet IPs (OakBarn Brewery,
   // 2026-12-02: "I added a copper HERMS Coil and not displayed on graphics")
   const hIn = spots.find(p => p.part === 'herms' && p.name === 'HERMS Inlet'), hOut = spots.find(p => p.part === 'herms' && p.name === 'HERMS Outlet');
-  // a Drop In (OakBarn Brewery, 2026-12-03): the coil in the middle, both ends straight up over the rim to its IPs, like a chilling coil
-  if (hIn && hOut && w.herms === 'dropin') { const cx = M + PW / 2, top = 12, a = [X(hIn), top + PH * 0.4], b = [X(hOut), top + PH * 0.7];
-    box.append(hermsCoilSvg(w, a, b, cx, PW, PW + 2 * M, PH + M + 24, [[X(hIn), Y(hIn)], [X(hOut), Y(hOut)]])); }
-  else if (hIn && hOut) box.append(hermsCoilSvg(w, [X(hIn), Y(hIn)], [X(hOut), Y(hOut)], M + PW / 2, PW, PW + 2 * M, PH + M + 24));
+  // a Drop In (OakBarn Brewery, 2026-12-03): the coil in the middle, both ends straight up over the rim and out past its wall to its IPs,
+  // Left or Right (2026-12-25, his two pictures)
+  if (hIn && hOut && isDropIn(w.herms)) { const cx = M + PW / 2, top = TOP, a = [X(hIn), top + PH * 0.4], b = [X(hOut), top + PH * 0.7];
+    box.append(hermsCoilSvg(w, a, b, cx, PW, PW + 2 * M, PH + M + TOP + 12, [[X(hIn), Y(hIn)], [X(hOut), Y(hOut)]])); }
+  else if (hIn && hOut) box.append(hermsCoilSvg(w, [X(hIn), Y(hIn)], [X(hOut), Y(hOut)], M + PW / 2, PW, PW + 2 * M, PH + M + TOP + 12));
   const top = spots.find(p => p.key === 'sightTop'), bot = spots.find(p => p.key === 'sightBottom');
   if (top && bot) box.append(h('div', { class: 'potLookSight', title: 'Sight Glass', style: `left:${X(top) - 4}px;top:${Y(top)}px;height:${Y(bot) - Y(top)}px` }));
   for (const p of spots) {
@@ -13427,7 +13431,7 @@ function potLook(w, mode, PW = 240) {
       // no valve means no valve (OakBarn Brewery's picture, 2026-11-30): just the opening, a ring, with no sample pipe off it
       if (v === 'none') { box.append(h('div', { class: 'potLookNoValve', title: `${p.name}: no valve`, style: `left:${x - 8}px;top:${y - 8}px` })); end(x, y, p.name); continue; }
       if (mode === 'pipes' && v !== 'endcap') { if (p.part === 'outlet' && w.base) bar(x, y, PW + 2 * M, y);      // on a cook top or Turkey Fryer: out to the side
-        else if (p.part === 'outlet') bar(x, y, x, PH + M + 12); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
+        else if (p.part === 'outlet') bar(x, y, x, PH + M + TOP); else bar(x, y, p.x < 0.5 ? 0 : PW + 2 * M, y); }
       if (v === 'endcap') box.append(h('div', { class: 'potLookCap', title: `${p.name}: End Cap`, style: `left:${x - 8}px;top:${y - 8}px` }));
       else { const vv = p.part === 'tangential' ? TANG_ELBOW_AS[v] || v : v;      // the Tangential's Elbow with ... drawn as built (2026-12-21)
         pic(POT_MV[vv] || VP_PICS.valveF, x, y, 30, 30, p.name); end(x, /Elbow|^elbow/.test(vv) ? y + 15 : y, `${p.name}: valve end`); }      // with an Elbow its end points down
