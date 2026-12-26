@@ -5816,7 +5816,7 @@ const freeEnd = (p, id) => !id || !ipPoint(id, p.workspace) || !!ownCoupling(id,
 // into a joined pipe or hose instead"; "All Red Valves are like Pipes (no control and Open Flow)"): a Manual Valve Widget with .redValve,
 // a red circle round it. Always open, nothing to turn, a Process never asks for it. In its Properties: 🔁 Use my valve (a valve Device of
 // yours takes its spot and pipes, as 🔁 Make it Motorized does) or ➖ Make it a pipe; ➖ Red valves to pipes on the Build Tab does them all.
-const RED_VALVE_WORDS = 'A red valve is a valve place on Skynet\'s Pre-Made Manifold that is not set up yet. Until it is, it works like a pipe: always open, no control, and a Process never asks for it. In Edit layout, open its Properties: 🔁 Use my valve puts one of your valves there, ➖ Make it a pipe joins its two pipes.';
+const RED_VALVE_WORDS = 'A red valve is a valve place on Skynet\'s Pre-Made Manifold that is not set up yet. Until it is, it works like a pipe: always open, no control, and a Process never asks for it. In Edit layout, open its Properties: ✋ Manual Valve, ⚙ Motorized Valve (one of yours, or a new one on a free Port), or ➖ Make it a pipe.';
 const redValves = ws => draft.graphics.filter(g => isMv(g) && g.redValve && (!ws || g.workspace === ws));
 // its two pipes become one, joined (a hose if either was a hose); with only one pipe on it, that end is left open
 function redToPipe(g) {
@@ -5851,15 +5851,37 @@ function redToMine(g, e) {
 }
 function propsRedValve(it) {
   if (!editing || !isMv(it) || !it.redValve) return;
-  const mine = draft.elements.filter(e => swapDevOk(e)).sort((p, q) => String(p.label || p.name).localeCompare(String(q.label || q.name)));
-  const pick = h('select', { class: 'propsRedPick', 'data-help': 'Pick one of your valves (an imported one, or one you added): it takes this red valve\'s spot and pipes.' },
-    h('option', { value: '' }, mine.length ? '🔁 Use my valve ...' : 'No valve of yours to use'), ...mine.map(e => h('option', { value: e.name }, `${e.label || e.name}${e.workspace ? ` (${e.workspace})` : ''}`)));
-  pick.disabled = !mine.length;
-  pick.onchange = () => { const e = draft.elements.find(x => x.name === pick.value); if (!e) return; $('#dlg[open]')?.close(); setTimeout(() => redToMine(it, e), 0); };
+  // set it up (OakBarn Brewery, 2026-12-26: "an easy way to add a red valve to the processes as a manual or motorized valve (if no motorized
+  // valves available let them build one with an Interface and Port and remind them it must be wired to work)"): ✋ Manual Valve, ⚙ one of
+  // your Motorized Valves not on a pipe yet, or a new one (its Interface and a free Port), or ➖ a pipe
+  const free = e => swapDevOk(e) && !grabIpIds(e).some(id => draft.graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id)));
+  const mine = draft.elements.filter(free).sort((p, q) => String(p.label || p.name).localeCompare(String(q.label || q.name)));
+  const man = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': 'This red valve becomes a Manual Valve on the same spot and pipes: turned by hand, and a Process asks you to open or close it.' }, '✋ Manual Valve');
+  man.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => redToManual(it), 0); };
+  const pick = h('select', { class: 'propsRedPick', 'data-help': 'A Motorized Valve takes this red valve\'s spot and pipes: one of yours that is not on a pipe yet, or a new one wired to a free Port.' },
+    h('option', { value: '' }, '⚙ Motorized Valve ...'), h('option', { value: '+new' }, '➕ New Motorized Valve (pick its Interface and Port)'),
+    ...mine.map(e => h('option', { value: e.name }, `${e.label || e.name}${e.workspace ? ` (${e.workspace})` : ''}`)));
+  pick.onchange = () => { const v = pick.value; if (!v) return; $('#dlg[open]')?.close();
+    setTimeout(() => { if (v === '+new') redToNewMotor(it); else { const e = draft.elements.find(x => x.name === v); if (e) redToMine(it, e); } }, 0); };
   const b = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': 'Take this red valve away: its two pipes are joined into one pipe (a hose if either one was a hose). ↩ Undo (Ctrl+Z) puts it back.' }, '➖ Make it a pipe');
   b.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => { pushUndo(`make ${it.label || it.name} a pipe`); redToPipe(it); sel = null; renderWs(); }, 0); };
-  const t = h('span', { class: 'ttlExtra', 'data-for': '_redValve' }, pick, ' ', b);
+  const t = h('span', { class: 'ttlExtra', 'data-for': '_redValve' }, man, ' ', pick, ' ', b);
   setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_redValve"]')) o.remove(); ttl.append(t); }, 0), 0);
+}
+// a red valve made a Manual Valve: the same one, set up (no red circle, asked by a Process, Rule 16.5)
+function redToManual(g) {
+  pushUndo(`make ${g.label || g.name} a Manual Valve`);
+  delete g.redValve; g.confirmation = true; g.open = false;
+  sel = { kind: 'gfx', id: g.id }; renderWs();
+  toast(`✋ ${g.label || g.name} is now a Manual Valve: turned by hand, and a Process asks you to open or close it. ↩ Undo (Ctrl+Z) makes it red again.`, false, 7000);
+}
+// a new Motorized Valve on the red valve's spot and pipes: its Add box picks the Interface and a free Port; then the reminder to wire it
+async function redToNewMotor(g) {
+  const n0 = draft.elements.length; await mvToMotorized(g);
+  const e = draft.elements.length > n0 ? draft.elements[draft.elements.length - 1] : null; if (!e || e.subtype !== 'valve') return;
+  const pin = String(e.channel ?? '').trim(), port = pin ? pinLabel(pin, boardOfDevice(e, S.config.devices)) : '';      // as the Port lists show it (GPIO 25 ...)
+  bluePopup('Wire it to work', [`${e.label || e.name} is on ${e.device || 'its Interface'}${port ? `, Port ${port}` : ''}.`,
+    'It must be wired to that Port to work. Until it is, Skynet can switch the Port but the valve will not move.']);
 }
 // 🔗 Rejoin ends (OakBarn Brewery, 2026-12-10: "These pipes got unjoined by accident so I would like to easily reconnect the IPs"): every
 // let-go pipe or hose end within 25 px of an IP joins it, and two let-go ends within 25 px of each other join each other. ↩ Undo undoes it.
@@ -6039,7 +6061,7 @@ function propsUnlockIps(it, onLetGo) {
 const swapMvOk = it => isMv(it) && !isTapMv(it) && !it.locked;
 const swapDevOk = it => it && !it.kind && it.subtype === 'valve' && !it.gasValve && !isInline(it) && hasIps(it) && !it.locked && !isClone(it);
 function propsValveSwap(it) {
-  if (!editing || !(swapMvOk(it) || swapDevOk(it))) return;
+  if (!editing || !(swapMvOk(it) || swapDevOk(it)) || it.redValve) return;      // a red valve has its own choices (propsRedValve)
   const toMotor = isMv(it), b = h('button', { type: 'button', class: 'propsUnlockIps propsValveSwap tipLbl',
     'data-help': toMotor ? 'This Manual Valve becomes a Motorized Valve on the same spot and pipes, with the same Label. Its Add box picks the Interface and Port it is wired to. Every Process, Manifold Set and Transfer row that names this valve names the new one once the layout is saved. ↩ Undo (Ctrl+Z) puts the Manual Valve back.'
       : 'This Motorized Valve becomes a Manual Valve Widget (turned by hand) on the same spot and pipes, with the same Label; its Port is freed. Every Process, Manifold Set and Transfer row that names this valve names the new one once the layout is saved, and a Process then asks for it to be turned by hand. ↩ Undo (Ctrl+Z) puts the Motorized Valve back.' },

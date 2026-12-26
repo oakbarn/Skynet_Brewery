@@ -21,3 +21,7 @@ assert.match(app, /redValve: true, open: true, image: MF_MANUAL_PIC/);
 assert.match(app, /function redToPipe\(g\)/); assert.match(app, /function redToMine\(g, e\)/); assert.match(app, /function redAllToPipes\(\)/);
 assert.match(html, /id="redToPipes"/, 'the Build Tab button');
 console.log('red valves ok');
+// a red valve set up as a Manual or Motorized Valve (2026-12-26)
+{ const { readFileSync: rf } = await import('node:fs'); const a = rf(new URL('../public/app.js', import.meta.url), 'utf8');
+  for (const w of ['function redToManual(g)', 'async function redToNewMotor(g)', "'✋ Manual Valve'", "'➕ New Motorized Valve (pick its Interface and Port)'", "bluePopup('Wire it to work'"]) if (!a.includes(w)) throw new Error('missing ' + w);
+  console.log('red valve setup ok'); }
