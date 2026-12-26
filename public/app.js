@@ -23198,7 +23198,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         // unticks it (OakBarn Brewery, 2026-12-25: "Be able to use the Fermentor N as the label. If a User Types anything in the field, the
         // Use unclicks if it was clicked")
         if (q.lbl) { const fermSug = /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : '';
-          const sugTick = fermSug ? h('input', { type: 'checkbox', class: 'setupLabelSug', style: 'width:22px;min-width:0;height:22px;flex:none;margin:0', title: `Use ${fermSug} as its Label`, ...(a[q.lbl] === fermSug ? { checked: true } : {}),
+          const sugTick = fermSug ? h('input', { type: 'checkbox', class: 'setupLabelSug', style: 'width:22px;min-width:0;height:22px;flex:none;margin:0', title: 'Use the suggested name as its Label', ...(a[q.lbl] === fermSug ? { checked: true } : {}),
             onchange: e => { a[q.lbl] = e.target.checked ? fermSug : '';
               persist(); draw(); } }) : null;
           const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',

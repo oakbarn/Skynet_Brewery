@@ -2704,5 +2704,6 @@
  "Give the Tab Link on the other Tab the same Link name. Change it here and the other one changes too.": "Donnez le même Link name au Tab Link de l'autre onglet. Changez-le ici et l'autre change aussi.",
  "Its name on the Tab.": "Son nom sur l'onglet.",
  "Tick it when an Ethernet FeatherWing sits under the board and its cable is plugged in. Leave it off for WiFi or the USB cable only.": "Cochez-la quand une Ethernet FeatherWing est sous la carte et que son câble est branché. Laissez-la décochée pour le WiFi ou le câble USB seulement.",
- "The WiFi chip has its own firmware. Updating it is optional.": "La puce WiFi a son propre firmware. Le mettre à jour est facultatif."
+ "The WiFi chip has its own firmware. Updating it is optional.": "La puce WiFi a son propre firmware. Le mettre à jour est facultatif.",
+ "Use the suggested name as its Label": "Utiliser le nom suggéré comme Libellé"
 }
