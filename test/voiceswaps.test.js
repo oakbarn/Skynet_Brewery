@@ -16,3 +16,9 @@ assert.equal(swap('Template Temporary', ['TEMP', 'Temperature']), 'Template Temp
 const { SAID_AS_LETTERS } = await import('../public/voicecheck.js');
 assert.ok(SAID_AS_LETTERS.has('MT'));
 console.log('voice swaps ok');
+// Names pop-up (2026-12-26): a Voice Command Skynet numbered ("HEAT 2") is suggested from its words without the number, red while ticked
+assert.match(app, /const autoNum = \(k, v\) =>/); assert.match(app, /text: \(n => autoNum\(it\.key, n\) \?\? n\)/);
+{ const { suggestAll } = await import('../public/voicecheck.js');
+  const s = suggestAll([{ id: 'a', text: 'HEAT', side: 'cold', alt: 'Ferm2Heat' }, { id: 'b', text: 'HEAT', side: 'cold', alt: 'Ferm1Heat' }]);
+  assert.notEqual(s.get('a'), s.get('b')); assert.ok(s.get('a') && s.get('b'), 'two better names'); }
+console.log('numbered suggestions ok');

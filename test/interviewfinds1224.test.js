@@ -90,8 +90,9 @@ console.log('vessel parts fermentors ok');
   const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const vc = await import('../public/voicecheck.js');
   assert.ok(vc.VOICE_PICK_TIP && !/OakBarn|Rule \d/.test(vc.VOICE_PICK_TIP), 'plain tip');
-  assert.ok(/'Voice Command', '▶', 'Use'\]/.test(src) && !/'Imported Name', 'Display Name', 'Skynet Label'/.test(src), 'Names: Use column, no Display Name column');
-  assert.ok(/const open = Object\.keys\(cells\)\.filter\(k => two\(k\) && !pick\.has\(k\)\)/.test(src), 'Names: Save asks for a pick on every row with two versions');
+  // 2026-12-26 (his Names layout): the suggestion to the right with its own Play and Use, the first Use ticked to start
+  assert.ok(/'Voice Command', 'Play ▶', 'Use', 'Suggested Voice Command', 'Play ▶', 'Use'\]/.test(src) && !/'Imported Name', 'Display Name', 'Skynet Label'/.test(src), 'Names: Use columns, no Display Name column');
+  assert.ok(/p = pick\.get\(k\) \?\? 0;/.test(src), 'Names: the first Voice Command starts ticked');
   assert.ok(/h\('th', \{ title: VOICE_PICK_TIP \}, 'Use'\)/.test(src), 'Voice Commands: the same Use column');
   assert.ok(/const v = cleanApiName\(chosen\(i\)\)/.test(src), 'Voice Commands: the ticked version is saved');
   assert.ok(!/Put these words in the Voice Command box', onclick: \(\) => \{ c\.box\.value/.test(src), 'no Use button left on Names');
