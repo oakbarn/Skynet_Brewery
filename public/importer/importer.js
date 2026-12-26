@@ -1380,20 +1380,11 @@ const floatSide = (x, name, line, madeUp) => `<g transform="translate(${x} 0)">
     <text x="200" y="44" text-anchor="middle" class="fpSmall">${line}</text>
     ${floatPot(20, false, !madeUp, !madeUp)}${floatPot(210, true, madeUp, !madeUp)}
   </g>`;
-// PR 965 test run, item 10 (OakBarn Brewery mock-up, 2026-12-22): the two float drawings sit small, to the right of the Floats table in
-// the same box, under "Double Click to Enlarge"; a double-click opens them large in a pop-up with Close (✕ and Esc close it too). The
-// drawing keeps its small size at the top right; a window too narrow for both puts it under the table, still small.
-const FLOAT_SVG = `<svg viewBox="0 0 820 318" role="img" aria-label="A Normally Open float contact is made when the float is floated; a Normally Closed float contact is made when the float is no longer floated">
-    ${floatSide(0, 'Normally Open', 'The contact is made when the float is floated.', true)}
-    ${floatSide(420, 'Normally Closed', 'The contact is made when the float is no longer floated.', false)}
-  </svg>`;
-const FLOAT_PICTURE = `<div class="floatPic floatSmall" title="Double Click to Enlarge" tabindex="0"><h3>Double Click to Enlarge</h3>${FLOAT_SVG}</div>`;
-document.addEventListener('dblclick', ev => {
-  if (!ev.target.closest?.('.floatSmall')) return;
-  const d = $('#floatDlg'); $('#floatBig').innerHTML = FLOAT_SVG;
-  for (const b of d.querySelectorAll('.floatClose')) b.onclick = () => d.close();
-  d.showModal(); $('#floatOk').focus();
-});
+// larger, to the right of the table, one above the other, so the table can grow downward without scrolling (OakBarn Brewery, 2026-12-25:
+// "Since there is room, Help Picture larger"; "To the right of the table, then the table can get larger without scrolling")
+const floatOne = (open) => `<svg viewBox="0 0 400 318" role="img" aria-label="${open ? 'A Normally Open float contact is made when the float is floated' : 'A Normally Closed float contact is made when the float is no longer floated'}">
+    ${open ? floatSide(0, 'Normally Open', 'The contact is made when the float is floated.', true) : floatSide(0, 'Normally Closed', 'The contact is made when the float is no longer floated.', false)}</svg>`;
+const FLOAT_PICTURE = `<div class="floatPic floatLarge">${floatOne(true)}${floatOne(false)}</div>`;
 // The note on the Pumps page (OakBarn Brewery markup, 2026-12-15), word for word with typos corrected (the ✔ column it showed is gone, 2026-12-17)
 const PUMPS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Pumps are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.

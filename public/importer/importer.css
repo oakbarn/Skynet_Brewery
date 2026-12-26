@@ -338,16 +338,13 @@ table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
 .esp32Note .esp32Pics, .esp32PicRow .esp32Pics { flex: 1 1 100%; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .esp32Note .esp32Pics img, .esp32PicRow .esp32Pics img { flex: 0 1 auto; height: min(300px, 32vh); width: auto; max-width: 48%; background: #fafafa; border-radius: 6px; }
 .esp32PicRow { margin: 12px 0 0; }
-/* the Floats page: the drawings small at the top right of the table's box, Double Click to Enlarge (PR 965 test run, item 10) */
+/* the Floats page: the drawings large to the right of the table, one above the other (2026-12-25; were small at the top right, PR 965 test run item 10) */
 .card.floatRow { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
 .card.floatRow > .vesWrap { flex: 1 1 520px; min-width: 0; }
-.floatSmall { flex: 0 0 260px; cursor: zoom-in; border: 1px solid #555; border-radius: 6px; padding: 4px 6px; }
-.floatSmall h3 { margin: 0 0 4px; font-size: .9em; text-align: center; }
-.floatSmall svg { width: 100%; }
-#floatDlg { width: min(92vw, 900px); }
-#floatDlg .floatHead { display: flex; align-items: center; }
-#floatDlg .floatHead h2 { margin: 0; }
-#floatDlg svg { display: block; width: 100%; height: auto; }
+.floatLarge { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.floatLarge svg { height: max(220px, calc((100vh - 490px) / 2)); width: auto; max-width: 30vw; }      /* both fit the window's height */
+.card.floatRow:has(.floatLarge) { flex-wrap: nowrap; }
+@media (max-width: 1100px) { .card.floatRow:has(.floatLarge) { flex-wrap: wrap; } .floatLarge { flex: 1 1 100%; flex-direction: row; } }
 .dniCard h3 { color: #ff8a80; }
 .dniSide { font-weight: 700; color: var(--muted); }
 /* the blue 7 second note of duplicate Labels on an item page (PR 965 test run, item 11) */
@@ -433,3 +430,7 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .voiceCard p { margin: 0 0 10px; }
 #step3_5 .buttons.top button + button { margin-left: 8px; }
 #step3_5 button.picked { outline: 2px solid var(--accent, #4a90e2); }
+/* the float drawings are shown smaller than drawn, so their words are drawn bigger to stay readable */
+.floatLarge svg text { font-size: 18px; }
+.floatLarge svg text[font-size="16"] { font-size: 22px; }
+.floatLarge svg text.fpSmall { font-size: 13px; }

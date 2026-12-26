@@ -37,9 +37,8 @@ assert.match(imp, /FERMW\.test\(`\$\{e\.bru\} \$\{e\.display \?\? ''\}`\) \|\| g
 // 9. Belongs on to a page already accepted: back to the first item page on Accept, with one pop-up
 assert.match(imp, /if \(to >= 0 && to < stepAt\(\)\)/);
 assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);/);
-// 10. Floats: small beside the table, Double Click to Enlarge, a pop-up with Close
-assert.match(imp, /<h3>Double Click to Enlarge<\/h3>/);
-assert.match(html, /<dialog id="floatDlg">/);
+// 10. Floats: the drawings large, right of the table, one above the other (2026-12-25; were small with Double Click to Enlarge)
+assert.match(imp, /const FLOAT_PICTURE = `<div class="floatPic floatLarge">\$\{floatOne\(true\)\}\$\{floatOne\(false\)\}<\/div>`;/);
 // 11. duplicate Labels: a blue note for 7 seconds the first time a page opens, Accept not held
 assert.match(imp, /give each one its own Voice Command later in Skynet \(☰ Menu > Import my Workspaces and Scripts\)\./);
 assert.match(imp, /setTimeout\(\(\) => n\.classList\.remove\('show'\), 7000\)/);
