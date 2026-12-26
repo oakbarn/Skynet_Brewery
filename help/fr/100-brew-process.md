@@ -227,7 +227,7 @@ Les houblons viennent de la recette comme alertes de houblonnage, à part des é
 
 ## Quel fermenteur, et son statut {#which-fermentor-and-its-status}
 
-Chaque fermenteur (un récipient dont le Type est Fermenter) a un **Status**. Dans l'ordre : **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** ou **Conditioning**, **Serving** (un Unitank seulement), puis de nouveau **Dirty**. Chaque fermenteur commence **Dirty**. Une étape que votre brassin n'utilise pas est sautée.
+Chaque fermenteur (un récipient dont le Type est Fermentor) a un **Status**. Dans l'ordre : **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** ou **Conditioning**, **Serving** (un Unitank seulement), puis de nouveau **Dirty**. Chaque fermenteur commence **Dirty**. Une étape que votre brassin n'utilise pas est sautée.
 
 - **Owned** est un fermenteur que vous avez mais que vous n'utilisez pas maintenant, par exemple un neuf dans votre équipement. Il n'est jamais proposé pour un brassin.
 - **Ready** veut dire que tous les tuyaux et vannes sont vérifiés et que le désinfectant est vidé : il est prêt pour le moût. Le moût ne va que dans un fermenteur Ready.

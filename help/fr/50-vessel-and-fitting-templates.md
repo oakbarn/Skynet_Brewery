@@ -49,7 +49,7 @@ Un **Template Name** n'a pas d'espaces (mettez _ à la place) et doit être uniq
 
 ## Réglages d'un Vessel Template {#vessel-template-settings}
 
-- **Template Name**, **Kind** (Vessel, Plate chiller, Chilling coil, HERMS coil, Trub filter) et **Type** (HLT, Brew Kettle, Mash Tun, Fermenter ...).
+- **Template Name**, **Kind** (Vessel, Plate chiller, Chilling coil, HERMS coil, Trub filter) et **Type** (HLT, Brew Kettle, Mash Tun, Fermentor ...).
 - **Graphic** : l'image dessinée sur le Tab. Un Template Skynet garde aussi la taille à laquelle son image est dessinée, donc une bouilloire haute reste haute et une large reste large.
 - **Size** : unités, taille, volume mort et perte de trub en plus (un fermenteur a le plus grand brassin, le plus petit brassin et la perte de trub).
 - **Heat Source** (source de chaleur). Le Device qui chauffe, et sa sonde, sont choisis plus tard sur le Tab_Vessel, car ils appartiennent à un Schema.

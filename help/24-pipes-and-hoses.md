@@ -29,7 +29,7 @@ A hose is a flexible pipe: it bends in smooth curves.
 2. Click the start IP (or any spot), click a few points for the hose to curve through, then click the end IP. Double-click or press Enter to finish. **〰 Hose stays on** for the next hose (Draw QD hose too), until you pick anything else, press Esc or leave Edit layout.
 3. A hose end that is not on an IP gets a **coupling**, so a hose always has an IP at both ends. Another pipe or hose can be joined to that coupling later.
 
-A coupling with only one hose on it is an open end: when flow reaches it, it shows flowing (like a hose pouring into a fermenter). Drag a hose's points in Edit layout to change its curve.
+A coupling with only one hose on it is an open end: when flow reaches it, it shows flowing (like a hose pouring into a fermentor). Drag a hose's points in Edit layout to change its curve.
 
 ## Sizes
 

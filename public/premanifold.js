@@ -1,11 +1,11 @@
 // Skynet's Pre-Made Manifold (OakBarn Brewery, 2026-12-08: "build the basic manifold but be able to add on according to Number of
 // vessels and Number of Pumps ... build the sample without Valves but be able to add them based on pump count"; his "3 vessel 1 Pump
-// with optional Fermenter outlet" picture). One layout made from the number of vessels and the number of pumps in the Manifold:
+// with optional Fermentor outlet" picture). One layout made from the number of vessels and the number of pumps in the Manifold:
 // - each pump has a Return row (top) with each vessel's Return line on it, and an Outlet row (under it) with each vessel's Outlet line
 //   on it; a vessel's Outlet line crosses the Return rows on its way down (unjoined, Rule 5.44);
 // - the Outlet row drops on a Tee between the middle vessels to the pump's Inlet (a hose); the Return row goes on past the last vessel and
 //   down a riser, then left to the pump's Outlet (a hose);
-// - the Fermenter outlet (optional): a Tee on the last pump's riser, a pipe, a valve and an Elbow turned down;
+// - the Fermentor outlet (optional): a Tee on the last pump's riser, a pipe, a valve and an Elbow turned down;
 // - with one pump the vessel lines join the rows straight (each vessel's own Drain valve is on the vessel); with two or more pumps a
 //   vessel's line meets each pump's row on a short branch with a valve place on it, so the pumps can be kept apart.
 // Pure: no page, no Schema; the Setup Interview draws it (premadeSvg) and the build lays it out from the same numbers.
@@ -16,7 +16,7 @@ export const HOSE_BIB_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg';
 export const PM = { vx0: 140, vgap: 300, vw: 170, vtop: 20, vh: 120, row0: 210, rowGap: 230, retToOut: 60, stub: 60, drop: 30 };
 
 // the layout: vessels, pipes ([x1, y1, x2, y2]), Tees and Elbows (points), pumps, the valve places and the size of the whole
-// - the Tap Water Supply (optional, OakBarn Brewery, 2026-12-24: "Skynet's Pre-Made Manifold with a Fermenter outlet and TAP Water
+// - the Tap Water Supply (optional, OakBarn Brewery, 2026-12-24: "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water
 //   Supply"): the first pump's Return row goes on left past the first vessel's Return line to a valve place and the Tap Water inlet
 // - each vessel's Return line (OakBarn Brewery, 2026-12-26: "Sparge Arm # 1", then a Tangential Inlet, else "a QD Hose to the top";
 //   returns[i] from returnKindOf): into the bottom for a Tangential Inlet; up its side and in at the top for a Sparge Arm; a Quick
@@ -37,7 +37,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
   const branch = P > 1;
   const joinAt = (pt, end) => (end ? elbows : tees).push(pt);
   // Gravity (no pump; OakBarn Brewery, 2026-12-24: "Gravity fill as an Option"): one Outlet row the vessels drain into, down to the Gravity
-  // outlet (the Fermenter outlet's valve place on it when picked), and one Return row (the Tap Water Supply on its left when picked)
+  // outlet (the Fermentor outlet's valve place on it when picked), and one Return row (the Tap Water Supply on its left when picked)
   if (!P) {
     const r = PM.row0, o = r + PM.retToOut, x0 = vs[0].outX, dropX = vs[V - 1].retX + 120, tx = vs[0].outX - 130;
     for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o }); }
@@ -80,7 +80,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
     elbows.push({ x: riserX, y: r }, { x: riserX, y: py - 20 });
     pipes.push([dropX, o, dropX, o + 60], [riserX, r, riserX, py - 20], [riserX, py - 20, dropX + 70, py - 20]);
     pm.push({ p, x: px, y: py, hoses: [[dropX, o + 60, px + 26, py], [px, py - 26, dropX + 70, py - 20]] });
-    // the Fermenter outlet on the last pump: a Tee on the riser, a pipe, a valve place and an Elbow turned down
+    // the Fermentor outlet on the last pump: a Tee on the riser, a pipe, a valve place and an Elbow turned down
     if (fermenter && p === P - 1) {
       const fy = o + 20, fx = riserX + 200;
       tees.push({ x: riserX, y: fy }); pipes.push([riserX, fy, fx, fy], [fx, fy, fx, fy + 30]); elbows.push({ x: fx, y: fy });
@@ -91,15 +91,15 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
   return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, qds, w: W, h: H, V, P, ...(tapEnd ? { tapEnd } : {}), ...(fermEnd ? { fermEnd } : {}) };
 }
 
-// how many valve places (the branches with two or more pumps, and the Fermenter outlet)
+// how many valve places (the branches with two or more pumps, and the Fermentor outlet)
 export const valvePlaces = (vessels, pumps, o) => premadeLayout(vessels, pumps, o).spots.length;
 // Pre-Made Manifolds are made for 1 to 3 vessels and 0 to 3 pumps (OakBarn Brewery, 2026-12-24: "1 vessel 2 vessel, 3 vessel (no more
-// standard vessel after 3) and pumps (0,1,2,3 only)"); more: Draw my Own only. A Fermenter outlet (and the Tap Water Supply with it) is on
+// standard vessel after 3) and pumps (0,1,2,3 only)"); more: Draw my Own only. A Fermentor outlet (and the Tap Water Supply with it) is on
 // a pump's outlet, so not with 0 pumps
 export const PREMADE_MAX_VESSELS = 3, PREMADE_MAX_PUMPS = 3;
 export const premadeFits = (vessels, pumps) => vessels >= 1 && vessels <= PREMADE_MAX_VESSELS && pumps >= 0 && pumps <= PREMADE_MAX_PUMPS;
 
-// the valves answered put on the places, in order: the Fermenter outlet first (a Motorized one when there is one), then each pump's
+// the valves answered put on the places, in order: the Fermentor outlet first (a Motorized one when there is one), then each pump's
 // vessel Outlets, then its Returns, pump by pump, the Manual Valves first; a place with no valve stays open for one later
 export function valvesOnPlaces(L, manual, motor) {
   let m = Math.max(0, Math.round(+manual || 0)), z = Math.max(0, Math.round(+motor || 0));

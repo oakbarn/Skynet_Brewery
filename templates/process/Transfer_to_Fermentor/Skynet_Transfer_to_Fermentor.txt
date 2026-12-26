@@ -1,23 +1,23 @@
 //Skynet_Transfer_to_Fermentor
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: Let the trub settle, get the fermenters ready, move the wort into the sanitized fermenter, take a gravity reading (OG), aerate, pitch the yeast and put the airlock on. Clean comes next: the last step of the Hot Side.
+//About: Let the trub settle, get the fermentors ready, move the wort into the sanitized fermentor, take a gravity reading (OG), aerate, pitch the yeast and put the airlock on. Clean comes next: the last step of the Hot Side.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
 recipe_steps "Transfer to Fermentor", "start"
 step "Let the trub settle"
 ask "Let the hops and trub settle in the middle of the kettle for about 15 minutes. Press Done when it has settled."
-step "Fermenters ready"
+step "Fermentors ready"
 // which fermentor the wort goes into: it gets its own copy of the Recipe's Fermentation Schedule (Rule 16.20)
 pick_fermentor
-ask "Sanitize the fermenter, close its hand valves, and hook a sanitized hose from the kettle (or chiller) to it. Press Done when it is ready."
+ask "Sanitize the fermentor, close its hand valves, and hook a sanitized hose from the kettle (or chiller) to it. Press Done when it is ready."
 @if Transfer_Pump
-ask "Set the valves from the kettle to the fermenter. Press Done when they are set."
+ask "Set the valves from the kettle to the fermentor. Press Done when they are set."
 {{Transfer_Pump}} = true
-ask "Press Done when the fermenter has about " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + " (or the kettle is empty)."
+ask "Press Done when the fermentor has about " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + " (or the kettle is empty)."
 {{Transfer_Pump}} = false
 @else
-ask "Move the wort into the fermenter (about " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + "). Press Done when it is in."
+ask "Move the wort into the fermentor (about " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + "). Press Done when it is in."
 @end
 close_all_valves
 hop_alert "Fermenter"
@@ -26,11 +26,11 @@ step "Gravity reading"
 ask "Take a gravity reading of the wort (the OG) and write it down. Press Done when you have it."
 step "Aerate"
 fermentor_status "Oxygenated"
-ask "Oxygenate the wort, or shake the fermenter, to get air into it for the yeast. Press Done when it is aerated."
+ask "Oxygenate the wort, or shake the fermentor, to get air into it for the yeast. Press Done when it is aerated."
 step "Pitch the yeast"
 fermentor_status "Yeasted"
 ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + ". Press Done when it is in."
 step "Airlock or blow off"
-ask "Put the airlock (or a blow off tube) on the fermenter. Press Done when it is on."
-print "Wort in the fermenter, yeast pitched: " + skn_rcp_Name
+ask "Put the airlock (or a blow off tube) on the fermentor. Press Done when it is on."
+print "Wort in the fermentor, yeast pitched: " + skn_rcp_Name
 recipe_steps "Transfer to Fermentor", "end"

@@ -27,7 +27,7 @@ const T = {
   Valve_E_H: 'High Temperature Electric Valve', Valve_Sgas: 'Solenoid Gas Valve', Mtr: 'Motor', LED: 'LED', Light: 'Light', E_Alm: 'Electric Alarm',
   Fan: 'Fan', Chill: 'Chiller / glycol / fridge compressor',
   // the Ferment Chiller (Rule 6.48, OakBarn Brewery, 2026-12-20): a glycol chiller run by its Method
-  FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermenter heat wrap or pad', Ignit: 'Burner igniter',
+  FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermentor heat wrap or pad', Ignit: 'Burner igniter',
   // direct input
   DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger per press, 3 s lockout)',
   PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (ON until reset)',

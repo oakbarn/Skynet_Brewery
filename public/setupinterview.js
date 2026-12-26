@@ -886,7 +886,7 @@ export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'pelt
   ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
   ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
 export const FERMENTOR_TYPE_ROW = 7;      // the first row has 7, the second row the rest
-// Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermenter Cooling Types")
+// Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermentor Cooling Types")
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
 // the pictures over the Tick Boxes: simple drawings by Skynet (no shop pictures), colors from the page
 const P = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="60" height="90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">${body}</svg>`;
@@ -1264,7 +1264,7 @@ export function onePotFill(a) {
 export const PLAN_NO_AUTO = ['novice', 'aio', 'biab', 'grain'];
 // Plan page 2, his words (typos fixed: durning, prehaps, msy); { line, smiley, after } a line with the embarrassed smiley near its end
 export const PLAN_NO_AUTO_PAGE = [
-  { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermenter outlet after draining the Star San', smiley: true, after: ')' },
+  { line: 'Skynet can still help with a Brew day with some messages for heating water, running Timers, giving you reminders, ask if you turned on the stove (or any heat source). Skynet can be useful just to keep you on track during your Brew and perhaps even save a Brew because of an open valve (Not that I dumped 10 gallons of Stout because I forgot to close the Fermentor outlet after draining the Star San', smiley: true, after: ')' },
   'And if you add something like a valve or a pump, and want some automation later, it is easy to add one at a time. You are in control. It is YOUR Brewery.',
   'You will be asked about Manual Valves, Pumps, Stoves, Turkey Fryers, and Cooling Coils as even in a Manual Brewery at the simplest level may have at least one.'];
 // Plan page 2b, every brewer (OakBarn Brewery, 2026-11-29: "All goto Plan 2b"), his words, typos fixed; Mike stays (OakBarn Brewery:
@@ -1593,7 +1593,7 @@ export const brewStepsStart = a => BREW_STEPS.map(([k]) => k).filter(k => k !== 
 // the Premade Process Template a step uses: its 1 or 2 vessel one when there is one, from the list of Templates (lib/brewprocess.js)
 export const brewTemplateOf = (a, key, templates = []) => { const n = vesselCountOf(a?.vesselCount), v = `Skynet_${key}_${n}_Vessel`;
   return (n === 1 || n === 2) && templates.some(t => t.step === key && t.name === v) ? v : `Skynet_${key}`; };
-// the kind of Device on the Port list that can do each job (a job with none, a timer or the Fermenter control, is not asked here)
+// the kind of Device on the Port list that can do each job (a job with none, a timer or the Fermentor control, is not asked here)
 export const BREW_JOB_KIND = { HLT_Heater: 'element', HLT_Probe: 'probe', Mash_Heater: 'element', Mash_Probe: 'probe', Mash_Pump: 'pump',
   Boil_Heater: 'element', Boil_Probe: 'probe', Chill_Pump: 'pump', Wort_Probe: 'probe', Chill_Water: 'valve', Hop_Infuser_Valve: 'valve',
   Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump', Ferment_Probe: 'probe' };
@@ -1644,18 +1644,18 @@ export const MF_MOTOR_WIRING = [['reverse', '2 Wire\nReverse Polarity'], ['sprin
 // the Ports each kind takes
 export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5: 1 };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
-export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermenter outlet"],
-  ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermenter outlet and TAP Water Supply"]];
+export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermentor outlet"],
+  ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"]];
 // the choices that fit the answers so far (OakBarn Brewery, 2026-12-24: "This needs to be dynamic with some equipment choices earlier in the
 // interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"): more than 3 vessels or 3 pumps =
-// Draw my Own only; 0 pumps = no Fermenter outlet (it is on a pump's outlet)
+// Draw my Own only; 0 pumps = no Fermentor outlet (it is on a pump's outlet)
 // no pump: the same choices as Gravity ones ("Gravity fill as an Option"): the vessels drain down the Outlet row, no pump
 export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.vessels, pl.pumps)) return MF_PICKS.filter(([k]) => k === 'own');
   return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
 export const mfPickWords = a => { const pl = mfPlanOf(a);
-  return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermenter outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
+  return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermentor outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
     : `Skynet's Pre-Made Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels and 0 to ${PREMADE_MAX_PUMPS} pumps. You have ${pl.vessels} vessel${pl.vessels === 1 ? '' : 's'} and ${pl.pumps} pump${pl.pumps === 1 ? '' : 's'}, so Draw my Own it is.`; };
-// the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermenter outlet, the
+// the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermentor outlet, the
 // valves answered (OakBarn Brewery, 2026-12-08, his 3 vessel 1 pump pictures)
 // the Tap Water Supply with no valve on it (no Manual or Motorized Valve left for its place): the hose bib is opened by hand. The words of
 // the pop-up (OakBarn Brewery, 2026-12-24: "If there are no valves for the Water, simply a popup with required equipment minimum for a
@@ -2144,7 +2144,7 @@ export const SETUP_QUESTIONS = [
     head: 'Your Manifold', ask: 'A Manifold any time', readme: FUTURE_MANIFOLD_PAGE, why: 'Next ▶ goes on.' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
-    why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermenter outlet is a valve on the pump's outlet that sends the wort to a fermenter. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
+    why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
     choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return w ? [w] : []; },
     start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
@@ -2261,7 +2261,7 @@ export const SETUP_QUESTIONS = [
     // the Recipe tab's (his "{put Icon Here}"). The page grows wider, not taller, so it has no scroll bar (Rule 2.84)
     notes: [
       'If you import a BeerXML file from Gristmark {gristmark}, BeerSmith, Grainfather or any other Recipe Program, some of these may change related to the Recipe.',
-      'Each Schema that you create has its own Equipment Profile. That profile includes the vessel size and your fermenter so it can scale a recipe to your equipment. You can get a fellow brewer\'s winning recipe and resize it to your equipment up or down very easily. And some things may be particular to you, such as a yeast starter that others may not do. And the Volume of Beer you normally make will be the default resize of a recipe.',
+      'Each Schema that you create has its own Equipment Profile. That profile includes the vessel size and your fermentor so it can scale a recipe to your equipment. You can get a fellow brewer\'s winning recipe and resize it to your equipment up or down very easily. And some things may be particular to you, such as a yeast starter that others may not do. And the Volume of Beer you normally make will be the default resize of a recipe.',
       'Do you Fly Sparge or Batch Sparge? Do you only do one-step mashes regardless of a recipe? 90-minute Boils? Each Brewer has his own ideas about what makes a good brew. Set your own standards. These also become the defaults for a hand-entered recipe.',
       'Each PreBrew in a Standard Skynet Brew Day begins with a Recipe. The most important thing is the Hop Profile. In a Standard Skynet Brew Day, Hop Warnings are created from the recipe without any coding on your part. Other aspects of the Recipe are less important, but if you want to recreate that great brew, the more detailed the recipe, the better.',
       'And a Recipe can be anything from a Can Extract all the way to a multi-step All Grain Mash.',
@@ -2271,7 +2271,7 @@ export const SETUP_QUESTIONS = [
     why: 'Information only: PreBrew reminds you a day or two ahead when it is Yes. It changes nothing else.',
     start: ctx => ctx.defaults?.yeastStarter === true },
   { id: 'batch', step: 'Recipe Defaults', kind: 'num', save: 'defaults', byUnits: true,
-    ask: a => `How much beer do you usually make, into the fermenter (${a.units === 'Metric' ? 'liters' : 'gallons'})?`,
+    ask: a => `How much beer do you usually make, into the fermentor (${a.units === 'Metric' ? 'liters' : 'gallons'})?`,
     // (OakBarn Brewery, 2026-12-19, his 9.3 markup: the "kept in liters" line struck out, "TMI": no words under the question)
     noWhy: true,
     start: (ctx, a) => { const l = ctx.defaults?.batchL ?? ctx.batchLDefault; return l == null ? '' : round2(a?.units === 'Metric' ? l : l / L_PER_GAL); } },

@@ -36,7 +36,7 @@ assert.match(by('Hop Stand High').text, /^Hop Stand High: the wort is at 174 °F
 assert.match(by('Hop Stand Middle').text, /154 °F.*1 oz Naga.*60 minutes/);
 assert.equal(by('Hop Stand High').kind, 'drop'); assert.match(by('Hop Stand High').audio, /^Audio\/Hops\/Hop_Alert_.*\.mp3$/);
 // 3. the Fermenter hops after every Fermenter is filled, to set a reminder on a phone
-assert.match(by('Fermenter').text, /The Fermenters are filled\. Set a reminder on your phone for the Fermenter hops: Dry Hop: 1 oz Spalter; Dry Hop \(5 days\): 1 oz Goldings/);
+assert.match(by('Fermenter').text, /The Fermentors are filled\. Set a reminder on your phone for the Fermentor hops: Dry Hop: 1 oz Spalter; Dry Hop \(5 days\): 1 oz Goldings/);
 // 4. All Grain: the Pre Boil Pre Warning at Strike, the Mash drop, the 1st Wort drop
 assert.equal(by('Pre Boil').kind, 'warn');
 assert.match(by('Pre Boil').text, /The Strike Water is at Strike\. Get the Pre Boil hops ready: Top of Mash: 1 oz Hallertauer; 1st Wort: 1 oz Fuggle/);

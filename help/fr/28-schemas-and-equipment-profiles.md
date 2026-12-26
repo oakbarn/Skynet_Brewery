@@ -65,14 +65,14 @@ Certains nombres sont sortis du profil (2026-10-20) :
 
 - La **Batch size** (taille du brassin) et les deux eaux d'**ajout** (top up : cuve d'ébullition et fermenteur) se règlent dans la Recipe (bientôt).
 - Le **Boil time** (durée d'ébullition) et le **boil off** (évaporation) sont dans le [Mash Profiles et Boil Profiles](35-mash-and-boil-profiles).
-- La **taille** et le **volume mort** (dead space) de chaque cuve sont dans ses Propriétés sur le Tab (l'[Equipment Profile Interview](196-equipment-profile-interview) les demande), et la **perte de trub du fermenteur** appartient au Fermenter.
+- La **taille** et le **volume mort** (dead space) de chaque cuve sont dans ses Propriétés sur le Tab (l'[Equipment Profile Interview](196-equipment-profile-interview) les demande), et la **perte de trub du fermenteur** appartient au Fermentor.
 
 ## Modifier ou supprimer un Equipment Profile {#edit-or-delete-an-equipment-profile}
 
 - **Modifier :** choisissez-le dans la liste déroulante **Open** (il s'ouvre lui-même, voir **La vue du Equipment Profile** plus bas). Appuyez sur **⚙ Properties**, changez les nombres, puis appuyez sur **💾 Save**. **↶ Undo** remet ce qui était enregistré.
 - **Supprimer :** ouvrez-le et appuyez sur **🗑 Delete**. Aucun Tab n'y est lié, donc les Tabs où il a été copié gardent leur équipement, leurs tuyaux et leurs nombres.
 
-**🧮 Check the volumes** (vérifier les volumes), dans la vue du profil, calcule le volume avant ébullition, ce qui s'évapore, le volume après ébullition, ce qui va dans le fermenteur et ce qui reste pour la mise en bouteille ou en fût. Tapez une **Batch size** et choisissez un **Boil Profile** pour les essayer (la Recipe les donnera le jour du brassage). Elle utilise la première **Brew Kettle** et le premier **Fermenter** du profil (le profil d'un Tab Fermentation n'a pas de cuve d'ébullition, donc il le dit). Une ligne ⚠ vous prévient quand le volume avant ébullition dépasse ce que contient la cuve, ou quand le brassin dépasse ce que contient le fermenteur.
+**🧮 Check the volumes** (vérifier les volumes), dans la vue du profil, calcule le volume avant ébullition, ce qui s'évapore, le volume après ébullition, ce qui va dans le fermenteur et ce qui reste pour la mise en bouteille ou en fût. Tapez une **Batch size** et choisissez un **Boil Profile** pour les essayer (la Recipe les donnera le jour du brassage). Elle utilise la première **Brew Kettle** et le premier **Fermentor** du profil (le profil d'un Tab Fermentation n'a pas de cuve d'ébullition, donc il le dit). Une ligne ⚠ vous prévient quand le volume avant ébullition dépasse ce que contient la cuve, ou quand le brassin dépasse ce que contient le fermenteur.
 
 ## Les Equipment numbers de chaque Tab {#each-tab-s-equipment-numbers}
 

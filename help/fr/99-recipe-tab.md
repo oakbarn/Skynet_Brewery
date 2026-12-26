@@ -346,7 +346,7 @@ Certains houblons sont ajoutés quand le brassage arrive à un moment donné, pa
 | Juste avant le début du First Run | ajout **1st Wort** : les houblons 1st Wort vont dans la cuve d'ébullition |
 | 10 minutes avant la fin de l'ébullition | avertissement **Post Boil** : chaque houblon Whirlpool, Hop Stand, Secondary et Dry Hop (une alerte minutée, avec les autres) |
 | Le moût atteint la température d'un Hop Stand | ajout **Hop Stand** : les houblons de ce stand. L'eau de refroidissement est coupée pendant son temps, sur la minuterie Whirlpool / Chilling |
-| Chaque fermenteur est rempli | houblons **Fermenter** : les houblons Secondary et Dry Hop, pour mettre un rappel sur votre téléphone |
+| Chaque fermenteur est rempli | houblons **Fermentor** : les houblons Secondary et Dry Hop, pour mettre un rappel sur votre téléphone |
 
 Les alertes Pre Boil, Mash et 1st Wort sont pour les recettes **All Grain** seulement. Un houblon Whirlpool sans température ni temps de Hop Stand (un fichier BeerXML n'en a pas) est toujours ajouté au flame out.
 

@@ -1,19 +1,19 @@
 // MIT License Granted
 // Copyright (c) OakBarn Brewery 2026
 // The Fermentation Schedule and the Fermentor Status (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule per fermentor that begins
-// when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status attribute for a fermenter.
+// when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status attribute for a fermentor.
 // OG Sample, Oxygenating, Yeast, Fermenting, FG Sample, Lagering, Conditioning, Dirty, Clean, Sanitize, Ready", typos fixed).
 // - The Recipe's Ferment tab holds the schedule: one row per stage, each with a Name, the Status it sets, a Temperature (kept in °C,
 //   Rule 2.59) and Days (empty = it holds until the brewer ends it). It is filled from the Recipe Interview answers (Primary, Secondary,
 //   Cold crash) or from the recipe file (BeerXML PRIMARY_AGE ..., BeerSmith's age profile).
-// - Every fermentor (a vessel whose Type is Fermenter) has a Status, read and set in a Process as Fermentor_1.status (Rule 16.20).
+// - Every fermentor (a vessel whose Type is Fermentor) has a Status, read and set in a Process as Fermentor_1.status (Rule 16.20).
 //   The brewer can set it by hand at any time (the Status button on the fermentor, 2026-12-23: "WE need the User to set the Status").
 //   Only a Ready fermentor is offered when the Hot Side asks which fermentor the wort goes into.
 // Used by the Brain (lib/recipe.js, lib/engine.js), the Panel and the Recipe Interview, so all of them mean the same thing.
 
 // [key, the word shown and read back, what sets it]. The list and its order (OakBarn Brewery, 2026-12-23, typing fixed: "A Fermentor can
-// have these status: 1: Owned (A Fermenter that is owned but in a standby mode, maybe Brand New but listed in the Equipment List of
-// fermenters) 2. Dirty 3. Clean, 4 Sanitized, 5 Ready, 6 Oxygenated, 7 Yeasted, 8. Fermenting, 8a. Secondary 9a Lagering, 9b
+// have these status: 1: Owned (A Fermentor that is owned but in a standby mode, maybe Brand New but listed in the Equipment List of
+// fermentors) 2. Dirty 3. Clean, 4 Sanitized, 5 Ready, 6 Oxygenated, 7 Yeasted, 8. Fermenting, 8a. Secondary 9a Lagering, 9b
 // Conditioning, 10. Serving (if a UniTank), then back to 2. All start dirty"; and "Add those steps": Filled (the wort going in, so a
 // second brew is never offered it), OG Sample and FG Sample). A stage the beer does not use is skipped.
 export const FERM_STATUSES = [
@@ -45,7 +45,7 @@ export function fermStatusKey(v) {
 }
 export const fermStatusWord = k => FERM_STATUSES.find(x => x[0] === (fermStatusKey(k) ?? FERM_STATUS_DEFAULT))?.[1] ?? 'Dirty';
 export const fermStatusWords = () => FERM_STATUSES.map(x => x[1]).join(', ');
-// a fermentor: a vessel whose Type is Fermenter (the Setup Interview and the Equipment Profile Interview make them)
+// a fermentor: a vessel whose Type is Fermentor (the Setup Interview and the Equipment Profile Interview make them)
 export const isFermenterVessel = g => g?.kind === 'vessel' && g.vtype === 'Fermenter' && !!g.name;
 export const fermentorStatus = g => fermStatusKey(g?.fermStatus) ?? FERM_STATUS_DEFAULT;
 

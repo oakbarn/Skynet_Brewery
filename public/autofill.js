@@ -37,7 +37,7 @@ export const COMMANDS = [
   ...Object.values(G_DECLARE).map(d => [`new ${d.long}`, `make a gGlobal: ${d.what}`]),
   ['lock_Equipment', 'lock the Equipment Profile'], ['unlock_Equipment', 'unlock the Equipment Profile'],
   ['ask', 'a pop-up, waits for Done'], ['close_all_valves', 'the Close all valves list'], ['open_all_valves', 'the Open all valves list'], ['all_pumps_off', 'every pump off'], ['all_heaters_off', 'every heater off'],
-  ['import_recipe', 'a .bsmx or .xml file'], ['start_hop_alerts', 'hop alerts for the boil'], ['stop_hop_alerts', 'stop the hop alerts'], ['hop_alert', 'one hop alert: "Pre Boil", "Mash", "1st Wort", "Hop Stand High", "Fermenter" ...'],
+  ['import_recipe', 'a .bsmx or .xml file'], ['start_hop_alerts', 'hop alerts for the boil'], ['stop_hop_alerts', 'stop the hop alerts'], ['hop_alert', 'one hop alert: "Pre Boil", "Mash", "1st Wort", "Hop Stand High", "Fermentor" ...'],
   ['take_reading', 'a gravity read by hand (Refractometer or Glass), waits for it'],
   ['ask_recipe', 'no Recipe loaded: the No Recipe Found pop-up, waits for one'],
   ['pick_recipe', 'the New Brew Day pop-up: keep this Recipe or pick another, then goes on'],

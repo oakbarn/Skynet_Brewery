@@ -235,7 +235,7 @@ Then you confirm what comes in, in small steps. A bar **frozen at the top** of t
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs To** and it moves there at once, or tick **Do Not Import** to leave it out), **Review** (every Device found on your Interface Ports, by Interface and Port, with the category it is on now: look them over and pick another in **Belongs To** if one is wrong; its **Side**, **Hot Side** (the brewery) or **Cold Side (Fermenter)** (fermentation), filled in for you and yours to change, the same drop-down as on the Vessels page and on Interface/Ports, kept in step; **Do Not Import** leaves one out; a Device no Script uses that is the board's own LED starts with **Do Not Import** ticked and a note why). **Belongs To** also lists the plain types **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** and **PWM Output**: a Device put there comes in as that plain Device (only the types its Port can be are offered). Then Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs To** and it moves there at once, or tick **Do Not Import** to leave it out), **Review** (every Device found on your Interface Ports, by Interface and Port, with the category it is on now: look them over and pick another in **Belongs To** if one is wrong; its **Side**, **Hot Side** (the brewery) or **Cold Side (Fermentor)** (fermentation), filled in for you and yours to change, the same drop-down as on the Vessels page and on Interface/Ports, kept in step; **Do Not Import** leaves one out; a Device no Script uses that is the board's own LED starts with **Do Not Import** ticked and a note why). **Belongs To** also lists the plain types **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** and **PWM Output**: a Device put there comes in as that plain Device (only the types its Port can be are offered). Then Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
@@ -316,7 +316,7 @@ The steps are explained one by one below:
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
    your names and Scripts. A Heated tick read from a Script (a heater the Script runs, or a message such as "Light Boil Kettle Now")
    says **(from Script)**, and hovering shows the Script line; a vessel the Script tells you to light, with nothing on a Port to heat
-   it, says **lit by hand**. A Fermenter (Cold Side) has its own questions later; each numbered one (Ferm1, Ferm2 ...) has its own row, and the Setup Interview's Number of Fermentors starts on them. Its **Volume** is optional; when typed, it is the vessel's **Purported Volume** in the Setup Interview (a fermentor's Size). There is no Height or Diameter here:
+   it, says **lit by hand**. A Fermentor (Cold Side) has its own questions later; each numbered one (Ferm1, Ferm2 ...) has its own row, and the Setup Interview's Number of Fermentors starts on them. Its **Volume** is optional; when typed, it is the vessel's **Purported Volume** in the Setup Interview (a fermentor's Size). There is no Height or Diameter here:
    Skynet asks for the size, outlets, valves and fittings when it builds each vessel in the Setup Interview, and the guesses the
    Importer made about them still go in the file. **Accept ▶** goes on.
 7. **Boards and Tabs:** everything else that comes in:
@@ -384,8 +384,8 @@ bone". The page shows a few lines of the old song (*Dem Bones*) and the brewery 
 song, *Skynet - Outlet to Valve*, made by OakBarn Brewery; it never plays by itself, and the button turns into **■ Stop**) and
 **▶ Hear it** beside the old song's lines (OakBarn Brewery's own clip of them in a comic voice).
 
-- **Your vessels.** Guessed from your names and Scripts (HLT, Mash Tun, Boil Kettle, Fermenter). Rename, remove or add one.
-  The **Hot Side** vessels are joined here; a **Fermenter** (Cold Side) has its own questions.
+- **Your vessels.** Guessed from your names and Scripts (HLT, Mash Tun, Boil Kettle, Fermentor). Rename, remove or add one.
+  The **Hot Side** vessels are joined here; a **Fermentor** (Cold Side) has its own questions.
 - **Build your vessels**, one at a time: **which template matches your vessel the best?** Every Skynet vessel format is shown
   as its picture (the Panel's own Vessel Templates); click the one that looks most like your vessel. The first pick is a guess
   from the name. **Save, next vessel ▶** goes on to the next one. Your vessel then looks like that template on the picture
@@ -412,7 +412,7 @@ song, *Skynet - Outlet to Valve*, made by OakBarn Brewery; it never plays by its
   vessels; **↺ Start** puts every piece back where it started.
 - **The list on its own screen.** **Next ▶ (the list)** on the picture screen shows **What is connected to what** as large as the
   window; its **◀ Back (the picture)** goes straight back to the picture, so you can move quickly between the two. **Next ▶**
-  there returns to this page at the Fermenters (**📋 Open the list screen** opens it from the page; **Esc** closes either screen).
+  there returns to this page at the Fermentors (**📋 Open the list screen** opens it from the page; **Esc** closes either screen).
 - **One vessel at a time.** The list has a button for each Hot Side vessel, **Other chains** (chains that reach no vessel) and
   **All**. **Save, next vessel ▶** marks the vessel done (✓) and shows the next one; every answer is kept as you go.
 - **How each piece is joined:** **Vertical pipe** (the next piece is under it), **Pipe to the left**, **Pipe to the right** (the
@@ -425,7 +425,7 @@ song, *Skynet - Outlet to Valve*, made by OakBarn Brewery; it never plays by its
   ChatGPT or Gemini). Add your picture there and paste the question. Copy the AI's answer back into the box and click **Read
   the AI answer**: each line it can read becomes a connection marked **from the AI, check it**; a line it cannot read is listed,
   never guessed. Your picture goes to that AI company under your own account, not to Skynet.
-- **Fermenters** are asked, not pictured (they are usually in another room): how it is cooled (glycol coil, jacket, chamber,
+- **Fermentors** are asked, not pictured (they are usually in another room): how it is cooled (glycol coil, jacket, chamber,
   wrap or not cooled) and warmed, which valves feed and return the glycol, which pumps cool and warm it, and its probe and
   pressure sensor. Each starts with a guess from the names and Script notes (for example *"FV 2 // feed glycol"*).
 

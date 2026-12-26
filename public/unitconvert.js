@@ -52,7 +52,7 @@ function sizes(g, to, P, o) {
   for (const k of LENS) if (out[k] !== undefined) out[k] = one('l', out[k], to, P, at(o, k));
   return out;
 }
-// a Vessel (or a Fermenter, a Vessel Template): its size numbers. One with no units tag was made in US numbers.
+// a Vessel (or a Fermentor, a Vessel Template): its size numbers. One with no units tag was made in US numbers.
 function vessel(g, to, P, o) {
   if (!needs(g, to) || !VOLS.concat(LENS).some(k => g[k] !== undefined)) return null;
   return { ...sizes(g, to, P, o), units: to };

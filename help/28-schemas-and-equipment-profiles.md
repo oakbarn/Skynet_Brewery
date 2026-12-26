@@ -54,25 +54,25 @@ Equipment Profiles are made on the **Equipment Profile** Menu tab. See [The ☰ 
 
 ## What is in an Equipment Profile
 
-- **System Loss (Trub, Chiller Manifold and Hoses)**: what is left behind between the kettle and the fermenter.
+- **System Loss (Trub, Chiller Manifold and Hoses)**: what is left behind between the kettle and the fermentor.
 - **Cooling shrinkage**, **Grain absorption**, **Brewhouse efficiency** and **Hop utilization**. The Brewhouse efficiency is the only Efficiency in Skynet: a new profile starts at 72 %, and it is copied onto each Tab the profile is copied onto, and a Recipe works out its Expected Gravity with the **Brew on** Tab's own copy ([The Recipe tab](99-recipe-tab)).
 - **Strike offset**: degrees added to the Strike Temperature, to make up for the heat a cold Mash Tun takes from the Strike Water. It belongs to the equipment, not the recipe: **0** for an All In One (the grain goes into the vessel that heated the water) or a pre-heated Mash Tun, more for a Mash Tun that starts cold. Each Tab gets its own copy, so two breweries can have two numbers (for example 10 °F on one and 0 on the other). A Recipe's **Calculate** adds the **Brew on** Tab's Strike offset; a Tab with none adds 0. Change it on the Tab when the brewery air is much hotter or colder than usual.
-- **Maximum Brew Length**: the biggest batch, into the fermenter, this equipment can brew. Empty means no limit. A Recipe bigger than it gets one warning when the Brew Day starts (**Import New** or **Resize**; the Brew Day goes on once it fits), and a new or imported Recipe is brewed on the smallest Tab it fits ([Recipe](99-recipe-tab)).
+- **Maximum Brew Length**: the biggest batch, into the fermentor, this equipment can brew. Empty means no limit. A Recipe bigger than it gets one warning when the Brew Day starts (**Import New** or **Resize**; the Brew Day goes on once it fits), and a new or imported Recipe is brewed on the smallest Tab it fits ([Recipe](99-recipe-tab)).
 - **Notes**.
 - **Its hardware**: the real world things on its Tab (see **The Equipment Profile view** below). You put them on the Tab from the [Vessel and Fitting Templates](50-vessel-and-fitting-templates) (**Add to Tab**), the Interview or Edit layout, and change each one in its properties on the Tab.
 
 Some numbers moved out of the profile (2026-10-20):
 
-- **Batch size** and both **top up** waters (kettle and fermenter) are set in the Recipe (coming next).
+- **Batch size** and both **top up** waters (kettle and fermentor) are set in the Recipe (coming next).
 - **Boil time** and **boil off** are in the [Boil Profile](35-mash-and-boil-profiles).
-- Each vessel's **size** and **dead space** are in its Properties on the Tab (the [Equipment Profile Interview](196-equipment-profile-interview) asks them), and the **fermenter trub loss** belongs to the Fermenter.
+- Each vessel's **size** and **dead space** are in its Properties on the Tab (the [Equipment Profile Interview](196-equipment-profile-interview) asks them), and the **fermentor trub loss** belongs to the Fermentor.
 
 ## Edit or delete an Equipment Profile
 
 - **Edit:** pick it in the **Open** dropdown (it opens as itself, see **The Equipment Profile view** below). Press **⚙ Properties**, change the numbers, then press **💾 Save**. **↶ Undo** puts back what was saved.
 - **Delete:** open it and press **🗑 Delete**. No Tab is linked to it, so the Tabs it was copied onto keep their equipment, pipes and numbers.
 
-**🧮 Check the volumes** in the profile view works out the pre-boil volume, how much boils off, the post-boil volume, what goes into the fermenter and what is left to bottle or keg. Type a **Batch size** and pick a **Boil Profile** to try them (the Recipe will give these on brew day). It uses the first **Brew Kettle** and the first **Fermenter** in the profile (a Fermentation Tab's profile has no kettle, so it says so). A ⚠ line warns you when the pre-boil volume is more than the kettle holds, or the batch is more than the fermenter holds.
+**🧮 Check the volumes** in the profile view works out the pre-boil volume, how much boils off, the post-boil volume, what goes into the fermentor and what is left to bottle or keg. Type a **Batch size** and pick a **Boil Profile** to try them (the Recipe will give these on brew day). It uses the first **Brew Kettle** and the first **Fermentor** in the profile (a Fermentation Tab's profile has no kettle, so it says so). A ⚠ line warns you when the pre-boil volume is more than the kettle holds, or the batch is more than the fermentor holds.
 
 ## Each Tab's Equipment numbers
 
@@ -86,11 +86,11 @@ The box at the top of the **Equipment Profile** tab lists every Tab of the loade
 
 ## Efficiency of a Tab
 
-Grain grind, mash conversion and sparge all change the Brewhouse Efficiency, and they are hard to keep track of. The result is easy to track, so Skynet keeps it for you. **📈 Efficiency** on a Tab's row shows each brew recorded on that Tab: the **Date**, the **Recipe**, the **OG**, the volume **Into the fermenter** and the real **Efficiency**.
+Grain grind, mash conversion and sparge all change the Brewhouse Efficiency, and they are hard to keep track of. The result is easy to track, so Skynet keeps it for you. **📈 Efficiency** on a Tab's row shows each brew recorded on that Tab: the **Date**, the **Recipe**, the **OG**, the volume **Into the fermentor** and the real **Efficiency**.
 
 1. After a brew, load its Recipe (☰ Menu > Recipe) and check its **Brew on** Tab.
 2. On ☰ Menu > Equipment Profile, press **📈 Efficiency** on that Tab's row, then **📝 Record a brew**.
-3. Type the **OG** (the gravity in the fermenter, like 1.052), the volume that went **Into the fermenter** and the **Date**, then press **OK**. Skynet works out the real Efficiency from the Recipe's grain bill and shows it, with the average.
+3. Type the **OG** (the gravity in the fermentor, like 1.052), the volume that went **Into the fermentor** and the **Date**, then press **OK**. Skynet works out the real Efficiency from the Recipe's grain bill and shows it, with the average.
 
 The brews are kept in the **Schema**, so each Schema has its own list (a Schema made as a copy of another starts with that one's list). Skynet averages the **last 10 brews** on the Tab. 🗑 takes a brew out of the list when it was typed in wrong.
 

@@ -1,6 +1,6 @@
 //Skynet_Ferment
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
-//About: Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermenter (the last step of Fermenting). Started by a person (a Fermentor on its own), it pitches the yeast first.
+//About: Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermentor (the last step of Fermenting). Started by a person (a Fermentor on its own), it pitches the yeast first.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
 // the Recipe's own extra steps for this step, if it has any (Rule 17.24)
@@ -32,9 +32,9 @@ else
 @end
   // bottled or kegged: the fermentor is empty (Rule 16.20)
   fermentor_status "Dirty"
-  step "Clean the fermenter"
-  ask "Clean, rinse and dry the fermenter, so it is ready for the next brew. Press Done when it is clean."
+  step "Clean the fermentor"
+  ask "Clean, rinse and dry the fermentor, so it is ready for the next brew. Press Done when it is clean."
   fermentor_status "Clean"
-  print "Fermenter clean: " + skn_rcp_Name + " is done"
+  print "Fermentor clean: " + skn_rcp_Name + " is done"
 endif
 recipe_steps "Ferment", "end"

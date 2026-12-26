@@ -10,7 +10,7 @@ A hot reading is turned to what it would be at 20 °C (68 °F), so hot and cold 
 ## The readings on Brew Day
 
 At a few points the Brew Day asks what is in a vessel: the strike water, the first and second runnings, the pre-boil and post-boil
-volumes, after chilling and into the fermenter. Each one is an **empty box** with **Skynet estimates ...** beside it.
+volumes, after chilling and into the fermentor. Each one is an **empty box** with **Skynet estimates ...** beside it.
 
 - Type what you measure, then press **Done**. That is a Measured Volume.
 - Leave it blank and press **Done** to keep Skynet's estimate. Nothing is learned from a blank box.
@@ -27,8 +27,8 @@ From your measured readings Skynet works out, behind the curtain:
 | Grain absorption | the strike water and the first runnings |
 | Boil Off (one for each Boil Profile on each kettle) | the pre-boil and post-boil volumes |
 | Cooling shrinkage | the post-boil volume and the volume after chilling |
-| System loss (trub, chiller, manifold and hoses) | the volume after chilling and what reached the fermenter |
-| Fermenter loss | what went into the fermenter and what was kegged or bottled |
+| System loss (trub, chiller, manifold and hoses) | the volume after chilling and what reached the fermentor |
+| Fermentor loss | what went into the fermentor and what was kegged or bottled |
 
 Each keeps your last 5 brews, and the number in use is their average.
 

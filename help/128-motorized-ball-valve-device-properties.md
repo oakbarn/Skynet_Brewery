@@ -37,10 +37,10 @@ scrolls, there is no row of buttons at the bottom, and every ⬢ or ⬆ pop-up h
 
 ## The Label
 
-How do you refer to this Valve? Mash Valve, HLT Valve, Fermenter Valve ...? Use your name for the Valve as the Label. OakBarn
+How do you refer to this Valve? Mash Valve, HLT Valve, Fermentor Valve ...? Use your name for the Valve as the Label. OakBarn
 Brewery Sample Schema has several Valves. When OakBarn is brewing, he might yell out, "Close the Mash Valve" to stop the flow. The
-Fermenters are in a different Room and when visually full, the Brewmeister yells to "Close the Fermenter Valve" to his comely
-assistant, who then clicks the Fermenter Valve Closed.
+Fermentors are in a different Room and when visually full, the Brewmeister yells to "Close the Fermentor Valve" to his comely
+assistant, who then clicks the Fermentor Valve Closed.
 
 ![Label Visible](help_pictures/Label_Visible_Switch.png)
 
