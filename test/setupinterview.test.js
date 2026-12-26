@@ -1799,13 +1799,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Pre-Made Manifold pages ok'); }
 // Skynet's Pre-Made Manifold picture from the answers (2026-12-08, his 3 vessel 1 pump pictures)
 { const { mfPlanOf } = await import('../public/setupinterview.js');
-  const { premadeLayout, valvesOnPlaces } = await import('../public/premanifold.js');
+  const { premadeLayout, valvesOnPlaces, premadeSvg } = await import('../public/premanifold.js');
   const pl = mfPlanOf({ vesselCount: '3', pumpTotal: '1', mfPick: 'skynetFerm', v1Label: 'HLT' });
   assert.deepEqual([pl.vessels, pl.pumps, pl.fermenter, pl.labels[0]], [3, 1, true, 'HLT']);
   assert.equal(mfPlanOf({ vesselCount: '3', pumpTotal: '1', haveManifold: 'yes', mfPumps: '2' }).pumps, 2, 'the pumps in the Manifold win');
   const one = premadeLayout(3, 1), ferm = premadeLayout(3, 1, { fermenter: true }), two = premadeLayout(3, 2);
-  assert.equal(one.spots.length, 0, 'one pump: the vessel lines go straight onto the rows, no valve places');
-  assert.deepEqual(ferm.spots.map(s => s.side), ['fermenter'], 'the Fermenter outlet has its valve place');
+  assert.equal(one.spots.length, 6, 'one pump: a valve place on each vessel line, above the rows (2026-12-26, the red valves)');
+  assert.deepEqual(ferm.spots.map(s => s.side).filter(x => x === 'fermenter'), ['fermenter'], 'the Fermenter outlet has its valve place');
+  assert.match(premadeSvg({ vessels: 3, pumps: 1 }), /stroke="#e02424"/, 'a place with no valve answered: a red valve');
   assert.equal(two.spots.length, 12, 'two pumps: a branch with a valve place for each vessel, pump and way');
   assert.equal(valvesOnPlaces(ferm, 1, 1)[0].valve, 'motor', 'a Motorized valve goes on the Fermenter outlet first');
   assert.ok(SETUP_QUESTIONS.find(q => q.id === 'mfPick').svg({ vesselCount: '2', pumpTotal: '1', mfPick: 'skynet' }).startsWith('<svg'));

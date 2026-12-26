@@ -40,7 +40,8 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
   // outlet (the Fermentor outlet's valve place on it when picked), and one Return row (the Tap Water Supply on its left when picked)
   if (!P) {
     const r = PM.row0, o = r + PM.retToOut, x0 = vs[0].outX, dropX = vs[V - 1].retX + 120, tx = vs[0].outX - 130;
-    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o }); }
+    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o });
+      spots.push({ vessel: v.i, pump: 0, side: 'out', x: v.outX, y: r - 32 }, { vessel: v.i, pump: 0, side: 'in', x: v.retX, y: r - 32 }); }      // a valve place on each line (2026-12-26)
     pipes.push([x0, o, dropX, o], [dropX, o, dropX, o + 110]); elbows.push({ x: x0, y: o }, { x: dropX, y: o }); tees.shift();
     pipes.push([tap ? tx : vs[0].retX, r, vs[V - 1].retX, r]);
     vs.forEach((v, i) => (i === V - 1 || (i === 0 && !tap) ? elbows : tees).push({ x: v.retX, y: r }));
@@ -55,7 +56,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
     for (let p = 0; p < P; p++) {
       const last = p === P - 1;
       for (const [side, x, row] of [['in', v.retX, ret(p)], ['out', v.outX, out(p)]]) {
-        if (!branch) continue;
+        if (!branch) { if (!p) spots.push({ vessel: v.i, pump: 0, side, x, y: ret(0) - 32 }); continue; }      // one pump: a valve place on each line, above the rows (2026-12-26)
         // a Tee on the line (an Elbow on the last), across with its valve place, down onto the row
         const y = row - PM.drop, bx = x + PM.stub;
         joinAt({ x, y }, last); pipes.push([x, y, bx, y], [bx, y, bx, row]); elbows.push({ x: bx, y });
@@ -131,7 +132,9 @@ export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, lab
   for (const t of L.tees) o.push(`<rect x="${t.x - 9}" y="${t.y - 9}" width="18" height="18" fill="#7d8790" stroke="#e7eaed" stroke-width="2"/>`);
   for (const e of L.elbows) o.push(`<circle cx="${e.x}" cy="${e.y}" r="8" fill="#7d8790" stroke="#e7eaed" stroke-width="2"/>`);
   for (const s of sp) {
-    if (!s.valve) o.push(`<circle cx="${s.x}" cy="${s.y}" r="13" fill="none" stroke="#f2c94c" stroke-width="2.5" stroke-dasharray="5 4"/>`);
+    // a place with no valve answered: a red valve, a Manual Valve with a red circle, open pipe until it is set up (OakBarn Brewery,
+    // 2026-12-26: "We need to add the valves and have a Red Circle around them"; "All Red Valves are like Pipes (no control and Open Flow)")
+    if (!s.valve) o.push(`<g><rect x="${s.x - 10}" y="${s.y - 10}" width="20" height="20" rx="3" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><line x1="${s.x - 7}" y1="${s.y}" x2="${s.x + 7}" y2="${s.y}" stroke="#fff" stroke-width="3"/><circle cx="${s.x}" cy="${s.y}" r="17" fill="none" stroke="#e02424" stroke-width="3"/></g>`);
     else if (s.valve === 'manual') o.push(`<g><rect x="${s.x - 12}" y="${s.y - 12}" width="24" height="24" rx="3" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><line x1="${s.x - 8}" y1="${s.y}" x2="${s.x + 8}" y2="${s.y}" stroke="#fff" stroke-width="3"/></g>`);
     else o.push(`<g><rect x="${s.x - 12}" y="${s.y - 12}" width="24" height="24" rx="3" fill="#2e9e5b" stroke="#fff" stroke-width="2"/><rect x="${s.x - 7}" y="${s.y - 24}" width="14" height="12" fill="#2e9e5b" stroke="#fff" stroke-width="2"/></g>`);
     if (s.side === 'tap') o.push(`<text x="${s.x - 60}" y="${s.y - 14}" font-size="14" fill="#eee">Tap Water</text>`);
