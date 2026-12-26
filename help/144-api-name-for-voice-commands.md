@@ -2,7 +2,7 @@
 
 Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
 under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
-it changes. It starts ticked, and you can untick it to type a different Voice Command. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses.
+it changes. It starts ticked. To use a different Voice Command, just start typing in the Voice Command box: the Tick Box unticks by itself. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses.
 
 ## Unique
 

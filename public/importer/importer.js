@@ -553,9 +553,8 @@ const tickPic = on => `<span class="voiceTick"><span>Voice Command same as Label
 const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. Unless you change it, it is also the item\'s Voice Command: the name Alexa, Google Home or Siri use, as in "Turn on Red Pump".',
   'There is a Tick Box that is defaulted to have the "Voice Command same as Label".', tickPic(true),
   'So write each Label the way you will say it: plain words, nothing hard to say out loud.',
-  'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Import my Workspaces and Scripts</b> opens the Voice Commands table, where you give each one the words you want.',
-  'You can type a different Voice Command for any item in Skynet, in its Properties: untick "Voice Command same as Label".', tickPic(false),
-  'And enter the new Voice Command.',
+  'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Voice Commands</b> opens the Voice Commands table, where you give each one the words you want.',
+  'You can type a different Voice Command for any item in Skynet, in its Properties: start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.', tickPic(false),
   'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Default settings > Admin Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
@@ -1565,7 +1564,7 @@ function dupLabelNote(page) {
   state.dupShown[page.kind] = true; saveProgress();
   const words = dups.length === 1 ? `${dups[0]} is used twice.` : `${dups.slice(0, -1).join(', ')} and ${dups.at(-1)} are each used twice.`;
   let n = $('#dupNote'); if (!n) { n = document.createElement('div'); n.id = 'dupNote'; n.setAttribute('role', 'status'); document.body.append(n); }
-  n.textContent = `${words} Change a Label here, or give each one its own Voice Command later in Skynet (☰ Menu > Import my Workspaces and Scripts).`;
+  n.textContent = `${words} Change a Label here, or give each one its own Voice Command later in Skynet (☰ Menu > Voice Commands).`;
   n.classList.add('show'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 7000);
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots

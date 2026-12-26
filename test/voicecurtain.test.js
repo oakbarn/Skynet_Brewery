@@ -72,4 +72,9 @@ assert.ok(srv.includes('voiceOnSave(store.config'), 'a layout save keeps them Un
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.ok(app.includes("if (!voiceOn()) list = noVoiceFields(list);"), 'no Voice Command box on any dialog with No');
 assert.ok(/Use Voice Commands<\/label>/.test(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
+// typing in the Voice Command unticks "Voice Command same as Label" (OakBarn Brewery, 2026-12-26); the box is never locked
+assert.ok(app.includes("if (k === 'apiName' && tick.checked) tick.checked = false;") && app.includes("api.readOnly = false;"), 'typing in the Voice Command unticks the box');
+assert.ok(app.includes("const API_SAME_KEYS = ['label', '_apiSame', 'apiName'];"));
+const imp = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+assert.ok(imp.includes('start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.') && !imp.includes('And enter the new Voice Command.'));
 console.log('voice curtain tests passed');
