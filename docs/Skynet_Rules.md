@@ -11067,7 +11067,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-25: Rules 2.75 and 19.13 (OakBarn Brewery, his two HERMS pictures: "Have Left and Right choices instead of the Drop In"): 13. HERMS Coil (Immersion) **Drop In** becomes **Drop In Left** and **Drop In Right**: both ends come up out of the coil, over the rim and out past that wall to the two IPs (the Inlet, the coil's top end, is the lower IP). A Drop In saved before is a Drop In Left. Help 248.
+- 2026-12-25: Rules 2.75 and 19.13 (OakBarn Brewery, his two HERMS pictures: "Have Left and Right choices instead of the Drop In"): 13. HERMS Coil (Immersion) **Drop In** becomes **Drop In Left** and **Drop In Right**: both ends come up out of the coil, over the rim and out past that wall to the two IPs (the Inlet, the coil's top end, is the lower IP). Help 248.
 - 2026-12-25: Rule 15.4 bullets: the config file page starts in Config Backup on the newest backup; a Schema is never named default; Voice Commands is its own page after the config file.
 - 2026-12-25: Rule 2.77 bullet: no Rule numbers in any dialog, pop-up or Help page (all removed). Rule 2.84 bullet: Importer pages use the whole window so they do not scroll; vertical scroll only when a list is longer than the window.
 - 2026-12-25: Added Rule 10.15 (a new or imported Schema starts in Simulation until first switched to Real; `ask_mode`, the blue Start in Real mode? pop-up, is the Brew Day's first step; firmware pop-up words). Rule 6.31 bullet: brewing_now.json keeps the Schema and Real/Simulation, Resume only into the same. Help 77, 100, 190.

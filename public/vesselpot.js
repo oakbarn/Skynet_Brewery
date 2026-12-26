@@ -121,13 +121,12 @@ export const spargeTeeLong = k => k === 'long' || k === 'longWell';
 // Drop In: a coil set into the vessel from the top, like a chilling coil, both ends up over the rim, no holes in the wall (OakBarn Brewery,
 // 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in"). Left or Right: both ends come up out of
 // the coil, over the rim and out past that wall to its two IPs (OakBarn Brewery, 2026-12-25, his two pictures: "Have Left and Right
-// choices instead of the Drop In"). A Drop In saved before (dropin) is a Drop In Left.
+// choices instead of the Drop In").
 export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Front Middle Left, Outlet Front Middle Right'], ['rl', 'Inlet Front Middle Right, Outlet Front Middle Left'], ['rr', 'Inlet and Outlet Front Middle Right'], ['ll', 'Inlet and Outlet Front Middle Left'], ['dropinL', 'Drop In Left'], ['dropinR', 'Drop In Right']];
 export const POT_HERMS_MAT = [['copper', 'Copper'], ['stainless', 'Stainless']];
 export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 // the coil's two IPs, from its Inlet and Outlet sides: [inlet key, outlet key] (the panel's HERMS_SIDES has the same)
-export const isDropIn = v => v === 'dropin' || v === 'dropinL' || v === 'dropinR';
-export const hermsClean = v => v === 'dropin' ? 'dropinL' : v;
+export const isDropIn = v => v === 'dropinL' || v === 'dropinR';
 export const potHermsKeys = v => isDropIn(v) ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
 export const POT_STEAM = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 // the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer

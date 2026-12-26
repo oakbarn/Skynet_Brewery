@@ -545,7 +545,6 @@ export function vesselBoxClean(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const o = {};
   for (const k of VESSEL_BOX_KEYS) if (v[k] !== undefined && v[k] !== null && ['string', 'number', 'boolean'].includes(typeof v[k])) o[k] = v[k];
-  if (o.herms === 'dropin') o.herms = 'dropinL';      // a HERMS Drop In saved before is a Drop In Left (2026-12-25)
   if (o.igniter) o.igniter = ignitionKey(o.igniter) || o.igniter;      // the 10B. Igniter of before the Gas Burner (Rule 6.49): Flat Plate is Electronic ...
   for (const k of VESSEL_BOX_MAPS) if (v[k] && typeof v[k] === 'object' && !Array.isArray(v[k])) o[k] = Object.fromEntries(Object.entries(v[k]).filter(([, x]) => ['string', 'boolean'].includes(typeof x)));
   return Object.keys(o).length ? o : null;
