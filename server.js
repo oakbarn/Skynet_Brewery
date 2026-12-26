@@ -873,7 +873,7 @@ async function route(req, res) {
     return ok(res, { ok: true, hydrometer: el.name, ...hw.hydroReport(el, rep, undefined, true) });
   }
 
-  // ===== Hydrometers over Bluetooth (OakBarn Brewery, 2026-11-09, Rule 6.25, PR 2): a listener (an ESP32 near the fermenter, or the
+  // ===== Hydrometers over Bluetooth (OakBarn Brewery, 2026-11-09, Rule 6.25, PR 2): a listener (an ESP32 near the fermentor, or the
   // Raspberry Pi's own Bluetooth, firmware/) sends what it heard: { from, ads: [{ address, rssi, mfg: { company: hex } }] }. The Brain
   // reads each advert (public/hydrometer.js decodeBle): a Tilt by its Color, a RAPT Pill by its Hardware ID. Same rules as Wi-Fi: from
   // your own network it needs nothing, from anywhere else the API key. It can't change anything but the Hydrometers' readings.
@@ -1592,14 +1592,14 @@ async function route(req, res) {
     const s = recipes.save(rc, b.id || undefined); return ok(res, { id: s.id, saved: recipes.list() });
   }
   // Track the real Efficiency of each brew, by Schema (Rule 17.13; OakBarn Brewery, 2026-11-17: "Average over 10 brews with same schema";
-  // "Track by schema"): the Recipe now loaded, its Brew on Tab and that Tab's Equipment Profile, the OG and the volume into the fermenter.
+  // "Track by schema"): the Recipe now loaded, its Brew on Tab and that Tab's Equipment Profile, the OG and the volume into the fermentor.
   // The Brew Day and PreBrew steps that would ask these wait in the Process Updates Sandbox (Rule 14.5); until then they are typed in.
   if (p === '/ui/recipe/efficiency' && m === 'POST') {
     const b = await jsonBody(req), rc = currentRecipe(), w = rc && brewOnTab(store.config, rc);
     if (!rc) return fail(res, 400, 'Load or make a Recipe first: the Efficiency is worked out from its grain bill.');
     if (!w?.equip) return fail(res, 400, 'Pick the Recipe\'s Brew on Tab first (a Tab with Equipment numbers).');
     const eff = measuredEfficiency(rc, b.og, b.liters);
-    if (eff === null) return fail(res, 400, 'Skynet could not work out an Efficiency: check the OG (like 1.052), the volume into the fermenter, and that the Recipe has grains with their Potential.');
+    if (eff === null) return fail(res, 400, 'Skynet could not work out an Efficiency: check the OG (like 1.052), the volume into the fermentor, and that the Recipe has grains with their Potential.');
     const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date ?? '') ? b.date : new Date().toISOString().slice(0, 10);
     const rec = { id: newKey(), date, recipe: String(rc.name || '').slice(0, 120), og: +b.og, liters: Math.round(+b.liters * 1000) / 1000, eff, tab: { [KEY]: w[KEY] }, by: me?.name ?? '' };
     store.config.effLog = [...(Array.isArray(store.config.effLog) ? store.config.effLog : []), rec];

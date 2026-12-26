@@ -33,7 +33,7 @@ export const isHeatElem = el => el?.type === 'digitalOut' && el.subtype === 'ele
 // Toggle", Rule 2.46): Toggle or Push Button, never None. A Manual valve has no power, so it is not one of them.
 export const noNoneTap = el => isHeatElem(el) || (el?.type === 'digitalOut' && el.subtype === 'valve' && el.valveType !== 'manual');
 // The Cool / Warm Pump (OakBarn Brewery, 2026-11-08, Rule 6.21): a pump that a temperature switches (a glycol pump that cools a
-// fermenter, or a pump that brings warm water) is ONE Device on its port too (One Port, One Device), a Pump with a Method field,
+// fermentor, or a pump that brings warm water) is ONE Device on its port too (One Port, One Device), a Pump with a Method field,
 // Type ID CPMP (MB_D5_CPMP_Cool~Pump_FR). Its methods are a pump's own: On/Off, or Hysteresis that cools (+ Offset) or warms
 // (- Offset) to a Setpoint read by its Probe. The same .method, Setpoint and spots as a Heating Element, so a Process reads the same.
 // The Offset's sign (OakBarn Brewery, 2026-11-10: "We need to think in plain terms No Debit a Credit Confusing", Rule 6.19): one sign

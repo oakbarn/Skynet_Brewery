@@ -117,7 +117,7 @@ const leftMinOf = x => majorKey(x?.step) === 'Boil' && x.when === 'left' && x.mi
 // Liquid / Slurry / Culture) or an Extract Recipe (Levels 1 and 2). Default settings (brewDefaults) can switch each one off, change its
 // minutes and its words: rmd_<key> (false = off), rmd_<key>_min, rmd_<key>_text.
 export const BREW_REMINDERS = [
-  { key: 'sanitize', label: 'Sanitize', when: 'left', min: 45, text: 'Mix the sanitizer. Sanitize the fermenter, its lid, the airlock, the hoses and everything that touches the wort after the boil.' },
+  { key: 'sanitize', label: 'Sanitize', when: 'left', min: 45, text: 'Mix the sanitizer. Sanitize the fermentor, its lid, the airlock, the hoses and everything that touches the wort after the boil.' },
   { key: 'yeastOut', label: 'Liquid yeast out of the fridge', when: 'prebrew', min: null, only: 'liquid', text: 'Take the liquid yeast out of the fridge so it warms up before you pitch it.' },
   { key: 'yeastDry', label: 'Rehydrate the dry yeast', when: 'left', min: 30, only: 'dry', text: 'If you rehydrate your dry yeast, start it now in warm water.' },
   { key: 'iceBath', label: 'Ice bath ready', when: 'left', min: 15, only: 'extract', text: 'Get the ice bath ready: a sink or tub with ice and cold water for the kettle.' },
@@ -249,8 +249,8 @@ export function expectedGravity(r, eff) {
 }
 // The real Brewhouse Efficiency of one brew (OakBarn Brewery, 2026-11-17: "Things that affect Efficiency: Grain Grind, Mash Conversion,
 // Sparge and maybe others. Hard to keep track of all those variables, but easy to track the Efficiency We should do that."): the gravity
-// points measured in the fermenter (OG and the volume into it), less what the sugars and extracts gave (100 %), over the most the grains
-// and adjuncts could give. og: a specific gravity (1.052); liters: into the fermenter. A % with 1 decimal, or null.
+// points measured in the fermentor (OG and the volume into it), less what the sugars and extracts gave (100 %), over the most the grains
+// and adjuncts could give. og: a specific gravity (1.052); liters: into the fermentor. A % with 1 decimal, or null.
 export function measuredEfficiency(r, og, liters) {
   const gal = n(liters) * L_GAL, g = n(og);
   if (!(gal > 0) || !(g > 1) || g > 1.2) return null;
@@ -452,12 +452,12 @@ export const hopKgToUse = h => n(h.alphaActual) > 0 && n(h.alpha) > 0 ? n(h.kg) 
 // at = minutes from the start of the boil. Mash and 1st Wort hops come before the boil (no time), Dry Hops after.
 // The Post Boil hops (OakBarn Brewery, 2026-11-23: "there needs to be a Pre Warning that includes ALL of the Post Boil Hops. That
 // needs to be a 10 minutes remaining in the Boil. Hop stands get own Drop Alert based on Whirlpool/Chiller Timer and Temperatures.
-// Post Boil In Fermenter get alert after all Fermenters are filled to basically set a reminder on their Phone"; Rule 17.20):
+// Post Boil In Fermentor get alert after all Fermentors are filled to basically set a reminder on their Phone"; Rule 17.20):
 // - one Pre Warning 10 minutes before the end of the boil lists every Whirlpool, Hop Stand, Secondary and Dry Hop hop;
 // - a Whirlpool hop whose Hop Stand has its temperature and time is in that stand's group, with no timed alert: its drop alert
 //   is sent by the Process when the wort reaches the stand's temperature (hop_alert "Hop Stand High"); a Whirlpool hop with no
 //   ready stand keeps its drop at flame out;
-// - the Secondary and Dry Hop hops make one Fermenter reminder (hop_alert "Fermenter"), sent when every Fermenter is filled.
+// - the Secondary and Dry Hop hops make one Fermentor reminder (hop_alert "Fermenter"), sent when every Fermentor is filled.
 // The Pre Boil hops (OakBarn Brewery, 2026-11-23: "Pre Boil Hops need a Pre Warning when Strike Water Reaches Strike. Mash Hops need
 // Drop Warning just after Mash Timer Begins"; "If the go in before 1st Run, thats when the Drop Alert Should be"): hop_alert "Pre Boil",
 // hop_alert "Mash", hop_alert "1st Wort", each sent by the Process at that moment (processAlerts below) All Grain Recipes only ("These will only be for all grain
@@ -555,7 +555,7 @@ export function hopSchedule(r, d = {}, bp = null) {
     ...(allGrain ? of('first wort') : []).map(g => sent('1st Wort', 'drop', `The First Run is about to start. Add the 1st Wort hops to the kettle now: ${g.what}`)),
     ...list.filter(g => g.stand).map(g => sent(`Hop Stand ${g.standLabel}`, 'drop',
       `Hop Stand ${g.standLabel}: the wort is at ${standTemp({ tempC: g.tempC })}. Add the Hop Stand ${g.standLabel} hops now: ${g.what}. Cooling water off for ${g.standMin} minutes.`, { stand: g.stand, group: g.group })),
-    ...(of('secondary', 'dry hop').length ? [sent('Fermenter', 'drop', `The Fermenters are filled. Set a reminder on your phone for the Fermenter hops: ${of('secondary', 'dry hop').map(g => `${g.label}: ${g.what}`).join('; ')}.`)] : []),
+    ...(of('secondary', 'dry hop').length ? [sent('Fermenter', 'drop', `The Fermentors are filled. Set a reminder on your phone for the Fermentor hops: ${of('secondary', 'dry hop').map(g => `${g.label}: ${g.what}`).join('; ')}.`)] : []),
   ];
   // how each alert sounds and looks (Rule 17.5): Browser Voice ticked unless the Recipe says not, Audio File (its own voice file) only when ticked
   for (const a of [...alerts, ...processAlerts]) { const k = r.alertSounds?.[a.audio.split('/').pop()]; a.voice = k?.voice !== false; a.file = k?.file === true; a.sound = k?.sound || ''; a.picture = k?.picture || ''; }
@@ -589,7 +589,7 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Name', 'Beer Name', r => r.name ?? ''],
   ['skn_rcp_Style', 'Style', r => r.style ?? ''],
   ['skn_rcp_Level', 'Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain, 4 All Grain', r => recipeLevel(r)],
-  ['skn_rcp_Batch_Volume', 'Brew Length (batch size into the fermenter)', (r, u) => lTo(r.volumes?.batchLiters, u.volumeUnit)],
+  ['skn_rcp_Batch_Volume', 'Brew Length (batch size into the fermentor)', (r, u) => lTo(r.volumes?.batchLiters, u.volumeUnit)],
   ['skn_rcp_Total_Grain_Weight', 'Grain Wt. (calculated)', (r, u) => kgTo(r.grainKg, u.grainUnit)],
   ['skn_rcp_Grain_Total_Only', 'Grain tab: Total Grain Weight ticked, one weight for all the grains', r => grainTotalOn(r)],
   ['skn_rcp_Grain_Total_Typed', 'Grain tab: the Total Grain Weight typed when it is ticked', (r, u) => kgTo(r.grainTotalKg, u.grainUnit)],

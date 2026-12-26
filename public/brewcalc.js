@@ -2,7 +2,7 @@
 
 // Equipment Profile settings: [key, label, US unit, Metric unit, US default, Metric default]
 // (Fritz, 2026-10-20: batch size and top up water belong to the Recipe, boil time and boil off to the Boil Profile,
-//  sizes and dead space to each vessel, fermenter trub loss to the fermenter)
+//  sizes and dead space to each vessel, fermentor trub loss to the fermentor)
 export const EQUIP_FIELDS = [
   ['trubChillerLoss', 'System Loss (Trub, Chiller Manifold and Hoses)', 'gal', 'L', 0.5, 2],
   ['coolingShrinkage', 'Cooling shrinkage', '%', '%', 4, 4],
@@ -15,7 +15,7 @@ export const EQUIP_FIELDS = [
   ['strikeOffset', 'Strike offset', '°F', '°C', 0, 0],
   // Maximum Brew Length (OakBarn Brewery, 2026-12-03: "a lot of brewers have only one equipment profile so are limited to a Maximum batch
   // size. Add a field in the Equipment Profile for the Maximum Beer Length and give the warnings based on that"): the biggest batch into
-  // the fermenter this equipment brews, kept in liters. Empty = no limit (no warning). A Recipe's Brew Length over it gets one warning on
+  // the fermentor this equipment brews, kept in liters. Empty = no limit (no warning). A Recipe's Brew Length over it gets one warning on
   // Brew Day, and a new Recipe is brewed on the smallest Tab it fits (Rule 17.25).
   ['maxBatch', 'Maximum Brew Length', 'gal', 'L', null, null],
 ];
@@ -50,7 +50,7 @@ const n = v => Number.isFinite(+v) ? +v : 0;
 const r2 = v => Math.round(v * 100) / 100;
 
 // Brew day volumes, from the batch size back to the pre-boil volume (as BeerSmith does).
-// b: { batchSize, topUpKettle, topUpFermenter, fermenterLoss } from the Recipe and fermenter, boilTime and boilOffRate from the
+// b: { batchSize, topUpKettle, topUpFermenter, fermenterLoss } from the Recipe and fermentor, boilTime and boilOffRate from the
 // Boil Profile, trubChillerLoss (System Loss) and coolingShrinkage from the Equipment Profile, kettleVolume from the kettle.
 export function brewVolumes(b = {}) {
   const intoFermenter = n(b.batchSize) - n(b.topUpFermenter);
@@ -62,11 +62,11 @@ export function brewVolumes(b = {}) {
   const out = { intoFermenter: r2(intoFermenter), postBoil: r2(postBoil), boilOff: r2(boilOff), preBoil: r2(preBoil), bottling: r2(bottling) };
   const warnings = [];
   if (n(b.kettleVolume) && preBoil > n(b.kettleVolume)) warnings.push(`The pre-boil volume (${out.preBoil}) is more than the kettle holds (${n(b.kettleVolume)}).`);
-  if (n(b.fermenterVolume) && n(b.batchSize) > n(b.fermenterVolume)) warnings.push(`The batch (${n(b.batchSize)}) is more than the fermenter holds (${n(b.fermenterVolume)}).`);
-  if (intoFermenter <= 0) warnings.push('The batch size must be more than the fermenter top up water.');
+  if (n(b.fermenterVolume) && n(b.batchSize) > n(b.fermenterVolume)) warnings.push(`The batch (${n(b.batchSize)}) is more than the fermentor holds (${n(b.fermenterVolume)}).`);
+  if (intoFermenter <= 0) warnings.push('The batch size must be more than the fermentor top up water.');
   return { ...out, warnings };
 }
-// the kettle and fermenter of an Equipment Profile (their sizes go into the sums above)
+// the kettle and fermentor of an Equipment Profile (their sizes go into the sums above)
 export const firstOfType = (p, ...types) => (p?.equipment || []).find(e => types.includes(e.vtype));
 
 // Three Hop Stands (OakBarn Brewery, 2026-11-13: "3 different Hop Stand and Times Hop Stand High with time, Hop Stand Middle with

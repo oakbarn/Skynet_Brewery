@@ -34,7 +34,7 @@ On the hydrometer's own setup page, pick **HTTP** and send to the address shown 
 
 ## Bluetooth (Tilt, Tilt Pro, Tilt Pro Mini, RAPT Pill)
 
-A Bluetooth hydrometer is heard by a **listener** near the fermenter, which sends what it heard to the Brain. Pick one:
+A Bluetooth hydrometer is heard by a **listener** near the fermentor, which sends what it heard to the Brain. Pick one:
 
 - **An ESP32** (any ESP32 with Bluetooth, a few dollars). Open `firmware/ESP32_Hydrometer/ESP32_Hydrometer.ino` in the Arduino IDE,
   type your Wi-Fi name and password and the Brain's address and port at the top, pick **Tools > Partition Scheme > Huge APP**, and
@@ -45,7 +45,7 @@ A Bluetooth hydrometer is heard by a **listener** near the fermenter, which send
 Then set the Hydrometer's **Connection** to **Bluetooth**. A Tilt is found by its **Tilt Color**. A RAPT Pill is found by its
 **Hardware ID** (its Bluetooth address): once a listener has heard it, the Hardware ID box offers it.
 
-You can have more than one listener (one in each fermentation room). Bluetooth goes a few meters through a steel fermenter, more
+You can have more than one listener (one in each fermentation room). Bluetooth goes a few meters through a steel fermentor, more
 through plastic or glass.
 
 ## Before a reading comes, and the cloud

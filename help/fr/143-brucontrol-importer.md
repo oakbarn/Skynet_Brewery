@@ -244,7 +244,7 @@ Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en 
 Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
-  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs To**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), **Review** (chaque Device trouvé sur les Ports de vos Interfaces, par Interface et par Port, avec la catégorie où il est maintenant : relisez-les et choisissez-en une autre dans **Belongs To** si l'une est fausse ; son **Side**, **Hot Side** (la brasserie) ou **Cold Side (Fermenter)** (la fermentation), rempli pour vous et modifiable, la même liste que sur les pages Vessels et Interface/Ports, toujours la même valeur ; **Do Not Import** le laisse de côté ; un Device qu'aucun Script n'utilise et qui est la LED de la carte commence avec **Do Not Import** coché et une note qui dit pourquoi). **Belongs To** propose aussi les types simples **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** et **PWM Output** : un Device mis là arrive comme ce Device simple (seuls les types que son Port peut être sont proposés). Puis Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs To**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), **Review** (chaque Device trouvé sur les Ports de vos Interfaces, par Interface et par Port, avec la catégorie où il est maintenant : relisez-les et choisissez-en une autre dans **Belongs To** si l'une est fausse ; son **Side**, **Hot Side** (la brasserie) ou **Cold Side (Fermentor)** (la fermentation), rempli pour vous et modifiable, la même liste que sur les pages Vessels et Interface/Ports, toujours la même valeur ; **Do Not Import** le laisse de côté ; un Device qu'aucun Script n'utilise et qui est la LED de la carte commence avec **Do Not Import** coché et une note qui dit pourquoi). **Belongs To** propose aussi les types simples **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** et **PWM Output** : un Device mis là arrive comme ce Device simple (seuls les types que son Port peut être sont proposés). Puis Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
@@ -393,8 +393,8 @@ jambe ». La page montre quelques lignes de la vieille chanson (*Dem Bones*) et 
 chanson de Skynet, *Skynet - Outlet to Valve*, faite par OakBarn Brewery ; elle ne joue jamais toute seule, et le bouton devient **■ Stop**) et
 **▶ Hear it** à côté des lignes de la vieille chanson (le propre extrait d'OakBarn Brewery, chanté d'une voix comique).
 
-- **Vos cuves.** Devinées d'après vos noms et Scripts (HLT, Mash Tun, Boil Kettle, Fermenter). Renommez, enlevez ou ajoutez-en une.
-  Les cuves du **Hot Side** (côté chaud) sont reliées ici ; un **Fermenter** (Cold Side, côté froid) a ses propres questions.
+- **Vos cuves.** Devinées d'après vos noms et Scripts (HLT, Mash Tun, Boil Kettle, Fermentor). Renommez, enlevez ou ajoutez-en une.
+  Les cuves du **Hot Side** (côté chaud) sont reliées ici ; un **Fermentor** (Cold Side, côté froid) a ses propres questions.
 - **Construire vos cuves**, une à la fois : **quel template ressemble le plus à votre cuve ?** Chaque format de cuve Skynet est montré
   par son image (les propres Vessel Templates du panneau) ; cliquez sur celui qui ressemble le plus à votre cuve. Le premier choix est une supposition
   d'après le nom. **Save, next vessel ▶** passe à la suivante. Votre cuve ressemble alors à ce template sur l'écran
@@ -421,7 +421,7 @@ chanson de Skynet, *Skynet - Outlet to Valve*, faite par OakBarn Brewery ; elle 
   cuves ; **↺ Start** remet chaque pièce là où elle a commencé.
 - **La liste sur son propre écran.** **Next ▶ (the list)** sur l'écran d'image montre **What is connected to what** aussi grand que la
   fenêtre ; son **◀ Back (the picture)** revient directement à l'image, pour passer vite de l'un à l'autre. **Next ▶**
-  là revient à cette page, aux Fermenters (**📋 Open the list screen** l'ouvre depuis la page ; **Échap** ferme l'un ou l'autre écran).
+  là revient à cette page, aux Fermentors (**📋 Open the list screen** l'ouvre depuis la page ; **Échap** ferme l'un ou l'autre écran).
 - **Une cuve à la fois.** La liste a un bouton pour chaque cuve du Hot Side, **Other chains** (les chaînes qui n'atteignent aucune cuve) et
   **All**. **Save, next vessel ▶** marque la cuve comme faite (✓) et montre la suivante ; chaque réponse est gardée au fur et à mesure.
 - **Comment chaque pièce est reliée :** **Vertical pipe** (la pièce suivante est dessous), **Pipe to the left**, **Pipe to the right** (la

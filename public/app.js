@@ -8851,7 +8851,7 @@ function liveSuggestion(obj, body = $('#dlgBody')) {
 // Interface, Port, Type and Tab, why a long name is no trouble in a Process, and what the ⬆ and ⬢ open.
 // The Pump's Label balloon is OakBarn Brewery's own text, word for word, with its pictures (2026-11-10, the Blichmann PDF; only the
 // spelling is fixed, Rule 2.37). It is the same as Help 115, The Label (Rule 11.4).
-const LABEL_PUMP_TIP = ['⟪b:Label⟫How do you refer to this Pump? Brewing Pump, Mash Pump, HLT Pump ...? Use your name for the Pump as the Label. The Sample Schema has several Pumps and they are Color Coded with a Cover. When OakBarn is brewing, he might yell out, "Shut off the Red Pump" to stop the flow. The Fermenters are in a different Room and when visually full, the Brewmeister yells to "Turn off the Red Pump" to his comely assistant, who then clicks the Red Pump Off.',
+const LABEL_PUMP_TIP = ['⟪b:Label⟫How do you refer to this Pump? Brewing Pump, Mash Pump, HLT Pump ...? Use your name for the Pump as the Label. The Sample Schema has several Pumps and they are Color Coded with a Cover. When OakBarn is brewing, he might yell out, "Shut off the Red Pump" to stop the flow. The Fermentors are in a different Room and when visually full, the Brewmeister yells to "Turn off the Red Pump" to his comely assistant, who then clicks the Red Pump Off.',
   '⟪img:help_pictures/Label_Visible_Switch.png⟫The Label may be shown on the Tab, for example Red Pump above the Pump Device.⟪img:help_pictures/Red_Pump_Label.png⟫',
   'This is the Plain Text Part of the Suggested Name. Spaces become ~.\nBM_15_DO@Pump_⟦Red~Pump⟧_BH',
   'Suggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Pump_Red~Pump_BH Skynet knows that the Device Red Pump is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Pump Type, labeled as Red Pump, and finally on Tab BH (Brew House Tab).',
@@ -8913,7 +8913,7 @@ const nameTip = e => isPumpDev(e) ? NAME_PUMP_TIP : isMbvDev(e) ? NAME_VALVE_TIP
 // Mash Valve, DO@Pump -> DO@Valve_E, the SSR -> a Relay or SSR, the valve's own power) and the valve's own pictures.
 const NAME_STANDARD_VALVE = 'From the above BM_15_DO@Valve_E_Mash~Valve_BH Skynet knows that the Device Mash Valve is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Valve_E Type (an electric valve), labeled as Mash Valve, and finally on Tab BH (Brew House Tab).\n\n'
   + 'And do not worry about such a convoluted name when coding a Process as it will be selectable in a choice in a List Box. You will quickly find it useful. Because of Predictive Text, if you use the Suggested name, type in BM in the List Box and your choices are limited only to those devices assigned a Port on the BM: Brewery Mega Arduino will be a choice (among all the other BM_ Devices) in the Predictive Text List Box.';
-const LABEL_VALVE_TIP = ['⟪b:Label⟫How do you refer to this Valve? Mash Valve, HLT Valve, Fermenter Valve ...? Use your name for the Valve as the Label. The Sample Schema has several Valves. When OakBarn is brewing, he might yell out, "Close the Mash Valve" to stop the flow. The Fermenters are in a different Room and when visually full, the Brewmeister yells to "Close the Fermenter Valve" to his comely assistant, who then clicks the Fermenter Valve Closed.',
+const LABEL_VALVE_TIP = ['⟪b:Label⟫How do you refer to this Valve? Mash Valve, HLT Valve, Fermentor Valve ...? Use your name for the Valve as the Label. The Sample Schema has several Valves. When OakBarn is brewing, he might yell out, "Close the Mash Valve" to stop the flow. The Fermentors are in a different Room and when visually full, the Brewmeister yells to "Close the Fermentor Valve" to his comely assistant, who then clicks the Fermentor Valve Closed.',
   '⟪img:help_pictures/Label_Visible_Switch.png⟫The Label may be shown on the Tab, for example Mash Valve above the Valve Device.⟪img:help_pictures/Mash_Valve_Label.png⟫',
   'This is the Plain Text Part of the Suggested Name. Spaces become ~.\nBM_15_DO@Valve_E_⟦Mash~Valve⟧_BH',
   'Suggested Name Format: INTERFACEid_Port_Type_Label_TABid\nFrom the above BM_15_DO@Valve_E_Mash~Valve_BH Skynet knows that the Device Mash Valve is connected to Interface BM (Brewery Mega {Arduino}), on Port 15, Valve_E Type (an electric valve), labeled as Mash Valve, and finally on Tab BH (Brew House Tab).',
@@ -9805,11 +9805,11 @@ async function buildBrewery(a, how) {
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
   await firmwareAfterBuild().catch(e => toast(e.message, true));
 }
-// Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermenter
+// Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermentor
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
 // comes down onto it) and under that an Outlet row (each vessel's Outlet run comes down onto it, crossing the Return row). The Outlet
 // row goes on past the last vessel and turns down to an open end over the pump: a hose from there to the pump's Inlet. The Return row
-// goes on further and turns down a riser, then left to an open end: a hose from the pump's Outlet to it. The Fermenter outlet (when
+// goes on further and turns down a riser, then left to an open end: a hose from the pump's Outlet to it. The Fermentor outlet (when
 // picked): a Tee on the riser, a pipe out to the right with a gap for its valve, and an Elbow turned down. Built without valves (his
 // words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
 // its line starts open under the vessel. Two or three pumps: premadeMulti, below.
@@ -9877,7 +9877,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
     else if (prev) pipe(prev, side[0]);
     prev = side[side.length - 1]; });
   // Gravity (no pump, 2026-12-24): the Return row ends open past the last vessel's line; the Outlet row's drop is the Gravity outlet, with
-  // the Fermenter outlet's valve place on it when picked; no riser and no pump
+  // the Fermentor outlet's valve place on it when picked; no riser and no pump
   const gravity = !(+plan.pumps > 0);
   if (gravity) run(prev, open([Math.round(Math.max(...rets.map(l => l.ret.c[0])) + 60), yR]));
   const [rL, rD] = gravity ? [] : fit('elbow', [riserX, yR], [L, D]); if (!gravity) pipe(prev, rL);
@@ -9899,7 +9899,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
     return;
   }
   const inEnd = open([dropX, yO + 80]); const pIn = run(oD, inEnd);
-  // the riser: the Fermenter outlet Tee on it (when picked), down to an Elbow, left to the open end the pump's Outlet hose goes to
+  // the riser: the Fermentor outlet Tee on it (when picked), down to an Elbow, left to the open end the pump's Outlet hose goes to
   let riserTop = rD;
   if (plan.fermenter) {
     const [fu, fd, fr] = fit('tee', [riserX, yO + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
@@ -9922,7 +9922,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // The Pre-Made Manifold with 2 or 3 pumps, laid out as its picture (public/premanifold.js premadeLayout): pump p's Return row and Outlet row
 // PM_PUMP_GAP under pump p-1's; each vessel's Return line and Outlet line goes straight down, a Tee on it above each pump's row (an Elbow
 // above the last), right a short branch with a gap (the valve's place), an Elbow down onto the row. The rows, the drop to each pump's
-// Inlet, the riser from its Outlet and the Fermenter outlet (on the last pump) are as with one pump; each pump sits under its own drop.
+// Inlet, the riser from its Outlet and the Fermentor outlet (on the last pump) are as with one pump; each pump sits under its own drop.
 const PM_PUMP_GAP = 420, PM_STUB = 50, PM_DROP = 30;
 function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, L, R, U, D, dropAt, riserX }) {
   const P = Math.min(3, +plan.pumps), ret = p => yR + p * PM_PUMP_GAP, out = p => ret(p) + PM_ROW;
@@ -17165,7 +17165,7 @@ function hydroFields(it) {
     ['hwId', 'Hardware ID (mandatory)', 'hwid', null, false, false, { tip: 'Its Name or chip ID, as it sends them (an iSpindel: the Name on its setup page, iSpindel000 to start). Type it, or pick one the Brain heard that no Hydrometer has yet. Never its IP address: a router may change that.', ...g('hwId') }],
     ['cloudKey', 'Cloud key (the maker\'s cloud only)', 'text', null, false, false, { tip: 'The key (token) from the maker\'s app, for the Connection "The maker\'s cloud". Reading through the cloud comes in a later step.', ...g('cloudKey') }],
     ...(conn === 'wifi' ? [['_wifi', `Wi-Fi: on its setup page pick HTTP and send to ${wifiAt} (from your own network; from anywhere else add ?key= and the API key).`, 'note', null, false, false, { keep: true }]]
-      : conn === 'bluetooth' ? [['_bt', 'Bluetooth: a listener near the fermenter hears it and sends its readings to the Brain: an ESP32 with the ESP32_Hydrometer sketch, or a Raspberry Pi\'s own Bluetooth (firmware/Pi_Bluetooth). A Tilt is found by its Color, a RAPT Pill by its Hardware ID (it shows up in the list once a listener has heard it). Help 170 tells how.', 'note', null, false, false, { keep: true }]]
+      : conn === 'bluetooth' ? [['_bt', 'Bluetooth: a listener near the fermentor hears it and sends its readings to the Brain: an ESP32 with the ESP32_Hydrometer sketch, or a Raspberry Pi\'s own Bluetooth (firmware/Pi_Bluetooth). A Tilt is found by its Color, a RAPT Pill by its Hardware ID (it shows up in the list once a listener has heard it). Help 170 tells how.', 'note', null, false, false, { keep: true }]]
         : [['_cl', 'The maker\'s cloud: reading through the cloud comes in a later step. Its Cloud key is kept until then.', 'note', null, false, false, { keep: true }]]),
     ['_rd', 'Readings', 'head'],
     ['gravityUnits', 'Gravity units', 'sel', Object.entries(GRAVITY_UNITS)], ['precision', 'Gravity decimals', 'num', null, false, false, { tip: 'Empty: its Template\'s decimals.' }],
@@ -17376,7 +17376,7 @@ const DEVICE_TIPS = {
   // Dialog 2 #3 (OakBarn Brewery, 2026-11-16): "TMI Simpler"
   pumpModel: 'The Pump Model you choose from Available Common Brewery Pumps. Its Properties can be displayed with the ⬢.',
   pumpPower: '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.\nWhat the pump runs on: AC house power (120 V or 240 V) or DC (12 V or 24 V, from a power brick). Only a DC pump can have its speed set (PWM). Never wire a pump straight to a board pin: the pin switches a relay or a switch module (MOSFET) that carries the pump\'s own power.',
-  pumpUse: 'What it pumps. Hot & Cool: wort, hot water and cold water. Cold: glycol or ice water (cooling a fermenter). Set by the model.',
+  pumpUse: 'What it pumps. Hot & Cool: wort, hot water and cold water. Cold: glycol or ice water (cooling a fermentor). Set by the model.',
   pumpSpeedCtl: 'On/Off only: the pin turns the pump on and off. PWM speed: a DC pump on a PWM pin (with a MOSFET module) runs at its Speed % while it is On. A brushless DC pump with its own driver may not like PWM: try it at a slow speed first.',
   pumpSpeed: 'How fast it runs while it is On, 0 to 100 %. A Process can change it: Pump_Name.speed = 60.',
   toggle: 'What a tap on the pump does: On/Off turns it on or off with one click; Push button is on only while held.',
@@ -26873,7 +26873,7 @@ const panelSetFields = w => [
       [`rmd_${x.key}_text`, `${x.label}: words`, 'text', null, false, false, { def: x.text, tip: 'The words it shows and says. Empty: the Skynet words.' }]])];
 // the Brew Day Reminders' Hover Help (plain, short, Rule 2.77)
 const REMINDER_TIPS = {
-  sanitize: 'On: during the boil, a reminder to mix the sanitizer and sanitize the fermenter, the airlock and the hoses.',
+  sanitize: 'On: during the boil, a reminder to mix the sanitizer and sanitize the fermentor, the airlock and the hoses.',
   yeastOut: 'On: at the start of Brew Day, a reminder to take liquid yeast out of the fridge. Only when the Recipe has liquid yeast.',
   yeastDry: 'On: during the boil, a reminder to rehydrate dry yeast. Only when the Recipe has dry yeast.',
   iceBath: 'On: near the end of the boil, a reminder to get the ice bath ready. Only for Extract Recipes.' };
@@ -27174,7 +27174,7 @@ function renderWaterTabsTab(box) {
 // ---- ☰ Menu > Learned Numbers (OakBarn Brewery, 2026-12-24: "a Tab where that can pop up off the Hamburger menu where a Viewer can
 // see (and manually change) those figures"; then "Admins only and a Popup to Nanny Are you sure and explain why not"; Rule 16.24) ----
 // Everyone sees them; only an Admin changes one, after a blue "Are you sure?". Measured brew results (efficiency) are locked here.
-const LEARN_WHY_NOT = 'Skynet works this number out from your own measured brews (the average of the last 5). A number typed by hand is used until the next brew is saved, and a wrong one makes every estimate wrong: the strike water, the sparge, the pre-boil and what reaches the fermenter.';
+const LEARN_WHY_NOT = 'Skynet works this number out from your own measured brews (the average of the last 5). A number typed by hand is used until the next brew is saved, and a wrong one makes every estimate wrong: the strike water, the sparge, the pre-boil and what reaches the fermentor.';
 function learnedSure(what) {
   return new Promise(res => {
     const box = h('div', { class: 'bluePopBox center' }), done = v => { box.remove(); res(v); };
@@ -27205,7 +27205,7 @@ function renderLearnedTab(box) {
   }
   const effs = (S.config.brewLog || []).filter(b => b.eff !== undefined).slice(-10).reverse();
   box.append(h('h3', {}, 'Learned Numbers'),
-    h('p', { class: 'muted' }, 'The numbers Skynet worked out from your brews: grain absorption, Boil Off for each Boil Profile, cooling shrinkage, system loss and fermenter loss. Each is the average of your last 5 brews.' + (admin ? '' : ' Only an Admin can change them.')),
+    h('p', { class: 'muted' }, 'The numbers Skynet worked out from your brews: grain absorption, Boil Off for each Boil Profile, cooling shrinkage, system loss and fermentor loss. Each is the average of your last 5 brews.' + (admin ? '' : ' Only an Admin can change them.')),
     rows.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Tab'), h('th', {}, 'Number'), h('th', {}, 'In use'), h('th', {}, 'From'), h('th', {}, ''))), h('tbody', {}, ...rows))
       : h('p', {}, 'Nothing learned yet. Skynet fills this in from the volumes you confirm on a Brew Day.'),
     h('h4', {}, 'Efficiency of each brew (locked)'),
@@ -27941,7 +27941,7 @@ function schemaProfileBox() {
 }
 // Strike offset (Panel Updates entry 14, OakBarn Brewery: "I have 2 Breweries in esscence. I set one at 10 and the other at 0")
 const STRIKE_OFF_TIP = 'Degrees added to the Strike Temperature when a Recipe brewed on this Tab presses Calculate, to make up for the heat a cold Mash Tun takes from the Strike Water. 0 for an All In One (the grain goes into the vessel that heated the water) or a pre-heated Mash Tun. It can need changing with the brewery air temperature.';
-const MAX_BATCH_TIP = 'The biggest batch this equipment can brew, into the fermenter. Empty means no limit. A Recipe bigger than this gets one warning when the Brew Day starts. A new or imported Recipe is brewed on the smallest Tab it fits.';
+const MAX_BATCH_TIP = 'The biggest batch this equipment can brew, into the fermentor. Empty means no limit. A Recipe bigger than this gets one warning when the Brew Day starts. A new or imported Recipe is brewed on the smallest Tab it fits.';
 const eqTip = (f, tip) => f[0] === 'strikeOffset' ? { tip: STRIKE_OFF_TIP } : f[0] === 'maxBatch' ? { tip: MAX_BATCH_TIP } : tip ? { tip } : {};
 const TAB_EQ_TIP = 'This Tab\'s own Equipment numbers: Brewhouse efficiency, losses, dead space ... They started as the numbers of the profile copied onto it, and a Brew Day uses them. Changing them changes this Tab only.';
 function tabProfileRow(w) {
@@ -28247,10 +28247,10 @@ function eqVolPane(p) {
     out.innerHTML = '';
     out.append(h('h3', {}, 'Check the volumes'),
       h('div', { class: 'eqRow' }, h('span', {}, `Batch size (${u})`), bs), h('div', { class: 'eqRow' }, h('span', {}, 'Boil Profile'), bsel),
-      ...[['Pre-boil volume (in the kettle at the start of the boil)', v.preBoil], ['Boiled off', v.boilOff], ['Post-boil volume (hot)', v.postBoil], ['Into the fermenter', v.intoFermenter], ['Left to bottle or keg', v.bottling]]
+      ...[['Pre-boil volume (in the kettle at the start of the boil)', v.preBoil], ['Boiled off', v.boilOff], ['Post-boil volume (hot)', v.postBoil], ['Into the fermentor', v.intoFermenter], ['Left to bottle or keg', v.bottling]]
         .map(([t, x]) => h('div', { class: 'eqRow' }, h('span', {}, t), h('b', {}, `${x} ${u}`))),
       h('div', { class: 'muted' }, kettle ? `Kettle: ${kettle.name}${kettle.volume ? ', ' + kettle.volume + ' ' + u : ' (no size yet)'}` : 'No Brew Kettle in this profile yet', ' · ',
-        ferm ? `Fermenter: ${ferm.name}${ferm.extraTrub ? ', trub loss ' + ferm.extraTrub + ' ' + u : ''}` : 'No Fermenter yet'),
+        ferm ? `Fermentor: ${ferm.name}${ferm.extraTrub ? ', trub loss ' + ferm.extraTrub + ' ' + u : ''}` : 'No Fermentor yet'),
       h('div', { class: 'muted' }, 'Batch size and top up water are set in the Recipe, boil time and boil off in the Boil Profile, and each vessel\'s size, dead space and trub loss in its Properties on the Tab.'),
       ...v.warnings.map(w => h('div', { class: 'eqWarn' }, '⚠ ' + w)));
   };
@@ -28263,7 +28263,7 @@ function eqVolPane(p) {
 // "Average over 10 brews with same schema"; "Track by schema"). Each brew is kept in the Schema with its Recipe, Tab and profile. The
 // average of the last 10 brews of this Schema with this profile can be put into the profile; Skynet never changes it by itself.
 // The PreBrew and Brew Day steps that would ask the OG and volume wait in the Process Updates Sandbox (Rule 14.5); here they are typed in.
-const EFF_RECORD_TIP = 'Type in the OG and the volume that went into the fermenter for the Recipe now loaded. Skynet works out the real Brewhouse Efficiency from its grain bill and keeps it in this Schema.';
+const EFF_RECORD_TIP = 'Type in the OG and the volume that went into the fermentor for the Recipe now loaded. Skynet works out the real Brewhouse Efficiency from its grain bill and keeps it in this Schema.';
 const EFF_USE_TIP = 'Put the average of the last brews into this Tab\'s Brewhouse efficiency. Skynet shows the change first, and ↩ Undo puts the old number back.';
 // 📈 Efficiency of a Tab (Rule 2.62: each Tab keeps its own Brewhouse Efficiency and its own brews; no Equipment Profile is linked)
 function eqEffPane(w, refresh = () => eqViewBar()) {
@@ -28283,7 +28283,7 @@ function eqEffPane(w, refresh = () => eqViewBar()) {
     if (!bw) return toast('Pick the Recipe\'s Brew on Tab first (☰ Menu > Recipe): a Tab with Equipment numbers.', true, 6000);
     const o = { og: '', vol: '', date: new Date().toLocaleDateString('en-CA') };
     if (await dialog('📝 Record a brew', [['_n', `The Recipe "${rc.name || '(no name)'}", brewed on ${tabTitle(bw)}${bw._ref === w._ref ? '' : ' (not this Tab: it is kept with that one)'}.`, 'note', null, null, null, { keep: true }],
-      ['og', 'OG (the gravity in the fermenter, like 1.052)', 'num'], ['vol', `Into the fermenter (${u})`, 'num'], ['date', 'Date (year-month-day)', 'text']], o) !== 'ok') return;
+      ['og', 'OG (the gravity in the fermentor, like 1.052)', 'num'], ['vol', `Into the fermentor (${u})`, 'num'], ['date', 'Date (year-month-day)', 'text']], o) !== 'ok') return;
     readFields(o);
     const r = await api('POST', '/ui/recipe/efficiency', { og: +o.og, liters: toL(+o.vol, u), date: o.date });
     await load(); refresh();
@@ -28297,7 +28297,7 @@ function eqEffPane(w, refresh = () => eqViewBar()) {
   });
   return h('div', { class: 'eqPane' }, h('h3', {}, `Efficiency of the Tab ${tabTitle(w)}`),
     h('p', { class: 'muted' }, `The real Brewhouse Efficiency of each brew on this Tab. Skynet averages the last ${EFF_AVERAGE_OF}. This Tab now: ${now ?? '?'} %.`),
-    rows.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, ...['Date', 'Recipe', 'OG', 'Into the fermenter', 'Efficiency', ''].map(t => h('th', {}, t)))), h('tbody', {}, ...rows)) : h('p', { class: 'muted' }, 'No brew recorded yet.'),
+    rows.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, ...['Date', 'Recipe', 'OG', 'Into the fermentor', 'Efficiency', ''].map(t => h('th', {}, t)))), h('tbody', {}, ...rows)) : h('p', { class: 'muted' }, 'No brew recorded yet.'),
     h('div', { class: 'bar' }, can('operator') ? h('button', { type: 'button', onclick: record, title: EFF_RECORD_TIP }, '📝 Record a brew') : '',
       av ? h('span', {}, `Average of the last ${av.count}: `, h('b', {}, `${av.avg} %`)) : '',
       av && can('admin') && w.equip && +av.avg !== +now ? h('button', { type: 'button', class: 'primary', onclick: useAvg, title: EFF_USE_TIP }, `Use the average (${av.avg} %)`) : ''));
@@ -28379,7 +28379,7 @@ const EQV_TIPS = {
   to: 'The Tab it goes to. 🔨 Build Tab (every time the profile opens): it stays on the Build Tab, and ✅ Finish Build ... moves it. Or pick a Tab: it lands on the Build Tab for that Tab, and hardware already on that Tab that is the same is replaced after a list.',
   go: 'Move it now, one click: the 🔨 Build Tab opens with it on it.',
   props: 'Change this profile\'s Name, Units and the numbers that go with it to a Tab (Brewhouse efficiency, losses ...). 💾 Save keeps them.',
-  vol: 'Check the volumes of a batch with this profile: pre-boil, boiled off, post-boil, into the fermenter and left to bottle or keg.',
+  vol: 'Check the volumes of a batch with this profile: pre-boil, boiled off, post-boil, into the fermentor and left to bottle or keg.',
   eff: 'Efficiency of a Tab: record the real Brewhouse Efficiency of each brew on it, see the average of the last brews, and put it into that Tab\'s numbers.',
 };
 async function eqViewOpen(id) {
@@ -28559,7 +28559,7 @@ const looseField = it => canLoosen() && !it.onVessel && !isCapOnly(it) && !it.in
 // Skynet vessels (Fritz, 2026-10-22): a Tab_Vessel made from a Skynet Vessel Template is one unit too. Each opening has its IP
 // built in where the Template puts it; they can't be moved, set or unbundled. It has Flip Horizontal, Flip Vertical and Rotate
 // like a Skynet Fitting (Fritz, 2026-10-23). Vessels made from a User Template keep their port settings.
-// Kettles stay upright (Fritz, 2026-11-02, Rule 5.5): a kettle (a vessel of the Vessel kind: kettles, HLT, mash tun, fermenter)
+// Kettles stay upright (Fritz, 2026-11-02, Rule 5.5): a kettle (a vessel of the Vessel kind: kettles, HLT, mash tun, fermentor)
 // may Flip Horizontal, never Flip Vertical, and is not turned (turned 180 is the same as upside down). Chillers, coils, the
 // RIMS tube and other equipment keep every turn and flip.
 const isKettle = g => g?.kind === 'vessel' && !isBfit(g) && (g.vesselType || 'vessel') === 'vessel';
@@ -29322,7 +29322,7 @@ function vesselTplFields(w) {
     ...(hasMaterial(w) ? [['material', 'Material', 'sel', MATERIAL_CHOICES(w), false, false, { tip: MATERIAL_TIP }]] : []),
     ...(chillerKind(w) === 'plate' ? [['numPlates', 'Number of Plates', 'num', null, false, false, { tip: NUM_PLATES_TIP }]] : []),
     ['_s', 'Size', 'head'], ['units', 'Units', 'sel', Object.entries(UNIT_SYSTEMS), false, false, { disabled: true, tip: UNITS_SHOWN_TIP }],
-    ...(ferm ? [['maxVolume', `Largest batch (${u})`, 'num'], ['minVolume', `Smallest batch (${u})`, 'num'], ['extraTrub', `Trub loss, left in the fermenter (${u})`, 'num']]
+    ...(ferm ? [['maxVolume', `Largest batch (${u})`, 'num'], ['minVolume', `Smallest batch (${u})`, 'num'], ['extraTrub', `Trub loss, left in the fermentor (${u})`, 'num']]
       : [['volume', `Size: ${u === 'L' ? 'Liters' : 'Gallons'} (10 gallons to start; a Vessel Widget is drawn to this size)`, 'num'],
         ...(isV ? [['sizeMethod', 'Method (how its shape is worked out)', 'sel', V_METHODS, true], ...(w.sizeMethod === 'diameter' ? [['diameter', `Diameter (${u === 'L' ? 'cm' : 'inches'})`, 'num'], ['vheight', `Height (${u === 'L' ? 'cm' : 'inches'})`, 'num']] : [])] : []),
         ['deadspace', `Dead Space (${u})`, 'num'], ...(isV ? [['extraTrub', `Extra trub loss (${u})`, 'num']] : [])]),
@@ -30368,7 +30368,7 @@ function rcBrewLengthBox(rc, u, vol, V, changed) {
     else { rc.volumes.batchLiters = nl; changed(); }
     renderMenuPane();
   };
-  const box = rcBox('k', 'Brew Length', inp, { ...V, tip: 'The batch size, into the fermenter', field: 'skn_rcp_Batch_Volume' });
+  const box = rcBox('k', 'Brew Length', inp, { ...V, tip: 'The batch size, into the fermentor', field: 'skn_rcp_Batch_Volume' });
   if (can('operator')) {
     const tick = h('input', { type: 'checkbox', ...(rcResize ? { checked: true } : {}) });
     tick.onchange = () => { rcResize = tick.checked; renderMenuPane(); };
@@ -30723,7 +30723,7 @@ function rcFerms(pane, rc, u, changed, grainTab) {
       rcBox('g', 'Potential', rcInput(f, 'yieldPct', { d: 1, ...live }), { unit: '%', field: F('Potential'), tip: 'The yield: how much of its weight becomes sugar' }),
       rcBox('s', 'SRM', rcInput(f, 'color', { d: 1, ...c }), { field: F('SRM'), tip: 'The color' }),
       rcBox('c', pLabel, pp, { field: F('PPG_SG'), tip: `Gravity points: Potential x ${46.214} x pounds${grainTab || f.type === 'adjunct' ? ' x brewhouse efficiency' : ''} / gallons in the batch. They add up to the Expected Gravity on the Recipe tab` }));
-    if (!grainTab && AFTER_BOIL_TYPES.includes(f.type)) line.append(h('div', { class: 'hopSw', 'data-field': F('After_Boil'), title: `Added after the boil (at flame out or in the fermenter)\nSkynet_Field ${F('After_Boil')}` },
+    if (!grainTab && AFTER_BOIL_TYPES.includes(f.type)) line.append(h('div', { class: 'hopSw', 'data-field': F('After_Boil'), title: `Added after the boil (at flame out or in the fermentor)\nSkynet_Field ${F('After_Boil')}` },
       h('b', {}, 'After Boil'), rcSwitch(!!f.addAfterBoil, on => { f.addAfterBoil = on; changed(); renderMenuPane(); })));
     // Add at: minutes left in the boil, for a late extract (Rule 17.23); empty = at the start of the boil
     if (!grainTab && LATE_TYPES.includes(f.type) && !f.addAfterBoil) line.append(rcBox('g', 'Add at', rcInput(f, 'lateMin', { d: 0, ...c }),
@@ -31034,11 +31034,11 @@ function rcDrops(pane, rc, changed = () => { profDirty.recipe = true; rcFlowChan
   const timers = S.config.elements.filter(e => e.type === 'timer').map(e => [e.name, e.name]);
   pane.append(h('h3', {}, 'Hop order'), groups, h('h3', {}, `Alerts (${sch.alerts.length}) over a ${sch.boilTime} minute boil, ${sch.warnMinutes} minute warnings`), alerts,
     sch.conflicts.length ? h('ul', { class: 'rcList' }, ...sch.conflicts.map(x => h('li', {}, x.text))) : h('p', { class: 'muted' }, 'No two alerts land at the same time.'),
-    // the alerts a Process sends when the brew gets there (Rule 17.20): hop_alert "Pre Boil", "Mash", "1st Wort", "Hop Stand High" ..., "Fermenter"
+    // the alerts a Process sends when the brew gets there (Rule 17.20): hop_alert "Pre Boil", "Mash", "1st Wort", "Hop Stand High" ..., "Fermentor"
     h('h3', {}, `Alerts the Process sends (${sch.processAlerts.length})`),
     sch.processAlerts.length ? h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'When'), h('th', {}, 'Process line'), h('th', {}, 'Alert'), ...soundHeads(), h('th', {}, 'Voice file (media/Audio/Hops)'))),
       h('tbody', {}, ...(same && saved.processAlerts ? saved.processAlerts : sch.processAlerts).map(a => h('tr', { class: a.kind === 'drop' ? 'rcDrop' : '' }, h('td', {}, HOP_ALERT_WHEN[a.which] || a.which),
-        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermenter hops.'),
+        h('td', {}, h('code', {}, `hop_alert "${a.which}"`)), h('td', {}, a.text), ...soundTicks(a), h('td', {}, same ? voiceCell(a) : h('span', { class: 'muted' }, 'Save first')))))) : h('p', { class: 'muted' }, 'None: no Pre Boil (All Grain), Hop Stand or Fermentor hops.'),
     h('h3', {}, 'Hop alerts on brew day'), h('p', { class: 'muted' }, 'A Process starts them with start_hop_alerts (or start_hop_alerts "Boil_Timer" to follow the Boil timer) and stops them with stop_hop_alerts. Or start them here.'),
     h('div', { class: 'bar' }, h('span', {}, st.running ? `Running (${st.sent} of ${st.of} sent${st.timer ? `, following ${st.timer}` : ''})` : 'Not running'),
       can('operator') ? [rcInput(run, 'timer', { kind: 'sel', list: [['', 'Skynet clock (from now)'], ...timers] }),
@@ -31065,7 +31065,7 @@ function alertPicCell(rc, a, key, changed) {
 }
 // when a Process sends each hop_alert (Rule 17.20)
 const HOP_ALERT_WHEN = { 'Pre Boil': 'The Strike Water reaches Strike', Mash: 'Just after the Mash Timer starts', '1st Wort': 'Just before the First Run starts',
-  'Hop Stand High': 'The wort is at Hop Stand High', 'Hop Stand Middle': 'The wort is at Hop Stand Middle', 'Hop Stand Low': 'The wort is at Hop Stand Low', Fermenter: 'Every Fermenter is filled' };
+  'Hop Stand High': 'The wort is at Hop Stand High', 'Hop Stand Middle': 'The wort is at Hop Stand Middle', 'Hop Stand Low': 'The wort is at Hop Stand Low', Fermenter: 'Every Fermentor is filled' };
 // the voice file of one alert: found, or the steps to make it by hand (a free text to voice web site, then put the file here)
 function voiceCell(a) {
   const name = a.audio.split('/').pop();

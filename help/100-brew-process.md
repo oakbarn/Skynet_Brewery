@@ -13,9 +13,9 @@ A brew day is a list of premade **major steps**, done in this order. The list ca
 | 5 | **Boil** | Up to the boil, then the Boil timer runs for the Recipe's boil time. The Recipe's hop alerts run on the Boil timer. |
 | 6 | **Whirlpool and Chill** | Start the whirlpool, chill while it spins (with a hop stand when the Recipe has Whirlpool hops), then let the trub settle. **Skipped to start.** |
 | 7 | **Chill** | Chill the wort to the pitching temperature (with a hop stand when the Recipe has Whirlpool hops, see below). |
-| 8 | **Transfer to Fermentor** | Move the wort into the fermenter, take a gravity reading, aerate, pitch the yeast and put the airlock on. |
+| 8 | **Transfer to Fermentor** | Move the wort into the fermentor, take a gravity reading, aerate, pitch the yeast and put the airlock on. |
 | 9 | **Clean** | Rinse, clean and rinse the brewery, then open the valves and drains to dry. The last step of the Hot Side. |
-| 10 | **Ferment** | Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermenter. The last step of Fermenting. |
+| 10 | **Ferment** | Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermentor. The last step of Fermenting. |
 
 **Every Recipe Level, one Process:** Heat Strike, Strike, Mash, Boil and the chill steps read the Recipe and take the way that fits it, so a brewer can grow from a kit to All Grain with the same Brew Process:
 
@@ -53,7 +53,7 @@ Some steps have a Skynet Template for each kind of brewery: `Skynet_Heat_Strike_
 
 ## Which Device does each job
 
-Below the steps, the panel asks only for the jobs the picked Templates use: the Hot Liquor Tank heater and probe, the mash heater, probe, pump and timer, the boil heater, probe and timer, the whirlpool pump, the chiller pump, cooling water and wort probe, the Hop Infuser valve, the pump to the fermenter, the fermenter control and probe, and the cleaning pump. Each list holds only the Devices and Widgets that fit (a probe list shows only temperature probes, a pump list only pumps).
+Below the steps, the panel asks only for the jobs the picked Templates use: the Hot Liquor Tank heater and probe, the mash heater, probe, pump and timer, the boil heater, probe and timer, the whirlpool pump, the chiller pump, cooling water and wort probe, the Hop Infuser valve, the pump to the fermentor, the fermentor control and probe, and the cleaning pump. Each list holds only the Devices and Widgets that fit (a probe list shows only temperature probes, a pump list only pumps).
 
 **🎯 Click it on the Tab** next to a job goes to the Tab, lights up the items that fit that job and greys the rest: click the one that does the job, and you come back here with it picked (press **💾 Save** to keep it). **Cancel** or **Esc** changes nothing. The list is the backup.
 
@@ -75,7 +75,7 @@ Templates read the Recipe through names that start with **`skn_rcp_`**. They are
 |---|---|
 | `skn_rcp_Loaded` | true when a Recipe is loaded |
 | `skn_rcp_Name`, `skn_rcp_Yeast_Name` | the Recipe and its yeast |
-| `skn_rcp_Batch_Volume`, `skn_rcp_Boil_Volume` | into the fermenter, and at the start of the boil |
+| `skn_rcp_Batch_Volume`, `skn_rcp_Boil_Volume` | into the fermentor, and at the start of the boil |
 | `skn_rcp_Total_Grain_Weight` | all the grain together |
 | `skn_rcp_Strike_Temp`, `skn_rcp_Strike_Volume` | the strike water |
 | `skn_rcp_Mash_Steps` | how many mash steps |
@@ -163,8 +163,8 @@ The 3 Vessel sample's Brew Day follows the standard Brew Day steps:
 4. **Start Brew Day**: tap the lamp when you are there and ready to brew. The **Brew day** timer starts here.
 5. **Heat Strike Water**: it goes on at once when the water is already hot.
 6. Strike water to the mash tun, **Add Grain**, **Vorlauf**, then the mash steps. The HLT stays at the strike temperature until the grain is in (more water may be needed), then heats the sparge water while the mash runs.
-7. The runnings, the sparge and the boil. With 45 minutes left in the boil the Sanitize reminder comes (see Brew Day Reminders on the Recipe tab Help), and with about 15 minutes left it says to sanitize the chiller and have the sanitized fermenter ready.
-8. Whirlpool and chill, the transfer to the fermenter, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
+7. The runnings, the sparge and the boil. With 45 minutes left in the boil the Sanitize reminder comes (see Brew Day Reminders on the Recipe tab Help), and with about 15 minutes left it says to sanitize the chiller and have the sanitized fermentor ready.
+8. Whirlpool and chill, the transfer to the fermentor, the OG, aerate, pitch the yeast, then **Airlock** (an airlock or a blow off tube).
 9. **Clean** and **Rinse**: the last step of the Hot Side.
 
 **Extract and Partial Grain** (Recipe Levels 1 to 3) skip the strike, the mash, the runnings and the sparge. The boil water goes straight into the kettle, you tap the lamp to start the Brew day timer, and a **Partial Grain** steeps its grain in a bag at the first mash step temperature for its time (a plain Extract skips the steep). Then the kettle heats near a boil, the heat goes off while you stir the extract in, and the boil goes on as always.
@@ -227,7 +227,7 @@ The hops come from the Recipe as hop alerts, apart from the steps. A Brew Day yo
 
 ## Which fermentor, and its Status
 
-Each fermentor (a vessel whose Type is Fermenter) has a **Status**. In order: **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** or **Conditioning**, **Serving** (a Unitank only), then back to **Dirty**. Every fermentor starts **Dirty**. A stage your brew doesn't use is skipped.
+Each fermentor (a vessel whose Type is Fermentor) has a **Status**. In order: **Owned**, **Dirty**, **Clean**, **Sanitized**, **Ready**, **Filled**, **OG Sample**, **Oxygenated**, **Yeasted**, **Fermenting**, **Secondary**, **FG Sample**, **Lagering** or **Conditioning**, **Serving** (a Unitank only), then back to **Dirty**. Every fermentor starts **Dirty**. A stage your brew doesn't use is skipped.
 
 - **Owned** is a fermentor you have but aren't using now, such as a new one in your equipment. It is never offered for a brew.
 - **Ready** means all hoses and valves are checked and any sanitizer is drained, so it is ready for wort. Wort only goes into a Ready fermentor.
@@ -290,7 +290,7 @@ A fermentation runs for days or weeks, so a power cut is likely sometime. Skynet
 | `all_heaters_off` | turns every heater off: each Heating Element (on any method, so its PID or Hysteresis can't turn it back on), any older PID, Hysteresis, Duty Cycle or Deadband control, and each gas burner (its Solenoid Gas Valve closed, its igniter off). The same heaters as Emergency Off. |
 | `open_valve DigiBoil_Spigot` | opens any one valve. A Manual one (a Manual valve, a Manual Valve Widget, a DigiBoil or Brewzilla Spigot) pops up and waits until it is done by hand; a motorized one is switched at once. See [DigiBoil and Brewzilla](158-digiboil-and-brewzilla) |
 | `close_valve DigiBoil_Spigot` | closes any one valve, the same way |
-| `hop_alert "Hop Stand High"` | sends one hop alert that comes before or after the boil: `"Pre Boil"` (Strike reached), `"Mash"` (the Mash Timer started), `"1st Wort"` (just before the First Run starts), `"Hop Stand High"`, `"Middle"` or `"Low"` (the wort at that stand), `"Fermenter"` (every Fermenter filled). Pre Boil, Mash and 1st Wort are for All Grain only. No Recipe or no such hops: nothing is sent. See [Recipe tab](99-recipe-tab) |
+| `hop_alert "Hop Stand High"` | sends one hop alert that comes before or after the boil: `"Pre Boil"` (Strike reached), `"Mash"` (the Mash Timer started), `"1st Wort"` (just before the First Run starts), `"Hop Stand High"`, `"Middle"` or `"Low"` (the wort at that stand), `"Fermenter"` (every Fermentor filled). Pre Boil, Mash and 1st Wort are for All Grain only. No Recipe or no such hops: nothing is sent. See [Recipe tab](99-recipe-tab) |
 
 ## Close all and Open all valves
 

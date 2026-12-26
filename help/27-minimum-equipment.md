@@ -141,13 +141,13 @@ The least you need for each kind of device the panel supports, which Mega port i
 
 | Hydrometer | How it talks | What it needs | Status |
 |---|---|---|---|
-| Tilt, Tilt Pro, Tilt Pro Mini | Bluetooth (sends a signal every few seconds) | The Raspberry Pi has Bluetooth built in, so it can read a Tilt directly with no extra board. An ESP32 (for example running TiltBridge) is only needed when the fermenter is out of the Pi's Bluetooth range (about 10-30 ft, less through a fridge or a steel conical). | Device and Templates built; Bluetooth reading is the next step |
+| Tilt, Tilt Pro, Tilt Pro Mini | Bluetooth (sends a signal every few seconds) | The Raspberry Pi has Bluetooth built in, so it can read a Tilt directly with no extra board. An ESP32 (for example running TiltBridge) is only needed when the fermentor is out of the Pi's Bluetooth range (about 10-30 ft, less through a fridge or a steel conical). | Device and Templates built; Bluetooth reading is the next step |
 | iSpindel, GravityMon, Floaty, BrewBrain Float | Wi-Fi: it sends its readings to Skynet | Nothing extra: its HTTP setting points at the Brain | Works |
 | RAPT Pill | Bluetooth, or the RAPT cloud | Bluetooth like a Tilt, or its own cloud | Device built; reading comes with Bluetooth, then the cloud |
 | PLAATO | its cloud | its Cloud key | Device built; cloud reading later |
 | Refractometer, Glass hydrometer | read by a person | the Process command `take_reading` | Works |
 
-So a Tilt does not strictly need an ESP32 when the Pi is the Brain, but an ESP32 is a good idea when the fermenters are far from the Pi.
+So a Tilt does not strictly need an ESP32 when the Pi is the Brain, but an ESP32 is a good idea when the fermentors are far from the Pi.
 
 ## What to buy for the boards
 

@@ -16,7 +16,7 @@ export const IV_MAX = { vessels: 8, pumps: 8, valves: 12, manual: 12 };
 // a vessel is a Vessel Template (a Vessel Device or Widget), the plain Skynet Vessel Widget, or 🔨 a new one built after the interview
 export const IV_PLAIN = '@plain', IV_BUILD = '@build';
 const SHORT = { HLT: 'HLT', 'Mash Tun': 'MLT', 'Brew Kettle': 'BK', 'All In One': 'AIO', Whirlpool: 'WP', Fermentor: 'FV', 'Bright Tank': 'BT', Other: 'V' };
-// a Vessel Template fits a type when its own type says so (a Fermentor is a Fermenter there); the rest are listed after a line
+// a Vessel Template fits a type when its own type says so (a Fermentor is a Fermentor there); the rest are listed after a line
 const TPL_TYPE = { Fermentor: ['Fermenter', 'Fermentor'], 'Bright Tank': ['Fermenter', 'Bright Tank'] };
 export const fitsType = (t, type) => (TPL_TYPE[type] ?? [type]).some(x => String(t.vtype ?? '').toLowerCase() === x.toLowerCase());
 // the vessel choices for one type: the Vessel Templates of that type first, the plain Vessel Widget, 🔨 Build a new one, then the rest
