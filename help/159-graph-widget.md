@@ -1,6 +1,6 @@
 # Graph Widget
 
-A **Graph Widget** draws a **line graph over time** on a Tab, for example your fermenter temperature over the last 5 days, or an
+A **Graph Widget** draws a **line graph over time** on a Tab, for example your fermentor temperature over the last 5 days, or an
 iSpindel's gravity over 2 weeks. It used to be called the Chart Widget.
 Each Graph draws up to **two** Devices or Widgets:
 

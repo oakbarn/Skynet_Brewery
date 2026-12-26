@@ -206,7 +206,7 @@ $('#mdDelSel').onclick = () => removeMany([...selected]);
 $('#mdMany').onchange = e => { many = e.target.checked; };
 $('#mdNew').onclick = async () => {
   const grp = root === 0 && /^images$/i.test(dir);
-  const n = prompt(grp ? 'Name of your new picture group (for example Fermenters)' : 'New folder name', grp ? '' : 'New folder'); if (!n) return;
+  const n = prompt(grp ? 'Name of your new picture group (for example Fermentors)' : 'New folder name', grp ? '' : 'New folder'); if (!n) return;
   try { await call('POST', '/ui/media/folder', { root, path: join(dir, n) }); go(root, join(dir, n)); } catch (e) { say(e.message, true); }
 };
 const page = $('#view-media');

@@ -34,7 +34,7 @@ When a Schema is loaded, every older pipe that had bends in it is **cut at each 
 
 ## Kettles stay upright
 
-- A **kettle** (any vessel of the Vessel kind: kettles, HLT, mash tun, fermenter) can **Flip Horizontal** only.
+- A **kettle** (any vessel of the Vessel kind: kettles, HLT, mash tun, fermentor) can **Flip Horizontal** only.
 - It can **not Flip Vertical**, and it is **not turned** (turned upside down is the same as a vertical flip). The Flip V and ⟲ 45 / ⟳ 45 buttons are greyed out while a kettle is picked, and its Properties show only Flip Horizontal.
 - Chillers, coils, the RIMS tube, Skynet fittings and other equipment still have all the turn and flip buttons.
 - A kettle that was turned or flipped upside down before is set upright when you open Edit layout. **Save layout** keeps it.

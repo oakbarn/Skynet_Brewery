@@ -27,7 +27,7 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
   assert.equal(mfPickWords({ vesselCount: '3', pumpTotal: '2' }), '');
   const grav = mfPicksFor({ vesselCount: '2', pumpTotal: '0' });
   assert.deepEqual(grav.map(x => x[0]), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'no pump: Gravity ones');
-  assert.match(grav[2][1], /Pre-Made Gravity Manifold with a Fermenter outlet/);
+  assert.match(grav[2][1], /Pre-Made Gravity Manifold with a Fermentor outlet/);
   assert.match(mfPickWords({ vesselCount: '2', pumpTotal: '0' }), /Gravity only works when the vessel being drained sits higher/);
   assert.equal(premadeFits(3, 3), true); assert.equal(premadeFits(3, 4), false);
   const pl = mfPlanOf({ vesselCount: '3', pumpTotal: '1', mfPick: 'skynetFermTap' });

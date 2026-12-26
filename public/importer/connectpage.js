@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let S = null, say = () => {}, picked = null, picSrc = '', lineSel = null;      // lineSel: [chain, step] of the clicked line
 
-// What the page sends to Save: the vessels, the chains, the Fermenter answers and where each piece sits on the guide picture
+// What the page sends to Save: the vessels, the chains, the Fermentor answers and where each piece sits on the guide picture
 export function connectState() {
   return S ? { vessels: S.parts.vessels, chains: S.chains, fermenters: S.fermenters, places: S.places } : null;
 }
@@ -27,7 +27,7 @@ export function startConnect(data, { toast, saved = null } = {}) {
     S.vv = data.vv; syncFerm();
   }
   if (!S || S.from !== data) S = { vv: data.vv, from: data, parts: structuredClone(data.parts), chains: structuredClone(data.chains), fermenters: structuredClone(data.fermenters), places: {}, pictures: data.pictures ?? {}, tabs: data.tabs ?? [] };
-  // the answers kept from last time (OakBarn Brewery, 2026-11-08: come back later): the chains, fermenters, places and templates picked
+  // the answers kept from last time (OakBarn Brewery, 2026-11-08: come back later): the chains, fermentors, places and templates picked
   if (saved && S.from === data && !S.restored) {
     S.restored = true;
     if (Array.isArray(saved.chains)) S.chains = structuredClone(saved.chains);
@@ -65,8 +65,8 @@ function renderVessels() {
       ${S.vi + 1 < vs.length ? `<button class="primary" data-vstep="1" title="Keep this template and go on to the next vessel">Save, next vessel ▶ (${esc(vs[S.vi + 1].name)})</button>` : `<span class="small">${ct ? '✅ ' + esc(cur.name) + ': ' + esc(ct.name) : ''}</span>`}</div></div>`;
   $('#cnVessels').innerHTML = `<table class="cnTable"><tr><th>Vessel</th><th>Side</th><th>Template</th><th></th></tr>${vs.map((v, i) => `<tr${i === S.vi ? ' class="on"' : ''}>
     <td><input data-v="${i}" data-f="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name"></td>
-    <td><select data-v="${i}" data-f="side" title="Hot Side vessels are joined here; a Fermenter (Cold Side) has its own questions">
-      <option value="hot"${v.side === 'hot' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select></td>
+    <td><select data-v="${i}" data-f="side" title="Hot Side vessels are joined here; a Fermentor (Cold Side) has its own questions">
+      <option value="hot"${v.side === 'hot' ? ' selected' : ''}>Hot Side</option><option value="cold"${v.side === 'cold' ? ' selected' : ''}>Cold Side (Fermentor)</option></select></td>
     <td><button class="cnTplPick" data-vpick="${i}" title="Pick this vessel's template">${tplOf(v) ? `<img src="${esc(tplOf(v).image)}" alt="">${esc(tplOf(v).name)}` : 'Pick…'}</button></td>
     <td><button data-vdel="${i}" title="Remove this vessel (the guess was wrong)">✖</button></td></tr>`).join('')}</table>${build}`;
 }
@@ -188,7 +188,7 @@ function chainClick(e) {
   renderChains(); renderPicture();
 }
 
-// ---- the Fermenters
+// ---- the Fermentors
 function renderFerm() {
   syncFerm();
   const card = $('#cnFermCard'); card.classList.toggle('hidden', !S.fermenters.length);
@@ -198,7 +198,7 @@ function renderFerm() {
     const v = S.parts.vessels.find(x => x.key === f.vessel);
     return `<h3>${esc(v?.name ?? f.vessel)}${f.source !== 'you' ? ' <span class="cnTag">guess from the names and Scripts</span>' : ''}</h3><table class="cnTable">
       <tr><th>How is it cooled?</th><td>${pairs(COOLING, f.cooling, 'cooling', i, 'Glycol coil, jacket, chamber, wrap or not cooled')}</td></tr>
-      <tr><th>How is it warmed?</th><td>${pairs(HEATING, f.heating, 'heating', i, 'How the fermenter is warmed')}</td></tr>
+      <tr><th>How is it warmed?</th><td>${pairs(HEATING, f.heating, 'heating', i, 'How the fermentor is warmed')}</td></tr>
       <tr><th>Valve that feeds the glycol</th><td>${pick(S.parts.valves, f.feed, 'feed', i, 'None', 'The valve that sends the cold glycol in')}</td></tr>
       <tr><th>Valve that returns the glycol</th><td>${pick(S.parts.valves, f.ret, 'ret', i, 'None', 'The valve the glycol goes back through')}</td></tr>
       <tr><th>Cooling pump (glycol chiller)</th><td>${pick(S.parts.pumps, f.coolPump, 'coolPump', i, 'None', 'The pump that moves the cold glycol')}</td></tr>

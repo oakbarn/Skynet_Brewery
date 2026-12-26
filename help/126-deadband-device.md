@@ -47,6 +47,6 @@ A Process uses the same names in lower case: `DBand_HLT.setpoint = 152`, `DBand_
 
 ## When to use it
 
-Use a Deadband when the reading answers quickly and starts near the Setpoint, for example holding a fermenter or a
+Use a Deadband when the reading answers quickly and starts near the Setpoint, for example holding a fermentor or a
 RIMS tube that is already close. When the reading is far from the Setpoint or answers slowly (a big kettle), use a **PID**:
 a Deadband would keep stepping up while the heat has not shown yet, and overshoot.

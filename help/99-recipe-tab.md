@@ -346,7 +346,7 @@ Some hops go in when the brew gets somewhere, not at a boil minute. The Process 
 | Just before the First Run starts | **1st Wort** drop: the 1st Wort hops go in the kettle |
 | 10 minutes left in the boil | **Post Boil** warning: every Whirlpool, Hop Stand, Secondary and Dry Hop hop (a timed alert, with the others) |
 | The wort reaches a Hop Stand's temperature | **Hop Stand** drop: that stand's hops. The cooling water is off for its time, on the Whirlpool / Chilling Timer |
-| Every Fermenter is filled | **Fermenter** hops: the Secondary and Dry Hop hops, to set a reminder on your phone |
+| Every Fermentor is filled | **Fermentor** hops: the Secondary and Dry Hop hops, to set a reminder on your phone |
 
 The Pre Boil, Mash and 1st Wort alerts are for **All Grain** recipes only. A Whirlpool hop with no Hop Stand temperature and time (a BeerXML file has none) still goes in at flame out.
 
@@ -356,7 +356,7 @@ Skynet also gives every Recipe its own **Brew Day Reminders**, so a brewer new t
 
 | When | Reminder | Who gets it |
 | --- | --- | --- |
-| 45 minutes left in the boil | **Sanitize**: mix the sanitizer and sanitize the fermenter, its lid, the airlock, the hoses and everything that touches the wort after the boil | Every Recipe |
+| 45 minutes left in the boil | **Sanitize**: mix the sanitizer and sanitize the fermentor, its lid, the airlock, the hoses and everything that touches the wort after the boil | Every Recipe |
 | The start of Brew Day (PreBrew) | **Liquid yeast out of the fridge**, so it warms up before it is pitched | A Recipe with Liquid (or Slurry, Culture) yeast |
 | 30 minutes left in the boil | **Rehydrate the dry yeast**, if you rehydrate it | A Recipe with Dry yeast |
 | 15 minutes left in the boil | **Ice bath ready**: a sink or tub with ice and cold water for the kettle | Extract Recipes (Levels 1 and 2) |

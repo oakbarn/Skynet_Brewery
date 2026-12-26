@@ -4,7 +4,7 @@ A **Template** is a ready-made vessel or fitting kept in a library, not on a Tab
 
 There are two kinds of Template:
 
-- **Vessel Templates**: kettles, HLTs, mash tuns and fermenters. Chillers, coils, trub filters and RIMS tubes are Vessel Templates too, shown on their own **Equipment Templates** pane.
+- **Vessel Templates**: kettles, HLTs, mash tuns and fermentors. Chillers, coils, trub filters and RIMS tubes are Vessel Templates too, shown on their own **Equipment Templates** pane.
 - **Bundled Fitting Templates**: up to four fittings joined together (for example a valve, a tee with a thermowell and a 90 degree elbow) that go on a vessel port, or on a Tab by themselves.
 
 ## Skynet Templates and User Bundled Templates
@@ -49,9 +49,9 @@ A **Template Name** has no spaces (use _ instead) and must be unique.
 
 ## Vessel Template settings
 
-- **Template Name**, **Kind** (Vessel, Plate chiller, Chilling coil, HERMS coil, Trub filter) and **Type** (HLT, Brew Kettle, Mash Tun, Fermenter ...).
+- **Template Name**, **Kind** (Vessel, Plate chiller, Chilling coil, HERMS coil, Trub filter) and **Type** (HLT, Brew Kettle, Mash Tun, Fermentor ...).
 - **Graphic**: the picture drawn on the Tab. A Skynet Template also keeps the size its picture is drawn at, so a tall kettle stays tall and a wide one stays wide.
-- **Size**: Units, Size, Dead space and Extra trub loss (a Fermenter has Largest batch, Smallest batch and Trub loss).
+- **Size**: Units, Size, Dead space and Extra trub loss (a Fermentor has Largest batch, Smallest batch and Trub loss).
 - **Heat Source**. The Device that heats it, and its probe, are picked later on the Tab_Vessel, because they belong to a Schema.
 - **Connection Standard** and its **Size**: TC, FPT, MPT, BSP Female Rp, BSP Female Rc, BSP Male Rp, BSP Male Rc, MM Female, MM Male (a number, for example 1.5) or DIN (text, for example DN25). It is the default for every port and Bundled Fitting. It goes into the Equipment Profile and sets the default size of the pictures.
 - **Ports**: switch on each port it has and pick its **position**. The **Outlet**, **Second Outlet**, **Tangential Inlet**, **Steam Slayer** and **CIP Inlet** also have a **Bundled Fitting** dropdown:

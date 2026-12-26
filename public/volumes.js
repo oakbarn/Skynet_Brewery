@@ -45,7 +45,7 @@ export const LEARNED = {
   boilOff: ['Boil Off', 'perHr', null],                 // one per Boil Profile on each kettle (OakBarn Brewery, 2026-12-24: "B is good")
   coolShrink: ['Cooling shrinkage', 'pct', 'coolingShrinkage'],
   systemLoss: ['System Loss (Trub, Chiller Manifold and Hoses)', 'vol', 'trubChillerLoss'],
-  fermLoss: ['Fermenter loss', 'vol', null],
+  fermLoss: ['Fermentor loss', 'vol', null],
 };
 export const LEARN_KEEP = 5;                 // the last 5 brews
 export const SIG_SD = 2;                     // 2 standard deviations (Claude's pick of his "standard Deviation or twice standard")

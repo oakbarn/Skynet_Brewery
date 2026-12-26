@@ -14,7 +14,7 @@ Both places have the same eleven groups. They are made on every start.
 | Group | Folder | For example |
 |---|---|---|
 | Alarms | `Alarms` | Alarm bells and warning signs |
-| Vessels | `Vessels` | Kettles, HLT, mash tun, fermenters |
+| Vessels | `Vessels` | Kettles, HLT, mash tun, fermentors |
 | Pumps | `Pumps` | Pumps on and off |
 | Valves | `Valves` | Ball, butterfly, solenoid and manual valves |
 | Chillers | `Chillers` | Plate, counterflow and immersion chillers |

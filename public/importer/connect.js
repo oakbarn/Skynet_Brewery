@@ -22,7 +22,7 @@ export const openingName = k => OPENINGS.find(([x]) => x === k)?.[1] ?? k;
 
 // A word on its own: "M_HLT Pump" has HLT, "Ghlt" has not (an underscore counts as a gap, as BruControl names use it)
 const word = w => new RegExp(`(?<![a-z0-9])(?:${w})(?![a-z0-9])`, 'i');
-// The vessel kinds, Hot Side first. A Fermenter is on the Cold Side: it is asked, not pictured (Fritz, 2026-11-07).
+// The vessel kinds, Hot Side first. A Fermentor is on the Cold Side: it is asked, not pictured (Fritz, 2026-11-07).
 export const VESSEL_KINDS = [
   { key: 'HLT', name: 'HLT', re: word('hlt|hot ?liquor(?: tank)?'), side: 'hot' },
   { key: 'MLT', name: 'Mash Tun', re: word('mlt|m ?tun|mash(?: ?tun)?'), side: 'hot' },
@@ -42,8 +42,8 @@ const textOf = e => `${e.bru?.name ?? ''} ${e.label ?? ''}`;
 const itemOf = (e, kind) => ({ id: e.name, kind, label: e.bru?.name || e.label || e.name, bru: e.bru?.name || e.name, tab: e.workspace, x: e.x, y: e.y, w: e.w, h: e.h });
 
 // each numbered fermentor its own row (OakBarn Brewery, 2026-12-16: "why only 1 fermentor, there is Ferm 1 and Ferm 2"): the numbers after
-// Ferm, Fermenter, FV, Conical or Unitank in the names of the items on a Port (Ferm1Heat, Ferm2TempProbe, FV2), 1 to 9; none numbered = one
-// Fermenter. Only items on a Port: a Script's report slots (OakBarn's "Fermentor 1" to "Fermentor 6") are not fermentors with hardware
+// Ferm, Fermentor, FV, Conical or Unitank in the names of the items on a Port (Ferm1Heat, Ferm2TempProbe, FV2), 1 to 9; none numbered = one
+// Fermentor. Only items on a Port: a Script's report slots (OakBarn's "Fermentor 1" to "Fermentor 6") are not fermentors with hardware
 export const fermentorNumbers = text => { const ns = [...String(text ?? '').matchAll(/(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?([1-9])(?![0-9])/gi)].map(m => +m[1]);
   return ns.length ? [...new Set(ns)].sort((x, y) => x - y) : [0]; };
 // The parts of the brewery this page joins: the vessels (guessed from the names and Scripts), the pumps and the valves.
@@ -373,7 +373,7 @@ export function findVesselDetails(conv, scripts = [], vessels = []) {
     for (const [k, , rx] of VESSEL_PARTS) has[k] = rx.test(lines);
     // the fields and choices of the Skynet Panel's Setup Interview (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the
     // interview in the skynet panel"; public/vesselpot.js lists). Each answer is a guess from the names and Scripts; the brewer changes it.
-    // Outlet: a Hot Side vessel starts where the Interview starts (Front Low Center), a Fermenter at None
+    // Outlet: a Hot Side vessel starts where the Interview starts (Front Low Center), a Fermentor at None
     d.outlet = v.side === 'cold' ? 'none' : 'low';
     // Drain Valve: the vessel's motorized valve when one is found, else the Interview's first choice
     d.outletValve = d.outlet === 'none' ? '' : valve ? 'motor' : 'mballElbow';
@@ -453,7 +453,7 @@ export function endText(e, parts) {
 //    Boil Kettle's Right Tangential.
 // 2. the picture: on a Tab with a background picture (a brewer who put the buttons on a picture of the brewery), a valve that
 //    sits right next to a pump is joined to that pump's In.
-// The fermenter's own valves and pumps are left to the Fermenter questions.
+// The fermentor's own valves and pumps are left to the Fermentor questions.
 export function guessChains(parts, { backgrounds = {}, fermenters = [] } = {}) {
   const chains = [], used = new Set(fermenters.flatMap(f => [f.feed, f.ret, f.coolPump, f.warmPump]).filter(Boolean));
   const hot = parts.vessels.filter(v => v.side === 'hot');
@@ -488,7 +488,7 @@ function gap(a, b) {
   return Math.hypot(dx, dy);
 }
 
-// The Fermenter questions (Fritz, 2026-11-07: "for Fermentors we ask questions as they are likely in a different Room").
+// The Fermentor questions (Fritz, 2026-11-07: "for Fermentors we ask questions as they are likely in a different Room").
 // Each starts with a guess from the names and Scripts, for example Tartan's "FV 1 ... // return glycol", "FV 2 ... // feed glycol".
 export const COOLING = [['coil', 'Glycol coil inside'], ['jacket', 'Glycol jacket'], ['chamber', 'Fermentation chamber (fridge)'], ['wrap', 'Cooling wrap'], ['none', 'Not cooled']];
 export const HEATING = [['none', 'Not heated'], ['pump', 'Warm water pumped through it'], ['wrap', 'Heat wrap or belt'], ['chamber', 'Heater in the chamber']];
@@ -500,7 +500,7 @@ export function guessFermenters(parts, conv, scripts = []) {
     const valves = parts.valves, pumps = parts.pumps;
     const feed = valves.find(i => said(i, /feed|supply/i)), ret = valves.find(i => i !== feed && said(i, /return/i));
     const coolPump = pumps.find(i => COOL.test(i.bru)), warmPump = pumps.find(i => WARM.test(i.bru) && !COOL.test(i.bru));
-    // a numbered fermentor (Fermenter 2) takes the items with its own number (Ferm2TempProbe)
+    // a numbered fermentor (Fermentor 2) takes the items with its own number (Ferm2TempProbe)
     const num = +(/ (\d)$/.exec(v.name)?.[1] ?? 0), mine = e => !num || fermentorNumbers(textOf(e)).includes(num);
     const probe = els.find(e => ['temperature', 'analogIn'].includes(e.type) && ferm.test(textOf(e)) && /temp/i.test(textOf(e)) && mine(e));
     const pressure = els.find(e => e.type === 'analogIn' && ferm.test(textOf(e)) && /psi|pressure/i.test(textOf(e)) && mine(e));
@@ -605,12 +605,12 @@ export function addLink(chains, l) {
   }
   return chains;
 }
-// is this pump or valve already in a chain or a Fermenter answer?
+// is this pump or valve already in a chain or a Fermentor answer?
 export function usedIds(chains, fermenters = []) {
   return new Set([...fermenters.flatMap(f => [f.feed, f.ret, f.coolPump, f.warmPump]).filter(Boolean),
     ...chains.flatMap(c => [c.start, ...c.steps.map(s => s.to)]).filter(e => e?.kind === 'pump' || e?.kind === 'valve').map(e => e.id)]);
 }
-// The pumps and valves no chain or Fermenter answer uses yet (each gets its own chain at the end, Fritz's plan)
+// The pumps and valves no chain or Fermentor answer uses yet (each gets its own chain at the end, Fritz's plan)
 export function looseItems(parts, chains, fermenters = []) {
   const used = usedIds(chains, fermenters);
   return [...parts.valves, ...parts.pumps].filter(i => !used.has(i.id));

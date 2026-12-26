@@ -351,7 +351,7 @@ export function fermentorsOf(a) { const c = Math.trunc(+a?.fermentorCount) || 0;
 // one"; Fermentors with 2 or more): { use: [its vessels] }, only for a use with 2 or more
 export function pickLists(a) { const f = fermentorsOf(a); return { ...repeatedUses(a), ...(f.length > 1 ? { fv: f } : {}) }; }
 // Each numbered fermentor's parts by fixed rules, no AI (OakBarn Brewery, 2026-12-18: "It all needs to be independent of AI"): a probe or
-// heater (a Heat or a Cool) whose name has Ferm, Fermenter, Fermentor, FV, Conical or Unitank and a number (Ferm1Heat, Ferm1Cool,
+// heater (a Heat or a Cool) whose name has Ferm, Fermentor, Fermentor, FV, Conical or Unitank and a number (Ferm1Heat, Ferm1Cool,
 // Ferm1TempProbe, FV 2) is part of that fermentor, when the Interview has it. Only rows on None or with no tick yet. { roles, vessels }
 const FERM_NUM = /(?<![a-z0-9])(?:ferm(?:ent(?:er|or))?|fv|conical|unitank)[ _-]?([1-9])(?![0-9])/gi;
 export function fermGuesses(items, roles = {}, a = null) {

@@ -66,7 +66,7 @@ again. A Brew Day waiting on **No Recipe Found** goes on once the interview's Re
 
 Some answers have no box on the Recipe tab yet: the
 steep water and temperature, the extract add temperature, the water boil for a No Boil kit, the chill temperature and method, the
-fermenter pre-fill, the rehydrate water, aerate, primary and secondary temperatures and days, cold crash, priming sugar or keg, and
+fermentor pre-fill, the rehydrate water, aerate, primary and secondary temperatures and days, cold crash, priming sugar or keg, and
 conditioning. Skynet keeps them with the Recipe (in metric), so nothing you typed is lost, and they are ready for the Brew Day steps
 that will use them.
 

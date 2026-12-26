@@ -37,10 +37,10 @@ défile, il n'y a pas de rangée de boutons en bas, et chaque fenêtre ⬢ ou �
 
 ## Le Label {#the-label}
 
-Comment appelez-vous cette vanne ? Mash Valve, HLT Valve, Fermenter Valve ...? Utilisez votre nom pour la vanne comme Label. Le
+Comment appelez-vous cette vanne ? Mash Valve, HLT Valve, Fermentor Valve ...? Utilisez votre nom pour la vanne comme Label. Le
 Sample Schema d'OakBarn Brewery a plusieurs vannes. Quand OakBarn brasse, il peut crier « Ferme la Mash Valve » pour arrêter le
-débit. Les fermenteurs sont dans une autre pièce et, quand ils sont pleins à vue, le Brewmeister crie « Ferme la Fermenter Valve »
-à sa charmante assistante, qui clique alors la Fermenter Valve sur Closed.
+débit. Les fermenteurs sont dans une autre pièce et, quand ils sont pleins à vue, le Brewmeister crie « Ferme la Fermentor Valve »
+à sa charmante assistante, qui clique alors la Fermentor Valve sur Closed.
 
 ![Label Visible](help_pictures/Label_Visible_Switch.png)
 

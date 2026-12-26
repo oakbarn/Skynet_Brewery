@@ -50,7 +50,7 @@ they are None now (changed once in each Schema), so pick a color again on any pi
 - **Tab**: Edit layout > **Tab settings** > **Flow Color**.
 - **Pipe or Hose**: double-click it > **Flow Color**.
 - **IP**: double-click the IP in Edit layout > **Flow Color**.
-- **Vessel**: double-click a kettle, HLT, mash tun or fermenter > **Out flow** > **Out flow color**.
+- **Vessel**: double-click a kettle, HLT, mash tun or fermentor > **Out flow** > **Out flow color**.
 
 ## In a Process
 

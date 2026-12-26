@@ -1,6 +1,6 @@
 # Cool / Warm Pump
 
-A **Cool / Warm Pump** is a pump that a temperature switches: a glycol pump that cools a fermenter, or a pump that brings warm
+A **Cool / Warm Pump** is a pump that a temperature switches: a glycol pump that cools a fermentor, or a pump that brings warm
 water to it. In Skynet it is **one Pump Device on its port** (One Port, One Device), never a pump plus a separate Hysteresis
 Device.
 

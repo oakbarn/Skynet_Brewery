@@ -58,12 +58,12 @@ assert.deepEqual(recipeStepsDue(liq, 'Boil', 'start'), [], 'with a boil, the boi
 // the 3 Vessel sample's 15 minute line no longer asks to sanitize the fermenter again, and a loaded Schema is caught up
 for (const f of ['processes/BrewDay_Flow.txt', 'samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt']) {
   const t = fs.readFileSync(f, 'utf8');
-  assert.ok(t.includes('Put the chiller in to sanitize it, and have the sanitized fermenter ready for the wort.'), f);
+  assert.ok(t.includes('Put the chiller in to sanitize it, and have the sanitized fermentor ready for the wort.'), f);
   assert.ok(!t.includes('get the fermenter clean, sanitized and ready'), f);
 }
 const old = 'x\n\t\tvSMsg = "Boiling. Put the chiller in to sanitize it, and get the fermenter clean, sanitized and ready for the wort."\ny\n';
 const fixed = fixFlowText(old);
-assert.ok(fixed.done.includes('Sanitize at 45 minutes') && fixed.text.includes('have the sanitized fermenter ready'));
+assert.ok(fixed.done.includes('Sanitize at 45 minutes') && fixed.text.includes('have the sanitized fermentor ready'));
 
 // Default settings has the list, and the Rule and Help say it
 const app = fs.readFileSync('public/app.js', 'utf8');

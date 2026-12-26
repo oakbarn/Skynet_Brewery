@@ -9,7 +9,7 @@ recipe_steps "Strike", "start"
 if skn_rcp_No_Boil == true
   step "Add the kit"
   ask "Sanitize the can opener and spoon, then stir the kit into the cooled water until it is all dissolved. Press Done when it is all in."
-  print "Kit in: on to the fermenter"
+  print "Kit in: on to the fermentor"
 elseif skn_rcp_Level <= 2
   step "Heat off"
 @if Boil_Heater
