@@ -2823,3 +2823,18 @@ dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 /* a red valve: a Pre-Made Manifold valve place not set up yet, works as a pipe (OakBarn Brewery, 2026-12-26: "have a Red Circle around them") */
 #ws .redValve::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border: 3px solid #e02424; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
 .voiceSwaps { display: flex; gap: 24px; margin: 4px 0; }
+/* Setup Interview 1.4: the Drop Down to try, drawn by Skynet so its list always opens under the box (2026-12-26) */
+.setupDlg .setupDropWrap { position: relative; display: inline-block; }
+.setupDlg .setupDropBox { cursor: pointer; }
+.setupDlg .setupDropList { position: absolute; top: 100%; left: 0; z-index: 5; margin-top: 2px; width: 100%; box-sizing: border-box; cursor: default; }
+.setupDlg .setupDropList.hidden { display: none; }
+.setupDlg .setupDropList .setupDropHead.setupDropHi { background: var(--accent); color: #fafafa; }
+/* Names pop-up: nearly the full window, one line per item (OakBarn Brewery, 2026-12-26: "more compact and less scrolling") */
+dialog.ivNamesDlg { width: min(1860px, 98vw); max-width: 98vw; }
+.ivNamesDlg .wiringTable td { padding-top: 2px; padding-bottom: 2px; }
+.ivNamesDlg input.ivVoice, .voiceTable input.voiceBox { width: 17em; }
+.ivNamesDlg .voiceCaveat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ivNamesDlg tr.ivNumbered td { background: rgba(229, 57, 53, .14); }
+.voiceSwaps { flex-wrap: wrap; align-items: center; }
+.voiceSwaps .voiceSwapNote { margin: 0; }
+dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
