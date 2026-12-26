@@ -428,9 +428,14 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 /* the Voice Commands page (2026-12-25): the words of the old blue pop-up, on a page of its own */
 .voiceCard { max-width: 1100px; }
 .voiceCard p { margin: 0 0 10px; }
+.voiceBottom { max-width: 1100px; display: flex; justify-content: space-between; margin-top: 14px; }      /* Not now under the left edge, Set Skynet under the right (2026-12-26) */
 #step3_5 .buttons.top button + button { margin-left: 8px; }
 #step3_5 button.picked { outline: 2px solid var(--accent, #4a90e2); }
 /* the float drawings are shown smaller than drawn, so their words are drawn bigger to stay readable */
 .floatLarge svg text { font-size: 18px; }
 .floatLarge svg text[font-size="16"] { font-size: 22px; }
 .floatLarge svg text.fpSmall { font-size: 13px; }
+.importedFile { font-size: 0.6em; font-weight: 700; margin-left: 6px; }      /* the picked file beside "Imported File:" (2026-12-26) */
+.fileTypes code { font-size: 0.85em; letter-spacing: -0.3px; }      /* the first of the three lines fits on one line (2026-12-26) */
+.showBox { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; margin: 0 2px; }      /* the Show tick box picture (2026-12-26) */
+.unitsAsk { margin: 4px 0 10px; } .unitsAsk .choice.inline { display: inline-block; margin: 0 18px 0 6px; } .unitsAsk .choice.inline input { margin: 0 4px 0 0; vertical-align: -1px; }      /* Units on the Vessels page (2026-12-26) */

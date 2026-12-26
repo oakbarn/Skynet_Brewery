@@ -11223,7 +11223,7 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
 // be typed in; it starts ticked when the two are already the same. Nothing extra is saved: only the Voice Command.
 const PROBE_KIND_TIP_OF = () => voiceOn() ? 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.' : 'The kind of probe. Pick another one and the box opens again for it, keeping its Label and Tab.';      // Use Voice Commands = No: no Voice Command words (Rule 6.18)
-const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes.';
+const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes. Typing in the Voice Command unticks it.';
 const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 // ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
 // its Voice Command was already typed different from its Label
@@ -11278,12 +11278,16 @@ function voiceUp(fields) {
     return [...rest.slice(0, at), hide2, api2, ...(warn ? [warn] : []), ...rest.slice(at + 1)];
   };
 }
-function apiSameSync(root) {
+// typing in the Voice Command unticks "Voice Command same as Label" by itself (OakBarn Brewery, 2026-12-26: "If someone starts typing in
+// the Voice Command field, can the tick box be unclicked automatically?"): the field is never locked, a tick fills it from the Label
+function apiSameSync(root, k) {
   const tick = root.querySelector('[data-k="_apiSame"]'), lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
   if (!tick || !api) return;
+  if (k === 'apiName' && tick.checked) tick.checked = false;
   if (tick.checked && lab) api.value = apiFromLabel(lab.value);
-  api.readOnly = tick.checked; api.classList.toggle('apiSameOn', tick.checked);
+  api.readOnly = false; api.classList.toggle('apiSameOn', tick.checked);
 }
+const API_SAME_KEYS = ['label', '_apiSame', 'apiName'];
 async function newDeviceDialog(e, hint, what) {
   const devs = S.config.devices || [];
   const ADD_WORD = ivDevice ? '💾 Save' : '➕ Add Device';      // the Setup Interview's ⚙ Set: Save goes back to its list
@@ -11466,7 +11470,7 @@ async function newDeviceDialog(e, hint, what) {
   // External Control (on the title line) turned off: Skynet runs it from a Port; a Peltier shows the wiring it needs (OakBarn Brewery, 2026-11-30)
   const extChange = ev => { if (ev.target?.dataset?.k !== 'external') return; if (!ev.target.checked && extKind === 'peltier') bluePopup(PELTIER_DB_POP.title, PELTIER_DB_POP.lines); gate(); body.querySelector('[data-k="workspace"]')?.dispatchEvent(new Event('change', { bubbles: true })); };
   if (ext) dlgEl.addEventListener('change', extChange, true);
-  const apiSame = ev => { if (['label', '_apiSame'].includes(ev.target?.dataset?.k)) apiSameSync(dlgEl); };
+  const apiSame = ev => { if (API_SAME_KEYS.includes(ev.target?.dataset?.k)) apiSameSync(dlgEl, ev.target.dataset.k); };
   const probeKind = ev => { if (ev.target?.dataset?.k !== '_probeKind' || ev.target.value === tempKey(e)) return;
     const w = {}; try { readFields(w, body); } catch { }
     ivProbeNext = { key: ev.target.value, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace', 'device'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
@@ -19267,7 +19271,7 @@ async function editItem(kind, id) {
   if (inLayers(item)) work.layer = layerNow(draft, item) || 1;          // Layer Order: its place on its Tab now (a new item is 1, on top; Rule 1.29)
   const layer0 = work.layer;
   if (kind === 'el' || isTapMv(item)) dbToWork(work);      // a Hose Bib has Database and .API too (Rule 18.49)
-  if (kind === 'el') { apiSameStart(work); const sync = ev => { if (['label', '_apiSame'].includes(ev.target?.dataset?.k)) apiSameSync($('#dlgBody')); };
+  if (kind === 'el') { apiSameStart(work); const sync = ev => { if (API_SAME_KEYS.includes(ev.target?.dataset?.k)) apiSameSync($('#dlgBody'), ev.target.dataset.k); };
     $('#dlgBody').addEventListener('input', sync, true); $('#dlgBody').addEventListener('change', sync, true); setTimeout(() => apiSameSync($('#dlgBody')), 0); }
   const isV = !!eqClass(item), bf = isBfit(item);
   if (bf) { fitToFields(work); work.joined = !!item.onVessel; }

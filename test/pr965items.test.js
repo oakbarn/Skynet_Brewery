@@ -34,13 +34,13 @@ assert.match(imp, /const ESP32_CHIP_PICTURE = `<div class="esp32Pics"/); assert.
 assert.match(imp, /v === 'WROVER' && ranOn1617\(d\) \? ' disabled/);
 // 7. a glycol chiller's probe follows it to Cold Side
 assert.match(imp, /FERMW\.test\(`\$\{e\.bru\} \$\{e\.display \?\? ''\}`\) \|\| glycolProbe\(e\) \? 'cold' : 'hot'/);
-// 9. Belongs on to a page already accepted: back to the first item page on Accept, with one pop-up
+// 9. Belongs To to a page already accepted: back to the first item page on Accept, with one pop-up
 assert.match(imp, /if \(to >= 0 && to < stepAt\(\)\)/);
 assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);/);
 // 10. Floats: the drawings large, right of the table, one above the other (2026-12-25; were small with Double Click to Enlarge)
 assert.match(imp, /const FLOAT_PICTURE = `<div class="floatPic floatLarge">\$\{floatOne\(true\)\}\$\{floatOne\(false\)\}<\/div>`;/);
 // 11. duplicate Labels: a blue note for 7 seconds the first time a page opens, Accept not held
-assert.match(imp, /give each one its own Voice Command later in Skynet \(☰ Menu > Import my Workspaces and Scripts\)\./);
+assert.match(imp, /give each one its own Voice Command later in Skynet \(☰ Menu > Voice Commands\)\./);
 assert.match(imp, /setTimeout\(\(\) => n\.classList\.remove\('show'\), 7000\)/);
 // 12. On/Off (Not Controlled), the Glycol probe, the Duty Cycle safe start, the mouse wheel
 assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', probe: 'ChillerTemp' }), { as: 'hysteresis', probe: 'ChillerTemp' });
@@ -88,7 +88,7 @@ const byBru = (l, n) => l.find(e => e.bru?.name === n);
 }
 // 2026-12-23 test run, find 2 (his Hydrometers page picture): the Label words on the page above the table, not in the column name; the
 // two pumps as the example ("Wort Pump and Brewery Pump are good examples"); column names at the bottom of the heading row
-assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>`;/);
+assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>/);
 assert.match(imp, /<th class="labelHead">Label<\/th>/, 'no Label words in the column name');
 assert.match(imp, /Pump 1 could be\s+called Wort Pump, and Pump 2 could be called Brewery Pump\./);
 assert.doesNotMatch(imp, /HLT gas valve\s+could be called HLT Burner/);
@@ -148,3 +148,12 @@ console.log('pr965items tests passed');
   const html = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('for a Standard Skynet Brew Day without any coding on your part.') && html.includes('Later, if you choose to do so,') && html.includes('on their Graphs Tab in Skynet'), 'his Export page words (2026-12-23)');
   console.log('pr965items: Export page words ok'); }
+// Names page markup (OakBarn Brewery, 2026-12-26): "Imported File:" heading with the picked file, the lead line, the three file-type lines
+{ const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  assert.ok(ih.includes('<h1>Imported File: <span class="importedFile" id="chosen"></span></h1>') && ih.includes('<p class="lead">How your items should be named in Skynet,'));
+  assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
+// the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
+assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>'));
+// the Units question on the Vessels page, the first page with units (OakBarn Brewery, 2026-12-26)
+assert.ok(imp.includes('${unitsAsk()}') && imp.includes("if (t.classList.contains('vUnits')) { setUnits(t.value);") && imp.includes("api('POST', '/api/units', { file: state.sel, units: u })"));
+{ const srv = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8'); assert.ok(srv.includes("if (p === '/api/units' && m === 'POST') {") && srv.includes("if (units === 'Metric' || units === 'US') converted.conv.units = converted.report.units = units;")); }

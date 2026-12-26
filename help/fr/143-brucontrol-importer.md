@@ -108,7 +108,7 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
 
 **Vos Labels peuvent être vos Voice Commands.** La première fois que la page Noms s'ouvre, une fenêtre bleue l'explique : chaque élément
 reçoit un Label et, sauf si vous le changez, le Label est aussi sa Voice Command (le nom qu'utilisent Alexa, Google Home ou Siri, comme
-dans « Turn on Red Pump »), avec la case **Voice Command same as Label** cochée. Écrivez donc chaque Label comme vous le direz. Chaque
+dans « Turn on Red Pump »), avec la case **Voice Command same as Label** cochée (commencez à taper dans la case Voice Command dans Skynet et elle se décoche toute seule). Écrivez donc chaque Label comme vous le direz. Chaque
 Voice Command doit être unique : à l'export, chaque élément reçoit la Voice Command que vous lui avez donnée sur la page Voice Commands
 (elle commence depuis son Label ; un °F à la fin se dit Temperature). La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
 .API de l'élément est Read & Control.
@@ -149,8 +149,9 @@ un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils 
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.
 
-Les **Units** ne sont pas demandées ici : l'Interview de configuration de Skynet les demande en premier. Pour cet import, l'Importer
-utilise ce que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon les Units du Skynet Panel de cet ordinateur.
+Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). Elles partent de ce
+que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon des Units du Skynet Panel de cet ordinateur. Les changer
+convertit tout Volume déjà tapé dans les nouvelles unités.
 
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
@@ -243,7 +244,7 @@ Ensuite vous confirmez ce qui arrive, en petites étapes. Une barre **figée en 
 Une étape en **bleu** (soulignée) est une étape déjà atteinte : cliquez dessus pour y revenir. Une étape **simple** n'est pas encore atteinte ; **Next ▶** vous y mène.
 
 - **La première ligne** est ce dont l'import simple dans Skynet a besoin, dans cet ordre : Interfaces, IDs, Widgets, **Assign** (les éléments
-  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs on**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), **Review** (chaque Device trouvé sur les Ports de vos Interfaces, par Interface et par Port, avec la catégorie où il est maintenant : relisez-les et choisissez-en une autre dans **Belongs on** si l'une est fausse ; son **Side**, **Hot Side** (la brasserie) ou **Cold Side (Fermenter)** (la fermentation), rempli pour vous et modifiable, la même liste que sur les pages Vessels et Interface/Ports, toujours la même valeur ; **Do Not Import** le laisse de côté ; un Device qu'aucun Script n'utilise et qui est la LED de la carte commence avec **Do Not Import** coché et une note qui dit pourquoi). **Belongs on** propose aussi les types simples **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** et **PWM Output** : un Device mis là arrive comme ce Device simple (seuls les types que son Port peut être sont proposés). Puis Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  que Skynet n'a pas reconnus par leur nom : choisissez la page à laquelle chacun appartient, **Belongs To**, et il y va aussitôt, ou cochez **Do Not Import** pour le laisser de côté), **Review** (chaque Device trouvé sur les Ports de vos Interfaces, par Interface et par Port, avec la catégorie où il est maintenant : relisez-les et choisissez-en une autre dans **Belongs To** si l'une est fausse ; son **Side**, **Hot Side** (la brasserie) ou **Cold Side (Fermenter)** (la fermentation), rempli pour vous et modifiable, la même liste que sur les pages Vessels et Interface/Ports, toujours la même valeur ; **Do Not Import** le laisse de côté ; un Device qu'aucun Script n'utilise et qui est la LED de la carte commence avec **Do Not Import** coché et une note qui dit pourquoi). **Belongs To** propose aussi les types simples **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** et **PWM Output** : un Device mis là arrive comme ce Device simple (seuls les types que son Port peut être sont proposés). Puis Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items et **Interface/Ports** (chaque élément par son Interface et son Port). Sur ces pages chaque **Label** doit être rempli : **Accept**
   ne continue pas tant qu'il ne l'est pas, et ceux qui sont vides sont marqués en rouge. Sur **Interface/Ports**, vérifiez-les tous, chaque Interface
@@ -310,7 +311,7 @@ Les étapes sont expliquées une par une ci-dessous :
 5. **Les pages des éléments :** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling et Other items, une page chacune, dans cet ordre. Chaque page liste seulement les éléments trouvés
    (aucune ligne en plus n'est ajoutée ici ; une page où aucun n'est trouvé est sautée : si vous en avez, ils sont faciles à ajouter dans Skynet). Chaque ligne a les colonnes Display Name, Label et Show, une liste
-   **Belongs on** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
+   **Belongs To** qui la déplace vers sa bonne page, et ses détails. Rien ne peut rester à **Pick one…** : si aucun choix ne convient, choisissez **User
    defined** et tapez vos propres mots. La page Electric Temperature Control a une liste déroulante **Primary Control**, comme dans le Skynet Panel : choisissez la méthode avec laquelle chaque élément démarre ; les autres sont là pendant le fonctionnement, d'un clic.
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il

@@ -108,7 +108,7 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
 
 **Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,
 and unless you change it, the Label is also its Voice Command (the name Alexa, Google Home or Siri use, as in "Turn on Red Pump"), with
-the Tick Box **Voice Command same as Label** ticked. So write each Label the way you will say it. Each Voice Command must be unique: when
+the Tick Box **Voice Command same as Label** ticked (start typing in the Voice Command box in Skynet and it unticks by itself). So write each Label the way you will say it. Each Voice Command must be unique: when
 you export, each item gets the Voice Command you gave it on the Voice Commands page (it starts from its Label; a °F at the end is said
 as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
@@ -145,8 +145,9 @@ here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import*
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 
-**Units** are not asked here: the Skynet Setup Interview asks them first. For this import, the Importer uses what your BruControl
-probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer.
+**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). They start on what your
+BruControl probes show (°F is US, °C is Metric), or else the Units of the Skynet Panel on this computer. Changing them turns any
+Volume already typed into the new units.
 
 **Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
@@ -233,7 +234,7 @@ Then you confirm what comes in, in small steps. A bar **frozen at the top** of t
 A step in **blue** (underlined) is one you have already reached: click it to go back to it. A **plain** step is not reached yet; **Next ▶** gets you there.
 
 - **The first row** is what the simple import into Skynet needs, in this order: Interfaces, IDs, Widgets, **Assign** (the items
-  Skynet could not tell from their names: pick the page each one **Belongs on** and it moves there at once, or tick **Do Not Import** to leave it out), **Review** (every Device found on your Interface Ports, by Interface and Port, with the category it is on now: look them over and pick another in **Belongs on** if one is wrong; its **Side**, **Hot Side** (the brewery) or **Cold Side (Fermenter)** (fermentation), filled in for you and yours to change, the same drop-down as on the Vessels page and on Interface/Ports, kept in step; **Do Not Import** leaves one out; a Device no Script uses that is the board's own LED starts with **Do Not Import** ticked and a note why). **Belongs on** also lists the plain types **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** and **PWM Output**: a Device put there comes in as that plain Device (only the types its Port can be are offered). Then Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
+  Skynet could not tell from their names: pick the page each one **Belongs To** and it moves there at once, or tick **Do Not Import** to leave it out), **Review** (every Device found on your Interface Ports, by Interface and Port, with the category it is on now: look them over and pick another in **Belongs To** if one is wrong; its **Side**, **Hot Side** (the brewery) or **Cold Side (Fermenter)** (fermentation), filled in for you and yours to change, the same drop-down as on the Vessels page and on Interface/Ports, kept in step; **Do Not Import** leaves one out; a Device no Script uses that is the board's own LED starts with **Do Not Import** ticked and a note why). **Belongs To** also lists the plain types **Digital Output (Relay / SSR)**, **Digital Input**, **Analog Input** and **PWM Output**: a Device put there comes in as that plain Device (only the types its Port can be are offered). Then Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves,
   Flow Meters, Pressure Sensors (PSI), Hydrometers, Volume Meters, Floats, Vessels, pH Meters, Digital Inputs (DIN), Ferment Heating, Ferment Cooling, Graphs (Charts), Other
   items and **Interface/Ports** (every item by its Interface and Port). On these pages every **Label** must be filled in: **Accept**
   does not go on until it is, and the blank ones are marked in red. On **Interface/Ports**, review them all, every Interface down to
@@ -299,7 +300,7 @@ The steps are explained one by one below:
      are all filled in, the suggested Skynet names are made again with your Labels, and each Label is the item's Label in the new Schema.
 5. **The item pages:** Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors (PSI),
    Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling and Other items, one page each, in that order. Each page lists only the items found
-   (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, Label and Show columns, a **Belongs on**
+   (no extra lines are added here; a page with none found is skipped: if you have any, they are easy to add in Skynet). Each line has the Display Name, Label and Show columns, a **Belongs To**
    dropdown that moves it to its right page, and its details. Nothing can stay at **Pick one…**: if no choice fits, pick **User
    defined** and type your own words. The Electric Temperature Control page has a **Primary Control** dropdown, as in the Skynet Panel: pick the method it starts with; the others are there at run time with one click.
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
