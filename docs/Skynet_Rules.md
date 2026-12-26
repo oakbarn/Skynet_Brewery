@@ -2587,7 +2587,8 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   across the top of the Vessel Area, each shown only with a gauge in it and moving with it. The vessels (30% of their full size, Rule
   5.29) are centered under the right-hand places, each vessel's temperature reading in the place above it; a flow meter's reading is
   shown like a probe (rate over total) in the free places from the left, apart from its fitting. Every burner starts at one level, right
-  under the lowest vessel and its valves. Everything can be moved after.
+  under the lowest vessel and its valves, with just room for its Label between, and at half its full size (100), on a normal Tab
+  and a Build Tab alike (2026-12-25: "the burner in comparison is about 50% full size and should be that on a normal and build Tab"). Everything can be moved after.
 
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the

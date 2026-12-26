@@ -20,4 +20,5 @@ assert.ok(app.includes('(p.hose || bySize ? 1 : vkOf(p))'), 'a hose is never dra
 assert.ok(app.includes('* vkOf(g), [cx, cy] = ipCenter(g);'), 'a Manual Valve on a vessel drawn smaller');
 assert.ok(app.includes('const pw = pw0 * vkOf(g);'), 'a TC fitting on a vessel drawn smaller');
 assert.ok(app.includes("if (o !== g && !isEl(o) && !o.hose) o.vk = VESSEL_START;"), 'the bundled parts get vk');
+assert.ok(app.includes('const BURNER_START = 100;') && !app.includes('const bw = Math.min(200, u.w || 200);'), 'a burner starts at half size');
 console.log('build layout ok');

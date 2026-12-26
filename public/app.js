@@ -9127,7 +9127,10 @@ const BUILD_AREAS = { widget: { x: 20, w: 400 }, vessel: { x: 440, y: 20 }, mani
 // across the top of the Vessel Area. Save and Build all puts each vessel's temperature readout in a place, the vessel centered under it (the
 // vessels in the right-hand places, in their order), and the other gauges (a flow meter's reading, shown like a probe) in the places left
 // from the left. A gauge put in a place has its grey rectangle (gaugeSlot) behind it, which goes where the gauge goes.
-const GAUGE_SLOTS = 7, GAUGE_SLOT_H = 86, VESSEL_START = 0.3;      // a vessel built by Save and Build all: 30% of its full drawing
+const GAUGE_SLOTS = 7, GAUGE_SLOT_H = 86, VESSEL_START = 0.3;
+// a burner starts at half its full 200 size, on a normal Tab and a Build Tab alike (OakBarn Brewery, 2026-12-25: "the burner in comparison
+// is about 50% full size and should be that on a normal and build Tab so make that the initial fixed size of a burner")
+const BURNER_START = 100;      // a vessel built by Save and Build all: 30% of its full drawing
 const gaugeSlotW = VR => Math.floor((VR - BUILD_AREAS.vessel.x) / GAUGE_SLOTS);
 const tabVR = tab => (+draft.workspaces.find(x => x.name === tab)?.width || 1920) - FIT_MARGIN - Math.max(0, FIT_MARGIN - BUILD_AREAS.widget.x);      // as Save and Build all's vessel pass
 const isGaugeEl = e => !!e && !e.kind && (e.type === 'temperature' || e.type === 'flowMeter') && ['lcd', 'led', 'dial', 'bar'].includes(e.look);
@@ -9158,7 +9161,9 @@ function gaugeRowPlace(tab, VR, ng, ne, vessels, under, pre = 1) {
     bottom = Math.max(bottom, ...rest.filter(o => !Array.isArray(o.points)).map(o => (+o.y || 0) + (+o.h || 0) / 2 + (+o.h || 0) / 2 / (o.vk && !isSightGlass(o) ? o.vk : 1)));
   }
   // every burner at one level (they are placed under their vessel later, from `under`): right under the lowest vessel bottom
-  for (const u of Object.values(under)) if (vs.includes(u.g)) u.y = bottom + 44;      // its Label clear of the valves above it
+  // (2026-12-25: "leave just enough space for a label between the bottom of the lowest vessel valve or bottom and the burner"); a burner
+  // goes 20 above u.y, its Label on its top
+  for (const u of Object.values(under)) if (vs.includes(u.g)) u.y = bottom + 20 + 4;
   gaugeFill(tab, VR, ne.filter(e => e.type === 'flowMeter' && !e.gaugeSlot));
 }
 // the other gauges (a flow meter's reading, shown like a probe) in the free places from the left; returns how many were placed
@@ -9690,7 +9695,7 @@ async function buildBrewery(a, how) {
     // the Gas Burner under its vessel, centered: the Gas Burner Valve IS the Burner, its flame on while the valve is open (OakBarn Brewery,
     // 2026-12-04: "where is gas burner image?"; 2026-12-07: "a sort of a combo device like a Vessel", Rule 2.75)
     if (x.k === 'burner') burnerFromBox(e, a, x.t);      // its Burner kind, Igniter and Method from its vessel's box (Rule 6.49)
-    if (x.k === 'burner' && !u.burner) { const bw = Math.min(200, u.w || 200); burnerPicsFit(e);
+    if (x.k === 'burner' && !u.burner) { const bw = BURNER_START; burnerPicsFit(e);
       Object.assign(e, { w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = e; u.y += bw - 10; }
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
     else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
@@ -9733,7 +9738,7 @@ async function buildBrewery(a, how) {
     // a gas burner lit and turned by hand: a Burner under its vessel, its flames on once it is turned ON (after its confirmation), as a
     // Skynet Gas Burner (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Manual Burner Should look like a Burner and Be under the
     // Vessel. When ON it should have flames after confirmation")
-    if (t[0] !== 'f' && gas && !u.burner) { const bw = Math.min(200, u.w || 200);
+    if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
       Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
     // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
     else if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
