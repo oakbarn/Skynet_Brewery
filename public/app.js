@@ -24567,6 +24567,28 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       const D = SETUP_DROP, said = h('p', { class: 'setupGuideIntro' });
       const tryIt = h('select', { class: 'setupDrop', onchange: e => { said.textContent = e.target.value ? `${e.target.value} was selected.` : ''; } },
         h('option', { value: '' }, D.ask), ...D.choices.map(c => h('option', { value: c }, c)));
+      // the box to try beside the open list picture: a Drop Down whose list always opens UNDER the box, like the sample, with the
+      // question as its first line (OakBarn Brewery, 2026-12-26: "have the DDLB underneath like the sample and have the Favorite Ice Cream
+      // as a Choice just like a real DDLB would have"); a browser's own list may open upward, so this one is drawn by Skynet
+      const tryDrop = () => {
+        const opts = [D.ask, ...D.choices]; let cur = D.picked + 1, hi = cur;
+        const txt = h('span', {}, opts[cur]), list = h('div', { class: 'setupDropOpen setupDropList hidden', role: 'listbox' });
+        const box = h('div', { class: 'setupDropLook picked setupDropBox', tabindex: '0', role: 'combobox', 'aria-expanded': 'false', 'aria-label': D.ask }, txt, h('span', { class: 'setupDropArrow' }, '▾'));
+        const isOpen = () => !list.classList.contains('hidden');
+        const paint = () => list.replaceChildren(...opts.map((c, i) => h('div', { role: 'option', 'aria-selected': String(i === cur),
+          class: [i === 0 ? 'setupDropHead' : '', i === hi ? 'setupDropHi' : ''].join(' ').trim(), onmousedown: e => { e.preventDefault(); pick(i); }, onmouseenter: () => { hi = i; paint(); } }, c)));
+        const open = on => { list.classList.toggle('hidden', !on); box.setAttribute('aria-expanded', String(on)); if (on) { hi = cur; paint(); } };
+        const pick = i => { cur = i; txt.textContent = opts[i]; open(false); box.focus(); };
+        box.addEventListener('click', () => open(!isOpen()));
+        box.addEventListener('blur', () => open(false));
+        box.addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!isOpen()) open(true); else { hi = Math.max(0, Math.min(opts.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); paint(); } }
+          else if (e.key === 'Enter' || e.key === ' ') { if (isOpen()) pick(hi); else open(true); }
+          else if (e.key === 'Escape' && isOpen()) open(false);
+          else return;
+          e.preventDefault(); e.stopPropagation(); });
+        return h('div', { class: 'setupDropWrap' }, box, list);
+      };
       const shut = (t, cls = '', ptr) => h('div', { class: 'setupDropLook ' + cls }, h('span', {}, t), h('span', { class: 'setupDropArrow setupAt' }, '▾', ptr ? clickPointer('40%', '50%') : ''));
       // screen 5: the Hot Spots. A sample steps strip: a click lights that step and shows, under it, how its page looks (it does not
       // leave this screen; the real strip at the top does go there)
@@ -24591,9 +24613,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         // (OakBarn Brewery, 2026-12-25, his 1.4 picture: "Make a DDLB that works like a real one ... Which it already does. Just placement")
         h('div', { class: 'setupDropRow setupDropTryRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
           ...D.choices.map((c, i) => i === D.picked ? h('div', { class: 'setupDropHi setupAt' }, c, clickPointer('82%', '50%')) : h('div', {}, c))),
-          h('div', { class: 'setupDropTry' }, h('select', { class: 'setupDrop setupDropPicked' },
-            ...D.choices.map((c, i) => h('option', { value: c, ...(i === D.picked ? { selected: true } : {}) }, c))),
-            h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed);
+          h('div', { class: 'setupDropTry' }, tryDrop(), h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed);
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),

@@ -1314,7 +1314,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /HS\.click\.replace\('\{n\}', SETUP_STEPS\.indexOf\(HS\.sample\) \+ 1\)/);
   // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
   assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
-  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, h\('select', \{ class: 'setupDrop setupDropPicked' \},/); assert.doesNotMatch(src, /was\.textContent/);
+  // its list opens under the box with the question as the first line (OakBarn Brewery, 2026-12-26)
+  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryDrop\(\), /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)
