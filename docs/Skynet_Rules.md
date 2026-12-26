@@ -1972,6 +1972,7 @@ answers and changes nothing until **✔ Finish**.
   vessels" Build Tab), riser at the right, the first pump under the drop joined by hoses, built WITHOUT valves (his
   words: "build the sample without Valves"; a gap is a valve's place). Pumps after the first: Manifold Area for now. Its lines up to the
   vessels end open at one height, NOT joined to the vessels (2026-12-08, his Build Tab picture: "NOT connected to any vessels as we need to add valves").
+  CHANGED 2026-12-26 (OakBarn Brewery: "Too much overlay. Move the manifold down below the Burners and to the left so it does not get cutoff"): the whole Pre-Made Manifold, its pumps and hoses too, starts under the Burner Area at the left of the Manifold Area; a Return hose goes up beside its vessel's burner, never through it; each pump sits right of its drop so its two hoses never cross; pump rows 520 apart. Valves keep their one size.
 - **Nothing to fill in: Next ▶ has the focus** (OakBarn Brewery, 2026-12-06: "When there are no fields to complete Next has focus",
   his 4.7 Vessel 1: as Built picture): a page with no box to fill in (a picture, words, or every box greyed out) puts the focus on
   Next ▶, so Enter goes on.
@@ -2544,6 +2545,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      there; a Temperature Probe or a float goes beside its vessel inside it (its Vessel parts pick, else a vessel named in it: HLT, Mash
      Tun, Boil Kettle), under the parts already there, as big as the vessel's own reading; a HERMS probe is never guessed: on the vessel
      whose box has a HERMS Coil picked, else in the Widget Reservation Area; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
+     CHANGED 2026-12-26 (OakBarn Brewery, his Build Tab picture: "HERMS Temp should have gone on a Gauge slot top or bottom, not in vessels
+     or burner area"): a HERMS probe's reading, and a Temperature Probe with no vessel (ambient, control box), goes in the next free place
+     of the Gauge Area across the top; when those are full, in a row of the same places along the bottom, under everything else on the Tab.
+     Never in the Vessel or Burner Area. A probe named for a vessel still goes inside that vessel.
      A vessel part set to 🚫 Leave it out on the Devices list shows no ⚠ on the Vessel Builder: a quiet "left out (no Port), add one
      later" line instead.
      A flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs",

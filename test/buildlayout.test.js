@@ -7,7 +7,7 @@ assert.ok(app.includes('const GAUGE_SLOTS = 7, GAUGE_SLOT_H = 86, VESSEL_AREA_H 
 assert.ok(app.includes('function gaugeRowPlace(tab, VR, ng, ne, vessels, under, pre = 1)'), 'Save and Build all places the vessels under the gauge places');
 assert.ok(app.includes('gaugeRowPlace(vt, VR, ng, ne, vMade, under, pre); }'), 'called after the vessels are centered');
 assert.ok(app.includes('first = Math.max(0, GAUGE_SLOTS - vs.length)'), 'vessels under the right-hand places');
-assert.ok(app.includes('function gaugeFill(tab, VR, list)'), 'flow meter readings in the free places');
+assert.ok(app.includes('function gaugeFill(tab, VR, list, { bottom = false } = {})'), 'flow meter readings in the free places');
 assert.ok(app.includes("if (Array.isArray(o.gaugeSlot)) ws.append(gaugeSlotEl(o));"), 'the grey place drawn only with a gauge in it');
 assert.ok(css.includes('#ws .gaugeSlot {'), 'grey place style');
 assert.ok(app.includes('const VALVE_LEN = 75, inlineLen = pw => Math.round(VALVE_LEN * pw / 10);') && app.includes('const gridValveW = ws => 2 * VALVE_LEN;'), 'one length for valves, check valves and flow meters');

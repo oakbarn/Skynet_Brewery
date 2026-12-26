@@ -26,3 +26,11 @@ console.log('numbered suggestions ok');
 assert.match(app, /const two = k => !!cells\[k\];/); assert.match(app, /const hasTwo = \(\) => true, chosen = i => useSug\.has\(i\) \? sboxes\[i\]\.value : inputs\[i\]\.value;/);
 assert.match(app, /requestAnimationFrame\(\(\) => clearSafeBar\(this\)\)/);
 console.log('second box and safe bar ok');
+// a HERMS probe and a probe with no vessel: a Gauge Area place, top else bottom, never on a vessel (2026-12-26)
+assert.match(app, /function gaugeFill\(tab, VR, list, \{ bottom = false \} = \{\}\)/); assert.match(app, /e\.gaugeLater = true/);
+assert.match(app, /later\.filter\(e => e\.workspace === vt && !e\.gaugeSlot\), \{ bottom: true \}/);
+console.log('herms gauge ok');
+// the Pre-Made Manifold below the burners and left; pumps right of the drop so the hoses never cross (2026-12-26)
+assert.match(app, /premadeShift\(vessels, pumps, ws, info, g0, at0\); premadeReturns\(/); assert.match(app, /const PM_PUMP_GAP = 520,/);
+assert.match(app, /e\.x = Math\.round\(dropX \+ 40\)/);
+console.log('manifold below burners ok');
