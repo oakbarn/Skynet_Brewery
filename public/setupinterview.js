@@ -1643,6 +1643,12 @@ export const mfValvesOf = v => { const n = Number(String(v ?? '').trim()); retur
 export const MF_MOTOR_WIRING = [['reverse', '2 Wire\nReverse Polarity'], ['spring', '2 Wire\nSpring RTN'], ['separate', '3 Wire\non/off\n(2 Ports)'], ['reverse5', '5 Wire\nReverse Polarity']];
 // the Ports each kind takes
 export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5: 1 };
+// the big caveat where a Skynet Manifold is picked (OakBarn Brewery, 2026-12-26: "We add a big Caveat that the Manifold requires piping,
+// hoses, fittings, and valves"): under the Tick Boxes, and a pop-up when one is ticked, before anything is built
+export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
+export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
+  'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
+  'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
 export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermentor outlet"],
   ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"]];
@@ -2145,7 +2151,8 @@ export const SETUP_QUESTIONS = [
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
-    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return w ? [w] : []; },
+    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
+    onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
     start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
     svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
