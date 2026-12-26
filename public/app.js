@@ -27273,6 +27273,8 @@ async function afterInterviewBuild() {
 // Importer's page: ▶ on every row, a suggestion where the words may be hard to say (Use puts it in; never by itself), Save. One Voice
 // Command is kept in one place (the item's API_Name, a Tab's own), so a change here shows in its Properties and goes on to Home
 // Assistant; changing only the Voice Command leaves the Label alone (and unticks "Voice Command same as Label"). Fixed rules, no AI.
+// the short words a Voice Command often has, each with a Tick Box on ☰ Menu > Voice Commands that writes it out (2026-12-26)
+const VOICE_SWAPS = [['TEMP', 'Temperature'], ['MT', 'Mash Tun'], ['HLT', 'Hot Liquor Tank'], ['BK', 'Brew Kettle']];
 function renderVoicesTab(box) {
   const els = clone(S.config.elements || []).filter(e => hasDbValue(e) && e.type !== 'clone');
   const tabs = clone(S.config.workspaces || []).filter(tabHasVoice);
@@ -27291,6 +27293,9 @@ function renderVoicesTab(box) {
   // on each, the ticked one is used, saved and checked for Unique; the saved one starts ticked, as it is the one in use (OakBarn Brewery,
   // 2026-12-24: "Tick mark as to which to use", "And have alignment more Uniform", "Put the Check and the background as all other tick boxes")
   const useSug = new Set(), sugEdited = new Set();
+  // a Voice Command Skynet or the Importer added a number to (the hidden voiceFix, Rule 6.18) is red (OakBarn Brewery, 2026-12-26: "Yes
+  // Mark them Red if the # was added"), until its words are changed or ✔ Keep is pressed; the words work, so it never holds Save
+  const kept = new Set(), numbered = i => rows[i].kind === 'el' && !!rows[i].obj.voiceFix && !kept.has(i) && cleanApiName(chosen(i)) === rows[i].voice;
   const sboxes = rows.map(r => h('input', { type: 'text', value: '', maxlength: 60, class: 'voiceBox', title: 'An easier way to say it', 'aria-label': `Second Voice Command of ${r.label}` }));
   const hasTwo = i => !!sboxes[i].value && sboxes[i].dataset.two === '1', chosen = i => useSug.has(i) && hasTwo(i) ? sboxes[i].value : inputs[i].value;
   inputs.forEach((inp, i) => inp.addEventListener('input', () => useSug.delete(i)));
@@ -27302,38 +27307,55 @@ function renderVoicesTab(box) {
       if (s) { if (!sugEdited.has(i) || !sboxes[i].value) { sboxes[i].value = s; sugEdited.delete(i); } sboxes[i].dataset.two = '1'; }
       else if (!sugEdited.has(i)) { sboxes[i].dataset.two = ''; useSug.delete(i); } });
     const keys = new Map(); inputs.forEach((_, i) => { const k = cleanApiName(chosen(i)).toLowerCase(); if (k) keys.set(k, (keys.get(k) || 0) + 1); });
-    let bad = 0;
+    let bad = 0, nums = 0;
     body.replaceChildren(...rows.map((r, i) => {
       const v = chosen(i), two = hasTwo(i), prob = v.trim() ? (r.kind === 'tab' ? tabVoiceProblem(v, [], []) : apiNameProblem(cleanApiName(v))) : '';
       const burner = r.kind === 'el' && v.trim() && burners.has(cleanApiName(v).toLowerCase()), gv = burner ? gasValveOf(r, v) : '';
       const dup = (keys.get(cleanApiName(v).toLowerCase()) || 0) > 1, red = !!(prob || dup || burner); if (red) bad++;
+      const num = !red && numbered(i); if (num) nums++;
+      const why = num ? VOICE_WHY[r.obj.voiceFix.why] || VOICE_WHY.duplicate : '';
       const hint = gv ? [h('button', { type: 'button', title: 'Put these words in the Voice Command box', onclick: () => { inputs[i].value = gv; useSug.delete(i); draw(); } }, `Use "${gv}"`), ' ',
         h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear ${gv}`, onclick: () => sayIt(gv) }, '▶')] : [];
       const say = box => h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear the Voice Command of ${r.label}`, onclick: () => sayIt(box.value) }, '▶');
       const tick = (on, n) => h('span', { class: 'vCell' }, h('input', { type: 'checkbox', class: 'tick', title: VOICE_PICK_TIP, checked: on, 'aria-label': `Use this Voice Command of ${r.label}`,
         onchange: e => { if (!two) { e.target.checked = true; return; } if (e.target.checked === !!n) useSug.add(i); else useSug.delete(i); draw(); } }));      // one of the two is always ticked
-      return h('tr', { class: red ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where),
+      return h('tr', { class: red || num ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where),
         h('td', {}, h('div', { class: 'vStack' }, inputs[i], ...(two ? [sboxes[i]] : []))),
         h('td', {}, h('div', { class: 'vStack' }, say(inputs[i]), ...(two ? [say(sboxes[i])] : []))),
         h('td', { class: 'ivRoleTick' }, h('div', { class: 'vStack' }, tick(!useSug.has(i), 0), ...(two ? [tick(useSug.has(i), 1)] : []))),
-        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : burner ? 'Same as a Burner Voice Command: change one' : 'Same as another row: change one') : '', h('div', {}, ...hint)));
+        h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : burner ? 'Same as a Burner Voice Command: change one' : 'Same as another row: change one') : '',
+          num ? h('div', { class: 'bad', title: VOICE_FIX_TIP }, `Number added (${why}${r.obj.voiceFix.was ? `: "${r.obj.voiceFix.was}"` : ''}). Change the words, or `,
+            h('button', { type: 'button', title: 'Keep this Voice Command as it is, number and all', onclick: () => { kept.add(i); draw(); } }, '✔ Keep'), ')') : '', h('div', {}, ...hint)));
     }));
-    left.textContent = bad ? `${bad} red row${bad === 1 ? '' : 's'} left. Save goes on when none is red.` : ''; save.disabled = !!bad;
+    left.textContent = bad ? `${bad} red row${bad === 1 ? '' : 's'} left. Save goes on when none is red.` : nums ? `${nums} red row${nums === 1 ? '' : 's'}: Skynet added a number. These work as they are; change the words or press ✔ Keep, then Save.` : ''; save.disabled = !!bad;
   };
   for (const inp of inputs) inp.addEventListener('change', draw);
+  // a Tick Box per short word: it becomes the full words in every Voice Command box, as a whole word in any capitals (OakBarn Brewery,
+  // 2026-12-26: "a Tick Mark to change all TEMP to Temperature", "MT to Mash Tun"); shown before Save, unticking puts back the words of
+  // each box not changed since. Another pair = one more line in VOICE_SWAPS
+  const swapLine = ([short, long]) => { const was = new Map(), re = new RegExp(`\\b${short}\\b`, 'gi');
+    const tick = h('input', { type: 'checkbox', class: 'tick', 'aria-label': `Change every ${short} to ${long}`, onchange: e => {
+      inputs.forEach((inp, i) => {
+        if (e.target.checked) { const to = inp.value.replace(re, long).slice(0, 60); if (to !== inp.value) { was.set(i, [inp.value, to]); inp.value = to; useSug.delete(i); } }
+        else { const w = was.get(i); if (w && inp.value === w[1]) inp.value = w[0]; } });
+      if (!e.target.checked) was.clear(); draw(); } });
+    return h('label', { class: 'voiceSwap', title: `${short} as a whole word only` }, tick, ` Change every ${short} to ${long}`); };
+  const swapLines = h('p', { class: 'voiceSwaps' }, ...VOICE_SWAPS.map(swapLine));
+  // OakBarn Brewery, 2026-12-26: "add that Alexa, Siri would likely recognize H L T or M T or BK regardless" (not tested, so "likely")
+  const swapNote = h('p', { class: 'muted voiceSwapNote' }, 'These are optional. Alexa and Siri would likely recognize H L T, M T or B K anyway, said letter by letter.');
   save.onclick = guard(async () => {
     const ws = clone(S.config.workspaces), es = clone(S.config.elements); let n = 0;
     rows.forEach((r, i) => {
-      const v = cleanApiName(chosen(i)); if (v === r.voice) return;
+      const v = cleanApiName(chosen(i)); if (v === r.voice && !(r.kind === 'el' && kept.has(i))) return;
       if (r.kind === 'tab') { const w = ws.find(x => x.name === r.obj.name); if (w) { if (v === tabVoiceDefault(w)) delete w.voice; else w.voice = v; n++; } }
-      else { const e = es.find(x => x.name === r.obj.name); if (e) { e.apiName = v; if (v !== apiFromLabel(e.label)) e._apiSame = false; n++; } }
+      else { const e = es.find(x => x.name === r.obj.name); if (e) { e.apiName = v; if (v !== apiFromLabel(e.label)) e._apiSame = false; if (e.voiceFix) e.voiceFix = null; n++; } }      // changed or kept: no longer red
     });
     if (!n) return toast('Nothing changed.');
     await api('PUT', '/ui/layout', { workspaces: ws, elements: es, graphics: S.config.graphics }); await load(); renderTabs();
     toast(`${n} Voice Command${n === 1 ? '' : 's'} saved. They show in each item's Properties too.`); openMenuTab('voices');
   });
   box.append(h('h3', {}, 'Voice Commands'), h('p', { class: 'muted' }, 'Every Voice Command in this Schema: the words you say to Alexa, Google Home or Siri. Change one here or in its item\'s Properties: it is the same Voice Command.'),
-    h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT), left,
+    h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT), swapLines, swapNote, left,
     h('table', { class: 'grid wiringTable voiceTable' }, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Label'), h('th', {}, 'Tab'), h('th', {}, 'Voice Command'), h('th', { title: SAY_TIP }, '▶'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', {}, ''))), body),
     h('div', { class: 'bar' }, save));
   draw();

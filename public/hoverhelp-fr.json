@@ -1,4 +1,6 @@
 {
+ "Keep this Voice Command as it is, number and all": "Garder cette commande vocale telle quelle, avec son numéro",
+ "{0} as a whole word only": "{0} seulement comme mot entier",
  "A red valve is a valve place on Skynet's Pre-Made Manifold that is not set up yet. Until it is, it works like a pipe: always open, no control, and a Process never asks for it. In Edit layout, open its Properties: 🔁 Use my valve puts one of your valves there, ➖ Make it a pipe joins its two pipes.": "Une vanne rouge est un emplacement de vanne du Manifold Pré-Fait de Skynet qui n'est pas encore configuré. En attendant, elle fonctionne comme un tuyau : toujours ouverte, sans commande, et un Process ne la demande jamais. En Edit layout, ouvrez ses Properties : 🔁 Use my valve y met une de vos vannes, ➖ Make it a pipe relie ses deux tuyaux.",
  "Pick one of your valves (an imported one, or one you added): it takes this red valve's spot and pipes.": "Choisissez une de vos vannes (importée ou ajoutée) : elle prend la place et les tuyaux de cette vanne rouge.",
  "Take this red valve away: its two pipes are joined into one pipe (a hose if either one was a hose). ↩ Undo (Ctrl+Z) puts it back.": "Retire cette vanne rouge : ses deux tuyaux sont reliés en un seul (un tuyau souple si l'un d'eux l'était). ↩ Undo (Ctrl+Z) la remet.",
