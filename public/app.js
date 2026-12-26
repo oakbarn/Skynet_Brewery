@@ -1745,7 +1745,7 @@ function applyMf(g, w, tab, label, loose = false) {
 // Interface and Port), a Manual one a Manual Valve Widget (Manual Ball Valve, side view). The tees are joined end to end IP to IP, each
 // valve IP to IP on its tee's branch (Rule 5.26), on the same spots as before; a pipe that was on the fitting goes on the piece now there.
 // The fitting itself goes. Returns the new pieces (with their IPs and joins), or null when it is not one.
-const MF_MANUAL_PIC = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';      // the Motorized Ball Valve's body with a lever (OakBarn Brewery, 2026-12-26: "replaces the manual Valve")  // upright on the grid: mvOrient v with no flips, its lever on the left hanging down (2026-12-26)
+const MF_MANUAL_PIC = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';      // the Motorized Ball Valve's body with a lever (OakBarn Brewery, 2026-12-26: "replaces the manual Valve")  // upright on the grid: mvOrient v + both flips, its lever on the right hanging down (2026-12-26)
 function breakMf(g) {
   const teeT = tplOf('fitting', 'Tee');
   if (!draft || !isMf(g) || !teeT) return null;
@@ -10584,7 +10584,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     let it;
     if (n.code === 'MV') {
       const w = gridValveW(ws);
-      it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { mvOrient: 'v', mvFlipH: false, mvFlipV: false }) };
+      it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { mvOrient: 'v', mvFlipH: true, mvFlipV: true }) };
       centerOn(it, at); draft.graphics.push(it); giveName(it, draft.graphics);
     } else if (n.code === 'EV') {
       const pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
@@ -10621,7 +10621,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     if (pe) { centerOn(pe, at(n)); out.items++; continue; }
     const level = n.dir === 'H';
     if (n.code === 'MV') { const w = gridValveW(ws);
-      const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { mvOrient: 'v', mvFlipH: false, mvFlipV: false }) };
+      const it = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: label(n), ...(level ? {} : { mvOrient: 'v', mvFlipH: true, mvFlipV: true }) };
       centerOn(it, at(n)); draft.graphics.push(it); giveName(it, draft.graphics); out.items++; }
     else if (n.code === 'FM') {      // a Flow Meter: its TC fitting, valve size, level or upright as its circle says; the imported Device takes it
       const t = tplOf('fitting', 'Flow_Meter'); if (!t) continue;
