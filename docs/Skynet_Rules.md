@@ -8153,8 +8153,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     **Units first** (OakBarn Brewery, 2026-11-08: "add a Question in the beginning of the Import if he is Metric or US"): US (Gallons,
     °F, inches) or Metric (Liters, °C, cm), on the **Vessels** page, the first page that shows any units (OakBarn Brewery, 2026-12-26:
     "Add the question on the dialog that first has any units"; it was taken off the Names page on 2026-12-15); when BruControl's probe
-    ports show °F or °C, that one is picked and the question is a confirmation, else the Panel's Units, else US. Changing it turns the
-    Volumes already typed into the new units. Every temperature, size and volume uses it.
+    ports show °F or °C, that one is given beside it as a hint. It is a **must**: US and Metric both start unticked, and trying anything
+    else on the Vessels page gives a red pop-up until one is picked (OakBarn Brewery: "Have it unticked and if a user tries something
+    else, Red Pop Up"). Changing it turns the Volumes already typed into the new units. Every temperature, size and volume uses it. The
+    Setup Interview's Units page comes ticked with it ("leave the dialog, but have it selected"); without an import nothing is ticked there.
     **The brewer confirms what comes in, in small steps** (a drill-down, OakBarn Brewery 2026-11-08): first the Interfaces found (read
     only, the ID greyed), then the **ID column** explained with the Importer's IDs editable (Rule 3.2, 2 preferred) and
     **Accept**, then **the Tabs** (one row per Tab: ID, Items, a column for each kind of Placeholder, an **Import Tab** box, and **Accept**;
@@ -11104,6 +11106,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
 - 2026-12-26: Rule 15.4 changed (OakBarn Brewery: "Add the question on the dialog that first has any units"): the Importer asks the Units again, on the Vessels page beside the Volume, starting on the probe guess; a change converts typed Volumes and reaches the saved file. Help 143 EN+FR.
 - 2026-12-26: Rule 15.4 wording (OakBarn Brewery: "Change that everywhere to Belongs To"): the Importer's "Belongs on" column and lists are now "Belongs To" everywhere (pages, Hover Help, Help 143/165 EN+FR).
 - 2026-12-26: Rule 6.18 changed (OakBarn Brewery: "If someone starts typing in the Voice Command field, can the tick box be unclicked automatically?"): the Voice Command box is no longer locked while "Voice Command same as Label" is ticked; typing in it unticks the box. Importer Voice page and Help 143, 144, 248 (EN+FR) say so.

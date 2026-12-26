@@ -149,9 +149,10 @@ un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils 
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.
 
-Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). Elles partent de ce
-que montrent vos sondes BruControl (°F donne US, °C donne Metric), ou sinon des Units du Skynet Panel de cet ordinateur. Les changer
-convertit tout Volume déjà tapé dans les nouvelles unités.
+Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). C'est obligatoire :
+US et Metric sont décochés au départ, et toute autre action sur cette page montre une fenêtre rouge tant qu'aucun n'est choisi. Ce que
+montrent vos sondes BruControl (°F donne US, °C donne Metric) est donné à côté comme indice. Les changer convertit tout Volume déjà
+tapé dans les nouvelles unités. La page Units du Setup Interview arrive ensuite cochée avec votre choix.
 
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
