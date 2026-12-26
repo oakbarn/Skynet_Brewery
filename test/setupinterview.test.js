@@ -2039,3 +2039,10 @@ console.log('setup interview Other General Type tests passed');
   assert.ok(at > 0 && src.indexOf("'Above is every answer.", at) > at && src.indexOf("'Above is every answer.", at) - at < 400);
   assert.doesNotMatch(src, /'Here is every answer\./);
   console.log('summary words after the answers ok'); }
+// a Fermentor's Use Suggested Tick Box beside its Label: ticked = Fermentor N, typing unticks it (OakBarn Brewery, 2026-12-25)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const fermSug = \/\^f\\d\+Label\$\/\.test\(q\.lbl\) \? `Fermentor \$\{q\.lbl\.match\(\/\\d\+\/\)\[0\]\}` : '';/);
+  assert.match(src, /onchange: e => \{ a\[q\.lbl\] = e\.target\.checked \? fermSug : '';/);
+  assert.match(src, /a\[q\.lbl\] = e\.target\.value; if \(sugTick\) sugTick\.checked = false;/);
+  assert.match(src, /h\('label', \{ class: 'setupLabelSugBox' \}, h\('b', \{\}, 'Use Suggested'\), sugTick\)/);
+  console.log('Fermentor Use Suggested ok'); }

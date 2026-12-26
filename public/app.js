@@ -23194,13 +23194,21 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         // Focus (OakBarn Brewery, 2026-12-05, his Vessel 3 picture: "get Focus First"; "after choice, if label blank, go focus label. If
         // label filled go focus next button bottom"; "Do not Enter until both Label and choice made"): the Label box has the focus when it
         // is blank; once it is filled and a choice is ticked, the Next ▶ at the bottom. Next ▶ shows Do Not Enter until both are made.
-        if (q.lbl) { const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',
-          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : `Vessel ${vesselOfFirst(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
-          oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value;
+        // a Fermentor can take its suggested Label, Fermentor N, with the Use Suggested Tick Box beside it; typing anything in the box
+        // unticks it (OakBarn Brewery, 2026-12-25: "Be able to use the Fermentor N as the label. If a User Types anything in the field, the
+        // Use unclicks if it was clicked")
+        if (q.lbl) { const fermSug = /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : '';
+          const sugTick = fermSug ? h('input', { type: 'checkbox', class: 'setupLabelSug', style: 'width:22px;min-width:0;height:22px;flex:none;margin:0', title: `Use ${fermSug} as its Label`, ...(a[q.lbl] === fermSug ? { checked: true } : {}),
+            onchange: e => { a[q.lbl] = e.target.checked ? fermSug : '';
+              persist(); draw(); } }) : null;
+          const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',
+          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : fermSug || `Vessel ${vesselOfFirst(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
+          oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value; if (sugTick) sugTick.checked = false;
             if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
           onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
           // what the Label is, over it, on every vessel (OakBarn Brewery, 2026-12-06, his Vessel 2 picture: "this is all Vessels")
-          body.append(h('p', { class: 'setupLabelWhy' }, VESSEL_LABEL_WHY(a.units)), h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn)));
+          body.append(h('p', { class: 'setupLabelWhy' }, VESSEL_LABEL_WHY(a.units)), h('p', { class: 'setupPlace setupLabel' }, h('label', {}, h('b', {}, 'Label: '), lblIn),
+            ...(sugTick ? [h('label', { class: 'setupLabelSugBox' }, h('b', {}, 'Use Suggested'), sugTick)] : [])));
           // a blue pop-up on top (Skynet Control?, a heat's note): once it is closed
           const focusNow = () => { if (!lblIn.isConnected) return;
             if (document.querySelector('.bluePopBox')) return setTimeout(focusNow, 300);
