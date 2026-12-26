@@ -2823,3 +2823,9 @@ dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 /* a red valve: a Pre-Made Manifold valve place not set up yet, works as a pipe (OakBarn Brewery, 2026-12-26: "have a Red Circle around them") */
 #ws .redValve::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border: 3px solid #e02424; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
 .voiceSwaps { display: flex; gap: 24px; margin: 4px 0; }
+/* Setup Interview 1.4: the Drop Down to try, drawn by Skynet so its list always opens under the box (2026-12-26) */
+.setupDlg .setupDropWrap { position: relative; display: inline-block; }
+.setupDlg .setupDropBox { cursor: pointer; }
+.setupDlg .setupDropList { position: absolute; top: 100%; left: 0; z-index: 5; margin-top: 2px; width: 100%; box-sizing: border-box; cursor: default; }
+.setupDlg .setupDropList.hidden { display: none; }
+.setupDlg .setupDropList .setupDropHead.setupDropHi { background: var(--accent); color: #fafafa; }
