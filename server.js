@@ -1136,6 +1136,13 @@ async function route(req, res) {
     for (const el of body.elements ?? []) { const bad = rtdPinError(el, body.devices ?? store.config.devices); if (bad) return fail(res, 400, bad); }
     // an Ethernet Mega: no Device on pin D10, its Ethernet shield's pin (Skynet Rule 6.10, public/naming.js)
     if (body.devices || body.elements) for (const d of body.devices ?? store.config.devices) { const bad = ethernetPinError(d, body.elements ?? store.config.elements) || linkPinError(d, body.elements ?? store.config.elements); if (bad) return fail(res, 400, bad); }
+    // a valve swapped Manual / Motorized in Edit layout (OakBarn Brewery, 2026-12-25): a new item, so the browser names the swap: the old
+    // valve (gone from this save) -> the new one (in it). Every Process, Manifold Set, Transfer row and job then names the new one
+    if (Array.isArray(body.swaps) && body.elements && body.graphics) {
+      const had = new Set([...store.config.elements, ...store.config.graphics].map(x => x?.name).filter(Boolean)), now = new Set([...body.elements, ...body.graphics].map(x => x?.name).filter(Boolean));
+      for (const sw of body.swaps.slice(0, 200)) { const from = String(sw?.from ?? ''), to = String(sw?.to ?? '');
+        if (from && to && from !== to && had.has(from) && !now.has(from) && now.has(to) && !renames.has(from)) renames.set(from, to); }
+    }
     if (renames.size && body.elements) for (const el of body.elements) renameElementRefs(el, renames);     // settings that point to a renamed one (follow, input ...)
     // the browser already changed what points to a name it renamed; a clone renamed here needs the same done on the Brain
     if (clones.size) for (const g of body.graphics ?? store.config.graphics) renameGraphicRefs(g, clones);
@@ -1151,6 +1158,8 @@ async function route(req, res) {
       if (store.config.logSets) { store.config.logSets = store.config.logSets.map(s => renameElementRefs(s, renames)); store.writeConfig(); }
       // the Transfer Profile rows name their valves and pumps (open / close lists): they follow a rename too (Wiring Table, Rule 6.43)
       if (Array.isArray(store.config.transfers)) { store.config.transfers = store.config.transfers.map(t => renameElementRefs(t, renames)); store.writeConfig(); }
+      // the Manifold Sets name their valves too (Rule 16.17): a renamed or swapped valve stays in its Set
+      if (Array.isArray(store.config.manifoldSets)) { store.config.manifoldSets = store.config.manifoldSets.map(t => renameElementRefs(t, renames, false)); store.writeConfig(); }
       // the Brew Process jobs (☰ Menu > Brew Process) name their Devices: they follow a rename too, so the Brew_ Processes built again use
       // the new name (Rule 6.44); the Setup Interview's jobs still to build follow it as well
       if (store.config.brewProcess?.fields) { renameElementRefs(store.config.brewProcess.fields, renames, false); store.writeConfig(); }

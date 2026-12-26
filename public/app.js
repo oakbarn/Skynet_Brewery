@@ -5950,6 +5950,68 @@ function propsUnlockIps(it, onLetGo) {
   const t = h('span', { class: 'ttlExtra', 'data-for': '_unlockIps' }, b, one, w, out);
   setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_unlockIps"]')) o.remove(); ttl.append(t); }, 0), 0);      // after the lock, Visible and Hidden Locked
 }
+// 🔁 Make it Motorized / 🔁 Make it Manual (OakBarn Brewery, 2026-12-25: "In a Manifold need a way to change to a motorized Valve. It
+// would need to be wired and a port picked, but then later a User can quickly substitute a new motorized valve for manual one. Have the
+// processes written so they would be changed to the new valve"; "And a way for a motorized valve to be a manual one. I have had to quickly
+// replace a non functioning valve during a Brew Day to a manual one"). In a valve's Properties, Edit layout: a Manual Valve Widget becomes
+// a Motorized Valve Device (its Add box picks the Interface and Port), a Motorized Valve becomes a Manual Valve Widget. The new one takes
+// the old one's spot, Label, Tab and pipes; the old one goes. Its name goes with the layout save as a rename (swapFrom), so every Process,
+// Manifold Set, Transfer row and Brew Process job that named the old valve names the new one.
+const swapMvOk = it => isMv(it) && !isTapMv(it) && !it.locked;
+const swapDevOk = it => it && !it.kind && it.subtype === 'valve' && !it.gasValve && !isInline(it) && hasIps(it) && !it.locked && !isClone(it);
+function propsValveSwap(it) {
+  if (!editing || !(swapMvOk(it) || swapDevOk(it))) return;
+  const toMotor = isMv(it), b = h('button', { type: 'button', class: 'propsUnlockIps propsValveSwap tipLbl',
+    'data-help': toMotor ? 'This Manual Valve becomes a Motorized Valve on the same spot and pipes, with the same Label. Its Add box picks the Interface and Port it is wired to. Every Process, Manifold Set and Transfer row that names this valve names the new one once the layout is saved. ↩ Undo (Ctrl+Z) puts the Manual Valve back.'
+      : 'This Motorized Valve becomes a Manual Valve Widget (turned by hand) on the same spot and pipes, with the same Label; its Port is freed. Every Process, Manifold Set and Transfer row that names this valve names the new one once the layout is saved, and a Process then asks for it to be turned by hand. ↩ Undo (Ctrl+Z) puts the Motorized Valve back.' },
+    toMotor ? '🔁 Make it Motorized' : '🔁 Make it Manual');
+  b.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => (toMotor ? mvToMotorized(it) : motorToMv(it)), 0); };
+  const t = h('span', { class: 'ttlExtra', 'data-for': '_valveSwap' }, b);
+  setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_valveSwap"]')) o.remove(); ttl.append(t); }, 0), 0);
+}
+// every pipe end on the old valve's IPs goes on the new valve's IP nearest to it (both follow the Valve Standard, Rule 5.29)
+function swapValvePipes(old, now, ws) {
+  const pts = grabIpIds(now).map(id => [id, ipPoint(id, ws)]).filter(([, c]) => c), map = new Map();
+  for (const id of grabIpIds(old)) { const c = ipPoint(id, ws); if (!c || !pts.length) continue;
+    map.set(id, pts.reduce((a, q) => Math.hypot(q[1][0] - c[0], q[1][1] - c[1]) < Math.hypot(a[1][0] - c[0], a[1][1] - c[1]) ? q : a)[0]); }
+  for (const p of draft.graphics.filter(g => g.kind === 'pipe')) for (const k of ['from', 'to']) if (map.has(p[k])) p[k] = map.get(p[k]);
+}
+async function mvToMotorized(mv) {
+  if (!TPL) await loadTemplates().catch(() => {});
+  const ws = mv.workspace || wsName, level = !(+mv.rotate % 180), pre = skyDevPreset(MBV_TPL) || clone(PRESETS.valve);
+  let i = 1; while (draft.elements.some(e => e.name === 'ValveNew' + i) || draft.graphics.some(g => g.name === 'ValveNew' + i)) i++;
+  const e = { ...pre, name: 'ValveNew' + i, workspace: ws, label: mv.label || '', orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') };
+  e.w = e.h = Math.round(Math.min(+mv.w || 75, +mv.h || 75)); e.x = Math.round((+mv.x || 0) + ((+mv.w || 75) - e.w) / 2); e.y = Math.round((+mv.y || 0) + ((+mv.h || 75) - e.h) / 2);
+  if (mv.labelVisible === false) e.hideName = true;
+  e._keepXY = true;
+  const ok = await newDeviceDialog(e, 'Valve', `Motorized Valve for ${mv.label || mv.name}`); delete e._keepXY;
+  if (!ok) return;
+  pushUndo(`make ${mv.label || mv.name} Motorized`);
+  draft.elements.push(e); swapValvePipes(mv, e, ws);
+  draft.graphics = draft.graphics.filter(g => g !== mv);
+  e.swapFrom = mv.swapFrom || mv.name;      // the layout save renames the old name to this one everywhere (see layoutSwaps)
+  sel = { kind: 'el', id: e.name }; renderWs();
+  toast(`🔁 ${mv.label || mv.name} is now a Motorized Valve on its pipes. Save layout and every Process that named it uses ${e.name}. ↩ Undo (Ctrl+Z) puts the Manual Valve back.`, false, 8000);
+}
+function motorToMv(e) {
+  const ws = e.workspace || wsName, g0 = elGeom(e), level = e.orientation !== 'v';
+  pushUndo(`make ${e.label || e.name} Manual`);
+  const w = Math.round(Math.min(+g0.w || 75, +g0.h || 75));
+  const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round((+g0.x || 0) + ((+g0.w || w) - w) / 2), y: Math.round((+g0.y || 0) + ((+g0.h || w) - w) / 2),
+    color: '#8a8f96', confirmation: true, image: MF_MANUAL_PIC, label: e.label || '', labelVisible: !e.hideName, ...(level ? {} : { rotate: 90 }) };
+  draft.graphics.push(m); giveName(m, draft.graphics); if (e.label) m.label = e.label;
+  swapValvePipes(e, m, ws);
+  draft.elements = draft.elements.filter(x => x !== e);
+  m.swapFrom = e.swapFrom || e.name;
+  sel = { kind: 'gfx', id: m.id }; renderWs();
+  toast(`🔁 ${e.label || e.name} is now a Manual Valve on its pipes; its Port is free. Save layout and every Process that named it uses ${m.name} (turned by hand). ↩ Undo (Ctrl+Z) puts the Motorized Valve back.`, false, 8000);
+}
+// the valves swapped since the last save: old name -> new name, sent with the layout; the marks come off
+function layoutSwaps() {
+  const out = [];
+  for (const x of [...draft.elements, ...draft.graphics]) if (x && x.swapFrom) { if (x.swapFrom !== x.name) out.push({ from: x.swapFrom, to: x.name }); delete x.swapFrom; }
+  return out.length ? { swaps: out } : {};      // { swaps } for the layout save, else nothing
+}
 // a combo built on a vessel: the pieces joined straight on each other (pipes of no length) from this one, whether it reaches a vessel,
 // and the pipe ends on the combo that are not those joins (its outlet: the real pipe or hose on the far end)
 function comboOf(it) {
@@ -14854,8 +14916,8 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   seatIgniters(draft);           // each Burner's Igniter on its jet (Rule 2.75)
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
-  // renamed items are found on the Brain by their hidden keys (lib/keys.js), so no list of renames is sent
-  const r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked });
+  // renamed items are found on the Brain by their hidden keys (lib/keys.js); a swapped valve's old name goes along (layoutSwaps)
+  const r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked, ...layoutSwaps() });
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
   const note = renameNote(r) + procNote + (rejoined ? ` Joined ${rejoined} pipe end${rejoined === 1 ? '' : 's'} back on ${rejoined === 1 ? 'its IP' : 'their IPs'}.` : '');
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';
@@ -19132,7 +19194,7 @@ async function editItem(kind, id) {
   // first presents the Duty Cycle Attributes"): its Current Method's ⬢ Settings open on top of its Properties
   if (kind === 'el' && item._openMethod) { delete item._openMethod; setTimeout(() => $('#dlgBody .methodPopBtn')?.click(), 50); }
   propsQuestions(item);      // 📋 Interview questions on a vessel (2026-12-07)
-  propsUnlockIps(item, () => { if (item.kind === 'pipe') { work.from = item.from; work.to = item.to; } });      // 🔓 Unlock its IPs / its ends in the title line (Rule 5.37)
+  propsUnlockIps(item, () => { if (item.kind === 'pipe') { work.from = item.from; work.to = item.to; } }); propsValveSwap(item);      // 🔓 Unlock its IPs / its ends, 🔁 Make it Motorized / Make it Manual, in the title line (Rule 5.37)
   let r = await dialog(kind === 'el' ? (item.type === 'timer' ? 'Timer Widget Properties' : item.type === 'alarm' && item.alarmClass ? `Alarm Widget Properties: ${ALM_CLASS_TITLE[item.alarmClass] ?? 'User Alarm'}` : isDrillDev(item) && !isBuiltIn(item) ? drillTitle(item) : isVpDrill(item) && item.vpKind === 'element' ? elemTitle(item) : isGenDrill(item) ? genTitle(item) : elTitle(item)) : type === 'ip' ? (isMv(item) ? (isTapMv(item) ? 'Hose Bib Widget' : 'Manual Valve Widget') : isIpFit(item) ? `Pipe fitting Widget: ${FITTINGS[item.fitting]}` : 'IP Widget (Initial Point)') : isPlainUnit(item) ? `TC Pipe Fittings Widget: ${(item.template || '').replace(/_/g, ' ')}` : mf ? mfInfo(item).what : bf ? 'Tab_Fitting' : isV && item.vwidget && !item.integrated ? 'Vessel Widget Properties' : isV && item.template ? 'Tab_Vessel' : isV ? eqClass(item).title : type === 'vessel' ? 'Vessel / equipment Widget' : type === 'pipe' ? (item.hose ? (item.qd ? 'Quick Disconnect Hose' : 'Hose') : 'Pipe') : type === 'text' ? 'Text Widget Properties' : type === 'override' ? 'Override Button Widget Properties' : type === 'clone' ? `Clone of ${item.of}` : type, withLayer(kind !== 'el' && !isMv(item) && !['text', 'override', 'clone'].includes(type) ? gfxModelOf(fields, item) : fields, item), work, true, kind === 'el' ? elementTopic(item) : graphicTopic(item), type === 'text' || type === 'timer' || type === 'override' || (type === 'alarm' && !!item.alarmClass)).finally(() => { if (vwPeek) { vwPeek = null; renderWs(); } if (rims) $('#dlgBody').removeEventListener('change', rimsRefresh); if (vdev) $('#dlgBody').removeEventListener('change', vpRefresh); if (mf) $('#dlgBody').removeEventListener('change', mfRefresh); $('#dlgBody').removeEventListener('input', almFollow); $('#dlgBody').removeEventListener('change', almFollow); });
   wsTplOption = false;
   try {
