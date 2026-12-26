@@ -80,7 +80,7 @@ The On / Off text is shown with an Overlay (the green On overlay of the Skynet p
 
 How do you refer to this Pump? Brewing Pump, Mash Pump, HLT Pump ...? Use your name for the Pump as the Label. OakBarn
 Brewery Sample Schema has several Pumps and they are Color Coded with a Cover. When OakBarn is brewing, he might yell out,
-"Shut off the Red Pump" to stop the flow. The Fermenters are in a different Room and when visually full, the Brewmeister yells
+"Shut off the Red Pump" to stop the flow. The Fermentors are in a different Room and when visually full, the Brewmeister yells
 to "Turn off the Red Pump" to his comely assistant, who then clicks the Red Pump Off.
 
 ![Label Visible](help_pictures/Label_Visible_Switch.png)

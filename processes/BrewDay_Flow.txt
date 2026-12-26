@@ -965,7 +965,7 @@ step 1.00023 "Boil Loop"
 vVLeft = wgt_TMR_Step~timer_BH
 if vVLeft <= 15 * vVScale
 	if vVStep != -1
-		vSMsg = "Boiling. Put the chiller in to sanitize it, and have the sanitized fermenter ready for the wort."
+		vSMsg = "Boiling. Put the chiller in to sanitize it, and have the sanitized fermentor ready for the wort."
 		wgt_TXT_Step~Text~Top_BH = vSMsg
 		place_Chiller = Immersion_Chiller, BK_Vessel
 		start "wgt_ALM~SB_Warning_BH"
@@ -1119,9 +1119,9 @@ recipe_steps "Transfer to Fermentor", "start"
 [Ready_To_Transfer]
 step 1.00027 "Ready_To_Transfer"
 gV_Brew_Status = 600
-vSMsg = "Chilled to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ". Hoses and fermenter ready? Skynet asks the volume in the kettle next."
+vSMsg = "Chilled to " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + ". Hoses and fermentor ready? Skynet asks the volume in the kettle next."
 if skn_Brew~Kettle_1.temp != NULL
-	vSMsg = "Chilled to " + skn_Brew~Kettle_1.temp + " " + skn_rcp_Temp_Units + ". Hoses and fermenter ready? Skynet asks the volume in the kettle next."
+	vSMsg = "Chilled to " + skn_Brew~Kettle_1.temp + " " + skn_rcp_Temp_Units + ". Hoses and fermentor ready? Skynet asks the volume in the kettle next."
 endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
@@ -1158,15 +1158,15 @@ BM_22_DO@Pump_Pump_BH = true
 [Transfer_To_Fermenter]
 step 1.00028 "Transfer_To_Fermenter"
 gV_Brew_Status = 602
-vSMsg = "Filling the fermenter. Click when the kettle is empty."
+vSMsg = "Filling the fermentor. Click when the kettle is empty."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = true
-wgt_TMR_Step~timer_BH.label = "Transferring to the Fermenter"
+wgt_TMR_Step~timer_BH.label = "Transferring to the Fermentor"
 wgt_TXT_Step~Text~Top_BH = vSMsg
-wgt_TXT_Step~Next_BH = "Fermenter Full?"
+wgt_TXT_Step~Next_BH = "Fermentor Full?"
 wgt_TXT_Step~Next_BH.backcolor = "#c0392b"
 wgt_TXT_Step~Next_BH.forecolor = "#fafafa"
 wgt_SW_Advance_BH.forecolor = "Red"
@@ -1187,7 +1187,7 @@ sleep 1000
 [OG_Readings]
 step 1.00029 "OG_Readings"
 gV_Brew_Status = 604
-vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity on the Reporting Tab. Skynet asks the volume in the fermenter next."
+vSMsg = "Close the Tap water tap. Take a sample for the OG, then enter the Original Gravity on the Reporting Tab. Skynet asks the volume in the fermentor next."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -1214,7 +1214,7 @@ brew_comment "hot"
 step 1.00030 "Aerate"
 gV_Brew_Status = 608
 fermentor_status "Oxygenated"
-vSMsg = "Aerate the wort in the fermenter."
+vSMsg = "Aerate the wort in the fermentor."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -1262,7 +1262,7 @@ wgt_SW_Advance_BH.visible = false
 step 1.00032 "Airlock"
 //Brew Day step 23 (OakBarn Brewery, 2026-12-19: "Airlock or Blow off"): then Clean, the last step of the Hot Side (Rule 16.1)
 gV_Brew_Status = 612
-vSMsg = "Put the airlock (or a blow off tube) on the fermenter and set it where it ferments at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
+vSMsg = "Put the airlock (or a blow off tube) on the fermentor and set it where it ferments at " + skn_rcp_Ferment_Temp + " " + skn_rcp_Temp_Units + "."
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00

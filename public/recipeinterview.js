@@ -30,7 +30,7 @@ export const OTHER_BREWS = [['kombucha', 'Kombucha'], ['ginger', 'Ginger Beer'],
 // his list (OakBarn Brewery, 2026-11-29: "2. Extract 3. Extract with Hop Addition 4. Extract with Steeping Grains 5. Extract with Hop
 // Addition and Steeping Grain"); '4' is added last so a saved answer keeps its number (Rule: Meaningless Key)
 const KIT_KINDS = [['1', 'Can Kit (no hops to add)'], ['2', 'Extract with Hops'], ['4', 'Extract with Steeping Grains'], ['3', 'Extract with Steeping Grains and Hops']];
-const WHEN_IN = [['start', 'Start of the boil'], ['late', 'Minutes to end of boil'], ['after', 'After the boil (flame-out)'], ['fermenter', 'Straight into the fermenter (no boil)']];
+const WHEN_IN = [['start', 'Start of the boil'], ['late', 'Minutes to end of boil'], ['after', 'After the boil (flame-out)'], ['fermenter', 'Straight into the fermentor (no boil)']];
 const HOP_USE = [['boil', 'Boil'], ['first wort', '1st Wort'], ['mash', 'Mash'], ['whirlpool', 'Whirlpool / Aroma'], ['dry hop', 'Dry Hop']];
 const CHILL_HOW = [['chiller', 'Chiller (immersion, counterflow or plate)'], ['ice', 'Ice bath'], ['topoff', 'Cold water top off only'], ['none', 'No chill']];
 const SPARGE = [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'None']];
@@ -67,7 +67,7 @@ export const RECIPE_QUESTIONS = [
     boxes: [{ k: 'kitUnits', kind: 'pick', choices: KIT_UNITS }], next: 'E12' },
   { id: 'E1', branch: 'Extract Kit', ask: 'The kit\'s name and style?', boxes: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'style', label: 'Style', kind: 'text' }], next: 'E2' },
   { id: 'E2', branch: 'Extract Kit', ask: 'What kind of kit?', why: 'It sets the Recipe Level: 1 Can Kit, 2 Extract, 3 Partial Grain. Steeping grains make it Level 3.', boxes: [{ k: 'E2_kind', kind: 'pick', choices: KIT_KINDS }], next: 'E3' },
-  { id: 'E3', branch: 'Extract Kit', ask: 'How much beer does it make (into the fermenter)?', boxes: [{ k: 'batch', label: 'Batch', kind: 'vol' }], next: 'E4' },
+  { id: 'E3', branch: 'Extract Kit', ask: 'How much beer does it make (into the fermentor)?', boxes: [{ k: 'batch', label: 'Batch', kind: 'vol' }], next: 'E4' },
   { id: 'E4', branch: 'Extract Kit', ask: 'The sheet\'s targets?', why: 'Compared with what you measure on Brew Day. Leave empty what the sheet does not say.',
     boxes: [{ k: 'og', label: 'OG', kind: 'sg' }, { k: 'fg', label: 'FG', kind: 'sg' }, { k: 'ibu', label: 'IBU', kind: 'num' }, { k: 'abv', label: 'ABV %', kind: 'pct' }], next: 'E4a' },
   // an instruction page, no answer (Rule 17.23; OakBarn Brewery, 2026-11-29: "xml does not have field for late additions, splitting for
@@ -104,12 +104,12 @@ export const RECIPE_QUESTIONS = [
   { id: 'E15', branch: 'Extract Kit', ask: 'Anything else in the boil (spices, other finings)? How much, how many minutes before the end?',
     list: { k: 'adds', cols: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'amount', label: 'Amount', kind: 'num' }, { k: 'unit', label: 'Unit (g, tsp, tablet ...)', kind: 'text' }, { k: 'min', label: 'Minutes', kind: 'min' }] }, next: 'E16' },
   { id: 'E16', branch: 'Extract Kit', ask: 'Chill: to what temperature, and how?', boxes: [{ k: 'chillTemp', label: 'Chill to', kind: 'temp' }, { k: 'chillHow', label: 'How', kind: 'pick', choices: CHILL_HOW }], next: 'E17' },
-  { id: 'E17', branch: 'Extract Kit', ask: 'Fermenter: how much cold water goes in first, and how cold is the top off water?', why: 'Skynet tops off to the batch size.',
+  { id: 'E17', branch: 'Extract Kit', ask: 'Fermentor: how much cold water goes in first, and how cold is the top off water?', why: 'Skynet tops off to the batch size.',
     boxes: [{ k: 'prefillVol', label: 'Water in first', kind: 'vol' }, { k: 'topoffTemp', label: 'Top off water at', kind: 'temp' }], next: 'F1' },
 
   // ---- Branch A: the All Grain Interview (the boxes a BeerSmith file carries)
   { id: 'A1', branch: 'All Grain', ask: 'Name and style?', boxes: [{ k: 'name', label: 'Name', kind: 'text' }, { k: 'style', label: 'Style', kind: 'text' }], next: 'A2' },
-  { id: 'A2', branch: 'All Grain', ask: 'Batch size into the fermenter, and the targets?',
+  { id: 'A2', branch: 'All Grain', ask: 'Batch size into the fermentor, and the targets?',
     boxes: [{ k: 'batch', label: 'Batch', kind: 'vol' }, { k: 'og', label: 'OG', kind: 'sg' }, { k: 'fg', label: 'FG', kind: 'sg' }, { k: 'ibu', label: 'IBU', kind: 'num' }, { k: 'color', label: 'Color (SRM)', kind: 'num' }], next: 'A3' },
   { id: 'A3', branch: 'All Grain', ask: 'Is the grain milled already, or milled on Brew Day?', show: (a, ctx) => ctx?.brewerType === 'allgrainmill',
     boxes: [{ k: 'grainMilled', kind: 'pick', choices: [['yes', 'Milled already'], ['brewday', 'Milled on Brew Day']] }], next: 'A4' },

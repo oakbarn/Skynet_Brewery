@@ -725,7 +725,7 @@ function vesselsHtml() {
       sideSelect(v.side, `class="vd" data-v="${esc(v.key)}" data-k="side"`),
       `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Delete this vessel (the guess was wrong)" aria-label="Delete ${esc(v.name)}">✖</button>`,
       `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="volume" min="0" step="any" value="${esc(v.details?.volume ?? '')}" title="How much it holds, in ${state.units === 'Metric' ? 'Liters' : 'Gallons'}. Skynet works out the exact size in the Setup Interview" aria-label="${esc(v.name)} volume">`].map(c => `<td>${c}</td>`).join('')}
-      ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermenter: its own questions come in the Setup Interview</td>`
+      ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermentor: its own questions come in the Setup Interview</td>`
         : VESSEL_USES.map(([k, n]) => tick(v, 'use', k, n)).join('') + heats.map(([k, n]) => tick(v, 'heat', k, n)).join('')}</tr>`).join('')}</table></div>${add}</div>`;
 }
 // The items on each Interface (OakBarn Brewery, 2026-11-08: "Insert a New Page after the Tab Page for the Elements associated with an
@@ -1224,8 +1224,8 @@ const reviewItems = () => {
 // heater or cooler, a glycol chiller, a hydrometer or a Device named for a fermentor is Cold Side, all others Hot Side
 // one drop-down, the same words as the Vessels page's Side (OakBarn Brewery, 2026-12-21: "either make the Hot Side Cold Side a DDLB in
 // both or both Tick Marks"): only one can be picked, so a drop-down on both
-const SIDE_TIP = 'Hot Side: the brewery (the brewing vessels and the brew day). Cold Side: fermentation (the Fermenters).';
-const sideSelect = (v, attrs) => `<select ${attrs} title="${esc(SIDE_TIP)}"><option value="hot"${v !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v === 'cold' ? ' selected' : ''}>Cold Side (Fermenter)</option></select>`;
+const SIDE_TIP = 'Hot Side: the brewery (the brewing vessels and the brew day). Cold Side: fermentation (the Fermentors).';
+const sideSelect = (v, attrs) => `<select ${attrs} title="${esc(SIDE_TIP)}"><option value="hot"${v !== 'cold' ? ' selected' : ''}>Hot Side</option><option value="cold"${v === 'cold' ? ' selected' : ''}>Cold Side (Fermentor)</option></select>`;
 const COLD_KINDS = ['fermheat', 'fermcool', 'gchiller', 'hydro'];
 // PR 965 test run, item 7: a glycol chiller's probe (Abenaki's ChillerTemp) follows its chiller to Cold Side: a probe named for chilling or
 // glycol (not a wort chiller's) on a board that has a Glycol Chiller, or named for the glycol itself. The word alone does not decide,

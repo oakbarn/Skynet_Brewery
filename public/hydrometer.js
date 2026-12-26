@@ -11,7 +11,7 @@
 
 // How a hydrometer sends its readings ("Connection"; not "Method", which is the Control Method of Rule 6.19)
 export const HYDRO_CONNECTIONS = {
-  bluetooth: 'Bluetooth (the Brain\'s own, or an ESP32 near the fermenter)',
+  bluetooth: 'Bluetooth (the Brain\'s own, or an ESP32 near the fermentor)',
   wifi: 'Wi-Fi: it sends its readings to Skynet',
   cloud: 'The maker\'s cloud (needs its Cloud key)',
 };
@@ -140,7 +140,7 @@ export function hydroFor(elements, rep, conn = 'wifi') {
   return (elements ?? []).find(e => e.type === 'hydrometer' && hydroConnection(e) === conn && hydroModel(e).idBy === 'id' && keys.includes(String(e.hwId ?? '').trim().toLowerCase()));
 }
 
-// ---- Bluetooth (OakBarn Brewery, 2026-11-09: PR 2). A listener (an ESP32 near the fermenter, or the Raspberry Pi's own Bluetooth)
+// ---- Bluetooth (OakBarn Brewery, 2026-11-09: PR 2). A listener (an ESP32 near the fermentor, or the Raspberry Pi's own Bluetooth)
 // hears the hydrometers' Bluetooth adverts and sends them as they are to POST /api/hydrometer/bluetooth:
 //   { from: 'its name', ads: [{ address: 'aa:bb:cc:dd:ee:ff', rssi: -70, mfg: { '76': 'hex', '16722': 'hex' } }] }
 // mfg = the advert's manufacturer data, by company number (decimal), its bytes after the company number in hex.

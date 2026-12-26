@@ -1,6 +1,6 @@
 # Add a Vessel
 
-A Vessel is a Kettle, an HLT, a Mash Tun, a Fermenter and so on. In **Edit layout**, pick **Vessel (kettle, HLT, MLT ...)** in the equipment list and press **Add equipment**. A box asks which kind you want:
+A Vessel is a Kettle, an HLT, a Mash Tun, a Fermentor and so on. In **Edit layout**, pick **Vessel (kettle, HLT, MLT ...)** in the equipment list and press **Add equipment**. A box asks which kind you want:
 
 - **Skynet Vessel Templates (build on them)**: pick one and build on it; you add everything else yourself.
 - **Integrated**: ready-made.

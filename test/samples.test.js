@@ -165,7 +165,7 @@ for (const id of ['three-vessel-one-pump']) {
   assert.equal(r.asked.filter(a => a.startsWith('HLT to Mash tun: the flow ran')).length, 2, `${id}: strike and sparge water both moved by time`);
   // the Step timer says what the brew is doing (OakBarn Brewery, 2026-11-25: "Change the label of the Step time to say what it is doing
   // i.e. Transferring 1st Run"); the Schema keeps its own Label
-  for (const l of ['Transferring Strike Water', 'Mashing Step 1', 'Transferring 1st Run', 'Transferring 2nd Run', 'Boiling', 'Transferring to the Fermenter', 'Aerating', 'Pitching the Yeast']) assert.ok(r.labels.includes(l), `${id}: Step timer never said "${l}" (${r.labels})`);
+  for (const l of ['Transferring Strike Water', 'Mashing Step 1', 'Transferring 1st Run', 'Transferring 2nd Run', 'Boiling', 'Transferring to the Fermentor', 'Aerating', 'Pitching the Yeast']) assert.ok(r.labels.includes(l), `${id}: Step timer never said "${l}" (${r.labels})`);
   // Skynet's hop alerts followed the sped-up boil timer: a drop for each boil hop and the Whirlpool, in order
   const drops = r.alerts.filter(a => a.kind === 'drop').map(a => a.text).join(' | ');
   for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `${id}: no drop alert for ${h} (${drops})`);

@@ -30,7 +30,7 @@ Every special word in Skynet, from A to Z. Pick a letter to jump to it, or type 
 
 **Brain**: the main computer that runs Skynet: a Raspberry Pi 4 or newer, or a Windows, Linux or Mac computer (a mini PC, desktop or laptop). It keeps every text, picture and Schema file and every saved value, so the panel can be reached from any browser. The boards (**Interfaces**) connect to it by USB or Ethernet. See [Move the Brain](119-move-brain).
 
-**Brewhouse Efficiency**: how much of the sugar in the grain really ends up in the fermenter, as a %. Each Tab has its own, copied from its Equipment Profile. Skynet records it for each brew on a Tab and shows the average of the last 10 brews on that Tab. See [Schemas and Equipment Profiles](28-schemas-and-equipment-profiles).
+**Brewhouse Efficiency**: how much of the sugar in the grain really ends up in the fermentor, as a %. Each Tab has its own, copied from its Equipment Profile. Skynet records it for each brew on a Tab and shows the average of the last 10 brews on that Tab. See [Schemas and Equipment Profiles](28-schemas-and-equipment-profiles).
 
 **Build Tab (🔨)**: the clean Tab where every new Device, Widget or copy of a Template is made first. **✅ Finish Build ...** moves it to its Tab. An unfinished Build is kept on the Brain until you finish it or discard it. See [Build Tab](55-build-tab), and every step with pictures in [Step by Step: Add a Device](207-step-by-step-add-a-device).
 
