@@ -10,18 +10,29 @@
 //   vessel's line meets each pump's row on a short branch with a valve place on it, so the pumps can be kept apart.
 // Pure: no page, no Schema; the Setup Interview draws it (premadeSvg) and the build lays it out from the same numbers.
 
+// the Hose Bib (Tap Water Valve) picture
+export const HOSE_BIB_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg';
+
 export const PM = { vx0: 140, vgap: 300, vw: 170, vtop: 20, vh: 120, row0: 210, rowGap: 230, retToOut: 60, stub: 60, drop: 30 };
 
 // the layout: vessels, pipes ([x1, y1, x2, y2]), Tees and Elbows (points), pumps, the valve places and the size of the whole
 // - the Tap Water Supply (optional, OakBarn Brewery, 2026-12-24: "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water
 //   Supply"): the first pump's Return row goes on left past the first vessel's Return line to a valve place and the Tap Water inlet
-export function premadeLayout(vessels, pumps, { fermenter = false, tap = false } = {}) {
+// - each vessel's Return line (OakBarn Brewery, 2026-12-26: "Sparge Arm # 1", then a Tangential Inlet, else "a QD Hose to the top";
+//   returns[i] from returnKindOf): into the bottom for a Tangential Inlet; up its side and in at the top for a Sparge Arm; a Quick
+//   Disconnect hose from the line's end over the rim for none
+export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, returns = [] } = {}) {
   const V = Math.max(1, Math.min(8, Math.round(+vessels || 0))), P = Math.max(0, Math.min(8, Math.round(+pumps || 0)));
-  const vs = [], pipes = [], tees = [], elbows = [], spots = [], pm = [];
-  let right = 0;
+  const vs = [], pipes = [], tees = [], elbows = [], spots = [], pm = [], qds = [];
+  let right = 0, tapEnd = null, fermEnd = null;
   // with the Tap Water inlet, room on the left for it
-  for (let i = 0; i < V; i++) { const cx = PM.vx0 + (tap ? 120 : 0) + i * PM.vgap; vs.push({ i, cx, x: cx - PM.vw / 2, y: PM.vtop, w: PM.vw, h: PM.vh, outX: cx - 45, retX: cx + 45 }); }
-  const bottom = PM.vtop + PM.vh, lastX = vs[V - 1].cx + PM.vw / 2;
+  for (let i = 0; i < V; i++) { const cx = PM.vx0 + (tap ? 200 : 0) + i * PM.vgap; vs.push({ i, cx, x: cx - PM.vw / 2, y: PM.vtop, w: PM.vw, h: PM.vh, outX: cx - 45, retX: cx + 45, ret: ['sparge', 'qd'].includes(returns[i]) ? returns[i] : 'tangential' }); }
+  const bottom = PM.vtop + PM.vh, lastX = vs[V - 1].cx + PM.vw / 2, retTop = v => v.ret === 'tangential' ? bottom : bottom + 16;
+  for (const v of vs) {
+    if (v.ret === 'sparge') { const sx = v.x + v.w + 18, sy = v.y + 24;
+      pipes.push([v.retX, retTop(v), sx, retTop(v)], [sx, retTop(v), sx, sy], [sx, sy, v.x + v.w - 8, sy]); elbows.push({ x: v.retX, y: retTop(v) }, { x: sx, y: retTop(v) }, { x: sx, y: sy }); }
+    if (v.ret === 'qd') qds.push({ i: v.i, from: [v.retX, retTop(v)], to: [v.x + v.w - 34, v.y + 10] });
+  }
   const ret = p => PM.row0 + p * PM.rowGap, out = p => ret(p) + PM.retToOut;
   const branch = P > 1;
   const joinAt = (pt, end) => (end ? elbows : tees).push(pt);
@@ -29,21 +40,23 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false }
   // outlet (the Fermentor outlet's valve place on it when picked), and one Return row (the Tap Water Supply on its left when picked)
   if (!P) {
     const r = PM.row0, o = r + PM.retToOut, x0 = vs[0].outX, dropX = vs[V - 1].retX + 120, tx = vs[0].outX - 130;
-    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, bottom, v.retX, r]); tees.push({ x: v.outX, y: o }); }
+    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o });
+      spots.push({ vessel: v.i, pump: 0, side: 'out', x: v.outX, y: r - 32 }, { vessel: v.i, pump: 0, side: 'in', x: v.retX, y: r - 32 }); }      // a valve place on each line (2026-12-26)
     pipes.push([x0, o, dropX, o], [dropX, o, dropX, o + 110]); elbows.push({ x: x0, y: o }, { x: dropX, y: o }); tees.shift();
     pipes.push([tap ? tx : vs[0].retX, r, vs[V - 1].retX, r]);
     vs.forEach((v, i) => (i === V - 1 || (i === 0 && !tap) ? elbows : tees).push({ x: v.retX, y: r }));
     if (tap) spots.push({ vessel: -1, pump: -1, side: 'tap', x: tx + 60, y: r });
     if (fermenter) spots.push({ vessel: -1, pump: -1, side: 'fermenter', x: dropX, y: o + 55 });
-    return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, w: Math.max(lastX + 40, dropX + 120), h: o + 190, V, P, gravity: true, dropX, dropY: o + 110 };
+    return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, qds, w: Math.max(lastX + 100, dropX + 120), h: o + 210, V, P, gravity: true, dropX, dropY: o + 110,
+      ...(tap ? { tapEnd: { x: tx, y: r } } : {}), ...(fermenter ? { fermEnd: { x: dropX, y: o + 110 } } : {}) };
   }
   for (const v of vs) {
     // each line goes down to its last pump's row (straight onto it with one pump, onto its last branch with more)
-    pipes.push([v.outX, bottom, v.outX, branch ? out(P - 1) - PM.drop : out(0)], [v.retX, bottom, v.retX, branch ? ret(P - 1) - PM.drop : ret(0)]);
+    pipes.push([v.outX, bottom, v.outX, branch ? out(P - 1) - PM.drop : out(0)], [v.retX, retTop(v), v.retX, branch ? ret(P - 1) - PM.drop : ret(0)]);
     for (let p = 0; p < P; p++) {
       const last = p === P - 1;
       for (const [side, x, row] of [['in', v.retX, ret(p)], ['out', v.outX, out(p)]]) {
-        if (!branch) continue;
+        if (!branch) { if (!p) spots.push({ vessel: v.i, pump: 0, side, x, y: ret(0) - 32 }); continue; }      // one pump: a valve place on each line, above the rows (2026-12-26)
         // a Tee on the line (an Elbow on the last), across with its valve place, down onto the row
         const y = row - PM.drop, bx = x + PM.stub;
         joinAt({ x, y }, last); pipes.push([x, y, bx, y], [bx, y, bx, row]); elbows.push({ x: bx, y });
@@ -57,14 +70,14 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false }
     const r = ret(p), o = out(p), sx = v => v.outX + (branch ? PM.stub : 0), rx = v => v.retX + (branch ? PM.stub : 0);
     const mid = Math.floor((V - 1) / 2), dropX = V > 1 ? Math.round((sx(vs[mid]) + sx(vs[mid + 1])) / 2) : sx(vs[0]) + 190;
     const riserX = Math.max(Math.max(...vs.map(rx)) + 90, dropX + 170), py = o + 150, px = dropX - 110;
-    right = Math.max(right, riserX + (fermenter && p === P - 1 ? 260 : 80));
+    right = Math.max(right, riserX + (fermenter && p === P - 1 ? 290 : 80));
     const xsO = [...vs.map(sx), dropX].sort((a, b) => a - b);
     pipes.push([xsO[0], o, xsO[xsO.length - 1], o]);
     xsO.forEach((x, i) => (i === 0 || i === xsO.length - 1 ? elbows : tees).push({ x, y: o }));
     const tapHere = tap && p === 0, tx = vs[0].outX - 130;
     pipes.push([tapHere ? tx : rx(vs[0]), r, riserX, r]);
     for (const v of vs) (v.i === 0 && !tapHere ? elbows : tees).push({ x: rx(v), y: r });
-    if (tapHere) spots.push({ vessel: -1, pump: 0, side: 'tap', x: tx + 60, y: r });
+    if (tapHere) { spots.push({ vessel: -1, pump: 0, side: 'tap', x: tx + 60, y: r }); tapEnd = { x: tx, y: r }; }
     elbows.push({ x: riserX, y: r }, { x: riserX, y: py - 20 });
     pipes.push([dropX, o, dropX, o + 60], [riserX, r, riserX, py - 20], [riserX, py - 20, dropX + 70, py - 20]);
     pm.push({ p, x: px, y: py, hoses: [[dropX, o + 60, px + 26, py], [px, py - 26, dropX + 70, py - 20]] });
@@ -72,11 +85,11 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false }
     if (fermenter && p === P - 1) {
       const fy = o + 20, fx = riserX + 200;
       tees.push({ x: riserX, y: fy }); pipes.push([riserX, fy, fx, fy], [fx, fy, fx, fy + 30]); elbows.push({ x: fx, y: fy });
-      spots.push({ vessel: -1, pump: p, side: 'fermenter', x: riserX + 100, y: fy });
+      spots.push({ vessel: -1, pump: p, side: 'fermenter', x: riserX + 100, y: fy }); fermEnd = { x: fx, y: fy + 30 };
     }
   }
-  const W = Math.max(lastX + 40, right), H = P ? out(P - 1) + 210 : bottom + 70;
-  return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, w: W, h: H, V, P };
+  const W = Math.max(lastX + 100, right), H = P ? out(P - 1) + 210 : bottom + 70;
+  return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, qds, w: W, h: H, V, P, ...(tapEnd ? { tapEnd } : {}), ...(fermEnd ? { fermEnd } : {}) };
 }
 
 // how many valve places (the branches with two or more pumps, and the Fermentor outlet)
@@ -100,8 +113,8 @@ export function valvesOnPlaces(L, manual, motor) {
 }
 
 // the picture: the vessels by their Label, the pipes, Tees and Elbows, each pump, each valve place (a dashed ring) or its valve
-export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, labels = [], manual = 0, motor = 0, scale = 1 }) {
-  const L = premadeLayout(vessels, pumps, { fermenter, tap }), sp = valvesOnPlaces(L, manual, motor);
+export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, labels = [], returns = [], manual = 0, motor = 0, scale = 1 }) {
+  const L = premadeLayout(vessels, pumps, { fermenter, tap, returns }), sp = valvesOnPlaces(L, manual, motor);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [];
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" width="${Math.round(L.w * scale)}" height="${Math.round(L.h * scale)}" font-family="Segoe UI, Arial, sans-serif">`);
@@ -109,18 +122,32 @@ export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, lab
   for (const v of L.vessels) {
     o.push(`<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" rx="10" fill="#9aa3ab" stroke="#d6dbe0" stroke-width="3"/>`);
     o.push(`<text x="${v.cx}" y="${v.y + v.h / 2 + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#111">${esc(labels[v.i] || `Vessel ${v.i + 1}`)}</text>`);
-    o.push(`<text x="${v.outX}" y="${v.y + v.h - 8}" text-anchor="middle" font-size="12" fill="#111">Out</text><text x="${v.retX}" y="${v.y + v.h - 8}" text-anchor="middle" font-size="12" fill="#111">Return</text>`);
+    o.push(`<text x="${v.outX}" y="${v.y + v.h - 8}" text-anchor="middle" font-size="12" fill="#111">Out</text><text x="${v.retX}" y="${v.y + v.h - 8}" text-anchor="middle" font-size="12" fill="#111">${v.ret === 'tangential' ? 'Tangential' : ''}</text>`);
   }
   for (const [x1, y1, x2, y2] of L.pipes) o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9ced3" stroke-width="9" stroke-linecap="butt"/>`);
+  for (const v of L.vessels) if (v.ret === 'sparge') o.push(`<text x="${v.x + v.w + 26}" y="${v.y + 14}" font-size="12" fill="#eee">Sparge Arm</text>`);
+  for (const q of L.qds) { const [x1, y1] = q.from, [x2, y2] = q.to, v = L.vessels[q.i];
+    o.push(`<path d="M${x1} ${y1} C${v.x + v.w + 40} ${y1} ${v.x + v.w + 40} ${y2 - 30} ${x2} ${y2}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/>`);
+    o.push(`<text x="${v.x + v.w + 22}" y="${y1 - 34}" font-size="12" fill="#eee">QD Hose</text>`); }
   for (const t of L.tees) o.push(`<rect x="${t.x - 9}" y="${t.y - 9}" width="18" height="18" fill="#7d8790" stroke="#e7eaed" stroke-width="2"/>`);
   for (const e of L.elbows) o.push(`<circle cx="${e.x}" cy="${e.y}" r="8" fill="#7d8790" stroke="#e7eaed" stroke-width="2"/>`);
   for (const s of sp) {
-    if (!s.valve) o.push(`<circle cx="${s.x}" cy="${s.y}" r="13" fill="none" stroke="#f2c94c" stroke-width="2.5" stroke-dasharray="5 4"/>`);
+    // a place with no valve answered: a red valve, a Manual Valve with a red circle, open pipe until it is set up (OakBarn Brewery,
+    // 2026-12-26: "We need to add the valves and have a Red Circle around them"; "All Red Valves are like Pipes (no control and Open Flow)")
+    if (!s.valve) o.push(`<g><rect x="${s.x - 10}" y="${s.y - 10}" width="20" height="20" rx="3" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><line x1="${s.x - 7}" y1="${s.y}" x2="${s.x + 7}" y2="${s.y}" stroke="#fff" stroke-width="3"/><circle cx="${s.x}" cy="${s.y}" r="17" fill="none" stroke="#e02424" stroke-width="3"/></g>`);
     else if (s.valve === 'manual') o.push(`<g><rect x="${s.x - 12}" y="${s.y - 12}" width="24" height="24" rx="3" fill="#3a7bd5" stroke="#fff" stroke-width="2"/><line x1="${s.x - 8}" y1="${s.y}" x2="${s.x + 8}" y2="${s.y}" stroke="#fff" stroke-width="3"/></g>`);
     else o.push(`<g><rect x="${s.x - 12}" y="${s.y - 12}" width="24" height="24" rx="3" fill="#2e9e5b" stroke="#fff" stroke-width="2"/><rect x="${s.x - 7}" y="${s.y - 24}" width="14" height="12" fill="#2e9e5b" stroke="#fff" stroke-width="2"/></g>`);
-    if (s.side === 'fermenter') o.push(L.gravity ? `<text x="${s.x}" y="${s.y + 80}" text-anchor="middle" font-size="14" fill="#eee">to Fermentor</text>` : `<text x="${s.x + 100}" y="${s.y + 50}" text-anchor="middle" font-size="14" fill="#eee">to Fermentor</text>`);
     if (s.side === 'tap') o.push(`<text x="${s.x - 60}" y="${s.y - 14}" font-size="14" fill="#eee">Tap Water</text>`);
   }
+  // the Hose Bib the Tap Water line starts at, a hose from its spout; the Tab Link the to Fermentor line ends on (OakBarn Brewery,
+  // 2026-12-26: "Add the Hose Bib to the Tap water line and the Connector to the fermentor Line"; "fermentor tab connector")
+  if (L.tapEnd) { const { x, y } = L.tapEnd, bx = x - 92, by = y - 74;
+    o.push(`<image href="/media?path=${encodeURIComponent(HOSE_BIB_PIC)}" x="${bx}" y="${by}" width="64" height="64"/>`);
+    o.push(`<path d="M${bx + 32} ${by + 47} V${y} H${x}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linejoin="round"/>`);
+    o.push(`<text x="${bx + 32}" y="${by - 6}" text-anchor="middle" font-size="13" fill="#eee">Hose Bib</text>`); }
+  if (L.fermEnd) { const { x, y } = L.fermEnd, cy = y + 16;
+    o.push(`<circle cx="${x}" cy="${cy}" r="16" fill="#2b5f8f" stroke="#fafafa" stroke-width="2.5"/><path d="M${x - 9} ${cy}h15M${x + 2} ${cy - 6}l7 6-7 6" fill="none" stroke="#fafafa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
+    o.push(`<text x="${x}" y="${cy + 32}" text-anchor="middle" font-size="13" fill="#eee">Tab Link</text><text x="${x}" y="${cy + 48}" text-anchor="middle" font-size="13" fill="#eee">to Fermentor Tab</text>`); }
   if (L.gravity && !sp.some(s => s.side === 'fermenter')) o.push(`<text x="${L.dropX}" y="${L.dropY + 24}" text-anchor="middle" font-size="14" fill="#eee">Gravity outlet</text>`);
   for (const p of L.pumps) {
     for (const [x1, y1, x2, y2] of p.hoses) o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/>`);

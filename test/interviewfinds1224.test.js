@@ -36,10 +36,11 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
 // the Tap Water Supply: a valve place on the first Return row; Gravity: the Fermenter outlet at the bottom of the Outlet row
 {
   const L = premadeLayout(3, 1, { fermenter: true, tap: true });
-  assert.deepEqual(L.spots.map(s => s.side).sort(), ['fermenter', 'tap']);
+  // 2026-12-26: with one pump or none, a valve place on each vessel line too (the red valves)
+  assert.deepEqual(L.spots.map(s => s.side).sort(), ['fermenter', 'in', 'in', 'in', 'out', 'out', 'out', 'tap']);
   const G = premadeLayout(2, 0, { fermenter: true, tap: true });
   assert.equal(G.gravity, true); assert.equal(G.pumps.length, 0);
-  assert.deepEqual(G.spots.map(s => s.side).sort(), ['fermenter', 'tap']);
+  assert.deepEqual(G.spots.map(s => s.side).sort(), ['fermenter', 'in', 'in', 'out', 'out', 'tap']);
   assert.match(premadeSvg({ vessels: 2, pumps: 0 }), /Gravity outlet/);
   assert.match(premadeSvg({ vessels: 2, pumps: 1, tap: true, fermenter: true }), /Tap Water/);
   assert.equal(tapNoValve({ vesselCount: '3', pumpTotal: '1' }), true, 'no valve for it: the pop-up');

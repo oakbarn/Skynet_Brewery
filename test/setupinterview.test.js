@@ -1229,7 +1229,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const vp = await import('../public/vesselpot.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.deepEqual(vp.POT_SPARGE_SHUT.map(([k]) => k), ['none', 'mball', 'motor', 'elbowMball', 'elbowMotor']);
   assert.match(src, /const out = p\.x < 0\.5 \? -1 : 1, sv = SPARGE_SHUT_PICS\[w\.spargeShut\], wall = M \+ potWalls\(w\)\[out > 0 \? 1 : 0\] \* PW;/);
-  assert.match(src, /else if \(sv\) \{ part\(sv, VL, VL, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* VL; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
+  assert.match(src, /else if \(sv\) \{ part\(sv, ML, MA, out > 0 \? 0 : 1, 0\.5, xx, y, svTip\); xx \+= out \* ML; \}/, 'outside the vessel, from its wall out (his 4.14 picture): the Shutoff on the IP');
   assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, out > 0 \? 0 : 1, TY, xx, y, teeTip\)/, 'the Temperature Tee last, on the last Outlet IP of the chain (2026-12-03)');
   // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
   assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg',\n  instrumentWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Thermowell_Branch\.svg', longWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Thermowell_Branch\.svg' \}/);
@@ -1799,13 +1799,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: Pre-Made Manifold pages ok'); }
 // Skynet's Pre-Made Manifold picture from the answers (2026-12-08, his 3 vessel 1 pump pictures)
 { const { mfPlanOf } = await import('../public/setupinterview.js');
-  const { premadeLayout, valvesOnPlaces } = await import('../public/premanifold.js');
+  const { premadeLayout, valvesOnPlaces, premadeSvg } = await import('../public/premanifold.js');
   const pl = mfPlanOf({ vesselCount: '3', pumpTotal: '1', mfPick: 'skynetFerm', v1Label: 'HLT' });
   assert.deepEqual([pl.vessels, pl.pumps, pl.fermenter, pl.labels[0]], [3, 1, true, 'HLT']);
   assert.equal(mfPlanOf({ vesselCount: '3', pumpTotal: '1', haveManifold: 'yes', mfPumps: '2' }).pumps, 2, 'the pumps in the Manifold win');
   const one = premadeLayout(3, 1), ferm = premadeLayout(3, 1, { fermenter: true }), two = premadeLayout(3, 2);
-  assert.equal(one.spots.length, 0, 'one pump: the vessel lines go straight onto the rows, no valve places');
-  assert.deepEqual(ferm.spots.map(s => s.side), ['fermenter'], 'the Fermenter outlet has its valve place');
+  assert.equal(one.spots.length, 6, 'one pump: a valve place on each vessel line, above the rows (2026-12-26, the red valves)');
+  assert.deepEqual(ferm.spots.map(s => s.side).filter(x => x === 'fermenter'), ['fermenter'], 'the Fermenter outlet has its valve place');
+  assert.match(premadeSvg({ vessels: 3, pumps: 1 }), /stroke="#e02424"/, 'a place with no valve answered: a red valve');
   assert.equal(two.spots.length, 12, 'two pumps: a branch with a valve place for each vessel, pump and way');
   assert.equal(valvesOnPlaces(ferm, 1, 1)[0].valve, 'motor', 'a Motorized valve goes on the Fermenter outlet first');
   assert.ok(SETUP_QUESTIONS.find(q => q.id === 'mfPick').svg({ vesselCount: '2', pumpTotal: '1', mfPick: 'skynet' }).startsWith('<svg'));
@@ -2050,3 +2051,6 @@ console.log('setup interview Other General Type tests passed');
   assert.match(src, /a\[q\.lbl\] = e\.target\.value; if \(sugTick\) sugTick\.checked = false;/);
   assert.match(src, /h\('label', \{ class: 'setupLabelSugBox' \}, h\('b', \{\}, 'Use Suggested'\), sugTick\)/);
   console.log('Fermentor Use Suggested ok'); }
+// the measurements paragraph on a vessel's Size page, and at most 3 decimals (OakBarn Brewery, 2026-12-26)
+{ const appSrc = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  if (!appSrc.includes("body.append(h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units)") || !appSrc.includes('The measurements can use up to 3 decimal places, so OCD types can be as precise as that.')) throw new Error('Size page words'); }

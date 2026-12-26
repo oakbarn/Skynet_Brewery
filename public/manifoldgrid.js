@@ -16,11 +16,15 @@ export const MG_CODES = [
   ['P', 'Pump', 'hosed'], ['CH', 'Counterflow Chiller', 'hosed'], ['RIMS', 'RIMS tube', 'hosed'], ['HB', 'Hose Bib (tap water)', 'end'],
   ['HLT', 'Hot Liquor Tank', 'vessel'], ['MT', 'Mash Tun', 'vessel'], ['BK', 'Boil Kettle', 'vessel'], ['FV', 'Fermentor', 'vessel'],
   ['WG', 'Wort Grant', 'vessel'],      // a Vessel too (OakBarn Brewery, 2026-12-20: "Vessel 2 subclasses. Plain Vessel and Wort Grant"; Rule 1.12a)
+  // a cold side Device to place on the Fermentors' grid (OakBarn Brewery, 2026-12-26: "the Fermentor Easy Placement after the Hotside Easy
+  // Placement with the Fermentors and all cold side things"): an imported one (n.key, its Importer key) or the Tab Link from the Hot Side;
+  // placing only, it is built where the import builds it, at the spot it was put
+  ['D', 'Cold side Device', 'item'],
   ['J', 'Joint (a Tee, Elbow or Cross)', 'joint'], ['T', 'Tee', 'joint'], ['E', 'Elbow', 'joint']];
 export const mgKind = code => MG_CODES.find(([c]) => c === code)?.[2] || 'joint';
 export const mgWord = code => MG_CODES.find(([c]) => c === code)?.[1] || code;
 // the most lines a circle takes
-const MAX_LINES = { inline: 2, hosed: 2, end: 1, vessel: 2, joint: 4 };
+const MAX_LINES = { inline: 2, hosed: 2, end: 1, vessel: 2, joint: 4, item: 0 };
 export const mgMaxLines = code => code === 'T' ? 3 : code === 'E' ? 2 : MAX_LINES[mgKind(code)];
 // the grid: its points, and the room between them on the page and on the Build Tab
 // wider, with more dots (OakBarn Brewery, 2026-12-17: "make the Grid wider and add more dots"): 32 x 12 fills a 1920 wide screen
@@ -77,6 +81,7 @@ export const mgLinesOf = (m, id) => m.lines.filter(l => l.a === id || l.b === id
 // the label shown in a circle: its code, and its number when there is more than one of that code (EV 1, EV 2 ...)
 export function mgLabel(m, n) {
   if (mgKind(n.code) === 'joint') return '';
+  if (n.code === 'D') return n.icon || 'D';      // a cold side Device: what it is, short (its Label is under it)
   const same = m.nodes.filter(x => x.code === n.code);
   return same.length > 1 ? `${n.code} ${same.indexOf(n) + 1}` : n.code;
 }
@@ -264,13 +269,14 @@ export function mgSvg(m, { sel = null, from = null, scale = 1, media = null, bad
     o.push(`<polyline data-line="${l.id}" points="${p}" fill="none" stroke="${on ? '#f2c94c' : l.hose ? '#4caf50' : '#c9ced3'}" stroke-width="${on ? 9 : 7}" stroke-linejoin="round"${l.hose ? ' stroke-dasharray="12 6"' : ''}/>`);
     o.push(`<polyline data-line="${l.id}" points="${p}" fill="none" stroke="transparent" stroke-width="18"/>`);      // easier to click
   }
-  const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790' };
+  const fill = { inline: '#2e9e5b', hosed: '#c0392b', end: '#3a7bd5', vessel: '#9aa3ab', joint: '#7d8790', item: '#5fb3c9' };
   for (const n of m.nodes) {
     const k = mgKind(n.code), on = sel?.node === n.id || from === n.id, pic = media ? mgPicOf(n, m) : null, rr = k === 'joint' && !pic ? 8 : k === 'vessel' ? 21 : pic ? 21 : 18, t = mgLabel(m, n);
     const hh = help ? help(n) : '';
     o.push(`<g data-node="${n.id}"${hh ? ` data-help="${esc(hh)}"` : ''}>${hh ? '' : n.label || n.port ? `<title>${esc([n.label, n.port ? `${n.port.iface} Port ${n.port.port}${n.port.close ? ` + ${n.port.close}` : ''}` : ''].filter(Boolean).join(': '))}</title>` : ''}<circle cx="${X(n.c)}" cy="${Y(n.r)}" r="${rr}" fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}" stroke-width="${on ? 4 : 2}"/>`);
     // with pictures (the dialog): the white circle with its picture in it, red edge, its code under it (his picture)
     // a vessel picked by its Label: the Label under it
+    if (k === 'item' && n.label) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label)}</text>`);      // a cold side Device: its Label under it
     if (k === 'vessel' && n.label) o.push(`<text x="${X(n.c)}" y="${Y(n.r) + rr + 11}" text-anchor="middle" font-size="10" font-weight="700" fill="#e7eaed" pointer-events="none">${esc(n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label)}</text>`);
     if (pic) { o[o.length - 1] = o[o.length - 1].replace(`fill="${fill[k]}" stroke="${on ? '#f2c94c' : '#e7eaed'}"`, `fill="#f4f4f4" stroke="${on ? '#f2c94c' : '#e0392b'}"`);
       const z = rr * 1.5, x0 = X(n.c) - z / 2, y0 = Y(n.r) - z / 2;
@@ -299,7 +305,7 @@ export function mgToFile(m) {
   const names = new Map(), used = {};
   for (const n of m.nodes) { const b = n.code; used[b] = (used[b] || 0) + 1; names.set(n.id, `${b}${used[b]}`); }
   return { [MG_FILE_KEY]: 1, cols: MG.cols, rows: MG.rows,
-    circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}), ...(n.label ? { label: n.label } : {}), ...(n.port ? { port: { ...n.port } } : {}) })),
+    circles: m.nodes.map(n => ({ name: names.get(n.id), code: n.code, col: n.c, row: n.r, ...(n.dir ? { dir: n.dir } : {}), ...(n.label ? { label: n.label } : {}), ...(n.port ? { port: { ...n.port } } : {}), ...(n.key ? { key: n.key } : {}), ...(n.icon ? { icon: n.icon } : {}) })),
     lines: m.lines.map(l => [names.get(l.a), names.get(l.b), ...(l.hose ? ['hose'] : [])]) };
 }
 // a circle's starting Interface and Port: { iface, port, close? } (close: a Dual Throw valve's second Port), or null
@@ -322,6 +328,8 @@ export function mgFromFile(text) {
     // optional: its Label, and the Interface and Port it starts on after 🔨 Build (a valve or pump the Importer read, Rule 5.48)
     const lb = String(c?.label ?? '').trim().slice(0, 40); if (lb && mgKind(r.code) !== 'joint') r.label = lb;
     const pt = mgPortOf(c?.port); if (pt && ['EV', 'P'].includes(r.code)) r.port = pt;
+    if (r.code === 'D' && c?.key) r.key = String(c.key).slice(0, 120);
+    if (r.code === 'D' && c?.icon) r.icon = String(c.icon).slice(0, 4);      // a cold side Device: which one it is
     byName.set(name.toUpperCase(), r.id);
   }
   for (const l of Array.isArray(f.lines) ? f.lines : []) {
@@ -375,7 +383,7 @@ export function mgVesselCols(n) {
 }
 // vessels: [{ code, label }] left to right; manual: how many Manual Valves; motor: [{ label?, port?, vessel? }] (vessel: the index of the
 // vessel it goes under, a guess; none: filled in from the left, two under each); pumps: [{ label?, port? }]
-export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], meters = [], probes = [] } = {}) {
+export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], meters = [], probes = [], items = [] } = {}) {
   const m = mgNew(), cols = mgVesselCols(vessels.length || 3), n = cols.length;
   // the nearest free point on that row, to the right first; then the row under it
   const put = (code, c, r, more = {}) => {
@@ -405,6 +413,8 @@ export function mgPrefill({ vessels = [], manual = 0, motor = [], pumps = [], me
   // an imported probe that sits in a pipe and on no vessel (HERMS Temp with no HERMS Coil picked): a Temperature Probe Tee circle, beside them
   const hlt = vessels.findIndex(v => v.code === 'HLT');      // a HERMS coil is in the HLT most often: under it, a row above the flow meters (room for their readings)
   probes.forEach((f, i) => put('TP', Math.max(0, Math.min(MG.cols - 1, hlt >= 0 ? cols[hlt] : cols[(meters.length + i) % n] + 1)), MG_ROWS_AT.pumps - 2, { dir: 'H', ...(f.label ? { label: String(f.label).slice(0, 40) } : {}) }));
+  // the cold side Devices: two rows under the fermentors, left to right
+  items.forEach((d, i) => put('D', 1 + (i % 5) * 3, 3 + 2 * Math.floor(i / 5), { label: String(d.label || 'Device').slice(0, 40), key: d.key, ...(d.icon ? { icon: String(d.icon).slice(0, 4) } : {}) }));
   return m;
 }
 // a grid with nothing on it but its vessels (and no lines): filled from the answers when it opens
