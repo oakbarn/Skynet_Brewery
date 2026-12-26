@@ -22,3 +22,7 @@ assert.match(app, /const autoNum = \(k, v\) =>/); assert.match(app, /text: \(n =
   const s = suggestAll([{ id: 'a', text: 'HEAT', side: 'cold', alt: 'Ferm2Heat' }, { id: 'b', text: 'HEAT', side: 'cold', alt: 'Ferm1Heat' }]);
   assert.notEqual(s.get('a'), s.get('b')); assert.ok(s.get('a') && s.get('b'), 'two better names'); }
 console.log('numbered suggestions ok');
+// the second Voice Command box on every row, blank with no suggestion; pop-up buttons clear of Sound and Emergency Off (2026-12-26)
+assert.match(app, /const two = k => !!cells\[k\];/); assert.match(app, /const hasTwo = \(\) => true, chosen = i => useSug\.has\(i\) \? sboxes\[i\]\.value : inputs\[i\]\.value;/);
+assert.match(app, /requestAnimationFrame\(\(\) => clearSafeBar\(this\)\)/);
+console.log('second box and safe bar ok');

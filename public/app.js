@@ -11088,6 +11088,14 @@ async function ivImportIfaces(a, direct = '') {
   });
 }
 // a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
+// a wide pop-up's Save and Close moved left, clear of the Sound and Emergency Off buttons kept on top of every dialog (#safeBar): Emergency
+// Off stays in reach and is never covered, and it never covers a button (2026-12-26, his Names picture)
+function clearSafeBar(dlg) {
+  const bar = dlg.querySelector('.dlgBar'), sb = $('#safeBar'); if (!bar || !sb || sb.hidden || getComputedStyle(sb).display === 'none') return;
+  const s = sb.getBoundingClientRect(), d = bar.getBoundingClientRect(); if (!s.width || s.left >= d.right || s.top > d.bottom + 8 || s.bottom < d.top - 8) return;
+  bar.style.paddingRight = `${Math.ceil(d.right - s.left + 12)}px`;
+  if (s.bottom > d.bottom) { bar.style.minHeight = `${Math.ceil(s.bottom - d.top + 4)}px`; bar.style.alignItems = 'flex-start'; }      // and nothing of the pop-up under them
+}
 function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save', cls = '') {
   return new Promise(resolve => {
     const dlg = h('dialog', { class: 'wiringDlg ivImportDlg' + (cls ? ' ' + cls : ''), 'data-nomenu': '' }); document.body.append(dlg);
@@ -11185,7 +11193,7 @@ function ivImportNames(ip, ifaces) {
   const vOn = voiceOn();      // Use Voice Commands = No: no Voice Command column; the Brain makes each one Unique behind the curtain (Rule 6.18)
   const kept = keptItems(ip);      // a Discarded item has no Name (Vessel parts or On / Off Discard)
   for (const it of kept) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
-  const two = k => cells[k] && !cells[k].sbox.hidden;
+  const two = k => !!cells[k];      // the second box is on every row, blank when there is no suggestion (2026-12-26)
   const inUse = k => (two(k) && (pick.get(k) ?? 0) === 1 ? cells[k].sbox : cells[k].box);
   const syncVoice = k => { if (cells[k]) voices[k] = inUse(k).value; };
   // a Voice Command problem shows on its row (no pop-up); Save waits until there is none
@@ -11203,13 +11211,15 @@ function ivImportNames(ip, ifaces) {
     const num = vOn && (!t || p === 0) && autoNum(k, c.box.value) !== null; c.tr.classList.toggle('ivNumbered', num);
     c.box.dataset.num = num ? '1' : ''; c.tr.title = num ? 'Skynet added a number to make this Voice Command Unique. Tick the suggested one, or change the words.' : '';
     c.t1.checked = !t || p === 0; c.t2.checked = t && p === 1;      // one version: its Use stays ticked (a click can't take it off)
-    for (const x of [c.sbox, c.say2, c.t2wrap]) x.hidden = !t; c.tr.classList.remove('ivPickMe'); };
+    c.tr.classList.remove('ivPickMe'); };
   const choose = (k, n, on) => { pick.set(k, on ? n : 1 - n); typed.add(k); drawTicks(k); showProblems(); };      // one of the two is always ticked
   const say = (k, which) => h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear this Voice Command`, onclick: () => sayIt(which().value) }, '▶');
   const row = it => { const k = it.key, id = ivIfaceIdOf(it, ifaces), sug = h('td', { class: 'ivSuggested' }, importSuggested(it, id, labels[k], (ip.kinds || {})[k]));
     const vbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: voices[k],
       oninput: () => { typed.add(k); showProblems(); }, onchange: () => { checkOne(k); voiceHints(); } });
-    const sbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: '', hidden: true, title: 'An easier way to say it',
+    // on every row, blank when Skynet has no suggestion, so another one can be typed to try (OakBarn Brewery, 2026-12-26: "have the second
+    // field available if a user wants to try a different one, just have it blank if no suggested command"); typing does not tick its Use
+    const sbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: '', title: 'An easier way to say it, or another one to try',
       oninput: () => { sugEdited.add(k); showProblems(); }, onchange: () => checkOne(k) });
     const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[k], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
       oninput: e => { labels[k] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[k]);
@@ -11217,7 +11227,6 @@ function ivImportNames(ip, ifaces) {
     const t1 = h('input', { type: 'checkbox', class: 'tick', title: VOICE_PICK_TIP, 'aria-label': `Use the first Voice Command of ${it.name}`, onchange: e => { if (!two(k)) { e.target.checked = true; return; } choose(k, 0, e.target.checked); } });
     const t2 = h('input', { type: 'checkbox', class: 'tick', title: VOICE_PICK_TIP, 'aria-label': `Use the second Voice Command of ${it.name}`, onchange: e => choose(k, 1, e.target.checked) });
     const say1 = say(k, () => vbox), say2 = say(k, () => sbox), t2wrap = h('span', { class: 'vCell' }, t2);
-    say2.hidden = true; t2wrap.hidden = true;
     const tr = h('tr', {}, h('td', { ...(it.display && it.display !== it.name ? { title: `Display Name: ${it.display}` } : {}) }, it.name), h('td', {}, box),
       // one line per item: the suggested version to the RIGHT of the first, not under it (OakBarn Brewery, 2026-12-26: "more compact and
       // less scrolling", his Names layout)
@@ -11232,8 +11241,8 @@ function ivImportNames(ip, ifaces) {
     const sugg = suggestAll(kept.map(it => ({ id: it.key, text: (n => autoNum(it.key, n) ?? n)(cells[it.key]?.box.value ?? voices[it.key] ?? ''), side: it.side === 'cold' || /^f\d|ferm/i.test(it.name || '') ? 'cold' : 'hot',
       kind: it.type === 'temperature' ? 'probe' : '', alt: it.name || '' })));
     for (const it of kept) { const c = cells[it.key]; if (!c) continue; const s = sugg.get(it.key) || '';
-      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); } c.sbox.hidden = false; }
-      else if (!sugEdited.has(it.key)) { c.sbox.hidden = true; pick.delete(it.key); }
+      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); } }
+      else if (!sugEdited.has(it.key)) c.sbox.value = '';      // blank, still there to type in
       drawTicks(it.key); }
     showProblems(); };
   // a Voice Command that clashes (the same as another, or a Skynet Voice Command) is cleared from its box with ONE red pop-up (OakBarn
@@ -20997,7 +21006,7 @@ function safePlace() {
   safeBar.style.gap = `${Math.max(0, Math.round(b.left - a.right))}px`;
 }
 { const show = HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); return r; }; }
+  HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); requestAnimationFrame(() => clearSafeBar(this)); return r; }; }      // every pop-up's buttons clear of them
 addEventListener('resize', safePlace);
 // a dialog's buttons moved down, just under the Sound and Emergency Off copy, when the two would sit over them (only where they meet)
 function belowSafeBar(el) {
@@ -27358,8 +27367,9 @@ function renderVoicesTab(box) {
   // a Voice Command Skynet or the Importer added a number to (the hidden voiceFix, Rule 6.18) is red (OakBarn Brewery, 2026-12-26: "Yes
   // Mark them Red if the # was added"), until its words are changed or ✔ Keep is pressed; the words work, so it never holds Save
   const kept = new Set(), numbered = i => rows[i].kind === 'el' && !!rows[i].obj.voiceFix && !kept.has(i) && cleanApiName(chosen(i)) === rows[i].voice;
-  const sboxes = rows.map(r => h('input', { type: 'text', value: '', maxlength: 60, class: 'voiceBox', title: 'An easier way to say it', 'aria-label': `Second Voice Command of ${r.label}` }));
-  const hasTwo = i => !!sboxes[i].value && sboxes[i].dataset.two === '1', chosen = i => useSug.has(i) && hasTwo(i) ? sboxes[i].value : inputs[i].value;
+  const sboxes = rows.map(r => h('input', { type: 'text', value: '', maxlength: 60, class: 'voiceBox', title: 'An easier way to say it, or another one to try', 'aria-label': `Second Voice Command of ${r.label}` }));
+  // the second box on every row, blank with no suggestion, to type another one to try (OakBarn Brewery, 2026-12-26)
+  const hasTwo = () => true, chosen = i => useSug.has(i) ? sboxes[i].value : inputs[i].value;
   inputs.forEach((inp, i) => inp.addEventListener('input', () => useSug.delete(i)));
   sboxes.forEach((b, i) => { b.addEventListener('input', () => sugEdited.add(i)); b.addEventListener('change', () => draw()); });
   const draw = () => {
@@ -27368,7 +27378,7 @@ function renderVoicesTab(box) {
       lines: r.kind === 'el' && r.obj.type === 'graph' ? [1, 2].map(n => byName.get(r.obj[`ch${n}Element`])?.label).filter(Boolean) : [] })));
     rows.forEach((_, i) => { const s = sug.get(i) || '';
       if (s) { if (!sugEdited.has(i) || !sboxes[i].value) { sboxes[i].value = s; sugEdited.delete(i); } sboxes[i].dataset.two = '1'; }
-      else if (!sugEdited.has(i)) { sboxes[i].dataset.two = ''; useSug.delete(i); } });
+      else if (!sugEdited.has(i)) { sboxes[i].dataset.two = ''; sboxes[i].value = ''; } });
     const keys = new Map(); inputs.forEach((_, i) => { const k = cleanApiName(chosen(i)).toLowerCase(); if (k) keys.set(k, (keys.get(k) || 0) + 1); });
     let bad = 0, nums = 0;
     body.replaceChildren(...rows.map((r, i) => {
