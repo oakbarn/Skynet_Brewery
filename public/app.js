@@ -9670,7 +9670,7 @@ async function buildBrewery(a, how) {
   }
   if (String(a.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && vMade.length) {      // a pick that no longer fits the vessels and pumps: not built (2026-12-24)
     const bws = vMade[0].workspace;      // the Build Tab they are on
-    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws); }
+    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : ''); }
     catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
@@ -9814,7 +9814,31 @@ async function buildBrewery(a, how) {
 // words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
 // its line starts open under the vessel. Two or three pumps: premadeMulti, below.
 const PM_GAP = 60, PM_ROW = 60;
-function premadeBuild(vessels, pumps, plan, ws) {
+function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
+  const info = {}; premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeReturns(vessels, plan, ws, info);
+}
+// each vessel's Return line, from its open top end (OakBarn Brewery, 2026-12-26: "If a Tangential Inlet, to it. If a Sparge Arm, to it, If
+// none, a QD Hose to the top"; "Change order. Sparge Arm # 1"; returnKindOf): a Tangential Inlet's line is already under it, as before; a
+// Sparge Arm gets a hose from the line's end to its Sparge Return's open end (or its IP when nothing is on it); none, a Quick Disconnect
+// hose from the line's end, its free end over the rim, in the top
+const spargeEnds = new WeakMap();      // a vessel built just now -> the IP at the open end of its Sparge Return run
+function premadeReturns(vessels, plan, ws, info) {
+  if (!info.lines) return;
+  const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
+  const hose = (from, a, to, b, o = {}) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from, to, ...o };
+    stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
+  vessels.forEach((g, i) => {
+    const k = plan.returns?.[i] || 'tangential', l = info.lines.find(q => q.g === g); if (k === 'tangential' || !l) return;
+    const top = at([l.ret.c[0], info.yUp]); if (!top) return;
+    const c = ipCenter(top), gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200;
+    if (k === 'sparge') {
+      const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
+      const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
+      hose(top.id, c, end.x.id, end.c);
+    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true });      // its QD end in the top, over the rim
+  });
+}
+function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   if (!vessels.length) return;
   const size = defPipeIn(), ends = new Set();
   const pipe = (A, B) => vbPipe(ws, A.id, B.id, A.c, B.c, size);
@@ -9822,6 +9846,21 @@ function premadeBuild(vessels, pumps, plan, ws) {
   // a pipe from an IP (or an open point) to another (or an open point): an open point gets its own coupling (a red dot, Rule 5.20)
   const run = (A, B) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size);
     if (!A.id) p.from = endCoupling(p.points, 0, 1, ws); if (!B.id) p.to = endCoupling(p.points, 1, 0, ws); return p; };
+  // the Tap Water line starts at a Hose Bib and the to Fermentor line ends on a Tab Link to the Fermentor Tab (OakBarn Brewery,
+  // 2026-12-26, his 5.11 pictures: "Add the Hose Bib to the Tap water line and the Connector to the fermentor Line"; "fermentor tab
+  // connector"): the Hose Bib (Rule 18.45) up and left of the line's open end, a hose from its hose outlet to that end (as the Manifold
+  // Grid builds one); the Tab Link (Rule 5.53) right on the line's end, its partner on the Fermentor Tab
+  const hoseBib = p => { const c = p.points[1], g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: false, mvFlipV: false };
+    g.x = Math.round(c[0] - 150); g.y = Math.round(c[1] - 110); draft.graphics.push(g); giveName(g, draft.graphics);
+    const q = mvEnds(g).find(x => x.tap); if (!q) return;
+    const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [c.map(Math.round), q.c], color: '#c9ced3', size: String(defHoseIn()), from: p.to, to: q.id };
+    stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); };
+  const link = plan.fermenter ? nextLinkName(draft.graphics) : '';
+  const linkEnd = c => { const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
+    draft.graphics.push(g); giveName(g, draft.graphics);
+    if (fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs)) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
+      const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link }; draft.graphics.push(o); giveName(o, draft.graphics); }
+    return { id: g.id, c: ipCenter(g) }; };
   // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
   const fit = (kind, at, dirs) => {
     const t = tplOf('fitting', VB_PIECE_TPL[kind]); if (!t) throw new Error(`There is no ${VB_PIECE_TPL[kind]} Template`);
@@ -9847,10 +9886,10 @@ function premadeBuild(vessels, pumps, plan, ws) {
       return { id: Math.abs(p.points[i][0] - p.points[j][0]) < 1 ? best.x.id : null, c: best.c.map(Math.round) }; }      // a level end: the line starts beside it, open
     return { id: null, c: [Math.round(c0[0]), Math.round(c0[1] + 40)] }; };
   const lines = [];
-  for (const g of vessels) {
+  for (const [i, g] of vessels.entries()) {
     const bot = (+g.y || 0) + (+g.h || 0);
     const o = runEnd(g, 'outlet') || open([(+g.x || 0) + (+g.w || 200) * 0.4, bot + 20]);
-    let r = runEnd(g, 'tangential') || open([(+g.x || 0) + (+g.w || 200) * 0.8, bot + 20]);
+    let r = ((plan.returns?.[i] || 'tangential') === 'tangential' && runEnd(g, 'tangential')) || open([(+g.x || 0) + (+g.w || 200) * 0.8, bot + 20]);      // the Return goes to the Tangential Inlet only when it is the vessel's Return (premadeReturns)
     if (Math.abs(r.c[0] - o.c[0]) < 40) r = open([o.c[0] + 60, Math.max(r.c[1], bot + 20)]);      // never on top of each other
     lines.push({ g, out: o, ret: r });
   }
@@ -9859,13 +9898,14 @@ function premadeBuild(vessels, pumps, plan, ws) {
   // every line up from the rows ends open at the same height, NOT joined to a vessel (OakBarn Brewery, 2026-12-08, his Build Tab picture: "The
   // Manifold should be more like this and NOT connected to any vessels as we need to add valves")
   const yUp = yR - 55;
+  info.lines = lines; info.yUp = yUp;
   const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
   // the drop: between the middle vessels (3 or more), past the last Outlet line on an Elbow for 1 or 2 vessels (OakBarn Brewery,
   // 2026-12-09, his "1 pump 2 vessels" Build Tab: the Outlet row ends on an Elbow down to the pump, right of the second vessel's line)
   const dropAt = outs0.length > 2 ? Math.round((outs0[m0] + outs0[m0 + 1]) / 2) : Math.round(outs0[outs0.length - 1] + (outs0.length > 1 ? 160 : 190)), riserX = Math.round(Math.max(Math.max(...xs) + 120, dropAt + 170));
   // two or three pumps (OakBarn Brewery, 2026-12-24: "pumps (0,1,2,3 only)"; built as the picture): each pump has its own Return and Outlet
   // rows, one under the other; each vessel line goes down past them all and meets each pump's row on a short branch with a gap for a valve
-  if (+plan.pumps >= 2) return premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, L, R, U, D, dropAt, riserX });
+  if (+plan.pumps >= 2) return premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, hoseBib, linkEnd, L, R, U, D, dropAt, riserX });
   // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
   const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
   let prev = null;
@@ -9873,7 +9913,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
     const [up, ...side] = i || plan.tap ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
     run(open([x, yUp]), up);
     // the Tap Water Supply (2026-12-24): the Return row goes on left of the first vessel's line, a gap for its valve, then the Tap Water end
-    if (!i && plan.tap) { const ox = Math.min(x, ...lines.map(q => q.out.c[0])); run(side[0], open([ox - 40, yR])); run(open([ox - 100, yR]), open([ox - 160, yR])); }
+    if (!i && plan.tap) { const ox = Math.min(x, ...lines.map(q => q.out.c[0])); run(side[0], open([ox - 40, yR])); hoseBib(run(open([ox - 100, yR]), open([ox - 160, yR]))); }
     else if (prev) pipe(prev, side[0]);
     prev = side[side.length - 1]; });
   // Gravity (no pump, 2026-12-24): the Return row ends open past the last vessel's line; the Outlet row's drop is the Gravity outlet, with
@@ -9894,7 +9934,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
     if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1];
   });
   if (gravity) {
-    if (plan.fermenter) { run(oD, open([dropX, yO + 50])); run(open([dropX, yO + 110]), open([dropX, yO + 160])); }      // the valve's place: a gap
+    if (plan.fermenter) { run(oD, open([dropX, yO + 50])); run(open([dropX, yO + 110]), linkEnd([dropX, yO + 160])); }      // the valve's place: a gap
     else run(oD, open([dropX, yO + 80]));
     return;
   }
@@ -9904,7 +9944,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
   if (plan.fermenter) {
     const [fu, fd, fr] = fit('tee', [riserX, yO + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
     run(fr, open([riserX + 70, yO + 20]));       // the valve's place: a gap between two open ends
-    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, open([riserX + 200, yO + 70]));
+    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, linkEnd([riserX + 200, yO + 70]));
   }
   const [bU, bL] = fit('elbow', [riserX, yO + 150], [U, L]); pipe(riserTop, bU);
   const outEnd = open([Math.max(dropX + 60, riserX - 160), yO + 150]); const pOut = run(bL, outEnd);
@@ -9924,7 +9964,7 @@ function premadeBuild(vessels, pumps, plan, ws) {
 // above the last), right a short branch with a gap (the valve's place), an Elbow down onto the row. The rows, the drop to each pump's
 // Inlet, the riser from its Outlet and the Fermenter outlet (on the last pump) are as with one pump; each pump sits under its own drop.
 const PM_PUMP_GAP = 420, PM_STUB = 50, PM_DROP = 30;
-function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, L, R, U, D, dropAt, riserX }) {
+function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, hoseBib, linkEnd, L, R, U, D, dropAt, riserX }) {
   const P = Math.min(3, +plan.pumps), ret = p => yR + p * PM_PUMP_GAP, out = p => ret(p) + PM_ROW;
   const dX = dropAt + PM_STUB, rX = riserX + PM_STUB;
   // each vessel line: down from its open end, a branch to each pump's row; returns { p: the Elbow arm that goes down onto row p } by line
@@ -9945,7 +9985,7 @@ function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pi
     const tapHere = plan.tap && p === 0, ox = Math.min(...lines.map(q => q.out.c[0]));
     rs.forEach((r, i) => { const [up, ...side] = i || tapHere ? fit('tee', [r.x, ret(p)], [U, L, R]) : fit('elbow', [r.x, ret(p)], [U, R]);
       pipe(r.d[p], up);
-      if (!i && tapHere) { run(side[0], open([ox - 40, ret(p)])); run(open([ox - 100, ret(p)]), open([ox - 160, ret(p)])); }      // the Tap Water Supply
+      if (!i && tapHere) { run(side[0], open([ox - 40, ret(p)])); hoseBib(run(open([ox - 100, ret(p)]), open([ox - 160, ret(p)]))); }      // the Tap Water Supply
       else if (prev) pipe(prev, side[0]);
       prev = side[side.length - 1]; });
     const [rL, rD] = fit('elbow', [rX, ret(p)], [L, D]); pipe(prev, rL);
@@ -9960,7 +10000,7 @@ function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pi
     if (plan.fermenter && p === P - 1) {
       const [fu, fd, fr] = fit('tee', [rX, out(p) + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
       run(fr, open([rX + 70, out(p) + 20]));
-      const [eL, eD] = fit('elbow', [rX + 200, out(p) + 20], [L, D]); run(open([rX + 130, out(p) + 20]), eL); run(eD, open([rX + 200, out(p) + 70]));
+      const [eL, eD] = fit('elbow', [rX + 200, out(p) + 20], [L, D]); run(open([rX + 130, out(p) + 20]), eL); run(eD, linkEnd([rX + 200, out(p) + 70]));
     }
     const [bU, bL] = fit('elbow', [rX, out(p) + 150], [U, L]); pipe(riserTop, bU);
     const pOut = run(bL, open([Math.max(dX + 60, rX - 160), out(p) + 150]));
@@ -13364,7 +13404,7 @@ function potSpargeBuild(g, w) {
     if (pr) { delete pr.thermowell; if (!rot) delete pr.rot; put('valve', { dev: pr.name }); }
     else put(w.spargeTee === 'long' ? 'tee' : 'instrumentTee', { rots: [elbow ? (out > 0 ? 270 : 90) : 0], fitW: TW, ...(w.spargeTee === 'long' ? {} : { image: t.img, shut: 'branch1' }) });      // no probe on the list yet: the Instrument Tee still shows its thermowell and probe in its short branch (OakBarn Brewery, 2026-12-06), that end closed
   }
-  if (pieces.length) vbChainBuild(g, 'sparge', pieces, how, null, true);
+  if (pieces.length) spargeEnds.set(g, vbChainBuild(g, 'sparge', pieces, how, null, true));      // its open end: a Pre-Made Manifold's Return hose joins there (premadeReturns)
   (g.vbChains ||= {}).sparge = pieces;
 }
 // the Steam Slayer (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP a Reducer first; then the Steam Slayer itself, its

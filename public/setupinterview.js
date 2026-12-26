@@ -1675,12 +1675,18 @@ export const WATER_TAP_NOTE = 'Tap water fills need a tap water source and a val
 export const tapValveKnown = ctx => (Array.isArray(ctx?.importValves) ? ctx.importValves : []).some(it => /\b(tap|water|hose\s*bib|city)\b/i.test(`${it?.name ?? ''} ${it?.label ?? ''} ${it?.displayName ?? ''}`));
 export const tapNoValve = a => { const pl = { ...mfPlanOf(a), fermenter: true, tap: true };
   return valvesOnPlaces(premadeLayout(pl.vessels, pl.pumps, pl), pl.manual, pl.motor).some(s => s.side === 'tap' && !s.valve); };
+// where each vessel's Return line goes on Skynet's Pre-Made Manifold (OakBarn Brewery, 2026-12-26: "And for the return to a vessel in the
+// manifolds. If a Tangential Inlet, to it. If a Sparge Arm, to it, If none, a QD Hose to the top"; then "Change order. Sparge Arm # 1"):
+// the Sparge Arm first, then the Tangential Inlet, else a Quick Disconnect hose into the top. One Return line each, never two
+export const RETURN_ORDER = ['sparge', 'tangential'];
+export const returnKindOf = (a, v) => { const p = partsClean(a?.[v + 'Parts']); return RETURN_ORDER.find(k => p[k]) || 'qd'; };
 export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
   fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
-  labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
+  labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
+  returns: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => returnKindOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
 export const FUTURE_MANIFOLD_PAGE = [
   'A Pre-Made Manifold can be added at any time to an existing Schema.',
   'Or a Manifold may be drawn to exactly match YOUR existing Manifold on the Build Tab.'];
