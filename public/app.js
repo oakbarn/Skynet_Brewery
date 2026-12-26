@@ -3426,7 +3426,7 @@ function splitPipeFor(it) {
   let best = null, why = null;
   for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.straight && !p.hose && p.workspace === ws && (p.points || []).length === 2 && !p.locked && !own.includes(p))) {
     const gap = Math.max(45, Math.ceil(9 * pipeWidth(p) / 5) * 5);      // room for a TC elbow (Rule 5.25) between the turns
-    const plan = splitAt(p.points[0], p.points[1], box, ports, { gap, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p) });
+    const plan = splitAt(p.points[0], p.points[1], box, ports, { gap, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p), aFit: endOnIp(p, 'from'), bFit: endOnIp(p, 'to') });
     if (!plan) continue;
     const d = p.points[0][1] === p.points[1][1] ? Math.abs(p.points[0][1] - mid[1]) : Math.abs(p.points[0][0] - mid[0]);
     // the pipe at its IPs too short to cut: it stays and says so, never jumps to another pipe that runs through its box (OakBarn Brewery,
@@ -3454,8 +3454,9 @@ function applySplit(it, p, plan, who, rule) {
   });
   const idOf = k => k === 'A' || k === 'B' ? ends[k] : /^J\d$/.test(k) ? joints[+k[1]] : k;
   const made = [];
+  if (plan.butt) directJoin(plan.arm, ends[plan.butt], ws);      // its IP right on the one the pipe was on
   cutPieces(p, plan.pieces, idOf, newId).forEach((q, i) => { if (i) { giveName(q, draft.graphics); draft.graphics.push(q); made.push(q.name); } });      // every piece keeps the pipe's settings
-  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${who}${made.length ? ` (new: ${made.join(', ')})` : ''}.`
+  return { ok: true, text: plan.butt ? `${who} is joined right to what ${p.name} was on, and ${p.name} was made shorter and joined to it.` : plan.mode === 'end' ? `${p.name} was made shorter and joined to ${who}${made.length ? ` (new: ${made.join(', ')})` : ''}.`
     : `${p.name} was cut in two at ${who}: ${[p.name, ...made].join(', ')}.` };
 }
 // A tee with a Temperature Probe put on a pipe cuts it as a tee does (Fritz, 2026-11-05: "The tees need to Break a Line if added to
@@ -5765,7 +5766,7 @@ function syncStraight(p) {
   const pts = p.points, ws = p.workspace, a = ipPoint(p.from, ws), b = ipPoint(p.to, ws);
   const movedA = a && (a[0] !== pts[0][0] || a[1] !== pts[0][1]), movedB = b && (b[0] !== pts[1][0] || b[1] !== pts[1][1]);
   if (!movedA && !movedB) return;
-  if (a && b && onAngle(a, b, 0.5)) { p.points = [[...a], [...b]]; return; }
+  if (a && b && (okAngle(a, b, 0.5) || onAngle(a, b, 0.5) && dirOf(b[0] - a[0], b[1] - a[1]) % 4 === dirOf(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) % 4)) { p.points = [[...a], [...b]]; return; }      // a 45 one stays 45 with 45 Off
   const d = dirOf(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
   const own = k => editing && draft && p[k] ? ownCoupling(p[k], p) : null;
   const carry = (from, to, k) => {     // the whole pipe goes along with the end that moved; its open end's coupling too
@@ -5809,6 +5810,16 @@ function letGoBentEnds(skip = null) {
 // REJOIN_PX of an IP joins it again. A straight pipe joins only if it stays Horizontal, Vertical or 45; if not, a free IP point
 // with no other pipe on it moves back onto the pipe end instead. Returns how many ends joined.
 const REJOIN_PX = 25;
+// every point of a pipe on the one Horizontal, Vertical or 45 line from its first point to its last
+const oneLine = P => { const a = P[0], b = P.at(-1), L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L || !onAngle(a, b, 0.5)) return false;
+  return P.every(c => Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / L <= 1); };
+// 🚫 45 Off (OakBarn Brewery, 2026-12-26: "Pipes have only True Vertical, True Horizontal, or 45 and I want a Button to Lock out 45"): while on,
+// pipes drawn or moved run only Horizontal or Vertical; ones already at 45 stay. Kept in this browser as left; starts off. Hoses: not changed
+let pipeNo45 = (() => { try { return localStorage.getItem('skynet.no45') === '1'; } catch { return false; } })();
+const okAngle = (a, b, t = 0.5) => onAngle(a, b, t) && (!pipeNo45 || Math.abs(a[0] - b[0]) <= t || Math.abs(a[1] - b[1]) <= t);
+// the end of a pipe from a towards c: Horizontal or Vertical only with 45 Off
+const pipeEnd = (a, c) => { if (!pipeNo45) return angledEnd(a, c); const lv = Math.abs(c[0] - a[0]) >= Math.abs(c[1] - a[1]);
+  return { c: lv ? [c[0], a[1]] : [a[0], c[1]], d: lv ? (c[0] >= a[0] ? 0 : 4) : (c[1] >= a[1] ? 2 : 6) }; };
 // a pipe end joined to nothing else: on no IP, or on its own coupling
 const freeEnd = (p, id) => !id || !ipPoint(id, p.workspace) || !!ownCoupling(id, p);
 // Red valves (OakBarn Brewery, 2026-12-26, Skynet's Pre-Made Manifolds: "We need to add the valves and have a Red Circle around them. Later,
@@ -5827,6 +5838,9 @@ function redToPipe(g) {
     const f1 = p1.to === a, f2 = p2.from === b;      // p1 runs into the valve, p2 out of it
     const pts = [...(f1 ? p1.points : [...p1.points].reverse()), ...(f2 ? p2.points : [...p2.points].reverse()).slice(Math.hypot(...[0, 1].map(i => (f1 ? p1.points.at(-1) : p1.points[0])[i] - (f2 ? p2.points[0] : p2.points.at(-1))[i])) < 1 ? 1 : 0)];
     p1.points = pts.map(c => [...c]); p1.from = f1 ? p1.from : p1.to; p1.to = f2 ? p2.to : p2.from;
+    // still one straight piece: its first and last point only (a straight pipe of more points escaped the Horizontal, Vertical or 45 checks
+    // and tilted when an end was rejoined; OakBarn Brewery, 2026-12-26: "why is this pipe at an angle?")
+    if (p1.straight && !p1.hose && !p2.hose && p1.points.length > 2 && oneLine(p1.points)) p1.points = [p1.points[0], p1.points.at(-1)];
     for (const k of ['plainFrom', 'plainTo', 'wasFrom', 'wasTo']) delete p1[k];
     if (p2.hose) p1.hose = true;
     draft.graphics = draft.graphics.filter(x => x !== p2);
@@ -5896,11 +5910,12 @@ function rejoinEnds(only = null, one = null, end = null) {
         .filter(q => q.c && Math.hypot(q.c[0] - e[0], q.c[1] - e[1]) <= REJOIN_PX).sort((a, b) => Math.hypot(a.c[0] - e[0], a.c[1] - e[1]) - Math.hypot(b.c[0] - e[0], b.c[1] - e[1]));
       if (!near.length && !only) { const sp = pumpSpotHit(p.workspace, e, REJOIN_PX); if (sp) near.push(sp); }     // near a pump: its nearest spot (Rule 5.27)
       for (const q of near) {
-        const lined = p.straight && pts.length === 2 ? inLine(pts[j], e, q.c, OFF_PX) : null;
-        if (!p.straight || pts.length !== 2 || onAngle(q.c, pts[j], 0.5)) pts[i] = [...q.c];
+        // a straight pipe of any number of points stays on its line (2026-12-26: "why is this pipe at an angle?"); a hose bends
+        const lined = p.straight ? inLine(pts[j], e, q.c, OFF_PX) : null;
+        if (!p.straight || okAngle(q.c, pts[j], 0.5) && (pts.length === 2 || dirOf(q.c[0] - pts[j][0], q.c[1] - pts[j][1]) === dirOf(e[0] - pts[j][0], e[1] - pts[j][1]))) pts[i] = [...q.c];
         else if (lined) pts[i] = lined;         // an IP a pixel off the pipe's line (a picture's IP): the end stops level with it
         else if (freeEnd(p, other)) {      // its other end is free: the pipe moves over to the IP, level as it was (OakBarn Brewery, 2026-12-10: "It does not rejoin now")
-          const dx = q.c[0] - e[0], dy = q.c[1] - e[1]; pts[j] = [pts[j][0] + dx, pts[j][1] + dy]; pts[i] = [...q.c];
+          const dx = q.c[0] - e[0], dy = q.c[1] - e[1]; for (const c of pts) { c[0] += dx; c[1] += dy; } pts[i] = [...q.c];      // all of it, so it stays straight
           const oc = other && ownCoupling(other, p); if (oc) { oc.x += dx; oc.y += dy; }
         }
         else {
@@ -6216,14 +6231,32 @@ function directJoin(a, b, ws) {
   giveName(pipe, draft.graphics); draft.graphics.push(pipe);
   return pipe;
 }
+// any open IP joins any open IP, IP to IP (OakBarn Brewery, 2026-12-26: "make sure any IP can join another IP. It is IP to IP and that is
+// what joins"): the item slides the last few pixels; a pipe on its other IPs gets longer or shorter, or moves along when its far end is
+// free, and stays Horizontal, Vertical or 45 (Rule 5.19); a hose bends. When a pipe could only tilt, the other item slides instead; when
+// neither can, nothing moves and it says what is needed (an Elbow or a hose). Returns the name of what it joined, { refused } or null.
+function pipesFollow(it, dx, dy, ws) {
+  const out = { moves: [], blocked: [] };
+  for (const j of grabJoins(it)) {
+    const p = j.p; if (p.hose) continue;
+    if (p.direct) { out.blocked.push(p.name || 'a join'); continue; }      // joined IP to IP to something else: it would come apart
+    const pts = p.points, n = pts.length, i = j.k === 'from' ? 0 : n - 1, nb = j.k === 'from' ? 1 : n - 2, e = [pts[i][0] + dx, pts[i][1] + dy];
+    const other = j.k === 'from' ? p.to : p.from;
+    if (onAngle(pts[nb], e, 0.5) && dirOf(e[0] - pts[nb][0], e[1] - pts[nb][1]) === dirOf(pts[i][0] - pts[nb][0], pts[i][1] - pts[nb][1])) out.moves.push(() => { pts[i] = e; });
+    else if (!other || ownCoupling(other, p)) out.moves.push(() => { for (const c of pts) { c[0] += dx; c[1] += dy; } const oc = other && ownCoupling(other, p); if (oc) { oc.x = (+oc.x || 0) + dx; oc.y = (+oc.y || 0) + dy; } });
+    else out.blocked.push(p.name || 'a pipe');
+  }
+  return out;
+}
+const slideOk = o => o && !o.locked && (!o.kind || isMv(o) || isTcFit(o) || isBfit(o));      // a vessel itself never slides to a join
+function slideBy(o, dx, dy) { o.x = Math.round(((+o.x || 0) + dx) * 100) / 100; o.y = Math.round(((+o.y || 0) + dy) * 100) / 100; if (isTcFit(o) || isBfit(o)) placeUnitParts(o); }
 function ipOnIpJoin(it) {
-  if (!it || !draft || !editing || it.locked || grabJoins(it).length) return null;
-  if (it.kind && !isMv(it)) return null;
+  if (!it || !draft || !editing || !slideOk(it)) return null;
   const ws = it.workspace, mine = new Set(grabIpIds(it).concat(isMv(it) ? [it.id] : []));
   const used = id => draft.graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id));
   let best = null;
   for (const a of mine) {
-    const ca = ipPoint(a, ws); if (!ca) continue;
+    const ca = ipPoint(a, ws); if (!ca || used(a)) continue;
     for (const q of allIps(ws)) {
       if (mine.has(q.id) || used(q.id)) continue;
       const g = draft.graphics.find(x => x.id === q.id); if (g && g.fitting === 'coupling' && !g.port) continue;      // an open pipe end's coupling joins by rejoinEnds
@@ -6233,7 +6266,11 @@ function ipOnIpJoin(it) {
     }
   }
   if (!best) return null;
-  it.x = Math.round(((+it.x || 0) + best.dx) * 100) / 100; it.y = Math.round(((+it.y || 0) + best.dy) * 100) / 100;
+  let mover = it, dx = best.dx, dy = best.dy, plan = pipesFollow(it, dx, dy, ws);
+  if (plan.blocked.length) { const o = zoomMover(best.b);
+    if (o && o !== it && slideOk(o)) { const p2 = pipesFollow(o, -dx, -dy, ws); if (!p2.blocked.length) { mover = o; dx = -dx; dy = -dy; plan = p2; } } }
+  if (plan.blocked.length) return { refused: `${lockName(it)} was not joined to ${String(best.label || 'that IP').replace(/[_~]/g, ' ')}: ${[...new Set(plan.blocked)].join(', ')} would tilt or come apart. Pipes run only Horizontal, Vertical or 45: put an Elbow there, or use a hose.` };
+  slideBy(mover, dx, dy); for (const f of plan.moves) f();
   const join = (a, b) => directJoin(a, b, ws);
   join(best.a, best.b);
   for (const a of mine) {       // its other IPs that now sit right on an open IP too
@@ -6583,6 +6620,9 @@ new MutationObserver(() => { const e = $('#editHint'); e.title = e.textContent; 
 $('#undoMove').addEventListener('click', undoLast);
 $('#rejoinEnds').addEventListener('click', rejoinAll);
 $('#redToPipes').addEventListener('click', redAllToPipes);
+{ const b = $('#no45'), show = () => { b.setAttribute('aria-pressed', String(pipeNo45)); b.classList.toggle('on', pipeNo45); b.textContent = pipeNo45 ? '🚫 45 Off: on' : '🚫 45 Off'; };
+  show(); b.addEventListener('click', () => { pipeNo45 = !pipeNo45; try { localStorage.setItem('skynet.no45', pipeNo45 ? '1' : '0'); } catch {} show();
+    toast(pipeNo45 ? '🚫 45 Off: pipes are drawn and moved only Horizontal or Vertical. Pipes already at 45 stay as they are.' : '45 is allowed again: pipes run Horizontal, Vertical or 45.'); }); }
 // Ctrl+Z in Edit layout puts back the last move, unlock or swap (Rule 5.37); in a text box it stays the browser's own undo
 document.addEventListener('keydown', ev => {
   if (!editing || menuTab || !(ev.ctrlKey || ev.metaKey) || ev.shiftKey || ev.key.toLowerCase() !== 'z') return;
@@ -7026,6 +7066,7 @@ $('#ws').addEventListener('pointerdown', ev => {
     ev.preventDefault();
     if (!drawHose) { if (ev.pointerType !== 'mouse') drawStraight(ev); return; }   // a mouse sets pipe ends by double-click (see dblclick); a finger by tapping
     const s1 = drawSnap(ev);
+    clearOne(s1, p);
     if (s1.near.length > 1) { pickJoin(s1, p, ch => { if (drawPts) hoseClick(ch); }); return; }
     hoseClick(s1); return;
   }  // a fitting under the pointer wins over a coupling or let-go pipe end lying on it (OakBarn Brewery, 2026-11-23: "A Tee Should win ...
@@ -7308,7 +7349,8 @@ window.addEventListener('pointerup', () => {
   if (drag?.mode === 'move' && drag.moved) { const ids = new Set(grabIpIds(drag.item)), took = ids.size && freeIpsTake(drag.item), snap = ids.size && !took && snapOpenEnd(drag.item), n = ids.size ? rejoinLetGo(drag.item) + rejoinEnds(ids) : 0; endJoined = n; if (n || took || snap) renderWs(); if ((took || snap) && n) toast(`🔗 ${lockName(drag.item)} joined ${n} open pipe end${n > 1 ? 's' : ''}${took ? ' where the last one let go' : ''}. ↩ Undo (Ctrl+Z) undoes it.`); }    // its IP dropped on an open pipe end (a red dot) joins it (Rule 5.37)
   if (drag?.mode === 'move' && drag.moved && !endJoined) {
     const j = ipOnIpJoin(drag.item);      // its IP dropped right on another IP: joined IP to IP (Rule 5.26)
-    if (j) { renderWs(); toast(`🔗 ${lockName(drag.item)} joined ${j} IP to IP. ↩ Undo (Ctrl+Z) undoes it.`, false, 6000); }
+    if (j?.refused) toast(j.refused, true, 8000);
+    else if (j) { renderWs(); toast(`🔗 ${lockName(drag.item)} joined ${String(j).replace(/[_~]/g, ' ')} IP to IP. ↩ Undo (Ctrl+Z) undoes it.`, false, 6000); }
     else { const r = splitPipeFor(drag.item); if (r) { if (r.ok) renderWs(); toast(r.text, !r.ok, 6000); } }   // put on a pipe: Rule 5.26
   }
   if (drag?.mode === 'point' && drag.moved && isQdHose(drag.item) && drag.i === drag.item.points.length - 1) {     // a QD hose's free end (Rule 5.28)
@@ -7647,6 +7689,13 @@ function tcArms(u) {
   }
   return { b, arms };
 }
+// a pipe end on another IP (a fitting's, a valve's, a pump's, a vessel's ...) with only this pipe on it: an item dropped there joins that IP
+// IP to IP and the pipe is made shorter onto it (OakBarn Brewery, 2026-12-26: "any IP can join another IP. It is IP to IP")
+function endOnIp(p, k, self = null) {
+  const id = p[k]; if (!id || ownCoupling(id, p) || !ipPoint(id, p.workspace)) return false;
+  if (self && grabIpIds(self).includes(id)) return false;
+  return pipesOn(id, p.workspace).length === 1;
+}
 function tcFitOnPipe(u) {
   if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u))) return null;
   const A0 = tcArms(u); if (!A0 || A0.arms.length < 2) return null;
@@ -7657,7 +7706,8 @@ function tcFitOnPipe(u) {
     const p = draft.graphics.find(p => p.kind === 'pipe' && p.straight && !p.hose && p.workspace === ws && (p.points || []).length === 2 && !own.includes(p) && fitOnPipe(p.points[0], p.points[1], A0.b, A0.arms, { near }));
     return p ? { ok: false, text: `${p.name || 'The pipe'} was not cut: ${u.name} is still joined to other pipes. Take those pipes off it first.` } : null;
   }
-  const opts = p => ({ near, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p) });
+  // an end on a fitting's IP (an Elbow, a Tee ...; not a vessel, valve or pump): the fitting can go in there, joined to it IP to IP
+  const opts = p => ({ near, aOpen: !!ownCoupling(p.from, p), bOpen: !!ownCoupling(p.to, p), aFit: endOnIp(p, 'from', u), bFit: endOnIp(p, 'to', u) });
   const offOf = p => { const [a, b] = p.points, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.abs(((A0.b[0] - a[0]) * (a[1] - b[1]) + (A0.b[1] - a[1]) * (b[0] - a[0])) / L); };
   const cands = draft.graphics.filter(p => p.kind === 'pipe' && p.straight && !p.hose && p.workspace === ws && (p.points || []).length === 2 && !p.locked)
     .filter(p => fitOnPipe(p.points[0], p.points[1], A0.b, A0.arms, opts(p))).sort((x, y) => offOf(x) - offOf(y));
@@ -7683,11 +7733,15 @@ function tcFitOnPipe(u) {
   const made = [], pieces = cutPieces(p, plan.pieces, idOf, newId);      // every piece keeps the pipe's settings
   pieces.forEach((q, i) => { if (i) { giveName(q, draft.graphics); draft.graphics.push(q); made.push(q.name); } });
   if (autoSized(u)) autoSizeUnit(u);             // it takes the pipe's size, about its bend (its ends stay on the pipe's line)
+  if (plan.butt) { const to = ends[plan.butt], arm = draft.graphics.find(x => x.id === plan.arm), c = ipPoint(to, ws);      // IP to IP onto the fitting it was joined to
+    if (arm && c) { const ac = ipCenter(arm); u.x = +((u.x || 0) + c[0] - ac[0]).toFixed(2); u.y = +((u.y || 0) + c[1] - ac[1]).toFixed(2); placeUnitParts(u);
+      const j = { id: newId(), kind: 'pipe', straight: true, direct: true, workspace: ws, points: [[...c], [...c]], from: plan.arm, to, color: p.color || '#8a8f96', size: String(p.size || defPipeIn()) };
+      stampIpType(j); giveName(j, draft.graphics); draft.graphics.push(j); } }
   const armIds = new Set(A0.arms.map(q => q.id));
   for (const q of pieces) for (const [k, i] of [['from', 0], ['to', 1]]) {
     const ip = armIds.has(q[k]) && draft.graphics.find(x => x.id === q[k]); if (ip) q.points[i] = ipCenter(ip).map(Math.round);
   }
-  return { ok: true, text: plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name}.`
+  return { ok: true, text: plan.butt ? `${u.name} is joined right to what ${p.name} was on, and ${p.name} was made shorter and joined to it.` : plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name}.`
     : `${p.name} was cut in two at ${u.name}: ${[p.name, ...made].join(', ')}.` };
 }
 const TC_FIT_ROWS = () => TC_FIT_ADD.map(n => tplOf('fitting', n)).filter(Boolean).map(t => [`${t.name.replace(/_/g, ' ')}`, () => addTcFit(t.name)]);
@@ -7719,6 +7773,14 @@ function drawSnap(ev, at) {
   return best ? { c: [...best.c], id: best.id, near: one.map(x => ({ c: [...x.c], id: x.id })) } : { c: [snap(p[0]), snap(p[1])], id: null, near: [] };
 }
 // more than one IP in the join area: the area enlarged in a pop-up, each IP numbered; a click on a number (or its button) joins it
+// a click right on one IP joins it (OakBarn Brewery, 2026-12-26, Rule 5.37 changed: "I meant one"): the nearest within 10 px on the screen,
+// and the next one at least 8 px farther. The pop-up asks only when two are too close to tell
+function clearOne(s, at) {
+  if ((s.near || []).length < 2) return false;
+  const d = x => Math.hypot(x.c[0] - at[0], x.c[1] - at[1]), L = [...s.near].sort((a, b) => d(a) - d(b)), z = Z();
+  if (d(L[0]) * z > 10 || (d(L[1]) - d(L[0])) * z < 8) return false;
+  s.near = [L[0]]; s.c = [...L[0].c]; s.id = L[0].id; return true;
+}
 function pickJoin(s, at, done) {
   const K = 3, BOX = 420, r = drawJoinR();
   const view = h('div', { class: 'joinView', style: `width:${BOX}px;height:${BOX}px` });
@@ -7730,10 +7792,21 @@ function pickJoin(s, at, done) {
   const close = () => d.close();
   const go = x => { close(); done({ c: [...x.c], id: x.id }); };
   s.near.forEach((x, i) => view.append(h('button', { type: 'button', class: 'joinNum', title: 'Join this one', style: `left:${BOX / 2 + (x.c[0] - at[0]) * K}px;top:${BOX / 2 + (x.c[1] - at[1]) * K}px`, onclick: () => go(x) }, String(i + 1))));
-  const labels = new Map(allIps(wsName).map(q => [q.id, q.label])), nameOf = x => x.id.startsWith('bend:') ? 'The bend of the fitting' : x.id.startsWith('pend:') ? `The open end of ${(q => q?.label || q?.name || 'a pipe')(draft.graphics.find(g => g.id === x.id.split(':')[1]))}` : labels.get(x.id) || (g => g ? ipName(g) : x.id)(draft.graphics.find(y => y.id === x.id));
+  // plain words, by what and where (OakBarn Brewery, 2026-12-26: "I meant one but text is super confusing"): "Left pipe", "HLT Tangential Inlet"
+  const labels = new Map(allIps(wsName).map(q => [q.id, q.label])), side = c => { const dx = c[0] - at[0], dy = c[1] - at[1]; return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'Left' : 'Right') : (dy < 0 ? 'Upper' : 'Lower'); };
+  const pipeWord = q => { if (!q?.points) return 'pipe'; const m = q.points[Math.floor(q.points.length / 2) - (q.points.length % 2 ? 0 : 1)], n = q.points[Math.ceil(q.points.length / 2)] || m;
+    return `${side([(m[0] + n[0]) / 2, (m[1] + n[1]) / 2])} ${q.hose ? 'hose' : 'pipe'}`; };
+  const word = x => { if (x.id.startsWith('bend:')) { const u = draft.graphics.find(g => g.id === x.id.slice(5)); return `${side(x.c)} ${String(u?.template || 'fitting').replace(/_\d+$/, '').replace(/_/g, ' ')}`; }
+    if (x.id.startsWith('pend:')) return pipeWord(draft.graphics.find(g => g.id === x.id.split(':')[1]));
+    const g = draft.graphics.find(q => q.id === x.id && q.kind === 'ip');
+    if (g?.fitting === 'coupling' && !g.port) { const pp = pipesOn(g.id, wsName); if (pp.length === 1) return pipeWord(pp[0]); }
+    if (g?.port && g.attachTo) { const v = draft.graphics.find(q => q.id === g.attachTo); if (v && !isTcFit(v) && !isBfit(v)) return `${v.label || v.name || ''} ${g.label || g.port}`.replace(/_Vessel\b/, '').replace(/[_~]/g, ' ').trim(); }
+    const o = g?.attachTo && draft.graphics.find(q => q.id === g.attachTo); if (o && (isTcFit(o) || isBfit(o) || isFitting(o))) return `${side([(+o.x || 0) + (+o.w || 0) / 2, (+o.y || 0) + (+o.h || 0) / 2])} ${String(o.template || 'fitting').replace(/_\d+$/, '').replace(/_90$/, '').replace(/_/g, ' ')}`;      // where the fitting is, not its end
+    return String(labels.get(x.id) || (g ? ipName(g) : 'one')).replace(/[_~]/g, ' '); };
+  const words = s.near.map(word), nameOf = x => { const i = s.near.indexOf(x), w = words[i]; return words.filter(q => q === w).length > 1 ? `${w} ${words.slice(0, i + 1).filter(q => q === w).length}` : w; };
   const d = h('dialog', { class: 'infoDlg joinDlg', 'data-nomenu': true },
-    h('div', { class: 'bar' }, h('h3', {}, 'Which one should it join?'), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
-    h('p', {}, `${s.near.length} IPs are in the join area. Click the number of the one to join.`),
+    h('div', { class: 'bar' }, h('h3', {}, `Join the ${drawHose ? 'hose' : 'pipe'} to which one?`), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
+    h('p', {}, 'Click its number.'),
     view,
     h('div', { class: 'vdBtns' }, ...s.near.map((x, i) => h('button', { type: 'button', class: 'big', title: nameOf(x), onclick: () => go(x) }, `${i + 1}. ${nameOf(x)}`))));
   d.addEventListener('close', () => { d.remove(); renderPipes(); });
@@ -7742,7 +7815,7 @@ function pickJoin(s, at, done) {
 // A pipe runs only Horizontal, Vertical or at 45 degrees from its start (Fritz, 2026-11-02, Rule 5.19). It ends on the IP picked
 // only when that IP is on one of those lines from the start; anywhere else the end goes on the nearest line, level with the pointer.
 function straightEnd(a, c, id) {
-  const e = angledEnd(a, c);
+  const e = pipeEnd(a, c);
   return { c: e.c, id: id && Math.hypot(e.c[0] - c[0], e.c[1] - c[1]) <= 2 ? id : null };
 }
 // Fritz: double-click the start, move to the length wanted, double-click the end. The pipe is then one straight piece of fixed
@@ -7815,7 +7888,8 @@ function slideHoseEnd(id, e) {
 function drawStraight(ev, picked) {
   const at = ev.at || canvasPt(ev), s1 = picked || drawSnap(ev, at);
   // with its start set, only the IPs the pipe can reach straight (Rule 5.19) are choices, and open hose ends just off its line
-  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id || hoseSlide(x.id, x.c, angledEnd(drawPts[0], x.c).c));
+  if (!picked && drawPts.length) s1.near = s1.near.filter(x => straightEnd(drawPts[0], x.c, x.id).id || hoseSlide(x.id, x.c, pipeEnd(drawPts[0], x.c).c));
+  if (!picked) clearOne(s1, at);
   if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
   const s0 = s1, c = s0.c, id = bendJoint(s0.id);
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
