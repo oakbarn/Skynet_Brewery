@@ -184,7 +184,7 @@ Comment vos éléments sont nommés dans Skynet (ce choix est grisé pour l'inst
 reçoit son nom Skynet) :
 
 - **Skynet names (recommandé).** Chaque nom vous dit d'un coup d'œil son Interface, son Port, son Type, son Label et son Tab, par
-  exemple une pompe nommée **Pump 1** sur l'Interface Main Brewery au Port 26, sur le Tab Brew House, devient `MB_26_DO_Pump~1_BH`.
+  exemple une pompe nommée **Pump 1** sur l'Interface Main Brewery au Port 26, sur le Tab Brew House, devient `MB_26_DO@Pump_Pump~1_BH`.
 - **Keep my BruControl names.** Permis, mais deux avertissements viennent d'abord, comme pour Start Fresh : **"Do you really want to keep your
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
   caractères qu'un nom ne peut pas avoir changent quand même.

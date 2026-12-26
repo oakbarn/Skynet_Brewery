@@ -22,7 +22,7 @@ export const SHORT_WORDS = {
   spg: 'Sparge', sprg: 'Sparge', flt: 'Float', pres: 'Pressure', press: 'Pressure', boilk: 'Boil Kettle',
 };
 // said letter by letter, so they stay as they are
-export const SAID_AS_LETTERS = new Set(['HLT', 'BK', 'MLT', 'HERMS', 'RIMS', 'CIP', 'PH', 'FV', 'UV', 'CO2', 'SSR', 'PID', 'HEX', 'BH', 'FG', 'OG', 'SG', 'IPA', 'RO', 'TC', 'PSI', 'LED', 'AC', 'DC']);
+export const SAID_AS_LETTERS = new Set(['HLT', 'BK', 'MT', 'MLT', 'HERMS', 'RIMS', 'CIP', 'PH', 'FV', 'UV', 'CO2', 'SSR', 'PID', 'HEX', 'BH', 'FG', 'OG', 'SG', 'IPA', 'RO', 'TC', 'PSI', 'LED', 'AC', 'DC']);
 const VESSEL_WORDS = /\b(Mash Tun|HLT|BK|Boil Kettle|MLT|HERMS|RIMS|Fermentor|Kettle)\b/i;      // a Gas Burner's vessel words
 const VOWEL = /[aeiouy]/i;
 

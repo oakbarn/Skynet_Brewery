@@ -2822,3 +2822,4 @@ dialog.setupPop.red .fwBigWarn b { color: #fafafa; }
 .setupSizeWhy { margin: 2px 0 10px; max-width: 900px; }      /* the measurements paragraph on a vessel's Size page (2026-12-26) */
 /* a red valve: a Pre-Made Manifold valve place not set up yet, works as a pipe (OakBarn Brewery, 2026-12-26: "have a Red Circle around them") */
 #ws .redValve::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border: 3px solid #e02424; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
+.voiceSwaps { display: flex; gap: 24px; margin: 4px 0; }

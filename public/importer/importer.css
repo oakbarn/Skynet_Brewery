@@ -439,3 +439,14 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .fileTypes code { font-size: 0.85em; letter-spacing: -0.3px; }      /* the first of the three lines fits on one line (2026-12-26) */
 .showBox { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; margin: 0 2px; }      /* the Show tick box picture (2026-12-26) */
 .unitsAsk { margin: 4px 0 10px; } .unitsAsk .choice.inline { display: inline-block; margin: 0 18px 0 6px; } .unitsAsk .choice.inline input { margin: 0 4px 0 0; vertical-align: -1px; }      /* Units on the Vessels page (2026-12-26) */
+/* Boards and Tabs pages, tighter top so a page fits with no scrolling (OakBarn Brewery markup, 2026-12-26: "tighten up vertical
+   spacing so no scrolling"): the Import Copy line beside the page heading, less room around the top box, Show right under Label */
+#step5 > h1 { display: inline-block; margin: 8px 14px 4px 0; vertical-align: baseline; }
+#step5 > h1 + .lead { display: inline; margin: 0; }
+#step5 #convBody > .card:first-child { margin: 8px 0 6px; padding-top: 6px; padding-bottom: 6px; }
+#step5 #convBody > .card:first-child > p { margin: 4px 0; }
+#step5 #convBody > .labelNote { margin-bottom: 2px; }
+#step5 #convBody > .labelNote.showNote { margin-bottom: 6px; }
+#step5 #convBody > .card + .card, #step5 #convBody > .labelNote + .card { margin-top: 6px; margin-bottom: 6px; }
+#step5 #convBody > .blankLeft { margin: 4px 0; }
+#step5 > .buttons { margin: 6px 0; }
