@@ -1167,6 +1167,12 @@ async function route(req, res) {
       if (pend) { for (const x of Object.values(pend)) if (x && renames.has(x.name)) x.name = renames.get(x.name); store.writeConfig(); }
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
+    // a valve made a pipe in Edit layout (➖ Make it a pipe; OakBarn Brewery, 2026-12-26): gone from the Schema, so out of every Manifold Set
+    if (Array.isArray(body.gone) && Array.isArray(store.config.manifoldSets) && body.graphics && body.elements) {
+      const now = new Set([...store.config.elements, ...store.config.graphics].map(x => x?.name).filter(Boolean)), gone = new Set(body.gone.slice(0, 200).map(String).filter(n => !now.has(n)));
+      if (gone.size) { let n = 0; for (const m of store.config.manifoldSets) if (Array.isArray(m?.steps)) { const k = m.steps.length; m.steps = m.steps.filter(st => !gone.has(String(st?.valve ?? ''))); n += k - m.steps.length; }
+        if (n) { store.writeConfig(); out.setsDropped = n; } }
+    }
     if (voiceChanged.length) { out.voice = voiceChanged.length; try { broadcast('config', {}); } catch { } }      // the browser gets the Voice Commands set behind the curtain
     if (body.updateVersion) Object.assign(out, schemas.newVersion());   // the "Update Version" switch next to Save
     return ok(res, out);

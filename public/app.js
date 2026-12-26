@@ -19,6 +19,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
+import { premadeSets } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -5820,6 +5821,7 @@ const RED_VALVE_WORDS = 'A red valve is a valve place on Skynet\'s Pre-Made Mani
 const redValves = ws => draft.graphics.filter(g => isMv(g) && g.redValve && (!ws || g.workspace === ws));
 // its two pipes become one, joined (a hose if either was a hose); with only one pipe on it, that end is left open
 function redToPipe(g) {
+  if (g.name) (draft.pipedValves ||= []).push(g.name);      // the save takes it out of its Manifold Sets (layoutSwaps)
   const ws = g.workspace, [a, b] = grabIpIds(g), on = id => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === id || p.to === id));
   const p1 = a && on(a), p2 = b && on(b);
   draft.graphics = draft.graphics.filter(x => x !== g);
@@ -5846,8 +5848,10 @@ function redToMine(g, e) {
   const gm = elGeom(e), w = +gm.w || 75, hh = +gm.h || 75;
   e.x = Math.round((+g.x || 0) + ((+g.w || 75) - w) / 2); e.y = Math.round((+g.y || 0) + ((+g.h || 75) - hh) / 2);
   swapValvePipes(g, e, ws); draft.graphics = draft.graphics.filter(x => x !== g);
+  e.swapFrom = g.swapFrom || g.name;      // its Manifold Sets and Processes name yours once the layout is saved (layoutSwaps)
   sel = { kind: 'el', id: e.name }; renderWs();
   toast(`🔁 ${e.label || e.name} is on the red valve's spot and pipes. ↩ Undo (Ctrl+Z) puts the red valve back.`, false, 7000);
+  if ((S.config.manifoldSets ?? []).length) valveSetsPop(e);
 }
 function propsRedValve(it) {
   if (!editing || !isMv(it) || !it.redValve) return;
@@ -5874,6 +5878,7 @@ function redToManual(g) {
   delete g.redValve; g.confirmation = true; g.open = false;
   sel = { kind: 'gfx', id: g.id }; renderWs();
   toast(`✋ ${g.label || g.name} is now a Manual Valve: turned by hand, and a Process asks you to open or close it. ↩ Undo (Ctrl+Z) makes it red again.`, false, 7000);
+  if ((S.config.manifoldSets ?? []).length) valveSetsPop(g);      // then which Manifold Sets it is in
 }
 // a new Motorized Valve on the red valve's spot and pipes: its Add box picks the Interface and a free Port; then the reminder to wire it
 async function redToNewMotor(g) {
@@ -5882,6 +5887,7 @@ async function redToNewMotor(g) {
   const pin = String(e.channel ?? '').trim(), port = pin ? pinLabel(pin, boardOfDevice(e, S.config.devices)) : '';      // as the Port lists show it (GPIO 25 ...)
   bluePopup('Wire it to work', [`${e.label || e.name} is on ${e.device || 'its Interface'}${port ? `, Port ${port}` : ''}.`,
     'It must be wired to that Port to work. Until it is, Skynet can switch the Port but the valve will not move.']);
+  if ((S.config.manifoldSets ?? []).length) valveSetsPop(e);
 }
 // 🔗 Rejoin ends (OakBarn Brewery, 2026-12-10: "These pipes got unjoined by accident so I would like to easily reconnect the IPs"): every
 // let-go pipe or hose end within 25 px of an IP joins it, and two let-go ends within 25 px of each other join each other. ↩ Undo undoes it.
@@ -6060,6 +6066,38 @@ function propsUnlockIps(it, onLetGo) {
 // Manifold Set, Transfer row and Brew Process job that named the old valve names the new one.
 const swapMvOk = it => isMv(it) && !isTapMv(it) && !it.locked;
 const swapDevOk = it => it && !it.kind && it.subtype === 'valve' && !it.gasValve && !isInline(it) && hasIps(it) && !it.locked && !isClone(it);
+const MF_AGAIN_TIP = 'Back to the Manifold page to pick another one. Nothing of this Manifold is built or saved yet; every other answer stays.';
+const VALVE_SETS_WORDS = 'Which Manifold Sets this valve is in: Open, Closed or Not in it for each one. Every Process that runs a Set then sets this valve.';
+// 🧩 Manifold Sets for one valve (OakBarn Brewery, 2026-12-26: "an easy way to add a red valve to the processes as a manual or motorized
+// valve"; the coordinator's pick for a Manifold drawn by hand: a list of the Sets, each Open / Closed / Not in it): saved at once with
+// the Schema (Rule 16.17). A new Closed step goes first (Close first), a new Open one last, before the Isolation Valve
+async function valveSetsPop(v) {
+  const name = v?.name; if (!name) return;
+  const all = cleanManiSets(clone(S.config.manifoldSets ?? []));
+  if (!all.length) return bluePopup('No Manifold Sets yet', ['This Schema has no Manifold Sets yet. They are made with the Transfer Profile rows, or on ☰ Menu > Manifold Sets.']);
+  const now = m => { const st = m.steps.find(x => x.valve === name); return st ? (st.open ? 'open' : 'closed') : 'none'; };
+  const pick = new Map(all.map(m => [m.id, now(m)]));
+  const row = m => h('tr', {}, h('td', {}, m.name), ...[['open', 'Open'], ['closed', 'Closed'], ['none', 'Not in it']].map(([k, w]) =>
+    h('td', {}, h('label', {}, h('input', { type: 'radio', name: 'vs_' + m.id, ...(pick.get(m.id) === k ? { checked: true } : {}), onchange: () => pick.set(m.id, k) }), ' ', w))));
+  const d = h('dialog', { class: 'miniDlg valveSetsDlg', 'data-nomenu': '' });
+  const end = async ok => { d.close(); d.remove(); if (!ok) return;
+    let n = 0;
+    for (const m of all) { const want = pick.get(m.id); if (want === now(m)) continue; n++;
+      const i = m.steps.findIndex(x => x.valve === name);
+      if (want === 'none') { m.steps.splice(i, 1); continue; }
+      if (i >= 0) { m.steps[i].open = want === 'open'; continue; }
+      if (want === 'closed') m.steps.unshift({ valve: name, open: false, wait: false, iso: false });
+      else { const iso = m.steps.findIndex(x => x.iso); m.steps.splice(iso < 0 ? m.steps.length : iso, 0, { valve: name, open: true, wait: false, iso: false }); } }
+    if (!n) return;
+    const r = await api('PUT', '/ui/manifoldsets', { sets: all }).catch(e => (toast(e.message, true), null)); if (!r) return;
+    S.config.manifoldSets = r.sets; toast(`🧩 ${v.label || name}: ${n} Manifold Set${n === 1 ? '' : 's'} changed.`); };
+  d.append(h('h3', {}, `Manifold Sets: ${v.label || name}`), h('p', { class: 'muted' }, 'Each Set a Process runs: is this valve Open, Closed or not in it?'),
+    h('table', { class: 'valveSetsTbl' }, h('tbody', {}, ...all.map(row))),
+    h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'primary', onclick: () => end(true) }, 'Save'), h('button', { type: 'button', onclick: () => end(false) }, 'Cancel')));
+  d.addEventListener('cancel', ev => { ev.preventDefault(); end(false); });
+  document.body.append(d); d.showModal();
+}
+const VALVE_PIPE_WORDS = 'Take this valve away: its two pipes are joined into one pipe (a hose if either one was a hose), and once the layout is saved it is out of every Manifold Set. ↩ Undo (Ctrl+Z) puts it back.';
 function propsValveSwap(it) {
   if (!editing || !(swapMvOk(it) || swapDevOk(it)) || it.redValve) return;      // a red valve has its own choices (propsRedValve)
   const toMotor = isMv(it), b = h('button', { type: 'button', class: 'propsUnlockIps propsValveSwap tipLbl',
@@ -6067,7 +6105,13 @@ function propsValveSwap(it) {
       : 'This Motorized Valve becomes a Manual Valve Widget (turned by hand) on the same spot and pipes, with the same Label; its Port is freed. Every Process, Manifold Set and Transfer row that names this valve names the new one once the layout is saved, and a Process then asks for it to be turned by hand. ↩ Undo (Ctrl+Z) puts the Motorized Valve back.' },
     toMotor ? '🔁 Make it Motorized' : '🔁 Make it Manual');
   b.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => (toMotor ? mvToMotorized(it) : motorToMv(it)), 0); };
-  const t = h('span', { class: 'ttlExtra', 'data-for': '_valveSwap' }, b);
+  // a Manual Valve on a pipe with no real valve there (OakBarn Brewery, 2026-12-26, a Pre-Made Manifold's places start as Manual Valves):
+  // ➖ Make it a pipe, as a red valve has; the save takes it out of its Manifold Sets
+  const pipe = toMotor && !isTapMv(it) && grabIpIds(it).length === 2 ? h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': VALVE_PIPE_WORDS }, '➖ Make it a pipe') : null;
+  if (pipe) pipe.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => { pushUndo(`make ${it.label || it.name} a pipe`); redToPipe(it); sel = null; renderWs(); }, 0); };
+  const sets = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': VALVE_SETS_WORDS }, '🧩 Manifold Sets…');
+  sets.onclick = ev => { ev.preventDefault(); valveSetsPop(it); };
+  const t = h('span', { class: 'ttlExtra', 'data-for': '_valveSwap' }, b, ' ', sets, ...(pipe ? [' ', pipe] : []));
   setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_valveSwap"]')) o.remove(); ttl.append(t); }, 0), 0);
 }
 // every pipe end on the old valve's IPs goes on the new valve's IP nearest to it (both follow the Valve Standard, Rule 5.29)
@@ -6111,7 +6155,9 @@ function motorToMv(e) {
 function layoutSwaps() {
   const out = [];
   for (const x of [...draft.elements, ...draft.graphics]) if (x && x.swapFrom) { if (x.swapFrom !== x.name) out.push({ from: x.swapFrom, to: x.name }); delete x.swapFrom; }
-  return out.length ? { swaps: out } : {};      // { swaps } for the layout save, else nothing
+  // a valve made a pipe (➖ Make it a pipe): the save takes it out of every Manifold Set (OakBarn Brewery, 2026-12-26)
+  const gone = [...new Set(draft.pipedValves || [])]; delete draft.pipedValves;
+  return { ...(out.length ? { swaps: out } : {}), ...(gone.length ? { gone } : {}) };      // { swaps, gone } for the layout save, else nothing
 }
 // a combo built on a vessel: the pieces joined straight on each other (pipes of no length) from this one, whether it reaches a vessel,
 // and the pipe ends on the combo that are not those joins (its outlet: the real pipe or hose on the far end)
@@ -9915,7 +9961,7 @@ async function buildBrewery(a, how) {
 const PM_GAP = 60, PM_ROW = 60;
 function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
-  premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info);
+  premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info, pumps);
   premadeShift(vessels, pumps, ws, info, g0, at0); premadeReturns(vessels, plan, ws, info);
 }
 // the whole manifold, its pumps and hoses too, below the Burner Area and at the left of the Manifold Area (OakBarn Brewery, 2026-12-26, his
@@ -9944,22 +9990,23 @@ function premadeShift(vessels, pumps, ws, info, g0, at0) {
 // none, a QD Hose to the top"; "Change order. Sparge Arm # 1"; returnKindOf): a Tangential Inlet's line is already under it, as before; a
 // Sparge Arm gets a hose from the line's end to its Sparge Return's open end (or its IP when nothing is on it); none, a Quick Disconnect
 // hose from the line's end, its free end over the rim, in the top
-// a red valve on every valve place (OakBarn Brewery, 2026-12-26: "We need to add the valves and have a Red Circle around them"; "All Red
-// Valves are like Pipes (no control and Open Flow)"): a Manual Valve Widget on the Valve Standard body between the place's two open ends,
+// a Manual Valve on every valve place (OakBarn Brewery, 2026-12-26: "if they pick a Skynet Manifold it has the manual valves already";
+// before that a red valve, "like Pipes (no control and Open Flow)"), its line kept (pmSpot) so Skynet fills the Manifold Sets: a Manual Valve Widget on the Valve Standard body between the place's two open ends,
 // the pipes run onto its IPs, the open ends' couplings gone. All of them one size (2026-12-03: "all valves on a manifold SAME size"): the
 // Valve Standard's 75 IP to IP (Rule 5.29); the places are made long enough for it
-function premadeValves(ws, info) {
+function premadeValves(ws, info, pumps = []) {
   const gaps = info.gaps || []; if (!gaps.length) return;
   const cp = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
   const pipeOn = g => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === g.id || p.to === g.id));
   const far = (p, g) => p.from === g.id ? p.points[p.points.length - 1] : p.points[0];      // the pipe's other end (a fitting's arm)
-  const places = gaps.map(([a, b]) => { const A = cp(a), B = cp(b), pa = A && pipeOn(A), pb = B && pipeOn(B); return A && B && pa && pb ? { A, B, pa, pb, fa: far(pa, A), fb: far(pb, B) } : null; }).filter(Boolean);
+  const places = gaps.map(([a, b, tag]) => { const A = cp(a), B = cp(b), pa = A && pipeOn(A), pb = B && pipeOn(B); return A && B && pa && pb ? { A, B, pa, pb, fa: far(pa, A), fb: far(pb, B), tag } : null; }).filter(Boolean);
   if (!places.length) return;
   const L = VALVE_LEN;
   for (const q of places) {
     const d = [q.fb[0] - q.fa[0], q.fb[1] - q.fa[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n], mid = [(q.fa[0] + q.fb[0]) / 2, (q.fa[1] + q.fb[1]) / 2];
     const up = Math.abs(u[1]) > Math.abs(u[0]), w = Math.round(2 * L);      // the picture's pipe is half its box (Valve Standard)
-    const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round(mid[0] - w / 2), y: Math.round(mid[1] - w / 2), color: '#8a8f96', confirmation: false, redValve: true, open: true, image: MF_MANUAL_PIC,
+    const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round(mid[0] - w / 2), y: Math.round(mid[1] - w / 2), color: '#8a8f96', confirmation: true, open: false, image: MF_MANUAL_PIC,
+      pmSpot: { vessel: q.tag?.vessel || '', pump: q.tag?.pump ?? 0, side: q.tag?.side || '', pumpName: pumps[q.tag?.pump ?? 0]?.name || '' },
       ...(up ? { mvOrient: 'v', mvFlipH: true, mvFlipV: true } : {}) };      // upright: its lever on the right, hanging down (his Look 1, 2026-12-26)
     draft.graphics.push(m); giveName(m, draft.graphics);
     const ends = mvEnds(m).sort((p, r) => (p.c[0] - q.fa[0]) ** 2 + (p.c[1] - q.fa[1]) ** 2 - ((r.c[0] - q.fa[0]) ** 2 + (r.c[1] - q.fa[1]) ** 2));
@@ -10012,7 +10059,8 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
     const q = mvEnds(g).find(x => x.tap); if (!q) return;
     const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [c.map(Math.round), q.c], color: '#c9ced3', size: String(defHoseIn()), from: p.to, to: q.id };
     stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); };
-  const gap = (a, b) => (info.gaps ||= []).push([a.map(Math.round), b.map(Math.round)]);      // a valve place: its two open ends (premadeValves puts a red valve there)
+  // a valve place: its two open ends and its line (premadeValves puts a Manual Valve there; premadeSets opens and shuts it by its line)
+  const gap = (a, b, tag = {}) => (info.gaps ||= []).push([a.map(Math.round), b.map(Math.round), tag]);
   const link = plan.fermenter ? nextLinkName(draft.graphics) : '';
   const linkEnd = c => { const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
@@ -10059,7 +10107,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   info.lines = lines; info.yUp = yUp;
   // with one pump or none, a valve place on each vessel line too, above its row (OakBarn Brewery, 2026-12-26: the valves with a red circle;
   // with one pump the lines had none): its open top, a gap, then on down to its Tee or Elbow
-  const upLine = (x, arm) => { run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90]); };
+  const upLine = (x, arm, tag) => { run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); };
   const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
   // the drop: between the middle vessels (3 or more), past the last Outlet line on an Elbow for 1 or 2 vessels (OakBarn Brewery,
   // 2026-12-09, his "1 pump 2 vessels" Build Tab: the Outlet row ends on an Elbow down to the pump, right of the second vessel's line)
@@ -10072,9 +10120,9 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   let prev = null;
   rets.forEach((l, i) => { const x = l.ret.c[0];
     const [up, ...side] = i || plan.tap ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
-    upLine(x, up);
+    upLine(x, up, { vessel: l.g.id, pump: 0, side: 'in' });
     // the Tap Water Supply (2026-12-24): the Return row goes on left of the first vessel's line, a gap for its valve, then the Tap Water end
-    if (!i && plan.tap) { const ox = Math.min(x, ...lines.map(q => q.out.c[0])); run(side[0], open([ox - 40, yR])); hoseBib(run(open([ox - 100, yR]), open([ox - 160, yR]))); gap([ox - 40, yR], [ox - 100, yR]); }
+    if (!i && plan.tap) { const ox = Math.min(x, ...lines.map(q => q.out.c[0])); run(side[0], open([ox - 40, yR])); hoseBib(run(open([ox - 100, yR]), open([ox - 160, yR]))); gap([ox - 40, yR], [ox - 100, yR], { pump: 0, side: 'tap' }); }
     else if (prev) pipe(prev, side[0]);
     prev = side[side.length - 1]; });
   // Gravity (no pump, 2026-12-24): the Return row ends open past the last vessel's line; the Outlet row's drop is the Gravity outlet, with
@@ -10091,11 +10139,11 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   stops.forEach((st, i) => {
     const first = !i, last = i === stops.length - 1, ways = [st.drop ? D : U, ...(first ? [] : [L]), ...(last ? [] : [R])];
     const arms = fit(ways.length === 3 ? 'tee' : 'elbow', [st.x, yO], ways);
-    if (st.drop) oD = arms[0]; else upLine(st.x, arms[0]);
+    if (st.drop) oD = arms[0]; else upLine(st.x, arms[0], { vessel: st.l.g.id, pump: 0, side: 'out' });
     if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1];
   });
   if (gravity) {
-    if (plan.fermenter) { run(oD, open([dropX, yO + 50])); run(open([dropX, yO + 110]), linkEnd([dropX, yO + 160])); gap([dropX, yO + 50], [dropX, yO + 110]); }      // the valve's place: a gap
+    if (plan.fermenter) { run(oD, open([dropX, yO + 50])); run(open([dropX, yO + 110]), linkEnd([dropX, yO + 160])); gap([dropX, yO + 50], [dropX, yO + 110], { pump: 0, side: 'fermenter' }); }      // the valve's place: a gap
     else run(oD, open([dropX, yO + 80]));
     return;
   }
@@ -10105,7 +10153,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   if (plan.fermenter) {
     const [fu, fd, fr] = fit('tee', [riserX, yO + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
     run(fr, open([riserX + 70, yO + 20]));       // the valve's place: a gap between two open ends
-    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, linkEnd([riserX + 200, yO + 70])); gap([riserX + 70, yO + 20], [riserX + 130, yO + 20]);
+    const [eL, eD] = fit('elbow', [riserX + 200, yO + 20], [L, D]); run(open([riserX + 130, yO + 20]), eL); run(eD, linkEnd([riserX + 200, yO + 70])); gap([riserX + 70, yO + 20], [riserX + 130, yO + 20], { pump: 0, side: 'fermenter' });
   }
   const [bU, bL] = fit('elbow', [riserX, yO + 150], [U, L]); pipe(riserTop, bU);
   const outEnd = open([Math.max(dropX + 60, riserX - 160), yO + 150]); const pOut = run(bL, outEnd);
@@ -10132,24 +10180,24 @@ function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pi
   const P = Math.min(3, +plan.pumps), ret = p => yR + p * PM_PUMP_GAP, out = p => ret(p) + PM_ROW;
   const dX = dropAt + PM_STUB, rX = riserX + PM_STUB;
   // each vessel line: down from its open end, a branch to each pump's row; returns { p: the Elbow arm that goes down onto row p } by line
-  const branchDown = (x, rowY) => { const downs = []; let prev = open([x, yUp]);
+  const branchDown = (x, rowY, tag) => { const downs = []; let prev = open([x, yUp]);
     for (let p = 0; p < P; p++) { const y = rowY(p) - PM_DROP, last = p === P - 1;
       const arms = last ? fit('elbow', [x, y], [U, R]) : fit('tee', [x, y], [U, D, R]);
       if (prev.id) pipe(prev, arms[0]); else run(prev, arms[0]);
       const right = last ? arms[1] : arms[2];
       run(right, open([x + 15, y]));       // the valve's place: a gap between two open ends
-      const [eL, eD] = fit('elbow', [x + PM_STUB, y], [L, D]); run(open([x + PM_STUB - 15, y]), eL); gap([x + 15, y], [x + PM_STUB - 15, y]);
+      const [eL, eD] = fit('elbow', [x + PM_STUB, y], [L, D]); run(open([x + PM_STUB - 15, y]), eL); gap([x + 15, y], [x + PM_STUB - 15, y], { ...tag, pump: p });
       downs.push(eD); prev = last ? null : arms[1]; }
     return downs; };
-  const retDowns = lines.map(l => ({ x: l.ret.c[0] + PM_STUB, d: branchDown(l.ret.c[0], ret) }));
-  const outDowns = lines.map(l => ({ x: l.out.c[0] + PM_STUB, d: branchDown(l.out.c[0], out) }));
+  const retDowns = lines.map(l => ({ x: l.ret.c[0] + PM_STUB, d: branchDown(l.ret.c[0], ret, { vessel: l.g.id, side: 'in' }) }));
+  const outDowns = lines.map(l => ({ x: l.out.c[0] + PM_STUB, d: branchDown(l.out.c[0], out, { vessel: l.g.id, side: 'out' }) }));
   for (let p = 0; p < P; p++) {
     // the Return row: each branch down onto it, then on to the riser; down and left to the open end the pump's Outlet hose goes to
     const rs = [...retDowns].sort((a, b) => a.x - b.x); let prev = null;
     const tapHere = plan.tap && p === 0, ox = Math.min(...lines.map(q => q.out.c[0]));
     rs.forEach((r, i) => { const [up, ...side] = i || tapHere ? fit('tee', [r.x, ret(p)], [U, L, R]) : fit('elbow', [r.x, ret(p)], [U, R]);
       pipe(r.d[p], up);
-      if (!i && tapHere) { run(side[0], open([ox - 40, ret(p)])); hoseBib(run(open([ox - 100, ret(p)]), open([ox - 160, ret(p)]))); gap([ox - 40, ret(p)], [ox - 100, ret(p)]); }      // the Tap Water Supply
+      if (!i && tapHere) { run(side[0], open([ox - 40, ret(p)])); hoseBib(run(open([ox - 100, ret(p)]), open([ox - 160, ret(p)]))); gap([ox - 40, ret(p)], [ox - 100, ret(p)], { pump: 0, side: 'tap' }); }      // the Tap Water Supply
       else if (prev) pipe(prev, side[0]);
       prev = side[side.length - 1]; });
     const [rL, rD] = fit('elbow', [rX, ret(p)], [L, D]); pipe(prev, rL);
@@ -10164,7 +10212,7 @@ function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pi
     if (plan.fermenter && p === P - 1) {
       const [fu, fd, fr] = fit('tee', [rX, out(p) + 20], [U, D, R]); pipe(riserTop, fu); riserTop = fd;
       run(fr, open([rX + 70, out(p) + 20]));
-      const [eL, eD] = fit('elbow', [rX + 200, out(p) + 20], [L, D]); run(open([rX + 130, out(p) + 20]), eL); run(eD, linkEnd([rX + 200, out(p) + 70])); gap([rX + 70, out(p) + 20], [rX + 130, out(p) + 20]);
+      const [eL, eD] = fit('elbow', [rX + 200, out(p) + 20], [L, D]); run(open([rX + 130, out(p) + 20]), eL); run(eD, linkEnd([rX + 200, out(p) + 70])); gap([rX + 70, out(p) + 20], [rX + 130, out(p) + 20], { pump: p, side: 'fermenter' });
     }
     const [bU, bL] = fit('elbow', [rX, out(p) + 150], [U, L]); pipe(riserTop, bU);
     const pOut = run(bL, open([Math.max(dX + 60, rX - 160), out(p) + 150]));
@@ -23623,7 +23671,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         if (q.paras) body.append(...q.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
         if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
         // his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture), in the dialog's own words look
-        if (q.under) body.append(...(typeof q.under === 'function' ? q.under(a, ctx) : q.under).map(t => h('p', { class: 'setupWelcomeText' }, t)));
+        if (q.under) body.append(...(typeof q.under === 'function' ? q.under(a, ctx) : q.under).map(t => h('p', { class: 'setupWelcomeText' + (String(t).startsWith('⚠') ? ' setupCaveat' : '') }, t)));      // ⚠ a big caveat: bold, red, larger
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
         // ⧉ Copy on a vessel's first question (Vessel 2 on): an exact copy of a vessel before it, then this page again so anything can be
         // changed (OakBarn Brewery, 2026-11-28: "My MLT and two brew kettles are exact same size but a little different")
@@ -24531,6 +24579,14 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File'), ' ', h('span', { class: 'muted' }, startOverLine(q.id === 'potKind'))));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
+      // ↩ Choose a different Manifold (OakBarn Brewery, 2026-12-26: "If they do not want the skynet manifold, an easy way to get back to the
+      // choices with what was done not saved"; "Once Built and saved, no need to go back"): on every page after a Skynet Pre-Made pick, until
+      // Save and Build all. Back to the Manifold page with no pick ticked; every other answer stays (nothing of the Manifold is built yet)
+      if (!done && /^skynet/.test(String(a.mfPick || ''))) { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
+        if (j >= 0 && j < at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain', 'data-help': MF_AGAIN_TIP, onclick: () => {
+          a.mfPick = ''; ticked.delete('mfPick'); answered.delete('mfPick'); skipped.delete('mfPick');
+          if (ctx.defaults) ctx.defaults = { ...ctx.defaults, mfPick: '' }; if (S.config.brewDefaults) S.config.brewDefaults = { ...S.config.brewDefaults, mfPick: '' };
+          persist(); at = j; draw(); } }, '↩ Choose a different Manifold'))); }
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
       if (!done && q.id === 'mfPick' && a.mfPick === 'own') body.append(h('p', {}, h('button', { type: 'button', 'data-help': 'Draw your Manifold on a grid: circles (EV, MV, P ...) joined by lines. Save and Build all builds it on the Build Tab.',
         onclick: guard(openGrid) }, '▦ Draw it on the Manifold Grid…')));
@@ -27291,14 +27347,37 @@ function tapWaterSection(admin) {
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
 const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, a Vessel to Vessel grid (a button for each pair: it asks the minutes, or how much with the SPG Tab), and a Heat button for each electric vessel (it starts heating at the time you type). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
+// a Pre-Made Manifold's Manifold Sets, filled by Skynet (OakBarn Brewery, 2026-12-26; public/premanifold.js premadeSets): each Transfer
+// Profile row with no Set gets one from the valves Skynet put on the places (their line, pmSpot), and turns its pump on; nothing is
+// ticked by hand. A Set of that name already there is kept as it is. Returns the PUT's answer when rows changed
+function premadeSetsFor(gs, els, transfers) {
+  const pm = gs.filter(g => isMv(g) && g.pmSpot && !g.redValve);
+  if (!pm.length) return null;
+  const has = new Set(els.map(e => e.name));
+  const pumpName = p => pm.map(g => g.pmSpot).find(t => t.pump === p && has.has(t.pumpName))?.pumpName || '';
+  return premadeSets(pm.map(g => ({ name: g.name, ...g.pmSpot })), transfers,
+    { idOf: n => gs.find(g => g.name === n)?.id, isTap: n => n === XFER_TAP, pumpName, gravity: !pm.some(g => has.has(g.pmSpot.pumpName)) });
+}
+async function premadeSetsFill() {
+  const made = premadeSetsFor(S.config.graphics ?? [], S.config.elements ?? [], S.config.transfers ?? []);
+  if (!made) return null;
+  const { sets, rows } = made;
+  if (!rows.some((q, i) => q.set !== (S.config.transfers ?? [])[i]?.set)) return null;
+  const old = S.config.manifoldSets ?? [], add = sets.filter(m => !old.some(o => String(o.name).toLowerCase() === m.name.toLowerCase()));
+  if (add.length) await api('PUT', '/ui/manifoldsets', { sets: [...old, ...add] });
+  const r = await api('PUT', '/ui/transfers', { transfers: rows });
+  await load();
+  return r;
+}
 async function makeWaterTabs(pick) {
   if (editing) throw new Error('Save or Exit Edit layout first, then make the Water Tab');
   const vessels = waterVessels(S.config.graphics);
   if (!vessels.length) throw new Error('This Schema has no vessels on a Tab yet: build and save them first');
   // 1. the Transfer Profile rows; their gV_SPG_ gGlobals are made with them (lib/xferglobals.js). Always, whatever the Water pick
   // (OakBarn Brewery, 2026-12-24: "the Water Tab and SPG are basically built behind the curtain"): the standard Brew Day needs them
-  const r = await api('PUT', '/ui/transfers', { transfers: suggestTransfers(vessels, S.config.transfers ?? []) });
+  let r = await api('PUT', '/ui/transfers', { transfers: suggestTransfers(vessels, S.config.transfers ?? []) });
   await load();
+  r = await premadeSetsFill() || r;
   if (!wantsWater(pick)) return `No Water Tab: ${r.transfers?.length ?? 0} Transfer Profile rows made for the Brew Day, not shown on a Tab.`;
   const rows = r.transfers;
   // 2. the Processes: a free name (or the same words already there), never written over

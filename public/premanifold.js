@@ -157,3 +157,30 @@ export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, lab
   o.push('</svg>');
   return o.join('');
 }
+
+// the Manifold Sets of a Pre-Made Manifold, made by Skynet (OakBarn Brewery, 2026-12-26: "if they pick a Skynet Manifold it has the manual
+// valves already"; the Sets filled with no ticking): Skynet drew every valve place, so it knows each one's line: valves = [{ name, vessel
+// (its vessel's id; '' for Tap Water and the Fermentor outlet), pump, side: 'out' | 'in' | 'tap' | 'fermenter' }]. Each Transfer Profile
+// row with no Set gets a Skynet Set of its own name: Close every other valve first, then Open the From vessel's Outlet and the To
+// vessel's Return on the first pump (Tap Water: its valve and the To vessel's Return, no pump), and the row turns that pump on. A row the
+// Manifold can't do (vessel to vessel with no pump) is left as it is. rows: the Transfer Profile rows; idOf(name) = a vessel's id
+export function premadeSets(valves, rows, { idOf, isTap, pumpName = () => '', gravity = false } = {}) {
+  const sets = [], out = (rows ?? []).map(r => ({ ...r }));
+  if (!valves?.length) return { sets, rows: out };
+  const find = (side, vessel, pump) => valves.find(v => v.side === side && (vessel == null || v.vessel === vessel) && (pump == null || v.pump === pump))
+    || (pump != null ? valves.find(v => v.side === side && (vessel == null || v.vessel === vessel)) : null);
+  for (const r of out) {
+    if (String(r.set ?? '').trim() || !String(r.name ?? '').trim()) continue;
+    const tap = isTap(r.from), B = idOf(r.to), A = tap ? null : idOf(r.from);
+    if (!B || (!tap && (!A || gravity))) continue;
+    const open = tap ? [find('tap'), find('in', B, 0)] : [find('out', A, 0), find('in', B, 0)];
+    if (open.some(v => !v)) continue;
+    const shut = valves.filter(v => !open.includes(v));
+    sets.push({ id: 'ms' + (sets.length + 1) + Date.now().toString(36), name: r.name, skynet: true,
+      steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] });
+    r.set = r.name;
+    const p = tap || gravity ? '' : pumpName(0);
+    r.open = p ? [p] : []; r.close = [];
+  }
+  return { sets, rows: out };
+}
