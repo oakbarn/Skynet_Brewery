@@ -793,7 +793,8 @@ const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggeste
       what YOU call it.`;
 // on the page itself, between the page's top box and its table, where it can always be read (OakBarn Brewery, 2026-12-23, his Hydrometers
 // page picture: the Label words moved out of the Label column name to a line of their own above the table)
-const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p>`;
+// and what Show does, with a small empty tick box (OakBarn Brewery markup, 2026-12-26, Pumps page): every page with the Label paragraph has a Show column
+const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p><p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>`;
 // "BruControl Display Name" (OakBarn Brewery, 2026-12-23, his Graphs (Charts) page picture): the name came from BruControl
 const pickHeadsOf = (what = '') => `<th>BruControl Display Name</th><th class="labelHead">Label</th><th class="tickHead" title="Display the ${what}Label on the Tab (screen). Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>`;
 const pickHeads = pickHeadsOf();

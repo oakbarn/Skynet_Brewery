@@ -88,7 +88,7 @@ const byBru = (l, n) => l.find(e => e.bru?.name === n);
 }
 // 2026-12-23 test run, find 2 (his Hydrometers page picture): the Label words on the page above the table, not in the column name; the
 // two pumps as the example ("Wort Pump and Brewery Pump are good examples"); column names at the bottom of the heading row
-assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>`;/);
+assert.match(imp, /const LABEL_NOTE = `<p class="labelNote"><b>Label:<\/b> \$\{LABELS_TEXT\}<\/p>/);
 assert.match(imp, /<th class="labelHead">Label<\/th>/, 'no Label words in the column name');
 assert.match(imp, /Pump 1 could be\s+called Wort Pump, and Pump 2 could be called Brewery Pump\./);
 assert.doesNotMatch(imp, /HLT gas valve\s+could be called HLT Burner/);
@@ -152,3 +152,5 @@ console.log('pr965items tests passed');
 { const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   assert.ok(ih.includes('<h1>Imported File: <span class="importedFile" id="chosen"></span></h1>') && ih.includes('<p class="lead">How your items should be named in Skynet,'));
   assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
+// the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
+assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>'));

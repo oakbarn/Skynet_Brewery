@@ -437,3 +437,4 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .floatLarge svg text.fpSmall { font-size: 13px; }
 .importedFile { font-size: 0.6em; font-weight: 700; margin-left: 6px; }      /* the picked file beside "Imported File:" (2026-12-26) */
 .fileTypes code { font-size: 0.85em; letter-spacing: -0.3px; }      /* the first of the three lines fits on one line (2026-12-26) */
+.showBox { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; margin: 0 2px; }      /* the Show tick box picture (2026-12-26) */
