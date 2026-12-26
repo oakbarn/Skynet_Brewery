@@ -563,7 +563,7 @@ const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is 
 function voicePage() {
   $('#voiceText').innerHTML = VOICE_POP.map(t => t.startsWith('<span') ? t : `<p>${t}</p>`).join('');
   // the answer given before (come back later) shows on its button
-  $('#voiceYes').classList.toggle('picked', state.voiceUse === true); $('#voiceNo').classList.toggle('picked', state.voiceUse === false);
+  for (const s of ['', '2']) { $('#voiceYes' + s).classList.toggle('picked', state.voiceUse === true); $('#voiceNo' + s).classList.toggle('picked', state.voiceUse === false); }
   show(3.5);
   $('#voiceYes').focus();
 }
@@ -574,6 +574,8 @@ const VOICE_LATER = '<p>Voice Commands are not used for now. Skynet still gives 
 const voiceAnswer = async yes => { state.voiceUse = yes; saveProgress(); if (!yes) await bluePop('Voice Commands: not now', VOICE_LATER); show(4); };
 $('#voiceYes').onclick = () => voiceAnswer(true);
 $('#voiceNo').onclick = () => voiceAnswer(false);
+$('#voiceYes2').onclick = () => voiceAnswer(true);      // the same buttons under the box (OakBarn Brewery, 2026-12-26)
+$('#voiceNo2').onclick = () => voiceAnswer(false);
 $('#backV').onclick = () => show(3);
 // Rule 15.1: keeping the BruControl names takes two warnings; No (use the Skynet names) is the default both times
 async function namesChoice() {

@@ -77,4 +77,6 @@ assert.ok(app.includes("if (k === 'apiName' && tick.checked) tick.checked = fals
 assert.ok(app.includes("const API_SAME_KEYS = ['label', '_apiSame', 'apiName'];"));
 const imp = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
 assert.ok(imp.includes('start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.') && !imp.includes('And enter the new Voice Command.'));
+const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+assert.ok(ih.includes('<div class="voiceBottom"><button id="voiceNo2">Not now ▶</button><button class="primary" id="voiceYes2">Set Skynet for Voice Commands ▶</button></div>') && imp.includes("$('#voiceYes2').onclick = () => voiceAnswer(true);"), 'the Voice page buttons under the box too');
 console.log('voice curtain tests passed');

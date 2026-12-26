@@ -428,6 +428,7 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 /* the Voice Commands page (2026-12-25): the words of the old blue pop-up, on a page of its own */
 .voiceCard { max-width: 1100px; }
 .voiceCard p { margin: 0 0 10px; }
+.voiceBottom { max-width: 1100px; display: flex; justify-content: space-between; margin-top: 14px; }      /* Not now under the left edge, Set Skynet under the right (2026-12-26) */
 #step3_5 .buttons.top button + button { margin-left: 8px; }
 #step3_5 button.picked { outline: 2px solid var(--accent, #4a90e2); }
 /* the float drawings are shown smaller than drawn, so their words are drawn bigger to stay readable */
