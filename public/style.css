@@ -2423,7 +2423,11 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupIntroBig { font-size: clamp(1em, 1.7vh, 1.25em); }
 .setupDlg .setupDropTry { display: flex; align-items: center; gap: 12px; }
 .setupDlg .setupDropTry .setupHintArrow { font-size: 1.6em; }
-.setupDlg .setupDropPicked { background: #9fd8ea; color: #111; font-weight: 700; }
+/* the box to try on 1.4 in the same colors as the open list picture beside it: closed it shows the pick in the blue of the list's lit
+   choice, and its own list opens with the picture's plain rows (OakBarn Brewery, 2026-12-25: "Make the DDLB Colors the same") */
+.setupDlg .setupDropPicked { background: var(--accent); color: #fafafa; font-weight: 700; }
+.setupDlg .setupDropPicked option { background: var(--panel); color: var(--text); }
+.setupDlg .setupDropPicked option:checked { background: var(--accent); color: #fafafa; }
 .setupDlg .setupDropTryRow { align-items: flex-start; gap: 90px; }
 .setupDlg .setupDropTryRow .setupDropTry { margin-top: 2px; }
 .setupDlg .setupLeadBig { max-width: none; font-size: clamp(1.05em, 1.9vh, 1.35em); line-height: 1.5; }
