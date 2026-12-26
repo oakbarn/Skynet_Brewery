@@ -6007,10 +6007,10 @@ function motorToMv(e) {
   toast(`🔁 ${e.label || e.name} is now a Manual Valve on its pipes; its Port is free. Save layout and every Process that named it uses ${m.name} (turned by hand). ↩ Undo (Ctrl+Z) puts the Motorized Valve back.`, false, 8000);
 }
 // the valves swapped since the last save: old name -> new name, sent with the layout; the marks come off
-function layoutSwaps(lay) {
+function layoutSwaps() {
   const out = [];
-  for (const x of [...(lay.elements || []), ...(lay.graphics || [])]) if (x && x.swapFrom) { if (x.swapFrom !== x.name) out.push({ from: x.swapFrom, to: x.name }); delete x.swapFrom; }
-  return out;
+  for (const x of [...draft.elements, ...draft.graphics]) if (x && x.swapFrom) { if (x.swapFrom !== x.name) out.push({ from: x.swapFrom, to: x.name }); delete x.swapFrom; }
+  return out.length ? { swaps: out } : {};      // { swaps } for the layout save, else nothing
 }
 // a combo built on a vessel: the pieces joined straight on each other (pipes of no length) from this one, whether it reaches a vessel,
 // and the pipe ends on the combo that are not those joins (its outlet: the real pipe or hose on the far end)
@@ -14916,10 +14916,8 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   seatIgniters(draft);           // each Burner's Igniter on its jet (Rule 2.75)
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
-  // renamed items are found on the Brain by their hidden keys (lib/keys.js), so no list of renames is sent; a valve swapped Manual /
-  // Motorized is a new item, so its old name -> new name goes along (swaps)
-  const sendEls = draft.elements.filter(x => !onB.has(x)), sendGfx = draft.graphics.filter(x => !onB.has(x)), swaps = layoutSwaps({ elements: sendEls, graphics: sendGfx });
-  const r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: sendEls, graphics: sendGfx, buildDraft: snap, updateVersion: $('#updateVersion').checked, ...(swaps.length ? { swaps } : {}) });
+  // renamed items are found on the Brain by their hidden keys (lib/keys.js); a swapped valve's old name goes along (layoutSwaps)
+  const r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked, ...layoutSwaps() });
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
   const note = renameNote(r) + procNote + (rejoined ? ` Joined ${rejoined} pipe end${rejoined === 1 ? '' : 's'} back on ${rejoined === 1 ? 'its IP' : 'their IPs'}.` : '');
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';
