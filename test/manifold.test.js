@@ -66,5 +66,5 @@ assert.ok(app.includes("const mfParts = mfG ? breakMf(mfG) || [] : [];") && app.
 assert.ok(app.includes('if (isMf(g) && breakMf(g)) sel = null;'), 'a Template put on the Build Tab breaks apart');
 assert.ok(app.includes("const n = draft.graphics.filter(isMf).filter(g => breakMf(g)).length;"), 'an older one breaks apart when Edit layout opens');
 assert.ok(app.includes("skyDevPreset(across ? 'Skynet_Motorized_Ball_Valve_H' : 'Skynet_Motorized_Ball_Valve_VL')") && app.includes('if (!across) p.flipH = true;'), 'a Motorized valve becomes a Skynet Motorized Ball Valve Device (Vertical + Flip Horizontal, Panel Update 14)');
-assert.ok(app.includes("fitting: 'manualValve'") && app.includes("const MF_MANUAL_PIC = 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg';"), 'a Manual valve becomes a Manual Valve Widget');
+assert.ok(app.includes("fitting: 'manualValve'") && app.includes("const MF_MANUAL_PIC = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';"), 'a Manual valve becomes a Manual Valve Widget');
 assert.ok(app.includes("...(adding ? [] : [['name', '5. Name', 'text'"), 'no Name in the Add box');
