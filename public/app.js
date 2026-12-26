@@ -6231,7 +6231,9 @@ function directJoin(a, b, ws) {
   return pipe;
 }
 function ipOnIpJoin(it) {
-  if (!it || !draft || !editing || it.locked || grabJoins(it).length) return null;
+  // with hoses on its other IPs it joins too: a hose bends to follow (OakBarn Brewery, 2026-12-26: "red circle pump to pump outlet will not
+  // join"; the red valve had a hose on its other end). A straight pipe on it still stops it, so no pipe is pulled off its line
+  if (!it || !draft || !editing || it.locked || grabJoins(it).some(j => !j.p.hose)) return null;
   if (it.kind && !isMv(it)) return null;
   const ws = it.workspace, mine = new Set(grabIpIds(it).concat(isMv(it) ? [it.id] : []));
   const used = id => draft.graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id));

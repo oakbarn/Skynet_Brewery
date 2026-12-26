@@ -3707,6 +3707,9 @@ straight Horizontal or Vertical pipe (or added right on one):
   End Cap, is not open either: it shows joined, as a Sight Glass's IPs do (OakBarn Brewery, 2026-12-13: "why are all the IPs on the
   vessel not connected?").
 
+  - CHANGED 2026-12-26 (OakBarn Brewery: "red circle pump to pump outlet will not join"; "Dragged the red circle valve to the pump outlet"):
+    a Device or Manual Valve (a red valve too) with only hoses on its other IPs joins IP to IP the same way when let go with an open IP
+    within 25 px of another; its hoses bend to follow. A straight pipe on it still stops the join, so no pipe is pulled off its line.
 5.27 **The Pump Standard: every pump in the same 300 x 300 box, with its 8 IPs in the same spots** (Fritz, 2026-11-05: "They could
 comply with the rule if we drew everyone in the same Ratio Box. We could make it a 300 x 300 for all Pump Drawings and by default
 display as 150 x 150 which was the Size of my Rip Off Pump svgs"; thread "Standardize pump size and IPs", Help 130).

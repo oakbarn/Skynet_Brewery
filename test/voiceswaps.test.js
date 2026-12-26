@@ -47,3 +47,6 @@ console.log('pipes straight, 45 off, tee to elbow ok');
 assert.match(app, /`Join the \$\{drawHose \? 'hose' : 'pipe'\} to which one\?`/); assert.match(app, /h\('p', \{\}, 'Click its number\.'\)/);
 assert.ok(!app.includes('IPs are in the join area'));
 console.log('join words ok');
+// a red valve with a hose on its other end joins the pump outlet IP to IP when dragged onto it (2026-12-26)
+assert.match(app, /it\.locked \|\| grabJoins\(it\)\.some\(j => !j\.p\.hose\)\) return null;/);
+console.log('ip on ip with hoses ok');
