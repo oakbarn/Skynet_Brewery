@@ -1427,8 +1427,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(src, /tplOf\('fitting', 'Elbow_Front'\)/, 'an IP on the face gets the front Elbow');
   console.log('valves: Elbow with ... ok'); }
 // HERMS Coil Drop In (OakBarn Brewery, 2026-12-03, his HERMS picture)
-{ const vp = await import('../public/vesselpot.js'), w = { ...vp.potStart({ diameter: 16, vheight: 20 }), herms: 'dropin' };
-  assert.ok(vp.POT_HERMS.some(([k, t]) => k === 'dropin' && t === 'Drop In'));
+// Left and Right instead of the Drop In (2026-12-25, his two pictures): both IPs out past that wall, the Inlet the lower one; old dropin = Left
+{ const vp = await import('../public/vesselpot.js'), si = await import('../public/setupinterview.js'), w = { ...vp.potStart({ diameter: 16, vheight: 20 }), herms: 'dropinL' };
+  assert.deepEqual(vp.POT_HERMS.filter(([k]) => vp.isDropIn(k)).map(([, t]) => t), ['Drop In Left', 'Drop In Right']);
+  const [wl, wr] = vp.potWalls(w), L = vp.potSpots(w).filter(p => p.part === 'herms'), R = vp.potSpots({ ...w, herms: 'dropinR' }).filter(p => p.part === 'herms');
+  assert.ok(L.every(p => p.x < wl) && R.every(p => p.x > wr), 'the IPs are out past the wall on its side');
+  assert.ok(L[0].y > L[1].y, 'the Inlet is the lower IP');
+  assert.equal(vp.hermsClean('dropin'), 'dropinL'); assert.equal(si.vesselBoxClean({ herms: 'dropin' }).herms, 'dropinL');
+  assert.deepEqual(vp.potSpots({ ...w, herms: 'dropin' }).filter(p => p.part === 'herms'), L);
   const hs = vp.potSpots(w).filter(p => p.part === 'herms'); assert.deepEqual(hs.map(p => p.name), ['HERMS Inlet', 'HERMS Outlet']);
   const top = vp.potSpots({ ...w, herms: 'none', sparge: 'left' }).find(p => p.part === 'sparge');
   assert.ok(hs.every(p => p.y < top.y), 'both ends over the rim, above everything on the wall');
