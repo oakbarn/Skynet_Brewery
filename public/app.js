@@ -24234,10 +24234,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),
           h('div', { class: 'setupTryRow' }, ticks(-1, true), ...(tickTry < 0 ? [h('div', { class: 'setupDropTry setupTryHint' }, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, SETUP_TICK.tryIt))] : [])),
-          // the blue pop-up of the box ticked, beside the rows; it does not stop Next ▶ (his pictures: "Click Acknowledge or Next")
+          // the blue pop-up of the box ticked, beside the rows; it does not stop Next ▶, and ✔ Acknowledge goes to the next page too (his
+          // pictures: "Click Acknowledge or Next"; OakBarn Brewery, 2026-12-25: "Acknowledge should advance here as well")
           ...(tickTry >= 0 && !tickAck ? [(P => h('div', { class: 'setupTryPop', role: 'status' }, h('p', {}, P.text),
             h('img', { src: '/media?path=' + encodeURIComponent(P.pic), alt: '' }), h('p', {}, SETUP_TICK.popTry),
-            h('button', { type: 'button', onclick: () => { tickAck = true; draw(); } }, '✔ Acknowledge')))(SETUP_TICK.pops[tickTry])] : [])), proceed);
+            h('button', { type: 'button', onclick: () => { tickAck = true; start(); } }, '✔ Acknowledge')))(SETUP_TICK.pops[tickTry])] : [])), proceed);
       // the Welcome page body in a bigger font, down to just above Click to proceed (OakBarn Brewery, 2026-12-01, his 1.1 picture)
       else if (page === 'welcome') body.replaceChildren(h('div', { class: 'setupWelcomeNote' }, SETUP_WELCOME.note), ...SETUP_WELCOME.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)), welcomeSound(), proceed);
       // 1.2, the button guide: bigger text, and a red arrow from its first line up to the buttons (OakBarn Brewery, 2026-12-01, his 1.2 picture)
