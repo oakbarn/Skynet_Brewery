@@ -9240,13 +9240,26 @@ function gaugeRowPlace(tab, VR, ng, ne, vessels, under, pre = 1) {
   gaugeFill(tab, VR, ne.filter(e => e.type === 'flowMeter' && !e.gaugeSlot));
 }
 // the other gauges (a flow meter's reading, shown like a probe) in the free places from the left; returns how many were placed
-function gaugeFill(tab, VR, list) {
-  const A = BUILD_AREAS.vessel.x, SW = gaugeSlotW(VR), Y = BUILD_AREAS.vessel.y;
-  const used = new Set(draft.elements.filter(e => e.workspace === tab && e.gaugeSlot).map(e => Math.floor(((+e.x || 0) + (+e.w || 0) / 2 - A) / SW)));
-  let i = 0, n = 0;
-  for (const e of list) { while (used.has(i)) i++; if (i >= GAUGE_SLOTS) break;
+// with bottom: when the top row is full, the rest in a row of the same places along the bottom, under everything on the Tab right of the
+// Widget Reservation Area; never in the Vessel or Burner Area (OakBarn Brewery, 2026-12-26, his Build Tab picture: "HERMS Temp should have
+// gone on a Gauge slot top or bottom, not in vessels or burner area")
+function gaugeFill(tab, VR, list, { bottom = false } = {}) {
+  const A = BUILD_AREAS.vessel.x, SW = gaugeSlotW(VR), Y = BUILD_AREAS.vessel.y, slotOf = e => Math.floor(((+e.x || 0) + (+e.w || 0) / 2 - A) / SW);
+  const inTop = e => (+e.y || 0) < Y + GAUGE_SLOT_H, mine = draft.elements.filter(e => e.workspace === tab && e.gaugeSlot && !list.includes(e));
+  const used = new Set(mine.filter(inTop).map(slotOf));
+  let i = 0, n = 0, rest = [];
+  for (const e of list) { while (used.has(i)) i++; if (i >= GAUGE_SLOTS) { rest = list.slice(n); break; }
     Object.assign(e, { look: 'lcd', w: Math.min(190, SW - 12), h: 74, hideName: false, precision: e.precision ?? 1 });
     e.x = Math.round(A + SW * i + (SW - e.w) / 2); e.y = Math.round(Y + (GAUGE_SLOT_H - e.h) / 2); e.gaugeSlot = [SW - 6, GAUGE_SLOT_H]; used.add(i); n++; }
+  if (!bottom || !rest.length) return n;
+  const low = mine.filter(e => !inTop(e)), bot = e => Array.isArray(e.points) ? Math.max(...e.points.map(q => q[1])) : (+e.y || 0) + (+e.h || 60);
+  const Y2 = low.length ? Math.min(...low.map(e => (+e.y || 0) - (GAUGE_SLOT_H - (+e.h || 74)) / 2))
+    : Math.max(BUILD_AREAS.control.y, ...[...draft.graphics, ...draft.elements].filter(o => o.workspace === tab && !list.includes(o) && !o.attachTo
+      && (Array.isArray(o.points) ? o.points.some(q => q[0] >= A) : (+o.x || 0) + (+o.w || 0) > A)).map(bot)) + 20;
+  const used2 = new Set(low.map(slotOf)); i = 0;
+  for (const e of rest) { while (used2.has(i)) i++; if (i >= GAUGE_SLOTS) break;
+    Object.assign(e, { look: 'lcd', w: Math.min(190, SW - 12), h: 74, hideName: false, precision: e.precision ?? 1 });
+    e.x = Math.round(A + SW * i + (SW - e.w) / 2); e.y = Math.round(Y2 + (GAUGE_SLOT_H - e.h) / 2); e.gaugeSlot = [SW - 6, GAUGE_SLOT_H]; used2.add(i); n++; }
   return n;
 }
 // the next free spot in the Widget Reservation Area of a Tab: under what is already there
@@ -9524,7 +9537,11 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
     // manifold. Temps go on vessels"): a Temperature Probe or a float on its vessel (its Vessel parts pick, else a vessel named in it), beside it
     // on the right, one under the other; a flow meter, pump or valve in the Manifold Area, under everything already there; the rest, and a
     // probe or float with no vessel, in the Widget Reservation Area
-    if (x.tab === 'hot') { const k = hotPlace(e, x.key, ip); if (k.vessel) { const g = k.vessel;
+    // a reading that is not its vessel's own (a HERMS probe) or has no vessel (ambient, control box): a place in the Gauge Area, top else
+    // bottom, set once the rest is placed (2026-12-26: "HERMS Temp should have gone on a Gauge slot top or bottom, not in vessels or burner area")
+    const k0 = x.tab === 'hot' ? hotPlace(e, x.key, ip) : {}, words0 = `${e.name} ${e.label} ${e.bru?.name || ''} ${e.bru?.display || ''}`.replace(/[_~]/g, ' ');
+    if (x.tab === 'hot' && e.type === 'temperature' && !k0.tee && (!k0.vessel || /\bherms\b/i.test(words0))) { delete k0.vessel; e.gaugeLater = true; }
+    if (x.tab === 'hot') { const k = k0; if (k.vessel) { const g = k.vessel;
         if (isFloat(e)) { e.floatMount = 'fixed'; e.floatVessel = g.id; }      // a float on its vessel is Fixed on it (Rule 6.59)
         // on the vessel, under the parts already on it (its own probe ...)
         const y1 = Math.max((+g.y || 0) + 10, ...draft.elements.filter(q => q.workspace === g.workspace && (+q.x || 0) < (+g.x || 0) + (+g.w || 200) && (+q.x || 0) + (+q.w || 100) > (+g.x || 0)
@@ -9832,7 +9849,9 @@ async function buildBrewery(a, how) {
   if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
   coldEquipTo(draft.elements.filter(e => !wasEl0.has(e)), coldSpots);      // the Interview's own cold side equipment too
-  { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }      // a flow meter's reading in the Gauge Area
+  { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }
+  { const vt = vMade[0]?.workspace || buildWs()?.name, later = draft.elements.filter(e => e.gaugeLater); for (const e of later) delete e.gaugeLater;      // then the readings with no vessel of their own
+    if (vt) gaugeFill(vt, tabVR(vt), later.filter(e => e.workspace === vt && !e.gaugeSlot), { bottom: true }); }      // a flow meter's reading in the Gauge Area
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
@@ -9873,7 +9892,31 @@ async function buildBrewery(a, how) {
 // its line starts open under the vessel. Two or three pumps: premadeMulti, below.
 const PM_GAP = 60, PM_ROW = 60;
 function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
-  const info = {}; premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeReturns(vessels, plan, ws, info); premadeValves(ws, info);
+  const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
+  premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info);
+  premadeShift(vessels, pumps, ws, info, g0, at0); premadeReturns(vessels, plan, ws, info);
+}
+// the whole manifold, its pumps and hoses too, below the Burner Area and at the left of the Manifold Area (OakBarn Brewery, 2026-12-26, his
+// Build Tab picture: "Too much overlay. Move the manifold down below the Burners and to the left so it does not get cutoff"): nothing of it
+// over a vessel or a burner, and inside the window's width when it can be. Its lines are not joined to the vessels (2026-12-08), so it moves
+// as one; the valves keep their one size (Rule 5.29)
+function premadeShift(vessels, pumps, ws, info, g0, at0) {
+  const mine = draft.graphics.filter(g => !g0.has(g) && g.workspace === ws), pm = pumps.filter(e => { const w = at0.get(e); return w && (w[0] !== e.x || w[1] !== e.y); });
+  const box = itemsBox([...mine, ...pm]); if (!box) return;
+  const vs = new Set(vessels.map(g => g.id)), A = BUILD_AREAS.manifold.x;
+  // what is over it now: the vessels with what is on them, their burners, the gauges (all that starts above the Manifold Area, right of the Widget Area)
+  const above = [...draft.graphics.filter(g => g0.has(g) && g.workspace === ws && !Array.isArray(g.points) && (vs.has(g.id) || vs.has(g.attachTo) || (+g.y || 0) < BUILD_AREAS.manifold.y)),
+    ...draft.elements.filter(e => e.workspace === ws && !pumps.includes(e) && (+e.y || 0) < BUILD_AREAS.manifold.y)].filter(o => (+o.x || 0) + (+o.w || 0) > A);
+  const floor = Math.max(BUILD_AREAS.manifold.y, ...above.map(o => (+o.y || 0) + (+o.h || 0))) + 60;      // a Label's room under the burners, then the Return hoses' lane
+  const dy = Math.max(0, Math.round(floor - box[1])), dx = Math.min(0, Math.round(A + 20 - box[0]));
+  info.floor = floor - 60;      // the bottom of the vessels and burners: the Return hoses go round under it (premadeReturns)
+  if (!dx && !dy) return;
+  for (const g of mine) { if (Array.isArray(g.points)) g.points = g.points.map(([x, y, ...r]) => [x + dx, y + dy, ...r]); else { g.x = (+g.x || 0) + dx; g.y = (+g.y || 0) + dy; } }
+  for (const e of pm) { e.x = (+e.x || 0) + dx; e.y = (+e.y || 0) + dy; }
+  for (const l of info.lines || []) for (const k of ['out', 'ret']) l[k].c = [l[k].c[0] + dx, l[k].c[1] + dy];
+  if (info.yUp != null) info.yUp += dy;
+  const bt = draft.workspaces.find(w => w.name === ws), b2 = itemsBox([...mine, ...pm]);
+  if (bt && b2) bt.height = Math.max(+bt.height || 900, Math.round(b2[3] + FIT_MARGIN));
 }
 // each vessel's Return line, from its open top end (OakBarn Brewery, 2026-12-26: "If a Tangential Inlet, to it. If a Sparge Arm, to it, If
 // none, a QD Hose to the top"; "Change order. Sparge Arm # 1"; returnKindOf): a Tangential Inlet's line is already under it, as before; a
@@ -9907,12 +9950,22 @@ const spargeEnds = new WeakMap();      // a vessel built just now -> the IP at t
 function premadeReturns(vessels, plan, ws, info) {
   if (!info.lines) return;
   const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
-  const hose = (from, a, to, b, o = {}) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from, to, ...o };
+  // up from the manifold to just under the burners, across to beside its vessel's burner, then up: between the burners, never through one
+  // (2026-12-26, the manifold moved down below the Burner Area)
+  const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10) return [a, b];
+    const gx = +g.x || 0, gw = +g.w || 200, gb = (+g.y || 0) + (+g.h || 0);
+    const band = draft.elements.filter(e => e.workspace === ws && (+e.y || 0) < info.floor && (+e.y || 0) + (+e.h || 0) > gb - 4 && (+e.x || 0) < gx + gw && (+e.x || 0) + (+e.w || 0) > gx);
+    const lo = Math.min(gx, ...band.map(e => +e.x || 0)) - 10, hi = Math.max(gx + gw, ...band.map(e => (+e.x || 0) + (+e.w || 0))) + 10;
+    const xg = b[0] < lo || b[0] > hi ? b[0] : (b[0] - lo < hi - b[0] ? lo : hi), ym = Math.round(info.floor + 34);
+    return [a, [a[0], ym], [xg, ym], [xg, Math.min(ym, b[1] + (xg === b[0] ? 0 : 0))], ...(xg === b[0] ? [] : [[xg, b[1]]]), b].filter((q, i, A) => !i || q[0] !== A[i - 1][0] || q[1] !== A[i - 1][1]); };
+  let wayOf = null;
+  const hose = (from, a, to, b, o = {}) => { const pts = (wayOf ? way(wayOf, a, b) : [a, b]).map(q => q.map(Math.round));
+    const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: pts, color: '#c9ced3', size: String(defHoseIn()), from, to, ...o };
     stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
   vessels.forEach((g, i) => {
     const k = plan.returns?.[i] || 'tangential', l = info.lines.find(q => q.g === g); if (k === 'tangential' || !l) return;
     const top = at([l.ret.c[0], info.yUp]); if (!top) return;
-    const c = ipCenter(top), gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200;
+    const c = ipCenter(top), gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200; wayOf = g;
     if (k === 'sparge') {
       const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
@@ -10036,8 +10089,10 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   const outEnd = open([Math.max(dropX + 60, riserX - 160), yO + 150]); const pOut = run(bL, outEnd);
   // the first pump under the drop, to its left, joined by hoses (his pictures); the others stay in the Manifold Area for now
   const e = pumps[0]; if (!e) return;
-  const gm = elGeom(e); e.x = Math.round(dropX - 80 - (gm.w || 150)); e.y = Math.round(yO + 170);
-  if (e.type === MANUAL_PUMP_TYPE) { e.ipIn = 'right'; e.ipOut = 'top'; }      // its Inlet toward the drop, its Outlet up
+  // right of the drop, under the riser's elbow: its Inlet hose from the drop and its Outlet hose up to the open end never cross (OakBarn
+  // Brewery, 2026-12-26, his Build Tab picture: the pump's two hoses crossed each other and a pipe)
+  const gm = elGeom(e); e.x = Math.round(dropX + 40); e.y = Math.round(yO + 170); if (e.flipH) delete e.flipH;
+  e.ipIn = 'left'; e.ipOut = 'top';      // its Inlet toward the drop, its Outlet up (a pump with its own drawing keeps its drawing's ports) { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
   const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
   const hose = (fromId, a, toId, b) => {
     const p = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
@@ -10046,11 +10101,11 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   if (outIp) hose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
 }
 // The Pre-Made Manifold with 2 or 3 pumps, laid out as its picture (public/premanifold.js premadeLayout): pump p's Return row and Outlet row
-// PM_PUMP_GAP under pump p-1's; each vessel's Return line and Outlet line goes straight down, a Tee on it above each pump's row (an Elbow
+// PM_PUMP_GAP under pump p-1's; each vessel's Return line and Outlet line goes straight down, a Tee on it above each pump's row (an Elbow (520: room for a 150 pump between, 2026-12-26)
 // above the last), right a short branch with a gap (the valve's place), an Elbow down onto the row. The rows, the drop to each pump's
 // Inlet, the riser from its Outlet and the Fermentor outlet (on the last pump) are as with one pump; each pump sits under its own drop.
 // PM_STUB: the branch, room for its red valve, the Valve Standard's 75 (2026-12-26)
-const PM_PUMP_GAP = 420, PM_STUB = 120, PM_DROP = 30;
+const PM_PUMP_GAP = 520, PM_STUB = 120, PM_DROP = 30;
 function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pipe, open, hoseBib, linkEnd, gap, L, R, U, D, dropAt, riserX }) {
   const P = Math.min(3, +plan.pumps), ret = p => yR + p * PM_PUMP_GAP, out = p => ret(p) + PM_ROW;
   const dX = dropAt + PM_STUB, rX = riserX + PM_STUB;
@@ -10092,8 +10147,8 @@ function premadeMulti({ lines, pumps, plan, ws, yR, yUp, xs, outs0, fit, run, pi
     const [bU, bL] = fit('elbow', [rX, out(p) + 150], [U, L]); pipe(riserTop, bU);
     const pOut = run(bL, open([Math.max(dX + 60, rX - 160), out(p) + 150]));
     const e = pumps[p]; if (!e) continue;
-    const gm = elGeom(e); e.x = Math.round(dX - 80 - (gm.w || 150)); e.y = Math.round(out(p) + 170);
-    if (e.type === MANUAL_PUMP_TYPE) { e.ipIn = 'right'; e.ipOut = 'top'; }
+    const gm = elGeom(e); e.x = Math.round(dX + 40); e.y = Math.round(out(p) + 170); if (e.flipH) delete e.flipH;      // as with one pump: hoses that never cross
+    e.ipIn = 'left'; e.ipOut = 'top'; { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
     const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
     const hose = (fromId, a, toId, b) => {
       const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
@@ -11088,6 +11143,14 @@ async function ivImportIfaces(a, direct = '') {
   });
 }
 // a pop-up with a table and its buttons (the same look as the Wiring Table): resolves what save() gives, or null (Close, ✕)
+// a wide pop-up's Save and Close moved left, clear of the Sound and Emergency Off buttons kept on top of every dialog (#safeBar): Emergency
+// Off stays in reach and is never covered, and it never covers a button (2026-12-26, his Names picture)
+function clearSafeBar(dlg) {
+  const bar = dlg.querySelector('.dlgBar'), sb = $('#safeBar'); if (!bar || !sb || sb.hidden || getComputedStyle(sb).display === 'none') return;
+  const s = sb.getBoundingClientRect(), d = bar.getBoundingClientRect(); if (!s.width || s.left >= d.right || s.top > d.bottom + 8 || s.bottom < d.top - 8) return;
+  bar.style.paddingRight = `${Math.ceil(d.right - s.left + 12)}px`;
+  if (s.bottom > d.bottom) { bar.style.minHeight = `${Math.ceil(s.bottom - d.top + 4)}px`; bar.style.alignItems = 'flex-start'; }      // and nothing of the pop-up under them
+}
 function ivTablePop(title, intro, head, rows, save, saveWord = '💾 Save', cls = '') {
   return new Promise(resolve => {
     const dlg = h('dialog', { class: 'wiringDlg ivImportDlg' + (cls ? ' ' + cls : ''), 'data-nomenu': '' }); document.body.append(dlg);
@@ -11185,7 +11248,7 @@ function ivImportNames(ip, ifaces) {
   const vOn = voiceOn();      // Use Voice Commands = No: no Voice Command column; the Brain makes each one Unique behind the curtain (Rule 6.18)
   const kept = keptItems(ip);      // a Discarded item has no Name (Vessel parts or On / Off Discard)
   for (const it of kept) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
-  const two = k => cells[k] && !cells[k].sbox.hidden;
+  const two = k => !!cells[k];      // the second box is on every row, blank when there is no suggestion (2026-12-26)
   const inUse = k => (two(k) && (pick.get(k) ?? 0) === 1 ? cells[k].sbox : cells[k].box);
   const syncVoice = k => { if (cells[k]) voices[k] = inUse(k).value; };
   // a Voice Command problem shows on its row (no pop-up); Save waits until there is none
@@ -11203,13 +11266,15 @@ function ivImportNames(ip, ifaces) {
     const num = vOn && (!t || p === 0) && autoNum(k, c.box.value) !== null; c.tr.classList.toggle('ivNumbered', num);
     c.box.dataset.num = num ? '1' : ''; c.tr.title = num ? 'Skynet added a number to make this Voice Command Unique. Tick the suggested one, or change the words.' : '';
     c.t1.checked = !t || p === 0; c.t2.checked = t && p === 1;      // one version: its Use stays ticked (a click can't take it off)
-    for (const x of [c.sbox, c.say2, c.t2wrap]) x.hidden = !t; c.tr.classList.remove('ivPickMe'); };
+    c.tr.classList.remove('ivPickMe'); };
   const choose = (k, n, on) => { pick.set(k, on ? n : 1 - n); typed.add(k); drawTicks(k); showProblems(); };      // one of the two is always ticked
   const say = (k, which) => h('button', { type: 'button', class: 'sayBtn', title: SAY_TIP, 'aria-label': `Hear this Voice Command`, onclick: () => sayIt(which().value) }, '▶');
   const row = it => { const k = it.key, id = ivIfaceIdOf(it, ifaces), sug = h('td', { class: 'ivSuggested' }, importSuggested(it, id, labels[k], (ip.kinds || {})[k]));
     const vbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: voices[k],
       oninput: () => { typed.add(k); showProblems(); }, onchange: () => { checkOne(k); voiceHints(); } });
-    const sbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: '', hidden: true, title: 'An easier way to say it',
+    // on every row, blank when Skynet has no suggestion, so another one can be typed to try (OakBarn Brewery, 2026-12-26: "have the second
+    // field available if a user wants to try a different one, just have it blank if no suggested command"); typing does not tick its Use
+    const sbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: '', title: 'An easier way to say it, or another one to try',
       oninput: () => { sugEdited.add(k); showProblems(); }, onchange: () => checkOne(k) });
     const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[k], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
       oninput: e => { labels[k] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[k]);
@@ -11217,7 +11282,6 @@ function ivImportNames(ip, ifaces) {
     const t1 = h('input', { type: 'checkbox', class: 'tick', title: VOICE_PICK_TIP, 'aria-label': `Use the first Voice Command of ${it.name}`, onchange: e => { if (!two(k)) { e.target.checked = true; return; } choose(k, 0, e.target.checked); } });
     const t2 = h('input', { type: 'checkbox', class: 'tick', title: VOICE_PICK_TIP, 'aria-label': `Use the second Voice Command of ${it.name}`, onchange: e => choose(k, 1, e.target.checked) });
     const say1 = say(k, () => vbox), say2 = say(k, () => sbox), t2wrap = h('span', { class: 'vCell' }, t2);
-    say2.hidden = true; t2wrap.hidden = true;
     const tr = h('tr', {}, h('td', { ...(it.display && it.display !== it.name ? { title: `Display Name: ${it.display}` } : {}) }, it.name), h('td', {}, box),
       // one line per item: the suggested version to the RIGHT of the first, not under it (OakBarn Brewery, 2026-12-26: "more compact and
       // less scrolling", his Names layout)
@@ -11232,8 +11296,8 @@ function ivImportNames(ip, ifaces) {
     const sugg = suggestAll(kept.map(it => ({ id: it.key, text: (n => autoNum(it.key, n) ?? n)(cells[it.key]?.box.value ?? voices[it.key] ?? ''), side: it.side === 'cold' || /^f\d|ferm/i.test(it.name || '') ? 'cold' : 'hot',
       kind: it.type === 'temperature' ? 'probe' : '', alt: it.name || '' })));
     for (const it of kept) { const c = cells[it.key]; if (!c) continue; const s = sugg.get(it.key) || '';
-      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); } c.sbox.hidden = false; }
-      else if (!sugEdited.has(it.key)) { c.sbox.hidden = true; pick.delete(it.key); }
+      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); } }
+      else if (!sugEdited.has(it.key)) c.sbox.value = '';      // blank, still there to type in
       drawTicks(it.key); }
     showProblems(); };
   // a Voice Command that clashes (the same as another, or a Skynet Voice Command) is cleared from its box with ONE red pop-up (OakBarn
@@ -20997,7 +21061,7 @@ function safePlace() {
   safeBar.style.gap = `${Math.max(0, Math.round(b.left - a.right))}px`;
 }
 { const show = HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); return r; }; }
+  HTMLDialogElement.prototype.showModal = function (...x) { const r = show.apply(this, x); safePlace(); requestAnimationFrame(() => clearSafeBar(this)); return r; }; }      // every pop-up's buttons clear of them
 addEventListener('resize', safePlace);
 // a dialog's buttons moved down, just under the Sound and Emergency Off copy, when the two would sit over them (only where they meet)
 function belowSafeBar(el) {
@@ -27358,8 +27422,9 @@ function renderVoicesTab(box) {
   // a Voice Command Skynet or the Importer added a number to (the hidden voiceFix, Rule 6.18) is red (OakBarn Brewery, 2026-12-26: "Yes
   // Mark them Red if the # was added"), until its words are changed or ✔ Keep is pressed; the words work, so it never holds Save
   const kept = new Set(), numbered = i => rows[i].kind === 'el' && !!rows[i].obj.voiceFix && !kept.has(i) && cleanApiName(chosen(i)) === rows[i].voice;
-  const sboxes = rows.map(r => h('input', { type: 'text', value: '', maxlength: 60, class: 'voiceBox', title: 'An easier way to say it', 'aria-label': `Second Voice Command of ${r.label}` }));
-  const hasTwo = i => !!sboxes[i].value && sboxes[i].dataset.two === '1', chosen = i => useSug.has(i) && hasTwo(i) ? sboxes[i].value : inputs[i].value;
+  const sboxes = rows.map(r => h('input', { type: 'text', value: '', maxlength: 60, class: 'voiceBox', title: 'An easier way to say it, or another one to try', 'aria-label': `Second Voice Command of ${r.label}` }));
+  // the second box on every row, blank with no suggestion, to type another one to try (OakBarn Brewery, 2026-12-26)
+  const hasTwo = () => true, chosen = i => useSug.has(i) ? sboxes[i].value : inputs[i].value;
   inputs.forEach((inp, i) => inp.addEventListener('input', () => useSug.delete(i)));
   sboxes.forEach((b, i) => { b.addEventListener('input', () => sugEdited.add(i)); b.addEventListener('change', () => draw()); });
   const draw = () => {
@@ -27368,7 +27433,7 @@ function renderVoicesTab(box) {
       lines: r.kind === 'el' && r.obj.type === 'graph' ? [1, 2].map(n => byName.get(r.obj[`ch${n}Element`])?.label).filter(Boolean) : [] })));
     rows.forEach((_, i) => { const s = sug.get(i) || '';
       if (s) { if (!sugEdited.has(i) || !sboxes[i].value) { sboxes[i].value = s; sugEdited.delete(i); } sboxes[i].dataset.two = '1'; }
-      else if (!sugEdited.has(i)) { sboxes[i].dataset.two = ''; useSug.delete(i); } });
+      else if (!sugEdited.has(i)) { sboxes[i].dataset.two = ''; sboxes[i].value = ''; } });
     const keys = new Map(); inputs.forEach((_, i) => { const k = cleanApiName(chosen(i)).toLowerCase(); if (k) keys.set(k, (keys.get(k) || 0) + 1); });
     let bad = 0, nums = 0;
     body.replaceChildren(...rows.map((r, i) => {
