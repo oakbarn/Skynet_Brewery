@@ -3763,6 +3763,11 @@ placed at the same Points of the Graphic. I know this may offset the View a litt
 thread "Standardize valve size and IPs", Help 131).
 - **Why:** a valve swapped for another kind (Ball for Butterfly, Manual for Motorized, a Skynet one for a user's own) in the same
   place stays joined to the same pipes.
+- **🔁 Make it Motorized / 🔁 Make it Manual** (OakBarn Brewery, 2026-12-25): in Edit layout a Manual Valve Widget's Properties turn it
+  into a Motorized Valve Device (its Add box picks the Interface and Port it is wired to), and a Motorized Valve's Properties turn it into a
+  Manual Valve Widget (its Port is freed), for a quick swap, even of a valve that fails on a Brew Day. The new valve takes the old one's
+  spot, Label, Tab and pipes. When the layout is saved, the old name is renamed to the new one in every Process, Manifold Set, Transfer
+  row and Brew Process job, so a Process line for the valve now drives the Motorized one, or asks for the Manual one to be turned by hand.
 - **Every Skynet valve picture is drawn in a 300 x 300 box** with its pipe running **through the middle of the box**: the Motorized
   Ball and Butterfly valves, the Manual and Manual Butterfly valves, the Gas Solenoid valves and the older Motorized_TC15 ball valves,
   in every Orientation. They are all drawn **to the same scale** (Rule 5.11), and where a valve is shorter than the box its pipe is
@@ -11067,6 +11072,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-25: Rule 5.29 bullet (OakBarn Brewery: "In a Manifold need a way to change to a motorized Valve ... Have the processes written so they would be changed to the new valve"; "And a way for a motorized valve to be a manual one"): a valve's Properties in Edit layout have 🔁 Make it Motorized (Manual Valve Widget -> Motorized Valve Device, its Add box picks the Interface and Port) and 🔁 Make it Manual (Motorized Valve -> Manual Valve Widget, Port freed). Same spot, Label, Tab and pipes; the old name is renamed to the new one in every Process, Manifold Set, Transfer row and Brew Process job when the layout is saved.
 - 2026-12-25: Rule 15.4 bullets: the config file page starts in Config Backup on the newest backup; a Schema is never named default; Voice Commands is its own page after the config file.
 - 2026-12-25: Rule 2.77 bullet: no Rule numbers in any dialog, pop-up or Help page (all removed). Rule 2.84 bullet: Importer pages use the whole window so they do not scroll; vertical scroll only when a list is longer than the window.
 - 2026-12-25: Added Rule 10.15 (a new or imported Schema starts in Simulation until first switched to Real; `ask_mode`, the blue Start in Real mode? pop-up, is the Brew Day's first step; firmware pop-up words). Rule 6.31 bullet: brewing_now.json keeps the Schema and Real/Simulation, Resume only into the same. Help 77, 100, 190.
