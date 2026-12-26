@@ -9499,7 +9499,7 @@ function meterFitTurn(g, o) {
   [g.w, g.h] = [+g.h || 90, +g.w || 90]; g.x = Math.round(cx - g.w / 2); g.y = Math.round(cy - g.h / 2);
   syncVesselPorts(g); renderWs();
 }
-function buildLeftovers(obj, ip, { tab, y, fermY }) {
+function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
   const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
     : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
   const L = leftoverDevices(obj, ip, onPort), made = [], fails = [], by = {};
@@ -9535,6 +9535,7 @@ function buildLeftovers(obj, ip, { tab, y, fermY }) {
       else if (k.tee) probeIntoTee(e, k.tee);
       else if (k.manifold) spot(ws, e, manifoldFreeY());
       else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, hws) }); }
+    else if (x.tab === 'ferm' && coldSpots?.get(x.key)) { const [cx, cy] = coldSpots.get(x.key); e.x = Math.round(cx - (+e.w || 150) / 2); e.y = Math.round(cy - (+e.h || 100) / 2); }      // where it was put on the Fermentors' Easy Placement (2026-12-26)
     else spot(ws, e, y0(x.tab));
     const n = nameSuggestion(e); e.name = n && !nameTaken(n, e) ? n : uniqueName(n || old, q => nameTaken(q, e));
     if (x.tab === 'hot') { autoNamed.add(e); keepOnBuild(e); }      // the Hot Side: on the Build Tab with the rest, Finish Build ... takes it there
@@ -9751,7 +9752,10 @@ async function buildBrewery(a, how) {
   const fermRow = t => fermGeo[t]?.row ? { ...fermGeo[t].row } : { x: 40, y: 60 + (+t.slice(1) - 1) * 200, n: 0 };
   // the Fermentors' own Manifold Grid (Rule 5.48, 2026-12-19: "If there are fermentors, create a Fermentor tab ... and Populate with
   // fermentors"): built on the Fermentor Tab under the fermentors just put there; its Ports on the same pop-up as the Hot Side's
-  if (a.mfPick === 'own') { const fr = mgFermBuild();
+  // with any pick now: the Fermentors' Easy Placement follows a Pre-Made Manifold too (2026-12-26); its cold side Devices' spots
+  let coldSpots = null;
+  { const fr = mgFermBuild(); coldSpots = fr?.r?.spots || null;
+    { const tl = draft.graphics.find(g => g.coldKey === 'tablink'); if (tl) { if (coldSpots?.get('tablink')) { const [cx, cy] = coldSpots.get('tablink'); tl.x = Math.round(cx - 20); tl.y = Math.round(cy - 20); } delete tl.coldKey; } }      // the Tab Link from the Hot Side, where it was placed
     if (fr?.error) fails.push(fr.error);
     else if (fr?.r?.ports.length) gridAfter = gridAfter ? { ports: [...gridAfter.ports, ...fr.r.ports], start: new Map([...gridAfter.start, ...fr.r.start]) } : fr.r; }
   // the Devices with no IP on a vessel: on the Build Tab, as saved on the list
@@ -9825,7 +9829,7 @@ async function buildBrewery(a, how) {
   // Pumps go"; "These are Items in a Manifold so they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with
   // fermentation goes on the Fermentor tab"; "Anything left goes on a Hold Tab"): the Hot Side ones on the 🔨 Build Tab in a row under the
   // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
-  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)) }); made.push(...r.made); fails.push(...r.fails); }
+  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
   { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }      // a flow meter's reading in the Gauge Area
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
@@ -9937,7 +9941,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   const linkEnd = c => { const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
     if (fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs)) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
-      const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link }; draft.graphics.push(o); giveName(o, draft.graphics); }
+      const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink' }; draft.graphics.push(o); giveName(o, draft.graphics); }
     return { id: g.id, c: ipCenter(g) }; };
   // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
   const fit = (kind, at, dirs) => {
@@ -10187,8 +10191,22 @@ async function mgKeep(m, mf = null) {
 // The vessels put in order first (OakBarn Brewery, 2026-12-19: "another dialog to order the vessels like a normal build tab where you can
 // shift the vessels prior to opening the easy build tab"): when the Hot Side grid is about to be filled from the answers
 async function manifoldGridDialog(opts = {}) {
-  if (mgBare(mgKept('hot')) && mgVesselPicks('hot').filter(v => v.label).length > 1) await mgOrderDialog();
-  return manifoldGridDialog0(opts);
+  if (opts.only !== 'ferm' && mgBare(mgKept('hot')) && mgVesselPicks('hot').filter(v => v.label).length > 1) await mgOrderDialog();
+  return manifoldGridDialog0({ ...opts, coldItems: opts.build === false ? await mgColdItems() : [] });
+}
+// the cold side things for the Fermentors' Easy Placement (OakBarn Brewery, 2026-12-26: "the Fermentor Easy Placement after the Hotside
+// Easy Placement with the Fermentors and all cold side things"): the Tab Link from the Hot Side (a Pre-Made Manifold with a Fermentor
+// outlet), and each imported Device the build puts on the Fermentor Tab (Hydrometers, a glycol chiller and its pump, chamber heating and
+// cooling, cold side probes, valves and pumps: leftoverDevices). Each is a circle placed by hand; the build puts it there
+async function mgColdItems() {
+  const a = S.config.brewDefaults || {}, out = [];
+  if (/^skynetFerm/.test(String(a.mfPick || ''))) out.push({ label: 'Tab Link from the Hot Side', key: 'tablink', icon: 'TL' });
+  const icon = e => e.type === 'hydrometer' ? 'Tilt' : e.type === 'temperature' ? 'T' : e.subtype === 'pump' ? 'P' : e.subtype === 'valve' ? 'EV' : /chill|glycol/i.test(`${e.label} ${e.name}`) ? 'GC' : /heat/i.test(`${e.label} ${e.name}`) ? 'H' : /cool/i.test(`${e.label} ${e.name}`) ? 'C' : 'D';
+  const ip = importPortsClean(a.importPorts); if (!ip) return out;
+  const ex = await ivLeftoverFile(ip).catch(() => ({})); if (!ex?.obj) return out;
+  for (const x of leftoverDevices(ex.obj, ip).devices.filter(d => d.tab === 'ferm'))
+    out.push({ label: (x.it && startLabel(x.it, ip.labels || {})) || x.el.label || tidyLabel(x.el.bru?.display || x.el.bru?.name || x.el.name), key: x.key, icon: icon(x.el) });
+  return out;
 }
 // the order already set for Save and Build (7.1): the vessels and pumps left to right on the Manifold Grid when it was used, else the
 // vessels of the Order your vessels pop-up (OakBarn Brewery, 2026-12-21: "Order was set before and it did not come here")
@@ -10271,7 +10289,7 @@ function ivOrderDialog(a) {
     draw(); dlg.showModal(); ok.focus();
   });
 }
-function manifoldGridDialog0({ build = true, importer = null, addVessel = null } = {}) {
+function manifoldGridDialog0({ build = true, importer = null, addVessel = null, only = '', coldItems = [] } = {}) {
   // the Setup Interview's grid only places what the answers and the import have (OakBarn Brewery, 2026-12-19: "This will only be for the
   // initial placement of vessels, Pumps, valves and other devices imported"; "We will not be drawing any pipes or adding anything here,
   // only placing in the general area and imported devices and added manual valves"): no pictures to add, no Pipe or Hose; a circle is
@@ -10288,8 +10306,13 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     // the Fermentors circle the Hot Side grid had before goes (the Fermentors have their own tab now), with its lines
     for (const n of grids.hot.nodes.filter(n => n.code === 'FV')) mgDelNode(grids.hot, n.id);
     // a grid with nothing drawn yet starts filled from the answers (Rule 5.48, 2026-12-19); one already drawn stays as it was left
-    for (const k of ['hot', 'ferm']) if (grids[k] && mgBare(grids[k])) grids[k] = mgFromAnswers(k);
-    m = grids.hot;
+    for (const k of ['hot', 'ferm']) if (grids[k] && mgBare(grids[k])) grids[k] = mgFromAnswers(k, k === 'ferm' ? { items: coldItems } : {});
+    // a cold side Device not on the Fermentors' grid yet (imported after it was placed): put on a free point
+    if (grids.ferm) for (const d of coldItems.filter(d => !grids.ferm.nodes.some(n => n.code === 'D' && n.key === d.key))) {
+      let done = false; for (let r = 3; r < MG.rows && !done; r++) for (let c = 1; c < MG.cols - 1 && !done; c++) { if (mgNodeAt(grids.ferm, c, r)) continue; const x = mgAddNode(grids.ferm, 'D', c, r); if (!x.error) { x.label = String(d.label).slice(0, 40); x.key = d.key; done = true; } } }
+    // the Fermentors alone (after a Pre-Made Manifold, which only does the Hot Side)
+    if (only === 'ferm' && grids.ferm) side = 'ferm';
+    m = grids[side];
     // a placeholder for each vessel already made, by its Label, on the top row (OakBarn Brewery, 2026-12-14: "You could put Place holders
     // on the Manifold Build with the Vessel Labels"): only the ones not on the grid yet, on the first free points
     for (const k of ['hot', 'ferm']) { const g = grids[k]; if (!g) continue;
@@ -10499,7 +10522,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
       wgtList = mgVesselPicks(side); sides.forEach(b => b.classList.toggle('on', b.dataset.side === side));
       fromImp.hidden = side !== 'hot' || !gridItems(ipNow()).length; impF.hidden = side !== 'hot' || !importer || !!importPortsClean(ipNow());
       drawTools(); draw(); } }, w);
-    const sides = hasFerm ? [sideBtn('hot', '🔥 Hot Side'), sideBtn('ferm', '🧊 Fermentors')] : [];
+    const sides = hasFerm && only !== 'ferm' ? [sideBtn('hot', '🔥 Hot Side'), sideBtn('ferm', '🧊 Fermentors')] : [];
     sides.forEach((b, i) => { b.dataset.side = i ? 'ferm' : 'hot'; b.classList.toggle('on', !i); });
     const clear = h('button', { type: 'button', 'data-help': MG_TIPS.clear, onclick: guard(async () => { if (m.nodes.length && !await skyConfirm('Take every circle and line off the grid?', { ok: 'Clear', danger: true })) return; m = mgNew(); pick = from = null; draw(); }) }, 'Clear');
     const bld = h('button', { type: 'button', class: 'primary', 'data-help': place ? MG_TIPS.placed : MG_TIPS.build }, build ? '🔨 Build' : '✔ Placement Good');
@@ -10527,13 +10550,19 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null }
     // both grids checked: the Hot Side, and the Fermentors' when something is drawn there (each problem says which grid)
     const drawn = g => !!g && (g.lines.length > 0 || g.nodes.some(n => mgKind(n.code) !== 'vessel'));
     bld.onclick = () => { grids[side] = m;
+      // placing: the Hot Side first, then its own Fermentors page (OakBarn Brewery, 2026-12-26: "the Fermentor Easy Placement after the
+      // Hotside Easy Placement"); ✔ Placement Good there finishes both
+      if (place && side === 'hot' && grids.ferm && sides[1]) { const hp = mgProblems(grids.hot, null, { loose: true });
+        if (!hp.length) { sides[1].click(); toast('Hot Side placed. Now place the Fermentors and the cold side Devices, then ✔ Placement Good.', false, 6000); return; } }
+      if (only === 'ferm') { const fp = mgProblems(grids.ferm, null, { loose: true }); if (!fp.length) return done(m);
+        showBad = true; draw(); return bluePopup('Not used yet', fp.map(t => '⚠ ' + t), 'bad'); }
       const lz = { loose: place }, pr = [...(drawn(grids.hot) || !drawn(grids.ferm) ? mgProblems(grids.hot, null, lz).map(t => hasFerm ? 'Hot Side: ' + t : t) : []), ...(drawn(grids.ferm) ? mgProblems(grids.ferm, null, lz).map(t => 'Fermentors: ' + t) : [])];
       if (!pr.length) return done(m);
       showBad = true; draw();
       bluePopup(`${build ? 'Not built' : 'Not used'} yet: ${pr.length === 1 ? 'one thing to fix' : `${pr.length} things to fix`}`, [...pr.map(t => '⚠ ' + t), 'Each circle with a problem has a blinking red ring on the grid. The same list is under the grid.'], 'bad');
       probs.scrollIntoView({ block: 'nearest' }); probs.classList.remove('mgFlash'); void probs.offsetWidth; probs.classList.add('mgFlash'); };
     const btns = h('span', { class: 'dlgBtnGroup' }, bld, close, x);
-    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, only === 'ferm' ? '🧊 Fermentors: Easy Placement ' : '▦ Manifold Grid ', helpIcon(['manifold-grid'], () => done(null))), h('span', { class: 'spacer' }), btns),
       ...(sides.length ? [h('div', { class: 'bar mgSides' }, ...sides)] : []),
       // placing only: nothing at the top but ✔ Placement Good (OakBarn Brewery, 2026-12-19: "So only thing at top is a placement good
       // button"); the keys still work: Delete, Ctrl+Z, H and V
@@ -10605,9 +10634,9 @@ const mgHasFerm = () => mgVesselPicks('ferm').length > 0;
 // The grid filled from the answers (OakBarn Brewery, 2026-12-19, his Manifold Grid picture; Rule 5.48): the Hot Side vessels spread over
 // the top row, the Manual Valves (Manifold step) two under each vessel from the left, the Motorized Valves under them (an imported one
 // under the vessel its name or place says, a guess), the pumps of the Manifold on row 10. No lines.
-function mgFromAnswers(side = 'hot') {
+function mgFromAnswers(side = 'hot', { items = [] } = {}) {
   const vs = side === 'hot' ? mgOrdered(mgVesselPicks(side)) : mgVesselPicks(side);
-  if (side === 'ferm') return mgPrefill({ vessels: vs.map(v => ({ code: 'FV', label: v.label })) });
+  if (side === 'ferm') return mgPrefill({ vessels: vs.map(v => ({ code: 'FV', label: v.label })), items });      // and the cold side Devices (mgColdItems)
   const a = S.config.brewDefaults || {}, have = a.haveManifold === 'yes', valves = have && a.mfValves === 'yes';
   const ip = importPortsClean(a.importPorts), imp = ip ? (gridModelFromImport(ip).file?.circles || []) : [];
   const vessels = vs.map(v => ({ code: v.code, label: v.label }));
@@ -10725,8 +10754,10 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   const anchors = []; for (const n of m.nodes.filter(q => mgKind(q.code) === 'vessel' && q.label)) {
     const g = vessels.find(v => String(v.label || '').trim().toLowerCase() === n.label.trim().toLowerCase()); if (g && !anchors.some(a => a[0] === n.c)) anchors.push([n.c, (+g.x || 0) + (+g.w || 0) / 2]); }
   anchors.sort((a, b) => a[0] - b[0]);
+  // vessels one under the other (the fermentors on their Tab): no left to right to follow, one grid step a column
+  if (anchors.some((q, i) => i && q[1] <= anchors[i - 1][1])) anchors.length = 0;
   const slope = (p, q) => (q[1] - p[1]) / Math.max(1, q[0] - p[0]), N = anchors.length;
-  const xOf = c => { if (!N) return x0 + c * MG.build;
+  const xOf = c => { if (!N) return x0 + c * 100;
     if (N === 1) return anchors[0][1] + (c - anchors[0][0]) * MG.build;
     if (c <= anchors[0][0]) return anchors[0][1] + (c - anchors[0][0]) * slope(anchors[0], anchors[1]);
     if (c >= anchors[N - 1][0]) return anchors[N - 1][1] + (c - anchors[N - 1][0]) * slope(anchors[N - 2], anchors[N - 1]);
@@ -10739,6 +10770,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
     let i = l ? pumps.findIndex((e, j) => !pUsed.has(j) && String(e.label || '').trim().toLowerCase() === l) : -1;
     if (i < 0) i = pumps.findIndex((e, j) => !pUsed.has(j)); if (i < 0) return null; pUsed.add(i); return pumps[i]; };
   for (const n of m.nodes.filter(q => !mgLinesOf(m, q.id).length).sort((a, b) => a.c - b.c || a.r - b.r)) {
+    if (n.code === 'D') { if (n.key) (out.spots ||= new Map()).set(n.key, at(n)); continue; }      // a cold side Device: where the build puts it (buildLeftovers)
     const pe = n.code === 'P' && pumpFor(n);
     if (pe) { centerOn(pe, at(n)); out.items++; continue; }
     const level = n.dir === 'H';
@@ -23325,7 +23357,10 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         // the Manifold Grid is part of the page chain (OakBarn Brewery, 2026-12-18: "back went here not the previous screen ... So one was
         // missing"): Next ▶ or ◀ Back onto Pick a Pre-Made Manifold, or Draw my Own with Draw my Own ticked opens the grid on it again
         const toGrid = n !== at && qs[n]?.id === 'mfPick' && a.mfPick === 'own';
-        at = n; draw(); if (toGrid) queueMicrotask(guard(openGrid)); };      // ◀ Back from a joined page goes past its branch
+        // Next ▶ past a Skynet Pre-Made Manifold (Hot Side only): the Fermentors' Easy Placement on its own, when there are fermentors
+        // (OakBarn Brewery, 2026-12-26: "the Fermentor Easy Placement after the Hotside Easy Placement with the Fermentors and all cold side things")
+        const toFerm = n > at && qs[at]?.id === 'mfPick' && /^skynet/.test(String(a.mfPick || '')) && mgHasFerm();
+        at = n; draw(); if (toGrid) queueMicrotask(guard(openGrid)); else if (toFerm) queueMicrotask(guard(async () => { await manifoldGridDialog({ build: false, only: 'ferm' }); ctx.defaults = S.config.brewDefaults; })); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
