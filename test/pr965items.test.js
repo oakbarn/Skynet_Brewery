@@ -148,3 +148,7 @@ console.log('pr965items tests passed');
   const html = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('for a Standard Skynet Brew Day without any coding on your part.') && html.includes('Later, if you choose to do so,') && html.includes('on their Graphs Tab in Skynet'), 'his Export page words (2026-12-23)');
   console.log('pr965items: Export page words ok'); }
+// Names page markup (OakBarn Brewery, 2026-12-26): "Imported File:" heading with the picked file, the lead line, the three file-type lines
+{ const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  assert.ok(ih.includes('<h1>Imported File: <span class="importedFile" id="chosen"></span></h1>') && ih.includes('<p class="lead">How your items should be named in Skynet,'));
+  assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }

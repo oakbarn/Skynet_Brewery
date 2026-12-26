@@ -445,8 +445,9 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
   <!-- Step 4: Names (Rule 15.1): the Skynet names, or keep the BruControl names after two warnings -->
   <section class="step hidden" id="step4">
     <div class="buttons top"><button id="back4a">◀ Back</button><span class="spacer"></span><button class="primary" id="next4a">Next ▶</button></div>
-    <h1>Names</h1>
-    <p class="lead">You picked <b id="chosen"></b>. How your items should be named in Skynet, and what changes for BruControl when your boards get the Skynet firmware.</p>
+    <!-- the picked file in the heading (OakBarn Brewery markup, 2026-12-26: "Imported File: abenaki.brucfg.20261224.bak") -->
+    <h1>Imported File: <span class="importedFile" id="chosen"></span></h1>
+    <p class="lead">How your items should be named in Skynet, and what changes for BruControl when your boards get the Skynet firmware.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
       <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
@@ -515,12 +516,13 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         changed. Photos and very large pictures are shown as they are.</p>
       <p class="small"><b>Skynet never touches your BruControl files.</b> It only reads them and makes copies; the copies are the ones
         Skynet uses.</p>
-      <p class="small"><b>Pictures</b> can be <code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.svg</code>,
+      <!-- three lines together (OakBarn Brewery markup, 2026-12-26) -->
+      <p class="small fileTypes">Skynet <b>Pictures</b> can be <code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.svg</code>,
         <code>.webp</code>, <code>.bmp</code> or <code>.ico</code>. An animated <code>.gif</code> moves on the Tab. <b>Sounds</b> can be
-        <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.m4a</code>, <code>.aac</code> or <code>.flac</code>.
-        <b>Videos</b> are not brought over from BruControl. Skynet plays videos in a Video Widget: add <code>.mp4</code>,
-        <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.
-        BruControl's file types are limited, so most of these will not work in BruControl.</p>
+        <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.m4a</code>, <code>.aac</code> or <code>.flac</code>.<br>
+        Skynet plays videos in a Video Widget: add <code>.mp4</code>,
+        <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.<br>
+        BruControl's file types are limited, so Skynet gives you a lot more options.</p>
     </div>
     <div class="buttons"><button id="back4">◀ Back</button><span class="spacer"></span><button class="primary" id="next4">Next ▶</button></div>
   </section>

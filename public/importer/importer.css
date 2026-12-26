@@ -435,3 +435,5 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .floatLarge svg text { font-size: 18px; }
 .floatLarge svg text[font-size="16"] { font-size: 22px; }
 .floatLarge svg text.fpSmall { font-size: 13px; }
+.importedFile { font-size: 0.6em; font-weight: 700; margin-left: 6px; }      /* the picked file beside "Imported File:" (2026-12-26) */
+.fileTypes code { font-size: 0.85em; letter-spacing: -0.3px; }      /* the first of the three lines fits on one line (2026-12-26) */
