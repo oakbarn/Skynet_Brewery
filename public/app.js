@@ -9831,6 +9831,7 @@ async function buildBrewery(a, how) {
   // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
   if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
+  coldEquipTo(draft.elements.filter(e => !wasEl0.has(e)), coldSpots);      // the Interview's own cold side equipment too
   { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }      // a flow meter's reading in the Gauge Area
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
@@ -10198,6 +10199,14 @@ async function manifoldGridDialog(opts = {}) {
 // Easy Placement with the Fermentors and all cold side things"): the Tab Link from the Hot Side (a Pre-Made Manifold with a Fermentor
 // outlet), and each imported Device the build puts on the Fermentor Tab (Hydrometers, a glycol chiller and its pump, chamber heating and
 // cooling, cold side probes, valves and pumps: leftoverDevices). Each is a circle placed by hand; the build puts it there
+// a glycol chiller, a pump or a valve: cold side equipment that could be part of a manifold (never a probe or a hydrometer)
+const coldEquip = (e, kind = '') => e?.subtype === 'fermChiller' || ['gchiller', 'pump', 'valve'].includes(kind) || ['pump', 'valve'].includes(e?.subtype);
+// each Device Save and Build all made whose Port is a circle on the Fermentors' Easy Placement, moved to where it was put there
+function coldEquipTo(els, coldSpots) {
+  if (!coldSpots?.size) return;
+  for (const e of els) { const sp = e?.device && String(e.channel ?? '') !== '' && coldSpots.get(`${e.device}|${e.channel}`); if (!sp || !coldEquip(e)) continue;
+    e.x = Math.round(sp[0] - (+e.w || 150) / 2); e.y = Math.round(sp[1] - (+e.h || 100) / 2); }
+}
 async function mgColdItems() {
   const a = S.config.brewDefaults || {}, out = [];
   if (/^skynetFerm/.test(String(a.mfPick || ''))) out.push({ label: 'Tab Link from the Hot Side', key: 'tablink', icon: 'TL' });
@@ -10207,6 +10216,12 @@ async function mgColdItems() {
   // only what is part of a manifold, a vessel or equipment: temperature probes and hydrometers are not placed here (OakBarn Brewery,
   // 2026-12-26), they still go on the Fermentor Tab beside the fermentors as before
   for (const x of leftoverDevices(ex.obj, ip).devices.filter(d => d.tab === 'ferm' && !['temperature', 'hydrometer'].includes(d.el.type)))
+    out.push({ label: (x.it && startLabel(x.it, ip.labels || {})) || x.el.label || tidyLabel(x.el.bru?.display || x.el.bru?.name || x.el.name), key: x.key, icon: icon(x.el) });
+  // and the cold side equipment the Interview already used (a fermentor's glycol chiller, a glycol pump or valve picked on its page): it is
+  // equipment that could be part of a manifold, so it gets a circle too (OakBarn Brewery, 2026-12-26: "Glycol Chiller should be here as it
+  // is sort of a vessel or equipment like a Pump that could be part of a manifold"); Save and Build all moves it to its spot (coldEquipTo)
+  const have = new Set(out.map(x => x.key));
+  for (const x of leftoverDevices(ex.obj, { ...ip, picks: {} }).devices.filter(d => d.tab === 'ferm' && !have.has(d.key) && coldEquip(d.el, ip.kinds?.[d.key])))
     out.push({ label: (x.it && startLabel(x.it, ip.labels || {})) || x.el.label || tidyLabel(x.el.bru?.display || x.el.bru?.name || x.el.name), key: x.key, icon: icon(x.el) });
   return out;
 }

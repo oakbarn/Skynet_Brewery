@@ -17,3 +17,8 @@ assert.match(app, /else if \(x\.tab === 'ferm' && coldSpots\?\.get\(x\.key\)\)/,
 console.log('fermentor placement ok');
 // temperature probes and hydrometers are not part of a manifold, vessel or equipment: never circles on Fermentors' Easy Placement
 assert.match(app, /d\.tab === 'ferm' && !\['temperature', 'hydrometer'\]\.includes\(d\.el\.type\)/); console.log('no probes or hydrometers on the grid ok');
+// a glycol chiller, pump or valve the Interview already used still gets a circle, and Save and Build all moves it there (2026-12-26)
+assert.match(app, /const coldEquip = \(e, kind = ''\) => e\?\.subtype === 'fermChiller' \|\| \['gchiller', 'pump', 'valve'\]\.includes\(kind\)/);
+assert.match(app, /leftoverDevices\(ex\.obj, \{ \.\.\.ip, picks: \{\} \}\)\.devices\.filter\(d => d\.tab === 'ferm' && !have\.has\(d\.key\) && coldEquip\(d\.el, ip\.kinds\?\.\[d\.key\]\)\)/);
+assert.match(app, /coldEquipTo\(draft\.elements\.filter\(e => !wasEl0\.has\(e\)\), coldSpots\);/);
+console.log('glycol chiller the Interview used ok');
