@@ -9907,9 +9907,9 @@ function premadeShift(vessels, pumps, ws, info, g0, at0) {
   // what is over it now: the vessels with what is on them, their burners, the gauges (all that starts above the Manifold Area, right of the Widget Area)
   const above = [...draft.graphics.filter(g => g0.has(g) && g.workspace === ws && !Array.isArray(g.points) && (vs.has(g.id) || vs.has(g.attachTo) || (+g.y || 0) < BUILD_AREAS.manifold.y)),
     ...draft.elements.filter(e => e.workspace === ws && !pumps.includes(e) && (+e.y || 0) < BUILD_AREAS.manifold.y)].filter(o => (+o.x || 0) + (+o.w || 0) > A);
-  const floor = Math.max(BUILD_AREAS.manifold.y, ...above.map(o => (+o.y || 0) + (+o.h || 0))) + 30;
+  const floor = Math.max(BUILD_AREAS.manifold.y, ...above.map(o => (+o.y || 0) + (+o.h || 0))) + 60;      // a Label's room under the burners, then the Return hoses' lane
   const dy = Math.max(0, Math.round(floor - box[1])), dx = Math.min(0, Math.round(A + 20 - box[0]));
-  info.floor = floor - 30;      // the bottom of the vessels and burners: the Return hoses go round under it (premadeReturns)
+  info.floor = floor - 60;      // the bottom of the vessels and burners: the Return hoses go round under it (premadeReturns)
   if (!dx && !dy) return;
   for (const g of mine) { if (Array.isArray(g.points)) g.points = g.points.map(([x, y, ...r]) => [x + dx, y + dy, ...r]); else { g.x = (+g.x || 0) + dx; g.y = (+g.y || 0) + dy; } }
   for (const e of pm) { e.x = (+e.x || 0) + dx; e.y = (+e.y || 0) + dy; }
@@ -9956,7 +9956,7 @@ function premadeReturns(vessels, plan, ws, info) {
     const gx = +g.x || 0, gw = +g.w || 200, gb = (+g.y || 0) + (+g.h || 0);
     const band = draft.elements.filter(e => e.workspace === ws && (+e.y || 0) < info.floor && (+e.y || 0) + (+e.h || 0) > gb - 4 && (+e.x || 0) < gx + gw && (+e.x || 0) + (+e.w || 0) > gx);
     const lo = Math.min(gx, ...band.map(e => +e.x || 0)) - 10, hi = Math.max(gx + gw, ...band.map(e => (+e.x || 0) + (+e.w || 0))) + 10;
-    const xg = b[0] < lo || b[0] > hi ? b[0] : (b[0] - lo < hi - b[0] ? lo : hi), ym = Math.round(info.floor + 12);
+    const xg = b[0] < lo || b[0] > hi ? b[0] : (b[0] - lo < hi - b[0] ? lo : hi), ym = Math.round(info.floor + 34);
     return [a, [a[0], ym], [xg, ym], [xg, Math.min(ym, b[1] + (xg === b[0] ? 0 : 0))], ...(xg === b[0] ? [] : [[xg, b[1]]]), b].filter((q, i, A) => !i || q[0] !== A[i - 1][0] || q[1] !== A[i - 1][1]); };
   let wayOf = null;
   const hose = (from, a, to, b, o = {}) => { const pts = (wayOf ? way(wayOf, a, b) : [a, b]).map(q => q.map(Math.round));
