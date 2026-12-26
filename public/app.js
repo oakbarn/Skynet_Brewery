@@ -23001,7 +23001,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
   // and its pumps (OakBarn Brewery, 2026-12-16: "Pumps did not import"), for the Number of Pumps page and each pump's box
   const ctx = setupCtx(); ctx.importVessels = []; ctx.importPumps = []; ctx.importValves = [];
   try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || ''; ctx.importLatestMs = f.latestMs || null;
-    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); ctx.importValves = importValveItems(r.items); ctx.importRead = true; ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; } catch { }
+    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); ctx.importValves = importValveItems(r.items); ctx.importRead = true; ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; ctx.importUnits = r.units || ''; } catch { }
   } catch { ctx.importFound = false; }
   let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false;      // the import's vessel and fermentor counts put in once
   const impValveFilled = new Set();      // the Manifold valve pages filled from the import (once each interview, only while blank)
@@ -23146,6 +23146,11 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       if (!done && q && (q.noneTick || q.startTicked) && asTicks(q, ctx, a)) { const ch0 = tickChoices(q, ctx, a);
         if (q.noneTick && tickedOf(q) == null && ch0.some(([k]) => k === q.noneTick)) { a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); }
         if (q.startTicked && tickedOf(q) == null) { const x = a[q.id] ?? q.start?.(ctx, a); if (x != null && x !== '' && ch0.some(([k]) => String(k) === String(x))) { a[q.id] = x; ticked.set(q.id, x); } } }
+      // the Units page comes ticked with the Importer's Units when the brewer comes from an import (OakBarn Brewery, 2026-12-26: "Since we
+      // added this in the importer it should carry over and be prefilled"; "leave the dialog, but have it selected"); without one, nothing
+      // is ticked until the brewer picks ("for a non import brewer, the interview is where the user first sees US or Metric")
+      if (!done && q?.id === 'units' && (ctx.importUnits === 'US' || ctx.importUnits === 'Metric') && tickedOf(q) == null) {
+        a.units = ctx.importUnits; ticked.set('units', ctx.importUnits); for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a); }
       // the 1.2 arrow and the bigger intro text are only on their own pages
       d.querySelector('.setupGuideArrow')?.remove(); body.classList.remove('setupIntroBig');
       // a Manual Valve set earlier (on the vessel's box) shows checked on its page (his picture: "If set previously it is checked here")

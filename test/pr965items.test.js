@@ -157,3 +157,6 @@ assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="s
 // the Units question on the Vessels page, the first page with units (OakBarn Brewery, 2026-12-26)
 assert.ok(imp.includes('${unitsAsk()}') && imp.includes("if (t.classList.contains('vUnits')) { setUnits(t.value);") && imp.includes("api('POST', '/api/units', { file: state.sel, units: u })"));
 { const srv = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8'); assert.ok(srv.includes("if (p === '/api/units' && m === 'POST') {") && srv.includes("if (units === 'Metric' || units === 'US') converted.conv.units = converted.report.units = units;")); }
+// Units a must on the Vessels page (unticked, red pop-up) and the Setup Interview's Units page ticked from the import (2026-12-26)
+assert.ok(imp.includes("state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; }") && imp.includes("ask('Pick the Units first',"));
+assert.ok(app.includes("if (!done && q?.id === 'units' && (ctx.importUnits === 'US' || ctx.importUnits === 'Metric') && tickedOf(q) == null) {") && app.includes("ctx.importUnits = r.units || '';"));

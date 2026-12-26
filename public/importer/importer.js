@@ -160,6 +160,7 @@ async function next() {
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
     // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
     $('#unitsNote').textContent = '';
+    state.unitsPicked = false; state.unitsHint = '';      // a new file: its Units are picked again on the Vessels page
     try {
       const u = (await api('GET', '/api/peek?file=' + encodeURIComponent(state.sel))).units ?? {};
       const pu = state.panel?.units;      // the Panel's Units on this computer, when BruControl does not say (no need to type it twice)
@@ -168,7 +169,8 @@ async function next() {
       $('#unitsNote').textContent = u.guess ? `Your BruControl probes use ${u.guess === 'US' ? '°F (Fahrenheit)' : '°C (Celsius)'}, so ${u.guess} is picked. Please confirm it, or change it.`
         : pu ? `Your BruControl file does not say which units it used, so the Skynet Panel's Units on this computer (${pu}) are picked. Please confirm it, or change it.`
         : 'Your BruControl file does not say which units it used. Please pick one.';
-      state.unitsGuessWhy = $('#unitsNote').textContent;      // said again beside the Units question on the Vessels page
+      state.unitsHint = u.guess ? `Your BruControl probes use ${u.guess === 'US' ? '°F (Fahrenheit): most likely US' : '°C (Celsius): most likely Metric'}.`
+        : pu ? `The Skynet Panel on this computer uses ${pu}.` : '';      // the hint beside the Units question on the Vessels page
     } catch { /* the question still stands */ }
     // answers kept from last time for this file: offered on top of the page (come back later)
     state.resume = null; $('#resume').classList.add('hidden');
@@ -178,6 +180,7 @@ async function next() {
         state.resume = pr.data;
         $('#resumeWhen').textContent = pr.saved ? `(last saved ${new Date(pr.saved).toLocaleString()})` : '';
         $('#resume').classList.remove('hidden');
+        state.unitsPicked = !!pr.data.unitsPicked;      // the Vessels page's Units pick, kept for this file
         if (pr.data.units) document.querySelector(`input[name=units][value=${pr.data.units === 'Metric' ? 'Metric' : 'US'}]`).checked = true;
       }
     } catch { /* nothing kept */ }
@@ -635,7 +638,7 @@ function saveProgress() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
-    const data = { names: state.names, units: state.units, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, ifLinks: state.ifLinks ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
+    const data = { names: state.names, units: state.units, unitsPicked: !!state.unitsPicked, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, ifLinks: state.ifLinks ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
       itemPicks: state.itemPicks, samePick: state.samePick ?? null, voiceUse: state.voiceUse ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
       vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
@@ -676,16 +679,21 @@ function tabsHtml(r) {
 // The choices are the Skynet Panel's Setup Interview's own (OakBarn Brewery, 2026-12-15: "Set the field data and choices like the interview
 // in the skynet panel"), from public/vesselpot.js; the valve lists start on Choose, as there
 // The Units question, back in the Importer on the first page that shows any units: the Vessels page's Volume (OakBarn Brewery,
-// 2026-12-26: "Add the question on the dialog that first has any units"). It starts on the guess from the BruControl probes (°F is US,
-// °C is Metric), else the Skynet Panel's Units, else US. Changing it turns the Volumes already typed into the new units.
+// 2026-12-26: "Add the question on the dialog that first has any units"). A must, both unticked to start ("Have it unticked and if a user
+// tries something else, Red Pop Up"); the guess from the BruControl probes (°F is US, °C is Metric) is only a hint beside it. Changing it
+// turns the Volumes already typed into the new units. The Setup Interview's Units page then comes ticked with it.
 const L_PER_GAL = 3.785411784;
 function unitsAsk() {
-  const m = state.units === 'Metric', g = state.unitsGuessWhy && state.units === (state.unitsGuess || 'US') ? `<span class="small muted">${esc(state.unitsGuessWhy)}</span>` : '';
-  return `<p class="unitsAsk"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${m ? '' : ' checked'}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
+  const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
+  const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
+  return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
     <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}</p>`;
 }
+const UNITS_FIRST = () => ask('Pick the Units first', '<p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>', 'OK', null, true);
 function setUnits(u) {
-  u = u === 'Metric' ? 'Metric' : 'US'; if (u === state.units) return;
+  u = u === 'Metric' ? 'Metric' : 'US'; const was = state.unitsPicked; state.unitsPicked = true;
+  if (u === state.units && was) return;
+  if (u === state.units) { for (const r of document.querySelectorAll('input[name=units]')) r.checked = r.value === u; api('POST', '/api/units', { file: state.sel, units: u }).catch(() => { }); return; }
   const f = u === 'Metric' ? L_PER_GAL : 1 / L_PER_GAL;      // a Volume already typed keeps its size: 20 gal becomes 75.71 L
   for (const v of state.connect?.parts?.vessels ?? []) if (v.details && +v.details.volume > 0) v.details = { ...v.details, volume: String(Math.round(+v.details.volume * f * 100) / 100) };
   state.units = u;
@@ -695,7 +703,7 @@ function setUnits(u) {
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
-  if (!vs.length) return `<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
+  if (!vs.length) return `<div class="card">${unitsAsk()}<p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
   // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
   // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
   // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
@@ -710,7 +718,7 @@ function vesselsHtml() {
       already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
     ${unitsAsk()}
-    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume (${state.units === 'Metric' ? 'L' : 'gal'})<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
+    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume${state.unitsPicked ? ` (${state.units === 'Metric' ? 'L' : 'gal'})` : ''}<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
@@ -1898,7 +1906,13 @@ function sub5(which) {
         : t.dataset.k === 'heater' ? (state.connect.heaters ?? []).find(x => x.id === t.value) ?? null : t.value;
       v.details = { ...(v.details ?? {}), [t.dataset.k]: val };
     };
+    // nothing else on the page until the Units are picked: a red pop-up (OakBarn Brewery, 2026-12-26)
+    const guard = e => { if (state.unitsPicked || state.sub5 !== 'vessels' || e.target.closest?.('.vUnits, .unitsAsk')) return;
+      if (!e.target.closest?.('input, select, button, textarea')) return; e.preventDefault(); e.target.blur?.(); UNITS_FIRST(); };
+    if (box._unitsGuard) { box.removeEventListener('pointerdown', box._unitsGuard, true); box.removeEventListener('focusin', box._unitsGuard, true); }
+    box._unitsGuard = guard; box.addEventListener('pointerdown', guard, true); box.addEventListener('focusin', guard, true);
     box.onclick = e => {
+      if (!state.unitsPicked && !e.target.closest('.unitsAsk')) { if (e.target.closest('button')) e.preventDefault(); return; }
       const vs = state.connect.parts.vessels;
       if (e.target.closest('#vAdd')) {
         let n = vs.length + 1; while (vs.some(v => v.key === 'V' + n)) n++;
@@ -1909,7 +1923,7 @@ function sub5(which) {
       state.connect.vv = (state.connect.vv ?? 0) + 1;
       box.innerHTML = vesselsHtml();
     };
-    state.accept = () => { box.onchange = null; box.onclick = null; forward(); };
+    state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; } box.onchange = null; box.onclick = null; forward(); };
     return;
   }
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
