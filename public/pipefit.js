@@ -60,7 +60,9 @@ export function fitFor(dirs) {
 // Returns null when the pipe does not run through the item, { ok: false, why } when it does but can't be cut, else
 // { ok: true, mode, shift: [dx, dy], joints: [[x, y] ...], pieces: [{ from, to, pts }], drop } where from / to are 'A' or 'B'
 // (the pipe's old ends), a port id, or 'J0', 'J1' ... (the joints), and drop is the end ('A' or 'B') whose coupling goes away.
-export function splitAt(a, b, box, ports, { gap = 30, aOpen = false, bOpen = false, slid = false } = {}) {
+// aFit / bFit: that end is on another IP with only this pipe on it: the item goes right there, its IP on that IP (IP to IP), the pipe made
+// shorter onto its other IP (OakBarn Brewery, 2026-12-26: "any IP can join another IP"); butt: that end, arm: the item's IP on it
+export function splitAt(a, b, box, ports, { gap = 30, aOpen = false, bOpen = false, aFit = false, bFit = false, slid = false } = {}) {
   const ax = a[1] === b[1] && a[0] !== b[0] ? 0 : a[0] === b[0] && a[1] !== b[1] ? 1 : -1;
   if (ax < 0 || ports.length !== 2) return null;                        // only a Horizontal or Vertical pipe
   const pp = 1 - ax, line = a[pp], T = 3;
@@ -76,6 +78,12 @@ export function splitAt(a, b, box, ports, { gap = 30, aOpen = false, bOpen = fal
   if ((aIn || bIn) && slid) return { ok: false, why: 'the pipe is too short to put it in' };
   if (aIn || bIn) {                                                     // over one end: make the pipe shorter
     const [cov, open, far] = aIn ? ['A', aOpen, b] : ['B', bOpen, a];
+    if (!open && (aIn ? aFit : bFit)) {
+      const E = aIn ? a : b, sg = Math.sign(E[ax] - far[ax]), qE = ports.find(q => along(q) && Math.sign(q.f[ax]) === sg), qF = ports.find(q => q !== qE && along(q) && Math.sign(q.f[ax]) === -sg);
+      if (qE && qF) { const s = [0, 0]; s[pp] = Math.round(line - qE.c[pp]); s[ax] = Math.round(E[ax] - qE.c[ax]); const c = at(qF, s);
+        if ((c[ax] - far[ax]) * sg <= T) return { ok: false, why: 'the pipe is too short to put it in' };
+        return { ok: true, mode: 'end', shift: s, joints: [], drop: null, butt: cov, arm: qE.id, pieces: [cov === 'B' ? { from: 'A', to: qF.id, pts: [[...a], c] } : { from: qF.id, to: 'B', pts: [c, [...b]] }] }; }
+    }
     if (!open) {         // that end is on a tee, an elbow or another IP: slide it back along the pipe, clear of that end, and cut
       const E = aIn ? a : b, sg = Math.sign(E[ax] - far[ax]), d = [0, 0];
       d[ax] = Math.round(E[ax] - sg * (2 * gap + 5) - (sg > 0 ? hi[ax] : lo[ax]));
@@ -136,7 +144,9 @@ export function splitAt(a, b, box, ports, { gap = 30, aOpen = false, bOpen = fal
 // pipe (the caller turns it and asks again), { ok: false, why } when it can't be put in, else { ok: true, mode, shift, pieces,
 // drop } as splitAt: mode 'mid' (cut in two) or 'end' (made shorter), shift moves the fitting across onto the pipe's line, pieces
 // [{ from, to, pts }] with from / to 'A', 'B' or an arm id, and drop the end ('A' or 'B') whose coupling goes away.
-export function fitOnPipe(a, b, bend, arms, { near = 15, aOpen = false, bOpen = false, margin = 5 } = {}) {
+// aFit / bFit: that end is joined to a fitting's IP (an Elbow ...): the fitting goes in right there, its end on that IP, IP to IP
+// (OakBarn Brewery, 2026-12-26: "I wanted the Tee joined to the Elbow"); butt: that end ('A' or 'B'), arm: the fitting's end that joins it
+export function fitOnPipe(a, b, bend, arms, { near = 15, aOpen = false, bOpen = false, aFit = false, bFit = false, margin = 5 } = {}) {
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
   if (!L) return null;
   const u = [dx / L, dy / L], rel = c => [c[0] - a[0], c[1] - a[1]];
@@ -153,6 +163,13 @@ export function fitOnPipe(a, b, bend, arms, { near = 15, aOpen = false, bOpen = 
   const tB = t(back.c), tF = t(fwd.c), aIn = tB <= margin, bIn = tF >= L - margin;
   if (aIn && bIn) return { ok: false, why: 'the pipe is shorter than the fitting' };
   if (!aIn && !bIn) return { ok: true, mode: 'mid', shift: s, drop: null, pieces: [{ from: 'A', to: back.id, pts: [[...a], pt(back.c)] }, { from: fwd.id, to: 'B', pts: [pt(fwd.c), [...b]] }] };
+  if (aIn ? !aOpen && aFit : !bOpen && bFit) {
+    const along = aIn ? -tB : L - tF, s2 = [Math.round((shift[0] + u[0] * along) * 100) / 100, Math.round((shift[1] + u[1] * along) * 100) / 100];
+    const at = c => [Math.round(a[0] + u[0] * (t(c) + along)), Math.round(a[1] + u[1] * (t(c) + along))];
+    if (aIn ? tF + along >= L - margin : tB + along <= margin) return { ok: false, why: 'the pipe is shorter than the fitting' };
+    return aIn ? { ok: true, mode: 'end', shift: s2, drop: null, butt: 'A', arm: back.id, pieces: [{ from: fwd.id, to: 'B', pts: [at(fwd.c), [...b]] }] }
+      : { ok: true, mode: 'end', shift: s2, drop: null, butt: 'B', arm: fwd.id, pieces: [{ from: 'A', to: back.id, pts: [[...a], at(back.c)] }] };
+  }
   if (aIn ? !aOpen : !bOpen) return { ok: false, why: 'that end of the pipe is already joined to something' };
   return aIn ? { ok: true, mode: 'end', shift: s, drop: 'A', pieces: [{ from: fwd.id, to: 'B', pts: [pt(fwd.c), [...b]] }] }
     : { ok: true, mode: 'end', shift: s, drop: 'B', pieces: [{ from: 'A', to: back.id, pts: [[...a], pt(back.c)] }] };

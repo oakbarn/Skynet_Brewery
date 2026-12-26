@@ -34,3 +34,25 @@ console.log('herms gauge ok');
 assert.match(app, /premadeShift\(vessels, pumps, ws, info, g0, at0\); premadeReturns\(/); assert.match(app, /const PM_PUMP_GAP = 520,/);
 assert.match(app, /e\.x = Math\.round\(dropX \+ 40\)/);
 console.log('manifold below burners ok');
+// pipes never tilt; 45 Off; a fitting dropped at a pipe end on a fitting joins it IP to IP (2026-12-26)
+{ const pf = await import('../public/pipefit.js');
+  const arms = [{ id: 'w', c: [160, 0], v: [-1, 0] }, { id: 'e', c: [220, 0], v: [1, 0] }, { id: 's', c: [190, 30], v: [0, 1] }];
+  const r = pf.fitOnPipe([0, 0], [200, 0], [190, 0], arms, { bFit: true });
+  assert.ok(r.ok && r.butt === 'B' && r.arm === 'e' && r.pieces[0].pts[1][0] === 140, 'Tee joined to the Elbow, pipe made shorter');
+  assert.equal(pf.fitOnPipe([0, 0], [200, 0], [190, 0], arms, {}).ok, false, 'an end on something else still refuses'); }
+assert.match(app, /oneLine\(p1\.points\)\) p1\.points = \[p1\.points\[0\], p1\.points\.at\(-1\)\];/);
+assert.match(app, /const okAngle = /); assert.match(app, /\$\('#no45'\)/);
+console.log('pipes straight, 45 off, tee to elbow ok');
+// the join pop-up in plain words (2026-12-26)
+assert.match(app, /`Join the \$\{drawHose \? 'hose' : 'pipe'\} to which one\?`/); assert.match(app, /h\('p', \{\}, 'Click its number\.'\)/);
+assert.ok(!app.includes('IPs are in the join area'));
+console.log('join words ok');
+// a red valve with a hose on its other end joins the pump outlet IP to IP when dragged onto it (2026-12-26)
+assert.match(app, /if \(plan\.blocked\.length\) return \{ refused:/);
+console.log('ip on ip with hoses ok');
+// any IP joins any IP; a click right on one IP joins it; valve at a pipe end on a fitting joins both (2026-12-26)
+assert.match(app, /function pipesFollow\(it, dx, dy, ws\)/); assert.match(app, /function clearOne\(s, at\)/); assert.match(app, /function endOnIp\(p, k, self = null\)/);
+{ const pf = await import('../public/pipefit.js');
+  const r = pf.splitAt([0, 50], [200, 50], { x: 150, y: 20, w: 75, h: 60 }, [{ id: 'i', c: [150, 50], f: [-1, 0] }, { id: 'o', c: [225, 50], f: [1, 0] }], { bFit: true });
+  assert.ok(r.ok && r.butt === 'B' && r.arm === 'o' && r.pieces[0].to === 'i' && r.pieces[0].pts[1][0] === 125, 'valve joined to the fitting and the pipe'); }
+console.log('any IP to any IP ok');
