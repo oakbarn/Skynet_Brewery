@@ -9247,7 +9247,10 @@ function meterFitFor(e, ws, yAt) {
   if (free) { free.fittings.find(q => METERS.includes(q.kind)).meter = e.name; free.label = e.label || e.name; meterBeside(e, free); return free; }
   const t = tplOf('fitting', 'Flow_Meter'); if (!t) return null;
   const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; if (e.buildTo) u.buildTo = e.buildTo;
-  const v = draft.elements.find(q => q.workspace === ws && q.subtype === 'valve' && !q.gasValve && !isInline(q)), pre = v || skyDevPreset(MBV_TPL) || PRESETS.valve, sz = Math.round(Math.min(+pre?.w || 150, +pre?.h || 150));
+  // the size of the valves on its Tab: a Manual Valve there first, then a Motorized Valve, else a valve for the Default pipe size, never
+  // the big 150 of a lone Motorized Valve picture (OakBarn Brewery, 2026-12-25: "flow meters are way too large compared to the valves")
+  const mv = draft.graphics.find(g => g.workspace === ws && isMv(g) && !isTapMv(g)), v = draft.elements.find(q => q.workspace === ws && q.subtype === 'valve' && !q.gasValve && !isInline(q));
+  const sz = Math.round(mv ? Math.min(+mv.w || 50, +mv.h || 50) : v ? Math.min(+v.w || 150, +v.h || 150) : 5 * defaultWidth(ws, u));
   Object.assign(u, { w: sz, h: sz, label: e.label || e.name, labelVisible: true });
   const f = (u.fittings || []).find(q => METERS.includes(q.kind)); if (f) f.meter = e.name;
   const others = draft.graphics.filter(g => g !== u && isMeterFit(g) && g.workspace === ws);
