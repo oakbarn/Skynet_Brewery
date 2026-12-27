@@ -2450,7 +2450,7 @@ export const pairedRow = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b &
 // separate dialogs, just moved to the single dialog"): the rows with the same group, one after another, share one page. groupOf gives the
 // whole group of row i (the first one has the page), or null when it has no group
 export const groupOf = (qs, i) => { const g = qs[i]?.group; if (!g) return null; let s = i; while (s > 0 && qs[s - 1]?.group === g) s--;
-  const out = []; for (let k = s; k < qs.length && qs[k].group === g; k++) out.push(qs[k]); return out.length > 1 ? { start: s, rows: out } : null; };
+  const out = []; for (let k = s; k < qs.length && qs[k].group === g; k++) out.push(qs[k]); return out.length > 1 || /Use$/.test(out[0]?.id || '') ? { start: s, rows: out } : null; };      // an All in One's Used for alone: the same look (2026-12-27)
 // a row on the page of the first row of its group: it has no page of its own
 export const groupedRow = (qs, i) => { const gr = groupOf(qs, i); return gr && gr.start !== i ? qs[gr.start] : null; };
 // the order the rows of a vessel's one dialog are shown in (his first picture): what it is and its Label, its size, how it is heated, its parts
@@ -2607,6 +2607,7 @@ export function sizeClean(v, unitsAns) {
   const units = unitsAns === 'Metric' ? 'Metric' : 'US', out = { units };
   for (const [k] of VESSEL_SIZE_FIELDS) { const x = v?.[k]; if (x !== undefined && x !== null && String(x).trim() !== '' && Number.isFinite(+x)) out[k] = +x; }
   if (Object.keys(out).length === 1) return null;
+  if (v?.use3 === true) out.use3 = true;      // Use 3 in ticked (2026-12-27): kept, so Back and Next show it ticked
   const c = sizeVolume(out, units); if (c) out.calcVolume = c;
   const sf = sizeSafe(out, units); if (sf) out.safeVolume = sf;      // the Safe Element Volume (Rule 19.2)
   return out;

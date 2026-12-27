@@ -25103,9 +25103,11 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             ...(k === 'deadDepth' ? [h('label', { class: 'setupUse3', title: 'Most Front Drains leave about 3 in (7.6 cm) in the bottom of the vessel. Ticked: the Dead Space is worked out from that.' },
               h('b', {}, units === 'Metric' ? 'Use 7.6 cm' : 'Use 3 in'), h('input', { type: 'checkbox', ...(v.use3 ? { checked: true } : {}), onchange: e => { v.use3 = e.target.checked; use3Set(); } }))] : []))));
           // Use 3 in ticked: the Dead Space from the top is the Height less 3 in, and follows the Height while it stays ticked
+          // never set (a vessel from before, or typed): ticked when its Dead Space is just that
+          if (v.use3 === undefined && +v.vheight > 0 && v.deadDepth !== undefined && String(v.deadDepth).trim() !== '' && Math.abs(+v.vheight - (units === 'Metric' ? USE3_CM : USE3_IN) - +v.deadDepth) < 0.001) { v.use3 = true; const t = rows.map(r => r.querySelector('.setupUse3 input')).find(Boolean); if (t) t.checked = true; }
           const use3Set = () => { if (!v.use3 || !(+v.vheight > 0)) return; const d = Math.round((+v.vheight - (units === 'Metric' ? USE3_CM : USE3_IN)) * 1000) / 1000; if (!(d > 0)) return;
             v.deadDepth = String(d); if (boxes.deadDepth) boxes.deadDepth.value = v.deadDepth; deadLast = 'deadDepth'; follow(); showCalc(); };
-          boxes.vheight?.addEventListener('input', use3Set); boxes.deadDepth?.addEventListener('input', () => { if (!v.use3) return; v.use3 = false; const t = body.querySelector('.setupUse3 input'); if (t) t.checked = false; });
+          boxes.vheight?.addEventListener('input', use3Set); boxes.deadDepth?.addEventListener('input', () => { if (!v.use3) return; v.use3 = false; const t = rows.map(r => r.querySelector('.setupUse3 input')).find(Boolean); if (t) t.checked = false; });
           follow(); showCalc(); use3Set();
           body.append(grpOn ? '' : h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
           if (grpOn) body.querySelector('p.muted')?.setAttribute('title', SIZE_PRECISION_WORDS);      // the one dialog (his mockup has his own size words): these in their Hover Help

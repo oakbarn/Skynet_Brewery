@@ -2898,3 +2898,9 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart .hhDemoWords { font-size: 0.85em; padding: 2px 10px; margin: 0; }      /* the Hover Help line, smaller on the one dialog */
 .setupDlg .setupGroupPart .setupTicks { margin: 2px 0 0 12px; }
 .setupDlg .setupGroupPart .setupSize { row-gap: 2px; }
+/* the Where drop downs on the one dialog: their whole words on one line (2026-12-27) */
+.setupDlg .setupGroupPart .setupMulti .setupWhere select { font-size: 0.78em; padding-left: 4px; padding-right: 18px; width: calc(100% + 8px); max-width: none; }
+.setupDlg .setupGroupPart .setupMulti { gap: 0 4px; margin-left: 0; }
+.setupDlg .setupGroupPart .setupMulti .setupWhere select { font-size: 0.74em; padding-left: 3px; padding-right: 16px; width: 100%; }
+.setupDlg .setupGroupPart .setupMulti .setupTick { max-width: none; }
+.setupDlg .setupGroupPart .setupMulti .setupWhere { align-self: stretch; width: 100%; box-sizing: border-box; }
