@@ -378,7 +378,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // one vessel: How is the vessel heated? (2026-11-27): his seven Tick Boxes, only after 1 vessel, saved to Default settings
 { const vh = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat');
   assert.ok(vh && vh.tick && !vh.held && vh.step === 'Brewery' && asTicks(vh, ctx()));
-  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)']);
+  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)']);      // no Controllable kind for now (2026-12-27)
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Use']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
@@ -680,13 +680,13 @@ console.log('setup interview: Interface step ok');
     assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Use', 'v1Heat', 'v1Box'], 'an All in One: Used for, How is it heated, then its vessel box (2026-12-14 swap)');
     { const w = m.interviewPot(a, 'v1'); assert.equal(w.aio, true); assert.equal(w.vtype, 'All in One'); assert.equal(w.outlet, 'low');
       assert.deepEqual([w.process, w.processMash, w.processHlt], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']); assert.equal(w.graphic, 'brewzilla'); }
-    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_Electric', 'Skynet Control?: the electric Template');
+    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_65L', 'no Skynet Control of an All in One for now (2026-12-27): the hand-set Template');
     assert.equal(m.aioTemplateOf({ ...a, v1Skynet: false, v1Box: { graphic: 'digiboil' } }, 'v1'), 'Kettle_DigiBoil', 'unticked: the hand-set one, its Graphic picked');
     assert.equal(m.aioTemplateOf(a, 'v2'), '', 'not an All in One');
     assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
-    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
+    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio');
     // under Skynet Control its heater and probe have Ports, as one All in One (Controllable) (OakBarn Brewery, 2026-12-11: RAPT can do little)
-    assert.deepEqual(m.deviceList(a).filter(x => x.t === 'v1').map(x => x.k).sort(), ['element', 'probe'], 'Skynet Control: its heater and probe on Ports');
+    assert.deepEqual(m.deviceList({ ...a, v1Skynet: true }).filter(x => x.t === 'v1').map(x => x.k).sort(), [], 'no Skynet Control of an All in One for now (2026-12-27): no Port');
     assert.ok(!m.deviceList({ ...a, v1Skynet: false }).some(x => x.t === 'v1'), 'set by hand: no Port'); }
   assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
@@ -1472,7 +1472,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // brings the blue pop-up for Skynet or Manual (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const hq = m.SETUP_QUESTIONS.find(x => x.id === 'v1Heat'), oq = m.SETUP_QUESTIONS.find(x => x.id === 'vesselHeat'), cq = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
-  assert.deepEqual(m.skyTicksOf(hq), ['electricstove', 'gasstove', 'hotplate', 'turkeyfryer', 'gasburner', 'element', 'aio'], 'every heat but None');
+  assert.deepEqual(m.skyTicksOf(hq), ['electricstove', 'gasstove', 'hotplate', 'turkeyfryer', 'gasburner', 'element'], 'every heat but None and All in One (no Skynet Control of an All in One for now)');
   assert.ok(m.skyTicksOf(oq).includes('element') && !m.skyTicksOf(oq).includes('noheat'));
   assert.deepEqual(m.skyTicksOf(cq), ['chamber', 'peltier', 'glycolcoil', 'glycoljacket'], 'every cooling but Not Cooled and the Ice Bath');
   const two = x => ({ vesselCount: '2', v1Heat: 'element', ...x }), ks = a => m.portNeeds(a, 'v1').map(([k]) => k);

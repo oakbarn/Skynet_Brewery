@@ -81,6 +81,17 @@ export const VESSEL_HEATS = [['noheat', 'None'], ['electricstove', 'Electric Sto
   ['aiocontrol', 'All in One (Controllable)', 'Skynet runs its heater from a Port']];
 // the All in One kinds (one vessel only)
 export const AIO_HEATS = ['aiomanual', 'aiocontrol'];
+// no Skynet Control of an All in One for now (OakBarn Brewery, 2026-12-27: "For now, there can be no control of an all in one. A BIAB is sort
+// of a Skynet Controlled All In One"): one vessel is never offered All in One (Controllable), and an All in One among several is never run
+// from a Port. The Controllable kind stays in the code for later.
+export const ONE_HEATS = VESSEL_HEATS.filter(([k]) => k !== 'aiocontrol');
+// the blue pop-up when All in One is ticked (OakBarn Brewery, 2026-12-27: "We probably need a Dialog about an All in One and how it
+// integrates into the process (Steps of the Brew Day to talk you through and all in Brew Day, but you have to manually set the All in One)")
+export const AIO_POP = { title: 'An All in One with Skynet', lines: [
+  'Skynet\'s Brew Day talks you through every step: heating the water, the mash steps, mash out, sparge, the boil and hop drops, chilling and the transfer, with its timers, alarms and Recipe.',
+  'You set the All in One yourself, on its own controls. At each step Skynet tells you what to set (for example "Set your All in One to 152 °F"), then waits until you click Done.',
+  'A BIAB pot you heat by hand follows the exact same Brew Day steps.',
+  'Skynet does not run an All in One\'s heater or pump. If you want Skynet to run the heat in one vessel, a BIAB pot with an Internal Electric Element is the way.'] };
 // a Tick Box list that grows (users add to it) is a Drop Down list past this many (Rule 2.6, case by case)
 export const GROW_TICK_MAX = 8;
 // OakBarn Brewery's song "The Brewery Construction Rap" (Treblo, 2026-11-29: "add this song to play once when you start to build the first
@@ -189,8 +200,8 @@ export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // How is Vessel n heated? follows Used for (OakBarn Brewery, 2026-12-27: "If a vessel is chosen as an All in One then its heat is a moot
 // question, and if a vessel is something else, its heating method cannot be All In One"): an All in One shows only All in One (ticked,
-// with its Skynet Control? box); any other use never shows All in One. With no answers (the words of a saved answer) all are listed.
-export const heatChoicesOf = (a, v) => !a ? MULTI_HEATS : a[v + 'Use'] === 'aio' ? MULTI_HEATS.filter(([k]) => k === 'aio') : MULTI_HEATS.filter(([k]) => k !== 'aio');
+// ); any other use never shows All in One. With Used for not answered yet (the words of a saved answer) all are listed.
+export const heatChoicesOf = (a, v) => !a?.[v + 'Use'] ? MULTI_HEATS : a[v + 'Use'] === 'aio' ? MULTI_HEATS.filter(([k]) => k === 'aio') : MULTI_HEATS.filter(([k]) => k !== 'aio');      // Used for not answered yet: all
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
 export { VESSEL_USES };      // the list lives in public/vesselpot.js, shared with the BruControl Importer (Rule 15.4)
 // the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
@@ -383,8 +394,9 @@ export function vesselRows(n) {
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
-      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
-        tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
+      // an All in One's heat page is not asked: its heat is All in One, set by hand (no Skynet Control of an All in One for now)
+      show: a => a?.[v + 'Use'] !== 'aio',
+      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat' && k !== 'aio')], key: v + 'Skynet', use: v + 'Use', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP } },
     ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v } : q);
 }
 // the rows that build one vessel from the answers, after how it is heated (and what it is used for): IP Placements, its parts, The IPs
@@ -454,7 +466,7 @@ export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', b
   aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', brewzilla4: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
-  : isAioVessel(a, v) ? AIO_TEMPLATES[a?.[v + 'Skynet'] === false ? 'aiomanual' : 'aiocontrol'][aioGraphicOf(a, v)] || '' : '';
+  : isAioVessel(a, v) ? AIO_TEMPLATES.aiomanual[aioGraphicOf(a, v)] || '' : '';
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 // the All in Ones in Default settings (OakBarn Brewery, 2026-12-03: "Create Default setting for the Brewzilla Gen 4 and put all the Height
@@ -707,7 +719,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   if (v === 'vessel' && w.tempKind === 'electronic' && !w.aio) { w.oneAll = true; for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t); }
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
-  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element', skynet: a?.[v + 'Skynet'] !== false });
+  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element', skynet: false });
     if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla';
     // 16. Pump: its built-in pump, a Manual Pump; ticked to start when the All in One has one (Default settings' All in Ones)
     if (typeof w.aioPump !== 'boolean') w.aioPump = aioHasPump(aioModelOf(aioModelsOf(a), w.aioModel, w.graphic));
@@ -823,7 +835,7 @@ export const skyStartOf = (q, tick) => typeof q?.sky?.start === 'function' ? q.s
 export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.tip(tick) : q?.sky?.tip;
 // Skynet Control? of a vessel or fermentor as answered (or its start)
 export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
-export const heatSkyOn = (a, v, heat) => skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
+export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a fermentor's Temperature (OakBarn Brewery, 2026-12-06: "When Peltier is chosen for a fermentor, the temperature gauge cannot be read by
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
@@ -2046,7 +2058,7 @@ export const SETUP_QUESTIONS = [
   { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
-    tickRow: 5, choices: VESSEL_HEATS, start: ctx => VESSEL_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
+    onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => ONE_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the All in One that matches yours:', why: 'Click its picture, then Next ▶. Not here? Build it from parts asks where each part is.',
@@ -2602,6 +2614,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
+    if (q.aioPair && /Heat$/.test(q.id) && a[q.id] === 'aio') brewDefaults[q.aioPair] = 'aio';      // an All in One here is an All in One on Used for (no Skynet Control? box for it now)
     if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
