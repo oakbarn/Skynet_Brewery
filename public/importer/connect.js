@@ -162,9 +162,10 @@ export const PART_PAGES = [
   // the Importer page only; the Panel's Heating Element Device keeps its name
   { kind: 'heater', title: 'Electric Temperature Control', one: 'Electric heater or cooler', methods: true, fields: [
     { k: 'source', name: 'Direction', list: PANEL_DIRECTIONS }] },
+  // the review count line says what a Gas Burner is in BruControl (OakBarn Brewery, 2026-12-27: "Gas Burners (a Gas Valve) 2")
   // Gas Burners (OakBarn Brewery, 2026-12-15): like the Panel, one Gas Burner Device (Rule 6.49), its Igniter built in
   // Comes in as: its Method, or Integrated (BURNER_AS above)
-  { kind: 'burner', title: 'Gas Burners', one: 'Gas Burner', fields: [
+  { kind: 'burner', title: 'Gas Burners', count: 'Gas Burners (a Gas Valve)', one: 'Gas Burner', fields: [
     { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
   // Skynet"); a box with no place in the Panel is not asked
