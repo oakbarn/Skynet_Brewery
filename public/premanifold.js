@@ -105,7 +105,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
 export const MF_OPTS = [['fly', 'Fly Sparge', 'Fly Sparge: a valve in the upper pipe and one in the lower pipe, so Pump 1 sends hot water to the Sparge Arm while Pump 2 sends wort to the Boil Kettle. No: Batch Sparge, no valves there.'],
   ['vvalves', 'A valve on every vessel line', 'Each vessel line gets a valve on the Manifold too. Unticked: a vessel that has its own valve there uses it, and the Manifold adds none.'],
   ['tapValve', 'A valve on the Tap Water', 'A valve on the Tap Water line, so Skynet can fill a vessel. Unticked: you open and close the Hose Bib by hand.'],
-  ['flow', 'Flow Meter places', 'Room for two Flow Meters in the upper pipe: after the first vessel\'s Return, and before the last vessel\'s Return.']];
+  ['flow', 'Flow Meter places', 'Room for Flow Meters in the upper pipe: after the first vessel\'s Return, and with 2 pumps, one on Pump 2\'s line into the last vessel\'s Return.']];
 export const MF_OPTS_START = { fly: true, vvalves: false, tapValve: true, flow: false };
 export const mfOptsClean = o => Object.fromEntries(MF_OPTS.map(([k]) => [k, o && typeof o[k] === 'boolean' ? o[k] : MF_OPTS_START[k]]));
 
@@ -117,7 +117,7 @@ export const mfOptsClean = o => Object.fromEntries(MF_OPTS.map(([k]) => [k, o &&
 export const PM_SH = 110;
 function sharedLayout(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pipes, tees, elbows, spots, qds }) {
   const C = PM_SH, x0 = 40 + (tap ? 240 : 0), X = k => x0 + k * C;
-  const col = { r1: X(0), ao: X(1), ar: X(2), d1: X(2), sl: X(3), bo: X(4), br: X(5), d2: X(5), su: X(6), co: X(7), cr: X(8), r2: X(9) };
+  const col = { r1: X(0), ao: X(1), ar: X(2), d1: X(2), sl: X(3), bo: X(4), br: X(5), d2: X(5), su: X(6), co: X(7), cr: X(8), r2: X(opts.flow ? 10 : 9) };      // a Flow Meter right of C in: Pump 2's riser one column on
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   // a Sparge Arm's vessel sits just left of its line, so the line goes straight up its side
   const vs = vs0.map((v, i) => { const cx = v.ret === 'sparge' ? vx[i][1] - 18 - PM.vw / 2 : (vx[i][0] + vx[i][1]) / 2; return { ...v, cx, x: cx - PM.vw / 2, outX: vx[i][0], retX: vx[i][1] }; });
@@ -142,7 +142,7 @@ function sharedLayout(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pip
   if (opts.fly) spots.push({ vessel: -1, pump: -1, side: 'split', row: 'out', x: col.sl, y: yO });
   spots.push({ vessel: -1, pump: 0, side: 'pumpIn', x: col.d1, y: yO + 40 }, { vessel: -1, pump: 1, side: 'pumpIn', x: col.d2, y: yO + 40 },
     { vessel: -1, pump: 0, side: 'pump', x: col.r1, y: yR + 130 }, { vessel: -1, pump: 1, side: 'pump', x: col.r2, y: yR + 130 });
-  if (opts.flow) flows.push({ x: X(3.5), y: yR }, { x: X(7.5), y: yR });
+  if (opts.flow) flows.push({ x: X(3.5), y: yR }, { x: X(8.5), y: yR });      // the second on Pump 2's line into the last vessel's Return (2026-12-27: "measure best for a fly sparge")
   let tapEnd = null, fermEnd = null;
   if (tap) { const y = yR + 45; tees.push({ x: col.r1, y }); pipes.push([col.r1 - 120, y, col.r1, y]); if (opts.tapValve) spots.push({ vessel: -1, pump: 0, side: 'tap', x: col.r1 - 60, y }); tapEnd = { x: col.r1 - 120, y }; }
   if (fermenter) { const y = yR + 45, fx = col.r2 - 100; tees.push({ x: col.r2, y }); pipes.push([fx, y, col.r2, y], [fx, y, fx, y + 30]); elbows.push({ x: fx, y }); spots.push({ vessel: -1, pump: 1, side: 'fermenter', x: col.r2 - 50, y }); fermEnd = { x: fx, y: y + 30 }; }

@@ -1,0 +1,8 @@
+//Manifold_Move_Mash_tun_to_Boil_kettle
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Mash tun to Boil kettle" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how many minutes, then runs the
+//Transfer Profile row "Mash tun to Boil kettle" for that long: the manifold is set and checked, the flow runs the time you typed, then it is all turned off.
+ask "How many minutes to run Mash tun to Boil kettle? Type the minutes, then press Done." gV_Transfer_Minutes
+transfer_time "Mash tun to Boil kettle", gV_Transfer_Minutes

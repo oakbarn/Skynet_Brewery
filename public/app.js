@@ -10511,11 +10511,16 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     return;
   }
   // the upper pipe: Pump 1's riser (an Elbow down), A in, B in, the split, C in, Pump 2's riser (an Elbow down)
+  // the second Flow Meter sits right of C in when C's Outlet line is left of it: Pump 2's riser one column further right, so the
+  // Meter stays clear of the Fermentor outlet's valve on that riser
+  if (opts.flow && col.co < col.cr) col.r2 += C;
   const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
   const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
   const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, flow(X(3.5))); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
-  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, [...(opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []), ...flow(X(7.5))]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
-  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); pipe(cR, u2L);
+  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
+  // the second Flow Meter place on Pump 2's line into the last vessel's Return, so it counts the wort into the Boil Kettle in a fly sparge
+  // (OakBarn Brewery, 2026-12-27: "Put it where it would measure best for a fly sparge"); clear of that vessel's Outlet line where it crosses
+  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); rowGaps(cR, u2L, yR, flow(col.co > col.cr ? Math.round((col.cr + col.co) / 2) : col.cr + Math.round(C / 2)));
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
   let d1D, d1R;
   if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); d1D = d; d1R = r; }      // swapped: Pump 1's drop under the Outlet's Tee

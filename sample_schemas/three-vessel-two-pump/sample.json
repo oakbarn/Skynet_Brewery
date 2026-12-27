@@ -1,0 +1,8 @@
+{
+  "order": 3.5,
+  "name": "Three vessels, two pumps (Fly Sparge)",
+  "title": "Three Vessel Two Pump Brewery",
+  "version": "Three_Vessel_Two_Pump_20261227T1200",
+  "description": "HLT, mash tun and boil kettle on the Skynet Manifold for 3 vessels and 2 pumps: thirteen Motorized valves, two Flow meters (sparge water and wort), a drop in float for the Mash Tun, three temperature probes, two elements, and a Water Tab with a Fire Hose valve and a motorized tap water valve. Guided brew day with fly sparge (or batch sparge, by the Recipe) and hop alarms.",
+  "needs": "Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}

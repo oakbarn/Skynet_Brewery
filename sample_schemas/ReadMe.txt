@@ -6,10 +6,12 @@ Skynet Sample Schemas Setup (Rule 9.13). The panel itself ships only one sample,
 3 Vessel 1 Pump brewery, and it always stays there: it never moves here. This folder
 is only for additional samples, added one at a time.
 
-Right now there are four, all set by hand, with the Water Tab of the 3 Vessel sample, and all
+Right now there are five. Three Vessels, Two Pumps (Fly Sparge) is the 3 Vessel brewery on the
+Skynet Manifold for 3 vessels and 2 pumps, with two flow meters and a drop in float for the
+fly sparge. The other four are set by hand, with the Water Tab of the 3 Vessel sample, and all
 on the same All in One Brew Day: Brewzilla 3 (a 65 L Brewzilla Gen 3), BrewZilla Gen 4 (set in
-the RAPT App or on its Control Panel), All in One (any make) and DigiBoil BIAB (a bag, no pump). Each older sample is brought up to the current Skynet Rules before it
-is added.
+the RAPT App or on its Control Panel), All in One (any make) and DigiBoil BIAB (a bag, no pump).
+Each older sample is brought up to the current Skynet Rules before it is added.
 
 HOW THE PANEL USES THIS FOLDER
   Every folder in here that has a sample.json is listed in the Schema dropdown under
