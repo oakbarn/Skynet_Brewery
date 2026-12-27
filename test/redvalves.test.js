@@ -250,3 +250,10 @@ console.log('red valves ok');
   assert.ok(sp.some(s => s.valve === 'SL' && !s.open) && sp.some(s => s.valve === 'SU' && !s.open), 'both splits shut');
   console.log('fly sparge rows side by side ok');
 }
+// Tab Settings' Delete sits on the left, away from Save (Fritz 2026-12-27, the one exception to one look for dialogs); put back on close
+{
+  const i = app.indexOf('async function editWorkspace()'), body = app.slice(i, app.indexOf('\nasync function ', i + 10));
+  assert.ok(/dlgDeleteLeft/.test(body) && /bar\.insertBefore\(b, bar\.firstChild\)/.test(body), 'Delete moved to the left of the bar');
+  assert.ok(/finally \{ for \(const back of delBack\) back\(\);/.test(body), 'Delete put back for the other dialogs');
+  console.log('Tab Settings Delete left ok');
+}

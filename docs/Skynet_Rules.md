@@ -1712,6 +1712,9 @@ Help 28, 48, 119, 188.
 - **Delete a Tab** (OakBarn Brewery, 2026-12-26: "the delete button for a Tab is dangerous"; "Pop-up: Are you sure?"): the box's heading
   is **Are you sure?**, the text names the Tab and how many items go with it, Close has the focus, and **↩ Undo** puts the Tab and
   everything on it back until Edit layout is left (Rule 2.53).
+- **EXCEPTION 2026-12-27, Tab Settings' Delete on the left** (OakBarn Brewery: "Yes, move the Button to the left side"): in Tab Settings
+  only, 🗑 Delete sits at the left end of both button rows, away from Save; every other dialog keeps the one look. "Are you sure?" and
+  ↩ Undo stay.
 
 2.65 **Find and Replace in every big text editor: Ctrl+F and Ctrl+H on one bar** (OakBarn Brewery, 2026-11-21: "CTRL + F for Find
 and CTRL + H also as Find and Replace on same Dialog"; picked "Add to Template + Help editors"):
@@ -11257,6 +11260,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

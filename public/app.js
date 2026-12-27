@@ -20544,9 +20544,13 @@ async function editWorkspace() {
   // the first box that can be changed has the focus when the box opens: the Name of a new Tab, the Color of a saved one, whose Name is
   // locked (OakBarn Brewery, 2026-11-24: "Color should be the first focus")
   setTimeout(() => (nameBox?.readOnly ? body.querySelector('input[data-k="color"]')?.parentElement?.querySelector('select') || nameBox : nameBox)?.focus(), 0);
+  // Tab Settings only: 🗑 Delete on the left of its button rows, away from Save (OakBarn Brewery, 2026-12-27: "Yes, move the Button to the left
+  // side"; an exception to the one look of every dialog); put back where it was when the box closes
+  const delBack = $$('#dlg .dlgDelete').map(b => { const home = b.parentElement, next = b.nextSibling, bar = b.closest('.dlgBar'); bar.insertBefore(b, bar.firstChild); b.classList.add('dlgDeleteLeft'); return () => { b.classList.remove('dlgDeleteLeft'); home.insertBefore(b, next); }; });
   let r;
   try { r = await shown; }
   finally {
+    for (const back of delBack) back();
     dlgEnterSeq = null;
     dlgEl.removeEventListener('click', saveGuard, true); dlgEl.removeEventListener('keydown', tabKey, true);
     if (idBox) { nameBox?.removeEventListener('input', followName); idBox.removeEventListener('input', ownId); idBox.removeEventListener('change', upId); }
