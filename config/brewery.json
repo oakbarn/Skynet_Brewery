@@ -42,7 +42,7 @@
         "equipment": []
       },
       "width": 1920,
-      "height": 1040,
+      "height": 1080,
       "vSizer": "v_HLT",
       "vScale": 128.3514,
       "_key": "k246483eba9d39f5c",
@@ -86,10 +86,10 @@
       "offText": "▶ CLICK",
       "visibility": "hidden",
       "layer": 89,
-      "_key": "kf0ef2efe8e7e4880",
       "boolStyle": "lighted",
       "lightedStyle": "lamp",
-      "hideName": true
+      "hideName": true,
+      "_key": "kf0ef2efe8e7e4880"
     },
     {
       "name": "gV_Brew_Status",
@@ -111,7 +111,6 @@
       "timerType": "countdown",
       "look": "led",
       "layer": 87,
-      "_key": "k8d5bdf7f1a9b0111",
       "valueFont": {
         "size": 44
       },
@@ -120,7 +119,8 @@
       "backColor": "#fafafa",
       "nameBg": "#fafafa",
       "nameColor": "#111111",
-      "valueColor": "#e01b1b"
+      "valueColor": "#e01b1b",
+      "_key": "k8d5bdf7f1a9b0111"
     },
     {
       "workspace": "Brew House",
@@ -134,7 +134,6 @@
       "timerType": "countup",
       "look": "led",
       "layer": 86,
-      "_key": "kb97952a2ddd6b1c4",
       "valueFont": {
         "size": 60
       },
@@ -143,7 +142,8 @@
       "backColor": "#fafafa",
       "nameBg": "#fafafa",
       "nameColor": "#111111",
-      "valueColor": "#e01b1b"
+      "valueColor": "#e01b1b",
+      "_key": "kb97952a2ddd6b1c4"
     },
     {
       "workspace": "Brew House",
@@ -248,8 +248,8 @@
       "workspace": "Brew House",
       "name": "wgt_VID_Ein~Zwei~Gsuffa_BH",
       "type": "videoWidget",
-      "x": 1463,
-      "y": 480,
+      "x": 1740,
+      "y": 785,
       "w": 142,
       "h": 80,
       "label": "Ein, zwei, g'suffa",
@@ -444,7 +444,7 @@
       "probeIndex": 1,
       "owCircuit": 1,
       "label": "HLT",
-      "x": 625,
+      "x": 655,
       "y": 80,
       "w": 170,
       "h": 74,
@@ -474,7 +474,7 @@
       "probeIndex": 2,
       "owCircuit": 1,
       "label": "Mash",
-      "x": 985,
+      "x": 1095,
       "y": 80,
       "w": 170,
       "h": 74,
@@ -513,7 +513,7 @@
       "deltaBand": 1,
       "nameAlign": "TopCenter",
       "deltaProbe": "skn_Mash~Tun_1",
-      "x": 985,
+      "x": 1095,
       "y": 165,
       "w": 170,
       "h": 60,
@@ -530,7 +530,7 @@
       "probeIndex": 3,
       "owCircuit": 1,
       "label": "Kettle",
-      "x": 1345,
+      "x": 1425,
       "y": 80,
       "w": 170,
       "h": 74,
@@ -577,7 +577,7 @@
       "label": "HLT element",
       "target": 65.5556,
       "onOffset": -0.5556,
-      "x": 625,
+      "x": 655,
       "y": 165,
       "w": 170,
       "h": 60,
@@ -604,7 +604,7 @@
       "label": "Kettle element",
       "target": 65.5556,
       "onOffset": -0.5556,
-      "x": 1345,
+      "x": 1425,
       "y": 165,
       "w": 170,
       "h": 60,
@@ -625,8 +625,8 @@
       "device": "Brewery Mega",
       "channel": 22,
       "label": "Pump",
-      "x": 1176,
-      "y": 838,
+      "x": 640,
+      "y": 899,
       "w": 150,
       "h": 150,
       "imageOff": "Images/Skynet/Pumps/Pump_Riptide_SS_Center_Inlet.svg",
@@ -636,13 +636,14 @@
       "onText": "ON",
       "offText": "OFF",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
-      "flipH": true,
       "layer": 80,
       "ipTypeIn": "TC1.5",
       "ipTypeOut": "TC1.5",
       "flipV": false,
       "speed": 100,
       "hidden": false,
+      "ipIn": "right",
+      "ipOut": "top",
       "_key": "k597fa38931bc41e0"
     },
     {
@@ -653,8 +654,8 @@
       "device": "Brewery Mega",
       "channel": 24,
       "label": "HLT out",
-      "x": 690,
-      "y": 401,
+      "x": 694,
+      "y": 502,
       "w": 93,
       "h": 75,
       "ipIn": "top",
@@ -667,6 +668,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 79,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_HLT",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 0
+      },
       "_key": "k2e71f8f0d3d02775"
     },
     {
@@ -677,8 +686,8 @@
       "device": "Brewery Mega",
       "channel": 25,
       "label": "Mash tun out",
-      "x": 1050,
-      "y": 401,
+      "x": 1134,
+      "y": 502,
       "w": 93,
       "h": 75,
       "ipIn": "top",
@@ -691,6 +700,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 78,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_MLT",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 1
+      },
       "_key": "kaf4088da6694e08e"
     },
     {
@@ -701,8 +718,8 @@
       "device": "Brewery Mega",
       "channel": 26,
       "label": "Kettle out",
-      "x": 1410,
-      "y": 401,
+      "x": 1464,
+      "y": 502,
       "w": 93,
       "h": 75,
       "ipIn": "top",
@@ -715,6 +732,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 77,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_BK",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 2
+      },
       "_key": "k88f9ddbf79f82e96"
     },
     {
@@ -725,12 +750,12 @@
       "device": "Brewery Mega",
       "channel": 27,
       "label": "To mash tun",
-      "x": 870,
-      "y": 401,
+      "x": 1024,
+      "y": 502,
       "w": 93,
       "h": 75,
-      "ipIn": "top",
-      "ipOut": "bottom",
+      "ipIn": "bottom",
+      "ipOut": "top",
       "imageOff": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg",
       "hideName": true,
       "hideValue": true,
@@ -739,6 +764,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 76,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_MLT",
+        "pump": 0,
+        "side": "in",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 1
+      },
       "_key": "k3c4b99e79ad2dc55"
     },
     {
@@ -749,12 +782,12 @@
       "device": "Brewery Mega",
       "channel": 28,
       "label": "To kettle",
-      "x": 1240,
-      "y": 401,
+      "x": 1354,
+      "y": 502,
       "w": 93,
       "h": 75,
-      "ipIn": "top",
-      "ipOut": "bottom",
+      "ipIn": "bottom",
+      "ipOut": "top",
       "imageOff": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg",
       "hideName": true,
       "hideValue": true,
@@ -763,6 +796,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 75,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_BK",
+        "pump": 0,
+        "side": "in",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 2
+      },
       "_key": "k06f61341cc8fa8ff"
     },
     {
@@ -773,12 +814,12 @@
       "device": "Brewery Mega",
       "channel": 34,
       "label": "To HLT",
-      "x": 766.7,
-      "y": 401,
+      "x": 804,
+      "y": 502,
       "w": 93,
       "h": 75,
-      "ipIn": "top",
-      "ipOut": "bottom",
+      "ipIn": "bottom",
+      "ipOut": "top",
       "imageOff": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg",
       "hideName": true,
       "hideValue": true,
@@ -787,6 +828,14 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 76,
+      "orientation": "v",
+      "pmSpot": {
+        "vessel": "v_HLT",
+        "pump": 0,
+        "side": "in",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 0
+      },
       "_key": "kaed8f968322ee62d"
     },
     {
@@ -797,12 +846,12 @@
       "device": "Brewery Mega",
       "channel": 29,
       "label": "To fermenter",
-      "x": 1418,
-      "y": 718,
+      "x": 1580,
+      "y": 613,
       "w": 75,
       "h": 93,
-      "ipIn": "left",
-      "ipOut": "right",
+      "ipIn": "right",
+      "ipOut": "left",
       "imageOff": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg",
       "hideName": true,
       "hideValue": true,
@@ -811,6 +860,13 @@
       "offText": "CLOSED",
       "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
       "layer": 74,
+      "orientation": "h",
+      "pmSpot": {
+        "vessel": "",
+        "pump": 0,
+        "side": "fermenter",
+        "pumpName": "BM_22_DO@Pump_Pump_BH"
+      },
       "_key": "kdcbdcfa5211c513d"
     },
     {
@@ -1035,7 +1091,7 @@
       "device": "Brewery Mega",
       "channel": 33,
       "label": "Manifold Valve",
-      "x": 1288,
+      "x": 1289,
       "y": 327,
       "w": 75,
       "h": 93,
@@ -1050,6 +1106,12 @@
       "tapwater": false,
       "tapwaterOut": "in",
       "layer": 21,
+      "pmSpot": {
+        "vessel": "",
+        "pump": 0,
+        "side": "tap",
+        "pumpName": "BM_22_DO@Pump_Pump_BH"
+      },
       "_key": "kd6b1ff6c5478561b"
     },
     {
@@ -1061,7 +1123,7 @@
       "channel": 31,
       "label": "Firehose Valve",
       "x": 1488,
-      "y": 241,
+      "y": 242,
       "w": 93,
       "h": 75,
       "ipIn": "bottom",
@@ -1087,7 +1149,7 @@
       "device": "Brewery Mega",
       "channel": 32,
       "label": "Force floats",
-      "x": 1800,
+      "x": 1840,
       "y": 180,
       "w": 75,
       "h": 75,
@@ -1104,7 +1166,7 @@
       "name": "wgt_TM_Set~Timer_BH",
       "type": "timeWidget",
       "label": "Set Timer",
-      "x": 1620,
+      "x": 1660,
       "y": 185,
       "w": 170,
       "h": 62,
@@ -1150,9 +1212,9 @@
       "name": "wgt_TMR_Water~timer_BH",
       "type": "timer",
       "label": "Water timer",
-      "x": 1620,
+      "x": 1710,
       "y": 667,
-      "w": 250,
+      "w": 205,
       "h": 104,
       "timerType": "countdown",
       "look": "led",
@@ -1263,11 +1325,11 @@
       "workspace": "Brew House",
       "name": "wgt_ALM~HD_Hop~Alerts_BH",
       "type": "alarm",
-      "alarmClass": "prehop",
+      "alarmClass": "hopdrop",
       "kind": "hop",
       "label": "Hop Alerts",
       "recipeAlerts": true,
-      "x": 1620,
+      "x": 1660,
       "y": 50,
       "w": 240,
       "h": 120,
@@ -1275,9 +1337,7 @@
       "background": "1",
       "loop": false,
       "sound": "sounds/alarm_beep.wav",
-      "backpath": "Images/Skynet/Alarms/Alarm_PreHop_Mark_1.svg",
-      "backpath_2": "Images/Skynet/Alarms/Alarm_PreHop_Mark_2.svg",
-      "backpath_3": "Images/Skynet/Alarms/Alarm_PreHop_Mark_3.svg",
+      "backpath": "Images/Skynet/Alarms/Alarm_HopDrop.svg",
       "layer": 121,
       "_key": "k4ba3398dc4898c9e"
     },
@@ -1291,21 +1351,15 @@
       "processAlarms": true,
       "foreColor": "#fafafa",
       "backColor": "#1f4e79",
-      "x": 1600,
+      "x": 1650,
       "y": 260,
-      "w": 280,
+      "w": 265,
       "h": 120,
       "string": "",
       "loop": false,
       "sound": "sounds/alarm_beep.wav",
       "layer": 123,
       "_key": "k18650478daf7f131"
-    },
-    {
-      "name": "SoundPlayer",
-      "type": "soundPlayer",
-      "builtIn": true,
-      "_key": "kc10148bec24165f3"
     },
     {
       "workspace": "Water",
@@ -1417,6 +1471,65 @@
       "kind": "value",
       "initial": 0,
       "dataType": "value"
+    },
+    {
+      "name": "BM_30_DO@Valve_E_Pump~out_BH",
+      "type": "digitalOut",
+      "subtype": "valve",
+      "workspace": "Brew House",
+      "device": "Brewery Mega",
+      "channel": 30,
+      "label": "Pump out",
+      "x": 584,
+      "y": 727,
+      "w": 93,
+      "h": 75,
+      "ipIn": "bottom",
+      "ipOut": "top",
+      "imageOff": "Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg",
+      "hideName": true,
+      "hideValue": true,
+      "tap": "toggle",
+      "onText": "OPEN",
+      "offText": "CLOSED",
+      "imageOverlay": "Images/Skynet/On_Off/Overlay_Bolt.svg",
+      "layer": 64,
+      "pmSpot": {
+        "vessel": "",
+        "pump": 0,
+        "side": "pump",
+        "pumpName": "BM_22_DO@Pump_Pump_BH"
+      },
+      "orientation": "v",
+      "_from": "kbad90ab22c94edc9"
+    },
+    {
+      "name": "BM_2_FLOW@FlowM_Flow~meter_BH",
+      "type": "flowMeter",
+      "typeCode": "FlowM",
+      "workspace": "Brew House",
+      "device": "Brewery Mega",
+      "channel": 2,
+      "label": "Flow meter",
+      "pulsesPerUnit": 450,
+      "units": "L",
+      "precision": 1,
+      "sim": {
+        "rate": 8,
+        "when": "BM_22_DO@Pump_Pump_BH"
+      },
+      "x": 1000,
+      "y": 830,
+      "w": 170,
+      "h": 74,
+      "meterFit": true,
+      "layer": 63
+    },
+    {
+      "name": "SoundPlayer",
+      "type": "soundPlayer",
+      "builtIn": true,
+      "_key": "kc10148bec24165f3"
     }
   ],
   "graphics": [
@@ -1436,2517 +1549,6 @@
       "_key": "kd04498ff9c6e7443"
     },
     {
-      "id": "v_HLT",
-      "kind": "vessel",
-      "vesselType": "vessel",
-      "workspace": "Brew House",
-      "x": 580,
-      "y": 45,
-      "w": 260,
-      "h": 320,
-      "name": "HLT_Vessel",
-      "label": "Hot liquor tank",
-      "labelVisible": false,
-      "labelAlign": "above",
-      "labelSize": 16,
-      "template": "Skynet_Vessel_Widget",
-      "templateCls": "skynet",
-      "vwidget": true,
-      "probeStyle": "front",
-      "vtype": "HLT",
-      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "grouped": true,
-      "locked": true,
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ports": {
-        "rSparge": {
-          "installed": false,
-          "position": "VW R Sparge",
-          "standard": "TC 1.5",
-          "label": "Right Sparge"
-        },
-        "rHermsIn": {
-          "installed": false,
-          "position": "VW R HERMS In",
-          "standard": "TC 1.5",
-          "label": "Right HERMS In"
-        },
-        "rHermsOut": {
-          "installed": false,
-          "position": "VW R HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Right HERMS Out"
-        },
-        "rElement": {
-          "installed": true,
-          "position": "VW R Element",
-          "standard": "TC 2",
-          "label": "Right Element"
-        },
-        "lSparge": {
-          "installed": false,
-          "position": "VW L Sparge",
-          "standard": "TC 1.5",
-          "label": "Left Sparge"
-        },
-        "lHermsIn": {
-          "installed": false,
-          "position": "VW L HERMS In",
-          "standard": "TC 1.5",
-          "label": "Left HERMS In"
-        },
-        "lHermsOut": {
-          "installed": false,
-          "position": "VW L HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Left HERMS Out"
-        },
-        "lElement": {
-          "installed": true,
-          "position": "VW L Element",
-          "standard": "TC 1.5",
-          "label": "Left Element"
-        },
-        "lBackElement": {
-          "installed": false,
-          "position": "VW L Back Element",
-          "standard": "TC 1.5",
-          "label": "Left Back Element"
-        },
-        "rBackElement": {
-          "installed": false,
-          "position": "VW R Back Element",
-          "standard": "TC 1.5",
-          "label": "Right Back Element"
-        },
-        "cBackElement": {
-          "installed": false,
-          "position": "VW C Back Element",
-          "standard": "TC 1.5",
-          "label": "Center Back Element"
-        },
-        "cProbe": {
-          "installed": false,
-          "position": "VW C Probe",
-          "standard": "TC 1.5",
-          "label": "Center Probe"
-        },
-        "lTangential": {
-          "installed": false,
-          "position": "VW L Tangential",
-          "standard": "TC 1.5",
-          "label": "Left Tangential"
-        },
-        "rTangential": {
-          "installed": true,
-          "position": "VW R Tangential",
-          "standard": "TC 1.5",
-          "label": "Right Tangential"
-        },
-        "cOutlet": {
-          "installed": true,
-          "position": "VW C Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Outlet"
-        },
-        "cBottomOutlet": {
-          "installed": false,
-          "position": "VW C Bottom Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Bottom Outlet"
-        },
-        "thermowell": {
-          "installed": false,
-          "position": "VW Center Probe",
-          "standard": "TC 1.5"
-        },
-        "element": {
-          "installed": false,
-          "position": "VW R Element",
-          "standard": "TC 2"
-        }
-      },
-      "vdevice": true,
-      "units": "Metric",
-      "volume": 37.85,
-      "layer": 97,
-      "_key": "k49342bf552e19bed"
-    },
-    {
-      "id": "ip_hlt_lElement",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_HLT",
-      "port": "lElement",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 585,
-      "y": 236,
-      "label": "Left Element",
-      "layer": 62,
-      "_key": "k9f186e2fb7c5cd19"
-    },
-    {
-      "id": "ip_hlt_rElement",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_HLT",
-      "port": "rElement",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 805,
-      "y": 236,
-      "label": "Right Element",
-      "layer": 61,
-      "_key": "k6f41e2f73e5d8296"
-    },
-    {
-      "id": "ip_h_out",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_HLT",
-      "port": "cOutlet",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 695,
-      "y": 312,
-      "label": "Center Outlet",
-      "layer": 60,
-      "_key": "k28060f25cfb499a8"
-    },
-    {
-      "id": "ip_h_in",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_HLT",
-      "port": "rTangential",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 772,
-      "y": 288,
-      "label": "Right Tangential",
-      "layer": 60,
-      "_key": "kef4e90435bb463d4"
-    },
-    {
-      "id": "v_MLT",
-      "kind": "vessel",
-      "vesselType": "vessel",
-      "workspace": "Brew House",
-      "x": 940,
-      "y": 45,
-      "w": 260,
-      "h": 320,
-      "name": "MLT_Vessel",
-      "label": "Mash tun",
-      "labelVisible": false,
-      "labelAlign": "above",
-      "labelSize": 16,
-      "template": "Skynet_Vessel_Widget",
-      "templateCls": "skynet",
-      "vwidget": true,
-      "probeStyle": "front",
-      "vtype": "Mash Tun",
-      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "grouped": true,
-      "locked": true,
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ports": {
-        "rSparge": {
-          "installed": false,
-          "position": "VW R Sparge",
-          "standard": "TC 1.5",
-          "label": "Right Sparge"
-        },
-        "rHermsIn": {
-          "installed": false,
-          "position": "VW R HERMS In",
-          "standard": "TC 1.5",
-          "label": "Right HERMS In"
-        },
-        "rHermsOut": {
-          "installed": false,
-          "position": "VW R HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Right HERMS Out"
-        },
-        "rElement": {
-          "installed": false,
-          "position": "VW R Element",
-          "standard": "TC 1.5",
-          "label": "Right Element"
-        },
-        "lSparge": {
-          "installed": true,
-          "position": "VW L Sparge",
-          "standard": "TC 1.5",
-          "label": "Left Sparge"
-        },
-        "lHermsIn": {
-          "installed": false,
-          "position": "VW L HERMS In",
-          "standard": "TC 1.5",
-          "label": "Left HERMS In"
-        },
-        "lHermsOut": {
-          "installed": false,
-          "position": "VW L HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Left HERMS Out"
-        },
-        "lElement": {
-          "installed": true,
-          "position": "VW L Element",
-          "standard": "TC 1.5",
-          "label": "Left Element"
-        },
-        "lBackElement": {
-          "installed": false,
-          "position": "VW L Back Element",
-          "standard": "TC 1.5",
-          "label": "Left Back Element"
-        },
-        "rBackElement": {
-          "installed": false,
-          "position": "VW R Back Element",
-          "standard": "TC 1.5",
-          "label": "Right Back Element"
-        },
-        "cBackElement": {
-          "installed": false,
-          "position": "VW C Back Element",
-          "standard": "TC 1.5",
-          "label": "Center Back Element"
-        },
-        "cProbe": {
-          "installed": false,
-          "position": "VW C Probe",
-          "standard": "TC 1.5",
-          "label": "Center Probe"
-        },
-        "lTangential": {
-          "installed": false,
-          "position": "VW L Tangential",
-          "standard": "TC 1.5",
-          "label": "Left Tangential"
-        },
-        "rTangential": {
-          "installed": false,
-          "position": "VW R Tangential",
-          "standard": "TC 1.5",
-          "label": "Right Tangential"
-        },
-        "cOutlet": {
-          "installed": true,
-          "position": "VW C Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Outlet"
-        },
-        "cBottomOutlet": {
-          "installed": false,
-          "position": "VW C Bottom Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Bottom Outlet"
-        },
-        "thermowell": {
-          "installed": false,
-          "position": "VW Center Probe",
-          "standard": "TC 1.5"
-        },
-        "element": {
-          "installed": false,
-          "position": "VW R Element",
-          "standard": "TC 2"
-        }
-      },
-      "vdevice": true,
-      "units": "Metric",
-      "volume": 37.85,
-      "layer": 96,
-      "_key": "kdd92fd87331e2d55"
-    },
-    {
-      "id": "ip_mlt_lElement",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_MLT",
-      "port": "lElement",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 945,
-      "y": 236,
-      "label": "Left Element",
-      "layer": 59,
-      "_key": "k60d29eb138ebe33a"
-    },
-    {
-      "id": "ip_m_out",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_MLT",
-      "port": "cOutlet",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1055,
-      "y": 312,
-      "label": "Center Outlet",
-      "layer": 58,
-      "_key": "k9bc16d28a67016e2"
-    },
-    {
-      "id": "ip_m_in",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_MLT",
-      "port": "lSparge",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 945,
-      "y": 91,
-      "label": "Left Sparge",
-      "layer": 57,
-      "_key": "k2aa4d3e908518af6"
-    },
-    {
-      "id": "v_BK",
-      "kind": "vessel",
-      "vesselType": "vessel",
-      "workspace": "Brew House",
-      "x": 1300,
-      "y": 45,
-      "w": 260,
-      "h": 320,
-      "name": "BK_Vessel",
-      "label": "Boil kettle",
-      "labelVisible": false,
-      "labelAlign": "above",
-      "labelSize": 16,
-      "template": "Skynet_Vessel_Widget",
-      "templateCls": "skynet",
-      "vwidget": true,
-      "probeStyle": "front",
-      "vtype": "Brew Kettle",
-      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
-      "grouped": true,
-      "locked": true,
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ports": {
-        "rSparge": {
-          "installed": false,
-          "position": "VW R Sparge",
-          "standard": "TC 1.5",
-          "label": "Right Sparge"
-        },
-        "rHermsIn": {
-          "installed": false,
-          "position": "VW R HERMS In",
-          "standard": "TC 1.5",
-          "label": "Right HERMS In"
-        },
-        "rHermsOut": {
-          "installed": false,
-          "position": "VW R HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Right HERMS Out"
-        },
-        "rElement": {
-          "installed": true,
-          "position": "VW R Element",
-          "standard": "TC 2",
-          "label": "Right Element"
-        },
-        "lSparge": {
-          "installed": false,
-          "position": "VW L Sparge",
-          "standard": "TC 1.5",
-          "label": "Left Sparge"
-        },
-        "lHermsIn": {
-          "installed": false,
-          "position": "VW L HERMS In",
-          "standard": "TC 1.5",
-          "label": "Left HERMS In"
-        },
-        "lHermsOut": {
-          "installed": false,
-          "position": "VW L HERMS Out",
-          "standard": "TC 1.5",
-          "label": "Left HERMS Out"
-        },
-        "lElement": {
-          "installed": true,
-          "position": "VW L Element",
-          "standard": "TC 1.5",
-          "label": "Left Element"
-        },
-        "lBackElement": {
-          "installed": false,
-          "position": "VW L Back Element",
-          "standard": "TC 1.5",
-          "label": "Left Back Element"
-        },
-        "rBackElement": {
-          "installed": false,
-          "position": "VW R Back Element",
-          "standard": "TC 1.5",
-          "label": "Right Back Element"
-        },
-        "cBackElement": {
-          "installed": false,
-          "position": "VW C Back Element",
-          "standard": "TC 1.5",
-          "label": "Center Back Element"
-        },
-        "cProbe": {
-          "installed": false,
-          "position": "VW C Probe",
-          "standard": "TC 1.5",
-          "label": "Center Probe"
-        },
-        "lTangential": {
-          "installed": true,
-          "position": "VW L Tangential",
-          "standard": "TC 1.5",
-          "label": "Left Tangential"
-        },
-        "rTangential": {
-          "installed": false,
-          "position": "VW R Tangential",
-          "standard": "TC 1.5",
-          "label": "Right Tangential"
-        },
-        "cOutlet": {
-          "installed": true,
-          "position": "VW C Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Outlet"
-        },
-        "cBottomOutlet": {
-          "installed": false,
-          "position": "VW C Bottom Outlet",
-          "standard": "TC 1.5",
-          "label": "Center Bottom Outlet"
-        },
-        "thermowell": {
-          "installed": false,
-          "position": "VW Center Probe",
-          "standard": "TC 1.5"
-        },
-        "element": {
-          "installed": false,
-          "position": "VW R Element",
-          "standard": "TC 2"
-        }
-      },
-      "vdevice": true,
-      "units": "Metric",
-      "volume": 37.85,
-      "layer": 95,
-      "_key": "k5d98c44c5e39e9fd"
-    },
-    {
-      "id": "ip_bk_lElement",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_BK",
-      "port": "lElement",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1305,
-      "y": 236,
-      "label": "Left Element",
-      "layer": 56,
-      "_key": "k4f1d3bd4f5ed6826"
-    },
-    {
-      "id": "ip_bk_rElement",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_BK",
-      "port": "rElement",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1525,
-      "y": 236,
-      "label": "Right Element",
-      "layer": 55,
-      "_key": "k424ec1ae051c6e75"
-    },
-    {
-      "id": "ip_b_out",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_BK",
-      "port": "cOutlet",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1415,
-      "y": 312,
-      "label": "Center Outlet",
-      "layer": 54,
-      "_key": "k1d346d4405a3e977"
-    },
-    {
-      "id": "ip_b_in",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "v_BK",
-      "port": "lTangential",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1338,
-      "y": 288,
-      "label": "Left Tangential",
-      "layer": 53,
-      "_key": "k2646576f5451fc2c"
-    },
-    {
-      "id": "t_hlt",
-      "kind": "text",
-      "workspace": "Brew House",
-      "text": "Hot liquor tank",
-      "x": 610,
-      "y": 10,
-      "w": 220,
-      "h": 32,
-      "fontSize": 18,
-      "bold": true,
-      "name": "wgt_TXT_Hot~liquor~tank_BH",
-      "layer": 94,
-      "labelVisible": false,
-      "visible": true,
-      "hidden": false,
-      "_key": "kdcdfb837ed725db4"
-    },
-    {
-      "id": "t_mlt",
-      "kind": "text",
-      "workspace": "Brew House",
-      "text": "Mash tun",
-      "x": 985,
-      "y": 10,
-      "w": 200,
-      "h": 32,
-      "fontSize": 18,
-      "bold": true,
-      "name": "wgt_TXT_Mash~tun_BH",
-      "layer": 93,
-      "_key": "k24a600147cac7edd"
-    },
-    {
-      "id": "t_bk",
-      "kind": "text",
-      "workspace": "Brew House",
-      "text": "Boil kettle",
-      "x": 1340,
-      "y": 10,
-      "w": 200,
-      "h": 32,
-      "fontSize": 18,
-      "bold": true,
-      "name": "wgt_TXT_Boil~kettle_BH",
-      "layer": 92,
-      "_key": "k47d9f8a76626696b"
-    },
-    {
-      "id": "ip_ferm",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "label": "To fermenter (through the chiller)",
-      "x": 1642,
-      "y": 822,
-      "w": 26,
-      "h": 26,
-      "color": "#3fbf6a",
-      "layer": 52,
-      "name": "IP_1",
-      "_key": "k57fdd182f31117df"
-    },
-    {
-      "id": "p_Brewhouse_4",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_24_DO@Valve_E_HLT~out_BH:out",
-      "to": "gmw2lvfnr451",
-      "points": [
-        [
-          710,
-          476
-        ],
-        [
-          710,
-          572
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 120,
-      "name": "Pipe_17",
-      "label": "pipe_17",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kaa7e1229f7b902d5"
-    },
-    {
-      "id": "p_Brewhouse_4_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnrit5",
-      "points": [
-        [
-          728,
-          590
-        ],
-        [
-          833,
-          590
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_1",
-      "name": "Pipe_1",
-      "layer": 119,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "wasTo": {
-        "wasAt": [
-          833,
-          590
-        ]
-      },
-      "to": "gmw2lvfnp4zl",
-      "_key": "k4d03ac47836bb523"
-    },
-    {
-      "id": "p_Brewhouse_5",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_25_DO@Valve_E_Mash~tun~out_BH:out",
-      "to": "gmw2lvfnqu29",
-      "points": [
-        [
-          1070,
-          476
-        ],
-        [
-          1070,
-          563
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 118,
-      "name": "Pipe_18",
-      "label": "pipe_18",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kc06c51dae0214935"
-    },
-    {
-      "id": "p_Brewhouse_6",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_26_DO@Valve_E_Kettle~out_BH:out",
-      "points": [
-        [
-          1430,
-          476
-        ],
-        [
-          1430,
-          572
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 117,
-      "name": "Pipe_19",
-      "label": "pipe_19",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "to": "gmwwd5069kr3",
-      "_key": "k518eedd722654c7b"
-    },
-    {
-      "id": "p_Brewhouse_6_4",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "to": "gmw2lvfnq0ye",
-      "points": [
-        [
-          1412,
-          590
-        ],
-        [
-          1097,
-          590
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_4",
-      "name": "Pipe_4",
-      "layer": 116,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "gmwwd5069x4f",
-      "_key": "kc97d4695e020ea76"
-    },
-    {
-      "id": "p_Brewhouse_7",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnq5b2",
-      "points": [
-        [
-          1042,
-          590
-        ],
-        [
-          888,
-          590
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 115,
-      "name": "Pipe_20",
-      "label": "pipe_20",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "wasTo": {
-        "wasAt": [
-          888,
-          590
-        ]
-      },
-      "to": "gmw2lvfnpgqs",
-      "_key": "k379db02f9fc44840"
-    },
-    {
-      "id": "p_Brewhouse_8",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          861,
-          617
-        ],
-        [
-          861,
-          895
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 114,
-      "name": "Pipe_21",
-      "label": "pipe_21",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "wasFrom": {
-        "wasAt": [
-          861,
-          617
-        ]
-      },
-      "from": "gmw2lvfnpoxk",
-      "wasTo": {
-        "wasAt": [
-          856,
-          895
-        ]
-      },
-      "to": "gmwwdna6d6tn",
-      "_key": "k6f9f7dfb1e6f82bf"
-    },
-    {
-      "id": "p_Brewhouse_8_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "to": "g_tap_tee_end",
-      "points": [
-        [
-          879,
-          913
-        ],
-        [
-          955,
-          913
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_5",
-      "name": "Pipe_5",
-      "layer": 113,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "plainFrom": true,
-      "from": "gmwwdna6diq4",
-      "_key": "k22c8243ea49d7b4c"
-    },
-    {
-      "id": "p_Brewhouse_9",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_22_DO@Pump_Pump_BH:out",
-      "to": "gmw2lvfnqrtx",
-      "points": [
-        [
-          1176,
-          838
-        ],
-        [
-          1176,
-          817
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 112,
-      "name": "Pipe_22",
-      "label": "pipe_22",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k8882504e5e89b6df"
-    },
-    {
-      "id": "p_Brewhouse_10",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnqzjc",
-      "to": "dev:BM_29_DO@Valve_E_To~fermenter_BH:in",
-      "points": [
-        [
-          1203,
-          790
-        ],
-        [
-          1418,
-          790
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 111,
-      "name": "Pipe_23",
-      "label": "pipe_23",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kcf99c6c954bd48b8"
-    },
-    {
-      "id": "p_Brewhouse_11",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_29_DO@Valve_E_To~fermenter_BH:out",
-      "to": "gmw2lvfntr04",
-      "points": [
-        [
-          1493,
-          790
-        ],
-        [
-          1637,
-          790
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 110,
-      "name": "Pipe_24",
-      "label": "pipe_24",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k19ccf38819aad4b8"
-    },
-    {
-      "id": "p_Brewhouse_11_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfntnf3",
-      "to": "ip_ferm",
-      "points": [
-        [
-          1655,
-          808
-        ],
-        [
-          1655,
-          835
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_6",
-      "name": "Pipe_6",
-      "layer": 109,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "ka9dab7e910cc84d1"
-    },
-    {
-      "id": "p_Brewhouse_12",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnqhbw",
-      "points": [
-        [
-          1176,
-          762
-        ],
-        [
-          1176,
-          567
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 108,
-      "name": "Pipe_25",
-      "label": "pipe_25",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "wasTo": {
-        "wasAt": [
-          1181,
-          567
-        ]
-      },
-      "to": "gmww6pxf7lzc",
-      "_key": "k1e6c3d00c16f5d2c"
-    },
-    {
-      "id": "p_Brewhouse_13",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "to": "g_hlt_tee_s",
-      "points": [
-        [
-          1149,
-          540
-        ],
-        [
-          917.5,
-          540
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 107,
-      "name": "Pipe_26",
-      "label": "pipe_26",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "gmww6pxf7701",
-      "_key": "k84db39e5ac341af5"
-    },
-    {
-      "id": "p_Brewhouse_13_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "g_hlt_tee_b",
-      "to": "dev:BM_27_DO@Valve_E_To~mash~tun_BH:out",
-      "points": [
-        [
-          890,
-          512.56
-        ],
-        [
-          890,
-          476
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_7",
-      "name": "Pipe_7",
-      "layer": 106,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k172959ebdd439a3e"
-    },
-    {
-      "id": "p_hlt_in_1",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "g_hlt_tee_e",
-      "to": "gmw2lvfnuf49",
-      "points": [
-        [
-          862.5,
-          540
-        ],
-        [
-          805,
-          540
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_7",
-      "name": "Pipe_33",
-      "layer": 106,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k7e191279aed6cf7c"
-    },
-    {
-      "id": "p_hlt_in_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnu209",
-      "to": "dev:BM_34_DO@Valve_E_To~HLT_BH:out",
-      "points": [
-        [
-          787,
-          522
-        ],
-        [
-          787,
-          476
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_7",
-      "name": "Pipe_34",
-      "layer": 106,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kbe8e28f2487f6f39"
-    },
-    {
-      "id": "p_Brewhouse_14",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "dev:BM_27_DO@Valve_E_To~mash~tun_BH:in",
-      "to": "gmw2lvfnu3rj",
-      "points": [
-        [
-          890,
-          401
-        ],
-        [
-          890,
-          124
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 105,
-      "name": "Pipe_27",
-      "label": "pipe_27",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kc957662b58f855b2"
-    },
-    {
-      "id": "p_Brewhouse_14_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnuhux",
-      "to": "ip_m_in",
-      "points": [
-        [
-          908,
-          106
-        ],
-        [
-          960,
-          106
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_8",
-      "name": "Pipe_8",
-      "layer": 104,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "kf7f2fc51a0c8cb69"
-    },
-    {
-      "id": "p_Brewhouse_15",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "to": "gmw2lvfnuo3e",
-      "points": [
-        [
-          1204,
-          540
-        ],
-        [
-          1242,
-          540
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "layer": 103,
-      "name": "Pipe_28",
-      "label": "pipe_28",
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "gmww6pxf7408",
-      "_key": "k4ce9f6b6a512aa14"
-    },
-    {
-      "id": "p_Brewhouse_15_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "gmw2lvfnu1oy",
-      "to": "dev:BM_28_DO@Valve_E_To~kettle_BH:out",
-      "points": [
-        [
-          1260,
-          522
-        ],
-        [
-          1260,
-          476
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_9",
-      "name": "Pipe_9",
-      "layer": 102,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k205efe54919e0f40"
-    },
-    {
-      "id": "gmw2lvfnomiv",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 55,
-      "h": 35,
-      "name": "Tee_1",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "x": 833,
-      "y": 582,
-      "grouped": true,
-      "label": "Suction tee 1",
-      "layer": 72,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "_key": "k98ef34fc9b820a51"
-    },
-    {
-      "id": "gmw2lvfnp4zl",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnomiv",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 818,
-      "y": 575,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 51,
-      "_key": "kc48a135b661ec5f3"
-    },
-    {
-      "id": "gmw2lvfnpgqs",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnomiv",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 873,
-      "y": 575,
-      "label": "End (TC 1.5)",
-      "layer": 50,
-      "_key": "k4d78a472b9f1ba95"
-    },
-    {
-      "id": "gmw2lvfnpoxk",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnomiv",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 846,
-      "y": 602,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 49,
-      "_key": "kc9e7454dd1d3f1a5"
-    },
-    {
-      "id": "gmw2lvfnqsfo",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 55,
-      "h": 35,
-      "name": "Tee_2",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "x": 1042,
-      "y": 563,
-      "grouped": true,
-      "label": "Suction tee 2",
-      "rot": 180,
-      "layer": 71,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "_key": "k7848188cdb2ed115"
-    },
-    {
-      "id": "gmw2lvfnq0ye",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqsfo",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1082,
-      "y": 575,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 48,
-      "_key": "k25029da8dd13edc4"
-    },
-    {
-      "id": "gmw2lvfnq5b2",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqsfo",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1027,
-      "y": 575,
-      "label": "End (TC 1.5)",
-      "layer": 47,
-      "_key": "k7e901864af37121a"
-    },
-    {
-      "id": "gmw2lvfnqu29",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqsfo",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1055,
-      "y": 548,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 46,
-      "_key": "k870f2e358e300bc3"
-    },
-    {
-      "id": "gmw2lvfnqzan",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 55,
-      "h": 35,
-      "name": "Tee_3",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "x": 1158,
-      "y": 772,
-      "grouped": true,
-      "label": "Pump out tee",
-      "rot": 270,
-      "layer": 70,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "_key": "k3f8215d5c71426fe"
-    },
-    {
-      "id": "gmw2lvfnqrtx",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqzan",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1161,
-      "y": 802,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 45,
-      "_key": "k29fff974da488243"
-    },
-    {
-      "id": "gmw2lvfnqhbw",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqzan",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1161,
-      "y": 747,
-      "label": "End (TC 1.5)",
-      "layer": 44,
-      "_key": "k52b7a414b59a639b"
-    },
-    {
-      "id": "gmw2lvfnqzjc",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnqzan",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1188,
-      "y": 775,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 43,
-      "_key": "k7470d0885c3a255b"
-    },
-    {
-      "id": "gmw2lvfnrl7u",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 26,
-      "h": 26,
-      "name": "Elbow_1",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "x": 702,
-      "y": 572,
-      "grouped": true,
-      "rot": 270,
-      "layer": 69,
-      "label": "elbow_1",
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "_key": "k201b321b4e0f955c"
-    },
-    {
-      "id": "gmw2lvfnrit5",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnrl7u",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 713,
-      "y": 575,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 42,
-      "_key": "k446ced22167509b8"
-    },
-    {
-      "id": "gmw2lvfnr451",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnrl7u",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 695,
-      "y": 557,
-      "label": "End (TC 1.5)",
-      "layer": 41,
-      "_key": "k226780e8aeeacb1b"
-    },
-    {
-      "id": "gmw2lvfnt7at",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 26,
-      "h": 26,
-      "name": "Elbow_6",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "x": 1637,
-      "y": 782,
-      "grouped": true,
-      "rot": 90,
-      "layer": 68,
-      "label": "elbow_6",
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "_key": "k708fc6a6fa4407e6"
-    },
-    {
-      "id": "gmw2lvfntr04",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnt7at",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1622,
-      "y": 775,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 40,
-      "_key": "k9bba5d28018df07d"
-    },
-    {
-      "id": "gmw2lvfntnf3",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnt7at",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1640,
-      "y": 793,
-      "label": "End (TC 1.5)",
-      "layer": 39,
-      "_key": "k0ee1f6250065012f"
-    },
-    {
-      "id": "gmw2lvfnu4f1",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 26,
-      "h": 26,
-      "name": "Elbow_7",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "x": 779,
-      "y": 522,
-      "grouped": true,
-      "rot": 270,
-      "layer": 67,
-      "label": "elbow_7",
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "_key": "k462641a4cce8b604"
-    },
-    {
-      "id": "g_hlt_tee",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Tee_6",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 862.5,
-      "y": 512.56,
-      "label": "coupling_6",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "w": 55,
-      "h": 35,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "layer": 67,
-      "rot": 180,
-      "_key": "k33bd6d7785fc2d72"
-    },
-    {
-      "id": "g_hlt_tee_s",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_hlt_tee",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 902.5,
-      "y": 525,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 22,
-      "_key": "k8e44adb71142a744"
-    },
-    {
-      "id": "g_hlt_tee_e",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_hlt_tee",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 847.5,
-      "y": 525,
-      "label": "End (TC 1.5)",
-      "layer": 22,
-      "_key": "kf2a6a5514b8515bd"
-    },
-    {
-      "id": "g_hlt_tee_b",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_hlt_tee",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 875,
-      "y": 497.56,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 22,
-      "_key": "kac5309c010336870"
-    },
-    {
-      "id": "gmw2lvfnuf49",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu4f1",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 790,
-      "y": 525,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 38,
-      "_key": "k8207d58d805906d0"
-    },
-    {
-      "id": "gmw2lvfnu209",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu4f1",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 772,
-      "y": 507,
-      "label": "End (TC 1.5)",
-      "layer": 37,
-      "_key": "k769166e2be6c8f04"
-    },
-    {
-      "id": "gmw2lvfnu2t5",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 26,
-      "h": 26,
-      "name": "Elbow_8",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "x": 882,
-      "y": 98,
-      "grouped": true,
-      "layer": 66,
-      "label": "elbow_8",
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "_key": "ke50f42765ed0e72a"
-    },
-    {
-      "id": "gmw2lvfnu3rj",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu2t5",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 875,
-      "y": 109,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 36,
-      "_key": "kf83afce7985a8353"
-    },
-    {
-      "id": "gmw2lvfnuhux",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu2t5",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 893,
-      "y": 91,
-      "label": "End (TC 1.5)",
-      "layer": 35,
-      "_key": "k6927e243d4860163"
-    },
-    {
-      "id": "gmw2lvfnu1r5",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 26,
-      "h": 26,
-      "name": "Elbow_9",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "x": 1242,
-      "y": 522,
-      "grouped": true,
-      "rot": 180,
-      "layer": 65,
-      "label": "elbow_9",
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "_key": "k3b635cb2483ea69b"
-    },
-    {
-      "id": "gmw2lvfnu1oy",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu1r5",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1245,
-      "y": 507,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 34,
-      "_key": "ka11cd1723ce7c3b6"
-    },
-    {
-      "id": "gmw2lvfnuo3e",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmw2lvfnu1r5",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1227,
-      "y": 525,
-      "label": "End (TC 1.5)",
-      "layer": 33,
-      "_key": "k7bc9fd49f9702150"
-    },
-    {
-      "id": "g_tap_tee",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "w": 55,
-      "h": 35,
-      "name": "Tee_5",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "x": 955,
-      "y": 886,
-      "grouped": true,
-      "label": "Suction tee 2",
-      "rot": 180,
-      "layer": 63,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "_key": "k52a1714de64a2de6"
-    },
-    {
-      "id": "g_chill_tap",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg",
-      "workspace": "Brew House",
-      "x": 610,
-      "y": 560,
-      "w": 50,
-      "h": 50,
-      "label": "Tap water",
-      "name": "wgt_TWV_Tap~water_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 30,
-      "mvOrient": "h",
-      "mvSide": "l",
-      "mvInlet": "b",
-      "ipTypeOut": "MGH3/4",
-      "ipTypeIn": "MPT1/2",
-      "tapSpot": "BM",
-      "tapLink": "hose",
-      "labelVisible": false,
-      "_key": "kf843084dd7469ab0"
-    },
-    {
-      "id": "ip_chill_drain",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "label": "Drain or outside",
-      "x": 1667,
-      "y": 97,
-      "w": 26,
-      "h": 26,
-      "color": "#4a90d9",
-      "layer": 29,
-      "name": "IP_2",
-      "_key": "kd8095c0dccd40a4e"
-    },
-    {
-      "id": "g_tap_tee_start",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_tap_tee",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 995,
-      "y": 898,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 28,
-      "_key": "kd4a7ab75a9679146"
-    },
-    {
-      "id": "g_tap_tee_end",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_tap_tee",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 940,
-      "y": 898,
-      "label": "End (TC 1.5)",
-      "layer": 27,
-      "_key": "k4c7ba32ce8b36bb7"
-    },
-    {
-      "id": "g_tap_tee_branch1",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "g_tap_tee",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 968,
-      "y": 871,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 26,
-      "_key": "k6bf48806da2da677"
-    },
-    {
-      "id": "p_tap_1",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "from": "g_tap_tee_start",
-      "to": "dev:BM_22_DO@Pump_Pump_BH:in",
-      "points": [
-        [
-          1010,
-          913
-        ],
-        [
-          1176,
-          913
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_11",
-      "name": "Pipe_11",
-      "layer": 99,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "_key": "k2b2a306261b25d78"
-    },
-    {
-      "id": "p_tap_2",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "to": "g_tap_tee_branch1",
-      "points": [
-        [
-          983,
-          841
-        ],
-        [
-          983,
-          886
-        ]
-      ],
-      "width": 10,
-      "color": "#8a8f96",
-      "straight": true,
-      "label": "pipe_12",
-      "name": "Pipe_12",
-      "layer": 98,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "gmwwcyo2jsoh",
-      "_key": "k9c88e8d9ca95a9ef"
-    },
-    {
       "id": "t_water",
       "kind": "text",
       "workspace": "Water",
@@ -3960,26 +1562,6 @@
       "name": "wgt_TXT_Water_WA",
       "layer": 34,
       "_key": "k049790948f6882fe"
-    },
-    {
-      "id": "wa_override",
-      "kind": "override",
-      "workspace": "Brew House",
-      "x": 1670,
-      "y": 962,
-      "w": 245,
-      "h": 60,
-      "label": "Water Override",
-      "fontSize": 20,
-      "bold": true,
-      "color": "#fafafa",
-      "backColor": "#c0392b",
-      "align": "Center",
-      "process": "utility_FireHose_Manifold_Supply_Water",
-      "showWhen": "water",
-      "name": "wgt_OVR_Water~Override_BH",
-      "layer": 33,
-      "_key": "kbb0a32443831b69d"
     },
     {
       "id": "ip_tap_supply",
@@ -4332,1151 +1914,6 @@
       "_key": "kbbaa8fffbf67bddd"
     },
     {
-      "id": "bh_mv_clone",
-      "kind": "clone",
-      "of": "BM_33_DO@Valve_E_Manifold~Valve_WA",
-      "workspace": "Brew House",
-      "x": 765,
-      "y": 750,
-      "name": "BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1",
-      "layer": 73,
-      "_key": "kcb5e5c0a835263a9",
-      "_of": "k603c1a67162276b6"
-    },
-    {
-      "id": "bh_fh_clone",
-      "kind": "clone",
-      "of": "BM_31_DO@Valve_E_Firehose~Valve_WA",
-      "workspace": "Brew House",
-      "x": 685,
-      "y": 895,
-      "name": "BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1",
-      "layer": 25,
-      "_key": "k6fdcf33bd9ec9d5c",
-      "_of": "k2520d34972d3c152"
-    },
-    {
-      "id": "bh_fh_qd",
-      "kind": "ip",
-      "fitting": "qd",
-      "workspace": "Brew House",
-      "x": 680,
-      "y": 945,
-      "w": 50,
-      "h": 50,
-      "color": "#e8a33a",
-      "label": "Firehose with QD",
-      "labelVisible": true,
-      "labelAlign": "above",
-      "labelSize": 14,
-      "name": "QD_2",
-      "layer": 23,
-      "qdOn": "dev:BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1:out",
-      "_key": "k7462ee84b1bea1af"
-    },
-    {
-      "id": "gmww6pxf7qc3",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Tee_4",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 1148.5,
-      "y": 532.44,
-      "label": "coupling_3",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "w": 55,
-      "h": 35,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "layer": 24,
-      "_key": "ke14150d6a1e96b2f"
-    },
-    {
-      "id": "gmww6pxf7701",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmww6pxf7qc3",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1134,
-      "y": 525,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 22,
-      "_key": "k2911f735f27e7abb"
-    },
-    {
-      "id": "gmww6pxf7408",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmww6pxf7qc3",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1189,
-      "y": 525,
-      "label": "End (TC 1.5)",
-      "layer": 21,
-      "_key": "k5a5ce3f1e4427af8"
-    },
-    {
-      "id": "gmww6pxf7lzc",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmww6pxf7qc3",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1161,
-      "y": 552,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 20,
-      "_key": "kd7ce0583d4cd3493"
-    },
-    {
-      "id": "gmwwcyo2gtv5",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          840,
-          823
-        ],
-        [
-          965,
-          823
-        ]
-      ],
-      "color": "#8a8f96",
-      "size": "0.5",
-      "straight": true,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "dev:BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1:in",
-      "to": "gmwwcyo2js30",
-      "name": "Pipe_13",
-      "label": "pipe_13",
-      "labelVisible": false,
-      "sizeUnits": "in",
-      "layer": 19,
-      "_key": "k46d82969bff8238a"
-    },
-    {
-      "id": "gmwwcyo2irng",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Elbow_4",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 964.54,
-      "y": 815.46,
-      "label": "coupling_3",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "w": 26,
-      "h": 26,
-      "rot": 90,
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "layer": 14,
-      "_key": "k1d8ca1dc729c4fdd"
-    },
-    {
-      "id": "gmwwcyo2js30",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwcyo2irng",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 950,
-      "y": 808,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 11,
-      "_key": "k60f730aac53df0d1"
-    },
-    {
-      "id": "gmwwcyo2jsoh",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwcyo2irng",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 968,
-      "y": 826,
-      "label": "End (TC 1.5)",
-      "layer": 10,
-      "_key": "k4cc3d7fab87f94e7"
-    },
-    {
-      "id": "gmwwcyx86u4g",
-      "kind": "ip",
-      "fitting": "coupling",
-      "autoFit": true,
-      "workspace": "Brew House",
-      "x": 617,
-      "y": 798,
-      "w": 50,
-      "h": 50,
-      "label": "coupling_2",
-      "color": "#9aa0a6",
-      "rotate": "0",
-      "name": "Coupling_2",
-      "layer": 9,
-      "_key": "kc4c410b78e68df97"
-    },
-    {
-      "id": "gmwwcyx86isx",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          765,
-          823
-        ],
-        [
-          733,
-          823
-        ]
-      ],
-      "color": "#8a8f96",
-      "size": "0.5",
-      "straight": true,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "to": "gmwwd3jisbgr",
-      "name": "Pipe_30",
-      "label": "pipe_30",
-      "labelVisible": false,
-      "sizeUnits": "in",
-      "wasFrom": {
-        "wasAt": [
-          765,
-          828
-        ],
-        "wasEnd": "in"
-      },
-      "from": "dev:BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1:out",
-      "layer": 18,
-      "_key": "k9635c72fc6565c6c"
-    },
-    {
-      "id": "gmwwd2ighzyx",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          635,
-          610
-        ],
-        [
-          642,
-          823
-        ]
-      ],
-      "color": "#c9ced3",
-      "size": "0.5",
-      "hose": true,
-      "ipTypeFrom": "FGH3/4",
-      "ipTypeTo": "FMSSQD1/2",
-      "from": "eq:g_chill_tap:out",
-      "to": "gmwwcyx86u4g",
-      "name": "Hose_3",
-      "label": "hose_3",
-      "labelVisible": false,
-      "sizeUnits": "in",
-      "layer": 17,
-      "_key": "k932dae74fe697f60"
-    },
-    {
-      "id": "gmwwd3jipupv",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          705,
-          895
-        ],
-        [
-          705,
-          850
-        ]
-      ],
-      "color": "#8a8f96",
-      "size": "0.5",
-      "straight": true,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "from": "dev:BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1:in",
-      "to": "gmwwd3jisbwl",
-      "name": "Pipe_31",
-      "label": "pipe_31",
-      "labelVisible": false,
-      "sizeUnits": "in",
-      "layer": 16,
-      "_key": "ka9ac06de3e2cdfa0"
-    },
-    {
-      "id": "gmwwd3jirazd",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          678,
-          823
-        ],
-        [
-          642,
-          823
-        ]
-      ],
-      "color": "#8a8f96",
-      "size": "0.5",
-      "straight": true,
-      "ipTypeFrom": "TC1.5",
-      "ipTypeTo": "TC1.5",
-      "to": "gmwwcyx86u4g",
-      "label": "pipe_30",
-      "labelVisible": false,
-      "sizeUnits": "in",
-      "wasFrom": {
-        "wasAt": [
-          765,
-          828
-        ],
-        "wasEnd": "in"
-      },
-      "from": "gmwwd3jis6px",
-      "name": "Pipe_32",
-      "layer": 15,
-      "_key": "ke42798ed46bd0c53"
-    },
-    {
-      "id": "gmwwd3jis6ax",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Tee_8",
-      "template": "Tee",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "tee"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0,0.216",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.216",
-          "standard": "TC 1.5"
-        },
-        "branch1": {
-          "installed": true,
-          "position": "0.5,1",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 677.5,
-      "y": 815.44,
-      "label": "coupling_4",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0,0.216",
-        "end": "1,0.216",
-        "branch1": "0.5,1"
-      },
-      "w": 55,
-      "h": 35,
-      "fit": {
-        "bend": "0.5,0.216",
-        "body": 0.183,
-        "size": [
-          160,
-          102
-        ],
-        "ipPos": {
-          "start": "0,0.216",
-          "end": "1,0.216",
-          "branch1": "0.5,1"
-        }
-      },
-      "layer": 13,
-      "_key": "k40f1a5fa39ed63e1"
-    },
-    {
-      "id": "gmwwd3jis6px",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwd3jis6ax",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 663,
-      "y": 808,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 8,
-      "_key": "k4fb1044049cd4bc7"
-    },
-    {
-      "id": "gmwwd3jisbgr",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwd3jis6ax",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 718,
-      "y": 808,
-      "label": "End (TC 1.5)",
-      "layer": 7,
-      "_key": "kda2e4a75dd34e004"
-    },
-    {
-      "id": "gmwwd3jisbwl",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwd3jis6ax",
-      "port": "branch1",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 690,
-      "y": 835,
-      "label": "Tee 1 branch (TC 1.5)",
-      "layer": 6,
-      "_key": "ke73d66851bc9b21b"
-    },
-    {
-      "id": "g_mv_h_out",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
-      "workspace": "Brew House",
-      "x": 685,
-      "y": 302,
-      "w": 50,
-      "h": 50,
-      "label": "HLT out",
-      "name": "wgt_MV_HLT~out_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 31,
-      "labelVisible": false,
-      "_key": "k12cfc5d7ffa351b8"
-    },
-    {
-      "id": "p_h_out_direct",
-      "kind": "pipe",
-      "straight": true,
-      "direct": true,
-      "workspace": "Brew House",
-      "points": [
-        [
-          710,
-          327
-        ],
-        [
-          710,
-          327
-        ]
-      ],
-      "from": "ip_h_out",
-      "to": "eq:g_mv_h_out:in",
-      "color": "#8a8f96",
-      "name": "Pipe_36",
-      "layer": 16,
-      "_key": "k566d02849662ad6d"
-    },
-    {
-      "id": "p_h_out_hose",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          710,
-          351
-        ],
-        [
-          710,
-          401
-        ]
-      ],
-      "color": "#c9ced3",
-      "hose": true,
-      "from": "eq:g_mv_h_out:out",
-      "to": "dev:BM_24_DO@Valve_E_HLT~out_BH:in",
-      "name": "Hose_4",
-      "label": "hose_4",
-      "labelVisible": false,
-      "layer": 17,
-      "_key": "k62cae5a5086ba6d0"
-    },
-    {
-      "id": "g_mv_h_in",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
-      "workspace": "Brew House",
-      "x": 762,
-      "y": 278,
-      "w": 50,
-      "h": 50,
-      "label": "HLT in",
-      "name": "wgt_MV_HLT~in_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 31,
-      "labelVisible": false,
-      "_key": "kc588211209888fec"
-    },
-    {
-      "id": "p_h_in_direct",
-      "kind": "pipe",
-      "straight": true,
-      "direct": true,
-      "workspace": "Brew House",
-      "points": [
-        [
-          787,
-          303
-        ],
-        [
-          787,
-          303
-        ]
-      ],
-      "from": "ip_h_in",
-      "to": "eq:g_mv_h_in:in",
-      "color": "#8a8f96",
-      "name": "Pipe_35",
-      "layer": 16,
-      "_key": "kb7f9dce8084a1843"
-    },
-    {
-      "id": "p_h_in_hose",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          787,
-          327.5
-        ],
-        [
-          787,
-          401
-        ]
-      ],
-      "color": "#c9ced3",
-      "hose": true,
-      "from": "eq:g_mv_h_in:out",
-      "to": "dev:BM_34_DO@Valve_E_To~HLT_BH:in",
-      "name": "Hose_7",
-      "label": "hose_7",
-      "labelVisible": false,
-      "layer": 17,
-      "_key": "k14cbffefddf01ab6"
-    },
-    {
-      "id": "g_mv_m_out",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
-      "workspace": "Brew House",
-      "x": 1045,
-      "y": 302,
-      "w": 50,
-      "h": 50,
-      "label": "Mash tun out",
-      "name": "wgt_MV_Mash~tun~out_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 31,
-      "labelVisible": false,
-      "_key": "kdb879ddce8ebf9e6"
-    },
-    {
-      "id": "p_m_out_direct",
-      "kind": "pipe",
-      "straight": true,
-      "direct": true,
-      "workspace": "Brew House",
-      "points": [
-        [
-          1070,
-          327
-        ],
-        [
-          1070,
-          327
-        ]
-      ],
-      "from": "ip_m_out",
-      "to": "eq:g_mv_m_out:in",
-      "color": "#8a8f96",
-      "name": "Pipe_37",
-      "layer": 16,
-      "_key": "k1638d4f639532c8d"
-    },
-    {
-      "id": "p_m_out_hose",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          1070,
-          351
-        ],
-        [
-          1070,
-          401
-        ]
-      ],
-      "color": "#c9ced3",
-      "hose": true,
-      "from": "eq:g_mv_m_out:out",
-      "to": "dev:BM_25_DO@Valve_E_Mash~tun~out_BH:in",
-      "name": "Hose_5",
-      "label": "hose_5",
-      "labelVisible": false,
-      "layer": 17,
-      "_key": "kc9d84fa674a3448b"
-    },
-    {
-      "id": "g_mv_b_out",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
-      "workspace": "Brew House",
-      "x": 1405,
-      "y": 302,
-      "w": 50,
-      "h": 50,
-      "label": "Kettle out",
-      "name": "wgt_MV_Kettle~out_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 31,
-      "labelVisible": false,
-      "_key": "k3b500b0df87eefe4"
-    },
-    {
-      "id": "p_b_out_direct",
-      "kind": "pipe",
-      "straight": true,
-      "direct": true,
-      "workspace": "Brew House",
-      "points": [
-        [
-          1430,
-          327
-        ],
-        [
-          1430,
-          327
-        ]
-      ],
-      "from": "ip_b_out",
-      "to": "eq:g_mv_b_out:in",
-      "color": "#8a8f96",
-      "name": "Pipe_38",
-      "layer": 16,
-      "_key": "kde91f597c266715f"
-    },
-    {
-      "id": "p_b_out_hose",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          1430,
-          351
-        ],
-        [
-          1430,
-          401
-        ]
-      ],
-      "color": "#c9ced3",
-      "hose": true,
-      "from": "eq:g_mv_b_out:out",
-      "to": "dev:BM_26_DO@Valve_E_Kettle~out_BH:in",
-      "name": "Hose_6",
-      "label": "hose_6",
-      "labelVisible": false,
-      "layer": 17,
-      "_key": "kaab02d838282988f"
-    },
-    {
-      "id": "g_mv_b_in",
-      "kind": "ip",
-      "fitting": "manualValve",
-      "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
-      "workspace": "Brew House",
-      "x": 1328,
-      "y": 278,
-      "w": 50,
-      "h": 50,
-      "label": "Kettle in",
-      "name": "wgt_MV_Kettle~in_BH",
-      "color": "#8a8f96",
-      "confirmation": true,
-      "layer": 31,
-      "labelVisible": false,
-      "_key": "k214c01e109ab5222"
-    },
-    {
-      "id": "p_b_in_direct",
-      "kind": "pipe",
-      "straight": true,
-      "direct": true,
-      "workspace": "Brew House",
-      "points": [
-        [
-          1353,
-          303
-        ],
-        [
-          1353,
-          303
-        ]
-      ],
-      "from": "ip_b_in",
-      "to": "eq:g_mv_b_in:in",
-      "color": "#8a8f96",
-      "name": "Pipe_39",
-      "layer": 16,
-      "_key": "k08c6a3f3a6161012"
-    },
-    {
-      "id": "p_b_in_hose",
-      "kind": "pipe",
-      "workspace": "Brew House",
-      "points": [
-        [
-          1353,
-          327.5
-        ],
-        [
-          1260,
-          401
-        ]
-      ],
-      "color": "#c9ced3",
-      "hose": true,
-      "from": "eq:g_mv_b_in:out",
-      "to": "dev:BM_28_DO@Valve_E_To~kettle_BH:in",
-      "name": "Hose_8",
-      "label": "hose_8",
-      "labelVisible": false,
-      "layer": 17,
-      "_key": "k815c5c24e6c618f2"
-    },
-    {
-      "id": "gmwwd5069vwy",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Elbow_2",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 1411.54,
-      "y": 571.54,
-      "label": "coupling_3",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "w": 26,
-      "h": 26,
-      "rot": 180,
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "layer": 12,
-      "_key": "k257b43a5fae969bf"
-    },
-    {
-      "id": "gmwwd5069kr3",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwd5069vwy",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1415,
-      "y": 557,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 5,
-      "_key": "kf6ee8bfd95619b7d"
-    },
-    {
-      "id": "gmwwd5069x4f",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwd5069vwy",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 1397,
-      "y": 575,
-      "label": "End (TC 1.5)",
-      "layer": 4,
-      "_key": "kf41b5f8407cd2f92"
-    },
-    {
-      "id": "gmwwdna6den4",
-      "kind": "vessel",
-      "vesselType": "bfit",
-      "workspace": "Brew House",
-      "name": "Elbow_3",
-      "template": "Elbow_90",
-      "templateCls": "skynet",
-      "fittings": [
-        {
-          "kind": "elbow90"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        },
-        {
-          "kind": "none"
-        }
-      ],
-      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
-      "labelAlign": "below",
-      "labelSize": 12,
-      "labelVisible": false,
-      "ports": {
-        "start": {
-          "installed": true,
-          "position": "0.29,1",
-          "standard": "TC 1.5"
-        },
-        "end": {
-          "installed": true,
-          "position": "1,0.29",
-          "standard": "TC 1.5"
-        }
-      },
-      "grouped": true,
-      "x": 853.46,
-      "y": 894.54,
-      "label": "coupling_4",
-      "std": {
-        "type": "TC",
-        "size": 1.5
-      },
-      "ipPos": {
-        "start": "0.29,1",
-        "end": "1,0.29"
-      },
-      "w": 26,
-      "h": 26,
-      "rot": 270,
-      "fit": {
-        "bend": "0.29,0.29",
-        "body": 0.384,
-        "size": [
-          90,
-          90
-        ],
-        "ipPos": {
-          "start": "0.29,1",
-          "end": "1,0.29"
-        }
-      },
-      "layer": 3,
-      "_key": "k3bf9ac0c2fceb9b8"
-    },
-    {
-      "id": "gmwwdna6diq4",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwdna6den4",
-      "port": "start",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 864,
-      "y": 898,
-      "label": "Start (vessel side) (TC 1.5)",
-      "layer": 2,
-      "_key": "kd951d77328c11898"
-    },
-    {
-      "id": "gmwwdna6d6tn",
-      "kind": "ip",
-      "workspace": "Brew House",
-      "w": 30,
-      "h": 30,
-      "color": "#e8a33a",
-      "attachTo": "gmwwdna6den4",
-      "port": "end",
-      "labelVisible": false,
-      "labelAlign": "below",
-      "labelSize": 12,
-      "x": 846,
-      "y": 880,
-      "label": "End (TC 1.5)",
-      "layer": 1,
-      "_key": "k65ab5208211300e0"
-    },
-    {
-      "id": "t_step",
-      "kind": "text",
-      "workspace": "Brew House",
-      "x": 0,
-      "y": 0,
-      "w": 520,
-      "h": 320,
-      "text": "Click Start Brew Day to begin. Testing mode runs every minute as one second.",
-      "name": "wgt_TXT_Step~Text~Top_BH",
-      "label": "Step text",
-      "fontSize": 24,
-      "color": "#fafafa",
-      "backColor": "#000000",
-      "labelVisible": false,
-      "layer": 91,
-      "_key": "kd8312c7a7674512e"
-    },
-    {
-      "id": "t_advance",
-      "kind": "text",
-      "workspace": "Brew House",
-      "x": 0,
-      "y": 328,
-      "w": 450,
-      "h": 60,
-      "text": "Not running",
-      "name": "wgt_TXT_Step~Next_BH",
-      "label": "Advance label",
-      "fontSize": 28,
-      "color": "#111111",
-      "backColor": "#27ae60",
-      "labelVisible": false,
-      "layer": 90,
-      "_key": "kd8407f34ffc98360",
-      "bold": true,
-      "align": "Center"
-    },
-    {
       "id": "t_notes",
       "kind": "text",
       "workspace": "Reporting",
@@ -5496,81 +1933,6 @@
       "layer": 1,
       "tapType": true,
       "_key": "k5cd12ba50b633d5a"
-    },
-    {
-      "id": "t_water_msg",
-      "kind": "text",
-      "workspace": "Brew House",
-      "x": 1620,
-      "y": 557,
-      "w": 280,
-      "h": 100,
-      "text": "Ready. Pick a Fire Hose or Manifold button.",
-      "name": "wgt_TXT_Water~message_BH",
-      "label": "Water message",
-      "fontSize": 15,
-      "color": "#fafafa",
-      "backColor": "#000000",
-      "labelVisible": false,
-      "layer": 18,
-      "_key": "k823501b186a5e62a"
-    },
-    {
-      "id": "bh_override",
-      "kind": "override",
-      "workspace": "Brew House",
-      "name": "wgt_OVR_Override_BH",
-      "label": "Override",
-      "process": "",
-      "showWhen": "wait",
-      "x": 137,
-      "y": 668,
-      "w": 245,
-      "h": 60,
-      "fontSize": 20,
-      "bold": true,
-      "color": "#fafafa",
-      "backColor": "#2e86de",
-      "align": "Center",
-      "layer": 122,
-      "_key": "k50ba0cab53ed1935"
-    },
-    {
-      "id": "t_brew_BH",
-      "kind": "text",
-      "workspace": "Brew House",
-      "x": 0,
-      "y": 396,
-      "w": 520,
-      "h": 50,
-      "text": "Name of Brew",
-      "name": "wgt_TXT_Brew_BH",
-      "label": "Brew",
-      "fontSize": 26,
-      "bold": true,
-      "color": "#fafafa",
-      "backColor": "#000000",
-      "align": "Center",
-      "labelVisible": false,
-      "layer": 92
-    },
-    {
-      "id": "t_stepbtm_BH",
-      "kind": "text",
-      "workspace": "Brew House",
-      "x": 0,
-      "y": 454,
-      "w": 520,
-      "h": 70,
-      "text": "",
-      "name": "wgt_TXT_Step~Text~BTM_BH",
-      "label": "Step text bottom",
-      "fontSize": 20,
-      "color": "#fafafa",
-      "backColor": "#000000",
-      "labelVisible": false,
-      "visible": false,
-      "layer": 93
     },
     {
       "kind": "text",
@@ -5700,6 +2062,4260 @@
       "id": "wa_ovr_boil_kettle_heat",
       "name": "wgt_OVR_Heat~Boil~kettle~Override_WA",
       "layer": 135
+    },
+    {
+      "id": "v_HLT",
+      "kind": "vessel",
+      "vesselType": "vessel",
+      "workspace": "Brew House",
+      "x": 610,
+      "y": 45,
+      "w": 260,
+      "h": 320,
+      "name": "HLT_Vessel",
+      "label": "Hot liquor tank",
+      "labelVisible": false,
+      "labelAlign": "above",
+      "labelSize": 16,
+      "template": "Skynet_Vessel_Widget",
+      "templateCls": "skynet",
+      "vwidget": true,
+      "probeStyle": "front",
+      "vtype": "HLT",
+      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
+      "grouped": true,
+      "locked": true,
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ports": {
+        "rSparge": {
+          "installed": false,
+          "position": "VW R Sparge",
+          "standard": "TC 1.5",
+          "label": "Right Sparge"
+        },
+        "rHermsIn": {
+          "installed": false,
+          "position": "VW R HERMS In",
+          "standard": "TC 1.5",
+          "label": "Right HERMS In"
+        },
+        "rHermsOut": {
+          "installed": false,
+          "position": "VW R HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Right HERMS Out"
+        },
+        "rElement": {
+          "installed": true,
+          "position": "VW R Element",
+          "standard": "TC 2",
+          "label": "Right Element"
+        },
+        "lSparge": {
+          "installed": false,
+          "position": "VW L Sparge",
+          "standard": "TC 1.5",
+          "label": "Left Sparge"
+        },
+        "lHermsIn": {
+          "installed": false,
+          "position": "VW L HERMS In",
+          "standard": "TC 1.5",
+          "label": "Left HERMS In"
+        },
+        "lHermsOut": {
+          "installed": false,
+          "position": "VW L HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Left HERMS Out"
+        },
+        "lElement": {
+          "installed": true,
+          "position": "VW L Element",
+          "standard": "TC 1.5",
+          "label": "Left Element"
+        },
+        "lBackElement": {
+          "installed": false,
+          "position": "VW L Back Element",
+          "standard": "TC 1.5",
+          "label": "Left Back Element"
+        },
+        "rBackElement": {
+          "installed": false,
+          "position": "VW R Back Element",
+          "standard": "TC 1.5",
+          "label": "Right Back Element"
+        },
+        "cBackElement": {
+          "installed": false,
+          "position": "VW C Back Element",
+          "standard": "TC 1.5",
+          "label": "Center Back Element"
+        },
+        "cProbe": {
+          "installed": false,
+          "position": "VW C Probe",
+          "standard": "TC 1.5",
+          "label": "Center Probe"
+        },
+        "lTangential": {
+          "installed": false,
+          "position": "VW L Tangential",
+          "standard": "TC 1.5",
+          "label": "Left Tangential"
+        },
+        "rTangential": {
+          "installed": true,
+          "position": "VW R Tangential",
+          "standard": "TC 1.5",
+          "label": "Right Tangential"
+        },
+        "cOutlet": {
+          "installed": true,
+          "position": "VW C Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Outlet"
+        },
+        "cBottomOutlet": {
+          "installed": false,
+          "position": "VW C Bottom Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Bottom Outlet"
+        },
+        "thermowell": {
+          "installed": false,
+          "position": "VW Center Probe",
+          "standard": "TC 1.5"
+        },
+        "element": {
+          "installed": false,
+          "position": "VW R Element",
+          "standard": "TC 2"
+        }
+      },
+      "vdevice": true,
+      "units": "Metric",
+      "volume": 37.85,
+      "layer": 175,
+      "_key": "k49342bf552e19bed"
+    },
+    {
+      "id": "ip_hlt_lElement",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_HLT",
+      "port": "lElement",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 615,
+      "y": 236,
+      "label": "Left Element",
+      "layer": 146,
+      "quietLabel": true,
+      "_key": "k9f186e2fb7c5cd19"
+    },
+    {
+      "id": "ip_hlt_rElement",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_HLT",
+      "port": "rElement",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 835,
+      "y": 236,
+      "label": "Right Element",
+      "layer": 145,
+      "quietLabel": true,
+      "_key": "k6f41e2f73e5d8296"
+    },
+    {
+      "id": "ip_h_out",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_HLT",
+      "port": "cOutlet",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 725,
+      "y": 312,
+      "label": "Center Outlet",
+      "layer": 144,
+      "quietLabel": true,
+      "_key": "k28060f25cfb499a8"
+    },
+    {
+      "id": "ip_h_in",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_HLT",
+      "port": "rTangential",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 802,
+      "y": 288,
+      "label": "Right Tangential",
+      "layer": 143,
+      "quietLabel": true,
+      "_key": "kef4e90435bb463d4"
+    },
+    {
+      "id": "v_MLT",
+      "kind": "vessel",
+      "vesselType": "vessel",
+      "workspace": "Brew House",
+      "x": 1050,
+      "y": 45,
+      "w": 260,
+      "h": 320,
+      "name": "MLT_Vessel",
+      "label": "Mash tun",
+      "labelVisible": false,
+      "labelAlign": "above",
+      "labelSize": 16,
+      "template": "Skynet_Vessel_Widget",
+      "templateCls": "skynet",
+      "vwidget": true,
+      "probeStyle": "front",
+      "vtype": "Mash Tun",
+      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
+      "grouped": true,
+      "locked": true,
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ports": {
+        "rSparge": {
+          "installed": false,
+          "position": "VW R Sparge",
+          "standard": "TC 1.5",
+          "label": "Right Sparge"
+        },
+        "rHermsIn": {
+          "installed": false,
+          "position": "VW R HERMS In",
+          "standard": "TC 1.5",
+          "label": "Right HERMS In"
+        },
+        "rHermsOut": {
+          "installed": false,
+          "position": "VW R HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Right HERMS Out"
+        },
+        "rElement": {
+          "installed": false,
+          "position": "VW R Element",
+          "standard": "TC 1.5",
+          "label": "Right Element"
+        },
+        "lSparge": {
+          "installed": true,
+          "position": "VW L Sparge",
+          "standard": "TC 1.5",
+          "label": "Left Sparge"
+        },
+        "lHermsIn": {
+          "installed": false,
+          "position": "VW L HERMS In",
+          "standard": "TC 1.5",
+          "label": "Left HERMS In"
+        },
+        "lHermsOut": {
+          "installed": false,
+          "position": "VW L HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Left HERMS Out"
+        },
+        "lElement": {
+          "installed": true,
+          "position": "VW L Element",
+          "standard": "TC 1.5",
+          "label": "Left Element"
+        },
+        "lBackElement": {
+          "installed": false,
+          "position": "VW L Back Element",
+          "standard": "TC 1.5",
+          "label": "Left Back Element"
+        },
+        "rBackElement": {
+          "installed": false,
+          "position": "VW R Back Element",
+          "standard": "TC 1.5",
+          "label": "Right Back Element"
+        },
+        "cBackElement": {
+          "installed": false,
+          "position": "VW C Back Element",
+          "standard": "TC 1.5",
+          "label": "Center Back Element"
+        },
+        "cProbe": {
+          "installed": false,
+          "position": "VW C Probe",
+          "standard": "TC 1.5",
+          "label": "Center Probe"
+        },
+        "lTangential": {
+          "installed": false,
+          "position": "VW L Tangential",
+          "standard": "TC 1.5",
+          "label": "Left Tangential"
+        },
+        "rTangential": {
+          "installed": false,
+          "position": "VW R Tangential",
+          "standard": "TC 1.5",
+          "label": "Right Tangential"
+        },
+        "cOutlet": {
+          "installed": true,
+          "position": "VW C Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Outlet"
+        },
+        "cBottomOutlet": {
+          "installed": false,
+          "position": "VW C Bottom Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Bottom Outlet"
+        },
+        "thermowell": {
+          "installed": false,
+          "position": "VW Center Probe",
+          "standard": "TC 1.5"
+        },
+        "element": {
+          "installed": false,
+          "position": "VW R Element",
+          "standard": "TC 2"
+        }
+      },
+      "vdevice": true,
+      "units": "Metric",
+      "volume": 37.85,
+      "layer": 174,
+      "_key": "kdd92fd87331e2d55"
+    },
+    {
+      "id": "ip_mlt_lElement",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_MLT",
+      "port": "lElement",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1055,
+      "y": 236,
+      "label": "Left Element",
+      "layer": 142,
+      "quietLabel": true,
+      "_key": "k60d29eb138ebe33a"
+    },
+    {
+      "id": "ip_m_out",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_MLT",
+      "port": "cOutlet",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1165,
+      "y": 312,
+      "label": "Center Outlet",
+      "layer": 141,
+      "quietLabel": true,
+      "_key": "k9bc16d28a67016e2"
+    },
+    {
+      "id": "ip_m_in",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_MLT",
+      "port": "lSparge",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1055,
+      "y": 91,
+      "label": "Left Sparge",
+      "layer": 140,
+      "quietLabel": true,
+      "_key": "k2aa4d3e908518af6"
+    },
+    {
+      "id": "v_BK",
+      "kind": "vessel",
+      "vesselType": "vessel",
+      "workspace": "Brew House",
+      "x": 1380,
+      "y": 45,
+      "w": 260,
+      "h": 320,
+      "name": "BK_Vessel",
+      "label": "Boil kettle",
+      "labelVisible": false,
+      "labelAlign": "above",
+      "labelSize": 16,
+      "template": "Skynet_Vessel_Widget",
+      "templateCls": "skynet",
+      "vwidget": true,
+      "probeStyle": "front",
+      "vtype": "Brew Kettle",
+      "image": "Images/Skynet/Vessels/Skynet_Vessel_Widget.svg",
+      "grouped": true,
+      "locked": true,
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ports": {
+        "rSparge": {
+          "installed": false,
+          "position": "VW R Sparge",
+          "standard": "TC 1.5",
+          "label": "Right Sparge"
+        },
+        "rHermsIn": {
+          "installed": false,
+          "position": "VW R HERMS In",
+          "standard": "TC 1.5",
+          "label": "Right HERMS In"
+        },
+        "rHermsOut": {
+          "installed": false,
+          "position": "VW R HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Right HERMS Out"
+        },
+        "rElement": {
+          "installed": true,
+          "position": "VW R Element",
+          "standard": "TC 2",
+          "label": "Right Element"
+        },
+        "lSparge": {
+          "installed": false,
+          "position": "VW L Sparge",
+          "standard": "TC 1.5",
+          "label": "Left Sparge"
+        },
+        "lHermsIn": {
+          "installed": false,
+          "position": "VW L HERMS In",
+          "standard": "TC 1.5",
+          "label": "Left HERMS In"
+        },
+        "lHermsOut": {
+          "installed": false,
+          "position": "VW L HERMS Out",
+          "standard": "TC 1.5",
+          "label": "Left HERMS Out"
+        },
+        "lElement": {
+          "installed": true,
+          "position": "VW L Element",
+          "standard": "TC 1.5",
+          "label": "Left Element"
+        },
+        "lBackElement": {
+          "installed": false,
+          "position": "VW L Back Element",
+          "standard": "TC 1.5",
+          "label": "Left Back Element"
+        },
+        "rBackElement": {
+          "installed": false,
+          "position": "VW R Back Element",
+          "standard": "TC 1.5",
+          "label": "Right Back Element"
+        },
+        "cBackElement": {
+          "installed": false,
+          "position": "VW C Back Element",
+          "standard": "TC 1.5",
+          "label": "Center Back Element"
+        },
+        "cProbe": {
+          "installed": false,
+          "position": "VW C Probe",
+          "standard": "TC 1.5",
+          "label": "Center Probe"
+        },
+        "lTangential": {
+          "installed": true,
+          "position": "VW L Tangential",
+          "standard": "TC 1.5",
+          "label": "Left Tangential"
+        },
+        "rTangential": {
+          "installed": false,
+          "position": "VW R Tangential",
+          "standard": "TC 1.5",
+          "label": "Right Tangential"
+        },
+        "cOutlet": {
+          "installed": true,
+          "position": "VW C Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Outlet"
+        },
+        "cBottomOutlet": {
+          "installed": false,
+          "position": "VW C Bottom Outlet",
+          "standard": "TC 1.5",
+          "label": "Center Bottom Outlet"
+        },
+        "thermowell": {
+          "installed": false,
+          "position": "VW Center Probe",
+          "standard": "TC 1.5"
+        },
+        "element": {
+          "installed": false,
+          "position": "VW R Element",
+          "standard": "TC 2"
+        }
+      },
+      "vdevice": true,
+      "units": "Metric",
+      "volume": 37.85,
+      "layer": 173,
+      "_key": "k5d98c44c5e39e9fd"
+    },
+    {
+      "id": "ip_bk_lElement",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_BK",
+      "port": "lElement",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1385,
+      "y": 236,
+      "label": "Left Element",
+      "layer": 139,
+      "quietLabel": true,
+      "_key": "k4f1d3bd4f5ed6826"
+    },
+    {
+      "id": "ip_bk_rElement",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_BK",
+      "port": "rElement",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1605,
+      "y": 236,
+      "label": "Right Element",
+      "layer": 138,
+      "quietLabel": true,
+      "_key": "k424ec1ae051c6e75"
+    },
+    {
+      "id": "ip_b_out",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_BK",
+      "port": "cOutlet",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1495,
+      "y": 312,
+      "label": "Center Outlet",
+      "layer": 137,
+      "quietLabel": true,
+      "_key": "k1d346d4405a3e977"
+    },
+    {
+      "id": "ip_b_in",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "v_BK",
+      "port": "lTangential",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1418,
+      "y": 288,
+      "label": "Left Tangential",
+      "layer": 136,
+      "quietLabel": true,
+      "_key": "k2646576f5451fc2c"
+    },
+    {
+      "id": "t_hlt",
+      "kind": "text",
+      "workspace": "Brew House",
+      "text": "Hot liquor tank",
+      "x": 640,
+      "y": 10,
+      "w": 220,
+      "h": 32,
+      "fontSize": 18,
+      "bold": true,
+      "name": "wgt_TXT_Hot~liquor~tank_BH",
+      "layer": 172,
+      "labelVisible": false,
+      "visible": true,
+      "hidden": false,
+      "label": "wgt_TXT_Hot liquor tank_BH",
+      "_key": "kdcdfb837ed725db4"
+    },
+    {
+      "id": "t_mlt",
+      "kind": "text",
+      "workspace": "Brew House",
+      "text": "Mash tun",
+      "x": 1095,
+      "y": 10,
+      "w": 200,
+      "h": 32,
+      "fontSize": 18,
+      "bold": true,
+      "name": "wgt_TXT_Mash~tun_BH",
+      "layer": 171,
+      "label": "wgt_TXT_Mash tun_BH",
+      "_key": "k24a600147cac7edd"
+    },
+    {
+      "id": "t_bk",
+      "kind": "text",
+      "workspace": "Brew House",
+      "text": "Boil kettle",
+      "x": 1420,
+      "y": 10,
+      "w": 200,
+      "h": 32,
+      "fontSize": 18,
+      "bold": true,
+      "name": "wgt_TXT_Boil~kettle_BH",
+      "layer": 169,
+      "label": "wgt_TXT_Boil kettle_BH",
+      "_key": "k47d9f8a76626696b"
+    },
+    {
+      "id": "ip_ferm",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "label": "To fermenter (through the chiller)",
+      "x": 1577,
+      "y": 771,
+      "w": 26,
+      "h": 26,
+      "color": "#3fbf6a",
+      "layer": 135,
+      "name": "IP_1",
+      "_key": "k57fdd182f31117df"
+    },
+    {
+      "id": "p_Brewhouse_14_2",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "from": "gmw2lvfnuhux",
+      "to": "ip_m_in",
+      "points": [
+        [
+          1018,
+          106
+        ],
+        [
+          1070,
+          106
+        ]
+      ],
+      "width": 10,
+      "color": "#8a8f96",
+      "straight": true,
+      "label": "pipe_8",
+      "name": "Pipe_8",
+      "layer": 176,
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "_key": "kf7f2fc51a0c8cb69"
+    },
+    {
+      "id": "gmw2lvfnu2t5",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_8",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 992,
+      "y": 98,
+      "grouped": true,
+      "layer": 147,
+      "label": "elbow_8",
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "_key": "ke50f42765ed0e72a"
+    },
+    {
+      "id": "gmw2lvfnu3rj",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmw2lvfnu2t5",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 985,
+      "y": 109,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 134,
+      "quietLabel": true,
+      "_key": "kf83afce7985a8353"
+    },
+    {
+      "id": "gmw2lvfnuhux",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmw2lvfnu2t5",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "x": 1003,
+      "y": 91,
+      "label": "End (TC 1.5)",
+      "layer": 133,
+      "quietLabel": true,
+      "_key": "k6927e243d4860163"
+    },
+    {
+      "id": "g_chill_tap",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg",
+      "workspace": "Brew House",
+      "x": 540,
+      "y": 712,
+      "w": 50,
+      "h": 50,
+      "label": "Tap water",
+      "name": "wgt_TWV_Tap~water_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 126,
+      "mvOrient": "h",
+      "mvSide": "l",
+      "mvInlet": "b",
+      "ipTypeOut": "MGH3/4",
+      "ipTypeIn": "MPT1/2",
+      "tapSpot": "BM",
+      "tapLink": "hose",
+      "labelVisible": false,
+      "_key": "kf843084dd7469ab0"
+    },
+    {
+      "id": "ip_chill_drain",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "label": "Drain or outside",
+      "x": 1667,
+      "y": 97,
+      "w": 26,
+      "h": 26,
+      "color": "#4a90d9",
+      "layer": 125,
+      "name": "IP_2",
+      "_key": "kd8095c0dccd40a4e"
+    },
+    {
+      "id": "wa_override",
+      "kind": "override",
+      "workspace": "Brew House",
+      "x": 1670,
+      "y": 962,
+      "w": 245,
+      "h": 60,
+      "label": "Water Override",
+      "fontSize": 20,
+      "bold": true,
+      "color": "#fafafa",
+      "backColor": "#c0392b",
+      "align": "Center",
+      "process": "utility_FireHose_Manifold_Supply_Water",
+      "showWhen": "water",
+      "name": "wgt_OVR_Water~Override_BH",
+      "layer": 132,
+      "_key": "kbb0a32443831b69d"
+    },
+    {
+      "id": "bh_mv_clone",
+      "kind": "clone",
+      "of": "BM_33_DO@Valve_E_Manifold~Valve_WA",
+      "workspace": "Brew House",
+      "x": 538,
+      "y": 586,
+      "name": "BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1",
+      "layer": 148,
+      "_of": "k76f9d9e255d6f8e7",
+      "_key": "kcb5e5c0a835263a9"
+    },
+    {
+      "id": "bh_fh_clone",
+      "kind": "clone",
+      "of": "BM_31_DO@Valve_E_Firehose~Valve_WA",
+      "workspace": "Brew House",
+      "x": 545,
+      "y": 875,
+      "name": "BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1",
+      "layer": 124,
+      "_of": "k5ffb459166aa9fe2",
+      "_key": "k6fdcf33bd9ec9d5c"
+    },
+    {
+      "id": "bh_fh_qd",
+      "kind": "ip",
+      "fitting": "qd",
+      "workspace": "Brew House",
+      "x": 540,
+      "y": 925,
+      "w": 50,
+      "h": 50,
+      "color": "#e8a33a",
+      "label": "Firehose with QD",
+      "labelVisible": true,
+      "labelAlign": "above",
+      "labelSize": 14,
+      "name": "QD_2",
+      "layer": 123,
+      "qdOn": "dev:BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1:out",
+      "_key": "k7462ee84b1bea1af"
+    },
+    {
+      "id": "gmwwd2ighzyx",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          565,
+          762
+        ],
+        [
+          565,
+          785
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "hose": true,
+      "ipTypeFrom": "FGH3/4",
+      "ipTypeTo": "MSSQD1/2",
+      "from": "eq:g_chill_tap:out",
+      "to": "gmy5ycfjdhzq",
+      "name": "Hose_3",
+      "label": "hose_3",
+      "labelVisible": false,
+      "sizeUnits": "in",
+      "layer": 120,
+      "_key": "k932dae74fe697f60"
+    },
+    {
+      "id": "g_mv_h_out",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
+      "workspace": "Brew House",
+      "x": 662.959276844412,
+      "y": 249.959276844412,
+      "w": 154.08144631117605,
+      "h": 154.08144631117605,
+      "label": "HLT out",
+      "name": "wgt_MV_HLT~out_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 131,
+      "labelVisible": false,
+      "pmSpot": {
+        "vessel": "v_HLT",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 0
+      },
+      "_key": "k12cfc5d7ffa351b8"
+    },
+    {
+      "id": "p_h_out_direct",
+      "kind": "pipe",
+      "straight": true,
+      "direct": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          740,
+          327
+        ],
+        [
+          740,
+          327
+        ]
+      ],
+      "from": "ip_h_out",
+      "to": "eq:g_mv_h_out:in",
+      "color": "#8a8f96",
+      "name": "Pipe_36",
+      "layer": 118,
+      "ipTypeTo": "TC1.5",
+      "ipTypeFrom": "TC1.5",
+      "label": "pipe_36",
+      "_key": "k566d02849662ad6d"
+    },
+    {
+      "id": "g_mv_h_in",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
+      "workspace": "Brew House",
+      "x": 739.959276844412,
+      "y": 225.959276844412,
+      "w": 154.08144631117605,
+      "h": 154.08144631117605,
+      "label": "HLT in",
+      "name": "wgt_MV_HLT~in_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 130,
+      "labelVisible": false,
+      "pmSpot": {
+        "vessel": "v_HLT",
+        "pump": 0,
+        "side": "in",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 0
+      },
+      "_key": "kc588211209888fec"
+    },
+    {
+      "id": "p_h_in_direct",
+      "kind": "pipe",
+      "straight": true,
+      "direct": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          817,
+          303
+        ],
+        [
+          817,
+          303
+        ]
+      ],
+      "from": "ip_h_in",
+      "to": "eq:g_mv_h_in:in",
+      "color": "#8a8f96",
+      "name": "Pipe_35",
+      "layer": 117,
+      "ipTypeTo": "TC1.5",
+      "ipTypeFrom": "TC1.5",
+      "label": "pipe_35",
+      "_key": "kb7f9dce8084a1843"
+    },
+    {
+      "id": "g_mv_m_out",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
+      "workspace": "Brew House",
+      "x": 1102.959276844412,
+      "y": 249.959276844412,
+      "w": 154.08144631117605,
+      "h": 154.08144631117605,
+      "label": "Mash tun out",
+      "name": "wgt_MV_Mash~tun~out_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 129,
+      "labelVisible": false,
+      "pmSpot": {
+        "vessel": "v_MLT",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 1
+      },
+      "_key": "kdb879ddce8ebf9e6"
+    },
+    {
+      "id": "p_m_out_direct",
+      "kind": "pipe",
+      "straight": true,
+      "direct": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1180,
+          327
+        ],
+        [
+          1180,
+          327
+        ]
+      ],
+      "from": "ip_m_out",
+      "to": "eq:g_mv_m_out:in",
+      "color": "#8a8f96",
+      "name": "Pipe_37",
+      "layer": 116,
+      "ipTypeTo": "TC1.5",
+      "ipTypeFrom": "TC1.5",
+      "label": "pipe_37",
+      "_key": "k1638d4f639532c8d"
+    },
+    {
+      "id": "g_mv_b_out",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
+      "workspace": "Brew House",
+      "x": 1432.959276844412,
+      "y": 249.959276844412,
+      "w": 154.08144631117605,
+      "h": 154.08144631117605,
+      "label": "Kettle out",
+      "name": "wgt_MV_Kettle~out_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 128,
+      "labelVisible": false,
+      "pmSpot": {
+        "vessel": "v_BK",
+        "pump": 0,
+        "side": "out",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 2
+      },
+      "_key": "k3b500b0df87eefe4"
+    },
+    {
+      "id": "p_b_out_direct",
+      "kind": "pipe",
+      "straight": true,
+      "direct": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1510,
+          327
+        ],
+        [
+          1510,
+          327
+        ]
+      ],
+      "from": "ip_b_out",
+      "to": "eq:g_mv_b_out:in",
+      "color": "#8a8f96",
+      "name": "Pipe_38",
+      "layer": 115,
+      "ipTypeTo": "TC1.5",
+      "ipTypeFrom": "TC1.5",
+      "label": "pipe_38",
+      "_key": "kde91f597c266715f"
+    },
+    {
+      "id": "g_mv_b_in",
+      "kind": "ip",
+      "fitting": "manualValve",
+      "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
+      "workspace": "Brew House",
+      "x": 1355.959276844412,
+      "y": 225.959276844412,
+      "w": 154.08144631117605,
+      "h": 154.08144631117605,
+      "label": "Kettle in",
+      "name": "wgt_MV_Kettle~in_BH",
+      "color": "#8a8f96",
+      "confirmation": true,
+      "layer": 127,
+      "labelVisible": false,
+      "pmSpot": {
+        "vessel": "v_BK",
+        "pump": 0,
+        "side": "in",
+        "pumpName": "BM_22_DO@Pump_Pump_BH",
+        "col": 2
+      },
+      "_key": "k214c01e109ab5222"
+    },
+    {
+      "id": "p_b_in_direct",
+      "kind": "pipe",
+      "straight": true,
+      "direct": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1433,
+          303
+        ],
+        [
+          1433,
+          303
+        ]
+      ],
+      "from": "ip_b_in",
+      "to": "eq:g_mv_b_in:in",
+      "color": "#8a8f96",
+      "name": "Pipe_39",
+      "layer": 114,
+      "ipTypeTo": "TC1.5",
+      "ipTypeFrom": "TC1.5",
+      "label": "pipe_39",
+      "_key": "k08c6a3f3a6161012"
+    },
+    {
+      "id": "t_step",
+      "kind": "text",
+      "workspace": "Brew House",
+      "x": 0,
+      "y": 0,
+      "w": 520,
+      "h": 320,
+      "text": "Click Start Brew Day to begin. Testing mode runs every minute as one second.",
+      "name": "wgt_TXT_Step~Text~Top_BH",
+      "label": "Step text",
+      "fontSize": 24,
+      "color": "#fafafa",
+      "backColor": "#000000",
+      "labelVisible": false,
+      "layer": 167,
+      "_key": "kd8312c7a7674512e"
+    },
+    {
+      "id": "t_advance",
+      "kind": "text",
+      "workspace": "Brew House",
+      "x": 0,
+      "y": 328,
+      "w": 450,
+      "h": 60,
+      "text": "Not running",
+      "name": "wgt_TXT_Step~Next_BH",
+      "label": "Advance label",
+      "fontSize": 28,
+      "color": "#111111",
+      "backColor": "#27ae60",
+      "labelVisible": false,
+      "layer": 166,
+      "bold": true,
+      "align": "Center",
+      "_key": "kd8407f34ffc98360"
+    },
+    {
+      "id": "t_water_msg",
+      "kind": "text",
+      "workspace": "Brew House",
+      "x": 1710,
+      "y": 557,
+      "w": 205,
+      "h": 100,
+      "text": "Ready. Pick a Fire Hose or Manifold button.",
+      "name": "wgt_TXT_Water~message_BH",
+      "label": "Water message",
+      "fontSize": 15,
+      "color": "#fafafa",
+      "backColor": "#000000",
+      "labelVisible": false,
+      "layer": 121,
+      "_key": "k823501b186a5e62a"
+    },
+    {
+      "id": "bh_override",
+      "kind": "override",
+      "workspace": "Brew House",
+      "name": "wgt_OVR_Override_BH",
+      "label": "Override",
+      "process": "",
+      "showWhen": "wait",
+      "x": 137,
+      "y": 668,
+      "w": 245,
+      "h": 60,
+      "fontSize": 20,
+      "bold": true,
+      "color": "#fafafa",
+      "backColor": "#2e86de",
+      "align": "Center",
+      "layer": 178,
+      "_key": "k50ba0cab53ed1935"
+    },
+    {
+      "id": "t_brew_BH",
+      "kind": "text",
+      "workspace": "Brew House",
+      "x": 0,
+      "y": 396,
+      "w": 520,
+      "h": 50,
+      "text": "Name of Brew",
+      "name": "wgt_TXT_Brew_BH",
+      "label": "Brew",
+      "fontSize": 26,
+      "bold": true,
+      "color": "#fafafa",
+      "backColor": "#000000",
+      "align": "Center",
+      "labelVisible": false,
+      "layer": 168
+    },
+    {
+      "id": "t_stepbtm_BH",
+      "kind": "text",
+      "workspace": "Brew House",
+      "x": 0,
+      "y": 454,
+      "w": 520,
+      "h": 70,
+      "text": "",
+      "name": "wgt_TXT_Step~Text~BTM_BH",
+      "label": "Step text bottom",
+      "fontSize": 20,
+      "color": "#fafafa",
+      "backColor": "#000000",
+      "labelVisible": false,
+      "visible": false,
+      "layer": 170
+    },
+    {
+      "id": "gmy5ycezjtp3",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_1",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 622.46,
+      "y": 601.46,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "label": "Elbow_1",
+      "layer": 62
+    },
+    {
+      "id": "gmy5ycezjgvd",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezjtp3",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 615,
+      "y": 612,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 47
+    },
+    {
+      "id": "gmy5ycezj74m",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezjtp3",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 633,
+      "y": 594,
+      "label": "End (TC 1.5)",
+      "layer": 46
+    },
+    {
+      "id": "gmy5ycezkpkg",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_2",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 822.5,
+      "y": 581.56,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 180,
+      "label": "Tee_2",
+      "layer": 61
+    },
+    {
+      "id": "gmy5ycezksyj",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezkpkg",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 863,
+      "y": 594,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 45
+    },
+    {
+      "id": "gmy5ycezk92o",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezkpkg",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 808,
+      "y": 594,
+      "label": "End (TC 1.5)",
+      "layer": 44
+    },
+    {
+      "id": "gmy5ycezkblm",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezkpkg",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 835,
+      "y": 567,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 43
+    },
+    {
+      "id": "gmy5ycezlpjj",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          648,
+          609
+        ],
+        [
+          648,
+          609
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezj74m",
+      "to": "gmy5ycfhed3f",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_1",
+      "label": "pipe_1",
+      "layer": 107,
+      "direct": true
+    },
+    {
+      "id": "gmy5ycezldw8",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          723,
+          609
+        ],
+        [
+          823,
+          609
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycfheoi9",
+      "to": "gmy5ycezk92o",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_2",
+      "label": "pipe_2",
+      "layer": 106
+    },
+    {
+      "id": "gmy5ycezlm20",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          850,
+          479
+        ],
+        [
+          850,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezlbzi",
+      "to": "dev:BM_34_DO@Valve_E_To~HLT_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_3",
+      "label": "pipe_3",
+      "layer": 105
+    },
+    {
+      "id": "gmy5ycezlbzi",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 825,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_5",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_5",
+      "layer": 42
+    },
+    {
+      "id": "gmy5ycezlsj6",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          850,
+          577
+        ],
+        [
+          850,
+          582
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_34_DO@Valve_E_To~HLT_BH:out",
+      "to": "gmy5ycezkblm",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_4",
+      "label": "pipe_4",
+      "layer": 104
+    },
+    {
+      "id": "gmy5ycezlggq",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_3",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 1042.5,
+      "y": 581.56,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 180,
+      "label": "Tee_3",
+      "layer": 60
+    },
+    {
+      "id": "gmy5ycezmr0j",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezlggq",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1083,
+      "y": 594,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 41
+    },
+    {
+      "id": "gmy5ycezmndy",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezlggq",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1028,
+      "y": 594,
+      "label": "End (TC 1.5)",
+      "layer": 40
+    },
+    {
+      "id": "gmy5ycezm92h",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezlggq",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1055,
+      "y": 567,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 39
+    },
+    {
+      "id": "gmy5ycezm7uc",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          878,
+          609
+        ],
+        [
+          1043,
+          609
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezksyj",
+      "to": "gmy5ycezmndy",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_5",
+      "label": "pipe_5",
+      "layer": 103
+    },
+    {
+      "id": "gmy5ycezmu5l",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1070,
+          479
+        ],
+        [
+          1070,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezm78y",
+      "to": "dev:BM_27_DO@Valve_E_To~mash~tun_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_6",
+      "label": "pipe_6",
+      "layer": 102
+    },
+    {
+      "id": "gmy5ycezm78y",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 1045,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_8",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_8",
+      "layer": 38
+    },
+    {
+      "id": "gmy5ycezmu1c",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1070,
+          577
+        ],
+        [
+          1070,
+          582
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_27_DO@Valve_E_To~mash~tun_BH:out",
+      "to": "gmy5ycezm92h",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_7",
+      "label": "pipe_7",
+      "layer": 101
+    },
+    {
+      "id": "gmy5ycezm3k6",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_4",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 1372.5,
+      "y": 581.56,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 180,
+      "label": "Tee_4",
+      "layer": 59
+    },
+    {
+      "id": "gmy5ycezmd9x",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezm3k6",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1413,
+      "y": 594,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 37
+    },
+    {
+      "id": "gmy5ycezmmpc",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezm3k6",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1358,
+      "y": 594,
+      "label": "End (TC 1.5)",
+      "layer": 36
+    },
+    {
+      "id": "gmy5ycezmrsh",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezm3k6",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1385,
+      "y": 567,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 35
+    },
+    {
+      "id": "gmy5yceznas4",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1098,
+          609
+        ],
+        [
+          1373,
+          609
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezmr0j",
+      "to": "gmy5ycezmmpc",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_9",
+      "label": "pipe_9",
+      "layer": 100
+    },
+    {
+      "id": "gmy5ycezn4kp",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1400,
+          479
+        ],
+        [
+          1400,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5yceznm16",
+      "to": "dev:BM_28_DO@Valve_E_To~kettle_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_10",
+      "label": "pipe_10",
+      "layer": 99
+    },
+    {
+      "id": "gmy5yceznm16",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 1375,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_11",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_11",
+      "layer": 34
+    },
+    {
+      "id": "gmy5ycezngsi",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1400,
+          577
+        ],
+        [
+          1400,
+          582
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_28_DO@Valve_E_To~kettle_BH:out",
+      "to": "gmy5ycezmrsh",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_11",
+      "label": "pipe_11",
+      "layer": 98
+    },
+    {
+      "id": "gmy5yceznewz",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_2",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 1656.54,
+      "y": 601.46,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "rot": 90,
+      "label": "Elbow_2",
+      "layer": 58
+    },
+    {
+      "id": "gmy5yceznp26",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5yceznewz",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1642,
+      "y": 594,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 33
+    },
+    {
+      "id": "gmy5ycezn6z0",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5yceznewz",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1660,
+      "y": 612,
+      "label": "End (TC 1.5)",
+      "layer": 32
+    },
+    {
+      "id": "gmy5yceznav3",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1428,
+          609
+        ],
+        [
+          1657,
+          609
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezmd9x",
+      "to": "gmy5yceznp26",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_12",
+      "label": "pipe_12",
+      "layer": 97
+    },
+    {
+      "id": "gmy5yceznzuq",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_3",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 1656.54,
+      "y": 640.54,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "rot": 180,
+      "label": "Elbow_3",
+      "layer": 57
+    },
+    {
+      "id": "gmy5yceznr1d",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5yceznzuq",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1660,
+      "y": 626,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 31
+    },
+    {
+      "id": "gmy5yceznr6r",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5yceznzuq",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1642,
+      "y": 644,
+      "label": "End (TC 1.5)",
+      "layer": 30
+    },
+    {
+      "id": "gmy5ycezoyk9",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1675,
+          627
+        ],
+        [
+          1675,
+          641
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezn6z0",
+      "to": "gmy5yceznr1d",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_13",
+      "label": "pipe_13",
+      "layer": 96
+    },
+    {
+      "id": "gmy5ycezoiz9",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1657,
+          659
+        ],
+        [
+          1655,
+          659
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5yceznr6r",
+      "to": "dev:BM_29_DO@Valve_E_To~fermenter_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_14",
+      "label": "pipe_14",
+      "layer": 95
+    },
+    {
+      "id": "gmy5ycezo6d0",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_4",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 1552.46,
+      "y": 651.46,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "label": "Elbow_4",
+      "layer": 56
+    },
+    {
+      "id": "gmy5ycezo4x6",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezo6d0",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1545,
+      "y": 662,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 29
+    },
+    {
+      "id": "gmy5ycezo3fz",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezo6d0",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1563,
+      "y": 644,
+      "label": "End (TC 1.5)",
+      "layer": 28
+    },
+    {
+      "id": "gmy5ycezo1uo",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1580,
+          659
+        ],
+        [
+          1578,
+          659
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_29_DO@Valve_E_To~fermenter_BH:out",
+      "to": "gmy5ycezo3fz",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_15",
+      "label": "pipe_15",
+      "layer": 94
+    },
+    {
+      "id": "gmy5ycezo59b",
+      "kind": "pipe",
+      "hose": true,
+      "qd": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1560,
+          704
+        ],
+        [
+          1590,
+          784
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezoeij",
+      "to": "ip_ferm",
+      "ipTypeFrom": "FMSSQD1/2",
+      "ipTypeTo": "MSSQD1/2",
+      "name": "Hose_2",
+      "label": "hose_2",
+      "layer": 93
+    },
+    {
+      "id": "gmy5ycezoych",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1560,
+          677
+        ],
+        [
+          1560,
+          704
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezo4x6",
+      "to": "gmy5ycezoeij",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_16",
+      "label": "pipe_16",
+      "layer": 92
+    },
+    {
+      "id": "gmy5ycezoeij",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 1535,
+      "y": 679,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_16",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_16",
+      "layer": 27
+    },
+    {
+      "id": "gmy5ycezoh3z",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_5",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 732.46,
+      "y": 710.54,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "rot": 270,
+      "label": "Elbow_5",
+      "layer": 55
+    },
+    {
+      "id": "gmy5ycezoz8t",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezoh3z",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 743,
+      "y": 714,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 26
+    },
+    {
+      "id": "gmy5ycezoibp",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezoh3z",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 725,
+      "y": 696,
+      "label": "End (TC 1.5)",
+      "layer": 25
+    },
+    {
+      "id": "gmy5ycezolop",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          740,
+          479
+        ],
+        [
+          740,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezo0r0",
+      "to": "dev:BM_24_DO@Valve_E_HLT~out_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_17",
+      "label": "pipe_17",
+      "layer": 91
+    },
+    {
+      "id": "gmy5ycezo0r0",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 715,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_17",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_17",
+      "layer": 24
+    },
+    {
+      "id": "gmy5ycezol42",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          740,
+          577
+        ],
+        [
+          740,
+          711
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_24_DO@Valve_E_HLT~out_BH:out",
+      "to": "gmy5ycezoibp",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_18",
+      "label": "pipe_18",
+      "layer": 90
+    },
+    {
+      "id": "gmy5ycezopjw",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_5",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 822.5,
+      "y": 721.44,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "label": "Tee_5",
+      "layer": 54
+    },
+    {
+      "id": "gmy5ycezow71",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezopjw",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 808,
+      "y": 714,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 23
+    },
+    {
+      "id": "gmy5ycezohwm",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezopjw",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 863,
+      "y": 714,
+      "label": "End (TC 1.5)",
+      "layer": 22
+    },
+    {
+      "id": "gmy5ycezop0r",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezopjw",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 835,
+      "y": 741,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 21
+    },
+    {
+      "id": "gmy5ycezpye9",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          758,
+          729
+        ],
+        [
+          823,
+          729
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezoz8t",
+      "to": "gmy5ycezow71",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_19",
+      "label": "pipe_19",
+      "layer": 89
+    },
+    {
+      "id": "gmy5ycezptqg",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_6",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 1152.5,
+      "y": 701.56,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 180,
+      "label": "Tee_6",
+      "layer": 53
+    },
+    {
+      "id": "gmy5ycezpuw0",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezptqg",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1193,
+      "y": 714,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 20
+    },
+    {
+      "id": "gmy5ycezplul",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezptqg",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1138,
+      "y": 714,
+      "label": "End (TC 1.5)",
+      "layer": 19
+    },
+    {
+      "id": "gmy5ycezp64k",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezptqg",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1165,
+      "y": 687,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 18
+    },
+    {
+      "id": "gmy5ycezp4gg",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          878,
+          729
+        ],
+        [
+          1153,
+          729
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezohwm",
+      "to": "gmy5ycezplul",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_20",
+      "label": "pipe_20",
+      "layer": 88
+    },
+    {
+      "id": "gmy5ycezp2y6",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1180,
+          479
+        ],
+        [
+          1180,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezpqjr",
+      "to": "dev:BM_25_DO@Valve_E_Mash~tun~out_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_21",
+      "label": "pipe_21",
+      "layer": 87
+    },
+    {
+      "id": "gmy5ycezpqjr",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 1155,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_20",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_20",
+      "layer": 17
+    },
+    {
+      "id": "gmy5ycezp5h6",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1180,
+          577
+        ],
+        [
+          1180,
+          702
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_25_DO@Valve_E_Mash~tun~out_BH:out",
+      "to": "gmy5ycezp64k",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_22",
+      "label": "pipe_22",
+      "layer": 86
+    },
+    {
+      "id": "gmy5ycezpvlm",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_6",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 1491.54,
+      "y": 710.54,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "rot": 180,
+      "label": "Elbow_6",
+      "layer": 52
+    },
+    {
+      "id": "gmy5ycezpian",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezpvlm",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1495,
+      "y": 696,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 16
+    },
+    {
+      "id": "gmy5ycezp1vv",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezpvlm",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 1477,
+      "y": 714,
+      "label": "End (TC 1.5)",
+      "layer": 15
+    },
+    {
+      "id": "gmy5ycezppjt",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1208,
+          729
+        ],
+        [
+          1492,
+          729
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezpuw0",
+      "to": "gmy5ycezp1vv",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_23",
+      "label": "pipe_23",
+      "layer": 85
+    },
+    {
+      "id": "gmy5ycezp7yq",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1510,
+          479
+        ],
+        [
+          1510,
+          502
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezp7m3",
+      "to": "dev:BM_26_DO@Valve_E_Kettle~out_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_24",
+      "label": "pipe_24",
+      "layer": 84
+    },
+    {
+      "id": "gmy5ycezp7m3",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 1485,
+      "y": 454,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_23",
+      "color": "#9aa0a6",
+      "rotate": "90",
+      "name": "Coupling_23",
+      "layer": 14
+    },
+    {
+      "id": "gmy5ycezpo8a",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          1510,
+          577
+        ],
+        [
+          1510,
+          711
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_26_DO@Valve_E_Kettle~out_BH:out",
+      "to": "gmy5ycezpian",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_25",
+      "label": "pipe_25",
+      "layer": 83
+    },
+    {
+      "id": "gmy5ycezpm9m",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          850,
+          756
+        ],
+        [
+          850,
+          809
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezop0r",
+      "to": "gmy5ycezp93t",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_26",
+      "label": "pipe_26",
+      "layer": 82
+    },
+    {
+      "id": "gmy5ycezp93t",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 825,
+      "y": 784,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_26",
+      "color": "#9aa0a6",
+      "rotate": "0",
+      "name": "Coupling_26",
+      "layer": 13
+    },
+    {
+      "id": "gmy5ycezqf91",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_7",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 592.56,
+      "y": 641.5,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 90,
+      "label": "Tee_7",
+      "layer": 51
+    },
+    {
+      "id": "gmy5ycezq8c2",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezqf91",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 615,
+      "y": 617,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 12
+    },
+    {
+      "id": "gmy5ycezqrxf",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezqf91",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 615,
+      "y": 672,
+      "label": "End (TC 1.5)",
+      "layer": 11
+    },
+    {
+      "id": "gmy5ycezqhny",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezqf91",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 588,
+      "y": 644,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 10
+    },
+    {
+      "id": "gmy5ycezqnda",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          630,
+          627
+        ],
+        [
+          630,
+          632
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezjgvd",
+      "to": "gmy5ycezq8c2",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_27",
+      "label": "pipe_27",
+      "layer": 81
+    },
+    {
+      "id": "gmy5ycezqr10",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          603,
+          659
+        ],
+        [
+          538,
+          659
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezqhny",
+      "to": "dev:BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_28",
+      "label": "pipe_28",
+      "layer": 80
+    },
+    {
+      "id": "gmy5ycezqwtw",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          613,
+          659
+        ],
+        [
+          520,
+          659
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_33_DO@Valve_E_Manifold~Valve_WA_Clone_1:out",
+      "to": "gmy5ycezqsr7",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_29",
+      "label": "pipe_29",
+      "layer": 79
+    },
+    {
+      "id": "gmy5ycezqsr7",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 495,
+      "y": 634,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_29",
+      "color": "#9aa0a6",
+      "rotate": "0",
+      "name": "Coupling_29",
+      "layer": 9
+    },
+    {
+      "id": "gmy5ycezraf1",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          538,
+          812
+        ],
+        [
+          530,
+          812
+        ],
+        [
+          530,
+          659
+        ],
+        [
+          520,
+          659
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycfjd9of",
+      "to": "gmy5ycezqsr7",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "FGH3/4",
+      "name": "Hose_4",
+      "label": "hose_4",
+      "layer": 78
+    },
+    {
+      "id": "gmy5ycezrzt3",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          630,
+          687
+        ],
+        [
+          630,
+          727
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezqrxf",
+      "to": "dev:BM_30_DO@Valve_E_Pump~out_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_30",
+      "label": "pipe_30",
+      "layer": 77
+    },
+    {
+      "id": "gmy5ycezryrg",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 26,
+      "h": 26,
+      "name": "Elbow_7",
+      "template": "Elbow_90",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "elbow90"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Elbow_90.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0.29,1",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.29",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0.29,1",
+        "end": "1,0.29"
+      },
+      "x": 622.46,
+      "y": 860.54,
+      "grouped": true,
+      "fit": {
+        "bend": "0.29,0.29",
+        "body": 0.384,
+        "size": [
+          90,
+          90
+        ],
+        "ipPos": {
+          "start": "0.29,1",
+          "end": "1,0.29"
+        }
+      },
+      "rot": 270,
+      "label": "Elbow_7",
+      "layer": 50
+    },
+    {
+      "id": "gmy5ycezr18x",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezryrg",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 633,
+      "y": 864,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 8
+    },
+    {
+      "id": "gmy5ycezr4l1",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycezryrg",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 615,
+      "y": 846,
+      "label": "End (TC 1.5)",
+      "layer": 7
+    },
+    {
+      "id": "gmy5ycezr0yh",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          630,
+          802
+        ],
+        [
+          630,
+          861
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_30_DO@Valve_E_Pump~out_BH:out",
+      "to": "gmy5ycezr4l1",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_33",
+      "label": "pipe_33",
+      "layer": 76
+    },
+    {
+      "id": "gmy5ycezrwri",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          648,
+          879
+        ],
+        [
+          690,
+          879
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "gmy5ycezr18x",
+      "to": "gmy5ycezr7nd",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_34",
+      "label": "pipe_34",
+      "layer": 75
+    },
+    {
+      "id": "gmy5ycezr7nd",
+      "kind": "ip",
+      "fitting": "coupling",
+      "autoFit": true,
+      "workspace": "Brew House",
+      "x": 665,
+      "y": 854,
+      "w": 50,
+      "h": 50,
+      "label": "coupling_32",
+      "color": "#9aa0a6",
+      "rotate": "0",
+      "name": "Coupling_32",
+      "layer": 6
+    },
+    {
+      "id": "gmy5ycezre7e",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          850,
+          809
+        ],
+        [
+          790,
+          974
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezp93t",
+      "to": "dev:BM_22_DO@Pump_Pump_BH:in",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_5",
+      "label": "hose_5",
+      "layer": 74
+    },
+    {
+      "id": "gmy5ycezrkyv",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          790,
+          899
+        ],
+        [
+          690,
+          879
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "dev:BM_22_DO@Pump_Pump_BH:out",
+      "to": "gmy5ycezr7nd",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_6",
+      "label": "hose_6",
+      "layer": 73
+    },
+    {
+      "id": "gmy5ycf01gw3",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          740,
+          479
+        ],
+        [
+          740,
+          402
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezo0r0",
+      "to": "eq:g_mv_h_out:out",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_7",
+      "label": "hose_7",
+      "layer": 72
+    },
+    {
+      "id": "gmy5ycf0118j",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          850,
+          479
+        ],
+        [
+          817,
+          378
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezlbzi",
+      "to": "eq:g_mv_h_in:out",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_8",
+      "label": "hose_8",
+      "layer": 71
+    },
+    {
+      "id": "gmy5ycf013ox",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1180,
+          479
+        ],
+        [
+          1180,
+          402
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezpqjr",
+      "to": "eq:g_mv_m_out:out",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_9",
+      "label": "hose_9",
+      "layer": 70
+    },
+    {
+      "id": "gmy5ycf01gq4",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1510,
+          479
+        ],
+        [
+          1510,
+          402
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezp7m3",
+      "to": "eq:g_mv_b_out:out",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_10",
+      "label": "hose_10",
+      "layer": 69
+    },
+    {
+      "id": "gmy5ycf013jy",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1400,
+          479
+        ],
+        [
+          1433,
+          378
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5yceznm16",
+      "to": "eq:g_mv_b_in:out",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_11",
+      "label": "hose_11",
+      "layer": 68
+    },
+    {
+      "id": "gmy5ycf01u7d",
+      "kind": "pipe",
+      "hose": true,
+      "workspace": "Brew House",
+      "points": [
+        [
+          1070,
+          479
+        ],
+        [
+          1000,
+          124
+        ]
+      ],
+      "color": "#c9ced3",
+      "size": "0.5",
+      "from": "gmy5ycezm78y",
+      "to": "gmw2lvfnu3rj",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Hose_12",
+      "label": "hose_12",
+      "layer": 67
+    },
+    {
+      "id": "gmy5ycfhejhb",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 75,
+      "h": 75,
+      "name": "Flow_Meter_1",
+      "template": "Flow_Meter",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "flowMeter",
+          "meter": "BM_2_FLOW@FlowM_Flow~meter_BH"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Fitting_Flow_Meter.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": true,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "Left",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "Right",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "Left",
+        "end": "Right"
+      },
+      "x": 647.5,
+      "y": 571.5,
+      "label": "Flow meter",
+      "fmBeside": true,
+      "fit": {
+        "ipPos": {
+          "start": "Left",
+          "end": "Right"
+        }
+      },
+      "layer": 49
+    },
+    {
+      "id": "gmy5ycfhed3f",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycfhejhb",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 633,
+      "y": 594,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 5
+    },
+    {
+      "id": "gmy5ycfheoi9",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycfhejhb",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 708,
+      "y": 594,
+      "label": "End (TC 1.5)",
+      "layer": 4
+    },
+    {
+      "id": "gmy5ycfjdlre",
+      "kind": "vessel",
+      "vesselType": "bfit",
+      "workspace": "Brew House",
+      "w": 55,
+      "h": 35,
+      "name": "Tee_8",
+      "template": "Tee",
+      "templateCls": "skynet",
+      "fittings": [
+        {
+          "kind": "tee"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "image": "Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee.svg",
+      "labelAlign": "below",
+      "labelSize": 12,
+      "labelVisible": false,
+      "ports": {
+        "start": {
+          "installed": true,
+          "position": "0,0.216",
+          "standard": "TC 1.5"
+        },
+        "end": {
+          "installed": true,
+          "position": "1,0.216",
+          "standard": "TC 1.5"
+        },
+        "branch1": {
+          "installed": true,
+          "position": "0.5,1",
+          "standard": "TC 1.5"
+        }
+      },
+      "std": {
+        "type": "TC",
+        "size": 1.5
+      },
+      "ipPos": {
+        "start": "0,0.216",
+        "end": "1,0.216",
+        "branch1": "0.5,1"
+      },
+      "x": 527.56,
+      "y": 794.5,
+      "grouped": true,
+      "fit": {
+        "bend": "0.5,0.216",
+        "body": 0.183,
+        "size": [
+          160,
+          102
+        ],
+        "ipPos": {
+          "start": "0,0.216",
+          "end": "1,0.216",
+          "branch1": "0.5,1"
+        }
+      },
+      "rot": 90,
+      "label": "Tee_8",
+      "layer": 48
+    },
+    {
+      "id": "gmy5ycfjdhzq",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycfjdlre",
+      "port": "start",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 550,
+      "y": 770,
+      "label": "Start (vessel side) (TC 1.5)",
+      "layer": 3
+    },
+    {
+      "id": "gmy5ycfjdqme",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycfjdlre",
+      "port": "end",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 550,
+      "y": 825,
+      "label": "End (TC 1.5)",
+      "layer": 2
+    },
+    {
+      "id": "gmy5ycfjd9of",
+      "kind": "ip",
+      "workspace": "Brew House",
+      "w": 30,
+      "h": 30,
+      "color": "#e8a33a",
+      "attachTo": "gmy5ycfjdlre",
+      "port": "branch1",
+      "labelVisible": false,
+      "labelAlign": "below",
+      "labelSize": 12,
+      "quietLabel": true,
+      "x": 523,
+      "y": 797,
+      "label": "Tee 1 branch (TC 1.5)",
+      "layer": 1
+    },
+    {
+      "id": "gmy5ycfm8x1z",
+      "kind": "pipe",
+      "workspace": "Brew House",
+      "points": [
+        [
+          565,
+          875
+        ],
+        [
+          565,
+          840
+        ]
+      ],
+      "color": "#8a8f96",
+      "size": "0.5",
+      "straight": true,
+      "from": "dev:BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1:in",
+      "to": "gmy5ycfjdqme",
+      "ipTypeFrom": "TC1.5",
+      "ipTypeTo": "TC1.5",
+      "name": "Pipe_31",
+      "label": "pipe_31",
+      "layer": 66
     }
   ],
   "autostart": [],
@@ -5884,6 +6500,11 @@
           "wait": false
         },
         {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": false,
+          "wait": false
+        },
+        {
           "valve": "BM_34_DO@Valve_E_To~HLT_BH",
           "open": true,
           "wait": false
@@ -5937,6 +6558,11 @@
           "wait": false
         },
         {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": false,
+          "wait": false
+        },
+        {
           "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
           "open": true,
           "wait": false
@@ -5986,6 +6612,11 @@
         },
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
+          "open": false,
+          "wait": false
+        },
+        {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
           "open": false,
           "wait": false
         },
@@ -6048,6 +6679,11 @@
           "wait": false
         },
         {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": true,
+          "wait": false
+        },
+        {
           "valve": "wgt_MV_HLT~out_BH",
           "open": true,
           "wait": false
@@ -6103,6 +6739,11 @@
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
+          "wait": false
+        },
+        {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": true,
           "wait": false
         },
         {
@@ -6169,6 +6810,11 @@
           "wait": false
         },
         {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": true,
+          "wait": false
+        },
+        {
           "valve": "wgt_MV_Mash~tun~out_BH",
           "open": true,
           "wait": false
@@ -6229,6 +6875,11 @@
         {
           "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
           "open": false,
+          "wait": false
+        },
+        {
+          "valve": "BM_30_DO@Valve_E_Pump~out_BH",
+          "open": true,
           "wait": false
         },
         {

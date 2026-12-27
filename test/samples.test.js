@@ -86,8 +86,8 @@ for (const sm of list) {
   const c3 = JSON.parse(fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), 'utf8'));
   for (const e of c3.elements) {
     if (e.type === 'gGlobal') continue;
-    const dev = ['temperature', 'digitalOut', 'digitalIn'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20
-    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z][A-Za-z0-9~]*_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
+    const dev = ['temperature', 'digitalOut', 'digitalIn', 'flowMeter'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20; the Flow meter (2026-12-27)
+    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float|FLOW@FlowM))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z][A-Za-z0-9~]*_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
   }
   assert.ok(!c3.elements.some(e => /^(gbl[A-Z]?_?|g[SVTDB]_)(Hop|TimeHop|BeerName|Style|OG|FG|IBU|BatchSize|BoilSize|Desired|Sparge|Pitch|Whirlpool|Mash|MashOut)|^gblVBoilTime|^gV_BoilTime|^gT_\d_Mash/.test(e.name)), 'no Recipe gGlobals in the sample');
   assert.ok(!c3.beerxml && !c3.elements.some(e => e.workspace === 'Recipe'), 'no BeerXML mapping and nothing on the Recipe Tab: the Recipe is on ☰ Menu > Recipe');

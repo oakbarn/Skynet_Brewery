@@ -8720,6 +8720,12 @@ the backup. Help 100 and 157.
   **A Process Template is always brought up to the new Rule**, even while the Brew Process is not being tested yet.
 - **The test bed:** every Device, Widget and item in the **3 Vessel 1 Pump** sample (`samples/configs/three-vessel-one-pump`) is
   kept to the newest standard. It is also the Schema a new panel starts with (`config/brewery.json`).
+  **Its Brew House manifold is the Skynet Manifold for 3 vessels and 1 pump** (OakBarn Brewery, 2026-12-27: "Better to Update the
+  sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"), laid out by the Setup Interview's own build so
+  it matches what a brewer's Interview gives. Its Motorized valves sit on the Manifold's valve places; a **Pump out** valve
+  (`BM_30_DO@Valve_E_Pump~out_BH`, pin 30) sits on the pump riser and opens with every pump run (Sets and Brew Day); a **Flow
+  meter** (`BM_2_FLOW@FlowM_Flow~meter_BH`, pin 2) sits on the upper pipe past the riser. With no Fermentor Room Manifold, the
+  Fermentor leg ends in a QD hose. Brew Day stays a Batch Sparge.
 - **The Process Samples** (OakBarn Brewery, 2026-11-19: "Process Samples first"; on where they run, 2026-11-20: "A But a new Tab")
   are written one at a time from OakBarn Brewery's own scripts and go in the test bed **on a Tab of their own**, so the Brew House
   Tab is not changed; each is in the sample and in `config/brewery.json` with its Processes in both `processes/` folders. His codes,
@@ -11261,6 +11267,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
+- 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 1 Pump sample's Brew House now has the Skynet Manifold for 3 vessels and 1 pump with a Pump out valve (pin 30) and a Flow meter (pin 2) (OakBarn Brewery: "Better to Update the sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"). Default Schema follows; Brew Day keeps its Batch Sparge.
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

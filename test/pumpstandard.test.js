@@ -30,13 +30,14 @@ console.log('pump standard ok');
 
 // The Three Vessel sample (Fritz, 2026-11-08: a Blichmann Riptide put in place of its pump joined its center inlet to the outlet
 // pipe): its pump's pipes end on its IP spots (Rule 5.27, 8 IPs since 2026-11-11), so any pump can be swapped in and stay joined. Its
-// pump is shown Left (Flip Horizontal), so it starts with its Inlet on the Left Middle and its Outlet on the Top Left, at pipe size 10.
+// pump was shown Left (Flip Horizontal) until 2026-12-27; since the Skynet Manifold for 3 vessels and 1 pump (built by the Setup
+// Interview) it is shown Right, so it starts with its Inlet on the Right Middle and its Outlet on the Top Right, at pipe size 10.
 {
   const cfg = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'samples', 'configs', 'three-vessel-one-pump', 'config.json'), 'utf8'));
   const e = cfg.elements.find(x => x.name === 'BM_22_DO@Pump_Pump_BH');
-  assert.ok(e.w === 150 && e.h === 150 && e.flipH, 'the sample pump is 150 x 150, shown Left');
+  assert.ok(e.w === 150 && e.h === 150 && !e.flipH, 'the sample pump is 150 x 150, shown Right');
   assert.ok(!e.pumpIn && !e.pumpOut, 'the sample pump keeps its start spots');
-  const ips = { in: [e.x, e.y + 75], out: [e.x, e.y] };
+  const ips = { in: [e.x + 150, e.y + 75], out: [e.x + 150, e.y] };
   for (const k of ['in', 'out']) {
     const id = `dev:BM_22_DO@Pump_Pump_BH:${k}`, p = cfg.graphics.find(g => g.kind === 'pipe' && (g.from === id || g.to === id));
     assert.ok(p, `a pipe is on the pump ${k}`);
