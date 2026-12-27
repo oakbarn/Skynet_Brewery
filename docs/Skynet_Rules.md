@@ -2592,10 +2592,14 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   fourth choice "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
   popup with required equipment minimum for a Tap water Connection ... water departments may require a check valve (good idea
   regardless) so any back flow does not contaminate the tap water source"; "Local code"). Pre-Made Manifolds only for 1 to 3 vessels and 0
-  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. CONFIRMED
-  2026-12-27 (OakBarn Brewery: "I am not going to provide standards for more than 3 vessels. Up to user to draw the manifold"): with 4 or
-  more vessels the page says "you draw your own Manifold: tick Draw my Own and the Manifold Grid opens", and the Fermentor Room Manifold
-  question is not asked. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
+  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. CHANGED
+  2026-12-27 (OakBarn Brewery: "I am not going to provide standards for more than 3 vessels", then "They could pick any as it is easier
+  to modify than build from scratch" and "we already sort the HLTs, Mash Tuns, and Brew Kettles if more than 1. The first one built is #1
+  and used first"): with 4 or more vessels (and 0 to 3 pumps) the Pre-Made Manifolds are offered as a starting point. It is the 3 vessel
+  Manifold, joined to #1 of each job (the first HLT, Mash Tun and Boil Kettle built, in the order of Order your vessels, else Vessel 1,
+  2, 3 ...; a job with no vessel Used for it takes the first vessel left); nothing is asked about which. The other vessels stand to its
+  right, each with its gauge and burner, with open ends for the brewer to connect. Fermentor Room Manifold and Fly Sparge are asked as
+  for 3 vessels. More than 3 pumps: Draw my Own only. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
   again ("It would depend on when the user added the vessel ... up to him to choose the correct one"); Skynet never carries it over. No pump =
   Gravity ones (an Outlet row down to the Gravity outlet, the Fermentor outlet's valve place on it; no riser, no pump), and the page
   says gravity needs the drained vessel higher. The TAP Water Supply = the Return row on past the first vessel to a valve place and the
@@ -11273,7 +11277,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
 - 2026-12-27: Rule 2.75 CHANGED: Number of Hot Side Vessels is 1 to 7 (7 fit on a screen; it was 8). Help 248.
-- 2026-12-27: Rule 2.75: Skynet Manifolds stay 1 to 3 vessels (4+ draw their own, said plainly; no Fermentor Room Manifold question); a changed vessel or pump count clears the Manifold pick.
+- 2026-12-27: Rule 2.75 CHANGED: no standard Manifolds past 3 vessels, but with 4 or more a Pre-Made Manifold is offered as a starting point, joined to #1 HLT, Mash Tun and Boil Kettle, the other vessels to its right with open ends; a changed vessel or pump count clears the Manifold pick.
 - 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).

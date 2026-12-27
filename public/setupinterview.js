@@ -1667,10 +1667,11 @@ export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.ves
   return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
 // the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
 // picks again for the new count; Skynet never carries the old pick over
-export const mfCountKey = a => { const pl = mfPlanOf(a); return `${pl.vessels}x${pl.pumps}`; };
+export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPlanOf(a).pumps}`;
 export const mfPickStale = (a, from = a) => !!(from?.mfPickFor && from?.mfPick && from.mfPickFor !== mfCountKey(a));
 export const MF_REPICK_LINE = 'Your vessels or pumps changed since your last pick, so pick your Manifold again.';
 export const mfPickWords = a => { const pl = mfPlanOf(a);
+  if (mfBig(a) && premadeFits(pl.vessels, pl.pumps)) return MF_BIG_LINE(vesselCountOf(a?.vesselCount));
   return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermentor outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
     // more than 3 vessels (OakBarn Brewery, 2026-12-27: "I am not going to provide standards for more than 3 vessels. Up to user to draw the
     // manifold"): only Draw my Own, and the page says so plainly
@@ -1700,14 +1701,32 @@ export const tapNoValve = a => { const pl = { ...mfPlanOf(a), fermenter: true, t
 // the Sparge Arm first, then the Tangential Inlet, else a Quick Disconnect hose into the top. One Return line each, never two
 export const RETURN_ORDER = ['sparge', 'tangential'];
 export const returnKindOf = (a, v) => { const p = partsClean(a?.[v + 'Parts']); return RETURN_ORDER.find(k => p[k]) || 'qd'; };
-export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
+// more than 3 vessels (OakBarn Brewery, 2026-12-27: "They could pick any as it is easier to modify than build from scratch"): a Skynet
+// Manifold is a starting point. It is the 3 vessel one, joined to the HLT, Mash Tun and Boil Kettle that are #1 of their job ("we already
+// sort the HLTs, Mash Tuns, and Brew Kettles if more than 1. The first one built is #1 and used first", as skn_HLT_1 and the others, in
+// the order they are built: Order your vessels, else Vessel 1, 2, 3 ...). The other vessels are built with open ends
+export const MF_JOBS = [['hlt', 'HLT'], ['mlt', 'Mash Tun'], ['bk', 'Boil Kettle']];
+const mfBig = a => (vesselCountOf(a?.vesselCount) ?? 1) > PREMADE_MAX_VESSELS;
+const mfBuiltOrder = a => { const n = vesselCountOf(a?.vesselCount) ?? 1, all = VESSEL_NUMS.slice(0, n).map(i => `v${i}`);
+  const o = (a?.mfVesselOrder || []).map(x => String(x).toLowerCase()), at = t => { const i = o.indexOf(String(ownerLabel(a, t) || '').toLowerCase()); return i < 0 ? 1e3 : i; };
+  return all.map((t, i) => [t, at(t), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]); };
+const mfDoes = (a, t, job) => a?.[t + 'Use'] === job || (a?.[t + 'Use'] === 'bkhlt' && job !== 'mlt');
+// #1 of each job; a job no vessel is Used for takes the first vessel built that no other job took
+export const mfJoinOf = a => { if (!mfBig(a) || !String(a?.mfPick || '').startsWith('skynet')) return null;
+  const order = mfBuiltOrder(a), got = MF_JOBS.map(([k]) => order.find(t => mfDoes(a, t, k)) || '');
+  got.forEach((t, i) => { if (!t || got.indexOf(t) !== i) got[i] = order.find(x => !got.includes(x)) || ''; });
+  return got; };
+export const MF_BIG_LINE = n => `Skynet's Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels. You have ${n}: a Skynet Manifold is a starting point that joins your first HLT, Mash Tun and Boil Kettle, and your other vessels are yours to connect on the Build Tab. Or tick Draw my Own and the Manifold Grid opens.`;
+const mfTags = a => { const n = vesselCountOf(a?.vesselCount) ?? 1, j = mfJoinOf(a);
+  return j ? j.map((t, i) => t || `v${i + 1}`) : Array.from({ length: n }, (_, i) => n === 1 ? 'vessel' : `v${i + 1}`); };
+export const mfPlanOf = a => ({ vessels: mfBig(a) ? PREMADE_MAX_VESSELS : vesselCountOf(a?.vesselCount) ?? 1, join: mfJoinOf(a),
   pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
   fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
-  labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
-  returns: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => returnKindOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
-  own: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownValvesOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
+  labels: mfTags(a).map(t => ownerLabel(a, t)),
+  returns: mfTags(a).map(t => returnKindOf(a, t)),
+  own: mfTags(a).map(t => ownValvesOf(a, t)),
   opts: mfOptsClean({ ...a?.mfOpts, ...(a?.flySparge === 'yes' || a?.flySparge === 'no' ? { fly: a.flySparge === 'yes' } : {}) }) });
 // which of a vessel's lines already have its own valve (OakBarn Brewery, 2026-12-26: "just the vessel valves and two manual valves on the
 // outputs of the pump"): its Outlet; its Return, a Tangential Inlet with its valve or a Sparge Return (always built with its shutoff valve)

@@ -9893,7 +9893,12 @@ async function buildBrewery(a, how) {
   }
   if (String(a.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && vMade.length) {      // a pick that no longer fits the vessels and pumps: not built (2026-12-24)
     const bws = vMade[0].workspace;      // the Build Tab they are on
-    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : '');
+    // more than 3 vessels (OakBarn Brewery, 2026-12-27: "easier to modify than build from scratch"): the 3 vessel Manifold on the HLT, Mash
+    // Tun and Boil Kettle picked; the other vessels keep their open ends
+    const plan = mfPlanOf(a), mv = plan.join ? plan.join.map(t => under[t]?.g).filter(Boolean) : vMade;
+    if (plan.join) plan.others = vMade.filter(g => g.workspace === bws && !mv.includes(g));
+    if (plan.join && mv.length !== plan.join.length) fails.push('The Pre-Made Manifold was not built (pick the HLT, Mash Tun and Boil Kettle it joins on the Manifold pages).');
+    else try { premadeBuild(mv.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), plan, bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : '');
       for (const u of Object.values(under)) if (u.g && u.g.workspace === bws) u.x = +u.g.x || 0; }      // a vessel moved over its lines (premadeAlign): its burner and Devices go under it
     catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
@@ -10048,8 +10053,30 @@ function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
   premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info, pumps);
   premadeShift(vessels, pumps, ws, info, g0, at0);
+  const others = plan.join && plan.others?.length ? premadeOthers(vessels, plan.others, pumps, ws, g0) : null;
   if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
+  if (others) premadePlaceOthers(vessels, others);
   premadeReturns(vessels, plan, ws, info);
+}
+// more than 3 vessels (OakBarn Brewery, 2026-12-27: a Skynet Manifold is a starting point, "easier to modify than build from scratch"): the
+// vessels it does not join, each with its gauge, burner and what is on it, as they stood before the joined ones moved over their lines
+function premadeOthers(vessels, rest, pumps, ws, g0) {
+  const hot = [...vessels, ...rest];
+  const gc = g => (+g.x || 0) + (+g.w || 200) / 2, cx = o => (+o.x || 0) + (+o.w || 0) / 2;
+  const groups = new Map(rest.map(g => [g, vesselGroup(g)])), taken = new Set([...hot.filter(g => vessels.includes(g)).flatMap(g => [...vesselGroup(g)])]);
+  const near = o => hot.reduce((b, g) => Math.abs(cx(o) - gc(g)) < Math.abs(cx(o) - gc(b)) ? g : b, hot[0]);
+  const els = [...draft.elements.filter(e => e.workspace === ws && !pumps.includes(e) && (+e.y || 0) < BUILD_AREAS.manifold.y),
+    ...draft.graphics.filter(x => g0.has(x) && x.workspace === ws && !Array.isArray(x.points) && !x.attachTo && x.kind !== 'vessel' && (+x.y || 0) < BUILD_AREAS.manifold.y)];
+  for (const o of els) { const g = near(o); if (groups.has(g) && !taken.has(o) && Math.abs(cx(o) - gc(g)) < (+g.w || 200) * 1.5) groups.get(g).add(o); }
+  return [...groups].sort((a, b) => gc(a[0]) - gc(b[0]));
+}
+// they stand to the right of the joined ones, in their order, with their open ends for the brewer to connect
+function premadePlaceOthers(vessels, others) {
+  const span = o => [+o.x || 0, (+o.x || 0) + (+o.w || 0)], edges = set => { const xs = [...set].filter(o => !Array.isArray(o.points) && !o.attachTo).map(span); return [Math.min(...xs.map(v => v[0])), Math.max(...xs.map(v => v[1]))]; };
+  let x = Math.max(...vessels.map(g => edges(vesselGroup(g))[1]), ...vessels.map(g => (+g.x || 0) + (+g.w || 200))) + 40;      // past the joined ones and their gauges
+  for (const [, set] of others) { const [l, r] = edges(set), dx = Math.round(x - l);
+    if (dx) for (const o of set) { if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...q]) => [px + dx, py, ...q]); else o.x = (+o.x || 0) + dx; }
+    x += r - l + 40; }
 }
 // each vessel right above its own lines, with its gauge and its burner (OakBarn Brewery, 2026-12-27: "On the Brew House tab, have the vessels
 // directly above their pipe like in the quick placement"; the hoses then run short): moved across only, so its Outlet's run ends over its
