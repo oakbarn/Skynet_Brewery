@@ -4932,6 +4932,24 @@ function choose(title, buttons, current, same = false, first = 'Choose') {
   });
 }
 
+// several defaults at one time: one by one, each on its own line with a Save as Default Tick Box that starts ticked (OakBarn Brewery,
+// 2026-12-27: "And when Multiple Defaults are set. One By One with a Tick Box to Save as Default (Defaulted to Ticked)"); Save keeps only
+// the ticked ones, an unticked one is used this once and its Default stays as it was; Cancel saves none. Resolves to the ticked items.
+function askDefaultTicks(title, items) {
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = ''; d.style.width = 'min(620px, 94vw)';      // wide enough for each line on one line
+    const close = v => { d.close(); d.style.width = ''; res(v); };
+    const boxes = items.map((x, i) => h('input', { type: 'checkbox', checked: true, id: 'vdTick' + i }));
+    const save = h('button', { type: 'button', class: 'big onb', onclick: () => close(items.filter((x, i) => boxes[i].checked)) }, 'Save');
+    d.append(h('div', { class: 'vdTitle', style: 'white-space:pre-line' }, title),
+      h('div', { class: 'vdTicks' }, h('span', { class: 'vdTickHead' }, 'Save as Default'), h('span'),
+        ...items.flatMap((x, i) => [h('span', { class: 'vdTickBox' }, boxes[i]), h('label', { class: 'vdTickWords', for: 'vdTick' + i }, x.words, x.for ? h('span', { class: 'vdTickFor' }, ` (${x.for})`) : '')])),
+      h('div', { class: 'vdBtns' }, save, h('button', { type: 'button', class: 'big', onclick: () => close([]) }, 'Cancel')));
+    d.oncancel = () => { d.style.width = ''; res([]); };
+    d.showModal(); save.focus();
+  });
+}
+
 function chooseDrop(title, buttons, current, first = 'Choose') {
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
@@ -12659,17 +12677,17 @@ const probe4Choices = w => skyHeated(w) ? probeChoices() : [...probeChoices(), .
 // a Probe Type picked while the Default Temperature Probe is Choose Probe: one question, make it the Default? (OakBarn Brewery, 2026-12-05:
 // "Once a Probe is selected, ask user if he want to make that the default from Temperature Probes. If Yes, Set the Default Temperature
 // Probe to the User Choice. If Not, leave the Default to Choose Probe ... That would also apply on the Build Tab")
-// asked once for each Probe Type box (No is an answer for that box), and again on the next one while the Default is still Choose Probe;
+// offered at each pick while the Default is still Choose Probe (2026-12-27: unticked is asked again, "because it is not set");
 // a Default that is not one of the Build Tab's probes (a probe since taken away) is Choose Probe too (OakBarn Brewery, 2026-12-05, his
 // vessel box picture: "Changing did not trigger the Set Defaults Dialog")
-const defProbeAsked = new WeakSet();
 async function askDefaultProbe(label, box) {
   const d = S.config?.brewDefaults || {}, set = d.defProbeType && probeChoices().some(([x]) => x && x === d.defProbeType);
-  // the Setup Interview's vessel boxes never ask here: Vessel 1 asks once, at its Next (askVesselOneDefaults)
-  if (!label || !can('admin') || box?.closest?.('.ivVesselBox') || set || defProbeAsked.has(box)) return;
-  defProbeAsked.add(box);
-  const yes = await choose(`Make ${label} the Default Temperature Probe?\nA new vessel's probe then starts on it (☰ Menu > Default settings > Probe Type).`, [['Yes', true], ['No', false]], undefined);
-  if (yes !== true) return;
+  // the Setup Interview's vessel boxes never ask here: they offer at their Next (offerVesselDefaults)
+  if (!label || !can('admin') || box?.closest?.('.ivVesselBox') || set) return;      // unticked: offered again at the next pick, it is still not set (2026-12-27)
+  // the same offer as every Default not set yet: one line with a ticked Save as Default Tick Box (OakBarn Brewery, 2026-12-27: "when a
+  // selection is made on a field that has a default, but the default is not set, the offer to set it Dialogs comes up")
+  const keep = await askDefaultTicks('Save this as a default?\nA new vessel\'s probe then starts on it (☰ Menu > Default settings > Probe Type).', [{ words: `${label} as the Default Temperature Probe`, for: 'every new vessel' }]);
+  if (!keep.length) return;
   const nd = S.config.brewDefaults ||= {}; nd.defProbeType = label;      // the same object an open Setup Interview keeps, so its Finish keeps it
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`${label} is the Default Temperature Probe`);
@@ -12697,7 +12715,7 @@ const defAsked = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe'];      // th
 // only the Valve defaulted but not the check box")
 const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }] };
 function vesselOneDiffs(a, v) {
-  const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
+  const d = defsNow(), hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
   let w = null, base = null; try { w = interviewPot(a, v); base = interviewPot(a, v, false); } catch { }
   // what Vessel 1 has now: its parts page, with what its box changed (the box's Outlet, Where It Is, Tangential Inlet)
   const now = { ...parts };
@@ -12723,46 +12741,57 @@ function vesselOneDiffs(a, v) {
 // 2026-12-18: "Change 10 a default to select, and after update set the Default in Default Settings"; "10b. After setting, Update the
 // Default in default settings"; "update the default the first time the field is used and default not set"): only while Default settings
 // has none, so the next Gas Burner starts on them; a Default already set stays as it is
-async function gasDefaultsSave(a, v) {
-  if (!can('admin')) return;
+function gasDefaultItems(a, v) {
   let w = null; try { w = interviewPot(a, v); } catch { }
-  if (w?.heat !== 'gas') return;
-  const nd = S.config.brewDefaults ||= {}, ch = [];
-  if (POT_GAS.some(([k]) => k === w.gas) && !POT_GAS.some(([k]) => k === nd.defGas)) { nd.defGas = w.gas; ch.push(`Gas Type ${POT_GAS.find(([k]) => k === w.gas)[1]}`); }
-  if (IGNITER_PICKS.includes(w.igniter) && !IGNITER_PICKS.includes(nd.defIgniter)) { nd.defIgniter = w.igniter; ch.push(`Igniter ${POT_IGNITER.find(([k]) => k === w.igniter)[1]}`); }
-  if (!ch.length) return;
-  a.defGas = nd.defGas; a.defIgniter = nd.defIgniter;
-  await api('PUT', '/ui/settings', { brewDefaults: nd });
-  toast(`Default settings updated: ${ch.join(', ')}`);
+  if (w?.heat !== 'gas') return [];
+  const nd = defsNow(), out = [];
+  if (POT_GAS.some(([k]) => k === w.gas) && !POT_GAS.some(([k]) => k === nd.defGas)) out.push({ key: 'defGas', words: `${POT_GAS.find(([k]) => k === w.gas)[1]} as the Gas Type`, for: 'every new Gas Burner', set: d => { d.defGas = w.gas; } });
+  if (IGNITER_PICKS.includes(w.igniter) && !IGNITER_PICKS.includes(nd.defIgniter)) out.push({ key: 'defIgniter', words: `${POT_IGNITER.find(([k]) => k === w.igniter)[1]} as the Igniter`, for: 'every new Gas Burner', set: d => { d.defIgniter = w.igniter; } });
+  return out;
 }
 // the same for the Drain Valve, the Tangential Valve and the Probe Type, on ANY vessel's box, the first time one is picked while Default
 // settings has none and Vessel 1's question did not ask it (a No there stays No) (OakBarn Brewery, 2026-12-23: "Because I chose Mash Tun first with no tangential, the tangential default did not get set.
 // Maybe set the default the first time encountered"): Vessel 1's Yes / No question stays as it is; a Default already set stays
-async function boxDefaultsSave(a, v) {
-  if (!can('admin')) return;
+function boxDefaultItems(a, v) {
   let w = null; try { w = interviewPot(a, v); } catch { }
-  if (!w) return;
-  const nd = S.config.brewDefaults ||= {}, ch = [], valve = x => MANUAL_VALVES.find(([k]) => k === x)?.[1];
+  if (!w) return [];
+  const nd = defsNow(), out = [], valve = x => MANUAL_VALVES.find(([k]) => k === x)?.[1];
   for (const [f, key, word] of [['outletValve', 'hsvOutletValve', 'Drain Valve'], ['tangentialValve', 'hsvTangentialValve', 'Tangential Valve']])
-    if (boxShows(w, f) && valve(w[f]) && !valve(nd[key]) && !defAsked.has(key)) { nd[key] = w[f]; ch.push(`${word} ${valve(w[f])}`); }
-  if (w.tempKind === 'electronic' && w.probeType && !nd.defProbeType && !defAsked.has('defProbeType')) { nd.defProbeType = w.probeType; ch.push(`Probe Type ${w.probeType}`); }
-  if (!ch.length) return;
-  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType']) if (nd[k]) a[k] = nd[k];
-  await api('PUT', '/ui/settings', { brewDefaults: nd });
-  toast(`Default settings updated: ${ch.join(', ')}`);
+    if (boxShows(w, f) && valve(w[f]) && !valve(nd[key])) out.push({ key, words: `${valve(w[f])} as the ${word}`, set: d => { d[key] = w[f]; } });
+  if (w.tempKind === 'electronic' && w.probeType && !nd.defProbeType) out.push({ key: 'defProbeType', words: `${w.probeType} as the Probe Type`, set: d => { d.defProbeType = w.probeType; } });
+  return out;
 }
-async function askVesselOneDefaults(a, v) {
-  if (!can('admin') || !isVesselOne(v)) return;
-  const l = vesselOneDiffs(a, v).filter(x => !defAsked.has(x.key)); if (!l.length) return;
-  for (const x of l) defAsked.add(x.key);
-  const said = l.map(x => `"${x.words}"`), list = said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0];
-  const yes = await choose(`Do you want to save ${list} as defaults for future vessel builds?\n(☰ Menu > Default settings > Hot Side Vessel Default)`, [['Yes', true], ['No', false]], undefined);
-  if (yes !== true) return;
-  const nd = S.config.brewDefaults ||= {}; for (const x of l) x.set(nd);      // the same object an open Setup Interview keeps, so its Finish keeps it
-  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount']) if (k in nd && a) a[k] = nd[k];
+// every vessel default not set yet (or, on Vessel 1, not the same as the default) is OFFERED, one line each with a Save as Default Tick Box
+// that starts ticked (askDefaultTicks), on one pop-up at Next (OakBarn Brewery, 2026-12-27: "when a selection is made on a field that has
+// a default, but the default is not set, the offer to set it Dialogs comes up"; "And when Multiple Defaults are set. One By One with a
+// Tick Box to Save as Default (Defaulted to Ticked)"). Each line says what it would apply to, so a pick that only fits this vessel (a Mash
+// Tun's) can be unticked: it is used this once and offered again next time, because the default is still not set ("Yes, because it is
+// not set ... Some things I do not want to set as a default as they only apply to a Mash Tun"). gas: the vessel box page (10A, 10B).
+// the Setup Interview keeps its own copy of the defaults (ctx.defaults), and each answer it saves writes that copy back over Default
+// settings: a default saved only to S.config.brewDefaults was lost a page or two later (found 2026-12-27 in a Mash Tun then Boil Kettle
+// run). So a default counts as set when either has it, and a saved one goes into both.
+let ivCtxNow = null;
+// an unticked default is offered again the next time that field is picked, not on every page after: the same pick is not offered again
+// in this Setup Interview until it changes (a Probe Type unticked on Vessel 1's parts page is not asked again on its box page)
+const defDeclined = new Map();
+const defsNow = () => ({ ...(S.config.brewDefaults || {}), ...(ivCtxNow?.defaults || {}) });
+async function offerVesselDefaults(a, v, gas) {
+  if (!can('admin')) return;
+  const l = [...(gas ? gasDefaultItems(a, v) : []), ...(isVesselOne(v) ? vesselOneDiffs(a, v) : gas ? boxDefaultItems(a, v) : [])]
+    .filter((x, i, all) => defDeclined.get(x.key) !== x.words && all.findIndex(y => y.key === x.key) === i);      // one line per default
+  if (!l.length) return;
+  for (const x of l) x.for ||= 'every new vessel';
+  const keep = await askDefaultTicks(`Save ${l.length > 1 ? 'these as defaults' : 'this as a default'}?\nUntick one that only fits this vessel.\n(☰ Menu > Default settings)`, l);
+  for (const x of l) if (keep.includes(x)) defDeclined.delete(x.key); else defDeclined.set(x.key, x.words);
+  if (!keep.length) return;
+  const nd = S.config.brewDefaults = { ...defsNow() }; for (const x of keep) x.set(nd);
+  if (ivCtxNow) ivCtxNow.defaults = nd;      // the Setup Interview's copy too, so its next save keeps them
+  for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount', 'defGas', 'defIgniter']) if (k in nd && a) a[k] = nd[k];
   await api('PUT', '/ui/settings', { brewDefaults: nd });
-  toast('Saved as defaults for future vessel builds');
+  toast(`Default settings updated: ${keep.map(x => x.words).join(', ')}`);
 }
+// Vessel 1's parts and Manual Valves pages (and the consolidated vessel page): the same offer, without the box's Gas and Igniter
+const askVesselOneDefaults = (a, v) => offerVesselDefaults(a, v, false);
 // ---- Tees with a Temperature Probe (Fritz, 2026-11-02): Temperature Device subtypes drawn as a TC 1.5 Instrument Tee or Long
 // Tee with the probe (purple) in the branch or in from one end. The probe fills that opening, so the other two are its IPs, at
 // the center of each ferrule's outer face (Rule 5.20). Flow passes either way, like an inline sensor. Made like a Thermowell.
@@ -23963,6 +23992,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     const keepBd = (patch, what) => { S.config.brewDefaults = { ...(S.config.brewDefaults || {}), ...patch }; ctx.defaults = S.config.brewDefaults;
       saving = saving.then(() => api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults })).catch(err => toast(`Setup Interview: ${what} was not saved: ${err.message}`, true));
       return saving; };
+    if (ivCtxNow !== ctx) defDeclined.clear(); ivCtxNow = ctx;      // the defaults offer (offerVesselDefaults) keeps this interview's copy of the defaults too
     const persist = () => { saving = saving.then(async () => {
       const out = setupSave(a, ctx, undefined, answered, true);
       if (out.boil) { S.boil = await api('PUT', '/ui/boiltemp', out.boil); ctx.boil = S.boil?.settings ?? ctx.boil; }
@@ -24123,9 +24153,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         skipped.delete(q.id); answered.add(q.id); persist();
         // Vessel 1's parts, its box or its Manual Valves: one question for what is not the default yet, then on (2026-12-05)
         const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box)$/, ''), to = langBack();
-        const gasSave = q.kind === 'vesselbox' ? gasDefaultsSave(a, v1).then(() => isVesselOne(v1) ? null : boxDefaultsSave(a, v1)).catch(e => toast(e.message, true)) : Promise.resolve();      // any vessel's box: its Gas and Igniter
-        if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return gasSave.then(() => askVesselOneDefaults(a, v1)).catch(e => toast(e.message, true)).finally(() => go(to));
-        if (q.kind === 'vesselbox') return gasSave.finally(() => go(to));
+        // any vessel's box (its Gas, Igniter, Drain and Tangential Valves, Probe Type) and Vessel 1's parts and Manual Valves pages: one offer
+        if (q.kind === 'vesselbox' || (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.kind === 'valves'))) return offerVesselDefaults(a, v1, q.kind === 'vesselbox').catch(e => toast(e.message, true)).finally(() => go(to));
         // leaving the Manifold step: the vessels (and pumps) put in order here, not on Save and Build (2026-12-24, his 7.1 picture)
         // asked once, and again only when the vessels or pumps have changed (their names, sorted, are the key kept with the order)
         const oKey = ivOrderKey(a), oWas = (ctx.defaults || S.config.brewDefaults || {}).mfOrderKey;
