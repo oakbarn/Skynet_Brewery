@@ -12779,6 +12779,8 @@ async function offerVesselDefaults(a, v, gas) {
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`Default settings updated: ${keep.map(x => x.words).join(', ')}`);
 }
+// Vessel 1's parts and Manual Valves pages (and the consolidated vessel page): the same offer, without the box's Gas and Igniter
+const askVesselOneDefaults = (a, v) => offerVesselDefaults(a, v, false);
 // ---- Tees with a Temperature Probe (Fritz, 2026-11-02): Temperature Device subtypes drawn as a TC 1.5 Instrument Tee or Long
 // Tee with the probe (purple) in the branch or in from one end. The probe fills that opening, so the other two are its IPs, at
 // the center of each ferrule's outer face (Rule 5.20). Flow passes either way, like an inline sensor. Made like a Thermowell.
