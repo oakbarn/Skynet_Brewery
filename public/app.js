@@ -10137,7 +10137,9 @@ function premadeValves(ws, info, pumps = []) {
   if (!places.length) return;
   const L = VALVE_LEN;
   for (const q of places) {
-    const d = [q.fb[0] - q.fa[0], q.fb[1] - q.fa[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n], mid = [(q.fa[0] + q.fb[0]) / 2, (q.fa[1] + q.fb[1]) / 2];
+    // centered between its two fittings; a Skynet Manifold's on its own place (a line may cross its pipe between the fittings, 2026-12-27)
+    const d = [q.fb[0] - q.fa[0], q.fb[1] - q.fa[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n], ca = ipCenter(q.A), cb = ipCenter(q.B);
+    const mid = info.shared ? [(ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2] : [(q.fa[0] + q.fb[0]) / 2, (q.fa[1] + q.fb[1]) / 2];
     const up = Math.abs(u[1]) > Math.abs(u[0]), w = Math.round(2 * L);      // the picture's pipe is half its box (Valve Standard)
     const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round(mid[0] - w / 2), y: Math.round(mid[1] - w / 2), color: '#8a8f96', confirmation: true, open: false, image: MF_MANUAL_PIC,
       pmSpot: { vessel: q.tag?.vessel || '', pump: q.tag?.pump ?? 0, side: q.tag?.side || '', pumpName: pumps[q.tag?.pump ?? 0]?.name || '', ...(q.tag?.row ? { row: q.tag.row } : {}), ...(q.tag?.col != null ? { col: q.tag.col } : {}) },
@@ -10376,7 +10378,18 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // it), the upper split, C out, C in, Pump 2's riser: nine columns, so it fits under the burners in the window (2026-12-26: "so it does not get cutoff")
   const P1 = +plan.pumps === 1, col = P3 || P1 ? Object.fromEntries(Object.entries(P3 ? PM3_COLS : PM1_COLS).map(([k, v]) => [k, X(v)])) : { r1: X(0), ao: X(1), ar: X(2), d1: X(2), sl: X(3), bo: X(4), br: X(5), d2: X(5), su: X(6), co: X(7), cr: X(8), r2: X(9) };
   const yR = Math.round(top + 150), yO = yR + PM_SH_ROW, yUp = yR - 130, yB = yR + 270;
-  info.yUp = yUp;
+  info.yUp = yUp; info.shared = true;
+  // a vessel whose Return opening (its Tangential Inlet, or its Sparge Return run's end) is left of its Outlet: its two lines swap places,
+  // so its two hoses run straight down and never cross (2026-12-27); a Return on the right keeps the order of his drawings. A Pump's drop
+  // that would land on a swapped Outlet line moves: Pump 1's joins the Outlet's Elbow (a Tee), Pump 2's goes under the vessel's Return line
+  const xOf = c => c ? +c[0] : null;
+  const retLeft = (l, i) => {
+    const k = plan.returns?.[i] || 'tangential', g = l.g, oc = vesselRunEnd(g, 'outlet')?.c; if (!oc || !['tangential', 'sparge'].includes(k)) return false;
+    const id = k === 'sparge' && spargeEnds.get(g), rc = id ? ipPoint(id, ws) : vesselRunEnd(g, k)?.c;
+    return xOf(rc) != null && xOf(rc) < xOf(oc) - 5; };
+  [['ao', 'ar'], ['bo', 'br'], ['co', 'cr']].forEach(([o, r], i) => { if (!ls[i] || !retLeft(ls[i], i)) return; [col[o], col[r]] = [col[r], col[o]];
+    if (i === 1 && col.d2 != null) col.d2 = col.br;
+    if (i === 2) for (const k of ['r2', 'r3', 're']) if (col[k] != null) col[k] += Math.round(C / 2); });      // the Fermentor outlet's leg clear of the moved Outlet line
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   ls.forEach((l, i) => { l.out.c = [vx[i][0], yUp]; l.ret.c = [vx[i][1], yUp]; });
   // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow. A vessel with its own valve on that opening (its Outlet,
@@ -10422,8 +10435,10 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     if (plan.fermenter) { const x = col.re, y = yR + 50;
       const [eL, eD] = fit('elbow', [x, yR], [L, D]); pipe(cR, eL); const [fU, fL] = fit('elbow', [x, y], [U, L]); pipe(eD, fU);
       run(fL, open([x - 15, y])); const [gR, gD] = fit('elbow', [x - 115, y], [R, D]); run(open([x - 85, y]), gR); run(gD, linkEnd([x - 115, y + 45])); gap([x - 15, y], [x - 85, y], { pump: 0, side: 'fermenter' }); }
-    const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
-    const [dD, dL, dR] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, dL);
+    let dD, dR;
+    if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); dD = d; dR = r; }      // swapped: the drop under the Outlet's Tee
+    else { const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
+      let dL; [dD, dL, dR] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, dL); }
     const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); pipe(dR, obL); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
     const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(obR, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
     const pIn = run(dD, open([col.d1, yO + 80])), pOut = riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false);
@@ -10472,11 +10487,17 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, [...(opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []), ...flow(X(7.5))]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
   const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); pipe(cR, u2L);
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
-  const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
-  const [d1D, d1L, d1R] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, d1L);
-  const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGaps(d1R, obL, yO, opts.fly ? [[col.sl, { pump: -1, side: 'split', row: 'out' }]] : []); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
-  const [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); pipe(obR, d2L);
-  const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(d2R, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
+  let d1D, d1R;
+  if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); d1D = d; d1R = r; }      // swapped: Pump 1's drop under the Outlet's Tee
+  else { const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
+    let d1L; [d1D, d1L, d1R] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, d1L); }
+  const sl = opts.fly ? [[col.sl, { pump: -1, side: 'split', row: 'out' }]] : [];
+  let d2D, last;
+  if (col.d2 < col.bo) { let d2L, d2R; [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); rowGaps(d1R, d2L, yO, sl);      // swapped: Pump 2's drop left of the Outlet
+    const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); pipe(d2R, obL); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 }); last = obR; }
+  else { const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGaps(d1R, obL, yO, sl); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
+    let d2L, d2R; [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); pipe(obR, d2L); last = d2R; }
+  const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(last, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
   // each pump's drop: its Inlet valve (2026-12-27, his markup: a valve on each pump's inlet and outlet), then the open end its Inlet hose goes to
   const drop = (p, x, arm) => { run(arm, open([x, yO + 30])); gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' }); return run(open([x, yO + 100]), open([x, yO + 120])); };
   const pIn = [drop(0, col.d1, d1D), drop(1, col.d2, d2D)];
