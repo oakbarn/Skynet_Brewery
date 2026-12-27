@@ -43,7 +43,7 @@ console.log('probe tees ok');
 // Every pipe fitting sizes to its pipe when saving (Fritz, 2026-11-07, Rule 5.36): Save layout sizes every Tab, a Tab drawn in
 // Edit layout sizes itself; TC Pipe Fittings, probe tees and End Caps follow their pipe
 assert.ok(/for \(const w of draft\.workspaces\) sizeToPipes\(w\.name\);[^\n]*\n\s*const rejoined = rejoinEnds\(\);/.test(app), 'Save layout sizes every Tab first');
-assert.ok(app.includes('if (editing && draft) sizeToPipes(w.name);'), 'a Tab drawn in Edit layout sizes its fittings');
+assert.ok(app.includes('if (editing && draft) { sizeToPipes(w.name); if (!drag) reseatChains(w.name); }'), 'a Tab drawn in Edit layout sizes its fittings, and its chains stay joined');
 const stp = app.slice(app.indexOf('function sizeToPipes('), app.indexOf('const CAP_BOX'));
 assert.ok(stp.includes('autoSizeUnit(g)') && stp.includes('sizeProbeTee(e, pw)') && stp.includes('sizeCap(c)'), 'fittings, probe tees and End Caps');
 // Autosize to pipe is always on, with no switch (OakBarn Brewery, 2026-11-14: "Always Resize pipes (no user Option)")
