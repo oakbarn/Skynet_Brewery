@@ -44,12 +44,13 @@ const m = { volume: 10, w: 212 }, c = f.vScaleOf(m);
 assert.deepEqual(f.vBox({ volume: 10 }, c), [212, 255]);
 assert.deepEqual(f.vBox({ volume: 1 }, c), [98, 118]);
 
-// the panel: only the Master has grab points; Tab settings pick it; Show All
-assert.ok(app.includes("['vSizer', 'Vessel Sizer'") && app.includes("vSizer: 'The Master Vessel Sizer:"), 'Tab Settings: the Vessel Sizer box picks the Master Vessel Sizer');
-assert.ok(app.includes("isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;"), 'no grab points on a Vessel that is not the Master');
-assert.ok(app.includes("if (drag?.mode === 'resize' && drag.moved && isSized(drag.item)) { vSizeTab("), 'resizing the Master resizes the Tab');
-assert.ok(app.includes("if (!m || m.id !== item.id) { work.w = item.w; work.h = item.h; }"), 'only the Master takes a new Width or Height');
+// the panel (Rule 19.3 CHANGED 2026-12-26, OakBarn Brewery: Keep Proportional): no Master Vessel Sizer; every vessel has Width, Height and
+// Keep Proportional, grab points, and a drag that follows the Tick Box
+assert.ok(!app.includes("['vSizer', 'Vessel Sizer'"), 'Tab Settings: no Vessel Sizer box');
+assert.ok(!app.includes("vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;"), 'every vessel has grab points');
+assert.ok(app.includes("Keep Proportional while its corner is dragged"), 'a corner drag keeps its shape when Keep Proportional is ticked');
+assert.ok(!app.includes("if (!m || m.id !== item.id) { work.w = item.w; work.h = item.h; }"), 'any vessel takes a new Width or Height');
 assert.ok(app.includes("'showall', 'Show the Not Placed spots too"), 'Show All in Vessel Widget Properties');
 assert.ok(app.includes("['volume', metric ? 'Liters' : 'Gallons', 'num']"), 'Gallons on the Vessel, in the new build Properties');
-assert.ok(read('help/135-vessel-sizing.md').includes('Master Vessel Sizer'), 'Help');
+assert.ok(read('help/135-vessel-sizing.md').includes('Keep Proportional'), 'Help');
 console.log('vessel sizing ok');

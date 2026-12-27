@@ -31,7 +31,7 @@ User de même, et le nombre peut être changé.
 Le **Dead space** (ce qui reste au fond) et le **Safe Element Volume** (le moins de liquide qui couvre sa résistance chauffante) sont
 aussi gardés avec la cuve.
 
-## Largeur, hauteur et Keep Proportional
+## Largeur, hauteur et Keep Proportional {#width-height-and-keep-proportional}
 
 Chaque cuve a sa propre **largeur** (Width) et sa propre **hauteur** (Height) sous **Label and place** dans ses Properties, avec une
 case **Keep Proportional** (cochée au départ). Elles donnent la taille du dessin sur le Tab, jamais sa vraie hauteur, son diamètre ou
