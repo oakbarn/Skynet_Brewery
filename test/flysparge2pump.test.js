@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify(cfg));
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 fs.mkdirSync(path.join(d, 'scripts'), { recursive: true });
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() {} });
-const real = eng.recipe; eng.recipe = () => ({ ...real(), skn_rcp_Boil_Volume: 24, skn_rcp_Sparge_Type: 'fly', skn_rcp_Sparge_Temp: 76, skn_rcp_Volume_Units: 'L' });
+const real = eng.recipe; eng.recipe = () => ({ ...real(), skn_rcp_Boil_Volume: 24, skn_rcp_Sparge_Type: 'fly', skn_rcp_Sparge_Temp: 76 })      // the brewer's units are gallons: inside a Process the Boil Volume is still litres;
 const out = []; eng.on('print', p => out.push(String(p.text)));
 // the step on its own: up to the boil
 const src = 'new string vSMsg\n' + fly.replace('goto "Pre_Boil_Readings"', 'print "end"').replace('read_volume "secondRun"\n', '');     // the volume ask has its own tests
@@ -78,6 +78,9 @@ assert.ok(!/sparge water into the mash tun has slowed/.test(words()), 'no sparge
 store.setProp(FL, 'value', false, 'hw'); await until(() => /sparge water into the mash tun has slowed/.test(words()), 'low sparge flow', 22000);
 flow(SF, 1); await until(() => !/sparge water into the mash tun has slowed/.test(words()), 'the sparge flow came back');
 // Stop the Lauter at the Boil Volume: both pumps and every valve off, the ask holds
+assert.equal(real().skn_rcp_Volume_Units, 'gal', 'this run is in gallons');
+flow(WF, 1, 50 + 23); await nap(2300); assert.ok(on(P2), 'not at 23 litres (24 litres is 6.34 gal): no unit mix-up');
+assert.equal(inst.vars.get('vV_Boil_L').val, 24, 'the Boil Volume in litres');
 flow(WF, 1, 50 + 24.1); await until(() => !on(P1) && !on(P2), 'Skynet stopped the sparge');
 await until(() => /Stop the lauter: the boil kettle has its [\d.]+ \w+ of wort, so Skynet turned both pumps off/.test(words()) && /Take the drop in float out/.test(words()), 'Stop the lauter ask');
 for (const v of ['BM_24_DO@Valve_E_HLT~out_BH', 'BM_25_DO@Valve_E_Mash~tun~out_BH', 'BM_28_DO@Valve_E_To~kettle_BH']) assert.ok(!on(v), v + ' shut');

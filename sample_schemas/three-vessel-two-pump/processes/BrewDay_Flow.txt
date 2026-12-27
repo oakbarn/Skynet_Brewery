@@ -868,11 +868,8 @@ vV_Wort_Low = 0
 vV_Sparge_Low = 0
 vV_Sparge_On = 0
 vV_Kettle_Lit = 0
-//the flow meters count in litres: the Boil Volume in litres too
+//inside a Process the flow meters and the Boil Volume are both in litres (a message shows them in your units)
 vV_Boil_L = skn_rcp_Boil_Volume
-if skn_rcp_Volume_Units == "gal"
-	vV_Boil_L = skn_rcp_Boil_Volume * 3.785
-endif
 //low: slower than half the flow that collects the Boil Volume in an hour (litres a minute)
 vV_Low_Flow = vV_Boil_L / 120
 //the kettle heat: once its Safe Element Volume is in it, else a quarter of the Boil Volume
