@@ -81,10 +81,10 @@ assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.kind === 'branch'), undefin
 assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.id === 'vesselCount'), '2', ctx()), '2');
 // Number of Hot Side Vessels (2026-11-27): a box, a whole number 1 to 10, and the questions branch on it: 1, 2, 3 or more
 { const vc = SETUP_QUESTIONS.find(q => q.id === 'vesselCount');
-  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 8 && vc.head === 'Number of Hot Side Vessels');
+  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 7 && vc.head === 'Number of Hot Side Vessels');
   for (const v of ['1', '6', 5, ' 3 ']) assert.equal(answerError(vc, v), null, String(v));
-  for (const v of ['', '0', '9', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 8/, String(v));
-  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6', '7', '8']);      // "From 1 to 8 maximum" (2026-12-01; it was 6)
+  for (const v of ['', '0', '8', '9', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 7/, String(v));
+  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6', '7']);      // 7 fit on a screen (2026-12-27; 8 on 2026-12-01, 6 before)
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: ' 6 ' }, ctx(), undefined, new Set(['vesselCount'])).brewDefaults.vesselCount, '6');
   for (const n of ['3', '5', 6]) assert.equal(brewerLevelOf({ vesselCount: n, recirculate: true }), '8');
   assert.equal(brewerLevelOf({ vesselCount: 2, pumpCount: '2' }), '6'); assert.equal(brewerLevelOf({ vesselCount: '9' }), null); }
@@ -373,12 +373,12 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // screens 4 and 5: the pointer is on the ▾, on Chocolate, and on the sample step; no loose "↖ CLICK" text is left
 { const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(!src.includes("'↖ CLICK'"));
-  assert.match(src, /setupDropHi setupAt' \}, c, clickPointer\(/);
+  assert.match(src, /i === D\.picked \? clickPointer\('82%', '50%'\)/);
   assert.match(src, /st === HS\.sample \? clickPointer\(/); }
 // one vessel: How is the vessel heated? (2026-11-27): his seven Tick Boxes, only after 1 vessel, saved to Default settings
 { const vh = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat');
   assert.ok(vh && vh.tick && !vh.held && vh.step === 'Brewery' && asTicks(vh, ctx()));
-  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)', 'All in One (Controllable)']);
+  assert.deepEqual(choicesOf(vh, ctx()).map(c => c[1]), ['None', 'Electric Stove Top', 'Gas Stove Top', 'Hot Plate', 'Turkey Fryer', 'Brewery Gas Burner', 'Internal Electric Element', 'Bottom Heater', 'All in One (Manual)']);      // no Controllable kind for now (2026-12-27)
   const brew = v => shownQuestions({ ...startAnswers(ctx()), vesselCount: v }, ctx()).filter(q => q.step === 'Brewery').map(q => q.id);
   assert.deepEqual(brew('1'), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']); assert.deepEqual(brew('2').slice(0, 3), ['_brewery', 'vesselCount', 'v1Use']); assert.ok(!brew('2').includes('vesselHeat')); assert.deepEqual(brew(1), ['_brewery', 'vesselCount', 'vesselHeat', 'fermentorCount']);
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'turkeyfryer' }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat'])).brewDefaults.vesselHeat, 'turkeyfryer');
@@ -680,13 +680,13 @@ console.log('setup interview: Interface step ok');
     assert.deepEqual(ids.filter(i => /^v1/.test(i)), ['v1Use', 'v1Heat', 'v1Box'], 'an All in One: Used for, How is it heated, then its vessel box (2026-12-14 swap)');
     { const w = m.interviewPot(a, 'v1'); assert.equal(w.aio, true); assert.equal(w.vtype, 'All in One'); assert.equal(w.outlet, 'low');
       assert.deepEqual([w.process, w.processMash, w.processHlt], ['skn_Boil_Temp_1', 'skn_Mash_Temp_1', 'skn_HLT_Temp_1']); assert.equal(w.graphic, 'brewzilla'); }
-    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_Electric', 'Skynet Control?: the electric Template');
+    assert.equal(m.aioTemplateOf(a, 'v1'), 'Kettle_Brewzilla_65L', 'no Skynet Control of an All in One for now (2026-12-27): the hand-set Template');
     assert.equal(m.aioTemplateOf({ ...a, v1Skynet: false, v1Box: { graphic: 'digiboil' } }, 'v1'), 'Kettle_DigiBoil', 'unticked: the hand-set one, its Graphic picked');
     assert.equal(m.aioTemplateOf(a, 'v2'), '', 'not an All in One');
     assert.ok(ids.includes('v2Use'), 'the next vessel is asked'); assert.equal(a.v1Skynet, true, 'Skynet Control? ticked to start');
-    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio'); assert.equal(o.v1Skynet, false);
+    const o = setupSave({ ...a, v1Skynet: false }, c).brewDefaults; assert.equal(o.v1Use, 'aio');
     // under Skynet Control its heater and probe have Ports, as one All in One (Controllable) (OakBarn Brewery, 2026-12-11: RAPT can do little)
-    assert.deepEqual(m.deviceList(a).filter(x => x.t === 'v1').map(x => x.k).sort(), ['element', 'probe'], 'Skynet Control: its heater and probe on Ports');
+    assert.deepEqual(m.deviceList({ ...a, v1Skynet: true }).filter(x => x.t === 'v1').map(x => x.k).sort(), [], 'no Skynet Control of an All in One for now (2026-12-27): no Port');
     assert.ok(!m.deviceList({ ...a, v1Skynet: false }).some(x => x.t === 'v1'), 'set by hand: no Port'); }
   assert.ok(asTicks(SETUP_QUESTIONS.find(q => q.id === 'v1Heat'), ctx()), 'Tick Boxes: no limit (Rule 2.6, 2026-11-29)');
   const parts = SETUP_QUESTIONS.find(q => q.id === 'v1Parts');
@@ -1315,7 +1315,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
   assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
   // its list opens under the box with the question as the first line (OakBarn Brewery, 2026-12-26)
-  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryDrop\(\), /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
+  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryBox, /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)
@@ -1472,7 +1472,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // brings the blue pop-up for Skynet or Manual (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const hq = m.SETUP_QUESTIONS.find(x => x.id === 'v1Heat'), oq = m.SETUP_QUESTIONS.find(x => x.id === 'vesselHeat'), cq = m.SETUP_QUESTIONS.find(x => x.id === 'f1Cool');
-  assert.deepEqual(m.skyTicksOf(hq), ['electricstove', 'gasstove', 'hotplate', 'turkeyfryer', 'gasburner', 'element', 'aio'], 'every heat but None');
+  assert.deepEqual(m.skyTicksOf(hq), ['electricstove', 'gasstove', 'hotplate', 'turkeyfryer', 'gasburner', 'element'], 'every heat but None and All in One (no Skynet Control of an All in One for now)');
   assert.ok(m.skyTicksOf(oq).includes('element') && !m.skyTicksOf(oq).includes('noheat'));
   assert.deepEqual(m.skyTicksOf(cq), ['chamber', 'peltier', 'glycolcoil', 'glycoljacket'], 'every cooling but Not Cooled and the Ice Bath');
   const two = x => ({ vesselCount: '2', v1Heat: 'element', ...x }), ks = a => m.portNeeds(a, 'v1').map(([k]) => k);
@@ -1908,7 +1908,7 @@ console.log('setup interview imported port dropdown tests passed');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'vesselProcs');
   assert.equal(q.kind, 'procpick'); assert.equal(q.noSkip, true);
   assert.ok(m.shownQuestions(a, ctx()).some(x => x.id === 'vesselProcs'), 'shown with a shared job');
-  const ids = m.SETUP_QUESTIONS.map(x => x.id); assert.equal(ids.indexOf('vesselProcs'), ids.indexOf('v8BuildTab') + 1, 'right after the last vessel');
+  const ids = m.SETUP_QUESTIONS.map(x => x.id); assert.equal(ids.indexOf('vesselProcs'), ids.indexOf('v7BuildTab') + 1, 'right after the last vessel');
   assert.equal(m.answerError(q, true, a), null);
   // more vessels than names (6 can Boil, 4 names): the fifth and sixth are on Choose until picked
   const e = { ...a, v1Use: 'bk', v2Use: 'bk', v2Heat: 'element' };

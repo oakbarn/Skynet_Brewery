@@ -21,9 +21,9 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
 {
   const keys = a => mfPicksFor(a).map(x => x[0]);
   assert.deepEqual(keys({ vesselCount: '3', pumpTotal: '1' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap']);
-  assert.deepEqual(keys({ vesselCount: '4', pumpTotal: '1' }), ['own'], 'more than 3 vessels: Draw my Own');
+  assert.deepEqual(keys({ vesselCount: '4', pumpTotal: '1' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'more than 3 vessels: a Skynet Manifold as a starting point (2026-12-27)');
   assert.deepEqual(keys({ vesselCount: '2', pumpTotal: '4' }), ['own'], 'more than 3 pumps: Draw my Own');
-  assert.match(mfPickWords({ vesselCount: '4', pumpTotal: '1' }), /made for 1 to 3 vessels and 0 to 3 pumps\. You have 4 vessels and 1 pump/);
+  assert.match(mfPickWords({ vesselCount: '4', pumpTotal: '1' }), /Skynet's Manifolds are made for 1 to 3 vessels. You have 4: a Skynet Manifold is a starting point/);
   assert.equal(mfPickWords({ vesselCount: '3', pumpTotal: '2' }), '');
   const grav = mfPicksFor({ vesselCount: '2', pumpTotal: '0' });
   assert.deepEqual(grav.map(x => x[0]), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'no pump: Gravity ones');
@@ -179,4 +179,37 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /else if \(n\.code === 'TP'\) \{/, 'a placed Temperature Probe Tee circle is built as an open Thermowell Tee');
   assert.match(app, /else if \(k\.tee\) probeIntoTee\(e, k\.tee\);/, 'the imported probe takes it');
   console.log('herms probe tee on the grid ok');
+}
+// more than 3 vessels (OakBarn Brewery, 2026-12-27: "They could pick any as it is easier to modify than build from scratch"; "we already
+// sort the HLTs, Mash Tuns, and Brew Kettles if more than 1. The first one built is #1"): the Skynet Manifolds are offered as a starting
+// point, joined to #1 of each job; a vessel or pump added after the pick: pick again, Skynet never carries the pick over
+{
+  const { SETUP_QUESTIONS, mfPickStale, mfCountKey, startAnswers, setupSave, mfJoinOf } = await import('../public/setupinterview.js');
+  const cx = defaults => ({ defaults, boil: null, patron: false, helpLang: null, brewerTypes: [['allgrain', 'All Grain']], brewerTypeDefault: 'allgrain', pipeSizes: [['0.5', '1/2"']], hoseSizes: [['0.5', '1/2"']], helpLangs: [['en', 'English']], batchLDefault: 18.927, mashDefault: 'skynet-single-batch', boilDefault: 'skynet-boil-60' });
+  const four = { vesselCount: '5', pumpTotal: '2', haveManifold: 'yes', v1Use: 'bk', v1Label: 'BK 1', v2Use: 'hlt', v2Label: 'HLT', v3Use: 'mlt', v3Label: 'Mash Tun', v4Use: 'bk', v4Label: 'BK 2', v5Use: 'hlt', v5Label: 'HLT 2' };
+  assert.deepEqual(mfPicksFor(four).map(x => x[0]), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'all of them, as a starting point');
+  assert.match(mfPickWords(four), /starting point that joins your first HLT, Mash Tun and Boil Kettle, and your other vessels are yours to connect/);
+  assert.equal(mfJoinOf(four), null, 'nothing joined before a Skynet pick');
+  const pk = { ...four, mfPick: 'skynetFerm' };
+  assert.deepEqual(mfJoinOf(pk), ['v2', 'v3', 'v1'], '#1 of each job, in the order built');
+  assert.deepEqual(mfJoinOf({ ...pk, mfVesselOrder: ['HLT 2', 'HLT', 'Mash Tun', 'BK 2', 'BK 1'] }), ['v5', 'v3', 'v4'], 'Order your vessels decides which is #1');
+  assert.deepEqual(mfPlanOf(pk).labels, ['HLT', 'Mash Tun', 'BK 1']); assert.equal(mfPlanOf(pk).vessels, 3);
+  assert.deepEqual(mfPicksFor({ ...four, pumpTotal: '4' }).map(x => x[0]), ['own'], 'more than 3 pumps: Draw my Own only');
+  const fm = SETUP_QUESTIONS.find(q => q.id === 'fermManifold');
+  assert.equal(fm.show(four), true, 'the Fermentor Room Manifold question as for 3 vessels');
+  const mp = SETUP_QUESTIONS.find(q => q.id === 'mfPick');
+  const d = { vesselCount: '3', pumpTotal: '2', haveManifold: 'yes', mfPick: 'skynetFerm', mfPickFor: '3x2' };
+  assert.equal(mfCountKey(d), '3x2'); assert.equal(mfPickStale(d), false);
+  assert.equal(mp.start({ defaults: d }, d), 'skynetFerm', 'same counts: the pick stays');
+  const two = { ...d, vesselCount: '2' };
+  assert.equal(mfPickStale(two), true, 'a vessel taken away: stale');
+  assert.equal(mp.start({ defaults: d }, two), '', 'not carried over to 2 vessels');
+  assert.ok(mp.under({ ...two, mfRepick: true }).some(t => /changed since your last pick/.test(t)));
+  assert.equal(startAnswers(cx(d)).mfPickFor, '3x2', 'the counts come along with the pick');
+  const bd = { brewDefaults: { mfPick: 'skynetFerm', mfPickFor: '3x2' } };
+  const r = setupSave(two, { ...cx(d), ...bd });
+  const saved = r?.brewDefaults ?? r;
+  assert.equal(JSON.stringify(saved).includes('"mfPickFor":"2x2"'), false, 'a stale pick is not saved for the new count: ' + JSON.stringify(saved).slice(0, 80));
+  const ok = setupSave({ ...d }, { ...cx(d), ...bd }); assert.ok(JSON.stringify(ok).includes('"mfPickFor":"3x2"'), 'a fresh pick saves its counts');
+  console.log('more than 3 vessels and pick again ok');
 }
