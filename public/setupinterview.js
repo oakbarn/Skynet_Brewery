@@ -2058,7 +2058,7 @@ export const SETUP_QUESTIONS = [
   { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
-    onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => ONE_HEATS.some(([k]) => k === ctx.defaults?.vesselHeat) ? ctx.defaults.vesselHeat : '' },
+    onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => { const h = ctx.defaults?.vesselHeat === 'aiocontrol' ? 'aiomanual' : ctx.defaults?.vesselHeat; return ONE_HEATS.some(([k]) => k === h) ? h : ''; } },      // an earlier Controllable pick is the hand-set All in One now
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
     ask: 'Choose the All in One that matches yours:', why: 'Click its picture, then Next ▶. Not here? Build it from parts asks where each part is.',

@@ -25,3 +25,6 @@ assert.ok(AIO_POP.lines.some(l => /BIAB/.test(l)) && AIO_POP.lines.some(l => /by
 assert.match(app, /String\(k\) === 'aio' \? \[AIO_POP\]/, 'the pop-up on Used for too');
 assert.ok(!app.includes("'Skynet Control? ', h('input', { type: 'checkbox', ...(a[v + 'Skynet']"), 'no Skynet Control? box on an All in One');
 console.log('aioheat: heat choices follow Used for');
+{ const vh = SETUP_QUESTIONS.find(x => x.id === 'vesselHeat');
+  assert.equal(vh.start({ defaults: { vesselHeat: 'aiocontrol' } }), 'aiomanual', 'an earlier Controllable pick comes back as the hand-set All in One');
+  assert.equal(vh.start({ defaults: { vesselHeat: 'gasburner' } }), 'gasburner'); }
