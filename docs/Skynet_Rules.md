@@ -2597,8 +2597,9 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   to modify than build from scratch" and "we already sort the HLTs, Mash Tuns, and Brew Kettles if more than 1. The first one built is #1
   and used first"): with 4 or more vessels (and 0 to 3 pumps) the Pre-Made Manifolds are offered as a starting point. It is the 3 vessel
   Manifold, joined to #1 of each job (the first HLT, Mash Tun and Boil Kettle built, in the order of Order your vessels, else Vessel 1,
-  2, 3 ...; a job with no vessel Used for it takes the first vessel left); nothing is asked about which. The other vessels stand to its
-  right, each with its gauge and burner, with open ends for the brewer to connect. Fermentor Room Manifold and Fly Sparge are asked as
+  2, 3 ...; a job with no vessel Used for it takes the first vessel left); nothing is asked about which. The other vessels, each with its gauge and
+  burner, take the Gauge Area places the joined ones leave (between them when there is room, else to the right), so 7 fit on a 1920 wide
+  Tab; they have open ends for the brewer to connect. Fermentor Room Manifold and Fly Sparge are asked as
   for 3 vessels. More than 3 pumps: Draw my Own only. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
   again ("It would depend on when the user added the vessel ... up to him to choose the correct one"); Skynet never carries it over. No pump =
   Gravity ones (an Outlet row down to the Gravity outlet, the Fermentor outlet's valve place on it; no riser, no pump), and the page

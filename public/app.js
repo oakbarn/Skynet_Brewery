@@ -10055,7 +10055,7 @@ function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
   premadeShift(vessels, pumps, ws, info, g0, at0);
   const others = plan.join && plan.others?.length ? premadeOthers(vessels, plan.others, pumps, ws, g0) : null;
   if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
-  if (others) premadePlaceOthers(vessels, others);
+  if (others) premadePlaceOthers(vessels, others, ws);
   premadeReturns(vessels, plan, ws, info);
 }
 // more than 3 vessels (OakBarn Brewery, 2026-12-27: a Skynet Manifold is a starting point, "easier to modify than build from scratch"): the
@@ -10070,13 +10070,23 @@ function premadeOthers(vessels, rest, pumps, ws, g0) {
   for (const o of els) { const g = near(o); if (groups.has(g) && !taken.has(o) && Math.abs(cx(o) - gc(g)) < (+g.w || 200) * 1.5) groups.get(g).add(o); }
   return [...groups].sort((a, b) => gc(a[0]) - gc(b[0]));
 }
-// they stand to the right of the joined ones, in their order, with their open ends for the brewer to connect
-function premadePlaceOthers(vessels, others) {
-  const span = o => [+o.x || 0, (+o.x || 0) + (+o.w || 0)], edges = set => { const xs = [...set].filter(o => !Array.isArray(o.points) && !o.attachTo).map(span); return [Math.min(...xs.map(v => v[0])), Math.max(...xs.map(v => v[1]))]; };
-  let x = Math.max(...vessels.map(g => edges(vesselGroup(g))[1]), ...vessels.map(g => (+g.x || 0) + (+g.w || 200))) + 40;      // past the joined ones and their gauges
-  for (const [, set] of others) { const [l, r] = edges(set), dx = Math.round(x - l);
-    if (dx) for (const o of set) { if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...q]) => [px + dx, py, ...q]); else o.x = (+o.x || 0) + dx; }
-    x += r - l + 40; }
+// they take the Gauge Area places the joined ones leave (OakBarn Brewery, 2026-12-27: 7 vessels "is how many will fit on a screen"): each
+// joined vessel stays right over its own lines and its gauge takes the place nearest above it; every other vessel stands centred under a
+// free place, between the joined ones when there is room, else to the right, with its open ends for the brewer to connect
+function premadePlaceOthers(vessels, others, ws) {
+  const cx = g => (+g.x || 0) + (+g.w || 200) / 2, isG = e => Array.isArray(e?.gaugeSlot);
+  const gauges = draft.elements.filter(e => e.workspace === ws && isG(e)), A = BUILD_AREAS.vessel.x;
+  const SW = Math.max(...gauges.map(e => +e.gaugeSlot[0] + 6), 0) || 192, at = i => A + SW * i + SW / 2;
+  const used = new Set(), J = [...vessels].sort((a, b) => cx(a) - cx(b)), near = (x, free) => free.reduce((b, i) => Math.abs(at(i) - x) < Math.abs(at(b) - x) ? i : b, free[0]);
+  const slots = Array.from({ length: GAUGE_SLOTS }, (_, i) => i), joinedBox = J.map(g => [+g.x || 0, (+g.x || 0) + (+g.w || 200)]);
+  const moveSet = (set, dx) => { if (dx) for (const o of set) { if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...q]) => [px + dx, py, ...q]); else o.x = (+o.x || 0) + dx; } };
+  const gaugeOf = g => gauges.filter(e => !others.some(([, set]) => set.has(e))).reduce((b, e) => !b || Math.abs(cx(e) - cx(g)) < Math.abs(cx(b) - cx(g)) ? e : b, null);
+  for (const g of J) { const i = near(cx(g), slots.filter(k => !used.has(k))); used.add(i); const e = gaugeOf(g); if (e) e.x = Math.round(at(i) - (+e.w || 170) / 2); }
+  // a free place where a vessel of this width clears the joined ones (a little room each side)
+  const fits = (i, w) => !joinedBox.some(([l, r]) => at(i) + w / 2 + 12 > l && at(i) - w / 2 - 12 < r);
+  for (const [g, set] of others) { const w = +g.w || 200, free = slots.filter(k => !used.has(k)), i = free.find(k => fits(k, w)) ?? free[free.length - 1];
+    if (i == null) { const x = Math.max(...J.map(v => (+v.x || 0) + (+v.w || 200)), ...others.filter(([o]) => o !== g).map(([o]) => (+o.x || 0) + (+o.w || 200))) + 40; moveSet(set, Math.round(x - (+g.x || 0))); continue; }
+    used.add(i); moveSet(set, Math.round(at(i) - cx(g))); }
 }
 // each vessel right above its own lines, with its gauge and its burner (OakBarn Brewery, 2026-12-27: "On the Brew House tab, have the vessels
 // directly above their pipe like in the quick placement"; the hoses then run short): moved across only, so its Outlet's run ends over its
