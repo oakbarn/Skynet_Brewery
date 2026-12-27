@@ -31,7 +31,7 @@ assert.match(app, /function gaugeFill\(tab, VR, list, \{ bottom = false \} = \{\
 assert.match(app, /later\.filter\(e => e\.workspace === vt && !e\.gaugeSlot\), \{ bottom: true \}/);
 console.log('herms gauge ok');
 // the Pre-Made Manifold below the burners and left; pumps right of the drop so the hoses never cross (2026-12-26)
-assert.match(app, /premadeShift\(vessels, pumps, ws, info, g0, at0\); premadeReturns\(/); assert.match(app, /const PM_PUMP_GAP = 520,/);
+assert.match(app, /premadeShift\(vessels, pumps, ws, info, g0, at0\);\n  if \(premadeIsShared\(vessels.length, \+plan.pumps\)\) premadeAlign\(vessels, pumps, ws, info, g0\);\n  premadeReturns\(/); assert.match(app, /const PM_PUMP_GAP = 520,/);
 assert.match(app, /e\.x = Math\.round\(dropX \+ 40\)/);
 console.log('manifold below burners ok');
 // pipes never tilt; 45 Off; a fitting dropped at a pipe end on a fitting joins it IP to IP (2026-12-26)

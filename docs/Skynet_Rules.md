@@ -315,7 +315,7 @@ with it (Rule 2.12). A Clone has them all, but most are its parent's and not edi
 which, and the plan to bring the panel up to it: [docs/Universal_Properties.md](Universal_Properties.md). (thread "Set
 universal properties standard", Help 114)
 *Exception, Vessels* (Fritz, 2026-11-05: "Again Exception for Vessel Devices or Vessel Widgets"): a Vessel's `.width` and
-`.height` work only on the Master Vessel Sizer (Rule 19.3).
+`.height` follow its Keep Proportional Tick Box (Rule 19.3; the Master Vessel Sizer is gone since 2026-12-26).
 
 1.22 **gGlobals are non-volatile** (Fritz, 2026-11-03). Besides having a global scope (Rule 1.19), **every gGlobal keeps its
 value**, unlike a normal Process variable, which is cleared every time a Process starts. A gGlobal is **never cleared when a
@@ -892,8 +892,8 @@ eight grab points: the four corners and the middle of each side. The picked item
 the others only the bottom right corner. A small box shows X, Y, Width and Height while moving or
 resizing. Locked items have none (Rule 2.12). Works on the Build Tab and every Tab. (2026-10-27,
 thread "Improve the Build Tab add and resize tools", Help 75)
-*Exception, Vessels* (Fritz, 2026-11-05): Vessel Widgets and Vessel Devices follow the Vessel Rules (Rule 19.3): only a Tab's
-Master Vessel Sizer has grab points.
+*Exception, Vessels* (Fritz, 2026-11-05; CHANGED 2026-12-26): Vessel Widgets and Vessel Devices follow the Vessel Rules (Rule 19.3):
+each has grab points (when not in a Bundle), and with Keep Proportional ticked a drag keeps its shape.
 
 2.21 **🗂 Schema is at the top of the ☰ Menu** (under Edit layout), one click to the Schema Menu
 tab. (2026-10-28, thread "Add sample Schemas to the Schema list")
@@ -2490,6 +2490,28 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Every valve's Properties (Manual or Motorized) have **🧩 Manifold Sets…**: each Set with Open / Closed / Not in it, saved at once (for
   a Manifold drawn by hand; a new Closed step goes first, a new Open one last, before the Isolation Valve). It also opens right after a
   red valve is set up as a Manual Valve, a Motorized Valve of yours or a new one.
+- **CHANGED 2026-12-26, the vessel's own valves in the Skynet Manifold for 3 vessels and 2 pumps** (OakBarn Brewery: "just the vessel
+  valves and two manual valves on the outputs of the pump"): a vessel line whose vessel already has its own valve on that opening (its
+  Outlet, its Tangential Inlet, its Sparge Return) gets no second valve in the Manifold; Skynet's Manifold Sets open and shut the
+  vessel's own valve. Its picture shows those valves with a yellow outline. Save and Build all hoses each Outlet line and Tangential
+  Return line to the open end of its vessel's own run on that opening (or to the opening's IP), each hose on its own lane under the
+  burners (the 2026-12-08 "NOT connected to any vessels as we need to add valves" is CHANGED, OakBarn Brewery 2026-12-27 picked "Change it:
+  hose them": the Skynet Manifold's lines are hosed to each vessel's valves when it is built).
+- **CHANGED 2026-12-27, the Skynet Manifold for 3 vessels and 2 pumps, his final markup** (OakBarn Brewery, his marked-up picture of it):
+  a valve on each pump's Inlet (on its drop from the lower pipe) and on its Outlet (on its riser): 4, always. **Fly Sparge** adds 2, both
+  "Required to Fly Sparge": one in the upper pipe between the second vessel's Return and the third's, one in the lower pipe between Pump
+  1's drop and the second vessel's Outlet. The Interview asks outright "Do you ever Fly Sparge?" (OakBarn Brewery: "And in the Interview
+  need to ask if they ever fly sparge"), only for 3 vessels and 2 pumps; Yes (even sometimes) puts both in, and it still Batch Sparges;
+  No leaves them out. The Fermentor outlet adds 1; with no Fermentor outlet the third vessel's Tangential Inlet is a QD hose from the
+  upper pipe, so it can go to a fermentor. Optional, as Tick Boxes on the Manifold's page over its picture: **A valve on every vessel
+  line** ("These valves optional as there are valves on the vessels"; a line whose vessel has no valve there always gets one), **A valve
+  on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe: after the first
+  vessel's Return and before the third's, for the Flow Meter fittings). 14 valves make it fully automated. The Sparge Arm's line runs
+  straight down to the upper pipe. Every valve place starts as a Manual Valve (the picture shows no red).
+- **CHANGED 2026-12-27, each vessel above its own lines** (OakBarn Brewery: "On the Brew House tab, have the vessels directly above their
+  pipe like in the quick placement"): with the Skynet Manifold for 3 vessels and 2 pumps, Save and Build all moves each vessel across, with
+  its gauge, its burner, its Devices and its runs, so its Outlet is right over its Outlet line; the hoses run short. This changes the
+  starting layout's "Up to 7 vessels, centered under them" (2026-12-26) for this Manifold: the gauges still sit over their vessels.
 - **CHANGED 2026-12-26, the Skynet Manifold for 3 vessels and 2 pumps** (OakBarn Brewery, his drawing: "a much simpler version of 3
   vessel 2 pumps that did what your convoluted one did with just the vessel valves and two manual valves on the outputs of the pump";
   "Yes and make the distance of the pipes wider so the flow meters can be placed easily"). One upper pipe takes every vessel's Return
@@ -3887,8 +3909,9 @@ thread "Standardize valve size and IPs", Help 131).
   its outlets and valves"; "no size widget so a major stoppage"; "looks like the sparge arm came apart"):
   - A vessel built by hand on a Tab that already has vessels comes out the same Drawn Size as they have, its bottom lined up with the
     nearest one, and bundled with its valves, fittings and chains.
-  - Its Properties have **Drawn Size (%)**: how big it is drawn against its real size at the Tab's scale. A change makes everything on
-    it (valves, fittings, chains, the Sparge Return, its Devices) smaller or bigger with it, in proportion; a pipe from outside lets go.
+  - Its size is its **Width** and **Height** with **Keep Proportional** (Rule 19.3; they replaced Drawn Size (%) the same day). Ticked,
+    everything on it (valves, fittings, chains, the Sparge Return, its Devices) gets smaller or bigger with it, in proportion; a hose
+    from outside bends to stay on, a pipe from outside lets go.
   - Deleting a vessel deletes the chains joined to it (valves, elbows, Sparge Return pieces); its Devices stay, let go.
   - The pieces of a chain stay right on the IPs they are joined to after Finish Build, a Tab switch and any re-size, so its joins
     never come apart by themselves and the whole chain moves with its vessel.
@@ -10763,12 +10786,17 @@ Template** (right after the Label in the Properties that open on the Build Tab).
 - **Size follows volume:** twice the gallons is the cube root of 2 (about 1.26) times as wide and as tall. 10 gallons is 424 x 511.
   (Fritz, 2026-11-05: "I think the way you have done it will work.")
 
-19.3 **The Master Vessel Sizer** is a Tab attribute (Tab settings). Any one Vessel on the Tab can be assigned. **Only the Master's
-size fields are active**, in a Process or on the screen (grab points, Width, Height); it is the only one that can be resized, and
-**every Vessel on that Tab follows** at the same scale. Changing the Master's own Gallons resizes only the Master; another Vessel's
-Gallons or Method resizes only that Vessel, at the Master's scale. **No Master Vessel Sizer picked: no Vessel can be resized**
-(a new build is still drawn at its Gallons). A resized Vessel keeps the middle of its bottom where it was; its IPs, fittings and
-End Caps go with it (pipes per Rule 5.19). The Master shows 📏 in Edit layout.
+19.3 **CHANGED 2026-12-26: every Vessel has its own Width, Height and Keep Proportional** (OakBarn Brewery: "I want to add a Tick Box
+where it keeps proportional on a vessel. If Ticked, then enter height the Width changes to keep it proportional. Enter a width and the
+Height fills in automatically to be proportional. Unticked, acts like any other device or widget"; he picked Change the Rule). The
+Master Vessel Sizer is gone (Tab settings has no Vessel Sizer; a Tab that had one keeps its scale for new vessels, so nothing on it
+changes size). A Vessel's Width and Height (Label and place) are the size it is drawn on the Tab, never its real Height, Diameter or
+volume. **Keep Proportional** starts ticked: typing one of Width or Height fills in the other to keep its shape, and the vessel and
+everything on it (IPs, fittings, valves, chains, Sparge Return, the Devices on it) get smaller or bigger together, in proportion; a
+hose from outside bends to stay on, a pipe from outside lets go (a red end, Rejoin ends). Unticked, Width and Height are free like any
+other Device or Widget: it stretches, its IPs keep their places on it and its valves and chains stay joined to them. Dragging a corner
+follows the same Tick Box. New Gallons or a new Method draw it again at its Tab's scale. (Before: only the Master was resized and
+every Vessel on the Tab followed it.)
 
 19.4 **Not Placed is hidden, even on a Build screen.** A spot that is Not Placed (Rule 5.31) is hidden on every Tab, the Build Tab
 and Edit layout included, and its slider is hidden in the Vessel's Properties. A **👁 Show All** button in the Build or Edit dialog
@@ -10916,7 +10944,7 @@ like a Pipe"; "Center Bottom on Stove Top Widget and it gets IP"; thread "Build 
   a Process line `Hose_1.connect = Stove_Top_Vessel_1`, hangs over the rim into the pot.
 - **Size (Vessel Rules):** Units, **Gallons** (5 to start), **Height**, **Width** (across the pot) and a read only **Calculated
   Volume**. Both Height and Width typed: drawn by its real size and shape (as the Diameter method, Rule 19.2). Either empty: a stock pot
-  as tall as it is wide, sized by its Gallons. It follows the Tab's Master Vessel Sizer (Rule 19.3) and can be the Master.
+  as tall as it is wide, sized by its Gallons. Its drawn Width and Height follow Rule 19.3 (Keep Proportional).
 - **Its picture is drawn by Skynet for its box** (the "Graphic Dynamic"): pot body, rim and two side handles, flat grey #808080 with a
   black outline and no text (the Label is its only text). A Graphic picked by the user is used instead.
 - **The Bottom Outlet IP** has a **Bottom Outlet IP Type**: Tri-Clamp, NPT, BSP or Quick Disconnect, like a pipe end (Rule 5.40). It
@@ -11167,6 +11195,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
+- 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

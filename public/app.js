@@ -19,7 +19,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
-import { premadeSets } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
+import { premadeSets, mfOptsClean, MF_OPTS } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -1023,13 +1023,11 @@ const groupNote = g => ['_grp', gType(g) ? `Group Type: ${gType(g)}. ${GROUP_TIP
 const RS_DIRS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const RS_TIP = { n: 'top', s: 'bottom', e: 'right', w: 'left', nw: 'top left', ne: 'top right', se: 'bottom right', sw: 'bottom left' };
 function editDeco(n, o) {
-  if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id === o.id) n.append(h('div', { class: 'vMaster', title: 'Master Vessel Sizer: resize it and every Vessel on this Tab follows' }, '📏'));
   if (o.locked) { n.classList.add('locked'); n.append(h('div', { class: 'lock', title: 'Locked in place' }, '🔒')); }
   else if (o.cloneId) n.append(h('div', { class: 'cloneMark', title: `Clone of ${o.cloneOf}: it moves, its size is its parent's` }, '⧉'));
   else if (o.grouped && !isUnit(o) && !isSkyV(o)) n.append(h('div', { class: 'lock', title: `${gWord(o)} with its IPs: moves as one, no editing` }, '📦'));
   else if (o.burnerOf) return;         // a Burner's built-in Igniter sizes with its Burner (Rule 2.75): no grab points
   else if (autoSized(o)) return;       // a pipe fitting sizes to its pipes (always, Rule 5.36): no grab points
-  else if (isSized(o) && vMaster(draft?.workspaces.find(w => w.name === o.workspace))?.id !== o.id) return;    // Vessel Rules: only the Master Vessel Sizer is resized
   else {
     n.append(...RS_DIRS.map(d => h('div', { class: 'rs rs-' + d, 'data-rs': d, title: `Drag to make it bigger or smaller (${RS_TIP[d]})` })));
   }
@@ -2365,8 +2363,9 @@ function vSizeAfterEdit(g, before) {
   const ws = draft.workspaces.find(w => w.name === g.workspace), m = vMaster(ws);
   if (!m) { if (ws?.build && (g.volume !== before.volume || vAspect(g) !== vAspect(before) || vDrawGal(g) !== vDrawGal(before))) { vResize(g, ...vBox(g, vScaleFor(ws.from || ws.name))); renderWs(); } return; }    // a new build: its Gallons size it
   const offBefore = offEnds();
-  if (m === g && (g.w !== before.w || g.h !== before.h)) { if (g.h !== before.h && g.w === before.w) g.w = Math.round(g.h / vAspect(g)); vSizeTab(ws, true); }
-  else vResize(g, ...vBox(g, vScaleFor(ws.name)));
+  // every vessel has its own Width and Height now (the Master Vessel Sizer Rule changed, OakBarn Brewery, 2026-12-26): only new Gallons or a
+  // new shape draw it again at the Tab's scale
+  if (g.volume !== before.volume || vAspect(g) !== vAspect(before) || vDrawGal(g) !== vDrawGal(before)) vResize(g, ...vBox(g, vScaleFor(ws.name)));
   renderWs(); letGoBentEnds(offBefore);
 }
 function vResize(g, w, hh) {         // the bottom middle stays put (it stands where it stood), its IPs and fittings follow
@@ -7296,7 +7295,12 @@ $('#ws').addEventListener('pointermove', ev => {
   }
   else if (drag.mode === 'resize') {
     const k = !drag.item.kind ? elK(drag.item) : 1;   // dragging the corner of a scaled device: store its size at pipe size 10
-    resizeBy(drag, dx, dy, k); place(drag.node, drag.item.kind ? drag.item : elGeom(drag.item)); if (drag.item.gasValve) seatIgniterNode(drag.item); if (hasIps(drag.item)) placeDevIps(drag.item); placeEqIps(drag.item); if (isUnit(drag.item) || isSkyV(drag.item)) placeUnitParts(drag.item); if (drag.item.kind === 'ip' || hasIps(drag.item) || eqPorts(drag.item).length || isUnit(drag.item) || isSkyV(drag.item)) renderPipes(); }
+    resizeBy(drag, dx, dy, k);
+    if (drag.item.kind === 'vessel' && !isUnit(drag.item) && !drag.item.freeSize && +drag.orig.w > 0) {      // Keep Proportional while its corner is dragged
+      const a = (+drag.orig.h || 1) / +drag.orig.w, it = drag.item;
+      if (/[ew]/.test(drag.dir)) { const nh = Math.round(it.w * a); if (drag.dir.includes('n')) it.y = drag.orig.y + drag.orig.h - nh; it.h = nh; }
+      else { const nw = Math.round(it.h / a); if (drag.dir.includes('w')) it.x = drag.orig.x + drag.orig.w - nw; it.w = nw; } }
+    place(drag.node, drag.item.kind ? drag.item : elGeom(drag.item)); if (drag.item.gasValve) seatIgniterNode(drag.item); if (hasIps(drag.item)) placeDevIps(drag.item); placeEqIps(drag.item); if (isUnit(drag.item) || isSkyV(drag.item)) placeUnitParts(drag.item); if (drag.item.kind === 'ip' || hasIps(drag.item) || eqPorts(drag.item).length || isUnit(drag.item) || isSkyV(drag.item)) renderPipes(); }
   if (drag.mode === 'move' || drag.mode === 'resize') showGeo(ev, drag.item);
   if (drag.mode === 'point' && !drag.item.hose) { shortenPipe(drag.item, drag.i, p); renderWs(); }
   else if (drag.mode === 'point') { if (isQdHose(drag.item) && drag.i === drag.item.points.length - 1) drag.item.to = null; drag.item.points[drag.i] = [snap(p[0]), snap(p[1])]; endCouplingTo(drag.item, drag.i); renderWs(); }
@@ -7404,7 +7408,11 @@ window.addEventListener('pointerup', () => {
     if (isQd(drag.item)) { snapQd(drag.item); renderWs(); }
   }
   if (drag?.mode === 'pipe' && drag.moved) dropPipe(drag);
-  if (drag?.mode === 'resize' && drag.moved && isSized(drag.item)) { vSizeTab(draft.workspaces.find(w => w.name === drag.item.workspace), true); renderWs(); }    // the Master Vessel Sizer: every Vessel on the Tab follows
+  if (drag?.mode === 'resize' && drag.moved && drag.item.kind === 'vessel' && !isUnit(drag.item)) {      // its corner let go: everything on it comes along (applyVesselSize)
+    const it = drag.item, nb = [+it.x || 0, +it.y || 0, +it.w, +it.h]; Object.assign(it, { x: drag.orig.x, y: drag.orig.y, w: drag.orig.w, h: drag.orig.h }); placeUnitParts(it);
+    applyVesselSize(it, nb[2], nb[3]); const mx = nb[0] - (+it.x || 0), my = nb[1] - (+it.y || 0);
+    if (mx || my) { it.x = nb[0]; it.y = nb[1]; shiftVesselParts(it, mx, my); }
+    renderWs(); }
   if (drag?.moved && ['move', 'resize', 'pipe', 'group'].includes(drag.mode)) letGoBentEnds(drag.offBefore);
   // the clean up says so, and ⟲ Revert puts the move back, as ↩ Undo (Ctrl+Z) does (OakBarn Brewery, 2026-11-24: "the clean up
   // would have to Warn that additional pipes or fittings may be needed. and a way to Undo, but something like Revert rather than Undo")
@@ -9885,7 +9893,8 @@ async function buildBrewery(a, how) {
   }
   if (String(a.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && vMade.length) {      // a pick that no longer fits the vessels and pumps: not built (2026-12-24)
     const bws = vMade[0].workspace;      // the Build Tab they are on
-    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : ''); }
+    try { premadeBuild(vMade.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), mfPlanOf(a), bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : '');
+      for (const u of Object.values(under)) if (u.g && u.g.workspace === bws) u.x = +u.g.x || 0; }      // a vessel moved over its lines (premadeAlign): its burner and Devices go under it
     catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
@@ -10038,7 +10047,56 @@ const PM_GAP = 60, PM_ROW = 60;
 function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
   premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info, pumps);
-  premadeShift(vessels, pumps, ws, info, g0, at0); premadeReturns(vessels, plan, ws, info);
+  premadeShift(vessels, pumps, ws, info, g0, at0);
+  if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
+  premadeReturns(vessels, plan, ws, info);
+}
+// each vessel right above its own lines, with its gauge and its burner (OakBarn Brewery, 2026-12-27: "On the Brew House tab, have the vessels
+// directly above their pipe like in the quick placement"; the hoses then run short): moved across only, so its Outlet's run ends over its
+// Outlet line. The 3 vessel 2 pump Skynet Manifold, whose columns are a vessel's width apart
+function premadeAlign(vessels, pumps, ws, info, g0) {
+  const ls = [...(info.lines || [])].sort((a, b) => a.out.c[0] - b.out.c[0]); if (ls.length !== vessels.length) return;
+  const cx = o => (+o.x || 0) + (+o.w || 0) / 2, gc = g => (+g.x || 0) + (+g.w || 200) / 2;
+  const byX = [...vessels].sort((a, b) => gc(a) - gc(b));
+  // the gauges and burners: the elements above the manifold, each with the vessel it is nearest across
+  const groups = byX.map(g => vesselGroup(g)), inSome = o => groups.some(G => G.has(o));
+  // its Sparge Return run (built on it, its open end kept in spargeEnds): walked back from that end to the vessel, every piece goes with
+  // it, even one a neighbour's group took (vessels side by side before they move apart)
+  const ownerOf = id => { const sid = String(id ?? ''); if (sid.startsWith('dev:')) return draft.elements.find(e => e.workspace === ws && sid.startsWith(`dev:${e.name}:`));
+    const gid = sid.startsWith('eq:') ? sid.split(':')[1] : sid, x = draft.graphics.find(y => y.id === gid); return x?.attachTo ? draft.graphics.find(y => y.id === x.attachTo) : x; };
+  const portsOf = o => o.kind === 'ip' || !o.id ? grabIpIds(o) : [o.id, ...draft.graphics.filter(y => y.attachTo === o.id).map(y => y.id), ...grabIpIds(o)];
+  byX.forEach((g, i) => { const end = spargeEnds.get(g); if (!end) return;
+    const seen = new Set(), todo = [ownerOf(end)].filter(Boolean);
+    for (let n = 0; todo.length && n < 30; n++) { const o = todo.shift(); if (!o || seen.has(o) || vessels.includes(o)) continue; seen.add(o);
+      const ids = new Set(portsOf(o)), cs = draft.graphics.filter(y => ids.has(y.id) && y.kind === 'ip').map(ipCenter);
+      for (const p of draft.graphics.filter(p => p.kind === 'pipe' && !p.hose && p.workspace === ws && (ids.has(p.from) || ids.has(p.to)))) { seen.add(p); todo.push(ownerOf(ids.has(p.from) ? p.to : p.from)); }
+      for (const y of draft.graphics.filter(y => y.kind === 'ip' && y.workspace === ws && y.attachTo && !ids.has(y.id))) { const c = ipCenter(y); if (cs.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 3)) todo.push(ownerOf(y.id)); } }
+    for (const o of seen) { for (const G of groups) G.delete(o); groups[i].add(o); if (o.id && !o.points) for (const y of draft.graphics) if (y.attachTo === o.id) { for (const G of groups) G.delete(y); groups[i].add(y); } } });
+  // a Device on a vessel's run (the Sparge Temperature Tee on its Sparge Return) goes with it, and the pipes between
+  const idsOf = G => new Set([...G].flatMap(x => [x.id, ...(x.kind === 'ip' && !isMv(x) ? [] : grabIpIds(x))]).filter(Boolean));
+  for (let pass = 0; pass < 3; pass++) for (const G of groups) { const I = idsOf(G);
+    for (const p of draft.graphics.filter(p => p.kind === 'pipe' && !p.hose && p.workspace === ws && (I.has(p.from) || I.has(p.to)))) {
+      const other = I.has(p.from) ? p.to : p.from, e = typeof other === 'string' && other.startsWith('dev:') ? draft.elements.find(x => x.workspace === ws && other.startsWith(`dev:${x.name}:`)) : null;
+      if (e && !pumps.includes(e) && !inSome(e)) G.add(e);
+      // or a fitting (the Sparge Return's Elbow): the fitting with its IPs
+      const oid = typeof other === 'string' && other.startsWith('eq:') ? other.split(':')[1] : other, ip = !e && draft.graphics.find(x => x.id === oid && x.workspace === ws), u = ip && (ip.attachTo ? draft.graphics.find(x => x.id === ip.attachTo) : ip);
+      if (u && g0.has(u) && !inSome(u) && !vessels.includes(u)) { G.add(u); for (const x of draft.graphics) if (x.attachTo === u.id) G.add(x); } }
+    // a fitting joined by its IP sitting on one of the group's IPs (a Tab_Fitting's Start on a vessel port)
+    const at = [...G].filter(x => x.kind === 'ip').map(ipCenter);
+    for (const x of draft.graphics.filter(x => x.kind === 'ip' && x.workspace === ws && x.attachTo && g0.has(x) && !inSome(x))) { const c = ipCenter(x);
+      if (!at.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 3)) continue; const u = draft.graphics.find(y => y.id === x.attachTo);
+      if (u && !vessels.includes(u) && !inSome(u)) { G.add(u); for (const y of draft.graphics) if (y.attachTo === u.id) G.add(y); } }
+    const J = idsOf(G); for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && J.has(p.from) && J.has(p.to))) G.add(p); }
+  // the burners are pictures, the gauges Devices: whatever else stands above the manifold (not a pipe or hose)
+  const els = [...draft.elements.filter(e => e.workspace === ws && !pumps.includes(e)), ...draft.graphics.filter(x => g0.has(x) && x.workspace === ws && !Array.isArray(x.points) && !x.attachTo)]
+    .filter(o => (+o.y || 0) < (info.floor ?? Infinity) + 10 && !inSome(o));
+  const near = e => byX.reduce((b, g) => Math.abs(cx(e) - gc(g)) < Math.abs(cx(e) - gc(b)) ? g : b, byX[0]);
+  const plans = byX.map((g, i) => { const end = vesselRunEnd(g, 'outlet') || (vbIpOf(g, 'outlet') && { c: ipCenter(vbIpOf(g, 'outlet')) }); if (!end) return null;
+    const dx = Math.round(ls[i].out.c[0] - end.c[0]); if (!dx) return null;
+    const set = groups[i]; for (const e of els) if (near(e) === g && Math.abs(cx(e) - gc(g)) < (+g.w || 200) * 1.5) set.add(e);
+    return { set, dx }; }).filter(Boolean);
+  for (const { set, dx } of plans) for (const o of set) {
+    if (Array.isArray(o.points)) o.points = o.points.map(([x, y, ...r]) => [x + dx, y, ...r]); else o.x = (+o.x || 0) + dx; }
 }
 // the whole manifold, its pumps and hoses too, below the Burner Area and at the left of the Manifold Area (OakBarn Brewery, 2026-12-26, his
 // Build Tab picture: "Too much overlay. Move the manifold down below the Burners and to the left so it does not get cutoff"): nothing of it
@@ -10075,7 +10133,7 @@ function premadeValves(ws, info, pumps = []) {
   const cp = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
   const pipeOn = g => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === g.id || p.to === g.id));
   const far = (p, g) => p.from === g.id ? p.points[p.points.length - 1] : p.points[0];      // the pipe's other end (a fitting's arm)
-  const places = gaps.map(([a, b, tag]) => { const A = cp(a), B = cp(b), pa = A && pipeOn(A), pb = B && pipeOn(B); return A && B && pa && pb ? { A, B, pa, pb, fa: far(pa, A), fb: far(pb, B), tag } : null; }).filter(Boolean);
+  const places = gaps.filter(([, , tag]) => tag?.side !== 'flow').map(([a, b, tag]) => { const A = cp(a), B = cp(b), pa = A && pipeOn(A), pb = B && pipeOn(B); return A && B && pa && pb ? { A, B, pa, pb, fa: far(pa, A), fb: far(pb, B), tag } : null; }).filter(Boolean);
   if (!places.length) return;
   const L = VALVE_LEN;
   for (const q of places) {
@@ -10097,16 +10155,29 @@ function premadeReturns(vessels, plan, ws, info) {
   const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
   // up from the manifold to just under the burners, across to beside its vessel's burner, then up: between the burners, never through one
   // (2026-12-26, the manifold moved down below the Burner Area)
-  const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10) return [a, b];
+  const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10 || Math.abs(a[0] - b[0]) < 200) return [a, b];      // right under it (premadeAlign): straight up, or short across
     const gx = +g.x || 0, gw = +g.w || 200, gb = (+g.y || 0) + (+g.h || 0);
     const band = draft.elements.filter(e => e.workspace === ws && (+e.y || 0) < info.floor && (+e.y || 0) + (+e.h || 0) > gb - 4 && (+e.x || 0) < gx + gw && (+e.x || 0) + (+e.w || 0) > gx);
     const lo = Math.min(gx, ...band.map(e => +e.x || 0)) - 10, hi = Math.max(gx + gw, ...band.map(e => (+e.x || 0) + (+e.w || 0))) + 10;
-    const xg = b[0] < lo || b[0] > hi ? b[0] : (b[0] - lo < hi - b[0] ? lo : hi), ym = Math.round(info.floor + 34);
+    const xg = (b[0] < lo || b[0] > hi ? b[0] : (b[0] - lo < hi - b[0] ? lo : hi)) + (lane % 3) * 6, ym = Math.round(info.floor + 18 + 7 * (lane++ % 6));      // each hose its own lane, so they lie side by side
     return [a, [a[0], ym], [xg, ym], [xg, Math.min(ym, b[1] + (xg === b[0] ? 0 : 0))], ...(xg === b[0] ? [] : [[xg, b[1]]]), b].filter((q, i, A) => !i || q[0] !== A[i - 1][0] || q[1] !== A[i - 1][1]); };
-  let wayOf = null;
+  let wayOf = null, lane = 0;
   const hose = (from, a, to, b, o = {}) => { const pts = (wayOf ? way(wayOf, a, b) : [a, b]).map(q => q.map(Math.round));
     const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: pts, color: '#c9ced3', size: String(defHoseIn()), from, to, ...o };
     stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
+  // each Outlet line, and a Tangential Inlet's Return line: a hose from its open top to the open end of the vessel's own run on that opening
+  // (its valve), or to the opening's IP when nothing is on it (OakBarn Brewery, 2026-12-26: the vessels have their own valves now, so the lines
+  // are joined to them)
+  vessels.forEach((g, i) => {
+    const l = info.lines.find(q => q.g === g); if (!l) return;
+    for (const [side, key] of [['out', 'outlet'], ...((plan.returns?.[i] || 'tangential') === 'tangential' ? [['ret', 'tangential']] : [])]) {
+      const top = at([l[side].c[0], info.yUp]), end = top && vesselRunEnd(g, key); if (!end) continue;
+      if (Math.hypot(ipCenter(top)[0] - end.c[0], ipCenter(top)[1] - end.c[1]) < 2) continue;      // already on it (a line right under its vessel)
+      // no Fermentor outlet: the last vessel's Tangential Inlet is a Quick Disconnect hose, so it can go to a fermentor (2026-12-27, his markup)
+      const qd = side === 'ret' && !plan.fermenter && premadeIsShared(vessels.length, +plan.pumps) && i === vessels.length - 1;
+      wayOf = g; hose(top.id, ipCenter(top), end.id, end.c, qd ? { qd: true } : {});
+    }
+  });
   vessels.forEach((g, i) => {
     const k = plan.returns?.[i] || 'tangential', l = info.lines.find(q => q.g === g); if (k === 'tangential' || !l) return;
     const top = at([l.ret.c[0], info.yUp]); if (!top) return;
@@ -10257,9 +10328,48 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
 // riser past its valve, the Fermentor outlet Pump 2's. The columns stand PM_SH_COL apart, room for a Flow Meter (75) with pipe on both sides;
 // the risers and the vessel lines are long runs too.
 const PM_SH_COL = 110, PM_SH_ROW = 120;
+// the open end of what is built on a vessel's opening (key: 'outlet', 'tangential' ...): out along the pieces joined IP to IP on it, the
+// last IP with nothing joined; the opening's own IP when nothing is on it; null when the vessel has no such opening
+function vesselRunEnd(g, key) {
+  const ip = vbIpOf(g, key); if (!ip) return null;
+  const on = id => draft.graphics.some(p => p.kind === 'pipe' && p.workspace === g.workspace && (p.from === id || p.to === id));
+  if (!on(ip.id)) return { id: ip.id, c: ipCenter(ip) };
+  const seen = new Set([ip.id]); let front = [ip.id], last = null;
+  for (let hop = 0; hop < 8 && front.length; hop++) {
+    const next = [];
+    for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.direct && p.workspace === g.workspace && (front.includes(p.from) || front.includes(p.to)))) {
+      const id = front.includes(p.from) ? p.to : p.from; if (!id || seen.has(id)) continue; seen.add(id);
+      const m = String(id).match(/^(eq|dev):(.+):[^:]+$/);
+      const o = m ? (m[1] === 'eq' ? draft.graphics.find(x => x.id === m[2]) : draft.elements.find(e => e.name === m[2])) : (() => { const x = draft.graphics.find(y => y.id === id); return x?.attachTo ? draft.graphics.find(y => y.id === x.attachTo) || x : x; })();
+      if (!o || o === g) continue;
+      for (const q of grabIpIds(o)) if (!seen.has(q)) { seen.add(q); if (on(q)) next.push(q); else { const c = ipPoint(q, g.workspace); if (c) last = { id: q, c }; } }
+    }
+    front = next;
+  }
+  return last;
+}
+// the valve a vessel already has on one of its openings (key: 'outlet', 'tangential', 'sparge'): out along the pieces joined IP to IP on
+// it (an Elbow, a Tee ...), the first Manual Valve or Motorized valve Device; null when there is none
+function vesselOwnValve(g, key) {
+  const ip = vbIpOf(g, key); if (!ip) return null;
+  const seen = new Set([ip.id]); let front = [ip.id];
+  for (let hop = 0; hop < 6 && front.length; hop++) {
+    const next = [];
+    for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.direct && p.workspace === g.workspace && (front.includes(p.from) || front.includes(p.to)))) {
+      const id = front.includes(p.from) ? p.to : p.from; if (!id || seen.has(id)) continue; seen.add(id);
+      const m = String(id).match(/^(eq|dev):(.+):[^:]+$/);
+      const o = m ? (m[1] === 'eq' ? draft.graphics.find(x => x.id === m[2]) : draft.elements.find(e => e.name === m[2])) : (() => { const x = draft.graphics.find(y => y.id === id); return x?.attachTo ? draft.graphics.find(y => y.id === x.attachTo) || x : x; })();
+      if (!o || o === g) continue;
+      if ((isMv(o) && !isTapMv(o)) || (!o.kind && o.subtype === 'valve')) return o;
+      for (const q of grabIpIds(o)) if (!seen.has(q)) { seen.add(q); next.push(q); }
+    }
+    front = next;
+  }
+  return null;
+}
 const premadeIsShared = (vessels, pumps) => +vessels === 3 && +pumps === 2;
 function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hoseBib, linkEnd, gap, info, L, R, U, D }) {
-  const C = PM_SH_COL, ls = [...lines].sort((a, b) => a.out.c[0] - b.out.c[0]);
+  const C = PM_SH_COL, ls = [...lines].sort((a, b) => a.out.c[0] - b.out.c[0]), opts = mfOptsClean(plan.opts);
   const x0 = Math.round(Math.min(...ls.map(l => l.out.c[0])) - C), X = k => x0 + k * C;
   // the columns: Pump 1's riser, A out, A in (Pump 1's drop under it, on the lower pipe), the lower split, B out, B in (Pump 2's drop under
   // it), the upper split, C out, C in, Pump 2's riser: nine columns, so it fits under the burners in the window (2026-12-26: "so it does not get cutoff")
@@ -10268,29 +10378,45 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   info.yUp = yUp;
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   ls.forEach((l, i) => { l.out.c = [vx[i][0], yUp]; l.ret.c = [vx[i][1], yUp]; });
-  // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow
-  const upLine = (x, arm, tag) => { run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); };
+  // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow. A vessel with its own valve on that opening (its Outlet,
+  // Tangential Inlet or Sparge Return) gets no second one here: the line runs straight, and Skynet's Sets open and shut the vessel's own
+  // valve (OakBarn Brewery, 2026-12-26: "just the vessel valves and two manual valves on the outputs of the pump")
+  const retKey = i => ({ sparge: 'sparge', tangential: 'tangential' })[plan.returns?.[i] || 'tangential'];
+  const upLine = (x, arm, tag) => {
+    const i = ls.findIndex(l => l.g.id === tag.vessel), key = tag.side === 'out' ? 'outlet' : retKey(i), own = key && vesselOwnValve(ls[i].g, key);
+    // every vessel line ticked (2026-12-27: "These valves optional as there are valves on the vessels"): the Manifold's valve as well
+    if (own && opts.vvalves) own.pmSpot = { vessel: tag.vessel, pump: 0, side: tag.side, pumpName: pumps[0]?.name || '', col: tag.col };
+    else if (own) { run(open([x, yUp]), arm); own.pmSpot = { vessel: tag.vessel, pump: 0, side: tag.side, pumpName: pumps[0]?.name || '', col: tag.col }; return; }
+    run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); };
   // a gap in a row between two fittings' arms a and b (x a < x b), centered on cx: the valve's place
-  const rowGap = (a, b, cx, y, tag) => { run(a, open([cx - 30, y])); run(open([cx + 30, y]), b); gap([cx - 30, y], [cx + 30, y], tag); };
+  // several places in one row, left to right ([cx, tag] each); no places: a plain pipe. A Flow Meter place (2026-12-27: "Optional Flow
+  // meter") stays an open place, for the Flow Meter's fitting to be dropped in
+  // the lower pipe's place too is the Fly Sparge one (his updated markup, 2026-12-27)
+  const rowGaps = (a, b, y, at) => { if (!at.length) return pipe(a, b); let prev = a;
+    for (const [cx, tag] of at) { run(prev, open([cx - 30, y])); gap([cx - 30, y], [cx + 30, y], tag); prev = open([cx + 30, y]); } run(prev, b); };
+  const flow = cx => opts.flow ? [[cx, { pump: -1, side: 'flow' }]] : [];
   // the upper pipe: Pump 1's riser (an Elbow down), A in, B in, the split, C in, Pump 2's riser (an Elbow down)
   const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
   const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
-  const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); pipe(aR, bL); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
-  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGap(bR, cL, col.su, yR, { pump: -1, side: 'split', row: 'in' }); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });
+  const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, flow(X(3.5))); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, [...(opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []), ...flow(X(7.5))]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
   const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); pipe(cR, u2L);
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
   const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
   const [d1D, d1L, d1R] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, d1L);
-  const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGap(d1R, obL, col.sl, yO, { pump: -1, side: 'split', row: 'out' }); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
+  const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGaps(d1R, obL, yO, opts.fly ? [[col.sl, { pump: -1, side: 'split', row: 'out' }]] : []); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
   const [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); pipe(obR, d2L);
   const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(d2R, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
-  const pIn = [run(d1D, open([col.d1, yO + 80])), run(d2D, open([col.d2, yO + 80]))];
+  // each pump's drop: its Inlet valve (2026-12-27, his markup: a valve on each pump's inlet and outlet), then the open end its Inlet hose goes to
+  const drop = (p, x, arm) => { run(arm, open([x, yO + 30])); gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' }); return run(open([x, yO + 100]), open([x, yO + 120])); };
+  const pIn = [drop(0, col.d1, d1D), drop(1, col.d2, d2D)];
   // each riser: from the upper pipe down, a Tee (Pump 1: the Tap Water on its left; Pump 2: the Fermentor outlet on its left, over the pump), the pump's
   // valve, an Elbow at the bottom, then an open end the pump's Outlet hose goes to
   const riser = (p, x, topArm) => {
     let at = topArm; const side = L, extra = p ? plan.fermenter : plan.tap;
     if (extra) { const [tu, td, ts] = fit('tee', [x, yR + 50], [U, D, side]); pipe(at, tu); at = td;
       if (p) { run(ts, open([x - 15, yR + 50])); const [eR, eD] = fit('elbow', [x - 115, yR + 50], [R, D]); run(open([x - 85, yR + 50]), eR); run(eD, linkEnd([x - 115, yR + 95])); gap([x - 15, yR + 50], [x - 85, yR + 50], { pump: 1, side: 'fermenter' }); }
+      else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));      // no Tap Water valve: the Hose Bib, by hand (2026-12-27: "Tap water can rely on Hose Bib")
       else { run(ts, open([x - 20, yR + 50])); hoseBib(run(open([x - 90, yR + 50]), open([x - 110, yR + 50]))); gap([x - 20, yR + 50], [x - 90, yR + 50], { pump: 0, side: 'tap' }); } }
     run(at, open([x, yR + 120])); gap([x, yR + 120], [x, yR + 190], { pump: p, side: 'pump' });
     const [bu, bs] = fit('elbow', [x, yB], [U, p ? L : R]); run(open([x, yR + 190]), bu);
@@ -10300,7 +10426,7 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // each pump under its drop, between the drop and its riser: its Inlet hose from the drop, its Outlet hose to the riser's open end (never crossing)
   [0, 1].forEach(p => {
     const e = pumps[p]; if (!e) return;
-    const w = +e.w || 150; e.x = Math.round(p ? col.d2 + 60 : col.d1 - 60 - w); e.y = Math.round(yO + 170); if (e.flipH) delete e.flipH;
+    const w = +e.w || 150; e.x = Math.round(p ? col.d2 + 60 : col.d1 - 60 - w); e.y = Math.round(yO + 190); if (e.flipH) delete e.flipH;
     e.ipIn = p ? 'left' : 'right'; e.ipOut = 'top';
     { const q = devIps(e), cxp = (+e.x || 0) + w / 2, inQ = q.find(z => /:in$/.test(z.id)) || q[0]; if (inQ && (p ? inQ.c[0] > cxp + 2 : inQ.c[0] < cxp - 2)) e.flipH = true; }      // a Skynet pump drawing: its Inlet faces the drop
     const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
@@ -13206,7 +13332,9 @@ function vesselCombos(g) {
   const out = new Set(), own = new Set(bundleParts(g));
   for (const j of grabJoins(g)) {
     if (!j.p.direct) continue;
-    const other = draft.graphics.some(x => x.kind === 'ip' && x.attachTo === g.id && x.id === j.p.from) ? j.p.to : j.p.from, o = other ? zoomMover(other) : null;
+    // the far end: the one not on the vessel or its own parts (a vessel IP can belong to one of its fittings, not to the vessel itself)
+    const mine = id => id && (draft.graphics.some(x => x.kind === 'ip' && x.id === id && (x.attachTo === g.id || own.has(x) || own.has(draft.graphics.find(y => y.id === x.attachTo)))) || [...own].some(x => x.id === id || (x.kind !== 'ip' && grabIpIds(x).includes(id))));
+    const other = mine(j.p.from) ? j.p.to : j.p.from, o = other ? zoomMover(other) : null;
     if (o && o !== g && !own.has(o)) for (const x of comboOf(o).parts) out.add(x);
   }
   return [...out];
@@ -13256,7 +13384,7 @@ function vesselRebuild(g, w, t) {
   const goes = new Set([g, ...bundleParts(g), ...comboGs, ...draft.graphics.filter(x => x.tplHose === g.id)]);
   const goneEls = new Set([...parts, ...comboEls.filter(e => rebuilt.has(e.name))]);
   // every pipe or hose joined to what goes lets go where it is (an open end); the joins inside it go with it
-  const ids = new Set([...goes].flatMap(x => [x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))]).concat([...goneEls].flatMap(e => grabIpIds(e))));
+  const ids = new Set([...goes].flatMap(x => [x.id, ...(x.kind === 'ip' && !isMv(x) ? [] : grabIpIds(x))]).concat([...goneEls].flatMap(e => grabIpIds(e))));
   const inner = p => p.kind === 'pipe' && p.direct && ids.has(p.from) && ids.has(p.to);
   for (const p of draft.graphics.filter(inner)) goes.add(p);
   unlockJoins([...goes, ...goneEls].flatMap(x => grabJoins(x)).filter(j => !goes.has(j.p)));
@@ -13697,7 +13825,43 @@ const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC
 // Drawn Size (%) = its width against its full drawn size (its real size at the Tab's scale, as 🔨 Build a Vessel draws it). Changing it
 // makes the vessel and everything on it smaller or bigger together, about its top left: its IPs, fittings, valves and chains, the Devices
 // on it, and the pipes and hoses between them. A pipe from outside it lets go there (a red end, 🔗 Rejoin ends joins it again)
-const DRAW_PCT_TIP = 'How big it is drawn, against its real size at this Tab\'s scale. Everything on it (valves, fittings, chains, its Devices) gets smaller or bigger with it, in proportion. Set it the same as the other vessels to match them.';
+// Width and Height on every vessel, with Keep Proportional (OakBarn Brewery, 2026-12-26: "I want to add a Tick Box where it keeps proportional
+// on a vessel. If Ticked, then enter height the Width changes to keep it proportional. Enter a width and the Height fills in automatically
+// to be proportional. Unticked, acts like any other device or widget"; he changed the Master Vessel Sizer Rule for it). They are the size it
+// is drawn on the Tab, never its real Height, Diameter or volume. Ticked (the start): the other box fills in as one is typed, and everything
+// on it (valves, fittings, chains, its Devices) gets smaller or bigger with it, in proportion. Unticked: it stretches; its IPs keep their
+// places on it, and its chains stay joined to them.
+const KEEP_PROP_TIP = 'Ticked: type a Width and the Height fills in to keep its shape, or type a Height and the Width fills in. Everything on it gets smaller or bigger with it, in proportion. Unticked: Width and Height are free, like any other Device or Widget.';
+const VESSEL_WH = [['w', 'Width', 'num'], ['h', 'Height', 'num'], ['keepProp', 'Keep Proportional', 'bool', null, false, false, { tip: KEEP_PROP_TIP }]];
+let vwAspect = 0;      // the open vessel's Height / Width, for Keep Proportional while its Properties are open
+document.addEventListener('input', ev => {
+  const t = ev.target, k = t?.dataset?.k; if (k !== 'w' && k !== 'h') return;
+  const box = t.closest('dialog'), kp = box?.querySelector('[data-k="keepProp"]'); if (!kp?.checked || !(vwAspect > 0) || !(+t.value > 0)) return;
+  const o = box.querySelector(`[data-k="${k === 'w' ? 'h' : 'w'}"]`); if (o) o.value = Math.round(k === 'w' ? +t.value * vwAspect : +t.value / vwAspect);
+}, true);
+// a vessel's new Width and Height (its Properties, or its corner dragged): Keep Proportional scales it and everything on it about its top
+// left; unticked it stretches, its IPs going with it (placeUnitParts) and its chains re-seated on them (reseatChains)
+function applyVesselSize(g, w, hh) {
+  w = Math.round(+w); hh = Math.round(+hh); if (!(w > 0 && hh > 0) || (w === +g.w && hh === +g.h)) return 0;
+  let n = 0;
+  if (!g.freeSize) n = scaleVesselGroup(g, w !== +g.w ? w / (+g.w || w) : hh / (+g.h || hh));
+  else { Object.assign(g, { w: Math.max(20, w), h: Math.max(16, hh) }); placeUnitParts(g); }
+  // then out from it, each valve, fitting and chain piece goes back right on the IP it is joined to (reseatJoins), so no join comes apart
+  // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart")
+  const grp = [...vesselGroup(g)], ids = new Set(grp.flatMap(x => [x.id, ...(x.kind === 'ip' && !isMv(x) ? [] : grabIpIds(x))]).filter(Boolean));
+  // a fitting bundled on it (an Elbow on its Sparge Arm IP, joined across the wall by a gap) goes back on its IP first; reseatJoins counts it as the vessel
+  for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.direct && p.workspace === g.workspace && p.from && p.to))
+    for (const [k, o] of [['from', 'to'], ['to', 'from']]) {
+      const ip = draft.graphics.find(x => x.id === p[k] && x.kind === 'ip' && x.attachTo === g.id), q = ip && draft.graphics.find(x => x.id === p[o] && x.kind === 'ip');
+      const f = q && draft.graphics.find(x => x.id === q.attachTo && isUnit(x) && x.onVessel === g.id); if (!f) continue;
+      const ca = ipPoint(p[k], g.workspace), cb = ipPoint(p[o], g.workspace); if (!ca || !cb) continue;
+      const sg = (Array.isArray(p.gap) ? p.gap : [0, 0]).map(v => k === 'from' ? v : -v), dx = ca[0] + sg[0] - cb[0], dy = ca[1] + sg[1] - cb[1];
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { f.x = +((+f.x || 0) + dx).toFixed(2); f.y = +((+f.y || 0) + dy).toFixed(2); placeUnitParts(f); }
+    }
+  const items = [...new Set([...grp, ...draft.graphics.filter(p => p.kind === 'pipe' && p.direct && p.workspace === g.workspace && ids.has(p.from) && ids.has(p.to))])];
+  reseatJoins(items); reseatJoins(items);      // the first pass also sizes the pieces to their new pipe size, the second seats them at that size
+  return n;
+}
 const vFullW = g => { try { const w = vBox(g, vMaster(draft.workspaces.find(x => x.name === g.workspace)) ? vScaleFor(g.workspace) : BUILD_V_SCALE)[0]; return w > 0 ? w : 0; } catch { return 0; } };
 const vSized = g => !!g && g.kind === 'vessel' && isVDev(g) && !!g.pot && vFullW(g) > 0;
 const vDrawPct = g => { const f = vFullW(g); return f > 0 ? Math.round(100 * (+g.w || 0) / f) : 100; };
@@ -13706,7 +13870,7 @@ function vesselGroup(g, extra = []) {
   const set = new Set([g, ...bundleParts(g), ...vesselCombos(g), ...draft.graphics.filter(x => x.tplHose === g.id), ...extra.filter(x => x.workspace === ws)]);
   for (const e of draft.elements) { if (e.workspace !== ws || e.subtype === 'pump' || e.gaugeSlot) continue;
     const cx = (+e.x || 0) + (+e.w || 0) / 2, cy = (+e.y || 0) + (+e.h || 0) / 2; if (cx >= gx && cx <= gx + gw && cy >= gy && cy <= gy + gh) set.add(e); }
-  const ids = () => new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))]).filter(Boolean));
+  const ids = () => new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' && !isMv(x) ? [] : grabIpIds(x))]).filter(Boolean));
   let I = ids();
   for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && I.has(p.from) && I.has(p.to))) set.add(p);
   for (const x of draft.graphics.filter(x => isQd(x) && I.has(x.qdOn))) set.add(x);
@@ -13715,7 +13879,7 @@ function vesselGroup(g, extra = []) {
 function scaleVesselGroup(g, k, extra = []) {
   if (!(k > 0) || Math.abs(k - 1) < 0.005) return 0;
   const set = vesselGroup(g, extra), gx = +g.x || 0, gy = +g.y || 0;
-  const I = new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))]).filter(Boolean));
+  const I = new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' && !isMv(x) ? [] : grabIpIds(x))]).filter(Boolean));
   for (const o of set) {
     if (o !== g && !isEl(o) && !o.hose && o.kind !== 'pipe' || (o.kind === 'pipe' && !o.hose)) { const v = +(((+o.vk > 0 ? +o.vk : 1)) * k).toFixed(3); if (o !== g) { if (v < 0.999) o.vk = v; else delete o.vk; } }
     if (+o.fitW > 0) o.fitW = Math.round(o.fitW * k); if (+o.fitH > 0) o.fitH = Math.round(o.fitH * k);
@@ -13727,7 +13891,10 @@ function scaleVesselGroup(g, k, extra = []) {
   for (const x of set) if (isQd(x)) qdOnto(x);
   let n = 0;      // a pipe from outside: its end on it lets go where it was
   for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === g.workspace && !set.has(p)))
-    for (const [kk, i] of [['from', 0], ['to', p.points.length - 1]]) if (I.has(p[kk])) { p[kk] = endCoupling(p.points, i, i ? i - 1 : 1, g.workspace); n++; }
+    for (const [kk, i] of [['from', 0], ['to', p.points.length - 1]]) if (I.has(p[kk])) {
+      const c = p.hose ? ipPoint(p[kk], g.workspace) : null;
+      if (c) p.points[i] = [Math.round(c[0]), Math.round(c[1]), ...p.points[i].slice(2)];      // a hose bends: its end stays on the IP
+      else { p[kk] = endCoupling(p.points, i, i ? i - 1 : 1, g.workspace); n++; } }
   return n;
 }
 // a vessel just built by hand on a Tab with other vessels: the same Drawn Size as they have, its bottom on theirs
@@ -15882,8 +16049,7 @@ F.vesselNew = it => [...(it.template ? [['_t', `Tab_Vessel, made from the Vessel
   ...VESSEL_FLOW(it),
   ['_look', 'Label and place', 'note'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
   ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
-  ...(isStove(it) && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its size and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
-    : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
+  ...(it.kind === 'vessel' && !isUnit(it) ? VESSEL_WH : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
   ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock'],
   ...(isStove(it) || isIceCan(it) ? [] : [groupNote(it), ['grouped', `${gWord(it)} with its IPs (move as one unit; no editing until switched off)`, 'bool']])];      // a Stove Top Vessel is always one with its IP
 // field [key, label, kind, opts, onlyForKinds]
@@ -19804,7 +19970,7 @@ async function editItem(kind, id) {
   // 2026-12-01: "on any dialog that has the Voice command Field, Move it directly to the Third Line after the Visible Slider for the label")
   if (kind === 'el' && fields) fields = voiceUp(fields);
   const work = clone(item.kind === 'vessel' ? shownIn('vessel', item) : item), before0 = item.fitting;      // a Vessel's size shown in your Units (Rule 2.59)
-  if (vSized(item)) work.drawPct = vDrawPct(item);      // its Drawn Size (%), not kept: a change makes it and everything on it bigger or smaller
+  if (item.kind === 'vessel' && !isUnit(item)) { work.keepProp = !item.freeSize; vwAspect = (+item.h || 0) / (+item.w || 1); }      // Keep Proportional, kept as freeSize when unticked
   const tplOk = onBuildTab(item) && item.kind === 'vessel' && !item.attachTo;      // a vessel, equipment or Tab_Fitting can go to Templates instead
   const goTo = buildToOf(item) || (tplOk && item.buildTo === TO_TPL ? TO_TPL : '') || (tplOk ? item.workspace : '');      // a new item on the 🔨 Build Tab: its Tab box shows where it goes (Rule 4.1); it stays on the Build Tab
   if (goTo) work.workspace = goTo;
@@ -19943,9 +20109,6 @@ async function editItem(kind, id) {
         if (work.sizeMethod === 'diameter' && !(+work.diameter > 0 && +work.vheight > 0)) throw new Error('The Diameter method needs a Diameter and a Height (more than 0)');
         vpApply?.();          // a Vessel Device's parts are made last, once nothing else is wrong
         if (work.sizeMethod !== 'diameter') delete work.sizeMethod;
-        // only the Master Vessel Sizer is resized (Vessel Rules): another Vessel keeps its box, its Gallons set it from the Master
-        const ws = draft.workspaces.find(w => w.name === (work.workspace || item.workspace)), m = vMaster(ws);
-        if (!m || m.id !== item.id) { work.w = item.w; work.h = item.h; }
       }
       if (canLoosen() && work.grouped === false && !item.integrated) { work.loose = true; delete work.grouped; } else { work.grouped = true; delete work.loose; }
       if (rims) {        // its own heating element and temperature probe follow its Properties
@@ -20062,7 +20225,7 @@ async function editItem(kind, id) {
     const sizeWas = item.kind === 'pipe' && !item.hose ? sizeInches(item) : null;
     if (work.kind === 'vessel') { const m = toMetric.vessel(work); if (m) { Object.keys(work).forEach(k => delete work[k]); Object.assign(work, m); } }      // kept in metric (Rule 2.59)
     const linkWas = isTabLink(item) ? item.tabLink : null;
-    const pctWant = 'drawPct' in work ? +work.drawPct : null; delete work.drawPct;
+    const whWant = 'keepProp' in work ? [+work.w, +work.h] : null; if (whWant) { if (work.keepProp) delete work.freeSize; else work.freeSize = true; delete work.keepProp; work.w = item.w; work.h = item.h; }
     Object.keys(item).forEach(k => delete item[k]); Object.assign(item, work);
     if (linkWas !== null) { if (typeof item.tabLink === 'string') item.tabLink = item.tabLink.trim(); const o = renameLink(draft.graphics, item, linkWas); if (o) toast(`Tab Link ${linkWas} is now ${item.tabLink} on both Tabs (${o.workspace} too).`); }      // the pair stays one (Rule 5.53)
     if (sizeWas !== null && sizeInches(item) !== sizeWas) cascadePipeSize(item);       // the size goes on down the line (Rule 5.36)
@@ -20096,9 +20259,9 @@ async function editItem(kind, id) {
       placeUnitParts(item);
       if (isUnit(item) && before && ['rot', 'flipH', 'flipV'].some(k => String(item[k] || '') !== String(before[k] || ''))) { renderWs(); letGoBentEnds(); }      // flipped or turned here: a pipe end it no longer meets lets go, as with the turn buttons (Rule 5.19)
       if (isSized(item)) vSizeAfterEdit(item, before);
-      // its Drawn Size (%) changed: it and everything on it, in proportion
-      if (pctWant > 0 && vSized(item)) { const now = vDrawPct(item); if (Math.abs(pctWant - now) >= 1) { const n = scaleVesselGroup(item, Math.max(5, Math.min(300, pctWant)) / now);
-        toast(`${item.label || item.name} is drawn at ${vDrawPct(item)}%, everything on it with it.${n ? ` ${n} pipe end${n === 1 ? '' : 's'} from outside let go (red): 🔗 Rejoin ends.` : ''}`, false, 7000); } }
+      // a new Width or Height: Keep Proportional, or stretched
+      if (whWant && whWant.every(v => v > 0) && (whWant[0] !== +before.w || whWant[1] !== +before.h)) { const n = applyVesselSize(item, Math.max(20, Math.min(4000, whWant[0])), Math.max(16, Math.min(4000, whWant[1])));
+        if (n) toast(`${item.label || item.name}: ${n} pipe end${n === 1 ? '' : 's'} from outside let go (red): 🔗 Rejoin ends.`, true, 7000); }
       if (!bf && !isSkyV(item) && !isStove(item) && !isIceCan(item) && (placed.length || before.isNew)) vesselPopup(item, placed);      // a Stove Top Vessel's IP is fixed: nothing to check
       delete item.isNew;
     }
@@ -20150,7 +20313,6 @@ const TAB_TIPS = {
   width: 'How wide this Tab is, in pixels. You can type any size (200 to 20000), or press 🖥 Fit Screen below to match this screen. A new Tab starts as wide as the screen it is made on (1920 on most screens), unless its Tab Profile gives a Width.',
   height: 'How tall this Tab is, in pixels. You can type any size (200 to 20000), or press 🖥 Fit Screen below to match this screen. A new Tab starts as tall as the screen it is made on, less the taskbar (1040 on most screens), unless its Tab Profile gives a Height.',
   fitScreen: 'One click sets this Tab\'s Width and Height to the usable size of THIS screen (the screen less the taskbar), so the whole Tab fills the screen at Zoom Fit screen with no scroll bars. Press Save to keep it. You can still type your own Width and Height. Pick the screen of the computer you brew from: a Tab sized on a small laptop is drawn smaller on a big screen.',
-  vSizer: 'The Master Vessel Sizer: pick one Vessel on this Tab. Only that Vessel can be resized, and every other Vessel on the Tab follows it at the same scale. None = no Vessel can be resized. The Master shows 📏 in Edit layout.',
   pipeSize: 'How thick a 1/2" pipe is drawn on this Tab, in pixels. A new Tab starts at 10. Every other pipe size, reducer and fitting is drawn to scale from it.',
   hoseSize: 'How thick a 1/2" hose is drawn on this Tab, in pixels. Hoses are usually drawn thinner than pipes. A new Tab starts at 6 (☰ Menu > Default settings). Every other hose size is drawn to scale from it. Empty = the Pipe Size, as on Tabs made before there was a Hose Size.',
   flowColor: 'The color of the flow in every pipe and hose on this Tab. None = each pipe keeps its own Flow Color. Mash, Boil, Whirlpool and Ferment: a pipe with a Flow Color of its own keeps it. Tap, Strike and the plain colors: every pipe takes it. Flow from a Tap Water Valve is always Blue, and flow that starts at a Vessel with an Out Flow Color takes that color.\n\nThe technical side: a Process sets it with tab.flow_Color = Mash, on the Tab the screen shows.',
@@ -20191,7 +20353,6 @@ async function editWorkspace() {
     ['style', 'Tab Style', 'stylesel', 'tab', false, false, tip('style')],
     ['_sizeHead', 'Size', 'head'],
     ['width', 'Width', 'num', null, false, false, tip('width', { def: 1600 })], ['height', 'Height', 'num', null, false, false, tip('height', { def: 900 })],
-    ['vSizer', 'Vessel Sizer', 'sel', [['', 'None'], ...draft.graphics.filter(g => isSized(g) && g.workspace === w.name).map(g => [g.id, `${g.label || g.name} (${g.volume ?? 10} ${volUnit(g.units)})`])], false, false, tip('vSizer')],
     ['_pipeHead', 'Pipes', 'head'],
     ['pipeSize', 'Pipe Size', 'num', null, false, false, tip('pipeSize', { def: 10 })],
     ['hoseSize', 'Hose Size', 'num', null, false, false, tip('hoseSize', { def: +w.pipeSize || 10 })],
@@ -24797,6 +24958,10 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         && startOverLoses({ ...(S.config.brewDefaults || ctx.defaults || {}), setupAnswered: [...answered] }, q.id === 'potKind' ? 'potKind' : questionBefore(q.id))) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
         'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File'), ' ', h('span', { class: 'muted' }, startOverLine(q.id === 'potKind'))));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
+      // the 3 vessel 2 pump Manifold's Tick Boxes, over its picture (OakBarn Brewery, 2026-12-27, his markup): each one redraws it
+      if (!done && q.optTicks?.(a)) { a.mfOpts = mfOptsClean(a.mfOpts ?? ctx.defaults?.mfOpts); const o = mfPlanOf(a).opts;
+        body.append(h('div', { class: 'setupTicks mfOptTicks' }, ...MF_OPTS.filter(([k]) => k !== 'fly' && (k !== 'tapValve' || mfPlanOf(a).tap)).map(([k, t, tip]) => h('label', { class: 'setupTick', title: tip }, h('span', {}, t),
+          h('input', { type: 'checkbox', ...(o[k] ? { checked: true } : {}), onchange: e => { a.mfOpts = { ...mfOptsClean(a.mfOpts), [k]: e.target.checked }; persist(); draw(); } }))))); }
       if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // ↩ Choose a different Manifold (OakBarn Brewery, 2026-12-26: "If they do not want the skynet manifold, an easy way to get back to the
       // choices with what was done not saved"; "Once Built and saved, no need to go back"): on every page after a Skynet Pre-Made pick, until
@@ -27570,7 +27735,7 @@ const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how muc
 // Profile row with no Set gets one from the valves Skynet put on the places (their line, pmSpot), and turns its pump on; nothing is
 // ticked by hand. A Set of that name already there is kept as it is. Returns the PUT's answer when rows changed
 function premadeSetsFor(gs, els, transfers) {
-  const pm = gs.filter(g => isMv(g) && g.pmSpot && !g.redValve);
+  const pm = [...gs.filter(g => isMv(g) && g.pmSpot && !g.redValve), ...els.filter(e => e.pmSpot)];      // a vessel's own Motorized valve can stand in for a place
   if (!pm.length) return null;
   const has = new Set(els.map(e => e.name));
   const pumpName = p => pm.map(g => g.pmSpot).find(t => t.pump === p && has.has(t.pumpName))?.pumpName || '';
@@ -30384,12 +30549,8 @@ const vwShows = (it, k) => !!it.vwShowAll || vwPlacedNow(it, k) || !!it.ports?.[
 const hidN = it => Object.keys(it.ports || {}).filter(k => !vwShows(it, k)).length;
 // a Vessel Widget's size (Rule 5.32): Gallons, Method, and for Diameter its Diameter and Height
 const V_METHODS = [['proportional', 'Proportional (the plain vessel shape: 1 gallon is 197 x 237)'], ['diameter', 'Diameter (its Diameter and Height give the shape)']];
-function vSizerWho(it) {
-  const ws = draft?.workspaces.find(w => w.name === it.workspace), m = vMaster(ws);
-  return !m ? `This Tab has no Master Vessel Sizer yet (Tab settings: double-click an empty spot on the Tab).`
-    : m.id === it.id ? `This Vessel is the Master Vessel Sizer of the ${ws.name} Tab: resizing it resizes every Vessel on the Tab.`
-    : `The Master Vessel Sizer of the ${ws.name} Tab is ${m.label || m.name}: this Vessel follows its scale.`;
-}
+// the Master Vessel Sizer is gone (OakBarn Brewery, 2026-12-26): every vessel has its own Width, Height and Keep Proportional (Label and place)
+const vSizerWho = () => 'Its drawn size is its Width and Height under Label and place.';
 // the Stove Top Vessel's size (Rule 19.7): Gallons, and its Height and Width (Width = across the pot). Both typed: drawn by its real size.
 function stoveSizeFields(it) {
   const metric = it.units === 'Metric', u = metric ? 'cm' : 'inches';
@@ -30449,9 +30610,7 @@ F.skynetVessel = it => {
     ...(vdev && vpLocked(it) ? [] : looseField(it)), ...VESSEL_FLOW(it),
     ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
     ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
-    ...(vSized(it) ? [['drawPct', 'Drawn Size (%)', 'num', null, false, false, { tip: DRAW_PCT_TIP }]]
-      : vw && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its Gallons and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
-      : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
+    ...VESSEL_WH,
     ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock']];
 };
 
@@ -30466,7 +30625,7 @@ function vdevDone(it) {
     ...vpSections(it, true), ...VESSEL_FLOW(it),
     ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
     ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
-    ...(vSized(it) ? [['drawPct', 'Drawn Size (%)', 'num', null, false, false, { tip: DRAW_PCT_TIP }]] : [['_wh', `Width ${it.w} x Height ${it.h}: set by its Size (or Gallons) and the Tab's Master Vessel Sizer.`, 'note']]),
+    ...VESSEL_WH,
     ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock']];
 }
 // ---- Default Layout tab: the drawing an Equipment Profile carries (Rule 2.62: a profile is only copied onto a Tab to start a build;

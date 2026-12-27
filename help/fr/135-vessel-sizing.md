@@ -31,22 +31,20 @@ User de même, et le nombre peut être changé.
 Le **Dead space** (ce qui reste au fond) et le **Safe Element Volume** (le moins de liquide qui couvre sa résistance chauffante) sont
 aussi gardés avec la cuve.
 
-## Master Vessel Sizer
+## Largeur, hauteur et Keep Proportional {#width-height-and-keep-proportional}
 
-Un Tab peut désigner une cuve comme son **Master Vessel Sizer** : double-cliquez sur un endroit vide du Tab en Edit layout (**Tab Settings**) et
-choisissez-la sous **Size > Vessel Sizer**. Le Master affiche un 📏 dans son coin en Edit layout.
+Chaque cuve a sa propre **largeur** (Width) et sa propre **hauteur** (Height) sous **Label and place** dans ses Properties, avec une
+case **Keep Proportional** (cochée au départ). Elles donnent la taille du dessin sur le Tab, jamais sa vraie hauteur, son diamètre ou
+son volume.
 
-- **Seul le Master peut être redimensionné**, avec ses poignées ou ses Width et Height. Toutes les autres cuves de ce Tab suivent : elles
-  gardent toutes la même échelle, donc une cuve de 5 gallons paraît toujours moitié moins volumineuse qu'une de 10 gallons.
-- Changer les **propres Gallons du Master** agrandit ou réduit seulement le Master. Changer les Gallons ou la Method d'une autre cuve redimensionne seulement
-  cette cuve, à l'échelle du Master.
-- Une cuve déplacée sur un Tab qui a un Master prend l'échelle du Master.
-- Dans un Process, seule la taille du Master peut changer.
-- **Pas de Master choisi : aucune cuve ne peut être redimensionnée.** Les cuves gardent leur taille. Une nouvelle construction sur le 🔨 Build Tab est quand même dessinée
-  selon ses Gallons (1 gallon = 197 x 237, ou l'échelle du Tab où elle va).
-
-Chaque cuve reste où elle était quand elle est redimensionnée : le milieu de son fond ne bouge pas. Ses IP, raccords et End Caps la
-suivent. Un tuyau droit ne se plie jamais pour suivre : un bout de tuyau qui n'est plus aligné se détache.
+- **Keep Proportional coché :** tapez une largeur et la hauteur se remplit pour garder sa forme, ou tapez une hauteur et la largeur se
+  remplit. La cuve et tout ce qui est dessus (ses IPs, raccords, vannes, chaînes, Sparge Return et les appareils posés dessus)
+  rapetissent ou grandissent ensemble. Un tuyau souple venu de l'extérieur se plie pour rester branché ; un tuyau rigide venu de
+  l'extérieur se détache (une extrémité rouge : 🔗 Rejoin ends le rebranche).
+- **Décoché :** largeur et hauteur sont libres, comme pour tout autre appareil ou widget. La cuve s'étire ; ses IPs gardent leur place
+  sur elle et ses vannes et chaînes restent branchées dessus.
+- Tirer un coin en Edit layout suit la même case.
+- De nouveaux gallons ou une nouvelle méthode la redessinent à l'échelle de son Tab.
 
 ## Emplacements Not Placed : cachés jusqu'à Show All {#not-placed-spots-hidden-until-show-all}
 

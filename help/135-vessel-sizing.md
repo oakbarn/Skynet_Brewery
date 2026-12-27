@@ -31,22 +31,18 @@ User Templates alike, and the number can be changed.
 **Dead space** (what is left in the bottom) and **Safe Element Volume** (the least liquid that covers its Heating Element) are
 kept with the vessel too.
 
-## Master Vessel Sizer
+## Width, Height and Keep Proportional
 
-A Tab can name one Vessel its **Master Vessel Sizer**: double-click an empty spot on the Tab in Edit layout (**Tab Settings**) and
-pick it under **Size > Vessel Sizer**. The Master shows a 📏 in its corner in Edit layout.
+Every Vessel has its own **Width** and **Height** under **Label and place** in its Properties, with a **Keep Proportional** Tick Box
+(ticked to start). They are the size it is drawn on the Tab, never its real Height, Diameter or volume.
 
-- **Only the Master can be resized**, with its grab points or its Width and Height. Every other Vessel on that Tab follows: they
-  all keep the same scale, so a 5 gallon kettle always looks half the volume of a 10 gallon one.
-- Changing the **Master's own Gallons** grows or shrinks only the Master. Changing another Vessel's Gallons or Method resizes only
-  that Vessel, at the Master's scale.
-- A Vessel moved onto a Tab that has a Master takes the Master's scale.
-- In a Process, only the Master's size can change.
-- **No Master picked: no Vessel can be resized.** Vessels keep the size they have. A new build on the 🔨 Build Tab is still drawn
-  at its Gallons (1 gallon = 197 x 237, or the scale of the Tab it is going to).
-
-Each Vessel stands where it stood when it is resized: the middle of its bottom stays put. Its IPs, fittings and End Caps go with
-it. A straight pipe never bends to follow: a pipe end that no longer lines up lets go.
+- **Keep Proportional ticked:** type a Width and the Height fills in to keep its shape, or type a Height and the Width fills in.
+  The vessel and everything on it (its IPs, fittings, valves, chains, Sparge Return and the Devices on it) get smaller or bigger
+  together. A hose from outside bends to stay on; a pipe from outside lets go (a red end: 🔗 Rejoin ends joins it again).
+- **Unticked:** Width and Height are free, like any other Device or Widget. The vessel stretches; its IPs keep their places on it
+  and its valves and chains stay joined to them.
+- Dragging a corner in Edit layout follows the same Tick Box.
+- New Gallons or a new Method draw it again at its Tab's scale.
 
 ## Not Placed spots: hidden until Show All
 
