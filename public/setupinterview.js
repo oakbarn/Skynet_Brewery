@@ -201,7 +201,10 @@ export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
 // How is Vessel n heated? follows Used for (OakBarn Brewery, 2026-12-27: "If a vessel is chosen as an All in One then its heat is a moot
 // question, and if a vessel is something else, its heating method cannot be All In One"): an All in One shows only All in One (ticked,
 // ); any other use never shows All in One. With Used for not answered yet (the words of a saved answer) all are listed.
-export const heatChoicesOf = (a, v) => !a?.[v + 'Use'] ? MULTI_HEATS : a[v + 'Use'] === 'aio' ? MULTI_HEATS.filter(([k]) => k === 'aio') : MULTI_HEATS.filter(([k]) => k !== 'aio');      // Used for not answered yet: all
+// A BIAB is heated by something Skynet can run or a stove, never None (OakBarn Brewery, 2026-12-27: "A BIAB is sort of a Skynet Controlled
+// All In One"; "Dynamic dependent on choice as to what type of vessel. And BIAB needs to be a choice as well")
+export const heatChoicesOf = (a, v) => !a?.[v + 'Use'] ? MULTI_HEATS : a[v + 'Use'] === 'aio' ? MULTI_HEATS.filter(([k]) => k === 'aio')
+  : a[v + 'Use'] === 'biab' ? MULTI_HEATS.filter(([k]) => k !== 'aio' && k !== 'noheat') : MULTI_HEATS.filter(([k]) => k !== 'aio');      // Used for not answered yet: all
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
 export { VESSEL_USES };      // the list lives in public/vesselpot.js, shared with the BruControl Importer (Rule 15.4)
 // the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
@@ -223,7 +226,7 @@ export function useDefaultOf(a, n) {
   return left.length === 1 ? left[0] : '';      // Vessel 3: the one of HLT, Mash Tun, BK still missing
 }
 // a vessel's use in a few words: Other is its typed words
-export const useWords = (a, v) => { const u = a?.[v + 'Use']; return u === 'other' ? String(a?.[v + 'UseOther'] ?? '').trim() : { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT', aio: 'All in One' }[u]; };
+export const useWords = (a, v) => { const u = a?.[v + 'Use']; return u === 'other' ? String(a?.[v + 'UseOther'] ?? '').trim() : { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK and HLT', aio: 'All in One', biab: 'BIAB' }[u]; };
 // the parts asked about, each with where it is on the vessel
 // (2026-11-27 later: "Add Bottom Drain with skirt to questions"; "and Temperature Probe")
 export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer', 'Steam Slayer'], ['sparge', 'Sparge Arm'], ['sight', 'Sight Glass'],
@@ -240,7 +243,10 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer',
 // in his order, six to a row, the Bottom Drain with Skirt called Drain (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture)
 export const PARTS_ORDER = ['skirt', 'probe', 'tangential', 'sight', 'sparge', 'steamSlayer', 'endcap', 'openfit', 'element2'];
 const PARTS_WORDS = { skirt: 'Drain' };
-export const PARTS_ASKED = heat => partsFor(heat).filter(([k]) => k !== 'element').sort(([x], [y]) => PARTS_ORDER.indexOf(x) - PARTS_ORDER.indexOf(y)).map(([k, w]) => [k, PARTS_WORDS[k] || w]);
+// the parts follow what the vessel is used for (OakBarn Brewery, 2026-12-27: "Dynamic dependent on choice as to what type of vessel"): a
+// Steam Slayer only on a vessel that boils (not an HLT or a Mash Tun)
+export const PARTS_BY_USE = { hlt: ['steamSlayer'], mlt: ['steamSlayer'] };
+export const PARTS_ASKED = (heat, use) => partsFor(heat).filter(([k]) => k !== 'element' && !(PARTS_BY_USE[use] || []).includes(k)).sort(([x], [y]) => PARTS_ORDER.indexOf(x) - PARTS_ORDER.indexOf(y)).map(([k, w]) => [k, PARTS_WORDS[k] || w]);
 // the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
 export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
@@ -386,18 +392,48 @@ export function vesselRows(n) {
     // a must: Next ▶ and Skip are ⛔ until one is ticked (OakBarn Brewery, 2026-12-14, his 4.11 picture: "why was a user able to go next as
     // this should be mandatory, so the warning would never happen!"; was 2026-12-02: Skip and Next went on, Finish waited); the end check
     // stays for a page never opened (a step clicked in the strip); no Skip line; Other shows its box under it, never blank
-    { id: v + 'Use', lbl: v + 'Label', aioPair: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, endLbl: v + 'Label',
+    { id: v + 'Use', group: v + 'Q', lbl: v + 'Label', aioPair: v + 'Heat', step: 'Brewery', kind: 'pick', tick: true, ddlb: true,      // a drop down in place of its Tick Boxes (OakBarn Brewery, 2026-12-27: "I think I like the DDLB better than the tick boxes"; "they should almost be identical")
+      save: 'defaults', ifSet: true, when, head: of, mustEnd: true, noSkipLine: true, endLbl: v + 'Label',
       other: { tick: 'other', key: v + 'UseOther' },
       // the vessel's first page, with its Label (OakBarn Brewery, 2026-12-14, 804 test 4.3 picture: "this becomes 4.2"); All in One is
       // back here (his pick "Add All in One to Used for"; it was "all in one gone" 2026-12-02, when How is it heated came first)
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Heat') === 'aio' ? 'aio' : D(ctx, 'Use')) },
+    // which All in One it is, on its Used for page (OakBarn Brewery, 2026-12-27: "Brewzilla and All in ones are generally all fixed. If we
+    // know, most are already answered. More like we need to know the model and if not in our data, the questions"): a picture of each one in
+    // Default settings' All in Ones, and Not on our list, which asks its Size and Parts on the same page
+    { id: v + 'Aio', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio',
+      ask: 'Which All in One is it?', why: 'Click its picture: Skynet already knows its size and fittings. New All in One asks its size and what it has.',
+      choices: ctx => aioChoicesOf(ctx?.defaults), pics: ctx => aioPicsOf(ctx?.defaults), start: ctx => aioChoicesOf(ctx.defaults).some(([k]) => k === D(ctx, 'Aio')) ? D(ctx, 'Aio') : '' },
+    // a New All in One: what it has, as the Build Tab's All in One pop-up asks it (OakBarn Brewery, 2026-12-27: "It is only one not on the
+    // list that we would need Height Diameters and Purported Volume and all those things I listed for a Brewzilla"; "Would be a New All In One")
+    { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
+      ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
-    { id: v + 'Heat', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
+    { id: v + 'Heat', group: v + 'Q', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
       // an All in One's heat page is not asked: its heat is All in One, set by hand (no Skynet Control of an All in One for now)
       show: a => a?.[v + 'Use'] !== 'aio',
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat' && k !== 'aio')], key: v + 'Skynet', use: v + 'Use', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP } },
-    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v } : q);
+    ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Aio', v + 'AioHas', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v, ...(q.id === v + 'Size' ? { aioNew: true } : {}) } : q);
+}
+// 🔨 Build a Vessel on the Build Tab (OakBarn Brewery, 2026-12-27: "the Interview process of a vessel build and the Build tab are the exact
+// same except that it goes to the Build tab when you say build"; "replacing the Build Tab Vessel building should be the same code as the
+// Interview"): the Interview's own rows of one vessel (its one dialog, then its box), with the vessel's own words in place of Vessel 1;
+// the box's 🔨 Build puts it on the Build Tab. The pictures after the box are not asked: the Build Tab shows it
+export const VESSEL_BUILD_LOOKS = ['Built', 'BuildTab'];
+// a vessel's own answers, kept on the vessel it builds (2026-12-27): 📋 Rebuild opens the same pages with them, as Vessel 1 of 🔨 Build a Vessel
+export const IV_KEEP_KEYS = ['Label', 'Use', 'Heat', 'Parts', 'Size', 'Box'];
+export function ivKeep(a, v) {
+  const o = { units: a?.units === 'Metric' ? 'Metric' : 'US' };
+  for (const k of IV_KEEP_KEYS) { const x = a?.[v + k]; if (x !== undefined && x !== null && x !== '') o['v1' + k] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  return o;
+}
+export function vesselBuildRows() {
+  const own = t => typeof t === 'string' ? t.replace(/\bVessel 1 of \d+\b/g, 'Build a Vessel').replace(/\bVessel # 1\b/g, 'Build a Vessel').replace(/\bVessel 1\b/g, 'your vessel').replace(/^your/, 'Your') : t;
+  return vesselRows(1).filter(q => !VESSEL_BUILD_LOOKS.some(k => q.id === 'v1' + k)).map(q => {
+    const { when, ...r } = q;
+    return { ...r, head: '', ask: typeof q.ask === 'function' ? x => own(q.ask(x)) : own(q.ask), why: own(q.why), vesselBuild: true };
+  });
 }
 // the rows that build one vessel from the answers, after how it is heated (and what it is used for): IP Placements, its parts, The IPs
 // drawn, its size, then the three pictures. v: the answers' prefix ('v1', or 'vessel' for one vessel); who: its name in the questions
@@ -417,11 +453,20 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
     // just Hot Side Vessel Default ... Applies to any new vessel")
     // the parts, with how Skynet places the IPs above them on the same page (OakBarn Brewery, 2026-11-28: "combine into 1", his words
     // in place of the IP Placements page)
-    { id: v + 'Parts', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, intro: PARTS_INTRO, tickRow: 6, noWhy: true,
+    { id: v + 'Parts', group: v + 'Q', step: 'Brewery', kind: 'multi', save: 'defaults', when, ...show, head: `Vessel # ${v === 'vessel' ? 1 : v.slice(1)}`, intro: PARTS_INTRO, tickRow: 6, noWhy: true,
       ask: 'Does your vessel have any of these?', why: 'Tick every one it has (or none), and pick where it is on the vessel. Skynet builds the vessel from them.',
-      choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat']),
+      choices: (ctx, a) => PARTS_ASKED((a ?? ctx?.answers)?.[v + 'Heat'], (a ?? ctx?.answers)?.[v + 'Use']),
       // an Internal Electric Element is one of the parts, where its Tick Box said it is
       start: (ctx, a) => { const o = { ...(!Object.keys(partsClean(ctx?.defaults?.[v + 'Parts'])).length ? partsClean(ctx?.defaults?.hsvParts) : {}), ...(partsStart(ctx, a) || {}) }; if (a?.[v + 'Heat'] === 'element') o.element = a?.[v + 'Parts']?.element || o.element || PART_SPOT.element; return o; } },
+    // (the Hover Help page before Vessel 1's Size page is gone: its words are on the Size page, OakBarn Brewery, 2026-12-14, 804 test:
+    // "4.6 and 4.7 should be one dialog. The text for the Hover Help should be on 4.7 and 4.6 deleted")
+    // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
+    // page deleted, the IPs explained picture shows them)
+    { id: v + 'Size', group: v + 'Q', step: 'Brewery', kind: 'size', save: 'defaults', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), heat: v + 'Heat', head: `Size of ${who}`,
+      ask: `Measure the inside of ${who}:`,
+      // his words (OakBarn Brewery, 2026-12-27, his Build a Vessel picture, spelling and grammar checked)
+      why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. Guesses are OK and can be changed later. The more precise, the better the drawing. Hint: most Front Drains on vessels leave about 3 in of dead space that cannot be reached unless the vessel is tipped. Measurements are not critical and are used for the scale of the vessel.',
+      start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
     // answers before it (how heated, used for, the parts); only what is changed here is kept (vesselBoxClean)
@@ -429,14 +474,6 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: `${who[0].toUpperCase() + who.slice(1)}, as Skynet will build it:`, noWhy: true,
       why: 'The same boxes as Build a Vessel on the Build Tab, filled in from your answers so far. Change any that are not right.',
       start: ctx => vesselBoxClean(ctx.defaults?.[v + 'Box']) || '' },
-    // (the Hover Help page before Vessel 1's Size page is gone: its words are on the Size page, OakBarn Brewery, 2026-12-14, 804 test:
-    // "4.6 and 4.7 should be one dialog. The text for the Hover Help should be on 4.7 and 4.6 deleted")
-    // the size after the Tick Boxes, then straight to the pictures (OakBarn Brewery, 2026-11-28: "just go from Ticks to size"; the IPs
-    // page deleted, the IPs explained picture shows them)
-    { id: v + 'Size', step: 'Brewery', kind: 'size', save: 'defaults', when, ...(v === 'vessel' ? { show: a => !aioTemplateOf(a) && !onePotPlan(a) } : {}), heat: v + 'Heat', head: `Size of ${who}`,
-      ask: `Measure the inside of ${who}:`,
-      why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. The rest only if you know them. Skip draws it at a sample size.',
-      start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
     // the vessel built from the answers, in place of picking a Template (OakBarn Brewery, 2026-11-28: "the Template selection will be
     // replaced by the 3 pictures of the built, explained outlet side by side and final side by side. All 3 get to start over or Redo
     // in case a fitting or Device is missing")
@@ -462,11 +499,11 @@ export const AIO_PICKS = [['brewzilla', 'BrewZilla'], ['brewzilla4', 'BrewZilla 
 export const AIO_PICS = { brewzilla: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', brewzilla4: 'Images/Skynet/Vessels/Vessel_Brewzilla.svg', grainfather: 'Images/Skynet/Vessels/Vessel_Grainfather.svg', digiboil: 'Images/Skynet/Vessels/Vessel_DigiBoil.svg' };
 const AIO_MORE_PICS = { foundry: 'Images/Skynet/Vessels/Vessel_Foundry.svg', robobrew: 'Images/Skynet/Vessels/Vessel_Robobrew.svg', braumeister: 'Images/Skynet/Vessels/Vessel_Braumeister.svg',
   clawhammer: 'Images/Skynet/Vessels/Vessel_Clawhammer.svg', ebiab: 'Images/Skynet/Vessels/Vessel_eBIAB.svg' };
-export const AIO_TEMPLATES = { aiomanual: { brewzilla: 'Kettle_Brewzilla_65L', brewzilla4: 'Kettle_Brewzilla_Gen4', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
+export const AIO_TEMPLATES = { aiomanual: { generic: 'Kettle_All_In_One', brewzilla: 'Kettle_Brewzilla_65L', brewzilla4: 'Kettle_Brewzilla_Gen4', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil', foundry: 'Kettle_Foundry_Electric' },
   aiocontrol: { brewzilla: 'Kettle_Brewzilla_Electric', brewzilla4: 'Kettle_Brewzilla_Electric', grainfather: 'Kettle_Grainfather_Electric', digiboil: 'Kettle_DigiBoil_Electric', foundry: 'Kettle_Foundry_Electric' } };
 // the Vessel Template the one All in One is placed from ('' when it is built from the answers)
 export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf(a?.vesselCount) === 1 ? AIO_TEMPLATES[a?.vesselHeat]?.[a?.vesselAio] || '' : ''
-  : isAioVessel(a, v) ? AIO_TEMPLATES.aiomanual[aioGraphicOf(a, v)] || '' : '';
+  : isAioVessel(a, v) ? aioOwnModelOf(a, v)?.tpl || AIO_TEMPLATES.aiomanual[aioMakeOf(a, v)] || '' : '';      // by its make: a Gen 4 has its own (2026-12-27)
 // an All in One among 2 or more vessels: its 15. Graphic (the All in One pictures; BrewZilla to start), on its vessel box page
 // (OakBarn Brewery, 2026-12-02, his 4.5 picture: "All In One Skynet Pictures: Put Name here but have the Picture Picker come up the red Hexagon")
 // the All in Ones in Default settings (OakBarn Brewery, 2026-12-03: "Create Default setting for the Brewzilla Gen 4 and put all the Height
@@ -490,14 +527,23 @@ export const AIO_MODELS = [
   // boil no more than 6.5 gallon, 27 in tall, 12 in wide; inside 19 in tall, 11 3/4 in wide). Its id stays db35 (Meaningless Key)
   { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 30.5, 68.6), { id: 'db65', vol: 65, dia: 42, height: 74 }] },
   // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
-  // retailer's page, outside Height and Diameter; a Braumeister 20 L or 50 L has none found yet, so its boxes start blank for you to type.
+  // retailer's page, outside Height and Diameter.
   // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
   { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
   { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
-  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20 }, { id: 'bm50', vol: 50 }] },
-  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
-  { id: 'ssebiab', name: 'Ss Brewtech eBIAB', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+  // Braumeister PLUS 20 L and 50 L: the maker's manual (OakBarn Brewery, 2026-12-27, Speidel's Braumeister PLUS manual): 60 cm x 40 cm and
+  // 70 cm x 50 cm (outside, as the 10 L's 48 x 30); one heating coil (1200 W, 2000 W, 3200 W), a 27 W pump, a double jacket for cooling
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, has: { aioController: 'builtin', aioPump: 'builtin', aioGrain: 'maltPipe', aioSwitchN: '0', aioDrain: true }, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20, dia: 40, height: 60 }, { id: 'bm50', vol: 50, dia: 50, height: 70 }] },
   { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+// BIAB systems are a BIAB and NOT an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"; the
+// Ss Brewtech SVBS is the Ss Brewtech BIAB): kept here for a BIAB pick later, never on the All in One list (an older saved list drops them)
+export const BIAB_MODELS = [
+  // Clawhammer (OakBarn Brewery, 2026-12-27, the maker's listings): 10 gal 14.5 in x 17 in, 20 gal 18.5 in x 19 3/4 in; one element (1650 W
+  // at 120 V, 5500 W at 240 V) on a separate PID or touchscreen controller, a pump beside it, a stainless grain basket, valves on its ports
+  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  { id: 'ssebiab', name: 'Ss Brewtech SVBS (eBIAB)', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+];
+const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
 // one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
@@ -509,13 +555,35 @@ export function aioModelClean(m) {
   const seen = new Set(), sizes = (Array.isArray(m.sizes) ? m.sizes : []).map(z => { if (!z || !idOk(z.id) || seen.has(z.id)) return null; const vol = posNum(z.vol); if (vol == null) return null; seen.add(z.id);
     const o = { id: z.id, vol }, d = posNum(z.dia), ht = posNum(z.height), l = String(z.label ?? '').trim().slice(0, 16);
     if (d != null) o.dia = d; if (ht != null) o.height = ht; if (l) o.label = l; return o; }).filter(Boolean);
-  return { id: m.id, name, like, pic, ...(typeof m.pump === 'boolean' ? { pump: m.pump } : {}), sizes };
+  // a New All in One kept from the Setup Interview (2026-12-27: "It becomes a User Template Vessel"): its User Template and what it has
+  const tpl = typeof m.tpl === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(m.tpl) ? m.tpl : '', has = aioHasClean(m.has);
+  return { id: m.id, name, like, pic, ...(typeof m.pump === 'boolean' ? { pump: m.pump } : {}), ...(tpl ? { tpl } : {}), ...(has ? { has } : {}), sizes };
 }
 // the All in Ones: Default settings' list, else Skynet's own
 export function aioModelsOf(bd) {
   const seen = new Set(), l = Array.isArray(bd?.aioModels) ? bd.aioModels.map(aioModelClean).filter(m => m && !seen.has(m.id) && seen.add(m.id)) : [];
   return l.length ? l : AIO_MODELS;
 }
+// an All in One not in Skynet's data: its Size and Parts are asked, and it is built from them (2026-12-27)
+export const AIO_NOT_LISTED = 'build';
+// not a DigiBoil: it is a single pot with its heat control and thermometer built in, not an All in One (OakBarn Brewery, 2026-12-27:
+// "Digiboil is Not an all in one but like a single Pot with an external heat control and thermometer built in. Could be a choice for BIAB")
+const aioModelsAsked = bd => aioModelsOf(bd).filter(m => m.like !== 'digiboil' && !BIAB_IDS.has(m.id));
+export const aioChoicesOf = bd => [...aioModelsAsked(bd).map(m => [m.id, m.name]), [AIO_NOT_LISTED, 'New All in One']];
+export const aioPicsOf = bd => Object.fromEntries(aioModelsAsked(bd).map(m => [m.id, m.pic]));
+// an All in One among 2 or more vessels that is one Skynet knows (or one picked before the model was asked): no Size or Parts asked
+export const aioKnown = (a, v) => isAioVessel(a, v) && a?.[v + 'Aio'] !== AIO_NOT_LISTED;
+// a New All in One's What does it have? answer: the Build Tab All in One's keys (public/aio.js), only good values kept
+const AIO_HAS_SELS = { aioController: ['builtin', 'separate'], aioPump: ['builtin', 'external', 'none'], aioGrain: ['maltPipe', 'basket', 'bag', 'none'], aioSwitchN: ['0', '1', '2', '3'] };
+export const AIO_HAS_OUTLETS = ['aioSpigot', 'aioDrain', 'aioPumpOut', 'aioRecirc'];
+export function aioHasClean(x) {
+  if (!x || typeof x !== 'object') return null; const o = {};
+  for (const [k, ok] of Object.entries(AIO_HAS_SELS)) if (ok.includes(String(x[k] ?? ''))) o[k] = String(x[k]);
+  for (const k of AIO_HAS_OUTLETS) if (x[k] === true) o[k] = true;
+  for (const i of [1, 2, 3]) { const w = +x['aioW' + i]; if (Number.isFinite(w) && w > 0 && i <= +(o.aioSwitchN || 0)) o['aioW' + i] = Math.round(w); }
+  return Object.keys(o).length ? o : null; }
+// what is still on Choose (each of these is a must)
+export const aioHasMissing = x => Object.keys(AIO_HAS_SELS).filter(k => !aioHasClean(x)?.[k]);
 // a vessel box's All in One: its aioModel, else the first one placed from its Graphic (BrewZilla to start)
 export const aioModelOf = (models, id, graphic) => models.find(m => m.id === id) || models.find(m => m.like === (graphic || 'brewzilla')) || models[0] || null;
 // the Volume list of an All in One: [size id, the size it is sold as] ('' first: not picked)
@@ -533,7 +601,14 @@ export const AIO_PUMP_MODEL = 'Pump_KegLand_MKII_Poly_Center_Inlet';
 export const aioHasPump = m => typeof m?.pump === 'boolean' ? m.pump : !!AIO_MODELS.find(x => x.id === m?.id)?.pump || AIO_PUMP_LIKES.includes(m?.like);
 export const aioPumpOf = (a, v) => v === 'vessel' ? AIO_HEATS.includes(a?.vesselHeat) && AIO_PUMP_LIKES.includes(a?.vesselAio)
   : isAioVessel(a, v) && (() => { try { return interviewPot(a, v).aioPump === true; } catch { return false; } })();
-export const aioGraphicOf = (a, v) => { const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_LIKES.some(([k]) => k === g) ? g : 'brewzilla'; };
+export const aioGraphicOf = (a, v) => { const k = a?.[v + 'Aio']; if (k === AIO_NOT_LISTED) return 'pot';      // its model, picked on its Used for page (2026-12-27)
+  const m = k ? aioModelsOf(a).find(x => x.id === k) : null; if (m) return m.like;
+  const g = vesselBoxClean(a?.[v + 'Box'])?.graphic; return AIO_LIKES.some(([k]) => k === g) ? g : 'brewzilla'; };
+// the make whose makers' data (public/aio.js) fills in an All in One: from its model (a BrewZilla Gen 4 is not a Gen 3), else its picture
+const AIO_MAKE_OF_MODEL = { bz3: 'brewzilla', bz4: 'brewzilla4', robobrew: 'brewzilla', gf: 'grainfather', db: 'digiboil', foundry: 'foundry' };
+export const aioMakeOf = (a, v) => { const k = a?.[v + 'Aio']; return k === AIO_NOT_LISTED || aioOwnModelOf(a, v) ? 'generic' : AIO_MAKE_OF_MODEL[k] || aioGraphicOf(a, v); };
+// its model when it is one kept from a New All in One (it has its own User Template), else null
+export const aioOwnModelOf = (a, v) => { const k = a?.[v + 'Aio']; const m = k && k !== AIO_NOT_LISTED ? aioModelsOf(a).find(x => x.id === k) : null; return m?.tpl ? m : null; };
 // no simple pot picks any more (OakBarn Brewery, 2026-11-29: "just make all vessels with the exception of the all in Ones ... built from H
 // and D"; "Keep only the all in one as they cannot be modified"): every vessel is built from its parts and Size
 const simplePot = () => '';
@@ -663,11 +738,12 @@ export const TICK_FIELDS = [['skirt', 'outlet'], ['tangential', 'tangential'], [
 // the vessel box still showed Brew Kettle and handed it skn_Boil_Temp_1): Other is the user's own General Type, USER: HERMS Bath (Rule
 // 19.5), so it gets no Boil, Mash or HLT Process name (4C. Process None); Other with nothing typed is USER: Other
 export const vesselTypeOfUse = (a, v) => { const use = a?.[v + 'Use'];
-  return use === 'other' ? vbUserType(useWords(a, v) || 'Other') : { mlt: 'Mash Tun', hlt: 'HLT' }[use] || 'Brew Kettle'; };
+  return use === 'other' ? vbUserType(useWords(a, v) || 'Other') : { mlt: 'Mash Tun', hlt: 'HLT', biab: 'BIAB' }[use] || 'Brew Kettle'; };
 export function interviewPot(a, v, box = true, taken = null, share = true) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
-  const vtype = vesselTypeOfUse(a, v), label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
+  for (const k of PARTS_BY_USE[use] || []) delete p[k];      // a part its use does not have (a Steam Slayer on a Mash Tun, 2026-12-27)
+  const vtype = vesselTypeOfUse(a, v), label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK', biab: 'BIAB' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
   const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat' ? heat : '';
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
   const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')
@@ -716,10 +792,21 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   free('process', vesselProcesses(w.vtype), w.vtype);
   // One Pot (one Hot Side vessel) with an Electronic probe does every job: a Boil, a Mash and an HLT Process name, as an All in One and a BIAB
   // (OakBarn Brewery, 2026-12-14, 804 test: "one pot gets all three Brew, HLT and Mash same as all in one and BIAB")
-  if (v === 'vessel' && w.tempKind === 'electronic' && !w.aio) { w.oneAll = true; for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t); }
+  // a BIAB does all three jobs in its one pot, as one vessel does (OakBarn Brewery, 2026-12-27: "A BIAB is sort of a Skynet Controlled All In One")
+  const biab = w.vtype === 'BIAB';      // Used for BIAB, or BIAB picked as its General Type on its box
+  if (biab) w.aioGrain = 'bag';
+  if ((v === 'vessel' || biab) && w.tempKind === 'electronic' && !w.aio) { w.oneAll = true; for (const [k, t] of PROCESS_ROLES) free(k, vesselProcesses(t), t); }
   // an All in One among 2 or more vessels: its own box (OakBarn Brewery, 2026-12-02, his 4.5 picture): All in One, Center Low Outlet,
   // an Electronic probe inside it, Electric Heating Element(s), a Process name for each of Boil, Mash and HLT, and its Graphic
-  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', outlet: 'low', tempKind: 'electronic', heat: 'element', skynet: false });
+  // the model picked on its Used for page: its picture and size list; Not on our list: built from its Size and Parts answers (2026-12-27)
+  const aioPick = heat === 'aio' && v !== 'vessel' ? a?.[v + 'Aio'] : undefined, own = aioPick === AIO_NOT_LISTED;
+  if (heat === 'aio' && v !== 'vessel') { Object.assign(w, { aio: true, vtype: 'All in One', heat: 'element', skynet: false }, own ? { aioOwn: true, graphic: 'pot', aioModel: '' } : { outlet: 'low', tempKind: 'electronic' });
+    const m = aioPick && !own ? aioModelsOf(a).find(x => x.id === aioPick) : null;
+    // none is an open IP: each has a Manual Valve (OakBarn Brewery, 2026-12-27: "none are open IPs as they all have a Manual Valve"; a
+    // BrewZilla's spigot points down), so its Outlet (a known one or a New All in One) starts on a Manual Ball Valve with Elbow until changed
+    if ((m || own) && !bx?.outletValve) w.outletValve = 'mballElbow';
+    if (m) { if (w.aioModel !== m.id) { w.aioModel = m.id; if (!(m.sizes || []).some(z => z.id === w.aioVol)) w.aioVol = ''; } w.graphic = m.like; }
+    if (own) { delete w.aioVol; if (typeof bx?.aioPump !== 'boolean') w.aioPump = aioHasClean(a?.[v + 'AioHas'])?.aioPump === 'builtin'; }
     if (!AIO_LIKES.some(([k]) => k === w.graphic)) w.graphic = 'brewzilla';
     // 16. Pump: its built-in pump, a Manual Pump; ticked to start when the All in One has one (Default settings' All in Ones)
     if (typeof w.aioPump !== 'boolean') w.aioPump = aioHasPump(aioModelOf(aioModelsOf(a), w.aioModel, w.graphic));
@@ -2055,7 +2142,7 @@ export const SETUP_QUESTIONS = [
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
-  { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  { id: 'vesselHeat', group: 'vesselQ', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => { const h = ctx.defaults?.vesselHeat === 'aiocontrol' ? 'aiomanual' : ctx.defaults?.vesselHeat; return ONE_HEATS.some(([k]) => k === h) ? h : ''; } },      // an earlier Controllable pick is the hand-set All in One now
@@ -2381,6 +2468,7 @@ export const SETUP_QUESTIONS = [
     head: 'Move your Brain to the Pi', ask: 'When your Pi is ready', readme: BRAIN_MOVE_PAGE, why: 'Next ▶ finishes the Interview.' },
 ];
 
+
 // Rule 2.6: more than 6 choices MUST be a dropdown; 6 or fewer are one-click boxes
 export const asDropdown = choices => (choices?.length || 0) > 6;
 // a Tick Box question (OakBarn Brewery, 2026-11-27: "Rebuild all the Interview Dialogs in Order After the Brewery interview using check
@@ -2415,19 +2503,32 @@ export const whenOk = (q, a) => !q.when || Object.entries(q.when).every(([k, v])
 export const joinedBranch = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.kind === 'branch' && b.join && q.kind !== 'branch' && b.step === q.step ? b : null; };
 // a row asked on the page of the row before it (that row's pair): it has no page of its own
 export const pairedRow = (qs, i) => { const b = qs[i - 1], q = qs[i]; return b && q && b.pair === q.id ? b : null; };
+// One dialog for a vessel (OakBarn Brewery, 2026-12-27, his two Build a Vessel pictures: "more on One Dialog for the size, Fittings, and
+// heating all on a single Dialog"; "where having separate dialogs, they are consolidated. Everything should work like they did on the
+// separate dialogs, just moved to the single dialog"): the rows with the same group, one after another, share one page. groupOf gives the
+// whole group of row i (the first one has the page), or null when it has no group
+export const groupOf = (qs, i) => { const g = qs[i]?.group; if (!g) return null; let s = i; while (s > 0 && qs[s - 1]?.group === g) s--;
+  const out = []; for (let k = s; k < qs.length && qs[k].group === g; k++) out.push(qs[k]); return out.length > 1 || /Use$/.test(out[0]?.id || '') ? { start: s, rows: out } : null; };      // an All in One's Used for alone: the same look (2026-12-27)
+// a row on the page of the first row of its group: it has no page of its own
+export const groupedRow = (qs, i) => { const gr = groupOf(qs, i); return gr && gr.start !== i ? qs[gr.start] : null; };
+// the order the rows of a vessel's one dialog are shown in (his first picture): what it is and its Label, its size, how it is heated, its parts
+export const GROUP_ORDER = ['Use', 'Aio', 'AioHas', 'Size', 'Heat', 'Parts'];
+// one vessel has no Used for row: its How heated row carries its Label, so it comes first
+export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use')) ? GROUP_ORDER : ['Heat', 'Size', 'Parts'];
+  return [...rows].sort((x, y) => o.findIndex(k => x.id.endsWith(k)) - o.findIndex(k => y.id.endsWith(k))); };
 // the page's number (OakBarn Brewery, 2026-11-29: "number the SetUp dialogs. 1.1 2.1 3.1 3.2"): its step's number, then which page of the
 // step it is, counting only the pages shown (a joined branch and a paired row are on another row's page)
 // a new Schema must be built: no Skip or Next ▶ on Save and Build your Brewery, only 🔨 Save and Build all (OakBarn Brewery, 2026-11-29,
 // his picture with ⛔ on Skip and Next: "Only on a new schema")
 export const mustBuild = (q, a) => q?.kind === 'buildall' && (a?.[q.id]?.how ?? 'new') === 'new';
 export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
-  const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i);
+  const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i) && !groupedRow(qs, i);
   let n = 0; for (let i = 0; i <= at; i++) if (qs[i].step === q.step && isPage(i)) n++;
   // the intro pages are 1.1 to 1.6, so a step's pages start at 2: Units 2.1, Brewer Type 3.1 (OakBarn Brewery, 2026-12-01, his 2.1 picture)
   return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
-export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf)) && (!q.show || q.show(a, ctx)));
+export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf) && (aioKnown(a, q.aioOf) || !q.aioNew)) && (!q.show || q.show(a, ctx)));
 // a size typed beside Tick Boxes (a fermentor's): kept in liters, shown and typed in gallons or liters by the Units
 export const volShown = (l, units) => l == null || l === '' ? '' : round2(units === 'Metric' ? +l : +l / L_PER_GAL);
 export const volLiters = (t, units) => t === '' || t == null || !(+t > 0) ? null : Math.round((units === 'Metric' ? +t : +t * L_PER_GAL) * 1000) / 1000;
@@ -2506,7 +2607,7 @@ const extraFitOf = (w, i) => w['xc' + i] ?? w.extraFits?.[extraAt(w, i)];
 // (his Vessel # 3 picture, 2026-12-07: "3A, 4, 5A, 12A. Steam Slayer IP, Next"): 12A follows where the vessel has a Steam Slayer
 // (his Vessel # 1 picture, 2026-12-12, typos fixed: "add 10A to the focus above the Steam Slayer in the initial focus chain"): 10A. Gas,
 // with a Gas Burner, after 5A
-const AIO_SHOWS = (w, k) => k === 'aioVol' || k === 'outletValve' ? true : PROCESS_ROLES.some(([f]) => f === k) ? w.skynet !== false && aioRolesOf(w).some(([f]) => f === k) : false;
+const AIO_SHOWS = (w, k) => k === 'aioVol' ? !w.aioOwn : k === 'outletValve' ? true : PROCESS_ROLES.some(([f]) => f === k) ? w.skynet !== false && aioRolesOf(w).some(([f]) => f === k) : false;
 export const boxShows = (w, k) => !w || w.simplePot ? false : w.aio ? AIO_SHOWS(w, k) : k === 'aioVol' || PROCESS_ROLES.some(([f]) => f === k) ? false : k === 'outletValve' ? !!w.outlet && w.outlet !== 'none' : k === 'tangentialValve' ? !!w.tangential && w.tangential !== 'none'
   : k === '_probe4' ? !!w.tempKind && w.tempKind !== 'none' : k === 'spargeShut' || k === 'spargeTee' ? !!w.sparge && w.sparge !== 'none'
   : k === 'steamPick' ? !!w.steam && w.steam !== 'none' : k === 'gas' || k === 'igniter' ? w.heat === 'gas' : k === 'heat' ? true : k === 'heaterMethod' ? !!w.heat && w.heat !== 'none' && !(w.heat === 'gas' && ignitionKey(w.igniter) === INTEGRATED) : /^x[ptcl]\d$/.test(k) ? !w._noPart?.xp0 && !!extraAt(w, +k[2])
@@ -2564,6 +2665,7 @@ export function sizeClean(v, unitsAns) {
   const units = unitsAns === 'Metric' ? 'Metric' : 'US', out = { units };
   for (const [k] of VESSEL_SIZE_FIELDS) { const x = v?.[k]; if (x !== undefined && x !== null && String(x).trim() !== '' && Number.isFinite(+x)) out[k] = +x; }
   if (Object.keys(out).length === 1) return null;
+  if (v?.use3 === true) out.use3 = true;      // Use 3 in ticked (2026-12-27): kept, so Back and Next show it ticked
   const c = sizeVolume(out, units); if (c) out.calcVolume = c;
   const sf = sizeSafe(out, units); if (sf) out.safeVolume = sf;      // the Safe Element Volume (Rule 19.2)
   return out;

@@ -9,6 +9,8 @@ seules.
 En **Edit layout**, ouvrez **Vessel** sur la barre Edit layout et choisissez **🔨 Build a Vessel (a plain stainless pot, then its parts)**.
 Il est aussi sous **Add Widget > Vessels**, et dans le **☰ Menu** sous **🔨 Add Vessel** (il active Edit layout).
 
+**Ce sont les pages de cuve du Setup Interview.** La première page demande l’usage de la cuve (**Used for**) et son **Label** (BIAB est l’un des usages), sa **Size**, **How is it heated?** et **Does your vessel have any of these?** ; la deuxième est sa boîte, **as Skynet will build it**, où **🔨 Build** la pose sur le Build Tab avec le Vessel Builder à côté. Rien de ce que vous répondez ici ne change les réponses du Setup Interview. Les questions ci-dessous sont celles que pose encore **📋 Interview questions** dans les Properties d’une cuve.
+
 ## 1. Les questions {#1-the-questions}
 
 Chaque cuve part d'une **simple marmite inox**, dessinée à sa propre Hauteur et à son propre Diamètre. Chaque pièce va à sa hauteur
@@ -105,6 +107,8 @@ En Edit layout, double-cliquez sur la cuve et appuyez sur **📋 Interview quest
 s'ouvrent, remplies avec les réponses de la cuve : changez-en, ajoutez un Outlet, un Tangential Inlet, un Sparge Return, un Steam Slayer, une
 Temperature Probe ... Son Port et son Interface ne sont jamais demandés. Une cuve faite avant les questions (comme celles du 3 Vessel sample) part
 de ce que Skynet lit sur elle : vérifiez sa **Height** et son **Diameter** (ils commencent égaux, pour son volume).
+
+Une cuve construite à partir des questions (🔨 Build a Vessel, ou **🔨 Save and Build all** dans le Setup Interview) ouvre plutôt les mêmes pages que 🔨 Build a Vessel, remplies avec ses propres réponses. Ce qui a été changé sur elle depuis sa construction commence sur sa page de boîte. **🔨 Rebuild** sur la dernière page la construit de nouveau.
 
 **🔨 Rebuild** retire la cuve de son Tab et la construit à nouveau sur le **🔨 Build Tab**, au même endroit et avec le même Name, pour que
 ses Processes la trouvent toujours :

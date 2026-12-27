@@ -9,6 +9,8 @@ their own.
 In **Edit layout**, open **Vessel** on the Edit layout bar and pick **🔨 Build a Vessel (a plain stainless pot, then its parts)**.
 It is also under **Add Widget > Vessels**, and on the **☰ Menu** as **🔨 Add Vessel** (it turns Edit layout on).
 
+**It is the Setup Interview's own vessel pages.** The first page asks what the vessel is **Used for** and its **Label** (BIAB is one of the uses), its **Size**, **How is it heated?** and **Does your vessel have any of these?**; the second is its box, **as Skynet will build it**, where **🔨 Build** puts it on the Build Tab with the Vessel Builder beside it. Nothing you answer here changes the Setup Interview's own answers. The questions below are the ones **📋 Interview questions** on a vessel's Properties still asks.
+
 ## 1. The questions
 
 Every vessel starts as a **plain stainless pot**, drawn to its own Height and Diameter. Each part goes at its usual height off the
@@ -102,6 +104,8 @@ In Edit layout, double-click the vessel and press **📋 Interview questions** i
 filled with the vessel's own answers: change any of them, add an Outlet, a Tangential Inlet, a Sparge Return, a Steam Slayer, a
 Temperature Probe ... Its Port and Interface are never asked. A vessel made before the questions (like the 3 Vessel sample's) starts
 from what Skynet reads off it: check its **Height** and **Diameter** (they start the same, for its volume).
+
+A vessel built from the questions (🔨 Build a Vessel, or **🔨 Save and Build all** in the Setup Interview) opens the same pages as 🔨 Build a Vessel instead, filled with its own answers. What was changed on it since it was built starts on its box page. **🔨 Rebuild** on the last page builds it again.
 
 **🔨 Rebuild** takes the vessel off its Tab and builds it again on the **🔨 Build Tab**, at the same spot and with the same Name, so
 its Processes still find it:

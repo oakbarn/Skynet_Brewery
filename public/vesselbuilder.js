@@ -3,7 +3,8 @@
 // 2026-12-05 (OakBarn Brewery: "do away with" them; Build a Vessel, Rule 19.13, is the one builder); see Delete/Dead_Code.md.
 
 // the General Type of the vessel; "Other" lets the user type one, kept in the list as "USER: Hop Pot Strainer"
-export const VB_GENERAL = ['HLT', 'Mash Tun', 'Brew Kettle', 'All In One', 'Whirlpool', 'Fermentor', 'Bright Tank'];
+// BIAB (OakBarn Brewery, 2026-12-27: "BIAB needs to be a choice as well"): one pot, the grain in a bag, the HLT, Mash and Boil in it
+export const VB_GENERAL = ['HLT', 'Mash Tun', 'Brew Kettle', 'BIAB', 'All In One', 'Whirlpool', 'Fermentor', 'Bright Tank'];
 export const vbUserType = t => { const s = String(t ?? '').trim().replace(/^user:\s*/i, ''); return s ? 'USER: ' + s : ''; };
 
 // the Fermentor Control (OakBarn Brewery, 2026-11-10, Rule 6.30, public/fermentor.js): a Fermentor (or any vessel) may have Heat and
