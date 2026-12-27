@@ -2544,6 +2544,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   recirculates or cleans the Mash Tun; the kettle to the Mash Tun and the Mash Tun to the kettle both need the pipe through A, so they never
   run at once. Its Sets shut only what touches their own path. With 2 vessels there is no Fly Sparge question (one pot is both the hot
   water and the kettle).
+- **NEW 2026-12-27, the Skynet Manifold for 1 vessel and 1 pump** (OakBarn Brewery, his drawing): the vessel's Outlet goes down to Pump 1
+  by hose with no Manifold valve on it (the vessel's own valve, when it has one); Pump 1 pushes up the left riser through its Outlet valve
+  (the Tap Water on it), then a Flow Meter place, the vessel's Return (the Manifold's valve on it when the vessel has none), and the
+  Fermentor outlet straight on (its valve, then the Tab Link). 4 valves in all. Its Sets: Tap Water fill, recirculate or whirlpool, and
+  to the Fermentor; nothing vessel to vessel. No Fly Sparge question. The picture uses the vessel's own Label.
 - **CHANGED 2026-12-27, the two lines under a vessel swap places when its Return is on its left**: a vessel whose Return opening (its
   Tangential Inlet, or its Sparge Return run's end) is left of its Outlet gets its Return line left of its Outlet line, so its two hoses run
   straight down and never cross; a Return on the right keeps the order of his drawings. Every valve, split and Set stays the same. Each
@@ -11240,6 +11245,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 3 pumps (OakBarn Brewery, his drawing, valve B moved left of Pump 2's riser: "OK Move it").
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
+- 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
