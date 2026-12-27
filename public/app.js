@@ -10155,6 +10155,7 @@ const spargeEnds = new WeakMap();      // a vessel built just now -> the IP at t
 function premadeReturns(vessels, plan, ws, info) {
   if (!info.lines) return;
   const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
+  for (const hp of info.qdPend || []) { const t = at(hp.points[0]); if (t) hp.from = t.id; }      // the Fermentor leg's QD hose (no Fermentor Room Manifold)
   // up from the manifold to just under the burners, across to beside its vessel's burner, then up: between the burners, never through one
   // (2026-12-26, the manifold moved down below the Burner Area)
   const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10 || Math.abs(a[0] - b[0]) < 200) return [a, b];      // right under it (premadeAlign): straight up, or short across
@@ -10188,7 +10189,7 @@ function premadeReturns(vessels, plan, ws, info) {
       const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
       hose(top.id, c, end.x.id, end.c);
-    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
+    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name, ...(plan.fermRoom ? { pmRoom: true } : {}) } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
   });
 }
 function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
@@ -10211,7 +10212,10 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // a valve place: its two open ends and its line (premadeValves puts a Manual Valve there; premadeSets opens and shuts it by its line)
   const gap = (a, b, tag = {}) => (info.gaps ||= []).push([a.map(Math.round), b.map(Math.round), tag]);
   const link = plan.fermenter ? nextLinkName(draft.graphics) : '';
-  const linkEnd = c => { const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
+  // no Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "if not, QD Hose"): the leg ends open, a Quick Disconnect hose hanging from it
+  const linkEnd = c => { if (plan.fermQd) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
+      stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); (info.qdPend ??= []).push(hp); return o; }      // joined to the leg's open end once it is made (premadeReturns)
+    const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
     if (fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs)) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
       const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink' }; draft.graphics.push(o); giveName(o, draft.graphics); }

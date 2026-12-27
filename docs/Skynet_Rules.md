@@ -2549,6 +2549,16 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   (the Tap Water on it), then a Flow Meter place, the vessel's Return (the Manifold's valve on it when the vessel has none), and the
   Fermentor outlet straight on (its valve, then the Tab Link). 4 valves in all. Its Sets: Tap Water fill, recirculate or whirlpool, and
   to the Fermentor; nothing vessel to vessel. No Fly Sparge question. The picture uses the vessel's own Label.
+- **NEW 2026-12-27, no Tangential Inlet: move the hose** (OakBarn Brewery, his drawing "If no Tangential", then "A Move the Hose, This
+  applies to any vessel that has no tangential"): a vessel with no Tangential Inlet and no Sparge Arm gets its Return as a hose over the rim
+  into its top. 1 vessel: the upper pipe ends on an Elbow, no valve on that hose and no Fermentor leg (2 valves in all); to the Fermentor
+  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it from the top of ... into ..."; onto the
+  Fermentor Room Manifold's inlet when there is one). 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
+  would let other transfers into the vessel) and the Fermentor leg stays.
+- **NEW 2026-12-27, Fermentor Room Manifold question** (OakBarn Brewery: "Interview question if they have a fermentor room manifold if
+  not, QD Hose"): asked before the Manifold pick, "Do you have a Fermentor Room Manifold?". Yes: the Fermentor leg ends on the Tab Link to
+  the Fermentor Tab. No: the leg keeps its valve and ends on a Quick Disconnect hose put on the fermentor, no Tab Link. With no Fermentor
+  outlet picked, the last vessel's Tangential Inlet is still the QD hose (as before).
 - **CHANGED 2026-12-27, the two lines under a vessel swap places when its Return is on its left**: a vessel whose Return opening (its
   Tangential Inlet, or its Sparge Return run's end) is left of its Outlet gets its Return line left of its Outlet line, so its two hoses run
   straight down and never cross; a Return on the right keeps the order of his drawings. Every valve, split and Set stays the same. Each
@@ -11246,6 +11256,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
+- 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

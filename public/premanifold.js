@@ -331,7 +331,7 @@ export function valvesOnPlaces(L, manual, motor) {
 }
 
 // the picture: the vessels by their Label, the pipes, Tees and Elbows, each pump, each valve place (a dashed ring) or its valve
-export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, labels = [], returns = [], own = [], opts = {}, manual = 0, motor = 0, scale = 1 }) {
+export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, tap = false, labels = [], returns = [], own = [], opts = {}, manual = 0, motor = 0, scale = 1 }) {
   const L = premadeLayout(vessels, pumps, { fermenter, tap, returns, own, opts }), sp = valvesOnPlaces(L, manual, motor);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [];
@@ -370,7 +370,11 @@ export function premadeSvg({ vessels, pumps, fermenter = false, tap = false, lab
     o.push(`<image href="/media?path=${encodeURIComponent(HOSE_BIB_PIC)}" x="${bx}" y="${by}" width="64" height="64"/>`);
     o.push(`<path d="M${bx + 32} ${by + 47} V${y} H${x}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linejoin="round"/>`);
     o.push(`<text x="${bx + 32}" y="${by - 6}" text-anchor="middle" font-size="13" fill="#eee">Hose Bib</text>`); }
-  if (L.fermEnd) { const { x, y } = L.fermEnd, cy = y + 16;
+  // no Fermentor Room Manifold (2026-12-27): a Quick Disconnect hose put on the fermentor
+  if (L.fermEnd && fermQd) { const { x, y } = L.fermEnd;
+    o.push(`<path d="M${x} ${y} c0 30 26 30 26 60" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/><circle cx="${x + 26}" cy="${y + 64}" r="7" fill="#9aa3ab" stroke="#fafafa" stroke-width="2"/>`);
+    o.push(`<text x="${x + 26}" y="${y + 92}" text-anchor="middle" font-size="13" fill="#eee">QD hose</text><text x="${x + 26}" y="${y + 108}" text-anchor="middle" font-size="13" fill="#eee">to the fermentor</text>`); }
+  else if (L.fermEnd) { const { x, y } = L.fermEnd, cy = y + 16;
     o.push(`<circle cx="${x}" cy="${cy}" r="16" fill="#2b5f8f" stroke="#fafafa" stroke-width="2.5"/><path d="M${x - 9} ${cy}h15M${x + 2} ${cy - 6}l7 6-7 6" fill="none" stroke="#fafafa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
     o.push(`<text x="${x}" y="${cy + 32}" text-anchor="middle" font-size="13" fill="#eee">Tab Link</text><text x="${x}" y="${cy + 48}" text-anchor="middle" font-size="13" fill="#eee">to Fermentor Tab</text>`); }
   if (L.gravity && !sp.some(s => s.side === 'fermenter')) o.push(`<text x="${L.dropX}" y="${L.dropY + 24}" text-anchor="middle" font-size="14" fill="#eee">Gravity outlet</text>`);

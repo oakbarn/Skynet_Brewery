@@ -1786,11 +1786,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page): Yes = pumps and valves, No = plan now or draw your own
 { const ids = x => shownQuestions({ ...startAnswers(ctx()), ...x }, ctx()).filter(q => q.step === 'Manifold' && !/^p\d/.test(q.id)).map(q => q.id);
   assert.deepEqual(ids({}), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'brewProcs'], 'not answered: no branch yet');
-  assert.deepEqual(ids({ haveManifold: 'yes' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPumps', 'mfValves', 'flySparge', 'mfPick', 'brewProcs']);
-  assert.deepEqual(ids({ haveManifold: 'yes', mfValves: 'yes', mfMotor: '0' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPumps', 'mfValves', 'mfManual', 'mfMotor', 'flySparge', 'mfPick', 'brewProcs'], 'no Motorized: no wiring');
+  assert.deepEqual(ids({ haveManifold: 'yes' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPumps', 'mfValves', 'fermManifold', 'flySparge', 'mfPick', 'brewProcs']);
+  assert.deepEqual(ids({ haveManifold: 'yes', mfValves: 'yes', mfMotor: '0' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPumps', 'mfValves', 'mfManual', 'mfMotor', 'fermManifold', 'flySparge', 'mfPick', 'brewProcs'], 'no Motorized: no wiring');
   assert.ok(ids({ haveManifold: 'yes', mfValves: 'yes', mfMotor: '2' }).includes('mfMotorWiring'), 'Motorized: how they are operated');
   assert.deepEqual(ids({ haveManifold: 'no' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'brewProcs']);
-  assert.deepEqual(ids({ haveManifold: 'no', mfPlanNow: 'yes' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'flySparge', 'mfPick', 'brewProcs']);
+  assert.deepEqual(ids({ haveManifold: 'no', mfPlanNow: 'yes' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'fermManifold', 'flySparge', 'mfPick', 'brewProcs']);
   assert.deepEqual(ids({ haveManifold: 'no', mfPlanNow: 'no' }), ['_manifold', 'pumpTotal', 'waterTabs', 'premadeIntro', 'haveManifold', 'mfPlanNow', 'mfFuture', 'brewProcs']);
   const mp = SETUP_QUESTIONS.find(q => q.id === 'mfPumps');
   assert.equal(mp.start(ctx(), { pumpTotal: '2' }), '2', 'starts on the pumps you have now');

@@ -1694,7 +1694,7 @@ export const RETURN_ORDER = ['sparge', 'tangential'];
 export const returnKindOf = (a, v) => { const p = partsClean(a?.[v + 'Parts']); return RETURN_ORDER.find(k => p[k]) || 'qd'; };
 export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
-  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap',
+  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
   labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
@@ -2167,6 +2167,12 @@ export const SETUP_QUESTIONS = [
   // asked outright before the Manifold is picked (OakBarn Brewery, 2026-12-27: "And in the Interview need to ask if they ever fly sparge"):
   // only where it changes the Manifold (3 vessels and 2 pumps: its two Fly Sparge valves); Yes, even sometimes, puts them in, and with them
   // open it Batch Sparges too
+  // the Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "Interview question if they have a fermentor room manifold if not, QD Hose"):
+  // Yes, the Fermentor outlet ends on the Tab Link to the Fermentor Tab; No, on a Quick Disconnect hose put on the fermentor
+  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
+    head: 'Your Manifold', ask: 'Do you have a Fermentor Room Manifold?',
+    why: 'Fixed pipes and valves that take the wort to your fermentors. Yes: the Fermentor outlet of Skynet\'s Manifold ends on a Tab Link to your Fermentor Tab. No: it ends on a Quick Disconnect hose you put on the fermentor.',
+    choices: YES_NO_TICKS, start: ctx => ctx.defaults?.fermManifold || '' },
   { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfPlanOf(a).vessels === 3 && [1, 2].includes(mfPlanOf(a).pumps),      // 2 vessels: one pot is both the hot water and the kettle, so no Fly Sparge
     head: 'Your Manifold', ask: 'Do you ever Fly Sparge?',
     why: 'Fly Sparge: hot water is sprinkled on the grain while the wort drains slowly into the Boil Kettle, so both pumps run at once. Batch Sparge: drain, add hot water, stir, rest, drain again. Yes, even if only sometimes: Skynet\'s Manifold gets two more valves so both pumps can run at once, and it still does Batch Sparge. No: those two valves are left out.',

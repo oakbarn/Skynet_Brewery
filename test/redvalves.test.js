@@ -221,8 +221,20 @@ console.log('red valves ok');
   const V = [{ name: 'P1', side: 'pump', pump: 0 }, { name: 'T', side: 'tap', pump: 0 }], o = { idOf: n => ({ BK: 'k', Fermentor: 'f' })[n], isTap: n => n === 'Tap Water', pumpName: () => 'Pump 1' };
   const r = pm.premadeSets(V, [{ name: 'a', from: 'BK', to: 'BK' }, { name: 'b', from: 'BK', to: 'Fermentor' }, { name: 'c', from: 'Tap Water', to: 'BK' }], o);
   assert.deepEqual(r.sets.map(x => x.steps.filter(s => s.open).map(s => s.valve).join(' ')), ['P1', 'P1', 'T']);
-  assert.ok(app.includes("{ pmMove: true, pmVessel: g.label || g.name }") && eng.includes("find(p => isQdHose(p) && p.pmMove)"), 'the Fermentor check asks to move it');
+  assert.ok(app.includes("{ pmMove: true, pmVessel: g.label || g.name, ...(plan.fermRoom ? { pmRoom: true } : {}) }") && eng.includes("find(p => isQdHose(p) && p.pmMove)"), 'the Fermentor check asks to move it');
   console.log('no Tangential ok');
+}
+// the Fermentor Room Manifold (2026-12-27: "Interview question if they have a fermentor room manifold if not, QD Hose"): asked before the pick;
+// No, the Fermentor leg ends on a QD hose, no Tab Link
+{
+  const pm = await import('../public/premanifold.js'), si = await import('../public/setupinterview.js'), q = si.SETUP_QUESTIONS.find(x => x.id === 'fermManifold');
+  const ids = si.SETUP_QUESTIONS.map(x => x.id); assert.ok(ids.indexOf('fermManifold') < ids.indexOf('mfPick'));
+  assert.ok(q.show({ mfPlanNow: 'yes' }) && !q.show({ haveManifold: 'no' }));
+  assert.equal(si.mfPlanOf({ fermManifold: 'no' }).fermQd, true); assert.equal(si.mfPlanOf({ fermManifold: 'yes' }).fermRoom, true);
+  const svg = o => pm.premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, ...o });
+  assert.match(svg({ fermQd: true }), /QD hose/); assert.doesNotMatch(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/);
+  assert.ok(app.includes('const linkEnd = c => { if (plan.fermQd) {') && app.includes('for (const hp of info.qdPend || [])'));
+  console.log('Fermentor Room Manifold ok');
 }
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
 {
