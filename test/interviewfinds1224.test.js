@@ -180,3 +180,29 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /else if \(k\.tee\) probeIntoTee\(e, k\.tee\);/, 'the imported probe takes it');
   console.log('herms probe tee on the grid ok');
 }
+// more than 3 vessels: Draw my Own only, said plainly (OakBarn Brewery, 2026-12-27: "I am not going to provide standards for more than 3
+// vessels. Up to user to draw the manifold"); a vessel or pump added after the pick: pick again, Skynet never carries the pick over
+{
+  const { SETUP_QUESTIONS, mfPickStale, mfCountKey, startAnswers, setupSave } = await import('../public/setupinterview.js');
+  const cx = defaults => ({ defaults, boil: null, patron: false, helpLang: null, brewerTypes: [['allgrain', 'All Grain']], brewerTypeDefault: 'allgrain', pipeSizes: [['0.5', '1/2"']], hoseSizes: [['0.5', '1/2"']], helpLangs: [['en', 'English']], batchLDefault: 18.927, mashDefault: 'skynet-single-batch', boilDefault: 'skynet-boil-60' });
+  const four = { vesselCount: '4', pumpTotal: '2', haveManifold: 'yes' };
+  assert.deepEqual(mfPicksFor(four).map(x => x[0]), ['own']);
+  assert.match(mfPickWords(four), /so you draw your own Manifold: tick Draw my Own and the Manifold Grid opens/);
+  const fm = SETUP_QUESTIONS.find(q => q.id === 'fermManifold');
+  assert.equal(fm.show(four), false, 'no Fermentor Room Manifold question with 4 vessels'); assert.equal(fm.show({ ...four, vesselCount: '3' }), true);
+  const mp = SETUP_QUESTIONS.find(q => q.id === 'mfPick');
+  const d = { vesselCount: '3', pumpTotal: '2', haveManifold: 'yes', mfPick: 'skynetFerm', mfPickFor: '3x2' };
+  assert.equal(mfCountKey(d), '3x2'); assert.equal(mfPickStale(d), false);
+  assert.equal(mp.start({ defaults: d }, d), 'skynetFerm', 'same counts: the pick stays');
+  const two = { ...d, vesselCount: '2' };
+  assert.equal(mfPickStale(two), true, 'a vessel taken away: stale');
+  assert.equal(mp.start({ defaults: d }, two), '', 'not carried over to 2 vessels');
+  assert.ok(mp.under({ ...two, mfRepick: true }).some(t => /changed since your last pick/.test(t)));
+  assert.equal(startAnswers(cx(d)).mfPickFor, '3x2', 'the counts come along with the pick');
+  const bd = { brewDefaults: { mfPick: 'skynetFerm', mfPickFor: '3x2' } };
+  const r = setupSave(two, { ...cx(d), ...bd });
+  const saved = r?.brewDefaults ?? r;
+  assert.equal(JSON.stringify(saved).includes('"mfPickFor":"2x2"'), false, 'a stale pick is not saved for the new count: ' + JSON.stringify(saved).slice(0, 80));
+  const ok = setupSave({ ...d }, { ...cx(d), ...bd }); assert.ok(JSON.stringify(ok).includes('"mfPickFor":"3x2"'), 'a fresh pick saves its counts');
+  console.log('more than 3 vessels and pick again ok');
+}

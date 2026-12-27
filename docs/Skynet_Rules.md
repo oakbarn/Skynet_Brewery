@@ -2589,7 +2589,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   fourth choice "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
   popup with required equipment minimum for a Tap water Connection ... water departments may require a check valve (good idea
   regardless) so any back flow does not contaminate the tap water source"; "Local code"). Pre-Made Manifolds only for 1 to 3 vessels and 0
-  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. No pump =
+  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. CONFIRMED
+  2026-12-27 (OakBarn Brewery: "I am not going to provide standards for more than 3 vessels. Up to user to draw the manifold"): with 4 or
+  more vessels the page says "you draw your own Manifold: tick Draw my Own and the Manifold Grid opens", and the Fermentor Room Manifold
+  question is not asked. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
+  again ("It would depend on when the user added the vessel ... up to him to choose the correct one"); Skynet never carries it over. No pump =
   Gravity ones (an Outlet row down to the Gravity outlet, the Fermentor outlet's valve place on it; no riser, no pump), and the page
   says gravity needs the drained vessel higher. The TAP Water Supply = the Return row on past the first vessel to a valve place and the
   Tap Water inlet. No valve left for it = the blue pop-up "Tap Water Supply: the least you need" (drinking water safe hose from a hose
@@ -11265,6 +11269,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Rule 2.75: Skynet Manifolds stay 1 to 3 vessels (4+ draw their own, said plainly; no Fermentor Room Manifold question); a changed vessel or pump count clears the Manifold pick.
 - 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).

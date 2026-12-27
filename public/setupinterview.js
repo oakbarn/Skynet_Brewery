@@ -1664,9 +1664,16 @@ export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made M
 // no pump: the same choices as Gravity ones ("Gravity fill as an Option"): the vessels drain down the Outlet row, no pump
 export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.vessels, pl.pumps)) return MF_PICKS.filter(([k]) => k === 'own');
   return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
+// the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
+// picks again for the new count; Skynet never carries the old pick over
+export const mfCountKey = a => { const pl = mfPlanOf(a); return `${pl.vessels}x${pl.pumps}`; };
+export const mfPickStale = (a, from = a) => !!(from?.mfPickFor && from?.mfPick && from.mfPickFor !== mfCountKey(a));
+export const MF_REPICK_LINE = 'Your vessels or pumps changed since your last pick, so pick your Manifold again.';
 export const mfPickWords = a => { const pl = mfPlanOf(a);
   return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermentor outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
-    : `Skynet's Pre-Made Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels and 0 to ${PREMADE_MAX_PUMPS} pumps. You have ${pl.vessels} vessel${pl.vessels === 1 ? '' : 's'} and ${pl.pumps} pump${pl.pumps === 1 ? '' : 's'}, so Draw my Own it is.`; };
+    // more than 3 vessels (OakBarn Brewery, 2026-12-27: "I am not going to provide standards for more than 3 vessels. Up to user to draw the
+    // manifold"): only Draw my Own, and the page says so plainly
+    : `Skynet's Pre-Made Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels and 0 to ${PREMADE_MAX_PUMPS} pumps. You have ${pl.vessels} vessel${pl.vessels === 1 ? '' : 's'} and ${pl.pumps} pump${pl.pumps === 1 ? '' : 's'}, so you draw your own Manifold: tick Draw my Own and the Manifold Grid opens.`; };
 // the Manifold Skynet makes from the answers: the vessels, the pumps in the Manifold (or the pumps answered), the Fermentor outlet, the
 // valves answered (OakBarn Brewery, 2026-12-08, his 3 vessel 1 pump pictures)
 // the Tap Water Supply with no valve on it (no Manual or Motorized Valve left for its place): the hose bib is opened by hand. The words of
@@ -2169,7 +2176,7 @@ export const SETUP_QUESTIONS = [
   // open it Batch Sparges too
   // the Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "Interview question if they have a fermentor room manifold if not, QD Hose"):
   // Yes, the Fermentor outlet ends on the Tab Link to the Fermentor Tab; No, on a Quick Disconnect hose put on the fermentor
-  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
+  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && premadeFits(mfPlanOf(a).vessels, mfPlanOf(a).pumps),      // only Skynet's Manifolds use it
     head: 'Your Manifold', ask: 'Do you have a Fermentor Room Manifold?',
     why: 'Fixed pipes and valves that take the wort to your fermentors. Yes: the Fermentor outlet of Skynet\'s Manifold ends on a Tab Link to your Fermentor Tab. No: it ends on a Quick Disconnect hose you put on the fermentor.',
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.fermManifold || '' },
@@ -2180,9 +2187,9 @@ export const SETUP_QUESTIONS = [
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
-    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
+    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(a?.mfRepick ? [MF_REPICK_LINE] : []), ...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
     onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
-    start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
+    start: (ctx, a) => !mfPickStale(a ?? ctx?.defaults, ctx?.defaults) && mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
     optTicks: a => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && mfShared(mfPlanOf(a).vessels, mfPlanOf(a).pumps),
     svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
@@ -2397,6 +2404,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
+  if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
@@ -2562,6 +2570,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
   for (const q of shownQuestions(a, ctx, list)) {
     const v = a[q.id];
     if (!did(q.id)) continue;
+    if (q.id === 'mfPick' && mfPickStale(a)) continue;      // picked for other counts: kept as it was (still stale) until the brewer picks again
     // a vessel's Manual Valves page: each row's valve and its Connection to Manifold (2026-12-03); a place the vessel does not have: not kept
     if (q.kind === 'valves') { for (const r of valveRowsOf(a, q.vessel)) { const x = a[r.id], c = a[r.conn];
       if (a[r.id + 'NoDef']) { /* No to the default question: the Default stays as it was */ } else if (r.on && r.choices.some(([m]) => m === x)) brewDefaults[r.id] = x; else delete brewDefaults[r.id];
@@ -2575,7 +2584,8 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
     if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, q.chamber.temp.replace(/ChTemp$/, 'ChProbeType')]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }      // its Method, Chamber Temperature and their probe types (2026-12-07)
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
-    if (q.id === 'mfPick' && a.mfOpts) brewDefaults.mfOpts = mfOptsClean(a.mfOpts);      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
+    if (q.id === 'mfPick' && a.mfOpts) brewDefaults.mfOpts = mfOptsClean(a.mfOpts);
+    if (q.id === 'mfPick') { if (a.mfPick) brewDefaults.mfPickFor = mfCountKey(a); else delete brewDefaults.mfPickFor; }      // the count it was picked for      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;
