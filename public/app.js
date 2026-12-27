@@ -12715,7 +12715,7 @@ const defAsked = new Set(), VESSEL_ONE_DEFAULTS = ['skirt', 'probe'];      // th
 // only the Valve defaulted but not the check box")
 const BOX_TO_SPOT = { skirt: ['outlet', { low: 'flc', midlow: 'fmlc', drain: 'drain', bottom: 'bottom' }], probe: ['probe', { centerOut: 'fmlc', left: 'fmll', right: 'fmlr', backLeft: 'bmll', backCenter: 'bmlc', backRight: 'bmlr' }] };
 function vesselOneDiffs(a, v) {
-  const d = S.config.brewDefaults || {}, hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
+  const d = defsNow(), hsv = partsClean(d.hsvParts), parts = partsClean(a?.[v + 'Parts']), out = [];
   let w = null, base = null; try { w = interviewPot(a, v); base = interviewPot(a, v, false); } catch { }
   // what Vessel 1 has now: its parts page, with what its box changed (the box's Outlet, Where It Is, Tangential Inlet)
   const now = { ...parts };
@@ -12744,7 +12744,7 @@ function vesselOneDiffs(a, v) {
 function gasDefaultItems(a, v) {
   let w = null; try { w = interviewPot(a, v); } catch { }
   if (w?.heat !== 'gas') return [];
-  const nd = S.config.brewDefaults || {}, out = [];
+  const nd = defsNow(), out = [];
   if (POT_GAS.some(([k]) => k === w.gas) && !POT_GAS.some(([k]) => k === nd.defGas)) out.push({ key: 'defGas', words: `${POT_GAS.find(([k]) => k === w.gas)[1]} as the Gas Type`, for: 'every new Gas Burner', set: d => { d.defGas = w.gas; } });
   if (IGNITER_PICKS.includes(w.igniter) && !IGNITER_PICKS.includes(nd.defIgniter)) out.push({ key: 'defIgniter', words: `${POT_IGNITER.find(([k]) => k === w.igniter)[1]} as the Igniter`, for: 'every new Gas Burner', set: d => { d.defIgniter = w.igniter; } });
   return out;
@@ -12755,7 +12755,7 @@ function gasDefaultItems(a, v) {
 function boxDefaultItems(a, v) {
   let w = null; try { w = interviewPot(a, v); } catch { }
   if (!w) return [];
-  const nd = S.config.brewDefaults || {}, out = [], valve = x => MANUAL_VALVES.find(([k]) => k === x)?.[1];
+  const nd = defsNow(), out = [], valve = x => MANUAL_VALVES.find(([k]) => k === x)?.[1];
   for (const [f, key, word] of [['outletValve', 'hsvOutletValve', 'Drain Valve'], ['tangentialValve', 'hsvTangentialValve', 'Tangential Valve']])
     if (boxShows(w, f) && valve(w[f]) && !valve(nd[key])) out.push({ key, words: `${valve(w[f])} as the ${word}`, set: d => { d[key] = w[f]; } });
   if (w.tempKind === 'electronic' && w.probeType && !nd.defProbeType) out.push({ key: 'defProbeType', words: `${w.probeType} as the Probe Type`, set: d => { d.defProbeType = w.probeType; } });
@@ -12767,14 +12767,25 @@ function boxDefaultItems(a, v) {
 // Tick Box to Save as Default (Defaulted to Ticked)"). Each line says what it would apply to, so a pick that only fits this vessel (a Mash
 // Tun's) can be unticked: it is used this once and offered again next time, because the default is still not set ("Yes, because it is
 // not set ... Some things I do not want to set as a default as they only apply to a Mash Tun"). gas: the vessel box page (10A, 10B).
+// the Setup Interview keeps its own copy of the defaults (ctx.defaults), and each answer it saves writes that copy back over Default
+// settings: a default saved only to S.config.brewDefaults was lost a page or two later (found 2026-12-27 in a Mash Tun then Boil Kettle
+// run). So a default counts as set when either has it, and a saved one goes into both.
+let ivCtxNow = null;
+// an unticked default is offered again the next time that field is picked, not on every page after: the same pick is not offered again
+// in this Setup Interview until it changes (a Probe Type unticked on Vessel 1's parts page is not asked again on its box page)
+const defDeclined = new Map();
+const defsNow = () => ({ ...(S.config.brewDefaults || {}), ...(ivCtxNow?.defaults || {}) });
 async function offerVesselDefaults(a, v, gas) {
   if (!can('admin')) return;
-  const l = [...(gas ? gasDefaultItems(a, v) : []), ...(isVesselOne(v) ? vesselOneDiffs(a, v) : gas ? boxDefaultItems(a, v) : [])];
+  const l = [...(gas ? gasDefaultItems(a, v) : []), ...(isVesselOne(v) ? vesselOneDiffs(a, v) : gas ? boxDefaultItems(a, v) : [])]
+    .filter((x, i, all) => defDeclined.get(x.key) !== x.words && all.findIndex(y => y.key === x.key) === i);      // one line per default
   if (!l.length) return;
   for (const x of l) x.for ||= 'every new vessel';
   const keep = await askDefaultTicks(`Save ${l.length > 1 ? 'these as defaults' : 'this as a default'}?\nUntick one that only fits this vessel.\n(☰ Menu > Default settings)`, l);
+  for (const x of l) if (keep.includes(x)) defDeclined.delete(x.key); else defDeclined.set(x.key, x.words);
   if (!keep.length) return;
-  const nd = S.config.brewDefaults ||= {}; for (const x of keep) x.set(nd);      // the same object an open Setup Interview keeps, so its Finish keeps it
+  const nd = S.config.brewDefaults = { ...defsNow() }; for (const x of keep) x.set(nd);
+  if (ivCtxNow) ivCtxNow.defaults = nd;      // the Setup Interview's copy too, so its next save keeps them
   for (const k of ['hsvOutletValve', 'hsvTangentialValve', 'defProbeType', 'defTempKind', 'defTempMount', 'defGas', 'defIgniter']) if (k in nd && a) a[k] = nd[k];
   await api('PUT', '/ui/settings', { brewDefaults: nd });
   toast(`Default settings updated: ${keep.map(x => x.words).join(', ')}`);
@@ -23981,6 +23992,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     const keepBd = (patch, what) => { S.config.brewDefaults = { ...(S.config.brewDefaults || {}), ...patch }; ctx.defaults = S.config.brewDefaults;
       saving = saving.then(() => api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults })).catch(err => toast(`Setup Interview: ${what} was not saved: ${err.message}`, true));
       return saving; };
+    if (ivCtxNow !== ctx) defDeclined.clear(); ivCtxNow = ctx;      // the defaults offer (offerVesselDefaults) keeps this interview's copy of the defaults too
     const persist = () => { saving = saving.then(async () => {
       const out = setupSave(a, ctx, undefined, answered, true);
       if (out.boil) { S.boil = await api('PUT', '/ui/boiltemp', out.boil); ctx.boil = S.boil?.settings ?? ctx.boil; }

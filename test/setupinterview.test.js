@@ -1594,6 +1594,11 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
   // 2026-12-27 ("Yes, because it is not set"): an unticked default is offered again the next time; nothing remembers the No
   assert.ok(!/defAsked\.(add|has)\(/.test(app) && !/defProbeAsked/.test(app), 'unticked is offered again');
+  // found in a browser run (Mash Tun, then Boil Kettle): a saved default went only to S.config.brewDefaults and the Interview's next save
+  // wrote its own copy back over it; and an unticked pick was offered again on the very next page
+  assert.match(app, /if \(ivCtxNow\) ivCtxNow\.defaults = nd;/, 'kept in the Interview copy too');
+  assert.match(app, /const defsNow = \(\) => \(\{ \.\.\.\(S\.config\.brewDefaults \|\| \{\}\), \.\.\.\(ivCtxNow\?\.defaults \|\| \{\}\) \}\);/);
+  assert.match(app, /\.filter\(\(x, i, all\) => defDeclined\.get\(x\.key\) !== x\.words/, 'the same unticked pick waits for a new pick');
   // the Gas Type and Igniter defaults (2026-12-07, 2026-12-18): on Default settings; the first 10A/10B picked while none is set sets it, no
   // question ("update the default the first time the field is used and default not set"); a new burner starts on it
   assert.ok(app.includes("['defGas', 'Gas Type', 'sel', [['', 'Choose'], ...POT_GAS]"), 'Gas Defaults');
