@@ -105,7 +105,7 @@
       "type": "timer",
       "x": 0,
       "y": 532,
-      "w": 520,
+      "w": 505,
       "h": 130,
       "label": "Step timer",
       "timerType": "countdown",
