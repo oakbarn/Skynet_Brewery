@@ -2842,3 +2842,5 @@ dialog.ivNamesDlg { width: min(1860px, 98vw); max-width: 98vw; }
 .voiceSwaps { flex-wrap: wrap; align-items: center; }
 .voiceSwaps .voiceSwapNote { margin: 0; }
 dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
+.rcRiceHulls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 10px; padding: 6px 10px; background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; border-radius: 7px; }      /* the Rice Hulls suggestion (Rule 17.31): black on tan, like Help */
+.rcRiceHulls button { background: #fff; color: #000; border: 1px solid #8a7a3a; border-radius: 6px; padding: 4px 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }

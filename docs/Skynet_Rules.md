@@ -9795,6 +9795,21 @@ minutes (0 to 600) and its words changed; Skynet's own minutes and words are not
 line now says to have the sanitized fermentor ready (no second sanitize); a loaded BrewDay_Flow gets the same words once (lib/flowcatchup.js).
 Help 99, 100. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
+17.31 **Rice Hulls: a suggestion while making the Recipe** (OakBarn Brewery, 2026-12-27, typos fixed: "Stuck sparges are really a pain but
+easy to prevent. I pump from the batch sparge to the Brew Kettle and only have trouble with stouts"; "You could add it as a suggestion during
+the recipe"; "And explain about the reason: Rice Hulls help prevent "Stuck" mashes"). A Recipe with a mash (Levels 3 and 4) whose grains with
+little or no husk make up **15% or more** of the mashed grain weight gets one plain line on the **Grain** and **Fermentable** tabs (black on
+tan, Rule 2.38): **Suggestion: Rice Hulls help prevent "Stuck" mashes.** (his words), the share and the grains it counted, and a button
+**Add n lb Rice Hulls** (Metric: g). The grains counted are the Grain and Adjunct lines whose name says wheat, rye, oats or oatmeal, flaked
+or flakes, torrified, spelt or unmalted (roasted barley keeps its husk and is not counted). The button adds a **Rice Hulls** Adjunct line, Use
+Mash, **5%** of the mashed grain weight (US to the nearest 1/4 lb, Metric to the nearest 50 g, never below one step); the Amount can be
+changed there. **Only a suggestion:** no pop-up, nothing is held or added until the brewer presses it, and it goes away once the Recipe has
+a Rice Hulls line on any tab. Rice Hulls is also on **Adjunct +** (Use Mash). The numbers are fixed in the code (public/recipecalc.js
+RICE_HULL_SHARE, RICE_HULL_RATE). Sources: the makers give 2-5% (Briess), 1-5% (Crisp) and about 5% (Brewferm) of the grain bill, MoreBeer
+about 1/2 lb per 5 gallons; no source gives one cutoff, so 15% is Skynet's pick (pros use 5 to 10% oats in an oatmeal stout with no trouble,
+a dry stout's 20 to 25% flaked barley gets it). The Hover Help says why (a sticky bed packs, most of all when a pump pulls on it). Help 99.
+**Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -12672,3 +12687,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.
 - 2026-12-24: Rule 1.31 CHANGED: the Process Widget is new in Skynet; BruControl had none (OakBarn Brewery: "Add Process Widget to New in Skynet - None in BruControl"). Every BruControl Script element is an Inspector (Various Case By Case) on the Importer's Widgets page. Importer only.
 - 2026-12-24: Rule 1.31 CHANGED again: its BruControl Import bullet now says a BruControl Script becomes a Skynet Process, never a Process Widget, and a Script element is an Inspector (OakBarn Brewery: "A BruControl Script become a SKYNET PROCESS. Has nothing to do with a Process Widget").
+- 2026-12-27: Added Rule 17.31 (Rice Hulls suggestion on the Grain and Fermentable tabs, OakBarn Brewery: "You could add it as a suggestion during the recipe"; Rice Hulls on Adjunct +). Help 99.

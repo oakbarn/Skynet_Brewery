@@ -168,6 +168,7 @@ export const COMMON_ADJUNCTS = [
   { name: 'Coriander Seed', type: 'Spice', use: 'boil', unit: 'oz', time: 5, timeUnit: 'min' },
   { name: 'Orange Peel', type: 'Spice', use: 'boil', unit: 'oz', time: 5, timeUnit: 'min' },
   { name: 'Priming Sugar', type: 'Other', use: 'bottling', unit: 'oz', time: 0, timeUnit: 'min' },
+  { name: 'Rice Hulls', type: 'Other', use: 'mash', unit: 'lb', time: 0, timeUnit: 'min' },      // Rule 17.31
 ];
 // Quick Adjunct ticks on the Adjuncts tab (OakBarn Brewery, 2026-12-19: "Quick Add Whirlfloc or Irish Moss, Not Both and Add Yeast
 // Nutrient at 15 Minutes to end of Boil like it was manually added. Not Mandatory, then show in the list like they were manually added").
@@ -201,6 +202,35 @@ export function setQuickAdjunct(rc, name, on) {
   return rc;
 }
 export const OTHER_ADJUNCT = { name: '', type: 'Other', use: 'boil', unit: 'items', time: 15, timeUnit: 'min' };
+// ---- Rice Hulls suggestion (Rule 17.31; OakBarn Brewery, 2026-12-27: "Stuck sparges are really a pain but easy to prevent. I pump from the
+// batch sparge to the Brew Kettle and only have trouble with stouts"; "You could add it as a suggestion during the recipe"; "And explain
+// about the reason: Rice Hulls help prevent "Stuck" mashes"). A mashed Recipe (Levels 3 and 4) whose grain bill has a big share of grains
+// with little or no husk (wheat, rye, oats, any flaked or torrified grain) gets one plain suggestion on the Grain and Fermentable tabs,
+// with a button that adds a Rice Hulls Adjunct line (Use Mash). Only a suggestion: nothing is added unless the brewer presses it, nothing
+// is held. A Recipe that already has a Rice Hulls line (any tab) gets none.
+// The numbers (fixed, no source gives one cutoff): the suggestion shows from 15% of the mashed grain weight; the amount is 5% of it, the
+// top of the makers' 2-5% (Briess), 1-5% (Crisp), "approx. 5%" (Brewferm) and MoreBeer's "about 1/2 lb per 5 gallons".
+export const RICE_HULLS = 'Rice Hulls';
+export const RICE_HULL_SHARE = 15, RICE_HULL_RATE = 5;
+export const RICE_HULL_WHY = 'Rice Hulls help prevent "Stuck" mashes.';
+const STICKY = /\b(wheat|weizen|rye|oats?|oatmeal|flaked|flakes?|torrified|spelt|unmalted)\b/i;
+const isRiceHulls = x => /rice\s*hull/i.test(String(x?.name ?? ''));
+export const stickyGrain = f => mashedFerm(f) && !isRiceHulls(f) && STICKY.test(String(f?.name ?? ''));
+export const hasRiceHulls = r => [...(r?.ingredients?.fermentables || []), ...(r?.ingredients?.miscs || [])].some(isRiceHulls);
+// null = no suggestion; else { pct (share of the mashed grain weight, whole %), names (the sticky grains), kg (Rice Hulls to add) }
+export function riceHullSuggestion(r) {
+  if (!r || recipeLevel(r) < 3 || hasRiceHulls(r)) return null;
+  const mashed = (r.ingredients?.fermentables || []).filter(f => mashedFerm(f) && !isRiceHulls(f) && n(f.kg) > 0);
+  const all = mashed.reduce((a, f) => a + n(f.kg), 0), sticky = mashed.filter(stickyGrain);
+  const kg = sticky.reduce((a, f) => a + n(f.kg), 0);
+  if (!(all > 0) || kg / all * 100 < RICE_HULL_SHARE) return null;
+  return { pct: Math.round(kg / all * 100), names: sticky.map(f => String(f.name).trim()), kg: all * RICE_HULL_RATE / 100 };
+}
+// the Adjunct line the button adds: US to the nearest 1/4 lb, Metric to the nearest 50 g, never below one step
+export function riceHullLine(kg, metric = false) {
+  const amount = metric ? Math.max(50, Math.round(kg * 1000 / 50) * 50) : Math.max(0.25, Math.round(kg * KG_LB * 4) / 4);
+  return { name: RICE_HULLS, type: 'Other', use: 'mash', unit: metric ? 'g' : 'lb', time: 0, timeUnit: 'min', amount };
+}
 export const MISC_TIME_UNITS = { min: 'Minutes', hr: 'Hours', day: 'Days', week: 'Weeks' };
 export const FERM_MEASURES = { lb: 'Pounds (lb)', oz: 'Ounces (oz)', kg: 'Kilograms (kg)', g: 'Grams (g)' };
 // Each hop line and yeast line keeps its own unit, whatever Units says (Rule 2.59 exception, Rule 17.18; OakBarn Brewery, 2026-11-19:
