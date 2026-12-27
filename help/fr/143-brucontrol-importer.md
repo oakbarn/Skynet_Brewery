@@ -22,7 +22,8 @@ Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais Br
 **Déjà exporté ?** Une fois que l’Importer a exporté un fichier, un grand encadré rouge en haut de la page de bienvenue le dit, avec sa
 date : si vous avez déjà configuré votre Skynet Brewery avec, ne le refaites pas, sauf si vous voulez tout recommencer. **Exporter à
 nouveau relance le Setup Interview dans Skynet** : Skynet demande alors une fois **Keep my brewery** ou **Start Over**, et Start Over
-construit un nouveau Schema. L’encadré ne bloque rien.
+construit un nouveau Schema. L’encadré ne bloque rien. **↺ Restart Fresh**, **Start over** et **Start again** retirent aussi l’encadré, pour que la page de bienvenue
+soit comme la première fois ; le fichier exporté reste où il est, et l’encadré revient après le prochain export.
 
 **Not importing from BruControl?** Vous n'avez pas besoin de l'Importer pour utiliser Skynet. L'encadré sous le mot de bienvenue a
 un bouton **Launch Skynet** : il ouvre le Skynet Panel (pour faire le tour, ou pour monter une nouvelle brasserie avec le Setup
@@ -168,7 +169,8 @@ Sur chaque page, **◀ Back**, **Next ▶**, **Restore Page to Import** et **Res
 - **↩ Restore Page to Import** remet chaque réponse de cette page telle que l'import l'a donnée (sur Boards and Tabs : la petite étape où vous êtes). Les autres
   pages gardent leurs réponses. Il est grisé sur une page sans réponses, comme Welcome.
 - **↺ Restart Fresh** efface chaque réponse que l'Importer a gardée pour le fichier de configuration sur lequel vous travaillez (vos autres fichiers gardent
-  les leurs), et vous ramène à Welcome.
+  les leurs), et vous ramène à Welcome. Avant qu'un fichier soit choisi (sur Welcome ou les deux pages suivantes), c'est le fichier que la
+  page de bienvenue propose de reprendre, et le prochain fichier choisi repart aussi de zéro. L'encadré rouge « You already exported a file » part aussi.
 
 Chacun demande d'abord ; **No** ne change rien. Votre fichier de configuration BruControl et les Schemas que vous avez enregistrés ne sont jamais touchés.
 
