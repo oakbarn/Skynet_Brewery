@@ -9,8 +9,10 @@
 //every other step, so each transfer, heat and chill shows how long it is taking.
 //Each vessel's Manual Butterfly Valve (on its Low Center Outlet) is opened by hand the first time it is needed and stays open;
 //the Motorized out valves do the switching. The Kettle Manual Ball Valve on its Left Tangential (Kettle in) is opened the same way
-//the first time wort goes to the kettle. The HLT in Ball Valve (HLT Right Tangential) is hosed to the Motorized To HLT valve on a Tee
-//of the pump outlet manifold; Brew Day never pumps into the HLT, so To HLT stays closed.
+//the first time wort goes to the kettle. The HLT in Ball Valve (HLT Right Tangential) is hosed to the Motorized To HLT valve on the
+//upper pipe of the Skynet Manifold for 3 vessels and 1 pump; Brew Day never pumps into the HLT, so To HLT stays closed.
+//The pump draws from the lower pipe (every vessel's out valve) and pushes up its riser through the Pump out valve, past the Flow meter,
+//into the upper pipe (every vessel's To valve and the To fermenter valve): Pump out opens with every pump run.
 //The vessels are their Skynet roles (Rule 1.18): skn_HLT_1, skn_Mash~Tun_1 and skn_Brew~Kettle_1 are the vessels with that General Type,
 //so the same lines heat an electric element, a Gas Burner, or ask a person when nothing on a Port heats it. With no probe in a
 //vessel, a pop-up asks you to click when it is there.
@@ -53,6 +55,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 skn_HLT_1.heater = off
 skn_Brew~Kettle_1.heater = off
 BM_33_DO@Valve_E_Manifold~Valve_WA = false
@@ -245,6 +248,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 [Transfer_Strike_Water]
 step 1.00007 "Transfer_Strike_Water"
 gV_Brew_Status = 106
@@ -280,6 +284,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 vSHops = skn_rcp_Mash_Hops
 [Add_Grain]
@@ -315,9 +320,11 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Mash~tun~out_BH = true
 BM_25_DO@Valve_E_Mash~tun~out_BH = true
 BM_27_DO@Valve_E_To~mash~tun_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 [Vorlauf]
@@ -385,6 +392,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 [Raise_To_Mash_Step_2]
 step 1.00012 "Raise_To_Mash_Step_2"
@@ -413,9 +421,11 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Mash~tun~out_BH = true
 BM_25_DO@Valve_E_Mash~tun~out_BH = true
 BM_27_DO@Valve_E_To~mash~tun_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 vVStep = skn_rcp_Mash_Step_2_Time
@@ -455,6 +465,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 [Raise_To_Mash_Step_3]
 step 1.00014 "Raise_To_Mash_Step_3"
@@ -483,9 +494,11 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Mash~tun~out_BH = true
 BM_25_DO@Valve_E_Mash~tun~out_BH = true
 BM_27_DO@Valve_E_To~mash~tun_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 vVStep = skn_rcp_Mash_Step_3_Time
@@ -523,6 +536,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 start "wgt_ALM~SB_Step~alarm_BH"
 vSHops = skn_rcp_First_Wort_Hops
@@ -557,10 +571,12 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Mash~tun~out_BH = true
 BM_25_DO@Valve_E_Mash~tun~out_BH = true
 wgt_MV_Kettle~in_BH = true
 BM_28_DO@Valve_E_To~kettle_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 [Transfer_1st_Run]
@@ -590,6 +606,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 BM_22_DO@Pump_Pump_BH = false
 BM_24_DO@Valve_E_HLT~out_BH = false
@@ -599,6 +616,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 read_volume "firstRun"
 [Transfer_Sparge_Water]
 step 1.00018 "Transfer_Sparge_Water"
@@ -634,6 +652,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 skn_HLT_1.heater = off
 [Settle_Mash]
@@ -662,10 +681,12 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Mash~tun~out_BH = true
 BM_25_DO@Valve_E_Mash~tun~out_BH = true
 wgt_MV_Kettle~in_BH = true
 BM_28_DO@Valve_E_To~kettle_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 [Transfer_2nd_Run]
@@ -694,6 +715,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 read_volume "secondRun"
 recipe_steps "Mash", "end"
@@ -1045,10 +1067,12 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Kettle~out_BH = true
 BM_26_DO@Valve_E_Kettle~out_BH = true
 wgt_MV_Kettle~in_BH = true
 BM_28_DO@Valve_E_To~kettle_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 vVStep = skn_rcp_Whirlpool_Minutes * vVScale
@@ -1112,6 +1136,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 start "wgt_ALM~SB_Step~alarm_BH"
 recipe_steps "Whirlpool and Chill", "end"
@@ -1150,9 +1175,11 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 wgt_MV_Kettle~out_BH = true
 BM_26_DO@Valve_E_Kettle~out_BH = true
 BM_29_DO@Valve_E_To~fermenter_BH = true
+BM_30_DO@Valve_E_Pump~out_BH = true
 sleep 1000
 BM_22_DO@Pump_Pump_BH = true
 [Transfer_To_Fermenter]
@@ -1183,6 +1210,7 @@ BM_27_DO@Valve_E_To~mash~tun_BH = false
 BM_28_DO@Valve_E_To~kettle_BH = false
 BM_34_DO@Valve_E_To~HLT_BH = false
 BM_29_DO@Valve_E_To~fermenter_BH = false
+BM_30_DO@Valve_E_Pump~out_BH = false
 sleep 1000
 [OG_Readings]
 step 1.00029 "OG_Readings"

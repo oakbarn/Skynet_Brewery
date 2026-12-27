@@ -79,6 +79,8 @@ const alarm = store => ({ on: store.getProp('BD', 'active') === true, text: Stri
   assert.ok(alarm(store).on && /sparge water into the mash tun has slowed/.test(alarm(store).text), 'low sparge flow');
   flow(store, 'SFM', 1); await nap(2300); assert.ok(!alarm(store).on);
   // Stop the Lauter at the Boil Volume: both off, the ask holds on the Alarm
+  // gallons on screen (6.34 gal), litres inside the Process: not stopped short of the 24 litres
+  flow(store, 'WF', 1, 23); await nap(2300); assert.equal(store.getProp('WP', 'value'), true, 'not at 23 litres');
   flow(store, 'WF', 1, 24.1); await nap(2300);
   assert.ok(store.getProp('SP', 'value') === false && store.getProp('WP', 'value') === false, 'Skynet stopped the sparge');
   assert.ok(alarm(store).on && /Stop the lauter: the boil kettle has its 6.34 gal of wort, so Skynet turned the sparge off/.test(alarm(store).text), 'Stop the lauter: ' + alarm(store).text);

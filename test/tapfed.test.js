@@ -33,7 +33,8 @@ assert.ok(cfg.graphics.some(g => g.kind === 'pipe' && g.workspace === 'Brew Hous
 assert.ok(cfg.graphics.some(g => g.kind === 'pipe' && g.workspace === 'Brew House' && g.from === 'dev:BM_31_DO@Valve_E_Firehose~Valve_WA_Clone_1:in'), 'the Firehose Clone is piped on the Brew House');
 // the Brew House Manifold Supply is a Clone of the Water Tab Manifold Valve (pin 33), as the Water Processes use (OakBarn Brewery, 2026-11-25)
 assert.ok(cfg.graphics.some(g => g.kind === 'clone' && g.workspace === 'Brew House' && g.of === 'BM_33_DO@Valve_E_Manifold~Valve_WA'));
-assert.ok(!cfg.elements.some(e => e.channel === 30), 'pin 30 is free');
+// pin 30 was freed then (2026-11-25); since 2026-12-27 it is the Pump out valve of the Skynet Manifold for 3 vessels and 1 pump
+assert.deepEqual(cfg.elements.filter(e => e.channel === 30).map(e => e.name), ['BM_30_DO@Valve_E_Pump~out_BH'], 'pin 30 is the Pump out valve only');
 
 assert.match(rules, /^5\.46 \*\*A Tap water valve with a pipe on its tap side gets its water along that pipe\*\*/m);
 console.log('tapfed: ok');

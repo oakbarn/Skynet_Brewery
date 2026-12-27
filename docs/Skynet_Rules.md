@@ -2511,8 +2511,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   No leaves them out. The Fermentor outlet adds 1; with no Fermentor outlet the third vessel's Tangential Inlet is a QD hose from the
   upper pipe, so it can go to a fermentor. Optional, as Tick Boxes on the Manifold's page over its picture: **A valve on every vessel
   line** ("These valves optional as there are valves on the vessels"; a line whose vessel has no valve there always gets one), **A valve
-  on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe: after the first
-  vessel's Return and before the third's, for the Flow Meter fittings). 14 valves make it fully automated. The Sparge Arm's line runs
+  on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe, for the Flow Meter fittings: after the first
+  vessel's Return, and on Pump 2's line between the third vessel's Return and Pump 2's riser, so it counts the wort into the Boil Kettle
+  in a fly sparge; OakBarn Brewery, 2026-12-27: "Put it where it would measure best for a fly sparge"). Neither counts Boil Kettle to
+  Fermentor or the Tap Water fills. 14 valves make it fully automated. The Sparge Arm's line runs
   straight down to the upper pipe. Every valve place starts as a Manual Valve (the picture shows no red).
 - **NEW 2026-12-27, the Skynet Manifold for 3 vessels and 1 pump** (OakBarn Brewery, his drawing): the upper pipe takes every vessel's
   Return, the lower pipe every vessel's Outlet, no valve in either. Pump 1 draws from the lower pipe (no Inlet valve) and pushes up the left
@@ -8737,6 +8739,25 @@ the backup. Help 100 and 157.
   **A Process Template is always brought up to the new Rule**, even while the Brew Process is not being tested yet.
 - **The test bed:** every Device, Widget and item in the **3 Vessel 1 Pump** sample (`samples/configs/three-vessel-one-pump`) is
   kept to the newest standard. It is also the Schema a new panel starts with (`config/brewery.json`).
+  **Its Brew House manifold is the Skynet Manifold for 3 vessels and 1 pump** (OakBarn Brewery, 2026-12-27: "Better to Update the
+  sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"), laid out by the Setup Interview's own build so
+  it matches what a brewer's Interview gives. Its Motorized valves sit on the Manifold's valve places; a **Pump out** valve
+  (`BM_30_DO@Valve_E_Pump~out_BH`, pin 30) sits on the pump riser and opens with every pump run (Sets and Brew Day); a **Flow
+  meter** (`BM_2_FLOW@FlowM_Flow~meter_BH`, pin 2) sits on the upper pipe past the riser. With no Fermentor Room Manifold, the
+  Fermentor leg ends in a QD hose. Brew Day stays a Batch Sparge.
+- **NEW 2026-12-27, the 3 Vessel 2 Pump (Fly Sparge) sample** (OakBarn Brewery: "Maybe 2 samples. Keep the one Pump ... and then the
+  fly sparge Version"; "two flow meters into the 2 pump"; "a float for fly sparge"; "The float needs to be drop in as it would always
+  need to be adjusted depending on batch size") is an extra Sample Schema (Rule 9.13), `sample_schemas/three-vessel-two-pump/`. Its
+  Brew House is the Skynet Manifold for 3 vessels and 2 pumps, laid out by the Setup Interview's own build: **Pump 2**
+  (`BM_23_DO@Pump_Pump~2_BH`), a valve on each pump's Inlet and Outlet (pins 30, 35, 36, 37), the two Fly Sparge split valves (pins 38,
+  39), a **Sparge flow** meter on Pump 1's water into the Mash Tun (pin 2) and a **Wort flow** meter on Pump 2's wort into the Boil
+  Kettle (pin 3), and a **Movable (drop in) Sparge float** (`BM_40_DI@Float_Sparge~float_BH`, pin 40, Rule 6.59). Pump 2 does every
+  Brew Day pump run (recirculation, runnings, whirlpool, to the Fermentor). A Recipe with Sparge Type **Fly** runs the **Fly Sparge**
+  step instead of the runnings and the batch sparge: pumps off, the brewer puts the drop in float in the Mash Tun and sets its height
+  for this batch (before either pump starts), the HLT holds the sparge temperature, both Sets open together, Pump 2 runs the wort,
+  Pump 1 runs the sparge water while the float is open, and the flow meter alarms of Rule 16.23 run (Light the Boil Kettle, Low Flow
+  for each meter, Stop the Lauter at the Boil Volume, counted from the sparge's start, in litres). Override ends it early. Other
+  Recipes keep the Batch Sparge.
 - **The Process Samples** (OakBarn Brewery, 2026-11-19: "Process Samples first"; on where they run, 2026-11-20: "A But a new Tab")
   are written one at a time from OakBarn Brewery's own scripts and go in the test bed **on a Tab of their own**, so the Brew House
   Tab is not changed; each is in the sample and in `config/brewery.json` with its Processes in both `processes/` folders. His codes,
@@ -11296,6 +11317,9 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 CHANGED: no standard Manifolds past 3 vessels, but with 4 or more a Pre-Made Manifold is offered as a starting point, joined to #1 HLT, Mash Tun and Boil Kettle, the other vessels to its right with open ends; a changed vessel or pump count clears the Manifold pick.
 - 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
+- 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 1 Pump sample's Brew House now has the Skynet Manifold for 3 vessels and 1 pump with a Pump out valve (pin 30) and a Flow meter (pin 2) (OakBarn Brewery: "Better to Update the sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"). Default Schema follows; Brew Day keeps its Batch Sparge.
+- 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 2 Pump (Fly Sparge) sample (sample_schemas/three-vessel-two-pump): Pump 2, two flow meters, a drop in Sparge float and a Fly Sparge Brew Day step (OakBarn Brewery: "the fly sparge Version", "two flow meters into the 2 pump", "The float needs to be drop in").
+- 2026-12-27: Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Manifold's second Flow Meter place moved onto Pump 2's line between the third vessel's Return and Pump 2's riser (OakBarn Brewery: "Put it where it would measure best for a fly sparge").
 - 2026-12-27: Rule 2.75 CHANGED (OakBarn Brewery: "If a vessel is chosen as an All in One then its heat is a moot question, and if a vessel is something else, its heating method cannot be All In One"): How is Vessel n heated? follows Used for. An All in One shows only All in One (ticked, with Skynet Control?; changed on Used for); any other use never lists All in One.
 - 2026-12-27: Rule 2.75 CHANGED (OakBarn Brewery: "For now, there can be no control of an all in one. A BIAB is sort of a Skynet Controlled All In One"; "A manual BIAB and an All in One would be the exact same processes"): no Skynet Control of an All in One. One vessel no longer offers All in One (Controllable); an All in One among several skips How is Vessel n heated? (no Skynet Control? box, no heater or probe Ports). Ticking All in One shows a blue pop-up ("An All in One with Skynet"): Brew Day talks you through every step, you set the All in One by hand, a manual BIAB follows the same steps. The Controllable code stays for later.
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).

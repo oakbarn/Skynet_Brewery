@@ -2,7 +2,7 @@
 // OakBarn Brewery, 2026-12-12: "Need a method to restart a fresh brew day", "also change recipe".
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process';
 import { Store } from '../lib/store.js'; import { Engine, compile, KEYWORDS } from '../lib/engine.js'; import { Hardware } from '../lib/hardware.js';
 import { loadSample } from '../lib/samples.js';
 import { PROCESS_WORDS } from '../public/names.js';
@@ -90,7 +90,14 @@ engine.stopAll(); await wait(200);
   const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'nbd2'));
   fs.mkdirSync(path.join(d2, 'config')); fs.mkdirSync(path.join(d2, 'scripts'));
   // the 3 Vessel sample as it was before PR 759: Start Brew Day 200 wide, Stop (all off) 180, no New Brew Day, no BrewDay_New
-  const SD = path.join(ROOT, 'samples', 'configs', 'three-vessel-one-pump'), old = JSON.parse(fs.readFileSync(path.join(SD, 'config.json'), 'utf8'));
+  // (its Brew House as it was before the Skynet Manifold for 3 vessels and 1 pump filled the left side, 2026-12-27; git keeps it)
+  const SD = path.join(ROOT, 'samples', 'configs', 'three-vessel-one-pump');
+  let before = null; try { before = execSync('git show 666c48b0:samples/configs/three-vessel-one-pump/config.json', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }); } catch { }
+  const old = JSON.parse(before ?? fs.readFileSync(path.join(SD, 'config.json'), 'utf8'));
+  if (before) {      // the Devices the sample's Processes now name (the Pump out valve, the Flow meter), off the Tab
+    const now = JSON.parse(fs.readFileSync(path.join(SD, 'config.json'), 'utf8'));
+    for (const e of now.elements) if (!old.elements.some(x => x.name === e.name)) { const { x, y, workspace, ...rest } = e; old.elements.push(rest); }
+  }
   old.elements = old.elements.filter(e => e.process !== 'BrewDay_New');
   for (const e of old.elements) { if (e.process === 'BrewDay_Flow') Object.assign(e, { x: 0, w: 200 }); if (e.process === 'BrewDay_Stop') Object.assign(e, { x: 210, w: 180 }); }
   fs.writeFileSync(path.join(d2, 'config', 'brewery.json'), JSON.stringify(old));
@@ -103,7 +110,7 @@ engine.stopAll(); await wait(200);
   assert.deepEqual(r.widgets, ['wgt_PSW_New~Brew~Day_BH']); assert.equal(r.process, true);
   const nb = st.config.elements.find(e => e.name === 'wgt_PSW_New~Brew~Day_BH'), stop = st.config.elements.find(e => e.name === 'wgt_PSW_Stop~all~off_BH');
   assert.ok(nb.w === stop.w && nb.h === stop.h, 'the size of Stop (all off)');
-  for (const e of [...st.config.elements, ...st.config.graphics].filter(e => e.workspace === 'Brew House' && e !== nb && [e.x, e.y, e.w, e.h].every(Number.isFinite)))
+  if (before) for (const e of [...st.config.elements, ...st.config.graphics].filter(e => e.workspace === 'Brew House' && e !== nb && [e.x, e.y, e.w, e.h].every(Number.isFinite)))
     assert.ok(!(e.x < nb.x + nb.w && nb.x < e.x + e.w && e.y < nb.y + nb.h && nb.y < e.y + e.h), `not on top of ${e.name}`);
   const txt = en.read('BrewDay_New');
   assert.deepEqual(en.check(txt).errors, [], 'it checks clean');

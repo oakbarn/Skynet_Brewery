@@ -1,0 +1,13 @@
+//Heat_At_Time_Hot_liquor_tank
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Heat Hot liquor tank" button on the Water Tab (Rule 16.15): it asks the time of day to start and the temperature, waits until then
+//(tomorrow if that time has passed today), then sets the Hot liquor tank's electric element to that temperature and turns it on.
+//Override starts it now. It stays on until you or a Process turn it off.
+ask "What time of day should the Hot liquor tank start heating? Type it 24 hour as hh:mm:ss (05:30:00 is 5:30 AM), then press Done." gT_Heat_Start
+ask "Heat the Hot liquor tank to what temperature? Type it in " + skn_rcp_Temp_Units + ", then press Done." gV_Heat_Temp
+wait_until gT_Heat_Start
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = gV_Heat_Temp
+HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
+print "Hot liquor tank: heating to " + gV_Heat_Temp + " " + skn_rcp_Temp_Units
