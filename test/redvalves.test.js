@@ -254,6 +254,6 @@ console.log('red valves ok');
 {
   const i = app.indexOf('async function editWorkspace()'), body = app.slice(i, app.indexOf('\nasync function ', i + 10));
   assert.ok(/dlgDeleteLeft/.test(body) && /bar\.insertBefore\(b, bar\.firstChild\)/.test(body), 'Delete moved to the left of the bar');
-  assert.ok(/finally \{ for \(const back of delBack\) back\(\);/.test(body), 'Delete put back for the other dialogs');
+  assert.ok(/finally \{\s*for \(const back of delBack\) back\(\);/.test(body), 'Delete put back for the other dialogs');
   console.log('Tab Settings Delete left ok');
 }
