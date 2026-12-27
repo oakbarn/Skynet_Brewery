@@ -19,7 +19,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
-import { premadeSets, mfOptsClean, MF_OPTS } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
+import { premadeSets, mfOptsClean, MF_OPTS, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -10137,7 +10137,9 @@ function premadeValves(ws, info, pumps = []) {
   if (!places.length) return;
   const L = VALVE_LEN;
   for (const q of places) {
-    const d = [q.fb[0] - q.fa[0], q.fb[1] - q.fa[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n], mid = [(q.fa[0] + q.fb[0]) / 2, (q.fa[1] + q.fb[1]) / 2];
+    // centered between its two fittings; a Skynet Manifold's on its own place (a line may cross its pipe between the fittings, 2026-12-27)
+    const d = [q.fb[0] - q.fa[0], q.fb[1] - q.fa[1]], n = Math.hypot(...d) || 1, u = [d[0] / n, d[1] / n], ca = ipCenter(q.A), cb = ipCenter(q.B);
+    const mid = info.shared ? [(ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2] : [(q.fa[0] + q.fb[0]) / 2, (q.fa[1] + q.fb[1]) / 2];
     const up = Math.abs(u[1]) > Math.abs(u[0]), w = Math.round(2 * L);      // the picture's pipe is half its box (Valve Standard)
     const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round(mid[0] - w / 2), y: Math.round(mid[1] - w / 2), color: '#8a8f96', confirmation: true, open: false, image: MF_MANUAL_PIC,
       pmSpot: { vessel: q.tag?.vessel || '', pump: q.tag?.pump ?? 0, side: q.tag?.side || '', pumpName: pumps[q.tag?.pump ?? 0]?.name || '', ...(q.tag?.row ? { row: q.tag.row } : {}), ...(q.tag?.col != null ? { col: q.tag.col } : {}) },
@@ -10153,6 +10155,7 @@ const spargeEnds = new WeakMap();      // a vessel built just now -> the IP at t
 function premadeReturns(vessels, plan, ws, info) {
   if (!info.lines) return;
   const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
+  for (const hp of info.qdPend || []) { const t = at(hp.points[0]); if (t) hp.from = t.id; }      // the Fermentor leg's QD hose (no Fermentor Room Manifold)
   // up from the manifold to just under the burners, across to beside its vessel's burner, then up: between the burners, never through one
   // (2026-12-26, the manifold moved down below the Burner Area)
   const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10 || Math.abs(a[0] - b[0]) < 200) return [a, b];      // right under it (premadeAlign): straight up, or short across
@@ -10186,7 +10189,7 @@ function premadeReturns(vessels, plan, ws, info) {
       const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
       hose(top.id, c, end.x.id, end.c);
-    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true });      // its QD end in the top, over the rim
+    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name, ...(plan.fermRoom ? { pmRoom: true } : {}) } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
   });
 }
 function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
@@ -10209,7 +10212,10 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // a valve place: its two open ends and its line (premadeValves puts a Manual Valve there; premadeSets opens and shuts it by its line)
   const gap = (a, b, tag = {}) => (info.gaps ||= []).push([a.map(Math.round), b.map(Math.round), tag]);
   const link = plan.fermenter ? nextLinkName(draft.graphics) : '';
-  const linkEnd = c => { const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
+  // no Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "if not, QD Hose"): the leg ends open, a Quick Disconnect hose hanging from it
+  const linkEnd = c => { if (plan.fermQd) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
+      stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); (info.qdPend ??= []).push(hp); return o; }      // joined to the leg's open end once it is made (premadeReturns)
+    const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
     if (fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs)) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
       const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink' }; draft.graphics.push(o); giveName(o, draft.graphics); }
@@ -10310,7 +10316,8 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // right of the drop, under the riser's elbow: its Inlet hose from the drop and its Outlet hose up to the open end never cross (OakBarn
   // Brewery, 2026-12-26, his Build Tab picture: the pump's two hoses crossed each other and a pipe)
   const gm = elGeom(e); e.x = Math.round(dropX + 40); e.y = Math.round(yO + 170); if (e.flipH) delete e.flipH;
-  e.ipIn = 'left'; e.ipOut = 'top';      // its Inlet toward the drop, its Outlet up (a pump with its own drawing keeps its drawing's ports) { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
+  e.ipIn = 'left'; e.ipOut = 'top';      // its Inlet toward the drop, its Outlet up (a pump with its own drawing keeps its drawing's ports)
+  { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
   const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
   const hose = (fromId, a, toId, b) => {
     const p = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
@@ -10367,15 +10374,26 @@ function vesselOwnValve(g, key) {
   }
   return null;
 }
-const premadeIsShared = (vessels, pumps) => +vessels === 3 && +pumps === 2;
+const premadeIsShared = (vessels, pumps) => mfShared(vessels, pumps);
 function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hoseBib, linkEnd, gap, info, L, R, U, D }) {
-  const C = PM_SH_COL, ls = [...lines].sort((a, b) => a.out.c[0] - b.out.c[0]), opts = mfOptsClean(plan.opts);
+  const P3 = +plan.pumps === 3, C = P3 || (lines.length === 2 && +plan.pumps === 2) || lines.length === 1 ? PM_SH3_COL : PM_SH_COL, ls = [...lines].sort((a, b) => a.out.c[0] - b.out.c[0]), opts = mfOptsClean(plan.opts);
   const x0 = Math.round(Math.min(...ls.map(l => l.out.c[0])) - C), X = k => x0 + k * C;
   // the columns: Pump 1's riser, A out, A in (Pump 1's drop under it, on the lower pipe), the lower split, B out, B in (Pump 2's drop under
   // it), the upper split, C out, C in, Pump 2's riser: nine columns, so it fits under the burners in the window (2026-12-26: "so it does not get cutoff")
-  const col = { r1: X(0), ao: X(1), ar: X(2), d1: X(2), sl: X(3), bo: X(4), br: X(5), d2: X(5), su: X(6), co: X(7), cr: X(8), r2: X(9) };
+  const P11 = ls.length === 1, P1 = +plan.pumps === 1 && !P11, P22 = ls.length === 2 && +plan.pumps === 2, col = P3 || P1 || P22 || P11 ? Object.fromEntries(Object.entries(P3 ? PM3_COLS : P22 ? PM22_COLS : P11 ? PM11_COLS : ls.length === 2 ? PM1_COLS2 : PM1_COLS).map(([k, v]) => [k, X(v)])) : { r1: X(0), ao: X(1), ar: X(2), d1: X(2), sl: X(3), bo: X(4), br: X(5), d2: X(5), su: X(6), co: X(7), cr: X(8), r2: X(9) };
   const yR = Math.round(top + 150), yO = yR + PM_SH_ROW, yUp = yR - 130, yB = yR + 270;
-  info.yUp = yUp;
+  info.yUp = yUp; info.shared = true;
+  // a vessel whose Return opening (its Tangential Inlet, or its Sparge Return run's end) is left of its Outlet: its two lines swap places,
+  // so its two hoses run straight down and never cross (2026-12-27); a Return on the right keeps the order of his drawings. A Pump's drop
+  // that would land on a swapped Outlet line moves: Pump 1's joins the Outlet's Elbow (a Tee), Pump 2's goes under the vessel's Return line
+  const xOf = c => c ? +c[0] : null;
+  const retLeft = (l, i) => {
+    const k = plan.returns?.[i] || 'tangential', g = l.g, oc = vesselRunEnd(g, 'outlet')?.c; if (!oc || !['tangential', 'sparge'].includes(k)) return false;
+    const id = k === 'sparge' && spargeEnds.get(g), rc = id ? ipPoint(id, ws) : vesselRunEnd(g, k)?.c;
+    return xOf(rc) != null && xOf(rc) < xOf(oc) - 5; };
+  [['ao', 'ar'], ['bo', 'br'], ['co', 'cr']].forEach(([o, r], i) => { if (!ls[i] || !retLeft(ls[i], i)) return; [col[o], col[r]] = [col[r], col[o]];
+    if (i === 1 && col.d2 != null) col.d2 = col.br;
+    if (i === 2) for (const k of ['r2', 'r3', 're']) if (col[k] != null) col[k] += Math.round(C / 2); });      // the Fermentor outlet's leg clear of the moved Outlet line
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   ls.forEach((l, i) => { l.out.c = [vx[i][0], yUp]; l.ret.c = [vx[i][1], yUp]; });
   // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow. A vessel with its own valve on that opening (its Outlet,
@@ -10385,9 +10403,10 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   const upLine = (x, arm, tag) => {
     const i = ls.findIndex(l => l.g.id === tag.vessel), key = tag.side === 'out' ? 'outlet' : retKey(i), own = key && vesselOwnValve(ls[i].g, key);
     // every vessel line ticked (2026-12-27: "These valves optional as there are valves on the vessels"): the Manifold's valve as well
-    if (own && opts.vvalves) own.pmSpot = { vessel: tag.vessel, pump: 0, side: tag.side, pumpName: pumps[0]?.name || '', col: tag.col };
-    else if (own) { run(open([x, yUp]), arm); own.pmSpot = { vessel: tag.vessel, pump: 0, side: tag.side, pumpName: pumps[0]?.name || '', col: tag.col }; return; }
-    run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); };
+    const spot = { vessel: tag.vessel, pump: tag.pump ?? 0, side: tag.side, pumpName: pumps[tag.pump ?? 0]?.name || '', col: tag.col };
+    if (own && opts.vvalves) own.pmSpot = spot;
+    else if (own) { own.pmSpot = spot; return run(open([x, yUp]), arm); }
+    run(open([x, yUp]), open([x, yUp + 30])); const last = run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); return last; };
   // a gap in a row between two fittings' arms a and b (x a < x b), centered on cx: the valve's place
   // several places in one row, left to right ([cx, tag] each); no places: a plain pipe. A Flow Meter place (2026-12-27: "Optional Flow
   // meter") stays an open place, for the Flow Meter's fitting to be dropped in
@@ -10395,6 +10414,102 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   const rowGaps = (a, b, y, at) => { if (!at.length) return pipe(a, b); let prev = a;
     for (const [cx, tag] of at) { run(prev, open([cx - 30, y])); gap([cx - 30, y], [cx + 30, y], tag); prev = open([cx + 30, y]); } run(prev, b); };
   const flow = cx => opts.flow ? [[cx, { pump: -1, side: 'flow' }]] : [];
+  // a riser: from the upper pipe down, a Tee (the Tap Water or the Fermentor outlet on its left), the pump's Outlet valve, an Elbow at the
+  // bottom, then the open end the pump's Outlet hose goes to (the 1 and 3 pump Manifolds)
+  const riser3 = (p, x, topArm, extra, left) => {
+    let at = topArm;
+    if (extra === 'tap' || extra === 'ferm') { const [tu, td, ts] = fit('tee', [x, yR + 50], [U, D, L]); pipe(at, tu); at = td;
+      if (extra === 'ferm') { run(ts, open([x - 15, yR + 50])); const [eR, eD] = fit('elbow', [x - 115, yR + 50], [R, D]); run(open([x - 85, yR + 50]), eR); run(eD, linkEnd([x - 115, yR + 95])); gap([x - 15, yR + 50], [x - 85, yR + 50], { pump: p, side: 'fermenter' }); }
+      else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));
+      else { run(ts, open([x - 20, yR + 50])); hoseBib(run(open([x - 90, yR + 50]), open([x - 110, yR + 50]))); gap([x - 20, yR + 50], [x - 90, yR + 50], { pump: 0, side: 'tap' }); } }
+    run(at, open([x, yR + 120])); gap([x, yR + 120], [x, yR + 190], { pump: p, side: 'pump' });
+    const [bu, bs] = fit('elbow', [x, yB], [U, left ? L : R]); run(open([x, yR + 190]), bu);
+    return run(bs, open([x + (left ? -60 : 60), yB]));
+  };
+  const pumpHose = (fromId, a, toId, b) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
+    stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
+  // 1 pump (OakBarn Brewery, 2026-12-27, his drawing): the upper pipe takes the Returns, the lower pipe the Outlets, no valve in either;
+  // Pump 1 draws from the lower pipe (no Inlet valve), up the left riser through its Outlet valve; a Flow Meter place right after the riser;
+  // the Fermentor outlet at the right end of the upper pipe
+  if (P1) {
+    const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
+    const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); rowGaps(u1R, aL, yR, flow(col.f1)); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
+    const two = ls.length === 2;      // 2 vessels (2026-12-27, his drawing): the Fermentor outlet straight on from the upper pipe's right end
+    const [bU, bL, bR] = two && !plan.fermenter ? fit('elbow', [col.br, yR], [U, L]) : fit('tee', [col.br, yR], [U, L, R]); pipe(aR, bL); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+    let cR = null;
+    if (!two) { let cU, cL; [cU, cL, cR] = plan.fermenter ? fit('tee', [col.cr, yR], [U, L, R]) : fit('elbow', [col.cr, yR], [U, L]); pipe(bR, cL); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 }); }
+    if (two && plan.fermenter) { const y = yR; run(bR, open([col.fv - 35, y])); run(open([col.fv + 35, y]), linkEnd([col.re, y])); gap([col.fv - 35, y], [col.fv + 35, y], { pump: 0, side: 'fermenter' }); }
+    else if (plan.fermenter) { const x = col.re, y = yR + 50;
+      const [eL, eD] = fit('elbow', [x, yR], [L, D]); pipe(cR, eL); const [fU, fL] = fit('elbow', [x, y], [U, L]); pipe(eD, fU);
+      run(fL, open([x - 15, y])); const [gR, gD] = fit('elbow', [x - 115, y], [R, D]); run(open([x - 85, y]), gR); run(gD, linkEnd([x - 115, y + 45])); gap([x - 15, y], [x - 85, y], { pump: 0, side: 'fermenter' }); }
+    let dD, dR;
+    if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); dD = d; dR = r; }      // swapped: the drop under the Outlet's Tee
+    else { const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
+      let dL; [dD, dL, dR] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, dL); }
+    const [obU, obL, obR] = two ? fit('elbow', [col.bo, yO], [U, L]) : fit('tee', [col.bo, yO], [U, L, R]); pipe(dR, obL); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
+    if (!two) { const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(obR, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 }); }
+    const pIn = run(dD, open([col.d1, yO + 80])), pOut = riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false);
+    const e = pumps[0]; if (!e) return;
+    const w = +e.w || 150; e.x = Math.round(col.d1 - 60 - w); e.y = Math.round(yO + 170); if (e.flipH) delete e.flipH;
+    e.ipIn = 'right'; e.ipOut = 'top';
+    { const q = devIps(e), cxp = (+e.x || 0) + w / 2, inQ = q.find(z => /:in$/.test(z.id)) || q[0]; if (inQ && inQ.c[0] < cxp - 2) e.flipH = true; }      // its Inlet faces the drop
+    const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
+    if (inIp) pumpHose(pIn.to, pIn.points[1], inIp.id, inIp.c);
+    if (outIp) pumpHose(outIp.id, outIp.c, pOut.to, pOut.points[1]);
+    return;
+  }
+  // 3 pumps (OakBarn Brewery, 2026-12-27, his drawing; "OK Move it"): no lower pipe, each Outlet line down to an open end its pump's Inlet
+  // hose goes to; the upper pipe split by A (left of the Sparge Arm's Tee) and B (between it and Pump 2's riser)
+  if (P3 || P22 || P11) {
+    const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
+    // 1 vessel with no Tangential Inlet (2026-12-27, "If no Tangential"; "A Move the Hose"): the upper pipe ends on an Elbow, its hose into the
+    // top with no valve, and no Fermentor leg: to the Fermentor that hose is moved (the Fermentor check asks)
+    const qd11 = P11 && (plan.returns?.[0] || 'tangential') === 'qd', leg11 = plan.fermenter && (!qd11 || PM11_QD_FERM_LEG);
+    const [aU, aL, aR] = P11 && !leg11 ? fit('elbow', [col.ar, yR], [U, L]) : fit('tee', [col.ar, yR], [U, L, R]); (P22 || P11 ? rowGaps(u1R, aL, yR, flow(col.f1)) : pipe(u1R, aL));
+    if (qd11) run(open([col.ar, yUp]), aU); else upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
+    let pIn, pOut;
+    // 2 vessels, 2 pumps (2026-12-27, his drawing; "Move it"): the Fermentor outlet off the upper pipe between the first vessel's Return and
+    // A, then A, the Sparge Arm's Tee, Pump 2's riser at the right end
+    // 1 vessel, 1 pump (2026-12-27, his drawing): the Outlet straight down to Pump 1 with no valve of the Manifold's (the vessel's own when it
+    // has one), the Fermentor outlet straight on from the Return's Tee
+    if (P11) { const x = col.ao;
+      if (leg11) { run(aR, open([col.fv - 35, yR])); run(open([col.fv + 35, yR]), linkEnd([col.re, yR])); gap([col.fv - 35, yR], [col.fv + 35, yR], { pump: 0, side: 'fermenter' }); }
+      const own = vesselOwnValve(ls[0].g, 'outlet'); if (own) own.pmSpot = { vessel: ls[0].g.id, pump: 0, side: 'out', pumpName: pumps[0]?.name || '', col: 0 };
+      pIn = [run(open([x, yUp]), open([x, yB + 50]))];
+      pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false)];
+    } else if (P22) { let at = aR;
+      if (plan.fermenter) { const x = col.fl, [fL, fR, fD] = fit('tee', [x, yR], [L, R, D]); pipe(aR, fL); at = fR;
+        run(fD, open([x, yR + 30])); gap([x, yR + 30], [x, yR + 100], { pump: 0, side: 'fermenter' }); run(open([x, yR + 100]), linkEnd([x, yR + 145])); }
+      const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(at, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }]]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+      const [pL, pD] = fit('elbow', [col.p2, yR], [L, D]); pipe(bR, pL);
+      pIn = [col.ao, col.bo].map((x, i) => upLine(x, open([x, yB + 50]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
+      pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true)];
+    } else {
+      const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }], ...flow(col.f1)]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+      const [pL, pR, pD] = fit('tee', [col.p2, yR], [L, R, D]); rowGaps(bR, pL, yR, [[col.B, { pump: -1, side: 'split', row: 'b' }]]);
+      const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2)]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // C: the Boil Kettle isolation (2026-12-27)
+      const [u3L, u3D] = fit('elbow', [col.r3, yR], [L, D]); pipe(cR, u3L);
+      pIn = [col.ao, col.bo, col.co].map((x, i) => upLine(x, open([x, yB + 50]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
+      pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true), riser3(2, col.r3, u3D, plan.fermenter ? 'ferm' : '', true)];
+    }
+    // each pump just under its riser's Elbow, its Inlet straight under its vessel's Outlet line and its Outlet toward its riser, so the two
+    // hoses never cross (OakBarn Brewery, 2026-12-27): the line runs down beside the pump, Pump 1's riser is left of its line (its Inlet on its right side), Pump 2's and
+    // Pump 3's are right of theirs (mirrored: the Inlet on the left side)
+    [0, 1, 2].forEach(p => {
+      const e = pumps[p]; if (!e || !pIn[p] || !pOut[p]) return;
+      const w = +e.w || 150, ox = [col.ao, col.bo, col.co][p], rx = [col.r1, col.p2, col.r3][p], inR = rx < ox;
+      e.y = Math.round(yB + 15); if (e.flipH) delete e.flipH;
+      e.ipIn = inR ? 'right' : 'left'; e.ipOut = 'top';
+      { const q = devIps(e), cxp = (+e.x || 0) + w / 2, inQ = q.find(z => /:in$/.test(z.id)) || q[0]; if (inQ && (inR ? inQ.c[0] < cxp - 2 : inQ.c[0] > cxp + 2)) e.flipH = true; }
+      { e.x = 0; const inQ = devIps(e).find(z => /:in$/.test(z.id)) || devIps(e)[0]; e.x = Math.round(ox + (inR ? -40 : 40) - (inQ ? inQ.c[0] : 0)); }      // 40 off the line: clear of an Outlet drawn right over the Inlet
+      const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
+      const hose = (fromId, a, toId, b) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
+        stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
+      if (inIp) hose(pIn[p].to, pIn[p].points[pIn[p].points.length - 1], inIp.id, inIp.c);
+      if (outIp) hose(outIp.id, outIp.c, pOut[p].to, pOut[p].points[1]);
+    });
+    return;
+  }
   // the upper pipe: Pump 1's riser (an Elbow down), A in, B in, the split, C in, Pump 2's riser (an Elbow down)
   const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
   const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
@@ -10402,11 +10517,17 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, [...(opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []), ...flow(X(7.5))]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
   const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); pipe(cR, u2L);
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
-  const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
-  const [d1D, d1L, d1R] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, d1L);
-  const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGaps(d1R, obL, yO, opts.fly ? [[col.sl, { pump: -1, side: 'split', row: 'out' }]] : []); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
-  const [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); pipe(obR, d2L);
-  const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(d2R, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
+  let d1D, d1R;
+  if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); d1D = d; d1R = r; }      // swapped: Pump 1's drop under the Outlet's Tee
+  else { const [oaU, oaR] = fit('elbow', [col.ao, yO], [U, R]); upLine(col.ao, oaU, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 });
+    let d1L; [d1D, d1L, d1R] = fit('tee', [col.d1, yO], [D, L, R]); pipe(oaR, d1L); }
+  const sl = opts.fly ? [[col.sl, { pump: -1, side: 'split', row: 'out' }]] : [];
+  let d2D, last;
+  if (col.d2 < col.bo) { let d2L, d2R; [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); rowGaps(d1R, d2L, yO, sl);      // swapped: Pump 2's drop left of the Outlet
+    const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); pipe(d2R, obL); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 }); last = obR; }
+  else { const [obU, obL, obR] = fit('tee', [col.bo, yO], [U, L, R]); rowGaps(d1R, obL, yO, sl); upLine(col.bo, obU, { vessel: ls[1].g.id, pump: 0, side: 'out', col: 1 });
+    let d2L, d2R; [d2D, d2L, d2R] = fit('tee', [col.d2, yO], [D, L, R]); pipe(obR, d2L); last = d2R; }
+  const [ocU, ocL] = fit('elbow', [col.co, yO], [U, L]); pipe(last, ocL); upLine(col.co, ocU, { vessel: ls[2].g.id, pump: 0, side: 'out', col: 2 });
   // each pump's drop: its Inlet valve (2026-12-27, his markup: a valve on each pump's inlet and outlet), then the open end its Inlet hose goes to
   const drop = (p, x, arm) => { run(arm, open([x, yO + 30])); gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' }); return run(open([x, yO + 100]), open([x, yO + 120])); };
   const pIn = [drop(0, col.d1, d1D), drop(1, col.d2, d2D)];
@@ -20423,9 +20544,13 @@ async function editWorkspace() {
   // the first box that can be changed has the focus when the box opens: the Name of a new Tab, the Color of a saved one, whose Name is
   // locked (OakBarn Brewery, 2026-11-24: "Color should be the first focus")
   setTimeout(() => (nameBox?.readOnly ? body.querySelector('input[data-k="color"]')?.parentElement?.querySelector('select') || nameBox : nameBox)?.focus(), 0);
+  // Tab Settings only: 🗑 Delete on the left of its button rows, away from Save (OakBarn Brewery, 2026-12-27: "Yes, move the Button to the left
+  // side"; an exception to the one look of every dialog); put back where it was when the box closes
+  const delBack = $$('#dlg .dlgDelete').map(b => { const home = b.parentElement, next = b.nextSibling, bar = b.closest('.dlgBar'); bar.insertBefore(b, bar.firstChild); b.classList.add('dlgDeleteLeft'); return () => { b.classList.remove('dlgDeleteLeft'); home.insertBefore(b, next); }; });
   let r;
   try { r = await shown; }
   finally {
+    for (const back of delBack) back();
     dlgEnterSeq = null;
     dlgEl.removeEventListener('click', saveGuard, true); dlgEl.removeEventListener('keydown', tabKey, true);
     if (idBox) { nameBox?.removeEventListener('input', followName); idBox.removeEventListener('input', ownId); idBox.removeEventListener('change', upId); }

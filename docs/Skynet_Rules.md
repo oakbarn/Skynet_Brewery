@@ -1712,6 +1712,9 @@ Help 28, 48, 119, 188.
 - **Delete a Tab** (OakBarn Brewery, 2026-12-26: "the delete button for a Tab is dangerous"; "Pop-up: Are you sure?"): the box's heading
   is **Are you sure?**, the text names the Tab and how many items go with it, Close has the focus, and **↩ Undo** puts the Tab and
   everything on it back until Edit layout is left (Rule 2.53).
+- **EXCEPTION 2026-12-27, Tab Settings' Delete on the left** (OakBarn Brewery: "Yes, move the Button to the left side"): in Tab Settings
+  only, 🗑 Delete sits at the left end of both button rows, away from Save; every other dialog keeps the one look. "Are you sure?" and
+  ↩ Undo stay.
 
 2.65 **Find and Replace in every big text editor: Ctrl+F and Ctrl+H on one bar** (OakBarn Brewery, 2026-11-21: "CTRL + F for Find
 and CTRL + H also as Find and Replace on same Dialog"; picked "Add to Template + Help editors"):
@@ -2508,6 +2511,61 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe: after the first
   vessel's Return and before the third's, for the Flow Meter fittings). 14 valves make it fully automated. The Sparge Arm's line runs
   straight down to the upper pipe. Every valve place starts as a Manual Valve (the picture shows no red).
+- **NEW 2026-12-27, the Skynet Manifold for 3 vessels and 1 pump** (OakBarn Brewery, his drawing): the upper pipe takes every vessel's
+  Return, the lower pipe every vessel's Outlet, no valve in either. Pump 1 draws from the lower pipe (no Inlet valve) and pushes up the left
+  riser through its Outlet valve, the Tap Water on the riser. One Flow Meter place right after the riser, so it reads every transfer and the
+  Tap Water fill. The Fermentor outlet, with its valve, at the right end of the upper pipe. Optional: the six vessel line valves and the Tap
+  Water valve; 9 valves in all. One transfer at a time, so no Fly Sparge with one pump: "Do you ever Fly Sparge?" is asked here too, and Yes
+  only adds a line on the Manifold's page that Fly Sparge needs 2 pumps with this Manifold. Hosed, each vessel over its own lines, Sets by
+  Skynet (each row on Pump 1).
+- **NEW 2026-12-27, the Skynet Manifold for 3 vessels and 3 pumps** (OakBarn Brewery, his drawing; then "OK Move it"): no lower pipe;
+  each vessel's Outlet goes down to its own pump by hose (the first vessel to Pump 1, the second to Pump 2, the third to Pump 3), a valve
+  on each pump's outlet (on its riser), none on the inlets. One upper pipe, left to right: Pump 1's riser (the Tap Water on it), the first
+  vessel's Return, valve A, the second vessel's Return (its Sparge Arm), valve B, Pump 2's riser, the third vessel's Return, Pump 3's riser
+  (the Fermentor outlet on it). B is between the Sparge Arm's Tee and Pump 2's riser (moved from his drawing, so in a fly sparge Pump 1's
+  water and Pump 2's wort never meet): A open and B shut, Pump 1 feeds the Sparge Arm while Pump 2 sends wort to the third vessel; B open and
+  A shut, the second vessel recirculates. **C**, the third vessel's isolation, right of Pump 2's riser (OakBarn Brewery: "I would add the
+  extra Brew Kettle Isolation so the Mash Tun could be cleaning while whirlpooling"): shut for the second vessel's recirculation or cleaning,
+  the third vessel's whirlpool and the third vessel to the Fermentor; open for the second or first vessel to the third. The same choices as
+  the 2 pump one: the Fermentor outlet (none: the third vessel's Tangential Inlet is a QD hose), a valve on every vessel line, the Tap Water
+  valve, Flow Meter places (after the first vessel's Return and between C and the third vessel's Return); 14 valves in all. **Its Sets,
+  and the 2 pump one's, shut only what touches their own path** (the other valves on the stretches of pipe they use, the splits at their
+  ends, the other pumps on them), so two rows on separate stretches run at once: a Fly Sparge's two rows, or cleaning the second vessel
+  while the third whirlpools. The 1 pump one's Sets shut every other valve (one transfer at a time). Hosed to the vessels, each vessel over its own lines,
+  Skynet fills its Manifold Sets (each row runs on its From vessel's pump and opens A and B as its path needs). No Fly Sparge question:
+  A and B are always there.
+- **NEW 2026-12-27, the Skynet Manifold for 2 vessels and 1 pump** (OakBarn Brewery, his drawing): built as the 3 vessel 1 pump one (the
+  upper pipe takes the Returns, the lower pipe the Outlets, no valve in either, Pump 1 draws from the lower pipe under the first vessel's
+  Return and pushes up the left riser through its Outlet valve, the Tap Water on the riser, a Flow Meter place after it); the Fermentor
+  outlet runs straight on from the right end of the upper pipe (its valve, then the Tab Link), no drop. 7 valves in all. One pot that is
+  both the kettle and the hot water: its Sets are that pot to the Mash Tun and back, each vessel recirculating, and to the Fermentor.
+- **NEW 2026-12-27, the Skynet Manifold for 2 vessels and 2 pumps** (OakBarn Brewery, his drawing; then "Move it"): each vessel's Outlet
+  goes down to its own pump by hose, a valve on each pump's outlet, none on the inlets. One upper pipe, left to right: Pump 1's riser (the
+  Tap Water on it), a Flow Meter place, the first vessel's Return, the Fermentor outlet (its valve on a leg down to the Tab Link; moved there
+  from the right end, so the wort never runs through the stretch the Mash Tun's cleaning used, and cleaning goes on during the transfer),
+  valve A, the second vessel's Return (its Sparge Arm), Pump 2's riser. 9 valves in all. A shut: Pump 1 whirlpools the kettle while Pump 2
+  recirculates or cleans the Mash Tun; the kettle to the Mash Tun and the Mash Tun to the kettle both need the pipe through A, so they never
+  run at once. Its Sets shut only what touches their own path. With 2 vessels there is no Fly Sparge question (one pot is both the hot
+  water and the kettle).
+- **NEW 2026-12-27, the Skynet Manifold for 1 vessel and 1 pump** (OakBarn Brewery, his drawing): the vessel's Outlet goes down to Pump 1
+  by hose with no Manifold valve on it (the vessel's own valve, when it has one); Pump 1 pushes up the left riser through its Outlet valve
+  (the Tap Water on it), then a Flow Meter place, the vessel's Return (the Manifold's valve on it when the vessel has none), and the
+  Fermentor outlet straight on (its valve, then the Tab Link). 4 valves in all. Its Sets: Tap Water fill, recirculate or whirlpool, and
+  to the Fermentor; nothing vessel to vessel. No Fly Sparge question. The picture uses the vessel's own Label.
+- **NEW 2026-12-27, no Tangential Inlet: move the hose** (OakBarn Brewery, his drawing "If no Tangential", then "A Move the Hose, This
+  applies to any vessel that has no tangential"): a vessel with no Tangential Inlet and no Sparge Arm gets its Return as a hose over the rim
+  into its top. 1 vessel: the upper pipe ends on an Elbow, no valve on that hose and no Fermentor leg (2 valves in all); to the Fermentor
+  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it from the top of ... into ..."; onto the
+  Fermentor Room Manifold's inlet when there is one). 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
+  would let other transfers into the vessel) and the Fermentor leg stays.
+- **NEW 2026-12-27, Fermentor Room Manifold question** (OakBarn Brewery: "Interview question if they have a fermentor room manifold if
+  not, QD Hose"): asked before the Manifold pick, "Do you have a Fermentor Room Manifold?". Yes: the Fermentor leg ends on the Tab Link to
+  the Fermentor Tab. No: the leg keeps its valve and ends on a Quick Disconnect hose put on the fermentor, no Tab Link. With no Fermentor
+  outlet picked, the last vessel's Tangential Inlet is still the QD hose (as before).
+- **CHANGED 2026-12-27, the two lines under a vessel swap places when its Return is on its left**: a vessel whose Return opening (its
+  Tangential Inlet, or its Sparge Return run's end) is left of its Outlet gets its Return line left of its Outlet line, so its two hoses run
+  straight down and never cross; a Return on the right keeps the order of his drawings. Every valve, split and Set stays the same. Each
+  pump stands on its riser's side of its line, so its two hoses never cross either.
 - **CHANGED 2026-12-27, each vessel above its own lines** (OakBarn Brewery: "On the Brew House tab, have the vessels directly above their
   pipe like in the quick placement"): with the Skynet Manifold for 3 vessels and 2 pumps, Save and Build all moves each vessel across, with
   its gauge, its burner, its Devices and its runs, so its Outlet is right over its Outlet line; the hoses run short. This changes the
@@ -11197,6 +11255,12 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
 - 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.
+- 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 3 pumps (OakBarn Brewery, his drawing, valve B moved left of Pump 2's riser: "OK Move it").
+- 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 1 pump (OakBarn Brewery, his drawing).
+- 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
+- 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
+- 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

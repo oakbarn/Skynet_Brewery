@@ -39,7 +39,7 @@ import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 export { MF_OPTS } from './premanifold.js';
-import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
+import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, mfShared, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
 import { SKIP_JOB } from './heatmethod.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
@@ -1646,6 +1646,11 @@ export const MF_MOTOR_WIRING = [['reverse', '2 Wire\nReverse Polarity'], ['sprin
 export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5: 1 };
 // the big caveat where a Skynet Manifold is picked (OakBarn Brewery, 2026-12-26: "We add a big Caveat that the Manifold requires piping,
 // hoses, fittings, and valves"): under the Tick Boxes, and a pop-up when one is ticked, before anything is built
+// Fly Sparge with one pump (2026-12-27, the 3 vessel 1 pump Manifold): both streams would need the lower pipe at once
+// an All in One's built-in pump is built with it, not counted here (2026-12-27): a line on Number of Pumps when a vessel is an All in One with one
+export const AIO_PUMP_COUNT_LINE = "Don't count the built-in pump of your All in One. Count only separate pumps.";
+export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1; return n === 1 ? !!aioPumpOf(a, 'vessel') : Array.from({ length: n }, (_, i) => `v${i + 1}`).some(v => aioPumpOf(a, v)); };
+export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
 export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
 export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
@@ -1689,7 +1694,7 @@ export const RETURN_ORDER = ['sparge', 'tangential'];
 export const returnKindOf = (a, v) => { const p = partsClean(a?.[v + 'Parts']); return RETURN_ORDER.find(k => p[k]) || 'qd'; };
 export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
-  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap',
+  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
   labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
@@ -2089,7 +2094,7 @@ export const SETUP_QUESTIONS = [
     ask: 'The Manifold Interview',
     why: 'The pumps that move your wort and water. Next ▶ starts it. Skip keeps Skynet\'s own answers; you can change each one any time on ☰ Menu > Default settings.' },
   { id: 'pumpTotal', step: 'Manifold', kind: 'num', save: 'defaults', min: PUMPS_MIN, max: PUMPS_MAX,
-    head: 'Number of Pumps', defPump: true,
+    head: 'Number of Pumps', defPump: true, under: a => aioPumpInAny(a) ? [AIO_PUMP_COUNT_LINE] : [],
     // the same look as the Number of Hot Side Vessels page (OakBarn Brewery, 2026-12-03, his 5.1 picture: "Just repeat the look though out
     // all the dialogs so they are consistent from one Dialog to the next. KISS and the same"): its range beside the box
     ask: 'How many pumps do you have (or are you building)?',
@@ -2162,18 +2167,24 @@ export const SETUP_QUESTIONS = [
   // asked outright before the Manifold is picked (OakBarn Brewery, 2026-12-27: "And in the Interview need to ask if they ever fly sparge"):
   // only where it changes the Manifold (3 vessels and 2 pumps: its two Fly Sparge valves); Yes, even sometimes, puts them in, and with them
   // open it Batch Sparges too
-  { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 2,
+  // the Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "Interview question if they have a fermentor room manifold if not, QD Hose"):
+  // Yes, the Fermentor outlet ends on the Tab Link to the Fermentor Tab; No, on a Quick Disconnect hose put on the fermentor
+  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
+    head: 'Your Manifold', ask: 'Do you have a Fermentor Room Manifold?',
+    why: 'Fixed pipes and valves that take the wort to your fermentors. Yes: the Fermentor outlet of Skynet\'s Manifold ends on a Tab Link to your Fermentor Tab. No: it ends on a Quick Disconnect hose you put on the fermentor.',
+    choices: YES_NO_TICKS, start: ctx => ctx.defaults?.fermManifold || '' },
+  { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfPlanOf(a).vessels === 3 && [1, 2].includes(mfPlanOf(a).pumps),      // 2 vessels: one pot is both the hot water and the kettle, so no Fly Sparge
     head: 'Your Manifold', ask: 'Do you ever Fly Sparge?',
     why: 'Fly Sparge: hot water is sprinkled on the grain while the wort drains slowly into the Boil Kettle, so both pumps run at once. Batch Sparge: drain, add hot water, stir, rest, drain again. Yes, even if only sometimes: Skynet\'s Manifold gets two more valves so both pumps can run at once, and it still does Batch Sparge. No: those two valves are left out.',
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.flySparge || '' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
-    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
+    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
     onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
     start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
-    optTicks: a => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 2,
+    optTicks: a => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && mfShared(mfPlanOf(a).vessels, mfPlanOf(a).pumps),
     svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the

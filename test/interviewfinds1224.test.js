@@ -37,7 +37,7 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
 {
   const L = premadeLayout(3, 1, { fermenter: true, tap: true });
   // 2026-12-26: with one pump or none, a valve place on each vessel line too (the red valves)
-  assert.deepEqual(L.spots.map(s => s.side).sort(), ['fermenter', 'in', 'in', 'in', 'out', 'out', 'out', 'tap']);
+  assert.deepEqual(L.spots.map(s => s.side).sort(), ['fermenter', 'in', 'in', 'in', 'out', 'out', 'out', 'pump', 'tap'], '3 vessel 1 pump (his drawing): the pump outlet too');
   const G = premadeLayout(2, 0, { fermenter: true, tap: true });
   assert.equal(G.gravity, true); assert.equal(G.pumps.length, 0);
   assert.deepEqual(G.spots.map(s => s.side).sort(), ['fermenter', 'in', 'in', 'out', 'out', 'tap']);
