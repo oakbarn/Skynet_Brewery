@@ -187,6 +187,10 @@ export const MULTI_HEATS = [...VESSEL_HEATS.filter(([k]) => !AIO_HEATS.includes(
 // set by hand like a Gen 3: its RAPT app gives Skynet little more than its temperature, OakBarn Brewery 2026-12-11), so none of its other pages
 // are asked: Next ▶ goes on to the next vessel ("Goes to Next Vessel")
 export const isAioVessel = (a, v) => a?.[v + 'Heat'] === 'aio';
+// How is Vessel n heated? follows Used for (OakBarn Brewery, 2026-12-27: "If a vessel is chosen as an All in One then its heat is a moot
+// question, and if a vessel is something else, its heating method cannot be All In One"): an All in One shows only All in One (ticked,
+// with its Skynet Control? box); any other use never shows All in One. With no answers (the words of a saved answer) all are listed.
+export const heatChoicesOf = (a, v) => !a ? MULTI_HEATS : a[v + 'Use'] === 'aio' ? MULTI_HEATS.filter(([k]) => k === 'aio') : MULTI_HEATS.filter(([k]) => k !== 'aio');
 // All in One and Other (OakBarn Brewery, 2026-12-02, his 4.3 picture): Other has its own words (v<n>UseOther), never blank
 export { VESSEL_USES };      // the list lives in public/vesselpot.js, shared with the BruControl Importer (Rule 15.4)
 // the interview's Used for: All in One is back on it, as Used for is now each vessel's first page (OakBarn Brewery, 2026-12-14, 804 test
@@ -378,7 +382,7 @@ export function vesselRows(n) {
       ask: `What is Vessel ${n} used for?`, why: 'Tick what this vessel does on Brew Day.', choices: IV_USES, start: ctx => ok(IV_USES, D(ctx, 'Heat') === 'aio' ? 'aio' : D(ctx, 'Use')) },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
-      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: MULTI_HEATS, place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => ok(MULTI_HEATS, D(ctx, 'Heat')),
+      ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
       sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat')], key: v + 'Skynet', use: v + 'Use', start: k => k === 'aio' ? true : skyDefaultOf(k, HEAT_SKY_START[k]),
         tip: k => k === 'aio' ? 'Ticked: Skynet runs its heater and reads its probe from Ports on your Interface. Unticked: you run it by hand.' : HEAT_SKY_TIP } },
     ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v } : q);

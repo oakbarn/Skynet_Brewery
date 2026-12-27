@@ -24320,6 +24320,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               if (e.target.checked && q.id === 'mfPick') { a.mfPickFor = mfCountKey(a); delete a.mfRepick; }
               if (e.target.checked) { a[q.id] = k; ticked.set(q.id, k); if (q.onPickPop?.[k]) bluePopup(q.onPickPop[k].title, q.onPickPop[k].lines); if (q.id === 'units') { for (const x of SETUP_QUESTIONS) if (x.byUnits) a[x.id] = x.start(ctx, a);
                 for (const x of SETUP_QUESTIONS) if (x.vol) a[x.vol] = volShown(a[x.vol + 'L'], a.units); } }
+              else if (q.aioPair && /Heat$/.test(q.id) && a[q.aioPair] === 'aio') { e.target.checked = true; return; }      // an All in One stays All in One here: change it on Used for
               else if (q.noneTick) { if (String(k) === String(q.noneTick)) { e.target.checked = true; return; } a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); delete a[q.sky?.key]; }
               else ticked.set(q.id, null);
               draw();
