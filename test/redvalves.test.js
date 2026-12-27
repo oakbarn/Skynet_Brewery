@@ -9,8 +9,8 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const { premadeLayout, premadeSvg } = await import('../public/premanifold.js');
 assert.equal(premadeLayout(3, 1).spots.length, 6, 'one pump: a place on each vessel line');
 assert.equal(premadeLayout(2, 0, { fermenter: true }).spots.length, 5, 'gravity: each line and the Fermentor outlet');
-assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true }).match(/stroke="#e02424"/g) || []).length, 14, 'every place with no valve answered is a red valve');
-assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, manual: 2 }).match(/stroke="#e02424"/g) || []).length, 12, 'a valve answered fills a place, not red');
+assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true }).match(/stroke="#e02424"/g) || []).length, 12, 'every place with no valve answered is a red valve');
+assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, manual: 2 }).match(/stroke="#e02424"/g) || []).length, 10, 'a valve answered fills a place, not red');
 assert.match(app, /const mvOpen = g => \{ if \(g\?\.redValve\) return true;/, 'drawn open: flow goes through');
 assert.match(app, /if \(g\.redValve\) \{ toast\(RED_VALVE_WORDS/, 'a click does not shut it');
 assert.match(store, /if \(el\?\.redValve\) return true;/, 'the Brain never shuts it');
@@ -47,3 +47,17 @@ console.log('red valves ok');
   assert.match(readFileSync(new URL('../server.js', import.meta.url), 'utf8'), /Array\.isArray\(body\.gone\)/);
   console.log('Pre-Made Manual Valves and Sets ok');
 }
+// the Skynet Manifold for 3 vessels and 2 pumps (OakBarn Brewery, 2026-12-26, his simpler drawing, with the two split valves): a row on one
+// pump's side runs with both splits Closed (a fly sparge runs both pumps at once); a row that crosses opens the upper split
+{ const { sharedSet } = await import('../public/premanifold.js');
+  const V = [['H', 'out', 0], ['H', 'in', 0], ['M', 'out', 1], ['M', 'in', 1], ['B', 'out', 2], ['B', 'in', 2]].map(([v, s, c]) => ({ name: v + s, vessel: v, side: s, pump: 0, col: c }));
+  V.push({ name: 'P1', side: 'pump', pump: 0 }, { name: 'P2', side: 'pump', pump: 1 }, { name: 'SL', side: 'split', row: 'out' }, { name: 'SU', side: 'split', row: 'in' }, { name: 'TAP', side: 'tap' }, { name: 'F', side: 'fermenter', pump: 1 });
+  const o = { idOf: n => n, isTap: n => n === 'Tap', pumpName: p => ['Pump 1', 'Pump 2'][p] };
+  const on = (f, t) => { const m = sharedSet(V, { from: f, to: t }, o); return [m.pump, m.steps.filter(x => x.open).map(x => x.valve).join(' ')]; };
+  assert.deepEqual(on('H', 'M'), ['Pump 1', 'Hout P1 Min'], 'HLT to Mash Tun: Pump 1, splits Closed');
+  assert.deepEqual(on('M', 'B'), ['Pump 2', 'Mout P2 Bin'], 'Mash Tun to Boil Kettle: Pump 2, splits Closed, so both run at once');
+  assert.deepEqual(on('H', 'B'), ['Pump 1', 'Hout P1 SU Bin'], 'HLT to Boil Kettle crosses the upper split');
+  assert.deepEqual(on('Tap', 'H'), ['', 'TAP Hin'], 'Tap Water: no pump');
+  assert.deepEqual(on('B', 'F1'), ['Pump 2', 'Bout P2 F'], 'to the Fermentor on Pump 2');
+  assert.equal(sharedSet(V, { from: 'H', to: 'M' }, { ...o, pumpName: p => p ? 'Pump 2' : '' }).steps.filter(x => x.open).map(x => x.valve).join(' '), 'Hout P2 SL SU Min', 'no Pump 1: Pump 2 across both splits');
+  assert.match(app, /premadeIsShared\(lines\.length, \+plan\.pumps\)\) return premadeShared\(/, 'the Panel builds it for 3 vessels and 2 pumps'); }
