@@ -936,7 +936,7 @@ function drawWs() {
   // let go (OakBarn Brewery, 2026-11-24: "As I passed over the pipe it created a Tee")
   if (editing && draft && !drawPts && !(drag?.moved && !drag.done)) joinLooseEnds(w.name);
   if (editing && draft) tcFitJoints(w.name);         // IP elbows, tees and crosses become TC Pipe Fittings Widgets (Rule 5.25)
-  if (editing && draft) sizeToPipes(w.name);       // every pipe fitting takes the size of its pipe (Rule 5.36)
+  if (editing && draft) { sizeToPipes(w.name); if (!drag) reseatChains(w.name); }       // every pipe fitting takes the size of its pipe (Rule 5.36); the chains on a vessel stay joined
   if (editing && draft) syncSupplies(draft, w.name);      // a tap water valve's Water Supply on its TAP side (Rule 6.15)
   seatIgniters(L());      // a Burner's Igniter on its jet (Rule 2.75)
   if (!editing) { fitValveBoxes(L()); centerOnPipes(L(), w.name); }      // valves and pumps on their pipes (Rule 5.23); Edit layout does it once when it opens
@@ -9369,12 +9369,14 @@ function gaugeRowPlace(tab, VR, ng, ne, vessels, under, pre = 1) {
     { const k = Math.min(1, K / pre), gx = +g.x || 0, gy = +g.y || 0;
       for (const o of rest) { if (o !== g && !isEl(o) && !o.hose) o.vk = +K.toFixed(3);      // that much of its pipe size, whatever the fit did
         if (+o.fitW > 0) o.fitW = Math.round(o.fitW * k); if (+o.fitH > 0) o.fitH = Math.round(o.fitH * k);
+        if (Array.isArray(o.gap)) o.gap = o.gap.map(v => +(v * k).toFixed(2));
         if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...r]) => [gx + (px - gx) * k, gy + (py - gy) * k, ...r]);
         else { o.x = Math.round(gx + ((+o.x || 0) - gx) * k); o.y = Math.round(gy + ((+o.y || 0) - gy) * k); if (+o.w) o.w = Math.max(4, Math.round(o.w * k)); if (+o.h) o.h = Math.max(4, Math.round(o.h * k)); } } }
     const dx = A + SW * (first + i) + SW / 2 - cx(g), dy = vBottom - (+g.h || 0) - (+g.y || 0);      // its bottom on the Vessel Area's
     for (const o of rest) move(o, dx, dy);
     for (const u of Object.values(under)) if (u.g === g) { u.x = +g.x || 0; u.w = +g.w || 200; }      // what goes under it (its burner) follows it
     if (gauges[0]) inSlot(gauges[0], first + i);
+    reGap(rest);
   }
   // every burner at one level in the Burner Area (they are placed under their vessel later, from `under`, 20 above u.y, the Label on top)
   // (2026-12-25: "New Control area and burner area enlarged")
@@ -13626,6 +13628,55 @@ const SPARGE_SHUT_PICS = { mball: POT_MV_SIDE, elbowMball: POT_MV_SIDE, motor: '
 const SPARGE_MOTOR_SIDE = { h: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Horizontal.svg', v: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg' };
 const SPARGE_TEE_BRANCH = { instrument: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Probe_Branch.svg', long: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Probe_Branch.svg',
   instrumentWell: 'Images/Skynet/Other_Equipment/Skynet_TC15_Instrument_Tee_Thermowell_Branch.svg', longWell: 'Images/Skynet/Other_Equipment/Skynet_TC15_Long_Tee_Thermowell_Branch.svg' };
+// ---- a vessel's drawn size against the others on its Tab (OakBarn Brewery, 2026-12-26, a Brew Kettle built again on the Build Tab: "The size
+// is not proportional to the others"; "When a vessel is Built it should be bundled with its outlets and valves"; "no size widget"). Its
+// Drawn Size (%) = its width against its full drawn size (its real size at the Tab's scale, as 🔨 Build a Vessel draws it). Changing it
+// makes the vessel and everything on it smaller or bigger together, about its top left: its IPs, fittings, valves and chains, the Devices
+// on it, and the pipes and hoses between them. A pipe from outside it lets go there (a red end, 🔗 Rejoin ends joins it again)
+const DRAW_PCT_TIP = 'How big it is drawn, against its real size at this Tab\'s scale. Everything on it (valves, fittings, chains, its Devices) gets smaller or bigger with it, in proportion. Set it the same as the other vessels to match them.';
+const vFullW = g => { try { const w = vBox(g, vMaster(draft.workspaces.find(x => x.name === g.workspace)) ? vScaleFor(g.workspace) : BUILD_V_SCALE)[0]; return w > 0 ? w : 0; } catch { return 0; } };
+const vSized = g => !!g && g.kind === 'vessel' && isVDev(g) && !!g.pot && vFullW(g) > 0;
+const vDrawPct = g => { const f = vFullW(g); return f > 0 ? Math.round(100 * (+g.w || 0) / f) : 100; };
+function vesselGroup(g, extra = []) {
+  const ws = g.workspace, gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200, gh = +g.h || 300;
+  const set = new Set([g, ...bundleParts(g), ...vesselCombos(g), ...draft.graphics.filter(x => x.tplHose === g.id), ...extra.filter(x => x.workspace === ws)]);
+  for (const e of draft.elements) { if (e.workspace !== ws || e.subtype === 'pump' || e.gaugeSlot) continue;
+    const cx = (+e.x || 0) + (+e.w || 0) / 2, cy = (+e.y || 0) + (+e.h || 0) / 2; if (cx >= gx && cx <= gx + gw && cy >= gy && cy <= gy + gh) set.add(e); }
+  const ids = () => new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))]).filter(Boolean));
+  let I = ids();
+  for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && I.has(p.from) && I.has(p.to))) set.add(p);
+  for (const x of draft.graphics.filter(x => isQd(x) && I.has(x.qdOn))) set.add(x);
+  return set;
+}
+function scaleVesselGroup(g, k, extra = []) {
+  if (!(k > 0) || Math.abs(k - 1) < 0.005) return 0;
+  const set = vesselGroup(g, extra), gx = +g.x || 0, gy = +g.y || 0;
+  const I = new Set([...set].flatMap(x => [x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))]).filter(Boolean));
+  for (const o of set) {
+    if (o !== g && !isEl(o) && !o.hose && o.kind !== 'pipe' || (o.kind === 'pipe' && !o.hose)) { const v = +(((+o.vk > 0 ? +o.vk : 1)) * k).toFixed(3); if (o !== g) { if (v < 0.999) o.vk = v; else delete o.vk; } }
+    if (+o.fitW > 0) o.fitW = Math.round(o.fitW * k); if (+o.fitH > 0) o.fitH = Math.round(o.fitH * k);
+    if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...r]) => [Math.round(gx + (px - gx) * k), Math.round(gy + (py - gy) * k), ...r]);
+    else { o.x = Math.round(gx + ((+o.x || 0) - gx) * k); o.y = Math.round(gy + ((+o.y || 0) - gy) * k); if (+o.w) o.w = Math.max(4, Math.round(o.w * k)); if (+o.h) o.h = Math.max(4, Math.round(o.h * k)); }
+  }
+  for (const o of set) if (o.kind === 'pipe' && Array.isArray(o.gap)) o.gap = o.gap.map(v => +(v * k).toFixed(2));
+  reGap([...set]);
+  for (const x of set) if (isQd(x)) qdOnto(x);
+  let n = 0;      // a pipe from outside: its end on it lets go where it was
+  for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === g.workspace && !set.has(p)))
+    for (const [kk, i] of [['from', 0], ['to', p.points.length - 1]]) if (I.has(p[kk])) { p[kk] = endCoupling(p.points, i, i ? i - 1 : 1, g.workspace); n++; }
+  return n;
+}
+// a vessel just built by hand on a Tab with other vessels: the same Drawn Size as they have, its bottom on theirs
+function vesselLikeOthers(g, extra = []) {
+  const nb = draft.graphics.filter(x => x !== g && x.workspace === g.workspace && vSized(x)); if (!nb.length || !vSized(g)) return false;
+  const ps = nb.map(vDrawPct).sort((a, b) => a - b), want = ps[Math.floor(ps.length / 2)], now = vDrawPct(g);
+  if (Math.abs(want - now) <= 2) return false;
+  scaleVesselGroup(g, want / now, extra);
+  const ref = nb.reduce((b, x) => Math.abs((+x.x || 0) - (+g.x || 0)) < Math.abs((+b.x || 0) - (+g.x || 0)) ? x : b, nb[0]);
+  const dy = Math.round((+ref.y || 0) + (+ref.h || 0) - (+g.y || 0) - (+g.h || 0));
+  if (dy) for (const o of vesselGroup(g, extra)) { if (Array.isArray(o.points)) o.points = o.points.map(([px, py, ...r]) => [px, py + dy, ...r]); else o.y = (+o.y || 0) + dy; }
+  return true;
+}
 function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Build all (no pop-ups after; it adds the Devices from its list)
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
   try {
@@ -13685,6 +13736,9 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (openings.sparge) potSpargeBuild(g, w);
     if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
+    // built by hand where other vessels are already drawn smaller (Save and Build all): the same size as they are, bundled
+    if (!quiet) { const was = new Set(keep.graphics.map(x => x.id)), wasE = new Set(keep.elements.map(e => e.name));
+      vesselLikeOthers(g, [...draft.graphics.filter(x => !was.has(x.id) && x !== g), ...draft.elements.filter(e => !wasE.has(e.name))]); }
     sel = { kind: 'gfx', id: g.id };
     renderTabs(); renderWs();
     if (!quiet) toast(`${g.label} is on the 🔨 Build Tab. Finish it with the Vessel Builder beside it.`, false, 8000);
@@ -15166,6 +15220,15 @@ function itemsBox(items) {
 // items wider or taller than the Tab (less FIT_MARGIN all round) are made smaller together, every spot, size and pipe point by the same
 // amount, so they keep their places to each other and fit the Tab with no scroll bar at Fit screen. True when they were made smaller.
 const FIT_MARGIN = 30;
+// a wall join (a chain piece on its vessel's wall, vbChainBuild) measured again after everything was made smaller or bigger together: the
+// rounding of each size and spot moved its two IPs a pixel or more off the scaled gap, and the join then came apart on the next drawing
+// (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart"). Only a gap still near the one it had is measured again
+function reGap(items) {
+  for (const p of items) { if (p?.kind !== 'pipe' || !p.direct || !Array.isArray(p.gap)) continue;
+    const a = p.from && ipPoint(p.from, p.workspace), b = p.to && ipPoint(p.to, p.workspace); if (!a || !b) continue;
+    const d = [b[0] - a[0], b[1] - a[1]], off = Math.hypot(d[0] - p.gap[0], d[1] - p.gap[1]);
+    if (off > 1 && off <= Math.max(6, 0.35 * Math.hypot(...p.gap))) p.gap = d.map(v => +v.toFixed(2)); }
+}
 function fitInto(items, to) {
   const b = itemsBox(items); if (!b) return false;
   const W = (+to.width || 1600) - 2 * FIT_MARGIN, H = (+to.height || 900) - 2 * FIT_MARGIN, k = Math.min(1, W / Math.max(1, b[2] - b[0]), H / Math.max(1, b[3] - b[1]));
@@ -15179,6 +15242,9 @@ function fitInto(items, to) {
     }
     if (!x.kind && x.subtype === 'pump') continue;      // a pump keeps its size, its middle where it now is (below)
     if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
+    // a chain piece sized by its vessel (fitW / fitH): that size too, or the next autosize put it back and its IPs left its neighbors
+    // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart")
+    if (+x.fitW > 0) x.fitW = sz(+x.fitW); if (+x.fitH > 0) x.fitH = sz(+x.fitH);
   }
   // Pumps are never made smaller (OakBarn Brewery, 2026-12-04: "Pumps do Not Get Resized"; 2026-12-13, his Save and Build all picture:
   // "Pumps way to small"): each keeps its size (150 x 150, Rule 5.27) about its middle, and a row of pumps that would now overlap is
@@ -15197,6 +15263,7 @@ function fitInto(items, to) {
   for (const p of items) if (p.kind === 'pipe' && Array.isArray(p.gap)) p.gap = p.gap.map(v => +(v * k).toFixed(2));      // a wall join's distance
   reseatJoins(items);
   for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
+  reGap(items);
   return true;
 }
 // After a Build is made smaller (fitInto), the joins IP to IP (pipes of no length: a valve, elbow, Steam Slayer or Sparge Return piece
@@ -19576,6 +19643,10 @@ async function deleteItem(kind, item) {
   // no "Delete this item?" box (OakBarn Brewery, 2026-11-23: "getting the annoying Do you really want do delete nanny popup. Could a
   // simple CTRL + Z restore a Delete ?"; Rules 2.64 and 5.37): it goes at once, and ↩ Undo (Ctrl+Z) brings it back
   const delWho = item.label || item.name || lockName(item); pushUndo(`delete ${delWho}`);
+  // a vessel goes with its bundle: the valves, elbows, tees and pipes in the chains on its openings (its outlets, Sparge Return, Steam
+  // Slayer), not only its own IPs (OakBarn Brewery, 2026-12-26: "When a vessel is Built it should be bundled with its outlets and valves").
+  // A Device in a chain (a Motorized Valve, a probe) stays, let go, so it can be used again
+  const chainGone = type === 'vessel' ? (() => { const set = vesselGroup(item); set.delete(item); return [...set].filter(x => draft.graphics.includes(x) && !x.port); })() : [];
   if (kind === 'el') draft.elements = draft.elements.filter(e => e !== item && !(item.gasValve && e.burnerOf === item.name) && !(item.litAlarm && e.name === item.litAlarm && e.litFor === item.name));      // its Burner Lit Alarm goes with it
   else if (item.kind === 'pipe') deletePipe(item); else draft.graphics = draft.graphics.filter(g => g !== item);      // a comment once hid this line (PR 722): nothing on a Tab but Devices and Widgets was deleted
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
@@ -19591,6 +19662,7 @@ async function deleteItem(kind, item) {
     draft.graphics = draft.graphics.filter(g => !(g.attachTo === item.id && g.port));
     for (const g of draft.graphics) if (g.attachTo === item.id) delete g.attachTo;
   }
+  if (chainGone.length) { for (const x of chainGone) gone.push(x.id, ...(x.kind === 'ip' ? [] : grabIpIds(x))); draft.graphics = draft.graphics.filter(g => !chainGone.includes(g)); }
   draft.graphics = draft.graphics.filter(g => !(isCap(g) && gone.includes(g.capOn)));     // an End Cap on an opening that is gone goes too
   const dot = type === 'ip' && item.fitting === 'coupling';      // a red dot deleted by hand: its pipe end is left plain, with no dot or ring
   for (const g of draft.graphics) {
@@ -19668,6 +19740,7 @@ async function editItem(kind, id) {
   // 2026-12-01: "on any dialog that has the Voice command Field, Move it directly to the Third Line after the Visible Slider for the label")
   if (kind === 'el' && fields) fields = voiceUp(fields);
   const work = clone(item.kind === 'vessel' ? shownIn('vessel', item) : item), before0 = item.fitting;      // a Vessel's size shown in your Units (Rule 2.59)
+  if (vSized(item)) work.drawPct = vDrawPct(item);      // its Drawn Size (%), not kept: a change makes it and everything on it bigger or smaller
   const tplOk = onBuildTab(item) && item.kind === 'vessel' && !item.attachTo;      // a vessel, equipment or Tab_Fitting can go to Templates instead
   const goTo = buildToOf(item) || (tplOk && item.buildTo === TO_TPL ? TO_TPL : '') || (tplOk ? item.workspace : '');      // a new item on the 🔨 Build Tab: its Tab box shows where it goes (Rule 4.1); it stays on the Build Tab
   if (goTo) work.workspace = goTo;
@@ -19925,6 +19998,7 @@ async function editItem(kind, id) {
     const sizeWas = item.kind === 'pipe' && !item.hose ? sizeInches(item) : null;
     if (work.kind === 'vessel') { const m = toMetric.vessel(work); if (m) { Object.keys(work).forEach(k => delete work[k]); Object.assign(work, m); } }      // kept in metric (Rule 2.59)
     const linkWas = isTabLink(item) ? item.tabLink : null;
+    const pctWant = 'drawPct' in work ? +work.drawPct : null; delete work.drawPct;
     Object.keys(item).forEach(k => delete item[k]); Object.assign(item, work);
     if (linkWas !== null) { if (typeof item.tabLink === 'string') item.tabLink = item.tabLink.trim(); const o = renameLink(draft.graphics, item, linkWas); if (o) toast(`Tab Link ${linkWas} is now ${item.tabLink} on both Tabs (${o.workspace} too).`); }      // the pair stays one (Rule 5.53)
     if (sizeWas !== null && sizeInches(item) !== sizeWas) cascadePipeSize(item);       // the size goes on down the line (Rule 5.36)
@@ -19958,6 +20032,9 @@ async function editItem(kind, id) {
       placeUnitParts(item);
       if (isUnit(item) && before && ['rot', 'flipH', 'flipV'].some(k => String(item[k] || '') !== String(before[k] || ''))) { renderWs(); letGoBentEnds(); }      // flipped or turned here: a pipe end it no longer meets lets go, as with the turn buttons (Rule 5.19)
       if (isSized(item)) vSizeAfterEdit(item, before);
+      // its Drawn Size (%) changed: it and everything on it, in proportion
+      if (pctWant > 0 && vSized(item)) { const now = vDrawPct(item); if (Math.abs(pctWant - now) >= 1) { const n = scaleVesselGroup(item, Math.max(5, Math.min(300, pctWant)) / now);
+        toast(`${item.label || item.name} is drawn at ${vDrawPct(item)}%, everything on it with it.${n ? ` ${n} pipe end${n === 1 ? '' : 's'} from outside let go (red): 🔗 Rejoin ends.` : ''}`, false, 7000); } }
       if (!bf && !isSkyV(item) && !isStove(item) && !isIceCan(item) && (placed.length || before.isNew)) vesselPopup(item, placed);      // a Stove Top Vessel's IP is fixed: nothing to check
       delete item.isNew;
     }
@@ -20130,7 +20207,11 @@ async function editWorkspace() {
     if (voiceBox) { nameBox?.removeEventListener('input', voiceFollow); voiceBox.removeEventListener('input', voiceTyped); }
   }
   if (r === 'delete') {
-    if (!await skyConfirm(`Delete tab "${w.name}" and everything on it?`, { ok: '🗑 Delete' })) return;
+    // "Are you sure?" with the Tab's name and how much goes with it; Close has the focus, and ↩ Undo puts it all back (Rule 2.53)
+    // (OakBarn Brewery, 2026-12-26: "the delete button for a Tab is dangerous"; "Pop-up: Are you sure?")
+    const nOn = draft.elements.filter(e => e.workspace === w.name).length + draft.graphics.filter(g => g.workspace === w.name && g.kind !== 'point').length;
+    if (!await skyConfirm(`Are you sure?\n\nDelete the "${w.name}" Tab and the ${nOn} item${nOn === 1 ? '' : 's'} on it? ↩ Undo puts it back until you leave Edit layout.`, { ok: '🗑 Delete' })) return;
+    pushUndo(`delete the ${w.name} Tab`);
     draft.workspaces = draft.workspaces.filter(x => x !== w);
     draft.elements = draft.elements.filter(e => e.workspace !== w.name);
     draft.graphics = draft.graphics.filter(g => g.workspace !== w.name);
@@ -29165,10 +29246,27 @@ function cascadePipeSize(p) {
   toast(`Pipe size: ${line.length} joined pipe${line.length > 1 ? 's' : ''} took the new size too (it goes through valves and stops at a Reducer, a pump, a vessel, a hose or a 🔒 locked pipe).`, false, 6000);
   return line.length;
 }
+// the chains on a vessel (its valves, elbows, Sparge Return and Steam Slayer pieces, joined IP to IP) after their pieces took their size on
+// this Tab (Rule 5.29: drawn smaller on the vessel's Tab, full size on the Build Tab): out from each vessel, every piece goes back right on
+// the IP it is joined to (reseatJoins). Before, a valve sized about its middle and its ends left the arm above it and the tee below it, and
+// the joins came apart (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart"; "they all move as one and I cannot unlock IPs")
+function reseatChains(wsn) {
+  const vs = draft.graphics.filter(g => g.workspace === wsn && g.kind === 'vessel' && !isUnit(g)); if (!vs.length) return 0;
+  const joins = draft.graphics.filter(p => p.kind === 'pipe' && p.direct && p.workspace === wsn && p.from && p.to); if (!joins.length) return 0;
+  const ids = new Set(joins.flatMap(p => [p.from, p.to]));
+  const pieces = [...draft.graphics.filter(g => g.workspace === wsn && g.chainOf && !g.locked),
+    ...draft.elements.filter(e => e.workspace === wsn && !e.locked && (e.chainOf || (isProbeTee(e) && grabIpIds(e).some(id => ids.has(id)))))];
+  if (!pieces.length) return 0;
+  return reseatJoins([...vs, ...new Set(pieces), ...joins]);
+}
 function sizeToPipes(wsn) {
   if (!draft) return;
   for (const g of draft.graphics.filter(g => g.workspace === wsn && (isPlainUnit(g) || isMf(g) || isInlineFit(g)) && !isCap(g) && autoSized(g))) autoSizeUnit(g);
   for (const e of draft.elements.filter(e => e.workspace === wsn && isProbeTee(e))) {
+    // in a chain on a vessel drawn smaller (vk, Rule 5.29): its size was set with the vessel, so it is not sized again here. Sized by the
+    // pipe's drawn width, it grew on the Build Tab and shrank on the vessel's Tab, its IPs left its neighbors and the joins came apart
+    // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart"; Brew House, Build Tab, back to Brew House)
+    if (e.chainOf || devIps(e).flatMap(q => pipesOn(q.id, wsn)).some(p => +p.vk > 0 && +p.vk < 1)) continue;
     const pw = majorityWidth(devIps(e).flatMap(q => pipesOn(q.id, wsn))) || defaultWidth(wsn, e);     // no pipe on it: the Default pipe size
     if (pw) sizeProbeTee(e, pw);
   }
@@ -30287,7 +30385,8 @@ F.skynetVessel = it => {
     ...(vdev && vpLocked(it) ? [] : looseField(it)), ...VESSEL_FLOW(it),
     ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
     ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
-    ...(vw && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its Gallons and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
+    ...(vSized(it) ? [['drawPct', 'Drawn Size (%)', 'num', null, false, false, { tip: DRAW_PCT_TIP }]]
+      : vw && vMaster(draft?.workspaces.find(w => w.name === it.workspace))?.id !== it.id ? [['_wh', `Width ${it.w} x Height ${it.h}: set by its Gallons and the Tab's Master Vessel Sizer (only the Master is resized).`, 'note']]
       : [['w', 'Width', 'num'], ['h', 'Height', 'num']]),
     ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock']];
 };
@@ -30303,7 +30402,7 @@ function vdevDone(it) {
     ...vpSections(it, true), ...VESSEL_FLOW(it),
     ['_look', 'Label and place', 'head'], ['labelVisible', 'Show label', 'yn', true], ['labelAlign', 'Label position', 'sel', LABEL_POS], ['labelColor', 'Label color', 'color'], ['labelBg', 'Label back color', 'color'], ['labelSize', 'Label size (px)', 'num', null, false, false, { tip: 'Empty: the Name font size on the Default tab.' }],
     ['workspace', 'Tab (pipes only join IPs on the same tab)', 'ws'], ['x', 'X', 'num'], ['y', 'Y', 'num'],
-    ['_wh', `Width ${it.w} x Height ${it.h}: set by its Size (or Gallons) and the Tab's Master Vessel Sizer.`, 'note'],
+    ...(vSized(it) ? [['drawPct', 'Drawn Size (%)', 'num', null, false, false, { tip: DRAW_PCT_TIP }]] : [['_wh', `Width ${it.w} x Height ${it.h}: set by its Size (or Gallons) and the Tab's Master Vessel Sizer.`, 'note']]),
     ['locked', 'Lock position (no drag or resize; X and Y still move it)', 'lock']];
 }
 // ---- Default Layout tab: the drawing an Equipment Profile carries (Rule 2.62: a profile is only copied onto a Tab to start a build;

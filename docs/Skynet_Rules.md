@@ -1709,6 +1709,9 @@ for a big delete or change. They all ask in **one shared Skynet box** (public/sk
 **Both programs:** the BruControl Importer's own pages are unchanged; the panel's BruControl Import button asked in this box until it
 was taken out of the Panel (2026-11-21, Rule 11.3).
 Help 28, 48, 119, 188.
+- **Delete a Tab** (OakBarn Brewery, 2026-12-26: "the delete button for a Tab is dangerous"; "Pop-up: Are you sure?"): the box's heading
+  is **Are you sure?**, the text names the Tab and how many items go with it, Close has the focus, and **↩ Undo** puts the Tab and
+  everything on it back until Edit layout is left (Rule 2.53).
 
 2.65 **Find and Replace in every big text editor: Ctrl+F and Ctrl+H on one bar** (OakBarn Brewery, 2026-11-21: "CTRL + F for Find
 and CTRL + H also as Find and Replace on same Dialog"; picked "Add to Template + Help editors"):
@@ -3869,6 +3872,15 @@ thread "Standardize valve size and IPs", Help 131).
 - Not in this Rule: the **Manual Valve Widget** (Rule 5.15) sizes itself to its pipe like a pipe fitting, and the **check valve** is a
   pipe fitting (Rule 5.14).
 
+- **A vessel and everything on it keep one size together** (OakBarn Brewery, 2026-12-26: "When a vessel is Built it should be bundled with
+  its outlets and valves"; "no size widget so a major stoppage"; "looks like the sparge arm came apart"):
+  - A vessel built by hand on a Tab that already has vessels comes out the same Drawn Size as they have, its bottom lined up with the
+    nearest one, and bundled with its valves, fittings and chains.
+  - Its Properties have **Drawn Size (%)**: how big it is drawn against its real size at the Tab's scale. A change makes everything on
+    it (valves, fittings, chains, the Sparge Return, its Devices) smaller or bigger with it, in proportion; a pipe from outside lets go.
+  - Deleting a vessel deletes the chains joined to it (valves, elbows, Sparge Return pieces); its Devices stay, let go.
+  - The pieces of a chain stay right on the IPs they are joined to after Finish Build, a Tab switch and any re-size, so its joins
+    never come apart by themselves and the whole chain moves with its vessel.
 5.30 **Probe tees and thermowells have IPs and go in pipes like tees** (Fritz, 2026-11-05: "On Probes make sure that the Thermowells,
 Instrument Tees, and Long Tees have IPs. On Tees, they need to match the Widget Tees IP Placement. The tees need to Break a Line if
 added to a Pipe or hose just as normal tees"; "A thermowell placed on a Front Facing IP needs the graphic to change to the same as a
@@ -11144,6 +11156,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
 - 2026-12-26: Rule 15.4 changed (OakBarn Brewery: "Add the question on the dialog that first has any units"): the Importer asks the Units again, on the Vessels page beside the Volume, starting on the probe guess; a change converts typed Volumes and reaches the saved file. Help 143 EN+FR.
 - 2026-12-26: Rule 15.4 wording (OakBarn Brewery: "Change that everywhere to Belongs To"): the Importer's "Belongs on" column and lists are now "Belongs To" everywhere (pages, Hover Help, Help 143/165 EN+FR).
