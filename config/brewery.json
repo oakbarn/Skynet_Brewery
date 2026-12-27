@@ -3024,10 +3024,10 @@
       "fitting": "manualValve",
       "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
       "workspace": "Brew House",
-      "x": 662.959276844412,
-      "y": 249.959276844412,
-      "w": 154.08144631117605,
-      "h": 154.08144631117605,
+      "x": 716.89,
+      "y": 303.89,
+      "w": 46.22,
+      "h": 46.22,
       "label": "HLT out",
       "name": "wgt_MV_HLT~out_BH",
       "color": "#8a8f96",
@@ -3041,7 +3041,8 @@
         "pumpName": "BM_22_DO@Pump_Pump_BH",
         "col": 0
       },
-      "_key": "k12cfc5d7ffa351b8"
+      "_key": "k12cfc5d7ffa351b8",
+      "vk": 0.3
     },
     {
       "id": "p_h_out_direct",
@@ -3067,7 +3068,8 @@
       "ipTypeTo": "TC1.5",
       "ipTypeFrom": "TC1.5",
       "label": "pipe_36",
-      "_key": "k566d02849662ad6d"
+      "_key": "k566d02849662ad6d",
+      "vk": 0.3
     },
     {
       "id": "g_mv_h_in",
@@ -3075,10 +3077,10 @@
       "fitting": "manualValve",
       "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
       "workspace": "Brew House",
-      "x": 739.959276844412,
-      "y": 225.959276844412,
-      "w": 154.08144631117605,
-      "h": 154.08144631117605,
+      "x": 793.89,
+      "y": 279.89,
+      "w": 46.22,
+      "h": 46.22,
       "label": "HLT in",
       "name": "wgt_MV_HLT~in_BH",
       "color": "#8a8f96",
@@ -3092,7 +3094,8 @@
         "pumpName": "BM_22_DO@Pump_Pump_BH",
         "col": 0
       },
-      "_key": "kc588211209888fec"
+      "_key": "kc588211209888fec",
+      "vk": 0.3
     },
     {
       "id": "p_h_in_direct",
@@ -3118,7 +3121,8 @@
       "ipTypeTo": "TC1.5",
       "ipTypeFrom": "TC1.5",
       "label": "pipe_35",
-      "_key": "kb7f9dce8084a1843"
+      "_key": "kb7f9dce8084a1843",
+      "vk": 0.3
     },
     {
       "id": "g_mv_m_out",
@@ -3126,10 +3130,10 @@
       "fitting": "manualValve",
       "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
       "workspace": "Brew House",
-      "x": 1102.959276844412,
-      "y": 249.959276844412,
-      "w": 154.08144631117605,
-      "h": 154.08144631117605,
+      "x": 1156.89,
+      "y": 303.89,
+      "w": 46.22,
+      "h": 46.22,
       "label": "Mash tun out",
       "name": "wgt_MV_Mash~tun~out_BH",
       "color": "#8a8f96",
@@ -3143,7 +3147,8 @@
         "pumpName": "BM_22_DO@Pump_Pump_BH",
         "col": 1
       },
-      "_key": "kdb879ddce8ebf9e6"
+      "_key": "kdb879ddce8ebf9e6",
+      "vk": 0.3
     },
     {
       "id": "p_m_out_direct",
@@ -3169,7 +3174,8 @@
       "ipTypeTo": "TC1.5",
       "ipTypeFrom": "TC1.5",
       "label": "pipe_37",
-      "_key": "k1638d4f639532c8d"
+      "_key": "k1638d4f639532c8d",
+      "vk": 0.3
     },
     {
       "id": "g_mv_b_out",
@@ -3177,10 +3183,10 @@
       "fitting": "manualValve",
       "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
       "workspace": "Brew House",
-      "x": 1432.959276844412,
-      "y": 249.959276844412,
-      "w": 154.08144631117605,
-      "h": 154.08144631117605,
+      "x": 1486.89,
+      "y": 303.89,
+      "w": 46.22,
+      "h": 46.22,
       "label": "Kettle out",
       "name": "wgt_MV_Kettle~out_BH",
       "color": "#8a8f96",
@@ -3194,7 +3200,8 @@
         "pumpName": "BM_22_DO@Pump_Pump_BH",
         "col": 2
       },
-      "_key": "k3b500b0df87eefe4"
+      "_key": "k3b500b0df87eefe4",
+      "vk": 0.3
     },
     {
       "id": "p_b_out_direct",
@@ -3220,7 +3227,8 @@
       "ipTypeTo": "TC1.5",
       "ipTypeFrom": "TC1.5",
       "label": "pipe_38",
-      "_key": "kde91f597c266715f"
+      "_key": "kde91f597c266715f",
+      "vk": 0.3
     },
     {
       "id": "g_mv_b_in",
@@ -3228,10 +3236,10 @@
       "fitting": "manualValve",
       "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
       "workspace": "Brew House",
-      "x": 1355.959276844412,
-      "y": 225.959276844412,
-      "w": 154.08144631117605,
-      "h": 154.08144631117605,
+      "x": 1409.89,
+      "y": 279.89,
+      "w": 46.22,
+      "h": 46.22,
       "label": "Kettle in",
       "name": "wgt_MV_Kettle~in_BH",
       "color": "#8a8f96",
@@ -3245,7 +3253,8 @@
         "pumpName": "BM_22_DO@Pump_Pump_BH",
         "col": 2
       },
-      "_key": "k214c01e109ab5222"
+      "_key": "k214c01e109ab5222",
+      "vk": 0.3
     },
     {
       "id": "p_b_in_direct",
@@ -3271,7 +3280,8 @@
       "ipTypeTo": "TC1.5",
       "ipTypeFrom": "TC1.5",
       "label": "pipe_39",
-      "_key": "k08c6a3f3a6161012"
+      "_key": "k08c6a3f3a6161012",
+      "vk": 0.3
     },
     {
       "id": "t_step",
@@ -5929,7 +5939,7 @@
         ],
         [
           740,
-          402
+          350
         ]
       ],
       "color": "#c9ced3",
@@ -5954,7 +5964,7 @@
         ],
         [
           817,
-          378
+          326
         ]
       ],
       "color": "#c9ced3",
@@ -5979,7 +5989,7 @@
         ],
         [
           1180,
-          402
+          350
         ]
       ],
       "color": "#c9ced3",
@@ -6004,7 +6014,7 @@
         ],
         [
           1510,
-          402
+          350
         ]
       ],
       "color": "#c9ced3",
@@ -6029,7 +6039,7 @@
         ],
         [
           1433,
-          378
+          326
         ]
       ],
       "color": "#c9ced3",

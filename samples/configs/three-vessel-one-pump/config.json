@@ -2898,10 +2898,10 @@
    "fitting": "manualValve",
    "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
    "workspace": "Brew House",
-   "x": 662.959276844412,
-   "y": 249.959276844412,
-   "w": 154.08144631117605,
-   "h": 154.08144631117605,
+   "x": 716.89,
+   "y": 303.89,
+   "w": 46.22,
+   "h": 46.22,
    "label": "HLT out",
    "name": "wgt_MV_HLT~out_BH",
    "color": "#8a8f96",
@@ -2914,7 +2914,8 @@
     "side": "out",
     "pumpName": "BM_22_DO@Pump_Pump_BH",
     "col": 0
-   }
+   },
+   "vk": 0.3
   },
   {
    "id": "p_h_out_direct",
@@ -2939,7 +2940,8 @@
    "layer": 118,
    "ipTypeTo": "TC1.5",
    "ipTypeFrom": "TC1.5",
-   "label": "pipe_36"
+   "label": "pipe_36",
+   "vk": 0.3
   },
   {
    "id": "g_mv_h_in",
@@ -2947,10 +2949,10 @@
    "fitting": "manualValve",
    "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
    "workspace": "Brew House",
-   "x": 739.959276844412,
-   "y": 225.959276844412,
-   "w": 154.08144631117605,
-   "h": 154.08144631117605,
+   "x": 793.89,
+   "y": 279.89,
+   "w": 46.22,
+   "h": 46.22,
    "label": "HLT in",
    "name": "wgt_MV_HLT~in_BH",
    "color": "#8a8f96",
@@ -2963,7 +2965,8 @@
     "side": "in",
     "pumpName": "BM_22_DO@Pump_Pump_BH",
     "col": 0
-   }
+   },
+   "vk": 0.3
   },
   {
    "id": "p_h_in_direct",
@@ -2988,7 +2991,8 @@
    "layer": 117,
    "ipTypeTo": "TC1.5",
    "ipTypeFrom": "TC1.5",
-   "label": "pipe_35"
+   "label": "pipe_35",
+   "vk": 0.3
   },
   {
    "id": "g_mv_m_out",
@@ -2996,10 +3000,10 @@
    "fitting": "manualValve",
    "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
    "workspace": "Brew House",
-   "x": 1102.959276844412,
-   "y": 249.959276844412,
-   "w": 154.08144631117605,
-   "h": 154.08144631117605,
+   "x": 1156.89,
+   "y": 303.89,
+   "w": 46.22,
+   "h": 46.22,
    "label": "Mash tun out",
    "name": "wgt_MV_Mash~tun~out_BH",
    "color": "#8a8f96",
@@ -3012,7 +3016,8 @@
     "side": "out",
     "pumpName": "BM_22_DO@Pump_Pump_BH",
     "col": 1
-   }
+   },
+   "vk": 0.3
   },
   {
    "id": "p_m_out_direct",
@@ -3037,7 +3042,8 @@
    "layer": 116,
    "ipTypeTo": "TC1.5",
    "ipTypeFrom": "TC1.5",
-   "label": "pipe_37"
+   "label": "pipe_37",
+   "vk": 0.3
   },
   {
    "id": "g_mv_b_out",
@@ -3045,10 +3051,10 @@
    "fitting": "manualValve",
    "image": "Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Elbow_Closed.svg",
    "workspace": "Brew House",
-   "x": 1432.959276844412,
-   "y": 249.959276844412,
-   "w": 154.08144631117605,
-   "h": 154.08144631117605,
+   "x": 1486.89,
+   "y": 303.89,
+   "w": 46.22,
+   "h": 46.22,
    "label": "Kettle out",
    "name": "wgt_MV_Kettle~out_BH",
    "color": "#8a8f96",
@@ -3061,7 +3067,8 @@
     "side": "out",
     "pumpName": "BM_22_DO@Pump_Pump_BH",
     "col": 2
-   }
+   },
+   "vk": 0.3
   },
   {
    "id": "p_b_out_direct",
@@ -3086,7 +3093,8 @@
    "layer": 115,
    "ipTypeTo": "TC1.5",
    "ipTypeFrom": "TC1.5",
-   "label": "pipe_38"
+   "label": "pipe_38",
+   "vk": 0.3
   },
   {
    "id": "g_mv_b_in",
@@ -3094,10 +3102,10 @@
    "fitting": "manualValve",
    "image": "Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg",
    "workspace": "Brew House",
-   "x": 1355.959276844412,
-   "y": 225.959276844412,
-   "w": 154.08144631117605,
-   "h": 154.08144631117605,
+   "x": 1409.89,
+   "y": 279.89,
+   "w": 46.22,
+   "h": 46.22,
    "label": "Kettle in",
    "name": "wgt_MV_Kettle~in_BH",
    "color": "#8a8f96",
@@ -3110,7 +3118,8 @@
     "side": "in",
     "pumpName": "BM_22_DO@Pump_Pump_BH",
     "col": 2
-   }
+   },
+   "vk": 0.3
   },
   {
    "id": "p_b_in_direct",
@@ -3135,7 +3144,8 @@
    "layer": 114,
    "ipTypeTo": "TC1.5",
    "ipTypeFrom": "TC1.5",
-   "label": "pipe_39"
+   "label": "pipe_39",
+   "vk": 0.3
   },
   {
    "id": "t_step",
@@ -5789,7 +5799,7 @@
     ],
     [
      740,
-     402
+     350
     ]
    ],
    "color": "#c9ced3",
@@ -5814,7 +5824,7 @@
     ],
     [
      817,
-     378
+     326
     ]
    ],
    "color": "#c9ced3",
@@ -5839,7 +5849,7 @@
     ],
     [
      1180,
-     402
+     350
     ]
    ],
    "color": "#c9ced3",
@@ -5864,7 +5874,7 @@
     ],
     [
      1510,
-     402
+     350
     ]
    ],
    "color": "#c9ced3",
@@ -5889,7 +5899,7 @@
     ],
     [
      1433,
-     378
+     326
     ]
    ],
    "color": "#c9ced3",
