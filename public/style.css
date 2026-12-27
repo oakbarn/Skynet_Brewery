@@ -2842,3 +2842,13 @@ dialog.ivNamesDlg { width: min(1860px, 98vw); max-width: 98vw; }
 .voiceSwaps { flex-wrap: wrap; align-items: center; }
 .voiceSwaps .voiceSwapNote { margin: 0; }
 dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
+
+/* a vessel's one dialog (2026-12-27, OakBarn Brewery's Build a Vessel pictures): its rows one under the other, the size in two lines */
+.setupDlg .setupGroupPart + .setupGroupPart { margin-top: 6px; }
+.setupDlg .setupGroupPart .setupSize { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
+.setupDlg .setupGroupPart .setupSizeRow { display: inline-flex; align-items: center; gap: 8px; }
+.setupDlg .setupGroupPart .setupSize > .setupSizeRow:nth-child(3) { margin-right: 40%; }      /* Diameter, Height, Purported Volume on the first line; the Dead Space on the next */
+.setupDlg .setupGroupPart .setupSizeWhy, .setupDlg .setupGroupPart .hhDemoWords { margin: 4px 0; }
+.setupDlg .setupGroupPart .setupHead2 { margin: 8px 0 2px; }
+.setupDlg .setupUse3 { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; }
+.setupDlg .setupUse3 input { width: 20px; height: 20px; margin: 0; }

@@ -9,6 +9,8 @@ seules.
 En **Edit layout**, ouvrez **Vessel** sur la barre Edit layout et choisissez **🔨 Build a Vessel (a plain stainless pot, then its parts)**.
 Il est aussi sous **Add Widget > Vessels**, et dans le **☰ Menu** sous **🔨 Add Vessel** (il active Edit layout).
 
+**Ce sont les pages de cuve du Setup Interview.** La première page demande l’usage de la cuve (**Used for**) et son **Label** (BIAB est l’un des usages), sa **Size**, **How is it heated?** et **Does your vessel have any of these?** ; la deuxième est sa boîte, **as Skynet will build it**, où **🔨 Build** la pose sur le Build Tab avec le Vessel Builder à côté. Rien de ce que vous répondez ici ne change les réponses du Setup Interview. Les questions ci-dessous sont celles que pose encore **📋 Interview questions** dans les Properties d’une cuve.
+
 ## 1. Les questions {#1-the-questions}
 
 Chaque cuve part d'une **simple marmite inox**, dessinée à sa propre Hauteur et à son propre Diamètre. Chaque pièce va à sa hauteur

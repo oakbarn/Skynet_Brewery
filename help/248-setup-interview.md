@@ -92,6 +92,8 @@ Main Safety and Control. Click **✔ Acknowledge** to go on.
 
 ## The questions
 
+**One dialog for each vessel.** Each Hot Side vessel has one page for what it is **Used for** (with its **Label**), its **Size**, **How is it heated?** and **Does your vessel have any of these?**, one under the other. Each part works as it did on its own page: **Next ▶** shows ⛔ until the Label is typed, a use is ticked and a heat is ticked. Beside the Dead Space measure, **Use 3 in** (Metric: **Use 7.6 cm**) works the Dead Space out as 3 in left in the bottom, as most Front Drains leave; typing the measure unticks it. The next page is the vessel's box, **as Skynet will build it**. **BIAB** is one of the uses: one pot that heats the water, mashes and boils, the grain in a Bag. It is never heated by None, and with an Electronic probe it gets a Boil, a Mash and an HLT Process name. An HLT or a Mash Tun is not asked about a Steam Slayer. **🔨 Build a Vessel** on the Build Tab is these same two pages: its **🔨 Build** puts the vessel on the Build Tab.
+
 | Step | Question | What it sets | Skynet's answer |
 |---|---|---|---|
 | 1 | **US or Metric?** (must be answered) | Units: what every amount, temperature and Recipe shows in. Skynet keeps every number in metric inside, so changing it never changes a saved number | US |

@@ -2723,6 +2723,21 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Area, the Vessel Area, the Burner Area, the Manifold and the Control Widget Area (buttons or switches for the pumps; left empty by
   Save and Build all). Each vessel fits its slot across and down, all of them at one scale so they stay in proportion.
 
+- **One dialog for each vessel, then its box** (ADDED 2026-12-27, OakBarn Brewery, his two Build a Vessel pictures: "Make Build a vessel
+  similar to the SkyNet Interview that every brewer went through ... revamp the Interview to look more like this with more on One Dialog
+  for the size, Fittings, and heating all on a single Dialog"; "where having separate dialogs, they are consolidated. Everything should
+  work like they did on the separate dialogs, just moved to the single dialog"): a Hot Side vessel's Used for (with its Label), Size, How
+  is it heated and its parts (Does your vessel have any of these?) are ONE page, in that order, each part working as it did on its own
+  page (the ⛔ on Next ▶ until the Label is typed, a use ticked and a heat ticked; the place under a tick; Skynet Control?; ⧉ Copy
+  Vessel n copies them all). The vessel's box ("as Skynet will build it") is the next page, then its pictures. The Size row's words are
+  his ("Guesses are OK and can be changed later ... Hint: most Front Drains on vessels leave about 3 in of dead space ...") and **Use 3 in**
+  (Metric: Use 7.6 cm) beside the Dead Space measure works it out as 3 in left in the bottom (the Height less 3 in from the top); typing
+  the measure unticks it. Rows in one dialog share a `group` (public/setupinterview.js, groupOf).
+- **BIAB is a Used for choice** (ADDED 2026-12-27, OakBarn Brewery: "BIAB needs to be a choice as well"; "A BIAB is sort of a Skynet
+  Controlled All In One"; "A manual BIAB and an All in One would be the exact same processes"): BIAB (between Mash Tun and All in One)
+  makes General Type **BIAB**: its How heated has no None (and no All in One), and the vessel does all three jobs, so an Electronic probe
+  gets 4C. Boil, 4D. Mash and 4E. HLT Process names; its grain is in a Bag. **The parts follow the use** (OakBarn Brewery: "Dynamic
+  dependent on choice as to what type of vessel"): an HLT or a Mash Tun is not asked about a Steam Slayer (and none is built on one).
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -4815,7 +4830,8 @@ Digiboil has two"; Help 268). Shared words and lists in public/aio.js.
 - **The DigiBoil is an electric Kettle, not an All in One** (OakBarn Brewery, 2026-12-24: "It is more like a external HLT or Boil Kettle
   rather than an All in One but could eaily be used as a BIAB vessel"; "BIAB is like an ALL in ONE"): out of the All in One list, its own
   Vessel row (DigiBoil, electric Kettle) with the same pop-up, its Job a must: HLT, Brew Kettle, or BIAB vessel (General Type All In One
-  with Grain Holder Bag). No Controller, Pump or Grain Holder rows; Spigot, Diameter, Height, heater switches and the Blue pop-up (in a
+  with Grain Holder Bag). **CHANGED 2026-12-27:** BIAB is also its own General Type (Rule 2.75, "BIAB needs to be a choice"): a BIAB vessel
+  answers all three roles and its `.grain` is "BIAB bag", the same Brew Day as an All in One. No Controller, Pump or Grain Holder rows; Spigot, Diameter, Height, heater switches and the Blue pop-up (in a
   Kettle's words) as an All in One's.
 - **Brew Day skips what it can't do:** Pump None = a pump step on it is skipped (a line in the Process log).
 - **An External pump: Skynet runs it or a person does** (ADDED 2026-12-24, OakBarn Brewery: "Could have a Manual or automatic pump and
@@ -10883,7 +10899,7 @@ Skynet Panel First and bring it over to the Importer"; then the full design: "Th
 result will be the same look and feel Skynet Panel or Importer"; thread "Build the Vessel Device Builder", Help 166).
 **Vessel > 🔨 Build a Vessel Device** on the Edit layout bar (and Add Widget > Vessels) is the same interview in both programs
 (the questions are in one shared file, public/vesselbuilder.js):
-1. **The Question Dialog first:** Label (never blank), **General Type** (HLT, Mash Tun, Brew Kettle, All In One, Whirlpool,
+1. **The Question Dialog first:** Label (never blank), **General Type** (HLT, Mash Tun, Brew Kettle, BIAB (ADDED 2026-12-27), All In One, Whirlpool,
    Fermentor, Bright Tank; **Other** lets the user type one, kept in the list as **USER: Hop Pot Strainer**), the Tab, Units,
    **Volume**, **Height** and **Diameter** (both empty = the plain vessel shape, Rule 19.2), **Bottom Drain** (None, Center Low,
    Center Bottom Drain), **Tangential Inlet** (None, Left, Right), **Sparge Arm / Steam Slayer** (None, Right (High), Left (High)),
@@ -10928,6 +10944,13 @@ result will be the same look and feel Skynet Panel or Importer"; thread "Build t
    Fermentor Control the Import already made on that probe is built in instead of a second one. Help 182.
 Once **✅ Finish Build ... > Move to Tab** has put it on a Tab and the layout is saved, its IPs and parts are locked (Rule 5.31).
 
+**CHANGED 2026-12-27: 🔨 Build a Vessel is the Setup Interview's own vessel pages** (OakBarn Brewery: "it should be that the Interview
+process of a vessel build and the Build tab are the exact same except that it goes to the Build tab when you say build"; "replacing the
+Build Tab Vessel building should be the same code as the Interview, except that it goes to th[e] Build Tab"). Vessel > 🔨 Build a Vessel
+and ☰ Menu > 🔨 Add Vessel open the Setup Interview's dialog with only one vessel's rows: its one dialog (Rule 2.75), then its box, whose
+**🔨 Build** puts the vessel on the 🔨 Build Tab with the Vessel Builder panel beside it, as before; it goes to the Tab it was started from
+on ✅ Finish Build ... > Move to Tab. Nothing is kept in the Default settings and nothing is imported; the vessel starts on the Hot Side
+Vessel Default. 📋 Interview questions on a vessel's Properties (Rebuild) and the Equipment Profile's vessel keep their own questions for now.
 19.6 **The Equipment Profile Interview** (OakBarn Brewery, 2026-11-13: "WE also need to create an interview to build an Equipment
 Profile. 1. Ask How many Vessels 2. Type of each 3. Then Chose an Vessel Device or Widget, and able to choose to build a new Vessel
 Device 4. How Many Pumps (Types, Covers, Overlays, Labels and Names, Normal attributes) 5. How many Motorized Valves 6. And so On";
@@ -11270,6 +11293,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery, his two Build a Vessel pictures): one dialog for each Hot Side vessel (Used for + Label, Size with Use 3 in, How heated, parts), then its box; BIAB a Used for choice (General Type BIAB, all three Process names, Bag, no None heat); no Steam Slayer asked on an HLT or Mash Tun. Rule 19.5 CHANGED: 🔨 Build a Vessel is the Interview's own vessel pages, 🔨 Build puts it on the Build Tab; BIAB in the General Type list. Rule 5.52: BIAB its own General Type. Help 248, 166.
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
 - 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 3 pumps (OakBarn Brewery, his drawing, valve B moved left of Pump 2's riser: "OK Move it").

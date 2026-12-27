@@ -53,7 +53,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP } from './setupinterview.js';
+import { tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -13433,6 +13433,7 @@ const VB_FLOAT = ['digitalIn', 'Float', { mode: 'switch', onText: 'FULL', offTex
 const vbTabs = () => draft.workspaces.filter(x => !x.build).map(x => [x.name, x.id ? `${x.id}: ${x.name}` : x.name]);
 // pre: answers to start from (the Equipment Profile's interview: Label, General Type, Units, Volume, Tab)
 async function vesselBuilder(pre = null) {
+  if (!pre) return vesselBuildInterview();      // the Setup Interview's own vessel pages (2026-12-27)
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) return toast(`The Skynet Template ${POT_TEMPLATE} is missing`, true);
   if (menuTab) leaveMenuTab();
@@ -13458,6 +13459,18 @@ async function vesselBuilder(pre = null) {
       if (potBuild(t, w)) return;
     }
   } finally { oks.forEach((b, n) => { b.textContent = 'Save'; b.title = tips[n]; }); }
+}
+// 🔨 Build a Vessel = the Setup Interview's vessel pages (OakBarn Brewery, 2026-12-27: "it should be that the Interview process of a vessel
+// build and the Build tab are the exact same except that it goes to the Build tab when you say build"; "replacing the Build Tab Vessel
+// building should be the same code as the Interview"): its one dialog (what it is used for and its Label, its size, how it is heated, its
+// parts), then its box with 🔨 Build. It goes on the Tab it was started from when the Build is saved (✅ Finish Build ... > Move to Tab)
+async function vesselBuildInterview() {
+  if (!TPL) await loadTemplates();
+  if (!tplOf('vessel', POT_TEMPLATE)) return toast(`The Skynet Template ${POT_TEMPLATE} is missing`, true);
+  if (menuTab) leaveMenuTab();
+  if (!editing) setEditing(true);
+  const tabs = vbTabs(), from = buildWs()?.name === wsName ? buildWs().from || wsName : wsName;
+  return setupInterview({ vesselBuild: { workspace: tabs.some(([n]) => n === from) ? from : tabs[0]?.[0] || '' } });
 }
 // ---- 📋 Change a vessel with the interview questions (OakBarn Brewery, 2026-12-07: "On the vessel Widget Properties I would like to be
 // able to change the vessel with the interview questions about the vessel with all its attributes ... changeable and able to add things
@@ -13611,6 +13624,8 @@ const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1
 // under "Type the inside Diameter and Height" on every vessel's Size page, US and Metric alike (OakBarn Brewery, 2026-12-26, his 4.6
 // markup, spelling and grammar fixed; "The Measurement can use up to 3 decimal places so OCD types can be as precise as that"; "And limit
 // the precision to 3": sizeTyped keeps at most 3 decimals, a longer pasted number is cut to 3)
+// Use 3 in: the Dead Space most Front Drains leave in the bottom of a vessel (OakBarn Brewery, 2026-12-27, his Build a Vessel picture)
+const USE3_IN = 3, USE3_CM = 7.62;
 const SIZE_PRECISION_WORDS = 'The measurements do not need to be precise. Their only use is to calculate the true volume of a vessel, as most are slightly larger than what they are sold as. In addition, it is good to know the dead space of a vessel. The measurements can use up to 3 decimal places, so OCD types can be as precise as that. And for brewing, that is adequate, if not overkill.';
 const inchFractions = units => units === 'Metric' ? [] : [h('table', { class: 'inchFrac', title: 'Fractions of an inch as decimals: type 22 3/8 in as 22.375.' },
   h('tr', {}, ...INCH_FRACTIONS.map(([f]) => h('td', {}, f))), h('tr', {}, ...INCH_FRACTIONS.map(([, d]) => h('td', {}, d))))];
@@ -23867,16 +23882,23 @@ function iotReadMe(after) {
 }
 // the fields of a page someone could fill in: shown, not greyed out (the Next ▶ and other buttons are not fields)
 const fillableIn = box => [...box.querySelectorAll('input, select, textarea')].filter(x => !x.disabled && x.type !== 'hidden' && !x.readOnly && x.offsetParent !== null);
-async function setupInterview({ first = false, fresh = false, again = false } = {}) {
+// vesselBuild: { workspace } for the Build Tab's 🔨 Build a Vessel (OakBarn Brewery, 2026-12-27: "the same code as the Interview, except that
+// it goes to the Build Tab"): only the Interview's rows of one vessel, nothing saved to the Default settings, and its box's 🔨 Build puts the
+// vessel on the 🔨 Build Tab
+async function setupInterview({ first = false, fresh = false, again = false, vesselBuild = null } = {}) {
   if (!can('admin')) return;
   // never two at once (OakBarn Brewery, 2026-12-04, his 6.5 picture: two Setup Interview headers stacked): one already open stays the one
   if (document.querySelector('dialog.setupDlg[open]')) return;
   if (!S.boil) try { S.boil = await api('GET', '/ui/boiltemp'); } catch { }
+  const QL = vesselBuild ? vesselBuildRows() : SETUP_QUESTIONS, shownQuestions = (x, c, l = QL) => shownQs(x, c, l);
   // an Importer's file in the Import folder (C:\Brewing\Import) shows the import words and Tick Box on the Plan page (2026-12-14)
   // and the vessels it found (its vessels list), for the Number of Hot Side Vessels page of an import
   // and its pumps (OakBarn Brewery, 2026-12-16: "Pumps did not import"), for the Number of Pumps page and each pump's box
   const ctx = setupCtx(); ctx.importVessels = []; ctx.importPumps = []; ctx.importValves = [];
-  try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || ''; ctx.importLatestMs = f.latestMs || null;
+  // a new vessel on the Build Tab starts on the Hot Side Vessel Default, never on the Interview's own Vessel 1 answers
+  if (vesselBuild) ctx.defaults = Object.fromEntries(Object.entries(ctx.defaults || {}).filter(([k]) => !/^v\d+[A-Z]/.test(k)));
+  if (vesselBuild) ctx.importFound = false;
+  else try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || ''; ctx.importLatestMs = f.latestMs || null;
     if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); ctx.importValves = importValveItems(r.items); ctx.importRead = true; ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; ctx.importUnits = r.units || ''; } catch { }
   } catch { ctx.importFound = false; }
   let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false;      // the import's vessel and fermentor counts put in once
@@ -23885,7 +23907,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
   // Control pop-up (each asked again when its page opens again)
   let impPage = null, skyPage = null;
   const fermFilled = new Set();      // the imported fermentors whose Skynet Control? and Dead Band were set from the import (once each interview)
-  const a = setupStart(ctx), answered = answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
+  const a = setupStart(ctx), answered = vesselBuild ? new Set() : answeredAtStart(ctx); defAsked.clear(); useSeeded.clear();      // each Setup Interview asks each default once
+  if (vesselBuild) { a.potKind = ''; a.vesselCount = ''; }      // no import pop-ups, and no other vessels on the Build Tab's 🔨 Build a Vessel
   // a must question (1. Units, 2. Brewer Type) whose answer is saved counts as answered, even when the list of answered questions was not
   // kept (a new Schema, an older save), so the step hot spots are never all ⛔ past them (OakBarn Brewery, 2026-11-30: "why are the section
   // hot spots do not enter. I want to navigate back so I should be able to")
@@ -23897,13 +23920,14 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
+  if (vesselBuild) at = 0;      // 🔨 Build a Vessel opens on its first page
   // just started over (🔄 Start Over and Import File, or a new file from the Importer): it opens on the page it was started from ({ at }) or
   // the page after it ({ after }), not the Welcome pages again; fresh true: 1. Units
   if (fresh) { const sq = shownQuestions(a, ctx), id = fresh.at || fresh.after, i = id ? sq.findIndex(x => x.id === id) : -1;
     at = i < 0 ? 0 : Math.min(i + (fresh.after ? 1 : 0), sq.length - 1); }
   // finished before, with its Brewery answered: Brewery and Interface are locked until 🆕 Start a new Brewery Schema
   // (only once ✔ Finish was pressed: Close part way keeps them open)
-  let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount'), finishing = false, gridBack = null;      // gridBack: the vessel ➕ Build a vessel is on
+  let builtLock = !!ctx.defaults?.setupFinished && answered.has('vesselCount') && !vesselBuild, finishing = false, gridBack = null;      // gridBack: the vessel ➕ Build a vessel is on
   // every page the same size, so the mouse stays on Next (OakBarn Brewery, 2026-11-29: "Notice the dialogs are the same size that is fine as
   // your mouse is in position to click next"): setupSame, a fixed height, Click to proceed at the bottom
   const d = h('dialog', { class: 'miniDlg ivDlg nsiDlg setupDlg setupSame', 'data-nomenu': '' }), body = h('div', { class: 'setupBody' });
@@ -23912,6 +23936,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
   return new Promise(res => {
     // the Brewery Construction Rap: once per interview, at the first vessel's first page; Close stops it
     let song = null, sang = false;
+    if (vesselBuild) sang = true;      // not on the Build Tab's 🔨 Build a Vessel
     // 9. Help Language is always open: a click on it remembers the page it came from, and its Next ▶ or Skip goes back there
     // (OakBarn Brewery, 2026-12-01: "if a user clicked the Help Language from page 2.2, could closing the Help return the user to where he
     // jumped to help from" - "Yes")
@@ -23938,8 +23963,19 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     const langNum = n => n < 0 ? (SETUP_INTRO_NUMS[SETUP_INTRO[n + SETUP_INTRO.length]] || 'the page you came from') : pageNumber(shownQuestions(a, ctx), n);
     const buildSong = () => { if (sang || !soundOn) return; sang = true; song = new Audio(media(BUILD_SONG)); song.play().catch(() => { }); };
     const end = r => { if (song) freeAudio(song); d.close(); d.remove(); res(r); };
+    // 🔨 Build on the Build Tab's 🔨 Build a Vessel: the vessel the Interview's Save and Build all would build from these answers, put on the
+    // 🔨 Build Tab with every part on it, and the Vessel Builder panel beside it for its Devices (as before)
+    const vesselBuildNow = guard(async () => {
+      if (!TPL) await loadTemplates();
+      const t = tplOf('vessel', POT_TEMPLATE); if (!t) return toast(`The Skynet Template ${POT_TEMPLATE} is missing`, true);
+      let w; try { w = interviewPot(a, 'v1', true, new Set(), false); } catch (err) { return toast(err.message, true); }
+      w.workspace = vesselBuild.workspace;
+      const bad = potProblems(w); if (bad.length) return toast(bad.join(' '), true, 9000);
+      end('built'); setTimeout(() => potBuild(t, w), 60);      // once the dialog is gone (its message box goes back to the page first)
+    });
     // save the answers so far (Finish, and Close once steps 1 and 2 are answered): each one is a Default setting (Rule 2.42)
     const save = async () => {
+      if (vesselBuild) return;      // the Build Tab's 🔨 Build a Vessel keeps nothing in the Default settings
       const out = setupSave(a, ctx, undefined, answered);
       if (finishing) out.brewDefaults.setupFinished = true;
       if (out.boil) S.boil = await api('PUT', '/ui/boiltemp', out.boil);
@@ -23958,7 +23994,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     const keepBd = (patch, what) => { S.config.brewDefaults = { ...(S.config.brewDefaults || {}), ...patch }; ctx.defaults = S.config.brewDefaults;
       saving = saving.then(() => api('PUT', '/ui/settings', { brewDefaults: S.config.brewDefaults })).catch(err => toast(`Setup Interview: ${what} was not saved: ${err.message}`, true));
       return saving; };
-    const persist = () => { saving = saving.then(async () => {
+    const persist = () => { if (vesselBuild) return saving; saving = saving.then(async () => {
       const out = setupSave(a, ctx, undefined, answered, true);
       if (out.boil) { S.boil = await api('PUT', '/ui/boiltemp', out.boil); ctx.boil = S.boil?.settings ?? ctx.boil; }
       S.config.brewDefaults = out.brewDefaults; ctx.defaults = out.brewDefaults;      // kept here first: a pick made while it is sent is not lost
@@ -23978,6 +24014,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         end('importer');
       } catch (err) { tab?.close(); toast(err.message, true, 8000); } };
     const close = guard(async () => {
+      if (vesselBuild) return end('close');      // 🔨 Build a Vessel: nothing built, nothing kept
       const qs = shownQuestions(a, ctx);
       // Close always works ("they can go back and close at any time"): before steps 1 and 2 are answered, the red pop-up says they
       // must be completed first; the answers given are already saved, and the interview opens again next time
@@ -24007,6 +24044,9 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
     const useBlank = q => !!q?.mustEnd && q.kind === 'pick' && (tickedOf(q) == null || tickedOf(q) === '');
     // a Manual Valve page: its Connection to Manifold is not chosen yet
     const connMissing = q => q?.kind === 'valves' ? valvesConnMissing(a, q.vessel) : !!q?.conn && !a[q.id + 'Conn'];
+    // a row not answered yet (Next ▶ has the ⛔): on its own page, or on its vessel's one dialog
+    const grpBlocked = x => (mustBuild(x, a) && !builtLock) || (asTicks(x, ctx, a) ? tickedOf(x) == null || useBlank(x) || connMissing(x) || lblBlank(x) : x.kind === 'potpick' ? !tickedOf(x) : x.kind === 'valves' ? connMissing(x) : x.kind === 'procpick' ? processPickMissing(a).length > 0 : x.must && !answered.has(x.id));
+    let grpOn = false, grpRest = false;      // drawing a row of a vessel's one dialog (and not its first row)
     const noNext = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until this question is answered: click an answer.' }, 'Next ▶');
     let lblTyping = false;      // the Label box drew the page again as it was typed in: it keeps the focus
     const lblBlank = q => !!q?.lbl && !String(a[q.lbl] ?? '').trim();      // a vessel's first page: its Label not typed yet (Do Not Enter on Next ▶)
@@ -24051,6 +24091,9 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       if (joinedBranch(qs, at + 1) === q) { at++; return draw(); }
       // a paired row has no page of its own: it is on the page of the row before it
       if (!done && pairedRow(qs, at)) { at--; return draw(); }
+      // a row of a vessel's one dialog has no page of its own: it is on the page of the first row of its group (2026-12-27)
+      if (!done && groupedRow(qs, at)) { at = rowGroupOf(qs, at).start; return draw(); }
+      const grp = done ? null : rowGroupOf(qs, at);
       const pq = !done && q?.pair && qs[at + 1]?.id === q.pair ? qs[at + 1] : null;
       const joined = !done && joinedBranch(qs, at);
       // filled in from the Plan (a One Pot Brewer with no Skynet Control, 2026-12-08): its answer is set, and its Tick Boxes get the ⛔ below
@@ -24061,7 +24104,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
       // no Done in the strip (OakBarn Brewery, 2026-11-27: "remove 7. Done as while I like the done screen it will be accessed
       // differently which will be later"); the Done page still follows the last question
       const steps = SETUP_STEPS, now = done ? SETUP_STEPS.length : SETUP_STEPS.indexOf(q.step);
-      const go = n => { if (n === at - 1 && joinedBranch(qs, n + 1) === qs[n]) n--; if (n === at + 1 && pq) n++;
+      const go = n => { if (n === at - 1 && joinedBranch(qs, n + 1) === qs[n]) n--; if (n === at + 1 && pq) n++; if (n === at + 1 && grp) n = at + grp.rows.length;
         // the vessel ➕ Build a vessel added is done: back to the Manifold page and its grid
         if (n > at && qs[n]?.id === 'voiceCommands') importVoiceTake();
         if (n > at) while (qs[n] && importFilled.has(qs[n].id) && answered.has(qs[n].id)) n++;      // the imported pages (one exception to No Auto Skip)
@@ -24108,16 +24151,23 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         at = i; draw();
       };
       const next = () => {
-        const err = q && (answerError(q, a[q.id], a) || (pq && answerError(pq, a[pq.id], a)));
+        const err = q && (answerError(q, a[q.id], a) || (pq && answerError(pq, a[pq.id], a)) || (grp ? grp.rows.map(x => answerError(x, a[x.id], a)).find(Boolean) : ''));
         if (err) { toast(err, true); if (q.kind === 'vesselbox') { const m = BOX_FOCUS.find(([, l]) => err.startsWith(l)); if (m) document.querySelector(`.ivVesselBox select[data-k="${m[0]}"]`)?.focus(); } if (q.kind === 'pumpbox') document.querySelector('dialog[open] .ivDevBody [data-k="label"]')?.focus(); return; }
         if (pq) { skipped.delete(pq.id); answered.add(pq.id); }
+        if (grp) for (const x of grp.rows) { skipped.delete(x.id); answered.add(x.id); }
         // no auto skip (OakBarn Brewery, 2026-11-27: "No skipping of any question in the interview, answered or not. Skip only with the
         // Next or Skip button. No auto skip"): Next always goes to the very next question, even one already answered
         if (q.kind === 'branch') return go(at + 1);
         if (q.kind === 'potplan') onePotFill(a);      // the One Pot answers into the Brewery answers (2026-12-08)
+        // the Build Tab's 🔨 Build a Vessel (2026-12-27: "the same code as the Interview, except that it goes to the Build Tab"): nothing kept;
+        // its last page builds the vessel there
+        if (vesselBuild) { answered.add(q.id); return qs[grp ? at + grp.rows.length : at + 1] ? go(at + 1) : vesselBuildNow(); }
+        // Vessel 1's one dialog: the question for what is not the default yet, as after its parts page (2026-12-05), then on
+        { const gv = grp && q.id.replace(/Use$/, ''); if (gv && isVesselOne(gv)) { skipped.delete(q.id); answered.add(q.id); persist();
+          return askVesselOneDefaults(a, gv).catch(e => toast(e.message, true)).finally(() => go(langBack())); } }
         skipped.delete(q.id); answered.add(q.id); persist();
         // Vessel 1's parts, its box or its Manual Valves: one question for what is not the default yet, then on (2026-12-05)
-        const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box)$/, ''), to = langBack();
+        const v1 = q.kind === 'valves' ? q.vessel : q.id.replace(/(Parts|Box|Use|Heat|Size)$/, ''), to = langBack();
         const gasSave = q.kind === 'vesselbox' ? gasDefaultsSave(a, v1).then(() => isVesselOne(v1) ? null : boxDefaultsSave(a, v1)).catch(e => toast(e.message, true)) : Promise.resolve();      // any vessel's box: its Gas and Igniter
         if (isVesselOne(v1) && (q.id === v1 + 'Parts' || q.id === v1 + 'Box' || q.kind === 'valves')) return gasSave.then(() => askVesselOneDefaults(a, v1)).catch(e => toast(e.message, true)).finally(() => go(to));
         if (q.kind === 'vesselbox') return gasSave.finally(() => go(to));
@@ -24138,7 +24188,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         // Brewery, 2026-12-09: "should never get off a screen with save or next if a field is mandatory. Only close"; Rule 18.28)
         if (q.kind !== 'branch' && !joined && q.start) { const was = a[q.id], t = q.start(ctx, a); a[q.id] = t; const err = answerError(q, t, a); a[q.id] = was;
           if (err) { toast(err + ' Pick it, or Close.', true); return; } }
-        if (q.kind !== 'branch' && !joined) { keep(q); if (pq) keep(pq); return go(langBack()); }
+        if (q.kind !== 'branch' && !joined) { keep(q); if (pq) keep(pq); if (grp) grp.rows.forEach(keep); return go(langBack()); }
         let n = joined ? at : at + 1; while (n < qs.length && qs[n].step === q.step) keep(qs[n++]);
         // the answers kept may change which questions show (Skynet's Number of Hot Side Vessels): go to the next step's first question
         const after = shownQuestions(a, ctx), k = after.findIndex(x => SETUP_STEPS.indexOf(x.step) > SETUP_STEPS.indexOf(q.step));
@@ -24165,9 +24215,9 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         !done && !q.must && !(q.mustEnd && q.kind === 'pick') && !q.noSkip && !(mustBuild(q, a) && !builtLock) ? h('button', { type: 'button', title: q.kind === 'branch' || joined ? `Skip the whole ${q.step} step: keep Skynet's own answers. You can change each one any time on ☰ Menu > Default settings.` : 'Keep Skynet\'s own answer and go on. You can change it any time on ☰ Menu > Default settings.', onclick: skip }, 'Skip') : '',
         h('span', { class: 'dlgBtnGroup' },
           // Next ▶ is not available either on a must question not answered yet (screen 2): a click on an answer answers it
-          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? tickedOf(q) == null || useBlank(q) || connMissing(q) || lblBlank(q) : q.kind === 'potpick' ? !tickedOf(q) : q.kind === 'valves' ? connMissing(q) : q.kind === 'procpick' ? processPickMissing(a).length > 0 : q.must && !answered.has(q.id))
+          done ? h('button', { type: 'button', class: 'primary', onclick: finish }, '✔ Finish') : (grp ? grp.rows.some(grpBlocked) : (mustBuild(q, a) && !builtLock) || (asTicks(q, ctx, a) ? tickedOf(q) == null || useBlank(q) || connMissing(q) || lblBlank(q) : q.kind === 'potpick' ? !tickedOf(q) : q.kind === 'valves' ? connMissing(q) : q.kind === 'procpick' ? processPickMissing(a).length > 0 : q.must && !answered.has(q.id)))
             ? noNext()
-            : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶'),
+            : h('button', { type: 'button', class: 'primary', onclick: next }, vesselBuild && !qs[grp ? at + grp.rows.length : at + 1] ? '🔨 Build' : 'Next ▶'),
           ...closeBtns(qs)));
       body.replaceChildren(); body.onkeydown = null;
       if (done) {
@@ -24180,6 +24230,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // the words after the last answer (OakBarn Brewery, 2026-12-19, his Done picture: "Move this later to after all the answers are there")
           h('p', {}, 'Above is every answer. ✎ goes back to that question. ✔ Finish saves them all; each one is on ☰ Menu > Default settings too, where you can change it any time.'));
       } else {
+        // each row's part of the page (a vessel's one dialog has several rows on it, each drawn as it was on its own page, 2026-12-27)
+        const pageOf = (q, pq, body) => {
         // a joined branch: its words and what it asks, then the question on the same page (OakBarn Brewery, 2026-11-28: "Make into one Dialog")
         // (no list when every question of the step is on this page, his Other Defaults picture)
         const its = qs.filter(x => x.step === q.step && x.kind !== 'branch');
@@ -24210,14 +24262,14 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           body.append(h('p', { class: 'setupHead2' }, 'Default Pump'), h('p', { class: 'setupPlace setupPumpPick' }, h('b', {}, 'Pump '),
             h('span', { class: 'setupPumpDd' }, h('input', { type: 'text', readonly: true, class: 'setupPumpName', value: list.find(([, k]) => k === defaultPumpOf(d))?.[0] || '', title: 'The pump every new pump starts on. Also on Default settings. Click to choose it from the pictures.', onclick: pick })), ' ',
             h('button', { type: 'button', class: 'setupPumpPicBtn', title: 'Choose the Default Pump from the pictures', onclick: pick }, '🖼 Choose'))); }
-        if (q.head) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
+        if (q.head && !grpRest) body.append(h('p', { class: 'setupHead2' }, headOf(q, a)));
         // words over the question on the same page (the parts: how Skynet places the IPs, his words)
-        if (q.intro) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
+        if (q.intro && !grpOn) body.append(q.intro.head ? h('p', { class: 'setupHead2 setupIntroHead' }, q.intro.head) : '', ...q.intro.paras.map(t => h('p', { class: 'setupWelcomeText setupIntroText' }, t)));
         // (a row with words before it and no heading: the words ask the question, as on his question 2)
         if ((!q.lead || q.head) && !q.noAsk) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
         // his words under the question (the Your Brain page, OakBarn Brewery, 2026-11-30)
         if (q.paras) body.append(...q.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
-        if (q.why && !q.noWhy) body.append(h('p', { class: 'muted' }, q.why));
+        if (q.why && !q.noWhy && !(grpOn && q.kind !== 'size')) body.append(h('p', { class: 'muted' }, q.why));
         // his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture), in the dialog's own words look
         if (q.under) body.append(...(typeof q.under === 'function' ? q.under(a, ctx) : q.under).map(t => h('p', { class: 'setupWelcomeText' + (String(t).startsWith('⚠') ? ' setupCaveat' : '') }, t)));      // ⚠ a big caveat: bold, red, larger
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
@@ -24235,7 +24287,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
                 draw(); setTimeout(() => { const n = (dlg || document).querySelector('input.setupLabelIn'); if (n && lblBlank(q)) n.focus(); }, 50); } }, `⧉ Copy Vessel ${f}`)))); }
         // ⧉ Copy on the Size page and the parts page (Vessel 2 on): the same row, only that page's answer (OakBarn Brewery, 2026-12-23)
         { const m = VESSEL_PAGE_COPY.exec(q.id || ''), vn = m ? +m[1] : 0, key = m?.[2], isSize = key === 'Size', what = isSize ? 'size' : 'parts';
-          if (vn >= 2) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
+          if (vn >= 2 && !grpOn) body.append(h('p', { class: 'setupCopy' }, h('span', { class: 'muted' }, 'Same as one before? Copy it, then change what differs: '),
             ...Array.from({ length: vn - 1 }, (_, i) => i + 1).map(f => h('button', { type: 'button', title: isSize ? `Give Vessel ${vn} the size of Vessel ${f}. Then change anything that differs.` : `Give Vessel ${vn} the parts of Vessel ${f}. Then change anything that differs.`,
               onclick: () => { const c = copyVesselPage(a, f, vn, key); if (!Object.keys(c).length) return toast(`Vessel ${f} has no ${what} to copy yet`, true);
                 Object.assign(a, c); skipped.delete(q.id); persist(); toast(`Vessel ${vn} now has the ${what} of Vessel ${f}. Change anything that differs, then Next ▶.`); draw(); } }, `⧉ Copy Vessel ${f}`)))); }
@@ -24565,7 +24617,7 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           // Diameter are the Size page's, its Label the Label typed on its first page
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
           const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', statedVol: sz.volume ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
-            probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
+            probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: vesselBuild ? `${vesselBuild.workspace} (after the 🔨 Build Tab)` : 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
             ...(w0.aio ? { skynet: false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
           { const hs = ivHints(a, v); if (hs.herms) work._hermsHint = hs.herms; for (const k of ['sparge', 'float', 'whirlpool']) if (hs[k]) work['_' + k + 'Hint'] = hs[k]; }
@@ -25023,11 +25075,20 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
               // the Dead Space volume is read only, worked out from the Dead Space measure, so inches can't go in the gallons box (OakBarn
               // Brewery, 2026-12-14, 804 test: "A safer option is to make the gallons read only")
               ...(k === 'deadspace' ? { readonly: '', tabindex: '-1', class: 'setupWorkedOut' } : {}) }),
-            h('span', { class: 'muted' }, sizeUnit(kind, units)))));
-          follow(); showCalc();
+            h('span', { class: 'muted' }, sizeUnit(kind, units)),
+            // Use 3 in beside the Dead Space measure (OakBarn Brewery, 2026-12-27, his Build a Vessel picture: "Use 3"" and "Hint: Most Front
+            // Drains on vessels leave about 3" of dead space"): ticked, the Dead Space is 3 in (7.62 cm) left in the bottom, from the Height
+            ...(k === 'deadDepth' ? [h('label', { class: 'setupUse3', title: 'Most Front Drains leave about 3 in (7.6 cm) in the bottom of the vessel. Ticked: the Dead Space is worked out from that.' },
+              h('b', {}, units === 'Metric' ? 'Use 7.6 cm' : 'Use 3 in'), h('input', { type: 'checkbox', ...(v.use3 ? { checked: true } : {}), onchange: e => { v.use3 = e.target.checked; use3Set(); } }))] : []))));
+          // Use 3 in ticked: the Dead Space from the top is the Height less 3 in, and follows the Height while it stays ticked
+          const use3Set = () => { if (!v.use3 || !(+v.vheight > 0)) return; const d = Math.round((+v.vheight - (units === 'Metric' ? USE3_CM : USE3_IN)) * 1000) / 1000; if (!(d > 0)) return;
+            v.deadDepth = String(d); if (boxes.deadDepth) boxes.deadDepth.value = v.deadDepth; deadLast = 'deadDepth'; follow(); showCalc(); };
+          boxes.vheight?.addEventListener('input', use3Set); boxes.deadDepth?.addEventListener('input', () => { if (!v.use3) return; v.use3 = false; const t = body.querySelector('.setupUse3 input'); if (t) t.checked = false; });
+          follow(); showCalc(); use3Set();
           body.append(h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units), h('div', { class: 'setupSize' }, ...rows), calc, h('p', { class: 'hhDemoWords' }, HOVER_DEMO_WORDS));
           // the focus on the first empty box, so a size filled in before (the vessel box) is not typed over (OakBarn Brewery, 2026-11-30: "Focus Here")
-          queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
+          // (on a vessel's one dialog the Label has the focus first)
+          if (grpOn) { /* the Label row puts the focus */ } else queueMicrotask(() => { const b = [...body.querySelectorAll('.setupSizeBox input')]; (b.find(x => !x.value.trim()) || b[0])?.focus(); });
         } else if (q.kind === 'iplayout') {
           // the IPs drawn (his picture): ↺ Redo goes back to the parts question, Next ▶ goes on
           const back = qs.findIndex(x => x.id === q.parts);
@@ -25116,6 +25177,19 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
             impIfaceAsked = true; setTimeout(() => { if (d.open && shownQuestions(a, ctx)[at]?.id === 'interfaceCount') ifaceImport(ctx.importPath); }, 150); }
           queueMicrotask(() => inp.focus());
         }
+        };
+        if (!grp) pageOf(q, pq, body);
+        // 🔨 Build a Vessel's last page (its box): 🔨 Build puts the vessel on the 🔨 Build Tab
+        if (!grp && vesselBuild && !qs[at + 1]) for (const b of body.querySelectorAll('.setupProceed button.primary')) { b.textContent = '🔨 Build'; b.title = 'Put the vessel on the 🔨 Build Tab, every part on it, with what is left to pick beside it'; }
+        else {
+          // a vessel's one dialog (OakBarn Brewery, 2026-12-27, his two pictures): its rows one under the other, in his order, each as it
+          // was on its own page; one Click to proceed at the bottom, with the ⛔ until every row on it is answered
+          const shown = groupShown(grp.rows);
+          shown.forEach((x, i) => { grpOn = true; grpRest = i > 0; const sec = h('div', { class: 'setupGroupPart', 'data-row': x.id }); body.append(sec);
+            try { pageOf(x, null, sec); } finally { grpOn = false; grpRest = false; }
+            for (const pr of sec.querySelectorAll('.setupProceed')) pr.remove(); });
+          body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', grp.rows.some(grpBlocked) ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, vesselBuild && !qs[at + grp.rows.length] ? '🔨 Build' : 'Next ▶')));
+        }
       }
       if (!done && q.more) { const m = q.more(ctx); if (m) body.append(h('p', { class: 'muted' }, m)); }
       // 🔄 Start Over and Import File: on the Plan page with Import ticked and on the Interfaces page, when the Import folder has an
@@ -25162,9 +25236,10 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
       }
-      title.textContent = done ? 'Setup Interview: Done' : `Setup Interview ${q.step}: ${pageNumber(qs, at)}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
+      title.textContent = vesselBuild ? (q?.kind === 'vesselbox' ? '🔨 Build a Vessel: as Skynet will build it' : '🔨 Build a Vessel: the questions') : done ? 'Setup Interview: Done' : `Setup Interview ${q.step}: ${pageNumber(qs, at)}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
       // the steps strip of this page (it was stuck on a comment line, so a question page kept the strip of the page before)
       stripBox.replaceChildren(strip);
+      if (vesselBuild) stripBox.replaceChildren();      // 🔨 Build a Vessel has no steps
     };
     // a page with no fields to fill in (a picture, words, every box greyed out): Next ▶ has the focus, so Enter goes on (OakBarn Brewery,
     // 2026-12-06, his 4.7 Vessel 1: as Built picture: "When there are no fields to complete Next has focus"); after every page drawn
@@ -25190,7 +25265,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           for (const id of Object.keys(c)) { skipped.delete(id); if (/(Heat|Use)$/.test(id)) { ticked.set(id, c[id]); useSeeded.add(id); } }
           persist(); draw(); }, 120); }
       // How is Vessel n heated? for a vessel from the import: a blue pop-up with ✔ Acknowledge on Skynet Control (2026-12-18), each time the page opens
-      const sky = a.potKind === 'import' && !ask ? importSkyAsk(a, ctx.importVessels, q?.id) : null;
+      const skyId = (() => { const g = rowGroupOf(shownQuestions(a, ctx), at); return g?.rows.find(x => /Heat$/.test(x.id))?.id || q?.id; })();      // a vessel's one dialog: its How heated row
+      const sky = a.potKind === 'import' && !ask ? importSkyAsk(a, ctx.importVessels, skyId) : null;
       if (skyPage !== q?.id) skyPage = null;
       if (sky && !skyPage) { skyPage = q.id; setTimeout(() => { if (d.open) setupPop('blue', sky.text, [['✔ Acknowledge', true, 'primary']], { paras: skyTickParas(sky) }); }, 120); }
       // How is Fermentor n cooled? for a fermentor from the import: its Skynet Control? and Dead Band set from the import once each interview, and

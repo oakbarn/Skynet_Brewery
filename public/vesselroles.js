@@ -44,6 +44,9 @@ export const ROLE_READ_ONLY = ['heat', 'control', 'label', 'temp', 'safeVolume',
 export const HEAT_WORDS = ['Electric', 'Gas Integrated', 'Gas Electronic', 'Gas Pilot', 'Gas Hand Lit', 'Manual', 'None'];
 const RX = /^skn_(HLT|Mash~Tun|Brew~Kettle)_(\d+)$/i;
 export const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());
+// a BIAB vessel (OakBarn Brewery, 2026-12-27, its own General Type): like an All in One it does all three jobs, and its grain is in a Bag
+export const isBiabType = t => /^biab$/i.test(String(t ?? '').trim());
+const isOneVesselType = t => isAioType(t) || isBiabType(t);
 export const AIO_NAME = 'skn_All_In_One';
 export const isAioName = n => String(n ?? '').toLowerCase() === AIO_NAME.toLowerCase();
 
@@ -59,13 +62,13 @@ export const isRoleName = n => !!roleOf(n);
 const vesselsOf = cfg => (cfg?.graphics || []).filter(g => g?.kind === 'vessel');
 // the vessels with that role, in Tab order (an All in One counts for all three)
 export function roleVessels(cfg, vtype) {
-  return vesselsOf(cfg).filter(v => v.vtype === vtype || isAioType(v.vtype));
+  return vesselsOf(cfg).filter(v => v.vtype === vtype || isOneVesselType(v.vtype));
 }
 export function roleVessel(cfg, name) {
   const r = roleOf(name);
   return r ? roleVessels(cfg, r.vtype)[r.n - 1] || null : null;
 }
-export const allInOne = cfg => vesselsOf(cfg).some(v => isAioType(v.vtype));
+export const allInOne = cfg => vesselsOf(cfg).some(v => isOneVesselType(v.vtype));
 
 const HEAT_TYPES = ['pid', 'hysteresis', 'dutyCycle', 'deadband'];
 const isElectric = e => e?.type === 'digitalOut' && e.subtype === 'element' || HEAT_TYPES.includes(e?.type);
@@ -110,7 +113,7 @@ export const OUTLET_OF = { spigot: ['av:spigot', 'aioSpigot', 'Spigot'], pumpout
 export const roleOutlet = (cfg, v, p) => (cfg?.elements || []).find(e => v && e?.integratedIn === v.id && e.integratedAs === OUTLET_OF[p]?.[0]) || null;
 // skn_Mash~Tun_1.grain: the Grain Holder's words (Rule 5.52)
 export const GRAIN_WORDS = { bag: 'BIAB bag', maltPipe: 'malt pipe', basket: 'grain basket' };
-export const grainOf = v => v?.aioGrain === 'none' ? 'none' : GRAIN_WORDS[v?.aioGrain] || GRAIN_WORDS.basket;
+export const grainOf = v => v?.aioGrain === 'none' ? 'none' : GRAIN_WORDS[v?.aioGrain] || (isBiabType(v?.vtype) ? GRAIN_WORDS.bag : GRAIN_WORDS.basket);
 export const labelOf = v => v ? String(v.label || v.name || '') : '';
 // the model words for a hand ask: the appliance's own name, else the vessel's Label
 export const modelOf = (cfg, v) => { const h = roleHeater(cfg, v); return h?.type === 'manual' && APPLIANCES[h.appliance] ? (v?.label || APPLIANCES[h.appliance].name) : labelOf(v) || 'vessel'; };

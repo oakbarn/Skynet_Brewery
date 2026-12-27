@@ -100,6 +100,8 @@ qui êtes toujours le premier responsable de la sécurité et du contrôle. Cliq
 
 ## Les questions {#the-questions}
 
+**Une seule fenêtre pour chaque cuve.** Chaque cuve du Hot Side a une seule page pour son usage (**Used for**, avec son **Label**), sa **Size**, **How is it heated?** et **Does your vessel have any of these?**, l’un sous l’autre. Chaque partie marche comme sur sa propre page : **Next ▶** montre ⛔ tant que le Label n’est pas tapé, qu’un usage n’est pas coché et qu’une chauffe n’est pas cochée. À côté de la mesure du Dead Space, **Use 3 in** (Metric : **Use 7.6 cm**) calcule le Dead Space comme 3 in restant au fond, comme le laissent la plupart des vidanges avant ; taper la mesure le décoche. La page suivante est la boîte de la cuve, **as Skynet will build it**. **BIAB** est l’un des usages : une seule marmite qui chauffe l’eau, empâte et fait bouillir, le grain dans un sac. Elle n’est jamais chauffée par None, et avec une sonde Electronic elle reçoit un nom de Process Boil, Mash et HLT. On ne demande pas de Steam Slayer pour un HLT ou une Mash Tun. **🔨 Build a Vessel** sur le Build Tab, ce sont ces deux mêmes pages : son **🔨 Build** pose la cuve sur le Build Tab.
+
 | Étape | Question | Ce qu’elle règle | Réponse de Skynet |
 |---|---|---|---|
 | 1 | **US or Metric?** (réponse obligatoire) | Units : l’unité de chaque quantité, température et Recipe affichée. Skynet garde tous les nombres en métrique : changer ne modifie jamais un nombre enregistré | US |
