@@ -2495,7 +2495,23 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Outlet, its Tangential Inlet, its Sparge Return) gets no second valve in the Manifold; Skynet's Manifold Sets open and shut the
   vessel's own valve. Its picture shows those valves with a yellow outline. Save and Build all hoses each Outlet line and Tangential
   Return line to the open end of its vessel's own run on that opening (or to the opening's IP), each hose on its own lane under the
-  burners (the 2026-12-08 "NOT connected to any vessels as we need to add valves" is changed: the vessels have their valves now).
+  burners (the 2026-12-08 "NOT connected to any vessels as we need to add valves" is CHANGED, OakBarn Brewery 2026-12-27 picked "Change it:
+  hose them": the Skynet Manifold's lines are hosed to each vessel's valves when it is built).
+- **CHANGED 2026-12-27, the Skynet Manifold for 3 vessels and 2 pumps, his final markup** (OakBarn Brewery, his marked-up picture of it):
+  a valve on each pump's Inlet (on its drop from the lower pipe) and on its Outlet (on its riser): 4, always. **Fly Sparge** adds 2, both
+  "Required to Fly Sparge": one in the upper pipe between the second vessel's Return and the third's, one in the lower pipe between Pump
+  1's drop and the second vessel's Outlet. The Interview asks outright "Do you ever Fly Sparge?" (OakBarn Brewery: "And in the Interview
+  need to ask if they ever fly sparge"), only for 3 vessels and 2 pumps; Yes (even sometimes) puts both in, and it still Batch Sparges;
+  No leaves them out. The Fermentor outlet adds 1; with no Fermentor outlet the third vessel's Tangential Inlet is a QD hose from the
+  upper pipe, so it can go to a fermentor. Optional, as Tick Boxes on the Manifold's page over its picture: **A valve on every vessel
+  line** ("These valves optional as there are valves on the vessels"; a line whose vessel has no valve there always gets one), **A valve
+  on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe: after the first
+  vessel's Return and before the third's, for the Flow Meter fittings). 14 valves make it fully automated. The Sparge Arm's line runs
+  straight down to the upper pipe. Every valve place starts as a Manual Valve (the picture shows no red).
+- **CHANGED 2026-12-27, each vessel above its own lines** (OakBarn Brewery: "On the Brew House tab, have the vessels directly above their
+  pipe like in the quick placement"): with the Skynet Manifold for 3 vessels and 2 pumps, Save and Build all moves each vessel across, with
+  its gauge, its burner, its Devices and its runs, so its Outlet is right over its Outlet line; the hoses run short. This changes the
+  starting layout's "Up to 7 vessels, centered under them" (2026-12-26) for this Manifold: the gauges still sit over their vessels.
 - **CHANGED 2026-12-26, the Skynet Manifold for 3 vessels and 2 pumps** (OakBarn Brewery, his drawing: "a much simpler version of 3
   vessel 2 pumps that did what your convoluted one did with just the vessel valves and two manual valves on the outputs of the pump";
   "Yes and make the distance of the pipes wider so the flow meters can be placed easily"). One upper pipe takes every vessel's Return
@@ -11180,6 +11196,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
+- 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.

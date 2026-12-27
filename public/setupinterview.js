@@ -38,7 +38,8 @@ import { BOARDS, connChoices } from './links.js';
 import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
-import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
+export { MF_OPTS } from './premanifold.js';
+import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
 import { SKIP_JOB } from './heatmethod.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
@@ -1693,7 +1694,8 @@ export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
   labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
   returns: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => returnKindOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
-  own: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownValvesOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
+  own: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownValvesOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
+  opts: mfOptsClean({ ...a?.mfOpts, ...(a?.flySparge === 'yes' || a?.flySparge === 'no' ? { fly: a.flySparge === 'yes' } : {}) }) });
 // which of a vessel's lines already have its own valve (OakBarn Brewery, 2026-12-26: "just the vessel valves and two manual valves on the
 // outputs of the pump"): its Outlet; its Return, a Tangential Inlet with its valve or a Sparge Return (always built with its shutoff valve)
 const hasValve = v => !!v && v !== 'none';
@@ -2157,6 +2159,13 @@ export const SETUP_QUESTIONS = [
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.mfPlanNow || '' },
   { id: 'mfFuture', step: 'Manifold', kind: 'info', save: 'none', when: { haveManifold: 'no', mfPlanNow: 'no' },
     head: 'Your Manifold', ask: 'A Manifold any time', readme: FUTURE_MANIFOLD_PAGE, why: 'Next ▶ goes on.' },
+  // asked outright before the Manifold is picked (OakBarn Brewery, 2026-12-27: "And in the Interview need to ask if they ever fly sparge"):
+  // only where it changes the Manifold (3 vessels and 2 pumps: its two Fly Sparge valves); Yes, even sometimes, puts them in, and with them
+  // open it Batch Sparges too
+  { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 2,
+    head: 'Your Manifold', ask: 'Do you ever Fly Sparge?',
+    why: 'Fly Sparge: hot water is sprinkled on the grain while the wort drains slowly into the Boil Kettle, so both pumps run at once. Batch Sparge: drain, add hot water, stir, rest, drain again. Yes, even if only sometimes: Skynet\'s Manifold gets two more valves so both pumps can run at once, and it still does Batch Sparge. No: those two valves are left out.',
+    choices: YES_NO_TICKS, start: ctx => ctx.defaults?.flySparge || '' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
@@ -2164,6 +2173,7 @@ export const SETUP_QUESTIONS = [
     onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
     start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
+    optTicks: a => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 2,
     svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
@@ -2554,6 +2564,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
     if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, q.chamber.temp.replace(/ChTemp$/, 'ChProbeType')]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }      // its Method, Chamber Temperature and their probe types (2026-12-07)
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
+    if (q.id === 'mfPick' && a.mfOpts) brewDefaults.mfOpts = mfOptsClean(a.mfOpts);      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
       else if (q.id === 'brewerType') brewDefaults.brewerType = v;
@@ -2596,7 +2607,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel', 'mfOpts'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {

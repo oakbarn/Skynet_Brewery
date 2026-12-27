@@ -9,8 +9,8 @@ const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf
 const { premadeLayout, premadeSvg } = await import('../public/premanifold.js');
 assert.equal(premadeLayout(3, 1).spots.length, 6, 'one pump: a place on each vessel line');
 assert.equal(premadeLayout(2, 0, { fermenter: true }).spots.length, 5, 'gravity: each line and the Fermentor outlet');
-assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true }).match(/stroke="#e02424"/g) || []).length, 12, 'every place with no valve answered is a red valve');
-assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, manual: 2 }).match(/stroke="#e02424"/g) || []).length, 10, 'a valve answered fills a place, not red');
+// the picture shows what the build makes: every place a Manual Valve, no red (2026-12-26 ~22:25Z)
+assert.equal((premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true }).match(/stroke="#e02424"/g) || []).length, 0, 'no red valves in the picture');
 assert.match(app, /const mvOpen = g => \{ if \(g\?\.redValve\) return true;/, 'drawn open: flow goes through');
 assert.match(app, /if \(g\.redValve\) \{ toast\(RED_VALVE_WORDS/, 'a click does not shut it');
 assert.match(store, /if \(el\?\.redValve\) return true;/, 'the Brain never shuts it');
@@ -61,3 +61,36 @@ console.log('red valves ok');
   assert.deepEqual(on('B', 'F1'), ['Pump 2', 'Bout P2 F'], 'to the Fermentor on Pump 2');
   assert.equal(sharedSet(V, { from: 'H', to: 'M' }, { ...o, pumpName: p => p ? 'Pump 2' : '' }).steps.filter(x => x.open).map(x => x.valve).join(' '), 'Hout P2 SL SU Min', 'no Pump 1: Pump 2 across both splits');
   assert.match(app, /premadeIsShared\(lines\.length, \+plan\.pumps\)\) return premadeShared\(/, 'the Panel builds it for 3 vessels and 2 pumps'); }
+// his markup of the 3 vessel 2 pump Manifold (2026-12-27): a valve on each pump's inlet and outlet, the Fly Sparge valve, the vessel line
+// valves optional where the vessel has its own, the Tap Water valve optional, Flow Meter places, the QD hose with no Fermentor outlet
+{
+  const pm = await import('../public/premanifold.js'), own = [{ out: true, in: true }, { out: true, in: true }, { out: true, in: true }], returns = ['tangential', 'sparge', 'tangential'];
+  const sides = o => pm.premadeLayout(3, 2, { fermenter: true, tap: true, returns, own, opts: o }).spots.map(s => s.side).sort().join(',');
+  assert.equal(sides({}), 'fermenter,pump,pump,pumpIn,pumpIn,split,split,tap', 'his starting picks: Fly Sparge, the Tap Water valve, the vessels\' own valves');
+  assert.equal(sides({ fly: false, tapValve: false }), 'fermenter,pump,pump,pumpIn,pumpIn', 'Batch Sparge, the Hose Bib by hand: no splits, no Tap Water valve');
+  assert.equal(pm.premadeLayout(3, 2, { returns, own, opts: { vvalves: true } }).spots.filter(s => ['out', 'in'].includes(s.side)).length, 6, 'a valve on every vessel line');
+  assert.equal(pm.premadeLayout(3, 2, { returns, own, opts: { flow: true } }).flows.length, 2, 'two Flow Meter places');
+  assert.equal(pm.premadeLayout(3, 2, { returns, own }).qds.filter(q => q.up).length, 1, 'no Fermentor outlet: the Boil Kettle\'s Tangential is a QD hose');
+  assert.equal(pm.premadeLayout(3, 2, { fermenter: true, returns, own }).qds.length, 0);
+  assert.deepEqual(pm.mfOptsClean({ fly: false, x: 1 }), { fly: false, vvalves: false, tapValve: true, flow: false });
+  // the Sets open the pump's Inlet valve too, both valves on a line, and no upper split with Batch Sparge
+  const V = [{ name: 'Hout', vessel: 'h', side: 'out', col: 0 }, { name: 'Hin', vessel: 'h', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Mout2', vessel: 'm', side: 'out', col: 1 },
+    { name: 'Min', vessel: 'm', side: 'in', col: 1 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'P1in', side: 'pumpIn', pump: 0 }, { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2in', side: 'pumpIn', pump: 1 }, { name: 'P2', side: 'pump', pump: 1 }];
+  const o = { idOf: n => ({ HLT: 'h', MT: 'm', BK: 'b' })[n], isTap: () => false, pumpName: p => ['Pump 1', 'Pump 2'][p] };
+  assert.deepEqual(pm.sharedSet(V, { from: 'HLT', to: 'MT' }, o).steps.filter(s => s.open).map(s => s.valve), ['Hout', 'P1in', 'P1', 'Min']);
+  assert.deepEqual(pm.sharedSet(V, { from: 'MT', to: 'BK' }, o).steps.filter(s => s.open).map(s => s.valve), ['Mout', 'Mout2', 'P2in', 'P2', 'Bin'], 'Batch Sparge: the pipes are open, no split to open');
+  for (const w of ["const flow = cx => opts.flow ? [[cx, { pump: -1, side: 'flow' }]] : [];", "gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' })", "else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));",
+    "if (own && opts.vvalves) own.pmSpot", "gaps.filter(([, , tag]) => tag?.side !== 'flow')", "hose(top.id, ipCenter(top), end.id, end.c, qd ? { qd: true } : {});", "if (!done && q.optTicks?.(a))"]) assert.ok(app.includes(w), w);
+  console.log('3 vessel 2 pump markup ok');
+}
+// "Do you ever Fly Sparge?" (2026-12-27): its own page before the Manifold pick, only for 3 vessels and 2 pumps; its answer sets the two valves
+{
+  const si = await import('../public/setupinterview.js');
+  const q = si.SETUP_QUESTIONS.find(x => x.id === 'flySparge'), at = id => si.SETUP_QUESTIONS.findIndex(x => x.id === id);
+  assert.ok(q && at('flySparge') < at('mfPick'), 'asked before the Manifold is picked');
+  assert.ok(q.show({ vesselCount: '3', pumpTotal: '2', mfPlanNow: 'yes' }) && !q.show({ vesselCount: '3', pumpTotal: '1', mfPlanNow: 'yes' }), 'only where it changes the Manifold');
+  assert.equal(si.mfPlanOf({ vesselCount: '3', pumpTotal: '2', flySparge: 'no' }).opts.fly, false);
+  assert.equal(si.mfPlanOf({ vesselCount: '3', pumpTotal: '2', flySparge: 'yes', mfOpts: { fly: false } }).opts.fly, true, 'the answer wins');
+  assert.ok(app.includes('function premadeAlign(vessels, pumps, ws, info, g0)'), 'each vessel over its own lines');
+  console.log('fly sparge question ok');
+}
