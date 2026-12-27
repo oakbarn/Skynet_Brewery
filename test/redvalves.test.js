@@ -257,3 +257,10 @@ console.log('red valves ok');
   assert.ok(/finally \{\s*for \(const back of delBack\) back\(\);/.test(body), 'Delete put back for the other dialogs');
   console.log('Tab Settings Delete left ok');
 }
+// the QD Hose label past the picture's right edge widens the picture (it was cut to "QD Hos", 2026-12-27)
+{
+  const svg = premadeSvg({ vessels: 1, pumps: 1, labels: ['Boil Kettle HLT'], returns: ['qd'], own: [{ out: true }], fermenter: true, tap: true, opts: { flow: true, tapValve: true } });
+  const W = +svg.match(/viewBox="0 0 (\d+) /)[1], x = +svg.match(/<text x="([\d.]+)"[^>]*>QD Hose</)[1];
+  assert.ok(x + 'QD Hose'.length * 7.2 <= W, 'the QD Hose label fits');
+  console.log('QD Hose label fits ok');
+}
