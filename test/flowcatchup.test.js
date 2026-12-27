@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
-import { fixFlowText, catchUpFlow, nameSections, SHIPPED_BEFORE_STEPS, flowStamp } from '../lib/flowcatchup.js';
+import { fixFlowText, catchUpFlow, nameSections, SHIPPED_BEFORE_STEPS, flowStamp, SPELL_FIXES } from '../lib/flowcatchup.js';
 import { STEP_RENAMES, addBrewNameLine, SHIPPED_BEFORE, textStamp } from '../lib/steppanel.js';
 import { renameInProcess } from '../lib/renames.js';
 const now = fs.readFileSync('processes/BrewDay_Flow.txt', 'utf8');
@@ -22,7 +22,18 @@ if (old) {
   // that is the Brew Day as shipped before the step panel, which lib/steppanel.js then replaces with the sample's (now)
   assert.equal(textStamp(stepped), SHIPPED_BEFORE.BrewDay_Flow, 'it becomes the one the step panel catch-up replaces');
   let wrote = null; const eng = { exists: () => true, read: () => old, write: (n, t) => { wrote = [n, t]; } };
-  assert.deepEqual(catchUpFlow(eng), ['Mash Step 1 order', 'Named Sections (24)']); assert.equal(wrote[0], 'BrewDay_Flow');
+  assert.deepEqual(catchUpFlow(eng), ['Mash Step 1 order', 'Named Sections (24)', 'Fermentor spelling: Filling the fermenter', 'Fermentor spelling: Transferring to the Fermenter', 'Start in Real mode? (ask_mode)']);      // Fermentor (2026-12-26), then ask_mode (Rule 10.15, 2026-12-25) last assert.equal(wrote[0], 'BrewDay_Flow');
+}
+// Skynet writes Fermentor (OakBarn Brewery, 2026-12-26): the 4 lines shipped with "fermenter" change only while each is exactly as shipped
+{ const shipped = SPELL_FIXES.map(f => f.old.slice(1)).join('');
+  let out = null; catchUpFlow({ exists: () => true, read: () => 'print "x"\n' + shipped, write: (_, t) => { out = t; } });
+  assert.equal(out, 'print "x"\n' + SPELL_FIXES.map(f => f.now.slice(1)).join(''), 'all 4 become Fermentor');
+  assert.ok(!/fermenter/i.test(out));
+  const mine = shipped.replace('"Fermenter Full?"', '"Fermenter Full? Check it"');
+  catchUpFlow({ exists: () => true, read: () => 'print "x"\n' + mine, write: (_, t) => { out = t; } });
+  assert.ok(out.includes('wgt_TXT_Step~Next_BH = "Fermenter Full? Check it"\n'), 'a line the brewer changed is left alone');
+  assert.equal((out.match(/[Ff]ermentor/g) ?? []).length, 3, 'the other 3 still change');
+  assert.equal(SPELL_FIXES.length, 4);
 }
 const changed = now.replace('hop_alert "Mash"', 'hop_alert "Mash"\nprint "mine"');
 let w = 0; catchUpFlow({ exists: () => true, read: () => changed, write: () => { w++; } }); assert.equal(w, 0, 'a changed one is left alone');
