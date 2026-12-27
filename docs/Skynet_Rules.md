@@ -2555,8 +2555,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
 - **NEW 2026-12-27, no Tangential Inlet: move the hose** (OakBarn Brewery, his drawing "If no Tangential", then "A Move the Hose, This
   applies to any vessel that has no tangential"): a vessel with no Tangential Inlet and no Sparge Arm gets its Return as a hose over the rim
   into its top. 1 vessel: the upper pipe ends on an Elbow, no valve on that hose and no Fermentor leg (2 valves in all); to the Fermentor
-  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it from the top of ... into ..."; onto the
-  Fermentor Room Manifold's inlet when there is one). 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
+  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it into ... (it may be in the top of ..., on
+  another fermentor, on a Return Hose or hung up)"; onto the Fermentor Room Manifold's inlet when there is one). CHANGED 2026-12-27
+  (OakBarn Brewery: "The brewer will normally move the Hose either to the next Fermentor or to a Return Hose to the manifold or Hang it.
+  No need even for a nanny. There will be a nanny before the next transfer to a fermentor and one before a brewer cleans"): nothing is
+  asked after the transfer; the Clean step's start asks once to put it back into the pot's top. 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
   would let other transfers into the vessel) and the Fermentor leg stays.
 - **NEW 2026-12-27, Fermentor Room Manifold question** (OakBarn Brewery: "Interview question if they have a fermentor room manifold if
   not, QD Hose"): asked before the Manifold pick, "Do you have a Fermentor Room Manifold?". Yes: the Fermentor leg ends on the Tab Link to
@@ -4866,7 +4869,9 @@ sophisticated setup with motorized valves"; Help 269).
   `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
 - Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
 - **The Quick Disconnect hose into a Fermentor** (CHANGED 2026-12-24, OakBarn Brewery: "No, Make it part of the general Fermentor Check
-  on the Hotside PRIOR to sending WORT that we already should have"): its only home is the Fermentor check (Rule 16.22). The hose is a QD
+  on the Hotside PRIOR to sending WORT that we already should have"): its home is the Fermentor check (Rule 16.22). One other ask
+  (CHANGED 2026-12-27, OakBarn Brewery: "one before a brewer cleans"): a 1 vessel Skynet Manifold's Return hose, moved to the fermentor
+  for the wort, is asked back into the pot's top when the Clean step starts (Rule 2.75). Nothing asks about a hose after a transfer. The hose is a QD
   hose on the Fermentor's Tab whose free end is inside a vessel top, on a vessel's fitting, or loose (the one already in that Fermentor,
   else the only one, else the one hanging from a Tab Link). On a fitting or inside the top are both in place ("in some it is connected
   to a fitting and others, just inside the top"). The check has one line for it: "Hose_1 (Quick Disconnect hose) is connected to FV 1's
@@ -11260,6 +11265,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
