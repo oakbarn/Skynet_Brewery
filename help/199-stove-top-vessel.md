@@ -33,7 +33,7 @@ waits for someone to press **Done** once the real hose is in the pot (Help 142).
 
 With **both Height and Width** typed, the pot is drawn at its **real size** and in its real shape (the Calculated Volume).
 With either one empty, it is drawn as a stock pot as tall as it is wide, sized by its Gallons. Twice the gallons is about
-1.26 times as wide and as tall, the same as every Vessel (Help 135). A Tab's **Master Vessel Sizer** sizes it too.
+1.26 times as wide and as tall, the same as every Vessel (Help 135). Its drawn Width and Height follow **Keep Proportional** (Help 135).
 
 ## The Bottom Outlet
 

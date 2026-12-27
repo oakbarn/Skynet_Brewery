@@ -36,8 +36,8 @@ la marmite (Aide 142).
 
 Avec **la Hauteur et la Largeur** tapées, la marmite est dessinée à sa **vraie taille** et dans sa vraie forme (le Calculated
 Volume). Si l'une des deux est vide, elle est dessinée comme une marmite aussi haute que large, à la taille de ses Gallons.
-Deux fois plus de gallons, c'est environ 1,26 fois plus large et plus haut, comme pour toutes les Vessels (Aide 135). Le
-**Master Vessel Sizer** d'un onglet la dimensionne aussi.
+Deux fois plus de gallons, c'est environ 1,26 fois plus large et plus haut, comme pour toutes les Vessels (Aide 135). Sa largeur et sa
+hauteur dessinées suivent **Keep Proportional** (Aide 135).
 
 ## La sortie du bas {#the-bottom-outlet}
 

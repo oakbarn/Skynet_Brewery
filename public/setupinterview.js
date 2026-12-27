@@ -1692,7 +1692,16 @@ export const mfPlanOf = a => ({ vessels: vesselCountOf(a?.vesselCount) ?? 1,
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
   labels: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownerLabel(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
-  returns: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => returnKindOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
+  returns: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => returnKindOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)),
+  own: Array.from({ length: vesselCountOf(a?.vesselCount) ?? 1 }, (_, i) => ownValvesOf(a, (vesselCountOf(a?.vesselCount) ?? 1) === 1 ? 'vessel' : `v${i + 1}`)) });
+// which of a vessel's lines already have its own valve (OakBarn Brewery, 2026-12-26: "just the vessel valves and two manual valves on the
+// outputs of the pump"): its Outlet; its Return, a Tangential Inlet with its valve or a Sparge Return (always built with its shutoff valve)
+const hasValve = v => !!v && v !== 'none';
+export function ownValvesOf(a, v) {
+  try { const w = interviewPot(a, v), r = returnKindOf(a, v);
+    return { out: w.outlet !== 'none' && hasValve(w.outletValve), in: r === 'sparge' || (r === 'tangential' && !!w.tangential && w.tangential !== 'none' && hasValve(w.tangentialValve)) };
+  } catch { return { out: false, in: false }; }
+}
 export const FUTURE_MANIFOLD_PAGE = [
   'A Pre-Made Manifold can be added at any time to an existing Schema.',
   'Or a Manifold may be drawn to exactly match YOUR existing Manifold on the Build Tab.'];
