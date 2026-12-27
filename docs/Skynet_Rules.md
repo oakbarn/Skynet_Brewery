@@ -3173,7 +3173,7 @@ Name"; "All Change Name Dialog gets new Button").
 - In every Properties box, typing a **Label** (or picking another Interface, Port, Device Type or Tab) changes the **Suggested Name**
   line at once. The Name itself stays as it is until it is changed (Rule 3.11).
 - The Suggested Name always has its Device Type ID: a Device saved without one (the Three Vessel sample's built-in heaters and probes
-  were) gets its usual one (HE for a Heating Element), so `BM_8_DO@H_Element_HLT~element_BH`, not `BM_8_HLT~element_BR`.
+  were) gets its usual one (H_Element for a Heating Element), so `BM_8_DO@H_Element_HLT~element_BH`, not `BM_8_HLT~element_BR`.
 - **Every Name Change pop-up** shows the Suggested Name and has **💾 Update to Suggested** beside ✖ Cancel and 💾 Save: one click
   saves the Suggested Name. A Process or a Schema has no Suggested Name, so there the button is greyed out.
 - **The Label's help balloon is made for where it is:** it names its own Label, shows its own Suggested Name with the Label part in
@@ -10082,7 +10082,7 @@ like Pump", Help 137):
 3. The Add box is titled with the element and works as the Pump's and the Motorized Ball Valve's (Rules 4.2, 18.13, 18.15-18.17,
    18.20, 18.23): 1 Label ⬢ and Label Visible, 2 Interface with Available Ports, 3 Tab; then the Name, the **Graphic**, its **Path**,
    **Orientation** (Right / Left) with **Toggle** (Toggle or Push Button, Rule 2.46) on its line, **Overlay** (Glow to start; None shows nothing, Rule 7.8) with **Database and
-   .API ⬢** on its line, X, Y, Width, Height, and the Device Type greyed out last (**HE**, Rule 3.1). **No Cover.** One click on it turns it
+   .API ⬢** on its line, X, Y, Width, Height, and the Device Type greyed out last (**DO@H_Element**, Rule 3.1). **No Cover.** One click on it turns it
    ON or OFF at once (Rule 2.33, changed 2026-11-08). Label auto-fill (Fritz, 2026-11-05, Rule 18.15): a Heating Element's Label fills in as **hE_n** (**hE_1**, hE_2 ...), with no
    method in it, since its method can change (Rule 6.19, 2026-11-07); a heating PWM is **hE_PWM_1**, and the older control Devices
    keep **hE_PID_1**, **hE_HYS_1**, **hE_DutyC_1**, **hE_DeadB_1** (n the next number not used yet). *The hE_ start and the _n end wait on Fritz's OK.*
@@ -12756,4 +12756,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Rule 1.31 CHANGED: the Process Widget is new in Skynet; BruControl had none (OakBarn Brewery: "Add Process Widget to New in Skynet - None in BruControl"). Every BruControl Script element is an Inspector (Various Case By Case) on the Importer's Widgets page. Importer only.
 - 2026-12-24: Rule 1.31 CHANGED again: its BruControl Import bullet now says a BruControl Script becomes a Skynet Process, never a Process Widget, and a Script element is an Inspector (OakBarn Brewery: "A BruControl Script become a SKYNET PROCESS. Has nothing to do with a Process Widget").
 - 2026-12-27: Added Rule 17.31 (Rice Hulls suggestion on the Grain and Fermentable tabs, OakBarn Brewery: "You could add it as a suggestion during the recipe"; Rice Hulls on Adjunct +). Help 99.
+- 2026-12-27: Words only (OakBarn Brewery test find on the Importer's Heating Element line): the old Type ID **HE** (replaced by `H_Element` on 2026-11-11, Rule 3.1) is gone from the Importer page, Help 137 and two Rule lines: "Its name has H_Element (Heating Element) as its type"; Device Type DO@H_Element. Names made are unchanged.
 - 2026-12-27: Rule 2.81 changed (OakBarn Brewery: "when a selection is made on a field that has a default, but the default is not set, the offer to set it Dialogs comes up"; "One By One with a Tick Box to Save as Default (Defaulted to Ticked)"; unticked asked again "because it is not set"; no defaults by vessel type): one Save as Default pop-up for Vessel 1, any vessel box (Drain Valve, Tangential Valve, Probe Type, Gas Type, Igniter) and the Default Temperature Probe; Gas, Igniter and box defaults are no longer set with no question. Help 155, 248.

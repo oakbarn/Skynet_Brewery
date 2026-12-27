@@ -1259,7 +1259,7 @@ const belongsOptions = (e, sel) => PART_PAGES.map(pg => { const fits = genericFi
 const pageTitleOf = kind => PART_PAGES.find(pg => pg.kind === kind)?.title ?? 'Other items';
 function reviewCounts(list) {
   const n = {}; for (const e of list) if (!skipOf(e)) n[kindOfItem(e)] = (n[kindOfItem(e)] ?? 0) + 1;
-  const parts = PART_PAGES.filter(pg => n[pg.kind]).map(pg => `${esc(pg.title)} <b>${n[pg.kind]}</b>`);
+  const parts = PART_PAGES.filter(pg => n[pg.kind]).map(pg => `${esc(pg.count ?? pg.title)} <b>${n[pg.kind]}</b>`);
   const out = list.filter(skipOf).length;
   return `${parts.join(' · ') || 'None'}${out ? ` · <span class="muted">Not imported <b>${out}</b></span>` : ''}`;
 }

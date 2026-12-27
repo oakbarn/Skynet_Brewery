@@ -160,15 +160,16 @@
                 Hysteresis, Duty Cycle, Deadband, Direct On/Off) as in BruControl, but in Skynet you have one Device and just change its
                 <b>Method</b> with a click or a <b>Process</b> (BruControl Script). The same goes for a <b>Cool Pump</b> or <b>Warm
                 Pump</b> switched by a temperature: one Pump with a Method.</li>
-              <li>Its name has <b>HE</b> (Heating Element) as its type, for example <code>MP_42_DO@H_Element_HLT~Heat_BH</code>.</li>
+              <li>Its name has <b>H_Element</b> (Heating Element) as its type, for example <code>MP_42_DO@H_Element_HLT~Heat_BH</code>.</li>
               <li>The Import does this for you: the first Element on the port sets the main method, the others are ticked, and if
                 BruControl showed both on a Tab, the second becomes a <b>Method Clone</b> tile with its BruControl Label. Your
                 old names (<i>HLT_PID</i>) still work in a Process.</li>
             </ul></li>
           <li><b>Default settings (the Default Tab).</b> BruControl's <i>Environment</i> pane becomes the <b>Default settings</b> in Skynet
-            (<i>☰ Menu &gt; Default settings</i>, once called the Default tab): the one place to see every default. Skynet has many more
+            (<i>☰ Menu &gt; Default settings</i>): the one place to see every default. Skynet has many more
             defaults than BruControl had: the Default pipe and hose size, the size of a new Tab, new Recipes, text, sound, phones, start-up
-            zoom and full screen, and the order of the Menu. What you set there is used whenever something new is made.</li>
+            zoom and full screen, and the order of the Menu. What you set there is used whenever something new is made. And in many cases, when a default is encountered and not set, you are
+            given a choice to make your selection the default.</li>
           <li><b>Properties.</b> Properties in Skynet and BruControl are very similar, with one distinct difference. In BruControl a
             Property could be about a Workspace or about what an Element could do (like its DisplayName or its visibility). Some could
             only be set in a BruControl dialog (such as the alignment of the DisplayName), while others could also be changed by a
