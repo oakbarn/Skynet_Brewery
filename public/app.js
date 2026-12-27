@@ -10084,9 +10084,12 @@ function premadePlaceOthers(vessels, others, ws) {
   for (const g of J) { const i = near(cx(g), slots.filter(k => !used.has(k))); used.add(i); const e = gaugeOf(g); if (e) e.x = Math.round(at(i) - (+e.w || 170) / 2); }
   // a free place where a vessel of this width clears the joined ones (a little room each side)
   const fits = (i, w) => !joinedBox.some(([l, r]) => at(i) + w / 2 + 12 > l && at(i) - w / 2 - 12 < r);
-  for (const [g, set] of others) { const w = +g.w || 200, free = slots.filter(k => !used.has(k)), i = free.find(k => fits(k, w)) ?? free[free.length - 1];
-    if (i == null) { const x = Math.max(...J.map(v => (+v.x || 0) + (+v.w || 200)), ...others.filter(([o]) => o !== g).map(([o]) => (+o.x || 0) + (+o.w || 200))) + 40; moveSet(set, Math.round(x - (+g.x || 0))); continue; }
-    used.add(i); moveSet(set, Math.round(at(i) - cx(g))); }
+  // in the brewer's order (Order your vessels), left to right in whichever places are free: the ones that clear the joined vessels first
+  const free = slots.filter(k => !used.has(k)), w0 = Math.max(...others.map(([g]) => +g.w || 200)), good = free.filter(k => fits(k, w0));
+  const pick = [...good, ...free.filter(k => !good.includes(k))].slice(0, others.length).sort((x, y) => x - y);
+  others.forEach(([g, set], n) => { const i = pick[n];
+    if (i == null) { const x = Math.max(...J.map(v => (+v.x || 0) + (+v.w || 200)), ...others.slice(0, n).map(([o]) => (+o.x || 0) + (+o.w || 200))) + 40; moveSet(set, Math.round(x - (+g.x || 0))); return; }
+    moveSet(set, Math.round(at(i) - cx(g))); });
 }
 // each vessel right above its own lines, with its gauge and its burner (OakBarn Brewery, 2026-12-27: "On the Brew House tab, have the vessels
 // directly above their pipe like in the quick placement"; the hoses then run short): moved across only, so its Outlet's run ends over its
