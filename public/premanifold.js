@@ -335,6 +335,7 @@ export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, 
   const L = premadeLayout(vessels, pumps, { fermenter, tap, returns, own, opts }), sp = valvesOnPlaces(L, manual, motor);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [];
+  let W = L.w; const roomFor = (x, t, fs = 12) => { W = Math.max(W, Math.ceil(x + t.length * fs * 0.6 + 10)); };      // a label past the right edge widens the picture
   o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" width="${Math.round(L.w * scale)}" height="${Math.round(L.h * scale)}" font-family="Segoe UI, Arial, sans-serif">`);
   o.push(`<rect width="${L.w}" height="${L.h}" fill="#2b2b2b"/>`);
   for (const v of L.vessels) {
@@ -343,8 +344,10 @@ export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, 
     o.push(`<text x="${v.outX}" y="${v.y + v.h - 8}" text-anchor="middle" font-size="12" fill="#111">Out</text><text x="${v.x + v.w - 8}" y="${v.y + v.h - 8}" text-anchor="end" font-size="12" fill="#111">${v.ret === 'tangential' ? 'Tangential' : ''}</text>`);
   }
   for (const [x1, y1, x2, y2] of L.pipes) o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9ced3" stroke-width="9" stroke-linecap="butt"/>`);
+  for (const v of L.vessels) if (v.ret === 'sparge') roomFor(v.x + v.w + 26, 'Sparge Arm');
   for (const v of L.vessels) if (v.ret === 'sparge') o.push(`<text x="${v.x + v.w + 26}" y="${v.y + 14}" font-size="12" fill="#eee">Sparge Arm</text>`);
   for (const q of L.qds) { const [x1, y1] = q.from, [x2, y2] = q.to, v = L.vessels[q.i];
+    roomFor(q.up ? x1 + 20 : v.x + v.w + 22, 'QD Hose'); if (q.up) roomFor(x1 + 30, '');
     if (q.up) { o.push(`<path d="M${x1} ${y1} C${x1 + 26} ${y1 - 20} ${x2 + 26} ${y2 + 20} ${x2} ${y2}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/><text x="${x1 + 20}" y="${(y1 + y2) / 2 + 4}" font-size="12" fill="#eee">QD Hose</text>`); continue; }
     o.push(`<path d="M${x1} ${y1} C${v.x + v.w + 40} ${y1} ${v.x + v.w + 40} ${y2 - 30} ${x2} ${y2}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linecap="round"/>`);
     o.push(`<text x="${v.x + v.w + 22}" y="${y1 - 34}" font-size="12" fill="#eee">QD Hose</text>`); }
@@ -384,6 +387,7 @@ export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, 
     o.push(`<text x="${p.x}" y="${p.y + 46}" text-anchor="middle" font-size="16" font-weight="700" fill="#eee">Pump ${p.p + 1}</text>`);
   }
   o.push('</svg>');
+  if (W > L.w) { o[0] = o[0].replace(`viewBox="0 0 ${L.w} `, `viewBox="0 0 ${W} `).replace(`width="${Math.round(L.w * scale)}"`, `width="${Math.round(W * scale)}"`); o[1] = o[1].replace(`width="${L.w}"`, `width="${W}"`); }
   return o.join('');
 }
 

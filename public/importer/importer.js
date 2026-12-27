@@ -53,6 +53,17 @@ let toastTimer;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2000); }    // 2 seconds, then gone (Rule 2.74)
 
 const state = { start: null, folder: '', files: [], sel: '' };
+// this run of the Importer page (OakBarn Brewery, 2026-12-27: "In the importer I said start afresh and this still came up"): every save
+// carries it, so answers this same run kept are never offered back as "You were part way through"; Restart Fresh starts a new run
+const newRun = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let RUN = newRun();
+// every way to start fresh (Restart Fresh, Start over, Start again) also takes away the Welcome page's red "You already exported a file"
+// box (OakBarn Brewery, 2026-12-27: "If I start afresh, I want to start afresh"); the exported file itself stays
+function forgetExport() {
+  if (state.start) state.start.exported = null;
+  $('#exportedBox').classList.add('hidden');
+  return api('POST', '/api/fresh', {}).catch(() => { /* shown again next time */ });
+}
 
 function show(n) {
   // leaving the Export page (Back, or a page before it to change an answer) resets it: Export the file shows again and the result, with
@@ -175,8 +186,11 @@ async function next() {
     // answers kept from last time for this file: offered on top of the page (come back later)
     state.resume = null; $('#resume').classList.add('hidden');
     try {
+      // Restart Fresh with no file picked yet (pages 1 to 3): the first file picked after it starts fresh too
+      if (state.freshNext) { state.freshNext = false; await api('POST', '/api/progress', { file: state.sel, clear: true }); }
       const pr = await api('GET', '/api/progress?file=' + encodeURIComponent(state.sel));
-      if (pr?.data) {
+      if (pr?.data && pr.data.run === RUN) state.resume = { ...pr.data, ownRun: true };      // this run's own answers: kept, never offered back
+      else if (pr?.data) {
         state.resume = pr.data;
         $('#resumeWhen').textContent = pr.saved ? `(last saved ${new Date(pr.saved).toLocaleString()})` : '';
         $('#resume').classList.remove('hidden');
@@ -195,6 +209,7 @@ $('#resumeNo').onclick = async () => {
   if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
   state.resume = null; $('#resume').classList.add('hidden');
   api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
+  forgetExport();
 };
 
 async function init() {
@@ -248,6 +263,7 @@ $('#leftOffNo').onclick = async () => {
   if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
   await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
   state.leftOff = null; $('#leftOff').classList.add('hidden');
+  forgetExport();
 };
 
 $('#next1').onclick = $('#next1a').onclick = () => show(2);
@@ -640,7 +656,7 @@ function saveProgress() {
     if (!state.sel || !state.r || state.sub5 === 'busy') return;
     const data = { names: state.names, units: state.units, unitsPicked: !!state.unitsPicked, ids: state.ids, ifNames: state.ifNames ?? null, ifModules: state.ifModules ?? null, ifLinks: state.ifLinks ?? null, keepIfs: state.keepIfs ? [...state.keepIfs] : null, keepTabs: state.keepTabs ? [...state.keepTabs] : null,
       itemPicks: state.itemPicks, samePick: state.samePick ?? null, voiceUse: state.voiceUse ?? null, parts: state.parts, kindOf: state.kindOf, sub5: state.sub5, partPage: state.partPage, wPage: state.wPage, max5: state.max5,
-      vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage };
+      vessels: state.connect?.parts?.vessels ?? null, connect: connectState() ?? state.savedConnect ?? null, page: state.page, buildPage: state.buildPage, run: RUN };
     api('POST', '/api/progress', { file: state.sel, data }).catch(() => { /* kept next time */ });
   }, 800);
 }
@@ -1962,6 +1978,7 @@ function sub5(which) {
 // Next with answers kept from last time never wipes them out by itself (OakBarn Brewery, 2026-11-08: "insure that a fresh Start does not
 // wipe out the ... saved data"): it asks whether to carry on, and starting again asks once more before the kept answers are cleared
 for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
+  if (state.resume?.ownRun) return convert({ restore: REVIEW(state.resume) });      // this run's own answers go on, with no question
   if (state.resume) {
     // the same three choices as on the Welcome page (OakBarn Brewery, 2026-12-15: "No next here either")
     const a = await ask3('Carry on where you left off?', '<p>Your answers for this file were kept from last time. Carry on where you left off, <b>Next</b> to review your answers from the first page, or start again from the first guesses?</p>', '▶ Go to where I left off', 'Next ▶ (review my answers)', 'Start again');
@@ -1971,6 +1988,7 @@ for (const id of ['#next4', '#next4a']) $(id).onclick = async () => {
     if (!await ask('Start again?', '<p>Your answers kept for this file are cleared, and the Import starts again from its first guesses.</p>', 'Yes, start again', 'No, keep them')) return;
     state.resume = null; $('#resume').classList.add('hidden');
     await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
+    forgetExport();
   }
   convert();
 };
@@ -2253,14 +2271,20 @@ async function clearPage() {
   toast('This page is restored to the import.');
 }
 async function restartFresh() {
+  clearTimeout(saveTimer);
+  // only the config file being worked on (OakBarn Brewery, 2026-11-09: "Clear and Start Fresh, Only on the one you are working On").
+  // Before a file is picked (pages 1 to 3, as when the Importer was just opened) that is the one the Welcome page offers to carry on
+  // with, and whatever file is picked next starts fresh too: page 3 picks the newest backup by itself (OakBarn Brewery, 2026-12-27)
+  const file = state.sel || state.leftOff?.file || '';
   if (!await ask('Restart Fresh?', '<p>Every answer you gave for this config file, on every page, is cleared, and you go back to the first page (Welcome). Your BruControl config file, the answers kept for your other config files and any Schema you saved are not touched.</p>', 'Yes, restart fresh', 'No, keep my answers')) return;
   clearTimeout(saveTimer);
-  // only the config file being worked on (OakBarn Brewery, 2026-11-09: "Clear and Start Fresh, Only on the one you are working On")
-  if (state.sel) await api('POST', '/api/progress', { file: state.sel, clear: true }).catch(e => toast(e.message));
-  Object.assign(state, { sel: '', resume: null, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, ifLinks: null, itemPicks: null, parts: null, kindOf: null,
-    partPage: 0, wPage: 0, max5: 0, sub5: null, savedConnect: null, sentSig: null, buildPage: 0, reached: 1, firstVessels: null });
+  RUN = newRun();      // a save still on its way belongs to the old run
+  if (file) await api('POST', '/api/progress', { file, clear: true }).catch(e => toast(e.message));
+  await forgetExport();
+  Object.assign(state, { sel: '', resume: null, leftOff: null, freshNext: true, r: null, connect: null, converted: false, keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, ifLinks: null, itemPicks: null, parts: null, kindOf: null,
+    samePick: null, voiceUse: null, unitsPicked: false, partPage: 0, wPage: 0, max5: 0, sub5: null, savedConnect: null, sentSig: null, buildPage: 0, reached: 1, firstVessels: null });
   resetConnect(null);
-  $('#resume').classList.add('hidden'); $('#peek').classList.add('hidden'); $('#saveResult').classList.add('hidden');
+  for (const id of ['#resume', '#leftOff', '#peek', '#saveResult']) $(id).classList.add('hidden');
   for (const r of document.querySelectorAll('input[name=names]')) r.checked = r.value === 'skynet';
   $('#convBody').innerHTML = '';
   show(1);

@@ -129,5 +129,23 @@ const answer = async (cur, stop) => {      // answers each ask (volumes: kept) u
   assert.ok(await until(() => hose().to === 'qf1'), 'Done: connected to the QD IP');
   eng.stop(p);
 }
+// 5. a 1 vessel Skynet Manifold's Return hose (moved to the fermentor for the wort): one ask before cleaning puts it back in the pot's top
+// (OakBarn Brewery, 2026-12-27: "There will be a nanny before the next transfer to a fermentor and one before a brewer cleans")
+{
+  const p = 'cl', cur = () => eng.valveList().find(a => a.process === p);
+  eng.write(p, '//t\nrecipe_steps "Clean", "start"\nprint "after"\n'); eng.start(p, 'user');
+  assert.ok(await until(() => eng.list().find(x => x.name === p)?.state !== 'running'), 'no Manifold hose: nothing asked before cleaning');
+  store.config.graphics.push({ id: 'hr', kind: 'pipe', hose: true, qd: true, workspace: 'Fermentors', to: 'vtop:fv1', points: [[0, 0], [9, 9]], name: 'Hose_R', label: 'Hose_R', pmMove: true, pmVessel: 'Boil Kettle' });
+  eng.start(p, 'user');
+  const a = await until(() => cur());
+  assert.ok(a?.label.startsWith('Before cleaning: put Hose_R (Quick Disconnect hose from the Manifold) back into the top of Boil Kettle'), 'the ask: ' + a?.label);
+  assert.ok(/on a fermentor, on a Return Hose or hung up/.test(a.label), 'where it may be');
+  eng.confirmValve(a.name, 'done');
+  assert.ok(await until(() => eng.list().find(x => x.name === p)?.state !== 'running'), 'Done: cleaning goes on');
+  // the Fermentor check before the next transfer names it too, wherever it is now
+  const hl2 = eng._fermHoseLine({ label: 'FV 9', name: 'FV_9', workspace: 'Nowhere' });
+  assert.ok(hl2.line.includes('move it into FV 9 (it may be in the top of Boil Kettle, on another fermentor, on a Return Hose or hung up)'), 'Fermentor check line: ' + hl2.line);
+  store.config.graphics = store.config.graphics.filter(g => g.id !== 'hr');
+}
 console.log('transferhose ok');
 process.exit(0);

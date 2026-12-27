@@ -2743,7 +2743,10 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 /* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
 input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 /* Order your vessels (Manifold Grid, Rule 5.48): the vessels in a row, as on the Build Tab */
-.mgOrderRow { display: flex; gap: 18px; align-items: flex-end; padding: 10px 4px; flex-wrap: wrap; }
+/* up to 7 Hot Side vessels in ONE row, left to right the way they stand (OakBarn Brewery, 2026-12-27: 7 fit on a screen) */
+.miniDlg.mgOrderDlg { max-width: calc(100vw - 32px); width: max-content; min-width: min(640px, calc(100vw - 32px)); }
+.mgOrderDlg > p { max-width: 640px; }
+.mgOrderRow { display: flex; gap: 14px; align-items: flex-end; padding: 10px 4px; flex-wrap: nowrap; }
 .mgOrderPot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
 .mgOrderPic { width: 84px; height: 84px; border-radius: 50%; background: #9aa3ab; border: 2px solid #e7eaed; display: flex; align-items: center; justify-content: center; color: #111; }
 .mgOrderLbl { font-weight: 600; }
@@ -2839,3 +2842,5 @@ dialog.ivNamesDlg { width: min(1860px, 98vw); max-width: 98vw; }
 .voiceSwaps { flex-wrap: wrap; align-items: center; }
 .voiceSwaps .voiceSwapNote { margin: 0; }
 dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
+.rcRiceHulls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 10px; padding: 6px 10px; background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; border-radius: 7px; }      /* the Rice Hulls suggestion (Rule 17.31): black on tan, like Help */
+.rcRiceHulls button { background: #fff; color: #000; border: 1px solid #8a7a3a; border-radius: 6px; padding: 4px 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }

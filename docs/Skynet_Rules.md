@@ -2098,7 +2098,10 @@ answers and changes nothing until **✔ Finish**.
   The questions after it branch on the number: **1**, **2**, or **3 to 10** (`VESSELS_3UP`); 3 or more works out the Brewer Level like
   three vessels. **CHANGED 2026-11-27 later** (OakBarn Brewery: "Maybe 7 vessels could fit on the entire screen of a Tab at the 1920 x
   1440 resolution and still be able to read the Gauges, and no room for text and other widgets, so maybe limit Hot Side to 6 and
-  Fermentors to 6"): the box takes **1 to 6**, and 3 or more is 3 to 6. Fermentors: see the Cold Side below (1 to 9).
+  Fermentors to 6"): the box takes **1 to 6**, and 3 or more is 3 to 6. Fermentors: see the Cold Side below (1 to 9). **CHANGED 2026-12-01**
+  (his 4.1 picture: "From 1 to 8 maximum"): 1 to 8. **CHANGED 2026-12-27** (OakBarn Brewery: "We need to raise the limit to 7 because
+  that is how many will fit on a screen"; the Gauge Area has 7 places): the box takes **1 to 7**, and 3 or more is 3 to 7. Fermentors
+  unchanged.
 - **CHANGED 2026-11-27, Tick Boxes after Brewery** (OakBarn Brewery: "Rebuild all the Interview Dialogs in Order After the Brewery
   interview using check boxes if the choice is less than six instead of a DDLB if they can fit on a line. You can expand the label to
   up to 4 Lines for a check Box if needed"): a row with `tick` is Tick Boxes when it is Yes/No or has **fewer than 6** choices
@@ -2557,8 +2560,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
 - **NEW 2026-12-27, no Tangential Inlet: move the hose** (OakBarn Brewery, his drawing "If no Tangential", then "A Move the Hose, This
   applies to any vessel that has no tangential"): a vessel with no Tangential Inlet and no Sparge Arm gets its Return as a hose over the rim
   into its top. 1 vessel: the upper pipe ends on an Elbow, no valve on that hose and no Fermentor leg (2 valves in all); to the Fermentor
-  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it from the top of ... into ..."; onto the
-  Fermentor Room Manifold's inlet when there is one). 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
+  the brewer moves that hose, and the Fermentor check before the wort flows names it ("move it into ... (it may be in the top of ..., on
+  another fermentor, on a Return Hose or hung up)"; onto the Fermentor Room Manifold's inlet when there is one). CHANGED 2026-12-27
+  (OakBarn Brewery: "The brewer will normally move the Hose either to the next Fermentor or to a Return Hose to the manifold or Hang it.
+  No need even for a nanny. There will be a nanny before the next transfer to a fermentor and one before a brewer cleans"): nothing is
+  asked after the transfer; the Clean step's start asks once to put it back into the pot's top. 2 and 3 vessels: that line always keeps the Manifold's valve (an open hose there
   would let other transfers into the vessel) and the Fermentor leg stays.
 - **NEW 2026-12-27, Fermentor Room Manifold question** (OakBarn Brewery: "Interview question if they have a fermentor room manifold if
   not, QD Hose"): asked before the Manifold pick, "Do you have a Fermentor Room Manifold?". Yes: the Fermentor leg ends on the Tab Link to
@@ -2588,7 +2594,16 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   fourth choice "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
   popup with required equipment minimum for a Tap water Connection ... water departments may require a check valve (good idea
   regardless) so any back flow does not contaminate the tap water source"; "Local code"). Pre-Made Manifolds only for 1 to 3 vessels and 0
-  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. No pump =
+  to 3 pumps; more = Draw my Own only, with the reason on the page; a saved Pre-Made pick that no longer fits is not built. CHANGED
+  2026-12-27 (OakBarn Brewery: "I am not going to provide standards for more than 3 vessels", then "They could pick any as it is easier
+  to modify than build from scratch" and "we already sort the HLTs, Mash Tuns, and Brew Kettles if more than 1. The first one built is #1
+  and used first"): with 4 or more vessels (and 0 to 3 pumps) the Pre-Made Manifolds are offered as a starting point. It is the 3 vessel
+  Manifold, joined to #1 of each job (the first HLT, Mash Tun and Boil Kettle built, in the order of Order your vessels, else Vessel 1,
+  2, 3 ...; a job with no vessel Used for it takes the first vessel left); nothing is asked about which. The other vessels, each with its gauge and
+  burner, take the Gauge Area places the joined ones leave (between them when there is room, else to the right), so 7 fit on a 1920 wide
+  Tab; they have open ends for the brewer to connect. Fermentor Room Manifold and Fly Sparge are asked as
+  for 3 vessels. More than 3 pumps: Draw my Own only. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
+  again ("It would depend on when the user added the vessel ... up to him to choose the correct one"); Skynet never carries it over. No pump =
   Gravity ones (an Outlet row down to the Gravity outlet, the Fermentor outlet's valve place on it; no riser, no pump), and the page
   says gravity needs the drained vessel higher. The TAP Water Supply = the Return row on past the first vessel to a valve place and the
   Tap Water inlet. No valve left for it = the blue pop-up "Tap Water Supply: the least you need" (drinking water safe hose from a hose
@@ -4868,7 +4883,9 @@ sophisticated setup with motorized valves"; Help 269).
   `Hose_1.connect = Link_2` finds the Tab Link on the hose's own Tab first (both ends of a pair may carry the same Label).
 - Manifold Sets and Transfer rows already find valves on any Tab by name (Rule 16.17), so one Set can open valves on both Tabs.
 - **The Quick Disconnect hose into a Fermentor** (CHANGED 2026-12-24, OakBarn Brewery: "No, Make it part of the general Fermentor Check
-  on the Hotside PRIOR to sending WORT that we already should have"): its only home is the Fermentor check (Rule 16.22). The hose is a QD
+  on the Hotside PRIOR to sending WORT that we already should have"): its home is the Fermentor check (Rule 16.22). One other ask
+  (CHANGED 2026-12-27, OakBarn Brewery: "one before a brewer cleans"): a 1 vessel Skynet Manifold's Return hose, moved to the fermentor
+  for the wort, is asked back into the pot's top when the Clean step starts (Rule 2.75). Nothing asks about a hose after a transfer. The hose is a QD
   hose on the Fermentor's Tab whose free end is inside a vessel top, on a vessel's fitting, or loose (the one already in that Fermentor,
   else the only one, else the one hanging from a Tab Link). On a fitting or inside the top are both in place ("in some it is connected
   to a fitting and others, just inside the top"). The check has one line for it: "Hose_1 (Quick Disconnect hose) is connected to FV 1's
@@ -9799,6 +9816,21 @@ minutes (0 to 600) and its words changed; Skynet's own minutes and words are not
 line now says to have the sanitized fermentor ready (no second sanitize); a loaded BrewDay_Flow gets the same words once (lib/flowcatchup.js).
 Help 99, 100. **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
+17.31 **Rice Hulls: a suggestion while making the Recipe** (OakBarn Brewery, 2026-12-27, typos fixed: "Stuck sparges are really a pain but
+easy to prevent. I pump from the batch sparge to the Brew Kettle and only have trouble with stouts"; "You could add it as a suggestion during
+the recipe"; "And explain about the reason: Rice Hulls help prevent "Stuck" mashes"). A Recipe with a mash (Levels 3 and 4) whose grains with
+little or no husk make up **15% or more** of the mashed grain weight gets one plain line on the **Grain** and **Fermentable** tabs (black on
+tan, Rule 2.38): **Suggestion: Rice Hulls help prevent "Stuck" mashes.** (his words), the share and the grains it counted, and a button
+**Add n lb Rice Hulls** (Metric: g). The grains counted are the Grain and Adjunct lines whose name says wheat, rye, oats or oatmeal, flaked
+or flakes, torrified, spelt or unmalted (roasted barley keeps its husk and is not counted). The button adds a **Rice Hulls** Adjunct line, Use
+Mash, **5%** of the mashed grain weight (US to the nearest 1/4 lb, Metric to the nearest 50 g, never below one step); the Amount can be
+changed there. **Only a suggestion:** no pop-up, nothing is held or added until the brewer presses it, and it goes away once the Recipe has
+a Rice Hulls line on any tab. Rice Hulls is also on **Adjunct +** (Use Mash). The numbers are fixed in the code (public/recipecalc.js
+RICE_HULL_SHARE, RICE_HULL_RATE). Sources: the makers give 2-5% (Briess), 1-5% (Crisp) and about 5% (Brewferm) of the grain bill, MoreBeer
+about 1/2 lb per 5 gallons; no source gives one cutoff, so 15% is Skynet's pick (pros use 5 to 10% oats in an oatmeal stout with no trouble,
+a dry stout's 20 to 25% flaked barley gets it). The Hover Help says why (a sticky bed packs, most of all when a pump pulls on it). Help 99.
+**Both programs:** the BruControl Import has no Recipes; nothing changes there.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -11281,10 +11313,15 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Rule 2.75 CHANGED: Number of Hot Side Vessels is 1 to 7 (7 fit on a screen; it was 8). Help 248.
+- 2026-12-27: Rule 2.75 CHANGED: no standard Manifolds past 3 vessels, but with 4 or more a Pre-Made Manifold is offered as a starting point, joined to #1 HLT, Mash Tun and Boil Kettle, the other vessels to its right with open ends; a changed vessel or pump count clears the Manifold pick.
+- 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 1 Pump sample's Brew House now has the Skynet Manifold for 3 vessels and 1 pump with a Pump out valve (pin 30) and a Flow meter (pin 2) (OakBarn Brewery: "Better to Update the sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"). Default Schema follows; Brew Day keeps its Batch Sparge.
 - 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 2 Pump (Fly Sparge) sample (sample_schemas/three-vessel-two-pump): Pump 2, two flow meters, a drop in Sparge float and a Fly Sparge Brew Day step (OakBarn Brewery: "the fly sparge Version", "two flow meters into the 2 pump", "The float needs to be drop in").
 - 2026-12-27: Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Manifold's second Flow Meter place moved onto Pump 2's line between the third vessel's Return and Pump 2's riser (OakBarn Brewery: "Put it where it would measure best for a fly sparge").
+- 2026-12-27: Rule 2.75 CHANGED (OakBarn Brewery: "If a vessel is chosen as an All in One then its heat is a moot question, and if a vessel is something else, its heating method cannot be All In One"): How is Vessel n heated? follows Used for. An All in One shows only All in One (ticked, with Skynet Control?; changed on Used for); any other use never lists All in One.
+- 2026-12-27: Rule 2.75 CHANGED (OakBarn Brewery: "For now, there can be no control of an all in one. A BIAB is sort of a Skynet Controlled All In One"; "A manual BIAB and an All in One would be the exact same processes"): no Skynet Control of an All in One. One vessel no longer offers All in One (Controllable); an All in One among several skips How is Vessel n heated? (no Skynet Control? box, no heater or probe Ports). Ticking All in One shows a blue pop-up ("An All in One with Skynet"): Brew Day talks you through every step, you set the All in One by hand, a manual BIAB follows the same steps. The Controllable code stays for later.
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
@@ -12674,3 +12711,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-24: Added Rule 5.52 (All in One attributes, heater switches per Brew Day job, generic electric drawing, check once; Pump None skips pump steps). Help 268.
 - 2026-12-24: Rule 1.31 CHANGED: the Process Widget is new in Skynet; BruControl had none (OakBarn Brewery: "Add Process Widget to New in Skynet - None in BruControl"). Every BruControl Script element is an Inspector (Various Case By Case) on the Importer's Widgets page. Importer only.
 - 2026-12-24: Rule 1.31 CHANGED again: its BruControl Import bullet now says a BruControl Script becomes a Skynet Process, never a Process Widget, and a Script element is an Inspector (OakBarn Brewery: "A BruControl Script become a SKYNET PROCESS. Has nothing to do with a Process Widget").
+- 2026-12-27: Added Rule 17.31 (Rice Hulls suggestion on the Grain and Fermentable tabs, OakBarn Brewery: "You could add it as a suggestion during the recipe"; Rice Hulls on Adjunct +). Help 99.

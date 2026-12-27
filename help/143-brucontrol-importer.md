@@ -22,7 +22,8 @@ A short welcome: what the Importer does, and that it never changes BruControl or
 **Already exported?** Once the Importer has exported a file, a big red box at the top of the Welcome page says so, with its date: if
 you already set up your Skynet Brewery from it, don't do it again unless you want to start over. **Exporting again restarts the Setup
 Interview in Skynet**: Skynet then asks once, **Keep my brewery** or **Start Over**, and Start Over builds a new Schema. The box blocks
-nothing.
+nothing. **↺ Restart Fresh**, **Start over** and **Start again** take the box away too, so the Welcome page looks as it did the first
+time; the exported file stays where it is, and the box comes back after the next export.
 
 The first time the Importer opens on a computer, the red **Safety First!** pop-up shows over this page. Click **✔ Acknowledge**. It does
 not show again on that computer.
@@ -164,7 +165,8 @@ On every page, **◀ Back**, **Next ▶**, **Restore Page to Import** and **Rest
 - **↩ Restore Page to Import** puts every answer on this page back to what the import gave it (on Boards and Tabs: the small step you are on). The other
   pages keep their answers. It is greyed on a page with no answers, like Welcome.
 - **↺ Restart Fresh** clears every answer the Importer kept for the config file you are working on (your other config files keep
-  theirs), and takes you back to Welcome.
+  theirs), and takes you back to Welcome. Before a file is picked (on Welcome or the next two pages), that is the file the Welcome page
+  offers to carry on with, and the next file you pick starts fresh too. The red "You already exported a file" box goes as well.
 
 Each one asks first; **No** changes nothing. Your BruControl config file and the Schemas you saved are never touched.
 
