@@ -2909,3 +2909,4 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart .setupMulti .setupWhere select { font-size: 0.74em; padding-left: 3px; padding-right: 16px; width: 100%; }
 .setupDlg .setupGroupPart .setupMulti .setupTick { max-width: none; }
 .setupDlg .setupGroupPart .setupMulti .setupWhere { align-self: stretch; width: 100%; box-sizing: border-box; }
+.setupDlg .setupGroupPart > .hhDemoWords { justify-self: start; }
