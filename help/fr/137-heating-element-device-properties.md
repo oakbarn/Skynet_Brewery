@@ -42,7 +42,7 @@ La cuve n'a toujours pas de Devices à elle : la résistance est son propre Devi
 ## Les Labels se remplissent {#labels-fill-in}
 
 Le Label de chaque résistance commence rempli, avec le numéro libre suivant. Vous pouvez le changer, mais il ne peut pas être vide.
-Il ne contient pas de méthode de chauffe, car la méthode peut changer pendant le brassage (aide 150). Son Device Type est **HE**, donc son
+Il ne contient pas de méthode de chauffe, car la méthode peut changer pendant le brassage (aide 150). Son Device Type est **DO@H_Element**, donc son
 nom se lit comme `MB_25_DO@H_Element_HLT_BH`.
 
 | Sorte | Label |
@@ -79,7 +79,7 @@ Ce que disent les bulles :
 | **2. Interface** et **Available Ports** | **Brewery Mega** (son ID est **BM**), Port **8**. |
 | **3. Built into** | **HLT_Vessel**. Elle bouge avec la cuve et ne peut pas en être séparée. |
 | **4. Name** | `BM_8_DO@H_Element_HLT~element_BH` : BM (Brewery Mega), Port 8, DO@H_Element (une résistance sur un port On/Off), HLT~element (son Label) et BH (le Tab Brew House). |
-| **Device Type** | **HE**, une résistance chauffante. |
+| **Device Type** | **DO@H_Element**, une résistance chauffante. |
 | **Toggle** | Toggle : un clic la met en marche ou à l'arrêt tout de suite, en Hysteresis, en tenant 150 °F. |
 | **Current Method** | **Hysteresis** : en marche sous son Setpoint de 150 °F, arrêtée à celui-ci. |
 | **Hardware Controller** | **Optical SSR**, donc son Offset de -1 °F est dans la plage (-0.5 à -3 °F). |
