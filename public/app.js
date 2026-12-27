@@ -75,7 +75,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, NET_LINKS, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe, riceHullSuggestion, riceHullLine, RICE_HULL_WHY } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { isTabLink, tabPartner, linkProblem, linkedTabs, nextLinkName, renameLink } from './tablink.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -10551,11 +10551,16 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     return;
   }
   // the upper pipe: Pump 1's riser (an Elbow down), A in, B in, the split, C in, Pump 2's riser (an Elbow down)
+  // the second Flow Meter sits right of C in when C's Outlet line is left of it: Pump 2's riser one column further right, so the
+  // Meter stays clear of the Fermentor outlet's valve on that riser
+  if (opts.flow && col.co < col.cr) col.r2 += C;
   const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
   const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
   const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, flow(X(3.5))); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
-  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, [...(opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []), ...flow(X(7.5))]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
-  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); pipe(cR, u2L);
+  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
+  // the second Flow Meter place on Pump 2's line into the last vessel's Return, so it counts the wort into the Boil Kettle in a fly sparge
+  // (OakBarn Brewery, 2026-12-27: "Put it where it would measure best for a fly sparge"); clear of that vessel's Outlet line where it crosses
+  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); rowGaps(cR, u2L, yR, flow(col.co > col.cr ? Math.round((col.cr + col.co) / 2) : col.cr + Math.round(C / 2)));
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
   let d1D, d1R;
   if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); d1D = d; d1R = r; }      // swapped: Pump 1's drop under the Outlet's Tee
@@ -31723,6 +31728,8 @@ function rcWeightTotalStop(rc) {
   toast(TOT_WARN, true);
   return true;
 }
+// the Rice Hulls suggestion's Hover Help (Rule 17.31)
+const RICE_HULL_TIP = 'Wheat, rye, oats and flaked grains have little or no husk, so the mash gets thick and sticky. The grain bed packs down and the wort stops running (a "Stuck" mash or sparge), most of all when a pump pulls on it. Rice Hulls give the bed husk again so the wort keeps flowing. They add no sugar, color or taste. The button adds 5% of the grain weight as an Adjunct for the mash; mix them into the grain before you mash in.';
 function rcFerms(pane, rc, u, changed, grainTab) {
   const all = rc.ingredients.fermentables, op = can('operator'), c = { onChange: changed };
   const mine = all.filter(f => isGrain(f) === grainTab), W = u.grainUnit, what = grainTab ? 'Grain' : 'Fermentable';
@@ -31770,6 +31777,16 @@ function rcFerms(pane, rc, u, changed, grainTab) {
   }
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, grainTab ? 'Grains' : 'Fermentables'),
     op && !tot ? h('button', { class: 'hopAdd', onclick: add, title: `Add a ${what.toLowerCase()} line at the bottom` }, `${grainTab ? 'Add ' : ''}${what} `, h('b', {}, '+')) : '', ...totHead));
+  // the Rice Hulls suggestion (Rule 17.31): a plain line, nothing added until the brewer presses its button
+  const rh = op ? riceHullSuggestion(rc) : null;
+  if (rh) {
+    const line = riceHullLine(rh.kg, D.units === 'Metric');
+    const addRh = guard(() => { rc.ingredients.miscs.push(line); changed(); renderMenuPane(); toast(`${line.amount} ${line.unit} of Rice Hulls added on the Adjuncts tab, for the mash. Change the Amount there if you like`); });
+    const fld = 'skn_rcp_Rice_Hulls_Suggestion';
+    pane.append(h('div', { class: 'rcRiceHulls', 'data-field': fld, title: [RICE_HULL_TIP, `Skynet_Field ${fld}`].join('\n') },
+      h('span', {}, '💡 ', h('b', {}, 'Suggestion: '), RICE_HULL_WHY, ` ${rh.pct}% of this grain bill is wheat, rye, oats or flaked grain (${rh.names.join(', ')}).`),
+      h('button', { onclick: addRh, title: 'Adds a Rice Hulls line on the Adjuncts tab, for the mash' }, `Add ${line.amount} ${line.unit} Rice Hulls`)));
+  }
   if (!mine.length && !tot) pane.append(h('p', { class: 'muted' }, grainTab ? 'No grains yet. Press Add Grain, or IMPORT a recipe on the Recipe tab.' : (levelFermTypes(rc).includes('sugar') ? 'No other fermentables. Press Add Fermentable for an adjunct, extract, sugar, fruit or juice.' : 'No extracts yet. Press Add Fermentable for a can of extract or dry extract.')));
   mine.forEach((f, i) => {
     const n = i + 1, F = end => `skn_rcp_${what}_${n}_${end}`, line = h('div', { class: 'rcRow hopLine fermLine' });

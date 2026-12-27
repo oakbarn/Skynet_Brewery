@@ -17,7 +17,7 @@ assert.deepEqual(list.map(s => s.id), ['three-vessel-one-pump']);
 // Rule 9.13: the extra Sample Schemas (sample_schemas/, from the Sample Schemas Setup) are listed after the panel's own, and a name
 // the panel already has wins. The repo's sample_schemas/ holds the Brewzilla 3 sample (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No
 // Automation everything manual but add the Water Tab and associated from 3 vessel") and its ReadMe.
-assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'brewzilla-3', 'brewzilla-4', 'all-in-one', 'digiboil-biab']);
+assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'three-vessel-two-pump', 'brewzilla-3', 'brewzilla-4', 'all-in-one', 'digiboil-biab']);
 assert.ok(fs.existsSync(path.join(ROOT, 'sample_schemas', 'ReadMe.txt')));
 {
   const extra = fs.mkdtempSync(path.join(os.tmpdir(), 'bpx'));
@@ -86,8 +86,8 @@ for (const sm of list) {
   const c3 = JSON.parse(fs.readFileSync(path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), 'utf8'));
   for (const e of c3.elements) {
     if (e.type === 'gGlobal') continue;
-    const dev = ['temperature', 'digitalOut', 'digitalIn'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20
-    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z][A-Za-z0-9~]*_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
+    const dev = ['temperature', 'digitalOut', 'digitalIn', 'flowMeter'].includes(e.type);      // the Water Tab (WA): Process Sample 1, 2026-11-20; the Flow meter (2026-12-27)
+    assert.match(e.name, dev ? /^(BM1w1_\d+|BM_\d+_(DO@H_Element|DO@Pump|DO@Chill|DO@Valve_E|DI@Float|FLOW@FlowM))_[A-Za-z0-9~]+_(BH|WA)$/ : /^wgt_[A-Z][A-Za-z0-9~]*_[A-Za-z0-9~]+_(BH|RE|RP|WA)$/, `three-vessel-one-pump: ${e.name} has a Skynet name`);
   }
   assert.ok(!c3.elements.some(e => /^(gbl[A-Z]?_?|g[SVTDB]_)(Hop|TimeHop|BeerName|Style|OG|FG|IBU|BatchSize|BoilSize|Desired|Sparge|Pitch|Whirlpool|Mash|MashOut)|^gblVBoilTime|^gV_BoilTime|^gT_\d_Mash/.test(e.name)), 'no Recipe gGlobals in the sample');
   assert.ok(!c3.beerxml && !c3.elements.some(e => e.workspace === 'Recipe'), 'no BeerXML mapping and nothing on the Recipe Tab: the Recipe is on ☰ Menu > Recipe');
@@ -100,7 +100,7 @@ for (const sm of list) {
 // ---- run each brew day, fast
 const OLD_NAMES = { testing: 'sw_Status_Testing', advance: 'sw_Advance_BrewStatus', alarms: ['alm_Hops', 'alm_Step', 'alm_Warning'] };
 const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM~SB_Step~alarm_BH', 'wgt_ALM~SB_Warning_BH'] };
-const NAMES = { "three-vessel-one-pump": SKYNET_NAMES, "brewzilla-3": SKYNET_NAMES, "brewzilla-4": SKYNET_NAMES, "all-in-one": SKYNET_NAMES, "digiboil-biab": SKYNET_NAMES };
+const NAMES = { "three-vessel-one-pump": SKYNET_NAMES, "three-vessel-two-pump": SKYNET_NAMES, "brewzilla-3": SKYNET_NAMES, "brewzilla-4": SKYNET_NAMES, "all-in-one": SKYNET_NAMES, "digiboil-biab": SKYNET_NAMES };
 async function brewDay(id, tweak) {
   const { store, engine, hw } = scratch();
   loadSample([SAMPLES, path.join(ROOT, 'sample_schemas')], id, { store, engine, hw });
@@ -152,7 +152,7 @@ const fast = store => {   // short recipe (the Skynet Recipe, read as skn_rcp_ v
 // Recipe Steps (Rule 17.24) show on the 3 Vessel brew day too: a recipe_steps line at the start and end of each major step (all grain
 // brew day check, OakBarn Brewery 2026-12-03, finding 6)
 const withSteps = store => { fast(store); Object.assign(store.config.recipe, { batchL: 19, grainKg: 4.5, waterToGrain: 2.6, strikeLiters: 12, spargeLiters: 16, ingredients: { ...store.config.recipe.ingredients, fermentables: [{ name: 'Pale', type: 'grain', kg: 4.5, yieldPct: 80, color: 2 }] } }); store.config.recipe.recipeSteps = [{ what: 'Add 5 g gypsum to the mash', step: 'Mash', when: 'start' }, { what: 'Check the pH', step: 'Mash', when: 'end' }, { what: 'Store the hoses dry', step: 'Clean', when: 'end' }]; };
-for (const id of ['three-vessel-one-pump']) {
+for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   const r = await brewDay(id, withSteps);
   for (const t of ['Add 5 g gypsum to the mash', 'Check the pH', 'Store the hoses dry']) assert.ok(r.asked.some(a => a.includes(t)), `${id}: Recipe Step "${t}" never showed (${r.asked})`);
   for (const st of [100, 150, 400, 500, 600, 608, 610, 700, 999]) assert.ok(r.seen.includes(st), `${id}: never reached step ${st} (${r.seen})`);
@@ -171,6 +171,15 @@ for (const id of ['three-vessel-one-pump']) {
   for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `${id}: no drop alert for ${h} (${drops})`);
   assert.ok(drops.indexOf('Centennial') < drops.indexOf('Citra') && drops.indexOf('Citra') < drops.indexOf('Mosaic'), `${id}: drops in boil order (${drops})`);
   console.log(`${id}: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps`);
+}
+// The 3 vessel 2 pump sample's Fly Sparge (OakBarn Brewery, 2026-12-27: "the fly sparge Version"): a Fly Recipe runs the fly sparge (step
+// 350) instead of the two runnings and the batch sparge, asks for the drop in float first, and the Wort flow meter stops it at the Boil Volume
+{ const r = await brewDay('three-vessel-two-pump', store => { withSteps(store); Object.assign(store.config.recipe, { spargeType: 'fly', volumes: { batchLiters: 19, boilLiters: 24 } });
+    for (const e of store.list('flowMeter')) if (e.sim) e.sim.rate = 120; });
+  assert.ok(r.seen.includes(350) && r.seen.includes(310) && r.seen.includes(999), `fly sparge, then the boil (${r.seen})`);
+  for (const st of [302, 304, 308]) assert.ok(!r.seen.includes(st), `no runnings or batch sparge with a fly sparge (${r.seen})`);
+  assert.ok(r.labels.includes('Fly Sparging'), `Step timer said Fly Sparging (${r.labels})`);
+  console.log(`three-vessel-two-pump: fly sparge brew day ran in ${r.secs.toFixed(1)} s`);
 }
 // The Brew Day water steps (Rule 17.28 pt 6; OakBarn Brewery, 2026-12-20: "At Set Waters the Brew Day shows each step ... and waits for Done";
 // "New RO Source like a Tap Source. If none then Fill by Hand"): half RO (no RO Water row: by hand), half tap (its row), the salts with Done,
