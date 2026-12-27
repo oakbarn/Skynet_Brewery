@@ -2521,9 +2521,14 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   vessel's Return, valve A, the second vessel's Return (its Sparge Arm), valve B, Pump 2's riser, the third vessel's Return, Pump 3's riser
   (the Fermentor outlet on it). B is between the Sparge Arm's Tee and Pump 2's riser (moved from his drawing, so in a fly sparge Pump 1's
   water and Pump 2's wort never meet): A open and B shut, Pump 1 feeds the Sparge Arm while Pump 2 sends wort to the third vessel; B open and
-  A shut, the second vessel recirculates (not at the same time as Pump 3 on the third vessel). The same choices as the 2 pump one: the
-  Fermentor outlet (none: the third vessel's Tangential Inlet is a QD hose), a valve on every vessel line, the Tap Water valve, Flow Meter
-  places (after the first vessel's Return and before the third's); 13 valves in all. Hosed to the vessels, each vessel over its own lines,
+  A shut, the second vessel recirculates. **C**, the third vessel's isolation, right of Pump 2's riser (OakBarn Brewery: "I would add the
+  extra Brew Kettle Isolation so the Mash Tun could be cleaning while whirlpooling"): shut for the second vessel's recirculation or cleaning,
+  the third vessel's whirlpool and the third vessel to the Fermentor; open for the second or first vessel to the third. The same choices as
+  the 2 pump one: the Fermentor outlet (none: the third vessel's Tangential Inlet is a QD hose), a valve on every vessel line, the Tap Water
+  valve, Flow Meter places (after the first vessel's Return and between C and the third vessel's Return); 14 valves in all. **Its Sets,
+  and the 2 pump one's, shut only what touches their own path** (the other valves on the stretches of pipe they use, the splits at their
+  ends, the other pumps on them), so two rows on separate stretches run at once: a Fly Sparge's two rows, or cleaning the second vessel
+  while the third whirlpools. The 1 pump one's Sets shut every other valve (one transfer at a time). Hosed to the vessels, each vessel over its own lines,
   Skynet fills its Manifold Sets (each row runs on its From vessel's pump and opens A and B as its path needs). No Fly Sparge question:
   A and B are always there.
 - **CHANGED 2026-12-27, each vessel above its own lines** (OakBarn Brewery: "On the Brew House tab, have the vessels directly above their

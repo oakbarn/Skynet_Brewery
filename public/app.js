@@ -10442,7 +10442,7 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
     const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }], ...flow(col.f1)]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
     const [pL, pR, pD] = fit('tee', [col.p2, yR], [L, R, D]); rowGaps(bR, pL, yR, [[col.B, { pump: -1, side: 'split', row: 'b' }]]);
-    const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, flow(col.f2)); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });
+    const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2)]);      // C: the Boil Kettle isolation (2026-12-27) upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });
     const [u3L, u3D] = fit('elbow', [col.r3, yR], [L, D]); pipe(cR, u3L);
     const pIn = [col.ao, col.bo, col.co].map((x, i) => upLine(x, open([x, yR + 120]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
     const pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true), riser3(2, col.r3, u3D, plan.fermenter ? 'ferm' : '', true)];

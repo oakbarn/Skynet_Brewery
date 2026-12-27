@@ -99,19 +99,25 @@ console.log('red valves ok');
 {
   const pm = await import('../public/premanifold.js'), own = [{ out: true, in: true }, { out: true, in: true }, { out: true, in: true }], returns = ['tangential', 'sparge', 'tangential'];
   const L3 = pm.premadeLayout(3, 3, { fermenter: true, tap: true, returns, own });
-  assert.equal(L3.spots.map(s => s.side).sort().join(','), 'fermenter,pump,pump,pump,split,split,tap', '6 always, the Tap Water valve by choice');
-  assert.equal(pm.premadeLayout(3, 3, { fermenter: true, tap: true, returns, own, opts: { vvalves: true } }).spots.length, 13, '13 in all');
+  assert.equal(L3.spots.map(s => s.side).sort().join(','), 'fermenter,pump,pump,pump,split,split,split,tap', '7 always (A, B and the Boil Kettle isolation C), the Tap Water valve by choice');
+  assert.equal(pm.premadeLayout(3, 3, { fermenter: true, tap: true, returns, own, opts: { vvalves: true } }).spots.length, 14, '14 in all');
   assert.ok(pm.PM3_COLS.br < pm.PM3_COLS.B && pm.PM3_COLS.B < pm.PM3_COLS.p2, 'B between the Sparge Arm\'s Tee and Pump 2\'s riser');
   const V = [{ name: 'Hout', vessel: 'h', side: 'out', col: 0 }, { name: 'Hin', vessel: 'h', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Min', vessel: 'm', side: 'in', col: 1 },
-    { name: 'Bout', vessel: 'b', side: 'out', col: 2 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'A', side: 'split', row: 'a' }, { name: 'B', side: 'split', row: 'b' },
+    { name: 'Bout', vessel: 'b', side: 'out', col: 2 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'A', side: 'split', row: 'a' }, { name: 'B', side: 'split', row: 'b' }, { name: 'C', side: 'split', row: 'c' },
     { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2', side: 'pump', pump: 1 }, { name: 'P3', side: 'pump', pump: 2 }, { name: 'F', side: 'fermenter', pump: 2 }, { name: 'T', side: 'tap', pump: 0 }];
   const o = { idOf: n => ({ HLT: 'h', MT: 'm', BK: 'b', Fermentor: 'f' })[n], isTap: n => n === 'Tap Water', pumpName: p => ['Pump 1', 'Pump 2', 'Pump 3'][p] };
   const opened = (f, t) => { const m = pm.sharedSet3(V, { from: f, to: t }, o); return m && [m.pump, ...m.steps.filter(s => s.open).map(s => s.valve)].join(' '); };
   assert.equal(opened('HLT', 'MT'), 'Pump 1 Hout P1 A Min', 'the sparge water: A only');
-  assert.equal(opened('MT', 'BK'), 'Pump 2 Mout P2 Bin', 'the wort: B stays shut, so both run at once');
+  assert.equal(opened('MT', 'BK'), 'Pump 2 Mout P2 C Bin', 'the wort: B stays shut, so both run at once');
   assert.equal(opened('MT', 'MT'), 'Pump 2 Mout P2 B Min', 'Mash Tun recirculation: B open, A shut');
   assert.equal(opened('BK', 'Fermentor'), 'Pump 3 Bout P3 F');
-  assert.equal(opened('Tap Water', 'BK'), ' T A B Bin');
+  assert.equal(opened('Tap Water', 'BK'), ' T A B C Bin');
+  // two rows at once (OakBarn Brewery: "so the Mash Tun could be cleaning while whirlpooling"): neither shuts the other's valves
+  const shutBy = (f, t) => pm.sharedSet3(V, { from: f, to: t }, o).steps.filter(s => !s.open).map(s => s.valve);
+  assert.deepEqual(shutBy('MT', 'MT').filter(v => ['P3', 'Bout', 'Bin', 'F'].includes(v)), [], 'Mash Tun cleaning leaves the whirlpool alone');
+  assert.ok(shutBy('MT', 'MT').includes('C') && shutBy('BK', 'BK').includes('C'), 'C shut for both');
+  assert.deepEqual(shutBy('BK', 'BK').filter(v => ['P2', 'Mout', 'Min', 'B'].includes(v)), [], 'the whirlpool leaves the Mash Tun alone');
+  assert.deepEqual(shutBy('HLT', 'MT').filter(v => ['P2', 'Mout', 'Bin'].includes(v)), [], 'a fly sparge: the sparge water leaves the wort alone');
   const r = pm.premadeSets(V, [{ name: 'HLT to MT', from: 'HLT', to: 'MT' }], o); assert.equal(r.sets.length, 1, 'premadeSets picks the 3 pump Sets');
   for (const w of ["if (P3) {", "[[col.B, { pump: -1, side: 'split', row: 'b' }]]", "const premadeIsShared = (vessels, pumps) => +vessels === 3 && [1, 2, 3].includes(+pumps);"]) assert.ok(app.includes(w), w);
   console.log('3 vessel 3 pump ok');
@@ -133,4 +139,18 @@ console.log('red valves ok');
   assert.equal(si.mfPlanOf({ vesselCount: '3', pumpTotal: '1', flySparge: 'yes' }).pumps, 1);
   assert.ok(app.includes('if (P1) {'));
   console.log('3 vessel 1 pump ok');
+}
+// the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
+{
+  const pm = await import('../public/premanifold.js');
+  const V = [{ name: 'Hout', vessel: 'h', side: 'out', col: 0 }, { name: 'Hin', vessel: 'h', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Min', vessel: 'm', side: 'in', col: 1 },
+    { name: 'Bout', vessel: 'b', side: 'out', col: 2 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'P1in', side: 'pumpIn', pump: 0 }, { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2in', side: 'pumpIn', pump: 1 }, { name: 'P2', side: 'pump', pump: 1 },
+    { name: 'SL', side: 'split', row: 'out' }, { name: 'SU', side: 'split', row: 'in' }, { name: 'T', side: 'tap', pump: 0 }, { name: 'F', side: 'fermenter', pump: 1 }];
+  const o = { idOf: n => ({ HLT: 'h', MT: 'm', BK: 'b' })[n], isTap: n => n === 'Tap Water', pumpName: p => ['Pump 1', 'Pump 2'][p] };
+  const st = (f, t) => pm.sharedSet(V, { from: f, to: t }, o).steps;
+  const sp = st('HLT', 'MT'), wo = st('MT', 'BK');
+  assert.deepEqual(sp.filter(s => !s.open).map(s => s.valve).filter(v => ['Mout', 'P2in', 'P2', 'Bin'].includes(v)), [], 'the sparge water leaves the wort\'s valves alone');
+  assert.deepEqual(wo.filter(s => !s.open).map(s => s.valve).filter(v => ['Hout', 'P1in', 'P1', 'Min'].includes(v)), [], 'the wort leaves the sparge water\'s valves alone');
+  assert.ok(sp.some(s => s.valve === 'SL' && !s.open) && sp.some(s => s.valve === 'SU' && !s.open), 'both splits shut');
+  console.log('fly sparge rows side by side ok');
 }

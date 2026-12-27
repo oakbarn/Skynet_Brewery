@@ -191,9 +191,10 @@ function sharedLayout1(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pi
 // left to right: Pump 1's riser (the Tap Water on it), the first vessel's Return, valve A, the second vessel's Return (its Sparge Arm), valve B,
 // Pump 2's riser, the third vessel's Return, Pump 3's riser (the Fermentor outlet on it). A open and B shut: Pump 1 to the Sparge Arm while
 // Pump 2 sends wort to the third vessel (a fly sparge); B open and A shut: the second vessel recirculates. B sits left of Pump 2's riser
-// (moved there from his drawing so the two pumps' flows can't meet). PM_SH3_COL: its columns, a little closer so it fits the window
+// (moved there from his drawing so the two pumps' flows can't meet); C, the third vessel's isolation, right of Pump 2's riser (OakBarn
+// Brewery: "I would add the extra Brew Kettle Isolation so the Mash Tun could be cleaning while whirlpooling"). PM_SH3_COL: its columns, a little closer so it fits the window
 export const PM_SH3_COL = 100;
-export const PM3_COLS = { r1: 0, ao: 1, ar: 2, A: 2.75, f1: 3.4, bo: 4, br: 5, B: 5.5, p2: 6, f2: 7, co: 8, cr: 9, r3: 10 };
+export const PM3_COLS = { r1: 0, ao: 1, ar: 2, A: 2.75, f1: 3.4, bo: 4, br: 5, B: 5.5, p2: 6, C: 6.6, f2: 7.4, co: 8, cr: 9, r3: 10 };
 function sharedLayout3(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pipes, tees, elbows, spots, qds }) {
   const C = PM_SH3_COL, x0 = 40 + (tap ? 240 : 0), col = Object.fromEntries(Object.entries(PM3_COLS).map(([k, v]) => [k, x0 + v * C]));
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
@@ -214,7 +215,7 @@ function sharedLayout3(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pi
   pipes.push([col.r1, yR, col.r3, yR], [col.r1, yR, col.r1, yB], [col.p2, yR, col.p2, yB], [col.r3, yR, col.r3, yB]);
   elbows.push({ x: col.r1, y: yR }, { x: col.r3, y: yR }, { x: col.r1, y: yB }, { x: col.p2, y: yB }, { x: col.r3, y: yB });
   tees.push(...[col.ar, col.br, col.cr, col.p2].map(x => ({ x, y: yR })));
-  spots.push({ vessel: -1, pump: -1, side: 'split', row: 'a', x: col.A, y: yR }, { vessel: -1, pump: -1, side: 'split', row: 'b', x: col.B, y: yR },
+  spots.push({ vessel: -1, pump: -1, side: 'split', row: 'a', x: col.A, y: yR }, { vessel: -1, pump: -1, side: 'split', row: 'b', x: col.B, y: yR }, { vessel: -1, pump: -1, side: 'split', row: 'c', x: col.C, y: yR },
     ...[col.r1, col.p2, col.r3].map((x, p) => ({ vessel: -1, pump: p, side: 'pump', x, y: yR + 130 })));
   if (opts.flow) flows.push({ x: col.f1, y: yR }, { x: col.f2, y: yR });
   let tapEnd = null, fermEnd = null;
@@ -357,29 +358,39 @@ export function sharedSet(valves, r, { idOf, isTap, pumpName = () => '' }) {
   }
   open.push(...to);
   if (open.some(v => !v)) return null;
-  const shut = valves.filter(v => !open.includes(v));
+  // it shuts only what touches its own path (as the 3 pump one, 2026-12-27): a Fly Sparge's two rows, one on each pump, leave each other alone
+  const pu = tap ? 0 : pump === pumpName(1) && pumpName(1) ? 1 : 0, U = new Set([tap ? 0 : pu, upSide(to[0])]), Lw = new Set(tap ? [] : [lowSide(vout[0]), pu]);
+  const touches = v => v.side === 'in' ? U.has(upSide(v)) : v.side === 'fermenter' ? U.has(1) : v.side === 'tap' ? U.has(0) : v.side === 'pump' ? U.has(+v.pump || 0)
+    : v.side === 'out' ? Lw.has(lowSide(v)) : v.side === 'pumpIn' ? Lw.has(+v.pump || 0) : v.side === 'split' ? (v.row === 'in' ? U.size > 0 : Lw.size > 0) : true;
+  const shut = valves.filter(v => !open.includes(v) && touches(v));
   return { pump, steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] };
 }
 
 // the Sets of the 3 vessel 3 pump Manifold (2026-12-27): a row runs on its From vessel's own pump (Tap Water on Pump 1's riser, no pump);
-// the upper pipe is three stretches, split by A and B: the first vessel's Return and Pump 1 (and the Tap Water) on the left one, the
-// second vessel's Return in the middle, Pump 2, Pump 3, the third vessel's Return and the Fermentor outlet on the right one. A row opens the
-// splits between its pump's stretch and its To stretch, and shuts every other valve first
+// the upper pipe is four stretches, split by A, B and C: the first vessel's Return, Pump 1 and the Tap Water; the second vessel's Return;
+// Pump 2; the third vessel's Return, Pump 3 and the Fermentor outlet. A row opens the splits between its pump's stretch and its To
+// stretch. It shuts only what touches its own path (OakBarn Brewery: "so the Mash Tun could be cleaning while whirlpooling"): the other
+// valves on the stretches it uses, the splits at their ends, the other pumps on them; a valve on a stretch it doesn't use is left alone,
+// so two rows on separate stretches run at the same time
 export function sharedSet3(valves, r, { idOf, isTap, pumpName = () => '' }) {
   const by = (side, f = () => true) => valves.find(v => v.side === side && f(v)), all = (side, f) => valves.filter(v => v.side === side && f(v));
   const tap = isTap(r.from), A = tap ? null : idOf(r.from), B = idOf(r.to);
   const vin = B ? all('in', v => v.vessel === B) : [], vout = A ? all('out', v => v.vessel === A) : [], ferm = !vin.length && B ? by('fermenter') : null;
   if (!(vin.length || ferm) || (!tap && !vout.length)) return null;
-  const to = vin.length ? vin : [ferm], segTo = ferm && !vin.length ? 2 : Math.min(2, +to[0].col || 0);
-  const p = tap ? 0 : Math.min(2, +vout[0].col || 0), segFrom = [0, 2, 2][p], lo = Math.min(segFrom, segTo), hi = Math.max(segFrom, segTo), open = [];
+  const SPLITS = ['a', 'b', 'c'], inSeg = c => [0, 1, 3][Math.min(2, +c || 0)], pumpSeg = [0, 2, 3];
+  const to = vin.length ? vin : [ferm], segTo = vin.length ? inSeg(to[0].col) : 3;
+  const p = tap ? 0 : Math.min(2, +vout[0].col || 0), segFrom = pumpSeg[p], lo = Math.min(segFrom, segTo), hi = Math.max(segFrom, segTo), open = [];
   if (!tap && !pumpName(p)) return null;
   if (tap) { const t = by('tap'); if (t) open.push(t); }
   else open.push(...vout, by('pump', v => v.pump === p));
-  if (lo < 1 && hi >= 1) open.push(by('split', v => v.row === 'a'));
-  if (lo < 2 && hi >= 2) open.push(by('split', v => v.row === 'b'));
+  for (let k = lo; k < hi; k++) open.push(by('split', v => v.row === SPLITS[k]));
   open.push(...to);
   if (open.some(v => !v)) return null;
-  const shut = valves.filter(v => !open.includes(v));
+  // what touches the path: each valve's stretch (null: not on the upper pipe; a split: between its two)
+  const segOf = v => v.side === 'in' ? inSeg(v.col) : v.side === 'pump' ? pumpSeg[Math.min(2, +v.pump || 0)] : v.side === 'tap' ? 0 : v.side === 'fermenter' ? 3 : null;
+  const touches = v => { if (v.side === 'split') { const k = SPLITS.indexOf(v.row); return k === lo - 1 || k === hi || (k >= lo && k < hi); }
+    const g = segOf(v); return g != null && g >= lo && g <= hi; };
+  const shut = valves.filter(v => !open.includes(v) && touches(v));
   return { pump: tap ? '' : pumpName(p), steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] };
 }
 
