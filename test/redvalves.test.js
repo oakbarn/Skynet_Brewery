@@ -119,7 +119,7 @@ console.log('red valves ok');
   assert.deepEqual(shutBy('BK', 'BK').filter(v => ['P2', 'Mout', 'Min', 'B'].includes(v)), [], 'the whirlpool leaves the Mash Tun alone');
   assert.deepEqual(shutBy('HLT', 'MT').filter(v => ['P2', 'Mout', 'Bin'].includes(v)), [], 'a fly sparge: the sparge water leaves the wort alone');
   const r = pm.premadeSets(V, [{ name: 'HLT to MT', from: 'HLT', to: 'MT' }], o); assert.equal(r.sets.length, 1, 'premadeSets picks the 3 pump Sets');
-  for (const w of ["if (P3) {", "[[col.B, { pump: -1, side: 'split', row: 'b' }]]", "const premadeIsShared = (vessels, pumps) => mfShared(vessels, pumps);"]) assert.ok(app.includes(w), w);
+  for (const w of ["if (P3 || P22) {", "[[col.B, { pump: -1, side: 'split', row: 'b' }]]", "const premadeIsShared = (vessels, pumps) => mfShared(vessels, pumps);"]) assert.ok(app.includes(w), w);
   console.log('3 vessel 3 pump ok');
 }
 // the 3 vessel 1 pump Skynet Manifold (2026-12-27, his drawing): no valve in either pipe, one on the pump's outlet, a Flow Meter place after
@@ -145,11 +145,11 @@ console.log('red valves ok');
 // swapped, so its hoses never cross
 {
   const pm = await import('../public/premanifold.js'), si = await import('../public/setupinterview.js'), own = [{ out: true, in: true }, { out: true, in: true }], returns = ['tangential', 'sparge'];
-  assert.ok(pm.mfShared(2, 1) && pm.mfShared(3, 3) && !pm.mfShared(2, 2) && !pm.mfShared(4, 1));
+  assert.ok(pm.mfShared(2, 1) && pm.mfShared(3, 3) && pm.mfShared(2, 2) && !pm.mfShared(2, 3) && !pm.mfShared(4, 1));
   const L = pm.premadeLayout(2, 1, { fermenter: true, tap: true, returns, own, opts: { vvalves: true } });
   assert.equal(L.spots.length, 7, '7 in all'); assert.equal(L.shared, true); assert.equal(L.fermEnd.y, L.spots.find(s => s.side === 'fermenter').y, 'the Fermentor valve on the upper pipe, no drop');
   assert.equal(pm.premadeLayout(2, 1, { fermenter: true, tap: true, returns, own }).spots.map(s => s.side).sort().join(','), 'fermenter,pump,tap');
-  assert.ok(si.SETUP_QUESTIONS.find(q => q.id === 'mfPick').under({ vesselCount: '2', pumpTotal: '1', flySparge: 'yes', mfPlanNow: 'yes' }).includes(si.MF_FLY_ONE_PUMP));
+  assert.ok(!si.SETUP_QUESTIONS.find(q => q.id === 'flySparge').show({ vesselCount: '2', pumpTotal: '1', mfPlanNow: 'yes' }), '2 vessels: no Fly Sparge question');
   const V = [{ name: 'Kout', vessel: 'k', side: 'out', col: 0 }, { name: 'Kin', vessel: 'k', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Min', vessel: 'm', side: 'in', col: 1 },
     { name: 'P1', side: 'pump', pump: 0 }, { name: 'F', side: 'fermenter', pump: 0 }];
   const o = { idOf: n => ({ BK: 'k', MT: 'm', Fermentor: 'f' })[n], isTap: () => false, pumpName: () => 'Pump 1' };
@@ -157,6 +157,28 @@ console.log('red valves ok');
   assert.deepEqual(r.sets.map(x => x.steps.filter(s => s.open).map(s => s.valve).join(' ')), ['Kout P1 Min', 'Mout P1 Kin', 'Kout P1 F']);
   for (const w of ['const two = ls.length === 2;', 'const retLeft = (l, i) =>', 'info.shared ? [(ca[0] + cb[0]) / 2']) assert.ok(app.includes(w), w);
   console.log('2 vessel 1 pump ok');
+}
+// the 2 vessel 2 pump Skynet Manifold (2026-12-27, his drawing; "Move it": the Fermentor outlet between the kettle's Return and A): 9 valves
+// with every option on; A shut, Pump 1 whirlpools the kettle while Pump 2 cleans the Mash Tun, neither shutting the other's valves
+{
+  const pm = await import('../public/premanifold.js'), own = [{ out: true, in: true }, { out: true, in: true }], returns = ['tangential', 'sparge'];
+  const L = pm.premadeLayout(2, 2, { fermenter: true, tap: true, returns, own, opts: { vvalves: true } });
+  assert.equal(L.spots.length, 9, '9 in all'); assert.equal(L.shared, true);
+  const f = L.spots.find(s => s.side === 'fermenter'), a = L.spots.find(s => s.side === 'split'), kin = L.spots.find(s => s.side === 'in' && s.vessel === 0);
+  assert.ok(kin.x < f.x && f.x < a.x, 'the Fermentor outlet between the kettle Return and A');
+  const V = [{ name: 'Kout', vessel: 'k', side: 'out', col: 0 }, { name: 'Kin', vessel: 'k', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Min', vessel: 'm', side: 'in', col: 1 },
+    { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2', side: 'pump', pump: 1 }, { name: 'A', side: 'split', row: 'a' }, { name: 'F', side: 'fermenter', pump: 0 }, { name: 'T', side: 'tap', pump: 0 }];
+  const o = { idOf: n => ({ BK: 'k', MT: 'm', Fermentor: 'f' })[n], isTap: n => n === 'Tap Water', pumpName: p => ['Pump 1', 'Pump 2'][p] };
+  const set = (f, t) => pm.premadeSets(V, [{ name: 'x', from: f, to: t }], o).sets[0]?.steps || [];
+  const opened = (f, t) => set(f, t).filter(s => s.open).map(s => s.valve).join(' '), shut = (f, t) => set(f, t).filter(s => !s.open).map(s => s.valve);
+  assert.equal(opened('BK', 'MT'), 'Kout P1 A Min'); assert.equal(opened('MT', 'BK'), 'Mout P2 A Kin');
+  assert.equal(opened('BK', 'BK'), 'Kout P1 Kin'); assert.equal(opened('MT', 'MT'), 'Mout P2 Min');
+  assert.equal(opened('BK', 'Fermentor'), 'Kout P1 F', 'the wort stays on Pump 1\'s side of A'); assert.equal(opened('Tap Water', 'BK'), 'T Kin');
+  assert.deepEqual(shut('BK', 'BK').filter(v => ['P2', 'Mout', 'Min'].includes(v)), [], 'the whirlpool leaves the Mash Tun alone');
+  assert.deepEqual(shut('MT', 'MT').filter(v => ['P1', 'Kout', 'Kin', 'F'].includes(v)), [], 'Mash Tun cleaning leaves the kettle alone');
+  assert.deepEqual(shut('BK', 'Fermentor').filter(v => ['P2', 'Mout', 'Min'].includes(v)), [], 'cleaning goes on during the transfer');
+  assert.ok(shut('BK', 'BK').includes('A') && shut('MT', 'MT').includes('A'));
+  console.log('2 vessel 2 pump ok');
 }
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
 {

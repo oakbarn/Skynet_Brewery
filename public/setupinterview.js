@@ -2164,14 +2164,14 @@ export const SETUP_QUESTIONS = [
   // asked outright before the Manifold is picked (OakBarn Brewery, 2026-12-27: "And in the Interview need to ask if they ever fly sparge"):
   // only where it changes the Manifold (3 vessels and 2 pumps: its two Fly Sparge valves); Yes, even sometimes, puts them in, and with them
   // open it Batch Sparges too
-  { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfShared(mfPlanOf(a).vessels, mfPlanOf(a).pumps) && [1, 2].includes(mfPlanOf(a).pumps),
+  { id: 'flySparge', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && mfPlanOf(a).vessels === 3 && [1, 2].includes(mfPlanOf(a).pumps),      // 2 vessels: one pot is both the hot water and the kettle, so no Fly Sparge
     head: 'Your Manifold', ask: 'Do you ever Fly Sparge?',
     why: 'Fly Sparge: hot water is sprinkled on the grain while the wort drains slowly into the Boil Kettle, so both pumps run at once. Batch Sparge: drain, add hot water, stir, rest, drain again. Yes, even if only sometimes: Skynet\'s Manifold gets two more valves so both pumps can run at once, and it still does Batch Sparge. No: those two valves are left out.',
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.flySparge || '' },
   { id: 'mfPick', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a),
     head: 'Your Manifold', ask: 'Pick a Pre-Made Manifold, or Draw my Own',
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
-    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfShared(mfPlanOf(a).vessels, 1) && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
+    choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
     onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
     start: (ctx, a) => mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
