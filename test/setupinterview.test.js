@@ -373,7 +373,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
 // screens 4 and 5: the pointer is on the ▾, on Chocolate, and on the sample step; no loose "↖ CLICK" text is left
 { const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(!src.includes("'↖ CLICK'"));
-  assert.match(src, /setupDropHi setupAt' \}, c, clickPointer\(/);
+  assert.match(src, /i === D\.picked \? clickPointer\('82%', '50%'\)/);
   assert.match(src, /st === HS\.sample \? clickPointer\(/); }
 // one vessel: How is the vessel heated? (2026-11-27): his seven Tick Boxes, only after 1 vessel, saved to Default settings
 { const vh = SETUP_QUESTIONS.find(q => q.id === 'vesselHeat');
@@ -1315,7 +1315,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
   assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
   // its list opens under the box with the question as the first line (OakBarn Brewery, 2026-12-26)
-  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryDrop\(\), /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
+  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryBox, /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)

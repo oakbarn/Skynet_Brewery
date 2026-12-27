@@ -69,7 +69,8 @@ goes on; **◀ Back** goes to the screen before.
    and the row is empty again each time you come back to this page.
 4. **How to answer, the second method**: a **Drop Down list** ("Favorite Ice Cream?"), shown closed, open and with Chocolate picked;
    you can try the first one. It limits your choices: sometimes there is an Other choice for something not on the list; if not,
-   choose the best or closest answer. Both samples are also in [Getting started](01-getting-started).
+   choose the best or closest answer. Both samples are also in [Getting started](01-getting-started). The box beside the open list
+   works like a real one, with the mouse or the arrow keys and Enter; a click on a flavor in the open list drawing picks it in that box too.
 5. **Hot Spots**: the steps strip at the top is all Hot Spots: click a step to go to it. The sample strip on this screen can be
    tried: click a step (it starts on 5. Other Defaults) and the screen shows below how that step's page looks.
 6. **Let's get to the Interview**: the interview starts with two easy questions. There

@@ -25296,8 +25296,12 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         const txt = h('span', {}, opts[cur]), list = h('div', { class: 'setupDropOpen setupDropList hidden', role: 'listbox' });
         const box = h('div', { class: 'setupDropLook picked setupDropBox', tabindex: '0', role: 'combobox', 'aria-expanded': 'false', 'aria-label': D.ask }, txt, h('span', { class: 'setupDropArrow' }, '▾'));
         const isOpen = () => !list.classList.contains('hidden');
-        const paint = () => list.replaceChildren(...opts.map((c, i) => h('div', { role: 'option', 'aria-selected': String(i === cur),
-          class: [i === 0 ? 'setupDropHead' : '', i === hi ? 'setupDropHi' : ''].join(' ').trim(), onmousedown: e => { e.preventDefault(); pick(i); }, onmouseenter: () => { hi = i; paint(); } }, c)));
+        // the rows are made once; a repaint only moves the highlight (OakBarn Brewery, 2026-12-27: "I clicked Cookie but the box kept
+        // Chocolate. It needs to be dynamic"): rows remade under the mouse were swapped away mid click, so the click was lost
+        const rows = opts.map((c, i) => h('div', { role: 'option', class: i === 0 ? 'setupDropHead' : '', onmousedown: e => { e.preventDefault(); pick(i); },
+          onmousemove: () => { if (hi !== i) { hi = i; paint(); } } }, c));
+        list.append(...rows);
+        const paint = () => rows.forEach((r, i) => { r.classList.toggle('setupDropHi', i === hi); r.setAttribute('aria-selected', String(i === cur)); });
         const open = on => { list.classList.toggle('hidden', !on); box.setAttribute('aria-expanded', String(on)); if (on) { hi = cur; paint(); } };
         const pick = i => { cur = i; txt.textContent = opts[i]; open(false); box.focus(); };
         box.addEventListener('click', () => open(!isOpen()));
@@ -25308,7 +25312,8 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
           else if (e.key === 'Escape' && isOpen()) open(false);
           else return;
           e.preventDefault(); e.stopPropagation(); });
-        return h('div', { class: 'setupDropWrap' }, box, list);
+        const wrap = h('div', { class: 'setupDropWrap' }, box, list); wrap.pickAt = pick;      // the drawing beside it picks here too
+        return wrap;
       };
       const shut = (t, cls = '', ptr) => h('div', { class: 'setupDropLook ' + cls }, h('span', {}, t), h('span', { class: 'setupDropArrow setupAt' }, '▾', ptr ? clickPointer('40%', '50%') : ''));
       // screen 5: the Hot Spots. A sample steps strip: a click lights that step and shows, under it, how its page looks (it does not
@@ -25327,14 +25332,15 @@ async function setupInterview({ first = false, fresh = false, again = false } = 
         h('p', { class: 'setupProceed' }, h('b', {}, SETUP_START.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶')));
       else if (page === 'hot') { body.replaceChildren(h('p', { class: 'setupGuideIntro' }, HS.intro), h('p', { class: 'setupGuideIntro' }, HS.spots), h('p', { class: 'setupGuideIntro' }, HS.click.replace('{n}', SETUP_STEPS.indexOf(HS.sample) + 1)),
         sampleStrip, h('div', { class: 'setupClick' }), sample, proceed); showStep(HS.sample); }
-      else if (page === 'drop') body.replaceChildren(...D.intro.map(t => h('p', { class: 'setupGuideIntro' }, t)), tryIt, said,
+      else if (page === 'drop') { const tryBox = tryDrop(); body.replaceChildren(...D.intro.map(t => h('p', { class: 'setupGuideIntro' }, t)), tryIt, said,
         h('p', { class: 'setupGuideIntro' }, D.arrow), h('div', { class: 'setupDropRow setupPtrRoom' }, shut(D.ask, '', true)),
         h('p', { class: 'setupGuideIntro' }, D.pick),
         // the open list picture with the box to try beside it, on the same row, and no "was selected" line: the box itself shows the pick
         // (OakBarn Brewery, 2026-12-25, his 1.4 picture: "Make a DDLB that works like a real one ... Which it already does. Just placement")
         h('div', { class: 'setupDropRow setupDropTryRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
-          ...D.choices.map((c, i) => i === D.picked ? h('div', { class: 'setupDropHi setupAt' }, c, clickPointer('82%', '50%')) : h('div', {}, c))),
-          h('div', { class: 'setupDropTry' }, tryDrop(), h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed);
+          // a click on a flavor in the drawing makes the same pick in the box to try (OakBarn Brewery, 2026-12-27: a new brewer clicks there too)
+          ...D.choices.map((c, i) => h('div', { class: i === D.picked ? 'setupDropHi setupAt' : '', style: 'cursor:pointer', onclick: () => tryBox.pickAt(i + 1) }, c, i === D.picked ? clickPointer('82%', '50%') : ''))),
+          h('div', { class: 'setupDropTry' }, tryBox, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed); }
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),

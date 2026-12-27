@@ -76,7 +76,8 @@ Chaque passage commence par six écrans avant la première question. **Next ▶*
 4. **Comment répondre, la deuxième façon** : une **liste déroulante** (« Favorite Ice Cream? »), montrée fermée, ouverte puis avec
    Chocolate choisi ; vous pouvez essayer la première. Elle limite vos choix : il y a parfois un choix Other pour ce qui n’est pas
    dans la liste ; sinon, choisissez la réponse la meilleure ou la plus proche. Les deux exemples sont aussi dans
-   [Getting started](01-getting-started).
+   [Getting started](01-getting-started). La case à côté de la liste ouverte fonctionne comme une vraie, avec la souris ou les flèches et
+   Entrée ; un clic sur un parfum dans le dessin de la liste ouverte le choisit aussi dans cette case.
 5. **Hot Spots** (zones cliquables) : la bande d’étapes en haut n’est faite que de zones cliquables : cliquez sur une étape pour y
    aller. La bande d’exemple de cet écran peut être essayée : cliquez sur une étape (elle commence sur 5. Other Defaults) et l’écran
    montre dessous à quoi ressemble la page de cette étape.
