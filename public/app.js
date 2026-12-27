@@ -75,7 +75,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, NET_LINKS, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe, riceHullSuggestion, riceHullLine, RICE_HULL_WHY } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { isTabLink, tabPartner, linkProblem, linkedTabs, nextLinkName, renameLink } from './tablink.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -31597,6 +31597,8 @@ function rcWeightTotalStop(rc) {
   toast(TOT_WARN, true);
   return true;
 }
+// the Rice Hulls suggestion's Hover Help (Rule 17.31)
+const RICE_HULL_TIP = 'Wheat, rye, oats and flaked grains have little or no husk, so the mash gets thick and sticky. The grain bed packs down and the wort stops running (a "Stuck" mash or sparge), most of all when a pump pulls on it. Rice Hulls give the bed husk again so the wort keeps flowing. They add no sugar, color or taste. The button adds 5% of the grain weight as an Adjunct for the mash; mix them into the grain before you mash in.';
 function rcFerms(pane, rc, u, changed, grainTab) {
   const all = rc.ingredients.fermentables, op = can('operator'), c = { onChange: changed };
   const mine = all.filter(f => isGrain(f) === grainTab), W = u.grainUnit, what = grainTab ? 'Grain' : 'Fermentable';
@@ -31644,6 +31646,16 @@ function rcFerms(pane, rc, u, changed, grainTab) {
   }
   pane.append(h('div', { class: 'hopHead' }, h('h2', {}, grainTab ? 'Grains' : 'Fermentables'),
     op && !tot ? h('button', { class: 'hopAdd', onclick: add, title: `Add a ${what.toLowerCase()} line at the bottom` }, `${grainTab ? 'Add ' : ''}${what} `, h('b', {}, '+')) : '', ...totHead));
+  // the Rice Hulls suggestion (Rule 17.31): a plain line, nothing added until the brewer presses its button
+  const rh = op ? riceHullSuggestion(rc) : null;
+  if (rh) {
+    const line = riceHullLine(rh.kg, D.units === 'Metric');
+    const addRh = guard(() => { rc.ingredients.miscs.push(line); changed(); renderMenuPane(); toast(`${line.amount} ${line.unit} of Rice Hulls added on the Adjuncts tab, for the mash. Change the Amount there if you like`); });
+    const fld = 'skn_rcp_Rice_Hulls_Suggestion';
+    pane.append(h('div', { class: 'rcRiceHulls', 'data-field': fld, title: [RICE_HULL_TIP, `Skynet_Field ${fld}`].join('\n') },
+      h('span', {}, '💡 ', h('b', {}, 'Suggestion: '), RICE_HULL_WHY, ` ${rh.pct}% of this grain bill is wheat, rye, oats or flaked grain (${rh.names.join(', ')}).`),
+      h('button', { onclick: addRh, title: 'Adds a Rice Hulls line on the Adjuncts tab, for the mash' }, `Add ${line.amount} ${line.unit} Rice Hulls`)));
+  }
   if (!mine.length && !tot) pane.append(h('p', { class: 'muted' }, grainTab ? 'No grains yet. Press Add Grain, or IMPORT a recipe on the Recipe tab.' : (levelFermTypes(rc).includes('sugar') ? 'No other fermentables. Press Add Fermentable for an adjunct, extract, sugar, fruit or juice.' : 'No extracts yet. Press Add Fermentable for a can of extract or dry extract.')));
   mine.forEach((f, i) => {
     const n = i + 1, F = end => `skn_rcp_${what}_${n}_${end}`, line = h('div', { class: 'rcRow hopLine fermLine' });
