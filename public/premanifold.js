@@ -50,6 +50,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
     return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, qds, w: Math.max(lastX + 100, dropX + 120), h: o + 210, V, P, gravity: true, dropX, dropY: o + 110,
       ...(tap ? { tapEnd: { x: tx, y: r } } : {}), ...(fermenter ? { fermEnd: { x: dropX, y: o + 110 } } : {}) };
   }
+  if (V === 3 && P === 3) return sharedLayout3(vs, { fermenter, tap, own, opts: mfOptsClean(opts), pipes, tees, elbows, spots, qds });
   if (V === 3 && P === 2) return sharedLayout(vs, { fermenter, tap, returns, own, opts: mfOptsClean(opts), sparge: (v, top) => { const sx = v.x + v.w + 18, sy = v.y + 24;
     pipes.push([v.retX, top, sx, top], [sx, top, sx, sy], [sx, sy, v.x + v.w - 8, sy]); elbows.push({ x: v.retX, y: top }, { x: sx, y: top }, { x: sx, y: sy }); }, pipes, tees, elbows, spots, qds });
   for (const v of vs) {
@@ -148,6 +149,47 @@ function sharedLayout(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pip
   return { vessels: vs, pumps, pipes, tees, elbows, spots, qds, marks, flows, w: W, h: H, V: 3, P: 2, shared: true, opts, ...(tapEnd ? { tapEnd } : {}), ...(fermEnd ? { fermEnd } : {}) };
 }
 
+// the Skynet Manifold for 3 vessels and 3 pumps (OakBarn Brewery, 2026-12-27, his drawing; "OK Move it"): no lower pipe, each vessel's
+// Outlet goes down to its own pump (the first vessel to Pump 1 ...), a valve on each pump's outlet, none on the inlets. One upper pipe,
+// left to right: Pump 1's riser (the Tap Water on it), the first vessel's Return, valve A, the second vessel's Return (its Sparge Arm), valve B,
+// Pump 2's riser, the third vessel's Return, Pump 3's riser (the Fermentor outlet on it). A open and B shut: Pump 1 to the Sparge Arm while
+// Pump 2 sends wort to the third vessel (a fly sparge); B open and A shut: the second vessel recirculates. B sits left of Pump 2's riser
+// (moved there from his drawing so the two pumps' flows can't meet). PM_SH3_COL: its columns, a little closer so it fits the window
+export const PM_SH3_COL = 100;
+export const PM3_COLS = { r1: 0, ao: 1, ar: 2, A: 2.75, f1: 3.4, bo: 4, br: 5, B: 5.5, p2: 6, f2: 7, co: 8, cr: 9, r3: 10 };
+function sharedLayout3(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pipes, tees, elbows, spots, qds }) {
+  const C = PM_SH3_COL, x0 = 40 + (tap ? 240 : 0), col = Object.fromEntries(Object.entries(PM3_COLS).map(([k, v]) => [k, x0 + v * C]));
+  const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
+  const vs = vs0.map((v, i) => { const cx = v.ret === 'sparge' ? vx[i][1] - 18 - PM.vw / 2 : (vx[i][0] + vx[i][1]) / 2; return { ...v, cx, x: cx - PM.vw / 2, outX: vx[i][0], retX: vx[i][1] }; });
+  const bottom = PM.vtop + PM.vh, yR = bottom + 120, yO = yR + 120, yB = yR + 230, pumps = [], marks = [], flows = [];
+  qds.length = 0; pipes.length = 0; elbows.length = 0; tees.length = 0;
+  for (const v of vs) {
+    const top = v.ret === 'tangential' ? bottom : bottom + 16, qdTang = v.i === 2 && v.ret === 'tangential' && !fermenter;
+    if (v.ret === 'sparge') { const sy = v.y + 24; pipes.push([v.retX, yR, v.retX, sy], [v.retX, sy, v.x + v.w - 8, sy]); elbows.push({ x: v.retX, y: sy }); }
+    else if (v.ret === 'qd' || qdTang) qds.push({ i: v.i, from: [v.retX, yR - 60], to: qdTang ? [v.retX, bottom + 28] : [v.x + v.w - 34, v.y + 10], up: qdTang });
+    if (v.ret !== 'sparge') pipes.push([v.retX, v.ret === 'qd' || qdTang ? yR - 60 : top, v.retX, yR]);
+    pipes.push([v.outX, bottom, v.outX, yO]); elbows.push({ x: v.outX, y: yO });
+    const sy = v.ret === 'sparge' ? v.y + 70 : qdTang ? bottom + 14 : bottom + 30;
+    if (own[v.i]?.out) marks.push({ x: v.outX, y: bottom + 30 }); if (own[v.i]?.in && v.ret !== 'qd') marks.push({ x: v.retX, y: sy });
+    if (!own[v.i]?.out || opts.vvalves) spots.push({ vessel: v.i, pump: v.i, side: 'out', col: v.i, x: v.outX, y: yR - 40 });
+    if (!own[v.i]?.in || opts.vvalves) spots.push({ vessel: v.i, pump: 0, side: 'in', col: v.i, x: v.retX, y: yR - 40 });
+  }
+  pipes.push([col.r1, yR, col.r3, yR], [col.r1, yR, col.r1, yB], [col.p2, yR, col.p2, yB], [col.r3, yR, col.r3, yB]);
+  elbows.push({ x: col.r1, y: yR }, { x: col.r3, y: yR }, { x: col.r1, y: yB }, { x: col.p2, y: yB }, { x: col.r3, y: yB });
+  tees.push(...[col.ar, col.br, col.cr, col.p2].map(x => ({ x, y: yR })));
+  spots.push({ vessel: -1, pump: -1, side: 'split', row: 'a', x: col.A, y: yR }, { vessel: -1, pump: -1, side: 'split', row: 'b', x: col.B, y: yR },
+    ...[col.r1, col.p2, col.r3].map((x, p) => ({ vessel: -1, pump: p, side: 'pump', x, y: yR + 130 })));
+  if (opts.flow) flows.push({ x: col.f1, y: yR }, { x: col.f2, y: yR });
+  let tapEnd = null, fermEnd = null;
+  if (tap) { const y = yR + 45; tees.push({ x: col.r1, y }); pipes.push([col.r1 - 120, y, col.r1, y]); if (opts.tapValve) spots.push({ vessel: -1, pump: 0, side: 'tap', x: col.r1 - 60, y }); tapEnd = { x: col.r1 - 120, y }; }
+  if (fermenter) { const y = yR + 45, fx = col.r3 - 100; tees.push({ x: col.r3, y }); pipes.push([fx, y, col.r3, y], [fx, y, fx, y + 30]); elbows.push({ x: fx, y }); spots.push({ vessel: -1, pump: 2, side: 'fermenter', x: col.r3 - 50, y }); fermEnd = { x: fx, y: y + 30 }; }
+  // each pump right of its vessel's Outlet line: its Inlet hose from the line's end, its Outlet hose to its riser
+  for (const [p, o, r] of [[0, col.ao, col.r1], [1, col.bo, col.p2], [2, col.co, col.r3]]) { const px = o + 60, py = yB + 30;
+    pumps.push({ p, x: px, y: py, hoses: [[o, yO, px - 26, py], [px, py - 26, r, yB]] }); }
+  const W = Math.max(col.r3 + 60, vs[2].x + PM.vw + 40), H = yB + 110;
+  return { vessels: vs, pumps, pipes, tees, elbows, spots, qds, marks, flows, w: W, h: H, V: 3, P: 3, shared: true, opts, ...(tapEnd ? { tapEnd } : {}), ...(fermEnd ? { fermEnd } : {}) };
+}
+
 // how many valve places (the branches with two or more pumps, and the Fermentor outlet)
 export const valvePlaces = (vessels, pumps, o) => premadeLayout(vessels, pumps, o).spots.length;
 // Pre-Made Manifolds are made for 1 to 3 vessels and 0 to 3 pumps (OakBarn Brewery, 2026-12-24: "1 vessel 2 vessel, 3 vessel (no more
@@ -235,7 +277,7 @@ export function premadeSets(valves, rows, { idOf, isTap, pumpName = () => '', gr
   const shared = valves.some(v => v.side === 'split');
   for (const r of out) {
     if (String(r.set ?? '').trim() || !String(r.name ?? '').trim()) continue;
-    if (shared) { const m = sharedSet(valves, r, { idOf, isTap, pumpName }); if (m) { sets.push({ id: 'ms' + (sets.length + 1) + Date.now().toString(36), name: r.name, skynet: true, steps: m.steps }); r.set = r.name; r.open = m.pump ? [m.pump] : []; r.close = []; } continue; }
+    if (shared) { const m = (valves.some(v => v.side === 'split' && ['a', 'b'].includes(v.row)) ? sharedSet3 : sharedSet)(valves, r, { idOf, isTap, pumpName }); if (m) { sets.push({ id: 'ms' + (sets.length + 1) + Date.now().toString(36), name: r.name, skynet: true, steps: m.steps }); r.set = r.name; r.open = m.pump ? [m.pump] : []; r.close = []; } continue; }
     const tap = isTap(r.from), B = idOf(r.to), A = tap ? null : idOf(r.from);
     if (!B || (!tap && (!A || gravity))) continue;
     const open = tap ? [find('tap'), find('in', B, 0)] : [find('out', A, 0), find('in', B, 0)];
@@ -280,4 +322,26 @@ export function sharedSet(valves, r, { idOf, isTap, pumpName = () => '' }) {
   if (open.some(v => !v)) return null;
   const shut = valves.filter(v => !open.includes(v));
   return { pump, steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] };
+}
+
+// the Sets of the 3 vessel 3 pump Manifold (2026-12-27): a row runs on its From vessel's own pump (Tap Water on Pump 1's riser, no pump);
+// the upper pipe is three stretches, split by A and B: the first vessel's Return and Pump 1 (and the Tap Water) on the left one, the
+// second vessel's Return in the middle, Pump 2, Pump 3, the third vessel's Return and the Fermentor outlet on the right one. A row opens the
+// splits between its pump's stretch and its To stretch, and shuts every other valve first
+export function sharedSet3(valves, r, { idOf, isTap, pumpName = () => '' }) {
+  const by = (side, f = () => true) => valves.find(v => v.side === side && f(v)), all = (side, f) => valves.filter(v => v.side === side && f(v));
+  const tap = isTap(r.from), A = tap ? null : idOf(r.from), B = idOf(r.to);
+  const vin = B ? all('in', v => v.vessel === B) : [], vout = A ? all('out', v => v.vessel === A) : [], ferm = !vin.length && B ? by('fermenter') : null;
+  if (!(vin.length || ferm) || (!tap && !vout.length)) return null;
+  const to = vin.length ? vin : [ferm], segTo = ferm && !vin.length ? 2 : Math.min(2, +to[0].col || 0);
+  const p = tap ? 0 : Math.min(2, +vout[0].col || 0), segFrom = [0, 2, 2][p], lo = Math.min(segFrom, segTo), hi = Math.max(segFrom, segTo), open = [];
+  if (!tap && !pumpName(p)) return null;
+  if (tap) { const t = by('tap'); if (t) open.push(t); }
+  else open.push(...vout, by('pump', v => v.pump === p));
+  if (lo < 1 && hi >= 1) open.push(by('split', v => v.row === 'a'));
+  if (lo < 2 && hi >= 2) open.push(by('split', v => v.row === 'b'));
+  open.push(...to);
+  if (open.some(v => !v)) return null;
+  const shut = valves.filter(v => !open.includes(v));
+  return { pump: tap ? '' : pumpName(p), steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] };
 }

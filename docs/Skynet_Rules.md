@@ -2508,6 +2508,17 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   on the Tap Water** ("Tap water can rely on Hose Bib"), **Flow Meter places** (two open places in the upper pipe: after the first
   vessel's Return and before the third's, for the Flow Meter fittings). 14 valves make it fully automated. The Sparge Arm's line runs
   straight down to the upper pipe. Every valve place starts as a Manual Valve (the picture shows no red).
+- **NEW 2026-12-27, the Skynet Manifold for 3 vessels and 3 pumps** (OakBarn Brewery, his drawing; then "OK Move it"): no lower pipe;
+  each vessel's Outlet goes down to its own pump by hose (the first vessel to Pump 1, the second to Pump 2, the third to Pump 3), a valve
+  on each pump's outlet (on its riser), none on the inlets. One upper pipe, left to right: Pump 1's riser (the Tap Water on it), the first
+  vessel's Return, valve A, the second vessel's Return (its Sparge Arm), valve B, Pump 2's riser, the third vessel's Return, Pump 3's riser
+  (the Fermentor outlet on it). B is between the Sparge Arm's Tee and Pump 2's riser (moved from his drawing, so in a fly sparge Pump 1's
+  water and Pump 2's wort never meet): A open and B shut, Pump 1 feeds the Sparge Arm while Pump 2 sends wort to the third vessel; B open and
+  A shut, the second vessel recirculates (not at the same time as Pump 3 on the third vessel). The same choices as the 2 pump one: the
+  Fermentor outlet (none: the third vessel's Tangential Inlet is a QD hose), a valve on every vessel line, the Tap Water valve, Flow Meter
+  places (after the first vessel's Return and before the third's); 13 valves in all. Hosed to the vessels, each vessel over its own lines,
+  Skynet fills its Manifold Sets (each row runs on its From vessel's pump and opens A and B as its path needs). No Fly Sparge question:
+  A and B are always there.
 - **CHANGED 2026-12-27, each vessel above its own lines** (OakBarn Brewery: "On the Brew House tab, have the vessels directly above their
   pipe like in the quick placement"): with the Skynet Manifold for 3 vessels and 2 pumps, Save and Build all moves each vessel across, with
   its gauge, its burner, its Devices and its runs, so its Outlet is right over its Outlet line; the hoses run short. This changes the
@@ -11197,6 +11208,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 ## Change log
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
 - 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.
+- 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 3 vessels and 3 pumps (OakBarn Brewery, his drawing, valve B moved left of Pump 2's riser: "OK Move it").
 - 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
