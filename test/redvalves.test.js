@@ -196,6 +196,15 @@ console.log('red valves ok');
   assert.ok(app.includes('if (P11) { const x = col.ao;'));
   console.log('1 vessel 1 pump ok');
 }
+// an All in One's built-in pump is not counted on Number of Pumps (2026-12-27): its line shows only with an All in One that has one
+{
+  const si = await import('../public/setupinterview.js'), q = si.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
+  assert.deepEqual(q.under({ vesselCount: '1', vesselHeat: 'aiocontrol', vesselAio: 'brewzilla' }), [si.AIO_PUMP_COUNT_LINE]);
+  assert.deepEqual(q.under({ vesselCount: '1', vesselHeat: 'gasburner' }), []);
+  assert.deepEqual(q.under({ vesselCount: '3', v1Heat: 'gasburner', v2Heat: 'noheat', v3Heat: 'gasburner' }), []);
+  const fr = JSON.parse(readFileSync(new URL('../public/hoverhelp-fr.json', import.meta.url), 'utf8')); assert.ok(fr[si.AIO_PUMP_COUNT_LINE], 'its French');
+  console.log('All in One pump line ok');
+}
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
 {
   const pm = await import('../public/premanifold.js');

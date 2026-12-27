@@ -1647,6 +1647,9 @@ export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5
 // the big caveat where a Skynet Manifold is picked (OakBarn Brewery, 2026-12-26: "We add a big Caveat that the Manifold requires piping,
 // hoses, fittings, and valves"): under the Tick Boxes, and a pop-up when one is ticked, before anything is built
 // Fly Sparge with one pump (2026-12-27, the 3 vessel 1 pump Manifold): both streams would need the lower pipe at once
+// an All in One's built-in pump is built with it, not counted here (2026-12-27): a line on Number of Pumps when a vessel is an All in One with one
+export const AIO_PUMP_COUNT_LINE = "Don't count the built-in pump of your All in One. Count only separate pumps.";
+export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1; return n === 1 ? !!aioPumpOf(a, 'vessel') : Array.from({ length: n }, (_, i) => `v${i + 1}`).some(v => aioPumpOf(a, v)); };
 export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
 export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
 export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
@@ -2091,7 +2094,7 @@ export const SETUP_QUESTIONS = [
     ask: 'The Manifold Interview',
     why: 'The pumps that move your wort and water. Next ▶ starts it. Skip keeps Skynet\'s own answers; you can change each one any time on ☰ Menu > Default settings.' },
   { id: 'pumpTotal', step: 'Manifold', kind: 'num', save: 'defaults', min: PUMPS_MIN, max: PUMPS_MAX,
-    head: 'Number of Pumps', defPump: true,
+    head: 'Number of Pumps', defPump: true, under: a => aioPumpInAny(a) ? [AIO_PUMP_COUNT_LINE] : [],
     // the same look as the Number of Hot Side Vessels page (OakBarn Brewery, 2026-12-03, his 5.1 picture: "Just repeat the look though out
     // all the dialogs so they are consistent from one Dialog to the next. KISS and the same"): its range beside the box
     ask: 'How many pumps do you have (or are you building)?',
