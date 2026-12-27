@@ -2490,6 +2490,17 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Every valve's Properties (Manual or Motorized) have **🧩 Manifold Sets…**: each Set with Open / Closed / Not in it, saved at once (for
   a Manifold drawn by hand; a new Closed step goes first, a new Open one last, before the Isolation Valve). It also opens right after a
   red valve is set up as a Manual Valve, a Motorized Valve of yours or a new one.
+- **CHANGED 2026-12-26, the Skynet Manifold for 3 vessels and 2 pumps** (OakBarn Brewery, his drawing: "a much simpler version of 3
+  vessel 2 pumps that did what your convoluted one did with just the vessel valves and two manual valves on the outputs of the pump";
+  "Yes and make the distance of the pipes wider so the flow meters can be placed easily"). One upper pipe takes every vessel's Return
+  line, one lower pipe every vessel's Outlet line, each with a valve on the vessel's line. Each pump draws from the lower pipe and pushes
+  up its own riser, through its own valve, into the upper pipe; the vessel valves choose the vessels. Two more valves split the pipes so
+  both pumps can run at once (a fly sparge): one in the lower pipe between Pump 1's drop and the second vessel's Outlet, one in the upper
+  pipe between the second and third vessels' Returns. The Tap Water joins Pump 1's riser past its valve, the Fermentor outlet Pump 2's.
+  The columns stand a Flow Meter's room apart (the risers and vessel lines are longer runs), and it still fits below the burners in the
+  window. Skynet's Sets for it: a row on one pump's side (first vessel to second on Pump 1, second to third on Pump 2) runs with both
+  splits Closed; a row that crosses opens the split it crosses (first vessel to third on Pump 1 opens the upper split). Other vessel and
+  pump counts keep their layout.
 - **CHANGED 2026-12-24, Pick a Pre-Made Manifold** (OakBarn Brewery: "This needs to be dynamic with some equipment choices earlier in the
   interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"; "Gravity fill as an Option"; his
   fourth choice "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"; "If there are no valves for the Water, simply a
@@ -11156,6 +11167,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-26: Rule 2.75 CHANGED bullet, the Skynet Manifold for 3 vessels and 2 pumps is OakBarn Brewery's simpler drawing (one upper and one lower pipe, a valve on each pump's output) plus two split valves for a fly sparge, columns a Flow Meter's room apart; Skynet's Sets open a split only when a row crosses it (OakBarn Brewery).
 - 2026-12-26: Rule 5.29 bullet, a vessel and everything on it keep one size together (hand-built vessel matches the others, Drawn Size (%), delete takes its chains, chains stay joined); Rule 2.64 bullet, Delete a Tab asks "Are you sure?" with the Tab's name and item count, ↩ Undo puts it back (OakBarn Brewery).
 - 2026-12-26: Rules 15.4 and 2.75 changed (OakBarn Brewery: "make that selection mandatory on the Importer", "Have it unticked and if a user tries something else, Red Pop Up", "Since we added this in the importer it should carry over and be prefilled"): Importer Units a must, unticked, red pop-up; Setup Interview Units page ticked from the import file (connect.units), unticked without one.
 - 2026-12-26: Rule 15.4 changed (OakBarn Brewery: "Add the question on the dialog that first has any units"): the Importer asks the Units again, on the Vessels page beside the Volume, starting on the probe guess; a change converts typed Volumes and reaches the saved file. Help 143 EN+FR.
