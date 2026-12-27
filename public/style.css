@@ -2910,3 +2910,32 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart .setupMulti .setupTick { max-width: none; }
 .setupDlg .setupGroupPart .setupMulti .setupWhere { align-self: stretch; width: 100%; box-sizing: border-box; }
 .setupDlg .setupGroupPart > .hhDemoWords { justify-self: start; }
+/* a New All in One's What does it have? (2026-12-27): two columns of drop downs, then its outlets and watts */
+.setupDlg .setupAioHasGrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 4px 28px; align-items: center; margin: 4px 0; }
+.setupDlg .setupAioHas { display: grid; grid-template-columns: 11em max-content; align-items: center; gap: 6px; }
+.setupDlg .setupAioHas.setupAioOut { grid-column: 1 / -1; grid-template-columns: 11em auto; }
+.setupDlg .setupAioHas .setupTick { display: inline-flex; margin-right: 14px; }
+.setupDlg .setupAioHas select.setupMustSel { outline: 2px solid #c0392b; }
+/* an All in One's models on its one dialog (2026-12-27): small tiles in one row */
+.setupDlg .setupGroupPart .setupPots { gap: 4px; margin: 2px 0; flex-wrap: nowrap; }
+.setupDlg .setupGroupPart .setupPot { width: auto; flex: 1 1 0; min-width: 0; padding: 3px 2px; gap: 2px; }
+.setupDlg .setupGroupPart .setupPot b { font-size: 0.72em; line-height: 1.1; }
+.setupDlg .setupGroupPart .setupPotBuild { font-size: 30px; line-height: 46px; }
+.setupDlg .setupGroupPart[data-row$="AioHas"] .muted { margin: 2px 0; font-size: 0.85em; }
+.setupDlg .setupGroupPart .setupAioHas input[type=text] { width: 5em; }
+.setupDlg .setupGroupPart .setupPot .setupPotBuild { font-size: 30px; line-height: 46px; height: 46px; width: auto; }
+.setupDlg .setupGroupPart .setupPot { align-self: flex-start; }
+.setupDlg .setupAioHas .setupAioTick, .setupDlg .setupAioHas .setupAioWatt { display: inline-flex; align-items: center; gap: 4px; margin-right: 18px; white-space: nowrap; }
+.setupDlg .setupAioHasGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.setupDlg .setupAioHas { grid-template-columns: 11em minmax(0, 1fr); }
+.setupDlg .setupAioHas select.setupAioSel { width: 17em; max-width: 100%; }
+.setupDlg .setupAioRow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
+/* What is the vessel used for? as a drop down (2026-12-27): its Tick Boxes stay, hidden, and do the work */
+.setupDlg .setupTickWrap.setupTickHidden .setupTickRows { display: none; }
+.setupDlg .setupUseDdlb { margin: 4px 0 2px; }
+.setupDlg .setupUseDdlb select { min-width: 16em; }
+.setupDlg .setupUseDdlb select.setupMustSel { outline: 2px solid #c0392b; }
+.setupDlg .setupAioHas .setupAioRow > label.setupAioTick, .setupDlg .setupAioHas .setupAioRow > label.setupAioWatt { display: inline-flex; width: auto; grid-template-columns: none; justify-content: flex-start; flex: 0 0 auto; }
+.setupDlg .setupAioHas .setupAioRow > label.setupAioWatt input { flex: 0 0 5em; width: 5em; min-width: 0; }
+.setupDlg .setupAioHas .setupAioRow > label.setupAioTick input[type=checkbox] { flex: 0 0 auto; width: 20px; height: 20px; min-width: 0; margin: 0 2px 0 0; }
+.setupDlg .setupAioHas .setupAioRow > label.setupAioTick { margin-right: 28px; }

@@ -39,7 +39,8 @@ export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of
 //   malt pipe; recirculation arm and its ball valve (pump out), tap (spigot). Bottom Drain from OakBarn Brewery's own words (its pump draws
 //   from the bottom). Watts are for 230 V; a 110-120 V unit has less. Switch order from OakBarn Brewery's own BrewZilla (2026-12-24: "my
 //   brewzilla 500w 1000w and 2000 W switches"): Switch 1 = 500 W, 2 = 1000 W, 3 = 2000 W.
-// - BrewZilla Gen 4: power set on its controller, no heater switches.
+// - BrewZilla Gen 4: power set on its controller, no heater switches. Its pump draws from a Bottom Drain, as a Gen 3's does (OakBarn
+//   Brewery, 2026-12-27: "I have not opened the gen 4 box but I would assume the same as a gen 3").
 // - Grainfather G30: its own control box sets the power (no switches), pump built in, grain basket, recirculation pipe over the top.
 // - DigiBoil: 2 elements each switched on its own, ball valve, no pump. 110 V (US Units): Switch 1 = 1000 W, 2 = 500 W, left to right
 //   (OakBarn Brewery's own, 2026-12-24: "Digiboil 110 v 1000w and 500W switches"; MoreBeer: 1000 W + 500 W). 230 V: KegLand's manual gives
@@ -48,7 +49,7 @@ export const AIO_SWITCH_TIP = 'Which heater switches to turn On for this part of
 //   Choose.
 export const AIO_DEFAULTS = {
   brewzilla: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '3', aioW1: 500, aioW2: 1000, aioW3: 2000 },
-  brewzilla4: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '0' },
+  brewzilla4: { aioController: 'builtin', aioPump: 'builtin', aioSpigot: true, aioDrain: true, aioPumpOut: true, aioRecirc: true, aioGrain: 'maltPipe', aioSwitchN: '0' },
   grainfather: { aioController: 'builtin', aioPump: 'builtin', aioPumpOut: true, aioRecirc: true, aioGrain: 'basket', aioSwitchN: '0' },
   digiboil: { aioController: 'builtin', aioSpigot: true, aioPump: 'none', aioSwitchN: '2' },
   foundry: { aioController: 'builtin', aioSpigot: true, aioGrain: 'basket', aioSwitchN: '0' },
@@ -56,9 +57,18 @@ export const AIO_DEFAULTS = {
 };
 // us: the brewery works in US Units, taken as 110-120 V (the watts that change with the voltage are filled for it only)
 const AIO_US_WATTS = { digiboil: { aioW1: 1000, aioW2: 500 } };
-export const aioDefaultsOf = (make, us = false) => ({ ...(AIO_DEFAULTS[make] || {}), ...(us ? AIO_US_WATTS[make] || {} : {}) });
+// a BrewZilla Gen 3's switches change with its size (OakBarn Brewery, 2026-12-27: "depending on size different switches for heating"): the
+// 65 L is his own; KegLand's 35 L page gives 2 elements, 1900 W and 500 W at 220-240 V (MoreBeer's 110 V one: 1000 W and 500 W, each on its
+// own switch), but not their order left to right, so the watts are left blank to type; a size with no maker's numbers starts on Choose
+// A DigiBoil's KegLand manual: the 35 L has a 1900 W and a 500 W rocker switch, the 65 L a 500 W, a 1000 W and a 2000 W one (order left to
+// right not given, so the 65 L's watts are blank to type)
+const AIO_SIZE_SWITCHES = { brewzilla: { 35: { aioSwitchN: '2' }, 65: null }, digiboil: { 35: null, 65: { aioSwitchN: '3' } } };
+const NO_WATTS = { aioW1: undefined, aioW2: undefined, aioW3: undefined };
+export const aioDefaultsOf = (make, us = false, liters = null) => { const o = { ...(AIO_DEFAULTS[make] || {}), ...(us ? AIO_US_WATTS[make] || {} : {}) }, by = AIO_SIZE_SWITCHES[make];
+  if (!by || !liters) return o; const z = Object.hasOwn(by, liters) ? by[liters] : { aioSwitchN: '' }; if (!z) return o;
+  const out = { ...o, ...NO_WATTS, ...z }; for (const k of Object.keys(out)) if (out[k] === undefined || out[k] === '') delete out[k]; return out; };
 // a new All in One's own keys: its make (an unknown one is generic), what it has, not Checked yet
-export const aioDefaultsFor = (make, us = false) => { const m = Object.hasOwn(AIO_DEFAULTS, make ?? '') ? make : 'generic'; return { aioMake: m, aioChecked: false, ...aioDefaultsOf(m, us) }; };
+export const aioDefaultsFor = (make, us = false, liters = null) => { const m = Object.hasOwn(AIO_DEFAULTS, make ?? '') ? make : 'generic'; return { aioMake: m, aioChecked: false, ...aioDefaultsOf(m, us, liters) }; };
 
 // the heater switches of the hand-set appliances (public/appliance.js), Switch 1 first: a DigiBoil's two, a Brewzilla Gen 3's three
 export const APPLIANCE_HEATERS = { digiboil: ['power', 'heat'], brewzilla65: ['heat', 'heat2', 'heat3'] };

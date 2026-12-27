@@ -2740,6 +2740,25 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   makes General Type **BIAB**: its How heated has no None (and no All in One), and the vessel does all three jobs, so an Electronic probe
   gets 4C. Boil, 4D. Mash and 4E. HLT Process names; its grain is in a Bag. **The parts follow the use** (OakBarn Brewery: "Dynamic
   dependent on choice as to what type of vessel"): an HLT or a Mash Tun is not asked about a Steam Slayer (and none is built on one).
+- **Used for is a drop down** (ADDED 2026-12-27, OakBarn Brewery: "I think I like the DDLB better than the tick boxes"; "they should
+  almost be identical"): What is Vessel n used for? is one drop down (Choose first, a red outline until picked) in place of its Tick
+  Boxes, in the Interview and on 🔨 Build a Vessel alike (the same code). A pick does all a tick did: its blue pop-ups, All in One, Other
+  and its box. Allowed by Rule 2.6 (a drop down; one use only).
+- **An All in One is picked by its Model** (ADDED 2026-12-27, OakBarn Brewery: "Brewzilla and All in ones are generally all fixed. If we
+  know, most are already answered. More like we need to know the model and if not in our data, the questions"; "Rather than Graphic:
+  Model and list all our known ones with everything set"; "It is only one not on the list that we would need Height, Diameters and
+  Purported Volume and all those things I listed for a Brewzilla"; "Would be a New All in One"; "It becomes a User Template Vessel"):
+  Used for = All in One shows **Which All in One is it?** on the same page, a picture for each All in One Skynet knows (BrewZilla Gen 4,
+  BrewZilla Gen 3, Robobrew, Anvil Foundry, Braumeister, Grainfather, and any the brewer added) and **New All in One**. A known one
+  comes with its size list, outlets, pump, controller, grain holder and heater switches set from the maker's data (its box asks only
+  the Volume). **New All in One** asks **What does it have?** (Temperature Controller, Pump, Grain Holder, Heater Switches, all musts;
+  Outlets and Watts) and its Size; it is placed from the generic All in One Template and saved as a User Vessel Template and added to
+  the All in One list (Default settings) under its Label. The box's Graphic pick is now **Model**. No All in One has an Open IP (each
+  outlet has a Manual Valve). Heater switches follow the size: a BrewZilla 35 L has 2, a 65 L 3, a Gen 4 none (power % on its
+  controller).
+- **A BIAB is never an All in One** (ADDED 2026-12-27, OakBarn Brewery: "All BIAB are only BIAB Category and NOT All in One"): BIAB
+  systems (Clawhammer BIAB, Ss Brewtech SVBS / eBIAB) are not on the All in One list; they are kept for a BIAB pick. A DigiBoil is a
+  single pot with its own heat control and thermometer, not an All in One ("Could be a choice for BIAB"; "Or an HLT or BK").
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -11329,6 +11348,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery, his two Build a Vessel pictures): one dialog for each Hot Side vessel (Used for + Label, Size with Use 3 in, How heated, parts), then its box; BIAB a Used for choice (General Type BIAB, all three Process names, Bag, no None heat); no Steam Slayer asked on an HLT or Mash Tun. Rule 19.5 CHANGED: 🔨 Build a Vessel is the Interview's own vessel pages, 🔨 Build puts it on the Build Tab; BIAB in the General Type list. Rule 5.52: BIAB its own General Type. Help 248, 166.
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
 - 2026-12-27: Rule 2.75 CHANGED bullets (OakBarn Brewery): his final 3 vessel 2 pump Manifold markup (pump Inlet and Outlet valves, two Fly Sparge valves, "Do you ever Fly Sparge?" page, optional vessel line / Tap Water valves, Flow Meter places, QD hose with no Fermentor outlet); the 2026-12-08 "NOT connected to any vessels" line changed ("Change it: hose them"); each vessel moved over its own lines.

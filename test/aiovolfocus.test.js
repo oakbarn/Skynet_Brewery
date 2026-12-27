@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-const at = app.indexOf("if (work.aio) { const picked = ivAioPicked === v,");
+const at = app.indexOf("if (work.aio && !work.aioOwn) { const picked = ivAioPicked === v,");
 assert.ok(at > 0, 'the All in One focus');
 const lbl = app.lastIndexOf("!String(a[v + 'Label'] ?? '').trim()) return;", at);
 assert.ok(lbl > 0 && at - lbl < 200, 'a blank Label still comes first');

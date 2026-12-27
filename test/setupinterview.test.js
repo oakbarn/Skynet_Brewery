@@ -1387,7 +1387,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
 { const { aioVolumes, aioSizeOf, interviewPot, processTakenBy, processPickMissing, sizeVolume, AIO_MODELS, aioModelsOf, aioModelOf, aioModelClean, aioGraphicOf } = await import('../public/setupinterview.js');
   // the All in Ones are Default settings' (OakBarn Brewery, 2026-12-03): Skynet's own list until it is saved there
   const M = aioModelsOf({}), of = id => aioModelOf(M, id);
-  assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Clawhammer BIAB', 'Ss Brewtech eBIAB', 'Grainfather']);
+  assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather']);
+  // a BIAB is never an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"); no DigiBoil either
+  { const { BIAB_MODELS, aioChoicesOf } = await import('../public/setupinterview.js');
+    assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer BIAB', 'Ss Brewtech SVBS (eBIAB)']);
+    assert.deepEqual(aioChoicesOf({}).map(([, t]) => t), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather', 'New All in One']);
+    assert.ok(!aioChoicesOf({ aioModels: [...aioModelsOf({}), { ...BIAB_MODELS[0] }] }).some(([k]) => k === 'clawhammer'), 'an older saved list drops a BIAB'); }
   assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');
   assert.deepEqual(aioVolumes(of('gf')).map(([, t]) => t).slice(1), ['G30', 'G40', 'G70']);
   assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '8 gal', '65 L']);
@@ -1395,7 +1400,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.equal(aioModelOf(M, undefined, 'grainfather').id, 'gf', 'no model picked: the first one of its Graphic');
   assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");
   assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 35.4, diameter: 16.9 });
-  assert.equal(aioSizeOf(of('braumeister'), 'bm20', 'US'), null, 'no size found yet: typed by hand');
+  assert.deepEqual(aioSizeOf(of('braumeister'), 'bm20', 'Metric'), { vheight: 60, diameter: 40 }, "the maker's manual (2026-12-27)");
   for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= z.vol, `${z.id}: Calc Vol at least the size it is sold as`); }
   assert.equal(aioSizeOf(of('bz4'), 'nope', 'US'), null);
   // a user's own All in One is kept; a bad one is dropped, never the list
