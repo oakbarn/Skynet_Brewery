@@ -3,6 +3,6 @@
   "name": "Three vessels, one pump",
   "title": "Three Vessel Brewery",
   "version": "Three_Vessel_Brewery_20261117T2100",
-  "description": "HLT, mash tun and boil kettle, one pump, six valves, three temperature probes, two elements, a chiller water tap and a motorized tap water valve. Guided brew day with batch sparge and hop alarms.",
+  "description": "HLT, mash tun and boil kettle on the Skynet Manifold for 3 vessels and 1 pump: eight Motorized valves, a Flow meter, three temperature probes, two elements, and a Water Tab with a Fire Hose valve and a motorized tap water valve. Guided brew day with batch sparge and hop alarms.",
   "needs": "Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
 }
