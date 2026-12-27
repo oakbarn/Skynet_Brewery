@@ -105,6 +105,8 @@ filled with the vessel's own answers: change any of them, add an Outlet, a Tange
 Temperature Probe ... Its Port and Interface are never asked. A vessel made before the questions (like the 3 Vessel sample's) starts
 from what Skynet reads off it: check its **Height** and **Diameter** (they start the same, for its volume).
 
+A vessel built from the questions (🔨 Build a Vessel, or **🔨 Save and Build all** in the Setup Interview) opens the same pages as 🔨 Build a Vessel instead, filled with its own answers. What was changed on it since it was built starts on its box page. **🔨 Rebuild** on the last page builds it again.
+
 **🔨 Rebuild** takes the vessel off its Tab and builds it again on the **🔨 Build Tab**, at the same spot and with the same Name, so
 its Processes still find it:
 

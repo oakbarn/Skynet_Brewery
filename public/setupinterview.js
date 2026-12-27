@@ -410,6 +410,13 @@ export function vesselRows(n) {
 // Interview"): the Interview's own rows of one vessel (its one dialog, then its box), with the vessel's own words in place of Vessel 1;
 // the box's 🔨 Build puts it on the Build Tab. The pictures after the box are not asked: the Build Tab shows it
 export const VESSEL_BUILD_LOOKS = ['Built', 'BuildTab'];
+// a vessel's own answers, kept on the vessel it builds (2026-12-27): 📋 Rebuild opens the same pages with them, as Vessel 1 of 🔨 Build a Vessel
+export const IV_KEEP_KEYS = ['Label', 'Use', 'Heat', 'Parts', 'Size', 'Box'];
+export function ivKeep(a, v) {
+  const o = { units: a?.units === 'Metric' ? 'Metric' : 'US' };
+  for (const k of IV_KEEP_KEYS) { const x = a?.[v + k]; if (x !== undefined && x !== null && x !== '') o['v1' + k] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  return o;
+}
 export function vesselBuildRows() {
   const own = t => typeof t === 'string' ? t.replace(/\bVessel 1 of \d+\b/g, 'Build a Vessel').replace(/\bVessel # 1\b/g, 'Build a Vessel').replace(/\bVessel 1\b/g, 'your vessel').replace(/^your/, 'Your') : t;
   return vesselRows(1).filter(q => !VESSEL_BUILD_LOOKS.some(k => q.id === 'v1' + k)).map(q => {
@@ -2078,7 +2085,7 @@ export const SETUP_QUESTIONS = [
   // place: the Internal Electric Element asks where it is on the vessel, under its Tick Box on the same page (OakBarn Brewery, 2026-11-28:
   // "Still missing where on vessel"); it is the element of the vessel's parts
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
-  { id: 'vesselHeat', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
+  { id: 'vesselHeat', group: 'vesselQ', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
     sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => { const h = ctx.defaults?.vesselHeat === 'aiocontrol' ? 'aiomanual' : ctx.defaults?.vesselHeat; return ONE_HEATS.some(([k]) => k === h) ? h : ''; } },      // an earlier Controllable pick is the hand-set All in One now
@@ -2448,7 +2455,9 @@ export const groupOf = (qs, i) => { const g = qs[i]?.group; if (!g) return null;
 export const groupedRow = (qs, i) => { const gr = groupOf(qs, i); return gr && gr.start !== i ? qs[gr.start] : null; };
 // the order the rows of a vessel's one dialog are shown in (his first picture): what it is and its Label, its size, how it is heated, its parts
 export const GROUP_ORDER = ['Use', 'Size', 'Heat', 'Parts'];
-export const groupShown = rows => [...rows].sort((x, y) => GROUP_ORDER.findIndex(k => x.id.endsWith(k)) - GROUP_ORDER.findIndex(k => y.id.endsWith(k)));
+// one vessel has no Used for row: its How heated row carries its Label, so it comes first
+export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use')) ? GROUP_ORDER : ['Heat', 'Size', 'Parts'];
+  return [...rows].sort((x, y) => o.findIndex(k => x.id.endsWith(k)) - o.findIndex(k => y.id.endsWith(k))); };
 // the page's number (OakBarn Brewery, 2026-11-29: "number the SetUp dialogs. 1.1 2.1 3.1 3.2"): its step's number, then which page of the
 // step it is, counting only the pages shown (a joined branch and a paired row are on another row's page)
 // a new Schema must be built: no Skip or Next ▶ on Save and Build your Brewery, only 🔨 Save and Build all (OakBarn Brewery, 2026-11-29,

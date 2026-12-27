@@ -2734,7 +2734,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   Vessel n copies them all). The vessel's box ("as Skynet will build it") is the next page, then its pictures. The Size row's words are
   his ("Guesses are OK and can be changed later ... Hint: most Front Drains on vessels leave about 3 in of dead space ...") and **Use 3 in**
   (Metric: Use 7.6 cm) beside the Dead Space measure works it out as 3 in left in the bottom (the Height less 3 in from the top); typing
-  the measure unticks it. Rows in one dialog share a `group` (public/setupinterview.js, groupOf).
+  the measure unticks it. Rows in one dialog share a `group` (public/setupinterview.js, groupOf). One Hot Side vessel too: its How is the vessel heated? row (with the Label) first, then Size and parts, unless an All in One picture or a One Pot has its own pages. On the one dialog the Label's words and the Size's precision note move to Hover Help and the rows are packed so the page does not scroll at 1920 x 1080 (Rule 2.6 KISS).
 - **BIAB is a Used for choice** (ADDED 2026-12-27, OakBarn Brewery: "BIAB needs to be a choice as well"; "A BIAB is sort of a Skynet
   Controlled All In One"; "A manual BIAB and an All in One would be the exact same processes"): BIAB (between Mash Tun and All in One)
   makes General Type **BIAB**: its How heated has no None (and no All in One), and the vessel does all three jobs, so an Electronic probe
@@ -11064,7 +11064,7 @@ the Default settings (Rule 2.42). **🔨 Build** makes the profile, gives it to 
    each slot gets the next free Port (Tab row: 🔌 Give ... their Ports)" (2026-11-13: "I may have a 3 Vessel 3 Pump Layout that I want
    in more than a singles Schema, but rather Than having to rebuild it, just select from a DDLB").
 3. **Both programs:** the BruControl Import has no Equipment Profiles, so the Interview is in the Skynet Panel only. The Import's
-   Build page is not changed.
+   Build page is not changed. 📋 Interview questions on a vessel built from the questions (its answers kept on it as pot.iv) opens the same pages, filled in, with 🔨 Rebuild on the last page; an older vessel keeps the old questions dialog.
 
 19.7 **The Stove Top Vessel: a Widget with IPs and a hose hang top, drawn for its Height and Width** (OakBarn Brewery, 2026-11-13:
 "We need stove top Vessel with the Hose hang top and size attributes H_w and Gallons and make the Graphic Dynamic top"; 2026-11-15:

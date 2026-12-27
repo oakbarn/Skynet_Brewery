@@ -2847,10 +2847,54 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart + .setupGroupPart { margin-top: 6px; }
 .setupDlg .setupGroupPart .setupSize { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
 .setupDlg .setupGroupPart .setupSizeRow { display: inline-flex; align-items: center; gap: 8px; }
-.setupDlg .setupGroupPart .setupSize > .setupSizeRow:nth-child(3) { margin-right: 40%; }      /* Diameter, Height, Purported Volume on the first line; the Dead Space on the next */
+.setupDlg .setupGroupPart .setupSize > .setupCalc { flex: 1 0 40%; margin: 0; }      /* after the Purported Volume, then a new line */      /* Diameter, Height, Purported Volume on the first line; the Dead Space on the next */
 .setupDlg .setupGroupPart .setupSizeWhy, .setupDlg .setupGroupPart .hhDemoWords { margin: 4px 0; }
 .setupDlg .setupGroupPart .setupHead2 { margin: 8px 0 2px; }
 .setupDlg .setupUse3 { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; }
 .setupDlg .setupUse3 input { width: 20px; height: 20px; margin: 0; }
 .rcRiceHulls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 10px; padding: 6px 10px; background: var(--hhBg); color: var(--hhInk); border: 1px solid #c9b25a; border-radius: 7px; }      /* the Rice Hulls suggestion (Rule 17.31): black on tan, like Help */
 .rcRiceHulls button { background: #fff; color: #000; border: 1px solid #8a7a3a; border-radius: 6px; padding: 4px 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+/* the one dialog fits a 1920 x 1080 screen without scrolling (2026-12-27): no room kept for drop downs not shown yet, tighter rows */
+.setupDlg .setupGroupPart .setupMulti { min-height: 0; margin-top: 4px; }
+.setupDlg .setupGroupPart .setupMulti .setupMultiTick > span:first-child { min-height: 2.6em; }
+.setupDlg .setupGroupPart .setupMulti + .setupMulti { margin-top: 6px; }
+.setupDlg .setupGroupPart .setupAsk { margin: 4px 0 6px; }
+.setupDlg .setupGroupPart .setupLabel { margin: 2px 0 4px; }
+.setupDlg .setupGroupPart .setupCalc { margin: 2px 0; }
+.setupDlg .setupGroupPart[data-row$="Use"], .setupDlg .setupGroupPart[data-row$="Heat"], .setupDlg .setupGroupPart[data-row$="Parts"] { display: grid; grid-template-columns: auto 1fr; column-gap: 30px; align-items: center; }
+.setupDlg .setupGroupPart[data-row$="Use"] > *, .setupDlg .setupGroupPart[data-row$="Heat"] > *, .setupDlg .setupGroupPart[data-row$="Parts"] > * { grid-column: 1 / -1; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupAsk, .setupDlg .setupGroupPart[data-row$="Parts"] > .setupAsk { grid-column: 1; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupLabel { grid-column: 2; grid-row: 1; margin: 0; }      /* Label: beside its question */
+.setupDlg .setupGroupPart[data-row$="Parts"] > p:last-child { grid-column: 2; grid-row: 1; margin: 0; }      /* 📐 Vessel Layout beside its question */
+.setupDlg .setupGroupPart[data-row$="Heat"] > .setupSky { grid-column: 2; margin: 0; }
+.setupDlg .setupGroupPart[data-row$="Heat"] > div:has(+ .setupSky) { grid-column: 1; }      /* the element's place and Skynet Control? on one line */
+.setupDlg .setupGroupPart .setupSize { row-gap: 4px; }
+/* the inch fractions beside the size words, the Tick Box rows closer */
+.setupDlg .setupGroupPart[data-row$="Size"] { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; }
+.setupDlg .setupGroupPart[data-row$="Size"] > * { grid-column: 1 / -1; }
+.setupDlg .setupGroupPart[data-row$="Size"] > p.muted { grid-column: 1; margin: 2px 0; }
+.setupDlg .setupGroupPart[data-row$="Size"] > .inchFrac { grid-column: 2; grid-row: 2; margin: 0; }
+.setupDlg .setupGroupPart .setupTicks { margin: 4px 0 2px 12px; }
+.setupDlg .setupGroupPart .setupTick { gap: 3px; }
+.setupDlg .setupGroupPart[data-row$="Use"], .setupDlg .setupGroupPart[data-row$="Heat"], .setupDlg .setupGroupPart[data-row$="Parts"] { grid-template-columns: max-content minmax(0, 1fr); }
+.setupDlg .setupGroupPart[data-row$="Size"] { grid-template-columns: minmax(0, 1fr) auto; }
+.setupDlg .setupGroupPart > * { min-width: 0; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupUnder { margin: 2px 0 0; }
+/* the Interview's own words are headings (setupHead2): the vessel's heading on its own line, its question and Label: on the next */
+.setupDlg .setupGroupPart[data-row$="Use"] > :has(+ .setupLabel) { grid-column: 1; grid-row: 2; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupLabel { grid-row: 2; }
+.setupDlg .setupGroupPart[data-row$="Parts"] > :first-child { grid-column: 1; grid-row: 1; }
+.setupDlg .setupGroupPart .setupHead2 { margin: 4px 0 4px; }
+.setupDlg .setupGroupPart .setupWhere > .muted { font-size: 0.8em; white-space: nowrap; }      /* Where on the vessel? on one line */
+.setupDlg .setupGroupPart .setupWhere { gap: 2px; }
+.setupDlg .setupGroupPart .setupSize > .inchFrac { margin: 0 0 0 auto; }      /* the inch fractions at the end of the Dead Space line */
+.setupDlg .setupGroupPart .setupHead2 { font-size: 1.2em; }
+.setupDlg .setupGroupPart[data-row$="Size"] > p.muted { grid-column: 1 / -1; }
+.setupDlg .setupGroupPart .setupHead2 { margin: 2px 0; }
+.setupDlg .setupGroupPart + .setupGroupPart { margin-top: 2px; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupTickWrap { grid-row: 3; }
+.setupDlg .setupGroupPart[data-row$="Use"] > .setupUnder { grid-row: 4; }
+.setupDlg .setupGroupPart[data-row$="Heat"] > .setupTickWrap + .setupSky { grid-column: 1 / -1; }      /* no place drop down: Skynet Control? on its own line */
+.setupDlg .setupGroupPart .hhDemoWords { font-size: 0.85em; padding: 2px 10px; margin: 0; }      /* the Hover Help line, smaller on the one dialog */
+.setupDlg .setupGroupPart .setupTicks { margin: 2px 0 0 12px; }
+.setupDlg .setupGroupPart .setupSize { row-gap: 2px; }

@@ -108,6 +108,8 @@ s'ouvrent, remplies avec les réponses de la cuve : changez-en, ajoutez un Outle
 Temperature Probe ... Son Port et son Interface ne sont jamais demandés. Une cuve faite avant les questions (comme celles du 3 Vessel sample) part
 de ce que Skynet lit sur elle : vérifiez sa **Height** et son **Diameter** (ils commencent égaux, pour son volume).
 
+Une cuve construite à partir des questions (🔨 Build a Vessel, ou **🔨 Save and Build all** dans le Setup Interview) ouvre plutôt les mêmes pages que 🔨 Build a Vessel, remplies avec ses propres réponses. Ce qui a été changé sur elle depuis sa construction commence sur sa page de boîte. **🔨 Rebuild** sur la dernière page la construit de nouveau.
+
 **🔨 Rebuild** retire la cuve de son Tab et la construit à nouveau sur le **🔨 Build Tab**, au même endroit et avec le même Name, pour que
 ses Processes la trouvent toujours :
 

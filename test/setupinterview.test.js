@@ -737,7 +737,7 @@ console.log('setup interview: All in One Manual and Controllable ok');
   for (const id of m.BUILD_SONG_AT) assert.ok(SETUP_QUESTIONS.some(q => q.id === id), id);
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /const buildSong = \(\) => \{ if \(sang \|\| !soundOn\) return; sang = true;/, 'once, and only with sound on');
-  assert.match(app, /if \(!done && BUILD_SONG_AT\.includes\(q\?\.id\)\) buildSong\(\);/);
+  assert.match(app, /if \(!done && \(BUILD_SONG_AT\.includes\(q\?\.id\) \|\| grp\?\.rows\.some\(x => BUILD_SONG_AT\.includes\(x\.id\)\)\)\) buildSong\(\);/);
   assert.match(app, /const end = r => \{ if \(song\) freeAudio\(song\);/, 'Close stops it');
   assert.ok(fs.readFileSync(new URL('../docs/Media_Licenses.csv', import.meta.url), 'utf8').includes('Skynet_Brewery_Construction_Rap.mp3')); }
 console.log('setup interview: Brewery Construction Rap ok');
@@ -2059,4 +2059,4 @@ console.log('setup interview Other General Type tests passed');
   console.log('Fermentor Use Suggested ok'); }
 // the measurements paragraph on a vessel's Size page, and at most 3 decimals (OakBarn Brewery, 2026-12-26)
 { const appSrc = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  if (!appSrc.includes("body.append(h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units)") || !appSrc.includes('The measurements can use up to 3 decimal places, so OCD types can be as precise as that.')) throw new Error('Size page words'); }
+  if (!appSrc.includes("body.append(grpOn ? '' : h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units)") || !appSrc.includes("setAttribute('title', SIZE_PRECISION_WORDS)") || !appSrc.includes('The measurements can use up to 3 decimal places, so OCD types can be as precise as that.')) throw new Error('Size page words'); }
