@@ -10310,7 +10310,8 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // right of the drop, under the riser's elbow: its Inlet hose from the drop and its Outlet hose up to the open end never cross (OakBarn
   // Brewery, 2026-12-26, his Build Tab picture: the pump's two hoses crossed each other and a pipe)
   const gm = elGeom(e); e.x = Math.round(dropX + 40); e.y = Math.round(yO + 170); if (e.flipH) delete e.flipH;
-  e.ipIn = 'left'; e.ipOut = 'top';      // its Inlet toward the drop, its Outlet up (a pump with its own drawing keeps its drawing's ports) { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
+  e.ipIn = 'left'; e.ipOut = 'top';      // its Inlet toward the drop, its Outlet up (a pump with its own drawing keeps its drawing's ports)
+  { const q = devIps(e), cxp = (+e.x || 0) + (+e.w || 150) / 2; if (q[0] && q[0].c[0] > cxp + 2) e.flipH = true; }      // a Skynet pump drawing: mirrored so its Inlet faces the drop
   const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
   const hose = (fromId, a, toId, b) => {
     const p = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
@@ -10442,16 +10443,20 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
     const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }], ...flow(col.f1)]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
     const [pL, pR, pD] = fit('tee', [col.p2, yR], [L, R, D]); rowGaps(bR, pL, yR, [[col.B, { pump: -1, side: 'split', row: 'b' }]]);
-    const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2)]);      // C: the Boil Kettle isolation (2026-12-27) upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });
+    const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2)]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // C: the Boil Kettle isolation (2026-12-27)
     const [u3L, u3D] = fit('elbow', [col.r3, yR], [L, D]); pipe(cR, u3L);
-    const pIn = [col.ao, col.bo, col.co].map((x, i) => upLine(x, open([x, yR + 120]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
+    const pIn = [col.ao, col.bo, col.co].map((x, i) => upLine(x, open([x, yB + 50]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
     const pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true), riser3(2, col.r3, u3D, plan.fermenter ? 'ferm' : '', true)];
-    // each pump right of its vessel's Outlet line: its Inlet (facing the line) hosed from the line's end, its Outlet hosed to its riser
+    // each pump just under its riser's Elbow, its Inlet straight under its vessel's Outlet line and its Outlet toward its riser, so the two
+    // hoses never cross (OakBarn Brewery, 2026-12-27): the line runs down beside the pump, Pump 1's riser is left of its line (its Inlet on its right side), Pump 2's and
+    // Pump 3's are right of theirs (mirrored: the Inlet on the left side)
     [0, 1, 2].forEach(p => {
       const e = pumps[p]; if (!e || !pIn[p]) return;
-      const w = +e.w || 150, ox = [col.ao, col.bo, col.co][p]; e.x = Math.round(ox + 30); e.y = Math.round(yR + 200); if (e.flipH) delete e.flipH;
-      e.ipIn = 'left'; e.ipOut = 'top';
-      { const q = devIps(e), cxp = (+e.x || 0) + w / 2, inQ = q.find(z => /:in$/.test(z.id)) || q[0]; if (inQ && inQ.c[0] > cxp + 2) e.flipH = true; }
+      const w = +e.w || 150, ox = [col.ao, col.bo, col.co][p], rx = [col.r1, col.p2, col.r3][p], inR = rx < ox;
+      e.y = Math.round(yB + 15); if (e.flipH) delete e.flipH;
+      e.ipIn = inR ? 'right' : 'left'; e.ipOut = 'top';
+      { const q = devIps(e), cxp = (+e.x || 0) + w / 2, inQ = q.find(z => /:in$/.test(z.id)) || q[0]; if (inQ && (inR ? inQ.c[0] < cxp - 2 : inQ.c[0] > cxp + 2)) e.flipH = true; }
+      { e.x = 0; const inQ = devIps(e).find(z => /:in$/.test(z.id)) || devIps(e)[0]; e.x = Math.round(ox + (inR ? -40 : 40) - (inQ ? inQ.c[0] : 0)); }      // 40 off the line: clear of an Outlet drawn right over the Inlet
       const ips = devIps(e), inIp = ips.find(q => /:in$/.test(q.id)) || ips[0], outIp = ips.find(q => /:out$/.test(q.id)) || ips[1];
       const hose = (fromId, a, toId, b) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [a.map(Math.round), b.map(Math.round)], color: '#c9ced3', size: String(defHoseIn()), from: fromId, to: toId };
         stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); return hp; };
