@@ -1580,23 +1580,28 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /const isVesselOne = v => v === 'vessel' \|\| v === 'v1';/);
   // ONE question when Next is clicked on Vessel 1's parts, box or Manual Valves page (2026-12-05: "We could ask one time at the end")
   assert.ok(!/askDefaultValve|askDefaultPart|BV_VALVE_SEL/.test(app), 'no question on each change; Build a Vessel does not ask');
-  assert.match(app, /if \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.id === v1 \+ 'Box' \|\| q\.kind === 'valves'\)\) return gasSave\.then\(\(\) => askVesselOneDefaults\(a, v1\)\)/);
-  assert.match(app, /Do you want to save \$\{list\} as defaults for future vessel builds\?/);
+  assert.match(app, /if \(q\.kind === 'vesselbox' \|\| \(isVesselOne\(v1\) && \(q\.id === v1 \+ 'Parts' \|\| q\.kind === 'valves'\)\)\) return offerVesselDefaults\(a, v1, q\.kind === 'vesselbox'\)/, 'any box, and Vessel 1 parts and valves: one offer');
+  assert.match(app, /const keep = await askDefaultTicks\(`Save \$\{l\.length > 1 \? 'these as defaults' : 'this as a default'\}\?\\nUntick one that only fits this vessel\.\\n/);
+  assert.match(app, /for \(const x of l\) x\.for \|\|= 'every new vessel';/, 'each line says what it applies to');
+  // 2026-12-27 ("And when Multiple Defaults are set. One By One with a Tick Box to Save as Default (Defaulted to Ticked)"): one line each
+  assert.match(app, /const boxes = items\.map\(\(x, i\) => h\('input', \{ type: 'checkbox', checked: true, id: 'vdTick' \+ i \}\)\);/, 'ticked to start');
+  assert.match(app, /h\('span', \{ class: 'vdTickHead' \}, 'Save as Default'\)/);
   assert.match(app, /VESSEL_ONE_DEFAULTS = \['skirt', 'probe'\];/, 'only Drain and Temperature Probe; the Tangential Inlet tick is not a default, only its valve');
   // his Vessel 1 box picture: the box's Outlet, Temperature, Thermowell, Probe Type, Where It Is and Tangential Inlet are in the one question
   assert.match(app, /const BOX_TO_SPOT = \{ skirt: \['outlet'/, 'box places go back to the vessel places');
   assert.ok(!/tangential: \['tangential', \{ left: 'fll'/.test(app), 'the Tangential Inlet tick on the box is not a default, only its valve');
   assert.match(app, /as the Temperature`/); assert.match(app, /as the Thermowell`/);
   assert.match(app, /if \(w\.tempKind === 'electronic' && w\.probeType/, 'an Analog Gauge leaves the Probe Type on Choose');
-  assert.match(app, /\.filter\(x => !defAsked\.has\(x\.key\)\); if \(!l\.length\) return;\n  for \(const x of l\) defAsked\.add\(x\.key\);/, 'asked once, Yes or No');
-  assert.match(app, /answeredAtStart\(ctx\); defAsked\.clear\(\);/, 'once per Setup Interview');
+  // 2026-12-27 ("Yes, because it is not set"): an unticked default is offered again the next time; nothing remembers the No
+  assert.ok(!/defAsked\.(add|has)\(/.test(app) && !/defProbeAsked/.test(app), 'unticked is offered again');
   // the Gas Type and Igniter defaults (2026-12-07, 2026-12-18): on Default settings; the first 10A/10B picked while none is set sets it, no
   // question ("update the default the first time the field is used and default not set"); a new burner starts on it
   assert.ok(app.includes("['defGas', 'Gas Type', 'sel', [['', 'Choose'], ...POT_GAS]"), 'Gas Defaults');
   assert.ok(app.includes("['defIgniter', 'Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))]"), 'Igniter Default');
-  assert.match(app, /const gasSave = q\.kind === 'vesselbox' \? gasDefaultsSave\(a, v1\)/, 'any vessel box');
-  assert.match(app, /!POT_GAS\.some\(\(\[k\]\) => k === nd\.defGas\)\) \{ nd\.defGas = w\.gas;/, 'only while no Gas Type Default');
-  assert.match(app, /!IGNITER_PICKS\.includes\(nd\.defIgniter\)\) \{ nd\.defIgniter = w\.igniter;/, 'only while no Igniter Default');
+  // 2026-12-27: offered with the Tick Box (no longer set with no question), only while no Default is set
+  assert.match(app, /\.\.\.\(gas \? gasDefaultItems\(a, v\) : \[\]\)/, 'any vessel box');
+  assert.match(app, /!POT_GAS\.some\(\(\[k\]\) => k === nd\.defGas\)\) out\.push\(\{ key: 'defGas'/, 'only while no Gas Type Default');
+  assert.match(app, /!IGNITER_PICKS\.includes\(nd\.defIgniter\)\) out\.push\(\{ key: 'defIgniter'/, 'only while no Igniter Default');
   { const { interviewPot } = await import('../public/setupinterview.js');
     const g = { vesselCount: '1', vesselHeat: 'gasburner', vesselParts: {} };
     assert.equal(interviewPot(g, 'vessel').gas, '', 'no Default: Choose'); assert.equal(interviewPot({ ...g, defGas: 'lplp' }, 'vessel').gas, 'lplp', 'a new burner starts on the Gas Type default'); }

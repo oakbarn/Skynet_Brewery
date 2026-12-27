@@ -61,7 +61,7 @@ for (const l of [vp.POT_OUTLET, vp.POT_PROBE, vp.POT_TANGENTIAL, vp.POT_VOLSENSO
 { const w = si.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'flc', tangential: 'fll' } }, 'v1'); assert.equal(w.outletValve, ''); assert.equal(w.tangentialValve, '');
   assert.deepEqual(si.boxValvesNone(w), ['Drain', 'Tangential Inlet'], 'Choose is red like Open IP'); }
 assert.match(app, /const POT_VALVES_CHOOSE = \[\['', 'Choose'\], \.\.\.POT_VALVES\]/);
-assert.match(app, /const defProbeAsked = new WeakSet\(\)/);
+assert.ok(!/defProbeAsked/.test(app), 'an unticked Default Temperature Probe is offered again (2026-12-27: "because it is not set")');
 // a changed valve asks to make the pick the default (Vessel 1 only); No keeps the Default at the interview's Finish
 assert.ok(!/askDefaultValve/.test(app), 'no question on each change');   // Vessel 1 asks on every change (2026-12-05)
 assert.match(si.setupSave.toString(), /a\[r\.id \+ 'NoDef'\]/);
