@@ -278,20 +278,25 @@ function sharedLayout22(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, p
 // valve on it (the vessel's own valve, when it has one); Pump 1 up the left riser through its Outlet valve (the Tap Water on it), a Flow
 // Meter place, the vessel's Return, then the Fermentor outlet straight on (its valve, then the Tab Link). Fill, recirculate or whirlpool,
 // and to the Fermentor; nothing vessel to vessel
+// No Tangential Inlet (OakBarn Brewery, 2026-12-27, his drawing "If no Tangential"): the upper pipe ends on an Elbow and a hose goes from it
+// over the rim into the top, no valve; no Fermentor leg (PM11_QD_FERM_LEG): to the Fermentor, that hose is moved (the Fermentor check asks)
 export const PM11_COLS = { r1: 0, f1: 0.45, ao: 1, ar: 2, fv: 2.7, re: 3.4 };
+export const PM11_QD_FERM_LEG = false;
 function sharedLayout11(vs0, { fermenter, tap, own = [], opts = MF_OPTS_START, pipes, tees, elbows, spots, qds }) {
   const C = PM_SH3_COL, x0 = 40 + (tap ? 240 : 0), col = Object.fromEntries(Object.entries(PM11_COLS).map(([k, v]) => [k, x0 + v * C]));
   const vs = vs0.map(v => { const cx = v.ret === 'sparge' ? col.ar - 18 - PM.vw / 2 : (col.ao + col.ar) / 2; return { ...v, cx, x: cx - PM.vw / 2, outX: col.ao, retX: col.ar }; });
   const bottom = PM.vtop + PM.vh, yR = bottom + 120, yO = yR + 120, yB = yR + 230, pumps = [], marks = [], flows = [];
   qds.length = 0; pipes.length = 0; elbows.length = 0; tees.length = 0;
-  const v = vs[0], top = v.ret === 'tangential' ? bottom : bottom + 16, qdTang = v.ret === 'tangential' && !fermenter;
+  const v = vs[0], top = v.ret === 'tangential' ? bottom : bottom + 16, qdTang = v.ret === 'tangential' && !fermenter, qd = v.ret === 'qd';
+  if (qd && !PM11_QD_FERM_LEG) fermenter = false;
   if (v.ret === 'sparge') { const sy = v.y + 24; pipes.push([v.retX, yR, v.retX, sy], [v.retX, sy, v.x + v.w - 8, sy]); elbows.push({ x: v.retX, y: sy }); }
-  else if (v.ret === 'qd' || qdTang) qds.push({ i: 0, from: [v.retX, yR - 60], to: qdTang ? [v.retX, bottom + 28] : [v.x + v.w - 34, v.y + 10], up: qdTang });
-  if (v.ret !== 'sparge') pipes.push([v.retX, v.ret === 'qd' || qdTang ? yR - 60 : top, v.retX, yR]);
+  else if (qd) qds.push({ i: 0, from: [v.retX, yR], to: [v.x + v.w - 34, v.y + 10] });
+  else if (qdTang) qds.push({ i: 0, from: [v.retX, yR - 60], to: qdTang ? [v.retX, bottom + 28] : [v.x + v.w - 34, v.y + 10], up: qdTang });
+  if (v.ret !== 'sparge' && !qd) pipes.push([v.retX, qdTang ? yR - 60 : top, v.retX, yR]);
   pipes.push([v.outX, bottom, v.outX, yO]); elbows.push({ x: v.outX, y: yO });
   const sy = v.ret === 'sparge' ? v.y + 70 : qdTang ? bottom + 14 : bottom + 30;
   if (own[0]?.out) marks.push({ x: v.outX, y: bottom + 30 }); if (own[0]?.in && v.ret !== 'qd') marks.push({ x: v.retX, y: sy });
-  if (!own[0]?.in || opts.vvalves) spots.push({ vessel: 0, pump: 0, side: 'in', col: 0, x: v.retX, y: yR - 40 });
+  if (!qd && (!own[0]?.in || opts.vvalves)) spots.push({ vessel: 0, pump: 0, side: 'in', col: 0, x: v.retX, y: yR - 40 });
   const right = fermenter ? col.re : col.ar;
   pipes.push([col.r1, yR, right, yR], [col.r1, yR, col.r1, yB]);
   elbows.push({ x: col.r1, y: yR }, { x: col.r1, y: yB }, ...(fermenter ? [] : [{ x: col.ar, y: yR }]));
@@ -478,9 +483,11 @@ export function sharedSet1(valves, r, { idOf, isTap, pumpName = () => '' }) {
   const by = (side, f = () => true) => valves.find(v => v.side === side && f(v)), all = (side, f) => valves.filter(v => v.side === side && f(v));
   const tap = isTap(r.from), A = tap ? null : idOf(r.from), B = idOf(r.to);
   const vin = B ? all('in', v => v.vessel === B) : [], vout = A ? all('out', v => v.vessel === A) : [], ferm = !vin.length && B ? by('fermenter') : null;
-  if (!(vin.length || ferm) || (!tap && !vout.length && !(A && valves.every(v => v.side !== 'out' || v.vessel === A))) || (!tap && !pumpName(0))) return null;      // 1 vessel: its Outlet may have no valve
+  // 1 vessel with no Tangential Inlet: its Return is a hose with no valve, into its top or moved to the Fermentor (2026-12-27, his drawing)
+  const hoseOnly = B && !vin.length && !ferm && !valves.some(v => v.side === 'in' || v.side === 'fermenter');
+  if (!(vin.length || ferm || hoseOnly) || (!tap && !vout.length && !(A && valves.every(v => v.side !== 'out' || v.vessel === A))) || (!tap && !pumpName(0))) return null;      // 1 vessel: its Outlet may have no valve
   const open = tap ? [by('tap')].filter(Boolean) : [...vout, by('pump')];
-  open.push(...(vin.length ? vin : [ferm]));
+  open.push(...(vin.length ? vin : ferm ? [ferm] : []));
   if (open.some(v => !v)) return null;
   const shut = valves.filter(v => !open.includes(v));
   return { pump: tap ? '' : pumpName(0), steps: [...shut.map(v => ({ valve: v.name, open: false, wait: false })), ...open.map(v => ({ valve: v.name, open: true, wait: false }))] };

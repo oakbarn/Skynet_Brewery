@@ -19,7 +19,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
-import { premadeSets, mfOptsClean, MF_OPTS, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, mfShared } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
+import { premadeSets, mfOptsClean, MF_OPTS, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -10188,7 +10188,7 @@ function premadeReturns(vessels, plan, ws, info) {
       const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
       hose(top.id, c, end.x.id, end.c);
-    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true });      // its QD end in the top, over the rim
+    } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
   });
 }
 function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
@@ -10458,14 +10458,18 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // hose goes to; the upper pipe split by A (left of the Sparge Arm's Tee) and B (between it and Pump 2's riser)
   if (P3 || P22 || P11) {
     const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
-    const [aU, aL, aR] = P11 && !plan.fermenter ? fit('elbow', [col.ar, yR], [U, L]) : fit('tee', [col.ar, yR], [U, L, R]); (P22 || P11 ? rowGaps(u1R, aL, yR, flow(col.f1)) : pipe(u1R, aL)); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
+    // 1 vessel with no Tangential Inlet (2026-12-27, "If no Tangential"; "A Move the Hose"): the upper pipe ends on an Elbow, its hose into the
+    // top with no valve, and no Fermentor leg: to the Fermentor that hose is moved (the Fermentor check asks)
+    const qd11 = P11 && (plan.returns?.[0] || 'tangential') === 'qd', leg11 = plan.fermenter && (!qd11 || PM11_QD_FERM_LEG);
+    const [aU, aL, aR] = P11 && !leg11 ? fit('elbow', [col.ar, yR], [U, L]) : fit('tee', [col.ar, yR], [U, L, R]); (P22 || P11 ? rowGaps(u1R, aL, yR, flow(col.f1)) : pipe(u1R, aL));
+    if (qd11) run(open([col.ar, yUp]), aU); else upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
     let pIn, pOut;
     // 2 vessels, 2 pumps (2026-12-27, his drawing; "Move it"): the Fermentor outlet off the upper pipe between the first vessel's Return and
     // A, then A, the Sparge Arm's Tee, Pump 2's riser at the right end
     // 1 vessel, 1 pump (2026-12-27, his drawing): the Outlet straight down to Pump 1 with no valve of the Manifold's (the vessel's own when it
     // has one), the Fermentor outlet straight on from the Return's Tee
     if (P11) { const x = col.ao;
-      if (plan.fermenter) { run(aR, open([col.fv - 35, yR])); run(open([col.fv + 35, yR]), linkEnd([col.re, yR])); gap([col.fv - 35, yR], [col.fv + 35, yR], { pump: 0, side: 'fermenter' }); }
+      if (leg11) { run(aR, open([col.fv - 35, yR])); run(open([col.fv + 35, yR]), linkEnd([col.re, yR])); gap([col.fv - 35, yR], [col.fv + 35, yR], { pump: 0, side: 'fermenter' }); }
       const own = vesselOwnValve(ls[0].g, 'outlet'); if (own) own.pmSpot = { vessel: ls[0].g.id, pump: 0, side: 'out', pumpName: pumps[0]?.name || '', col: 0 };
       pIn = [run(open([x, yUp]), open([x, yB + 50]))];
       pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false)];

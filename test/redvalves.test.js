@@ -205,6 +205,25 @@ console.log('red valves ok');
   const fr = JSON.parse(readFileSync(new URL('../public/hoverhelp-fr.json', import.meta.url), 'utf8')); assert.ok(fr[si.AIO_PUMP_COUNT_LINE], 'its French');
   console.log('All in One pump line ok');
 }
+// no Tangential Inlet (2026-12-27, "If no Tangential"; "A Move the Hose, This applies to any vessel that has no tangential"): its Return is a
+// hose over the rim. 1 vessel: no valve on it and no Fermentor leg, the hose is moved (the Fermentor check asks); 2 and 3 vessels: the line
+// always keeps the Manifold's valve, so other transfers can't run into it, and the Fermentor leg stays
+{
+  const pm = await import('../public/premanifold.js'), eng = readFileSync(new URL('../lib/engine.js', import.meta.url), 'utf8');
+  const L1 = pm.premadeLayout(1, 1, { fermenter: true, tap: true, returns: ['qd'], own: [{ out: true }] });
+  assert.equal(L1.spots.map(s => s.side).sort().join(','), 'pump,tap', '1 vessel: 2 valves'); assert.equal(L1.qds.length, 1); assert.ok(!L1.fermEnd, 'no Fermentor leg');
+  for (const [v, p] of [[3, 1], [3, 2], [3, 3], [2, 1], [2, 2]]) {
+    const returns = Array.from({ length: v }, (_, i) => i === v - 1 ? 'qd' : 'tangential'), own = Array.from({ length: v }, (_, i) => ({ out: true, in: i !== v - 1 }));
+    const L = pm.premadeLayout(v, p, { fermenter: true, tap: true, returns, own });
+    assert.ok(L.spots.some(s => s.side === 'in' && s.vessel === v - 1), `${v} vessels ${p} pumps: the hose line keeps its valve`);
+    assert.ok(L.spots.some(s => s.side === 'fermenter'), `${v} vessels ${p} pumps: the Fermentor leg stays`);
+  }
+  const V = [{ name: 'P1', side: 'pump', pump: 0 }, { name: 'T', side: 'tap', pump: 0 }], o = { idOf: n => ({ BK: 'k', Fermentor: 'f' })[n], isTap: n => n === 'Tap Water', pumpName: () => 'Pump 1' };
+  const r = pm.premadeSets(V, [{ name: 'a', from: 'BK', to: 'BK' }, { name: 'b', from: 'BK', to: 'Fermentor' }, { name: 'c', from: 'Tap Water', to: 'BK' }], o);
+  assert.deepEqual(r.sets.map(x => x.steps.filter(s => s.open).map(s => s.valve).join(' ')), ['P1', 'P1', 'T']);
+  assert.ok(app.includes("{ pmMove: true, pmVessel: g.label || g.name }") && eng.includes("find(p => isQdHose(p) && p.pmMove)"), 'the Fermentor check asks to move it');
+  console.log('no Tangential ok');
+}
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
 {
   const pm = await import('../public/premanifold.js');
