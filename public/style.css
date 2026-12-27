@@ -258,6 +258,11 @@ button.big.cur { outline: 3px solid var(--accent); }
 .vdBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .vdRow { display: flex; gap: 10px; align-items: center; }
 .vdRow .big { min-width: 64px; }
+.vdTicks { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 10px 0 12px; }
+.vdTickWords { white-space: nowrap; cursor: pointer; }
+.vdTickFor { opacity: .7; }
+.vdTickHead { font-weight: 600; text-align: center; width: 4.5em; }
+.vdTickBox { text-align: center; }
 .vdInput { width: 100%; font-size: 26px; padding: 10px; text-align: center; }
 .tmRow { justify-content: center; }
 .tmBox { display: flex; flex-direction: column; align-items: center; gap: 2px; }
