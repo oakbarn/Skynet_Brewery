@@ -2098,7 +2098,10 @@ answers and changes nothing until **✔ Finish**.
   The questions after it branch on the number: **1**, **2**, or **3 to 10** (`VESSELS_3UP`); 3 or more works out the Brewer Level like
   three vessels. **CHANGED 2026-11-27 later** (OakBarn Brewery: "Maybe 7 vessels could fit on the entire screen of a Tab at the 1920 x
   1440 resolution and still be able to read the Gauges, and no room for text and other widgets, so maybe limit Hot Side to 6 and
-  Fermentors to 6"): the box takes **1 to 6**, and 3 or more is 3 to 6. Fermentors: see the Cold Side below (1 to 9).
+  Fermentors to 6"): the box takes **1 to 6**, and 3 or more is 3 to 6. Fermentors: see the Cold Side below (1 to 9). **CHANGED 2026-12-01**
+  (his 4.1 picture: "From 1 to 8 maximum"): 1 to 8. **CHANGED 2026-12-27** (OakBarn Brewery: "We need to raise the limit to 7 because
+  that is how many will fit on a screen"; the Gauge Area has 7 places): the box takes **1 to 7**, and 3 or more is 3 to 7. Fermentors
+  unchanged.
 - **CHANGED 2026-11-27, Tick Boxes after Brewery** (OakBarn Brewery: "Rebuild all the Interview Dialogs in Order After the Brewery
   interview using check boxes if the choice is less than six instead of a DDLB if they can fit on a line. You can expand the label to
   up to 4 Lines for a check Box if needed"): a row with `tick` is Tick Boxes when it is Yes/No or has **fewer than 6** choices
@@ -11269,6 +11272,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 NEW bullets, the Skynet Manifolds for 2 vessels and 1 pump and for 2 vessels and 2 pumps (OakBarn Brewery, his drawings; the 2 pump one's Fermentor outlet moved: "Move it"). CHANGED bullet: the two lines under a vessel swap places when its Return is on its left, so no hose crosses.
 - 2026-12-27: Rule 2.75 NEW bullet, the Skynet Manifold for 1 vessel and 1 pump (OakBarn Brewery, his drawing).
 - 2026-12-27: Rule 2.75 NEW bullets: no Tangential Inlet, move the hose ("A Move the Hose"); Fermentor Room Manifold question (No: a QD hose on the Fermentor leg).
+- 2026-12-27: Rule 2.75 CHANGED: Number of Hot Side Vessels is 1 to 7 (7 fit on a screen; it was 8). Help 248.
 - 2026-12-27: Rule 2.75: Skynet Manifolds stay 1 to 3 vessels (4+ draw their own, said plainly; no Fermentor Room Manifold question); a changed vessel or pump count clears the Manifold pick.
 - 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").

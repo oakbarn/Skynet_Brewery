@@ -81,10 +81,10 @@ assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.kind === 'branch'), undefin
 assert.equal(answerWords(SETUP_QUESTIONS.find(q => q.id === 'vesselCount'), '2', ctx()), '2');
 // Number of Hot Side Vessels (2026-11-27): a box, a whole number 1 to 10, and the questions branch on it: 1, 2, 3 or more
 { const vc = SETUP_QUESTIONS.find(q => q.id === 'vesselCount');
-  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 8 && vc.head === 'Number of Hot Side Vessels');
+  assert.ok(vc.kind === 'num' && vc.min === 1 && vc.max === 7 && vc.head === 'Number of Hot Side Vessels');
   for (const v of ['1', '6', 5, ' 3 ']) assert.equal(answerError(vc, v), null, String(v));
-  for (const v of ['', '0', '9', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 8/, String(v));
-  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6', '7', '8']);      // "From 1 to 8 maximum" (2026-12-01; it was 6)
+  for (const v of ['', '0', '8', '9', '10', '2.5', 'x', null]) assert.match(answerError(vc, v), /whole number from 1 to 7/, String(v));
+  assert.deepEqual(VESSELS_3UP, ['3', '4', '5', '6', '7']);      // 7 fit on a screen (2026-12-27; 8 on 2026-12-01, 6 before)
   assert.equal(setupSave({ ...startAnswers(ctx()), vesselCount: ' 6 ' }, ctx(), undefined, new Set(['vesselCount'])).brewDefaults.vesselCount, '6');
   for (const n of ['3', '5', 6]) assert.equal(brewerLevelOf({ vesselCount: n, recirculate: true }), '8');
   assert.equal(brewerLevelOf({ vesselCount: 2, pumpCount: '2' }), '6'); assert.equal(brewerLevelOf({ vesselCount: '9' }), null); }
@@ -1908,7 +1908,7 @@ console.log('setup interview imported port dropdown tests passed');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'vesselProcs');
   assert.equal(q.kind, 'procpick'); assert.equal(q.noSkip, true);
   assert.ok(m.shownQuestions(a, ctx()).some(x => x.id === 'vesselProcs'), 'shown with a shared job');
-  const ids = m.SETUP_QUESTIONS.map(x => x.id); assert.equal(ids.indexOf('vesselProcs'), ids.indexOf('v8BuildTab') + 1, 'right after the last vessel');
+  const ids = m.SETUP_QUESTIONS.map(x => x.id); assert.equal(ids.indexOf('vesselProcs'), ids.indexOf('v7BuildTab') + 1, 'right after the last vessel');
   assert.equal(m.answerError(q, true, a), null);
   // more vessels than names (6 can Boil, 4 names): the fifth and sixth are on Choose until picked
   const e = { ...a, v1Use: 'bk', v2Use: 'bk', v2Heat: 'element' };

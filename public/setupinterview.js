@@ -64,7 +64,8 @@ export const PUMP_COUNTS = [['1', 'One pump (or none)'], ['2', 'Two pumps']];
 // (2026-11-27 later: "Maybe 7 vessels could fit on the entire screen of a Tab at the 1920 x 1440 resolution and still be able to read
 // the Gauges, and no room for text and other widgets, so maybe limit Hot Side to 6 and Fermentors to 6"): 1 to 6
 // up to 8 Hot Side vessels (OakBarn Brewery, 2026-12-01, his 4.1 picture: "From 1 to 8 maximum"; it was 6)
-export const VESSELS_MIN = 1, VESSELS_MAX = 8;
+// 7 (OakBarn Brewery, 2026-12-27: "We need to raise the limit to 7 because that is how many will fit on a screen"; the Gauge Area has 7 places)
+export const VESSELS_MIN = 1, VESSELS_MAX = 7;
 export const vesselCountOf = v => { const n = Number(String(v ?? '').trim()); return String(v ?? '').trim() !== '' && Number.isInteger(n) && n >= VESSELS_MIN && n <= VESSELS_MAX ? n : null; };
 export const VESSELS_3UP = Array.from({ length: VESSELS_MAX - 2 }, (_, i) => String(i + 3));
 // how one vessel is heated (OakBarn Brewery, 2026-11-27): the Tick Boxes of the one vessel branch, and the list on Default settings

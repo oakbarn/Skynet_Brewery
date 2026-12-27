@@ -2743,7 +2743,10 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 /* a Voice Command Skynet numbered while Use Voice Commands was off (Rule 6.18): red until it is saved */
 input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 /* Order your vessels (Manifold Grid, Rule 5.48): the vessels in a row, as on the Build Tab */
-.mgOrderRow { display: flex; gap: 18px; align-items: flex-end; padding: 10px 4px; flex-wrap: wrap; }
+/* up to 7 Hot Side vessels in ONE row, left to right the way they stand (OakBarn Brewery, 2026-12-27: 7 fit on a screen) */
+.miniDlg.mgOrderDlg { max-width: calc(100vw - 32px); width: max-content; min-width: min(640px, calc(100vw - 32px)); }
+.mgOrderDlg > p { max-width: 640px; }
+.mgOrderRow { display: flex; gap: 14px; align-items: flex-end; padding: 10px 4px; flex-wrap: nowrap; }
 .mgOrderPot { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 110px; }
 .mgOrderPic { width: 84px; height: 84px; border-radius: 50%; background: #9aa3ab; border: 2px solid #e7eaed; display: flex; align-items: center; justify-content: center; color: #111; }
 .mgOrderLbl { font-weight: 600; }
