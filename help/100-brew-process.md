@@ -13,9 +13,10 @@ A brew day is a list of premade **major steps**, done in this order. The list ca
 | 5 | **Boil** | Up to the boil, then the Boil timer runs for the Recipe's boil time. The Recipe's hop alerts run on the Boil timer. |
 | 6 | **Whirlpool and Chill** | Start the whirlpool, chill while it spins (with a hop stand when the Recipe has Whirlpool hops), then let the trub settle. **Skipped to start.** |
 | 7 | **Chill** | Chill the wort to the pitching temperature (with a hop stand when the Recipe has Whirlpool hops, see below). |
-| 8 | **Transfer to Fermentor** | Move the wort into the fermentor, take a gravity reading, aerate, pitch the yeast and put the airlock on. |
+| 8 | **Transfer to Fermentor** | Move the wort into the fermentor, take a gravity reading, aerate, pitch the yeast and put the airlock on. Then the fermentor's own Fermentation Schedule starts. |
 | 9 | **Clean** | Rinse, clean and rinse the brewery, then open the valves and drains to dry. The last step of the Hot Side. |
-| 10 | **Ferment** | Hold the fermentation temperature, take the final gravity, bottle or keg, then clean the fermentor. The last step of Fermenting. |
+
+There is no Ferment step. Fermenting can last weeks, so each fermentor runs its own Fermentation Schedule on its own, and you can brew again while it runs (see below).
 
 **Every Recipe Level, one Process:** Heat Strike, Strike, Mash, Boil and the chill steps read the Recipe and take the way that fits it, so a brewer can grow from a kit to All Grain with the same Brew Process:
 
@@ -26,7 +27,7 @@ A brew day is a list of premade **major steps**, done in this order. The list ca
 | **3 Partial Grain** | Heat the steep water to the first mash step temperature | The grain bag in to steep | Steep for the first mash step time, grain out, then stir in the extract | As usual |
 | **4 All Grain** | As usual | As usual | As usual | As usual |
 
-PreBrew, Transfer to Fermentor, Ferment and Clean are the same for every Level.
+PreBrew, Transfer to Fermentor and Clean are the same for every Level.
 
 **Whirlpool and Chill** and **Chill** do the same job, so a brew day uses one of them. To whirlpool, pick **Skynet_Whirlpool_and_Chill** for Whirlpool and Chill and **(skip this step)** for Chill.
 
@@ -62,7 +63,7 @@ Leave a job on **(none: Skynet asks you to do it by hand)** and the Brew Day sho
 ## Build and start
 
 1. Pick the Templates and the Devices, then press **💾 Save**.
-2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Ferment**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
+2. Press **🔨 Build the Brew Day** (Admins). It makes one Flow Process for each step used, numbered in order over those steps: **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_8_Clean**. Each one starts the next when it ends. Building again replaces them, and the old ones are kept as `.bak`. A Brew_ Process the new list no longer has (a step you skipped, or one whose number moved) goes to the bin. Build again after you change a pick or a Template. When the Schema has none yet, it also puts a **Hop Alerts** Alarm (the hop alerts show in it), a **Brew Day** Alarm (the `ask` lines and Recipe Steps show in it) and an **Override** button that shows only while a Process waits on the Brew Day's Tab, so nothing on Brew Day needs a pop-up. See [Override button](96-override-button) and [Recipe tab](99-recipe-tab).
 3. Press **▶ Start Brew Day** (operators and Admins), or start **Brew_1_PreBrew** on the Processes screen.
 
 A new Recipe needs no new build: the Processes read the Recipe when they run.
@@ -254,6 +255,9 @@ Every fermentor has its own Process, **Ferment_Fermentor_1** and so on, made by 
 - **The FG** is asked before the first Lagering or Conditioning row, or after the last row.
 - **When the last row ends**, the last temperature is held while you bottle or keg. A Unitank (its picture is the Unitank one) is **Serving** instead: you serve from it until it is empty. Then **Dirty** (its control goes Off), the clean, and **Clean**: the schedule has ended.
 - **On the Fermentation Tab**, Skynet puts three things for you, once: a display beside each fermentor (the Recipe, the Status, the row it is on, the days left and the next row), an **Override** button under it that moves only that fermentor, and a **Fermentors** Alarm that shows the FG, the bottling, the clean and the reminders. Delete one and it is not put back. Keep the Fermentors Alarm: with no Alarm showing the Process alarms, those questions are skipped.
+- **Brew again while it runs:** Brew Day Stop, New Brew Day, a new Recipe and the next Brew Day leave it alone. `all_heaters_off`, `all_pumps_off`, `close_all_valves` and `open_all_valves` leave a fermentor with beer in it alone too: its Fermentor Control, the heater and cooler it switches, and the glycol chiller. The Process log says what was kept. Emergency Off still turns everything off.
+- **What goes in on its day:** the schedule asks for each Dry Hop, Secondary hop and fermentor addition of the Recipe (a Primary or Secondary Misc, such as yeast nutrient or finings, and the Recipe's own steps on Ferment), each on the **Fermentors** Alarm with **Done**. A Dry Hop goes in on its day from the Recipe Interview; with no day, so its Days end with the last fermenting row, before a Lagering or Cold Crash row. When its Days are up, you are asked to take it out. They are copied when the fermentor is filled, so the next Recipe does not change them.
+- **Diacetyl Rest for lagers:** a Recipe whose yeast Type is **Lager** gets a **Diacetyl Rest** row after its Primary, 2 days at 18 °C (64.4 °F), when its Primary is below 15 °C (59 °F). A lager fermented at 15 °C or warmer is asked once when its schedule starts: **Add a Diacetyl Rest** or **No**. A Ferment tab you set up yourself is kept as it is.
 - A Process you changed is never written over.
 
 ## Power cuts, backups and the clock
@@ -313,7 +317,7 @@ A Template is a Process with a few build lines that are used when the Brew Day i
 | `@if HLT_Heater` ... `@else` ... `@end` | lines used only when a Device is picked for that job (or, after `@else`, when none is) |
 | `@each_mash_step` ... `@end` | the lines once for each possible mash step; `{{n}}` is 1, 2, 3 ... |
 
-Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Job names: `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Clean_Pump`.
 
 A line `//About: ...` near the top is the Template's description on the Brew Process screen.
 

@@ -22,7 +22,7 @@
 // (6 or fewer choices are one-click boxes, more a dropdown, Rule 2.6). Amounts are typed in the brewer's Units and kept metric (Rule
 // 2.59). A box whose Recipe field does not exist yet is kept in the Recipe's `interview` part, so no answer is ever lost.
 import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
-import { fermRowsFromInterview } from './fermschedule.js';
+import { fermRowsFromInterview, diacetylRows } from './fermschedule.js';
 // the Target water pick's Tap Water (the Recipe keeps it as '')
 export const WATER_TAP = 'tap';
 
@@ -35,6 +35,9 @@ const HOP_USE = [['boil', 'Boil'], ['first wort', '1st Wort'], ['mash', 'Mash'],
 const CHILL_HOW = [['chiller', 'Chiller (immersion, counterflow or plate)'], ['ice', 'Ice bath'], ['topoff', 'Cold water top off only'], ['none', 'No chill']];
 const SPARGE = [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'None']];
 const FORMS = [['Dry', 'Dry'], ['Liquid', 'Liquid'], ['Culture', 'SCOBY or culture']];
+// Ale or Lager (OakBarn Brewery, 2026-12-28: "so important to know the fermentation Temp and if a Lager or Ale in the Recipe"): a lager
+// gets its Diacetyl Rest (Rule 17.29)
+const YEAST_KINDS = [['Ale', 'Ale'], ['Lager', 'Lager'], ['Wheat', 'Wheat'], ['Wine', 'Wine'], ['Champagne', 'Champagne']];
 const AERATE = [['rock', 'Seal and rock'], ['stone', 'Air stone'], ['oxygen', 'Pure oxygen'], ['none', 'None']];
 // K1: [answer key, Adjunct name (COMMON_ADJUNCTS), its unit]
 const KIT_FININGS = [['addWhirlfloc', 'Whirlfloc', 'tablets'], ['addIrishMoss', 'Irish Moss', 'tsp'], ['addNutrient', 'Yeast Nutrient', 'tsp']];
@@ -158,7 +161,7 @@ export const RECIPE_QUESTIONS = [
 
   // ---- Branch F: Fermentation and Packaging (every branch)
   { id: 'F1', branch: 'Ferment', ask: 'Which yeast (or SCOBY)? Dry or liquid? How much?',
-    list: { k: 'yeasts', cols: [{ k: 'name', label: 'Yeast', kind: 'text' }, { k: 'form', label: 'Form', kind: 'pick', choices: FORMS }, { k: 'amount', label: 'Packs', kind: 'num' }] }, next: 'F2' },
+    list: { k: 'yeasts', cols: [{ k: 'name', label: 'Yeast', kind: 'text' }, { k: 'type', label: 'Type', kind: 'pick', choices: YEAST_KINDS }, { k: 'form', label: 'Form', kind: 'pick', choices: FORMS }, { k: 'amount', label: 'Packs', kind: 'num' }] }, next: 'F2' },
   { id: 'F2', branch: 'Ferment', ask: 'A yeast starter? Rehydrate dry yeast: how much water, how warm?', why: 'The starter is a reminder a day or two ahead.',
     boxes: [{ k: 'starter', label: 'Yeast starter', kind: 'yesno' }, { k: 'starterHours', label: 'Hours ahead', kind: 'num', show: a => a.starter === true }, { k: 'rehydrateVol', label: 'Rehydrate in', kind: 'vol' }, { k: 'rehydrateTemp', label: 'At', kind: 'temp' }], next: 'F3' },
   { id: 'F3', branch: 'Ferment', ask: 'Aerate: how, and for how many minutes?', boxes: [{ k: 'aerateHow', label: 'How', kind: 'pick', choices: AERATE }, { k: 'aerateMin', label: 'For', kind: 'min' }], next: 'F4' },
@@ -264,7 +267,7 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
     const c = COMMON_ADJUNCTS.find(x => x.name === name);
     miscs.push({ name, type: c.type, use: 'boil', amount: num(a[k + 'Amt']) ?? 1, unit: c.unit, time: num(a[k + 'Min']) ?? c.time, timeUnit: 'min' });
   }
-  const yeasts = rows('yeasts').map(x => ({ name: x.name, form: x.form || 'Dry', amount: num(x.amount) ?? 1, unit: 'Packs', starter: a.starter === true && has('starter') }));
+  const yeasts = rows('yeasts').map(x => ({ name: x.name, ...(x.type ? { type: x.type } : {}), form: x.form || 'Dry', amount: num(x.amount) ?? 1, unit: 'Packs', starter: a.starter === true && has('starter') }));
   const steps = rows('mashSteps').map(x => ({ name: x.name, type: x.how === 'direct' ? 'Temperature' : x.how === 'recirc' ? 'Temperature' : 'Infusion', tempC: toMetric('temp', x.temp, metric), min: num(x.min) ?? 0 }));
   if (has('mashOut') && a.mashOut === true) steps.push({ name: 'Mash Out', type: 'Temperature', tempC: m('temp', 'mashOutTemp'), min: num(a.mashOutMin) ?? 10 });
   const r = {
@@ -310,6 +313,6 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
   if (rsteps.length) r.recipeSteps = rsteps;
   r.interview = iv;
   // the Fermentation Schedule (Rule 17.29): Primary, Secondary (Yes) and Cold crash become the Ferment tab's rows
-  { const fr = fermRowsFromInterview(iv); if (fr.length) r.ferment = fr; }
+  { const fr = fermRowsFromInterview(iv); if (fr.length) r.ferment = diacetylRows(r, fr); }
   return r;
 }

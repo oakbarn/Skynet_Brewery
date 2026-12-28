@@ -13,9 +13,10 @@ Une journée de brassage est une liste de **grandes étapes** toutes faites, fai
 | 5 | **Boil** | Monter à l'ébullition, puis la minuterie Boil tourne pendant la durée d'ébullition de la recette. Les alertes de houblonnage de la recette tournent sur la minuterie Boil. |
 | 6 | **Whirlpool and Chill** | Lancer le whirlpool, refroidir pendant qu'il tourne (avec un hop stand quand la recette a des houblons Whirlpool), puis laisser le trub se déposer. **Sautée au départ.** |
 | 7 | **Chill** | Refroidir le moût à la température d'ensemencement (avec un hop stand quand la recette a des houblons Whirlpool, voir plus bas). |
-| 8 | **Transfer to Fermentor** | Mettre le moût dans le fermenteur, mesurer la densité, aérer, ensemencer la levure et poser le barboteur. |
+| 8 | **Transfer to Fermentor** | Mettre le moût dans le fermenteur, mesurer la densité, aérer, ensemencer la levure et poser le barboteur. Puis le programme de fermentation du fermenteur démarre. |
 | 9 | **Clean** | Rincer, nettoyer et rincer la brasserie, puis ouvrir les vannes et les vidanges pour sécher. La dernière étape du Hot Side. |
-| 10 | **Ferment** | Tenir la température de fermentation, mesurer la densité finale, embouteiller ou mettre en fût, puis nettoyer le fermenteur. La dernière étape de la fermentation. |
+
+Il n'y a pas d'étape Ferment. La fermentation peut durer des semaines : chaque fermenteur suit donc son propre programme de fermentation, seul, et vous pouvez brasser de nouveau pendant ce temps (voir plus bas).
 
 **Chaque Recipe Level, un seul Process :** Heat Strike, Strike, Mash, Boil et les étapes de refroidissement lisent la recette et prennent le chemin qui lui va, donc un brasseur peut passer d'un kit au All Grain avec le même Brew Process :
 
@@ -26,7 +27,7 @@ Une journée de brassage est une liste de **grandes étapes** toutes faites, fai
 | **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
 | **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |
 
-PreBrew, Transfer to Fermentor, Ferment et Clean sont les mêmes pour chaque niveau.
+PreBrew, Transfer to Fermentor et Clean sont les mêmes pour chaque niveau.
 
 **Whirlpool and Chill** et **Chill** font le même travail, donc une journée de brassage utilise l'une des deux. Pour faire un whirlpool, choisissez **Skynet_Whirlpool_and_Chill** pour Whirlpool and Chill et **(skip this step)** pour Chill.
 
@@ -62,7 +63,7 @@ Laissez un travail sur **(none: Skynet asks you to do it by hand)** (aucun : Sky
 ## Construire et démarrer {#build-and-start}
 
 1. Choisissez les Templates et les Devices, puis appuyez sur **💾 Save**.
-2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_9_Ferment**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent), une Alarm **Brew Day** (les lignes `ask` et les Recipe Steps s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
+2. Appuyez sur **🔨 Build the Brew Day** (Admins). Il fait un Flow Process pour chaque étape utilisée, numéroté dans l'ordre de ces étapes : **Brew_1_PreBrew**, **Brew_2_Heat_Strike** ... **Brew_8_Clean**. Chacun démarre le suivant quand il se termine. Construire à nouveau les remplace, et les anciens sont gardés en `.bak`. Un Process Brew_ que la nouvelle liste n'a plus (une étape que vous avez sautée, ou une dont le numéro a bougé) va à la corbeille. Reconstruisez après avoir changé un choix ou un Template. Quand le Schema n'en a pas encore, il met aussi une Alarm **Hop Alerts** (les alertes houblon s'y affichent), une Alarm **Brew Day** (les lignes `ask` et les Recipe Steps s'y affichent) et un bouton **Override** qui ne s'affiche que pendant qu'un Process attend, sur le Tab du Brew Day, pour que rien le jour du brassage n'ait besoin d'une fenêtre. Voir [Bouton Override](96-override-button) et [Onglet Recipe](99-recipe-tab).
 3. Appuyez sur **▶ Start Brew Day** (operators et Admins), ou démarrez **Brew_1_PreBrew** sur l'écran Processes.
 
 Une nouvelle recette n'a pas besoin d'une nouvelle construction : les Processes lisent la recette quand ils tournent.
@@ -254,6 +255,9 @@ Chaque fermenteur a son propre Process, **Ferment_Fermentor_1** et ainsi de suit
 - **La FG** est demandée avant la première ligne Lagering ou Conditioning, ou après la dernière ligne.
 - **Quand la dernière ligne finit**, la dernière température est gardée pendant que vous mettez en bouteilles ou en fût. Un Unitank (son image est celle de l'Unitank) est **Serving** à la place : vous servez depuis lui jusqu'à ce qu'il soit vide. Ensuite **Dirty** (son contrôle s'éteint), le nettoyage, et **Clean** : le programme est terminé.
 - **Sur l'onglet de fermentation**, Skynet met trois choses pour vous, une fois : un affichage à côté de chaque fermenteur (la recette, le statut, la ligne en cours, les jours qui restent et la ligne suivante), un bouton **Override** en dessous qui ne fait avancer que ce fermenteur, et une Alarm **Fermentors** qui montre la FG, la mise en bouteilles, le nettoyage et les rappels. Si vous en supprimez une, elle n'est pas remise. Gardez l'Alarm Fermentors : sans Alarm qui montre les alarmes de Process, ces questions sont sautées.
+- **Brasser de nouveau pendant qu'il tourne :** Brew Day Stop, New Brew Day, une nouvelle recette et le jour de brassage suivant n'y touchent pas. `all_heaters_off`, `all_pumps_off`, `close_all_valves` et `open_all_valves` ne touchent pas non plus un fermenteur qui contient de la bière : son Fermentor Control, le chauffage et le refroidissement qu'il commande, et le refroidisseur à glycol. Le journal du Process dit ce qui a été gardé. Emergency Off éteint toujours tout.
+- **Ce qui entre à son jour :** le programme demande chaque Dry Hop, houblon Secondary et ajout au fermenteur de la recette (un Misc Primary ou Secondary, comme un nutriment pour levure ou un clarifiant, et les étapes de la recette sur Ferment), chacun sur l'alarme **Fermentors** avec **Done**. Un Dry Hop entre à son jour de l'entretien de recette ; sans jour, pour que ses jours finissent avec la dernière ligne de fermentation, avant une ligne Lagering ou Cold Crash. Quand ses jours sont passés, on vous demande de le retirer. Ils sont copiés quand le fermenteur est rempli, donc la recette suivante ne les change pas.
+- **Repos diacétyle pour les lagers :** une recette dont la levure est de type **Lager** reçoit une ligne **Diacetyl Rest** après sa Primary, 2 jours à 18 °C (64,4 °F), quand sa Primary est sous 15 °C (59 °F). Une lager fermentée à 15 °C ou plus est demandée une fois au début de son programme : **Add a Diacetyl Rest** ou **No**. Un onglet Ferment que vous avez réglé vous-même reste tel quel.
 - Un Process que vous avez changé n'est jamais remplacé.
 
 ## Coupures de courant, sauvegardes et l'horloge {#power-cuts-backups-and-the-clock}
@@ -313,7 +317,7 @@ Un Template est un Process avec quelques lignes de construction qui servent quan
 | `@if HLT_Heater` ... `@else` ... `@end` | des lignes utilisées seulement quand un Device est choisi pour ce travail (ou, après `@else`, quand aucun ne l'est) |
 | `@each_mash_step` ... `@end` | les lignes une fois pour chaque palier d'empâtage possible ; `{{n}}` vaut 1, 2, 3 ... |
 
-Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Ferment_Heater`, `Ferment_Probe`, `Clean_Pump`.
+Noms des travaux : `HLT_Heater`, `HLT_Probe`, `Mash_Heater`, `Mash_Probe`, `Mash_Pump`, `Mash_Timer`, `Sparge_Pump`, `Sparge_Float`, `Wort_Pump`, `Grant_Float`, `Wort_Flow`, `Sparge_Flow`, `Boil_Heater`, `Boil_Probe`, `Boil_Timer`, `Whirlpool_Pump`, `Chill_Pump`, `Chill_Water`, `Hop_Infuser_Valve`, `Wort_Probe`, `Transfer_Pump`, `Clean_Pump`.
 
 Une ligne `//About: ...` près du haut est la description du Template sur l'écran Brew Process.
 

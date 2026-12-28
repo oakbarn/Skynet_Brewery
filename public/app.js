@@ -2712,7 +2712,13 @@ const pipeWidth = (p, bySize) => (p.hose ? hoseSize(p.workspace) : pipeSize(p.wo
 // Only on a normal Tab: on a Build Tab they are drawn full size (2026-12-25: "on a vessel on a normal tab, they are reduced to the 30%
 // when bundled with the vessel, but only on the normal tab. It will be different on a Build tab").
 // A Sight Glass is part of its vessel's drawing: 30% on a Build Tab too (2026-12-25: "Except for one thing: Sight Glass at 30%").
-const vkOf = o => +o?.vk > 0 && +o.vk < 1 && (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build) ? +o.vk : 1;
+// A front-view valve on a vessel (looking down its pipe: the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its whole box,
+// where a side-view valve is drawn in the middle half of its box, 75 IP to IP (the Valve Standard). On a Build Tab it is drawn at half
+// its box, so it is the same size as the valves on the manifold (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves
+// on the manifold. On a normal tab, proportional"; since 2026-12-26 it had been drawn twice their size there).
+const FRONT_VALVE_BUILD_K = 0.5;
+const isFrontValvePic = o => /(?:_Front(?:_Elbow)?_(?:Open|Closed)|(?:Front_Elbow|Front)C?)\.svg$/.test(String(o?.image ?? ''));
+const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;
 // The Default pipe size and hose size (☰ Menu > Default settings; Fritz, 2026-11-07: "setting a Default Pipe size and have all the
 // devices with Ips conform to that size", Rules 2.42 and 5.36): a new pipe or hose starts at it, and a Device, Pipe Fitting or other
 // item with IPs that has no pipe on it is drawn for the Default pipe size. 1/2" when not set.
@@ -3409,11 +3415,16 @@ function splitPorts(it) {
 function splitPipeFor(it) {
   if (!editing || !draft || !it || it.locked) return null;
   if (isTcFit(it)) return tcFitOnPipe(it) || teeOnHose(it);         // a tee or a cross (Rule 5.25), on a hose too (Rule 5.30)
+  // a Flow Meter fitting cuts the pipe it is dropped on and joins both pieces, as a tee's run does (OakBarn Brewery, 2026-12-28, his
+  // Lauter Rate flow meter turned Vertical on the upright pipe: "not joining pipe"; only plain fittings did before)
+  if (isMeterFit(it)) return tcFitOnPipe(it);
   if (isMf(it)) return tcFitOnPipe(it);         // a Valve Tee or Supply Manifold: its run goes along the pipe, like a tee's (Rule 5.35)
   if (isProbeTee(it)) return probeTeeOnPipe(it) || teeOnHose(it);    // a tee with a Temperature Probe (Rule 5.30)
   const mv = isMv(it);
   if (mv && isTapMv(it)) return null;      // a Hose Bib never cuts a pipe: its Inlet and hose outlet are not in a line (Rules 5.26, 18.52)
-  if (!mv && (it.kind || !SPLIT_SUBS.includes(it.subtype) || !hasIps(it))) return null;
+  // a RIMS tube never cuts a pipe: either of its IPs joins an open IP, and the rest is joined by hand (OakBarn Brewery, 2026-12-28: "the
+  // RIMS must be manually connected as it would leave an open IP. Either RIMS IP can join an Open IP, but no cutting of pipes for one")
+  if (!mv && (it.kind || !(SPLIT_SUBS.includes(it.subtype) || it.type === 'flowMeter') || !hasIps(it))) return null;      // a flow meter Device with its two IPs too
   const ws = it.workspace, ports = splitPorts(it);
   if (ports.length !== 2) return null;
   const gm = mv ? it : elGeom(it), box = { x: gm.x || 0, y: gm.y || 0, w: gm.w || (mv ? 30 : 120), h: gm.h || (mv ? 30 : 60) };
@@ -6099,6 +6110,7 @@ function propsUnlockIps(it, onLetGo) {
 const swapMvOk = it => isMv(it) && !isTapMv(it) && !it.locked;
 const swapDevOk = it => it && !it.kind && it.subtype === 'valve' && !it.gasValve && !isInline(it) && hasIps(it) && !it.locked && !isClone(it);
 const MF_AGAIN_TIP = 'Back to the Manifold page to pick another one. Nothing of this Manifold is built or saved yet; every other answer stays.';
+const MF_BACK_TIP = 'Goes straight back to the page you were on. It stops on any page before it that still needs a Mandatory answer.';
 const VALVE_SETS_WORDS = 'Which Manifold Sets this valve is in: Open, Closed or Not in it for each one. Every Process that runs a Set then sets this valve.';
 // 🧩 Manifold Sets for one valve (OakBarn Brewery, 2026-12-26: "an easy way to add a red valve to the processes as a manual or motorized
 // valve"; the coordinator's pick for a Manifold drawn by hand: a list of the Sets, each Open / Closed / Not in it): saved at once with
@@ -6655,7 +6667,9 @@ function setEditing(on) {
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
   // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1); right after Save layout it says Saved, not "is back"
   // (OakBarn Brewery, 2026-12-13: a Manual Valve on the Build Tab, Save layout, and only "is back" showed: it looked as if Save refused)
-  if (draft && restoreBuild()) { const sv = buildJustSaved; setTimeout(() => buildBackNote(sv), 300); }
+  // and it opens ON the 🔨 Build Tab, not on the first Tab (OakBarn Brewery, 2026-12-28: "I closed Skynet while on the Build tab, and when it
+  // opened and said Build tab, I clicked and then no manifold?": Edit layout opened on the empty Main Tab and the Build looked lost)
+  if (draft && restoreBuild()) { const sv = buildJustSaved, b = buildWs(); if (b) wsName = b.name; setTimeout(() => buildBackNote(sv), 300); }
   buildJustSaved = false;
   buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
@@ -7631,14 +7645,21 @@ function fitOf(g) {
   const f = {}; for (const k of FIT_COPY) if (t[k] !== undefined) f[k] = clone(t[k]);
   g.fit = f; return f;
 }
-const tcBend = (g, t = fitOf(g)) => { const q = fracPos(t?.bend); return q ? unitPoint(g, q[1], q[2]) : null; };
+// a straight fitting with no bend (a Check Valve, a Flow Meter, a Reducer ...): the middle between its two openings, so it goes into a pipe
+// like a tee's run (OakBarn Brewery, 2026-12-28: "not joining pipe"; "Also a check valve, reducer"). An opening named Left, Right, Top or
+// Bottom on its Template is that side's middle.
+const SIDE_FRAC = { Left: '0,0.5', Right: '1,0.5', Top: '0.5,0', Bottom: '0.5,1' };
+const fitPos = v => fracPos(v) || fracPos(SIDE_FRAC[String(v ?? '').trim()]);
+const tcBend = (g, t = fitOf(g)) => { const q = fracPos(t?.bend); if (q) return unitPoint(g, q[1], q[2]);
+  const ends = Object.values(g?.ipPos || t?.ipPos || {}).map(fitPos).filter(Boolean); if (ends.length !== 2) return null;
+  const [a, b] = ends.map(e => unitPoint(g, e[1], e[2])); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const tcName = (t, all) => { const k = (t.fittings || []).map(f => f.kind).find(k => k !== 'none'); const p = (t.name === 'Cross' || t.name === 'Y' ? t.name : k === 'sightGlass' && t.fittings.some(f => f.caged) ? 'SightGlassCaged' : NAME_PREFIX[k]) || t.name;
   const used = new Set(all.map(x => x.name)); let n = 1; while (used.has(p + '_' + n)) n++; return p + '_' + n; };
 // the unit IP that leaves its bend in direction v (unit vector), if any
 function tcArm(u, v) {
   const t = fitOf(u), b = tcBend(u, t); if (!b) return null;
   for (const [k, pos] of Object.entries(u.ipPos || t.ipPos || {})) {
-    const q = fracPos(pos); if (!q) continue;
+    const q = fitPos(pos); if (!q) continue;
     const c = unitPoint(u, q[1], q[2]), dx = c[0] - b[0], dy = c[1] - b[1], l = Math.hypot(dx, dy);
     if (l && (dx * v[0] + dy * v[1]) / l > 0.99) return draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k) || null;
   }
@@ -7777,7 +7798,7 @@ function tcArms(u) {
   const t = fitOf(u), b = tcBend(u, t); if (!b) return null;
   const arms = [];
   for (const [k, pos] of Object.entries(u.ipPos || t.ipPos || {})) {
-    const q = fracPos(pos), ip = q && draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k); if (!ip) continue;
+    const q = fitPos(pos), ip = q && draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k); if (!ip) continue;
     const c = unitPoint(u, q[1], q[2]), dx = c[0] - b[0], dy = c[1] - b[1], l = Math.hypot(dx, dy);
     if (l) arms.push({ id: ip.id, c, v: [dx / l, dy / l] });
   }
@@ -7791,7 +7812,7 @@ function endOnIp(p, k, self = null) {
   return pipesOn(id, p.workspace).length === 1;
 }
 function tcFitOnPipe(u) {
-  if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u))) return null;
+  if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u) || isMeterFit(u))) return null;
   const A0 = tcArms(u); if (!A0 || A0.arms.length < 2) return null;
   const ws = u.workspace;
   const near = Math.max(15, Math.min(u.w || 90, u.h || 90) * 0.3);
@@ -7953,9 +7974,20 @@ function levelJoin(a, p) {
   else { cid = endCoupling(q.points, i, k === 'from' ? 1 : q.points.length - 2); q[k] = cid; delete q[k === 'from' ? 'plainFrom' : 'plainTo']; }
   return { c: [end[0], a[1]], id: cid };
 }
+// a start clicked right on an IP or a pipe or hose end that is already joined: no new pipe or hose starts there (OakBarn Brewery, 2026-12-28:
+// "I double clicked on the Hose or IP, but it is already taken so it should not have started a new Hose as there was no open IP")
+function takenStart(c, ws = wsName) {
+  const near = (q, r) => Math.hypot(q[0] - c[0], q[1] - c[1]) <= r;
+  const ip = L().graphics.find(x => x.kind === 'ip' && x.workspace === ws && near([(+x.x || 0) + (+x.w || 30) / 2, (+x.y || 0) + (+x.h || 30) / 2], 12) && pipesOn(x.id, ws).length);
+  if (ip) return ip.label || ip.name || 'That IP';
+  const p = L().graphics.find(q => q.kind === 'pipe' && q.workspace === ws && (q.points || []).length > 1 && [[q.points[0], q.from], [q.points.at(-1), q.to]].some(([pt, end]) => end && near(pt, 12)));
+  return p ? `The end of ${p.label || p.name || 'that pipe'}` : '';
+}
+const takenMsg = w => `${w} is already joined: start on an open (red) IP or an empty spot.`;
 // a hose click on the point picked: a hose starts on the first IP clicked and ends on the next one
 function hoseClick({ c, id: ipId }) {
   const last = drawPts[drawPts.length - 1];
+  if (!last && !ipId) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }
   if (ipId) {
     if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
     if (ipId === drawFrom) return;
@@ -7986,6 +8018,7 @@ function drawStraight(ev, picked) {
   if (!picked) clearOne(s1, at);
   if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
   const s0 = s1, c = s0.c, id = bendJoint(s0.id);
+  if (!drawPts.length && !id) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
   const a = drawPts[0], lv = picked?.id ? null : levelJoin(a, at);
   if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
@@ -10070,6 +10103,10 @@ async function buildBrewery(a, how) {
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
   await firmwareAfterBuild().catch(e => toast(e.message, true));
+  // then the Tabs it made or changed (Brew House, Fermentor, Hold ...) and everything on them are SAVED, as the button says, and the
+  // Build stays open on the 🔨 Build Tab (Save layout keeps it): closing Skynet now brings it all back where it was (OakBarn Brewery,
+  // 2026-12-28: "it should come back where it was, this is a Big Bug": only the Build Tab was kept, so Main and Equipment came back)
+  if (editing && draft) await saveLayout();
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermentor
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -24013,6 +24050,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
+  let mfReturn = '';      // the page ↩ Choose a different Manifold was clicked on: ⏭ goes back to it (2026-12-28)
   if (vesselBuild) at = 0;      // 🔨 Build a Vessel opens on its first page
   // just started over (🔄 Start Over and Import File, or a new file from the Importer): it opens on the page it was started from ({ at }) or
   // the page after it ({ after }), not the Welcome pages again; fresh true: 1. Units
@@ -24998,7 +25036,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             // 2026-12-24, his 7.1 picture: "This should be done with the earlier easy layout and nothing here")
             ...(left.length ? [h('p', { class: 'setupBuiltNote' }, `⚠ ${left.length} Devices not SAVED yet: ⚙ Set them on the Devices list first.`)] : []),
             // a new Schema: Click to proceed is 🔨 Save and Build all (no Next ▶); added to the Schema loaded now, Next ▶ is there too
-            h('p', mustBuild(q, a) && !builtLock ? { class: 'setupProceed' } : {}, ...(mustBuild(q, a) && !builtLock ? [h('b', {}, SETUP_WELCOME.proceed), ' '] : []),
+            // the brewery's picture above Click to proceed (OakBarn Brewery, 2026-12-28, his 7.1 picture: "Graphic of Brewery here")
+            ...(q.svg && !done ? (sv => sv ? [(pic => (pic.innerHTML = sv, pic))(h('div', { class: 'setupSvgPic setupBuildPic' }))] : [])(q.svg(a, ctx)) : []),
+            h('p', { class: `setupProceedRow${mustBuild(q, a) && !builtLock ? ' setupProceed' : ''}` }, ...(mustBuild(q, a) && !builtLock ? [h('b', {}, SETUP_WELCOME.proceed), ' '] : []),
               h('button', { type: 'button', class: 'primary setupBuildAll', title: 'Save the answers, then build every vessel and Device on the Build Tab', onclick: buildAll }, '🔨 Save and Build all')));
         } else if (q.kind === 'devports') {
           // every Device matched to a Port, one at a time (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set
@@ -25362,15 +25402,24 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       if (!done && q.optTicks?.(a)) { a.mfOpts = mfOptsClean(a.mfOpts ?? ctx.defaults?.mfOpts); const o = mfPlanOf(a).opts;
         body.append(h('div', { class: 'setupTicks mfOptTicks' }, ...MF_OPTS.filter(([k]) => k !== 'fly' && (k !== 'tapValve' || mfPlanOf(a).tap)).map(([k, t, tip]) => h('label', { class: 'setupTick', title: tip }, h('span', {}, t),
           h('input', { type: 'checkbox', ...(o[k] ? { checked: true } : {}), onchange: e => { a.mfOpts = { ...mfOptsClean(a.mfOpts), [k]: e.target.checked }; persist(); draw(); } }))))); }
-      if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
+      if (!done && q.svg && q.kind !== 'buildall') { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // ↩ Choose a different Manifold (OakBarn Brewery, 2026-12-26: "If they do not want the skynet manifold, an easy way to get back to the
       // choices with what was done not saved"; "Once Built and saved, no need to go back"): on every page after a Skynet Pre-Made pick, until
       // Save and Build all. Back to the Manifold page with no pick ticked; every other answer stays (nothing of the Manifold is built yet)
       if (!done && /^skynet/.test(String(a.mfPick || ''))) { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
         if (j >= 0 && j < at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain', 'data-help': MF_AGAIN_TIP, onclick: () => {
+          mfReturn = shownQuestions(a, ctx)[at]?.id || '';
           a.mfPick = ''; ticked.delete('mfPick'); answered.delete('mfPick'); skipped.delete('mfPick');
           if (ctx.defaults) ctx.defaults = { ...ctx.defaults, mfPick: '' }; if (S.config.brewDefaults) S.config.brewDefaults = { ...S.config.brewDefaults, mfPick: '' };
           persist(); at = j; draw(); } }, '↩ Choose a different Manifold'))); }
+      // ⏭ Back to Save and Build (OakBarn Brewery, 2026-12-28: "and if Choose a different manifold does not need any new answers or changes
+      // to an answer?"): once a Manifold is picked again, one click goes back to the page ↩ was clicked on, with no Next through every page.
+      // It stops on the first page before it that is still missing a Mandatory answer.
+      if (!done && mfReturn && a.mfPick) { const qs = shownQuestions(a, ctx), ti = qs.findIndex(x => x.id === mfReturn);
+        if (ti > at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfBack primary', 'data-help': MF_BACK_TIP, onclick: () => {
+          const l = shownQuestions(a, ctx), t = l.findIndex(x => x.id === mfReturn), miss = l.findIndex((x, i) => i > at && i < t && x.must && !answered.has(x.id));
+          mfReturn = ''; persist(); at = miss >= 0 ? miss : t; draw(); } }, qs[ti]?.step === 'Initial Build' ? '⏭ Back to Save and Build' : '⏭ Back to where you were'))); }
+      { const pr = body.querySelector(':scope > .setupProceedRow'); if (pr) body.append(pr); }      // Click to proceed stays last, under ↩ and ⏭ (his 7.1 picture)
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
       if (!done && q.id === 'mfPick' && a.mfPick === 'own') body.append(h('p', {}, h('button', { type: 'button', 'data-help': 'Draw your Manifold on a grid: circles (EV, MV, P ...) joined by lines. Save and Build all builds it on the Build Tab.',
         onclick: guard(openGrid) }, '▦ Draw it on the Manifold Grid…')));
@@ -26402,7 +26451,8 @@ async function newSchemaFromTemplate(name) {
   await saveLayout({ leave: true });
   // the Brew Process: every job picked, Whirlpool and Chill or Chill, then Build the Brew Day
   await api('PUT', '/ui/brewprocess', { templates: plan.templates, fields: plan.fields });
-  const built = await api('POST', '/ui/brewprocess/build'); BP = null;
+  // a Fermentor on its own has no Brew Day: each fermentor runs its own Fermentation Schedule (Rule 16.20)
+  const built = Object.values(plan.templates).some(Boolean) ? await api('POST', '/ui/brewprocess/build') : { built: [] }; BP = null;
   toast(`Schema "${name}" is ready: ${plan.elements.length} Devices and Widgets, Brew Day built (${built.built.length} Processes). Pipe the equipment, check each job in ☰ Menu > Brew Process (🎯 click it on the Tab), then ▶ Start Brew Day.`, false, 12000);
   if (r.simulator && !r.real) await newSchemaInterface(r.iface, r.wasSim);
   return schemaInterview({ short: true });      // About and Done (Rule 2.58): the Template's questions made the boards, Tabs and equipment
@@ -26548,7 +26598,7 @@ const NSI_TIP = {
 const NSI_KINDS = [['brew', 'Brewing (Brew House)'], ['ferment', 'Fermentation'], ['clean', 'Cleaning'], ['other', 'Other (you name it)']];
 const NSI_LEVELS = [['stove', 'Stove Top (Extract)'], ['partial', 'Extract with Partial Grain'], ['biab', 'All Grain, 1 Vessel (BIAB)'], ['two', 'All Grain, 2 Vessels'], ['mashtun', 'All Grain with Mash Tun (3 Vessels)']];
 // the Processes each one is offered (a Brew Process step: its Skynet Process Template), by what the Tab is for and its Level
-const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: ['Ferment'], clean: ['Clean'] };
+const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: [], clean: ['Clean'] };      // a Fermentation Tab: each fermentor's own Fermentation Schedule (Rule 16.20), no Brew Process step
 const NSI_NO_MASH = ['Heat_Strike', 'Strike', 'Mash'];
 const nsiProcs = (kind, level) => kind === 'other' ? Object.values(NSI_PROCS).flat() : (NSI_PROCS[kind] || []).filter(k => kind !== 'brew' || level !== 'stove' || !NSI_NO_MASH.includes(k)).filter(k => kind !== 'brew' || level !== 'partial' || !['Heat_Strike', 'Strike'].includes(k));
 const nsiTpl = (key, level) => ['Heat_Strike', 'Strike', 'Mash'].includes(key) && (level === 'biab' || level === 'two') ? `Skynet_${key}_${level === 'biab' ? 1 : 2}_Vessel` : `Skynet_${key}`;
