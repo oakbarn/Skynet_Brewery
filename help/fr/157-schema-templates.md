@@ -14,7 +14,7 @@ Choisissez **Add new Schema ...** dans la liste déroulante **🗂 Schema** (☰
 | **2 Vessel + 2 Pumps** | Le même, avec une pompe de maische et une pompe de cuve d'ébullition. | ceux pour 2 Vessel |
 | **3 Vessel** | Cuve d'eau chaude (avec un serpentin HERMS), cuve d'empâtage et cuve d'ébullition, une pompe de maische et une pompe de cuve d'ébullition. Le dernier Template côté chaud. | ceux de Skynet |
 | **OakBarn Brewery** | Toutes les cuves et pompes de l'OakBarn Brewery : Radiator, Big Mac, Mash Tun, Brew Kettle, Little Mac, la Brewzilla 65 L et la DigiBoil (toutes deux [réglées à la main](158-digiboil-and-brewzilla)), et les pompes Red, Yellow, Green, Blue et White. Enlevez ce que vous n'avez pas. | ceux de Skynet |
-| **Fermentor** | Seul : seulement un Tab Fermentor, et un Brew Process qui ne fait que fermenter. | Ferment |
+| **Fermentor** | Seul : seulement un Tab Fermentor. Chaque fermenteur suit son propre programme de fermentation, donc pas de jour de brassage. | Aucun |
 
 Choisissez ensuite l'**Interface** (votre carte). Chaque Device prend le Port libre suivant. Le nouveau Schema démarre en **Simulator Mode** : rien de réel n'est commandé avant que vous appuyiez sur **🔌 Real**.
 
@@ -27,7 +27,7 @@ Choisissez ensuite l'**Interface** (votre carte). Chaque Device prend le Port li
 - **Whirlpool pendant le refroidissement** : le Brew Day utilise **Whirlpool and Chill** au lieu de **Chill**.
 - **Vannes** : vannes à main (Skynet vous demande de les tourner) ou une vanne motorisée sur chaque sortie de cuve (et l'eau du refroidisseur).
 - **Supply Manifold** : aucun, un Long Tee with a Valve, un Double ou un Triple, avec des vannes manuelles ou motorisées.
-- **Fermenteurs** : combien vont sur le Tab **Fermentor**. Chacun a sa sonde de température et une vanne de **glycol** qui s'ouvre au-dessus de la température de fermentation. Le Fermentor 1 fait les tâches de l'étape Ferment.
+- **Fermenteurs** : combien vont sur le Tab **Fermentor**. Chacun a sa sonde de température et une vanne de **glycol** qui s'ouvre au-dessus de la température de fermentation. Le programme de fermentation de chaque fermenteur les utilise.
 
 Chaque question commence avec la réponse de Skynet (par exemple le 3 Vessel, un refroidisseur Immersion et des vannes à main). Changez-en n'importe laquelle ici, avant de faire le Schema.
 
