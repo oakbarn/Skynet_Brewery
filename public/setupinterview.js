@@ -408,6 +408,11 @@ export function vesselRows(n) {
     // list that we would need Height Diameters and Purported Volume and all those things I listed for a Brewzilla"; "Would be a New All In One")
     { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
       ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
+    // which BIAB it is, on its Used for page (2026-12-28): a known one fills in its Size; My own pot is measured
+    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab',
+      ask: 'Which BIAB is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
+      choices: ctx => biabChoicesOf(ctx?.defaults), pics: ctx => biabPicsOf(ctx?.defaults), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), start: ctx => biabChoicesOf(ctx.defaults).some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : '' },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', group: v + 'Q', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
@@ -540,10 +545,32 @@ export const AIO_MODELS = [
 export const BIAB_MODELS = [
   // Clawhammer (OakBarn Brewery, 2026-12-27, the maker's listings): 10 gal 14.5 in x 17 in, 20 gal 18.5 in x 19 3/4 in; one element (1650 W
   // at 120 V, 5500 W at 240 V) on a separate PID or touchscreen controller, a pump beside it, a stainless grain basket, valves on its ports
-  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
-  { id: 'ssebiab', name: 'Ss Brewtech SVBS (eBIAB)', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  // Ss Brewtech SVBS (OakBarn Brewery, 2026-12-28: "should be listed as Ss Brewtech SVBS"; his specs: 12 gal / 45 L kettle, one Halo
+  // element 4600 W at 240 V US, 3200 W EU; a retailer's EU listing gives 38.61 cm across; the maker's guide: a pump in its base, Recirc,
+  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on). Its inside Height is
+  // not given: 45 cm is a guess that holds the 45 L with room above (the brewer measures it)
+  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [{ id: 'svbs45', vol: 45, dia: 38.6, height: 45, label: '12 gal' }] },
 ];
 const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
+// Which BIAB is it? (OakBarn Brewery, 2026-12-27/28: "All BIAB are only BIAB Category and NOT All in One"; "DigiBoil and the Kegland 40 L HLT
+// could go there as well"): one picture for each size of each BIAB system and of the DigiBoil (one click, Rule 2.44), and My own pot.
+// A picked one fills in the Size below it (still changed there); My own pot is measured as before
+export const BIAB_OWN = 'own';
+// pots with their own heater, like a DigiBoil (OakBarn Brewery, 2026-12-27: "Grainfather 40 L is like a DigiBoil"): the Grainfather Sparge
+// Water Heater 40 L (the maker's manual: 40 L, 2300 W at 220-240 V, 1500 W US, 2.5 L dead space, on/off and a thermostat dial; the maker's
+// page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
+export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
+const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
+const biabTiles = bd => biabModels(bd).flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
+export const biabChoicesOf = bd => [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+export const biabPicsOf = bd => ({ ...Object.fromEntries(biabTiles(bd).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
+// the Size a picked BIAB fills in, in the Units: its Diameter and Height, and the size it is sold as (Purported Volume); null: My own pot
+export function biabSizeOf(bd, k, units) {
+  const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
+  const u = units === 'Metric' ? 'Metric' : 'US', hd = aioSizeOf(t.m, t.z.id, u); if (!hd) return null;
+  return sizeClean({ ...hd, volume: Math.round((u === 'Metric' ? t.z.vol : t.z.vol / 3.785411784) * 10) / 10 }, u);
+}
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
 // one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
@@ -1309,6 +1336,10 @@ export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'L
   // yet, and the brewer can untick it
   const pp = a?.[p + 'Parts'];
   if ((Array.isArray(v?.probes) && v.probes.length) && (!pp || !Object.keys(pp).length)) o[p + 'Parts'] = { probe: freeSpot({}, 'probe') };
+  // no probe for this vessel in the import (OakBarn Brewery, 2026-12-28: "The Boil Kettle had No Probe ... None should have been the
+  // value"): 4. Probe Type starts on None, and its parts page's Temperature Probe unticked; only while its parts page has no answer yet
+  else if (Array.isArray(v?.probes) && !v.probes.length && (!pp || !pp.probe) && v.heat !== 'aio') {
+    if (pp && Object.keys(pp).length) o[p + 'Parts'] = { ...pp }; o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'none' }; }
   // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
   if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
@@ -1690,18 +1721,21 @@ export const probeFirst = (list, x) => { if (!PROBE_DEPENDS.includes(x?.k)) retu
 // premade process. Also need to make the premade process part of the new build as an option prior to the interface")
 // the steps, as lib/brewprocess.js MAJOR_STEPS (a test keeps them the same)
 export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'], ['Strike', 'Strike'], ['Mash', 'Mash'], ['Boil', 'Boil'],
-  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Clean', 'Clean'], ['Ferment', 'Ferment']];
+  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Clean', 'Clean']];
+// No Ferment step (OakBarn Brewery, 2026-12-28: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer
+// could not brew again till it was over"): each fermentor runs its own Fermentation Schedule, started at the end of Transfer to Fermentor
+// (Rule 16.20)
 export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
 export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
-// Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job); Ferment only with a Fermentor
-export const brewStepsStart = a => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill' && (k !== 'Ferment' || (fermentorCountOf(a?.fermentorCount) ?? 0) > 0));
+// Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job)
+export const brewStepsStart = () => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill');
 // the Premade Process Template a step uses: its 1 or 2 vessel one when there is one, from the list of Templates (lib/brewprocess.js)
 export const brewTemplateOf = (a, key, templates = []) => { const n = vesselCountOf(a?.vesselCount), v = `Skynet_${key}_${n}_Vessel`;
   return (n === 1 || n === 2) && templates.some(t => t.step === key && t.name === v) ? v : `Skynet_${key}`; };
 // the kind of Device on the Port list that can do each job (a job with none, a timer or the Fermentor control, is not asked here)
 export const BREW_JOB_KIND = { HLT_Heater: 'element', HLT_Probe: 'probe', Mash_Heater: 'element', Mash_Probe: 'probe', Mash_Pump: 'pump',
   Boil_Heater: 'element', Boil_Probe: 'probe', Chill_Pump: 'pump', Wort_Probe: 'probe', Chill_Water: 'valve', Hop_Infuser_Valve: 'valve',
-  Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump', Ferment_Probe: 'probe' };
+  Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump' };
 // a Gas Burner Valve is no water valve, but it is its vessel's heater (2026-12-24: HLT GAS Cntl on a Port, and the HLT heater job said "by hand")
 export const brewJobFits = (job, x) => !!x && (x.k === 'burner' ? BREW_JOB_KIND[job] === 'element' : x.kind === BREW_JOB_KIND[job]);
 // Skynet's pick for each job, from what each vessel is used for: { job: id on the Device list }
@@ -1723,7 +1757,6 @@ export function brewJobsAuto(a, list) {
   // one pump does every pump job; with two or more, Pump 1 recirculates the mash and cleans, Pump 2 does the kettle's jobs
   const pumps = list.filter(x => x.k === 'pump');
   if (pumps.length) { put('Mash_Pump', pumps[0]); put('Clean_Pump', pumps[0]); for (const j of ['Whirlpool_Pump', 'Chill_Pump', 'Transfer_Pump']) put(j, pumps[1] || pumps[0]); }
-  put('Ferment_Probe', list.find(x => x.t === 'f1' && x.k === 'probe'));
   return o;
 }
 // the jobs to build: Skynet's picks from the answers, then the brewer's own picks over them (a.brewJobs holds only what the brewer picked, so
@@ -1755,8 +1788,11 @@ export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5
 export const AIO_PUMP_COUNT_LINE = "Don't count the built-in pump of your All in One. Count only separate pumps.";
 export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1; return n === 1 ? !!aioPumpOf(a, 'vessel') : Array.from({ length: n }, (_, i) => `v${i + 1}`).some(v => aioPumpOf(a, v)); };
 export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
-export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
-export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
+// his words added (OakBarn Brewery, 2026-12-28, his 5.14 picture, spelling corrected)
+export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. You can also add to or delete from a manifold on the Build Tab. It is only a Template for you to use or manipulate for your Brewery.';
+// the pop-up says it is only a Template too (OakBarn Brewery, 2026-12-28: "Fix the Blue Dialog as well that it is just a Template and can be
+// manipulated to match their brewery")
+export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. It is only a Template: you can add to it, delete from it or change it on the Build Tab to match your brewery.',
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
   'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
@@ -2267,6 +2303,9 @@ export const SETUP_QUESTIONS = [
     head: 'Your Manifold', ask: a => `According to your answers, you have ${pumpTotalOf(a?.pumpTotal) ?? 0} pumps now. How many Pumps do you want in the Manifold?`,
     after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`,
     why: 'Only the pumps in the Manifold, the ones that move wort and water between your vessels. A pump that is part of a vessel (an All in One) is already set with its vessel. It starts on the pumps you have now.',
+    // his words and an electricity caveat under the hint (OakBarn Brewery, 2026-12-28, his 5.9 picture, spelling corrected)
+    under: ['Additional Pumps will be added as Manual Pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet.',
+      '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.'],
     start: (ctx, a) => ctx.defaults?.mfPumps != null && ctx.defaults.mfPumps !== '' ? String(ctx.defaults.mfPumps) : String(pumpTotalOf((a ?? ctx.defaults)?.pumpTotal) ?? '') },
   { id: 'mfValves', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes' },
     head: 'Your Manifold', ask: 'Does it have valves in the Manifold?',
@@ -2517,7 +2556,7 @@ export const groupOf = (qs, i) => { const g = qs[i]?.group; if (!g) return null;
 // a row on the page of the first row of its group: it has no page of its own
 export const groupedRow = (qs, i) => { const gr = groupOf(qs, i); return gr && gr.start !== i ? qs[gr.start] : null; };
 // the order the rows of a vessel's one dialog are shown in (his first picture): what it is and its Label, its size, how it is heated, its parts
-export const GROUP_ORDER = ['Use', 'Aio', 'AioHas', 'Size', 'Heat', 'Parts'];
+export const GROUP_ORDER = ['Use', 'Aio', 'AioHas', 'Biab', 'Size', 'Heat', 'Parts'];
 // one vessel has no Used for row: its How heated row carries its Label, so it comes first
 export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use')) ? GROUP_ORDER : ['Heat', 'Size', 'Parts'];
   return [...rows].sort((x, y) => o.findIndex(k => x.id.endsWith(k)) - o.findIndex(k => y.id.endsWith(k))); };

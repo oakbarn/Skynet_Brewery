@@ -57,3 +57,6 @@ console.log('importpick ok');
   assert.match(imp, /vesselProbeTypes\(out\.vessels, out\.schema\.elements, out\.itemDetails\);/, 'the Importer puts each vessel probe\'s Probe Type in the file');
   console.log('import vessel Probe Type tests passed');
 }
+// a vessel with no probe in the import starts on 4. Probe Type None (OakBarn Brewery, 2026-12-28: "The Boil Kettle had No Probe")
+assert.deepEqual(importPickAnswers({ label: 'Boil Kettle', role: 'bk', heat: 'gasburner', probes: [] }, 1, {}).v1Box, { tempKind: 'none' });
+assert.equal(importPickAnswers({ label: 'X', heat: 'gasburner' }, 1, {}).v1Box, undefined);      // its probes not known: nothing set

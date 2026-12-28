@@ -33,4 +33,8 @@ ask "Pitch the yeast " + skn_rcp_Yeast_Name + " at " + skn_rcp_Ferment_Temp + sk
 step "Airlock or blow off"
 ask "Put the airlock (or a blow off tube) on the fermentor. Press Done when it is on."
 print "Wort in the fermentor, yeast pitched: " + skn_rcp_Name
+// the fermentor runs its own Fermentation Schedule from here, on its own, so the next brew can start (Rule 16.20)
+if skn_Fermentor != ""
+  start_fermentor
+endif
 recipe_steps "Transfer to Fermentor", "end"

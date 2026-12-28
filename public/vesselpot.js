@@ -65,6 +65,8 @@ export const HAND_TEMPS = [['floating', 'Floating Thermometer'], ['instant', 'In
 export const PROBE4_MORE = [['analog', 'Analog Gauge'], ['external', 'External Controlled']];
 // its pick back into the vessel's answers: Analog Gauge or External Controlled is the Temperature; a probe is Electronic with that Probe Type
 export function probe4Read(w) {
+  // None on the Setup Interview's vessel box: no probe (OakBarn Brewery, 2026-12-28: "But None needs to be a choice")
+  if (w._probe4 === 'none' && w.tempKind && w.tempKind !== 'none') { w.tempKind = 'none'; delete w.probeType; }
   if (w._probe4 !== undefined && w.tempKind && w.tempKind !== 'none') {
     if ([...PROBE4_MORE, ...HAND_TEMPS].some(([k]) => k === w._probe4)) w.tempKind = w._probe4; else { w.tempKind = 'electronic'; w.probeType = w._probe4; }
   }

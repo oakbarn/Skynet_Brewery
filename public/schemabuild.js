@@ -164,18 +164,17 @@ export function planSchema(a, { iface, taken = [] } = {}) {
     fields.Boil_Timer = timer('Boil timer', 330).name;
   }
   // the fermentors, on their own Tab: each one's probe and its glycol (cooling) valve, one Heating Element on one Port in Hysteresis
-  // that turns on above the Setpoint (a minus On offset cools, Rule 6.19). Fermentor 1 does the Ferment step's jobs.
+  // that turns on above the Setpoint (a minus On offset cools, Rule 6.19). Each fermentor's own Fermentation Schedule uses it.
   for (let i = 0; i < nF; i++) {
     const s = `FV${i + 1}`;
     vessels.push({ template: 'Fermenter', role: 'Fermentor', vtype: 'Fermenter', label: `Fermentor ${i + 1}`, short: s, tab: fTab, x: 60 + i * 260, y: 80 });
     const vi = vessels.length - 1;
     const probe = add({ place: { at: 'v', i: vi, row: 0, col: 0 }, type: 'temperature', sensor: 'ds18b20', label: `${s} temp`, x: 60, y: 420, w: 170, h: 74, units: '°C', precision: 1, look: 'lcd', device: '' }, fTab, fTabId);
     const g = add({ place: { at: 'v', i: vi, row: 1, col: 0 }, type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis', label: `${s} glycol`, device: '', input: probe.name, target: 18.8889, onOffset: 0.5556, onText: 'COOL', offText: 'idle', look: 'dark', x: 60, y: 500, w: 170, h: 60 }, fTab, fTabId);
-    if (i === 0) { fields.Ferment_Probe = probe.name; fields.Ferment_Heater = g.name; }
   }
   const manifold = hot && a.manifold && a.manifold !== 'none' ? { template: a.manifold, kind: a.manifoldKind === 'motorized' ? 'motorized' : 'manual', x: Math.max(60, x - 120), y: 600 } : null;
   // the Brew Process: Whirlpool and Chill or Chill (Rule 16.1)
-  // (only the Ferment step when there is no hot side)
+  // (none when there is no hot side: each fermentor runs its own Fermentation Schedule, Rule 16.20)
   const templates = !hot ? Object.fromEntries(HOT_STEPS.map(k => [k, ''])) : { ...(a.process ?? {}), ...(a.whirlpool ? { Whirlpool_and_Chill: 'Skynet_Whirlpool_and_Chill', Chill: '' } : { Whirlpool_and_Chill: '', Chill: 'Skynet_Chill' }) };
   return { tab, tabId, fTab: nF ? fTab : null, fTabId: nF ? fTabId : null, devices, vessels, equipment, manifold, elements, fields, templates, width: Math.max(1600, x + 300), height: 900 };
 }
