@@ -699,13 +699,15 @@ function tabsHtml(r) {
 // tries something else, Red Pop Up"); the guess from the BruControl probes (°F is US, °C is Metric) is only a hint beside it. Changing it
 // turns the Volumes already typed into the new units. The Setup Interview's Units page then comes ticked with it.
 const L_PER_GAL = 3.785411784;
+// a red arrow and Mandatory beside the Units until one is ticked (OakBarn Brewery markup, 2026-12-28): Accept and the rest of the page wait for it
+const MUST_TAG = '<span class="mustTag"><svg width="52" height="14" viewBox="0 0 78 18" aria-hidden="true"><path d="M2 9 L18 2 L18 6.5 L76 6.5 L76 11.5 L18 11.5 L18 16 Z" fill="#e02424" stroke="#fff" stroke-width="1"/></svg>Mandatory</span>';
 function unitsAsk() {
   const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
   const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
   return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
-    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}</p>`;
+    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
-const UNITS_FIRST = () => ask('Pick the Units first', '<p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>', 'OK', null, true);
+const UNITS_FIRST = () => ask('Pick the Units first', `<p class="unitsAsk">${MUST_TAG}</p><p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>`, 'OK', null, true);      // the same red arrow and Mandatory (2026-12-28)
 function setUnits(u) {
   u = u === 'Metric' ? 'Metric' : 'US'; const was = state.unitsPicked; state.unitsPicked = true;
   if (u === state.units && was) return;
@@ -768,13 +770,19 @@ const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };
 const tabIdOf = e => e.type === 'graph' ? GRAPHS_TAB_ID : e.device && e.tabId ? SKY_TAB_IDS[skyTabOf(e)] ?? e.tabId : e.tabId;
 // The Skynet Tab an item on a Port lands on with the Skynet look (OakBarn Brewery, 2026-12-23: "add the BruControl Workspace and the
 // Skynet Tab"), as the Setup Interview's build puts it (public/importports.js leftoverTabOf): the Cold Side on the Fermentor Tab; pumps,
-// valves, flow meters, floats, burners, heaters and the vessel probes on the Brew House Tab; anything else (an ambient or box probe) on
-// the Hold Tab, where the brewer moves it to its Tab
+// valves, flow meters, floats, burners, heaters and every Hot Side probe (the ambient and control box ones too, 2026-12-28) on the Brew
+// House Tab; anything else on the Hold Tab, where the brewer moves it to its Tab
 const SKY_TAB_TIP = 'The Skynet Tab it goes on when the Setup Interview builds it: Cold Side items on the Fermentor Tab, the Hot Side on the Brew House Tab. An item with nowhere else to go goes on the Hold Tab, to be moved to its Tab.';
 const HOT_TAB_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|rims|hlt|kettle|boil|bk|mt|mlt|manifold)\b/i;
+// The Skynet Tab is a drop-down list (OakBarn Brewery, 2026-12-28: "Abenaki would have to move it to the Fermentation Tab. So make the
+// Skynet Tab a DDLB"): a pick is kept (itemPicks skyTab) and goes in the file, so the Panel builds it on that Tab; with none, the guess below
+const SKY_TAB_KEYS = { 'Brew House': 'hot', Fermentor: 'ferm', Hold: 'hold' };
+const skyTabSelect = e => { const v = skyTabOf(e); return `<select class="skyTabSel" data-item="${esc(itemKey(e))}" aria-label="Skynet Tab of ${esc(e.bru ?? '')}" title="${esc(SKY_TAB_TIP)}">${Object.keys(SKY_TAB_KEYS).map(t => `<option value="${t}"${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`; };
 const skyTabOf = e => {
+  const pk = pickOf(e)?.skyTab; if (pk && SKY_TAB_KEYS[pk]) return pk;
   if (sideOf(e) === 'cold') return 'Fermentor';
   if (['pump', 'valve', 'flow', 'float', 'burner', 'heater'].includes(kindOfItem(e)) || ['flowMeter', 'flow'].includes(e.type)) return 'Brew House';
+  if (e.type === 'temperature' || kindOfItem(e) === 'probe') return 'Brew House';      // the ambient and control box probes too, in a Gauge Area place (2026-12-28)
   const w = `${e.bru ?? ''} ${labelOf(e)} ${e.display ?? ''}`.replace(/[_~.@-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
   return HOT_TAB_WORDS.test(w) ? 'Brew House' : 'Hold';
 };
@@ -940,7 +948,7 @@ const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? 
 // the tick box, the Label box and the Show box, the same on every page
 function pickInput(ev) {
   const t = ev.target, k = t.dataset?.item;
-  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink, .sideSel')) return false;
+  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink, .sideSel, .skyTabSel')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
   const p = state.itemPicks[k] ??= { label: e ? shownName(e) : '' };
@@ -950,12 +958,13 @@ function pickInput(ev) {
   }
   if (t.classList.contains('itemLabel')) { p.label = t.value; if (t.value.trim()) t.classList.remove('blankLabel'); }
   if (t.classList.contains('itemShow')) p.show = t.checked;
-  if (t.classList.contains('sideSel')) p.side = t.value === 'cold' ? 'cold' : 'hot';      // the same Side as on the Review page (2026-12-21)
+  if (t.classList.contains('sideSel')) { p.side = t.value === 'cold' ? 'cold' : 'hot'; delete p.skyTab; }      // the same Side as on the Review page (2026-12-21); a new Side guesses its Tab again
+  if (t.classList.contains('skyTabSel') && SKY_TAB_KEYS[t.value]) p.skyTab = t.value;      // the Skynet Tab picked (2026-12-28)
   if (t.classList.contains('itemStyle')) p.style = t.value;      // the name column follows its kind letters
   if (t.classList.contains('itemLink')) p.link = t.value;
   // every name column again: a Label typed here can change another item's _2 (two items with the same suggested name)
   if (e) for (const n of document.querySelectorAll('.nmLabel[data-item]')) { const x = allItems().find(y => itemKey(y) === n.dataset.item); if (x) n.innerHTML = nmLabel(x, labelOf(x)); }
-  if (e) for (const n of document.querySelectorAll(`.skyTab[data-item="${CSS.escape(k)}"]`)) n.textContent = skyTabOf(e);      // its Side or Label moves it
+  if (e) for (const n of document.querySelectorAll(`.skyTabSel[data-item="${CSS.escape(k)}"]`)) n.value = skyTabOf(e);      // its Side or Label moves it
   saveProgress();
   return true;
 }
@@ -982,10 +991,12 @@ const picksSent = () => {
   // Hot Side or Cold Side of every Device on a Port (Review page, 2026-12-21): the pick, else the first guess, so each has one
   const sides = {};
   for (const e of state.r?.portItems ?? []) if (e.bruId) sides[e.bruId] = sideOf(e);
+  const skyTabs = {};      // a Skynet Tab picked on Interface/Ports (2026-12-28): hot / ferm / hold
+  for (const e of state.r?.portItems ?? []) { const t = pickOf(e)?.skyTab; if (e.bruId && SKY_TAB_KEYS[t]) skyTabs[e.bruId] = SKY_TAB_KEYS[t]; }
   // the plain Panel type an item was put on with Belongs To (2026-12-21): it comes in as that plain Device
   const generic = {};
   for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && GENERIC_PORTS[k] && genericFits(k, e.portKind)) generic[e.bruId] = k; }
-  return { labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, generic };
+  return { labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1067,7 +1078,7 @@ function itemsHtml(r) {
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
         ${list.length ? `<div class="vesWrap"><table class="itemTable sameCols"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th><th title="${esc(SIDE_TIP)}">Side</th>${nameHeads}${noteCol(every) ? NOTE_HEAD : ''}<th>BruControl Workspace</th><th title="${esc(SKY_TAB_TIP)}">Skynet Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
-          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`), nameCell(e), importCell(e, out), ...noteCells(every, e), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab), `<span class="skyTab" data-item="${esc(itemKey(e))}">${esc(skyTabOf(e))}</span>`], ['n']); }).join('')}</table></div>`
+          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`), nameCell(e), importCell(e, out), ...noteCells(every, e), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab), skyTabSelect(e)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
     }).join('')}${dniHtml(r)}`;
 }
@@ -1150,7 +1161,8 @@ const WIDGETS_NOTE = `<div class="tabNote">
       <li>Manifolds (Pipes, Hoses, Elbows, Tees ...)</li>
       <li>And even more.</li>
     </ol>
-    <p>This is just an informational page and only gives you the number found in BruControl.</p></div>`;
+    <p>This is just an informational page and only gives you the number found in BruControl.</p>
+    <p>Pumps, Valves, Flow Meters, Floats and Probes are wired to a board, so they are Devices, not Widgets. Each has its own page next.</p></div>`;      // OakBarn Brewery, 2026-12-28: "Yes That is a good idea"
 // The Inspectors page (OakBarn Brewery markup, 2026-12-15: the Scripts page renamed Inspectors, with two notes), word for word with
 // typos corrected. BruControl's Script elements on a Workspace were used as Inspectors.
 const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspectors do not have a directly matching Widget in Skynet, but there are
@@ -1598,19 +1610,21 @@ function partsPage(box) {
   };
 }
 // PR 965 test run, item 11 (OakBarn Brewery, 2026-12-22: "We could leave it for the end with a Blue Pop Up for 7 seconds that it will be
-// fixed later"; "Maybe the Popup when the Dialog loads saying fix here or later"): with Set Skynet for Voice Commands picked, an item page
+// fixed later"; "Maybe the Popup when the Dialog loads saying fix here or later"): an item page
 // that has two items with the same Label shows a blue note for 7 seconds the first time it opens. Accept is not held: the Voice Commands
 // table in Skynet settles them (Rule 15.5). A Future Use item counts too.
 function dupLabelNote(page) {
-  if (state.voiceUse === false || (state.dupShown ??= {})[page.kind]) return;
+  if (state.voiceUse !== true || (state.dupShown ??= {})[page.kind]) return;      // only with Voice Commands Yes; the suggested name is made regardless (2026-12-28)
   const { found } = partState(page), seen = new Map();
   for (const e of found) { if (skipOf(e)) continue; const l = String(labelOf(e) ?? '').trim(), k = l.toLowerCase(); if (k) seen.set(k, [...(seen.get(k) ?? []), l]); }
   const dups = [...seen.values()].filter(v => v.length > 1).map(v => v[0]);
   if (!dups.length) return;
   state.dupShown[page.kind] = true; saveProgress();
-  const words = dups.length === 1 ? `${dups[0]} is used twice.` : `${dups.slice(0, -1).join(', ')} and ${dups.at(-1)} are each used twice.`;
+  const words = dups.length === 1 ? `${dups[0]} is duplicated.` : `${dups.slice(0, -1).join(', ')} and ${dups.at(-1)} are duplicated.`;
   let n = $('#dupNote'); if (!n) { n = document.createElement('div'); n.id = 'dupNote'; n.setAttribute('role', 'status'); document.body.append(n); }
-  n.textContent = `${words} Change a Label here, or give each one its own Voice Command later in Skynet (☰ Menu > Voice Commands).`;
+  // OakBarn Brewery, 2026-12-28: "Just say that they are Duplicated and that a suggested Voice Command will be created (and only if they said
+  // Yes to Voice Commands ...). The suggested name will be created regardless of their answer"
+  n.textContent = `${words} A suggested Voice Command will be created for each one.`;
   n.classList.add('show'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 7000);
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots

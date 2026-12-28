@@ -795,11 +795,15 @@ const HOT_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|
 // item the Importer's Review page set to Cold Side, or one on a fermentation Tab in the old program); the manifold items (pumps, valves,
 // float switches, flow meters) on the Hot Side; the rest on the Hold Tab. kind: its pick on What each On / Off Port runs, if any
 export function leftoverTabOf(e, kind = '') {
+  if (['hot', 'ferm', 'hold'].includes(e?.skyTab)) return e.skyTab;      // the Skynet Tab the brewer picked in the Importer (2026-12-28: "make the Skynet Tab a DDLB")
   const w = elWords(e), ws = str(e?.workspace);
   if (e?.type === 'hydrometer' || e?.subtype === 'fermChiller' || kind === 'gchiller' || e?.brewSide === 'cold' || FERM_WORDS.test(w) || FERM_WORDS.test(ws.replace(/([a-z])([A-Z])/g, '$1 $2'))) return 'ferm';
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
     || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))) return 'hot';
   if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
+  // a Temperature Probe with no vessel (the ambient or the control box) goes on the Brew House too, in a Gauge Area place (buildLeftovers
+  // gaugeLater), not on the Hold Tab (OakBarn Brewery, 2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?"; "Also the CTRL Box Temp")
+  if (e?.type === 'temperature') return 'hot';
   return 'hold';
 }
 // The Devices of the Importer's file that the build has not made: { el (a copy of the file's Device), key, tab (hot / ferm / hold), it (its

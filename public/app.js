@@ -25570,7 +25570,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),
-          h('div', { class: 'setupTryRow' }, ticks(-1, true), ...(tickTry < 0 ? [h('div', { class: 'setupDropTry setupTryHint' }, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, SETUP_TICK.tryIt))] : [])),
+          h('div', { class: 'setupTryRow' }, ticks(-1, true), ...(tickTry < 0 ? [h('div', { class: 'setupDropTry setupTryHint' }, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, SETUP_TICK.tryIt), h('p', { class: 'setupMustWhy' }, SETUP_TICK.mustWhy))] : [])),
           // the blue pop-up of the box ticked, beside the rows; it does not stop Next ▶, and ✔ Acknowledge goes to the next page too (his
           // pictures: "Click Acknowledge or Next"; OakBarn Brewery, 2026-12-25: "Acknowledge should advance here as well")
           ...(tickTry >= 0 && !tickAck ? [(P => h('div', { class: 'setupTryPop', role: 'status' }, h('p', {}, P.text),
