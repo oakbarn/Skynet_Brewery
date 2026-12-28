@@ -707,7 +707,7 @@ function unitsAsk() {
   return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
     <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
-const UNITS_FIRST = () => ask('Pick the Units first', '<p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>', 'OK', null, true);
+const UNITS_FIRST = () => ask('Pick the Units first', `<p class="unitsAsk">${MUST_TAG}</p><p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>`, 'OK', null, true);      // the same red arrow and Mandatory (2026-12-28)
 function setUnits(u) {
   u = u === 'Metric' ? 'Metric' : 'US'; const was = state.unitsPicked; state.unitsPicked = true;
   if (u === state.units && was) return;
