@@ -2704,7 +2704,9 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      Fermentor Tab is made when the Interview has no fermentors.
   3. **Hold Tab**: everything else (a board's LED, a button), straight on a new Hold Tab. A Temperature Probe with no vessel (a control
      box probe, a brew house ambient probe) is not left here: it goes on the Brew House Tab in a Gauge Area place (OakBarn Brewery,
-     2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?", "Also the CTRL Box Temp"). The
+     2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?", "Also the CTRL Box Temp"). The Importer's Interface/Ports page **Skynet Tab** is a
+     drop-down list (Brew House, Fermentor, Hold; 2026-12-28: "make the Skynet Tab a DDLB"): it starts on this guess, and a pick goes in the
+     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. The
      brewer moves each one with the **Tab box of its Properties** (double-click it in Edit layout); a name that is still its Suggested
      Name follows it and ends with the new Tab's ID (Rule 3.1). A name typed by hand stays.
   Left out: a Device picked for a Device of the Interview (saved, or 🚫 left out there), one Discarded, and one on an Interface and Port a
@@ -12761,3 +12763,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Words only (OakBarn Brewery test find on the Importer's Heating Element line): the old Type ID **HE** (replaced by `H_Element` on 2026-11-11, Rule 3.1) is gone from the Importer page, Help 137 and two Rule lines: "Its name has H_Element (Heating Element) as its type"; Device Type DO@H_Element. Names made are unchanged.
 - 2026-12-27: Rule 2.81 changed (OakBarn Brewery: "when a selection is made on a field that has a default, but the default is not set, the offer to set it Dialogs comes up"; "One By One with a Tick Box to Save as Default (Defaulted to Ticked)"; unticked asked again "because it is not set"; no defaults by vessel type): one Save as Default pop-up for Vessel 1, any vessel box (Drain Valve, Tangential Valve, Probe Type, Gas Type, Igniter) and the Default Temperature Probe; Gas, Igniter and box defaults are no longer set with no question. Help 155, 248.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "BR1w1_2_Ambient~Temp_HO #1 why on Hold?", "Also the CTRL Box Temp"): an imported Temperature Probe with no vessel (ambient, control box) goes on the Brew House Tab in a Gauge Area place, not the Hold Tab; the Importer's Skynet Tab column and suggested name say Brew House (BH).
+- 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "Abenaki would have to move it to the Fermentation Tab. So make the Skynet Tab a DDLB"): the Importer's Interface/Ports Skynet Tab column is a drop-down list (Brew House, Fermentor, Hold); a pick goes in the file (el.skyTab) and the Panel builds the item on that Tab.

@@ -23,6 +23,9 @@ assert.equal(leftoverTabOf({ type: 'temperature', name: 'Room', brewSide: 'cold'
 // the ambient and control box probes: the Brew House, in a Gauge Area place (2026-12-28: "why on Hold?"; "Also the CTRL Box Temp")
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'BR1w1_1_Cntl~Box~Temp_BD', workspace: 'Brew Day' }), 'hot');
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ambient Temp', workspace: 'Brew Day', brewSide: 'hot' }), 'hot');
+// a Skynet Tab picked in the Importer wins (2026-12-28: "make the Skynet Tab a DDLB")
+assert.equal(leftoverTabOf({ type: 'temperature', name: 'Cntl Box Temp', skyTab: 'ferm' }), 'ferm');
+assert.equal(leftoverTabOf({ type: 'digitalOut', subtype: 'pump', name: 'PUMP 1', skyTab: 'hold' }), 'hold');
 // the rest: the Hold Tab
 assert.equal(leftoverTabOf({ type: 'digitalIn', name: 'Start Button' }), 'hold');
 

@@ -774,7 +774,12 @@ const tabIdOf = e => e.type === 'graph' ? GRAPHS_TAB_ID : e.device && e.tabId ? 
 // House Tab; anything else on the Hold Tab, where the brewer moves it to its Tab
 const SKY_TAB_TIP = 'The Skynet Tab it goes on when the Setup Interview builds it: Cold Side items on the Fermentor Tab, the Hot Side on the Brew House Tab. An item with nowhere else to go goes on the Hold Tab, to be moved to its Tab.';
 const HOT_TAB_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|rims|hlt|kettle|boil|bk|mt|mlt|manifold)\b/i;
+// The Skynet Tab is a drop-down list (OakBarn Brewery, 2026-12-28: "Abenaki would have to move it to the Fermentation Tab. So make the
+// Skynet Tab a DDLB"): a pick is kept (itemPicks skyTab) and goes in the file, so the Panel builds it on that Tab; with none, the guess below
+const SKY_TAB_KEYS = { 'Brew House': 'hot', Fermentor: 'ferm', Hold: 'hold' };
+const skyTabSelect = e => { const v = skyTabOf(e); return `<select class="skyTabSel" data-item="${esc(itemKey(e))}" aria-label="Skynet Tab of ${esc(e.bru ?? '')}" title="${esc(SKY_TAB_TIP)}">${Object.keys(SKY_TAB_KEYS).map(t => `<option value="${t}"${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`; };
 const skyTabOf = e => {
+  const pk = pickOf(e)?.skyTab; if (pk && SKY_TAB_KEYS[pk]) return pk;
   if (sideOf(e) === 'cold') return 'Fermentor';
   if (['pump', 'valve', 'flow', 'float', 'burner', 'heater'].includes(kindOfItem(e)) || ['flowMeter', 'flow'].includes(e.type)) return 'Brew House';
   if (e.type === 'temperature' || kindOfItem(e) === 'probe') return 'Brew House';      // the ambient and control box probes too, in a Gauge Area place (2026-12-28)
@@ -943,7 +948,7 @@ const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? 
 // the tick box, the Label box and the Show box, the same on every page
 function pickInput(ev) {
   const t = ev.target, k = t.dataset?.item;
-  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink, .sideSel')) return false;
+  if (!k || !t.matches?.('.itemImport, .itemLabel, .itemShow, .itemStyle, .itemLink, .sideSel, .skyTabSel')) return false;
   state.itemPicks ??= {};
   const e = allItems().find(x => itemKey(x) === k);
   const p = state.itemPicks[k] ??= { label: e ? shownName(e) : '' };
@@ -953,12 +958,13 @@ function pickInput(ev) {
   }
   if (t.classList.contains('itemLabel')) { p.label = t.value; if (t.value.trim()) t.classList.remove('blankLabel'); }
   if (t.classList.contains('itemShow')) p.show = t.checked;
-  if (t.classList.contains('sideSel')) p.side = t.value === 'cold' ? 'cold' : 'hot';      // the same Side as on the Review page (2026-12-21)
+  if (t.classList.contains('sideSel')) { p.side = t.value === 'cold' ? 'cold' : 'hot'; delete p.skyTab; }      // the same Side as on the Review page (2026-12-21); a new Side guesses its Tab again
+  if (t.classList.contains('skyTabSel') && SKY_TAB_KEYS[t.value]) p.skyTab = t.value;      // the Skynet Tab picked (2026-12-28)
   if (t.classList.contains('itemStyle')) p.style = t.value;      // the name column follows its kind letters
   if (t.classList.contains('itemLink')) p.link = t.value;
   // every name column again: a Label typed here can change another item's _2 (two items with the same suggested name)
   if (e) for (const n of document.querySelectorAll('.nmLabel[data-item]')) { const x = allItems().find(y => itemKey(y) === n.dataset.item); if (x) n.innerHTML = nmLabel(x, labelOf(x)); }
-  if (e) for (const n of document.querySelectorAll(`.skyTab[data-item="${CSS.escape(k)}"]`)) n.textContent = skyTabOf(e);      // its Side or Label moves it
+  if (e) for (const n of document.querySelectorAll(`.skyTabSel[data-item="${CSS.escape(k)}"]`)) n.value = skyTabOf(e);      // its Side or Label moves it
   saveProgress();
   return true;
 }
@@ -985,10 +991,12 @@ const picksSent = () => {
   // Hot Side or Cold Side of every Device on a Port (Review page, 2026-12-21): the pick, else the first guess, so each has one
   const sides = {};
   for (const e of state.r?.portItems ?? []) if (e.bruId) sides[e.bruId] = sideOf(e);
+  const skyTabs = {};      // a Skynet Tab picked on Interface/Ports (2026-12-28): hot / ferm / hold
+  for (const e of state.r?.portItems ?? []) { const t = pickOf(e)?.skyTab; if (e.bruId && SKY_TAB_KEYS[t]) skyTabs[e.bruId] = SKY_TAB_KEYS[t]; }
   // the plain Panel type an item was put on with Belongs To (2026-12-21): it comes in as that plain Device
   const generic = {};
   for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && GENERIC_PORTS[k] && genericFits(k, e.portKind)) generic[e.bruId] = k; }
-  return { labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, generic };
+  return { labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1070,7 +1078,7 @@ function itemsHtml(r) {
       return `<div class="card"><h3>${esc(d.name)} <span class="muted small">(ID ${esc(d.id)}, ${list.length} item${list.length === 1 ? '' : 's'})</span></h3>
         ${list.length ? `<div class="vesWrap"><table class="itemTable sameCols"><tr><th title="${esc(PORT_HERE_TIP)}">Port</th><th>BruControl name</th>${pickHeads}<th>Skynet type</th><th title="${esc(SIDE_TIP)}">Side</th>${nameHeads}${noteCol(every) ? NOTE_HEAD : ''}<th>BruControl Workspace</th><th title="${esc(SKY_TAB_TIP)}">Skynet Tab</th></tr>
         ${list.map(e => { const out = !keep.has(e.tab);
-          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`), nameCell(e), importCell(e, out), ...noteCells(every, e), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab), `<span class="skyTab" data-item="${esc(itemKey(e))}">${esc(skyTabOf(e))}</span>`], ['n']); }).join('')}</table></div>`
+          return row([esc(e.port), esc(e.bru), ...pickCells(e, out), esc(typeText(e)), sideSelect(sideOf(e), `class="sideSel" data-item="${esc(itemKey(e))}" aria-label="Side of ${esc(e.bru)}"`), nameCell(e), importCell(e, out), ...noteCells(every, e), out ? `${esc(e.tab)} <span class="note small">left out</span>` : esc(e.tab), skyTabSelect(e)], ['n']); }).join('')}</table></div>`
           : '<p class="small muted">No items on this Interface.</p>'}</div>`;
     }).join('')}${dniHtml(r)}`;
 }
