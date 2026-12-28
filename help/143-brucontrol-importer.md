@@ -187,6 +187,8 @@ gets its Skynet name):
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
   characters a name may not have still change.
 
+At the top of the Names page, a tan box says it plainly: BruControl data is only read, and BruControl keeps working as before until you load the Skynet firmware. You choose when to load it, and you can import, set up a brewery and run it in Simulation mode first without affecting BruControl.
+
 **BruControl and Skynet:** the Importer changes nothing in BruControl. It only reads the `.brucfg` or `.bak` file that you point
 to, so BruControl keeps working as it did before, until your boards get the Skynet firmware. To run your brewery, Skynet needs its own
 firmware on **every** board: all of them or none. Once a board has the Skynet firmware, BruControl can't use it.

@@ -153,7 +153,13 @@ console.log('pr965items tests passed');
   console.log('pr965items: Export page words ok'); }
 // Names page markup (OakBarn Brewery, 2026-12-26): "Imported File:" heading with the picked file, the lead line, the three file-type lines
 { const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
-  assert.ok(ih.includes('<h1>Imported File: <span class="importedFile" id="chosen"></span></h1>') && ih.includes('<p class="lead">How your items should be named in Skynet,'));
+  assert.ok(ih.includes('<h1>Imported File: <span class="importedFile" id="chosen"></span></h1>'));
+  // 2026-12-28 markup: the lead line gave way to the tan box with red words, right under the heading, and the Names box sits last, above Back and Next
+  const s4 = ih.slice(ih.indexOf('id="step4"'), ih.indexOf('</section>', ih.indexOf('id="step4"')));
+  assert.ok(s4.includes('<p class="readOnlyNote">BruControl data is only read. BruControl will continue to work as before until you load the Skynet firmware.'), 'tan box words');
+  assert.ok(s4.indexOf('Imported File:') < s4.indexOf('readOnlyNote') && s4.indexOf('readOnlyNote') < s4.indexOf('<h2>BruControl and Skynet</h2>'), 'tan box under the heading');
+  assert.ok(s4.indexOf('<h2>BruControl and Skynet</h2>') < s4.indexOf('namesCard') && s4.indexOf('namesCard') < s4.indexOf('id="back4"'), 'Names box last, above Back and Next');
+  assert.ok(fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8').includes('.readOnlyNote {'), 'tan box style');
   assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
 // the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
 assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>'));

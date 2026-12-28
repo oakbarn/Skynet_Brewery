@@ -448,7 +448,11 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     <div class="buttons top"><button id="back4a">◀ Back</button><span class="spacer"></span><button class="primary" id="next4a">Next ▶</button></div>
     <!-- the picked file in the heading (OakBarn Brewery markup, 2026-12-26: "Imported File: abenaki.brucfg.20261224.bak") -->
     <h1>Imported File: <span class="importedFile" id="chosen"></span></h1>
-    <p class="lead">How your items should be named in Skynet, and what changes for BruControl when your boards get the Skynet firmware.</p>
+    <!-- OakBarn Brewery markup, 2026-12-28 (capitals and punctuation corrected): a tan box with red words at the top of the Names page, in place of
+         the lead line, and the Names box moved under BruControl and Skynet, just above Back and Next -->
+    <p class="readOnlyNote">BruControl data is only read. BruControl will continue to work as before until you load the Skynet firmware. You choose
+      when to load the firmware, and you can import, set up a brewery and run it in Simulation mode without affecting BruControl before you load
+      Skynet firmware.</p>
     <div class="card resume hidden" id="resume"><p><b>You were part way through importing this file</b> <span id="resumeWhen" class="small muted"></span>.
       Your answers were kept, so you can carry on where you left off.</p>
       <div class="buttons"><button class="primary" id="resumeYes">▶ Carry on where I left off</button><button id="resumeReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="resumeNo">Start again</button></div></div>
@@ -461,20 +465,6 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
       <label class="choice"><input type="radio" name="units" value="US" checked> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
       <label class="choice"><input type="radio" name="units" value="Metric"> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label>
       <p class="small" id="unitsNote"></p>
-    </div>
-    <h2>Names</h2>
-    <div class="card namesCard">
-      <!-- no round buttons (OakBarn Brewery, 2026-12-24: "I got rid of the bullet points as they looked like a choice. I tried clicking
-           them and thought it was a bug"): the choice is made later, so these are headings only -->
-      <div><p class="namesHead"><b>Skynet names (recommended)</b></p>
-      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance. As an example, a Brew Pump
-        named <b>Pump 1</b> on the Main Brewery Interface at Port 26, on the Workspace named Brew House, would become
-        <code>MB_26_DO@Pump_Pump~1_BH</code>. It tells you right away that this Pump is on the Main Brewery Interface (Arduino) on Port 26,
-        that it is a Direct Output type @Pump with a Label of Pump 1, found on the Brew House Tab (Workspace). And don't worry. Be happy! Coding in
-        Skynet is much easier, as you will likely never have to type the full name.</p></div>
-      <div><p class="namesHead">Keep my BruControl names</p>
-      <p class="small">Allowed, but not the Skynet way. Two warnings come first. Spaces and characters a name may not have still change.</p>
-      <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p></div>
     </div>
     <!-- OakBarn Brewery markup, 2026-12-15 (typos corrected): "Change this to BruControl and Skynet ... (Big Red Caveat)" -->
     <!-- 2026-12-22 (OakBarn Brewery): "while it is possible to revert to BruControl, Steps need to be taken to do that"; and new boards for Skynet, old ones kept (Rule 6.52) -->
@@ -525,6 +515,19 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
         Skynet plays videos in a Video Widget: add <code>.mp4</code>,
         <code>.m4v</code>, <code>.webm</code> or <code>.ogv</code> files on Skynet's Media page.<br>
         BruControl's file types are limited, so Skynet gives you a lot more options.</p>
+    </div>
+    <div class="card namesCard">
+      <!-- no round buttons (OakBarn Brewery, 2026-12-24: "I got rid of the bullet points as they looked like a choice. I tried clicking
+           them and thought it was a bug"): the choice is made later, so these are headings only -->
+      <div><p class="namesHead"><b>Skynet names (recommended)</b></p>
+      <p class="small">Every name tells you its Interface, Port, Type, Label and Tab at a glance. As an example, a Brew Pump
+        named <b>Pump 1</b> on the Main Brewery Interface at Port 26, on the Workspace named Brew House, would become
+        <code>MB_26_DO@Pump_Pump~1_BH</code>. It tells you right away that this Pump is on the Main Brewery Interface (Arduino) on Port 26,
+        that it is a Direct Output type @Pump with a Label of Pump 1, found on the Brew House Tab (Workspace). And don't worry. Be happy! Coding in
+        Skynet is much easier, as you will likely never have to type the full name.</p></div>
+      <div><p class="namesHead">Keep my BruControl names</p>
+      <p class="small">Allowed, but not the Skynet way. Two warnings come first. Spaces and characters a name may not have still change.</p>
+      <p class="small"><b>This choice is made much later in the Import.</b> For now every item gets its Skynet name.</p></div>
     </div>
     <div class="buttons"><button id="back4">◀ Back</button><span class="spacer"></span><button class="primary" id="next4">Next ▶</button></div>
   </section>

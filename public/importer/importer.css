@@ -399,6 +399,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .noImport .noImportBtn { text-align: center; margin: 8px 0 0; }
 /* Names page: the two name choices are headings, not round buttons (2026-12-24) */
 .namesHead { margin: 10px 0 2px; }
+/* the tan box, red words, at the top of the Names page (OakBarn Brewery markup, 2026-12-28) */
+.readOnlyNote { background: #f3e6b4; color: #b00000; border: 1px solid #c9b27a; border-radius: 6px; padding: 10px 14px; font-size: 1.3rem; font-weight: 600; line-height: 1.35; margin: 10px 0 14px; }
 
 /* the Interfaces page: the ESP32 words beside its two pictures, side by side and centered, under the table, so it fits with no scroll (OakBarn Brewery, 2026-12-25) */
 .esp32Note.ifNote { max-width: none; margin-top: 10px; }

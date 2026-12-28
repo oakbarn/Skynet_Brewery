@@ -191,6 +191,8 @@ reçoit son nom Skynet) :
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
   caractères qu'un nom ne peut pas avoir changent quand même.
 
+En haut de la page Names, une boîte beige le dit clairement : les données BruControl sont seulement lues, et BruControl continue de fonctionner comme avant jusqu'à ce que vous chargiez le firmware Skynet. Vous choisissez quand le charger, et vous pouvez d'abord importer, monter une brasserie et la faire tourner en mode Simulation sans toucher à BruControl.
+
 **BruControl and Skynet :** l'Importer ne change rien dans BruControl. Il lit seulement le fichier `.brucfg` ou `.bak` que vous lui
 indiquez, donc BruControl continue de fonctionner comme avant, jusqu'à ce que vos cartes reçoivent le firmware Skynet. Pour faire
 marcher votre brasserie, Skynet a besoin de son propre firmware sur **chaque** carte : toutes ou aucune. Une fois qu'une carte a le
