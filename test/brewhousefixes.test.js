@@ -18,3 +18,10 @@ const pm = cut('function premadeLay(', '\n}\n');
 assert.match(pm, /const fermTab = !!fermWs && fermWs !== ws && draft\.workspaces\.some\(w => w\.name === fermWs\);/);
 assert.match(pm, /const linkEnd = c => \{ if \(plan\.fermQd \|\| !fermTab\) \{/);
 console.log('brewhousefixes ok');
+// back from 👁 Preview no join is let go while the vessel parts are put back to size (an Abenaki import build: Preview then Back to building
+// lost the Mash Tun's Sparge Return valve and Elbow joins, 119 joins -> 115; 119 after)
+assert.match(cut('function setPreview(on) {', '\n}\n'), /holdJoins = true; try \{ renderTabs\(\); renderWs\(\); \} finally \{ holdJoins = false; \}/);
+assert.match(app, /if \(editing && draft && !drag && !holdJoins && !previewing\) dropLooseDirect\(draft\);/);
+// every redraw clears the grey gauge places too (each redraw left the old ones behind: 6 grey boxes per gauge, the oldest one moved with it)
+assert.match(app, /ws\.querySelectorAll\('\.el,\.gfx,\.flowHot,svg\.pipeL,\.gaugeSlot'\)\.forEach/);
+console.log('brewhousefixes preview + gauge places ok');

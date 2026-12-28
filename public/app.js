@@ -844,7 +844,9 @@ function renderWs() {
   if (previewing && !(editing && curWs()?.build)) { previewing = false; if (editing) $('#editHint').textContent = curWs()?.build ? BUILD_HINT : ''; }
   document.body.classList.toggle('previewing', previewing); $('#ws').classList.toggle('preview', previewing);
   $('#previewBuild').textContent = previewing ? '✏ Back to building' : '👁 Preview';
-  if (editing && draft && !drag && !holdJoins) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
+  // never while 👁 Preview draws a vessel's parts smaller (OakBarn Brewery, 2026-12-28: after Preview and Back to building, the Mash Tun's
+  // Sparge Return valve and Elbow came off their joins)
+  if (editing && draft && !drag && !holdJoins && !previewing) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
   if (zoomBox && !zoomBox.down) setTimeout(() => zoomDraw(true), 0);      // the Zoom box shows the change at once (a turn, a flip, a join ...)
   if (!previewing) { drawWs(); return markJobPick(); }
   editing = false;
@@ -926,7 +928,9 @@ function drawWs() {
   if (!w) return;
   if (editing && draft) fitValveBoxes(draft);      // a Skynet side-view valve's box is as long as the valve (Rule 5.29)
   ws.querySelectorAll('video.vidPlayer').forEach(freeVideo);      // a Video Widget's video stops and lets go of its file before it is redrawn (Rule 7.28)
-  ws.querySelectorAll('.el,.gfx,.flowHot,svg.pipeL').forEach(n => { if (!n.closest('.buildMark')) n.remove(); });      // the Watermark keeps its copy (Rule 4.1)
+  // a gauge's grey rectangle goes too (OakBarn Brewery, 2026-12-28: the readouts sat below grey places: every redraw left the last one's
+  // grey rectangles behind, and a move put the oldest one, not the gauge's own, where the gauge went)
+  ws.querySelectorAll('.el,.gfx,.flowHot,svg.pipeL,.gaugeSlot').forEach(n => { if (!n.closest('.buildMark')) n.remove(); });      // the Watermark keeps its copy (Rule 4.1)
   ws.style.width = (w.width || 1600) + 'px'; ws.style.height = (w.height || 900) + 'px';
   ws.style.backgroundColor = w.color || '';      // its own color: a Tab Profile's is copied into it when picked (Rule 2.62 #9)
   // background image fills the workspace, or sits at bgX/bgY with size bgW x bgH (leaves room for side panels)
@@ -15806,7 +15810,9 @@ function setPreview(on) {
   if (on && !toBuild()) return;
   previewing = !!on && !!buildWs(); sel = null; drag = null;
   $('#editHint').textContent = previewing ? '👁 Preview: this is how the build looks on Brew Day. Nothing can be moved or changed here: press ✏ Back to building to change it, or ✅ Finish Build ... when it is ready.' : BUILD_HINT;
-  renderTabs(); renderWs();
+  // back from Preview, a vessel's parts are still where Preview drew them (smaller) until this redraw puts them back: no join is let go
+  // for that (OakBarn Brewery, 2026-12-28: the vessel valves' IPs red after Preview and Finish Build)
+  holdJoins = true; try { renderTabs(); renderWs(); } finally { holdJoins = false; }
 }
 $('#previewBuild').onclick = () => setPreview(!previewing);
 // ---- Rule 4.1 (OakBarn Brewery, 2026-11-12): "when first Moved to a Regular Tab ... the Border to glow red with a slow pulse so easy

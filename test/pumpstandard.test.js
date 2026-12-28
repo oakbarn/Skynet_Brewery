@@ -60,7 +60,7 @@ await import('./freeips.test.js');      // a Pump with no pipes always has free 
   assert.match(app, /if \(k0 < 0\.999 && fitInto\(all, \{ width: VR - BUILD_AREAS\.vessel\.x \+ 2 \* FIT_MARGIN, height: 1e6 \}\)\)/, 'Save and Build all fits its vessels in the Vessel Reservation Area itself');
   assert.match(app, /if \(!holdJoins\) \{ holdJoins = true; try \{ return await buildBrewery\(a, how\); \} finally \{ holdJoins = false; \} \}/, 'no join is let go while it builds');
   assert.match(app, /reseatJoins\(mine\); for \(const p of mine\) if \(p\.kind === 'pipe'\) syncPipeEnds\(p\); holdJoins = false;/, 'every piece back on its IP at the end');
-  assert.match(app, /if \(editing && draft && !drag && !holdJoins\) dropLooseDirect\(draft\);/);
+  assert.match(app, /if \(editing && draft && !drag && !holdJoins && !previewing\) dropLooseDirect\(draft\);/);
   assert.match(app, /if \(a && b && Math\.hypot\(a\[0\] \+ gx - b\[0\], a\[1\] \+ gy - b\[1\]\) <= 1\.5/, 'a wall join keeps its distance');
   assert.match(app, /wallJoin\.gap = \[/, 'the Steam Slayer on the wall');
   assert.match(app, /e\.integratedIn === g\.attachTo && e\.integratedAs === 'ip:' \+ g\.port\)\) \|\| L\(\)\.graphics\.some\(f => f\.capOn === g\.id\)\);/, 'an IP with its probe, heater or End Cap shows joined');
