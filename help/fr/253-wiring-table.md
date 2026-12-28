@@ -21,7 +21,7 @@ Chaque ligne est un appareil câblé à une carte. Laissez la souris sur le nom 
 | **Label** | Le Label affiché sur l'onglet. |
 | **Device Type** | Le type d'appareil, par exemple DO@Pump. |
 | **Interface** | La carte à laquelle cet appareil est câblé. **➕ Add new Interface…** (le premier choix) ajoute une carte. |
-| **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM1w1_4) à la place. |
+| **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM_1wire_1x4) à la place. |
 | **Name** | Le nom de l'appareil, et son nouveau nom quand il change. |
 
 **Seuls les ports d'exemple changent ici.** La carte d'un Schema d'exemple est une carte fictive (une Sample Interface, en

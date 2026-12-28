@@ -21,7 +21,7 @@ assert.equal(leftoverTabOf({ type: 'temperature', name: 'ChillerTemp', workspace
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ferm2TempProbe' }), 'ferm');
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Room', brewSide: 'cold' }), 'ferm');
 // the rest: the Hold Tab
-assert.equal(leftoverTabOf({ type: 'temperature', name: 'BR1w1_1_Cntl~Box~Temp_BD', workspace: 'Brew Day' }), 'hold');
+assert.equal(leftoverTabOf({ type: 'temperature', name: 'BR_1wire_1x1_Cntl~Box~Temp_BD', workspace: 'Brew Day' }), 'hold');
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ambient Temp', workspace: 'Brew Day', brewSide: 'hot' }), 'hold');
 assert.equal(leftoverTabOf({ type: 'digitalIn', name: 'Start Button' }), 'hold');
 

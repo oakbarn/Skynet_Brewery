@@ -62,8 +62,8 @@ const c = JSON.parse(read('samples/configs/three-vessel-one-pump/config.json'));
 // Kettle's high left moved to its Left Tangential)
 // (2026-11-26: the HLT Right Tangential is back, fed from a Tee on the pump outlet manifold through To HLT (pin 34) and a hose to the HLT in Butterfly)
 const want = { HLT_Vessel: ['cOutlet', 'lElement', 'rElement', 'rTangential'], MLT_Vessel: ['cOutlet', 'lSparge', 'lElement'], BK_Vessel: ['cOutlet', 'lTangential', 'lElement', 'rElement'] };
-const parts = { HLT_Vessel: { lElement: ['BM1w1_1_HLT_BH', 'thermowell'], rElement: ['BM_8_DO@H_Element_HLT~element_BH', 'element'] }, MLT_Vessel: { lElement: ['BM1w1_2_Mash_BH', 'thermowell'] },
-  BK_Vessel: { lElement: ['BM1w1_3_Kettle_BH', 'thermowell'], rElement: ['BM_9_DO@H_Element_Kettle~element_BH', 'element'] } };
+const parts = { HLT_Vessel: { lElement: ['BM_1wire_1x1_HLT_BH', 'thermowell'], rElement: ['BM_8_DO@H_Element_HLT~element_BH', 'element'] }, MLT_Vessel: { lElement: ['BM_1wire_1x2_Mash_BH', 'thermowell'] },
+  BK_Vessel: { lElement: ['BM_1wire_1x3_Kettle_BH', 'thermowell'], rElement: ['BM_9_DO@H_Element_Kettle~element_BH', 'element'] } };
 for (const [n, on] of Object.entries(want)) {
   const v = c.graphics.find(g => g.name === n);
   assert.ok(v?.vwidget && v.vdevice && v.template === 'Skynet_Vessel_Widget', `${n} is a Vessel Device`);

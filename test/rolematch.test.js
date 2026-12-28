@@ -13,17 +13,17 @@ const m = roleMatch(cfg, {});
 assert.deepEqual(m.ask, [], 'one vessel per role: nothing to ask');
 assert.deepEqual(Object.keys(m.set).sort(), ['Boil_Heater', 'Boil_Probe', 'HLT_Heater', 'HLT_Probe', 'Mash_Probe']);
 for (const [j, n] of Object.entries(m.set)) assert.ok(fieldFits(j, cfg.elements.find(e => e.name === n)), `${j}: ${n} fits`);
-assert.equal(m.set.HLT_Probe, 'BM1w1_1_HLT_BH');
+assert.equal(m.set.HLT_Probe, 'BM_1wire_1x1_HLT_BH');
 
 // a job already picked is kept unless refill
 const k = roleMatch(cfg, { HLT_Probe: 'mine' });
 assert.ok(k.kept.includes('HLT_Probe') && !('HLT_Probe' in k.set));
-assert.equal(roleMatch(cfg, { HLT_Probe: 'mine' }, { refill: true }).set.HLT_Probe, 'BM1w1_1_HLT_BH');
+assert.equal(roleMatch(cfg, { HLT_Probe: 'mine' }, { refill: true }).set.HLT_Probe, 'BM_1wire_1x1_HLT_BH');
 
 // two HLTs: asked once per job, both vessels offered
 const two = structuredClone(cfg), hlt = two.graphics.find(g => g.kind === 'vessel' && g.vtype === 'HLT');
 two.graphics.push({ ...hlt, id: 'v_HLT2', label: 'HLT 2' });
-two.elements.push({ ...two.elements.find(e => e.name === 'BM1w1_1_HLT_BH'), name: 'BM1w1_9_HLT2_BH', integratedIn: 'v_HLT2' });
+two.elements.push({ ...two.elements.find(e => e.name === 'BM_1wire_1x1_HLT_BH'), name: 'BM_1wire_1x9_HLT2_BH', integratedIn: 'v_HLT2' });
 const t = roleMatch(two, {});
 assert.deepEqual(t.ask.map(a => a.job), ['HLT_Probe'], 'two HLT probes: one question');
 assert.deepEqual(t.ask[0].choices.map(c => c.vessel), ['Hot liquor tank', 'HLT 2']);
@@ -37,9 +37,9 @@ assert.ok(app.includes("roleMatch(S.config, cur, { refill: true })") && app.incl
 assert.ok(app.includes("'(pick which one: more than one vessel fits)'") && app.includes("class: askJob(j) ? 'mustEmpty' : ''"), 'Setup Interview: red until picked');
 
 // the Setup Interview's Brew Processes after its build (2026-12-12): each job's Device found again after Move to Tab renamed it
-{ const probe = cfg.elements.find(e => e.name === 'BM1w1_1_HLT_BH'), saved = { name: 'BM1w1_1_HLT', type: probe.type, ports: portKeys(probe) };
-  assert.equal(brewJobDevice(cfg.elements, { name: 'BM1w1_1_HLT_BH' }), 'BM1w1_1_HLT_BH', 'same name');
-  assert.equal(brewJobDevice(cfg.elements, saved), 'BM1w1_1_HLT_BH', 'renamed (Tab ID added): found by its Interface and Port');
+{ const probe = cfg.elements.find(e => e.name === 'BM_1wire_1x1_HLT_BH'), saved = { name: 'BM_1wire_1x1_HLT', type: probe.type, ports: portKeys(probe) };
+  assert.equal(brewJobDevice(cfg.elements, { name: 'BM_1wire_1x1_HLT_BH' }), 'BM_1wire_1x1_HLT_BH', 'same name');
+  assert.equal(brewJobDevice(cfg.elements, saved), 'BM_1wire_1x1_HLT_BH', 'renamed (Tab ID added): found by its Interface and Port');
   assert.equal(brewJobDevice(cfg.elements, { ...saved, type: 'digitalOut' }), '', 'another type on that Port is not it');
   assert.equal(brewJobDevice(cfg.elements, { name: 'Gone', ports: [] }), '', 'gone: left to pick');
   assert.equal(brewJobDevice(cfg.elements, null), ''); }

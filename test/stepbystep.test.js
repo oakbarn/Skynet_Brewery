@@ -93,7 +93,7 @@ console.log('stepbystep 1-Wire ok');
   assert.match(g, /^# Step by Step: Add a Process\n/, f + ' is a Step by Step guide');
   for (const w of ['➕ Add New Process...', '📐 Constants', 'skn_const_Ms_p_Min', 'Settings > Units', '66.6667°C', 'Only while its Process waits', 'show_Override', 'Process Widget', 'Finish Build ... > Move to Tab'])
     assert.ok(g.includes(w), f + ' covers ' + w);
-  assert.match(g, /^wait HLT_Vessel\.BM1w1_1_HLT_BH >= 152$/m, 'the wait uses the 3 Vessel sample HLT probe (Rule 11.7)');
+  assert.match(g, /^wait HLT_Vessel\.BM_1wire_1x1_HLT_BH >= 152$/m, 'the wait uses the 3 Vessel sample HLT probe (Rule 11.7)');
   assert.match(g, /^HLT_Vessel\.BM_8_DO@H_Element_HLT~element_BH\.setpoint = 152$/m, 'and its HLT element');
   const gp = [...g.matchAll(/!\[[^\]]*\]\((help_pictures\/[^)]+)\)/g)].map(m => m[1]);
   assert.ok(gp.length >= 12, f + ': a picture at each step');
