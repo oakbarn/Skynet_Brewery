@@ -233,7 +233,7 @@ console.log('red valves ok');
   assert.equal(si.mfPlanOf({ fermManifold: 'no' }).fermQd, true); assert.equal(si.mfPlanOf({ fermManifold: 'yes' }).fermRoom, true);
   const svg = o => pm.premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, ...o });
   assert.match(svg({ fermQd: true }), /QD hose/); assert.doesNotMatch(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/);
-  assert.ok(app.includes('const linkEnd = c => { if (plan.fermQd) {') && app.includes('for (const hp of info.qdPend || [])'));
+  assert.ok(app.includes('const linkEnd = c => { if (plan.fermQd || !fermTab) {') && app.includes('for (const hp of info.qdPend || [])'));
   console.log('Fermentor Room Manifold ok');
 }
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)
