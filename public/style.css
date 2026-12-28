@@ -2958,3 +2958,5 @@ dialog.blockedPop .blockedOk { font-size: 1.3rem; padding: 8px 40px; }
 /* this vessel's Front and Back in the Vessel Layout pop-up: a set height, so 1 or 2 sides keep the names the same readable size (2026-12-28) */
 .vesselLayout .vesselLayoutOne { width: auto; }
 .vesselLayout .vesselLayoutOne svg { height: 290px; width: auto; max-width: 100%; display: block; }
+/* the gap between a Voice Command's Use and Play and the Suggested one's (Names, ☰ Menu > Voice Commands; 2026-12-28) */
+.ivNamesDlg .voiceGap, .voiceTable .voiceGap { width: 2.5em; min-width: 2.5em; padding: 0; }

@@ -11964,8 +11964,9 @@ function ivImportNames(ip, ifaces) {
     const say1 = say(k, () => vbox), say2 = say(k, () => sbox), t2wrap = h('span', { class: 'vCell' }, t2);
     const tr = h('tr', {}, h('td', { ...(it.display && it.display !== it.name ? { title: `Display Name: ${it.display}` } : {}) }, it.name), h('td', {}, box),
       // one line per item: the suggested version to the RIGHT of the first, not under it (OakBarn Brewery, 2026-12-26: "more compact and
-      // less scrolling", his Names layout)
-      ...(vOn ? [h('td', {}, vbox), h('td', {}, say1), h('td', { class: 'ivRoleTick' }, h('span', { class: 'vCell' }, t1)), h('td', {}, sbox), h('td', {}, say2), h('td', { class: 'ivRoleTick' }, t2wrap)] : []), sug);
+      // less scrolling", his Names layout). Each Use right after its own Voice Command, then its Play, and a gap between the two, so the
+      // first Use is never read as the Suggested one's (2026-12-28: "The Use columns need to be moved as it looked like you were selecting the Suggested")
+      ...(vOn ? [h('td', {}, vbox), h('td', { class: 'ivRoleTick' }, h('span', { class: 'vCell' }, t1)), h('td', {}, say1), h('td', { class: 'voiceGap' }), h('td', {}, sbox), h('td', { class: 'ivRoleTick' }, t2wrap), h('td', {}, say2)] : []), sug);
     cells[k] = { box: vbox, sbox, say2, t1, t2, t2wrap, tr };
     return tr; };
   // the same name suggestions and ▶ as the Importer's Voice Commands page and ☰ Menu > Voice Commands, from the same shared check (public/
@@ -11996,7 +11997,7 @@ function ivImportNames(ip, ifaces) {
   if (swapTicks) swapTicks.append(swapNote);
   return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the Label you set in the Importer, else on the imported Display Name, or on the imported Name when there is neither; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
     ...(vOn ? [h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT)] : []), ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Where the words may be hard to say, a suggested version is to the right. Tick Use on the one you want. Change any of them. Leave one blank and Tick it for no Voice Command. Each Voice Command must be Unique.'), swapTicks] : [])],
-    ['Imported Name', 'Skynet Label', ...(vOn ? ['Voice Command', 'Play ▶', 'Use', 'Suggested Voice Command', 'Play ▶', 'Use'] : []), 'Skynet Suggested Name'], rows, () => {
+    ['Imported Name', 'Skynet Label', ...(vOn ? ['Voice Command', 'Use', 'Play ▶', '', 'Suggested Voice Command', 'Use', 'Play ▶'] : []), 'Skynet Suggested Name'], rows, () => {
       if (!vOn) for (const k of Object.keys(labels)) if (!typed.has(k)) voices[k] = voiceFromLabel(labels[k]);
       const bad = vOn ? showProblems() : {}; if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
       ip.voices = Object.fromEntries(Object.entries(voices).map(([k, v]) => [k, String(v ?? '').replace(/\s+/g, ' ').trim()]));
@@ -28573,8 +28574,8 @@ function renderVoicesTab(box) {
         onchange: e => { if (!two) { e.target.checked = true; return; } if (e.target.checked === !!n) useSug.add(i); else useSug.delete(i); draw(); } }));      // one of the two is always ticked
       return h('tr', { class: red || num ? 'voiceDup' : '' }, h('td', { class: 'n' }, String(i + 1)), h('td', {}, r.label), h('td', {}, r.where),
         // the suggested version to the right of the first, one line per item, like the Names pop-up (OakBarn Brewery, 2026-12-26)
-        h('td', {}, inputs[i]), h('td', {}, say(inputs[i])), h('td', { class: 'ivRoleTick' }, tick(!useSug.has(i), 0)),
-        h('td', {}, two ? sboxes[i] : ''), h('td', {}, two ? say(sboxes[i]) : ''), h('td', { class: 'ivRoleTick' }, two ? tick(useSug.has(i), 1) : ''),
+        h('td', {}, inputs[i]), h('td', { class: 'ivRoleTick' }, tick(!useSug.has(i), 0)), h('td', {}, say(inputs[i])), h('td', { class: 'voiceGap' }),      // each Use after its own box (2026-12-28, as Names)
+        h('td', {}, two ? sboxes[i] : ''), h('td', { class: 'ivRoleTick' }, two ? tick(useSug.has(i), 1) : ''), h('td', {}, two ? say(sboxes[i]) : ''),
         h('td', { class: 'small' }, red ? h('div', { class: 'bad' }, prob ? String(prob).replace(/^API_Name:?\s*/, '') : burner ? 'Same as a Burner Voice Command: change one' : 'Same as another row: change one') : '',
           num ? h('div', { class: 'bad', title: VOICE_FIX_TIP }, `Number added (${why}${r.obj.voiceFix.was ? `: "${r.obj.voiceFix.was}"` : ''}). Change the words, or `,
             h('button', { type: 'button', title: 'Keep this Voice Command as it is, number and all', onclick: () => { kept.add(i); draw(); } }, '✔ Keep'), ')') : '', h('div', {}, ...hint)));
@@ -28599,7 +28600,7 @@ function renderVoicesTab(box) {
   });
   box.append(h('h3', {}, 'Voice Commands'), h('p', { class: 'muted' }, 'Every Voice Command in this Schema: the words you say to Alexa, Google Home or Siri. Change one here or in its item\'s Properties: it is the same Voice Command.'),
     h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT), swapLines, swapNote, left,
-    h('table', { class: 'grid wiringTable voiceTable' }, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Label'), h('th', {}, 'Tab'), h('th', {}, 'Voice Command'), h('th', { title: SAY_TIP }, 'Play ▶'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', {}, 'Suggested Voice Command'), h('th', { title: SAY_TIP }, 'Play ▶'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', {}, ''))), body),
+    h('table', { class: 'grid wiringTable voiceTable' }, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Label'), h('th', {}, 'Tab'), h('th', {}, 'Voice Command'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', { title: SAY_TIP }, 'Play ▶'), h('th', { class: 'voiceGap' }), h('th', {}, 'Suggested Voice Command'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', { title: SAY_TIP }, 'Play ▶'), h('th', {}, ''))), body),
     h('div', { class: 'bar' }, save));
   draw();
 }
