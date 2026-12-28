@@ -2686,8 +2686,15 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      whose box has a HERMS Coil picked, else in the Widget Reservation Area; anything else, and a probe with no vessel, goes in the Widget Reservation Area.
      CHANGED 2026-12-26 (OakBarn Brewery, his Build Tab picture: "HERMS Temp should have gone on a Gauge slot top or bottom, not in vessels
      or burner area"): a HERMS probe's reading, and a Temperature Probe with no vessel (ambient, control box), goes in the next free place
-     of the Gauge Area across the top; when those are full, in a row of the same places along the bottom, under everything else on the Tab.
-     Never in the Vessel or Burner Area. A probe named for a vessel still goes inside that vessel.
+     of the Gauge Area across the top. A probe named for a vessel still goes inside that vessel.
+     CHANGED 2026-12-28 (OakBarn Brewery, his Brew House picture: "look at the grey boxes here. They should all be at the top"; "In
+     order"; "It was the same on the hot side"): after the build and after Finish Build, every reading with a grey place is in one row
+     along the top of the Tab, none on another. Each vessel's own reading stays right above its vessel; the flow meters' readings, then
+     the other probes, fill the places left between and beside them, left to right, made a little narrower if that is what it takes to
+     fit them all in that row. Only when they still do not fit do the rest go in a second row right under the first (no more a row
+     along the bottom). A reading sent to another Tab with its Tab box takes the first free place along that Tab's top, its grey place
+     with it; the Tab it left keeps no empty grey box and its other readings stay where they are. A grey place shows only on its own
+     reading's Tab.
      A vessel part set to 🚫 Leave it out on the Devices list shows no ⚠ on the Vessel Builder: a quiet "left out (no Port), add one
      later" line instead.
      A flow meter is drawn in the manifold too (OakBarn Brewery, 2026-12-24: "flow meters need graphics for the manifold with IPs",
@@ -12872,3 +12879,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 6.52 CHANGED (OakBarn Brewery: "change this to a Blue"; "the Blue PopUp at first because I don't want the user to think he has committed yet"; "a Red Popup (with backout button)"): after Save and Build all a blue pop-up (BruControl or new-build words), Test in Simulation First focused, Change/Load Firmware Now top left click only; one red pop-up before any firmware is loaded (Switch every board, Load firmware), Back Out, Change Nothing focused, Install the Skynet Firmware click only.
 - 2026-12-28: Skynet Manifold Flow Meter places CHANGED (coordinator's find on the build pictures: with no meter there, the open place left the upper pipe in two, so nothing flowed to the HLT or the Boil Kettle): a place with no Flow Meter built in it is closed into one straight pipe at the end of Save and Build all; a Flow Meter fitting dropped on it later still cuts it.
 - 2026-12-28: Rule 5.25 note (OakBarn Brewery: "It look like a flow meter cannot connect to a Tee"; "Moved the valve and the IP on the left no rejoin"): a fitting slid along its pipe up to another fitting joins it IP to IP, and the pipe it left behind is joined on to it, so the line has no break.
+- 2026-12-28: Gauge Area readings CHANGED (OakBarn Brewery: "They should all be at the top"; "In order"; "I moved the CTRL Box to the Fermentor tab as well"): every reading with a grey place in one row along the top, vessel readings above their vessels, the rest between and beside them; a second row right under it only when they don't fit (the row along the bottom is gone); a reading moved to another Tab takes the first free place along that Tab's top. Finish Build no longer makes a build smaller that already fits inside the Tab, and a straight pipe a pixel or two out of line after that is put back in line.

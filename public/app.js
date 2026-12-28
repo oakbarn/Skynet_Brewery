@@ -9569,6 +9569,44 @@ function gaugeFill(tab, VR, list, { bottom = false } = {}) {
     e.x = Math.round(A + SW * i + (SW - e.w) / 2); e.y = Math.round(Y2 + (GAUGE_SLOT_H - e.h) / 2); e.gaugeSlot = [SW - 6, GAUGE_SLOT_H]; used2.add(i); n++; }
   return n;
 }
+// every reading with a grey place along the top, in order (OakBarn Brewery, 2026-12-28, his Brew House picture: "look at the grey boxes
+// here. They should all be at the top"; "In order"): each vessel's own reading stays right above its vessel (the vessels were moved over
+// their Manifold lines after the places were handed out, so the places left over were not where the grid said: a reading sat half on
+// the Mash Tun's). The others (the flow meters' readings first, then the probes with no vessel) go left to right in the gaps between them,
+// none on another; when the top row is full, in the next row right under it, clear of the vessels and their Labels
+// only: one reading sent to this Tab from another (its Tab box): it alone takes the first free place along the top, the rest stay put
+function gaugeTidy(tab, VR, vessels, only = null) {
+  const A = BUILD_AREAS.vessel.x, SW = gaugeSlotW(VR), Y = BUILD_AREAS.vessel.y, H = only ? Math.max(GAUGE_SLOT_H, +only.gaugeSlot?.[1] || 0) : GAUGE_SLOT_H;
+  const all = only ? [only] : draft.elements.filter(e => e.workspace === tab && e.gaugeSlot && isGaugeEl(e)); if (!all.length) return 0;
+  const vs = vessels.filter(g => g.workspace === tab), cx = o => (+o.x || 0) + (+o.w || 0) / 2;
+  const anchored = only ? [] : all.filter(e => e.type === 'temperature' && (+e.y || 0) < Y + H && vs.some(g => Math.abs(cx(e) - cx(g)) < SW / 2));
+  const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => (p.type === 'flowMeter' ? 0 : 1) - (q.type === 'flowMeter' ? 0 : 1) || ((+p.y || 0) >= Y + H) - ((+q.y || 0) >= Y + H) || (+p.x || 0) - (+q.x || 0));
+  const RV = (+draft.workspaces.find(w => w.name === tab)?.width || 1920) - 20;      // as wide as the reading needs, to the Tab's right edge
+  const half = e => Math.max(+e.gaugeSlot?.[0] || 0, (+e.w || 170) + 6) / 2 + 2, boxes = anchored.map(e => [cx(e) - half(e), Y, cx(e) + half(e), Y + H]);      // its own grey place, a little apart
+  // the vessels (and their Labels above them) and whatever else stands in the rows under the top one
+  for (const o of [...draft.graphics, ...draft.elements]) { if (o.workspace !== tab || rest.includes(o) || anchored.includes(o) || Array.isArray(o.points) || o.attachTo) continue;
+    const x = +o.x || 0, y = +o.y || 0; if (x + (+o.w || 0) <= A || y >= Y + 3 * H) continue;
+    const sw = Array.isArray(o.gaugeSlot) ? Math.max(0, (+o.gaugeSlot[0] || 0) - (+o.w || 0)) / 2 + 2 : 0, sh = Array.isArray(o.gaugeSlot) ? Math.max(0, (+o.gaugeSlot[1] || 0) - (+o.h || 0)) / 2 : 0;      // another reading: with its grey place
+    boxes.push([x - sw, y - sh - (vs.includes(o) || o.kind === 'vessel' && !isUnit(o) ? VESSEL_LABEL_H : 0), x + (+o.w || 0) + sw, y + (+o.h || 0) + sh]); }
+  const free = (x, y, W, bx) => bx.every(b => x + W <= b[0] || x >= b[2] || y + H <= b[1] || y >= b[3]);
+  // packs them left to right, the top row first; rw = the reading's width (null: as it is)
+  const pack = (rw, rows) => { const bx = [...boxes], out = []; let r = 0, x = A;
+    for (const e of rest) { const ew = rw || +e.w || 143, W = only ? Math.max(+e.gaugeSlot?.[0] || 0, ew) + 6 : Math.min(SW, ew + (rw ? 10 : 16)); let at = null;
+      for (; r < rows && !at; r++, x = A) { for (; x + W <= RV; x += 2) if (free(x, Y + r * H, W, bx)) { at = [x, Y + r * H]; break; } if (at) break; }
+      if (!at) return out.length === rest.length ? out : (rows === 1 ? null : out);
+      out.push([e, at, W, ew]); bx.push([at[0], at[1], at[0] + W, at[1] + H]); x = at[0] + W; }
+    return out; };
+  // all in the top row if they fit there, a little narrower if need be (never under 130, a reading still shows whole); else as they are,
+  // in as many rows as it takes (3 at most)
+  const one = (only ? [null] : [null, 150, 140, 130]).map(w => pack(w, 1)).find(Boolean), got = one || pack(null, 3);
+  let n = 0;
+  for (const [e, at, W, ew] of got) {
+    if (only) { e.x = Math.round(at[0] + (W - ew) / 2); e.y = Math.round(at[1] + (H - (+e.h || 74)) / 2); n++; continue; }      // as big as it was
+    Object.assign(e, { look: e.look || 'lcd', hideName: false, w: ew });
+    e.x = Math.round(at[0] + (W - ew) / 2); e.y = Math.round(at[1] + (H - (+e.h || 74)) / 2); e.gaugeSlot = [W - 6, H]; n++;
+  }
+  return n;
+}
 // the next free spot in the Widget Reservation Area of a Tab: under what is already there
 // a new vessel goes in the Vessel Reservation Area (OakBarn Brewery, 2026-12-06: "place the vessel in vessel area"), to the right of the
 // vessels already there
@@ -10266,6 +10304,7 @@ async function buildBrewery(a, how) {
   { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }
   { const vt = vMade[0]?.workspace || buildWs()?.name, later = draft.elements.filter(e => e.gaugeLater); for (const e of later) delete e.gaugeLater;      // then the readings with no vessel of their own
     if (vt) gaugeFill(vt, tabVR(vt), later.filter(e => e.workspace === vt && !e.gaugeSlot), { bottom: true }); }      // a flow meter's reading in the Gauge Area
+  { const vt = vMade[0]?.workspace; if (vt) gaugeTidy(vt, tabVR(vt), vMade); }      // then every reading along the top, in order, none on another
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
@@ -16093,11 +16132,15 @@ function fitInto(items, to) {
   const b = itemsBox(items); if (!b) return false;
   const W = (+to.width || 1600) - 2 * FIT_MARGIN, H = (+to.height || 900) - 2 * FIT_MARGIN, k = Math.min(1, W / Math.max(1, b[2] - b[0]), H / Math.max(1, b[3] - b[1]));
   if (!(k < 0.999)) return false;
+  // it already fits inside the Tab's edges (only the margin is used): not made smaller. Shrinking a whole build by a percent or two moved
+  // the pipe ends a few pixels off the valves and fittings that keep their own size, and those joins showed red after Finish Build
+  if (b[0] >= 0 && b[1] >= 0 && b[2] <= (+to.width || 1600) && b[3] <= (+to.height || 900)) return false;
   const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k));
   for (const x of items) {
     if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
     if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
-    if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && (x.type === 'temperature' || x.vpKind === 'element')) {      // a vessel's Probe or Heater readout keeps
+    if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && !Array.isArray(x.gaugeSlot) && (x.type === 'temperature' || x.vpKind === 'element')) {      // (one in a grey place along the top is made smaller with the rest: kept, it ran down over its vessel's Label)
+           // a vessel's Probe or Heater readout keeps
       const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; x.w = lk.w; x.h = lk.h; continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
     }
     if (!x.kind && x.subtype === 'pump') continue;      // a pump keeps its size, its middle where it now is (below)
@@ -16105,6 +16148,7 @@ function fitInto(items, to) {
     // a chain piece sized by its vessel (fitW / fitH): that size too, or the next autosize put it back and its IPs left its neighbors
     // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart")
     if (+x.fitW > 0) x.fitW = sz(+x.fitW); if (+x.fitH > 0) x.fitH = sz(+x.fitH);
+    if (Array.isArray(x.gaugeSlot)) x.gaugeSlot = x.gaugeSlot.map(v => sz(+v || 0));      // its grey place too, or the rows of places overlap
   }
   // Pumps are never made smaller (OakBarn Brewery, 2026-12-04: "Pumps do Not Get Resized"; 2026-12-13, his Save and Build all picture:
   // "Pumps way to small"): each keeps its size (150 x 150, Rule 5.27) about its middle, and a row of pumps that would now overlap is
@@ -16123,6 +16167,21 @@ function fitInto(items, to) {
   for (const p of items) if (p.kind === 'pipe' && Array.isArray(p.gap)) p.gap = p.gap.map(v => +(v * k).toFixed(2));      // a wall join's distance
   reseatJoins(items);
   for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
+  // a straight pipe whose two IPs came out a pixel or two out of line (each piece's place is rounded on its own): the piece at its far
+  // end is moved those pixels back into line, and the pipe joins both again (OakBarn Brewery, 2026-12-28: the grey gauge boxes moved, the
+  // build was made a little smaller to fit, and two joins showed red after Finish Build)
+  for (const p of items.filter(x => x.kind === 'pipe' && x.straight && !x.direct && x.from && x.to && x.points?.length === 2)) {
+    const ws = p.workspace, a = ipPoint(p.from, ws), c = ipPoint(p.to, ws); if (!a || !c) continue;
+    const [e0, e1] = p.points; if (Math.hypot(a[0] - e0[0], a[1] - e0[1]) <= 2 && Math.hypot(c[0] - e1[0], c[1] - e1[1]) <= 2) continue;
+    const ddx = c[0] - a[0], ddy = c[1] - a[1], nx = Math.abs(ddx) <= 2 && Math.abs(ddy) > 2 ? -ddx : 0, ny = Math.abs(ddy) <= 2 && Math.abs(ddx) > 2 ? -ddy : 0;
+    if (Math.abs(ddx) <= 2 && Math.abs(ddy) <= 2) { p.points = [[...a], [...c]]; continue; }      // its two IPs sit on each other: a join
+    if (!nx && !ny) continue;
+    const free = o => o && items.includes(o) && o.kind !== 'pipe' && !(o.kind === 'vessel' && (!isUnit(o) || isBfit(o) && o.onVessel));      // never a vessel or a piece bundled on one
+    const ot = pipeEndOwner(p.to), of = pipeEndOwner(p.from), [o, sx, sy] = free(ot) ? [ot, nx, ny] : free(of) ? [of, -nx, -ny] : []; if (!o) continue;
+    o.x = (+o.x || 0) + sx; o.y = (+o.y || 0) + sy; if (o.kind === 'vessel') placeUnitParts(o);
+    const pa = ipPoint(p.from, ws), pb = ipPoint(p.to, ws); if (pa && pb) p.points = [[...pa], [...pb]];
+  }
+  for (const p of items.filter(x => x.kind === 'pipe')) syncPipeEnds(p);
   reGap(items);
   return true;
 }
@@ -16132,6 +16191,13 @@ function fitInto(items, to) {
 // pipe, Rule 5.36, so they are never made smaller with the rest), then, out from each vessel, every piece goes back right on the IP it is
 // joined to. Without it they were a few pixels off their IPs and Save layout let go of the joins (an IP to IP join goes as soon as its two
 // IPs are not on one spot, Rule 5.26), so every vessel IP showed red.
+// the item a pipe end's IP belongs to: the Device of "dev:<name>:<port>", the graphic of "eq:<id>:<port>", the item a coupling is on
+function pipeEndOwner(id) {
+  const m = String(id).match(/^(eq|dev):(.+):[^:]+$/);
+  if (m) return m[1] === 'eq' ? draft.graphics.find(x => x.id === m[2]) : draft.elements.find(e => e.name === m[2]);
+  const g = draft.graphics.find(x => x.id === id); if (!g) return null;
+  return g.kind === 'ip' && g.attachTo ? draft.graphics.find(x => x.id === g.attachTo) || g : g;
+}
 function reseatJoins(items) {
   const set = new Set(items);
   for (const x of items) { if (isMv(x) && !isTapMv(x)) sizeFitting(x); else if (isUnit(x) && autoSized(x)) autoSizeUnit(x); }
@@ -20858,6 +20924,10 @@ async function editItem(kind, id) {
     const linkWas = isTabLink(item) ? item.tabLink : null;
     const whWant = 'keepProp' in work ? [+work.w, +work.h] : null; if (whWant) { if (work.keepProp) delete work.freeSize; else work.freeSize = true; delete work.keepProp; work.w = item.w; work.h = item.h; }
     Object.keys(item).forEach(k => delete item[k]); Object.assign(item, work);
+    // a reading with a grey place sent to another Tab: it takes the first free place along that Tab's top, its grey place with it; the
+    // Tab it left keeps no empty grey box and its other readings stay where they are (OakBarn Brewery, 2026-12-28: "I moved the CTRL Box
+    // to the Fermentor tab as well")
+    if (kind === 'el' && Array.isArray(item.gaugeSlot) && item.workspace !== oldTab && !item.buildTo) gaugeTidy(item.workspace, tabVR(item.workspace), [], item);
     if (linkWas !== null) { if (typeof item.tabLink === 'string') item.tabLink = item.tabLink.trim(); const o = renameLink(draft.graphics, item, linkWas); if (o) toast(`Tab Link ${linkWas} is now ${item.tabLink} on both Tabs (${o.workspace} too).`); }      // the pair stays one (Rule 5.53)
     if (sizeWas !== null && sizeInches(item) !== sizeWas) cascadePipeSize(item);       // the size goes on down the line (Rule 5.36)
     // a pump's Inlet or Outlet put on another of its 8 spots (Rule 5.27): it moves onto its pipes (Rule 5.23) and their ends slide to meet it
