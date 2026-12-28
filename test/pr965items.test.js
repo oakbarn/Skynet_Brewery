@@ -168,7 +168,7 @@ console.log('pr965items tests passed');
   assert.ok(!ij.includes('not even by an Admin'), 'the never-changed sentence is gone');
   assert.ok(!ij.includes("withPics' : ''}") && !/idCards[\s\S]{0,4000}esp32PicCol/.test(ij.slice(ij.indexOf("which === 'id'"))), 'no WROOM / WROVER pictures on the IDs page');
   // Accept stopped: the big tan box beside each Accept, only while stopped (2026-12-28 Floats markup)
-  assert.ok(ij.includes("tag.textContent = 'Fill in the Boxes Marked in Red First'") && ij.includes('if (tag) tag.hidden = !bad.length;'), 'Fill in the Boxes box');
+  assert.ok(ij.includes('tag.textContent = BLOCKED_WORDS;') && fs.readFileSync(new URL('../public/blockedpop.js', import.meta.url), 'utf8').includes("BLOCKED_WORDS = 'Fill in the Boxes Marked in Red First'") && ij.includes('if (tag) tag.hidden = !stop;') && ij.includes("queueMicrotask(() => { if (state.sub5 === 'vessels') stopAccept(!p, false"), 'Fill in the Boxes box');
   assert.ok(/\.fillRedFirst \{[^}]*background: #f3e6b4;[^}]*color: #c00000;[^}]*font-size: 1\.6rem/.test(fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8')), 'big, tan, red');
   assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
 // the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
@@ -177,5 +177,5 @@ assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="s
 assert.ok(imp.includes('${unitsAsk()}') && imp.includes("if (t.classList.contains('vUnits')) { setUnits(t.value);") && imp.includes("api('POST', '/api/units', { file: state.sel, units: u })"));
 { const srv = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8'); assert.ok(srv.includes("if (p === '/api/units' && m === 'POST') {") && srv.includes("if (units === 'Metric' || units === 'US') converted.conv.units = converted.report.units = units;")); }
 // Units a must on the Vessels page (unticked, red pop-up) and the Setup Interview's Units page ticked from the import (2026-12-26)
-assert.ok(imp.includes("state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; }") && imp.includes("ask('Pick the Units first',"));
+assert.ok(imp.includes("state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; }") && imp.includes("showBlocked('Pick the Units first',"));
 assert.ok(app.includes("if (!done && q?.id === 'units' && (ctx.importUnits === 'US' || ctx.importUnits === 'Metric') && tickedOf(q) == null) {") && app.includes("ctx.importUnits = r.units || '';"));

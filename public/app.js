@@ -53,7 +53,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP } from './setupinterview.js';
+import { BIAB_OWN, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -64,6 +64,8 @@ import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, is
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
 import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem, voiceFixList } from './apiname.js';
+import { watchBlocked } from './blockedpop.js';
+watchBlocked();      // a click on a greyed out Next or Accept, in the Setup Interview or any dialog: one big pop-up in the middle (OakBarn Brewery, 2026-12-28)
 import { SEMI_KINDS, SEMI_CLASS, controllableNames, ledLinkGroups, LED_NONE, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
 import { STOVE_GALLONS, stoveAspect, stovePic } from './stovetop.js';      // the Stove Top Vessel (Rule 19.7)
 import { ICECAN_SIZE, ICECAN_FLOW, iceCanPic } from './icecan.js';      // the Ice Water Can (Rule 19.8)
@@ -2267,7 +2269,7 @@ function buildVessel(g) {
   else if (!g.image && isIceCan(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${iceCanPic(g.w, g.h)}")`; }     // the Ice Water Can: drawn for its own box (Rule 19.8)
   else if (!g.image && isStove(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${stovePic(g.w, g.h, stoveOutType(g))}")`; }     // a Stove Top Vessel: drawn for its own box (Rule 19.7)
   else if (g.fermPic && FERMENTOR_PICS[g.fermPic]) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(fermPicSvg(g.fermPic))}")`; }     // a fermentor: the picture ticked for it (2026-12-07)
-  else if (g.pot) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(potSvg({ ...g.pot, vtype: g.vtype, falseBottom: g.pot.answers?.falseBottom, vheight: g.vheight ?? g.pot.vheight, diameter: g.diameter ?? g.pot.diameter, units: g.units || g.pot.units }))}")`; }     // the Stainless Pot: drawn to its Height and Diameter (Rule 19.13)
+  else if (g.pot) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(potSvg({ ...g.pot, vtype: g.vtype, falseBottom: g.pot.answers?.falseBottom, ...vDrawDims(g) }))}")`; }     // the Stainless Pot: drawn to its Height and Diameter (Rule 19.13)
   else if (g.image && !isUnit({ ...g, loose: false })) n.style.backgroundImage = `url("${hasMaterial(g) ? matPic(g.image, g.material) : media(g.image)}")`;     // a Skynet Fitting is drawn once only, by its .bfImg above (not a second time, unturned, behind it)
   if (g.vwidget && isSkyV(g)) n.append(...vwParts(g));       // a Vessel Widget draws its Probe and Element, and in Edit layout what is not Placed
   for (const [k, d] of Object.entries(eqClass(g)?.ports || {})) {    // ports that are not IPs (thermowells) show as a mark
@@ -2334,9 +2336,13 @@ const isIceCan = g => g?.kind === 'vessel' && g.vesselType === 'iceCan';        
 const stoveOutType = g => g?.vesselType === 'stoveTopOut' && g.ports?.outlet?.installed !== false ? g.ipTypeOut || defaultIpType(S.config.brewDefaults || {}, { female: true }) : '';
 const isSized = g => isVW(g) || isStove(g);
 const vDia = g => (g.sizeMethod === 'diameter' || isStove(g)) && +g.diameter > 0 && +g.vheight > 0;       // drawn by its real size
+// the size it is drawn by: a ready-made model's published outside size (OakBarn Brewery, 2026-12-28: "The Outside dimensions could be used
+// for proportional drawings"), else its own Diameter and Height. Its Volume, Dead Space and levels still use its inside size
+const vDrawDims = g => { const d = g.pot?.drawSize; return +d?.diameter > 0 && +d?.vheight > 0 ? { diameter: +d.diameter, vheight: +d.vheight, units: d.units }
+  : { vheight: g.vheight ?? g.pot?.vheight, diameter: g.diameter ?? g.pot?.diameter, units: g.units || g.pot?.units }; };
 const vGal = g => { const v = +(g.volume ?? g.maxVolume) > 0 ? +(g.volume ?? g.maxVolume) : 10; return g.units === 'Metric' ? v / 3.78541 : v; };
 function vAspect(g) {        // its shape: Height / Width of its box
-  if (g.pot) return potAspect({ ...g.pot, vheight: g.vheight ?? g.pot.vheight, diameter: g.diameter ?? g.pot.diameter, units: g.units || g.pot.units });      // the Stainless Pot (Rule 19.13): rim, handles and skirt in its box
+  if (g.pot) return potAspect({ ...g.pot, ...vDrawDims(g) });      // the Stainless Pot (Rule 19.13): rim, handles and skirt in its box
   if (isStove(g)) return stoveAspect(g.vheight, g.diameter, g.vesselType === 'stoveTopOut');        // its handles and rim are in the box too
   if (vDia(g)) return +g.vheight / +g.diameter;
   return V1_GAL[1] / V1_GAL[0];
@@ -2350,7 +2356,7 @@ const vMaster = ws => { const id = ws?.vSizer; return id ? draft?.graphics.find(
 // the gallons it is drawn for: a Diameter vessel is drawn by its real size (OakBarn Brewery, 2026-11-09: "if we use the size rather than
 // the gallons it will draw better in proportion", Rule 19.2): the gallons a cylinder of that Diameter and Height holds; otherwise its Gallons
 const vDrawGal = g => {
-  const real = vDia(g) ? vbRealGallons(g.diameter, g.vheight, g.units === 'Metric') : 0;
+  const d = vDrawDims(g), real = vDia(g) ? vbRealGallons(d.diameter, d.vheight, d.units === 'Metric') : 0;
   return real || vGal(g);
 };
 // the Calculated Volume of a Diameter vessel, from its Diameter and Height (OakBarn Brewery, 2026-11-09: "Advertized gallons could also be
@@ -14253,7 +14259,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     addTemplateToTab('vessel', t, w.workspace, name);
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id);
     if (!g || !isVDev(g)) throw new Error('The vessel could not be made');
-    const old = clone(g), spots = potSpots(w), std = stdShort(g.std || t.std);
+    const old = clone(g), spots = potSpots(w.drawSize ? { ...w, ...w.drawSize } : w), std = stdShort(g.std || t.std);
     g.userIps = spots.map(p => ({ key: p.key, name: p.name, x: p.x, y: p.y }));
     for (const [k, d] of Object.entries(EQ_VW.ports)) if (g.ports[k]) g.ports[k].installed = false;      // the Vessel Widget's own spots are not used: every part is on its own IP
     for (const p of spots) g.ports[p.key] = { installed: true, position: 'VW User ' + p.key, standard: p.std || std, label: p.name };
@@ -14264,7 +14270,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     const openings = {}; for (const p of spots) if (['outlet', 'tangential', 'sparge'].includes(p.part)) openings[p.key] = p.part === 'outlet' ? 'drain' : p.part;
     // an Additional IP with a Motorized valve: the Vessel Builder asks for its valve, as on the Drain
     for (const [k, f] of Object.entries(w.extraFits || {})) if (w.extras?.[k] && potFitMotor(f)) openings['x' + k] = 'extra';
-    g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w), ...(w._iv ? { iv: w._iv } : {}) };      // iv: its questions' answers, for 📋 Rebuild (2026-12-27)
+    g.pot = { vheight: +w.vheight, diameter: +w.diameter, units: w.units, outlet: w.outlet, answers: potKeep(w), ...(w._iv ? { iv: w._iv } : {}), ...(w.drawSize ? { drawSize: w.drawSize } : {}) };      // iv: its questions' answers, for 📋 Rebuild (2026-12-27)
     Object.assign(g, { label: String(w.label).trim(), vtype: w.vtype, units: w.units, x: vesselAreaX(w.workspace, g), y: BUILD_AREAS.vessel.y + 40, vbOpen: true, vbBuilt: true, vbWant: want, vbOpenings: openings, probeStyle: 'front',
       sizeMethod: 'diameter', diameter: +w.diameter, vheight: +w.vheight });
     for (const k of ['deadspace', 'safeVolume']) if (Number.isFinite(+w[k]) && w[k] !== '' && w[k] !== undefined) g[k] = +w[k];      // from the Size page (2026-12-10)
@@ -14482,8 +14488,8 @@ function aioModelsEditor(key, v) {
         ...m.sizes.map((z, zi) => h('tr', {},
           h('td', {}, num(z.vol, x => { if (+x > 0) z.vol = +x; }, 'The size it is sold as, in liters.')),
           h('td', {}, h('input', { type: 'text', maxlength: 16, value: z.label || '', placeholder: `${z.vol} L`, title: 'How the size shows in the Volume list. Blank: the liters.', style: 'width:6em', onchange: e => { const t = e.target.value.trim(); if (t) z.label = t; else delete z.label; save(); } })),
-          h('td', {}, num(show(z.height), x => { z.height = back(x); }, "The maker's outside Height.")),
-          h('td', {}, num(show(z.dia), x => { z.dia = back(x); }, "The maker's Diameter.")),
+          h('td', {}, num(show(z.height), x => { z.height = back(x); }, 'The inside Height (its drawing uses the maker\'s outside size).')),
+          h('td', {}, num(show(z.dia), x => { z.dia = back(x); }, 'The inside Diameter.')),
           h('td', {}, h('button', { type: 'button', title: 'Delete this size', onclick: () => { m.sizes.splice(zi, 1); save(); draw(); } }, '✕'))))),
       h('button', { type: 'button', title: 'Add a size to this All in One', onclick: () => { m.sizes.push({ id: newId(m.id + '_'), vol: 35 }); save(); draw(); } }, 'Add size'))),
       h('div', { class: 'aioModelAdd' },
@@ -15056,7 +15062,7 @@ function vbChainBuild(g, k, pieces, valves, dir = null, tight = false, pipeIn = 
     const onWall = !face && !i && (tight || /^r?[sS]teamSlayer$/.test(p)) && !!D[0];      // the first piece right on the vessel's wall
     // joined straight to its IP, no pipe out of the wall (OakBarn Brewery, 2026-12-06: "The vessel join does not protrude out and the flange
     // is the same size as the one it joins": the join is in the piece's own picture)
-    if (face) at = [...prevC]; else if (onWall) at = [g.pot ? g.x + g.w * potWalls(g.pot)[D[0] < 0 ? 0 : 1] : D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // its wall, not the end of its handle      // a Steam Slayer sits right on the vessel's wall (his picture)
+    if (face) at = [...prevC]; else if (onWall) at = [g.pot ? g.x + g.w * potWalls({ ...g.pot, ...vDrawDims(g) })[D[0] < 0 ? 0 : 1] : D[0] < 0 ? g.x : g.x + g.w, prevC[1]];      // its wall, not the end of its handle      // a Steam Slayer sits right on the vessel's wall (his picture)
     else if (!i) at = vbClear(g, at, D);      // the first piece sits outside the vessel (an IP on its face runs out past its wall or bottom)
     else if (tight) at = [...prevC];      // straight on the piece before
     const from = prevId, fromC = prevC, join = face || onWall || (tight && i) ? id => { const jp = directJoin(from, id, ws); if (onWall && jp) wallJoin = jp; return jp; } : (id, c) => vbPipe(ws, from, id, fromC, c, size);
@@ -15242,7 +15248,7 @@ const AIO_TIPS = { aioController: 'Where its temperature is set: on its own cont
   aioPumpDev: 'Who turns the pump beside it On and Off on Brew Day: a pump on a Port is run by Skynet; a Manual Pump, or By hand, and Skynet asks you.',
   aioOutlet: 'Tick each way wort can come out of it.',
   diameter: 'Its inside diameter, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
-  vheight: 'Its inside height, measured like a Kettle. A known make starts with the maker\'s number, which may be an outside size: measure your own.',
+  vheight: 'Its inside height, measured like a Kettle. A known make starts with its inside size: measure your own to be sure.',
   aioSwitchN: 'How many heater switches it has. Each turns on part of its heater. None: its power is set on its screen.',
   aioW: 'How many watts this switch turns on (on its label or in its manual). Blank when not known.',
   aioChecked: 'Tick once you have checked each of these against your own All in One.' };
@@ -24125,7 +24131,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
     let langFrom = null;
     // 1.3's Try it row: the box ticked there (-1 none) and whether its blue pop-up was Acknowledged; never saved, and back to not ticked
     // once the page is left (OakBarn Brewery, 2026-12-19: "The Selection is mandatory and resets to not clicked after leaving the dialog")
-    let tickTry = -1, tickAck = false;
+    let tickTry = -1, tickAck = false, dropTry = 0;      // dropTry: the flavor chosen on 1.4 (0: none yet; Chocolate does not count)
     // pages the Importer's file filled in completely: Next ▶ goes past them (OakBarn Brewery, 2026-12-14, picked "One exception: imported
     // pages" to No Auto Skip); ◀ Back and the step strip still open them
     const importFilled = new Set(Array.isArray(ctx.defaults?.importFilled) ? ctx.defaults.importFilled : []);
@@ -24284,7 +24290,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       if (a.potKind === 'import' && ctx.importValves.length && ['mfValves', 'mfMotorWiring'].includes(q?.id) && !impValveFilled.has(q.id) && (a[q.id] == null || a[q.id] === '')) {
         impValveFilled.add(q.id); const v = q.id === 'mfValves' ? 'yes' : importValveWiring(ctx.importValves); if (v) { a[q.id] = v; ticked.set(q.id, v); persist(); } }
       if (at < 0) return drawIntro(qs);
-      tickTry = -1;
+      tickTry = -1; dropTry = 0;
       // a joined branch has no page of its own: its words are on its first question's page
       if (joinedBranch(qs, at + 1) === q) { at++; return draw(); }
       // a paired row has no page of its own: it is on the page of the row before it
@@ -24713,6 +24719,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             const sz = q.fill?.(ctx, a, k); if (sz && q.sizeFrom) { a[q.sizeFrom] = sz; ticked.set(q.sizeFrom, sz); answered.add(q.sizeFrom); persist(); }
             // each one has its own electric element: How is it heated? is ticked Internal Electric Element (still changed there)
             if (sz && q.heatFrom) { a[q.heatFrom] = 'element'; ticked.set(q.heatFrom, 'element'); persist(); }
+            // a ready-made kettle or BIAB has its own switches or controller: Skynet Control? starts unticked (OakBarn Brewery, 2026-12-28:
+            // "Selecting Digiboil or Others Skynet Control should be Unclicked"); still ticked by hand when it is wired to a board. My own pot
+            // goes back to its usual start
+            if (q.heatFrom) { const sk = q.heatFrom.replace(/Heat$/, 'Skynet'); if (sz) a[sk] = false; else if (k === BIAB_OWN) delete a[sk]; ticked.delete?.(sk); persist(); }
             draw(); };
           // an All in One's pictures are its Vessel Templates' (q.pics, OakBarn Brewery, 2026-11-29)
           const pics = typeof q.pics === 'function' ? q.pics(ctx, a) : q.pics;      // an All in One's: Default settings' All in Ones (2026-12-27)
@@ -25577,13 +25587,16 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
     const drawIntro = qs => {
       d.querySelector('.setupGuideArrow')?.remove();
       // 1.3: Next ▶ and Skip ⛔ until a Try it box is ticked (OakBarn Brewery, 2026-12-19: "Trying is mandatory"); nothing is saved
-      const mustTry = page => page === 'tick' && tickTry < 0;
+      // 1.4 the same: until a flavor other than Chocolate is chosen in the box to try (OakBarn Brewery, 2026-12-28). Leaving the page
+      // clears it, as on 1.3, so coming back asks again
+      const mustTry = page => (page === 'tick' && tickTry < 0) || (page === 'drop' && dropTry < 1);
       if (SETUP_INTRO[at + SETUP_INTRO.length] !== 'tick') tickTry = -1;
+      if (SETUP_INTRO[at + SETUP_INTRO.length] !== 'drop') dropTry = 0;
       const go = n => { at = n; draw(); }, start = () => go(at < -1 ? at + 1 : builtLock ? 0 : nextOpen(qs, answered)), page = SETUP_INTRO[at + SETUP_INTRO.length];
       // 1.3 to 1.5 in a bigger font too (OakBarn Brewery, 2026-12-01, his 1.3 picture: "On this page use a bigger font in the text in the Body")
       body.classList.toggle('setupIntroBig', ['tick', 'drop', 'hot'].includes(page));
       // Next ▶ has the focus, so Enter goes on
-      const tryLock = mustTry(page), noTry = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: SETUP_TRY_TIP }, 'Next ▶');
+      const tryLock = mustTry(page), tryTip = page === 'drop' ? SETUP_DROP_TIP : SETUP_TRY_TIP, noTry = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: tryTip }, 'Next ▶');
       const nextBtn = tryLock ? noTry() : h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); if (!tryLock) setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
       stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
@@ -25595,12 +25608,12 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         page === 'welcome' ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: 'This is the first page.' }, '◀ Back')
           : h('button', { type: 'button', title: 'The page before', onclick: () => go(at - 1) }, '◀ Back'),
         // Skip works here: it goes on like Next ▶ (OakBarn Brewery, 2026-11-27: "Leave all the Menu Items at the top active")
-        tryLock ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: SETUP_TRY_TIP }, 'Skip')
+        tryLock ? h('button', { type: 'button', class: 'setupNoSkip setupNo', 'aria-disabled': 'true', title: tryTip }, 'Skip')
           : h('button', { type: 'button', title: 'Go on, like Next ▶.', onclick: start }, 'Skip'),
         h('span', { class: 'dlgBtnGroup' }, nextBtn, ...closeBtns(qs)));
       title.textContent = SETUP_INTRO_NUMS[page] ? `Setup Interview: ${SETUP_INTRO_NUMS[page]}` : 'Setup Interview';
       const proceed = h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', tryLock ? noTry() : h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'),
-        ...(tryLock ? [h('span', { class: 'setupMustTry' }, SETUP_TICK.mustTry)] : []));
+        ...(tryLock ? [h('span', { class: 'setupMustTry' }, page === 'drop' ? SETUP_DROP.mustTry : SETUP_TICK.mustTry)] : []));
       // a button as it looks on the bar; no: true puts the ⛔ Do Not Enter sign on it
       // ['⛔', 'sign']: the Do Not Enter sign on its own; [t, true, 'primary']: a blue button with the ⛔
       const look = ([t, x, y]) => x === 'sign' ? h('span', { class: 'setupGuideSign' }, t)
@@ -25625,7 +25638,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       // question as its first line (OakBarn Brewery, 2026-12-26: "have the DDLB underneath like the sample and have the Favorite Ice Cream
       // as a Choice just like a real DDLB would have"); a browser's own list may open upward, so this one is drawn by Skynet
       const tryDrop = () => {
-        const opts = [D.ask, ...D.choices]; let cur = D.picked + 1, hi = cur;
+        const opts = [D.ask, ...D.choices]; let cur = dropTry > 0 ? dropTry : D.picked + 1, hi = cur;
         const txt = h('span', {}, opts[cur]), list = h('div', { class: 'setupDropOpen setupDropList hidden', role: 'listbox' });
         const box = h('div', { class: 'setupDropLook picked setupDropBox', tabindex: '0', role: 'combobox', 'aria-expanded': 'false', 'aria-label': D.ask }, txt, h('span', { class: 'setupDropArrow' }, '▾'));
         const isOpen = () => !list.classList.contains('hidden');
@@ -25636,7 +25649,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         list.append(...rows);
         const paint = () => rows.forEach((r, i) => { r.classList.toggle('setupDropHi', i === hi); r.setAttribute('aria-selected', String(i === cur)); });
         const open = on => { list.classList.toggle('hidden', !on); box.setAttribute('aria-expanded', String(on)); if (on) { hi = cur; paint(); } };
-        const pick = i => { cur = i; txt.textContent = opts[i]; open(false); box.focus(); };
+        const pick = i => { cur = i; txt.textContent = opts[i]; open(false); box.focus();
+          // a different flavor opens Next ▶ (2026-12-28); the page is drawn again with it, and the box keeps it
+          const was = dropTry; dropTry = i > 0 && i !== D.picked + 1 ? i : 0; if ((was > 0) !== (dropTry > 0)) { draw(); setTimeout(() => d.querySelector('.setupDropBox')?.focus()); } };
         box.addEventListener('click', () => open(!isOpen()));
         box.addEventListener('blur', () => open(false));
         box.addEventListener('keydown', e => {
@@ -25673,7 +25688,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         h('div', { class: 'setupDropRow setupDropTryRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
           // a click on a flavor in the drawing makes the same pick in the box to try (OakBarn Brewery, 2026-12-27: a new brewer clicks there too)
           ...D.choices.map((c, i) => h('div', { class: i === D.picked ? 'setupDropHi setupAt' : '', style: 'cursor:pointer', onclick: () => tryBox.pickAt(i + 1) }, c, i === D.picked ? clickPointer('82%', '50%') : ''))),
-          h('div', { class: 'setupDropTry' }, tryBox, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt))), proceed); }
+          h('div', { class: 'setupDropTry' }, tryBox, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt), ...(dropTry < 1 ? [h('p', { class: 'setupMustWhy' }, D.mustWhy)] : []))), proceed); }
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),

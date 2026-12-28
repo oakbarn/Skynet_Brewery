@@ -2943,3 +2943,13 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart[data-row$="Use"] > .setupUseDdlb { grid-row: 3; }      /* the Used for drop down under its question, on Build a Vessel too */
 .setupDlg .setupGroupPart[data-row$="Use"] > .setupTickWrap.setupTickHidden { display: none; }
 .setupDlg .setupGroupPart[data-row$="Biab"] .setupPot b { white-space: nowrap; font-size: 0.68em; }      /* Which BIAB is it?: each name on one line */
+
+/* a click on a greyed out Next or Accept (OakBarn Brewery, 2026-12-28: "Large, Prominent and middle of the screen so it is not missed"):
+   one big tan box with red words in the middle, the same look as the Importer's box beside Accept (public/blockedpop.js) */
+dialog.blockedPop { background: #f3e6b4; color: #c00000; border: 4px solid #c00000; border-radius: 12px; padding: 26px 34px 20px;
+  max-width: min(900px, 92vw); text-align: center; box-shadow: 0 12px 48px rgba(0,0,0,.6); }
+dialog.blockedPop::backdrop { background: rgba(0,0,0,.55); }
+dialog.blockedPop .blockedHead { font-size: 2rem; font-weight: 800; margin: 0 0 12px; color: #c00000; }
+dialog.blockedPop .blockedText { font-size: 1.35rem; font-weight: 600; line-height: 1.4; margin: 0 0 18px; color: #7a0000; }
+dialog.blockedPop .blockedBar { display: flex; justify-content: center; }
+dialog.blockedPop .blockedOk { font-size: 1.3rem; padding: 8px 40px; }

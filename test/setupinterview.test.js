@@ -2,7 +2,7 @@
 // Help language and Brewer Type must be answered (Panel Update 17), every other question has Skip; the questions are data in one list
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs, PARTS_ASKED, PARTS_INTRO, interviewPot as ivPot } from '../public/setupinterview.js';
+import { outsideOf, AIO_BASE_IN, AIO_NOT_LISTED as AIO_NL_O, sizeVolume, sizeSafe, sizeIn, sizeClean, sizeFieldsOf, breweryBuildOf, headOf, ONE_VESSEL_HEATS, VESSEL_HEATS, brewerLevelOf, vesselAnswersOf, VESSEL_KEYS, VESSELS_3UP, joinedBranch, numTyped, shownQuestions as shownQs, PARTS_ASKED, PARTS_INTRO, interviewPot as ivPot } from '../public/setupinterview.js';
 import { pairedRow, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, BOX_FOCUS } from '../public/setupinterview.js';
 import { SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers, answerWords, answerError, setupSave, asDropdown, choicesOf, asTicks, tickChoices } from '../public/setupinterview.js';
 
@@ -1315,7 +1315,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
   assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
   // its list opens under the box with the question as the first line (OakBarn Brewery, 2026-12-26)
-  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryBox, /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
+  assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryBox, /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = dropTry > 0 \? dropTry : D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
   assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)
@@ -1394,7 +1394,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     // Which BIAB is it? (2026-12-28): each size of each BIAB system and of the DigiBoil, then My own pot; a pick fills in its Size
     const { biabChoicesOf, biabSizeOf, BIAB_OWN, shownQuestions } = await import('../public/setupinterview.js');
     assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L', 'My own pot']);
-    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.5, vheight: 19.8, volume: 20, calcVolume: 23 });
+    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.4, vheight: 17.5, volume: 20, calcVolume: 20.1 }, 'its inside size (2026-12-28)');
     assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
     assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));
     assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'mlt' }, {}).some(q => q.id === 'v1Biab'), 'not a Mash Tun');
@@ -1411,10 +1411,21 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '8 gal', '65 L']);
   assert.deepEqual(aioVolumes(of('foundry')).map(([, t]) => t).slice(1), ['6.5 gal', '10.5 gal']);
   assert.equal(aioModelOf(M, undefined, 'grainfather').id, 'gf', 'no model picked: the first one of its Graphic');
-  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 80.5, diameter: 40.6 }, "the maker's outside Height (his pick B)");
-  assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 35.4, diameter: 16.9 });
+  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 51.4, diameter: 40 }, 'his measured inside size (2026-12-28)');
+  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_35', 'Metric'), { vheight: 45.2, diameter: 31.5 }, 'inside: listed Diameter less 1/8 in, Height for 35.2 L');
+  assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 21.9, diameter: 16.9 }, "the maker's inside 430 x 555 mm");
   assert.deepEqual(aioSizeOf(of('braumeister'), 'bm20', 'Metric'), { vheight: 60, diameter: 40 }, "the maker's manual (2026-12-27)");
-  for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= z.vol, `${z.id}: Calc Vol at least the size it is sold as`); }
+  for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= (z.measured ? z.vol * 0.98 : z.vol + 0.15), `${z.id}: Calc Vol at least the size it is sold as (+0.2 L), a measured one within 2%`); }
+  { const { BIAB_MODELS: BM, HEATED_POTS: HP } = await import('../public/setupinterview.js'); for (const z of [...BM, ...HP].flatMap(m => m.sizes)) assert.ok(sizeVolume({ diameter: z.dia, vheight: z.height }, 'Metric') >= z.vol + 0.15, `${z.id}: inside size holds its size + 0.2 L`); }
+  // the maker's outside size, for the drawing only (2026-12-28); a New All in One 7 3/8 in taller; My own pot none
+  assert.deepEqual(outsideOf({ v1Use: 'hlt', v1Biab: 'db.db35' }, 'v1', 'US'), { diameter: 12, vheight: 27, units: 'US' }, 'DigiBoil 8 gal drawn at its outside 12 x 27 in');
+  assert.equal(outsideOf({ v1Use: 'hlt', v1Biab: 'own' }, 'v1', 'US'), null, 'My own pot: drawn at its own size');
+  assert.equal(outsideOf({ v1Use: 'mlt', v1Biab: 'db.db35' }, 'v1', 'US'), null, 'a pick left from another use is not used');
+  assert.deepEqual(outsideOf({ v1Use: 'aio', v1Heat: 'aio', v1Aio: AIO_NL_O, units: 'US', v1Size: { units: 'US', diameter: 15, vheight: 20 } }, 'v1', 'US'), { diameter: 15, vheight: 20 + AIO_BASE_IN, units: 'US' });
+  assert.equal(AIO_BASE_IN, 7.375, 'his 7 3/8 in');
+  { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+    assert.ok(app.includes('potSvg({ ...g.pot, vtype: g.vtype, falseBottom: g.pot.answers?.falseBottom, ...vDrawDims(g) })') && app.includes('if (g.pot) return potAspect({ ...g.pot, ...vDrawDims(g) });')
+      && app.includes('spots = potSpots(w.drawSize ? { ...w, ...w.drawSize } : w)'), 'drawn, and its IPs placed, by the outside size; its Volume by the inside'); }
   assert.equal(aioSizeOf(of('bz4'), 'nope', 'US'), null);
   // a user's own All in One is kept; a bad one is dropped, never the list
   const own = aioModelsOf({ aioModels: [{ id: 'u1', name: ' My Kettle ', like: 'pot', pic: 'javascript:alert(1)', sizes: [{ id: 'u1_1', vol: '40', dia: 40, height: 'x' }, { id: 'u1_1', vol: 5 }] }, { id: 'bad id', name: 'x' }] });

@@ -24,7 +24,7 @@ assert.equal(cleanVessel({ vesselType: 'vessel', sizeMethod: 'x', diameter: -1 }
 
 // the size maths, taken from the panel: 1 gallon is 197 x 237, size follows volume
 const grab = name => { const m = app.match(new RegExp(`(?:const|function) ${name}\\b[^\\n]*(?:\\n(?!const |function |let |//)[^\\n]*)*`)); assert.ok(m, name); return m[0]; };
-const src = [grab('V1_GAL'), 'const VW_W = 260;', grab('isStove'), grab('vDia'), grab('vGal'), grab('vAspect'), grab('vDrawGal'), grab('V1_SCALE'), grab('vBox'), grab('vScaleOf')].join('\n');
+const src = [grab('V1_GAL'), 'const VW_W = 260;', grab('isStove'), grab('vDia'), grab('vDrawDims'), grab('vGal'), grab('vAspect'), grab('vDrawGal'), grab('V1_SCALE'), grab('vBox'), grab('vScaleOf')].join('\n');
 const f = new Function('TPL', 'tplOf', 'vbRealGallons', 'stoveAspect', src + '\nreturn { vBox, V1_SCALE, vScaleOf, vAspect };')(null, () => null, vbRealGallons, stoveAspect);
 assert.deepEqual(f.vBox({ volume: 1 }, f.V1_SCALE), [197, 237], '1 gallon = Fritz\'s plain vessel');
 assert.deepEqual(f.vBox({ volume: 10 }, f.V1_SCALE), [424, 511], '10 gallons: the cube root of 10 times as big');

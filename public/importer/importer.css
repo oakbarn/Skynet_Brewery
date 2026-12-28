@@ -465,3 +465,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
   padding: 10px 22px; margin-right: 12px; font-size: 1.6rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .fillRedFirst[hidden] { display: none; }
 .topBtns .fillRedFirst { font-size: 1rem; padding: 3px 10px; border-width: 2px; margin-right: 8px; }
+/* the Units on the Vessels page: first, in their own box across the page, bigger (OakBarn Brewery markup, 2026-12-28) */
+.unitsAsk.unitsBig { font-size: 1.35rem; padding: 10px 16px; margin: 4px 0 14px; border: 2px solid transparent; border-radius: 8px; outline: none; }
+.unitsAsk.unitsBig.mustPick { border-color: #e02424; }
+.unitsAsk.unitsBig .choice.inline input { transform: scale(1.4); margin-right: 8px; }
+.unitsAsk.unitsBig .small { font-size: 0.8em; }

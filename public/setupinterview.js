@@ -517,41 +517,62 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
 // defaults"; Gen 4, Gen 3, DigiBoil, Grainfather; "a Way for a User to Add a new All in One"). Skynet's own until Default settings saves its
 // own list (Rule 2.42). Each: a Meaningless Key id (never changes), its Name, Like (the Skynet Template it is placed from on the Build Tab,
 // with its IPs: BrewZilla, Grainfather or DigiBoil), its Picture link, and its sizes: [id, size sold as (L), Diameter cm, Height cm, label].
-// The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and not the Physical
-// Volume"). BrewZilla 35 L: the maker gives 83.2 cm only with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L).
+// INSIDE sizes (OakBarn Brewery, 2026-12-28, replaces 2026-12-03 B, the maker's outside Height: "looks like most do not list that so shrink
+// the diameter by 1/8 (for both walls) and adjust height to just above published by .2 L"): a real measured or listed inside size is kept;
+// else inside() takes the listed Diameter less 1/8 in and the Height that holds the size it is sold as plus 0.2 L.
 // Gen 3 and Gen 4 have the same picture (OakBarn Brewery, 2026-12-03) and are taken as the same size. Stored metric (Rule 2.59)
 // Placed as: one of the Skynet All in One Templates (its picture and IPs on the Build Tab), or pot: built from its Height and Diameter
 // like any vessel (no Skynet Template for it yet)
 export const AIO_LIKES = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Foundry'], ['pot', 'Built from its Height and Diameter']];
-const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, ht) => ({ id, vol: Math.round(g * 3.785 * 10) / 10, dia: d, height: ht, label: `${g} gal` });
+const WALLS_CM = 2.54 / 8, LIQ = g => Math.round(g * 3.785 * 10) / 10;
+// the inside size from the listed (outside) Diameter in cm: less 1/8 in, then the Height (to 0.1 cm, rounded up) that holds vol + 0.2 L
+// out: the maker's published outside [Diameter, Height] in cm, kept for the drawing only (OakBarn Brewery, 2026-12-28: "The Outside dimensions
+// could be used for proportional drawings. We could keep the published ones for that and just not worry about a User One")
+export function inside(id, vol, listedDia, label, out) {
+  const dia = Math.round((listedDia - WALLS_CM) * 10) / 10, height = Math.ceil((vol + 0.2) * 1000 / (Math.PI / 4 * dia * dia) * 10) / 10;
+  return { id, vol, dia, height, ...(label ? { label } : {}), ...(out ? { outDia: out[0], outHeight: out[1] } : {}) };
+}
+// BrewZilla 65 L: measured inside on his own Gen 3 (OakBarn Brewery, 2026-12-28: 20 1/4 in high, 15 3/4 in across = 51.4 x 40 cm, 64.6 L)
+// Outside: 35 L the maker's 83.2 cm less its recirculation arm (about 11 cm on the 65 L), 65 L 40.6 x 80.5, 100 L 52 x 70
+const BZ_OUT = { 35: [31.8, 72], 65: [40.6, 80.5], 100: [52, 70] };
+const BZ = l => l === 65 ? { vol: 65, dia: 40, height: 51.4, measured: true, outDia: 40.6, outHeight: 80.5 } : inside('', l, BZ_OUT[l][0], '', BZ_OUT[l]);
+const gal = (id, g, d, ht, out) => ({ id, vol: LIQ(g), dia: d, height: ht, label: `${g} gal`, measured: true, outDia: out[0], outHeight: out[1] });
+const galIn = (id, g, d, ht) => inside(id, LIQ(g), d, `${g} gal`, [d, ht]);
 // pump: a pump built into it (OakBarn Brewery, 2026-12-14, 804 test: "add the Pump onto the Brewzilla and other all in ones that have a Pump";
 // "since integral needs to be on the Brewzilla Vessel Dialog"; "any all in one that has integral pump"; "it is a manual Pump")
 export const AIO_MODELS = [
-  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
-  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
-  // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon (OakBarn Brewery, 2026-12-14, 804 test, the retailer's page: 8 gallon,
-  // boil no more than 6.5 gallon, 27 in tall, 12 in wide; inside 19 in tall, 11 3/4 in wide). Its id stays db35 (Meaningless Key)
-  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 30.5, 68.6), { id: 'db65', vol: 65, dia: 42, height: 74 }] },
+  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: [35, 65, 100].map(l => ({ ...BZ(l), id: `bz4_${l}` })) },
+  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: [35, 65, 100].map(l => ({ ...BZ(l), id: `bz${l}` })) },
+  // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon. Picked as a kettle it is no All in One, so it fills in its INSIDE size
+  // (OakBarn Brewery, 2026-12-28, measured on his own 110 V DigiBoil: 11 11/16 in across, 19 5/8 in high = 29.7 x 49.8 cm, about 9.1 gal;
+  // the 27 in it had was the outside height, 13.2 gal). 65 L: a seller's inside figures, 40 cm x 51.4 cm, about 64.6 L (another seller
+  // gives 39.5 cm). Its id stays db35 (Meaningless Key)
+  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 29.7, 49.8, [30.5, 68.6]), { id: 'db65', vol: 65, dia: 40, height: 51.4, measured: true, outDia: 42, outHeight: 74 }] },
   // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
-  // retailer's page, outside Height and Diameter.
-  // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
-  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
-  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
+  // retailer's page; inside() from the listed Diameter (Robobrew V3 35 L as the BrewZilla 35 L)
+  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [inside('rb35', 35, 31.8, '', [31.8, 72])] },
+  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [galIn('af6', 6.5, 31.8, 62.2), galIn('af10', 10.5, 31.8, 83.8)] },
   // Braumeister PLUS 20 L and 50 L: the maker's manual (OakBarn Brewery, 2026-12-27, Speidel's Braumeister PLUS manual): 60 cm x 40 cm and
-  // 70 cm x 50 cm (outside, as the 10 L's 48 x 30); one heating coil (1200 W, 2000 W, 3200 W), a 27 W pump, a double jacket for cooling
-  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, has: { aioController: 'builtin', aioPump: 'builtin', aioGrain: 'maltPipe', aioSwitchN: '0', aioDrain: true }, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20, dia: 40, height: 60 }, { id: 'bm50', vol: 50, dia: 50, height: 70 }] },
-  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+  // 70 cm x 50 cm (outside, as the 10 L's 48 x 30); one heating coil (1200 W, 2000 W, 3200 W), a 27 W pump, a double jacket for cooling.
+  // KEPT AS IT WAS (2026-12-28): its size is the finished beer, and the manual's Max filling (12, 25, 55 L) gives a pan (7 to 11 in high);
+  // no pot volume is published, so it waits for a measured one
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, has: { aioController: 'builtin', aioPump: 'builtin', aioGrain: 'maltPipe', aioSwitchN: '0', aioDrain: true }, sizes: [[10, 30, 48], [20, 40, 60], [50, 50, 70]].map(([l, d, ht]) => ({ id: `bm${l}`, vol: l, dia: d, height: ht, outDia: d, outHeight: ht })) },
+  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [inside('gf30', 30, 29.5 + WALLS_CM, 'G30', [31, 68.5]), { ...inside('gf40', 46, 43 + WALLS_CM, 'G40', [55.5, 72.5]), vol: 40 },
+    { id: 'gf70', vol: 70, dia: 43, height: 55.5, label: 'G70', measured: true, outDia: 43, outHeight: 90 }] }];
+// Grainfather (the maker's help page "G30, G40, G70v2 Dimensions", 2026-12-28): inside 295 mm across the G30, 430 mm the G40 (at its rim) and
+// the G70, which is 555 mm high inside (80.6 L). The G30's height is not given: it holds 30.2 L. The G40 (a wide, short boiler, cone below):
+// its maximum boil volume, 46 L, is the size it holds. Outside: G30 310 mm across (the maker), G40 555 x 725 mm (a retailer's page);
+// G70 43 x 90 cm as before (its outside Diameter is not given)
 // BIAB systems are a BIAB and NOT an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"; the
 // Ss Brewtech SVBS is the Ss Brewtech BIAB): kept here for a BIAB pick later, never on the All in One list (an older saved list drops them)
 export const BIAB_MODELS = [
   // Clawhammer (OakBarn Brewery, 2026-12-27, the maker's listings): 10 gal 14.5 in x 17 in, 20 gal 18.5 in x 19 3/4 in; one element (1650 W
   // at 120 V, 5500 W at 240 V) on a separate PID or touchscreen controller, a pump beside it, a stainless grain basket, valves on its ports
-  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [galIn('ch10', 10, 36.8, 43.2), galIn('ch20', 20, 47, 50.2)] },
   // Ss Brewtech SVBS (OakBarn Brewery, 2026-12-28: "should be listed as Ss Brewtech SVBS"; his specs: 12 gal / 45 L kettle, one Halo
   // element 4600 W at 240 V US, 3200 W EU; a retailer's EU listing gives 38.61 cm across; the maker's guide: a pump in its base, Recirc,
-  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on). Its inside Height is
-  // not given: 45 cm is a guess that holds the 45 L with room above (the brewer measures it)
-  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [{ id: 'svbs45', vol: 45, dia: 38.6, height: 45, label: '12 gal' }] },
+  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on): inside()
+  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [inside('svbs45', 45, 38.6, '12 gal')] },
 ];
 const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
 // Which BIAB is it? (OakBarn Brewery, 2026-12-27/28: "All BIAB are only BIAB Category and NOT All in One"; "DigiBoil and the Kegland 40 L HLT
@@ -561,7 +582,8 @@ export const BIAB_OWN = 'own';
 // pots with their own heater, like a DigiBoil (OakBarn Brewery, 2026-12-27: "Grainfather 40 L is like a DigiBoil"): the Grainfather Sparge
 // Water Heater 40 L (the maker's manual: 40 L, 2300 W at 220-240 V, 1500 W US, 2.5 L dead space, on/off and a thermostat dial; the maker's
 // page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
-export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
+// Its inside size: inside() from the maker's 33 cm
+export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [inside('gfswh40', 40, 33, '', [33, 62.5])] }];
 const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
 // a pot with its own heater (the DigiBoil, the 40 L heater) is also an HLT or a Brew Kettle (OakBarn Brewery, 2026-12-24: "DigiBoil = an HLT,
 // Brew Kettle or BIAB vessel"; 2026-12-27: "Or an HLT or BK"; the 40 L heater the same way is the coordinator's pick): those uses show
@@ -576,6 +598,25 @@ export function biabSizeOf(bd, k, units) {
   const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
   const u = units === 'Metric' ? 'Metric' : 'US', hd = aioSizeOf(t.m, t.z.id, u); if (!hd) return null;
   return sizeClean({ ...hd, volume: Math.round((u === 'Metric' ? t.z.vol : t.z.vol / 3.785411784) * 10) / 10 }, u);
+}
+// the maker's published outside size of a ready-made model picked for a vessel, in the Units, for its drawing only (OakBarn Brewery,
+// 2026-12-28): Skynet's own data, by the model and size picked (a list saved in Default settings keeps no outside size; a User one has none,
+// and My own pot is drawn by its own size). null: drawn by its Diameter and Height as before
+export const AIO_BASE_IN = 7.375, AIO_BASE_CM = 18.7;
+export function outsideOf(a, v, units) {
+  const own = [...AIO_MODELS, ...BIAB_MODELS, ...HEATED_POTS], use = a?.[v + 'Use'];
+  let z = null;
+  const k = a?.[v + 'Biab'];
+  if ((use === 'biab' || KETTLE_PICK_USES.includes(use)) && typeof k === 'string' && k !== BIAB_OWN) { const [mi, zi] = k.split('.'); z = own.find(m => m.id === mi)?.sizes.find(x => x.id === zi); }
+  else if (use === 'aio' || a?.[v + 'Heat'] === 'aio') { const zi = vesselBoxClean(a?.[v + 'Box'])?.aioVol; z = own.find(m => m.id === a?.[v + 'Aio'])?.sizes.find(x => x.id === zi); }
+  // a New All in One the brewer adds: its typed inside size, 7 3/8 in (18.7 cm) taller for its base (OakBarn Brewery, 2026-12-28: "Or add 6.5 in
+  // to height for a User one for the outside dimension"; then "Make it 7 3/8 since we know that is a good figure for a real one"); My own pot has no base and is drawn at its own size
+  if (!z && (use === 'aio' || a?.[v + 'Heat'] === 'aio') && a?.[v + 'Aio'] === AIO_NOT_LISTED) { const sz = a?.[v + 'Size'];
+    if (!(+sz?.diameter > 0 && +sz?.vheight > 0)) return null; const t = sizeIn(sz, units === 'Metric' ? 'Metric' : 'US');
+    return { diameter: +t.diameter, vheight: Math.round((+t.vheight + (units === 'Metric' ? AIO_BASE_CM : AIO_BASE_IN)) * 1000) / 1000, units: units === 'Metric' ? 'Metric' : 'US' }; }
+  if (!(z?.outDia > 0 && z?.outHeight > 0)) return null;
+  const f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  return { diameter: one(z.outDia), vheight: one(z.outHeight), units: units === 'Metric' ? 'Metric' : 'US' };
 }
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
@@ -863,6 +904,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   for (const [k, f] of [[p.openfit, 'none'], [p.endcap, 'endcap']]) { if (!k) continue;
     if (!w.extras?.[k]) w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' };
     if (w.extraFits?.[k] === undefined) w.extraFits = { ...(w.extraFits || {}), [k]: f }; }
+  { const o = outsideOf(a, v, units); if (o) w.drawSize = o; }      // the maker's outside size, for its drawing only (2026-12-28)
   return w;
 }
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
@@ -2072,7 +2114,13 @@ export const SETUP_DROP = {
   done: 'Chocolate was selected.',
   // beside the last box, which can be tried (OakBarn Brewery, 2026-12-01, his 1.4 picture, spelling corrected)
   tryIt: 'Try it. Choose a different flavor: click the Down Arrow.',
+  // trying is mandatory here too, like 1.3 (OakBarn Brewery, 2026-12-28: "make the try it mandatory and add the note like the early morning
+  // person dialog"): under Try it, and beside the ⛔ Next ▶ at the bottom, until a flavor other than Chocolate is chosen
+  mustWhy: 'Choosing one is Mandatory. Next will have Do Not Enter until you choose a different flavor. In Skynet, some answers are required to proceed, but they are things you will likely know.',
+  mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Choose a different flavor!',
 };
+// the Hover Help of the ⛔ Next ▶ and Skip on 1.4 until a different flavor is chosen (2026-12-28)
+export const SETUP_DROP_TIP = 'Not available until you choose a different flavor in the Try it box.';
 
 // Screen 5, Hot Spots (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected): the steps strip can be clicked to
 // go to a step; the sample strip on the page can be tried (it shows below how that step's page looks)

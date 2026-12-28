@@ -3,6 +3,8 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
+import { watchBlocked, showBlocked, BLOCKED_WORDS } from '../blockedpop.js';
+watchBlocked();      // a click on a greyed out Next or Accept: one big pop-up in the middle (OakBarn Brewery, 2026-12-28)
 import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
@@ -704,10 +706,11 @@ const MUST_TAG = '<span class="mustTag"><svg width="52" height="14" viewBox="0 0
 function unitsAsk() {
   const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
   const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
-  return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
+  queueMicrotask(() => { if (state.sub5 === 'vessels') stopAccept(!p, false, 'Pick the Units first: tick US or Metric at the top of this page.'); });      // ⛔ Accept and the tan box until a Units pick, still clickable for the pop-up
+  return `<p class="unitsAsk unitsBig${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
     <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
-const UNITS_FIRST = () => ask('Pick the Units first', `<p class="unitsAsk">${MUST_TAG}</p><p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>`, 'OK', null, true);      // the same red arrow and Mandatory (2026-12-28)
+const UNITS_FIRST = () => showBlocked('Pick the Units first', 'Mandatory: tick US or Metric at the top of this page first. Every Volume on it is in those Units.');      // the big pop-up in the middle (2026-12-28)
 function setUnits(u) {
   u = u === 'Metric' ? 'Metric' : 'US'; const was = state.unitsPicked; state.unitsPicked = true;
   if (u === state.units && was) return;
@@ -721,7 +724,7 @@ function setUnits(u) {
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
-  if (!vs.length) return `<div class="card">${unitsAsk()}<p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
+  if (!vs.length) return `${unitsAsk()}<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
   // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
   // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
   // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
@@ -731,11 +734,11 @@ function vesselsHtml() {
   const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}">${fromScript(v, k, val)
     ? `<div class="small muted fromScript" title="${esc(`Read from your Script: ${v.details.heatScript}${v.details.handLit ? ' (lit by hand: Skynet asks about it in the Setup Interview)' : ''}`)}">(from Script${v.details.handLit ? ', lit by hand' : ''})</div>` : ''}</td>`;
   const heats = [['none', 'Not Heated'], ['gas', 'Gas'], ['element', 'Electric']];
-  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
+  // Units first, in their own box across the page, above the vessels box (OakBarn Brewery markup, 2026-12-28: "Unit selection first and bigger than before")
+  return `${unitsAsk()}<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
       <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
       already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
-    ${unitsAsk()}
     <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume${state.unitsPicked ? ` (${state.units === 'Metric' ? 'L' : 'gal'})` : ''}<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
@@ -1020,6 +1023,21 @@ function boolCells(e) {
 // blank boxes are marked red as the page opens and as you type, Accept stays greyed while any is blank, and a red line says how many
 // No Label may be blank on any Importer page (OakBarn Brewery markup, 2026-12-22: "Labels get Focus on every Importer Dialog and Blanks
 // not allowed"; the Widget pages no longer let a Label stay blank)
+// Accept stopped (OakBarn Brewery markups, 2026-12-28): a big tan box with red words right beside each Accept ("Much bigger and bolder", his
+// Your Floats page) and the Do Not Enter sign on the button ("Need the do not enter on the accept", his Your vessels page), the same ⛔ the
+// Setup Interview puts on Next; both go away once nothing stops it. disable: greyed too (a blank box); the Units on the Vessels page leave
+// it clickable, so a click still brings up Pick the Units first. The box says what the old Hover Help said, so the button has none now.
+const STOP_SIGN = '⛔ ';
+function stopAccept(stop, disable = true, why = '') {
+  for (const id of ['#next5', '#next5a']) {
+    const btn = $(id); if (!btn) continue;
+    if (disable) btn.disabled = stop; btn.title = ''; btn.dataset.blocked = stop ? why : '';
+    const t = btn.textContent.replace(/^⛔\s*/, ''); btn.textContent = stop ? STOP_SIGN + t : t;
+    let tag = btn.previousElementSibling?.classList.contains('fillRedFirst') ? btn.previousElementSibling : null;
+    if (!tag && stop) { tag = document.createElement('span'); tag.className = 'fillRedFirst'; tag.setAttribute('role', 'status'); tag.textContent = BLOCKED_WORDS; btn.before(tag); }
+    if (tag) tag.hidden = !stop;
+  }
+}
 function markBlanks(box) {
   // an item left out (Import unticked) needs no Label
   const labels = [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
@@ -1027,17 +1045,10 @@ function markBlanks(box) {
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
   const bad = [...labels, ...fields];
-  // Accept stopped: a big tan box with red words right beside each Accept, shown only while it is stopped (OakBarn Brewery markup, 2026-12-28,
-  // his Your Floats page: "Much bigger and bolder"); it says what the old Hover Help said, so the button has no Hover Help of its own now
-  for (const id of ['#next5', '#next5a']) {
-    const btn = $(id); btn.disabled = bad.length > 0; btn.title = '';
-    let tag = btn.previousElementSibling?.classList.contains('fillRedFirst') ? btn.previousElementSibling : null;
-    if (!tag && bad.length) { tag = document.createElement('span'); tag.className = 'fillRedFirst'; tag.setAttribute('role', 'status'); tag.textContent = 'Fill in the Boxes Marked in Red First'; btn.before(tag); }
-    if (tag) tag.hidden = !bad.length;
-  }
   let line = box.querySelector('.blankLeft');
   if (!line && bad.length) { line = document.createElement('p'); line.className = 'blankLeft voiceRedWord'; box.append(line); }
   if (line) line.textContent = bad.length ? `${bad.length} box${bad.length === 1 ? ' is' : 'es are'} blank or still say${bad.length === 1 ? 's' : ''} Pick one… (marked in red)${labels.length ? '. Every item needs a Label: type one, or untick Import to leave it out' : ''}. Accept goes on when all are filled in. A box marked (optional) may stay blank.` : '';
+  stopAccept(bad.length > 0, true, line?.textContent ?? '');
   return bad;
 }
 // the page's check, run as it opens and after every change on it
@@ -1760,7 +1771,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
-  state.sub5 = which; state.voicesBad = false; state.blankCheck = null; for (const t of document.querySelectorAll('.fillRedFirst')) t.hidden = true;      // a new page shows the box only if its own check stops Accept
+  state.sub5 = which; state.voicesBad = false; state.blankCheck = null; for (const t of document.querySelectorAll('.fillRedFirst')) t.hidden = true; for (const id of ['#next5', '#next5a']) { const b = $(id); if (b) b.textContent = b.textContent.replace(/^⛔\s*/, ''); }      // a new page shows the box and the ⛔ only if its own check stops Accept
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'review', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
