@@ -800,6 +800,9 @@ export function leftoverTabOf(e, kind = '') {
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
     || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))) return 'hot';
   if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
+  // a Temperature Probe with no vessel (the ambient or the control box) goes on the Brew House too, in a Gauge Area place (buildLeftovers
+  // gaugeLater), not on the Hold Tab (OakBarn Brewery, 2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?"; "Also the CTRL Box Temp")
+  if (e?.type === 'temperature') return 'hot';
   return 'hold';
 }
 // The Devices of the Importer's file that the build has not made: { el (a copy of the file's Device), key, tab (hot / ferm / hold), it (its

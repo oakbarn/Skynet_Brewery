@@ -770,13 +770,14 @@ const SKY_TAB_IDS = { 'Brew House': 'BH', Fermentor: 'FE', Hold: 'HO' };
 const tabIdOf = e => e.type === 'graph' ? GRAPHS_TAB_ID : e.device && e.tabId ? SKY_TAB_IDS[skyTabOf(e)] ?? e.tabId : e.tabId;
 // The Skynet Tab an item on a Port lands on with the Skynet look (OakBarn Brewery, 2026-12-23: "add the BruControl Workspace and the
 // Skynet Tab"), as the Setup Interview's build puts it (public/importports.js leftoverTabOf): the Cold Side on the Fermentor Tab; pumps,
-// valves, flow meters, floats, burners, heaters and the vessel probes on the Brew House Tab; anything else (an ambient or box probe) on
-// the Hold Tab, where the brewer moves it to its Tab
+// valves, flow meters, floats, burners, heaters and every Hot Side probe (the ambient and control box ones too, 2026-12-28) on the Brew
+// House Tab; anything else on the Hold Tab, where the brewer moves it to its Tab
 const SKY_TAB_TIP = 'The Skynet Tab it goes on when the Setup Interview builds it: Cold Side items on the Fermentor Tab, the Hot Side on the Brew House Tab. An item with nowhere else to go goes on the Hold Tab, to be moved to its Tab.';
 const HOT_TAB_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|rims|hlt|kettle|boil|bk|mt|mlt|manifold)\b/i;
 const skyTabOf = e => {
   if (sideOf(e) === 'cold') return 'Fermentor';
   if (['pump', 'valve', 'flow', 'float', 'burner', 'heater'].includes(kindOfItem(e)) || ['flowMeter', 'flow'].includes(e.type)) return 'Brew House';
+  if (e.type === 'temperature' || kindOfItem(e) === 'probe') return 'Brew House';      // the ambient and control box probes too, in a Gauge Area place (2026-12-28)
   const w = `${e.bru ?? ''} ${labelOf(e)} ${e.display ?? ''}`.replace(/[_~.@-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
   return HOT_TAB_WORDS.test(w) ? 'Brew House' : 'Hold';
 };
