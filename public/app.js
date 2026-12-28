@@ -10982,6 +10982,16 @@ async function mgColdItems() {
 }
 // the order already set for Save and Build (7.1): the vessels and pumps left to right on the Manifold Grid when it was used, else the
 // vessels of the Order your vessels pop-up (OakBarn Brewery, 2026-12-21: "Order was set before and it did not come here")
+// the Standard Order of the Hot Side vessels (OakBarn Brewery, 2026-12-28: "That the way I order them and it was wrong. Maybe Auto Order
+// for a Standard Layout so the Fly sparge works"): HLT (or the BK and HLT one), Mash Tun, Boil Kettle from the left, any other vessel after
+// them in the order it was made. Order your vessels starts on it; the brewer can still change it
+const STD_VESSEL_RANK = { hlt: 0, bkhlt: 0, mlt: 1, bk: 2 };
+const stdVesselOrder = (a, ts) => ts.map((t, i) => [t, STD_VESSEL_RANK[a?.[`${t}Use`]] ?? 3, i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]);
+// an order the Skynet Manifold can not fly sparge in: the HLT to the Sparge Arm and the Mash Tun to the Boil Kettle would share a pipe
+const flyOrderBad = (a, vs) => { const r = vs.map(t => STD_VESSEL_RANK[a?.[`${t}Use`]]).filter(x => x != null);
+  return (a?.flySparge === 'yes' || !!a?.mfOpts?.fly) && r.includes(1) && r.some((x, i) => i && x < r[i - 1]); };
+const FLY_ORDER_TITLE = 'This order can not fly sparge';
+const FLY_ORDER_TEXT = 'In this order, the HLT to the Sparge Arm and the Mash Tun to the Boil Kettle would share a pipe on Skynet\'s Manifold, so the fly sparge and the lauter can not run at the same time. The Standard Order is HLT, Mash Tun, Boil Kettle from the left.';
 function setOrderOf(a) {
   const bd = S.config?.brewDefaults || {}, g = a.mfPick === 'own' && bd.mfGrid ? mgFromFile(bd.mfGrid).m : null;
   const vLabel = t => ownerLabel(a, t) || (t === 'vessel' ? 'Vessel 1' : `Vessel ${t.slice(1)}`), byCol = (x, y) => x.c - y.c || x.r - y.r;
@@ -10990,6 +11000,7 @@ function setOrderOf(a) {
   const gp = g ? g.nodes.filter(n => n.code === 'P' && keyOf(n.label)).sort(byCol).map(n => [keyOf(n.label), n.c]) : [];
   const vl = gv.length > 1 ? gv : a.mfVesselOrder || bd.mfVesselOrder || [], out = {};
   if (vl.length > 1) out.order = orderByLabels(buildTargets(a), vLabel, vl);
+  else { const ts = buildTargets(a), so = stdVesselOrder(a, ts); if (ts.length > 1 && so.some((t, i) => t !== ts[i])) out.order = so; }      // never ordered: the Standard Order
   // each grid pump in the spot of the vessel it sits nearest to (the vessels' grid columns, left to right)
   if (gp.length) out.mOrder = pumpSlotsFromCols(gvn.length ? gvn.map(n => n.c) : buildTargets(a).map((_, i) => i), [...new Map(gp).entries()]);
   // else the pumps placed under the vessels on Order your vessels (brewDefaults.mfPumpOrder: a pump's Label, or '' for no pump, per spot)
@@ -11049,7 +11060,9 @@ function ivOrderDialog(a) {
         h('div', { class: 'mgOrderLbl' }, vLabel(t)), moves(vs, i, 'vessel'))));
       pRow.replaceChildren(...ps.map((k, i) => h('div', { class: 'mgOrderPot' + (isNoPump(k) ? ' muted' : '') }, h('div', { class: 'mgOrderLbl' }, isNoPump(k) ? NO_PUMP_WORD : pumpOrderLabel(a, k)),
         h('small', { class: 'muted' }, vs[i] ? `under ${vLabel(vs[i])}` : ''), moves(ps, i, 'pump')))); };
-    const done = ok => { if (ok) { a.mfVesselOrder = vs.map(vLabel); if (ps.length) a.mfPumpOrder = ps.map(k => isNoPump(k) ? '' : pumpOrderLabel(a, k)); }
+    // a fly sparge order the Manifold can not run: the large tan pop-up, Use the Standard Order (focus) or Keep My Order; it never blocks
+    const done = async ok => { if (ok && flyOrderBad(a, vs) && await askBig(FLY_ORDER_TITLE, FLY_ORDER_TEXT, [['Use the Standard Order', true, true], ['Keep My Order', false]])) { const so = stdVesselOrder(a, vs); vs.splice(0, vs.length, ...so); draw(); }
+      if (ok) { a.mfVesselOrder = vs.map(vLabel); if (ps.length) a.mfPumpOrder = ps.map(k => isNoPump(k) ? '' : pumpOrderLabel(a, k)); }
       dlg.close(); dlg.remove(); res(ok); };
     const ok = h('button', { type: 'button', class: 'primary', 'data-help': 'Keep this order: Save and Build puts your vessels and pumps on the Build Tab this way.', onclick: () => done(true) }, '✔ OK');
     const close = h('button', { type: 'button', title: 'Close: the order stays as it was.', onclick: () => done(false) }, 'Close');
