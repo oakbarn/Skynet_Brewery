@@ -699,11 +699,13 @@ function tabsHtml(r) {
 // tries something else, Red Pop Up"); the guess from the BruControl probes (°F is US, °C is Metric) is only a hint beside it. Changing it
 // turns the Volumes already typed into the new units. The Setup Interview's Units page then comes ticked with it.
 const L_PER_GAL = 3.785411784;
+// a red arrow and Mandatory beside the Units until one is ticked (OakBarn Brewery markup, 2026-12-28): Accept and the rest of the page wait for it
+const MUST_TAG = '<span class="mustTag"><svg width="52" height="14" viewBox="0 0 78 18" aria-hidden="true"><path d="M2 9 L18 2 L18 6.5 L76 6.5 L76 11.5 L18 11.5 L18 16 Z" fill="#e02424" stroke="#fff" stroke-width="1"/></svg>Mandatory</span>';
 function unitsAsk() {
   const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
   const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
   return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
-    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}</p>`;
+    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
 const UNITS_FIRST = () => ask('Pick the Units first', '<p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>', 'OK', null, true);
 function setUnits(u) {
@@ -1150,7 +1152,8 @@ const WIDGETS_NOTE = `<div class="tabNote">
       <li>Manifolds (Pipes, Hoses, Elbows, Tees ...)</li>
       <li>And even more.</li>
     </ol>
-    <p>This is just an informational page and only gives you the number found in BruControl.</p></div>`;
+    <p>This is just an informational page and only gives you the number found in BruControl.</p>
+    <p>Pumps, Valves, Flow Meters, Floats and Probes are wired to a board, so they are Devices, not Widgets. Each has its own page next.</p></div>`;      // OakBarn Brewery, 2026-12-28: "Yes That is a good idea"
 // The Inspectors page (OakBarn Brewery markup, 2026-12-15: the Scripts page renamed Inspectors, with two notes), word for word with
 // typos corrected. BruControl's Script elements on a Workspace were used as Inspectors.
 const INSPECTORS_NOTE = `<div class="card tabNote wideNote"><p>BruControl Inspectors do not have a directly matching Widget in Skynet, but there are
