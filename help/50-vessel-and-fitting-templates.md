@@ -88,7 +88,7 @@ On the Skynet counterflow chillers the plain copper ends are the wort and the br
 
 **IP Fitting**: every IP of a chiller has its fitting, with its size (for example MPT1/2, TC1.5 or FGH3/4), from the same list as pipe ends. A pipe or hose end joined there fits it by itself. These say what the chiller is: it still works the same as a pipe.
 
-**HERMS_Coil_Same_Side** and **Immersion_Chiller_Same_Side** have their In and Out IPs on the same side (Top Left and Bottom Left). Any corner, or Left or Right, can be picked for them.
+**HERMS_Coil_Same_Side** and **Immersion_Chiller_Same_Side** have their In and Out IPs on the same side (Top Left and Bottom Left). Any corner, or Left or Right, can be picked for them. **Immersion_Chiller_Right** has both on the Right (Top Right and Bottom Right).
 
 A **RIMS tube** is part of the piping: wort flows in at one end and out at the other. Its **Heating element** (an Electric Element Device) goes in one end and its **Thermowell** (a Temperature Probe) in the other. Both are picked on the Tab_Vessel. Neither one is an IP, so no liquid flows there. A Mash Tun whose Heat Source is **RIMS** picks its RIMS tube from the Equipment Profile.
 
