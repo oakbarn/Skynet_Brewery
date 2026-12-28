@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 const engine = Object.assign(new EventEmitter(), { running: new Map(), print() { }, exists: () => true, stopAll() { }, start() { } });
 const b = new MqttBridge(store, engine); const said = []; b._say = m => said.push(m);
-const cfgs = b.discoveryConfigs(), burner = cfgs.find(([, x]) => x.unique_id === 'brewpanel_GV_burner');
+const cfgs = b.discoveryConfigs(), burner = cfgs.find(([, x]) => x.default_entity_id === 'switch.brewpanel_gv_burner');      // its unique_id is from the hidden key (Rule 3.2)
 assert.ok(burner && burner[0] === 'switch' && burner[1].name === 'Brew Kettle Burner' && burner[1].command_topic === 'brewpanel/cmd/burner/GV', 'a Burner switch for Home Assistant');
 await b._message('brewpanel/cmd/burner/GV', 'ON');
 assert.equal(store.getProp('IG', 'state'), true, 'the Igniter on'); assert.equal(store.getProp('GV', 'state'), true, 'the gas open');

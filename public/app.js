@@ -20657,7 +20657,7 @@ const TAB_TIPS = {
   name: 'The name of this Tab, shown on its button at the top of the panel, for example Brew House. Each Tab needs a name of its own, and it cannot be blank. A Hidden Tab\'s name always starts with Hidden_.\n\nRenaming a Tab is safe: everything on it goes with it, and the Suggested Names of its Devices use the Tab ID, not the name.',
   id: 'A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). Skynet suggests a unique one, and it follows the Name until you type your own. Check it before you Save.',
   voice: 'What a voice assistant (Alexa, Google Home or Siri, through Home Assistant) calls this Tab. Say "Open" and it, for example "Open Brew House Tab", and every screen showing the Tabs goes to this Tab. It starts as the Name and the word Tab, and follows the Name until you type your own. Each Voice Command must be Unique. Blank = no Voice Command for this Tab.',
-  idSaved: 'A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). It is saved, so it is greyed out.',
+  idSaved: 'A short code for this Tab, for example BH for Brew House. It comes first in every list of Tabs (BH: Brew House) and last in the Suggested Name of every Device on this Tab (..._BH). It is saved, so only an Admin can change it.',
   tabProfile: 'Pick a Tab Profile to copy onto this Tab when you Save: its background color goes into Color, and its look (colors and value style) becomes the look a new Device or Widget on this Tab starts with. None = copy nothing. Profiles are made on ☰ Menu > Tab Profile.\n\nIt is a copy, not a link: changing or deleting the Profile later never changes this Tab.',
   color: 'The color behind everything on this Tab. It shows wherever the Picture does not cover. Default = the panel\'s normal color. None = no color. Custom opens the Color Picker for a color of your own. A Tab Profile picked above copies its color in here when you Save.',
   background: 'A picture behind everything on this Tab. Pick Skynet pictures or your own, a group, then the picture. None = no picture. Add new ... takes the name of another picture in media/Images; the File Move page copies a picture from your computer there. The Color shows wherever the picture does not cover.',
@@ -20685,8 +20685,10 @@ function dlgWarn(field, say, then) {
 async function editWorkspace() {
   if (!editing) return;
   const w = curWs(); const work = clone(w), before = clone(w);
-  // a saved Tab's ID is never changed, not even by an Admin (OakBarn Brewery, 2026-11-15, Rule 3.2); a new Tab's suggestion can be edited until the first Save
-  const idLocked = !!(w.id && w._ref && (S.config.workspaces || []).some(x => x._ref === w._ref && x.id));
+  // a saved Tab's ID is changed only by an Admin, after a pop-up lists every name that changes with it (Rule 3.2 changed, OakBarn Brewery,
+  // 2026-12-28: "A   Admin can change"); a new Tab's suggestion can be edited until the first Save
+  const savedTab = w.id && w._ref ? (S.config.workspaces || []).find(x => x._ref === w._ref && x.id) : null;
+  const idLocked = !!savedTab && !can('admin');
   const others = () => draft.workspaces.filter(x => x !== w), otherIds = () => others().map(x => x.id);
   await loadMediaPictures();
   const T = TAB_TIPS, tip = (k, more) => ({ tip: T[k], ...more });
@@ -20758,9 +20760,9 @@ async function editWorkspace() {
     l[i < 0 ? 0 : (i + (ev.shiftKey ? n - 1 : 1)) % n].focus();
   };
   // a new Tab's ID follows its Name until one is typed (Rule 3.2: Skynet always suggests a unique one)
-  let idOwn = !!idBox && !!String(idBox.value ?? '').trim() && String(idBox.value).toUpperCase() !== defaultTabId(w.name, otherIds());
+  let idOwn = !!idBox && (!!savedTab || (!!String(idBox.value ?? '').trim() && String(idBox.value).toUpperCase() !== defaultTabId(w.name, otherIds())));      // a saved ID never follows the Name
   const followName = () => { if (idBox && !idOwn) idBox.value = defaultTabId(String(nameBox.value ?? '').trim() || 'Tab', otherIds()); };
-  const ownId = () => { idOwn = !!String(idBox.value ?? '').trim(); if (!idOwn) followName(); };
+  const ownId = () => { idOwn = !!savedTab || !!String(idBox.value ?? '').trim(); if (!idOwn) followName(); };
   const upId = () => { const v = String(idBox.value ?? '').toUpperCase(); if (v !== idBox.value) idBox.value = v; };
   // the Voice Command follows the Name until one of your own is typed (a blank typed = none)
   let voiceOwn = !!voiceBox && typeof w.voice === 'string';
@@ -20815,6 +20817,8 @@ async function editWorkspace() {
       work.id = idLocked ? w.id : work.id ? cleanTabId(work.id) : defaultTabId(work.name, others.map(x => x.id));
       if (others.some(x => String(x.id).toUpperCase() === work.id)) throw new Error(`Tab ID ${work.id} is used by the ${others.find(x => String(x.id).toUpperCase() === work.id).name} tab`);
     } catch (e) { toast(e.message, true); return null; }
+    // a saved Tab ID changed by an Admin: the pop-up lists every name that changes with it; they change when the layout is saved (Rule 3.2)
+    if (savedTab && work.id !== String(savedTab.id).toUpperCase() && !(await idChangeOk('Tab', savedTab, work.id))) return null;
     if (eqRows.length) {
       const eq = { units: eqUnits, ...clone(w.equip || {}) };
       for (const f of EQUIP_FIELDS) { const v = work['eq_' + f[0]]; if (v !== '' && v !== undefined && v !== null && Number.isFinite(+v)) eq[f[0]] = +v; else delete eq[f[0]]; }
@@ -22562,7 +22566,6 @@ $('#addOwCircuit').onclick = guard(async () => { if (await owInterview('', true)
 // OakBarn Brewery, 2026-11-15 (Add Interface markup: "Rule #1 Follow Blicmann RipTide Model"): every box has its own balloon (the
 // Interface ID's on the Interface ID, not on the Board), the Board list has boards only, the Connection choices follow the Board, no
 // Simulator (it belongs to the panel, Rule 10.10), no Baud (it comes from the board), Test Communication in place of Pause, Lost Comm.
-const ifaceUsers = name => (draft || S.config).elements.filter(e => e.device === name).length;
 // ---- Removing an Interface (Panel Updates entry 29, Rule 2.63, Help 76 "Removing an Interface"; public/ifaceremove.js). One Skynet box,
 // not the browser's: what uses it, ▶ Move them to another Interface, and, when something still uses it, one warning and the
 // Interface ID typed to light up 🗑 Delete. Nothing that used it is deleted (Design Rule #1); a Schema backup is made first (Rule 9.17).
@@ -22671,6 +22674,39 @@ async function boardChangeOk(old, d) {
     dlg.oncancel = () => res(false);
     dlg.showModal(); save.focus();
   });
+}
+// A saved Interface ID or Tab ID changed by an Admin (Rule 3.2 changed, OakBarn Brewery, 2026-12-28: "A   Admin can change"): one pop-up
+// first lists every name that changes with it (the Brain works it out, POST /ui/id-change), marks each Device that outside programs may
+// reach by its name, and asks. what: 'Interface' | 'Tab'; item: the saved one; id: the new ID. True = go on and save.
+async function idChangeOk(what, item, id) {
+  let r;
+  try { r = await api('POST', '/ui/id-change', { what, ref: item._ref, id }); } catch (e) { toast(e.message, true); return false; }
+  if (r.clash?.length) { toast(`The ID ${id} can't be used: ${r.clash.slice(0, 3).join(', ')} ${r.clash.length === 1 ? 'is' : 'are'} already taken. Pick another ID.`, true); return false; }
+  const names = r.names || [], outside = names.filter(n => n.api && !n.apiName);
+  return new Promise(res => {
+    const dlg = $('#valDlg'); dlg.innerHTML = ''; dlg.style.width = 'min(620px, 94vw)';      // wide enough for each name on one line
+    const done = v => { dlg.close(); dlg.style.width = ''; res(v); };
+    const save = h('button', { type: 'button', class: 'primary', title: `Change the ID and every name below in one Save.`, onclick: () => done(true) }, '💾 Change');
+    const close = h('button', { type: 'button', title: 'Back, nothing is changed.', onclick: () => done(false) }, 'Close');
+    const x = h('button', { type: 'button', class: 'boxX', title: 'Back, nothing is changed.', 'aria-label': 'Close', onclick: () => done(false) }, '✕');
+    dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', { style: 'margin:0' }, `Change ${what} ID ${item.id} to ${id}`), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, close, x)),
+      h('p', {}, names.length ? `${names.length} name${names.length === 1 ? '' : 's'} change${names.length === 1 ? 's' : ''} with it, ${item.id} becoming ${id} (the new names are below). Processes, Transfers, Manifold Sets, brew history and Home Assistant follow by themselves.` : `No name holds ${item.id}, so only the ID changes.`),
+      ...(names.length ? [h('ul', { style: 'max-height:40vh;max-width:100%;box-sizing:border-box;overflow:auto;white-space:nowrap;font-size:13px' }, ...names.map(n => h('li', { title: `Now: ${n.from}` }, n.to)))] : []),
+      ...(outside.length ? [h('div', { class: 'ifRmWarn' }, h('b', {}, `⚠ ${outside.length} of them can be reached by outside programs and ${outside.length === 1 ? 'has' : 'have'} no Voice Command`),
+        h('p', {}, 'A program that uses the Device name must be changed to the new name. A program that uses the Voice Command keeps working, so give each one a Voice Command in its Properties and use that.'),
+        h('ul', { style: 'max-width:100%;box-sizing:border-box;overflow:auto;white-space:nowrap;font-size:13px' }, ...outside.map(n => h('li', {}, n.to))))] : []),
+      h('p', {}, 'A running Process keeps the old names until it is started again.'));
+    dlg.oncancel = () => { dlg.style.width = ''; res(false); };
+    dlg.showModal(); save.focus();
+  });
+}
+// After a save that changed names on the Brain (a new ID): the open Edit layout takes the saved names, so its next Save keeps them
+function adoptSavedNames() {
+  if (!draft) return;
+  for (const k of ['elements', 'graphics', 'devices', 'workspaces']) {
+    const byRef = new Map((S.config[k] || []).filter(x => x?._ref).map(x => [x._ref, x]));
+    for (const x of draft[k] || []) { const s = x?._ref && byRef.get(x._ref); if (!s) continue; if (s.name !== x.name) x.name = s.name; if ('device' in s && s.device !== x.device) x.device = s.device; if (k === 'devices' || k === 'workspaces') x.id = s.id; }
+  }
 }
 // the large warning on the Remove button (entry 29 Part 5): counted now; the Processes once they are read
 function removeTipFor(d, texts = []) {
@@ -22899,7 +22935,7 @@ function suggestHost(ips = [], devices = []) {
 async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [] } = {}) {
   if (!can('admin')) { toast('Only an admin can add or change an Interface', true); return null; }
   const old = edit ? S.config.devices.find(d => d.name === start.name) : null;
-  const renamable = !old || !ifaceUsers(old.name);      // a name nothing uses yet may still be changed here (a brand-new Interface)
+  const renamable = true;      // a renamed Interface is found by its hidden key: every Device on it follows (OakBarn Brewery, 2026-12-28)
   const w = { name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '', ...clone(old || start) };
   w._saved = old?.name || '';
   // a pretend Interface (a Skynet Schema Template's Mega) shows the Connection it will have; it stays pretend until its USB Port or
@@ -22915,7 +22951,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   w.port = comNum(w.port, win);
   if (w.connection === 'serial' && !w.port) w.port = comNum(freeUsbPort(ports, S.config.devices, old?.name), win);      // a free USB Port found on the Brain
   const taken = () => keep ? ids.filter(Boolean) : S.config.devices.filter(d => d !== old).map(x => x.id);
-  const idNow = o => old?.id || (String(o.id ?? '').trim() ? String(o.id).trim().toUpperCase() : String(o.name ?? '').trim() ? defaultInterfaceId(o.name, taken()) : '');
+  const idNow = o => (String(o.id ?? '').trim() ? String(o.id).trim().toUpperCase() : String(o.name ?? '').trim() ? defaultInterfaceId(o.name, taken()) : '');
   let boardWas = w.board;
   const fields = o => {
     const conns = connChoices(o.board);
@@ -22927,8 +22963,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
     const rt = rating({ board: o.board, connection: o.connection });
     return [
       ...(renamable ? [['name', 'Name', 'text', null, false, false, { tip: IFACE_TIP.name }]] : [['_nm', `Name: ${o.name} (Devices use it, so it stays)`, 'note']]),
-      ...(old?.id ? [['id', 'Interface ID', 'ro', null, false, false, { tip: ifaceIdTip(o.name, old.id, o.board) }]]
-        : [['id', 'Interface ID', 'text', null, false, false, { tip: ifaceIdTip(o.name, idNow(o), o.board) }]]),
+      ['id', 'Interface ID', 'text', null, false, false, { tip: ifaceIdTip(o.name, idNow(o), o.board) }],      // a saved one too, by an Admin (Rule 3.2)
       ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
       // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
       ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
@@ -23003,8 +23038,10 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         const bad = elementNameError(name, 'Interface'); if (bad) throw new Error(bad);
         if (!BOARDS.some(([b]) => b === w.board)) throw new Error('Pick the Board');
         const typed = String(w.id ?? '').trim();
-        const id = old?.id ? old.id : typed ? cleanInterfaceId(typed) : defaultInterfaceId(name, taken());      // a saved ID never changes (Rule 3.2)
+        const id = typed ? cleanInterfaceId(typed) : old?.id || defaultInterfaceId(name, taken());
         if (taken().some(t => String(t).toUpperCase() === id)) throw new Error(`Interface ID ${id} is used by another Interface. Interface IDs must be unique.`);
+        // a saved ID changed (only an Admin gets here): the pop-up lists every Device name that changes with it first (Rule 3.2)
+        if (!keep && old?.id && id !== String(old.id).toUpperCase() && !(await idChangeOk('Interface', old, id))) continue;
         const d = { ...(old || {}), name, id, connection: w.connection, board: w.board };
         delete d.port; delete d.host; delete d.baud; delete d.realConnection;
         if (w.port === USB_LOOK) w.port = '';
@@ -23031,11 +23068,13 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         if (!moved) continue;
         await api('PUT', '/ui/layout', moved.elements ? { devices, elements: moved.elements } : { devices });
         if (moved.elements && draft) for (const [n, ch] of Object.entries(moved.changes)) { const e = draft.elements.find(x => x.name === n); if (e) { Object.assign(e, ch); if (e.importedGpio3 === undefined) delete e.importedGpio3; } }
-        if (old && old.name !== name) {      // nothing uses it, but a Device made in this Edit layout may: follow the new name
+        if (old && old.name !== name) {      // the Brain moved its saved Devices to the new name; one made in this Edit layout follows too
           for (const e of (draft || S.config).elements) if (e.device === old.name) e.device = name;
         }
         if (draft) draft.devices = clone(devices);
         await load();
+        adoptSavedNames();      // a new ID renamed Devices on the Brain: the open Edit layout takes those names
+        if (draft && old?.id && id !== String(old.id).toUpperCase()) for (const e of draft.elements) if (!e._ref && e.device === name && String(e.name ?? '').startsWith(old.id + '_')) e.name = id + e.name.slice(old.id.length);      // one not saved yet too
         toast((old ? `Interface ${name} saved, ID ${id}_` : `Interface ${name} added, ID ${id}_`) + (later ? `. ⚠ Not connected: no ${w.connection === 'serial' ? 'USB Port' : 'Network address'} yet. Pick it later with ⚙ Change on the Devices page.` : ''), later, later ? 9000 : 0);
         if (nanny) megaSdNanny([d]);
         return name;
