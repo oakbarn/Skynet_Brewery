@@ -757,7 +757,7 @@ export function pageVessels(rows, guessed = [], units = 'US') {
     const onPorts = !!((Array.isArray(d.heaters) && d.heaters.length) || d.heater || g?.heaters?.length || g?.igniters?.length);
     return { label: String(v.name).trim(), role: cold ? 'fv' : d.use || g?.role || '', source: 'you', heat,
       ...(heat === 'gasburner' || heat === 'element' ? { skynet: onPorts } : {}), ...(heat === 'gasburner' && d.handLit === true ? { handLit: true } : {}),
-      ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], probes: g?.probes ?? [] };
+      ...(Number.isFinite(d.volume) && d.volume > 0 ? { volume: d.volume, volumeUnits: units === 'Metric' ? 'Metric' : 'US' } : {}), heaters: g?.heaters ?? [], ...(g ? { probes: g.probes ?? [] } : {}) };      // no guessed vessel: its probes are not known (2026-12-28)
   });
 }
 
