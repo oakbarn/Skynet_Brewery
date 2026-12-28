@@ -3409,11 +3409,14 @@ function splitPorts(it) {
 function splitPipeFor(it) {
   if (!editing || !draft || !it || it.locked) return null;
   if (isTcFit(it)) return tcFitOnPipe(it) || teeOnHose(it);         // a tee or a cross (Rule 5.25), on a hose too (Rule 5.30)
+  // a Flow Meter fitting cuts the pipe it is dropped on and joins both pieces, as a tee's run does (OakBarn Brewery, 2026-12-28, his
+  // Lauter Rate flow meter turned Vertical on the upright pipe: "not joining pipe"; only plain fittings did before)
+  if (isMeterFit(it)) return tcFitOnPipe(it);
   if (isMf(it)) return tcFitOnPipe(it);         // a Valve Tee or Supply Manifold: its run goes along the pipe, like a tee's (Rule 5.35)
   if (isProbeTee(it)) return probeTeeOnPipe(it) || teeOnHose(it);    // a tee with a Temperature Probe (Rule 5.30)
   const mv = isMv(it);
   if (mv && isTapMv(it)) return null;      // a Hose Bib never cuts a pipe: its Inlet and hose outlet are not in a line (Rules 5.26, 18.52)
-  if (!mv && (it.kind || !SPLIT_SUBS.includes(it.subtype) || !hasIps(it))) return null;
+  if (!mv && (it.kind || !(SPLIT_SUBS.includes(it.subtype) || it.type === 'flowMeter') || !hasIps(it))) return null;      // a flow meter Device with its two IPs too
   const ws = it.workspace, ports = splitPorts(it);
   if (ports.length !== 2) return null;
   const gm = mv ? it : elGeom(it), box = { x: gm.x || 0, y: gm.y || 0, w: gm.w || (mv ? 30 : 120), h: gm.h || (mv ? 30 : 60) };
@@ -7633,14 +7636,21 @@ function fitOf(g) {
   const f = {}; for (const k of FIT_COPY) if (t[k] !== undefined) f[k] = clone(t[k]);
   g.fit = f; return f;
 }
-const tcBend = (g, t = fitOf(g)) => { const q = fracPos(t?.bend); return q ? unitPoint(g, q[1], q[2]) : null; };
+// a straight fitting with no bend (a Check Valve, a Flow Meter, a Reducer ...): the middle between its two openings, so it goes into a pipe
+// like a tee's run (OakBarn Brewery, 2026-12-28: "not joining pipe"; "Also a check valve, reducer"). An opening named Left, Right, Top or
+// Bottom on its Template is that side's middle.
+const SIDE_FRAC = { Left: '0,0.5', Right: '1,0.5', Top: '0.5,0', Bottom: '0.5,1' };
+const fitPos = v => fracPos(v) || fracPos(SIDE_FRAC[String(v ?? '').trim()]);
+const tcBend = (g, t = fitOf(g)) => { const q = fracPos(t?.bend); if (q) return unitPoint(g, q[1], q[2]);
+  const ends = Object.values(g?.ipPos || t?.ipPos || {}).map(fitPos).filter(Boolean); if (ends.length !== 2) return null;
+  const [a, b] = ends.map(e => unitPoint(g, e[1], e[2])); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
 const tcName = (t, all) => { const k = (t.fittings || []).map(f => f.kind).find(k => k !== 'none'); const p = (t.name === 'Cross' || t.name === 'Y' ? t.name : k === 'sightGlass' && t.fittings.some(f => f.caged) ? 'SightGlassCaged' : NAME_PREFIX[k]) || t.name;
   const used = new Set(all.map(x => x.name)); let n = 1; while (used.has(p + '_' + n)) n++; return p + '_' + n; };
 // the unit IP that leaves its bend in direction v (unit vector), if any
 function tcArm(u, v) {
   const t = fitOf(u), b = tcBend(u, t); if (!b) return null;
   for (const [k, pos] of Object.entries(u.ipPos || t.ipPos || {})) {
-    const q = fracPos(pos); if (!q) continue;
+    const q = fitPos(pos); if (!q) continue;
     const c = unitPoint(u, q[1], q[2]), dx = c[0] - b[0], dy = c[1] - b[1], l = Math.hypot(dx, dy);
     if (l && (dx * v[0] + dy * v[1]) / l > 0.99) return draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k) || null;
   }
@@ -7779,7 +7789,7 @@ function tcArms(u) {
   const t = fitOf(u), b = tcBend(u, t); if (!b) return null;
   const arms = [];
   for (const [k, pos] of Object.entries(u.ipPos || t.ipPos || {})) {
-    const q = fracPos(pos), ip = q && draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k); if (!ip) continue;
+    const q = fitPos(pos), ip = q && draft.graphics.find(x => x.kind === 'ip' && x.attachTo === u.id && x.port === k); if (!ip) continue;
     const c = unitPoint(u, q[1], q[2]), dx = c[0] - b[0], dy = c[1] - b[1], l = Math.hypot(dx, dy);
     if (l) arms.push({ id: ip.id, c, v: [dx / l, dy / l] });
   }
@@ -7793,7 +7803,7 @@ function endOnIp(p, k, self = null) {
   return pipesOn(id, p.workspace).length === 1;
 }
 function tcFitOnPipe(u) {
-  if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u))) return null;
+  if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u) || isMeterFit(u))) return null;
   const A0 = tcArms(u); if (!A0 || A0.arms.length < 2) return null;
   const ws = u.workspace;
   const near = Math.max(15, Math.min(u.w || 90, u.h || 90) * 0.3);
@@ -7955,9 +7965,20 @@ function levelJoin(a, p) {
   else { cid = endCoupling(q.points, i, k === 'from' ? 1 : q.points.length - 2); q[k] = cid; delete q[k === 'from' ? 'plainFrom' : 'plainTo']; }
   return { c: [end[0], a[1]], id: cid };
 }
+// a start clicked right on an IP or a pipe or hose end that is already joined: no new pipe or hose starts there (OakBarn Brewery, 2026-12-28:
+// "I double clicked on the Hose or IP, but it is already taken so it should not have started a new Hose as there was no open IP")
+function takenStart(c, ws = wsName) {
+  const near = (q, r) => Math.hypot(q[0] - c[0], q[1] - c[1]) <= r;
+  const ip = L().graphics.find(x => x.kind === 'ip' && x.workspace === ws && near([(+x.x || 0) + (+x.w || 30) / 2, (+x.y || 0) + (+x.h || 30) / 2], 12) && pipesOn(x.id, ws).length);
+  if (ip) return ip.label || ip.name || 'That IP';
+  const p = L().graphics.find(q => q.kind === 'pipe' && q.workspace === ws && (q.points || []).length > 1 && [[q.points[0], q.from], [q.points.at(-1), q.to]].some(([pt, end]) => end && near(pt, 12)));
+  return p ? `The end of ${p.label || p.name || 'that pipe'}` : '';
+}
+const takenMsg = w => `${w} is already joined: start on an open (red) IP or an empty spot.`;
 // a hose click on the point picked: a hose starts on the first IP clicked and ends on the next one
 function hoseClick({ c, id: ipId }) {
   const last = drawPts[drawPts.length - 1];
+  if (!last && !ipId) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }
   if (ipId) {
     if (!last) { drawFrom = ipId; drawPts.push(c); renderPipes(); return; }
     if (ipId === drawFrom) return;
@@ -7988,6 +8009,7 @@ function drawStraight(ev, picked) {
   if (!picked) clearOne(s1, at);
   if (!picked && s1.near.length > 1) { pickJoin(s1, at, ch => { if (drawPts) drawStraight({ at }, ch); }); return; }
   const s0 = s1, c = s0.c, id = bendJoint(s0.id);
+  if (!drawPts.length && !id) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }
   if (!drawPts.length) { drawPts.push(c); drawFrom = id; $('#editHint').textContent = 'Start set. Move to the length you want and double-click (or tap) the end. Esc cancels.'; renderPipes(); return; }
   const a = drawPts[0], lv = picked?.id ? null : levelJoin(a, at);
   if (lv) { drawPts.push(lv.c); finishPipe(lv.id); return; }
