@@ -19,7 +19,7 @@ Elle se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: 
 3. Sous **Heating Element** : sa **Control** (**PID**, **Hysteresis**, **Duty Cycle** ou **PWM**), puis la **Temperature Probe** de son doigt de gant (elle commence sur Choose Probe) avec ses **Available Ports** à côté. Une sonde 1-Wire (DS18B20) a son **1-Wire Index** à cette place. Chaque liste Available Ports montre les Ports libres de cette Interface, les meilleurs en premier.
 4. Les réglages de la Control choisie, les petites cases sur une ligne, et **More Settings ⬢** pour Active Low, Enabled at Start et Reversed (cooling).
 
-Appuyez ensuite sur **➕ Add Device**. La bouilloire va sur le 🔨 Build Tab avec ses deux Devices à côté, et ses Properties s'ouvrent. Les Devices reçoivent des noms proposés, par exemple `MB_9_PID_Kettle_Heat` et `MB1w1_1_Kettle_Temp`.
+Appuyez ensuite sur **➕ Add Device**. La bouilloire va sur le 🔨 Build Tab avec ses deux Devices à côté, et ses Properties s'ouvrent. Les Devices reçoivent des noms proposés, par exemple `MB_9_PID_Kettle_Heat` et `MB_1wire_1x1_Kettle_Temp`.
 
 Une résistance en **PID** ou **Hysteresis** tient la température que lit sa propre sonde (son Input est réglé pour vous).
 

@@ -18,7 +18,7 @@ Il se fait comme tout autre Device. En **Edit layout**, choisissez **Devices: Sk
 4. Les réglages de la Control choisie, et seulement ceux-là. Les petites cases partagent une ligne : **Kp, Ki, Kd** sur une ligne, **Max Output % et Max Integral %** sur la suivante, **Calc Time et Output Window** sur la suivante.
 5. **More Settings ⬢** : Active Low, Enabled at Start et Reversed (cooling). Un tube RIMS en a rarement besoin, alors ils attendent derrière le ⬢.
 
-Appuyez ensuite sur **➕ Add Device**. Le tube RIMS va sur le 🔨 Build Tab avec ses deux Devices à côté, et ses Properties s'ouvrent. Les Devices reçoivent des noms proposés comme d'habitude, par exemple `MB_9_PID_RIMS_Heat` et `MB1w1_1_RIMS_Temp`.
+Appuyez ensuite sur **➕ Add Device**. Le tube RIMS va sur le 🔨 Build Tab avec ses deux Devices à côté, et ses Properties s'ouvrent. Les Devices reçoivent des noms proposés comme d'habitude, par exemple `MB_9_PID_RIMS_Heat` et `MB_1wire_1x1_RIMS_Temp`.
 
 Une résistance en **PID** ou **Hysteresis** tient la température que lit sa propre sonde (son Input est réglé pour vous).
 

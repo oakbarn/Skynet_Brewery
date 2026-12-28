@@ -2998,7 +2998,7 @@ Raspberry Pi pin is GPIO3, never IO3 (he read IO3 as a Port 103 that doesn't exi
 the label part of the name. Make that the rule"), so `_` only ever separates the parts: Label *Mash Tun* gives `Mash~Tun`. A taken name gets _2, _3 ... before the Tab ID.
 **The Type part starts with the General Type and an `@`** (OakBarn Brewery, 2026-11-11: "It is regarding Device Types. a on/off Pump is
 DO:Pump I want the DO: to be in the Suggest Name"; "use @ symbol"): the Device Type shown as `DO: Pump` (Rule 18.18) is `DO@Pump` in the
-name, because a `:` can't be in a name (Rule 3.4). An On/Off Pump is `BM_22_DO@Pump_Pump_BH`, a DS18B20 probe `BM1w1_1_HLT_BH`, a
+name, because a `:` can't be in a name (Rule 3.4). An On/Off Pump is `BM_22_DO@Pump_Pump_BH`, a DS18B20 probe `BM_1wire_1x1_HLT_BH`, a
 Heating Element `BM_8_DO@H_Element_HLT~element_BH`. When the General Type and the Type ID are the same word it is written once (`PID`, `Hys`,
 `DO`). A Process reads the `@` as part of the name, with no quotes. Older Schemas (Rule 15.2): once per Schema, a Device named in the
 Suggested Name form gets its General Type@ when the Schema loads; its hidden key stays and every Process and setting that uses it follows.
@@ -3010,8 +3010,9 @@ Full details (Type IDs, virtual ports, what happens to odd characters) are in th
 *Changed for 1-Wire probes (OakBarn Brewery, 2026-11-19: "If we had an 1 wire Index IP like BM1w1_1 would be for the first 1 wire hooked
 up to the First created On wire using An Interface and Port. The second one on the same circuit would be BM1w1_2. If a Second 1 wire was
 created on the same board it would have probe index as BM1w2_n. Suggest name would be IndexId _Label_Tab"):* a DS18B20 probe is named
-`IndexID_Label_TabID`, its **1-Wire Index ID** (Interface ID + `1w` + circuit number + `_` + probe number, Rule 6.37) then the Label and
-the Tab ID: `BM1w1_1_HLT_BH`. It has no Port and no Type part (the `1w` says what it is), and the pin is not in it ("A user does not really
+`IndexID_Label_TabID`, its **1-Wire Index ID** (Interface ID + `_1wire_` + circuit number + `x` + probe Index, Rule 6.37; *changed* OakBarn Brewery,
+2026-12-28: "OK BR_1wire_1x2_Ambient~Temp_BH", the x is a letter, not math; was `BM1w1_1`) then the Label and
+the Tab ID: `BM_1wire_1x1_HLT_BH`. It has no Port and no Type part (the `1wire` says what it is), and the pin is not in it ("A user does not really
 care about the PIN"). It starts with the Interface ID, so typing BM in the Process editor lists it ("This would work for predictive text and
 show if BM was typed"). *Replaced:* `BM_700_TEMP@1W_HLT_BH` (virtual port 700 + probe number - 1). Older Schemas: once per Schema, a
 probe in the old form gets the new name when the Schema loads; its hidden key stays and everything that uses it follows (Rule 6.37).
@@ -6002,7 +6003,7 @@ Related. You could have two different One Wire circuits on the same Board").
   its number, **Pin**, **Powered by** (Board 5V or External supply) and **Resolution** (12-bit by default; 11 or 10-bit per circuit,
   "C ... yes"). A circuit number is never used again after its circuit is deleted ("Ok about delete and renumbering as it just does not
   matter"). A circuit's pin can't be used by anything else (Rule 6.9's blocked pins).
-- **The 1-Wire Index** of a DS18B20 probe is its circuit and its number there: Index ID `BM1w1_2` = Interface BM, circuit 1, probe 2.
+- **The 1-Wire Index** of a DS18B20 probe is its circuit and its number there: Index ID `BM_1wire_1x2` = Interface BM, circuit 1, probe 2.
   It starts the probe's name (Rule 3.1). The Index holds the probe's ROM id (Devices > 🌡 OneWire Probes), so a probe is replaced by
   giving its Index the new ROM id.
 - **Adding a probe** ("1. Create an Index for a new One Wire Cicuit 2. Choose an Existing Circuit to add an additional Probe"): the
@@ -6168,7 +6169,7 @@ sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiri
    sample Schema) can be given another Port or a real Interface; a Device already on a Port of a **real** Interface shows its Interface
    and Port greyed with ⛔ (locked, Rule 18.35).
    **Port** lists only the free Ports that fit the Device, the same list as Available Ports (Rule 4.2), so two Devices never get one
-   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM1w1_4) instead (Rule 6.37); which real probe is which stays on
+   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
    Devices > 🌡 OneWire Probes.
 5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
    green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
@@ -6380,7 +6381,7 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    parts, On / Off, Names as before), so How many Interfaces, each Interface page and Match each Device to a Port are filled. Close leaves it.
    2026-12-16 evening (Abenaki test): a number on its own in a Label counts when matching (Pump 1 picks PUMP 1, not PUMP 2); an imported
    probe's own type (a 1-Wire, a PT100, a 10K NTC) wins over the vessel's or fermentor's Probe Type, and picking an imported probe of
-   another type in ⚙ Set's Imported Port opens the box again as that type on that Port (so its Suggested Name is right: LR1w1_3_...).
+   another type in ⚙ Set's Imported Port opens the box again as that type on that Port (so its Suggested Name is right: LR_1wire_1x3_...).
 13. **ESP32 WROOM or WROVER, and the Skynet Interface Name** (OakBarn Brewery, 2026-12-17: "if they already are using Ports 16 and 17
    in BruControl can it not be assumed they are WROOM boards"; his markup of the Importer's ID page: "the WROOM and WROVER in the LEFT
    Explanations if ESP_32 Are the type of any of the BruControl Interfaces"; "BruControl if found changed to the ID + _Skynet"):
@@ -7937,7 +7938,7 @@ examples in the Hover Help use the Properties and Entries in the Dialog they are
 balloon's example uses the real names and entries of the same dialog in the 3 Vessel 1 Pump sample, so what you read in the balloon is
 what you see in the dialog. First done: the **Heater Properties** of a Vessel Build, with the **HLT element** built into **HLT_Vessel**
 (`BM_8_DO@H_Element_HLT~element_BH`: Brewery Mega Port 8, the Brew House Tab, Hysteresis holding 150 °F with an On offset of 1, its probe
-`BM1w1_1_HLT_BH`; in a Process `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH`). A test (test/helpformat.test.js) checks the example still matches
+`BM_1wire_1x1_HLT_BH`; in a Process `HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH`). A test (test/helpformat.test.js) checks the example still matches
 the sample. The other dialogs follow, one at a time.
 
 11.8 **KISS: Keep It Simple, no clutter** (OakBarn Brewery, 2026-11-10: "Label for DDLB and other field 1 to 2 Words. Use Hover Help for
@@ -12758,3 +12759,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Added Rule 17.31 (Rice Hulls suggestion on the Grain and Fermentable tabs, OakBarn Brewery: "You could add it as a suggestion during the recipe"; Rice Hulls on Adjunct +). Help 99.
 - 2026-12-27: Words only (OakBarn Brewery test find on the Importer's Heating Element line): the old Type ID **HE** (replaced by `H_Element` on 2026-11-11, Rule 3.1) is gone from the Importer page, Help 137 and two Rule lines: "Its name has H_Element (Heating Element) as its type"; Device Type DO@H_Element. Names made are unchanged.
 - 2026-12-27: Rule 2.81 changed (OakBarn Brewery: "when a selection is made on a field that has a default, but the default is not set, the offer to set it Dialogs comes up"; "One By One with a Tick Box to Save as Default (Defaulted to Ticked)"; unticked asked again "because it is not set"; no defaults by vessel type): one Save as Default pop-up for Vessel 1, any vessel box (Drain Valve, Tangential Valve, Probe Type, Gas Type, Igniter) and the Default Temperature Probe; Gas, Igniter and box defaults are no longer set with no question. Help 155, 248.
+- 2026-12-28: Rule 3.1 changed (OakBarn Brewery: "OK BR_1wire_1x2_Ambient~Temp_BH"; "the x is not mathematical?" Yes, "That makes it much plainer"): a 1-Wire Index ID is Interface ID + _1wire_ + circuit + x + probe Index (BM_1wire_1x2; was BM1w1_2); a circuit is BM_1wire_1; with no Interface ID OneWire_1x2.

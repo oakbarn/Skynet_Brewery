@@ -26,7 +26,7 @@ Une sonde lit une température, donc elle n'a **ni Cover, ni Toggle, ni Overlay*
      Ce que vous voyez et tapez suit toujours ☰ Menu > Settings > Units, donc un brasseur US voit toujours des °F.
    - **Display** : comment la lecture s'affiche sur son Tab : un **Number**, des **LCD digits**, des **LED digits** ou le **Skynet Dial** ; le ⬢ à côté contient les réglages du cadran ([Le cadran Skynet et les chiffres du minuteur](152-skynet-dial-and-timer-digits)). La lecture et son unité restent toujours sur une seule ligne (212.0 °F, et même 9999.9 °F) : quand elles sont plus larges que la case, les chiffres rapetissent pour tenir, puis reprennent leur taille quand la lecture redevient courte.
    - **Calibration offset** (ajouté à chaque lecture) et, sur la même ligne, **Database and .API ⬢** (aide 98).
-   - **X**, **Y**, **Width** et **Height**, et le **Device Type** grisé (par exemple **TEMP@1W** : une sonde DS18B20, 1W, sur un port de température, TEMP ; le Suggested Name d'une DS18B20 a plutôt son 1-Wire Index, par exemple BM1w1_1_HLT_BH).
+   - **X**, **Y**, **Width** et **Height**, et le **Device Type** grisé (par exemple **TEMP@1W** : une sonde DS18B20, 1W, sur un port de température, TEMP ; le Suggested Name d'une DS18B20 a plutôt son 1-Wire Index, par exemple BM_1wire_1x1_HLT_BH).
    **Entrée** vous fait passer par Label, Interface, Port, Tab, Orientation, puis **➕ Add Device**. Si **➕ Add Device** paraît pâle,
    appuyez quand même : il vous dit ce qui manque encore.
 3. Appuyez sur **➕ Add Device**. La sonde est créée sur le 🔨 [Build Tab](55-build-tab) et ses Properties s'ouvrent ; **✅ Finish Build ...** la déplace sur le Tab choisi. L'**Interface** et le **Port** sont maintenant

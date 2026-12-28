@@ -51,7 +51,7 @@ The port is always in the name, and the Device Type comes third. The Device Type
 
 `MB_25_PWM@Valve_L_Fly~Sparge_SP`
 
-Analog pins are written by their pin number, A0 = 54 up to A15 = 69, so a 10K thermistor called *Mash/Tun* on pin A0 gets `MB_54_TEMP@10KNTC_Mash~Tun_SP`. You can still type A0 or 54 when you pick the pin. A DS18B20 probe has no Port or Type part: its name starts with its **1-Wire Index**, Interface, circuit and probe number: `MB1w1_1_HLT_HL` is probe 1 on 1-Wire circuit 1 of Interface MB. An Index can belong to one Device only ([1-Wire probes: circuits and Indexes](234-1-wire-probes)).
+Analog pins are written by their pin number, A0 = 54 up to A15 = 69, so a 10K thermistor called *Mash/Tun* on pin A0 gets `MB_54_TEMP@10KNTC_Mash~Tun_SP`. You can still type A0 or 54 when you pick the pin. A DS18B20 probe has no Port or Type part: its name starts with its **1-Wire Index**, Interface, circuit and probe number: `MB_1wire_1x1_HLT_HL` is probe 1 on 1-Wire circuit 1 of Interface MB. An Index can belong to one Device only ([1-Wire probes: circuits and Indexes](234-1-wire-probes)).
 
 How the Label is turned into the name part (the Label itself stays exactly as you typed it):
 
@@ -108,7 +108,7 @@ pipes, fittings and Text.
 Some probes share pins on the board. On an Arduino Mega with the Skynet sketch:
 
 - **RTD and thermocouple probes** (PT100, PT1000, MAX31855 / MAX31856 boards) all use the **SPI pins 50, 51 and 52**. Each board also has one pin of its own, its chip-select (CS) pin, and that is the Port in its name, for example `MB_48_TEMP@RTD_HLT_HL`. For a **thermocouple** the CS pin can be any free pin except 50, 51 and 52. For an **RTD** (PT100 / PT1000, MAX31865 board) on an Arduino Mega the CS pin can **only** be **D14-D17, D22-D39, D41-D43, D47-D49 or D53**. Those pins are not PWM, counter, SPI, OneWire (40) or Ethernet shield (4, 10) pins. The pin list in the New Device box and in the RTD's Properties shows only those pins, and the panel refuses any other pin with a message. **One exception:** an RTD that comes in from the Importer's file keeps the CS pin it is already wired to, for good, so nothing is rewired. Moved to another pin, or a new RTD, follows the list again.
-- **DS18B20 (OneWire) probes** share the data pin of their **1-Wire circuit** (the first one on a Mega is usually **pin 40**). An Interface can have more circuits, each on its own pin. Each probe gets its 1-Wire Index in its name instead (`MB1w1_1`).
+- **DS18B20 (OneWire) probes** share the data pin of their **1-Wire circuit** (the first one on a Mega is usually **pin 40**). An Interface can have more circuits, each on its own pin. Each probe gets its 1-Wire Index in its name instead (`MB_1wire_1x1`).
 
 What the panel does:
 

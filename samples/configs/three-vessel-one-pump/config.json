@@ -400,7 +400,7 @@
    "layer": 2
   },
   {
-   "name": "BM1w1_1_HLT_BH",
+   "name": "BM_1wire_1x1_HLT_BH",
    "typeCode": "1W",
    "type": "temperature",
    "workspace": "Brew House",
@@ -429,7 +429,7 @@
    "layer": 2
   },
   {
-   "name": "BM1w1_2_Mash_BH",
+   "name": "BM_1wire_1x2_Mash_BH",
    "typeCode": "1W",
    "type": "temperature",
    "workspace": "Brew House",
@@ -447,7 +447,7 @@
    "look": "lcd",
    "sim": {
     "start": 16.7,
-    "follow": "BM1w1_1_HLT_BH",
+    "follow": "BM_1wire_1x1_HLT_BH",
     "followWhen": [
      "BM_22_DO@Pump_Pump_BH",
      "BM_24_DO@Valve_E_HLT~out_BH",
@@ -483,7 +483,7 @@
    "layer": 1
   },
   {
-   "name": "BM1w1_3_Kettle_BH",
+   "name": "BM_1wire_1x3_Kettle_BH",
    "typeCode": "1W",
    "type": "temperature",
    "boilProbe": true,
@@ -505,7 +505,7 @@
     "heater": "BM_9_DO@H_Element_Kettle~element_BH",
     "heatRate": 0.67,
     "maxTemp": 100,
-    "follow": "BM1w1_2_Mash_BH",
+    "follow": "BM_1wire_1x2_Mash_BH",
     "followWhen": [
      "BM_22_DO@Pump_Pump_BH",
      "BM_25_DO@Valve_E_Mash~tun~out_BH",
@@ -535,7 +535,7 @@
    "workspace": "Brew House",
    "device": "Brewery Mega",
    "channel": 8,
-   "input": "BM1w1_1_HLT_BH",
+   "input": "BM_1wire_1x1_HLT_BH",
    "label": "HLT element",
    "target": 65.5556,
    "onOffset": -0.5556,
@@ -561,7 +561,7 @@
    "workspace": "Brew House",
    "device": "Brewery Mega",
    "channel": 9,
-   "input": "BM1w1_3_Kettle_BH",
+   "input": "BM_1wire_1x3_Kettle_BH",
    "label": "Kettle element",
    "target": 65.5556,
    "onOffset": -0.5556,

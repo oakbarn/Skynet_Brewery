@@ -8,7 +8,7 @@ const file = { kind: 'skynet-schema', schema: {
   workspaces: [{ name: 'Brew Day' }],
   elements: [
     { name: 'BR_25_DO@Pump_PUMP~1_BD', type: 'digitalOut', device: 'Brew Board', channel: 25, label: 'PUMP 1', bru: { name: 'PUMP 1' } },
-    { name: 'BR1w1_2_HLT~Temp_BD', type: 'temperature', device: 'Brew Board', probeIndex: 2, owCircuit: 1, label: 'HLT Temp', bru: { name: 'HLT T', display: 'HLT Temp' } },
+    { name: 'BR_1wire_1x2_HLT~Temp_BD', type: 'temperature', device: 'Brew Board', probeIndex: 2, owCircuit: 1, label: 'HLT Temp', bru: { name: 'HLT T', display: 'HLT Temp' } },
     { name: 'MB_17_Hys_HLT_BD', type: 'hysteresis', device: 'Mega 1', channel: 17, label: 'HLT Heat' },
     { name: 'TI_220_Hydro_Red_FE', type: 'hydrometer', device: 'Brew Board', channel: 220 },
     { name: 'wgt_TMR_Boil_BD', type: 'timer' },
@@ -59,8 +59,8 @@ console.log('importports keep / replace tests passed');
       heatControls: [{ name: 'M_HLT_Heat', bruName: 'M_HLT Heat', method: 'Duty Cycle' }, { name: 'HLT_Hys', bruName: 'HLT Hys', method: 'Hysteresis' }] },
     { name: 'MB_42_DO_Dup', type: 'digitalOut', device: 'M', channel: 42, bru: { name: 'HLT Light' } },
     { name: 'MB_17_Hys_MT', type: 'hysteresis', device: 'M', channel: 17, bru: { name: 'MT Heat' } },
-    { name: 'MB1w1_1_T', type: 'temperature', device: 'M', probeIndex: 1, bru: { name: 'HLT Temp' } },
-    { name: 'MB1w1_2_T', type: 'temperature', device: 'M', probeIndex: 2, bru: { name: 'MT Temp' } },
+    { name: 'MB_1wire_1x1_T', type: 'temperature', device: 'M', probeIndex: 1, bru: { name: 'HLT Temp' } },
+    { name: 'MB_1wire_1x2_T', type: 'temperature', device: 'M', probeIndex: 2, bru: { name: 'MT Temp' } },
     { name: 'MB_5_DI', type: 'digitalIn', device: 'M', channel: 5, bru: { name: 'Float' } }] };
   const p = portsFromFile(f);
   assert.equal(p.items.length, 5, 'one item per Port');
@@ -377,7 +377,7 @@ console.log('importports on/off order tests passed');
   const file = { devices: [{ name: 'BR', type: 'arduino-mega' }], elements: [
     { name: 'BR_2_TEMP@RTD_Mash~Tun~Temperature_BD', label: 'Mash Tun Temperature', type: 'temperature', sensor: 'pt100', device: 'BR', channel: 2, bru: { name: 'Mash Tun Temp', display: 'Mash Tun Temp' } },
     { name: 'BR_17_DO@Valve_Sgas_HLT~Burner_BD', label: 'HLT Burner', type: 'digitalOut', device: 'BR', channel: '17', bru: { name: 'HLT GAS Cntl', display: null } },
-    { name: 'BR1w1_1_Control~Box~Temperature_BD', label: 'Control Box Temperature', type: 'temperature', device: 'BR', probeIndex: 1, bru: { name: 'Cntl Box Temp', display: null } },
+    { name: 'BR_1wire_1x1_Control~Box~Temperature_BD', label: 'Control Box Temperature', type: 'temperature', device: 'BR', probeIndex: 1, bru: { name: 'Cntl Box Temp', display: null } },
     { name: 'BR_25_DO@Pump_PUMP~1_BD', label: '', type: 'digitalOut', device: 'BR', channel: '25', bru: { name: 'PUMP 1', display: 'P One' } }] };
   const { items } = portsFromFile(file), by = n => items.find(it => it.name === n);
   assert.equal(startLabel(by('Mash Tun Temp')), 'Mash Tun Temperature', 'the Importer\'s Label, not the BruControl Display Name');

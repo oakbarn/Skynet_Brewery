@@ -1,4 +1,4 @@
-// 1-Wire circuits and the 1-Wire Index (OakBarn Brewery, 2026-11-19, Rule 6.37): BM1w1_2 = Interface BM, circuit 1, probe 2
+// 1-Wire circuits and the 1-Wire Index (OakBarn Brewery, 2026-11-19, Rule 6.37): BM_1wire_1x2 = Interface BM, circuit 1, probe 2
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { Store, cleanProbes } from '../lib/store.js';
@@ -9,7 +9,7 @@ assert.equal(oneWirePort(2, 1), '1w1_2');
 assert.ok(isOneWirePort('1w2_5') && !isOneWirePort('700'));
 assert.equal(owCircuitOf({}), 1, 'no circuit = circuit 1');
 assert.deepEqual(OW_LIMIT, { board: 10, ext: 10 }, 'soft limit: 10 on any circuit (2026-12-13)');
-assert.equal(suggestName({ iface: 'BM', port: '1w2_1', type: 'temperature', code: '1W', label: 'MLT', tab: 'BH' }), 'BM1w2_1_MLT_BH');
+assert.equal(suggestName({ iface: 'BM', port: '1w2_1', type: 'temperature', code: '1W', label: 'MLT', tab: 'BH' }), 'BM_1wire_2x1_MLT_BH');
 // a deleted circuit's number is never used again
 assert.equal(nextOneWireCircuit({ oneWire: [{ n: 1 }], oneWireLast: 3 }), 4);
 assert.equal(nextOneWireCircuit({}), 1);
@@ -34,9 +34,9 @@ const store = new Store(cfg, path.join(d, 'data')); store.load();
 const c = store.config, mega = c.devices[0];
 assert.ok(c.oneWireCircuits, 'done once per Schema');
 assert.deepEqual(mega.oneWire, [{ n: 1, pin: '40', power: 'board', bits: 12 }], 'the Interface gets circuit 1 on its usual pin');
-assert.ok(store.get('BM1w1_1_HLT_BH') && store.get('BM1w1_2_Mash_BH'), 'BM_700_TEMP@1W_HLT_BH -> BM1w1_1_HLT_BH');
-assert.equal(store.get('BM1w1_1_HLT_BH').owCircuit, 1);
-assert.equal(store.get('BM_8_DO@H_Element_HLT~element_BH').input, 'BM1w1_1_HLT_BH', 'what reads the probe follows its new name');
+assert.ok(store.get('BM_1wire_1x1_HLT_BH') && store.get('BM_1wire_1x2_Mash_BH'), 'BM_700_TEMP@1W_HLT_BH -> BM_1wire_1x1_HLT_BH');
+assert.equal(store.get('BM_1wire_1x1_HLT_BH').owCircuit, 1);
+assert.equal(store.get('BM_8_DO@H_Element_HLT~element_BH').input, 'BM_1wire_1x1_HLT_BH', 'what reads the probe follows its new name');
 assert.deepEqual(c.probes.map(p => [p.device, p.circuit, p.index]), [['Brewery Mega', 1, 1], ['Brewery Mega', 1, 2]]);
 
 // the board: CFG OW <pin> <bits> for each circuit, and a probe is read by its ROM id on its Index
@@ -48,7 +48,7 @@ assert.ok(sent.includes('CFG OW 40 12') && sent.includes('CFG OW 41 10'), `CFG O
 hw.probesSeen.set('Brewery Mega', {});
 hw._onLine(dev, 'T 28AA000000000002 150.25 40');
 assert.equal(hw.probePins.get('Brewery Mega')['28AA000000000002'], '40', 'the board says which circuit (pin) a probe is on');
-assert.ok(Math.abs(store.getProp('BM1w1_2_Mash_BH', 'value') - 150.25) < 0.1 || Math.abs(store.getProp('BM1w1_2_Mash_BH', 'value') - 65.69) < 0.1, `read by its ROM id on Index BM1w1_2 (${store.getProp('BM1w1_2_Mash_BH', 'value')})`);
+assert.ok(Math.abs(store.getProp('BM_1wire_1x2_Mash_BH', 'value') - 150.25) < 0.1 || Math.abs(store.getProp('BM_1wire_1x2_Mash_BH', 'value') - 65.69) < 0.1, `read by its ROM id on Index BM_1wire_1x2 (${store.getProp('BM_1wire_1x2_Mash_BH', 'value')})`);
 clearTimeout(store._persistTimer);
 
 // the Mega sketch reads every circuit and takes CFG OW
