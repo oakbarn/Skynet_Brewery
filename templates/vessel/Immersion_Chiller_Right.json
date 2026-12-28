@@ -1,0 +1,25 @@
+{
+  "tip": "An immersion chiller with its in and out both on the right side.",
+  "vesselType": "ccoil",
+  "vtype": "Immersion coil",
+  "image": "Images/Skynet/Chillers/chill_coil.svg",
+  "material": "copper",
+  "liquidPorts": 2,
+  "std": {
+    "type": "MPT",
+    "size": 0.5
+  },
+  "notes": "An immersion chiller with its In and Out on the Right side (OakBarn Brewery, 2026-12-28: Left and Right like the HERMS Coil Drop In)",
+  "ports": {
+    "in": {
+      "installed": true,
+      "position": "Top Right",
+      "ipType": "MPT1/2"
+    },
+    "out": {
+      "installed": true,
+      "position": "Bottom Right",
+      "ipType": "MPT1/2"
+    }
+  }
+}
