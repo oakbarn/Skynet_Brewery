@@ -26,7 +26,7 @@ Programs send the **API key** from **Settings** in the header `X-API-Key: <key>`
 
 In `GET`, `PUT` and `POST` calls to `/api/items`, call an item by its **Voice Command**, not by its Device name. A Device name such as `MB_26_DO@Pump_Pump~1_BH` can change (a new Label, a new Tab, another Port), and then every program that used it stops working. A Voice Command such as `Red Pump` stays the same, is not cryptic and is a lot less typing. The Device name still works too.
 
-- **Type the Voice Command yourself, with Voice Command same as Label not ticked.** A Voice Command that follows the Label changes when the Label changes, and so does every Voice Command when **Use Voice Commands** is off (Skynet then keeps them for you behind the scenes). Type it once and it stays.
+- **A saved Voice Command stays as it is.** It starts from the Label on a new item, and changing the Label later never changes it, also when **Use Voice Commands** is off (Skynet then only fills in blank ones). Change it only by typing in its box.
 - **A blank Voice Command can't be used.** The API does not find an item by its Label, only by its Voice Command or its Device name.
 - **A space in a web address is sent as `%20`**: `/api/items/Strike%20volume`. An `_` also stands for a space (`/api/items/Strike_volume`). Capitals and extra spaces don't count.
 - **Node-RED:** in an **http request** node, type the address with `%20` and no quotes, such as `http://<Brain address>:8080/api/items/Strike%20volume`. In a **function** node, build it with `encodeURIComponent("Strike volume")`. In a `POST /api/items` body, the Voice Command is written as it is, space and all: `{"Strike volume": 33}`.

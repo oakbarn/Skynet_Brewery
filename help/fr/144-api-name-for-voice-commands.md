@@ -1,14 +1,20 @@
 # API_Name : le nom que dit une commande vocale {#api-name-the-name-a-voice-command-says}
 
 Chaque Device et Widget qui a une valeur a une case API_Name, appelée **Voice Command**, sur la troisième ligne de ses Properties, juste
-sous **Label Visible**. Cochez **Voice Command same as Label** (à côté de Label Visible) et c'est le Label, qui suit le Label quand
-il change. Elle est cochée au départ. Pour une autre Voice Command, commencez simplement à taper dans la case Voice Command : la case se décoche toute seule. Tout cela n'apparaît que quand **Use Voice Commands** est coché (☰ Menu > Settings > MQTT and voice, ou le Setup Interview) ; pas coché, Skynet garde chaque Voice Command pour vous en coulisse (voir [MQTT and voice](15-mqtt-and-voice)). Avec **Use Voice Commands** coché, un nouveau Device ou Widget commence aussi avec son **.API** à **Read & Control** (une lecture de carte à Read Only), pour qu'une Voice Command marche tout de suite. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale).
+sous **Label Visible**. Sur un nouvel élément, elle se remplit pendant que vous tapez le Label : la suggestion plus facile de Skynet
+quand il en a une, sinon les mots du Label. Une fois l'élément enregistré, sa Voice Command reste telle quelle, même si le Label change
+plus tard, pour que Home Assistant, Node-RED et l'API continuent de marcher ; pour la changer, tapez dans la case Voice Command. Si la
+Voice Command qu'un nouvel élément reçoit est déjà utilisée, Skynet lui donne le numéro libre suivant à la fin (Red Pump 2) avec un
+anneau violet autour de la case. Tout cela n'apparaît que quand **Use Voice Commands** est coché (☰ Menu > Settings > MQTT and voice, ou le Setup Interview) ; pas coché, Skynet garde chaque Voice Command pour vous en coulisse (voir [MQTT and voice](15-mqtt-and-voice)). Avec **Use Voice Commands** coché, un nouveau Device ou Widget commence aussi avec son **.API** à **Read & Control** (une lecture de carte à Read Only), pour qu'une Voice Command marche tout de suite. C'est une String (du texte), et c'est le nom qu'utilise une **Voice Command** (commande vocale).
 
 ## Unique
 
 **Un API_Name doit être unique.** Deux éléments du même Schema ne peuvent pas avoir le même API_Name. Les majuscules et les espaces en trop ne
 comptent pas, donc `Mash Temp`, `mash temp` et `Mash  Temp` sont le même API_Name. Enregistrer un nom déjà utilisé dit quel élément
-l'a, et rien n'est enregistré tant qu'il n'est pas changé. Cela compte chaque Device et chaque Widget, un Hose Bib aussi.
+l'a, et rien n'est enregistré tant qu'il n'est pas changé. Cela compte chaque Device et chaque Widget de chaque Tab, ceux du Build Tab
+pas encore enregistrés, un Hose Bib aussi, et les Voice Commands de Skynet. Une que vous tapez et qui est déjà utilisée rend la case
+rouge ; quitter la case ou **Save** ouvre une seule grande fenêtre, « The Voice Command must be Unique », qui dit quel élément l'a et sur
+quel Tab, et remet le curseur dans la case. **Close** marche toujours.
 
 **Chaque commande vocale est unique aussi**. Un élément sans API_Name est appelé par son Label. Quand deux
 éléments ont le même Label (ou qu'un Label est l'API_Name d'un autre élément), un assistant vocal ne pourrait pas les distinguer,
@@ -49,7 +55,7 @@ Voir aussi [Base de données et .API sur chaque Device et Widget](98-database-an
 
 Tant que **Use Voice Commands** est actif, ☰ Menu a **Voice Commands** (Admins) : toutes les commandes vocales du Schema dans un seul
 tableau, ses Devices, Widgets, Graphs et Tabs, comme la page Voice Commands de l’Importer. **▶** dit chacune à voix haute, une ligne qui
-peut être difficile à dire reçoit une suggestion dans une seconde case dessous : chaque version a son propre ▶ et une case à cocher dans la colonne **Use**, et celle qui est cochée est utilisée et enregistrée (celle enregistrée commence cochée), et une ligne rouge est pareille à une autre ou pas permise. La Voice Command d’une vanne de gaz ne se voit jamais proposer les mots de son brûleur (Mash Tun Burner est la Burner Voice Command) ; si elle les a, sa ligne est rouge et propose **Use "Mash Tun Gas Valve"**. **💾 Save**
+peut être difficile à dire reçoit une suggestion dans une seconde case à sa droite, après un espace : chaque version a sa propre case à cocher **Use** juste après elle, puis son propre ▶, et celle qui est cochée est utilisée et enregistrée (celle enregistrée commence cochée), et une ligne rouge est pareille à une autre ou pas permise. La Voice Command d’une vanne de gaz ne se voit jamais proposer les mots de son brûleur (Mash Tun Burner est la Burner Voice Command) ; si elle les a, sa ligne est rouge et propose **Use "Mash Tun Gas Valve"**. **💾 Save**
 les garde. C’est la même Voice Command que dans les Properties de l’élément : un changement à un endroit se voit à l’autre et part vers
-Home Assistant. Changer seulement la Voice Command laisse le Label tel quel (et décoche Voice Command same as Label). Skynet ne peut pas
+Home Assistant. Changer seulement la Voice Command laisse le Label tel quel. Skynet ne peut pas
 garantir qu’Alexa, Google Home ou Siri comprendront une Voice Command.

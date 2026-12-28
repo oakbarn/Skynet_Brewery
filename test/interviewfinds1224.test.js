@@ -92,7 +92,10 @@ console.log('vessel parts fermentors ok');
   assert.ok(vc.VOICE_PICK_TIP && !/OakBarn|Rule \d/.test(vc.VOICE_PICK_TIP), 'plain tip');
   // 2026-12-26 (his Names layout): the suggestion to the right with its own Play and Use, the first Use ticked to start
   assert.ok(/'Voice Command', 'Use', 'Play ▶', '', 'Suggested Voice Command', 'Use', 'Play ▶'\]/.test(src) && !/'Imported Name', 'Display Name', 'Skynet Label'/.test(src), 'Names: Use columns, no Display Name column');
-  assert.ok(/p = pick\.get\(k\) \?\? 0;/.test(src), 'Names: the first Voice Command starts ticked');
+  // 2026-12-28: "if there is a suggested name, all suggested names should be the default clicked"; a pick made or saved stays
+  assert.ok(src.includes("const pickOf = k => pick.has(k) ? pick.get(k) : !brewerOwn(k) && cells[k]?.sbox.value.trim() ? 1 : 0;"), 'Names: the Suggested one starts ticked');
+  assert.ok(src.includes("const brewerOwn = k => ip.namesSaved || (typed.has(k) && autoNum(k, voices[k]) === null);") && src.includes('ip.namesSaved = true;'), 'Names: a pick made or saved stays');
+  assert.ok(src.includes("c.box.classList.toggle('voiceNumbered', num); c.sbox.classList.toggle('voiceNumbered', snum);"), 'Names: a purple ring on a numbered one, ticked or not');
   assert.ok(/h\('th', \{ title: VOICE_PICK_TIP \}, 'Use'\)/.test(src), 'Voice Commands: the same Use column');
   assert.ok(/const v = cleanApiName\(chosen\(i\)\)/.test(src), 'Voice Commands: the ticked version is saved');
   assert.ok(!/Put these words in the Voice Command box', onclick: \(\) => \{ c\.box\.value/.test(src), 'no Use button left on Names');

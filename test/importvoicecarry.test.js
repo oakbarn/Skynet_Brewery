@@ -18,7 +18,7 @@ assert.equal(startVoice(by('LR_33_HEAT'), {}, { [by('LR_33_HEAT').key]: 'Ferment
 const e = startFromItem({}, { ...by('LR_33_HEAT'), iface: 'LR' }, undefined, '');
 assert.equal(e.apiName, ''); assert.equal(e._voiceNone, true);
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-assert.match(app, /: w\._voiceNone \? false : voiceOn\(\); \};/, 'Voice Command same as Label starts unticked for it');
+assert.ok(app.includes('w._apiSame = !!isNew && voiceOn() && !w._voiceNone &&'), 'it does not follow its Label');
 // a file made with Use Voice Commands off: as before, from the Label
 const off = portsFromFile({ ...file, voiceCommands: false, schema: { ...file.schema, elements: [el('LR_33_HEAT', '33', 'HEAT')] } }).items[0];
 assert.equal(startVoice(off), 'HEAT');

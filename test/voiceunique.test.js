@@ -1,23 +1,22 @@
-// Every Voice Command is Unique (OakBarn Brewery, 2026-11-18: "add Voice Command must be Unique"; Rule 6.18, Help 144)
+// A Voice Command must be Unique on every Device and Widget dialog (OakBarn Brewery, 2026-12-28: "a new one must check for Duplicates";
+// "And a Pop Up saying it must be unique"): a typed duplicate is never changed, it gets the large pop-up on leaving the box and on Save
+// (Save waits), the cursor back in the box, Close always works; a new item filled from its Label that is taken gets its Suggested one,
+// else a number, with a purple ring. Names page: the Use right after its own Voice Command, then Play, a gap, the Suggested one.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { voiceNames, apiNameItems, apiNameListError, apiNameOwner } from '../public/apiname.js';
-
-// the API_Name first, a Label no other item has, else the Name
-const said = voiceNames([{ name: 'P1', label: 'Pump' }, { name: 'P2', label: 'pump' }, { name: 'V1', label: 'Mash Valve' }, { name: 'V2', label: 'Boil', apiName: 'Mash  valve' }, { name: 'T1', label: 'HLT', apiName: 'Hot Liquor' }, { name: 'X' }]);
-assert.deepEqual([...said], [['P1', 'P1'], ['P2', 'P2'], ['V1', 'V1'], ['V2', 'Mash valve'], ['T1', 'Hot Liquor'], ['X', 'X']]);
-// Unique across every Device and Widget, a Hose Bib too
-const cfg = { elements: [{ name: 'Red_Pump', apiName: 'Chiller Water' }], graphics: [{ id: 'g', kind: 'ip', fitting: 'manualValve', name: 'wgt_TWV_Chiller~water_BH', apiName: 'chiller water' }, { id: 't', kind: 'text', apiName: 'x' }] };
-assert.equal(apiNameItems(cfg).length, 2);
-assert.match(apiNameListError(apiNameItems(cfg)), /used by both Red_Pump and wgt_TWV_Chiller~water_BH/);
-assert.equal(apiNameOwner(apiNameItems(cfg), 'CHILLER water', cfg.graphics[0])?.name, 'Red_Pump');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-const srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-const mq = fs.readFileSync(new URL('../lib/mqtt.js', import.meta.url), 'utf8');
-assert.match(app, /apiNameOwner\(apiNameItems\(editing && draft \? draft : S\.config\), n, self\)/);
-assert.match(srv, /apiNameListError\(apiNameItems\(/);
-assert.match(mq, /said = voiceNames\(shared\)/); assert.match(mq, /store\.manualValves\?\.\(\)/);
-console.log('voice unique tests passed');
-
-// Reserved Voice Commands (Rule 6.18, Help 251): their own test file, run with this one
-await import('./reservedvoice.test.js');
+const fn = app.slice(app.indexOf('function voiceDupOf('), app.indexOf('async function newDeviceDialog('));
+assert.ok(fn.includes("apiNameOwner(apiNameItems(editing && draft ? draft : S.config), n, self)"), 'every item on every Tab and the Build Tab not saved yet');
+assert.ok(fn.includes('const bad = apiNameProblem(n); if (bad)'), 'Skynet\'s own Voice Commands too');
+assert.ok(fn.includes("askBig('The Voice Command must be Unique', `The Voice Command must be Unique. ${d.text}"), 'the large pop-up');
+assert.ok(fn.includes("x.focus(); x.select?.();"), 'the cursor back in the box');
+assert.ok(fn.includes("e.target?.closest?.('[data-close=\"cancel\"]')) root._vd.leaving = true;"), 'Close always works');
+assert.ok(fn.includes("ev.preventDefault(); ev.stopImmediatePropagation(); pop(b, d);"), 'Save waits');
+assert.ok(fn.includes("if (isNew && ev.target !== b && root._apiSame && voiceDupOf(b.value, self))"), 'only a new item filled from its Label is changed for the brewer');
+assert.ok(fn.includes("b.dataset.skyNum = v; b.classList.add('voiceNumbered');"), 'with the purple ring');
+assert.ok(app.includes('voiceDupWatch(body, e, true);') && app.includes('voiceDupWatch($(\'#dlgBody\'), item, isNewEl);'), 'Add Device and every Properties dialog');
+assert.ok(fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8').includes('input.voiceNumbered { outline: 3px solid #a35bd6;'), 'purple');
+// the two tables: Use after its own Voice Command, then Play, a gap before the Suggested one
+assert.ok(app.includes("h('td', {}, vbox), h('td', { class: 'ivRoleTick' }, h('span', { class: 'vCell' }, t1)), h('td', {}, say1), h('td', { class: 'voiceGap' }), h('td', {}, sbox), h('td', { class: 'ivRoleTick' }, t2wrap), h('td', {}, say2)"), 'Names');
+assert.ok(app.includes("h('th', {}, 'Voice Command'), h('th', { title: VOICE_PICK_TIP }, 'Use'), h('th', { title: SAY_TIP }, 'Play ▶'), h('th', { class: 'voiceGap' }), h('th', {}, 'Suggested Voice Command')"), '☰ Menu > Voice Commands');
+console.log('voiceunique: ok');

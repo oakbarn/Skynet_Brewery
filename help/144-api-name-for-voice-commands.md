@@ -1,14 +1,19 @@
 # API_Name: the name a Voice Command says
 
 Every Device and Widget that has a value has an API_Name box, called **Voice Command**, on the third line of its Properties, right
-under **Label Visible**. Tick **Voice Command same as Label** (beside Label Visible) and it is the Label, and follows the Label when
-it changes. It starts ticked. To use a different Voice Command, just start typing in the Voice Command box: the Tick Box unticks by itself. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses.
+under **Label Visible**. On a new item it fills in as you type the Label: Skynet's easier suggestion when it has one, else the Label's
+own words. Once the item is saved, its Voice Command stays as it is, even when the Label changes later, so Home Assistant, Node-RED and
+the API keep working; to change it, type in the Voice Command box. If the Voice Command a new item gets is already used, Skynet gives it
+the next free number at the end (Red Pump 2) with a purple ring around the box. All of this shows only while **Use Voice Commands** is ticked (☰ Menu > Settings > MQTT and voice, or the Setup Interview); not ticked, Skynet keeps each Voice Command for you behind the scenes (see [MQTT and voice](15-mqtt-and-voice)). With **Use Voice Commands** ticked, a new Device or Widget also starts with its **.API** at **Read & Control** (a board reading at Read Only), so a Voice Command works at once. It is a String (text), and it is the name a **Voice Command** uses.
 
 ## Unique
 
 **An API_Name must be Unique.** Two items in the same Schema can't have the same API_Name. Capitals and extra spaces don't
 count, so `Mash Temp`, `mash temp` and `Mash  Temp` are the same API_Name. Saving one that is already used says which item
-has it, and nothing is saved until it is changed. This counts every Device and every Widget, a Hose Bib too.
+has it, and nothing is saved until it is changed. This counts every Device and every Widget on every Tab, those on the Build Tab not
+saved yet, a Hose Bib too, and Skynet's own Voice Commands. One you type that is already used turns the box red; leaving the box or
+**Save** opens one large pop-up, "The Voice Command must be Unique", that says which item has it and on which Tab, and puts the cursor
+back in the box. **Close** always works.
 
 **Every Voice Command is Unique too**. An item with no API_Name is called by its Label. When two items have
 the same Label (or a Label is another item's API_Name), a voice assistant could not tell them apart, so each of them is called by
@@ -49,7 +54,7 @@ See also [Database and .API](98-database-and-api).
 
 While **Use Voice Commands** is on, ☰ Menu has **Voice Commands** (Admins): every Voice Command of the Schema in one table, its Devices,
 Widgets, Graphs and Tabs, the same as the Importer's Voice Commands page. **▶** says each one out loud, a row that may be hard to say
-gets a suggestion in a second box under it: each version has its own ▶ and a Tick Box in the **Use** column, and the ticked one is used and saved (the saved one starts ticked), and a red row is one that is the same as another or not allowed. A Gas Valve's own Voice Command is never offered its burner's words (Mash Tun Burner is the Burner Voice Command); if it has them, its row is red and offers **Use "Mash Tun Gas Valve"**. **💾 Save** keeps them. It is the
+gets a suggestion in a second box to its right, after a gap: each version has its own **Use** Tick Box right after it, then its own ▶, and the ticked one is used and saved (the saved one starts ticked), and a red row is one that is the same as another or not allowed. A Gas Valve's own Voice Command is never offered its burner's words (Mash Tun Burner is the Burner Voice Command); if it has them, its row is red and offers **Use "Mash Tun Gas Valve"**. **💾 Save** keeps them. It is the
 same Voice Command as in the item's Properties: a change in one place shows in the other and goes on to Home Assistant. Changing only the
-Voice Command leaves the Label as it is (and unticks Voice Command same as Label). Skynet can't guarantee that Alexa, Google Home or Siri
+Voice Command leaves the Label as it is. Skynet can't guarantee that Alexa, Google Home or Siri
 will understand a Voice Command.

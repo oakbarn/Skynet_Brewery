@@ -569,14 +569,13 @@ const ITEMS_POP = ['A Final Review of all your entries.', 'You may change the La
   'The <b>Accept</b> is at the bottom of the screen.', 'And you can change things in Skynet very easily if you need a change, as some of the attributes will be set in Skynet after the file is imported.',
   'Don\'t Worry, Be Happy!'];
 // The Label and Voice Command blue pop-up (OakBarn Brewery markup, 2026-12-18: "Need a dialog in the beginning of the importer explaining
-// the relationship between a Label and the Voice Command"), his words with the two Tick Box pictures (ticked, unticked) drawn as on the
-// Skynet Panel's Properties. Shown once, the first time the Names page opens.
-const tickPic = on => `<span class="voiceTick"><span>Voice Command same as Label</span><span class="vtBox${on ? ' on' : ''}">${on ? '✔' : ''}</span></span>`;
-const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. Unless you change it, it is also the item\'s Voice Command: the name Alexa, Google Home or Siri use, as in "Turn on Red Pump".',
-  'There is a Tick Box that is defaulted to have the "Voice Command same as Label".', tickPic(true),
+// the relationship between a Label and the Voice Command"), his words. The "Voice Command same as Label" Tick Box pictures are gone with the
+// Tick Box (Rule 6.18 changed, OakBarn Brewery, 2026-12-28, "I like A"): a Voice Command starts from the Label and is then kept as it is.
+const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. The item\'s Voice Command, the name Alexa, Google Home or Siri use (as in "Turn on Red Pump"), starts from it: Skynet\'s easier suggestion when it has one, else the Label\'s own words.',
+  'Once it is saved, a Voice Command stays as it is, even when you change the Label later, so Home Assistant and anything else using it keep working.',
   'So write each Label the way you will say it: plain words, nothing hard to say out loud.',
   'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Voice Commands</b> opens the Voice Commands table, where you give each one the words you want.',
-  'You can type a different Voice Command for any item in Skynet, in its Properties: start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.', tickPic(false),
+  'You can type a different Voice Command for any item in Skynet, in its Properties or in ☰ Menu > Voice Commands.',
   'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Default settings > Admin Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much

@@ -2846,7 +2846,6 @@ dialog.ivNamesDlg { width: min(1860px, 98vw); max-width: 98vw; }
 .ivNamesDlg .wiringTable td { padding-top: 2px; padding-bottom: 2px; }
 .ivNamesDlg input.ivVoice, .voiceTable input.voiceBox { width: 17em; }
 .ivNamesDlg .voiceCaveat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ivNamesDlg tr.ivNumbered td { background: rgba(229, 57, 53, .14); }
 .voiceSwaps { flex-wrap: wrap; align-items: center; }
 .voiceSwaps .voiceSwapNote { margin: 0; }
 dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
@@ -2960,3 +2959,5 @@ dialog.blockedPop .blockedOk { font-size: 1.3rem; padding: 8px 40px; }
 .vesselLayout .vesselLayoutOne svg { height: 290px; width: auto; max-width: 100%; display: block; }
 /* the gap between a Voice Command's Use and Play and the Suggested one's (Names, ☰ Menu > Voice Commands; 2026-12-28) */
 .ivNamesDlg .voiceGap, .voiceTable .voiceGap { width: 2.5em; min-width: 2.5em; padding: 0; }
+/* a Voice Command Skynet numbered to make it Unique: a purple ring (2026-12-28), ticked or not */
+input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }

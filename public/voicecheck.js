@@ -121,4 +121,6 @@ export const SAY_TIP = 'Hear how it sounds, in your computer\'s own voice.';
 export const VOICE_CAVEAT = 'Play ▶ lets you hear how a Voice Command sounds. Skynet can\'t guarantee that Alexa, Google Home or Siri will understand it. If one does not work, you can change it later in the Skynet Panel: ☰ Menu > Voice Commands.';      // OakBarn Brewery, 2026-12-26 (his Names layout)
 // the Names pop-up and ☰ Voice Commands: a row with two versions has a Tick Box on each (OakBarn Brewery, 2026-12-24: "Tick mark as to which to use")
 export const VOICE_PICK_TIP = 'Tick the version to use as the Voice Command. ▶ says each one out loud.';
+// a Voice Command Skynet made Unique with a number at the end has a purple ring (OakBarn Brewery, 2026-12-28)
+export const VOICE_NUM_TIP = 'Purple ring: Skynet added a number to make this Voice Command Unique. Tick the other one, or change the words.';
 export const HARD_TIP = 'Hard to say? Click Use to put the suggestion in, or type your own words. ▶ says each one out loud.';

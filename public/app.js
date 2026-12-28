@@ -10,7 +10,7 @@ import { raise as raiseOnTop } from './ontop.js';
 import { watchDialogs } from './colwidth.js';
 import { planImportGraphs, graphWidgets, freeGraphsTab } from './importgraphs.js';
 import { fromBruControl, BRU_IMPORTED } from './bruimported.js';      // the one test: did this brewer import from the other program (Rule 11.3)
-import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP, VOICE_PICK_TIP } from './voicecheck.js';      // ☰ Menu > Voice Commands (PR 965 test run, new item 13)      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
+import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP, VOICE_PICK_TIP, VOICE_NUM_TIP } from './voicecheck.js';      // ☰ Menu > Voice Commands (PR 965 test run, new item 13)      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
 import { elementTopic, graphicTopic, barTopic, menuTopic, viewTopic, TAB_SPOT, HOT_SPOTS } from './helpmap.js';
@@ -63,7 +63,7 @@ import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from 
 import { fileOf, folderOf, joinPath, pickLabel, isSkynetMedia, mediaDefaults, isLink as isWebLink, DEFAULT_WORDS, userFolderError, audioPicFor, USER_VIDEO } from './mediapaths.js';
 import { VAR_KINDS, isVarKind, samplesToAdd } from './gkinds.js';
 import { TIME_FORMATS, DATETIME_FORMATS, formatChoices, formatTime, formatDateTime } from './timeformat.js';
-import { cleanApiName, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem, voiceFixList } from './apiname.js';
+import { cleanApiName, apiNameKey, apiNameProblem, apiNameOwner, apiNameItems, apiFromLabel, tabHasVoice, tabVoiceDefault, tabVoiceOf, tabVoiceProblem, voiceFixList } from './apiname.js';
 import { watchBlocked, askBig } from './blockedpop.js';
 watchBlocked();      // a click on a greyed out Next or Accept, in the Setup Interview or any dialog: one big pop-up in the middle (OakBarn Brewery, 2026-12-28)
 import { SEMI_KINDS, SEMI_CLASS, controllableNames, ledLinkGroups, LED_NONE, BOOL_CLASS, boolStyleOf, boolStyleName, boolStyleTip, SWITCH_LOOKS } from './semi.js';
@@ -11929,7 +11929,11 @@ function ivImportNames(ip, ifaces) {
   const kept = keptItems(ip);      // a Discarded item has no Name (Vessel parts or On / Off Discard)
   for (const it of kept) { labels[it.key] = startLabel(it, ip.labels || {}); voices[it.key] = startVoice(it, ip.labels || {}, ip.voices || {}); if (typeof (ip.voices || {})[it.key] === 'string' && ip.voices[it.key] !== voiceFromLabel(labels[it.key])) typed.add(it.key); }
   const two = k => !!cells[k];      // the second box is on every row, blank when there is no suggestion (2026-12-26)
-  const inUse = k => (two(k) && (pick.get(k) ?? 0) === 1 ? cells[k].sbox : cells[k].box);
+  // which one starts ticked (OakBarn Brewery, 2026-12-28: "if there is a suggested name, all suggested names should be the default clicked"):
+  // the Suggested one when there is one, else the first; a pick the brewer made (a tick, typed words, or a Names page already saved) stays
+  const brewerOwn = k => ip.namesSaved || (typed.has(k) && autoNum(k, voices[k]) === null);
+  const pickOf = k => pick.has(k) ? pick.get(k) : !brewerOwn(k) && cells[k]?.sbox.value.trim() ? 1 : 0;
+  const inUse = k => (two(k) && pickOf(k) === 1 ? cells[k].sbox : cells[k].box);
   const syncVoice = k => { if (cells[k]) voices[k] = inUse(k).value; };
   // a Voice Command problem shows on its row (no pop-up); Save waits until there is none
   const showProblems = () => { for (const k of Object.keys(cells)) syncVoice(k); const bad = voiceProblems(voices);
@@ -11942,9 +11946,12 @@ function ivImportNames(ip, ifaces) {
   // or red"); the words work, so it never holds Save
   const autoNum = (k, v) => { const lab = voiceFromLabel(labels[k] || ''), m = String(v ?? '').match(/^(.*\S)\s+(\d+)$/);
     return m && lab && !/\d$/.test(lab) && m[1].toLowerCase() === lab.toLowerCase() ? m[1] : null; };
-  const drawTicks = k => { const c = cells[k], t = two(k), p = pick.get(k) ?? 0;      // the first Voice Command starts ticked (2026-12-26)
-    const num = vOn && (!t || p === 0) && autoNum(k, c.box.value) !== null; c.tr.classList.toggle('ivNumbered', num);
-    c.box.dataset.num = num ? '1' : ''; c.tr.title = num ? 'Skynet added a number to make this Voice Command Unique. Tick the suggested one, or change the words.' : '';
+  const drawTicks = k => { const c = cells[k], t = two(k), p = pickOf(k);
+    // a purple ring on each box with a number Skynet added, ticked or not (OakBarn Brewery, 2026-12-28: "fix any duplicates with a N at the
+    // end but if done, have the voice command highlighted somehow (Purple Ring)"; "Purple ring can still be on ones where the number was added even if not ticked")
+    const num = vOn && autoNum(k, c.box.value) !== null, snum = vOn && !!c.sbox.dataset.skyNum && c.sbox.value === c.sbox.dataset.skyNum;
+    c.box.classList.toggle('voiceNumbered', num); c.sbox.classList.toggle('voiceNumbered', snum);
+    c.box.dataset.num = num ? '1' : ''; c.tr.title = num || snum ? VOICE_NUM_TIP : '';
     c.t1.checked = !t || p === 0; c.t2.checked = t && p === 1;      // one version: its Use stays ticked (a click can't take it off)
     c.tr.classList.remove('ivPickMe'); };
   const choose = (k, n, on) => { pick.set(k, on ? n : 1 - n); typed.add(k); drawTicks(k); showProblems(); };      // one of the two is always ticked
@@ -11955,7 +11962,7 @@ function ivImportNames(ip, ifaces) {
     // on every row, blank when Skynet has no suggestion, so another one can be typed to try (OakBarn Brewery, 2026-12-26: "have the second
     // field available if a user wants to try a different one, just have it blank if no suggested command"); typing does not tick its Use
     const sbox = h('input', { type: 'text', class: 'ivVoice', maxlength: 60, value: '', title: 'An easier way to say it, or another one to try',
-      oninput: () => { sugEdited.add(k); showProblems(); }, onchange: () => checkOne(k) });
+      oninput: () => { sugEdited.add(k); drawTicks(k); showProblems(); }, onchange: () => checkOne(k) });
     const box = h('input', { type: 'text', class: 'ivLabel', maxlength: 40, value: labels[k], title: 'The Label shown on the Tab, and the Label part of its Suggested Name',
       oninput: e => { labels[k] = e.target.value; sug.textContent = importSuggested(it, id, e.target.value, (ip.kinds || {})[k]);
         if (!typed.has(k)) { vbox.value = voiceFromLabel(e.target.value); showProblems(); } }, onchange: () => { checkOne(k); voiceHints(); } });      // the Voice Command follows the Label until it is typed
@@ -11977,9 +11984,16 @@ function ivImportNames(ip, ifaces) {
     const sugg = suggestAll(kept.map(it => ({ id: it.key, text: (n => autoNum(it.key, n) ?? n)(cells[it.key]?.box.value ?? voices[it.key] ?? ''), side: it.side === 'cold' || /^f\d|ferm/i.test(it.name || '') ? 'cold' : 'hot',
       kind: it.type === 'temperature' ? 'probe' : '', alt: it.name || '' })));
     for (const it of kept) { const c = cells[it.key]; if (!c) continue; const s = sugg.get(it.key) || '';
-      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); } }
-      else if (!sugEdited.has(it.key)) c.sbox.value = '';      // blank, still there to type in
+      if (s) { if (!sugEdited.has(it.key) || !c.sbox.value) { c.sbox.value = s; sugEdited.delete(it.key); delete c.sbox.dataset.skyNum; } }
+      else if (!sugEdited.has(it.key)) { c.sbox.value = ''; delete c.sbox.dataset.skyNum; }      // blank, still there to type in
       drawTicks(it.key); }
+    // a Suggested one ticked by Skynet that is still the same as another row's gets the first free number at the end (2026-12-28: "A number
+    // is added only if the result is still a duplicate"), with the purple ring
+    for (const it of kept) { const c = cells[it.key]; if (!c || pick.has(it.key) || sugEdited.has(it.key) || pickOf(it.key) !== 1) continue;
+      const others = new Set(kept.filter(o => o.key !== it.key && cells[o.key]).map(o => apiNameKey(inUse(o.key).value)).filter(Boolean)), base = cleanApiName(c.sbox.value);
+      if (!base || !others.has(apiNameKey(base))) continue;
+      let n = 2, v; do { v = `${base.slice(0, 56).trim()} ${n++}`; } while (others.has(apiNameKey(v)) || apiNameProblem(v));
+      c.sbox.value = v; c.sbox.dataset.skyNum = v; drawTicks(it.key); }
     showProblems(); };
   // a Voice Command that clashes (the same as another, or a Skynet Voice Command) is cleared from its box with ONE red pop-up (OakBarn
   // Brewery, 2026-12-12: "We need to protect a user when that happens with a Red Pop Up and remove the offending data in the field")
@@ -11996,11 +12010,12 @@ function ivImportNames(ip, ifaces) {
   const [swapTicks, swapNote] = vOn ? voiceSwapBar(() => kept.map(it => cells[it.key]?.box).filter(Boolean), (i, b) => { const k = Object.keys(cells).find(x => cells[x].box === b); if (k) typed.add(k); }, () => voiceHints()) : [null, null];
   if (swapTicks) swapTicks.append(swapNote);
   return ivTablePop('🏷 Names', [h('p', {}, 'The Skynet Label is what shows on the Tab. It starts on the Label you set in the Importer, else on the imported Display Name, or on the imported Name when there is neither; change any of them. Skynet then gives each Device its Suggested Name: Interface ID _ Port _ Type _ Label _ Tab ID, for example BR_24_DO@Pump_Brew~Pump_BH. A space in the Label becomes ~, and the Tab ID is added when it is placed on a Tab. The name follows the Label, so you never type it. The imported Name only shows where it came from.'),
-    ...(vOn ? [h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT)] : []), ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Where the words may be hard to say, a suggested version is to the right. Tick Use on the one you want. Change any of them. Leave one blank and Tick it for no Voice Command. Each Voice Command must be Unique.'), swapTicks] : [])],
+    ...(vOn ? [h('p', { class: 'voiceCaveat' }, VOICE_CAVEAT)] : []), ...(vOn ? [h('p', {}, 'The Voice Command is what you say to Alexa, Google Home or Siri. It starts from the Label, with a °F or °C said as Temperature (Brew Kettle °F becomes Brew Kettle Temperature), so the Tab can show °F and you never type a °. Where Skynet has a suggested version, it is to the right and starts ticked. Tick Use on the one you want. A purple ring marks one Skynet numbered to make it Unique. Change any of them. Leave one blank and Tick it for no Voice Command. Each Voice Command must be Unique.'), swapTicks] : [])],
     ['Imported Name', 'Skynet Label', ...(vOn ? ['Voice Command', 'Use', 'Play ▶', '', 'Suggested Voice Command', 'Use', 'Play ▶'] : []), 'Skynet Suggested Name'], rows, () => {
       if (!vOn) for (const k of Object.keys(labels)) if (!typed.has(k)) voices[k] = voiceFromLabel(labels[k]);
       const bad = vOn ? showProblems() : {}; if (Object.keys(bad).length) { toast(`${Object.keys(bad).length} Voice Command${Object.keys(bad).length === 1 ? '' : 's'} to fix (red)`, true, 5000); return undefined; }
       ip.voices = Object.fromEntries(Object.entries(voices).map(([k, v]) => [k, String(v ?? '').replace(/\s+/g, ' ').trim()]));
+      ip.namesSaved = true;      // back on this page, each saved pick stays as it is (2026-12-28)
       return Object.fromEntries(Object.entries(labels).map(([k, l]) => [k, ivTidyLabel(l).slice(0, 40)])); }, '💾 Save', 'ivNamesDlg');
 }
 // after Vessel parts: What each On / Off Port runs, then Names; Close on either keeps what is done so far. keep: changed in place
@@ -12152,8 +12167,6 @@ async function ivDeviceDialogOnce(x, was, ifaces, others, a, link = null) {
 // to Voice Command"; "That could be any device"; "Put on Label Visible Line"). Ticked, the Voice Command box follows the Label and can not
 // be typed in; it starts ticked when the two are already the same. Nothing extra is saved: only the Voice Command.
 const PROBE_KIND_TIP_OF = () => voiceOn() ? 'The kind of probe. Pick another one and the box opens again for it, keeping its Label, Tab and Voice Command.' : 'The kind of probe. Pick another one and the box opens again for it, keeping its Label and Tab.';      // Use Voice Commands = No: no Voice Command words (Rule 6.18)
-const API_SAME_TIP = 'Ticked: the Voice Command is the Label, and follows it when the Label changes. Typing in the Voice Command unticks it.';
-const apiSameField = w => ['_apiSame', 'Voice Command same as Label', 'tick', null, false, false, { tip: API_SAME_TIP }];
 // ticked to start on every dialog (OakBarn Brewery, 2026-12-06: "Default the Voice Command same as Label to checked on all dialogs"), unless
 // its Voice Command was already typed different from its Label
 // Voice Commands (OakBarn Brewery, 2026-12-11, Settings > MQTT and voice and the Setup Interview): ticked, the box starts ticked; not
@@ -12184,7 +12197,12 @@ function voiceFixMark(body, obj) {
   const b = body.querySelector('[data-k="apiName"]'); if (!b) return;
   b.classList.add('voiceFixBad'); b.title = VOICE_FIX_TIP;
 }
-const apiSameStart = w => { const typed = String(w.apiName ?? '').trim(); w._apiSame = typed ? cleanApiName(w.apiName) === cleanApiName(w.label) || cleanApiName(w.apiName) === apiFromLabel(w.label) : w._voiceNone ? false : voiceOn(); };
+// A Voice Command fills in on a NEW item only (Rule 6.18 changed, OakBarn Brewery, 2026-12-28: "Because of the issue with label changes, the
+// use Label for voice command should almost go away and have the Label be the Voice Command"; then "I like A"): while the Label is typed,
+// its Suggested Voice Command (else the Label's words) until the brewer types in the Voice Command box or the item is saved; a saved
+// Voice Command stays as it is when the Label changes later, so Home Assistant, Node-RED and the API keep working. No Tick Box.
+const apiSameStart = (w, isNew = false) => { const typed = cleanApiName(w.apiName); w._apiSame = !!isNew && voiceOn() && !w._voiceNone && (!typed || apiNameKey(typed) === apiNameKey(voiceStartOf(w.label)));      // an import left blank stays blank };
+function voiceStartOf(label) { const v = voiceFromLabel(label || ''); if (!v) return ''; const s = suggestAll([{ id: 'x', text: v, side: 'hot', kind: '', alt: '' }]).get('x'); return cleanApiName(s) || v; }
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
 function voiceUp(fields) {
@@ -12196,12 +12214,7 @@ function voiceUp(fields) {
     const db = ai < 0 && dbFields(it).find(x => x[0] === 'apiName');
     if ((ai < 0 && !db) || hi < 0) return f;
     const api = ai < 0 ? db : f[ai], rest = f.filter((x, i) => i !== ai && !(Array.isArray(x) && x[0] === '_apiw')), at = rest.findIndex(x => Array.isArray(x) && x[0] === 'hideName');
-    const hide = rest[at], o = hide[6] || {}, tickOn = !o.with;
-    // its Tick Box at the right end of the line, lined up with the boxes and drop downs above and below, its words close beside it
-    // (OakBarn Brewery, 2026-12-03, his 5.3 picture: "Move Label and Voice Command to the Right with the end of the check box lined up
-    // with the DDLBs. Label close to the Check Box"): every dialog with it (style.css, .fldPair > input.tickBox)
-    const hide2 = tickOn ? [...hide.slice(0, 6), { ...o, with: apiSameField() }] : hide;
-    const api2 = tickOn ? api : [...api.slice(0, 6), { ...(api[6] || {}), with: apiSameField() }];
+    const hide2 = rest[at], api2 = api;      // no "same as Label" Tick Box any more (Rule 6.18, 2026-12-28)
     // its blank warning goes with it (Rule 6.18)
     const warn = (ai < 0 ? dbFields(it) : f).find(x => Array.isArray(x) && x[0] === '_apiw');
     return [...rest.slice(0, at), hide2, api2, ...(warn ? [warn] : []), ...rest.slice(at + 1)];
@@ -12209,14 +12222,58 @@ function voiceUp(fields) {
 }
 // typing in the Voice Command unticks "Voice Command same as Label" by itself (OakBarn Brewery, 2026-12-26: "If someone starts typing in
 // the Voice Command field, can the tick box be unclicked automatically?"): the field is never locked, a tick fills it from the Label
-function apiSameSync(root, k) {
-  const tick = root.querySelector('[data-k="_apiSame"]'), lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
-  if (!tick || !api) return;
-  if (k === 'apiName' && tick.checked) tick.checked = false;
-  if (tick.checked && lab) api.value = apiFromLabel(lab.value);
-  api.readOnly = false; api.classList.toggle('apiSameOn', tick.checked);
+function apiSameSync(root, k, start) {
+  const lab = root.querySelector('[data-k="label"]'), api = root.querySelector('[data-k="apiName"]');
+  if (start !== undefined) root._apiSame = !!start;      // the dialog's start (apiSameStart)
+  if (!api) return;
+  if (k === 'apiName') root._apiSame = false;      // typed by the brewer: kept
+  if (root._apiSame && lab && k !== undefined) api.value = voiceStartOf(lab.value);
+  api.readOnly = false; api.classList.toggle('apiSameOn', !!root._apiSame);
 }
 const API_SAME_KEYS = ['label', '_apiSame', 'apiName'];
+// A Voice Command must be Unique (Rule 6.18) on every Device and Widget dialog (OakBarn Brewery, 2026-12-28: "a new one must check for
+// Duplicates"; "And a Pop Up saying it must be unique"): checked against every item with one on every Tab, the Build Tab's not saved yet
+// and Skynet's own Voice Commands, capitals and spaces not counting. Typed by the brewer: marked red as it is typed, and one large pop-up
+// when the box is left or on Save (Save waits), the cursor back in the box; Close always works. A NEW item's Voice Command filled from
+// its Label that is already used gets its Suggested one, else the first free number at the end, with the purple ring
+// ("have the Label be the Voice Command and fix any duplicates with a N at the end ... (Purple Ring)"); a saved item is never changed.
+function voiceDupOf(v, self) {
+  const n = cleanApiName(v); if (!n || !voiceOn()) return null;
+  const bad = apiNameProblem(n); if (bad) return { n, text: bad.replace(/^API_Name:?\s*/, '') };
+  const o = apiNameOwner(apiNameItems(editing && draft ? draft : S.config), n, self); if (!o) return null;
+  const tab = (S.config.workspaces || []).find(w => w.id === o.workspace)?.name || o.workspace || '';
+  return { n, text: `"${n}" is already used by ${o.label || o.name}${tab ? ` on the ${/\bTab$/i.test(tab) ? tab : tab + ' Tab'}` : ''}.` };
+}
+function voiceFreeOf(v, self, alt = '') {
+  const n = cleanApiName(v); if (!n || !voiceDupOf(n, self)) return n;
+  const s = suggestAll([{ id: 'x', text: n, side: 'hot', kind: '', alt }]).get('x'); if (s && !voiceDupOf(s, self)) return cleanApiName(s);
+  for (let k = 2; k < 1000; k++) { const c = `${n.slice(0, 60 - String(k).length - 1).trim()} ${k}`; if (!voiceDupOf(c, self)) return c; }
+  return n;
+}
+function voiceDupWatch(root, self, isNew) {
+  if (!root) return;
+  const dlg = root.closest('dialog') || root;
+  root._vd = { self, isNew, leaving: false };      // this dialog's item; the listeners are put on once (#dlgBody is used by every dialog)
+  if (root._voiceDup) { setTimeout(() => root._vdMark?.({ target: null, type: 'init' }), 30); return; } root._voiceDup = true;
+  const box = () => root._vd && root.querySelector('[data-k="apiName"]');
+  const pop = (b, d) => askBig('The Voice Command must be Unique', `The Voice Command must be Unique. ${d.text} Type other words, or leave it blank for no Voice Command.`, [['OK', true, true]]).then(() => setTimeout(() => { const x = (b.isConnected ? b : root.querySelector('[data-k="apiName"]')) || b; x.focus(); x.select?.(); }, 0));
+  dlg.addEventListener('close', () => { root._vd = null; });
+  dlg.addEventListener('pointerdown', e => { if (root._vd && e.target?.closest?.('[data-close="cancel"]')) root._vd.leaving = true; }, true);
+  // after the Label fill (its listeners may come later on this box; a microtask would run between them), so a moment later
+  const mark = ev => setTimeout(() => {
+    const b = box(); if (!b) return; const { self, isNew } = root._vd;
+    if (ev.target === b && ev.type === 'input') { b.classList.remove('voiceNumbered'); delete b.dataset.skyNum; }
+    // a new item, its Voice Command still filled from the Label: made Unique for the brewer (purple ring)
+    if (isNew && ev.target !== b && root._apiSame && voiceDupOf(b.value, self)) { const v = voiceFreeOf(b.value, self, self?.name || ''); b.value = v; b.dataset.skyNum = v; b.classList.add('voiceNumbered'); b.title = VOICE_NUM_TIP; }
+    b.classList.toggle('ivBad', !!voiceDupOf(b.value, self)); }, 0);
+  root.addEventListener('input', mark, true); root.addEventListener('change', mark, true);
+  root._vdMark = mark; setTimeout(() => mark({ target: null, type: 'init' }), 30);      // a Label already there when it opens
+  root.addEventListener('change', ev => { const b = box(); if (!b || ev.target !== b) return; const vd = root._vd;
+    setTimeout(() => { if (vd.leaving || root._vd !== vd || (dlg.tagName === 'DIALOG' && !dlg.open)) return; const d = voiceDupOf(b.value, vd.self); if (d) pop(b, d); }, 180); }, true);
+  dlg.addEventListener('click', ev => { const s = ev.target?.closest?.('button.primary'); if (!s || !dlg.contains(s) || s.dataset.close) return;
+    const b = box(); const d = b && voiceDupOf(b.value, root._vd.self); if (!d) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); pop(b, d); }, true);
+}
 async function newDeviceDialog(e, hint, what) {
   const devs = S.config.devices || [];
   const ADD_WORD = ivDevice ? '💾 Save' : '➕ Add Device';      // the Setup Interview's ⚙ Set: Save goes back to its list
@@ -12253,7 +12310,7 @@ async function newDeviceDialog(e, hint, what) {
   const fields = [...(e.gasValve ? [['_gasWarn', POT_GAS_WARNING, 'warn']] : []),
     // a Peltier or Fermentation Chamber of the Setup Interview: External Control ticked to start, on the title line, no Interface or Port, like a
     // Manual control (OakBarn Brewery, 2026-11-30, his picture: "External Control" ticked on the title line)
-    ...(ext ? [['external', 'External Control', 'bool', null, false, false, { tip: EXT_CTL_TIP, inTitle: true }]] : []), ['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible , ...(ivDevice ? { with: apiSameField() } : {}) }],
+    ...(ext ? [['external', 'External Control', 'bool', null, false, false, { tip: EXT_CTL_TIP, inTitle: true }]] : []), ['label', n() + 'Label', 'text', null, false, false, { tip: T.label, ...(dd ? { up: 2, attr: LABEL_POP } : {}) }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: isPumpDev(e) ? LABEL_VISIBLE_PUMP_TIP : mbv ? T.vLabelVisible : T.labelVisible }],
     // the Voice Command right under Label Visible, the third line (OakBarn Brewery, 2026-12-01)
     ...(ivDevice ? [['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }]] : []),      // shown at once (OakBarn Brewery, 2026-11-30: "Add Voice Command Field")
     ...(e.gasValve ? [['burnerVoice', 'Burner Voice Command', 'text', null, false, false, { tip: BURNER_VOICE_TIP }]] : []),      // a Gas Valve's Burner (2026-12-06)
@@ -12318,7 +12375,7 @@ async function newDeviceDialog(e, hint, what) {
   if ((ivDevice || e._labelStart) && !e._ivSaved && String(e._ivBox?.label ?? '').trim()) work.label = e._ivBox.label;      // also a Build Tab Burner's Igniter (2026-12-08)
   if (e._ivKeep) { const k = { ...e._ivKeep }; if (/^tP_\w+_\d+$/.test(k.label || '')) delete k.label; Object.assign(work, k); if (k.device) e.device = k.device; if (k.workspace) e.workspace = k.workspace; delete e._ivKeep; }      // ✎ Change on the Setup Interview's list: its own Label and Name, as saved
   if (ivDevice) work.apiName = e.apiName ?? '';
-  apiSameStart(work);
+  apiSameStart(work, true);      // a new Device
   if (ivDevice && e.type === 'temperature') work._probeKind = tempKey(e);
   if (dd) { work.database = e.database; work.api = e.api; work.apiName = e.apiName; dbToWork(work); }       // Database and .API in its ⬢ pop-up (Fritz's screen 7)
   if (dd) Object.assign(work, { x: e.x, y: e.y, imageOff: e.imageOff, subtype: e.subtype, tap: pr ? undefined : e.tap || 'toggle', imageOverlay: e.imageOverlay, flipH: e.flipH, flipV: e.flipV, nameFontSize: e.nameFontSize, nameFontFamily: e.nameFontFamily, nameBold: e.nameBold, nameColor: e.nameColor, nameBg: e.nameBg, nameAlign: e.nameAlign });
@@ -12405,7 +12462,8 @@ async function newDeviceDialog(e, hint, what) {
     ivProbeNext = { key: ev.target.value, keep: Object.fromEntries(['label', 'hideName', 'apiName', 'workspace', 'device'].filter(k => w[k] !== undefined).map(k => [k, w[k]])) };
     $('#dlg').close('ivKind'); };
   if (ivDevice && e.type === 'temperature') dlgEl.addEventListener('change', probeKind, true);
-  dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl), 0);      // every Device dialog
+  dlgEl.addEventListener('input', apiSame, true); dlgEl.addEventListener('change', apiSame, true); setTimeout(() => apiSameSync(dlgEl, undefined, work._apiSame), 0);      // every Device dialog
+  voiceDupWatch(body, e, true);      // a new one: Unique (2026-12-28)
   // an Igniter (OakBarn Brewery, 2026-12-08, his Gas Burner Valve PDF): the focus on 1. Igniter Type, then 2. Save; Width and Height only when
   // Stand Alone (an Integrated one is sized by its Burner); its Graphic follows its Igniter Type and Overlay Type
   const igBox = ev => {
@@ -20391,8 +20449,10 @@ async function editItem(kind, id) {
   if (inLayers(item)) work.layer = layerNow(draft, item) || 1;          // Layer Order: its place on its Tab now (a new item is 1, on top; Rule 1.29)
   const layer0 = work.layer;
   if (kind === 'el' || isTapMv(item)) dbToWork(work);      // a Hose Bib has Database and .API too (Rule 18.49)
-  if (kind === 'el') { apiSameStart(work); const sync = ev => { if (API_SAME_KEYS.includes(ev.target?.dataset?.k)) apiSameSync($('#dlgBody'), ev.target.dataset.k); };
-    $('#dlgBody').addEventListener('input', sync, true); $('#dlgBody').addEventListener('change', sync, true); setTimeout(() => apiSameSync($('#dlgBody')), 0); }
+  const isNewEl = kind === 'el' && !(S.config.elements || []).some(x => x.name === item.name);
+  if (kind === 'el') { apiSameStart(work, isNewEl); const sync = ev => { if (API_SAME_KEYS.includes(ev.target?.dataset?.k)) apiSameSync($('#dlgBody'), ev.target.dataset.k); };
+    $('#dlgBody').addEventListener('input', sync, true); $('#dlgBody').addEventListener('change', sync, true); setTimeout(() => apiSameSync($('#dlgBody'), undefined, work._apiSame), 0);
+    voiceDupWatch($('#dlgBody'), item, isNewEl); }      // Unique (2026-12-28)
   const isV = !!eqClass(item), bf = isBfit(item);
   if (bf) { fitToFields(work); work.joined = !!item.onVessel; }
   if (isUnit(item) || isSkyV(item)) { work.rot = String(unitRot(item)); delete work.turn; }
@@ -24868,20 +24928,20 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           const later = ' Set on the Interface step, once your Interface is set up.', ofE = { ...e, type: 'pump' };
           const off = (k, t, more = {}) => [k, t, 'text', null, false, false, { disabled: true, ...more, tip: (more.tip ? more.tip + '\n\n' : '') + later.trim() }];
           // its Voice Command, with the tick that makes it the Label (OakBarn Brewery, 2026-11-30, his picture: "Missing Voice Command")
-          const fields = [['label', '1. Label', 'text', null, false, false, { tip: DEVICE_TIPS.label }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField() }],
+          const fields = [['label', '1. Label', 'text', null, false, false, { tip: DEVICE_TIPS.label }], ['hideName', 'Label Visible', 'show', null, false, false, { tip: LABEL_VISIBLE_PUMP_TIP }],
             ['apiName', 'Voice Command', 'text', null, false, false, { tip: DB_TIPS.apiName }],
             off('_ivDev', '2. Interface', { tip: ifaceTip(ofE), with: off('_ivPort', 'Available Ports', { tip: portTip(ofE) }) }), off('_ivTab', '3. Tab', { tip: tabTip(ofE) }), off('_ivName', '4. Name', { tip: nameTip(ofE) }),
             // no Pump Profile pick: the Default Pump Profile (OakBarn Brewery, 2026-11-30: "Get Rid of the Pump Profile everywhere")
             ...PUMP_GRAPHIC_FIELDS(e, x), ...PUMP_COVER_TOGGLE({ ...e, cover: e.cover || 'None' }, x), ...PUMP_OVERLAY(e, x), ...PUMP_TYPE_FIELDS(e, x, true),
             off('_ivX', 'X (Horizontal)', { tip: DEVICE_TIPS.xy, pairCls: 'xywh', with: [off('_ivY', 'Y (Vertical)', { tip: DEVICE_TIPS.xy }), off('_ivW', 'Width', { tip: DEVICE_TIPS.size }), off('_ivH', 'Height', { tip: DEVICE_TIPS.size })] }),
             ['typeCode', 'Device Type', 'ro', shownType({ ...e, typeCode: drillCode(e) }), false, false, { tip: devTypeTip({ ...e, typeCode: drillCode(e) }) }]];
-          work.apiName ??= ''; apiSameStart(work);
+          work.apiName ??= ''; apiSameStart(work, true);      // not saved until the Interview builds it
           { const an = work.apiName; dbToWork(work); work.apiName = an; }      // its .API starts as on the Build Tab: Read & Control with Voice Commands (Rule 6.14)
-          const box = h('div', { class: 'ivDevBody' }), keep = () => { apiSameSync(box); const w = { ...work }; try { readFields(w, box); } catch { }
+          const box = h('div', { class: 'ivDevBody' }), keep = () => { const w = { ...work }; try { readFields(w, box); } catch { }
             Object.assign(w, dbOfBox(w, pumpBoxOf(a, n))); if ((w.imageOverlay || '') === newOverlay('pump')) delete w.imageOverlay; a[q.id] = pumpBoxClean(w); };      // the Default settings Overlay: not kept, so it follows Default settings
           Object.defineProperty(work, '_afterAttr', { value: keep, enumerable: false });      // its ⬢ pop-up saved: kept in the box at once
           body.append(box);
-          bindForm(box, fields, work); apiSameSync(box);
+          bindForm(box, fields, work); apiSameSync(box, undefined, work._apiSame);
           for (const [k, t] of Object.entries(impAt)) { const i = t && box.querySelector(`[data-k="${k}"]`); if (i) { i.placeholder = t; i.title = `From the import: ${t}`; } }      // the imported Interface and Port, shaded
           for (const l of box.querySelectorAll('label, .tipLbl, .pairLbl')) l.classList.add('tipAlways');      // a ⛔ box's name shows its help too
           box.addEventListener('input', keep); box.addEventListener('change', keep);

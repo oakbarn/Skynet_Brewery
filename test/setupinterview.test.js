@@ -1256,8 +1256,8 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(c, { p2Type: 'onoff', p2Model: 'march809', p2Box: { cover: 'White cover' } }, 'not its Label or Voice Command');
   assert.equal(m.pumpOfType('p3Type'), 3); assert.equal(m.pumpOfType('p3Box'), 0);
   assert.ok(m.PUMP_BOX_KEYS.includes('apiName'));
-  assert.match(src, /\{ tip: LABEL_VISIBLE_PUMP_TIP, with: apiSameField\(\) \}\],\n\s+\['apiName', 'Voice Command', 'text'/);
-  assert.match(src, /\.\.\.\(ivDevice \? \{ with: apiSameField\(\) \} : \{\}\)/);
+  assert.match(src, /\{ tip: LABEL_VISIBLE_PUMP_TIP \}\],\n\s+\['apiName', 'Voice Command', 'text'/);
+  assert.ok(!src.includes('apiSameField'), 'no "Voice Command same as Label" Tick Box (Rule 6.18, 2026-12-28)');
   console.log('setup interview: copy pump + Voice Command same as Label ok'); }
 // the Label column on Match each Device to a Port (OakBarn Brewery, 2026-11-30: "Add Label so I know Who's on First")
 { const m = await import('../public/setupinterview.js');
