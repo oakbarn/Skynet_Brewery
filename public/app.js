@@ -146,6 +146,7 @@ const hasPictures = (e, v) => !!(slotsOf(e).length || v.backpath || v.backpath_2
 
 let S = null;                 // server state
 let view = 'workspace', wsName = null, zoom = 'fit';
+let buildSaving = false;      // Save layout with the Build kept open: reloading the Schema, the Build Tab stays the one shown
 let helpFrom = 'workspace';                 // the page Help was opened from (its Close button goes back there)
 try { zoom = localStorage.getItem('bp.zoom') || 'fit'; } catch { /* private window: default */ }
 if (zoom === 'page') zoom = 'fit';         // "Whole tab" is now "Fit screen"
@@ -674,7 +675,10 @@ async function load() {
     const pick = () => { const n = decodeURIComponent((location.hash.match(/^#tab=(.+)$/) ?? [])[1] ?? ''); if (n && S.config.workspaces.some(w => w.name === n)) { wsName = n; return true; } return false; };
     pick(); addEventListener('hashchange', () => { if (pick()) { setView('workspace'); renderTabs(); renderWs(); } });
   }
-  if (!wsName || !S.config.workspaces.some(w => w.name === wsName)) wsName = S.config.workspaces[0]?.name;
+  // a Tab of the open Build (the 🔨 Build Tab) is kept: a reload of the Schema while the Build is open (its save, a change from the Brain)
+  // never moves the brewer off it (OakBarn Brewery, 2026-12-28: "did not land on the Build Tab. I had to click the Build tab upper left")
+  const onBuild = (editing || buildSaving) && draft?.workspaces?.some(w => w.build && w.name === wsName);
+  if (!onBuild && (!wsName || !S.config.workspaces.some(w => w.name === wsName))) wsName = S.config.workspaces[0]?.name;
   fillAddType();
   document.body.classList.toggle('hideMenuBar', menuBarHides());
   renderAll();
@@ -750,7 +754,7 @@ function connect() {
   es.addEventListener('showGraph', e => { const n = JSON.parse(e.data); const g = S.config.elements.find(x => x.name === n && x.type === 'graph'); if (g) { wsName = g.workspace; setView('workspace'); renderTabs(); renderWs(); setTimeout(() => openBigGraph(n), 300); } });      // Open <Graph> by voice (PR 965 test run, new item 12)
   es.addEventListener('closeGraph', () => closeBigGraph());
   es.addEventListener('show', e => { const n = JSON.parse(e.data); if (S.config.workspaces.some(w => w.name === n)) { wsName = n; setView('workspace'); renderTabs(); renderWs(); } });
-  es.addEventListener('config', () => { if (!editing) load().then(fermPops).catch(() => { }); });
+  es.addEventListener('config', () => { if (!editing && !buildSaving) load().then(fermPops).catch(() => { }); });
   es.addEventListener('fermClock', e => { if (JSON.parse(e.data)?.suspect) fermClockCheck(true); });      // the Brain's clock looks wrong (Rule 16.20)
   es.addEventListener('devices', e => { S.devices = JSON.parse(e.data); renderDevices(); });
   es.addEventListener('sim', e => { S.sim = JSON.parse(e.data); renderSimBar(); });
@@ -10188,6 +10192,9 @@ async function buildBrewery(a, how) {
   // Build stays open on the 🔨 Build Tab (Save layout keeps it): closing Skynet now brings it all back where it was (OakBarn Brewery,
   // 2026-12-28: "it should come back where it was, this is a Big Bug": only the Build Tab was kept, so Main and Equipment came back)
   if (editing && draft) await saveLayout();
+  // every way out of the pop-ups after the build ends on the 🔨 Build Tab with the new build showing (OakBarn Brewery, 2026-12-28: "It should
+  // land on the build tab")
+  { const b = editing && buildWs(); if (b && wsName !== b.name) { wsName = b.name; sel = null; setView('workspace'); renderTabs(); renderWs(); } }
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermentor
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -16203,7 +16210,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';
   const keepOpen = snap && !leave;      // the Build stays open: its note says Layout saved, so the toast has only the rest (one message)
   if (!keepOpen || r?.version || note) toast((r?.version ? `Layout saved. New Schema version: ${r.version}` : 'Layout saved') + note + (keepOpen ? '' : kept), false, note || kept ? 9000 : 0);
-  editing = false; await load();
+  editing = false; buildSaving = !!keepOpen; try { await load(); } finally { buildSaving = false; }
   if (keepOpen) { buildJustSaved = true; setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
   else { setEditing(false); if (!snap) afterInterviewBuild(); }      // the Setup Interview's Water Tab and Brew Processes, once its Build is done and saved (Rule 16.15)
 });
