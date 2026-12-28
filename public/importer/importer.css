@@ -307,6 +307,10 @@ body.widePage2 .cards.sameDiff { grid-template-columns: minmax(320px, 1fr) minma
 @media (max-width: 900px) { body.widePage2 .cards.sameDiff { grid-template-columns: 1fr; } }
 .card li .subPara { margin: 8px 0 0; }
 table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
+table.words td.moreRow { position: relative; }
+.moreHint { position: absolute; left: calc(100% + 14px); top: 8px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 700; font-size: 1.1em; }      /* OakBarn Brewery markup, 2026-12-28 */
+.moreHint svg { width: 52px; height: 14px; }
+@media (max-width: 1700px) { .moreHint { position: static; justify-content: flex-end; margin-top: 4px; } .moreHint svg { transform: rotate(90deg); width: 26px; } }      /* no room on the right: under the button, the arrow pointing up at it */
 #wordsDlg { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(1000px, 94vw); box-sizing: border-box; }
 #wordsDlg table.words { width: 100%; }
 /* the frozen heading row: no gap above it and a solid back, so no row shows through above or under it while scrolling (2026-12-24) */
