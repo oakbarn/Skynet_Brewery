@@ -7883,6 +7883,35 @@ function endOnIp(p, k, self = null) {
   if (self && grabIpIds(self).includes(id)) return false;
   return pipesOn(id, p.workspace).length === 1;
 }
+// a fitting slid along its line (a Flow Meter or Check Valve moved up to a Tee): the short pipe it now sits on ends open where it was, and
+// the pipe it left behind ends open further back on the same line. That pipe is joined on to the fitting and the short one goes, so the
+// line has no break (OakBarn Brewery, 2026-12-28: "Moved the valve and the IP on the left no rejoin"; "a flow meter cannot connect to a Tee").
+// Only a straight pipe of the fitting's own arm with an open far end, and only an open end on that line, facing it. Returns how many
+function lineMerge(u) {
+  const A = tcArms(u); if (!A) return 0;
+  const ws = u.workspace, openEnd = (p, k) => p[k] ? ownCoupling(p[k], p) : p[k === 'from' ? 'plainFrom' : 'plainTo'] ? { plain: true } : !p[k] ? { plain: true } : null;
+  let n = 0;
+  for (const a of A.arms) {
+    const on = pipesOn(a.id, ws); if (on.length !== 1) continue;
+    const S = on[0]; if (!S.straight || S.hose || S.direct || (S.points || []).length !== 2) continue;
+    const kS = S.from === a.id ? 'to' : 'from', ownS = openEnd(S, kS); if (!ownS) continue;
+    const along = q => (q[0] - a.c[0]) * a.v[0] + (q[1] - a.c[1]) * a.v[1], side = q => (q[0] - a.c[0]) * a.v[1] - (q[1] - a.c[1]) * a.v[0];
+    const lenS = along(S.points[kS === 'from' ? 0 : 1]); if (lenS <= 0) continue;
+    let best = null;
+    for (const Q of draft.graphics.filter(g => g !== S && g.kind === 'pipe' && g.workspace === ws && g.straight && !g.hose && !g.direct && (g.points || []).length === 2)) for (const k of ['from', 'to']) {
+      const own = openEnd(Q, k); if (!own) continue;
+      const e = Q.points[k === 'from' ? 0 : 1], o = Q.points[k === 'from' ? 1 : 0], t = along(e);
+      if (Math.abs(side(e)) > 1 || Math.abs(side(o)) > 1 || along(o) <= t || t < 0 || t > lenS + 200) continue;
+      if (!best || t < best.t) best = { Q, k, own, t };
+    }
+    if (!best) continue;
+    const { Q, k, own } = best;
+    Q.points[k === 'from' ? 0 : 1] = [...a.c].map(Math.round); Q[k] = a.id; delete Q[k === 'from' ? 'plainFrom' : 'plainTo'];
+    draft.graphics = draft.graphics.filter(x => x !== S && !(own.id && x === own) && !(ownS.id && x === ownS));
+    joinIpType(draft, Q, k); n++;
+  }
+  return n;
+}
 function tcFitOnPipe(u) {
   if (!editing || !draft || !u || u.locked || u.onVessel || !(isTcFit(u) || isMf(u) || isMeterFit(u))) return null;
   const A0 = tcArms(u); if (!A0 || A0.arms.length < 2) return null;
@@ -7928,8 +7957,9 @@ function tcFitOnPipe(u) {
   for (const q of pieces) for (const [k, i] of [['from', 0], ['to', 1]]) {
     const ip = armIds.has(q[k]) && draft.graphics.find(x => x.id === q[k]); if (ip) q.points[i] = ipCenter(ip).map(Math.round);
   }
-  return { ok: true, text: plan.butt ? `${u.name} is joined right to what ${p.name} was on, and ${p.name} was made shorter and joined to it.` : plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name}.`
-    : `${p.name} was cut in two at ${u.name}: ${[p.name, ...made].join(', ')}.` };
+  const merged = lineMerge(u);
+  return { ok: true, text: (plan.butt ? `${u.name} is joined right to what ${p.name} was on, and ${p.name} was made shorter and joined to it.` : plan.mode === 'end' ? `${p.name} was made shorter and joined to ${u.name}.`
+    : `${p.name} was cut in two at ${u.name}: ${[p.name, ...made].join(', ')}.`) + (merged ? ` The pipe behind it was joined on to it, so the line has no break.` : '') };
 }
 const TC_FIT_ROWS = () => TC_FIT_ADD.map(n => tplOf('fitting', n)).filter(Boolean).map(t => [`${t.name.replace(/_/g, ' ')}`, () => addTcFit(t.name)]);
 // Drawing: the pointer snaps onto an IP when it is close to one, else to the 5 px grid

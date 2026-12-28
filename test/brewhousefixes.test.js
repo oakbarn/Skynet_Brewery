@@ -40,3 +40,22 @@ console.log('brewhousefixes preview + gauge places ok');
   assert.ok(g.includes(lone), 'a place with one end left (its meter put in) is not touched');
   assert.match(app, /meterFitsIntoPipes\(draft\.graphics\.filter\(x => !was0\.has\(x\.id\) && isMeterFit\(x\)\)\);[^\n]*\n  closeFlowPlaces\(\);/, 'after the meters went in');
 }
+// a Flow Meter slid along its pipe up to a Tee: the pipe it left behind joins on to it, and the short pipe it sat on goes (no break, no red ends)
+{
+  const src = app.slice(app.indexOf('function lineMerge'), app.indexOf('function tcFitOnPipe'));
+  const T = new Function(`let draft = { graphics: [] }; const joined = [];
+    const tcArms = u => ({ arms: [{ id: 'mL', c: [525, 100], v: [-1, 0] }, { id: 'mR', c: [600, 100], v: [1, 0] }] });
+    const pipesOn = (id, ws) => draft.graphics.filter(p => p.kind === 'pipe' && (p.from === id || p.to === id));
+    const ownCoupling = (id, pipe) => null; const joinIpType = (d, p, k) => joined.push(p.id + k);
+    ${src} return { lineMerge, get draft() { return draft; }, joined };`)();
+  const toTee = { id: 'j', kind: 'pipe', workspace: 'B', straight: true, direct: true, points: [[600, 100], [600, 100]], from: 'mR', to: 'teeArm' };
+  const stub = { id: 'stub', kind: 'pipe', workspace: 'B', straight: true, points: [[525, 100], [470, 100]], from: 'mL', to: null };
+  const back = { id: 'back', kind: 'pipe', workspace: 'B', straight: true, points: [[300, 100], [395, 100]], from: 'elbow', to: null };
+  const other = { id: 'other', kind: 'pipe', workspace: 'B', straight: true, points: [[200, 160], [250, 160]], from: 'x', to: null };      // not on the line
+  T.draft.graphics.push(toTee, stub, back, other);
+  assert.equal(T.lineMerge({ workspace: 'B' }), 1, 'one pipe joined on');
+  assert.ok(!T.draft.graphics.includes(stub), 'the short pipe it sat on is gone');
+  assert.deepEqual([back.from, back.to, back.points], ['elbow', 'mL', [[300, 100], [525, 100]]], 'the pipe behind runs on to the meter');
+  assert.deepEqual(other.points, [[200, 160], [250, 160]], 'a pipe off the line is not touched');
+  assert.match(app, /const merged = lineMerge\(u\);/, 'done each time a fitting is put on a pipe');
+}

@@ -38,5 +38,5 @@ assert.equal(joinIpType(cfg, get('Y'), 'from'), false, 'already the same: nothin
 // wired in: Properties Save cascades, a join types the end
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.match(app, /if \(sizeWas !== null && sizeInches\(item\) !== sizeWas\) cascadePipeSize\(item\)/);
-assert.equal((app.match(/joinIpType\(draft, /g) || []).length, 3, 'every way an end joins (Save layout rejoin, a moved pipe, a fitting slid along its pipes)');
+assert.equal((app.match(/joinIpType\(draft, /g) || []).length, 4, 'every way an end joins (Save layout rejoin, a moved pipe, a fitting slid along its pipes, the pipe behind a fitting slid up to another)');
 console.log('pipecascade tests passed');
