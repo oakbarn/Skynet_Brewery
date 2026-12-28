@@ -408,6 +408,11 @@ export function vesselRows(n) {
     // list that we would need Height Diameters and Purported Volume and all those things I listed for a Brewzilla"; "Would be a New All In One")
     { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
       ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
+    // which BIAB it is, on its Used for page (2026-12-28): a known one fills in its Size; My own pot is measured
+    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab',
+      ask: 'Which BIAB is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
+      choices: ctx => biabChoicesOf(ctx?.defaults), pics: ctx => biabPicsOf(ctx?.defaults), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), start: ctx => biabChoicesOf(ctx.defaults).some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : '' },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', group: v + 'Q', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
@@ -540,10 +545,32 @@ export const AIO_MODELS = [
 export const BIAB_MODELS = [
   // Clawhammer (OakBarn Brewery, 2026-12-27, the maker's listings): 10 gal 14.5 in x 17 in, 20 gal 18.5 in x 19 3/4 in; one element (1650 W
   // at 120 V, 5500 W at 240 V) on a separate PID or touchscreen controller, a pump beside it, a stainless grain basket, valves on its ports
-  { id: 'clawhammer', name: 'Clawhammer BIAB', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
-  { id: 'ssebiab', name: 'Ss Brewtech SVBS (eBIAB)', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [gal('ss10', 10, 35.1, 50.8), gal('ss20', 20, 45, 66)] },
+  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  // Ss Brewtech SVBS (OakBarn Brewery, 2026-12-28: "should be listed as Ss Brewtech SVBS"; his specs: 12 gal / 45 L kettle, one Halo
+  // element 4600 W at 240 V US, 3200 W EU; a retailer's EU listing gives 38.61 cm across; the maker's guide: a pump in its base, Recirc,
+  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on). Its inside Height is
+  // not given: 45 cm is a guess that holds the 45 L with room above (the brewer measures it)
+  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [{ id: 'svbs45', vol: 45, dia: 38.6, height: 45, label: '12 gal' }] },
 ];
 const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
+// Which BIAB is it? (OakBarn Brewery, 2026-12-27/28: "All BIAB are only BIAB Category and NOT All in One"; "DigiBoil and the Kegland 40 L HLT
+// could go there as well"): one picture for each size of each BIAB system and of the DigiBoil (one click, Rule 2.44), and My own pot.
+// A picked one fills in the Size below it (still changed there); My own pot is measured as before
+export const BIAB_OWN = 'own';
+// pots with their own heater, like a DigiBoil (OakBarn Brewery, 2026-12-27: "Grainfather 40 L is like a DigiBoil"): the Grainfather Sparge
+// Water Heater 40 L (the maker's manual: 40 L, 2300 W at 220-240 V, 1500 W US, 2.5 L dead space, on/off and a thermostat dial; the maker's
+// page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
+export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
+const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
+const biabTiles = bd => biabModels(bd).flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
+export const biabChoicesOf = bd => [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+export const biabPicsOf = bd => ({ ...Object.fromEntries(biabTiles(bd).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
+// the Size a picked BIAB fills in, in the Units: its Diameter and Height, and the size it is sold as (Purported Volume); null: My own pot
+export function biabSizeOf(bd, k, units) {
+  const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
+  const u = units === 'Metric' ? 'Metric' : 'US', hd = aioSizeOf(t.m, t.z.id, u); if (!hd) return null;
+  return sizeClean({ ...hd, volume: Math.round((u === 'Metric' ? t.z.vol : t.z.vol / 3.785411784) * 10) / 10 }, u);
+}
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
 // one All in One as saved: a bad box is dropped, never the All in One (its Name and Like must be there)
@@ -2524,7 +2551,7 @@ export const groupOf = (qs, i) => { const g = qs[i]?.group; if (!g) return null;
 // a row on the page of the first row of its group: it has no page of its own
 export const groupedRow = (qs, i) => { const gr = groupOf(qs, i); return gr && gr.start !== i ? qs[gr.start] : null; };
 // the order the rows of a vessel's one dialog are shown in (his first picture): what it is and its Label, its size, how it is heated, its parts
-export const GROUP_ORDER = ['Use', 'Aio', 'AioHas', 'Size', 'Heat', 'Parts'];
+export const GROUP_ORDER = ['Use', 'Aio', 'AioHas', 'Biab', 'Size', 'Heat', 'Parts'];
 // one vessel has no Used for row: its How heated row carries its Label, so it comes first
 export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use')) ? GROUP_ORDER : ['Heat', 'Size', 'Parts'];
   return [...rows].sort((x, y) => o.findIndex(k => x.id.endsWith(k)) - o.findIndex(k => y.id.endsWith(k))); };

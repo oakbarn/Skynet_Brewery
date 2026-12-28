@@ -24617,12 +24617,17 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
-          const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k); draw(); };
+          const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k);
+            // a BIAB picked fills in its Size below (q.fill, 2026-12-28); My own pot keeps what was typed
+            const sz = q.fill?.(ctx, a, k); if (sz && q.sizeFrom) { a[q.sizeFrom] = sz; ticked.set(q.sizeFrom, sz); answered.add(q.sizeFrom); persist(); }
+            // each one has its own electric element: How is it heated? is ticked Internal Electric Element (still changed there)
+            if (sz && q.heatFrom) { a[q.heatFrom] = 'element'; ticked.set(q.heatFrom, 'element'); persist(); }
+            draw(); };
           // an All in One's pictures are its Vessel Templates' (q.pics, OakBarn Brewery, 2026-11-29)
           const pics = typeof q.pics === 'function' ? q.pics(ctx, a) : q.pics;      // an All in One's: Default settings' All in Ones (2026-12-27)
           body.append(h('div', { class: 'setupPots' }, ...choicesOf(q, ctx, a).map(([k, words]) => h('button', { type: 'button', class: 'setupPot' + (on === k ? ' cur' : ''), onclick: () => pickIt(k) },
             k === 'build' ? h('div', { class: 'setupPotBuild' }, '🔨') : pics?.[k] ? h('img', { src: media(pics[k]), alt: words, style: grpOn ? 'height:46px;width:auto' : 'height:120px;width:auto' })
-              : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', 120), h('b', {}, words)))),
+              : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', grpOn ? 46 : 120), h('b', {}, words)))),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', !on ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'aiohas') {
           // a New All in One's What does it have? (2026-12-27): the Build Tab All in One pop-up's boxes, each a must but the outlets and watts
