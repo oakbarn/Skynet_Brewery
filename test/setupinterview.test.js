@@ -1715,7 +1715,9 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const w = P.probe4Read({ tempKind: 'electronic', probeType: 'PT100' }); assert.equal(w._probe4, 'PT100', 'shows its Probe Type');
   w._probe4 = 'analog'; P.probe4Read(w); assert.equal(w.tempKind, 'analog');
   w._probe4 = 'DS18B20'; P.probe4Read(w); assert.deepEqual([w.tempKind, w.probeType], ['electronic', 'DS18B20']);
-  assert.ok(app.includes("two(['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true") && app.includes("['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true"), 'the vessel box and Build a Vessel');
+  assert.ok(app.includes("two(['_probe4', '4. Probe Type', 'sel', [...probe4Choices(w), ['none', 'None']], true") && app.includes("['_probe4', '4. Probe Type', 'sel', probe4Choices(w), true"), 'the vessel box and Build a Vessel');
+  // None is a choice on the vessel box (2026-12-28), and a probe picked from None asks first: No Probe or Add a New Probe
+  assert.ok(app.includes("[['none', 'None'], ...probe4Choices(w)]") && app.includes("[['No Probe', false], ['Add a New Probe', true, 'primary']]"), 'None on 4. Probe Type');
   assert.ok(!app.includes("['tempKind', '4. Temperature'"), 'no 4. Temperature');
   assert.ok(app.includes("'4A. Thermowell'") && app.includes("'4B. Where It Is'") && app.includes("'4C. Process'"), 'renumbered');
   console.log('setup interview: one 4. Probe Type list ok'); }
