@@ -1759,7 +1759,8 @@ export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5
 export const AIO_PUMP_COUNT_LINE = "Don't count the built-in pump of your All in One. Count only separate pumps.";
 export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1; return n === 1 ? !!aioPumpOf(a, 'vessel') : Array.from({ length: n }, (_, i) => `v${i + 1}`).some(v => aioPumpOf(a, v)); };
 export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
-export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
+// his words added (OakBarn Brewery, 2026-12-28, his 5.14 picture, spelling corrected)
+export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. You can also add to or delete from a manifold on the Build Tab. It is only a Template for you to use or manipulate for your Brewery.';
 export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
   'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
