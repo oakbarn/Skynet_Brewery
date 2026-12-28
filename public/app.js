@@ -12201,7 +12201,7 @@ function voiceFixMark(body, obj) {
 // use Label for voice command should almost go away and have the Label be the Voice Command"; then "I like A"): while the Label is typed,
 // its Suggested Voice Command (else the Label's words) until the brewer types in the Voice Command box or the item is saved; a saved
 // Voice Command stays as it is when the Label changes later, so Home Assistant, Node-RED and the API keep working. No Tick Box.
-const apiSameStart = (w, isNew = false) => { const typed = cleanApiName(w.apiName); w._apiSame = !!isNew && voiceOn() && !w._voiceNone && (!typed || apiNameKey(typed) === apiNameKey(voiceStartOf(w.label)));      // an import left blank stays blank };
+const apiSameStart = (w, isNew = false) => { const typed = cleanApiName(w.apiName); w._apiSame = !!isNew && voiceOn() && !w._voiceNone && (!typed || apiNameKey(typed) === apiNameKey(voiceStartOf(w.label))); };      // an import left blank stays blank
 function voiceStartOf(label) { const v = voiceFromLabel(label || ''); if (!v) return ''; const s = suggestAll([{ id: 'x', text: v, side: 'hot', kind: '', alt: '' }]).get('x'); return cleanApiName(s) || v; }
 // a dialog's fields with the Voice Command moved to right after Label Visible (a line of its own, the third), and the "same as Label" Tick
 // Box on the Label Visible line (or on the Voice Command line when Label Visible already has a box beside it)
@@ -23215,16 +23215,64 @@ const fwBigWarn = backup => h('div', { class: 'fwBigWarn', role: 'alert' }, h('b
 // Not ready yet (OakBarn Brewery, 2026-12-24: "you can run a Brew Day in Simulation mode without the firmware update to Skynet Firmware and
 // continue to use BruControl as Normal. It is easy to Update the Boards later"; Rule 10.15). The BruControl words only for its importers (Rule 11.3).
 const fwSimWords = () => `Not ready yet? A new Schema starts in Simulation mode: you can run a Brew Day in Simulation without the Skynet firmware${fwFromBru() ? ' and keep using BruControl as normal' : ''}. It is easy to load the boards later.`;
+// A button that is never pressed by the keyboard (OakBarn Brewery, 2026-12-28: "never have focus, user must click"): out of the Tab order,
+// Enter and Space do nothing on it, and only a real click or tap (a click with a pointer, detail > 0) runs it
+function clickOnlyBtn(words, cls, run, title = '') {
+  const b = h('button', { type: 'button', class: cls, tabindex: '-1', ...(title ? { title } : {}) }, words);
+  b.addEventListener('keydown', e => { if (['Enter', ' ', 'Spacebar'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  b.addEventListener('focus', () => b.blur());
+  b.addEventListener('click', e => { if (!e.isTrusted || e.detail === 0) { e.preventDefault(); return; } run(); });
+  return b;
+}
+// After 🔨 Save and Build all: a BLUE pop-up first (Rule 6.52 CHANGED, OakBarn Brewery, 2026-12-28: "change this to a Blue and say nothing in
+// BruControl has changed and the new brewery can be tested in the simulation mode first"; "the Blue PopUp at first because I don't want the
+// user to think he has committed yet"; "a choice top left "Change Firmware Now" but never have focus, user must click"; "Different Blue for a
+// new Build none BruControl"). Test in Simulation First has the focus; the firmware button sits top left, click only. Resolves true for it.
+const FW_BLUE_BRU = ['Nothing in BruControl has changed, and your boards still have the BruControl firmware. You can keep brewing with BruControl.',
+  'You have not committed to anything yet.',
+  'Test your new Brewery in Simulation Mode first. Nothing real is switched on. Work out any fixes or additions there before you replace the BruControl firmware with the Skynet firmware.',
+  'When you are ready: ☰ Menu > Interfaces > 🔁 Switch every board…'];
+const FW_BLUE_NEW = ['It is in Simulation Mode, so nothing real is switched on. Run a Brew Day here first and work out any fixes or additions.',
+  'You have not committed to anything yet.',
+  'Your boards need the Skynet firmware before they can run real equipment. You can load it whenever you are ready.',
+  'When you are ready: ☰ Menu > Interfaces > 🔁 Switch every board…'];
+function fwBluePop(bru) {
+  return new Promise(res => {
+    const p = h('dialog', { class: 'miniDlg setupPop blue fwBluePop', 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
+    const sim = h('button', { type: 'button', class: 'primary', onclick: () => end(false) }, 'Test in Simulation First');
+    const fw = clickOnlyBtn(bru ? 'Change Firmware Now' : 'Load Firmware Now', 'fwNowBtn', () => end(true), 'Load the Skynet firmware onto your boards now. A red warning comes first, and you can still back out.');
+    p.append(h('div', { class: 'bar' }, fw, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, sim, h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: () => end(false) }, '✕'))),
+      h('p', { class: 'setupPopText' }, h('span', { class: 'setupPopIcon', 'aria-hidden': 'true' }, 'i'), 'Your new Brewery is built.'),
+      ...(bru ? FW_BLUE_BRU : FW_BLUE_NEW).map(t => h('p', { class: 'setupPopPara' }, t)));
+    p.addEventListener('cancel', ev => { ev.preventDefault(); end(false); });
+    document.body.append(p); p.showModal(); sim.focus();
+  });
+}
+// The ONE red pop-up before any firmware is loaded (OakBarn Brewery, 2026-12-28: "when the BruControl Brewer changes to Skynet, a Red Popup
+// (with backout button) that installing the Skynet Firmware will cause BruControl to not work"): from the blue pop-up's Switch every board,
+// 🔁 Switch every board and ⚡ Load firmware, each time. Its lead in large bold words, the boards, then the Big Warning's points and the power
+// words. Back Out, Change Nothing has the focus (Esc and ✕ too); Install the Skynet Firmware is click only. Resolves true to load.
+function fwRedPop(boards = [], backup = true) {
+  const bru = fwFromBru();
+  return new Promise(res => {
+    const p = h('dialog', { class: 'miniDlg setupPop red fwRedPop', 'data-nomenu': '', role: 'alertdialog' }), end = v => { p.close(); p.remove(); res(v); };
+    const back = h('button', { type: 'button', class: 'primary', onclick: () => end(false) }, 'Back Out, Change Nothing');
+    const go = clickOnlyBtn('Install the Skynet Firmware', 'danger fwInstallBtn', () => end(true));
+    p.append(h('div', { class: 'bar' }, go, h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, back, h('button', { type: 'button', class: 'boxX', title: 'Back Out, Change Nothing', 'aria-label': 'Close', onclick: () => end(false) }, '✕'))),
+      h('p', { class: 'fwRedLead' }, bru ? 'Installing the Skynet Firmware will cause BruControl to stop working with these boards.' : 'Installing the Skynet Firmware overwrites any firmware already on these boards.'),
+      ...(boards.length ? [h('p', { class: 'setupPopPara' }, `${boards.length === 1 ? 'Board' : 'Boards'}: ${boards.join(', ')}.`)] : []),
+      h('ul', { class: 'fwRedList' }, ...fwWarnLines({ bru, backup }).map(l => h('li', {}, l)), h('li', {}, FW_POWER_OFF)));
+    p.addEventListener('cancel', ev => { ev.preventDefault(); end(false); });
+    document.body.append(p); p.showModal(); back.focus();
+  });
+}
 async function firmwareAfterBuild() {
   if (!can('admin')) return;
   let st; try { st = await api('GET', '/ui/fwswitch'); } catch { return; }
   const need = fwNeedRows(st?.rows);
   if (!need.length) return;
-  const boards = `${need.length === 1 ? 'Board' : 'Boards'}: ${need.map(r => `${r.name} (${r.boardName})`).join(', ')}.`;
-  const go = await setupPop('red', 'Your boards need the Skynet firmware before anything will work.', [['⚡ Load it now', true, 'primary'], ['Later', false]],
-    { paras: [boards, fwBigWarn(true), FW_POWER_OFF, ...(fwGpio3Words(S.config.devices, S.config.elements) ? [fwGpio3Words(S.config.devices, S.config.elements)] : []), fwSimWords(), 'Later: open ☰ Menu > Interfaces > 🔁 Switch every board… when you are ready.'] });
-  if (go) await switchBoardsDialog();
-  else toast('Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
+  if (await fwBluePop(fwFromBru())) await switchBoardsDialog();      // its red pop-up comes before anything is loaded
+  else toast('Your new Brewery is in Simulation Mode. Load the Skynet firmware later from ☰ Menu > Interfaces > 🔁 Switch every board…', false, 10000);
 }
 // ---- ⚡ Load firmware (OakBarn Brewery, 2026-12-21: "I found my esp 32 and would just like to connect it", then "And the way to add the ESP
 // to the available interfaces"; Rule 6.34, Help 260). The Skynet ESP32 firmware goes onto a board plugged into the Brain's USB, with its
@@ -23300,6 +23348,7 @@ async function loadFirmwareDialog() {
     if (!verOf(w.board)) { toast(`The Skynet firmware for the ${BOARD_INFO[w.board]?.name ?? w.board} is missing from this Brain`, true); continue; }
     if (w.board.startsWith('esp') && !st.loader) { toast('The ESP32 loader is missing from this Brain. Run the Skynet Setup again with the internet on.', true); continue; }
     if (!w.port || w.port === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+    if (!(await fwRedPop([`${BOARD_INFO[w.board]?.name ?? w.board} on ${w.port}`], false))) return;      // the red pop-up first, each time (2026-12-28)
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
       await api('POST', '/ui/firmware/load', shield
@@ -23413,8 +23462,9 @@ async function switchBoardsDialog() {
   });
   if (go !== 'ok') return;
   w.ssid = els.ssid.value; w.password = els.password.value; w.backup = els.backup.checked;
-  // 4. one board at a time
+  // 4. one board at a time, after the red pop-up (2026-12-28)
   const todo = st.rows.filter(r => r.state === 'ready');
+  if (!(await fwRedPop(todo.map(r => `${r.name} (${r.boardName})`)))) return;
   let n = 0;
   for (const row of todo) {
     n++;

@@ -7257,10 +7257,20 @@ will attempt to backup the BruControl firmware, but not guarenteed"). ☰ Menu >
   with the Firmware they were using, and that may require a USB connection. A USB connection is also required to flash the interfaces
   for the Skynet Firmware", then "That will only Pop Up for BruControl Importers, other get a more generic Warning that any firmware will
   be overwritten and a return to the previous firmware must be totally done by the User, as Skynet cannot know the exact firmware that
-  was on the interface"). After the Setup Interview's 🔨 Save and Build all has built, a red pop-up says "Your boards need the Skynet
-  firmware before anything will work", names each board still needing it, shows the Big Warning and "Keep the power to your heaters,
-  pumps and valves off while a board is loaded"; **⚡ Load it now** opens 🔁 Switch every board, **Later** says where it is. No pop-up
-  when no board needs it (only Raspberry Pis, or all on the Skynet firmware). The Big Warning (a red box) is also on ⚡ Load firmware and
+  was on the interface"). **CHANGED 2026-12-28** (OakBarn Brewery: "change this to a Blue and say nothing in BruControl has changed
+  and the new brewery can be tested in the simulation mode first"; "a choice top left "Change Firmware Now" but never have focus, user
+  must click"; "when the BruControl Brewer changes to Skynet, a Red Popup (with backout button) that installing the Skynet Firmware will
+  cause BruControl to not work"; "the Blue PopUp at first because I don't want the user to think he has committed yet"; "Different Blue
+  for a new Build none BruControl"): after the Setup Interview's 🔨 Save and Build all has built, a BLUE pop-up "Your new Brewery is
+  built": nothing in BruControl has changed and the boards still have its firmware (a BruControl importer; a new build gets its own
+  words), "You have not committed to anything yet", test in Simulation Mode first. **Test in Simulation First** has the focus;
+  **Change Firmware Now** (new build: **Load Firmware Now**) is top left, never focused, click or tap only, and opens 🔁 Switch every
+  board. Before ANY firmware is loaded (Switch every board, ⚡ Load firmware, each time) ONE RED pop-up leads in large bold words
+  "Installing the Skynet Firmware will cause BruControl to stop working with these boards." (general words without BruControl, Rule
+  11.3), names the boards, lists the Big Warning points and "Keep the power to your heaters, pumps and valves off while a board is
+  loaded"; **Back Out, Change Nothing** has the focus (Esc and ✕ too), **Install the Skynet Firmware** is click only. *Replaced: a red
+  pop-up "Your boards need the Skynet firmware before anything will work" with ⚡ Load it now and Later.* No pop-up when no board needs
+  it (only Raspberry Pis, or all on the Skynet firmware). The Big Warning (a red box) is also on ⚡ Load firmware and
   on 🔁 Switch every board. **A brewery from a BruControl import** (the Importer's file is kept on the Brain) gets the words that name
   BruControl: all firmware overwritten, a return to BruControl means loading the BruControl firmware it was using onto every board
   again (it may need USB), the backup and ↩ Put the old firmware back (Firmware 46 only, not guaranteed), USB needed for the Skynet
@@ -12859,3 +12869,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 bullet (OakBarn Brewery, his 4.2 picture: "Click any of these and the Vessel Layout pops up"): on a vessel's page (Interview, Build a Vessel, Default settings), a click on a parts Tick Box, a Sight Glass side or a Where on the vessel? list makes the change and opens the Vessel Layout pop-up: the places on top, the same Tick Boxes and lists below, = this vessel's Front and Back with readable names, all live with the page. An element's place is kept only while an element heats the vessel. Help 248.
 - 2026-12-28: Skynet Manifold for 3 vessels and 2 pumps CHANGED (OakBarn Brewery, his pictures: the left Flow Meter "can read the Tap water volume as well as the Fly Sparge Volume"; the Fermentor outlet past the right meter, "It has to have a valve"): the first Flow Meter place after Pump 1's riser when the Tap Water and a Sparge Arm share that pipe; the Fermentor outlet on the upper pipe between the Fly Sparge valve and the Boil Kettle's Return, with its valve; Save and Build all puts each meter in its place.
 - 2026-12-28: Rule 6.18 CHANGED (OakBarn Brewery: "the use Label for voice command should almost go away"; "I like A"): no Voice Command same as Label Tick Box; a new item's Voice Command fills from its Suggested one, else the Label, until typed or saved; a saved one stays as it is when the Label changes; with Use Voice Commands = No Skynet fills only blank ones; a duplicate on a new item gets a number with a purple ring; a typed duplicate gets the large "must be Unique" pop-up and Save waits. Names page: every row with a Suggested Voice Command starts with it ticked, a numbered one has a purple ring ticked or not, each Use right after its own Voice Command then its Play, a gap before the Suggested one.
+- 2026-12-28: Rule 6.52 CHANGED (OakBarn Brewery: "change this to a Blue"; "the Blue PopUp at first because I don't want the user to think he has committed yet"; "a Red Popup (with backout button)"): after Save and Build all a blue pop-up (BruControl or new-build words), Test in Simulation First focused, Change/Load Firmware Now top left click only; one red pop-up before any firmware is loaded (Switch every board, Load firmware), Back Out, Change Nothing focused, Install the Skynet Firmware click only.
