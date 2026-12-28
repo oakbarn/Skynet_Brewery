@@ -1639,7 +1639,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   { const { interviewPot } = await import('../public/setupinterview.js');
     const g = { vesselCount: '1', vesselHeat: 'gasburner', vesselParts: {} };
     assert.equal(interviewPot(g, 'vessel').gas, '', 'no Default: Choose'); assert.equal(interviewPot({ ...g, defGas: 'lplp' }, 'vessel').gas, 'lplp', 'a new burner starts on the Gas Type default'); }
-  assert.match(app, /partsSeeded\.add\(q\.id\); const hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now');
+  assert.match(app, /partsSeeded\.add\(q\.id\); const vk = [^\n]*\n[^\n]*!answered\.has\(q\.id\)[^\n]*\n\s*const noProbe = [^\n]*hp = partsClean\(S\.config\.brewDefaults\?\.hsvParts\)/, 'Vessel 2 starts on the default as it is now (first showing only, test/partsreseed)');
   assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'v2Parts').start({ defaults: { hsvParts: { skirt: 'flc' }, v2Parts: {} } }, {}).skirt, 'flc', 'none saved: the default');
   console.log('setup interview: Vessel 1 sets the defaults ok'); }
 // 2026-12-06 (his Vessel 2 picture, "this is all Vessels"): what a Label is, over the Label box of every vessel; a tick with the Label

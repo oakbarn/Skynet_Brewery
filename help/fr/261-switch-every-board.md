@@ -11,16 +11,16 @@ Ouvrez **☰ Menu > Interfaces** et appuyez sur **🔁 Switch every board…**.
 Quand **🔨 Save and Build all** de la Setup Interview est fini, un pop-up **bleu** dit **Your new Brewery is built** (votre nouvelle
 brasserie est construite). Rien n'a changé sur vos cartes et vous ne vous êtes encore engagé à rien : la nouvelle brasserie est en
 mode Simulation, donc rien de réel n'est allumé. Testez-la là d'abord (faites un Brew Day) et réglez les corrections ou ajouts. Une
-brasserie importée de BruControl apprend que rien n'a changé dans BruControl et que ses cartes ont toujours le firmware BruControl,
-donc elle peut continuer à brasser avec BruControl. **Test in Simulation First** a le focus et le ferme. **Change Firmware Now**
+brasserie importée apprend que rien n'a changé dans le programme d'où elle vient et que ses cartes ont toujours le firmware de ce
+programme, donc elle peut continuer à brasser avec lui. **Test in Simulation First** a le focus et le ferme. **Change Firmware Now**
 (**Load Firmware Now** pour une nouvelle installation) est en haut à gauche, à l'écart des autres : il n'a jamais le focus, donc
 seul un clic ou un appui le presse, et il ouvre cette page. Pas de pop-up quand aucune carte n'en a besoin (seulement des Raspberry
 Pi, ou chaque carte l'a déjà).
 
 **Avant qu'un firmware soit chargé**, depuis cette page, depuis ce pop-up bleu ou depuis **⚡ Load firmware**, un seul pop-up
-**rouge** vient à chaque fois. Il commence en grands mots gras : **Installing the Skynet Firmware will cause BruControl to stop
-working with these boards** (installer le firmware Skynet empêchera BruControl de marcher avec ces cartes ; pour une brasserie qui ne
-vient pas de BruControl : il écrase tout firmware déjà sur ces cartes), nomme les cartes, puis liste l'avertissement ci-dessous et
+**rouge** vient à chaque fois. Il commence en grands mots gras : pour une brasserie importée, qu'installer le firmware Skynet empêche
+le programme d'où elle vient de marcher avec ces cartes (pour une nouvelle installation : qu'il écrase tout firmware déjà sur ces
+cartes), nomme les cartes, puis liste l'avertissement ci-dessous et
 **Keep the power to your heaters, pumps and valves off while a board is loaded**. **Back Out, Change Nothing** a le focus (Échap et
 ✕ font pareil) et laisse chaque carte et réglage tels quels ; **Install the Skynet Firmware** demande un vrai clic ou appui.
 

@@ -9,15 +9,15 @@ Open **☰ Menu > Interfaces** and press **🔁 Switch every board…**.
 
 When the Setup Interview's **🔨 Save and Build all** is done, a **blue** pop-up says **Your new Brewery is built**. Nothing has
 changed on your boards and you have not committed to anything yet: the new Brewery is in Simulation Mode, so nothing real is switched
-on. Test it there first (run a Brew Day) and work out any fixes or additions. A brewery imported from BruControl is told that nothing
-in BruControl has changed and its boards still have the BruControl firmware, so it can keep brewing with BruControl.
+on. Test it there first (run a Brew Day) and work out any fixes or additions. An imported brewery is told that nothing has changed in
+the program it came from and its boards still have that program's firmware, so it can keep brewing with it.
 **Test in Simulation First** has the focus and closes it. **Change Firmware Now** (**Load Firmware Now** for a new build) sits at the
 top left, apart from the others: it is never focused, so only a click or a tap presses it, and it opens this page. There is no pop-up
 when no board needs the firmware (only Raspberry Pis, or every board already has it).
 
 **Before any firmware is loaded**, from this page, from that blue pop-up or from **⚡ Load firmware**, one **red** pop-up comes
-each time. It starts in large bold words: **Installing the Skynet Firmware will cause BruControl to stop working with these boards**
-(for a brewery not from BruControl: it overwrites any firmware already on these boards), names the boards, then lists the warning
+each time. It starts in large bold words: for an imported brewery, that installing the Skynet Firmware stops the program it came from
+working with these boards (for a new build: that it overwrites any firmware already on these boards), names the boards, then lists the warning
 below and **Keep the power to your heaters, pumps and valves off while a board is loaded**. **Back Out, Change Nothing** has the
 focus (Esc and ✕ do the same) and leaves every board and setting as it was; **Install the Skynet Firmware** needs a real click or
 tap.
