@@ -1761,7 +1761,9 @@ export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1;
 export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
 // his words added (OakBarn Brewery, 2026-12-28, his 5.14 picture, spelling corrected)
 export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. You can also add to or delete from a manifold on the Build Tab. It is only a Template for you to use or manipulate for your Brewery.';
-export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
+// the pop-up says it is only a Template too (OakBarn Brewery, 2026-12-28: "Fix the Blue Dialog as well that it is just a Template and can be
+// manipulated to match their brewery")
+export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. It is only a Template: you can add to it, delete from it or change it on the Build Tab to match your brewery.',
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
   'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
