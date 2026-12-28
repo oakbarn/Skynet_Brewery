@@ -938,7 +938,7 @@ export function copyPump(a, from, to) {
 // ⧉ Copy on a fermentor's first question (Fermentor 2 on), as for the vessels and pumps (OakBarn Brewery, 2026-12-24: "Copy Fermentor 1,
 // 2, n"; "Type, control and Volume"): its kind, how it is cooled (Skynet Control? and a Chamber's Method of Control) and its size; never
 // its Label, its Temperature, Probe Types or anything on a Port. Returns the answers copied.
-export const FERM_COPY_KEYS = ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL'];
+export const FERM_COPY_KEYS = ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf'];
 export function copyFermentor(a, from, to) {
   const out = {};
   for (const k of FERM_COPY_KEYS) { const x = a?.[`f${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`f${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -1067,6 +1067,19 @@ export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'pelt
   ['plasticdrum', 'Plastic Drum', ['none', 'chamber', 'peltier', 'icebath']],
   ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
   ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
+// a fermentor's Drain, started by its kind (OakBarn Brewery, 2026-12-28: "Defaulted to Bottom Drain: Conical, Unitank, Stainless Conical
+// Bucket, Plastic Pressure Conical. Defaulted Drain Front Low: Plastic Jug with Tap, Tall Plastic Bucket with Tap and Airlock, Stainless
+// Bucket, Plastic Bucket with Tap. Default No Drain: Glass Carboy, Plastic Carboy, Corny Keg, Ceramic Crock, Plastic Drum"); the Plastic
+// Fermentor is airlock only, no drain (OakBarn Brewery, 2026-12-28); the Plastic Pressure Fermentor
+// (the rounder one, no cone) no drain (OakBarn Brewery, 2026-12-28: "ok no drain"). Picked on How is it cooled?, still changed there;
+// a pick is kept only for the kind it was picked on (f<n>DrainOf), so a new kind starts on its own Drain
+export const FERM_DRAINS = [['bottom', 'Bottom Drain'], ['frontlow', 'Front Low'], ['none', 'No Drain']];
+export const FERM_DRAIN_START = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom',
+  plasticjug: 'frontlow', tallbucket: 'frontlow', brewbucket: 'frontlow', buckettap: 'frontlow',
+  glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', pressurefermentor: 'none', plasticfermentor: 'none' };
+export const fermDrainOf = (a, n) => { const t = a?.[`f${n}Type`], d = a?.[`f${n}Drain`];
+  return FERM_DRAINS.some(([k]) => k === d) && a?.[`f${n}DrainOf`] === t ? d : FERM_DRAIN_START[t] || 'none'; };
+export const FERM_DRAIN_TIP = 'Where its beer comes out: a Bottom Drain (the cone or the bottom), a tap Front Low, or No Drain (siphoned or poured). It starts on what most of this kind have.';
 export const FERMENTOR_TYPE_ROW = 7;      // the first row has 7, the second row the rest
 // Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermentor Cooling Types")
 export const coolsFor = type => { const t = FERMENTOR_TYPES.find(([k]) => k === type); return t ? FERMENTOR_COOLS.filter(([k]) => t[2].includes(k)) : FERMENTOR_COOLS; };
@@ -1111,7 +1124,7 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
       start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
     { id: coolId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head,
       // its size on the same page (OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen"): kept in liters (Rule 2.59)
-      vol: `f${n}Size`, temp: `f${n}Temp`,      // its Temperature (2026-12-06): Electronic, Analog Gauge or External
+      vol: `f${n}Size`, temp: `f${n}Temp`, drain: n,      // its Drain beside its Size (2026-12-28)      // its Temperature (2026-12-06): Electronic, Analog Gauge or External
       chamber: { method: `f${n}ChMethod`, temp: `f${n}ChTemp` },      // a Fermentation Chamber under Skynet Control: its Method of Control and its Temperature (2026-12-06)
       ask: `How is Fermentor ${n} cooled?`, why: 'Tick the one that cools this fermentor, or Not Cooled. Only the ways that fit its kind are here. Type its size too.',
       choices: (ctx, a) => a ? coolsFor(a[typeId]) : FERMENTOR_COOLS,

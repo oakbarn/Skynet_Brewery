@@ -13,7 +13,7 @@ Rest the mouse on a column name for its Hover Help:
 
 | Column | What it shows |
 |---|---|
-| **ID** | The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Once saved, the Interface ID never changes. |
+| **ID** | The Interface ID: it starts the suggested name of every Device on this Interface (MB_25_DO@Pump_Wort_BH). Once saved, only an Admin can change it, and every Device name on the Interface changes with it. |
 | **Name** | The Interface's Name, the one you gave it when you added it: Hot Side, Fermentation, your brewery name. |
 | **Board** | The kind of board: the Arduino Mega (the standard), another Arduino board, an ESP32 or a Raspberry Pi. See [Skynet Boards](206-skynet-boards). |
 | **Mode** | Simulator: the panel pretends to be this board, and nothing goes to a real board. Real: the panel talks to the real board. The panel is switched between them on the Simulator bar. |
@@ -22,7 +22,7 @@ Rest the mouse on a column name for its Hover Help:
 | **Lost Comm** | Lost Comm: if the board hears nothing from the Brain this long, it turns all outputs OFF |
 | **Status** | Is the board talking to the Brain: connected, connecting, no answer or disabled. Rest the mouse on it for more (the board's program and version, or what went wrong). |
 
-When something is wrong (no answer, an error from the board), the reason is also written under the Status. The ID box is locked: it shows the ID in plain view but cannot be typed in.
+When something is wrong (no answer, an error from the board), the reason is also written under the Status. In this list the ID is shown, not typed. To change a saved ID, an Admin opens **⚙ Change** and types the new one. A pop-up lists every Device name that will change before it is saved. The Name can be changed there too, and every Device on the Interface follows the new Name.
 
 ## Adding an Interface
 

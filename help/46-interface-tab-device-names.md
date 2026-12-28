@@ -9,10 +9,10 @@ Every Interface, every Tab, and any other item you give an ID follows this one R
 - **Skynet always suggests one** when you make a new one. The suggestion is always unique. You may type your own instead.
 - **1 to 4 characters**: letters and numbers (A to Z, 0 to 9), starting with a letter. For example `BH`, `MB2`, `F1`.
 - **Unique**: no two Interfaces, and no two Tabs, may have the same ID.
-- **Once saved, it never changes, not even by an Admin.** Check it before you Save. To use another ID, make a new one.
+- **Once saved, only an Admin can change it.** The Admin types the new ID in the Interface or Tab Settings pop-up. Before anything changes, a pop-up lists every name that will change with it. Every Device name that holds the ID gets the new ID in one Save.
 - Lists show the ID first, then the name: **BH: Brew House**, **BM: Brewery Mega**.
 
-The ID is part of every Suggested Device name, so a Device's name never goes out of date. The ID is not the item's hidden key (Design Rule #2): Processes find an item by its key, never by its ID.
+The ID is part of every Suggested Device name, so a Device's name never goes out of date. The ID is not the item's hidden key (Design Rule #2): Skynet finds an item by its key, never by its ID. So when an ID changes, Processes, Transfers, Manifold Sets, brew history and Home Assistant all follow the new names by themselves. Two things do not follow: a Process that is running keeps the old names until it is started again, and an outside program that uses a Device's name must be changed to the new name. One that uses its Voice Command still works.
 
 ## Interface ID
 
@@ -160,7 +160,7 @@ An NTC thermistor is read on an analog pin with a series resistor, using its **o
 
 Devices made before this keep their names, so your Processes still work. Their old type codes (`PmP`, `VlV` ...) are changed to the new Device Type IDs by themselves. Their properties show the **Suggested Name**; you can give it that name with **✏ Change name** beside the **Name** if you like. Your Processes are changed to the new name by themselves when you save the layout (see [Renaming Devices and Widgets](53-renaming)).
 
-Interfaces and tabs from before get an ID by themselves the first time the Schema opens. Once saved, an ID never changes, so a Device's name always matches its Interface and Tab.
+Interfaces and tabs from before get an ID by themselves the first time the Schema opens. When an Admin changes an ID, the Device names change with it, so a Device's name always matches its Interface and Tab.
 
 ## Who can change things
 

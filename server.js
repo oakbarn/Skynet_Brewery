@@ -37,7 +37,7 @@ import { ErrorLog } from './lib/errorlog.js';      // the Process Error Log and 
 import { runCheck } from './lib/checkrun.js';
 import { unitsOnSave, unitsOnShow, unsureWarning } from './lib/proctemp.js';
 import { Logger, LOG_MODES } from './lib/logger.js';
-import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut } from './lib/itemapi.js';
+import { cleanDatabase, ApiGuard, apiList, apiItem, apiPut, byApiName } from './lib/itemapi.js';
 import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, readingUnits, csvReading, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
@@ -104,17 +104,18 @@ import { watchDinPresses, followPressRename } from './lib/dinpress.js';      // 
 import { BrainPower } from './lib/brainpower.js';      // sleep, Windows Update restarts and restarts (Rule 6.31)
 import { FlameWatch } from './lib/flamewatch.js';      // gas burner Flame Out safety (Rule 6.33)
 import { BurnerLight } from './lib/burnerlight.js';      // lighting a gas burner: Igniter 10 s, then the Burner Lit Alarm (Rule 2.75)
-import { checkIds, lockedIdError, rtdPinError, ethernetPinError, linkPinError, tidyLabel } from './public/naming.js';
+import { checkIds, ID_RE, ID_RULE, rtdPinError, ethernetPinError, linkPinError, tidyLabel } from './public/naming.js';
 import { elementNameError, checkFileName } from './public/names.js';
 import { keepDeviceFixed } from './public/templates.js';
 import { addGroup, groupById, checkGroupName, renameGroupInText } from './lib/dbgroups.js';
 import { renameInProcesses, renameInProcess, renameMap, renameElementRefs, renameGraphicRefs } from './lib/renames.js';
+import { applyIdChanges, afterIdChanges, idRenames, changedItems, followNames } from './lib/idchange.js';
 import { cleanUserStyles } from './public/styles.js';
 import { kindChangeError } from './public/gkinds.js';
 import { Patron } from './lib/patron.js';
 import { lockDataFolder } from './lib/lockdata.js';
 import { Devices, isBrainItself } from './lib/devices.js';
-import { useKeySecret, newKey, KEY, keyReplacer, dropKeys, claimKeys, keyRenames, followClones, stripKeysText, keepKeysByName } from './lib/keys.js';
+import { useKeySecret, newKey, KEY, refOf, keyReplacer, dropKeys, claimKeys, keyRenames, followClones, stripKeysText, keepKeysByName } from './lib/keys.js';
 import { readVersion, VersionCheck } from './lib/version.js';
 import { checkOfficial, repair as repairOfficial, canLock, setReadOnly, coreFiles } from './lib/official.js';
 import { moveHoseEnd, isQdHose, connectChoices } from './lib/qdhose.js';
@@ -921,7 +922,9 @@ async function route(req, res) {
     g = /^\/api\/log\/(.+)$/.exec(p);         // send its reading to the database now
     if (g && m === 'POST') { const it = apiItem(store, g[1]); if (!it) return fail(res, 404, `No item named "${cleanName(g[1])}" that outside programs may read`); logger.logNow(it.name, 'api'); return ok(res); }
     if ((p === '/api/log' || p === '/api/log.csv') && m === 'GET') {
-      const rows = logger.query(Object.fromEntries(url.searchParams));
+      // name= may be the Voice Command (API_Name) too, the same as /api/items (OakBarn Brewery, 2026-12-28: "Use the Voice Command Instead")
+      const q = Object.fromEntries(url.searchParams); if (q.name) { const it = byApiName(store, q.name); if (it) q.name = it.name; }
+      const rows = logger.query(q);
       return p.endsWith('.csv') ? send(res, 200, csv(rows), 'text/csv; charset=utf-8') : ok(res, rows);
     }
     // Node-RED and other programs: POST a .bsmx or BeerXML file to /api/import/recipe?file=MyBeer.bsmx and it becomes the Recipe
@@ -1076,6 +1079,21 @@ async function route(req, res) {
     setBuildDraft(body.buildDraft);
     return ok(res, { ok: true });
   }
+  // What a new Interface ID or Tab ID would rename, for the pop-up that asks first (Rule 3.2, lib/idchange.js). Nothing is changed.
+  // { what: 'Interface' | 'Tab', ref, id } -> { names: [{ from, to, api, apiName }], clash: [...] }
+  if (p === '/ui/id-change' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an Admin can change a saved ID');
+    const { what, ref, id } = await jsonBody(req, true);
+    const list = what === 'Tab' ? store.config.workspaces : store.config.devices;
+    const item = (list ?? []).find(x => x?.[KEY] && refOf(x[KEY]) === ref);
+    if (!item) return fail(res, 400, `That ${what === 'Tab' ? 'Tab' : 'Interface'} is not saved yet, so its ID can still be typed`);
+    const want = String(id ?? '').trim().toUpperCase();
+    if (!ID_RE.test(want)) return fail(res, 400, `${what === 'Tab' ? 'Tab' : 'Interface'} ID "${want}": use ${ID_RULE}`);
+    if (list.some(x => x !== item && String(x.id ?? '').toUpperCase() === want)) return fail(res, 400, `The ID ${want} is already used by ${list.find(x => x !== item && String(x.id ?? '').toUpperCase() === want).name}. Each ID must be different.`);
+    const changes = changedItems(store.config, { [what === 'Tab' ? 'workspaces' : 'devices']: [{ ...item, id: want }] });
+    const r = idRenames(store.config, changes);
+    return ok(res, { names: r.names, clash: r.clash });
+  }
   if (p === '/ui/layout' && m === 'PUT') {
     const body = await jsonBody(req, true);
     // each item gets the hidden key of the item it stands for; a copy gets a new one and remembers its first item (lib/keys.js)
@@ -1105,8 +1123,10 @@ async function route(req, res) {
     schemas.checkLayout(body.graphics);                  // a locked Equipment Profile: the equipment and pipes on its Tab can't change
     if (body.workspaces) schemas.keepTabProfiles(body.workspaces);   // each Tab's profile is picked on the ☰ Menu only
     if (body.devices) checkIds(body.devices, 'interface');   // Interface IDs: Rule 3.2, unique (public/naming.js)
-    // once saved, an Interface ID or Tab ID is never changed, not even by an Admin (OakBarn Brewery, 2026-11-15, Rule 3.2)
-    { const bad = (body.devices && lockedIdError(store.config.devices, body.devices, 'Interface')) || (body.workspaces && lockedIdError(store.config.workspaces, body.workspaces, 'Tab')); if (bad) return fail(res, 400, bad); }
+    // a saved Interface ID or Tab ID is changed only by an Admin, and every Device name that holds it follows; a renamed Interface is
+    // found by its hidden key and what is on it follows its new Name (Rule 3.2 changed, OakBarn Brewery, 2026-12-28, lib/idchange.js)
+    const idc = applyIdChanges(store.config, body, { admin: me.role === 'admin' });
+    if (idc.error) return fail(res, 400, idc.error);
     // a backup of the Schema as it was, every time a change is saved (OakBarn Brewery, 2026-11-13, Rule 9.17)
     if (schemas.active?.id) { try { schemas.backupSchema(schemas.active.id); } catch (e) { console.log('Schema backup failed: ' + e.message); } }
     // renamed items, found by their hidden key (Fritz, 2026-10-27): old name -> new name. Clones of a renamed item follow it.
@@ -1146,11 +1166,15 @@ async function route(req, res) {
     if (renames.size && body.elements) for (const el of body.elements) renameElementRefs(el, renames);     // settings that point to a renamed one (follow, input ...)
     // the browser already changed what points to a name it renamed; a clone renamed here needs the same done on the Brain
     if (clones.size) for (const g of body.graphics ?? store.config.graphics) renameGraphicRefs(g, clones);
+    // the names a changed ID gave were made here, not in the browser: what points to them follows on the Brain too
+    const idMap = new Map(idc.names.map(r => [r.from, r.to]));
+    if (idMap.size) for (const g of body.graphics ?? store.config.graphics) followNames(g, idMap);      // heater, of, pipe ends and QD dev:<name>:<port>
     store.saveLayout({ ...body, renames });
     if ('buildDraft' in body) setBuildDraft(body.buildDraft);      // an unfinished Build is kept, never run (Rule 4.1)
     // a fermentor just built onto a Tab (Finish Build, the Setup Interview): its own Process, display, Override and the Tab's Alarm, once (Rule 16.20)
     if (body.graphics || body.elements) try { const fr = addFermentProcesses(store, engine, store.config.brewDefaults?.units === 'Metric', engine.skyNow()); if (fr.processes.length || fr.displays.length) setTimeout(() => { try { broadcast('config', {}); } catch { } }, 50); } catch (e) { console.error(`Fermentation Schedule Processes not added: ${e.message}`); }
     if (body.devices) { store.config.devices = body.devices.map(d => ({ ...d })); store.writeConfig(); hw.restart(); }
+    if (idc.changes.length && afterIdChanges(store.config, idc.changes, idMap)) store.writeConfig();
     const out = { ok: true };
     if (renames.size) {
       out.renamed = [...renames].map(([from, to]) => ({ from, to, clone: clones.has(from) }));

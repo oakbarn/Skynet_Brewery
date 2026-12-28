@@ -9,10 +9,10 @@ Chaque Interface, chaque Tab, et tout autre élément auquel vous donnez un ID s
 - **Skynet en propose toujours un** quand vous en créez un nouveau. La suggestion est toujours unique. Vous pouvez taper le vôtre à la place.
 - **1 à 4 caractères** : des lettres et des chiffres (A à Z, 0 à 9), en commençant par une lettre. Par exemple `BH`, `MB2`, `F1`.
 - **Unique** : deux Interfaces, ou deux Tabs, ne peuvent pas avoir le même ID.
-- **Une fois enregistré, il ne change jamais, même pas par un Admin.** Vérifiez-le avant d'enregistrer. Pour utiliser un autre ID, créez-en un nouveau.
+- **Une fois enregistré, seul un Admin peut le changer.** L'Admin tape le nouvel ID dans la fenêtre de l'Interface ou dans Tab Settings. Avant tout changement, une fenêtre montre chaque nom qui change avec lui. Chaque nom de Device qui contient l'ID reçoit le nouvel ID, en un seul enregistrement.
 - Les listes affichent l'ID d'abord, puis le nom : **BH: Brew House**, **BM: Brewery Mega**.
 
-L'ID fait partie de chaque Suggested Name de Device, donc le nom d'un Device n'est jamais dépassé. L'ID n'est pas la clé cachée de l'élément (Design Rule #2) : les Processes trouvent un élément par sa clé, jamais par son ID.
+L'ID fait partie de chaque Suggested Name de Device, donc le nom d'un Device n'est jamais dépassé. L'ID n'est pas la clé cachée de l'élément (Design Rule #2) : Skynet trouve un élément par sa clé, jamais par son ID. Quand un ID change, les Processes, les Transfers, les Manifold Sets, l'historique de brassage et Home Assistant suivent donc les nouveaux noms tout seuls. Deux choses ne suivent pas : un Process en marche garde les anciens noms jusqu'à ce qu'il soit relancé, et un programme extérieur qui utilise le nom d'un Device doit prendre le nouveau nom. Celui qui utilise sa Voice Command marche toujours.
 
 ## Interface ID
 
@@ -160,7 +160,7 @@ Une thermistance NTC se lit sur une broche analogique avec une résistance en s�
 
 Les Devices faits avant ceci gardent leurs noms, donc vos Processes marchent toujours. Leurs anciens codes de type (`PmP`, `VlV` ...) sont changés tout seuls en nouveaux Device Type IDs. Leurs propriétés montrent le **Suggested Name** ; vous pouvez leur donner ce nom avec **✏ Change name** à côté du **Name** si vous voulez. Vos Processes passent tout seuls au nouveau nom quand vous enregistrez la disposition (voir [Renommer des Devices et des Widgets](53-renaming)).
 
-Les Interfaces et les Tabs d'avant reçoivent un ID tout seuls la première fois que le Schema s'ouvre. Une fois enregistré, un ID ne change jamais, donc le nom d'un Device correspond toujours à son Interface et à son Tab.
+Les Interfaces et les Tabs d'avant reçoivent un ID tout seuls la première fois que le Schema s'ouvre. Quand un Admin change un ID, les noms des Devices changent avec lui, donc le nom d'un Device correspond toujours à son Interface et à son Tab.
 
 ## Qui peut changer les choses {#who-can-change-things}
 

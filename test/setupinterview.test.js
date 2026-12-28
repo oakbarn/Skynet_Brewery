@@ -2101,3 +2101,17 @@ console.log('setup interview Other General Type tests passed');
 // the measurements paragraph on a vessel's Size page, and at most 3 decimals (OakBarn Brewery, 2026-12-26)
 { const appSrc = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   if (!appSrc.includes("body.append(grpOn ? '' : h('p', { class: 'setupSizeWhy' }, SIZE_PRECISION_WORDS), ...inchFractions(units)") || !appSrc.includes("setAttribute('title', SIZE_PRECISION_WORDS)") || !appSrc.includes('The measurements can use up to 3 decimal places, so OCD types can be as precise as that.')) throw new Error('Size page words'); }
+
+// a fermentor's Drain starts on its kind (OakBarn Brewery, 2026-12-28), changed by the brewer, a pick kept only for its kind
+{
+  const { FERM_DRAIN_START, fermDrainOf, FERMENTOR_TYPES, FERM_COPY_KEYS } = await import('../public/setupinterview.js');
+  const want = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom', plasticjug: 'frontlow', tallbucket: 'frontlow',
+    brewbucket: 'frontlow', buckettap: 'frontlow', glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', plasticfermentor: 'none' };
+  for (const [k, d] of Object.entries(want)) assert.equal(FERM_DRAIN_START[k], d, k);
+  for (const [k] of FERMENTOR_TYPES) assert.ok(FERM_DRAIN_START[k], 'every kind has a Drain: ' + k);
+  assert.equal(fermDrainOf({ f1Type: 'conical' }, 1), 'bottom');
+  assert.equal(fermDrainOf({ f1Type: 'conical', f1Drain: 'frontlow', f1DrainOf: 'conical' }, 1), 'frontlow');
+  assert.equal(fermDrainOf({ f1Type: 'glasscarboy', f1Drain: 'frontlow', f1DrainOf: 'conical' }, 1), 'none');
+  assert.ok(FERM_COPY_KEYS.includes('Drain') && FERM_COPY_KEYS.includes('DrainOf'));
+  console.log('fermentor Drain ok');
+}

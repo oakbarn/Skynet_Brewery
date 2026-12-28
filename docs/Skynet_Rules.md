@@ -2329,6 +2329,13 @@ answers and changes nothing until **✔ Finish**.
   Jacket"); a Fermentation Chamber is always one. A way to cool that no longer fits the kind is not kept. Saved as `fermentorCount`,
   `f1Cool`, `f1Type` ..., on Default settings, and in the Brewery Build as `fermentors`. Saved as `v1Heat` ... `v2Size`, on Default settings, and in the Brewery Build as `vessels` (each
   with what its heat `adds`).
+  **Drain (ADDED 2026-12-28, OakBarn Brewery):** under a fermentor's Size on How is it cooled?, a **Drain** list: Bottom Drain, Front
+  Low, No Drain. It starts on the kind's Drain, his list: "Defaulted to Bottom Drain: Conical, Unitank, Stainless Conical Bucket,
+  Plastic Pressure Conical. Defaulted Drain Front Low: Plastic Jug with Tap, Tall Plastic Bucket with Tap and Airlock, Stainless
+  Bucket, Plastic Bucket with Tap. Default No Drain: Glass Carboy, Plastic Carboy, Corny Keg, Ceramic Crock, Plastic Drum"; Plastic
+  Fermentor: "air lock only no drain". Plastic Pressure Fermentor: "ok no drain". The brewer can change it; a pick is kept
+  only for the kind it was picked on, so a new kind starts on its own Drain. Saved as `f1Drain` (+ `f1DrainOf`), copied by ⧉ Copy,
+  and on the built fermentor as `drain`. Help 248.
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
 - **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
   need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
@@ -3047,16 +3054,32 @@ every **Tab ID**, and the ID of **any other item that has a user-set ID**:
   characters (HSI, or the first letters of three words), then 4 only when every 3 is taken.
 - **1 to 4 characters**: letters and numbers (A to Z, 0 to 9), **starting with a letter** (BH, MB2, F1).
 - **Unique** among its kind (no two Interfaces, no two Tabs, the same ID).
-- **Once saved, never changed, not even by an Admin.** The box shows it read only; the Brain refuses a changed ID. To use another
-  ID, make a new item.
+- **Once saved, only an Admin can change it** (OakBarn Brewery, 2026-12-28, picking "Change Rule 3.2": "A   Admin can change"; asked
+  first: "Is this true and necessary since everything is by hidden Key. Could it not be changed and only the display to the user
+  change"). For anyone else the box is read only and the Brain refuses a changed ID. An Admin types the new ID in the Interface pop-up
+  or Tab Settings; before anything changes, a pop-up lists every name that changes with it and marks each Device that outside programs
+  can reach but that has no Voice Command (a program that uses the Device name must be changed; one that uses the Voice Command
+  still works, Rule 6.18). Then, in one Save, **every Device and Widget name that holds the ID gets the new one**: the Interface ID
+  at the start of each name on that Interface, the Tab ID at the end of each name on that Tab (Skynet `skn_` names never change, Rule
+  3.11). The renamed items keep their hidden keys, so everything that follows a rename follows them (Rule 3.6): Processes, Transfer
+  rows, Manifold Sets, Brew Process jobs, the saved Build, the Default Interface and Tab, brew history, and Home Assistant. A new name
+  that is already taken stops the change. A running Process keeps the old names until it is started again (Rule 3.6).
+- **Home Assistant knows each item by its hidden key** (OakBarn Brewery, 2026-12-28, same thread): the unique ID Skynet gives Home
+  Assistant for a Device, Widget or Tab is made from its hidden key (it can't be turned back into the key, Rule 3.10), so a rename keeps
+  the same entity, its automations and its voice exposure. The MQTT topics still use the name, so a hand-typed topic stays readable;
+  the entity id Home Assistant is told to use the first time is made from the name. The secret goes along in a Brain Move file
+  (Rule 9.9), so moving the Brain keeps the same Home Assistant IDs.
+- **An Interface is found by its hidden key** (OakBarn Brewery, 2026-12-28: "the interface should be by hidden key as well"): its
+  Name can be changed in its pop-up at any time, and every Device, probe, saved Build and Setup Interview job that is on it follows
+  the new Name. The ID is not changed by a new Name.
 - **Shown first** in every list, before its Name (on some items its Label): **BH: Brew House**, **BM: Brewery Mega**.
 The ID is part of every Suggested Device name (Rule 3.1), so a name never goes out of date. It is not the item's key: every
-Interface and Tab also has its hidden Meaningless Key (Design Rule #2, Rule 3.10), and Processes follow the key, not the ID.
+Interface and Tab also has its hidden Meaningless Key (Design Rule #2, Rule 3.10), and Skynet follows the key, not the ID.
 Other Rules, Help pages and Hover Help do not repeat these details: they say the ID **follows Rule 3.2** (OakBarn Brewery,
 2026-11-15: "state that Tab IDs follow the Rule #"). Both programs follow it: the BruControl Import suggests the IDs, lets the
-user change them on its Boards and Tabs page, and they are locked once the Schema is saved.
+user change them on its Boards and Tabs page, and once the Schema is saved only an Admin can change them, in the Panel.
 *Replaced:* Interface ID 1 to 4 letters, Tab ID exactly 2 letters, only an Admin can change either (2026-10-21, PR #61; restated
-2026-10-27, PR #118; kept 2026-11-12).
+2026-10-27, PR #118; kept 2026-11-12). Then "once saved, never changed, not even by an Admin" (2026-11-15), until 2026-12-28.
 
 3.3 **No spaces in Device or Process names.** Names must be unique. (2026-10-05, PR #25; 2026-10-21)
 **No space at the start or end of any name or Label** (OakBarn Brewery, 2026-11-11: "Hunt for Beginning or trailing spaces in a label
@@ -11395,6 +11418,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
+- 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
