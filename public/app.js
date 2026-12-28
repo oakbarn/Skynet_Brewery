@@ -24527,7 +24527,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
       const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
-        style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
+        style: 'cursor:pointer', title: 'Go to this step', onclick: () => { persist(); if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
       // ▦ the Manifold Grid from the Interview (Rule 5.48): with 📥 Interfaces from the Importer's file on it when nothing was imported yet
       // (OakBarn Brewery, 2026-12-14, picked "A Import button on grid"): the same import as the Interface step's 📥, kept on the answers, so
       // the circles can start on their imported Ports and the Interface step finds the Interfaces already in
@@ -25233,8 +25233,13 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           const v = a[q.id] = { ...(a[q.id] || {}) };
           // Vessel 2 and on, nothing ticked yet: it starts on the Hot Side Vessel Default as it is now, with what Vessel 1 just made the
           // default (OakBarn Brewery, 2026-12-05: "Vessel 1 sets the defaults"; his Vessel # 2 picture: "but still will not connect")
-          if (!isVesselOne(q.id.replace(/Parts$/, '')) && !Object.keys(partsClean(v)).some(k => k !== 'element') && !partsSeeded.has(q.id)) {
-            partsSeeded.add(q.id); const hp = partsClean(S.config.brewDefaults?.hsvParts); for (const [k, x] of Object.entries(hp)) if (!spotTakenBy(v, x, k)) v[k] = x; persist(); }
+          // Only on the page's first showing, never once it is answered: unticking the last part (or None on 4. Probe Type) put the Default's parts
+          // back, so a probe taken off came back on Match each Device to a Port (OakBarn Brewery, 2026-12-28: "changed to none for the probe on
+          // the BK ... it was not updated here"). A vessel whose 4. Probe Type is None does not get the Default's probe
+          if (!partsSeeded.has(q.id)) { partsSeeded.add(q.id); const vk = q.id.replace(/Parts$/, '');
+            if (!isVesselOne(vk) && !answered.has(q.id) && !Object.keys(partsClean(v)).some(k => k !== 'element')) {
+              const noProbe = (a[vk + 'Box'] || {}).tempKind === 'none', hp = partsClean(S.config.brewDefaults?.hsvParts);
+              for (const [k, x] of Object.entries(hp)) if (!(k === 'probe' && noProbe) && !spotTakenBy(v, x, k)) v[k] = x; persist(); } }
           // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
           const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
           // Vessel 1 sets the defaults: a part ticked, unticked or moved asks if it is the default (2026-12-05)
