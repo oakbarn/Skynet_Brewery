@@ -3870,7 +3870,7 @@ function withLook(e, v) {
 }
 // The name shown on a Device or Widget: its Label, or its Name when the Label is empty. In Edit layout it follows
 // the Properties you just changed (the live value from the Brain only catches up after Save).
-const shownName = (e, v) => editing ? (e.label || e.name) : (v.label || e.name);
+const shownName = (e, v) => editing || previewing ? (e.label || e.name) : (v.label || e.name);
 // ---- A Heating Element's SV box (Panel Updates 40, OakBarn Brewery, 2026-11-19: "Heating Element in Duty Cylce, Click % and User
 // Input"; "with 2 so a Setpoint can be changed on a Tab by a user"). On a running Tab, the number a person sets is shown in its own green
 // box inside the Element's display, on the same line as what it is doing, like the SV of a panel controller (no Visible switch: it is
@@ -4118,7 +4118,9 @@ function fillEl(n, e0) {
   // Save layout): the Brain's .image / .imageOn / .imageOff / .imageOverlay are last Save layout's, so here they are the item's own
   // (as the Brain makes them, lib/store.js), as shownName does for the Label. A pump's Cover too (OakBarn Brewery, 2026-12-13: Cover
   // No Cover -> Red, Save, and the Build Tab still showed no cover until Save layout): the Brain's .cover / .coverColor are last Save layout's
-  const v = editing ? { ...v0, image: e0.backpath ?? '', imageon: e0.imageOn ?? '', imageoff: e0.imageOff ?? '', imageoverlay: e0.imageOverlay ?? '', setgraphic: '', cover: e0.cover ?? '', covercolor: e0.coverColor ?? '' } : v0, e = withLook(e0, v);
+  // 👁 Preview draws the Build as on Brew Day, but from the Build itself: its own Labels and pictures (OakBarn Brewery, 2026-12-28: Preview
+  // showed Device names, and the burners as grey boxes, as nothing of the Build is on the Brain yet)
+  const v = editing || previewing ? { ...v0, image: e0.backpath ?? '', imageon: e0.imageOn ?? '', imageoff: e0.imageOff ?? '', imageoverlay: e0.imageOverlay ?? '', setgraphic: '', cover: e0.cover ?? '', covercolor: e0.coverColor ?? '' } : v0, e = withLook(e0, v);
   const nm = n.querySelector('.nm'), vl = n.querySelector('.vl');
   if (e !== e0 || n._looked) {             // re-apply the colors and placement (they may have been changed back)
     n._looked = e !== e0;
@@ -5890,9 +5892,27 @@ function redToPipe(g) {
 }
 function redAllToPipes() {
   if (!draft) return; const all = redValves(wsName);
-  if (!all.length) return toast('There is no red valve on this Tab.');
+  if (!all.length) return valveEndsJoin();
   pushUndo('red valves to pipes'); for (const g of all) redToPipe(g); sel = null; renderWs();
   undoNote(`➖ ${all.length} red valve${all.length === 1 ? ' is' : 's are'} now joined pipe${all.length === 1 ? '' : 's'}.`, () => undoLast(), 8000, '↩ Undo');
+}
+// no red-circled valve: the valves with an open (red) end are joined instead (OakBarn Brewery, 2026-12-28: "Red valves to pipes found no red
+// valves", wgt_MV_7 having two red ends): an open pipe end near the IP joins it, and a valve with no pipe at all lying on one pipe is put
+// into it; whatever is still open is named
+function valveEndsJoin() {
+  const ws = wsName, openOf = g => mvEnds(g).filter(e => !pipesOn(e.id, ws).length);
+  const open = draft.graphics.filter(g => g.workspace === ws && isMv(g) && !g.redValve && openOf(g).length);
+  if (!open.length) return toast('There is no red valve on this Tab, and no valve with an open (red) end.');
+  pushUndo('join valve ends'); const before = open.reduce((t, g) => t + openOf(g).length, 0);
+  for (const g of open) {
+    if (openOf(g).length === mvEnds(g).length) snapOpenEnd(g);      // a few pixels off: onto the open end first
+    const ends = openOf(g); rejoinEnds(new Set(ends.map(e => e.id)));
+    if (openOf(g).length === mvEnds(g).length) splitPipeFor(g);
+  }
+  const n = before - open.reduce((t, g) => t + openOf(g).length, 0);
+  sel = null; renderWs();
+  const left = open.filter(g => openOf(g).length).map(g => g.label || g.name);
+  toast(`No red-circled valve here. ${n ? `🔗 ${n} open valve end${n === 1 ? '' : 's'} joined. ` : ''}${left.length ? `Still open (red): ${left.slice(0, 4).join(', ')}${left.length > 4 ? ` and ${left.length - 4} more` : ''}: move its IP onto the pipe end and it joins.` : 'Every valve end is joined.'}`, !!left.length, 9000);
 }
 // a valve Device of yours (an imported one, or one added) takes the red valve's spot, Label and pipes; the red valve goes
 function redToMine(g, e) {
@@ -10473,11 +10493,14 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   const gap = (a, b, tag = {}) => (info.gaps ||= []).push([a.map(Math.round), b.map(Math.round), tag]);
   const link = plan.fermenter ? nextLinkName(draft.graphics) : '';
   // no Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "if not, QD Hose"): the leg ends open, a Quick Disconnect hose hanging from it
-  const linkEnd = c => { if (plan.fermQd) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
+  // no Fermentor Tab to link to either: a QD hose too, never a Tab Link with no partner (an "Open end", OakBarn Brewery, 2026-12-28: the red end
+  // on the fermentor drop)
+  const fermTab = !!fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs);
+  const linkEnd = c => { if (plan.fermQd || !fermTab) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
       stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); (info.qdPend ??= []).push(hp); return o; }      // joined to the leg's open end once it is made (premadeReturns)
     const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
-    if (fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs)) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
+    if (fermTab) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
       const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink' }; draft.graphics.push(o); giveName(o, draft.graphics); }
     return { id: g.id, c: ipCenter(g) }; };
   // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
