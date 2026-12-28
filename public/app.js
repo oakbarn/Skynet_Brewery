@@ -6655,7 +6655,9 @@ function setEditing(on) {
   if (draft) for (const x of [...draft.elements, ...draft.graphics]) if (x) x._old = 1;      // made before this Edit layout (never saved)
   // an unfinished Build kept on the Brain comes back on its 🔨 Build Tab (Rule 4.1); right after Save layout it says Saved, not "is back"
   // (OakBarn Brewery, 2026-12-13: a Manual Valve on the Build Tab, Save layout, and only "is back" showed: it looked as if Save refused)
-  if (draft && restoreBuild()) { const sv = buildJustSaved; setTimeout(() => buildBackNote(sv), 300); }
+  // and it opens ON the 🔨 Build Tab, not on the first Tab (OakBarn Brewery, 2026-12-28: "I closed Skynet while on the Build tab, and when it
+  // opened and said Build tab, I clicked and then no manifold?": Edit layout opened on the empty Main Tab and the Build looked lost)
+  if (draft && restoreBuild()) { const sv = buildJustSaved, b = buildWs(); if (b) wsName = b.name; setTimeout(() => buildBackNote(sv), 300); }
   buildJustSaved = false;
   buildKeptJson = on ? JSON.stringify(buildSnap()) : null;      // what the Brain holds now: kept again only after a change
   if (!on) $('#buildBack')?.remove();
@@ -10070,6 +10072,10 @@ async function buildBrewery(a, how) {
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
   await firmwareAfterBuild().catch(e => toast(e.message, true));
+  // then the Tabs it made or changed (Brew House, Fermentor, Hold ...) and everything on them are SAVED, as the button says, and the
+  // Build stays open on the 🔨 Build Tab (Save layout keeps it): closing Skynet now brings it all back where it was (OakBarn Brewery,
+  // 2026-12-28: "it should come back where it was, this is a Big Bug": only the Build Tab was kept, so Main and Equipment came back)
+  if (editing && draft) await saveLayout();
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermentor
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run

@@ -3329,7 +3329,9 @@ Tab first (Rule 5.21).
 - **Never lost, even by a shutdown** (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a
   computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
   Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
-  🔨 Open the Build. Help 55.
+  🔨 Open the Build. Help 55. A Build that comes back opens **on the 🔨 Build Tab**, never on the first Tab, and the 🔨 Save and Build
+  all build ends with a Save layout, so its Tabs (Brew House, Fermentor, Hold ...) and everything on them come back too
+  (OakBarn Brewery, 2026-12-28: "it should come back where it was, this is a Big Bug").
 - **Exception: the Setup Interview's fermentors** (OakBarn Brewery, 2026-12-06: "And fermentors go to a Fermentor Tab"; "This is Hot
   side only"): 🔨 Save and Build all puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the
   Build Tab keeps the Hot Side only.
@@ -12769,3 +12771,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "The Boil Kettle had No Probe and that is not on the list and None should have been the value in the DDLB. If a user selected a different probe, Blue Popup that it would need to be Built and wired. Two Choices: No Probe, Add a New Probe"; "But None needs to be a choice"): the Setup Interview vessel box 4. Probe Type has None; an imported vessel with no probe starts on None; a probe picked from None asks first (blue: No Probe / Add a New Probe); a gauge or hand thermometer needs no ask.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his Vessel 3 of 3 picture: "copy Vessel size"): the one-page vessel dialog has a ⧉ Copy Vessel n size button for each earlier vessel under Measure the inside.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his 5.9 picture: "Additional Pumps will be added as manual pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet." + "add Caveat electricity here"): the Setup Interview Manifold pumps page says so with the electricity caveat; a Manifold Grid pump circle the Interview builds with no pump and no imported Port is a Manual Pump.
+- 2026-12-28: Rule 4.1 bullet (OakBarn Brewery: "I closed Skynet while on the Build tab ... no manifold?", "it should come back where it was, this is a Big Bug"): a kept Build opens on the 🔨 Build Tab, and 🔨 Save and Build all ends with a Save layout so its Tabs come back after a restart.
