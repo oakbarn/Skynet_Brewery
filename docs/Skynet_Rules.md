@@ -3047,16 +3047,32 @@ every **Tab ID**, and the ID of **any other item that has a user-set ID**:
   characters (HSI, or the first letters of three words), then 4 only when every 3 is taken.
 - **1 to 4 characters**: letters and numbers (A to Z, 0 to 9), **starting with a letter** (BH, MB2, F1).
 - **Unique** among its kind (no two Interfaces, no two Tabs, the same ID).
-- **Once saved, never changed, not even by an Admin.** The box shows it read only; the Brain refuses a changed ID. To use another
-  ID, make a new item.
+- **Once saved, only an Admin can change it** (OakBarn Brewery, 2026-12-28, picking "Change Rule 3.2": "A   Admin can change"; asked
+  first: "Is this true and necessary since everything is by hidden Key. Could it not be changed and only the display to the user
+  change"). For anyone else the box is read only and the Brain refuses a changed ID. An Admin types the new ID in the Interface pop-up
+  or Tab Settings; before anything changes, a pop-up lists every name that changes with it and marks each Device that outside programs
+  can reach but that has no Voice Command (a program that uses the Device name must be changed; one that uses the Voice Command
+  still works, Rule 6.18). Then, in one Save, **every Device and Widget name that holds the ID gets the new one**: the Interface ID
+  at the start of each name on that Interface, the Tab ID at the end of each name on that Tab (Skynet `skn_` names never change, Rule
+  3.11). The renamed items keep their hidden keys, so everything that follows a rename follows them (Rule 3.6): Processes, Transfer
+  rows, Manifold Sets, Brew Process jobs, the saved Build, the Default Interface and Tab, brew history, and Home Assistant. A new name
+  that is already taken stops the change. A running Process keeps the old names until it is started again (Rule 3.6).
+- **Home Assistant knows each item by its hidden key** (OakBarn Brewery, 2026-12-28, same thread): the unique ID Skynet gives Home
+  Assistant for a Device, Widget or Tab is made from its hidden key (it can't be turned back into the key, Rule 3.10), so a rename keeps
+  the same entity, its automations and its voice exposure. The MQTT topics still use the name, so a hand-typed topic stays readable;
+  the entity id Home Assistant is told to use the first time is made from the name. The secret goes along in a Brain Move file
+  (Rule 9.9), so moving the Brain keeps the same Home Assistant IDs.
+- **An Interface is found by its hidden key** (OakBarn Brewery, 2026-12-28: "the interface should be by hidden key as well"): its
+  Name can be changed in its pop-up at any time, and every Device, probe, saved Build and Setup Interview job that is on it follows
+  the new Name. The ID is not changed by a new Name.
 - **Shown first** in every list, before its Name (on some items its Label): **BH: Brew House**, **BM: Brewery Mega**.
 The ID is part of every Suggested Device name (Rule 3.1), so a name never goes out of date. It is not the item's key: every
-Interface and Tab also has its hidden Meaningless Key (Design Rule #2, Rule 3.10), and Processes follow the key, not the ID.
+Interface and Tab also has its hidden Meaningless Key (Design Rule #2, Rule 3.10), and Skynet follows the key, not the ID.
 Other Rules, Help pages and Hover Help do not repeat these details: they say the ID **follows Rule 3.2** (OakBarn Brewery,
 2026-11-15: "state that Tab IDs follow the Rule #"). Both programs follow it: the BruControl Import suggests the IDs, lets the
-user change them on its Boards and Tabs page, and they are locked once the Schema is saved.
+user change them on its Boards and Tabs page, and once the Schema is saved only an Admin can change them, in the Panel.
 *Replaced:* Interface ID 1 to 4 letters, Tab ID exactly 2 letters, only an Admin can change either (2026-10-21, PR #61; restated
-2026-10-27, PR #118; kept 2026-11-12).
+2026-10-27, PR #118; kept 2026-11-12). Then "once saved, never changed, not even by an Admin" (2026-11-15), until 2026-12-28.
 
 3.3 **No spaces in Device or Process names.** Names must be unique. (2026-10-05, PR #25; 2026-10-21)
 **No space at the start or end of any name or Label** (OakBarn Brewery, 2026-11-11: "Hunt for Beginning or trailing spaces in a label

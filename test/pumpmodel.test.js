@@ -76,7 +76,7 @@ assert.match(app, /const PUMP_GRAPHIC_TIP = PUMP_8_IPS_PIC \+ 'The Skynet pictur
 assert.match(app, /\.\.\.\(pumpModelOf\(it\) \? \[\] : \[\['imageOff', 'Path', 'gpick'/, 'a Skynet pump drawing has no Path box');
 assert.match(app, /const nameTip = e => isPumpDev\(e\) \? NAME_PUMP_TIP : (isMbvDev\(e\) \? NAME_VALVE_TIP : )?DEVICE_TIPS\.name;/);
 assert.match(app, /Type: BM_15_⟦DO@Pump⟧_Red~Pump_BH/);
-assert.doesNotMatch(app, /only an Admin can change it|It is exactly 2 letters/, 'Rule 3.2 (2026-11-15): a saved ID never changes, not even by an Admin');
+assert.doesNotMatch(app, /It is exactly 2 letters/, 'Rule 3.2 (2026-11-15): 1 to 4 characters (since 2026-12-28 an Admin may change a saved one)');
 assert.match(app, /Our example Tab is: BH/);
 assert.match(fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8'), /el\.tap === 'hold' \|\| el\.tap === 'dual'/);
 assert.match(fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8'), /^2\.50 \*\*Dual Action click\*\*/m);

@@ -13,7 +13,7 @@ Posez la souris sur le nom d'une colonne pour son Hover Help :
 
 | Colonne | Ce qu'elle montre |
 |---|---|
-| **ID** | L'Interface ID : il commence le nom suggéré de chaque Device sur cette Interface (MB_25_DO@Pump_Wort_BH). Une fois enregistré, l'Interface ID ne change jamais. |
+| **ID** | L'Interface ID : il commence le nom suggéré de chaque Device sur cette Interface (MB_25_DO@Pump_Wort_BH). Une fois enregistré, seul un Admin peut le changer, et chaque nom de Device sur l'Interface change avec lui. |
 | **Name** | Le nom de l'Interface, celui que vous lui avez donné en l'ajoutant : Hot Side, Fermentation, le nom de votre brasserie. |
 | **Board** | Le type de carte : l'Arduino Mega (la norme), une autre carte Arduino, un ESP32 ou un Raspberry Pi. Voir [Cartes Skynet](206-skynet-boards). |
 | **Mode** | Simulator : le panel fait semblant d'être cette carte, et rien ne va à une vraie carte. Real : le panel parle à la vraie carte. Le panel passe de l'un à l'autre sur la barre Simulator. |
@@ -22,7 +22,7 @@ Posez la souris sur le nom d'une colonne pour son Hover Help :
 | **Lost Comm** | Lost Comm : si la carte n'entend rien du Brain pendant ce temps, elle met toutes ses sorties sur OFF |
 | **Status** | La carte parle-t-elle au Brain : connected, connecting, no answer ou disabled. Posez la souris dessus pour en savoir plus (le programme de la carte et sa version, ou ce qui ne va pas). |
 
-Quand quelque chose ne va pas (no answer, une erreur de la carte), la raison est aussi écrite sous le Status. La case ID est verrouillée : elle montre l'ID bien lisible mais on ne peut pas y taper.
+Quand quelque chose ne va pas (no answer, une erreur de la carte), la raison est aussi écrite sous le Status. Dans cette liste, l'ID est montré, pas tapé. Pour changer un ID enregistré, un Admin ouvre **⚙ Change** et tape le nouveau. Une fenêtre montre chaque nom de Device qui va changer avant l'enregistrement. Le Name peut aussi y être changé, et chaque Device sur l'Interface suit le nouveau Name.
 
 ## Ajouter une Interface {#adding-an-interface}
 

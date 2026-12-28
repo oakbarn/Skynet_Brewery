@@ -1,7 +1,8 @@
 // Interface IDs, Tab IDs and suggested Device names. Used by the browser (app.js) and the server (lib/store.js).
 //
 // Interface ID and Tab ID (Rule 3.2, OakBarn Brewery, 2026-11-15): 1 to 4 characters (A to Z and 0 to 9, starting with a letter), unique,
-//   always a unique suggestion on a new one, and once saved NEVER changed, not even by an Admin (lockedIdError). A new Interface gets the
+//   always a unique suggestion on a new one; once saved, changed only by an Admin, and every Device name holding it follows (lib/idchange.js,
+//   Rule 3.2 changed 2026-12-28). A new Interface gets the
 //   first letter of its first two words ("Main Brewery Mega USB" = MB), or MB2, MB3 ... when MB is taken. A new Tab: "Sparge" = SP.
 // Device name (Fritz, 2026-10-23; single _ 2026-11-05; General Type@ 2026-11-11): InterfaceID_Port_GeneralType@TypeID_ParsedLabel_TabID,
 //   e.g. MB_25_DO@Valve_E_Fly~Sparge~In_SP from the Label "Fly/Sparge In". The Label itself is left as typed; only the name uses the parsed Label.
@@ -266,13 +267,14 @@ export function defaultTabId(name, taken) {
   return freeId(initials(name) || 'T', taken);
 }
 // The Setup Interview's first Tab in place of a new Schema's empty starting Tab (Main): a NEW Tab (no hidden key, its own ID), keeping
-// the old Tab's size and look. Renaming Main would keep its saved ID, and giving it a new one is not allowed (Rule 3.2).
+// the old Tab's size and look. Renaming Main would keep its saved ID, and giving it a new one takes an Admin (Rule 3.2).
 export function startTabFor(old, tab, takenIds) {
   const { _ref, _key, id, name, build, ...look } = old ?? {};
   const want = String(tab?.id ?? '').toUpperCase(), taken = takenSet(takenIds);
   return { ...look, ...tab, id: want && ID_RE.test(want) && !taken.has(want) ? want : defaultTabId(tab.name, takenIds) };
 }
-// Once saved, an ID is never changed, not even by an Admin (Rule 3.2). before / after: the saved list and the one being saved;
+// A saved ID that a save would change (Rule 3.2; since 2026-12-28 an Admin may, lib/idchange.js, so the Brain no longer refuses with this
+// message; kept for the checks that still want to know). before / after: the saved list and the one being saved;
 // an item is the same item when its hidden key matches (names only when neither has a key). A message, or ''.
 export function lockedIdError(before, after, what) {
   const keyOf = x => x?._key || x?._ref || '';
