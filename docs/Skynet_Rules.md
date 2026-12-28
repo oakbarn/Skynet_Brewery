@@ -3334,7 +3334,9 @@ Tab first (Rule 5.21).
 - **Never lost, even by a shutdown** (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a
   computer shut down"): the unfinished Build is kept on the Brain a few seconds after each change and at once when the Setup
   Interview's 🔨 Save and Build all builds it; it is part of its Schema file. On the next start a note says it is kept, with
-  🔨 Open the Build. Help 55.
+  🔨 Open the Build. Help 55. A Build that comes back opens **on the 🔨 Build Tab**, never on the first Tab, and the 🔨 Save and Build
+  all build ends with a Save layout, so its Tabs (Brew House, Fermentor, Hold ...) and everything on them come back too
+  (OakBarn Brewery, 2026-12-28: "it should come back where it was, this is a Big Bug").
 - **Exception: the Setup Interview's fermentors** (OakBarn Brewery, 2026-12-06: "And fermentors go to a Fermentor Tab"; "This is Hot
   side only"): 🔨 Save and Build all puts a fermentor's Devices and controls straight on the Fermentor Tab, one row per fermentor; the
   Build Tab keeps the Hot Side only.
@@ -3848,6 +3850,12 @@ Pipe divides it in two separate pipes joined to its IPs; dropped on the end of a
 the pump or valve connects with its IPs; thread "Split a pipe when a pump is added", Help 125).
 In Edit layout, when a Pump, a Valve (on/off or Proportional) or a Manual Valve Widget that is not on any pipe yet is dropped on a
 straight Horizontal or Vertical pipe (or added right on one):
+- **Also a Flow Meter (fitting or Device with its IPs), a Check Valve and a Reducer** (OakBarn Brewery, 2026-12-28: "not joining pipe";
+  "Also a check valve, reducer"): each goes into the pipe like a tee's run, turned to lie along it.
+- **Never a RIMS tube** (OakBarn Brewery, 2026-12-28: "the RIMS must be manually connected as it would leave an open IP. Either RIMS
+  IP can join an Open IP, but no cutting of pipes for one"): either of its IPs joins an open IP, IP to IP; it is piped by hand.
+- **No pipe or hose starts on an IP or a pipe end that is already joined** (OakBarn Brewery, 2026-12-28: "it is already taken so it
+  should not have started a new Hose as there was no open IP"): a red note says so; start on an open (red) IP or an empty spot.
 - **Between the pipe's ends:** the pipe is cut into separate pipes, one joined to each of its IPs. The first keeps the pipe's
   Name, Label, size and Flow Color; the new ones take the next Pipe_N names and the same size and Flow Color.
 - **Over one end of the pipe:** the pipe is made **shorter** and joined to its IPs. An **open end** goes away: the pipe joins one
@@ -12798,3 +12806,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his 5.9 picture: "Additional Pumps will be added as manual pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet." + "add Caveat electricity here"): the Setup Interview Manifold pumps page says so with the electricity caveat; a Manifold Grid pump circle the Interview builds with no pump and no imported Port is a Manual Pump.
 - 2026-12-28: Rule 5.29 fixed (OakBarn Brewery: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"): since 2026-12-26 a vessel's front-view valves were drawn twice the manifold valve size on a Build Tab; now half their box there, the same 75 as a manifold valve. Normal Tab unchanged.
 - 2026-12-28: Rule 2.75 bullet (OakBarn Brewery): ⏭ Back to Save and Build after ↩ Choose a different Manifold; the brewery's picture on Save and Build your Brewery.
+- 2026-12-28: Rule 4.1 bullet (OakBarn Brewery: "I closed Skynet while on the Build tab ... no manifold?", "it should come back where it was, this is a Big Bug"): a kept Build opens on the 🔨 Build Tab, and 🔨 Save and Build all ends with a Save layout so its Tabs come back after a restart.
+- 2026-12-28: Rule 5.26 bullets (OakBarn Brewery: "not joining pipe", "Also a check valve, reducer", and a hose started on a taken IP): a Flow Meter, Check Valve and Reducer cut a pipe they are dropped on, a RIMS tube never cuts one (its IPs join open IPs only); no pipe or hose starts on a joined IP or pipe end.
