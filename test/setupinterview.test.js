@@ -1390,7 +1390,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather']);
   // a BIAB is never an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"); no DigiBoil either
   { const { BIAB_MODELS, aioChoicesOf } = await import('../public/setupinterview.js');
-    assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer BIAB', 'Ss Brewtech SVBS (eBIAB)']);
+    assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer', 'Ss Brewtech SVBS']);
+    // Which BIAB is it? (2026-12-28): each size of each BIAB system and of the DigiBoil, then My own pot; a pick fills in its Size
+    const { biabChoicesOf, biabSizeOf, BIAB_OWN, shownQuestions } = await import('../public/setupinterview.js');
+    assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L', 'My own pot']);
+    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.5, vheight: 19.8, volume: 20, calcVolume: 23 });
+    assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
+    assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));
+    assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'hlt' }, {}).some(q => q.id === 'v1Biab'), 'only a BIAB');
     assert.deepEqual(aioChoicesOf({}).map(([, t]) => t), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather', 'New All in One']);
     assert.ok(!aioChoicesOf({ aioModels: [...aioModelsOf({}), { ...BIAB_MODELS[0] }] }).some(([k]) => k === 'clawhammer'), 'an older saved list drops a BIAB'); }
   assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');

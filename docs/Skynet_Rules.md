@@ -2761,8 +2761,13 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   outlet has a Manual Valve). Heater switches follow the size: a BrewZilla 35 L has 2, a 65 L 3, a Gen 4 none (power % on its
   controller).
 - **A BIAB is never an All in One** (ADDED 2026-12-27, OakBarn Brewery: "All BIAB are only BIAB Category and NOT All in One"): BIAB
-  systems (Clawhammer BIAB, Ss Brewtech SVBS / eBIAB) are not on the All in One list; they are kept for a BIAB pick. A DigiBoil is a
-  single pot with its own heat control and thermometer, not an All in One ("Could be a choice for BIAB"; "Or an HLT or BK").
+  systems (Clawhammer, Ss Brewtech SVBS) are not on the All in One list. A DigiBoil is a single pot with its own heat control and
+  thermometer, not an All in One ("Could be a choice for BIAB"; "Or an HLT or BK").
+- **Which BIAB is it?** (ADDED 2026-12-28, OakBarn Brewery: "The Clawhammer and Ss Brewtech eBIAB (which should be listed as Ss Brewtech
+  SVBS) are not All in Ones, and only BIAB"; "DigiBoil ... could go there as well"): Used for = BIAB shows a picture for each size of each
+  BIAB system and of the DigiBoil (Clawhammer 10 gal and 20 gal, Ss Brewtech SVBS 12 gal, DigiBoil 8 gal and 65 L, Grainfather Sparge Water Heater 40 L) and **My own pot**, on
+  the same page, one click (a must). A picked one fills in the Size (Diameter, Height, Purported Volume; still changed there) and ticks
+  Internal Electric Element on How is it heated?; My own pot is measured as before.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -11370,6 +11375,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery, his two Build a Vessel pictures): one dialog for each Hot Side vessel (Used for + Label, Size with Use 3 in, How heated, parts), then its box; BIAB a Used for choice (General Type BIAB, all three Process names, Bag, no None heat); no Steam Slayer asked on an HLT or Mash Tun. Rule 19.5 CHANGED: 🔨 Build a Vessel is the Interview's own vessel pages, 🔨 Build puts it on the Build Tab; BIAB in the General Type list. Rule 5.52: BIAB its own General Type. Help 248, 166.
 - 2026-12-26: Rule 19.3 CHANGED, the Master Vessel Sizer is gone: every Vessel has Width, Height and Keep Proportional (ticked to start); Drawn Size (%) replaced; Rules 1.x / 2.x vessel exceptions and 5.29 bullet updated. Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Skynet Manifold uses the vessel's own valves and is hosed to them (OakBarn Brewery).
