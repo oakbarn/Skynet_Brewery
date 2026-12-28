@@ -108,8 +108,8 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
 ## Names
 
 **Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,
-and unless you change it, the Label is also its Voice Command (the name Alexa, Google Home or Siri use, as in "Turn on Red Pump"), with
-the Tick Box **Voice Command same as Label** ticked (start typing in the Voice Command box in Skynet and it unticks by itself). So write each Label the way you will say it. Each Voice Command must be unique: when
+and its Voice Command (the name Alexa, Google Home or Siri use, as in "Turn on Red Pump") starts from it: Skynet's easier suggestion
+when it has one, else the Label's words; once saved it stays as it is, even when the Label changes later. So write each Label the way you will say it. Each Voice Command must be unique: when
 you export, each item gets the Voice Command you gave it on the Voice Commands page (it starts from its Label; a °F at the end is said
 as Temperature). Voice works only when Voice Commands
 is turned on in Skynet (☰ Menu > Settings > MQTT and voice) and the item's .API is Read & Control.
@@ -142,7 +142,7 @@ item that has it. The left side, **BruControl (Read Only)**, shows its BruContro
 on the Tab, Layer, whether it was Hidden, and for an Alarm its sound file. The **📜 Where Used in
 BruControl** button beside each name opens a pop-up on the left, with **Close**, listing every BruControl Script line that uses the name
 with what it does (shows it, hides it, turns it on ...), so you can see which one was really used. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
-here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
+here) and, once for the pair, what it becomes in Skynet with its Skynet name. Only the ticked one is imported, so it gets a normal Skynet name made with its Label (no _2), the same name it has on the later pages and in the file. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 
@@ -175,7 +175,7 @@ any you have reached. Under **Boards and Tabs** a second row lists its small ste
 Interface/Ports, Skynet): click any one you have reached to jump there.
 
 Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red as soon as the page
-opens, **Accept ▶** stays greyed until every one is filled in, and a red line under the page says how many are left. No pop-up comes
+opens, **Accept ▶** stays greyed until every one is filled in, and a red line under the page says how many are left. While Accept is greyed, a big tan box with red words beside it says **Fill in the Boxes Marked in Red First**. No pop-up comes
 when you press Accept.
 
 How your items are named in Skynet (this choice is greyed out for now: **it is made much later in the Import**, and every item
@@ -186,6 +186,8 @@ gets its Skynet name):
 - **Keep my BruControl names.** Allowed, but two warnings come first, like Start Fresh: **"Do you really want to keep your
   BruControl names?"** and then **"Last chance"**. **No** (use the Skynet names) is the default both times. Spaces and
   characters a name may not have still change.
+
+At the top of the Names page, a tan box says it plainly: BruControl data is only read, and BruControl keeps working as before until you load the Skynet firmware. You choose when to load it, and you can import, set up a brewery and run it in Simulation mode first without affecting BruControl.
 
 **BruControl and Skynet:** the Importer changes nothing in BruControl. It only reads the `.brucfg` or `.bak` file that you point
 to, so BruControl keeps working as it did before, until your boards get the Skynet firmware. To run your brewery, Skynet needs its own
@@ -263,7 +265,7 @@ The steps are explained one by one below:
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
    parts, a space in the Label becomes `~`, for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
    gets `_2` before its Tab ID, so every name is unique. The Importer chose the IDs for you; you may change them (up to 4 letters,
-   **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
+   **2 are preferred**, each one different); an Admin can change an ID later. Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
    BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. Each **ESP32** also has an
    **ESP32 Module** drop-down: **Unsure (Not Known)**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO 16 or GPIO 17

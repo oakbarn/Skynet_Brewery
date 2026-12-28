@@ -3,6 +3,8 @@
 // Skynet BruControl Importer, in the window (Rule 15.4): 1 Welcome, 2 BruControl and Skynet, 3 pick the config file, 4 Names,
 // 5 Boards and Tabs (the Import Copy is converted), 6 Connect your brewery (public/importer/connectpage.js; not asked for now), 8 Export the file.
 import { startConnect, connectState, resetConnect } from './connectpage.js';
+import { watchBlocked, showBlocked, BLOCKED_WORDS } from '../blockedpop.js';
+watchBlocked();      // a click on a greyed out Next or Accept: one big pop-up in the middle (OakBarn Brewery, 2026-12-28)
 import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
@@ -567,14 +569,13 @@ const ITEMS_POP = ['A Final Review of all your entries.', 'You may change the La
   'The <b>Accept</b> is at the bottom of the screen.', 'And you can change things in Skynet very easily if you need a change, as some of the attributes will be set in Skynet after the file is imported.',
   'Don\'t Worry, Be Happy!'];
 // The Label and Voice Command blue pop-up (OakBarn Brewery markup, 2026-12-18: "Need a dialog in the beginning of the importer explaining
-// the relationship between a Label and the Voice Command"), his words with the two Tick Box pictures (ticked, unticked) drawn as on the
-// Skynet Panel's Properties. Shown once, the first time the Names page opens.
-const tickPic = on => `<span class="voiceTick"><span>Voice Command same as Label</span><span class="vtBox${on ? ' on' : ''}">${on ? '✔' : ''}</span></span>`;
-const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. Unless you change it, it is also the item\'s Voice Command: the name Alexa, Google Home or Siri use, as in "Turn on Red Pump".',
-  'There is a Tick Box that is defaulted to have the "Voice Command same as Label".', tickPic(true),
+// the relationship between a Label and the Voice Command"), his words. The "Voice Command same as Label" Tick Box pictures are gone with the
+// Tick Box (Rule 6.18 changed, OakBarn Brewery, 2026-12-28, "I like A"): a Voice Command starts from the Label and is then kept as it is.
+const VOICE_POP = ['Every item you bring into Skynet gets a Label. The Label is the plain name you see on the screen. The item\'s Voice Command, the name Alexa, Google Home or Siri use (as in "Turn on Red Pump"), starts from it: Skynet\'s easier suggestion when it has one, else the Label\'s own words.',
+  'Once it is saved, a Voice Command stays as it is, even when you change the Label later, so Home Assistant and anything else using it keep working.',
   'So write each Label the way you will say it: plain words, nothing hard to say out loud.',
   'Each Voice Command must be unique. When two items share a Label, a voice assistant can\'t tell them apart, so a duplicate gets a number at the end for now. In Skynet, <b>☰ Menu > Voice Commands</b> opens the Voice Commands table, where you give each one the words you want.',
-  'You can type a different Voice Command for any item in Skynet, in its Properties: start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.', tickPic(false),
+  'You can type a different Voice Command for any item in Skynet, in its Properties or in ☰ Menu > Voice Commands.',
   'Voice works only when Voice Commands is turned on in Skynet (☰ Menu > Default settings > Admin Settings > MQTT and voice) and the item\'s .API is Read & Control.',
   '<b>Will you use Voice Commands?</b> If not now, pick <b>Not now</b>: Skynet gives every item a Voice Command behind the curtain (a duplicate gets a number at the end) and shows you nothing about them. You can turn them on later in Skynet.'];
 // The early Voice question (OakBarn Brewery, 2026-12-19: "Maybe a Question early about using Voice Control as it can always be set up much
@@ -704,10 +705,11 @@ const MUST_TAG = '<span class="mustTag"><svg width="52" height="14" viewBox="0 0
 function unitsAsk() {
   const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
   const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
-  return `<p class="unitsAsk${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
+  queueMicrotask(() => { if (state.sub5 === 'vessels') stopAccept(!p, false, 'Pick the Units first: tick US or Metric at the top of this page.'); });      // ⛔ Accept and the tan box until a Units pick, still clickable for the pop-up
+  return `<p class="unitsAsk unitsBig${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
     <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
-const UNITS_FIRST = () => ask('Pick the Units first', `<p class="unitsAsk">${MUST_TAG}</p><p>Tick <b>US</b> or <b>Metric</b> at the top of this page first. Every Volume on it is in those Units.</p>`, 'OK', null, true);      // the same red arrow and Mandatory (2026-12-28)
+const UNITS_FIRST = () => showBlocked('Pick the Units first', 'Mandatory: tick US or Metric at the top of this page first. Every Volume on it is in those Units.');      // the big pop-up in the middle (2026-12-28)
 function setUnits(u) {
   u = u === 'Metric' ? 'Metric' : 'US'; const was = state.unitsPicked; state.unitsPicked = true;
   if (u === state.units && was) return;
@@ -721,7 +723,7 @@ function setUnits(u) {
 function vesselsHtml() {
   const vs = state.connect?.parts?.vessels ?? [];
   const add = '<div class="buttons"><button type="button" id="vAdd" title="Add a vessel the Importer missed">➕ Add a vessel</button></div>';
-  if (!vs.length) return `<div class="card">${unitsAsk()}<p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
+  if (!vs.length) return `${unitsAsk()}<div class="card"><p>No vessels were found in your names or Scripts. Add each one of yours.</p>${add}</div>`;
   // only what the Setup Interview cannot guess better (OakBarn Brewery markup, 2026-12-15: "We need the Use (BK, HLT, BK & HLT...) and
   // leave the height and diameter off here. The Purported Volume is fine, but the Skynet does a better job than here"): the vessel's
   // name, Side, Volume, what it is used for and how it is heated, one tick each; the other guesses still go in the file for the Interview
@@ -731,11 +733,11 @@ function vesselsHtml() {
   const tick = (v, k, val, label) => `<td class="c"><input type="checkbox" class="vd vTick" data-v="${esc(v.key)}" data-k="${k}" data-val="${val}"${(v.details?.[k] ?? '') === val ? ' checked' : ''} title="${esc(label)}" aria-label="${esc(v.name)}: ${esc(label)}">${fromScript(v, k, val)
     ? `<div class="small muted fromScript" title="${esc(`Read from your Script: ${v.details.heatScript}${v.details.handLit ? ' (lit by hand: Skynet asks about it in the Setup Interview)' : ''}`)}">(from Script${v.details.handLit ? ', lit by hand' : ''})</div>` : ''}</td>`;
   const heats = [['none', 'Not Heated'], ['gas', 'Gas'], ['element', 'Electric']];
-  return `<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
+  // Units first, in their own box across the page, above the vessels box (OakBarn Brewery markup, 2026-12-28: "Unit selection first and bigger than before")
+  return `${unitsAsk()}<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
       <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
       already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
-    ${unitsAsk()}
     <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume${state.unitsPicked ? ` (${state.units === 'Metric' ? 'L' : 'gal'})` : ''}<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
@@ -887,6 +889,14 @@ function skynetConv(i) {
   const what = e?.widget || (e ? `${camelWords(e.type).replace(/^./, c => c.toUpperCase())} Device` : '');
   return `${esc(what)}${e ? `<br><code class="nmLabel">${nmLabel(e, labelOf(e))}</code>` : i.skynetName ? `<br><code>${esc(i.skynetName)}</code>` : ''}`;
 }
+// One Becomes cell for the pair (OakBarn Brewery markup, 2026-12-28: "Only one will be selected so the name can be a normal Skynet one"):
+// only the ticked one is imported, so it gets the plain Skynet name, made with its own Label and with the other one left out (no _2), the
+// name it really gets on the later pages and in the file. With none ticked yet, the top one's.
+function sameConv(g, pick) {
+  const id = pick[g.name] || g.items[0]?.bruId, i = g.items.find(x => x.bruId === id) ?? g.items[0]; if (!i) return '';
+  const was = state.samePick; state.samePick = { ...(was ?? {}), [g.name]: i.bruId };
+  try { return skynetConv(i); } finally { state.samePick = was; }
+}
 const sameOut = e => sameGroups().some(g => g.items.some(i => i.bruId === itemKey(e)) && state.samePick?.[g.name] && state.samePick[g.name] !== itemKey(e));
 function sameNames(force = false) {
   const groups = sameGroups(); state.samePick ??= {};
@@ -903,11 +913,11 @@ function sameNames(force = false) {
       ${groups.map((g, n) => { const snd = g.items.some(i => i.fileIndex); return `<p class="sameName"><button type="button" class="whereBtn" data-g="${n}" title="Where Used in BruControl: the BruControl Scripts that use this name">📜 Where Used in BruControl</button> <b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
       <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 8 : 7}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
       <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}
-        <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name (it follows the Label)">Becomes</th></tr>
+        <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name: only the ticked one is imported, so it gets a normal Skynet name made with its Label">Becomes</th></tr>
       ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}
         <td class="c sameSky"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
         <td class="sameSky"><input type="text" class="sameLabel" data-item="${esc(i.bruId)}" maxlength="40" value="${esc(sameLabelOf(i))}" aria-label="Skynet Label of this ${esc(g.name)}" title="Its Skynet Label. The Skynet name follows it."></td>
-        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`; }).join('')}
+        ${j === 0 ? `<td class="sameSky sameBecomes" data-g="${n}" rowspan="${g.items.length}">${sameConv(g, pick)}</td>` : ''}</tr>`).join('')}</table>`; }).join('')}
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
@@ -918,8 +928,7 @@ function sameNames(force = false) {
     d.oninput = ev => {
       const b = ev.target; if (!b.classList?.contains('sameLabel')) return;
       const p = (state.itemPicks ??= {})[b.dataset.item] ??= {}; p.label = b.value;
-      const e = allItems().find(x => itemKey(x) === b.dataset.item), nm = b.closest('tr')?.querySelector('.nmLabel');
-      if (e && nm) nm.innerHTML = nmLabel(e, labelOf(e));
+      for (const c of d.querySelectorAll('.sameBecomes')) c.innerHTML = sameConv(groups[Number(c.dataset.g)], pick);
       saveProgress();
     };
     d.onchange = ev => {
@@ -927,6 +936,7 @@ function sameNames(force = false) {
       const g = groups[Number(c.dataset.g)]; if (!g) return;
       if (c.checked) { pick[g.name] = c.value; for (const o of d.querySelectorAll(`.sameTick[data-g="${c.dataset.g}"]`)) if (o !== c) o.checked = false; }
       else if (pick[g.name] === c.value) pick[g.name] = '';
+      const cell = d.querySelector(`.sameBecomes[data-g="${c.dataset.g}"]`); if (cell) cell.innerHTML = sameConv(g, pick);
       check();
     };
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
@@ -1012,6 +1022,21 @@ function boolCells(e) {
 // blank boxes are marked red as the page opens and as you type, Accept stays greyed while any is blank, and a red line says how many
 // No Label may be blank on any Importer page (OakBarn Brewery markup, 2026-12-22: "Labels get Focus on every Importer Dialog and Blanks
 // not allowed"; the Widget pages no longer let a Label stay blank)
+// Accept stopped (OakBarn Brewery markups, 2026-12-28): a big tan box with red words right beside each Accept ("Much bigger and bolder", his
+// Your Floats page) and the Do Not Enter sign on the button ("Need the do not enter on the accept", his Your vessels page), the same ⛔ the
+// Setup Interview puts on Next; both go away once nothing stops it. disable: greyed too (a blank box); the Units on the Vessels page leave
+// it clickable, so a click still brings up Pick the Units first. The box says what the old Hover Help said, so the button has none now.
+const STOP_SIGN = '⛔ ';
+function stopAccept(stop, disable = true, why = '') {
+  for (const id of ['#next5', '#next5a']) {
+    const btn = $(id); if (!btn) continue;
+    if (disable) btn.disabled = stop; btn.title = ''; btn.dataset.blocked = stop ? why : '';
+    const t = btn.textContent.replace(/^⛔\s*/, ''); btn.textContent = stop ? STOP_SIGN + t : t;
+    let tag = btn.previousElementSibling?.classList.contains('fillRedFirst') ? btn.previousElementSibling : null;
+    if (!tag && stop) { tag = document.createElement('span'); tag.className = 'fillRedFirst'; tag.setAttribute('role', 'status'); tag.textContent = BLOCKED_WORDS; btn.before(tag); }
+    if (tag) tag.hidden = !stop;
+  }
+}
 function markBlanks(box) {
   // an item left out (Import unticked) needs no Label
   const labels = [...box.querySelectorAll('.itemLabel:not([data-out])')].filter(b => !b.value.trim() && !b.closest('tr')?.querySelector('.itemImport:not(:checked)'));
@@ -1019,10 +1044,10 @@ function markBlanks(box) {
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
   const bad = [...labels, ...fields];
-  for (const id of ['#next5', '#next5a']) { $(id).disabled = bad.length > 0; $(id).title = bad.length ? 'Fill in the boxes marked in red first' : ''; }
   let line = box.querySelector('.blankLeft');
   if (!line && bad.length) { line = document.createElement('p'); line.className = 'blankLeft voiceRedWord'; box.append(line); }
   if (line) line.textContent = bad.length ? `${bad.length} box${bad.length === 1 ? ' is' : 'es are'} blank or still say${bad.length === 1 ? 's' : ''} Pick one… (marked in red)${labels.length ? '. Every item needs a Label: type one, or untick Import to leave it out' : ''}. Accept goes on when all are filled in. A box marked (optional) may stay blank.` : '';
+  stopAccept(bad.length > 0, true, line?.textContent ?? '');
   return bad;
 }
 // the page's check, run as it opens and after every change on it
@@ -1745,7 +1770,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
-  state.sub5 = which; state.voicesBad = false; state.blankCheck = null;
+  state.sub5 = which; state.voicesBad = false; state.blankCheck = null; for (const t of document.querySelectorAll('.fillRedFirst')) t.hidden = true; for (const id of ['#next5', '#next5a']) { const b = $(id); if (b) b.textContent = b.textContent.replace(/^⛔\s*/, ''); }      // a new page shows the box and the ⛔ only if its own check stops Accept
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'review', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
@@ -1784,14 +1809,13 @@ function sub5(which) {
     return;
   }
   if (which === 'id') {
-    const ex = r.renames.find(x => /_\d+_/.test(x.to))?.to || 'MP_45_DO_M~HLT~Pump_MD';
     // the Skynet Interface Name column (OakBarn Brewery markup, 2026-12-17): the name the Interface has in the Skynet Panel; one called
     // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
     state.ifNames ??= {};
     state.ifModules ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
     const espOn = on.some(d => d.board === 'esp32'), modCell = moduleSelect;
-    box.innerHTML = `<div class="cards two idCards${espOn ? ' withPics' : ''}"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
+    box.innerHTML = `<div class="cards two idCards"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`, ...(espOn ? [modCell(d)] : [])])).join('')}</table>
       <p class="small" id="idNote"></p>${esp32Note(on, 'id', false)}</div>
@@ -1803,13 +1827,27 @@ function sub5(which) {
           <li><b>Port</b>: the pin it is wired to, for example <code>45</code> or <code>A0</code>.</li>
           <li><b>Type ID</b>: what kind of Device it is, for example <code>DO</code> (a digital output), <code>H_Element</code> (a Heating Element), <code>10KNTC</code> (a probe).</li>
           <li><b>Label</b>: your own name for it, the BruControl Display Name. A space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
-          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on.</li></ol>
-        <p>For example <code>${esc(ex)}</code>. Each Port has only one Device, so two suggested names can never come out the same.</p>
-        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to four letters or numbers, starting with a letter, but <b>two are preferred</b>, because a short ID keeps every
-        name short. Each ID must be different. Accept them, or change them and then Accept, before going on. <b>Once the Schema is saved, an ID can never
-        be changed, not even by an Admin</b>, because it is part of every Device name on that board.</p></div>
-      ${espOn ? `<div class="esp32PicCol">${ESP32_CHIP_PICTURE}</div>` : ''}</div>
-`;
+          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on, for example <code>BD</code> for the Brew Day Tab.</li></ol>
+        <!-- OakBarn Brewery's own text for this page, 2026-12-28 (his picture; typing slips corrected) -->
+        <p>Each Port has only one Device, so two suggested names can never come out the same.</p>
+        <p>For example <code>MP_25_DO@Pump_Pump~1_BD</code> is a Pump wired to the MP (Main Panel) Interface, wired to Port 25, with a Label of
+        Pump 1, on the BD (Brew Day) Tab. And if you need to type that in a Process (BruControl Script), simply typing <code>MP_25</code> pops up
+        the whole name. And the name is dynamic: if you move a Device to a different Tab, the Tab ID in the name changes, so you can generally
+        find a Device or Widget by its name.</p>
+        <p>And Skynet actually tracks Devices and Widgets by a hidden key. Names are really a display item and how you interact with Skynet, so
+        name changes do not affect Skynet operations. Name changes were very difficult, if not impossible, in BruControl.</p>
+        <p>As an aside, changing the type of Interface connection in BruControl was not allowed. You could not switch from USB to WiFi or
+        Ethernet, or the other way. You can in Skynet.</p>
+        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to four letters or numbers, starting with a letter, but <b>two
+        are preferred</b>, because a short ID keeps every name short. Each ID must be different. Accept them, or change them and then Accept,
+        before going on. An Admin can change an ID later. Type IDs are set, in fairly plain, understandable language. The Label is for you to put
+        what you want. Tab IDs work the same way as Interface IDs.</p>
+        <p>And something to be aware of: API calls and Puts from external programs like Node-RED should be made with the Voice Command rather
+        than a Device name. Voice Commands generally do not change once set, while Device names in Skynet are dynamic. And as at any time, if you
+        change what ties an API to Skynet, it will break that link. And because the BeerXML import, CSV exports of Graphs and Voice Commands are
+        built in, there is less need for the API.</p></div>
+      </div>
+`;      // no WROOM / WROVER pictures here: they are on the Interfaces page just before (OakBarn Brewery, 2026-12-28: "get rid of the graphic as they are on the previous dialog")
     const check = () => {
       const vals = [...box.querySelectorAll('.ifId')].map(i => i.value.trim().toUpperCase());
       const bad = vals.some(v => !ID_RE.test(v)), dup = new Set(vals).size !== vals.length, long = vals.some(v => v.length > 2);

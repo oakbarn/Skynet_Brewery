@@ -28,7 +28,7 @@ test('Voice Command same as Label leaves out what an API_Name cannot have', asyn
   const { apiFromLabel, apiNameProblem } = await import('../public/apiname.js');
   assert.equal(apiFromLabel('Brew Kettle Burner Lit?'), 'Brew Kettle Burner Lit');
   assert.equal(apiNameProblem(apiFromLabel('a?b*c')), '');
-  assert.match(app, /if \(tick\.checked && lab\) api\.value = apiFromLabel\(lab\.value\);/);
+  assert.ok(app.includes('if (root._apiSame && lab && k !== undefined) api.value = voiceStartOf(lab.value);'), 'a new item: its Label (or Suggested) words');
 });
 
 test('a Gas Valve is a gas burner and gets DO@Valve_Sgas; a Build Tab Gas Valve gets its Burner Lit Alarm', async () => {

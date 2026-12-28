@@ -42,7 +42,7 @@ assert.ok(!/Steam Slayer \(its drawing comes next/.test(app), 'the Vessel Device
   assert.match(f, /vbChainBuild\(g, 'steamSlayer', pieces, how, \[out, 0\]\)/); }
 // the Steam Slayer sits right on the vessel's wall, no pipe out past it (his picture)
 assert.match(app, /const onWall = !face && !i && \(tight \|\| \/\^r\?\[sS\]teamSlayer\$\/\.test\(p\)\) && !!D\[0\];/);
-assert.match(app, /else if \(onWall\) at = \[g\.pot \? g\.x \+ g\.w \* potWalls\(g\.pot\)\[D\[0\] < 0 \? 0 : 1\] : D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/, 'on the wall, not the handle');
+assert.match(app, /else if \(onWall\) at = \[g\.pot \? g\.x \+ g\.w \* potWalls\(\{ \.\.\.g\.pot, \.\.\.vDrawDims\(g\) \}\)\[D\[0\] < 0 \? 0 : 1\] : D\[0\] < 0 \? g\.x : g\.x \+ g\.w, prevC\[1\]\];/, 'on the wall, not the handle');
 assert.match(app, /join = face \|\| onWall \|\| \(tight && i\) \? id => \{ const jp = directJoin\(from, id, ws\);/, 'no pipe out of the wall');
 // the Sparge Return: one tight daisy chain on the vessel's wall, sized to the vessel like the interview's Built picture (Fritz, 2026-12-06)
 assert.match(app, /function vbChainBuild\(g, k, pieces, valves, dir = null, tight = false, pipeIn = 0\)/);
@@ -111,6 +111,6 @@ console.log('build scale and chains ok');
   assert.match(app, /const was0 = new Set\(draft\.graphics\.map\(x => x\.id\)\), wasEl0 = new Set\(draft\.elements\);/);
   assert.match(app, /dx = Math\.round\(A \+ Math\.max\(0, \(R - A - \(hi - lo\)\) \/ 2\) - lo\);/, 'centered across the Vessel Reservation Area');
   assert.match(app, /for \(const u of Object\.values\(under\)\) u\.x \+= dx;/, 'the Devices under them go with them');
-  assert.match(app, /const apiSameStart = w => \{ const typed = String\(w\.apiName \?\? ''\)\.trim\(\); w\._apiSame = typed \? cleanApiName\(w\.apiName\) === cleanApiName\(w\.label\) \|\| cleanApiName\(w\.apiName\) === apiFromLabel\(w\.label\) : w\._voiceNone \? false : voiceOn\(\); \};/, 'ticked to start while Voice Commands is ticked (Rule 6.18)');
+  assert.ok(app.includes('const apiSameStart = (w, isNew = false) =>'), 'only a new item follows its Label (Rule 6.18, 2026-12-28)');
   assert.ok(!/if \(ivDevice\) apiSameStart\(work\);/.test(app), 'every Device dialog, not only the interview');
   console.log('vessels centered, Voice Command same as Label ticked ok'); }

@@ -41,6 +41,11 @@ assert.ok(voiceFollows('', 'Red Pump')); assert.ok(voiceFollows('Red Pump 4', 'R
   voiceOnSave(off, x, () => null);
   assert.deepEqual(x.map(y => y.apiName), ['Mash Pump', 'Mash Pump 2']); assert.equal(apiNameListError(x), ''); }
 
+// Use Voice Commands = No: a saved Voice Command is never redone from its Label (Rule 6.18, 2026-12-28); only a blank one is filled
+{ const store = { config: { brewDefaults: { voiceCommands: false }, elements: [{ name: 'a', label: 'Wort Pump', apiName: 'Red Pump' }, { name: 'b', label: 'Mash Pump' }], graphics: [] }, writeConfig() {} };
+  voiceCurtain(store); assert.deepEqual(store.config.elements.map(e => e.apiName), ['Red Pump', 'Mash Pump'], 'kept; the blank one filled');
+  const x = [{ name: 'a', label: 'Wort Pump', apiName: 'Red Pump', k: 'q' }]; voiceOnSave(store.config, x, () => ({ label: 'Red Pump', apiName: 'Red Pump' }));
+  assert.equal(x[0].apiName, 'Red Pump', 'a Label change on save leaves it'); }
 // the Brain: on load and when turned to No (lib/voicecurtain.js); nothing with Use Voice Commands = Yes
 { let writes = 0; const store = { config: { brewDefaults: { voiceCommands: true }, elements: [{ name: 'a', label: 'HLT' }, { name: 'b', label: 'HLT', apiName: 'HLT' }], graphics: [] }, writeConfig() { writes++; } };
   assert.deepEqual(voiceCurtain(store), []); assert.equal(store.config.elements[0].apiName, undefined);
@@ -72,11 +77,14 @@ assert.ok(srv.includes('voiceOnSave(store.config'), 'a layout save keeps them Un
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.ok(app.includes("if (!voiceOn()) list = noVoiceFields(list);"), 'no Voice Command box on any dialog with No');
 assert.ok(/Use Voice Commands<\/label>/.test(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')));
-// typing in the Voice Command unticks "Voice Command same as Label" (OakBarn Brewery, 2026-12-26); the box is never locked
-assert.ok(app.includes("if (k === 'apiName' && tick.checked) tick.checked = false;") && app.includes("api.readOnly = false;"), 'typing in the Voice Command unticks the box');
+// no "Voice Command same as Label" Tick Box any more (Rule 6.18 changed, 2026-12-28, "I like A"): a new item's Voice Command follows its
+// Label (its Suggested one first) until typed or saved; typing in it stops that; the box is never locked
+assert.ok(app.includes("if (k === 'apiName') root._apiSame = false;") && app.includes("api.readOnly = false;"), 'typing in the Voice Command stops it following');
+assert.ok(!app.includes('apiSameField') && !app.includes("'Voice Command same as Label', 'tick'"), 'no Tick Box on any dialog');
+assert.ok(app.includes("w._apiSame = !!isNew && voiceOn() && !w._voiceNone && (!typed || apiNameKey(typed) === apiNameKey(voiceStartOf(w.label)));"), 'only a new item follows its Label');
 assert.ok(app.includes("const API_SAME_KEYS = ['label', '_apiSame', 'apiName'];"));
 const imp = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-assert.ok(imp.includes('start typing in the Voice Command box, and "Voice Command same as Label" unticks by itself.') && !imp.includes('And enter the new Voice Command.'));
+assert.ok(!imp.includes('tickPic(') && imp.includes('Once it is saved, a Voice Command stays as it is') && !imp.includes('And enter the new Voice Command.'));
 const ih = fs.readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
 assert.ok(ih.includes('<div class="voiceBottom"><button id="voiceNo2">Not now ▶</button><button class="primary" id="voiceYes2">Set Skynet for Voice Commands ▶</button></div>') && imp.includes("$('#voiceYes2').onclick = () => voiceAnswer(true);"), 'the Voice page buttons under the box too');
 console.log('voice curtain tests passed');

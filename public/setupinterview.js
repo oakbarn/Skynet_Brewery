@@ -130,6 +130,11 @@ export const VESSEL_SIZE_TIPS = {
   deadspace: 'What stays in the vessel after it is drained or pumped out. Skynet works it out from the Dead Space measure above, so it can not be typed here.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   deadDepth: 'Drain or pump the vessel out, then measure from the top edge down to what stays in it. Skynet works out the Dead Space volume from it.⟪img:help_pictures/Measure_Dead_Space.svg⟫',
   elementDepth: 'Measure from the top edge down to the top of the element. Skynet works out a Volume so that the element is covered (plus 1 in), but it is your responsibility to never Dry Fire an element: this is an aid, not a Safety.⟪img:help_pictures/Measure_Element_Depth.svg⟫' };
+// the same in Metric Units: cm and L (OakBarn Brewery, 2026-12-28: "And if Metric the 3 in has to change to cm")
+export const VESSEL_SIZE_TIPS_METRIC = { ...VESSEL_SIZE_TIPS,
+  volume: 'The size the vessel is sold as, for example 40 L. Skynet works out the real Volume from the Diameter and Height.',
+  elementDepth: VESSEL_SIZE_TIPS.elementDepth.replace('(plus 1 in)', '(plus 2.5 cm)') };
+export const sizeTipOf = (k, units) => (units === 'Metric' ? VESSEL_SIZE_TIPS_METRIC : VESSEL_SIZE_TIPS)[k] || '';
 // the numbers have 3 decimals at most (OakBarn Brewery, 2026-11-28: "2 decimals"; 2026-12-13, his 4.7 picture: "fields go to precision 3",
 // so 22 3/8 in is 22.375); the drawing rounds them to 1 ("Round to 1 to Draw")
 export const SIZE_DECIMALS = 3;
@@ -304,7 +309,7 @@ export function vesselLayoutSvg(parts = {}) {
   const W = 220, Hh = 300, M = 120, PW = W + 2 * M, top = 50, out = [];
   const panel = (i, title, color, spots) => {
     const x0 = i * PW + M;
-    out.push(`<text x="${x0 + W / 2}" y="${top - 18}" text-anchor="middle" font-weight="700" font-size="16" fill="currentColor">${esc(title)}</text>`,
+    out.push(`<text x="${x0 + W / 2}" y="${top - 18}" text-anchor="middle" font-weight="700" font-size="19" fill="currentColor">${esc(title)}</text>`,
       `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="3"/>`);
     for (const [key, w, x, y, la] of spots) {
       const cx = x0 + x * W, cy = top + y * Hh, part = used.get(key);
@@ -312,7 +317,7 @@ export function vesselLayoutSvg(parts = {}) {
       const [tx, ty, an] = la === 'none' ? [] : x < 0.15 ? [x0 - 12, cy + 4, 'end'] : x > 0.85 ? [x0 + W + 12, cy + 4, 'start'] : w.includes('Mid Low Center') ? [cx, cy + 24, 'middle'] : y > 0.9 ? [cx, top + Hh + 18, 'middle'] : [cx, cy - 14, 'middle'];
       // the place's name only (OakBarn Brewery's picture, 2026-11-30: a part's name beside it was cut off at the edge or ran into the next
       // label); bold when a part ticked is there, the part's name in its hover and in the Match picture under it
-      if (tx !== undefined) out.push(`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="12" fill="currentColor"${part ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
+      if (tx !== undefined) out.push(`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="15" fill="currentColor"${part ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
     }
   };
   LAYOUT_SIDES.forEach(([s, sw], i) => panel(i, sw, i ? '#a050c8' : '#e03c3c', LAYOUT_PLACES.map(([k, w, x, y]) => [s + k, w, x, y])));
@@ -320,7 +325,7 @@ export function vesselLayoutSvg(parts = {}) {
   const x2 = 2 * PW + M;
   for (const [k, w] of SIGHT_SPOTS) { const x = x2 + (k === 'left' ? 0.2 : 0.8) * W; out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${on.sight === k ? '#e03c3c' : 'currentColor'}" stroke-opacity="${on.sight === k ? 1 : 0.35}" stroke-width="4"/>`); }
   panel(2, 'Sight Glass: Left or Right only', '#e03c3c', SIGHT_SPOTS.flatMap(([k, w]) => [[k, w, k === 'left' ? 0.2 : 0.8, 0.12, 'none'], [k, w, k === 'left' ? 0.2 : 0.8, 0.85, 'none']]));
-  for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="12" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
+  for (const [k, w] of SIGHT_SPOTS) out.push(`<text x="${x2 + (k === 'left' ? 0.2 : 0.8) * W}" y="${top + 0.5 * Hh}" text-anchor="middle" font-size="15" fill="currentColor"${on.sight === k ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
   // the Bottom (OakBarn Brewery, 2026-12-05: "Add Bottom" to the Vessel Layout, Rule 2.80): the vessel seen from under it, the Bottom Drain
   // through the center of the bottom and the Bottom on Skirt in its skirt (only a Drain goes there)
   const x3 = 3 * PW + M, cy3 = top + Hh / 2;
@@ -328,8 +333,8 @@ export function vesselLayoutSvg(parts = {}) {
     `<ellipse cx="${x3 + W / 2}" cy="${cy3}" rx="${W / 2 - 14}" ry="${W / 2 - 14}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>`);
   panel(3, 'Bottom: Drain only', '#e03c3c', [['drain', 'Bottom Drain', 0.5, 0.5, 'none'], ['bottom', 'Bottom on Skirt', 0.5, 0.5 + (W / 2 - 14) / Hh, 'none']]);
   out.splice(out.findIndex(t => t.startsWith('<rect') && t.includes(`x="${x3}"`)), 1);      // no square around the round bottom
-  out.push(`<text x="${x3 + W / 2}" y="${cy3 - 16}" text-anchor="middle" font-size="12" fill="currentColor"${on.skirt === 'drain' ? ' font-weight="700"' : ''}>Bottom Drain</text>`,
-    `<text x="${x3 + W / 2}" y="${top + Hh / 2 + W / 2 + 18}" text-anchor="middle" font-size="12" fill="currentColor"${on.skirt === 'bottom' ? ' font-weight="700"' : ''}>Bottom on Skirt</text>`);
+  out.push(`<text x="${x3 + W / 2}" y="${cy3 - 16}" text-anchor="middle" font-size="15" fill="currentColor"${on.skirt === 'drain' ? ' font-weight="700"' : ''}>Bottom Drain</text>`,
+    `<text x="${x3 + W / 2}" y="${top + Hh / 2 + W / 2 + 18}" text-anchor="middle" font-size="15" fill="currentColor"${on.skirt === 'bottom' ? ' font-weight="700"' : ''}>Bottom on Skirt</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${4 * PW} ${top + Hh + 30}" width="100%" role="img" aria-label="Vessel Layout">${out.join('')}</svg>`;
 }
 // the Match picture under the Vessel Layout (OakBarn Brewery's picture, 2026-11-30: the parts ticked "=" a vessel with only those places):
@@ -339,10 +344,11 @@ export function vesselLayoutSvg(parts = {}) {
 const under = s => s === 'bottom' || s === 'drain';
 export function vesselMatchSvg(parts = {}) {
   const on = partsClean(parts), place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
-  const W = 170, Hh = 230, M = 135, top = 34, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
+  // names large enough to read in the Vessel Layout pop-up (OakBarn Brewery, 2026-12-28: the names were very small)
+  const W = 150, Hh = 200, M = 175, top = 40, FS = 20, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
   sides.forEach(([s, sw], i) => {
     const x0 = M + i * (W + 2 * M), color = i ? '#a050c8' : '#e03c3c';
-    out.push(`<text x="${x0 + W / 2}" y="${top - 14}" text-anchor="middle" font-weight="700" font-size="15" fill="currentColor">${esc(sw)}</text>`,
+    out.push(`<text x="${x0 + W / 2}" y="${top - 14}" text-anchor="middle" font-weight="700" font-size="${FS + 2}" fill="currentColor">${esc(sw)}</text>`,
       `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="2.5"/>`);
     if (!i && on.sight) { const x = x0 + (on.sight === 'left' ? 0.12 : 0.88) * W;
       out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${color}" stroke-width="4"><title>Sight Glass</title></line>`); }
@@ -350,10 +356,10 @@ export function vesselMatchSvg(parts = {}) {
       const [x, y] = on[k] === 'bottom' ? [0.5, 1.09] : on[k] === 'drain' ? [0.5, 1.03] : place[on[k].slice(1)], cx = x0 + x * W, cy = top + y * Hh;
       const [tx, an] = x < 0.15 ? [x0 - 10, 'end'] : x > 0.85 ? [x0 + W + 10, 'start'] : x < 0.4 ? [cx - 12, 'end'] : [cx + 12, 'start'];
       out.push(`<circle cx="${cx}" cy="${cy}" r="7" stroke="${color}" stroke-width="3" fill="${color}"><title>${esc(t)}</title></circle>`,
-        `<text x="${under(on[k]) ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${under(on[k]) ? 'start' : an}" font-size="13" font-weight="700" fill="currentColor">${esc(t)}</text>`);
+        `<text x="${under(on[k]) ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${under(on[k]) ? 'start' : an}" font-size="${FS}" font-weight="700" fill="currentColor">${esc(t)}</text>`);
     });
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 34}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 40}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
 }
 // the IPs of a vessel drawn like OakBarn Brewery's picture (2026-11-28: "More like this and a Redo to take you back if a User forgot an
 // IP"): the vessel seen from the front, a numbered red circle on each part ticked (dashed: on the Back), the list beside it. An SVG
@@ -409,9 +415,11 @@ export function vesselRows(n) {
     { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
       ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
     // which BIAB it is, on its Used for page (2026-12-28): a known one fills in its Size; My own pot is measured
-    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab' || KETTLE_PICK_USES.includes(a?.[v + 'Use']),
+    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => (a?.[v + 'Use'] === 'biab' || KETTLE_PICK_USES.includes(a?.[v + 'Use']))
+        && biabChoicesOf(undefined, a?.[v + 'Use'], ownLiters(a, v), a?.[v + 'Biab']).length > 1,      // nothing close: the question is not asked
       ask: a => a?.[v + 'Use'] === 'biab' ? 'Which BIAB is it?' : 'Which kettle is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
-      choices: (ctx, a) => biabChoicesOf(ctx?.defaults, a?.[v + 'Use']), pics: (ctx, a) => biabPicsOf(ctx?.defaults, a?.[v + 'Use']), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      choices: (ctx, a) => biabChoicesOf(ctx?.defaults, a?.[v + 'Use'], ownLiters(a, v), a?.[v + 'Biab']), pics: (ctx, a) => biabPicsOf(ctx?.defaults, a?.[v + 'Use']), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      ownKeep: v + 'OwnKeep',
       fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), liveStart: a => KETTLE_PICK_USES.includes(a?.[v + 'Use']) ? BIAB_OWN : '',
       start: ctx => { const use = D(ctx, 'Use'), list = biabChoicesOf(ctx.defaults, use); return list.some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : use && use !== 'biab' ? BIAB_OWN : ''; } },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
@@ -472,6 +480,7 @@ function buildRows(v, who, of, when, partsStart, sizeStart, partsShow) {
       ask: `Measure the inside of ${who}:`,
       // his words (OakBarn Brewery, 2026-12-27, his Build a Vessel picture, spelling and grammar checked)
       why: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. Guesses are OK and can be changed later. The more precise, the better the drawing. Hint: most Front Drains on vessels leave about 3 in of dead space that cannot be reached unless the vessel is tipped. Measurements are not critical and are used for the scale of the vessel.',
+      whyMetric: 'Type the inside Diameter and Height: Skynet works out the Volume and draws the vessel to size. Guesses are OK and can be changed later. The more precise, the better the drawing. Hint: most Front Drains on vessels leave about 7.5 cm of dead space that cannot be reached unless the vessel is tipped. Measurements are not critical and are used for the scale of the vessel.',
       start: (ctx, a) => sizeIn(sizeStart(ctx), a?.units === 'Metric' ? 'Metric' : 'US') },
     // the vessel's box, laid out as Build a Vessel on the Build Tab (OakBarn Brewery, 2026-11-30, his Setup Interview 3.5 picture: "IT should
     // go at 3.5 and then the old 3.5 becomes 3.6"; "The 3.1 to 3.4 stay and the new 3.5 is fed by 3.1 to 3.4"): every box starts from the
@@ -517,41 +526,73 @@ export const aioTemplateOf = (a, v = 'vessel') => v === 'vessel' ? vesselCountOf
 // defaults"; Gen 4, Gen 3, DigiBoil, Grainfather; "a Way for a User to Add a new All in One"). Skynet's own until Default settings saves its
 // own list (Rule 2.42). Each: a Meaningless Key id (never changes), its Name, Like (the Skynet Template it is placed from on the Build Tab,
 // with its IPs: BrewZilla, Grainfather or DigiBoil), its Picture link, and its sizes: [id, size sold as (L), Diameter cm, Height cm, label].
-// The Height is the maker's outside Height (OakBarn Brewery, 2026-12-03, picked B: "this is the Volume for Brews, and not the Physical
-// Volume"). BrewZilla 35 L: the maker gives 83.2 cm only with its recirculation arm, so 72 cm is that less the arm (about 11 cm on the 65 L).
+// INSIDE sizes (OakBarn Brewery, 2026-12-28, replaces 2026-12-03 B, the maker's outside Height: "looks like most do not list that so shrink
+// the diameter by 1/8 (for both walls) and adjust height to just above published by .2 L"): a real measured or listed inside size is kept;
+// else inside() takes the listed Diameter less 1/8 in and the Height that holds the size it is sold as plus 0.5 L (INSIDE_EXTRA_L); a measured one's Height moves by up to 3/8 in (measured()).
 // Gen 3 and Gen 4 have the same picture (OakBarn Brewery, 2026-12-03) and are taken as the same size. Stored metric (Rule 2.59)
 // Placed as: one of the Skynet All in One Templates (its picture and IPs on the Build Tab), or pot: built from its Height and Diameter
 // like any vessel (no Skynet Template for it yet)
 export const AIO_LIKES = [['brewzilla', 'BrewZilla'], ['grainfather', 'Grainfather'], ['digiboil', 'DigiBoil'], ['foundry', 'Foundry'], ['pot', 'Built from its Height and Diameter']];
-const BZ = [[35, 31.8, 72], [65, 40.6, 80.5], [100, 52, 70]], gal = (id, g, d, ht) => ({ id, vol: Math.round(g * 3.785 * 10) / 10, dia: d, height: ht, label: `${g} gal` });
+const WALLS_CM = 2.54 / 8, LIQ = g => Math.round(g * 3.785 * 10) / 10;
+// the inside size from the listed (outside) Diameter in cm: less 1/8 in, then the Height (to 0.1 cm, rounded up) that holds vol + INSIDE_EXTRA_L
+// out: the maker's published outside [Diameter, Height] in cm, kept for the drawing only (OakBarn Brewery, 2026-12-28: "The Outside dimensions
+// could be used for proportional drawings. We could keep the published ones for that and just not worry about a User One")
+// The extra over the size it is sold as: 0.5 L (OakBarn Brewery, 2026-12-28: "I would almost bet that as a minimum, any All in One would be
+// about 0.5 L larger"; was 0.2 L)
+export const INSIDE_EXTRA_L = 0.5;
+export function inside(id, vol, listedDia, label, out) {
+  const dia = Math.round((listedDia - WALLS_CM) * 10) / 10, height = Math.ceil((vol + INSIDE_EXTRA_L) * 1000 / (Math.PI / 4 * dia * dia) * 10) / 10;
+  return { id, vol, dia, height, ...(label ? { label } : {}), ...(out ? { outDia: out[0], outHeight: out[1] } : {}) };
+}
+// a measured or listed inside size: its Diameter kept, its Height moved toward the size + 0.5 L by no more than 3/8 in (OakBarn Brewery,
+// 2026-12-28: "adjust the heights as well as it is hard to get an accurate measurement within 3/8 of an inch"); target: the size aimed at
+export const MEASURE_SLACK_CM = 2.54 * 3 / 8;
+export function measured(z, target = z.vol) {
+  const need = (target + INSIDE_EXTRA_L) * 1000 / (Math.PI / 4 * z.dia * z.dia), lo = z.height - MEASURE_SLACK_CM, hi = z.height + MEASURE_SLACK_CM;
+  const height = need > hi ? Math.floor(hi * 10) / 10 : need < lo ? Math.ceil(lo * 10) / 10 : Math.ceil(need * 10) / 10;
+  return { ...z, height, measured: true, measuredHeight: z.height };
+}
+// BrewZilla 65 L: measured inside on his own Gen 3 (OakBarn Brewery, 2026-12-28: 20 1/4 in high, 15 3/4 in across = 51.4 x 40 cm, 64.6 L)
+// Outside: 35 L the maker's 83.2 cm less its recirculation arm (about 11 cm on the 65 L), 65 L 40.6 x 80.5, 100 L 52 x 70
+const BZ_OUT = { 35: [31.8, 72], 65: [40.6, 80.5], 100: [52, 70] };
+const BZ = l => l === 65 ? measured({ vol: 65, dia: 40, height: 51.4, outDia: 40.6, outHeight: 80.5 }) : inside('', l, BZ_OUT[l][0], '', BZ_OUT[l]);
+const gal = (id, g, d, ht, out, alsoL) => measured({ id, vol: LIQ(g), dia: d, height: ht, label: `${g} gal`, outDia: out[0], outHeight: out[1], ...(alsoL ? { alsoL } : {}) }, alsoL || LIQ(g));
+const galIn = (id, g, d, ht) => inside(id, LIQ(g), d, `${g} gal`, [d, ht]);
 // pump: a pump built into it (OakBarn Brewery, 2026-12-14, 804 test: "add the Pump onto the Brewzilla and other all in ones that have a Pump";
 // "since integral needs to be on the Brewzilla Vessel Dialog"; "any all in one that has integral pump"; "it is a manual Pump")
 export const AIO_MODELS = [
-  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz4_${l}`, vol: l, dia: d, height: ht })) },
-  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: BZ.map(([l, d, ht]) => ({ id: `bz${l}`, vol: l, dia: d, height: ht })) },
-  // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon (OakBarn Brewery, 2026-12-14, 804 test, the retailer's page: 8 gallon,
-  // boil no more than 6.5 gallon, 27 in tall, 12 in wide; inside 19 in tall, 11 3/4 in wide). Its id stays db35 (Meaningless Key)
-  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 30.5, 68.6), { id: 'db65', vol: 65, dia: 42, height: 74 }] },
+  { id: 'bz4', name: 'BrewZilla Gen 4', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: [35, 65, 100].map(l => ({ ...BZ(l), id: `bz4_${l}` })) },
+  { id: 'bz3', name: 'BrewZilla Gen 3', like: 'brewzilla', pic: AIO_PICS.brewzilla, pump: true, sizes: [35, 65, 100].map(l => ({ ...BZ(l), id: `bz${l}` })) },
+  // DigiBoil 35 L = the KegLand Gen 2 sold in the US as 8 gallon. Picked as a kettle it is no All in One, so it fills in its INSIDE size
+  // (OakBarn Brewery, 2026-12-28, measured on his own 110 V DigiBoil: 11 11/16 in across, 19 5/8 in high = 29.7 x 49.8 cm, about 9.1 gal;
+  // the 27 in it had was the outside height, 13.2 gal). 65 L: a seller's inside figures, 40 cm x 51.4 cm, about 64.6 L (another seller
+  // gives 39.5 cm). Its id stays db35 (Meaningless Key)
+  { id: 'db', name: 'DigiBoil', like: 'digiboil', pic: AIO_PICS.digiboil, sizes: [gal('db35', 8, 29.7, 49.8, [30.5, 68.6], 35), measured({ id: 'db65', vol: 65, dia: 40, height: 51.4, outDia: 42, outHeight: 74 })] },
   // (OakBarn Brewery, 2026-12-03: "all the available All in ones including the old Robobrew. Add the graphics"): sizes from the maker's or a
-  // retailer's page, outside Height and Diameter.
-  // Robobrew V3 35 L: 32.75 in with its recirculation arm, so the BrewZilla 35 L Height. Clawhammer: the kettle without its lid
-  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [{ id: 'rb35', vol: 35, dia: 31.8, height: 72 }] },
-  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [gal('af6', 6.5, 31.8, 62.2), gal('af10', 10.5, 31.8, 83.8)] },
+  // retailer's page; inside() from the listed Diameter (Robobrew V3 35 L as the BrewZilla 35 L)
+  { id: 'robobrew', name: 'Robobrew', like: 'brewzilla', pic: AIO_MORE_PICS.robobrew, pump: true, sizes: [inside('rb35', 35, 31.8, '', [31.8, 72])] },
+  { id: 'foundry', name: 'Anvil Foundry', like: 'foundry', pic: AIO_MORE_PICS.foundry, sizes: [galIn('af6', 6.5, 31.8, 62.2), galIn('af10', 10.5, 31.8, 83.8)] },
   // Braumeister PLUS 20 L and 50 L: the maker's manual (OakBarn Brewery, 2026-12-27, Speidel's Braumeister PLUS manual): 60 cm x 40 cm and
-  // 70 cm x 50 cm (outside, as the 10 L's 48 x 30); one heating coil (1200 W, 2000 W, 3200 W), a 27 W pump, a double jacket for cooling
-  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, has: { aioController: 'builtin', aioPump: 'builtin', aioGrain: 'maltPipe', aioSwitchN: '0', aioDrain: true }, sizes: [{ id: 'bm10', vol: 10, dia: 30, height: 48 }, { id: 'bm20', vol: 20, dia: 40, height: 60 }, { id: 'bm50', vol: 50, dia: 50, height: 70 }] },
-  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [{ id: 'gf30', vol: 30, dia: 29.5, height: 68.5, label: 'G30' }, { id: 'gf40', vol: 40, dia: 43, height: 72.5, label: 'G40' }, { id: 'gf70', vol: 70, dia: 43, height: 90, label: 'G70' }] }];
+  // 70 cm x 50 cm (outside, as the 10 L's 48 x 30); one heating coil (1200 W, 2000 W, 3200 W), a 27 W pump, a double jacket for cooling.
+  // KEPT AS IT WAS (2026-12-28): its size is the finished beer, and the manual's Max filling (12, 25, 55 L) gives a pan (7 to 11 in high);
+  // no pot volume is published, so it waits for a measured one
+  { id: 'braumeister', name: 'Braumeister', like: 'pot', pic: AIO_MORE_PICS.braumeister, pump: true, has: { aioController: 'builtin', aioPump: 'builtin', aioGrain: 'maltPipe', aioSwitchN: '0', aioDrain: true }, sizes: [[10, 30, 48], [20, 40, 60], [50, 50, 70]].map(([l, d, ht]) => ({ id: `bm${l}`, vol: l, dia: d, height: ht, outDia: d, outHeight: ht })) },
+  { id: 'gf', name: 'Grainfather', like: 'grainfather', pic: AIO_PICS.grainfather, pump: true, sizes: [inside('gf30', 30, 29.5 + WALLS_CM, 'G30', [31, 68.5]), { ...inside('gf40', 46, 43 + WALLS_CM, 'G40', [55.5, 72.5]), vol: 40 },
+    measured({ id: 'gf70', vol: 70, dia: 43, height: 55.5, label: 'G70', outDia: 43, outHeight: 90 })] }];
+// Grainfather (the maker's help page "G30, G40, G70v2 Dimensions", 2026-12-28): inside 295 mm across the G30, 430 mm the G40 (at its rim) and
+// the G70, which is 555 mm high inside (80.6 L). The G30's height is not given: it holds its 30 L plus 0.5 L. The G40 (a wide, short boiler, cone below):
+// its maximum boil volume, 46 L, is the size it holds. Outside: G30 310 mm across (the maker), G40 555 x 725 mm (a retailer's page);
+// G70 43 x 90 cm as before (its outside Diameter is not given)
 // BIAB systems are a BIAB and NOT an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"; the
 // Ss Brewtech SVBS is the Ss Brewtech BIAB): kept here for a BIAB pick later, never on the All in One list (an older saved list drops them)
 export const BIAB_MODELS = [
   // Clawhammer (OakBarn Brewery, 2026-12-27, the maker's listings): 10 gal 14.5 in x 17 in, 20 gal 18.5 in x 19 3/4 in; one element (1650 W
   // at 120 V, 5500 W at 240 V) on a separate PID or touchscreen controller, a pump beside it, a stainless grain basket, valves on its ports
-  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [gal('ch10', 10, 36.8, 43.2), gal('ch20', 20, 47, 50.2)] },
+  { id: 'clawhammer', name: 'Clawhammer', like: 'pot', pic: AIO_MORE_PICS.clawhammer, has: { aioController: 'separate', aioPump: 'external', aioGrain: 'basket', aioSwitchN: '0', aioSpigot: true }, sizes: [galIn('ch10', 10, 36.8, 43.2), galIn('ch20', 20, 47, 50.2)] },
   // Ss Brewtech SVBS (OakBarn Brewery, 2026-12-28: "should be listed as Ss Brewtech SVBS"; his specs: 12 gal / 45 L kettle, one Halo
   // element 4600 W at 240 V US, 3200 W EU; a retailer's EU listing gives 38.61 cm across; the maker's guide: a pump in its base, Recirc,
-  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on). Its inside Height is
-  // not given: 45 cm is a guess that holds the 45 L with room above (the brewer measures it)
-  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [{ id: 'svbs45', vol: 45, dia: 38.6, height: 45, label: '12 gal' }] },
+  // Whirlpool and Knockout valves, 3/4 in TC Knockout, a Mash Basket, at least 2 gal in it before the element is on): inside()
+  { id: 'ssebiab', name: 'Ss Brewtech SVBS', like: 'pot', pic: AIO_MORE_PICS.ebiab, sizes: [inside('svbs45', 45, 38.6, '12 gal')] },
 ];
 const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
 // Which BIAB is it? (OakBarn Brewery, 2026-12-27/28: "All BIAB are only BIAB Category and NOT All in One"; "DigiBoil and the Kegland 40 L HLT
@@ -561,21 +602,76 @@ export const BIAB_OWN = 'own';
 // pots with their own heater, like a DigiBoil (OakBarn Brewery, 2026-12-27: "Grainfather 40 L is like a DigiBoil"): the Grainfather Sparge
 // Water Heater 40 L (the maker's manual: 40 L, 2300 W at 220-240 V, 1500 W US, 2.5 L dead space, on/off and a thermostat dial; the maker's
 // page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
-export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
+// Its inside size: inside() from the maker's 33 cm
+export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [inside('gfswh40', 40, 33, '', [33, 62.5])] }];
 const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
 // a pot with its own heater (the DigiBoil, the 40 L heater) is also an HLT or a Brew Kettle (OakBarn Brewery, 2026-12-24: "DigiBoil = an HLT,
 // Brew Kettle or BIAB vessel"; 2026-12-27: "Or an HLT or BK"; the 40 L heater the same way is the coordinator's pick): those uses show
 // Which kettle is it? with only those pots, My own pot first and picked to start (no click added for a plain kettle)
 export const KETTLE_PICK_USES = ['hlt', 'bk', 'bkhlt'];
-const biabTiles = (bd, use) => (use && use !== 'biab' ? [...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS] : biabModels(bd))
-  .flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
-export const biabChoicesOf = (bd, use) => use && use !== 'biab' ? [[BIAB_OWN, 'My own pot'], ...biabTiles(bd, use).map(t => [t.k, t.words])] : [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+// only a ready-made one close to the brewer's own Purported Volume is offered (OakBarn Brewery, 2026-12-28: "if the purported Volume is not
+// close to a different choice, do not even offer"; "try 10%"): within KETTLE_CLOSE of it either way, by the size it is sold as or its other
+// size (alsoL: the DigiBoil 8 gal is also sold as 35 L). No volume: all of them. The one picked is never hidden; My own pot always offered
+export const KETTLE_CLOSE = 0.10;
+export const biabClose = (z, L) => !(L > 0) || [z.vol, ...(z.alsoL ? [z.alsoL] : [])].some(x => Math.abs(x - L) <= KETTLE_CLOSE * L);
+// the brewer's own Purported Volume in liters: My own pot's Size box, or kept from it while a ready-made one is picked (null: none typed)
+export function ownLiters(a, v) {
+  const pick = a?.[v + 'Biab'], sz = pick && pick !== BIAB_OWN ? a?.[v + 'OwnKeep']?.Size : a?.[v + 'Size'], n = +sz?.volume;
+  return n > 0 ? ((sz.units || a?.units) === 'Metric' ? n : n * 3.785411784) : null;
+}
+const biabTiles = (bd, use, L = null, picked = '') => (use && use !== 'biab' ? [...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS] : biabModels(bd))
+  .flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })))
+  .filter(t => t.k === picked || biabClose(t.z, L));
+export const biabChoicesOf = (bd, use, L = null, picked = '') => use && use !== 'biab' ? [[BIAB_OWN, 'My own pot'], ...biabTiles(bd, use, L, picked).map(t => [t.k, t.words])]
+  : [...biabTiles(bd, undefined, L, picked).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+// what the brewer had set on My own pot, kept while a ready-made one is tried and put back when My own pot is picked again (OakBarn Brewery,
+// 2026-12-28: "when you switch back to my pot, the purported size should revert to the interview, and if H and D had been entered, back to those
+// along with any other things that were set while on my pot"): its Size (Purported Volume, Height, Diameter, Dead Space), How is it heated?,
+// Skynet Control? and its parts and their places. null: it was not set (cleared again when put back)
+export const OWN_KEEP_KEYS = ['Size', 'Heat', 'Skynet', 'Parts'];
+export const ownKeepOf = (a, v) => Object.fromEntries(OWN_KEEP_KEYS.map(k => [k, a?.[v + k] === undefined || a?.[v + k] === '' ? null : JSON.parse(JSON.stringify(a[v + k]))]));
+// what goes back on My own pot (OakBarn Brewery, 2026-12-28: "And back to my own pot the type of heat from the Importer"): first what the
+// brewer had set on My own pot (kept), then what came from the import (its heat, Skynet Control?, probe), then the usual start (null).
+// An element's place never stays behind on a vessel not heated by an element
+export function ownBackOf(a, v, importList) {
+  const keep = a?.[v + 'OwnKeep'] || {}, low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[v + 'Label']);
+  const iv = a?.potKind === 'import' && mine && /^v\d+$/.test(v) ? importHotVessels(importList).find(x => low(x.label) === mine) : null;
+  const imp = iv ? importPickAnswers(iv, +v.slice(1), { ...a, [v + 'Parts']: undefined }) : {};
+  const out = Object.fromEntries(OWN_KEEP_KEYS.map(k => [v + k, keep[k] ?? imp[v + k] ?? null]));
+  if (out[v + 'Parts']?.element && out[v + 'Heat'] !== 'element') { const p = { ...out[v + 'Parts'] }; delete p.element; out[v + 'Parts'] = p; }
+  return out;
+}
+export function ownKeepClean(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  return { Size: isObj(o.Size) ? o.Size : null, Heat: typeof o.Heat === 'string' && o.Heat ? o.Heat.slice(0, 40) : null, Skynet: typeof o.Skynet === 'boolean' ? o.Skynet : null,
+    Parts: isObj(o.Parts) ? partsClean(o.Parts) : null };
+}
 export const biabPicsOf = (bd, use) => ({ ...Object.fromEntries(biabTiles(bd, use).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
 // the Size a picked BIAB fills in, in the Units: its Diameter and Height, and the size it is sold as (Purported Volume); null: My own pot
 export function biabSizeOf(bd, k, units) {
   const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
   const u = units === 'Metric' ? 'Metric' : 'US', hd = aioSizeOf(t.m, t.z.id, u); if (!hd) return null;
   return sizeClean({ ...hd, volume: Math.round((u === 'Metric' ? t.z.vol : t.z.vol / 3.785411784) * 10) / 10 }, u);
+}
+// the maker's published outside size of a ready-made model picked for a vessel, in the Units, for its drawing only (OakBarn Brewery,
+// 2026-12-28): Skynet's own data, by the model and size picked (a list saved in Default settings keeps no outside size; a User one has none,
+// and My own pot is drawn by its own size). null: drawn by its Diameter and Height as before
+export const AIO_BASE_IN = 7.375, AIO_BASE_CM = 18.7;
+export function outsideOf(a, v, units) {
+  const own = [...AIO_MODELS, ...BIAB_MODELS, ...HEATED_POTS], use = a?.[v + 'Use'];
+  let z = null;
+  const k = a?.[v + 'Biab'];
+  if ((use === 'biab' || KETTLE_PICK_USES.includes(use)) && typeof k === 'string' && k !== BIAB_OWN) { const [mi, zi] = k.split('.'); z = own.find(m => m.id === mi)?.sizes.find(x => x.id === zi); }
+  else if (use === 'aio' || a?.[v + 'Heat'] === 'aio') { const zi = vesselBoxClean(a?.[v + 'Box'])?.aioVol; z = own.find(m => m.id === a?.[v + 'Aio'])?.sizes.find(x => x.id === zi); }
+  // a New All in One the brewer adds: its typed inside size, 7 3/8 in (18.7 cm) taller for its base (OakBarn Brewery, 2026-12-28: "Or add 6.5 in
+  // to height for a User one for the outside dimension"; then "Make it 7 3/8 since we know that is a good figure for a real one"); My own pot has no base and is drawn at its own size
+  if (!z && (use === 'aio' || a?.[v + 'Heat'] === 'aio') && a?.[v + 'Aio'] === AIO_NOT_LISTED) { const sz = a?.[v + 'Size'];
+    if (!(+sz?.diameter > 0 && +sz?.vheight > 0)) return null; const t = sizeIn(sz, units === 'Metric' ? 'Metric' : 'US');
+    return { diameter: +t.diameter, vheight: Math.round((+t.vheight + (units === 'Metric' ? AIO_BASE_CM : AIO_BASE_IN)) * 1000) / 1000, units: units === 'Metric' ? 'Metric' : 'US' }; }
+  if (!(z?.outDia > 0 && z?.outHeight > 0)) return null;
+  const f = units === 'Metric' ? 1 : 1 / 2.54, one = x => Math.round(x * f * 10) / 10;
+  return { diameter: one(z.outDia), vheight: one(z.outHeight), units: units === 'Metric' ? 'Metric' : 'US' };
 }
 const posNum = x => { const n = +x; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(x);
@@ -863,6 +959,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   for (const [k, f] of [[p.openfit, 'none'], [p.endcap, 'endcap']]) { if (!k) continue;
     if (!w.extras?.[k]) w.extras = { ...(w.extras || {}), [k]: 'TC 1.5' };
     if (w.extraFits?.[k] === undefined) w.extraFits = { ...(w.extraFits || {}), [k]: f }; }
+  { const o = outsideOf(a, v, units); if (o) w.drawSize = o; }      // the maker's outside size, for its drawing only (2026-12-28)
   return w;
 }
 // ⧉ Copy: an exact copy of a vessel built before (how heated, used for, its parts, its size) into vessel `to`, then its questions start
@@ -2085,7 +2182,13 @@ export const SETUP_DROP = {
   done: 'Chocolate was selected.',
   // beside the last box, which can be tried (OakBarn Brewery, 2026-12-01, his 1.4 picture, spelling corrected)
   tryIt: 'Try it. Choose a different flavor: click the Down Arrow.',
+  // trying is mandatory here too, like 1.3 (OakBarn Brewery, 2026-12-28: "make the try it mandatory and add the note like the early morning
+  // person dialog"): under Try it, and beside the ⛔ Next ▶ at the bottom, until a flavor other than Chocolate is chosen
+  mustWhy: 'Choosing one is Mandatory. Next will have Do Not Enter until you choose a different flavor. In Skynet, some answers are required to proceed, but they are things you will likely know.',
+  mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Choose a different flavor!',
 };
+// the Hover Help of the ⛔ Next ▶ and Skip on 1.4 until a different flavor is chosen (2026-12-28)
+export const SETUP_DROP_TIP = 'Not available until you choose a different flavor in the Try it box.';
 
 // Screen 5, Hot Spots (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected): the steps strip can be clicked to
 // go to a step; the sample strip on the page can be tried (it shows below how that step's page looks)
@@ -2606,6 +2709,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.conn) a[q.id + 'Conn'] = valveConnOf(ctx.defaults, q.id);      // how a Manual Valve is connected to the Manifold
   for (const q of list) if (q.kind === 'valves') for (const r of valveRowsOf(a, q.vessel, ctx.defaults)) { a[r.id] = r.start; a[r.conn] = valveConnOf(ctx.defaults, r.id); }      // a vessel's Manual Valves (2026-12-03)
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
+  for (const q of list) if (q.ownKeep) { const o = ownKeepClean(ctx.defaults?.[q.ownKeep]); if (o) a[q.ownKeep] = o; }      // My own pot's, kept while a ready-made one is picked
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
@@ -2728,11 +2832,26 @@ export function answerError(q, v, a) {
 // if a computer is shut, these stay."): each answer is saved the moment it is given; only the answered (green) questions are written,
 // the others keep what was saved before. setupDone is set only once the must questions (steps 1 and 2) are answered.
 // a typed vessel size kept: numbers only, in the Units picked, with the Volume Skynet works out (null when nothing was typed)
+// Check the dimensions (OakBarn Brewery, 2026-12-28: "if the H & D exceed +- 2.5 L give a Popup to Check the dimensions as the calculated
+// Volume is less or more than the purported volume by N liters/gallons"): at Next (or Build), with Diameter, Height and Purported Volume
+// all typed; never blocks (a real pot can hold more than it is sold as); once kept, asked again only when one of the three changes
+export const VOL_CHECK_L = 2.5, VOL_CHECK_PCT = 0.05;
+export const volKeyOf = sz => [sz?.diameter, sz?.vheight, sz?.volume].map(x => String(+x)).join('|');
+export function volCheckOf(sz, unitsAns) {
+  const units = unitsAns === 'Metric' ? 'Metric' : 'US', k = units === 'Metric' ? 1 / 2.54 : 1, d = +sz?.diameter * k, ht = +sz?.vheight * k, pv = +sz?.volume;
+  const c = d > 0 && ht > 0 ? Math.PI / 4 * d * d * ht / 231 * (units === 'Metric' ? L_PER_GAL : 1) : 0;      // not rounded: 2.5 L is a fine line
+  if (!(c > 0 && pv > 0)) return null;
+  // 2.5 L or 5% of the Purported Volume, whichever is larger (OakBarn Brewery, 2026-12-28: "Yes"; wort at a boil takes about 4% more room)
+  const toL = units === 'Metric' ? 1 : 3.785411784, dL = (c - pv) * toL; if (Math.abs(dL) <= Math.max(VOL_CHECK_L, VOL_CHECK_PCT * pv * toL)) return null;
+  const n = Math.round(Math.abs(c - pv) * 10) / 10;
+  return { key: volKeyOf(sz), text: `The calculated Volume is ${n} ${units === 'Metric' ? 'liters' : 'gallons'} ${dL > 0 ? 'more' : 'less'} than the Purported Volume.` };
+}
 export function sizeClean(v, unitsAns) {
   const units = unitsAns === 'Metric' ? 'Metric' : 'US', out = { units };
   for (const [k] of VESSEL_SIZE_FIELDS) { const x = v?.[k]; if (x !== undefined && x !== null && String(x).trim() !== '' && Number.isFinite(+x)) out[k] = +x; }
   if (Object.keys(out).length === 1) return null;
   if (v?.use3 === true) out.use3 = true;      // Use 3 in ticked (2026-12-27): kept, so Back and Next show it ticked
+  if (typeof v?.volOk === 'string' && v.volOk === volKeyOf(out)) out.volOk = v.volOk;      // Keep these dimensions, for these numbers only
   const c = sizeVolume(out, units); if (c) out.calcVolume = c;
   const sf = sizeSafe(out, units); if (sf) out.safeVolume = sf;      // the Safe Element Volume (Rule 19.2)
   return out;
@@ -2782,6 +2901,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       if (r.on && VALVE_CONNS.some(([m]) => m === c)) brewDefaults[r.conn] = c; else delete brewDefaults[r.conn]; } continue; }
     if (q.conn) { const c = a[q.id + 'Conn']; if (VALVE_CONNS.some(([x]) => x === c)) brewDefaults[q.id + 'Conn'] = c; else delete brewDefaults[q.id + 'Conn'] }      // how a Manual Valve is connected
     if (q.lbl) { const t = String(a[q.lbl] ?? '').trim(); if (t) brewDefaults[q.lbl] = t; else delete brewDefaults[q.lbl]; }
+    if (q.ownKeep) { const o = a[q.id] && a[q.id] !== BIAB_OWN ? ownKeepClean(a[q.ownKeep]) : null; if (o) brewDefaults[q.ownKeep] = o; else delete brewDefaults[q.ownKeep]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
     if (q.aioPair && /Heat$/.test(q.id) && a[q.id] === 'aio') brewDefaults[q.aioPair] = 'aio';      // an All in One here is an All in One on Used for (no Skynet Control? box for it now)
     if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
@@ -2840,7 +2960,7 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   for (const q of list) {
     ks.add(q.id);
     if (q.conn) ks.add(q.id + 'Conn');
-    for (const k of [q.lbl, q.temp, q.sky?.key, q.sky?.use, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
+    for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
     if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));
     if (q.chamber?.temp) ks.add(q.chamber.temp.replace(/ChTemp$/, 'ChProbeType'));
     if (q.vol) ks.add(q.vol + 'L');

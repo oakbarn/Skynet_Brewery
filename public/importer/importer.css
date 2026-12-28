@@ -399,6 +399,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .noImport .noImportBtn { text-align: center; margin: 8px 0 0; }
 /* Names page: the two name choices are headings, not round buttons (2026-12-24) */
 .namesHead { margin: 10px 0 2px; }
+/* the tan box, red words, at the top of the Names page (OakBarn Brewery markup, 2026-12-28) */
+.readOnlyNote { background: #f3e6b4; color: #b00000; border: 1px solid #c9b27a; border-radius: 6px; padding: 10px 14px; font-size: 1.3rem; font-weight: 600; line-height: 1.35; margin: 10px 0 14px; }
 
 /* the Interfaces page: the ESP32 words beside its two pictures, side by side and centered, under the table, so it fits with no scroll (OakBarn Brewery, 2026-12-25) */
 .esp32Note.ifNote { max-width: none; margin-top: 10px; }
@@ -456,3 +458,15 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 #step5 #convBody > .card + .card, #step5 #convBody > .labelNote + .card { margin-top: 6px; margin-bottom: 6px; }
 #step5 #convBody > .blankLeft { margin: 4px 0; }
 #step5 > .buttons { margin: 6px 0; }
+
+/* Accept stopped by a blank or Pick one… box: a big tan box with red words beside Accept, only while it is stopped (OakBarn Brewery markup,
+   2026-12-28: "Much bigger and bolder"); the one at the top Accept is smaller so the frozen top rows don't grow */
+.fillRedFirst { display: inline-flex; align-items: center; background: #f3e6b4; color: #c00000; border: 3px solid #c00000; border-radius: 8px;
+  padding: 10px 22px; margin-right: 12px; font-size: 1.6rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.fillRedFirst[hidden] { display: none; }
+.topBtns .fillRedFirst { font-size: 1rem; padding: 3px 10px; border-width: 2px; margin-right: 8px; }
+/* the Units on the Vessels page: first, in their own box across the page, bigger (OakBarn Brewery markup, 2026-12-28) */
+.unitsAsk.unitsBig { font-size: 1.35rem; padding: 10px 16px; margin: 4px 0 14px; border: 2px solid transparent; border-radius: 8px; outline: none; }
+.unitsAsk.unitsBig.mustPick { border-color: #e02424; }
+.unitsAsk.unitsBig .choice.inline input { transform: scale(1.4); margin-right: 8px; }
+.unitsAsk.unitsBig .small { font-size: 0.8em; }

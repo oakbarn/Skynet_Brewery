@@ -79,7 +79,7 @@ console.log('red valves ok');
   const o = { idOf: n => ({ HLT: 'h', MT: 'm', BK: 'b' })[n], isTap: () => false, pumpName: p => ['Pump 1', 'Pump 2'][p] };
   assert.deepEqual(pm.sharedSet(V, { from: 'HLT', to: 'MT' }, o).steps.filter(s => s.open).map(s => s.valve), ['Hout', 'P1in', 'P1', 'Min']);
   assert.deepEqual(pm.sharedSet(V, { from: 'MT', to: 'BK' }, o).steps.filter(s => s.open).map(s => s.valve), ['Mout', 'Mout2', 'P2in', 'P2', 'Bin'], 'Batch Sparge: the pipes are open, no split to open');
-  for (const w of ["const flow = cx => opts.flow ? [[cx, { pump: -1, side: 'flow' }]] : [];", "gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' })", "else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));",
+  for (const w of ["const flow = (cx, job = '') => opts.flow ? [[cx, { pump: -1, side: 'flow', ...(job ? { job } : {}) }]] : [];", "gap([x, yO + 30], [x, yO + 100], { pump: p, side: 'pumpIn' })", "else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));",
     "if (own && opts.vvalves) own.pmSpot", "gaps.filter(([, , tag]) => tag?.side !== 'flow')", "hose(top.id, ipCenter(top), end.id, end.c, qd ? { qd: true } : {});", "if (!done && q.optTicks?.(a))"]) assert.ok(app.includes(w), w);
   console.log('3 vessel 2 pump markup ok');
 }

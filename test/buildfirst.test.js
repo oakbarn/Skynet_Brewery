@@ -70,7 +70,7 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
 // Mode"; "Lets do A"): Save layout sends the regular Tabs and keeps the Build on the Brain (buildDraft); it comes back next time
 {
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-  const i = src.indexOf('const saveLayout = guard('), sl = src.slice(i, i + 3000);
+  const i = src.indexOf('const saveLayout = guard('), sl = src.slice(i, i + 4000);
   assert.ok(!/saveBuild\(\)/.test(sl), 'Save layout never opens Finish Build');
   assert.match(sl, /workspaces: draft\.workspaces\.filter\(w => !w\.build\)/, 'the Build Tab is not saved as a Tab');
   assert.match(sl, /buildDraft: snap/, 'the unfinished Build is kept on the Brain');

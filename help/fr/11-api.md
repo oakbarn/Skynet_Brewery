@@ -12,7 +12,7 @@ Les programmes envoient l'**API key** (clé d'API) de **Settings** dans l'en-tê
 |---|---|
 | `GET /api/items` | Tout ce dont le .API est actif, avec sa valeur principale |
 | `GET /api/items/<name>` | Un élément : sa valeur principale et tous ses attributs |
-| `GET /api/items/<name>/<attribute>` | Un attribut, par exemple `/api/items/HLT_PID/setpoint` |
+| `GET /api/items/<name>/<attribute>` | Un attribut, par exemple `/api/items/HLT%20Element/setpoint` |
 | `PUT /api/items/<name>` avec `152` ou `{"value": 152}` | Change sa valeur principale (Get and Put seulement) |
 | `PUT /api/items/<name>` avec `{"setpoint": 152, "enabled": true}` | Change plusieurs attributs |
 | `PUT /api/items/<name>/<attribute>` avec `152` | Change un attribut |
@@ -21,6 +21,15 @@ Les programmes envoient l'**API key** (clé d'API) de **Settings** dans l'en-tê
 | `POST /api/log/<name>` | Envoie sa lecture à la base de données maintenant |
 | `GET /api/log?name=&from=&to=&limit=` | Les lectures dans la base de données (y compris les anciens noms d'un élément) |
 | `GET /api/log.csv?...` | La même chose en CSV |
+
+## Utilisez la Voice Command, pas le nom du Device {#use-the-voice-command-not-the-device-name}
+
+Dans les appels `GET`, `PUT` et `POST` à `/api/items`, appelez un élément par sa **Voice Command**, pas par le nom de son Device. Un nom de Device comme `MB_26_DO@Pump_Pump~1_BH` peut changer (un nouveau Label, un nouveau Tab, un autre Port), et alors chaque programme qui l'utilisait cesse de marcher. Une Voice Command comme `Red Pump` reste la même, n'est pas obscure et demande beaucoup moins de frappe. Le nom du Device marche toujours aussi.
+
+- **Une Voice Command enregistrée reste telle quelle.** Elle part du Label sur un nouvel élément, et changer le Label plus tard ne la change jamais, aussi quand **Use Voice Commands** est désactivé (Skynet ne remplit alors que celles qui sont vides). Changez-la seulement en tapant dans sa case.
+- **Une Voice Command vide ne peut pas servir.** L'API ne trouve pas un élément par son Label, seulement par sa Voice Command ou le nom de son Device.
+- **Un espace dans une adresse web s'envoie en `%20`** : `/api/items/Strike%20volume`. Un `_` tient aussi lieu d'espace (`/api/items/Strike_volume`). Les majuscules et les espaces en trop ne comptent pas.
+- **Node-RED :** dans un nœud **http request**, tapez l'adresse avec `%20` et sans guillemets, comme `http://<Brain address>:8080/api/items/Strike%20volume`. Dans un nœud **function**, construisez-la avec `encodeURIComponent("Strike volume")`. Dans le corps d'un `POST /api/items`, la Voice Command s'écrit telle quelle, espace compris : `{"Strike volume": 33}`.
 
 `/api/gapi` et `/api/globals` ont disparu : un programme qui les utilisait passe à `/api/items`.
 

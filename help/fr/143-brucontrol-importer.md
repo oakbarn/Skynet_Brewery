@@ -108,8 +108,9 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
 ## Noms {#names}
 
 **Vos Labels peuvent être vos Voice Commands.** La première fois que la page Noms s'ouvre, une fenêtre bleue l'explique : chaque élément
-reçoit un Label et, sauf si vous le changez, le Label est aussi sa Voice Command (le nom qu'utilisent Alexa, Google Home ou Siri, comme
-dans « Turn on Red Pump »), avec la case **Voice Command same as Label** cochée (commencez à taper dans la case Voice Command dans Skynet et elle se décoche toute seule). Écrivez donc chaque Label comme vous le direz. Chaque
+reçoit un Label, et sa Voice Command (le nom qu'utilisent Alexa, Google Home ou Siri, comme dans « Turn on Red Pump ») part de lui : la
+suggestion plus facile de Skynet quand il en a une, sinon les mots du Label ; une fois enregistrée, elle reste telle quelle, même si le
+Label change plus tard. Écrivez donc chaque Label comme vous le direz. Chaque
 Voice Command doit être unique : à l'export, chaque élément reçoit la Voice Command que vous lui avez donnée sur la page Voice Commands
 (elle commence depuis son Label ; un °F à la fin se dit Temperature). La voix ne marche que si Voice Commands est activé dans Skynet (☰ Menu > Settings > MQTT and voice) et que le
 .API de l'élément est Read & Control.
@@ -144,8 +145,8 @@ fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les él
 BruControl, son Workspace, son Element Type, son Interface et son Port, sa place sur le Tab, son Layer, s'il était Hidden, et pour une Alarm son fichier son. Le bouton **📜 Where Used in
 BruControl** à côté de chaque nom ouvre une fenêtre à gauche, avec **Close**, qui liste chaque ligne de Script BruControl qui utilise le nom
 avec ce qu'elle fait (le montre, le cache, l'allume ...), pour que vous voyiez lequel était vraiment utilisé. Le côté
-droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et ce qu'il devient dans Skynet, avec son
-Skynet Name. Cocher
+droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et une seule fois pour la paire, ce qu'il devient dans Skynet avec son
+Skynet Name. Seul celui coché est importé : il reçoit donc un Skynet Name normal fait avec son Label (sans _2), le même nom que sur les pages suivantes et dans le fichier. Cocher
 un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.
@@ -180,6 +181,7 @@ Interface/Ports, Skynet) : cliquez sur n'importe laquelle déjà atteinte pour y
 
 Chaque case que vous remplissez est **grise avec du texte noir**, et **aucune case ne peut rester vide** : une case vide est marquée en rouge dès que la page
 s'ouvre, **Accept ▶** reste grisé tant qu'elles ne sont pas toutes remplies, et une ligne rouge sous la page dit combien il en reste.
+Tant qu'Accept est grisé, une grande boîte beige à côté dit en rouge **Fill in the Boxes Marked in Red First**.
 Aucune fenêtre n'apparaît quand vous appuyez sur Accept.
 
 Comment vos éléments sont nommés dans Skynet (ce choix est grisé pour l'instant : **il est fait bien plus tard dans l'Import**, et chaque élément
@@ -190,6 +192,8 @@ reçoit son nom Skynet) :
 - **Keep my BruControl names.** Permis, mais deux avertissements viennent d'abord, comme pour Start Fresh : **"Do you really want to keep your
   BruControl names?"** (voulez-vous vraiment garder vos noms BruControl ?) puis **"Last chance"** (dernière chance). **No** (utiliser les noms Skynet) est le choix par défaut les deux fois. Les espaces et les
   caractères qu'un nom ne peut pas avoir changent quand même.
+
+En haut de la page Names, une boîte beige le dit clairement : les données BruControl sont seulement lues, et BruControl continue de fonctionner comme avant jusqu'à ce que vous chargiez le firmware Skynet. Vous choisissez quand le charger, et vous pouvez d'abord importer, monter une brasserie et la faire tourner en mode Simulation sans toucher à BruControl.
 
 **BruControl and Skynet :** l'Importer ne change rien dans BruControl. Il lit seulement le fichier `.brucfg` ou `.bak` que vous lui
 indiquez, donc BruControl continue de fonctionner comme avant, jusqu'à ce que vos cartes reçoivent le firmware Skynet. Pour faire
@@ -273,7 +277,7 @@ Les étapes sont expliquées une par une ci-dessous :
    **Suggested Name Skynet** de chaque Device de cette carte : *ID d'Interface*_*Port*_*ID de Type*_*Label*_*ID de Tab*, un `_` entre les
    parties, une espace dans le Label devient `~`, par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
-   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
+   **2 de préférence**, chacun différent) ; un Admin peut changer un ID plus tard. Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
    le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
    BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. Chaque **ESP32** a aussi une liste
    **ESP32 Module** : **Unsure (Not Known)**, **WROOM** ou **WROVER**. Elle commence sur WROOM quand la carte avait un Device sur GPIO 16 ou GPIO 17 dans
