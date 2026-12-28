@@ -1411,12 +1411,12 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(aioVolumes(of('db')).map(([, t]) => t), ['(choose)', '8 gal', '65 L']);
   assert.deepEqual(aioVolumes(of('foundry')).map(([, t]) => t).slice(1), ['6.5 gal', '10.5 gal']);
   assert.equal(aioModelOf(M, undefined, 'grainfather').id, 'gf', 'no model picked: the first one of its Graphic');
-  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 51.4, diameter: 40 }, 'his measured inside size (2026-12-28)');
-  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_35', 'Metric'), { vheight: 45.2, diameter: 31.5 }, 'inside: listed Diameter less 1/8 in, Height for 35.2 L');
-  assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 21.9, diameter: 16.9 }, "the maker's inside 430 x 555 mm");
+  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_65', 'Metric'), { vheight: 52.2, diameter: 40 }, 'his measured inside size, its Height moved up to 3/8 in toward 65.5 L (2026-12-28)');
+  assert.deepEqual(aioSizeOf(of('bz4'), 'bz4_35', 'Metric'), { vheight: 45.6, diameter: 31.5 }, 'inside: listed Diameter less 1/8 in, Height for 35.5 L');
+  assert.deepEqual(aioSizeOf(of('gf'), 'gf70', 'US'), { vheight: 21.5, diameter: 16.9 }, "the maker's inside 430 x 555 mm, its Height 3/8 in toward 70.5 L");
   assert.deepEqual(aioSizeOf(of('braumeister'), 'bm20', 'Metric'), { vheight: 60, diameter: 40 }, "the maker's manual (2026-12-27)");
-  for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= (z.measured ? z.vol * 0.98 : z.vol + 0.15), `${z.id}: Calc Vol at least the size it is sold as (+0.2 L), a measured one within 2%`); }
-  { const { BIAB_MODELS: BM, HEATED_POTS: HP } = await import('../public/setupinterview.js'); for (const z of [...BM, ...HP].flatMap(m => m.sizes)) assert.ok(sizeVolume({ diameter: z.dia, vheight: z.height }, 'Metric') >= z.vol + 0.15, `${z.id}: inside size holds its size + 0.2 L`); }
+  for (const m of M) for (const z of m.sizes) { const s = aioSizeOf(m, z.id, 'Metric'); if (s) assert.ok(sizeVolume(s, 'Metric') >= (z.measured ? z.vol * 0.98 : z.vol + 0.45), `${z.id}: Calc Vol at least the size it is sold as (+0.2 L), a measured one within 2%`); }
+  { const { BIAB_MODELS: BM, HEATED_POTS: HP } = await import('../public/setupinterview.js'); for (const z of [...BM, ...HP].flatMap(m => m.sizes)) assert.ok(sizeVolume({ diameter: z.dia, vheight: z.height }, 'Metric') >= z.vol + 0.45, `${z.id}: inside size holds its size + 0.2 L`); }
   // the maker's outside size, for the drawing only (2026-12-28); a New All in One 7 3/8 in taller; My own pot none
   assert.deepEqual(outsideOf({ v1Use: 'hlt', v1Biab: 'db.db35' }, 'v1', 'US'), { diameter: 12, vheight: 27, units: 'US' }, 'DigiBoil 8 gal drawn at its outside 12 x 27 in');
   assert.equal(outsideOf({ v1Use: 'hlt', v1Biab: 'own' }, 'v1', 'US'), null, 'My own pot: drawn at its own size');

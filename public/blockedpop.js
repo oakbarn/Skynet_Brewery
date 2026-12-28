@@ -35,3 +35,17 @@ export function watchBlocked(doc = document) {
     e.preventDefault(); const [h, t] = blockedWords(b); showBlocked(h, t, doc);
   }, true);
 }
+// the same large box in the middle with a choice (OakBarn Brewery, 2026-12-28, Check the dimensions): buttons [[words, value, primary?]];
+// resolves with the value clicked (Esc or a click outside: the first button's value)
+export function askBig(title, text, buttons, doc = document) {
+  return new Promise(res => {
+    const d = doc.createElement('dialog'); d.className = 'blockedPop'; d.setAttribute('aria-live', 'assertive');
+    const hd = doc.createElement('h2'); hd.className = 'blockedHead'; hd.textContent = title;
+    const p = doc.createElement('p'); p.className = 'blockedText'; p.textContent = text;
+    const bar = doc.createElement('div'); bar.className = 'blockedBar';
+    const end = v => { d.close(); d.remove(); res(v); };
+    for (const [w, v, main] of buttons) { const b = doc.createElement('button'); b.type = 'button'; if (main) b.className = 'primary blockedOk'; else b.className = 'blockedOk'; b.textContent = w; b.onclick = () => end(v); bar.append(b); }
+    d.addEventListener('cancel', e => { e.preventDefault(); end(buttons[0][1]); });
+    d.append(hd, p, bar); doc.body.append(d); d.showModal(); bar.querySelector('.primary')?.focus();
+  });
+}
