@@ -165,8 +165,8 @@ console.log('vessel parts fermentors ok');
   assert.match(app, /else if \(n\.code === 'FM'\) \{/, 'a placed Flow Meter circle is built as its fitting');
   assert.match(app, /frees\.find\(g => lc\(g\.label\) && lc\(g\.label\) === lc\(e\.label\)\)/, 'the imported Device takes the fitting with its Label');
   assert.match(app, /const meterFitted = e =>/, 'the fitting has the IPs while both are on the Tab');
-  assert.match(app, /const pal = meterPal\(item\); if \(pal\) drag\.pal =/, 'dragging the fitting or its Device carries the other');
-  assert.match(app, /if \(drag\.mode === 'move' && drag\.pal\) \{/, 'the other one moves with the drag');
+  // 2026-12-28: the reading moves on its own in the Gauge Area, never carried by its fitting (nor the fitting by it)
+  assert.doesNotMatch(app, /drag\.pal\b/, 'the fitting and its reading each move alone');
   console.log('flow meters on the grid ok');
 }
 

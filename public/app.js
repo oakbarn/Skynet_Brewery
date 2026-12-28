@@ -5999,6 +5999,44 @@ function rejoinEnds(only = null, one = null, end = null) {
   }
   return n;
 }
+// a fitting with its two openings in line (a Flow Meter, Check Valve, Reducer) slid along its own pipes and let go: each open end
+// takes the open pipe end on its line, the pipe getting longer or shorter, even past the usual reach (OakBarn Brewery, 2026-12-28:
+// "Moved the valve and the IP on the left no rejoin"); the pipe has to run away from the fitting, never back across it
+function lineJoin(it) {
+  if (!draft || !isBfit(it) || it.onVessel) return 0;
+  const inLineArms = () => { const A = tcArms(it); return A && A.arms.length === 2 && A.arms[0].v[0] === -A.arms[1].v[0] && A.arms[0].v[1] === -A.arms[1].v[1] ? A.arms : null; };
+  let arms = inLineArms(); if (!arms) return 0;
+  const span = Math.hypot(arms[1].c[0] - arms[0].c[0], arms[1].c[1] - arms[0].c[1]);
+  const endFor = a => {
+    const along = q => (q[0] - a.c[0]) * a.v[0] + (q[1] - a.c[1]) * a.v[1], side = q => (q[0] - a.c[0]) * a.v[1] - (q[1] - a.c[1]) * a.v[0];
+    let best = null;
+    for (const p of draft.graphics.filter(g => g.kind === 'pipe' && g.workspace === it.workspace && g.straight && !g.hose && !g.direct && (g.points || []).length === 2)) for (const k of ['from', 'to']) {
+      const pk = k === 'from' ? 'plainFrom' : 'plainTo', own = p[k] ? ownCoupling(p[k], p) : p[pk] ? { plain: true } : null; if (!own) continue;
+      const e = p.points[k === 'from' ? 0 : 1], o = p.points[k === 'from' ? 1 : 0], t = along(e), d = side(e);
+      if (Math.abs(d) > 8 || Math.abs(side(o) - d) > 1 || along(o) <= Math.max(t, 0) || t < -span || t > 120) continue;
+      if (!best || Math.abs(t) < Math.abs(best.t)) best = { p, k, pk, own, t, d };
+    }
+    return best;
+  };
+  // a few pixels off the pipes' line: the fitting steps onto it first, so no pipe tilts
+  const b0 = arms.filter(a => !pipesOn(a.id, it.workspace).length).map(endFor).find(Boolean);
+  if (b0 && Math.abs(b0.d) > 0.01) {
+    const a = arms[0], dx = b0.d * a.v[1], dy = -b0.d * a.v[0];
+    if (arms.some(x => pipesOn(x.id, it.workspace).length)) return 0;      // one side still joined: it stays where it is
+    it.x = +((+it.x || 0) + dx).toFixed(2); it.y = +((+it.y || 0) + dy).toFixed(2);
+    for (const g of draft.graphics.filter(g => g.attachTo === it.id)) { g.x = (+g.x || 0) + dx; g.y = (+g.y || 0) + dy; }
+    arms = inLineArms(); if (!arms) return 0;
+  }
+  let n = 0;
+  for (const a of arms) {
+    if (pipesOn(a.id, it.workspace).length) continue;
+    const best = endFor(a); if (!best || Math.abs(best.d) > 0.5) continue;
+    const { p, k, pk, own } = best;
+    p.points[k === 'from' ? 0 : 1] = [...a.c]; p[k] = a.id; delete p[pk]; if (own.id) draft.graphics = draft.graphics.filter(x => x !== own);
+    joinIpType(draft, p, k); n++;
+  }
+  return n;
+}
 // ---- Grab pop-up (Fritz, 2026-11-07, Rule 5.37: "when we grab a Device or Widget, maybe a Pop up to Unlock IPs so it moves
 // independently of its pipes"; "That would apply to any Device, Pipe, Fitting or Widget, but the Option to Unlock as the user may not
 // want to, and maybe a way to restore back to any pipe movements"; "Not only the Pipes but locked fitting as well").
@@ -6263,7 +6301,10 @@ function snapOpenEnd(it) {
     }
   }
   if (!best || best.d < 0.01) return false;
-  it.x = Math.round(((+it.x || 0) + best.dx) * 100) / 100; it.y = Math.round(((+it.y || 0) + best.dy) * 100) / 100;
+  // a fitting's own IPs come along (OakBarn Brewery, 2026-12-28: a Flow Meter slid a few pixels went back without them, and the pipes
+  // joined where its IPs had been left)
+  for (const g of [it, ...(it.kind === 'vessel' ? draft.graphics.filter(g => g.kind === 'ip' && g.attachTo === it.id) : [])]) {
+    g.x = Math.round(((+g.x || 0) + best.dx) * 100) / 100; g.y = Math.round(((+g.y || 0) + best.dy) * 100) / 100; }
   return true;
 }
 // A Pump with no pipes on it always has free IPs (OakBarn Brewery, 2026-11-19: "A Pump with No attached Pipes always have free IPs";
@@ -7273,7 +7314,8 @@ $('#ws').addEventListener('pointerdown', ev => {
   if (item.kind === 'vessel') drag.ports = bundleParts(item).map(g => ({ g, x: g.x || 0, y: g.y || 0 }));
   // a Flow Meter fitting and its Device are one item (OakBarn Brewery, 2026-12-24, via the coordinator: "dragging one has to move both"):
   // dragging either one carries the other (the fitting with its IPs)
-  if (drag.mode === 'move') { const pal = meterPal(item); if (pal) drag.pal = { o: pal, x: pal.x || 0, y: pal.y || 0, ports: pal.kind === 'vessel' ? bundleParts(pal).map(g => ({ g, x: g.x || 0, y: g.y || 0 })) : [] }; }
+  // a Flow Meter's reading moves on its own, in the Gauge Area, apart from its fitting in the pipes (OakBarn Brewery, 2026-12-28: "Flow meter
+  // display should be independent of the meter in placement, goes on the gauge level"); meterPal still links the two
   if (drag.mode === 'move' && item.kind === 'vessel' && chainsOn(item).length) drag.chain = chainGroup(chainsOn(item));
   if (drag.mode === 'move' && cRun) Object.assign(drag, { mode: 'group' }, chainGroup(cRun));
   // pipes joined to it: ask first (Rule 5.37); Shift held as it is pressed moves it with all its pipes at once (OakBarn Brewery,
@@ -7321,12 +7363,6 @@ $('#ws').addEventListener('pointermove', ev => {
     for (const q of drag.ports) { q.g.x = q.x + mx; q.g.y = q.y + my; const pn = $(`#ws .gfx[data-gid="${CSS.escape(q.g.id)}"]`); if (pn) place(pn, q.g); }
     placeEqIps(drag.item);
     renderPipes();
-  }
-  if (drag.mode === 'move' && drag.pal) {
-    const q = drag.pal; q.o.x = q.x + mx; q.o.y = q.y + my;
-    const pn = q.o.kind ? $(`#ws .gfx[data-gid="${CSS.escape(q.o.id)}"]`) : $(`#ws .el[data-name="${CSS.escape(q.o.name)}"]`); if (pn) place(pn, q.o.kind ? q.o : elGeom(q.o));
-    for (const r of q.ports) { r.g.x = r.x + mx; r.g.y = r.y + my; const n = $(`#ws .gfx[data-gid="${CSS.escape(r.g.id)}"]`); if (n) place(n, r.g); }
-    if (q.o.kind) placeEqIps(q.o); renderPipes();
   }
   if (drag.mode === 'move' && drag.stubs?.length) {
     for (const q of drag.stubs) { q.p.points = q.pts.map(c => [c[0] + mx, c[1] + my]); q.end.x = q.ex + mx; q.end.y = q.ey + my; const n = $(`#ws .gfx.ip[data-gid="${CSS.escape(q.end.id)}"]`); if (n) place(n, q.end); }
@@ -7466,7 +7502,7 @@ window.addEventListener('pointerup', () => {
   }     // Rule 5.19: a pipe never bends to follow (first, so a valve moved off its pipes can cut the pipe it is dropped on)
   if (drag?.mode === 'move' && drag.moved && !drag.item?.kind) { const w = wellOnIp(drag.item); if (w) { renderWs(); toast(w.text, !w.ok, 6000); } }   // a thermowell or probe on an IP: Rule 5.30
   let endJoined = 0;
-  if (drag?.mode === 'move' && drag.moved) { const ids = new Set(grabIpIds(drag.item)), took = ids.size && freeIpsTake(drag.item), snap = ids.size && !took && snapOpenEnd(drag.item), n = ids.size ? rejoinLetGo(drag.item) + rejoinEnds(ids) : 0; endJoined = n; if (n || took || snap) renderWs(); if ((took || snap) && n) toast(`🔗 ${lockName(drag.item)} joined ${n} open pipe end${n > 1 ? 's' : ''}${took ? ' where the last one let go' : ''}. ↩ Undo (Ctrl+Z) undoes it.`); }    // its IP dropped on an open pipe end (a red dot) joins it (Rule 5.37)
+  if (drag?.mode === 'move' && drag.moved) { const ids = new Set(grabIpIds(drag.item)), took = ids.size && freeIpsTake(drag.item), snap = ids.size && !took && snapOpenEnd(drag.item), n = ids.size ? rejoinLetGo(drag.item) + lineJoin(drag.item) + rejoinEnds(ids) : 0; endJoined = n; if (n || took || snap) renderWs(); if (n) toast(`🔗 ${lockName(drag.item)} joined ${n} open pipe end${n > 1 ? 's' : ''}${took ? ' where the last one let go' : ''}. ↩ Undo (Ctrl+Z) undoes it.`); }    // its IP dropped on an open pipe end (a red dot) joins it (Rule 5.37)
   if (drag?.mode === 'move' && drag.moved && !endJoined) {
     const j = ipOnIpJoin(drag.item);      // its IP dropped right on another IP: joined IP to IP (Rule 5.26)
     if (j?.refused) toast(j.refused, true, 8000);
