@@ -4005,7 +4005,10 @@ thread "Standardize valve size and IPs", Help 131).
   ends a quarter in from each side of its square box. Burners (Gas Burner, Flat Plate Ignition, Pilot Light) start at 100 and have no IPs. **The one exception:** Save and Build all draws a vessel at the scale that fits its slot (**about 30%**) of its
   full size with everything bundled on it (its valves, elbows, Sparge Return, probe tees and the pipes between them, each marked `vk`),
   and on a **normal Tab** those are drawn at 30% of their pipe size. On a **Build Tab** they are drawn full size, all but the Sight Glass, which is part of the vessel's drawing and stays at 30% there
-  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). A hose, or a pipe a
+  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). **On a Build Tab a vessel's valves are the same size as the valves on
+  the manifold** (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"):
+  a front-view valve (the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its box, where a side-view valve uses its middle
+  half, so on a Build Tab a front-view valve is drawn at half its box, the same 75 as a manifold valve. Test: test/vesselvalvesize.test.js. A hose, or a pipe a
   user joins on later, is never made smaller.
   Hose or Pipe from the pump to its Inlet IP and Outlet IP ends in a **TC ferrule** on its spot (Rule 5.27).
 - **The IPs are always on the same spots:** Horizontal at the middle of the left and right sides, **(0, 150)** and **(300, 150)**;
@@ -12793,3 +12796,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "The Boil Kettle had No Probe and that is not on the list and None should have been the value in the DDLB. If a user selected a different probe, Blue Popup that it would need to be Built and wired. Two Choices: No Probe, Add a New Probe"; "But None needs to be a choice"): the Setup Interview vessel box 4. Probe Type has None; an imported vessel with no probe starts on None; a probe picked from None asks first (blue: No Probe / Add a New Probe); a gauge or hand thermometer needs no ask.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his Vessel 3 of 3 picture: "copy Vessel size"): the one-page vessel dialog has a ⧉ Copy Vessel n size button for each earlier vessel under Measure the inside.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his 5.9 picture: "Additional Pumps will be added as manual pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet." + "add Caveat electricity here"): the Setup Interview Manifold pumps page says so with the electricity caveat; a Manifold Grid pump circle the Interview builds with no pump and no imported Port is a Manual Pump.
+- 2026-12-28: Rule 5.29 fixed (OakBarn Brewery: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"): since 2026-12-26 a vessel's front-view valves were drawn twice the manifold valve size on a Build Tab; now half their box there, the same 75 as a manifold valve. Normal Tab unchanged.

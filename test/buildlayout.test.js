@@ -16,7 +16,7 @@ assert.ok(app.includes("control: { x: 552, y: 795 }") && app.includes('VESSEL_LA
 assert.ok(app.includes('function fillFlowLcd(vl, e, v)'), 'flow meter reading shown like a probe');
 // a vessel's bundled parts: 30% on a normal Tab, full size on a Build Tab, the Sight Glass 30% on both, a hose never smaller
 const vk = app.match(/const vkOf = o => [^\n]+/)?.[0] || '';
-assert.ok(vk.includes('isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build'), 'vk only on a normal Tab, Sight Glass always');
+assert.ok(vk.includes('isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o)'), 'vk only on a normal Tab, Sight Glass always; a front-view valve half its box on a Build Tab');
 assert.ok(app.includes('(p.hose || bySize ? 1 : vkOf(p))'), 'a hose is never drawn smaller');
 assert.ok(app.includes('5 * defaultWidth(g.workspace, g)) * vkOf(g); const [cx, cy] = ipCenter(g);'), 'a Manual Valve on a vessel drawn smaller');
 assert.ok(app.includes('const pw = pw0 * vkOf(g);'), 'a TC fitting on a vessel drawn smaller');

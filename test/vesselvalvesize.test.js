@@ -28,6 +28,25 @@ assert.ok(seen >= 5, 'the 3 Vessel sample\'s vessel valves are checked');
 // a new build: Save and Build all draws everything bundled on a vessel at the vessel's scale, and only a Build Tab shows it full size
 const app = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
 assert.ok(app.includes('if (o !== g && !isEl(o) && !o.hose) o.vk = +K.toFixed(3);'), 'Save and Build all marks the vessel\'s parts with its scale');
-assert.ok(app.includes("const vkOf = o => +o?.vk > 0 && +o.vk < 1 && (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build) ? +o.vk : 1;"), 'a normal Tab draws them at that scale');
+assert.ok(app.includes("const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;"), 'a normal Tab draws them at that scale');
+// On a Build Tab a vessel's valves are the SAME SIZE as the valves on the manifold (OakBarn Brewery, 2026-12-28: "On the Build tab, same
+// size as the valves on the manifold. On a normal tab, proportional"). A side-view valve is drawn in the middle half of its box (75 IP
+// to IP in a 150 box); a front-view valve fills its box, so on a Build Tab it is drawn at half its box: the same 75.
+{ const m = app.match(/const FRONT_VALVE_BUILD_K = ([\d.]+);/); assert.ok(m && +m[1] === 0.5, 'a front-view valve on a Build Tab: half its box');
+  const re = new RegExp(app.match(/const isFrontValvePic = o => \/(.+)\/\.test/)[1]);
+  for (const f of ['Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', 'Images/Skynet/Valves/Manual_Butterfly_Valve_Front_Open.svg', 'Images/Skynet/Valves/Valve_Motor_Ball_ClosedFront_Elbow.svg']) assert.ok(re.test(f), f + ' is a front view');
+  for (const f of ['Images/Skynet/Valves/Valve_Manual_ClosedH.svg', 'Images/Skynet/Valves/Manual_Ball_Valve_Side_Closed.svg']) assert.ok(!re.test(f), f + ' is a side view');
+  // the box sizes a Save and Build all gives: a vessel valve and a manifold valve both about 150 (5 x the pipe), so half of the front one
+  // is the manifold valve's 75
+  const vkOfSrc = app.match(/const vkOf = o => [^\n]+/)[0];
+  const vkOfFn = new Function('L', 'isSightGlass', 'isFrontValvePic', 'FRONT_VALVE_BUILD_K', 'return ' + vkOfSrc.replace('const vkOf = ', ''));
+  const tabs = { workspaces: [{ name: 'Build Tab', build: true }, { name: 'Brew House' }] };
+  const f = vkOfFn(() => tabs, () => false, o => re.test(String(o?.image ?? '')), 0.5);
+  const front = { image: 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg', vk: 0.323, w: 152 }, side = { image: 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg', vk: 0.323, w: 152 };
+  assert.equal(f({ ...front, workspace: 'Build Tab' }) * front.w, 76, 'Build Tab: the front valve 76, the manifold valve\'s 75 (its 150 box drawn half)');
+  assert.equal(f({ ...side, workspace: 'Build Tab' }), 1, 'Build Tab: a side-view valve full size, like the manifold\'s');
+  assert.equal(f({ ...front, workspace: 'Brew House' }), 0.323, 'normal Tab: in proportion to the vessel');
+  assert.equal(f({ ...side, workspace: 'Brew House' }), 0.323);
+  assert.equal(f({ image: front.image, workspace: 'Build Tab', w: 150 }), 1, 'a manifold valve (no vk) is not changed'); }
 assert.match(app, /let S = \(5 \* majorityWidth\(on\) \|\| 5 \* defaultWidth\(g\.workspace, g\)\) \* vkOf\(g\);/, 'a Manual Valve is sized by it');
 console.log('vessel valve size ok');
