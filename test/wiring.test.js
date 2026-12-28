@@ -29,9 +29,9 @@ const free = portChoices(pump, BM, c.elements, cfg.devices);
 assert.ok(free.includes('22') && !free.includes('24') && !free.includes('8'), 'own pin offered, used pins not');
 assert.ok(portChoices(pump, SM, c.elements, cfg.devices).includes('24'), 'every pin is free on a new board');
 // 1-Wire: the free Indexes on the circuit, one past the highest
-const probe = rows.find(e => e.name === 'BM1w1_2_Mash_BH');
+const probe = rows.find(e => e.name === 'BM_1wire_1x2_Mash_BH');
 assert.deepEqual(portChoices(probe, BM, c.elements, cfg.devices), ['1_2', '1_4']);
-assert.equal(owChoiceText('1_4', 'BM'), 'BM1w1_4');
+assert.equal(owChoiceText('1_4', 'BM'), 'BM_1wire_1x4');
 assert.equal(owChoiceOf(probe), '1_2');
 
 // a Port another Device has: an error that stops Save
@@ -42,14 +42,14 @@ assert.match(rowProblem(wiredAs(pump, BM, ''), c.elements, cfg.devices).error, /
 
 // Save: the Pump to pin 23 and the HLT out valve to the new board, both follow their Suggested Name; the Kettle probe to Index 4, kept name
 const picks = new Map([[pump.name, { iface: BM, port: '23', rename: true }], [valve.name, { iface: SM, port: '24', rename: true }],
-  ['BM1w1_3_Kettle_BH', { iface: BM, port: '1_4', rename: false }]]);
+  ['BM_1wire_1x3_Kettle_BH', { iface: BM, port: '1_4', rename: false }]]);
 const r = applyWiring(cfg, picks, sug, tabId);
-assert.deepEqual(r.changed.sort(), ['BM1w1_3_Kettle_BH', pump.name, valve.name].sort());
+assert.deepEqual(r.changed.sort(), ['BM_1wire_1x3_Kettle_BH', pump.name, valve.name].sort());
 assert.deepEqual([...r.renames], [[pump.name, 'BM_23_DO@Pump_Pump_BH'], [valve.name, 'SM_24_DO@Valve_E_HLT~out_BH']]);
 const nP = r.elements.find(e => e.name === 'BM_23_DO@Pump_Pump_BH');
 assert.equal(nP.channel, '23'); assert.equal(nP._key ?? nP.key, pump._key ?? pump.key, 'its hidden key stays (Processes follow it)');
 assert.equal(r.elements.find(e => e.name === 'SM_24_DO@Valve_E_HLT~out_BH').device, SM);
-const k = r.elements.find(e => e.name === 'BM1w1_3_Kettle_BH');
+const k = r.elements.find(e => e.name === 'BM_1wire_1x3_Kettle_BH');
 assert.equal(k.probeIndex, 4, 'the probe has its new Index'); assert.equal(k.owCircuit ?? 1, 1, 'still circuit 1');
 // everything that named them follows: settings, pictures, pipe ends on its IPs
 const all = JSON.stringify({ e: r.elements, g: r.graphics });

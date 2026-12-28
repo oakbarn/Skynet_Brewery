@@ -102,7 +102,7 @@ La cuve d'eau chaude, la cuve d'empâtage et la cuve d'ébullition de l'exemple 
 its Temperature Probe** intégré dans son IP **Left Element**. La cuve d'eau chaude et la cuve d'ébullition ont leur **Heating Element**
 intégré dans l'IP **Right Element**, et la cuve d'empâtage et la cuve d'ébullition ont leur IP **Left Sparge** placé pour le tuyau d'arrivée en
 haut. Les sondes et les résistances sont les mêmes Devices qu'avant, avec les mêmes Ports. Depuis le 2026-11-08 elles portent les noms Skynet
-(BM1w1_1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH, etc.), et les Processes du jour de brassage utilisent ces noms.
+(BM_1wire_1x1_HLT_BH, BM_8_DO@H_Element_HLT~element_BH, etc.), et les Processes du jour de brassage utilisent ces noms.
 
 ## Taille {#size}
 

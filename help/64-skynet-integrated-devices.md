@@ -18,7 +18,7 @@ It is made like any other Device. In **Edit layout**, pick **Devices: Skynet > R
 4. The settings of the Control picked, and only those. Short boxes share a line: **Kp, Ki, Kd** on one line, **Max Output % and Max Integral %** on the next, **Calc Time and Output Window** on the next.
 5. **More Settings ⬢**: Active Low, Enabled at Start and Reversed (cooling). A RIMS tube rarely needs them, so they wait behind the ⬢.
 
-Then press **➕ Add Device**. The RIMS tube goes on the 🔨 Build Tab with its two Devices beside it, and its Properties open. The Devices get suggested names as usual, for example `MB_9_PID_RIMS_Heat` and `MB1w1_1_RIMS_Temp`.
+Then press **➕ Add Device**. The RIMS tube goes on the 🔨 Build Tab with its two Devices beside it, and its Properties open. The Devices get suggested names as usual, for example `MB_9_PID_RIMS_Heat` and `MB_1wire_1x1_RIMS_Temp`.
 
 A **PID** or **Hysteresis** heating element holds the temperature that its own probe reads (its Input is set for you).
 

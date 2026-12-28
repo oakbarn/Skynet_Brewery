@@ -27,7 +27,7 @@ Example: `MB_25_DO@Valve_E_Fly~Sparge~In_SP` (Interface MB, pin 25, Type ID Valv
 - **Interface ID:** follows Rule 3.2 (for example MB).
 - **Tab ID:** follows Rule 3.2 (for example SP).
 - **Label in the name:** spaces become `~` (2026-11-07, so `_` only separates the parts); the characters `< > : " / \ | ? * . ,` become `~`; emoji and control characters are dropped. The Label itself stays as you typed it.
-- **Port in the name:** analog pins use BruControl numbers (A0 = 54 ... A15 = 69, so A5 = 59). A OneWire probe has no Port: its name starts with its 1-Wire Index instead (BM1w1_2 = Interface BM, circuit 1, probe 2; Rule 6.37). An ADS1115 channel is ADS0 to ADS3.
+- **Port in the name:** analog pins use BruControl numbers (A0 = 54 ... A15 = 69, so A5 = 59). A OneWire probe has no Port: its name starts with its 1-Wire Index instead (BM_1wire_1x2 = Interface BM, circuit 1, probe 2; Rule 6.37). An ADS1115 channel is ADS0 to ADS3.
 - **Unique:** a name already in use gets `_2`, `_3` ... after the Label. No spaces in Device names.
 - Existing Devices are never renamed by themselves (that would break Processes).
 
@@ -361,7 +361,7 @@ valve, 24 VDC power, 0-5 VDC control signal, 0-100 % open.
 
 | Add menu entry | Probe type | Type ID | Port |
 |---|---|---|---|
-| DS18B20 (OneWire, waterproof probe) | ds18b20 | 1W | 1-Wire Index (circuit + number, e.g. BM1w1_2) |
+| DS18B20 (OneWire, waterproof probe) | ds18b20 | 1W | 1-Wire Index (circuit + number, e.g. BM_1wire_1x2) |
 | PT100 RTD (MAX31865 board) | pt100 | RTD | Chip-select (CS) pin, Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53 (Rule 6.9); shares SPI 50-52 |
 | PT1000 RTD (MAX31865 board) | pt1000 | RTD | CS pin, Mega: only D14-D17, D22-D39, D41-D43, D47-D49, D53 (Rule 6.9); shares SPI 50-52 |
 | Thermocouple type K (MAX31855 board) | thermocouple | TC | CS pin; shares SPI 50-52 |
@@ -514,7 +514,7 @@ Both are made the same way:
 
 Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 
-- **Built-in Devices made:** a heating element (PID, Hysteresis, Duty Cycle, or PWM with Kind = element) named `<Label> Heat`, and a Temperature probe named `<Label> Temp`. Example names: `MB_9_PID_RIMS_Heat`, `MB1w1_1_RIMS_Temp`.
+- **Built-in Devices made:** a heating element (PID, Hysteresis, Duty Cycle, or PWM with Kind = element) named `<Label> Heat`, and a Temperature probe named `<Label> Temp`. Example names: `MB_9_PID_RIMS_Heat`, `MB_1wire_1x1_RIMS_Temp`.
 - A PID or Hysteresis element always holds the temperature its own probe reads (its Input is set for you).
 - **Properties:** Interface; Heating element: Control, Port and all that control's own settings (for a PID: Setpoint, Kp, Ki, Kd, Max output ...); Heating element's thermowell: probe type and Port. Save and both Devices follow.
 - Put on a Tab from a Template (☰ Menu), it has no Devices yet; set the Interface and Ports in its Properties.

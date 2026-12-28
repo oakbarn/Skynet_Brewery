@@ -51,7 +51,7 @@ assert.equal(store.getProp(md.name, 'setpoint'), null);
 deltaTick(store);
 assert.equal(store.getProp(md.name, 'value'), null);
 // mashing at 66.7 °C, the probe at 65.2: 1.5 °C cold
-store.setProp('BM1w1_2_Mash_BH', 'value', 65.2, 'hw');
+store.setProp('BM_1wire_1x2_Mash_BH', 'value', 65.2, 'hw');
 store.setProp(md.name, 'setpoint', 66.7, 'script');
 deltaTick(store);
 assert.equal(store.getProp(md.name, 'value'), -1.5);

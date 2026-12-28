@@ -17,10 +17,10 @@ const fn = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 
 {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'probesv'));
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'samples/configs/three-vessel-one-pump/config.json'), 'utf8'));
-  cfg.elements.find(e => e.name === 'BM1w1_2_Mash_BH').setpoint = 66;
+  cfg.elements.find(e => e.name === 'BM_1wire_1x2_Mash_BH').setpoint = 66;
   fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify(cfg));
   const s = new Store(path.join(d, 'c.json'), path.join(d, 'data')); s.load();
-  const HLT = 'BM1w1_1_HLT_BH', EL = 'BM_8_DO@H_Element_HLT~element_BH', MASH = 'BM1w1_2_Mash_BH';
+  const HLT = 'BM_1wire_1x1_HLT_BH', EL = 'BM_8_DO@H_Element_HLT~element_BH', MASH = 'BM_1wire_1x2_Mash_BH';
   assert.equal(s.getProp(HLT, 'setpoint'), s.getProp(EL, 'setpoint'), 'a held probe reads its Heating Element\'s Setpoint');
   s.setProp(HLT, 'setpoint', 70);
   assert.equal(s.getProp(EL, 'setpoint'), 70, 'HLT_probe.setpoint = 70 sets the Heating Element\'s Setpoint (one Setpoint)');

@@ -5,7 +5,7 @@
 // Name keeps following it (the Port is part of the Name, Rule 3.1); the brewer sees the new Name and can untick it.
 // Pure functions here (used by public/app.js and test/wiring.test.js); the dialog itself is in public/app.js (wiringDialog).
 import { shieldWarning } from './unishield.js';
-import { isLinkLaterWarning, isDevice, portClash, busCheck, rtdPinError, ethernetPinError, lowVoltWarning, freePins, oneWirePort, oneWireCircuits, owCircuitOf, uniqueName, portKeys } from './naming.js';
+import { isLinkLaterWarning, isDevice, portClash, busCheck, rtdPinError, ethernetPinError, lowVoltWarning, freePins, oneWirePort, oneWireId, oneWireCircuits, owCircuitOf, uniqueName, portKeys } from './naming.js';
 
 const isOneWire = e => e?.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
 const ANALOG_TEMP = ['ntc', 'lm35', 'tmp36'];
@@ -52,8 +52,8 @@ export function portChoices(e, iface, elements, devices) {
   if (!iface) return [];
   return freePins({ ...e, device: iface, name: '\0new' }, others, devices, pinPool(e) === 'analog').map(String);
 }
-// a 1-Wire choice ('1_2') shown as its Index ID part (1w1_2)
-export const owChoiceText = (v, ifaceId = '') => { const [c, i] = String(v).split('_'); return `${ifaceId}${oneWirePort(+i, +c)}`; };
+// a 1-Wire choice ('1_2') shown as its Index ID (BM_1wire_1x2; with no Interface ID just 1x2)
+export const owChoiceText = (v, ifaceId = '') => { const [c, i] = String(v).split('_'); const id = oneWireId(ifaceId, oneWirePort(+i, +c)); return ifaceId ? id : id.replace(/^OneWire_/, ''); };
 export const owChoiceOf = e => e?.probeIndex ? `${owCircuitOf(e)}_${+e.probeIndex}` : '';
 
 // A Device put on another Interface or Port: a new copy of it
