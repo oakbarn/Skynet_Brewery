@@ -9703,7 +9703,7 @@ function meterFitFor(e, ws, yAt) {
 // hoses, valves and fittings up to the vessel opening it serves. A meter with no such drop, or a drop too short, stays where it was.
 function meterFitsIntoPipes(fits) {
   if (!fits.length) return;
-  const G = draft.graphics, byId = new Map(G.map(g => [g.id, g]));
+  let G = draft.graphics, byId = new Map(G.map(g => [g.id, g]));
   // the pipes and hoses on an IP, and the IPs that are the same item's other openings (a valve, a fitting, a Device)
   const across = id => {
     const eq = eqOfIp(id); if (eq) return ['in', 'out'].map(k => `eq:${eq}:${k}`).filter(x => x !== id);
@@ -9728,9 +9728,33 @@ function meterFitsIntoPipes(fits) {
     return null;
   };
   const isMash = v => /mash/i.test(`${v.vtype || ''} ${v.label || ''}`);
+  // a Skynet Manifold's Flow Meter place for the job (2026-12-28): its two open ends joined into one straight pipe, the meter put in it.
+  // The Sparge meter: the place on the shared pipe after Pump 1's riser (the tap fill and the fly sparge), else the one before the Sparge
+  // Arm; the Lauter (Wort) meter: the place on Pump 2's line into the Boil Kettle. No place: the drop, as before
+  const intoPlace = (u, job) => {
+    const ends = G.filter(x => x.kind === 'ip' && x.workspace === u.workspace && x.flowPlace === job && x.fitting === 'coupling'); if (ends.length !== 2) return false;
+    const pOn = g => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === u.workspace && (p.from === g.id || p.to === g.id));
+    const [A, B] = ends.sort((x, y) => ipCenter(x)[0] - ipCenter(y)[0] || ipCenter(x)[1] - ipCenter(y)[1]), pa = pOn(A), pb = pOn(B); if (!pa || !pb) return false;
+    const farA = pa.from === A.id ? [pa.to, pa.points[pa.points.length - 1]] : [pa.from, pa.points[0]], farB = pb.from === B.id ? [pb.to, pb.points[pb.points.length - 1]] : [pb.from, pb.points[0]];
+    if (farA[1][1] !== farB[1][1] && farA[1][0] !== farB[1][0]) return false;      // only a straight run
+    const keepG = draft.graphics.slice(), keepU = clone(u);
+    const one = { ...clone(pa), id: newId(), points: [[...farA[1]], [...farB[1]]], from: farA[0], to: farB[0], straight: true };
+    draft.graphics = draft.graphics.filter(x => ![A, B, pa, pb].includes(x)); draft.graphics.push(one); giveName(one, draft.graphics);
+    const ca = ipCenter(A), cb = ipCenter(B), mid = [(ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2], ax = farA[1][1] === farB[1][1] ? 0 : 1;
+    // the meter whole on the pipe, clear of what is at each end (a place close to a Tee)
+    const half = VALVE_LEN / 2 + 6, lo = Math.min(farA[1][ax], farB[1][ax]) + half, hi = Math.max(farA[1][ax], farB[1][ax]) - half;
+    if (lo > hi) { draft.graphics = keepG; return false; }
+    mid[ax] = Math.min(hi, Math.max(lo, mid[ax]));
+    if (meterFitOrient(u) !== (farA[1][1] === farB[1][1] ? 'h' : 'v')) meterFitTurn(u, farA[1][1] === farB[1][1] ? 'h' : 'v');
+    const bd = tcBend(u), r = bd ? (u.x = +((+u.x || 0) + mid[0] - bd[0]).toFixed(2), u.y = +((+u.y || 0) + mid[1] - bd[1]).toFixed(2), syncVesselPorts(u), tcFitOnPipe(u)) : null;
+    if (r?.ok) return true;
+    draft.graphics = keepG; for (const k of Object.keys(u)) if (!(k in keepU)) delete u[k]; Object.assign(u, keepU); syncVesselPorts(u); return false;
+  };
   for (const u of fits) {
+    G = draft.graphics; byId = new Map(G.map(g => [g.id, g]));      // intoPlace may have changed the list
     const word = `${u.label || ''} ${(u.fittings || []).find(f => f.meter)?.meter || ''}`, want = /sparge/i.test(word) ? 'sparge' : /lauter|wort/i.test(word) ? 'outlet' : '';
     if (!want) continue;
+    if (intoPlace(u, want === 'sparge' ? 'sparge' : 'wort')) continue;
     const ws = u.workspace;
     const drop = G.filter(p => p.kind === 'pipe' && p.workspace === ws && p.straight && !p.hose && !p.locked && (p.points || []).length === 2 && p.points[0][0] === p.points[1][0])
       .map(p => { const top = p.points[0][1] <= p.points[1][1] ? 'from' : 'to'; return { p, hit: reach(p[top], ws, p) }; })
@@ -10298,6 +10322,8 @@ function premadeValves(ws, info, pumps = []) {
   const cp = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
   const pipeOn = g => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === g.id || p.to === g.id));
   const far = (p, g) => p.from === g.id ? p.points[p.points.length - 1] : p.points[0];      // the pipe's other end (a fitting's arm)
+  // a Flow Meter place keeps its job on its two open ends (2026-12-28), for Save and Build all to put the meter in it (meterFitsIntoPipes)
+  for (const [a, b, tag] of gaps) if (tag?.side === 'flow' && tag.job) for (const c of [a, b]) { const g = cp(c); if (g) g.flowPlace = tag.job; }
   const places = gaps.filter(([, , tag]) => tag?.side !== 'flow').map(([a, b, tag]) => { const A = cp(a), B = cp(b), pa = A && pipeOn(A), pb = B && pipeOn(B); return A && B && pa && pb ? { A, B, pa, pb, fa: far(pa, A), fb: far(pb, B), tag } : null; }).filter(Boolean);
   if (!places.length) return;
   const L = VALVE_LEN;
@@ -10559,6 +10585,9 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   [['ao', 'ar'], ['bo', 'br'], ['co', 'cr']].forEach(([o, r], i) => { if (!ls[i] || !retLeft(ls[i], i)) return; [col[o], col[r]] = [col[r], col[o]];
     if (i === 1 && col.d2 != null) col.d2 = col.br;
     if (i === 2) for (const k of ['r2', 'r3', 're']) if (col[k] != null) col[k] += Math.round(C / 2); });      // the Fermentor outlet's leg clear of the moved Outlet line
+  // the shared pipe's Flow Meter place (2026-12-28) needs room between Pump 1's riser and the first vessel's Return Tee: a swapped first
+  // vessel brings that Tee a column nearer, so the riser (with its Tap Water) moves a column left
+  if (opts.flow && plan.tap && plan.returns?.[1] === 'sparge' && col.ar - col.r1 < 2 * C) col.r1 = col.ar - 2 * C;
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   ls.forEach((l, i) => { l.out.c = [vx[i][0], yUp]; l.ret.c = [vx[i][1], yUp]; });
   // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow. A vessel with its own valve on that opening (its Outlet,
@@ -10578,7 +10607,12 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // the lower pipe's place too is the Fly Sparge one (his updated markup, 2026-12-27)
   const rowGaps = (a, b, y, at) => { if (!at.length) return pipe(a, b); let prev = a;
     for (const [cx, tag] of at) { run(prev, open([cx - 30, y])); gap([cx - 30, y], [cx + 30, y], tag); prev = open([cx + 30, y]); } run(prev, b); };
-  const flow = cx => opts.flow ? [[cx, { pump: -1, side: 'flow' }]] : [];
+  const flow = (cx, job = '') => opts.flow ? [[cx, { pump: -1, side: 'flow', ...(job ? { job } : {}) }]] : [];
+  // the Tap Water on Pump 1's riser and a Sparge Arm on the second vessel: the first Flow Meter place goes on the shared pipe after Pump 1's
+  // riser, before the first vessel's Return and the Sparge Arm's line, so one meter reads the tap fill and the fly sparge (OakBarn Brewery,
+  // 2026-12-28: "would this not be a better placement for the left flow meter as it can read the Tap water volume as well as the Fly Sparge
+  // Volume?"); half a column right of the riser, clear of the first vessel's Outlet line where it crosses
+  const tapShared = !!plan.tap && plan.returns?.[1] === 'sparge', shareX = col.r1 + Math.round((Math.min(col.ao, col.ar) - col.r1) / 2);      // a swapped first vessel: its Return's Tee is the nearer
   // a riser: from the upper pipe down, a Tee (the Tap Water or the Fermentor outlet on its left), the pump's Outlet valve, an Elbow at the
   // bottom, then the open end the pump's Outlet hose goes to (the 1 and 3 pump Manifolds)
   const riser3 = (p, x, topArm, extra, left) => {
@@ -10630,7 +10664,7 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
     // 1 vessel with no Tangential Inlet (2026-12-27, "If no Tangential"; "A Move the Hose"): the upper pipe ends on an Elbow, its hose into the
     // top with no valve, and no Fermentor leg: to the Fermentor that hose is moved (the Fermentor check asks)
     const qd11 = P11 && (plan.returns?.[0] || 'tangential') === 'qd', leg11 = plan.fermenter && (!qd11 || PM11_QD_FERM_LEG);
-    const [aU, aL, aR] = P11 && !leg11 ? fit('elbow', [col.ar, yR], [U, L]) : fit('tee', [col.ar, yR], [U, L, R]); (P22 || P11 ? rowGaps(u1R, aL, yR, flow(col.f1)) : pipe(u1R, aL));
+    const [aU, aL, aR] = P11 && !leg11 ? fit('elbow', [col.ar, yR], [U, L]) : fit('tee', [col.ar, yR], [U, L, R]); (P22 || P11 ? rowGaps(u1R, aL, yR, flow(col.f1, 'sparge')) : rowGaps(u1R, aL, yR, tapShared ? flow(shareX, 'sparge') : []));      // 3 pumps: the shared pipe (2026-12-28)
     if (qd11) run(open([col.ar, yUp]), aU); else upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
     let pIn, pOut;
     // 2 vessels, 2 pumps (2026-12-27, his drawing; "Move it"): the Fermentor outlet off the upper pipe between the first vessel's Return and
@@ -10650,9 +10684,9 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
       pIn = [col.ao, col.bo].map((x, i) => upLine(x, open([x, yB + 50]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
       pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true)];
     } else {
-      const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }], ...flow(col.f1)]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+      const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, [[col.A, { pump: -1, side: 'split', row: 'a' }], ...(tapShared ? [] : flow(col.f1, 'sparge'))]); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
       const [pL, pR, pD] = fit('tee', [col.p2, yR], [L, R, D]); rowGaps(bR, pL, yR, [[col.B, { pump: -1, side: 'split', row: 'b' }]]);
-      const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2)]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // C: the Boil Kettle isolation (2026-12-27)
+      const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(pR, cL, yR, [[col.C, { pump: -1, side: 'split', row: 'c' }], ...flow(col.f2, 'wort')]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // C: the Boil Kettle isolation (2026-12-27)
       const [u3L, u3D] = fit('elbow', [col.r3, yR], [L, D]); pipe(cR, u3L);
       pIn = [col.ao, col.bo, col.co].map((x, i) => upLine(x, open([x, yB + 50]), { vessel: ls[i].g.id, pump: i, side: 'out', col: i }));
       pOut = [riser3(0, col.r1, u1D, plan.tap ? 'tap' : '', false), riser3(1, col.p2, pD, '', true), riser3(2, col.r3, u3D, plan.fermenter ? 'ferm' : '', true)];
@@ -10678,14 +10712,27 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // the upper pipe: Pump 1's riser (an Elbow down), A in, B in, the split, C in, Pump 2's riser (an Elbow down)
   // the second Flow Meter sits right of C in when C's Outlet line is left of it: Pump 2's riser one column further right, so the
   // Meter stays clear of the Fermentor outlet's valve on that riser
-  if (opts.flow && col.co < col.cr) col.r2 += C;
   const [u1R, u1D] = fit('elbow', [col.r1, yR], [R, D]);
-  const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); pipe(u1R, aL); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
-  const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, flow(X(3.5))); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
-  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); rowGaps(bR, cL, yR, opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : []); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
+  const [aU, aL, aR] = fit('tee', [col.ar, yR], [U, L, R]); rowGaps(u1R, aL, yR, tapShared ? flow(shareX, 'sparge') : []); upLine(col.ar, aU, { vessel: ls[0].g.id, pump: 0, side: 'in', col: 0 });
+  const [bU, bL, bR] = fit('tee', [col.br, yR], [U, L, R]); rowGaps(aR, bL, yR, tapShared ? [] : flow(X(3.5), 'sparge')); upLine(col.br, bU, { vessel: ls[1].g.id, pump: 0, side: 'in', col: 1 });
+  // the Fermentor outlet on the upper pipe between the Fly Sparge valve and the last vessel's Return, past the second Flow Meter (OakBarn
+  // Brewery, 2026-12-28, his picture: the meter reads the lauter into the Boil Kettle and the wort to the fermentor; "It has to have a valve");
+  // A swapped last vessel (its Outlet line right of its Return): the lower pipe runs under that stretch, so the Fermentor outlet goes right
+  // of the Outlet line instead, still between the Flow Meter and the Return (Pump 2's riser moves right to make the room)
+  if (opts.flow && col.co < col.cr) col.r2 += C;
+  const swapC = col.co > col.cr, fq = !plan.fermenter ? null : swapC ? col.co + Math.round(C * 0.75) : Math.round((col.co + col.cr) / 2);
+  if (fq != null && swapC) col.r2 = Math.max(col.r2, fq + Math.round((opts.flow ? 1.75 : 1) * C));
+  const [cU, cL, cR] = fit('tee', [col.cr, yR], [U, L, R]); upLine(col.cr, cU, { vessel: ls[2].g.id, pump: 0, side: 'in', col: 2 });
+  { const sg = opts.fly ? [[col.su, { pump: -1, side: 'split', row: 'in' }]] : [];      // the Fly Sparge valve (2026-12-27: "Required to Fly Sparge")
+    if (fq == null || swapC) rowGaps(bR, cL, yR, sg);
+    else { const [fL, fR, fD] = fit('tee', [fq, yR], [L, R, D]); rowGaps(bR, fL, yR, sg); pipe(fR, cL);
+      run(fD, open([fq, yR + 30])); gap([fq, yR + 30], [fq, yR + 100], { pump: 1, side: 'fermenter' }); run(open([fq, yR + 100]), linkEnd([fq, yR + 145])); } }
   // the second Flow Meter place on Pump 2's line into the last vessel's Return, so it counts the wort into the Boil Kettle in a fly sparge
   // (OakBarn Brewery, 2026-12-27: "Put it where it would measure best for a fly sparge"); clear of that vessel's Outlet line where it crosses
-  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]); rowGaps(cR, u2L, yR, flow(col.co > col.cr ? Math.round((col.cr + col.co) / 2) : col.cr + Math.round(C / 2)));
+  const [u2L, u2D] = fit('elbow', [col.r2, yR], [L, D]);
+  if (fq != null && swapC) { const [fL, fR, fD] = fit('tee', [fq, yR], [L, R, D]); pipe(cR, fL); rowGaps(fR, u2L, yR, flow(fq + C, 'wort'));
+    run(fD, open([fq, yR + 30])); gap([fq, yR + 30], [fq, yR + 100], { pump: 1, side: 'fermenter' }); run(open([fq, yR + 100]), linkEnd([fq, yR + 145])); }
+  else rowGaps(cR, u2L, yR, flow(swapC ? Math.round((col.cr + col.co) / 2) : col.cr + Math.round(C / 2), 'wort'));
   // the lower pipe: A out (an Elbow), Pump 1's drop, the split, B out, Pump 2's drop, C out (an Elbow); each Outlet line crosses the upper pipe
   let d1D, d1R;
   if (col.d1 === col.ao) { const [u, d, r] = fit('tee', [col.ao, yO], [U, D, R]); upLine(col.ao, u, { vessel: ls[0].g.id, pump: 0, side: 'out', col: 0 }); d1D = d; d1R = r; }      // swapped: Pump 1's drop under the Outlet's Tee
@@ -10704,7 +10751,7 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // each riser: from the upper pipe down, a Tee (Pump 1: the Tap Water on its left; Pump 2: the Fermentor outlet on its left, over the pump), the pump's
   // valve, an Elbow at the bottom, then an open end the pump's Outlet hose goes to
   const riser = (p, x, topArm) => {
-    let at = topArm; const side = L, extra = p ? plan.fermenter : plan.tap;
+    let at = topArm; const side = L, extra = p ? plan.fermenter && fq == null : plan.tap;
     if (extra) { const [tu, td, ts] = fit('tee', [x, yR + 50], [U, D, side]); pipe(at, tu); at = td;
       if (p) { run(ts, open([x - 15, yR + 50])); const [eR, eD] = fit('elbow', [x - 115, yR + 50], [R, D]); run(open([x - 85, yR + 50]), eR); run(eD, linkEnd([x - 115, yR + 95])); gap([x - 15, yR + 50], [x - 85, yR + 50], { pump: 1, side: 'fermenter' }); }
       else if (!opts.tapValve) hoseBib(run(ts, open([x - 110, yR + 50])));      // no Tap Water valve: the Hose Bib, by hand (2026-12-27: "Tap water can rely on Hose Bib")
