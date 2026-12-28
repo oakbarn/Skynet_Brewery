@@ -557,7 +557,11 @@ const BIAB_IDS = new Set(BIAB_MODELS.map(m => m.id));
 // could go there as well"): one picture for each size of each BIAB system and of the DigiBoil (one click, Rule 2.44), and My own pot.
 // A picked one fills in the Size below it (still changed there); My own pot is measured as before
 export const BIAB_OWN = 'own';
-const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil')];
+// pots with their own heater, like a DigiBoil (OakBarn Brewery, 2026-12-27: "Grainfather 40 L is like a DigiBoil"): the Grainfather Sparge
+// Water Heater 40 L (the maker's manual: 40 L, 2300 W at 220-240 V, 1500 W US, 2.5 L dead space, on/off and a thermostat dial; the maker's
+// page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
+export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
+const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
 const biabTiles = bd => biabModels(bd).flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
 export const biabChoicesOf = bd => [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
 export const biabPicsOf = bd => ({ ...Object.fromEntries(biabTiles(bd).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });

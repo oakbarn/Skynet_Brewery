@@ -1393,7 +1393,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer', 'Ss Brewtech SVBS']);
     // Which BIAB is it? (2026-12-28): each size of each BIAB system and of the DigiBoil, then My own pot; a pick fills in its Size
     const { biabChoicesOf, biabSizeOf, BIAB_OWN, shownQuestions } = await import('../public/setupinterview.js');
-    assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'My own pot']);
+    assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L', 'My own pot']);
     assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.5, vheight: 19.8, volume: 20, calcVolume: 23 });
     assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
     assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));

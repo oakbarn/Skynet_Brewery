@@ -2761,7 +2761,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   thermometer, not an All in One ("Could be a choice for BIAB"; "Or an HLT or BK").
 - **Which BIAB is it?** (ADDED 2026-12-28, OakBarn Brewery: "The Clawhammer and Ss Brewtech eBIAB (which should be listed as Ss Brewtech
   SVBS) are not All in Ones, and only BIAB"; "DigiBoil ... could go there as well"): Used for = BIAB shows a picture for each size of each
-  BIAB system and of the DigiBoil (Clawhammer 10 gal and 20 gal, Ss Brewtech SVBS 12 gal, DigiBoil 8 gal and 65 L) and **My own pot**, on
+  BIAB system and of the DigiBoil (Clawhammer 10 gal and 20 gal, Ss Brewtech SVBS 12 gal, DigiBoil 8 gal and 65 L, Grainfather Sparge Water Heater 40 L) and **My own pot**, on
   the same page, one click (a must). A picked one fills in the Size (Diameter, Height, Purported Volume; still changed there) and ticks
   Internal Electric Element on How is it heated?; My own pot is measured as before.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also

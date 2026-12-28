@@ -2941,3 +2941,4 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupAioHas .setupAioRow > label.setupAioTick { margin-right: 28px; }
 .setupDlg .setupGroupPart[data-row$="Use"] > .setupUseDdlb { grid-row: 3; }      /* the Used for drop down under its question, on Build a Vessel too */
 .setupDlg .setupGroupPart[data-row$="Use"] > .setupTickWrap.setupTickHidden { display: none; }
+.setupDlg .setupGroupPart[data-row$="Biab"] .setupPot b { white-space: nowrap; font-size: 0.68em; }      /* Which BIAB is it?: each name on one line */
