@@ -2712,7 +2712,13 @@ const pipeWidth = (p, bySize) => (p.hose ? hoseSize(p.workspace) : pipeSize(p.wo
 // Only on a normal Tab: on a Build Tab they are drawn full size (2026-12-25: "on a vessel on a normal tab, they are reduced to the 30%
 // when bundled with the vessel, but only on the normal tab. It will be different on a Build tab").
 // A Sight Glass is part of its vessel's drawing: 30% on a Build Tab too (2026-12-25: "Except for one thing: Sight Glass at 30%").
-const vkOf = o => +o?.vk > 0 && +o.vk < 1 && (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build) ? +o.vk : 1;
+// A front-view valve on a vessel (looking down its pipe: the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its whole box,
+// where a side-view valve is drawn in the middle half of its box, 75 IP to IP (the Valve Standard). On a Build Tab it is drawn at half
+// its box, so it is the same size as the valves on the manifold (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves
+// on the manifold. On a normal tab, proportional"; since 2026-12-26 it had been drawn twice their size there).
+const FRONT_VALVE_BUILD_K = 0.5;
+const isFrontValvePic = o => /(?:_Front(?:_Elbow)?_(?:Open|Closed)|(?:Front_Elbow|Front)C?)\.svg$/.test(String(o?.image ?? ''));
+const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;
 // The Default pipe size and hose size (☰ Menu > Default settings; Fritz, 2026-11-07: "setting a Default Pipe size and have all the
 // devices with Ips conform to that size", Rules 2.42 and 5.36): a new pipe or hose starts at it, and a Device, Pipe Fitting or other
 // item with IPs that has no pipe on it is drawn for the Default pipe size. 1/2" when not set.
@@ -6104,6 +6110,7 @@ function propsUnlockIps(it, onLetGo) {
 const swapMvOk = it => isMv(it) && !isTapMv(it) && !it.locked;
 const swapDevOk = it => it && !it.kind && it.subtype === 'valve' && !it.gasValve && !isInline(it) && hasIps(it) && !it.locked && !isClone(it);
 const MF_AGAIN_TIP = 'Back to the Manifold page to pick another one. Nothing of this Manifold is built or saved yet; every other answer stays.';
+const MF_BACK_TIP = 'Goes straight back to the page you were on. It stops on any page before it that still needs a Mandatory answer.';
 const VALVE_SETS_WORDS = 'Which Manifold Sets this valve is in: Open, Closed or Not in it for each one. Every Process that runs a Set then sets this valve.';
 // 🧩 Manifold Sets for one valve (OakBarn Brewery, 2026-12-26: "an easy way to add a red valve to the processes as a manual or motorized
 // valve"; the coordinator's pick for a Manifold drawn by hand: a list of the Sets, each Open / Closed / Not in it): saved at once with
@@ -24043,6 +24050,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
   // started before and not finished: it opens on the first question not answered yet, not the Welcome (OakBarn Brewery, 2026-11-30: "Close but
   // when it comes back and interview is not done go to first unanswered question or action")
   let at = answered.size && !ctx.defaults?.setupFinished ? nextOpen(shownQuestions(a, ctx), answered) : -SETUP_INTRO.length, skipped = new Set();
+  let mfReturn = '';      // the page ↩ Choose a different Manifold was clicked on: ⏭ goes back to it (2026-12-28)
   if (vesselBuild) at = 0;      // 🔨 Build a Vessel opens on its first page
   // just started over (🔄 Start Over and Import File, or a new file from the Importer): it opens on the page it was started from ({ at }) or
   // the page after it ({ after }), not the Welcome pages again; fresh true: 1. Units
@@ -25026,7 +25034,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             // 2026-12-24, his 7.1 picture: "This should be done with the earlier easy layout and nothing here")
             ...(left.length ? [h('p', { class: 'setupBuiltNote' }, `⚠ ${left.length} Devices not SAVED yet: ⚙ Set them on the Devices list first.`)] : []),
             // a new Schema: Click to proceed is 🔨 Save and Build all (no Next ▶); added to the Schema loaded now, Next ▶ is there too
-            h('p', mustBuild(q, a) && !builtLock ? { class: 'setupProceed' } : {}, ...(mustBuild(q, a) && !builtLock ? [h('b', {}, SETUP_WELCOME.proceed), ' '] : []),
+            // the brewery's picture above Click to proceed (OakBarn Brewery, 2026-12-28, his 7.1 picture: "Graphic of Brewery here")
+            ...(q.svg && !done ? (sv => sv ? [(pic => (pic.innerHTML = sv, pic))(h('div', { class: 'setupSvgPic setupBuildPic' }))] : [])(q.svg(a, ctx)) : []),
+            h('p', { class: `setupProceedRow${mustBuild(q, a) && !builtLock ? ' setupProceed' : ''}` }, ...(mustBuild(q, a) && !builtLock ? [h('b', {}, SETUP_WELCOME.proceed), ' '] : []),
               h('button', { type: 'button', class: 'primary setupBuildAll', title: 'Save the answers, then build every vessel and Device on the Build Tab', onclick: buildAll }, '🔨 Save and Build all')));
         } else if (q.kind === 'devports') {
           // every Device matched to a Port, one at a time (OakBarn Brewery, 2026-11-28: "a list of non matched Devices and a button to set
@@ -25390,15 +25400,24 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       if (!done && q.optTicks?.(a)) { a.mfOpts = mfOptsClean(a.mfOpts ?? ctx.defaults?.mfOpts); const o = mfPlanOf(a).opts;
         body.append(h('div', { class: 'setupTicks mfOptTicks' }, ...MF_OPTS.filter(([k]) => k !== 'fly' && (k !== 'tapValve' || mfPlanOf(a).tap)).map(([k, t, tip]) => h('label', { class: 'setupTick', title: tip }, h('span', {}, t),
           h('input', { type: 'checkbox', ...(o[k] ? { checked: true } : {}), onchange: e => { a.mfOpts = { ...mfOptsClean(a.mfOpts), [k]: e.target.checked }; persist(); draw(); } }))))); }
-      if (!done && q.svg) { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
+      if (!done && q.svg && q.kind !== 'buildall') { const sv = q.svg(a, ctx); if (sv) { const pic = h('div', { class: 'setupSvgPic' }); pic.innerHTML = sv; body.append(pic); } }
       // ↩ Choose a different Manifold (OakBarn Brewery, 2026-12-26: "If they do not want the skynet manifold, an easy way to get back to the
       // choices with what was done not saved"; "Once Built and saved, no need to go back"): on every page after a Skynet Pre-Made pick, until
       // Save and Build all. Back to the Manifold page with no pick ticked; every other answer stays (nothing of the Manifold is built yet)
       if (!done && /^skynet/.test(String(a.mfPick || ''))) { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
         if (j >= 0 && j < at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain', 'data-help': MF_AGAIN_TIP, onclick: () => {
+          mfReturn = shownQuestions(a, ctx)[at]?.id || '';
           a.mfPick = ''; ticked.delete('mfPick'); answered.delete('mfPick'); skipped.delete('mfPick');
           if (ctx.defaults) ctx.defaults = { ...ctx.defaults, mfPick: '' }; if (S.config.brewDefaults) S.config.brewDefaults = { ...S.config.brewDefaults, mfPick: '' };
           persist(); at = j; draw(); } }, '↩ Choose a different Manifold'))); }
+      // ⏭ Back to Save and Build (OakBarn Brewery, 2026-12-28: "and if Choose a different manifold does not need any new answers or changes
+      // to an answer?"): once a Manifold is picked again, one click goes back to the page ↩ was clicked on, with no Next through every page.
+      // It stops on the first page before it that is still missing a Mandatory answer.
+      if (!done && mfReturn && a.mfPick) { const qs = shownQuestions(a, ctx), ti = qs.findIndex(x => x.id === mfReturn);
+        if (ti > at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfBack primary', 'data-help': MF_BACK_TIP, onclick: () => {
+          const l = shownQuestions(a, ctx), t = l.findIndex(x => x.id === mfReturn), miss = l.findIndex((x, i) => i > at && i < t && x.must && !answered.has(x.id));
+          mfReturn = ''; persist(); at = miss >= 0 ? miss : t; draw(); } }, qs[ti]?.step === 'Initial Build' ? '⏭ Back to Save and Build' : '⏭ Back to where you were'))); }
+      { const pr = body.querySelector(':scope > .setupProceedRow'); if (pr) body.append(pr); }      // Click to proceed stays last, under ↩ and ⏭ (his 7.1 picture)
       // Draw my Own: ▦ the Manifold Grid (OakBarn Brewery, 2026-12-13, Rule 5.48); 🔨 Save and Build all builds what is drawn on it
       if (!done && q.id === 'mfPick' && a.mfPick === 'own') body.append(h('p', {}, h('button', { type: 'button', 'data-help': 'Draw your Manifold on a grid: circles (EV, MV, P ...) joined by lines. Save and Build all builds it on the Build Tab.',
         onclick: guard(openGrid) }, '▦ Draw it on the Manifold Grid…')));

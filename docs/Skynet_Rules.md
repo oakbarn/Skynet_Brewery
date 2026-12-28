@@ -2491,7 +2491,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   vessel's Return, no pump); the row turns that pump on. A vessel to vessel row with no pump (Gravity) gets none. A big caveat (bold,
   red) is under the Manifold Tick Boxes and a blue pop-up shows when a Skynet Manifold is ticked: "This Manifold needs real piping, hoses,
   fittings and valves. Skynet draws it, but you must have the parts and build it to match." On every page after it, until Save and Build
-  all, **↩ Choose a different Manifold** goes back to the Manifold page with no pick ticked; every other answer stays. A Manual Valve on a
+  all, **↩ Choose a different Manifold** goes back to the Manifold page with no pick ticked; every other answer stays. Once a Manifold is picked again, **⏭ Back to Save and Build** (another page: **⏭ Back to where you were**) goes straight back to the page ↩ was clicked on, stopping on the first page before it still missing a Mandatory answer (OakBarn Brewery, 2026-12-28: "and if Choose a different manifold does not need any new answers or changes to an answer?"). **Save and Build your Brewery** shows the brewery's picture (its vessels and the Manifold picked, the Manifold page's picture) above Click to proceed (2026-12-28, his 7.1 picture: "Graphic of Brewery here"). A Manual Valve on a
   pipe has **➖ Make it a pipe** in its Properties (as a red valve has); once the layout is saved it is out of every Manifold Set.
   Every valve's Properties (Manual or Motorized) have **🧩 Manifold Sets…**: each Set with Open / Closed / Not in it, saved at once (for
   a Manifold drawn by hand; a new Closed step goes first, a new Open one last, before the Isolation Valve). It also opens right after a
@@ -4013,7 +4013,10 @@ thread "Standardize valve size and IPs", Help 131).
   ends a quarter in from each side of its square box. Burners (Gas Burner, Flat Plate Ignition, Pilot Light) start at 100 and have no IPs. **The one exception:** Save and Build all draws a vessel at the scale that fits its slot (**about 30%**) of its
   full size with everything bundled on it (its valves, elbows, Sparge Return, probe tees and the pipes between them, each marked `vk`),
   and on a **normal Tab** those are drawn at 30% of their pipe size. On a **Build Tab** they are drawn full size, all but the Sight Glass, which is part of the vessel's drawing and stays at 30% there
-  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). A hose, or a pipe a
+  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). **On a Build Tab a vessel's valves are the same size as the valves on
+  the manifold** (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"):
+  a front-view valve (the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its box, where a side-view valve uses its middle
+  half, so on a Build Tab a front-view valve is drawn at half its box, the same 75 as a manifold valve. Test: test/vesselvalvesize.test.js. A hose, or a pipe a
   user joins on later, is never made smaller.
   Hose or Pipe from the pump to its Inlet IP and Outlet IP ends in a **TC ferrule** on its spot (Rule 5.27).
 - **The IPs are always on the same spots:** Horizontal at the middle of the left and right sides, **(0, 150)** and **(300, 150)**;
@@ -12801,5 +12804,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "The Boil Kettle had No Probe and that is not on the list and None should have been the value in the DDLB. If a user selected a different probe, Blue Popup that it would need to be Built and wired. Two Choices: No Probe, Add a New Probe"; "But None needs to be a choice"): the Setup Interview vessel box 4. Probe Type has None; an imported vessel with no probe starts on None; a probe picked from None asks first (blue: No Probe / Add a New Probe); a gauge or hand thermometer needs no ask.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his Vessel 3 of 3 picture: "copy Vessel size"): the one-page vessel dialog has a ⧉ Copy Vessel n size button for each earlier vessel under Measure the inside.
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery, his 5.9 picture: "Additional Pumps will be added as manual pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet." + "add Caveat electricity here"): the Setup Interview Manifold pumps page says so with the electricity caveat; a Manifold Grid pump circle the Interview builds with no pump and no imported Port is a Manual Pump.
+- 2026-12-28: Rule 5.29 fixed (OakBarn Brewery: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"): since 2026-12-26 a vessel's front-view valves were drawn twice the manifold valve size on a Build Tab; now half their box there, the same 75 as a manifold valve. Normal Tab unchanged.
+- 2026-12-28: Rule 2.75 bullet (OakBarn Brewery): ⏭ Back to Save and Build after ↩ Choose a different Manifold; the brewery's picture on Save and Build your Brewery.
 - 2026-12-28: Rule 4.1 bullet (OakBarn Brewery: "I closed Skynet while on the Build tab ... no manifold?", "it should come back where it was, this is a Big Bug"): a kept Build opens on the 🔨 Build Tab, and 🔨 Save and Build all ends with a Save layout so its Tabs come back after a restart.
 - 2026-12-28: Rule 5.26 bullets (OakBarn Brewery: "not joining pipe", "Also a check valve, reducer", and a hose started on a taken IP): a Flow Meter, Check Valve and Reducer cut a pipe they are dropped on, a RIMS tube never cuts one (its IPs join open IPs only); no pipe or hose starts on a joined IP or pipe end.
