@@ -307,6 +307,10 @@ body.widePage2 .cards.sameDiff { grid-template-columns: minmax(320px, 1fr) minma
 @media (max-width: 900px) { body.widePage2 .cards.sameDiff { grid-template-columns: 1fr; } }
 .card li .subPara { margin: 8px 0 0; }
 table.words td.moreRow { text-align: right; border: none; padding: 6px 0 0; }
+table.words td.moreRow { position: relative; }
+.moreHint { position: absolute; left: calc(100% + 14px); top: 8px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 700; font-size: 1.1em; }      /* OakBarn Brewery markup, 2026-12-28 */
+.moreHint svg { width: 52px; height: 14px; }
+@media (max-width: 1700px) { .moreHint { position: static; justify-content: flex-end; margin-top: 4px; } .moreHint svg { transform: rotate(90deg); width: 26px; } }      /* no room on the right: under the button, the arrow pointing up at it */
 #wordsDlg { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(1000px, 94vw); box-sizing: border-box; }
 #wordsDlg table.words { width: 100%; }
 /* the frozen heading row: no gap above it and a solid back, so no row shows through above or under it while scrolling (2026-12-24) */
@@ -439,6 +443,8 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .fileTypes code { font-size: 0.85em; letter-spacing: -0.3px; }      /* the first of the three lines fits on one line (2026-12-26) */
 .showBox { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--muted); border-radius: 2px; vertical-align: -1px; margin: 0 2px; }      /* the Show tick box picture (2026-12-26) */
 .unitsAsk { margin: 4px 0 10px; } .unitsAsk .choice.inline { display: inline-block; margin: 0 18px 0 6px; } .unitsAsk .choice.inline input { margin: 0 4px 0 0; vertical-align: -1px; }      /* Units on the Vessels page (2026-12-26) */
+.unitsAsk.mustPick { outline: 2px solid #e02424; outline-offset: 6px; border-radius: 4px; }
+.unitsAsk .mustTag { display: inline-flex; align-items: center; gap: 8px; margin-left: 22px; color: #ff6b6b; font-weight: 700; font-size: 1.15em; white-space: nowrap; vertical-align: middle; }      /* Mandatory until a Units pick (2026-12-28) */
 /* Boards and Tabs pages, tighter top so a page fits with no scrolling (OakBarn Brewery markup, 2026-12-26: "tighten up vertical
    spacing so no scrolling"): the Import Copy line beside the page heading, less room around the top box, Show right under Label */
 #step5 > h1 { display: inline-block; margin: 8px 14px 4px 0; vertical-align: baseline; }

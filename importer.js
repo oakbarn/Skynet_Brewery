@@ -345,7 +345,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, generic } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -385,6 +385,8 @@ async function api(req, res, p, q) {
       chillerProbe: chillerProbe && typeof chillerProbe === 'object' ? Object.fromEntries(Object.entries(chillerProbe).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && v.length <= 80).slice(0, 500)) : {},
       // Hot Side (Brewery) or Cold Side (Fermentation) of each Device, from the Review page (2026-12-21), by BruControl element ID
       sides: sides && typeof sides === 'object' ? Object.fromEntries(Object.entries(sides).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'hot' || v === 'cold')).slice(0, 5000)) : {},
+      // the Skynet Tab picked on Interface/Ports (2026-12-28), by BruControl element ID
+      skyTabs: skyTabs && typeof skyTabs === 'object' ? Object.fromEntries(Object.entries(skyTabs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && ['hot', 'ferm', 'hold'].includes(v)).slice(0, 5000)) : {},
       // the plain Panel type an item was put on (Belongs on, 2026-12-21), by BruControl element ID
       generic: generic && typeof generic === 'object' ? Object.fromEntries(Object.entries(generic).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && Object.hasOwn(GENERIC_TYPE, v)).slice(0, 5000)) : {} });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found

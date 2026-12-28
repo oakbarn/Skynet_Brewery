@@ -2023,6 +2023,8 @@ export const SETUP_TICK = {
   // the red arrow and words beside it, and the words beside the ⛔ Next ▶ at the bottom until one is ticked
   tryIt: 'Try it. Click YOUR choice',
   mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Click Your Choice!',
+  // under Try it, until one is ticked (OakBarn Brewery, 2026-12-28, his 1.3 picture, spelling corrected)
+  mustWhy: 'Clicking one is Mandatory. Next will have Do Not Enter until you click one. In Skynet, some answers are required to proceed, but they are things you will likely know. You can skip some answers, but the better you answer, the better the Brewery will match you.',
   // the blue pop-up beside the rows once a Try it box is ticked, one per box (OakBarn Brewery, 2026-12-19, his "try click" 2 to 4
   // pictures, spelling corrected; his own pictures, made with Adobe Firefly): Acknowledge closes it, Next ▶ goes on
   pops: [

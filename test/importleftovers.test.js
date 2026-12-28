@@ -20,9 +20,13 @@ assert.equal(leftoverTabOf({ type: 'digitalOut', name: 'X' }, 'gchiller'), 'ferm
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'ChillerTemp', workspace: 'Fermentation' }), 'ferm');
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ferm2TempProbe' }), 'ferm');
 assert.equal(leftoverTabOf({ type: 'temperature', name: 'Room', brewSide: 'cold' }), 'ferm');
+// the ambient and control box probes: the Brew House, in a Gauge Area place (2026-12-28: "why on Hold?"; "Also the CTRL Box Temp")
+assert.equal(leftoverTabOf({ type: 'temperature', name: 'BR_1wire_1x1_Cntl~Box~Temp_BD', workspace: 'Brew Day' }), 'hot');
+assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ambient Temp', workspace: 'Brew Day', brewSide: 'hot' }), 'hot');
+// a Skynet Tab picked in the Importer wins (2026-12-28: "make the Skynet Tab a DDLB")
+assert.equal(leftoverTabOf({ type: 'temperature', name: 'Cntl Box Temp', skyTab: 'ferm' }), 'ferm');
+assert.equal(leftoverTabOf({ type: 'digitalOut', subtype: 'pump', name: 'PUMP 1', skyTab: 'hold' }), 'hold');
 // the rest: the Hold Tab
-assert.equal(leftoverTabOf({ type: 'temperature', name: 'BR_1wire_1x1_Cntl~Box~Temp_BD', workspace: 'Brew Day' }), 'hold');
-assert.equal(leftoverTabOf({ type: 'temperature', name: 'Ambient Temp', workspace: 'Brew Day', brewSide: 'hot' }), 'hold');
 assert.equal(leftoverTabOf({ type: 'digitalIn', name: 'Start Button' }), 'hold');
 
 // the file: what the Interview did not build
@@ -41,7 +45,7 @@ const p = portsFromFile(file);
 const ip = importPortsClean({ file: 'import.json', path: 'C:\\Brewing\\Import\\import.json', items: p.items, picks: { p1_pump: 'BR|25' }, roles: { 'BR|30': DISCARD } });
 assert.equal(ip.path, 'C:\\Brewing\\Import\\import.json');      // its Path is kept, to read the file again at the build
 const L = leftoverDevices(file, ip);
-assert.deepEqual(L.devices.map(x => [x.el.name, x.key, x.tab]), [['Float', 'BR|4', 'hot'], ['Ambient', 'BR|1w1_2', 'hold'], ['Tilt', 'TI|h220', 'ferm']]);
+assert.deepEqual(L.devices.map(x => [x.el.name, x.key, x.tab]), [['Float', 'BR|4', 'hot'], ['Ambient', 'BR|1w1_2', 'hot'], ['Tilt', 'TI|h220', 'ferm']]);
 assert.equal(L.devices[0].it.display || L.devices[0].it.lbl, 'FLOAT SWITCH');
 assert.equal(L.devices[2].it, null);                             // a Hydrometer has no item on the Interview's list
 assert.deepEqual(L.ifaces.map(d => d.name), ['BR', 'TI']);
