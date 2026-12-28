@@ -142,7 +142,7 @@ item that has it. The left side, **BruControl (Read Only)**, shows its BruContro
 on the Tab, Layer, whether it was Hidden, and for an Alarm its sound file. The **📜 Where Used in
 BruControl** button beside each name opens a pop-up on the left, with **Close**, listing every BruControl Script line that uses the name
 with what it does (shows it, hides it, turns it on ...), so you can see which one was really used. The right side, **Skynet Conversion**, has an **Import** tick, its Label (you can change it
-here) and what it becomes in Skynet, with its Skynet name. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
+here) and, once for the pair, what it becomes in Skynet with its Skynet name. Only the ticked one is imported, so it gets a normal Skynet name made with its Label (no _2), the same name it has on the later pages and in the file. Ticking one **Import** unticks the other, so you can swap them. When they sit on top of each other
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 

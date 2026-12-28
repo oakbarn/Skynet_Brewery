@@ -144,8 +144,8 @@ fichier, avant toute page, une fenêtre rouge liste chaque nom avec tous les él
 BruControl, son Workspace, son Element Type, son Interface et son Port, sa place sur le Tab, son Layer, s'il était Hidden, et pour une Alarm son fichier son. Le bouton **📜 Where Used in
 BruControl** à côté de chaque nom ouvre une fenêtre à gauche, avec **Close**, qui liste chaque ligne de Script BruControl qui utilise le nom
 avec ce qu'elle fait (le montre, le cache, l'allume ...), pour que vous voyiez lequel était vraiment utilisé. Le côté
-droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et ce qu'il devient dans Skynet, avec son
-Skynet Name. Cocher
+droit, **Skynet Conversion**, a une case **Import**, son Label (vous pouvez le changer ici) et une seule fois pour la paire, ce qu'il devient dans Skynet avec son
+Skynet Name. Seul celui coché est importé : il reçoit donc un Skynet Name normal fait avec son Label (sans _2), le même nom que sur les pages suivantes et dans le fichier. Cocher
 un **Import** décoche l'autre, pour que vous puissiez les échanger. Quand ils sont l'un sur l'autre sur le Tab, celui du dessus est coché
 pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé de côté montre une note rouge sous son Label sur sa page,
 avec **Change** pour rouvrir la fenêtre.

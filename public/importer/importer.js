@@ -887,6 +887,14 @@ function skynetConv(i) {
   const what = e?.widget || (e ? `${camelWords(e.type).replace(/^./, c => c.toUpperCase())} Device` : '');
   return `${esc(what)}${e ? `<br><code class="nmLabel">${nmLabel(e, labelOf(e))}</code>` : i.skynetName ? `<br><code>${esc(i.skynetName)}</code>` : ''}`;
 }
+// One Becomes cell for the pair (OakBarn Brewery markup, 2026-12-28: "Only one will be selected so the name can be a normal Skynet one"):
+// only the ticked one is imported, so it gets the plain Skynet name, made with its own Label and with the other one left out (no _2), the
+// name it really gets on the later pages and in the file. With none ticked yet, the top one's.
+function sameConv(g, pick) {
+  const id = pick[g.name] || g.items[0]?.bruId, i = g.items.find(x => x.bruId === id) ?? g.items[0]; if (!i) return '';
+  const was = state.samePick; state.samePick = { ...(was ?? {}), [g.name]: i.bruId };
+  try { return skynetConv(i); } finally { state.samePick = was; }
+}
 const sameOut = e => sameGroups().some(g => g.items.some(i => i.bruId === itemKey(e)) && state.samePick?.[g.name] && state.samePick[g.name] !== itemKey(e));
 function sameNames(force = false) {
   const groups = sameGroups(); state.samePick ??= {};
@@ -903,11 +911,11 @@ function sameNames(force = false) {
       ${groups.map((g, n) => { const snd = g.items.some(i => i.fileIndex); return `<p class="sameName"><button type="button" class="whereBtn" data-g="${n}" title="Where Used in BruControl: the BruControl Scripts that use this name">📜 Where Used in BruControl</button> <b>${esc(g.name)}</b>${g.stacked ? ' (on top of each other)' : ' (not on top of each other: tick one)'}</p>
       <table class="itemTable"><tr class="sameGroupHead"><th colspan="${snd ? 8 : 7}" class="sameBru">BruControl (Read Only)</th><th colspan="3" class="sameSky">Skynet Conversion</th></tr>
       <tr><th>BruControl name</th><th>Workspace</th><th>Element Type</th><th title="${esc(IFACE_PORT_TIP)}">Interface and Port</th><th>Spot on the Tab</th><th>Layer</th><th title="Hidden: BruControl did not show it on the Workspace (a Script may show it)">Visibility</th>${snd ? '<th title="The sound file its File Index picks">Sound (File Index)</th>' : ''}
-        <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name (it follows the Label)">Becomes</th></tr>
+        <th class="sameSky">Import</th><th class="sameSky">Label</th><th class="sameSky" title="What it becomes in Skynet, and its Skynet name: only the ticked one is imported, so it gets a normal Skynet name made with its Label">Becomes</th></tr>
       ${g.items.map((i, j) => `<tr><td>${esc(i.bruName || g.name)}</td><td>${esc(i.tab)}</td><td>${esc(bruTypeWords(i))}</td><td class="nowrap">${kind(i)}</td><td class="nowrap">X ${i.x}, Y ${i.y}</td><td class="c">${j === 0 && g.stacked ? 'Top' : i.layer}</td><td>${i.hidden ? 'Hidden' : 'Shown'}</td>${snd ? `<td>${i.fileIndex ? `${esc(i.soundFile || 'No file')} (${i.fileIndex})` : ''}</td>` : ''}
         <td class="c sameSky"><input type="checkbox" class="sameTick" data-g="${n}" value="${esc(i.bruId)}"${pick[g.name] === i.bruId ? ' checked' : ''} aria-label="Import this ${esc(g.name)}" title="Ticked: this one is imported. Ticking it unticks the other."></td>
         <td class="sameSky"><input type="text" class="sameLabel" data-item="${esc(i.bruId)}" maxlength="40" value="${esc(sameLabelOf(i))}" aria-label="Skynet Label of this ${esc(g.name)}" title="Its Skynet Label. The Skynet name follows it."></td>
-        <td class="sameSky">${skynetConv(i)}</td></tr>`).join('')}</table>`; }).join('')}
+        ${j === 0 ? `<td class="sameSky sameBecomes" data-g="${n}" rowspan="${g.items.length}">${sameConv(g, pick)}</td>` : ''}</tr>`).join('')}</table>`; }).join('')}
       <p class="sameLeft small" id="sameLeft"></p>`;
     const check = () => {
       const left = groups.filter(g => !g.items.some(i => i.bruId === pick[g.name])).length;
@@ -918,8 +926,7 @@ function sameNames(force = false) {
     d.oninput = ev => {
       const b = ev.target; if (!b.classList?.contains('sameLabel')) return;
       const p = (state.itemPicks ??= {})[b.dataset.item] ??= {}; p.label = b.value;
-      const e = allItems().find(x => itemKey(x) === b.dataset.item), nm = b.closest('tr')?.querySelector('.nmLabel');
-      if (e && nm) nm.innerHTML = nmLabel(e, labelOf(e));
+      for (const c of d.querySelectorAll('.sameBecomes')) c.innerHTML = sameConv(groups[Number(c.dataset.g)], pick);
       saveProgress();
     };
     d.onchange = ev => {
@@ -927,6 +934,7 @@ function sameNames(force = false) {
       const g = groups[Number(c.dataset.g)]; if (!g) return;
       if (c.checked) { pick[g.name] = c.value; for (const o of d.querySelectorAll(`.sameTick[data-g="${c.dataset.g}"]`)) if (o !== c) o.checked = false; }
       else if (pick[g.name] === c.value) pick[g.name] = '';
+      const cell = d.querySelector(`.sameBecomes[data-g="${c.dataset.g}"]`); if (cell) cell.innerHTML = sameConv(g, pick);
       check();
     };
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
