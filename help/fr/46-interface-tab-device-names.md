@@ -51,7 +51,7 @@ Le port est toujours dans le nom, et le Device Type vient en troisième. Le Devi
 
 `MB_25_PWM@Valve_L_Fly~Sparge_SP`
 
-Les broches analogiques s'écrivent par leur numéro de broche, A0 = 54 jusqu'à A15 = 69, donc une thermistance 10K appelée *Mash/Tun* sur la broche A0 reçoit `MB_54_TEMP@10KNTC_Mash~Tun_SP`. Vous pouvez toujours taper A0 ou 54 quand vous choisissez la broche. Une sonde DS18B20 n'a pas de partie Port ni Type : son nom commence par son **1-Wire Index**, Interface, circuit et numéro de sonde : `MB1w1_1_HLT_HL` est la sonde 1 du circuit 1-Wire 1 de l'Interface MB. Un Index ne peut appartenir qu'à un seul Device ([1-Wire probes: circuits and Indexes](234-1-wire-probes)).
+Les broches analogiques s'écrivent par leur numéro de broche, A0 = 54 jusqu'à A15 = 69, donc une thermistance 10K appelée *Mash/Tun* sur la broche A0 reçoit `MB_54_TEMP@10KNTC_Mash~Tun_SP`. Vous pouvez toujours taper A0 ou 54 quand vous choisissez la broche. Une sonde DS18B20 n'a pas de partie Port ni Type : son nom commence par son **1-Wire Index**, Interface, circuit et numéro de sonde : `MB_1wire_1x1_HLT_HL` est la sonde 1 du circuit 1-Wire 1 de l'Interface MB. Un Index ne peut appartenir qu'à un seul Device ([1-Wire probes: circuits and Indexes](234-1-wire-probes)).
 
 Comment le Label est transformé en partie du nom (le Label lui-même reste exactement comme vous l'avez tapé) :
 
@@ -108,7 +108,7 @@ les tuyaux, les raccords et les Text.
 Certaines sondes partagent des broches sur la carte. Sur une Arduino Mega avec le sketch Skynet :
 
 - **Les sondes RTD et les thermocouples** (PT100, PT1000, cartes MAX31855 / MAX31856) utilisent toutes les **broches SPI 50, 51 et 52**. Chaque carte a aussi une broche à elle, sa broche de sélection (CS), et c'est le Port dans son nom, par exemple `MB_48_TEMP@RTD_HLT_HL`. Pour un **thermocouple**, la broche CS peut être n'importe quelle broche libre sauf 50, 51 et 52. Pour une **RTD** (PT100 / PT1000, carte MAX31865) sur une Arduino Mega, la broche CS ne peut être **que** **D14-D17, D22-D39, D41-D43, D47-D49 ou D53**. Ces broches ne sont ni des broches PWM, ni de comptage, ni SPI, ni OneWire (40), ni du shield Ethernet (4, 10). La liste des broches de la fenêtre New Device et des Properties de la RTD ne montre que ces broches, et le panel refuse toute autre broche avec un message. **Une exception :** une RTD qui vient du fichier de l'Importer garde la broche CS sur laquelle elle est déjà câblée, pour de bon, donc rien n'est recâblé. Déplacée sur une autre broche, ou une nouvelle RTD, suit de nouveau la liste.
-- **Les sondes DS18B20 (OneWire)** partagent la broche de données de leur **circuit 1-Wire** (le premier sur un Mega est d'habitude la **broche 40**). Une Interface peut avoir plus de circuits, chacun sur sa broche. Chaque sonde reçoit à la place son 1-Wire Index dans son nom (`MB1w1_1`).
+- **Les sondes DS18B20 (OneWire)** partagent la broche de données de leur **circuit 1-Wire** (le premier sur un Mega est d'habitude la **broche 40**). Une Interface peut avoir plus de circuits, chacun sur sa broche. Chaque sonde reçoit à la place son 1-Wire Index dans son nom (`MB_1wire_1x1`).
 
 Ce que fait le panel :
 

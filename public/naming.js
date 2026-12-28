@@ -139,10 +139,20 @@ export const parseLabel = s => [...cleanLabel(s).replace(/\p{Cc}/gu, '')].filter
 // Wire circuits on the same Board"; "an 1 wire Index IP like BM1w1_1 would be for the first 1 wire hooked up to the First created On wire
 // using An Interface and Port. The second one on the same circuit would be BM1w1_2. If a Second 1 wire was created on the same board it
 // would have probe index as BM1w2_n"). A circuit is an Interface's 1-Wire pin, numbered 1, 2 ... on that Interface (a number is never used
-// again); each DS18B20 probe on it has its own Index 1, 2 ... The Index ID is the Interface ID, 1w, the circuit and _ the probe: BM1w1_2.
+// again); each DS18B20 probe on it has its own Index 1, 2 ... Its Port key is 1w, the circuit, _ and the probe (1w1_2); the
+// Index ID shown and in names is oneWireId (BM_1wire_1x2, 2026-12-28).
 // oneWirePort is the part after the Interface ID ('1w1_2'); '' when no probe Index is picked yet.
 export const oneWirePort = (index, circuit = 1) => Number.isInteger(+index) && +index >= 1 && Number.isInteger(+circuit || 1) && (+circuit || 1) >= 1 ? `1w${+circuit || 1}_${+index}` : '';
 export const isOneWirePort = p => /^1w\d+_\d+$/.test(String(p ?? ''));
+// The 1-Wire Index ID written in a name or shown (OakBarn Brewery, 2026-12-28: "OK BR_1wire_1x2_Ambient~Temp_BH"): the Interface ID,
+// 1wire, then circuit x Index: BR_1wire_1x2 = Interface BR, circuit 1, probe Index 2. Its Port key stays 1w1_2 inside Skynet. A name never
+// starts with a number, so with no Interface ID it is OneWire_1x2. port: a 1-Wire Port key ('1w1_2'); '' for anything else.
+export const oneWireId = (iface, port) => {
+  const m = /^1w(\d+)_(\d+)$/.exec(String(port ?? '')); if (!m) return '';
+  const id = String(iface ?? '').trim(); return id ? `${id}_1wire_${m[1]}x${m[2]}` : `OneWire_${m[1]}x${m[2]}`;
+};
+// a 1-Wire circuit's ID: BR_1wire_1 (its probes are BR_1wire_1x1, BR_1wire_1x2 ...)
+export const oneWireCircuitId = (iface, n) => { const id = String(iface ?? '').trim(); return id ? `${id}_1wire_${n}` : `OneWire_${n}`; };
 export const owCircuitOf = el => Math.max(1, Math.trunc(+(el?.owCircuit ?? el?.circuit)) || 1);      // a Device's owCircuit, or a 1-Wire Index slot's circuit
 // an Interface's 1-Wire circuits: [{ n, pin, power: 'board' | 'ext', bits: 9-12 }]
 export const OW_POWER = [['board', 'Board 5V'], ['ext', 'External supply']];
@@ -159,11 +169,11 @@ export const nextOneWireCircuit = d => Math.max(0, +d?.oneWireLast || 0, ...(Arr
 // is DO@Pump in its name (BM_22_DO@Pump_Pump_BH) and wherever its Device Type is shown. A colon can't be in a name (Rule 3.4), so @ stands for it.
 // type: the Device's type (digitalOut ...). With no type the Type part is the Device Type ID alone.
 export function suggestName({ iface, port, code, type, label, tab } = {}) {
-  // a 1-Wire probe (Rule 6.37): its Index ID, the Label and the Tab: BM1w1_1_HLT_BH (no Port or Type part: the 1w says what it is)
-  // A name never starts with a number (OakBarn Brewery, 2026-12-18: "OK how about One-Wire"): with no Interface ID the 1-Wire Index is
-  // written OneWire1_4, a Port P17 (normally the Interface ID comes first: LR1w1_4_Ferm1~Temp_FE)
+  // a 1-Wire probe (Rule 6.37): its Index ID, the Label and the Tab: BM_1wire_1x1_HLT_BH (no Port or Type part: the 1wire says what it
+  // is; OakBarn Brewery, 2026-12-28). A name never starts with a number (2026-12-18: "OK how about One-Wire"): with no Interface ID the
+  // 1-Wire Index is written OneWire_1x4, a Port P17 (normally the Interface ID comes first: LR_1wire_1x4_Ferm1~Temp_FE)
   const id = String(iface ?? '').trim();
-  if (isOneWirePort(port)) return [id ? `${id}${port}` : String(port).replace(/^1w/, 'OneWire'), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
+  if (isOneWirePort(port)) return [oneWireId(id, port), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
   const p = String(port ?? '').trim();
   return [id, !id && /^\d/.test(p) ? `P${p}` : p, nameType(type, code), parseLabel(label), tab].map(x => String(x ?? '').trim()).filter(Boolean).join('_');
 }

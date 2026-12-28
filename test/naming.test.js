@@ -73,12 +73,12 @@ assert.equal(assignIds(c), false, 'nothing changes the second time');
 assert.throws(() => checkIds([{ name: 'A', id: 'MB' }, { name: 'B', id: 'mb' }], 'interface'), /used twice/);
 assert.deepEqual(checkIds([{ name: 'Sparge' }, { name: 'S', id: 'sp' }], 'tab').map(w => w.id), ['SA', 'SP'], 'a typed ID wins, the missing one is given');
 
-// 1-Wire Index (Rule 6.37): circuit + probe number, BM1w1_2
+// 1-Wire Index (Rule 6.37): circuit + probe number, BM_1wire_1x2
 assert.equal(oneWirePort(1), '1w1_1', 'probe 1 on circuit 1');
 assert.equal(oneWirePort(2, 3), '1w3_2', 'probe 2 on circuit 3');
 assert.equal(oneWirePort(''), '', 'no probe picked yet');
-assert.equal(suggestName({ iface: 'BM', port: oneWirePort(1, 1), code: '1W', type: 'temperature', label: 'HLT', tab: 'BH' }), 'BM1w1_1_HLT_BH', 'IndexID_Label_Tab, no Port or Type part');
-assert.equal(suggestName({ iface: 'BM', port: oneWirePort(1, 2), code: '1W', type: 'temperature', label: 'Mash Tun', tab: 'BH' }), 'BM1w2_1_Mash~Tun_BH', 'a second circuit on the same Interface');
+assert.equal(suggestName({ iface: 'BM', port: oneWirePort(1, 1), code: '1W', type: 'temperature', label: 'HLT', tab: 'BH' }), 'BM_1wire_1x1_HLT_BH', 'IndexID_Label_Tab, no Port or Type part');
+assert.equal(suggestName({ iface: 'BM', port: oneWirePort(1, 2), code: '1W', type: 'temperature', label: 'Mash Tun', tab: 'BH' }), 'BM_1wire_2x1_Mash~Tun_BH', 'a second circuit on the same Interface');
 
 // Device Type IDs a new Device starts with
 assert.equal(defaultCode({ type: 'digitalOut', subtype: 'valve' }), 'Valve_E', 'Fritz, 2026-11-05: E_L_Vlv is now Valve_E');
@@ -192,7 +192,7 @@ assert.equal(pinTag(4), 'Best for True PWM: see Help, SD card pin');
   assert.equal(pinLabel(22, 'mega', pump), 'D22');
 }
 assert.deepEqual(freePins({ name: 'N', type: 'temperature', sensor: 'pt1000', device: 'MEGA' }, [rtd]), RTD_CS_PINS.filter(p => p !== '48'), 'the RTD pin list');
-const probe = { name: 'MB1w1_1_HLT', type: 'temperature', sensor: 'ds18b20', probeIndex: 1 };
+const probe = { name: 'MB_1wire_1x1_HLT', type: 'temperature', sensor: 'ds18b20', probeIndex: 1 };
 const led = { name: 'MB_40_LED', type: 'digitalOut', device: 'MEGA', channel: 'D40' };
 assert.match(busCheck(led, [probe]).error, /1-Wire circuit's data pin/, 'a DS18B20 blocks pin 40');
 assert.match(busCheck(led, []).warn, /OneWire/);
@@ -201,7 +201,7 @@ assert.equal(busCheck({ ...led, channel: 41 }, [probe, rtd]), null);
 assert.match(busCheck({ ...led, channel: 41 }, [probe], [{ name: 'MEGA', oneWirePin: 41 }]).error, /41/, 'an Interface may set its own OneWire pin');
 { // two 1-Wire circuits on one Interface (Rule 6.37): each circuit's pin is kept for it
   const devs = [{ name: 'MEGA', oneWire: [{ n: 1, pin: '40' }, { n: 2, pin: '41' }] }];
-  const p2 = { ...probe, name: 'MB1w2_1_MLT', device: 'MEGA', owCircuit: 2 };
+  const p2 = { ...probe, name: 'MB_1wire_2x1_MLT', device: 'MEGA', owCircuit: 2 };
   assert.match(busCheck({ ...led, channel: 41 }, [p2], devs).error, /41/, 'circuit 2 keeps pin 41');
   assert.equal(busCheck({ ...led, channel: 42 }, [p2], devs), null);
 }
@@ -249,7 +249,7 @@ console.log('naming tests passed');
   const { nameType, typeAtName } = await import('../public/naming.js');
   const { compile } = await import('../lib/engine.js');
   assert.equal(suggestName({ iface: 'BM', port: 22, code: 'Pump', type: 'digitalOut', label: 'Red Pump', tab: 'BH' }), 'BM_22_DO@Pump_Red~Pump_BH');
-  assert.equal(suggestName({ iface: 'BM', port: '1w1_1', code: '1W', type: 'temperature', label: 'HLT', tab: 'BH' }), 'BM1w1_1_HLT_BH');
+  assert.equal(suggestName({ iface: 'BM', port: '1w1_1', code: '1W', type: 'temperature', label: 'HLT', tab: 'BH' }), 'BM_1wire_1x1_HLT_BH');
   assert.equal(nameType('pwmOut', 'Pump'), 'PWM@Pump'); assert.equal(nameType('hysteresis', 'Hys'), 'Hys', 'the same word is written once');
   assert.equal(nameType('digitalOut', 'DO'), 'DO'); assert.equal(nameType(undefined, 'Pump'), 'Pump', 'no type: the Type ID alone');
   // a Process reads the @ as part of the name, with no quotes
@@ -360,7 +360,7 @@ console.log('naming tests passed');
 }
 
 // a Suggested Name never starts with a number (OakBarn Brewery, 2026-12-18: "OK how about One-Wire")
-{ assert.equal(suggestName({ iface: 'LR', port: '1w1_4', label: 'Ferm1 Temp', tab: 'FE' }), 'LR1w1_4_Ferm1~Temp_FE');
-  assert.equal(suggestName({ iface: '', port: '1w1_4', label: 'Ferm1 Temp', tab: '' }), 'OneWire1_4_Ferm1~Temp');
+{ assert.equal(suggestName({ iface: 'LR', port: '1w1_4', label: 'Ferm1 Temp', tab: 'FE' }), 'LR_1wire_1x4_Ferm1~Temp_FE');
+  assert.equal(suggestName({ iface: '', port: '1w1_4', label: 'Ferm1 Temp', tab: '' }), 'OneWire_1x4_Ferm1~Temp');
   assert.equal(suggestName({ iface: '', port: '17', type: 'digitalOut', code: 'Pump', label: 'X' }), 'P17_DO@Pump_X');
   console.log('no leading number tests passed'); }

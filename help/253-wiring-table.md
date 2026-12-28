@@ -21,7 +21,7 @@ Each row is one Device that is wired to a board. Rest the mouse on a column name
 | **Label** | The Label shown on the Tab. |
 | **Device Type** | The Device Type, for example DO@Pump. |
 | **Interface** | The board this Device is wired to. **➕ Add new Interface…** (the first choice) adds a board. |
-| **Port** | The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index (BM1w1_4) instead. |
+| **Port** | The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index (BM_1wire_1x4) instead. |
 | **Name** | The Device name, and its new Name when it changes. |
 
 **Only sample Ports change here.** A sample Schema's board is a pretend one (a Sample Interface, in Simulator): its Ports are only

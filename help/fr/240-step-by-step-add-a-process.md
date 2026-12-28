@@ -13,7 +13,7 @@ Le Process terminé :
 step "Heat the strike water"
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH.setpoint = 152
 HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
-wait HLT_Vessel.BM1w1_1_HLT_BH >= 152
+wait HLT_Vessel.BM_1wire_1x1_HLT_BH >= 152
 step "Hold"
 sleep 10 * skn_const_Ms_p_Min
 ask "The strike water is ready"
@@ -70,7 +70,7 @@ HLT_Vessel.BM_8_DO@H_Element_HLT~element_BH = on
 Tapez l'attente :
 
 ```
-wait HLT_Vessel.BM1w1_1_HLT_BH >= 152
+wait HLT_Vessel.BM_1wire_1x1_HLT_BH >= 152
 ```
 
 `wait` retient le Process sur cette ligne jusqu'à ce que la sonde du HLT lise 152 ou plus. Ensuite, il passe à la ligne suivante.

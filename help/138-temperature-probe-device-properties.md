@@ -26,7 +26,7 @@ A probe reads a temperature, so it has **no Cover, Toggle or Overlay**. This cov
      What you see and type always follows ☰ Menu > Settings > Units, so a US brewer still sees °F.
    - **Display**: how the reading shows on its Tab: a **Number**, **LCD digits**, **LED digits** or the **Skynet Dial**; the ⬢ beside it holds the Dial settings ([Skynet Dial and Timer Digits](152-skynet-dial-and-timer-digits)). The reading and its unit always stay on one line (212.0 °F, even 9999.9 °F): when they are wider than the box the digits get smaller to fit, and go back to their own size when the reading is short again.
    - **Calibration offset** (added to every reading) and, on the same line, **Database and .API ⬢** (Help 98).
-   - **X**, **Y**, **Width** and **Height**, and the **Device Type** greyed out (for example **TEMP@1W**: a DS18B20 probe, 1W, on a Temperature port, TEMP; a DS18B20's Suggested Name has its 1-Wire Index instead, for example BM1w1_1_HLT_BH).
+   - **X**, **Y**, **Width** and **Height**, and the **Device Type** greyed out (for example **TEMP@1W**: a DS18B20 probe, 1W, on a Temperature port, TEMP; a DS18B20's Suggested Name has its 1-Wire Index instead, for example BM_1wire_1x1_HLT_BH).
    **Enter** takes you through Label, Interface, Port, Tab, Orientation, then **➕ Add Device**. If **➕ Add Device** looks faded,
    press it anyway: it tells you what is still missing.
 3. Press **➕ Add Device**. The probe is made on the 🔨 [Build Tab](55-build-tab) and its Properties open; **✅ Finish Build ...** moves it to the Tab you picked. The **Interface** and **Port** are now
