@@ -1309,6 +1309,10 @@ export const importPickAnswers = (v, n, a) => { const p = `v${n}`, o = { [p + 'L
   // yet, and the brewer can untick it
   const pp = a?.[p + 'Parts'];
   if ((Array.isArray(v?.probes) && v.probes.length) && (!pp || !Object.keys(pp).length)) o[p + 'Parts'] = { probe: freeSpot({}, 'probe') };
+  // no probe for this vessel in the import (OakBarn Brewery, 2026-12-28: "The Boil Kettle had No Probe ... None should have been the
+  // value"): 4. Probe Type starts on None, and its parts page's Temperature Probe unticked; only while its parts page has no answer yet
+  else if (Array.isArray(v?.probes) && !v.probes.length && (!pp || !pp.probe) && v.heat !== 'aio') {
+    if (pp && Object.keys(pp).length) o[p + 'Parts'] = { ...pp }; o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), tempKind: 'none' }; }
   // a burner the Scripts say is lit by hand: 10B. Igniter starts on Hand Lit (No Safety) (2026-12-18)
   if (v?.handLit === true && v.heat === 'gasburner') o[p + 'Box'] = { ...(o[p + 'Box'] || vesselBoxClean(a?.[p + 'Box']) || {}), igniter: HAND_LIT };
   // its Volume from the Importer's Vessels page is the Purported Volume (OakBarn Brewery, 2026-12-16: "Make sure the purported gallons are
@@ -1757,8 +1761,11 @@ export const MOTOR_WIRING_PORTS = { reverse: 1, spring: 1, separate: 2, reverse5
 export const AIO_PUMP_COUNT_LINE = "Don't count the built-in pump of your All in One. Count only separate pumps.";
 export const aioPumpInAny = a => { const n = vesselCountOf(a?.vesselCount) ?? 1; return n === 1 ? !!aioPumpOf(a, 'vessel') : Array.from({ length: n }, (_, i) => `v${i + 1}`).some(v => aioPumpOf(a, v)); };
 export const MF_FLY_ONE_PUMP = 'Fly Sparge needs 2 pumps with this Manifold: one for the hot water and one for the wort. With 1 pump it does Batch Sparge.';
-export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.';
-export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match.',
+// his words added (OakBarn Brewery, 2026-12-28, his 5.14 picture, spelling corrected)
+export const MF_PARTS_CAVEAT = '⚠ A Skynet Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. You can also add to or delete from a manifold on the Build Tab. It is only a Template for you to use or manipulate for your Brewery.';
+// the pop-up says it is only a Template too (OakBarn Brewery, 2026-12-28: "Fix the Blue Dialog as well that it is just a Template and can be
+// manipulated to match their brewery")
+export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['This Manifold needs real piping, hoses, fittings and valves. Skynet draws it, but you must have the parts and build it to match. It is only a Template: you can add to it, delete from it or change it on the Build Tab to match your brewery.',
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
   'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
@@ -2269,6 +2276,9 @@ export const SETUP_QUESTIONS = [
     head: 'Your Manifold', ask: a => `According to your answers, you have ${pumpTotalOf(a?.pumpTotal) ?? 0} pumps now. How many Pumps do you want in the Manifold?`,
     after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`,
     why: 'Only the pumps in the Manifold, the ones that move wort and water between your vessels. A pump that is part of a vessel (an All in One) is already set with its vessel. It starts on the pumps you have now.',
+    // his words and an electricity caveat under the hint (OakBarn Brewery, 2026-12-28, his 5.9 picture, spelling corrected)
+    under: ['Additional Pumps will be added as Manual Pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet.',
+      '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.'],
     start: (ctx, a) => ctx.defaults?.mfPumps != null && ctx.defaults.mfPumps !== '' ? String(ctx.defaults.mfPumps) : String(pumpTotalOf((a ?? ctx.defaults)?.pumpTotal) ?? '') },
   { id: 'mfValves', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes' },
     head: 'Your Manifold', ask: 'Does it have valves in the Manifold?',
