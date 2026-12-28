@@ -2397,6 +2397,9 @@ export const SETUP_QUESTIONS = [
     // always a new Schema, its name on top; no "Where should your brewery be built?" (OakBarn Brewery, 2026-11-30, his picture)
     head: 'Save and Build your Brewery', ask: 'Name of the new Schema', noAsk: true,
     why: '🔨 Save and Build all saves your answers, then builds every vessel, one at a time, on the 🔨 Build Tab with its Devices on their IPs, each with the Interface and Port SAVED on the list. Pipe them, then Save, as for any build. A new Schema has no Skip or Next ▶ here: Save and Build creates the new schema.',
+    // a picture of the brewery about to be built: its vessels and the Manifold picked, drawn as on the Manifold page (OakBarn Brewery,
+    // 2026-12-28, his 7.1 picture: "Graphic of Brewery here")
+    svg: (a, ctx) => SETUP_QUESTIONS.find(x => x.id === 'mfPick')?.svg?.(a, ctx) || '',
     start: (ctx, a) => buildAllClean(ctx.defaults?.buildAll, ctx, a) },
 
   // ---- 5 Other Defaults: the catch all (Panel Update 17: "Opens a catch all"; items 3 and 4, Airport and Elevation: "Needs to be later
