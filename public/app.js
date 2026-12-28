@@ -10160,7 +10160,8 @@ async function buildBrewery(a, how) {
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
-    reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false; }
+    reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false;
+    const old = new Set(draft.graphics.filter(x => was0.has(x.id))); for (const w of new Set(mine.map(x => x.workspace))) premadeUncross(w, old); }
   for (const [al, g] of onVessel) Object.assign(al, litAlarmSpot(g, al.workspace, +al.w || 150));      // under its vessel's readouts, now they are in place
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
@@ -10213,6 +10214,22 @@ function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
   if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
   if (others) premadePlaceOthers(vessels, others, ws);
   premadeReturns(vessels, plan, ws, info);
+  premadeUncross(ws, g0);
+}
+// each Manifold valve joined the right way round once everything has moved: a valve put in its place before the rows were moved together
+// could end up with the pipe from the fitting above on its lower IP and the pipe below on its upper one, so each pipe ran on under the valve
+// and a short pipe lay hidden under a longer one (OakBarn Brewery, 2026-12-28: "the smaller pipe was under the longer one"; the valve later
+// put there did not join). Its two joins are swapped when that puts each pipe's other end nearer its own IP
+function premadeUncross(ws, g0 = new Set()) {
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+  for (const g of draft.graphics.filter(x => x.workspace === ws && !g0.has(x) && isMv(x) && !isTapMv(x))) {
+    const e = mvEnds(g); if (e.length !== 2) continue;
+    const on = q => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === q.id || p.to === q.id)), P = e.map(on);
+    if (!P[0] || !P[1] || P[0] === P[1]) continue;
+    const k = P.map((p, i) => p.from === e[i].id ? 'from' : 'to'), far = P.map((p, i) => k[i] === 'from' ? p.points[p.points.length - 1] : p.points[0]);
+    if (d2(far[0], e[1].c) + d2(far[1], e[0].c) + 1 >= d2(far[0], e[0].c) + d2(far[1], e[1].c)) continue;
+    P.forEach((p, i) => { const o = e[1 - i]; p[k[i]] = o.id; p.points[k[i] === 'from' ? 0 : p.points.length - 1] = [...o.c]; });
+  }
 }
 // more than 3 vessels (OakBarn Brewery, 2026-12-27: a Skynet Manifold is a starting point, "easier to modify than build from scratch"): the
 // vessels it does not join, each with its gauge, burner and what is on it, as they stood before the joined ones moved over their lines
