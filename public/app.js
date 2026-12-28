@@ -10163,8 +10163,13 @@ async function buildBrewery(a, how) {
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
     reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false;
-    const old = new Set(draft.graphics.filter(x => was0.has(x.id))); for (const w of new Set(mine.map(x => x.workspace))) premadeUncross(w, old); }
+    const old = new Set(draft.graphics.filter(x => was0.has(x.id))); for (const w of new Set(mine.map(x => x.workspace))) premadeUncross(w, old, true); }
   for (const [al, g] of onVessel) Object.assign(al, litAlarmSpot(g, al.workspace, +al.w || 150));      // under its vessel's readouts, now they are in place
+  // a fitting built on its vessel (a Sight Glass) has no Start IP of its own: it sits on the vessel's port, as one dropped there does (joinFitting).
+  // Left in, it was a lone red dot away from the vessel (OakBarn Brewery, 2026-12-28: "and what is this": Start (vessel side) (TC 1.5))
+  { const onV = new Set(draft.graphics.filter(f => !was0.has(f.id) && isBfit(f) && f.onVessel).map(f => f.id));
+    const st = new Set(draft.graphics.filter(g => g.kind === 'ip' && g.port === 'start' && onV.has(g.attachTo) && !draft.graphics.some(p => p.kind === 'pipe' && (p.from === g.id || p.to === g.id))));
+    if (st.size) draft.graphics = draft.graphics.filter(g => !st.has(g)); }
   labelFromName(draft);      // every built Widget's blank Label is its Name (Rule 18.15)
   apiStartNew(draft.elements.filter(e => !wasEl0.has(e)));      // each new one's .API as on the Build Tab (Rule 6.14)
   seatIgniters(draft);       // each Burner's Igniter on its jet (Rule 2.75)
@@ -10222,14 +10227,16 @@ function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
 // could end up with the pipe from the fitting above on its lower IP and the pipe below on its upper one, so each pipe ran on under the valve
 // and a short pipe lay hidden under a longer one (OakBarn Brewery, 2026-12-28: "the smaller pipe was under the longer one"; the valve later
 // put there did not join). Its two joins are swapped when that puts each pipe's other end nearer its own IP
-function premadeUncross(ws, g0 = new Set()) {
-  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+function premadeUncross(ws, g0 = new Set(), loose = false) {
   for (const g of draft.graphics.filter(x => x.workspace === ws && !g0.has(x) && isMv(x) && !isTapMv(x))) {
     const e = mvEnds(g); if (e.length !== 2) continue;
     const on = q => draft.graphics.find(p => p.kind === 'pipe' && p.workspace === ws && (p.from === q.id || p.to === q.id)), P = e.map(on);
     if (!P[0] || !P[1] || P[0] === P[1]) continue;
     const k = P.map((p, i) => p.from === e[i].id ? 'from' : 'to'), far = P.map((p, i) => k[i] === 'from' ? p.points[p.points.length - 1] : p.points[0]);
-    if (d2(far[0], e[1].c) + d2(far[1], e[0].c) + 1 >= d2(far[0], e[0].c) + d2(far[1], e[1].c)) continue;
+    // crossed: along the valve, the pipe on its first IP goes on toward its second, and the pipe on its second back toward its first
+    const u = [e[1].c[0] - e[0].c[0], e[1].c[1] - e[0].c[1]], dot = (q, o) => (q[0] - o[0]) * u[0] + (q[1] - o[1]) * u[1];
+    // (while the Manifold is still being made, only when each goes on past the other IP; at the end of the build, as soon as each turns back)
+    if (!(u[0] || u[1]) || !(loose ? dot(far[0], e[0].c) > 0 && dot(far[1], e[1].c) < 0 : dot(far[0], e[1].c) >= 0 && dot(far[1], e[0].c) <= 0)) continue;
     P.forEach((p, i) => { const o = e[1 - i]; p[k[i]] = o.id; p.points[k[i] === 'from' ? 0 : p.points.length - 1] = [...o.c]; });
   }
 }
