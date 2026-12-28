@@ -2748,5 +2748,6 @@
  "None: this vessel has no Temperature Probe. Pick a probe to add a new one: it must be built and wired.": "None : cette cuve n'a pas de Temperature Probe. Choisissez une sonde pour en ajouter une nouvelle : elle doit être construite et câblée.",
  "Change the ID and every name below in one Save.": "Change l'ID et chaque nom ci-dessous en un seul enregistrement.",
  "Back, nothing is changed.": "Retour, rien n'est changé.",
- "Now: {0}": "Maintenant : {0}"
+ "Now: {0}": "Maintenant : {0}",
+ "Where its beer comes out: a Bottom Drain (the cone or the bottom), a tap Front Low, or No Drain (siphoned or poured). It starts on what most of this kind have.": "Où sort sa bière : un Bottom Drain (le cône ou le fond), un robinet Front Low, ou No Drain (siphonnée ou versée). Il commence sur ce qu'ont la plupart de ce type."
 }
