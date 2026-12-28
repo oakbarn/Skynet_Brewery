@@ -9767,6 +9767,23 @@ function meterFitFor(e, ws, yAt) {
 // meters should be placed for the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold's drop that
 // feeds the Mash Tun's Sparge Arm, a Lauter (Wort) meter in the drop from the Mash Tun's Outlet. Each drop is found by following its
 // hoses, valves and fittings up to the vessel opening it serves. A meter with no such drop, or a drop too short, stays where it was.
+// a Skynet Manifold's Flow Meter place that got no meter at Save and Build all: its two open ends joined into one straight pipe (OakBarn
+// Brewery's Manifold, 2026-12-28: left as a gap, nothing flowed past it to the HLT or the Boil Kettle). A Flow Meter fitting dropped on
+// that pipe later still cuts it and goes in (tcFitOnPipe)
+function closeFlowPlaces() {
+  const by = new Map();
+  for (const x of draft.graphics) if (x.kind === 'ip' && x.fitting === 'coupling' && x.flowPlace) { const k = `${x.workspace}|${x.flowPlace}`; by.set(k, [...(by.get(k) || []), x]); }
+  for (const ends of by.values()) {
+    if (ends.length !== 2) continue;
+    const ws = ends[0].workspace, on = g => draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && (p.from === g.id || p.to === g.id));
+    const [A, B] = ends.sort((x, y) => ipCenter(x)[0] - ipCenter(y)[0] || ipCenter(x)[1] - ipCenter(y)[1]), PA = on(A), PB = on(B);
+    if (PA.length !== 1 || PB.length !== 1 || PA[0] === PB[0]) continue;
+    const pa = PA[0], pb = PB[0], farA = pa.from === A.id ? [pa.to, pa.points[pa.points.length - 1]] : [pa.from, pa.points[0]], farB = pb.from === B.id ? [pb.to, pb.points[pb.points.length - 1]] : [pb.from, pb.points[0]];
+    if (farA[1][1] !== farB[1][1] && farA[1][0] !== farB[1][0]) continue;      // only a straight run
+    const one = { ...clone(pa), id: newId(), points: [[...farA[1]], [...farB[1]]], from: farA[0], to: farB[0], straight: true }; delete one.name;
+    draft.graphics = draft.graphics.filter(x => ![A, B, pa, pb].includes(x)); draft.graphics.push(one); giveName(one, draft.graphics);
+  }
+}
 function meterFitsIntoPipes(fits) {
   if (!fits.length) return;
   let G = draft.graphics, byId = new Map(G.map(g => [g.id, g]));
@@ -10237,6 +10254,7 @@ async function buildBrewery(a, how) {
   // 1.29: "A new item gets 1"; OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of the burner?")
   for (const p of draft.graphics.filter(x => x.kind === 'pipe' && !was0.has(x.id))) moveLayer(draft, p.workspace, p, 1);
   meterFitsIntoPipes(draft.graphics.filter(x => !was0.has(x.id) && isMeterFit(x)));      // Sparge Flow and Lauter Rate in their pipes
+  closeFlowPlaces();      // a Flow Meter place with no meter built in it: one solid pipe, so the Manifold still flows
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)

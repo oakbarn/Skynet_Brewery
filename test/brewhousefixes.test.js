@@ -25,3 +25,18 @@ assert.match(app, /if \(editing && draft && !drag && !holdJoins && !previewing\)
 // every redraw clears the grey gauge places too (each redraw left the old ones behind: 6 grey boxes per gauge, the oldest one moved with it)
 assert.match(app, /ws\.querySelectorAll\('\.el,\.gfx,\.flowHot,svg\.pipeL,\.gaugeSlot'\)\.forEach/);
 console.log('brewhousefixes preview + gauge places ok');
+// a Flow Meter place with no meter built in it: one solid pipe at the end of Save and Build all, so the upper pipe still flows
+{
+  const src = app.slice(app.indexOf('function closeFlowPlaces'), app.indexOf('function meterFitsIntoPipes'));
+  const T = new Function(`let draft = { graphics: [] }; let n = 0; const ipCenter = g => [g.x + 15, g.y + 15]; const clone = o => JSON.parse(JSON.stringify(o));
+    const newId = () => 'n' + (++n); const giveName = g => { g.name = 'Pipe_new'; };
+    ${src} return { closeFlowPlaces, get draft() { return draft; } };`)();
+  const A = { id: 'A', kind: 'ip', fitting: 'coupling', flowPlace: 'sparge', workspace: 'B', x: 85, y: 85 }, B = { id: 'B', kind: 'ip', fitting: 'coupling', flowPlace: 'sparge', workspace: 'B', x: 145, y: 85 };
+  const pa = { id: 'pa', kind: 'pipe', workspace: 'B', points: [[0, 100], [100, 100]], from: 'tee1', to: 'A', size: '1.5' }, pb = { id: 'pb', kind: 'pipe', workspace: 'B', points: [[160, 100], [300, 100]], from: 'B', to: 'tee2' };
+  const lone = { id: 'C', kind: 'ip', fitting: 'coupling', flowPlace: 'wort', workspace: 'B', x: 0, y: 0 };      // its partner already taken by a meter
+  T.draft.graphics.push(A, B, pa, pb, lone); T.closeFlowPlaces();
+  const g = T.draft.graphics; assert.ok(!g.includes(A) && !g.includes(B) && !g.includes(pa) && !g.includes(pb), 'the open ends and their two pipes are gone');
+  const one = g.find(p => p.kind === 'pipe'); assert.deepEqual([one.from, one.to, one.points, one.straight, one.size], ['tee1', 'tee2', [[0, 100], [300, 100]], true, '1.5'], 'one straight pipe from fitting to fitting');
+  assert.ok(g.includes(lone), 'a place with one end left (its meter put in) is not touched');
+  assert.match(app, /meterFitsIntoPipes\(draft\.graphics\.filter\(x => !was0\.has\(x\.id\) && isMeterFit\(x\)\)\);[^\n]*\n  closeFlowPlaces\(\);/, 'after the meters went in');
+}
