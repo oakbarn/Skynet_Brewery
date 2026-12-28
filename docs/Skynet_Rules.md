@@ -2329,6 +2329,13 @@ answers and changes nothing until **✔ Finish**.
   Jacket"); a Fermentation Chamber is always one. A way to cool that no longer fits the kind is not kept. Saved as `fermentorCount`,
   `f1Cool`, `f1Type` ..., on Default settings, and in the Brewery Build as `fermentors`. Saved as `v1Heat` ... `v2Size`, on Default settings, and in the Brewery Build as `vessels` (each
   with what its heat `adds`).
+  **Drain (ADDED 2026-12-28, OakBarn Brewery):** under a fermentor's Size on How is it cooled?, a **Drain** list: Bottom Drain, Front
+  Low, No Drain. It starts on the kind's Drain, his list: "Defaulted to Bottom Drain: Conical, Unitank, Stainless Conical Bucket,
+  Plastic Pressure Conical. Defaulted Drain Front Low: Plastic Jug with Tap, Tall Plastic Bucket with Tap and Airlock, Stainless
+  Bucket, Plastic Bucket with Tap. Default No Drain: Glass Carboy, Plastic Carboy, Corny Keg, Ceramic Crock, Plastic Drum"; Plastic
+  Fermentor: "air lock only no drain". Plastic Pressure Fermentor: "ok no drain". The brewer can change it; a pick is kept
+  only for the kind it was picked on, so a new kind starts on its own Drain. Saved as `f1Drain` (+ `f1DrainOf`), copied by ⧉ Copy,
+  and on the built fermentor as `drain`. Help 248.
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
 - **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
   need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
@@ -11395,6 +11402,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
+- 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
