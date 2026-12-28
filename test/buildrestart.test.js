@@ -35,5 +35,5 @@ assert.ok(!T.restoreBuild(), 'it comes back once, never twice');
 assert.ok(app.includes('if (draft && restoreBuild()) { const sv = buildJustSaved, b = buildWs(); if (b) wsName = b.name;'), 'a Build that comes back opens on its Build Tab');
 // Save and Build all saves the Tabs it made (Brew House, Fermentor, Hold ...) and keeps the Build open: only the Build Tab was kept before
 const bb = fnText('buildBrewery');
-assert.ok(/await firmwareAfterBuild\(\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(editing && draft\) await saveLayout\(\);\s*\}$/.test(bb), 'Save and Build all ends with Save layout');
+assert.ok(/await firmwareAfterBuild\(\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(editing && draft\) await saveLayout\(\);\n(?:\s*\/\/[^\n]*\n)*\s*\{ const b = editing && buildWs\(\);[^\n]*\}\s*\}$/.test(bb), 'Save and Build all ends with Save layout, then the Build Tab shown (test/buildtabstay)');
 console.log('buildrestart: ok');
