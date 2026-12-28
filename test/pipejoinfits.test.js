@@ -21,6 +21,8 @@ assert.ok(app.includes('const ends = Object.values(g?.ipPos || t?.ipPos || {}).m
 assert.ok(/function tcArms\(u\) \{[\s\S]{0,300}const q = fitPos\(pos\)/.test(app), 'its arms read named openings too');
 assert.ok(app.includes('if (isMeterFit(it)) return tcFitOnPipe(it);'), 'a Flow Meter fitting cuts the pipe it is dropped on');
 assert.ok(app.includes('!(isTcFit(u) || isMf(u) || isMeterFit(u))) return null;'), 'tcFitOnPipe takes a Flow Meter fitting');
+// a RIMS tube never cuts a pipe: it is piped by hand, its IPs join open IPs
+assert.ok(!app.includes('rimsOnPipe'), 'no RIMS tube pipe cutting');
 // a taken IP or a joined pipe end is no start
 assert.ok(app.includes('if (!last && !ipId) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }'), 'a hose never starts on a taken IP');
 assert.ok(app.includes('if (!drawPts.length && !id) { const t = takenStart(c); if (t) return toast(takenMsg(t), true, 5000); }'), 'nor a pipe');

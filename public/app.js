@@ -3416,6 +3416,8 @@ function splitPipeFor(it) {
   if (isProbeTee(it)) return probeTeeOnPipe(it) || teeOnHose(it);    // a tee with a Temperature Probe (Rule 5.30)
   const mv = isMv(it);
   if (mv && isTapMv(it)) return null;      // a Hose Bib never cuts a pipe: its Inlet and hose outlet are not in a line (Rules 5.26, 18.52)
+  // a RIMS tube never cuts a pipe: either of its IPs joins an open IP, and the rest is joined by hand (OakBarn Brewery, 2026-12-28: "the
+  // RIMS must be manually connected as it would leave an open IP. Either RIMS IP can join an Open IP, but no cutting of pipes for one")
   if (!mv && (it.kind || !(SPLIT_SUBS.includes(it.subtype) || it.type === 'flowMeter') || !hasIps(it))) return null;      // a flow meter Device with its two IPs too
   const ws = it.workspace, ports = splitPorts(it);
   if (ports.length !== 2) return null;
