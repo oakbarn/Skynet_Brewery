@@ -175,7 +175,7 @@ any you have reached. Under **Boards and Tabs** a second row lists its small ste
 Interface/Ports, Skynet): click any one you have reached to jump there.
 
 Every box you fill in is **grey with black text**, and **no box may be left blank**: a blank one is marked red as soon as the page
-opens, **Accept ▶** stays greyed until every one is filled in, and a red line under the page says how many are left. No pop-up comes
+opens, **Accept ▶** stays greyed until every one is filled in, and a red line under the page says how many are left. While Accept is greyed, a big tan box with red words beside it says **Fill in the Boxes Marked in Red First**. No pop-up comes
 when you press Accept.
 
 How your items are named in Skynet (this choice is greyed out for now: **it is made much later in the Import**, and every item
@@ -265,7 +265,7 @@ The steps are explained one by one below:
    **suggested Skynet name** of every Device on that board: *Interface ID*_*Port*_*Type ID*_*Label*_*Tab ID*, one `_` between the
    parts, a space in the Label becomes `~`, for example `MP_45_DO_M~HLT~Pump_MD`; a name that would be the same as another
    gets `_2` before its Tab ID, so every name is unique. The Importer chose the IDs for you; you may change them (up to 4 letters,
-   **2 are preferred**, each one different). Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
+   **2 are preferred**, each one different); an Admin can change an ID later. Only the Interfaces you are importing are listed. The **Skynet Interface Name** column is
    the name each Interface gets in the Skynet Panel; you may change it. It starts as the BruControl name, but one with the word
    BruControl in it starts as its ID + `_Skynet` (`BR_Skynet`), since the Skynet Panel does not use that word. Each **ESP32** also has an
    **ESP32 Module** drop-down: **Unsure (Not Known)**, **WROOM** or **WROVER**. It starts on WROOM when the board ran a Device on GPIO 16 or GPIO 17

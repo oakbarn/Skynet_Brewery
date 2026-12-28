@@ -1027,7 +1027,14 @@ function markBlanks(box) {
   for (const b of box.querySelectorAll('.itemLabel, .pf, .pfUser')) b.classList.remove('blankLabel', 'blankField');
   labels.forEach(b => b.classList.add('blankLabel')); fields.forEach(b => b.classList.add('blankField'));
   const bad = [...labels, ...fields];
-  for (const id of ['#next5', '#next5a']) { $(id).disabled = bad.length > 0; $(id).title = bad.length ? 'Fill in the boxes marked in red first' : ''; }
+  // Accept stopped: a big tan box with red words right beside each Accept, shown only while it is stopped (OakBarn Brewery markup, 2026-12-28,
+  // his Your Floats page: "Much bigger and bolder"); it says what the old Hover Help said, so the button has no Hover Help of its own now
+  for (const id of ['#next5', '#next5a']) {
+    const btn = $(id); btn.disabled = bad.length > 0; btn.title = '';
+    let tag = btn.previousElementSibling?.classList.contains('fillRedFirst') ? btn.previousElementSibling : null;
+    if (!tag && bad.length) { tag = document.createElement('span'); tag.className = 'fillRedFirst'; tag.setAttribute('role', 'status'); tag.textContent = 'Fill in the Boxes Marked in Red First'; btn.before(tag); }
+    if (tag) tag.hidden = !bad.length;
+  }
   let line = box.querySelector('.blankLeft');
   if (!line && bad.length) { line = document.createElement('p'); line.className = 'blankLeft voiceRedWord'; box.append(line); }
   if (line) line.textContent = bad.length ? `${bad.length} box${bad.length === 1 ? ' is' : 'es are'} blank or still say${bad.length === 1 ? 's' : ''} Pick one… (marked in red)${labels.length ? '. Every item needs a Label: type one, or untick Import to leave it out' : ''}. Accept goes on when all are filled in. A box marked (optional) may stay blank.` : '';
@@ -1753,7 +1760,7 @@ const stepTitle = which => which === 'if' ? 'The Interfaces (boards) we found' :
   : which === 'parts' ? (() => { const l = steps().filter(([x]) => x === 'parts'), n = l.findIndex(([, i]) => i === (state.partPage ?? 0)); return `Your ${PART_PAGES[state.partPage ?? 0].title} (${n + 1} of ${l.length})`; })() : 'Boards and Tabs';
 function sub5(which) {
   $('#convBody').oninput = null; $('#convBody').onchange = null;
-  state.sub5 = which; state.voicesBad = false; state.blankCheck = null;
+  state.sub5 = which; state.voicesBad = false; state.blankCheck = null; for (const t of document.querySelectorAll('.fillRedFirst')) t.hidden = true;      // a new page shows the box only if its own check stops Accept
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;
   document.body.classList.toggle('wideStep', ['vessels', 'parts', 'items', 'widgets', 'assign', 'review', 'voices'].includes(which));      // the wide tables get the whole window
   // the page's own Back and Next walk the small steps; on the ID step Next is Accept
@@ -1792,14 +1799,13 @@ function sub5(which) {
     return;
   }
   if (which === 'id') {
-    const ex = r.renames.find(x => /_\d+_/.test(x.to))?.to || 'MP_45_DO_M~HLT~Pump_MD';
     // the Skynet Interface Name column (OakBarn Brewery markup, 2026-12-17): the name the Interface has in the Skynet Panel; one called
     // BruControl starts as its ID + _Skynet ("BruControl if found changed to the ID + _Skynet"), as the Panel never shows that word (Rule 11.3)
     state.ifNames ??= {};
     state.ifModules ??= {};
     const on = r.interfaces.filter(d => ifOn(d.name)), nameOf = d => state.ifNames[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id);
     const espOn = on.some(d => d.board === 'esp32'), modCell = moduleSelect;
-    box.innerHTML = `<div class="cards two idCards${espOn ? ' withPics' : ''}"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
+    box.innerHTML = `<div class="cards two idCards"><div class="card"><table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Skynet Interface Name</th>${espOn ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${on.map(d => row([esc(d.name), `<input class="ifId" data-name="${esc(d.name)}" value="${esc(d.id)}" maxlength="4" size="5" spellcheck="false" title="Up to 4 letters or numbers, starting with a letter; 2 is best. Once the Schema is saved it never changes." aria-label="ID for ${esc(d.name)}">`,
         `<input class="ifName" data-name="${esc(d.name)}" value="${esc(nameOf(d))}" maxlength="40" size="22" spellcheck="false" title="The name this Interface (board) has in the Skynet Panel. You may change it." aria-label="Skynet Interface Name for ${esc(d.name)}">`, ...(espOn ? [modCell(d)] : [])])).join('')}</table>
       <p class="small" id="idNote"></p>${esp32Note(on, 'id', false)}</div>
@@ -1811,13 +1817,27 @@ function sub5(which) {
           <li><b>Port</b>: the pin it is wired to, for example <code>45</code> or <code>A0</code>.</li>
           <li><b>Type ID</b>: what kind of Device it is, for example <code>DO</code> (a digital output), <code>H_Element</code> (a Heating Element), <code>10KNTC</code> (a probe).</li>
           <li><b>Label</b>: your own name for it, the BruControl Display Name. A space becomes <code>~</code>, so <i>Mash Tun</i> is <code>Mash~Tun</code>.</li>
-          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on.</li></ol>
-        <p>For example <code>${esc(ex)}</code>. Each Port has only one Device, so two suggested names can never come out the same.</p>
-        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to four letters or numbers, starting with a letter, but <b>two are preferred</b>, because a short ID keeps every
-        name short. Each ID must be different. Accept them, or change them and then Accept, before going on. <b>Once the Schema is saved, an ID can never
-        be changed, not even by an Admin</b>, because it is part of every Device name on that board.</p></div>
-      ${espOn ? `<div class="esp32PicCol">${ESP32_CHIP_PICTURE}</div>` : ''}</div>
-`;
+          <li><b>Tab ID</b>: the ID of the Tab (old Workspace) it is on, for example <code>BD</code> for the Brew Day Tab.</li></ol>
+        <!-- OakBarn Brewery's own text for this page, 2026-12-28 (his picture; typing slips corrected) -->
+        <p>Each Port has only one Device, so two suggested names can never come out the same.</p>
+        <p>For example <code>MP_25_DO@Pump_Pump~1_BD</code> is a Pump wired to the MP (Main Panel) Interface, wired to Port 25, with a Label of
+        Pump 1, on the BD (Brew Day) Tab. And if you need to type that in a Process (BruControl Script), simply typing <code>MP_25</code> pops up
+        the whole name. And the name is dynamic: if you move a Device to a different Tab, the Tab ID in the name changes, so you can generally
+        find a Device or Widget by its name.</p>
+        <p>And Skynet actually tracks Devices and Widgets by a hidden key. Names are really a display item and how you interact with Skynet, so
+        name changes do not affect Skynet operations. Name changes were very difficult, if not impossible, in BruControl.</p>
+        <p>As an aside, changing the type of Interface connection in BruControl was not allowed. You could not switch from USB to WiFi or
+        Ethernet, or the other way. You can in Skynet.</p>
+        <p><b>The Importer chose these IDs for you.</b> You may change them now: up to four letters or numbers, starting with a letter, but <b>two
+        are preferred</b>, because a short ID keeps every name short. Each ID must be different. Accept them, or change them and then Accept,
+        before going on. An Admin can change an ID later. Type IDs are set, in fairly plain, understandable language. The Label is for you to put
+        what you want. Tab IDs work the same way as Interface IDs.</p>
+        <p>And something to be aware of: API calls and Puts from external programs like Node-RED should be made with the Voice Command rather
+        than a Device name. Voice Commands generally do not change once set, while Device names in Skynet are dynamic. And as at any time, if you
+        change what ties an API to Skynet, it will break that link. And because the BeerXML import, CSV exports of Graphs and Voice Commands are
+        built in, there is less need for the API.</p></div>
+      </div>
+`;      // no WROOM / WROVER pictures here: they are on the Interfaces page just before (OakBarn Brewery, 2026-12-28: "get rid of the graphic as they are on the previous dialog")
     const check = () => {
       const vals = [...box.querySelectorAll('.ifId')].map(i => i.value.trim().toUpperCase());
       const bad = vals.some(v => !ID_RE.test(v)), dup = new Set(vals).size !== vals.length, long = vals.some(v => v.length > 2);

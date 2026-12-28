@@ -160,6 +160,16 @@ console.log('pr965items tests passed');
   assert.ok(s4.indexOf('Imported File:') < s4.indexOf('readOnlyNote') && s4.indexOf('readOnlyNote') < s4.indexOf('<h2>BruControl and Skynet</h2>'), 'tan box under the heading');
   assert.ok(s4.indexOf('<h2>BruControl and Skynet</h2>') < s4.indexOf('namesCard') && s4.indexOf('namesCard') < s4.indexOf('id="back4"'), 'Names box last, above Back and Next');
   assert.ok(fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8').includes('.readOnlyNote {'), 'tan box style');
+  // the IDs page in OakBarn Brewery's own words (2026-12-28 picture)
+  const ij = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  for (const t of ['<code>MP_25_DO@Pump_Pump~1_BD</code>', 'simply typing <code>MP_25</code> pops up', 'Skynet actually tracks Devices and Widgets by a hidden key',
+    'You could not switch from USB to WiFi or', 'An Admin can change an ID later.', 'Tab IDs work the same way as Interface IDs.', 'Node-RED should be made with the Voice Command'])
+    assert.ok(ij.includes(t), `IDs page: ${t}`);
+  assert.ok(!ij.includes('not even by an Admin'), 'the never-changed sentence is gone');
+  assert.ok(!ij.includes("withPics' : ''}") && !/idCards[\s\S]{0,4000}esp32PicCol/.test(ij.slice(ij.indexOf("which === 'id'"))), 'no WROOM / WROVER pictures on the IDs page');
+  // Accept stopped: the big tan box beside each Accept, only while stopped (2026-12-28 Floats markup)
+  assert.ok(ij.includes("tag.textContent = 'Fill in the Boxes Marked in Red First'") && ij.includes('if (tag) tag.hidden = !bad.length;'), 'Fill in the Boxes box');
+  assert.ok(/\.fillRedFirst \{[^}]*background: #f3e6b4;[^}]*color: #c00000;[^}]*font-size: 1\.6rem/.test(fs.readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8')), 'big, tan, red');
   assert.ok(ih.includes("BruControl's file types are limited, so Skynet gives you a lot more options.</p>") && !ih.includes('Videos</b> are not brought over')); }
 // the Show line under every Label paragraph (OakBarn Brewery markup, 2026-12-26, Pumps page)
 assert.ok(imp.includes('<p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>'));

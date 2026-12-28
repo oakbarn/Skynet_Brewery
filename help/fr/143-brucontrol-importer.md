@@ -180,6 +180,7 @@ Interface/Ports, Skynet) : cliquez sur n'importe laquelle déjà atteinte pour y
 
 Chaque case que vous remplissez est **grise avec du texte noir**, et **aucune case ne peut rester vide** : une case vide est marquée en rouge dès que la page
 s'ouvre, **Accept ▶** reste grisé tant qu'elles ne sont pas toutes remplies, et une ligne rouge sous la page dit combien il en reste.
+Tant qu'Accept est grisé, une grande boîte beige à côté dit en rouge **Fill in the Boxes Marked in Red First**.
 Aucune fenêtre n'apparaît quand vous appuyez sur Accept.
 
 Comment vos éléments sont nommés dans Skynet (ce choix est grisé pour l'instant : **il est fait bien plus tard dans l'Import**, et chaque élément
@@ -275,7 +276,7 @@ Les étapes sont expliquées une par une ci-dessous :
    **Suggested Name Skynet** de chaque Device de cette carte : *ID d'Interface*_*Port*_*ID de Type*_*Label*_*ID de Tab*, un `_` entre les
    parties, une espace dans le Label devient `~`, par exemple `MP_45_DO_M~HLT~Pump_MD` ; un nom qui serait identique à un autre
    reçoit `_2` avant son ID de Tab, donc chaque nom est unique. L'Importer a choisi les IDs pour vous ; vous pouvez les changer (4 lettres au plus,
-   **2 de préférence**, chacun différent). Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
+   **2 de préférence**, chacun différent) ; un Admin peut changer un ID plus tard. Seules les Interfaces que vous importez sont listées. La colonne **Skynet Interface Name** est
    le nom que chaque Interface reçoit dans le Skynet Panel ; vous pouvez le changer. Il commence comme le nom BruControl, mais un nom avec le mot
    BruControl commence comme son ID + `_Skynet` (`BR_Skynet`), car le Skynet Panel n'utilise pas ce mot. Chaque **ESP32** a aussi une liste
    **ESP32 Module** : **Unsure (Not Known)**, **WROOM** ou **WROVER**. Elle commence sur WROOM quand la carte avait un Device sur GPIO 16 ou GPIO 17 dans

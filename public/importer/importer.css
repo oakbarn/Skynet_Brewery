@@ -458,3 +458,10 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 #step5 #convBody > .card + .card, #step5 #convBody > .labelNote + .card { margin-top: 6px; margin-bottom: 6px; }
 #step5 #convBody > .blankLeft { margin: 4px 0; }
 #step5 > .buttons { margin: 6px 0; }
+
+/* Accept stopped by a blank or Pick one… box: a big tan box with red words beside Accept, only while it is stopped (OakBarn Brewery markup,
+   2026-12-28: "Much bigger and bolder"); the one at the top Accept is smaller so the frozen top rows don't grow */
+.fillRedFirst { display: inline-flex; align-items: center; background: #f3e6b4; color: #c00000; border: 3px solid #c00000; border-radius: 8px;
+  padding: 10px 22px; margin-right: 12px; font-size: 1.6rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.fillRedFirst[hidden] { display: none; }
+.topBtns .fillRedFirst { font-size: 1rem; padding: 3px 10px; border-width: 2px; margin-right: 8px; }
