@@ -12,7 +12,7 @@ assert.match(between, /<\/div>\s*<div class="editRow">/, 'Tab settings starts it
 // the 10 Manifold Grid pictures, then the 8 Default items, each with a picture
 const rows = [...app.slice(app.indexOf('const BUILD_PICS'), app.indexOf('function fillBuildPics')).matchAll(/^\s*\['([^']+)', [^,]+, (?:0|90), /gm)].map(m => m[1]);
 assert.deepEqual(rows, ['Vertical Motorized Valve', 'Horizontal Motorized Valve', 'Vertical Manual Valve', 'Horizontal Manual Valve', 'Manual Hose Bib', 'Brew Pump', 'RIMS Tube', 'Flow Meter', 'Tee', 'Elbow',
-  'Temperature Probe', 'Thermowell', 'Heating Element', 'Gas Burner', 'Check Valve', 'Counterflow Chiller', 'Plate Chiller', 'Sparge Arm']);
+  'Temperature Probe', 'Thermowell', 'Heating Element', 'Gas Burner', 'Check Valve', 'Counterflow Chiller', 'Plate Chiller', 'Sparge Arm', 'Float Switch']);
 // every Template the row names is shipped
 for (const [kind, n] of [['fitting', 'Flow_Meter'], ['fitting', 'Tee'], ['fitting', 'Elbow_90'], ['fitting', 'Check_Valve'], ['fitting', 'Sparge_Arm'], ['vessel', 'Counterflow_Chiller'], ['vessel', 'Plate_Chiller'], ['device', 'Skynet_Motorized_Ball_Valve_VL'], ['device', 'Skynet_Motorized_Ball_Valve_H']])
   assert.ok(fs.existsSync(new URL(`../templates/${kind}/${n}.json`, import.meta.url)), `${kind} ${n}`);

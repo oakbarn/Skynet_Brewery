@@ -3854,6 +3854,9 @@ straight Horizontal or Vertical pipe (or added right on one):
   "Also a check valve, reducer"): each goes into the pipe like a tee's run, turned to lie along it.
 - **Never a RIMS tube** (OakBarn Brewery, 2026-12-28: "the RIMS must be manually connected as it would leave an open IP. Either RIMS
   IP can join an Open IP, but no cutting of pipes for one"): either of its IPs joins an open IP, IP to IP; it is piped by hand.
+- **Save and Build all puts its Flow Meter fittings in their pipes** (OakBarn Brewery, 2026-12-28: "the flow meters should be placed for
+  the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold drop that feeds the Mash Tun's Sparge Arm,
+  a Lauter (Wort) meter in the drop from the Mash Tun's Outlet, each cut in Vertical. With no such drop it stays under the manifold.
 - **No pipe or hose starts on an IP or a pipe end that is already joined** (OakBarn Brewery, 2026-12-28: "it is already taken so it
   should not have started a new Hose as there was no open IP"): a red note says so; start on an open (red) IP or an empty spot.
 - **Between the pipe's ends:** the pipe is cut into separate pipes, one joined to each of its IPs. The first keeps the pipe's
@@ -12808,3 +12811,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 bullet (OakBarn Brewery): ⏭ Back to Save and Build after ↩ Choose a different Manifold; the brewery's picture on Save and Build your Brewery.
 - 2026-12-28: Rule 4.1 bullet (OakBarn Brewery: "I closed Skynet while on the Build tab ... no manifold?", "it should come back where it was, this is a Big Bug"): a kept Build opens on the 🔨 Build Tab, and 🔨 Save and Build all ends with a Save layout so its Tabs come back after a restart.
 - 2026-12-28: Rule 5.26 bullets (OakBarn Brewery: "not joining pipe", "Also a check valve, reducer", and a hose started on a taken IP): a Flow Meter, Check Valve and Reducer cut a pipe they are dropped on, a RIMS tube never cuts one (its IPs join open IPs only); no pipe or hose starts on a joined IP or pipe end.
+- 2026-12-28: Rule 5.26 bullet (OakBarn Brewery: "the flow meters should be placed for the Fly Sparge or in the best spots to get the most reading"): Save and Build all cuts the Sparge and Lauter flow meters into their Mash Tun drops. Also a Float Switch on the Build Tab picture row ("a Float add things icons") and Immersion chiller In and Out on the Left / on the Right ("Immersion Chiller").

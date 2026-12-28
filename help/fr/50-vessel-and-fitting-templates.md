@@ -88,7 +88,7 @@ Sur les refroidisseurs à contre-courant Skynet, les bouts en cuivre nu sont pou
 
 **IP Fitting** (raccord de l'IP) : chaque IP d'un refroidisseur a son raccord, avec sa taille (par exemple MPT1/2, TC1.5 ou FGH3/4), de la même liste que les bouts de tuyau. Un bout de tuyau ou de boyau joint là s'y ajuste tout seul. Cela dit ce qu'est le refroidisseur : il marche toujours comme un tuyau.
 
-**HERMS_Coil_Same_Side** et **Immersion_Chiller_Same_Side** ont leurs IPs In et Out du même côté (Top Left et Bottom Left). N'importe quel coin, ou Left ou Right, peut être choisi pour eux.
+**HERMS_Coil_Same_Side** et **Immersion_Chiller_Same_Side** ont leurs IPs In et Out du même côté (Top Left et Bottom Left). N'importe quel coin, ou Left ou Right, peut être choisi pour eux. **Immersion_Chiller_Right** a les deux à droite (Top Right et Bottom Right).
 
 Un **tube RIMS** fait partie de la tuyauterie : le moût entre par un bout et sort par l'autre. Sa **résistance** (un Device Electric Element) va dans un bout et son **doigt de gant** (une sonde de température) dans l'autre. Les deux sont choisis sur le Tab_Vessel. Aucun des deux n'est un IP, donc aucun liquide n'y coule. Une cuve d'empâtage dont la Heat Source est **RIMS** prend son tube RIMS dans l'Equipment Profile.
 

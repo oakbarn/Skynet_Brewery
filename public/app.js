@@ -8767,7 +8767,7 @@ const VESSEL_ROWS = [['🔨 Build a Vessel (a plain stainless pot, then its part
 // materials so no copper one", Rule 19.10)
 const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterflow chiller, small', 'Counterflow_Chiller_Small'],
   ['Plate chiller', 'Plate_Chiller'], ['Immersion chiller', 'Immersion_Chiller'],
-  ['Immersion chiller, In and Out on one side', 'Immersion_Chiller_Same_Side'],      // no Copper Coil row: it is the Immersion chiller in Copper (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil", Rule 19.10)
+  ['Immersion chiller, In and Out on the Left', 'Immersion_Chiller_Same_Side'], ['Immersion chiller, In and Out on the Right', 'Immersion_Chiller_Right'],      // Left and Right, like the HERMS Coil's Drop In (OakBarn Brewery, 2026-12-28: "Immersion Chiller")      // no Copper Coil row: it is the Immersion chiller in Copper (OakBarn Brewery, 2026-12-20: "Get rid of Copper Coil", Rule 19.10)
   ['Trub filter', 'Trub_Filter'], ['Hop Rocket (inline hop filter)', 'Hop_Filter_Inline'], ['Y Strainer', 'Y_Strainer'], ['Bazooka Screen', 'Bazooka_Screen'],
   ['Water filter', 'Water_Filter']];      // the Wort Grant is a Vessel now (Vessel, Rule 1.12a)
 // The blank kinds (a chiller, a coil, a trub filter or a Wort Grant where every type and picture is set by hand) are not on the list
@@ -8861,7 +8861,9 @@ const BUILD_PICS = () => { const d = S?.config?.brewDefaults || {};
     ['Check Valve', BPIC + 'Valves/Valve_Check.svg', 0, () => addTcFit('Check_Valve')],
     ['Counterflow Chiller', BPIC + 'Chillers/Chiller_Counterflow.svg', 0, eq('Counterflow_Chiller')],
     ['Plate Chiller', BPIC + 'Chillers/plate_chiller.svg', 0, eq('Plate_Chiller')],
-    ['Sparge Arm', BPIC + 'Other_Equipment/Skynet_TC15_Sparge_Arm.svg', 0, () => addTcFit('Sparge_Arm')]]; };
+    ['Sparge Arm', BPIC + 'Other_Equipment/Skynet_TC15_Sparge_Arm.svg', 0, () => addTcFit('Sparge_Arm')],
+    // a Level or Float Switch, the same as the Add menu's (OakBarn Brewery, 2026-12-28: "a Float add things icons")
+    ['Float Switch', BPIC + 'Other_Equipment/Skynet_TC15_Float_Switch_Side.svg', 0, () => addThing(VB_FLOAT[0], VB_FLOAT[1], { ...VB_FLOAT[2] })]]; };
 function fillBuildPics() {
   const row = $('#buildPics'); if (!row) return;
   row.replaceChildren(...BUILD_PICS().map(([w, src, rot, run]) => h('button', { type: 'button', class: 'mgTool mgPicTool buildPic', 'data-help': `${w}: click to put one on the 🔨 Build Tab.`,
@@ -9689,6 +9691,54 @@ function meterFitFor(e, ws, yAt) {
   syncVesselPorts(u); meterBeside(e, u);
   return u;
 }
+// Save and Build all puts each Flow Meter fitting INTO the pipe where it reads all of its flow (OakBarn Brewery, 2026-12-28: "the flow
+// meters should be placed for the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold's drop that
+// feeds the Mash Tun's Sparge Arm, a Lauter (Wort) meter in the drop from the Mash Tun's Outlet. Each drop is found by following its
+// hoses, valves and fittings up to the vessel opening it serves. A meter with no such drop, or a drop too short, stays where it was.
+function meterFitsIntoPipes(fits) {
+  if (!fits.length) return;
+  const G = draft.graphics, byId = new Map(G.map(g => [g.id, g]));
+  // the pipes and hoses on an IP, and the IPs that are the same item's other openings (a valve, a fitting, a Device)
+  const across = id => {
+    const eq = eqOfIp(id); if (eq) return ['in', 'out'].map(k => `eq:${eq}:${k}`).filter(x => x !== id);
+    const dm = /^dev:(.+):(in|out)$/.exec(id || ''); if (dm) return [`dev:${dm[1]}:${dm[2] === 'in' ? 'out' : 'in'}`];
+    const ip = byId.get(id); if (ip?.kind === 'ip' && ip.attachTo && (byId.get(ip.attachTo)?.kind !== 'vessel' || byId.get(ip.attachTo)?.vesselType === 'bfit')) return G.filter(x => x.kind === 'ip' && x.attachTo === ip.attachTo && x.id !== id).map(x => x.id);
+    if (isMv(ip)) return [`eq:${ip.id}:in`, `eq:${ip.id}:out`];
+    return [];
+  };
+  const vesselEnd = id => { const ip = byId.get(id), v = ip?.kind === 'ip' && byId.get(ip.attachTo); return v?.kind === 'vessel' && v.vesselType !== 'bfit' ? { v, port: ip.port } : null; };
+  // from the top of a drop, up its hose or pipe, to the vessel opening it reaches (a few steps at most)
+  const reach = (start, ws, not) => {
+    const seen = new Set([start]); let front = [start];
+    for (let step = 0; step < 8 && front.length; step++) {
+      const next = [];
+      for (const id of front) {
+        const hit = vesselEnd(id); if (hit) return hit;
+        for (const p of G.filter(p => p.kind === 'pipe' && p.workspace === ws && p !== not && (p.from === id || p.to === id))) { const o = p.from === id ? p.to : p.from; if (o && !seen.has(o)) { seen.add(o); next.push(o); } }
+        for (const o of across(id)) if (!seen.has(o)) { seen.add(o); next.push(o); }
+      }
+      front = next;
+    }
+    return null;
+  };
+  const isMash = v => /mash/i.test(`${v.vtype || ''} ${v.label || ''}`);
+  for (const u of fits) {
+    const word = `${u.label || ''} ${(u.fittings || []).find(f => f.meter)?.meter || ''}`, want = /sparge/i.test(word) ? 'sparge' : /lauter|wort/i.test(word) ? 'outlet' : '';
+    if (!want) continue;
+    const ws = u.workspace;
+    const drop = G.filter(p => p.kind === 'pipe' && p.workspace === ws && p.straight && !p.hose && !p.locked && (p.points || []).length === 2 && p.points[0][0] === p.points[1][0])
+      .map(p => { const top = p.points[0][1] <= p.points[1][1] ? 'from' : 'to'; return { p, hit: reach(p[top], ws, p) }; })
+      .filter(x => x.hit && isMash(x.hit.v) && x.hit.port === want && !x.p.direct && Math.abs(x.p.points[1][1] - x.p.points[0][1]) >= 80)
+      .sort((x, y) => Math.abs(y.p.points[1][1] - y.p.points[0][1]) - Math.abs(x.p.points[1][1] - x.p.points[0][1]))[0]?.p;      // the longest drop: the manifold's, not a piece on the vessel
+    if (!drop) continue;
+    const [a, b] = drop.points, keep = clone(u);
+    if (meterFitOrient(u) !== 'v') meterFitTurn(u, 'v');
+    const bd = tcBend(u); if (!bd) continue;
+    u.x = +((+u.x || 0) + a[0] - bd[0]).toFixed(2); u.y = +((+u.y || 0) + (a[1] + b[1]) / 2 - bd[1]).toFixed(2); syncVesselPorts(u);
+    const r = tcFitOnPipe(u);
+    if (!r?.ok) { for (const k of Object.keys(u)) if (!(k in keep)) delete u[k]; Object.assign(u, keep); syncVesselPorts(u); }
+  }
+}
 // the other half of a Flow Meter fitting and its Device: the fitting's linked Device (beside it), or the fitting a Device is linked to
 function meterPal(it) {
   if (!it) return null;
@@ -10084,6 +10134,7 @@ async function buildBrewery(a, how) {
   // the pipes and hoses it made on top of their Tab, over the Gas Burners and other Devices it put there, like one drawn by hand (Rule
   // 1.29: "A new item gets 1"; OakBarn Brewery, 2026-12-24: "I added the Hose, why is it not layered on top of the burner?")
   for (const p of draft.graphics.filter(x => x.kind === 'pipe' && !was0.has(x.id))) moveLayer(draft, p.workspace, p, 1);
+  meterFitsIntoPipes(draft.graphics.filter(x => !was0.has(x.id) && isMeterFit(x)));      // Sparge Flow and Lauter Rate in their pipes
   renderTabs(); renderWs();
   // kept on the Brain at once, so the Build is never lost, even if Skynet, the Brain or the computer is shut down before it is
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)

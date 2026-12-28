@@ -10,7 +10,7 @@ let the water out down a drain or outside. Then they take it out again. A Proces
 ## place_Chiller = template, vessel
 
 - **template** is a Chiller Template: a chiller that goes into a vessel (an immersion chiller with 2 IPs, In and Out). Skynet has
-  **Immersion_Chiller** and **Immersion_Chiller_Same_Side**. Plate and counterflow chillers (4 IPs) sit outside
+  **Immersion_Chiller**, **Immersion_Chiller_Same_Side** and **Immersion_Chiller_Right**. Plate and counterflow chillers (4 IPs) sit outside
   the kettle on their own pipes, so they are not placed this way.
 - **vessel** is the Name of the vessel it goes into (a Label works too when only one vessel has it).
 
