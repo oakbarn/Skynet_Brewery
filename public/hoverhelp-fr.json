@@ -2742,5 +2742,6 @@
  "Pick what this vessel does on Brew Day.": "Choisissez ce que fait cette cuve le Jour de brassage.",
  "The All in One you chose. Pick another in Model.": "L'All in One choisi. Choisissez-en un autre dans Modèle.",
  "Which All in One it is. A known one comes with its size and fittings set; New All in One asks its Size and what it has.": "Quel All in One c'est. Un modèle connu arrive avec sa taille et ses raccords réglés ; New All in One demande sa Taille et ce qu'il a.",
- "Every All in One Skynet knows, from ☰ Menu > Default settings > All in Ones, where you can add your own.": "Tous les All in One que Skynet connaît, de ☰ Menu > Default settings > All in Ones, où vous pouvez ajouter les vôtres."
+ "Every All in One Skynet knows, from ☰ Menu > Default settings > All in Ones, where you can add your own.": "Tous les All in One que Skynet connaît, de ☰ Menu > Default settings > All in Ones, où vous pouvez ajouter les vôtres.",
+ "None: this vessel has no Temperature Probe. Pick a probe to add a new one: it must be built and wired.": "None : cette cuve n'a pas de Temperature Probe. Choisissez une sonde pour en ajouter une nouvelle : elle doit être construite et câblée."
 }
