@@ -2287,18 +2287,20 @@ dialog.ownImportDlg { width: min(1100px, calc(100vw - 32px)); }
 .setupDlg input.setupNumBox { width: 3.5em; min-width: 3.5em; field-sizing: content; padding-inline: 6px; margin-left: 0.8em; text-align: center; font-size: 15px; vertical-align: middle; }      /* a whole number: small, no up and down arrows; a longer one (18.93 liters) grows to show all of it (2026-12-19) */
 .setupDlg .setupPlace select { min-width: 12em; margin-left: 6px; }
 /* the Vessel Layout sample (Rule 2.75) */
-.vesselLayout { width: min(1100px, 96vw); }
-.miniDlg.vesselLayout { max-width: min(1200px, calc(100vw - 32px)); }
+.vesselLayout { width: min(1500px, 96vw); }
+.miniDlg.vesselLayout { max-width: min(1500px, calc(100vw - 32px)); max-height: calc(100vh - 24px); overflow: auto; }
+.vesselLayout .vesselLayoutPic svg { max-height: 34vh; }
 .vesselLayout .vesselLayoutPic { color: var(--text); }
 /* the parts ticked = a vessel with only those places (OakBarn Brewery's picture, 2026-11-30) */
 .vesselLayout .vesselLayoutSay { text-align: center; margin: 6px 0; }
-.vesselLayout .vesselLayoutMatch { display: flex; align-items: center; gap: 16px; color: var(--text); }
-.vesselLayout .vesselLayoutTicks { flex: 3 1 0; min-width: 0; }
-.vesselLayout .vesselLayoutTicks .setupMulti { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 8px; align-items: start; margin: 6px 0; }
+.vesselLayout .vesselLayoutMatch { display: flex; flex-direction: column; align-items: stretch; gap: 8px; color: var(--text); }
+.vesselLayout .vesselLayoutRes { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.vesselLayout .vesselLayoutTicks { min-width: 0; }
+.vesselLayout .vesselLayoutTicks .setupMulti { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr)); gap: 0 10px; align-items: start; margin: 6px 0; }
 .vesselLayout .vesselLayoutTicks .setupTick { max-width: none; text-align: center; }
 .vesselLayout .vesselLayoutTicks .setupWhere select { min-width: 0; width: 100%; }
 .vesselLayout .vesselLayoutEq { font-size: 2.4em; font-weight: 700; }
-.vesselLayout .vesselLayoutOne { flex: 2 1 0; min-width: 0; }
+.vesselLayout .vesselLayoutOne { width: min(900px, 70%); min-width: 0; }
 :is(.setupDlg, .vesselLayoutTicks) .setupWhereBtns { display: flex; gap: 8px; }
 :is(.setupDlg, .vesselLayoutTicks) .setupWhereBtns .setupPick { padding: 4px 14px; min-width: 0; }
 :is(.setupDlg, .vesselLayoutTicks) .setupMultiTick > span:first-child { min-height: 2.5em; display: flex; align-items: flex-end; justify-content: center; }
@@ -2953,3 +2955,6 @@ dialog.blockedPop .blockedHead { font-size: 2rem; font-weight: 800; margin: 0 0 
 dialog.blockedPop .blockedText { font-size: 1.35rem; font-weight: 600; line-height: 1.4; margin: 0 0 18px; color: #7a0000; }
 dialog.blockedPop .blockedBar { display: flex; justify-content: center; }
 dialog.blockedPop .blockedOk { font-size: 1.3rem; padding: 8px 40px; }
+/* this vessel's Front and Back in the Vessel Layout pop-up: a set height, so 1 or 2 sides keep the names the same readable size (2026-12-28) */
+.vesselLayout .vesselLayoutOne { width: auto; }
+.vesselLayout .vesselLayoutOne svg { height: 290px; width: auto; max-width: 100%; display: block; }

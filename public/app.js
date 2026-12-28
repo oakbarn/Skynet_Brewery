@@ -14101,7 +14101,7 @@ function defHsvGrid(body) {
     for (const [sel, on] of [[drain, pv.skirt], [tang, pv.tangential]]) sel?.classList.toggle('valveNoneSel', !!on && (!sel.value || sel.value === 'none')); };
   const sync = () => { for (const [k] of HSV_PARTS) { const sel = ctl('_hsv_' + k); if (sel && sel.value !== (pv[k] || '')) { sel.value = pv[k] || ''; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
     draw(); };
-  const draw = () => { partsBox.replaceChildren(...setupPartRows(mrows, pv, sync),
+  const draw = () => { partsBox.replaceChildren(...setupPartRows(mrows, pv, sync, () => vesselLayoutPop(pv, mrows, sync)),
     h('p', { class: 'setupPlace defVLayoutBtn' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop(pv, mrows, sync) }, '📐 Vessel Layout')));
     show(); };
   // the Sight Gauge: Left or Right, the same side as the Sight Glass's Which side? (change either one and the other follows)
@@ -23922,18 +23922,21 @@ function spotOpt(v, k, s, w) {
   const by = spotTakenBy(v, s, k);
   return h('option', { value: s, ...(v[k] === s ? { selected: true } : {}), ...(by ? { disabled: true, title: `Used by the ${partWord(by)}` } : {}) }, (by ? '⛔ ' : '') + w);
 }
-function setupPartRows(mrows, v, redraw) {
+// pop: on the vessel's page, a click on a Tick Box or a Where on the vessel? opens the Vessel Layout pop-up with that click made (OakBarn
+// Brewery, 2026-12-28, his 4.2 picture: "Click any of these and the Vessel Layout pops up")
+function setupPartRows(mrows, v, redraw, pop = null) {
+  const after = () => { redraw(); pop?.(); };
   return mrows.map((rowCh, ri) => h('div', { class: 'setupTicks setupMulti' }, ...rowCh.map(([k, t]) => h('div', { class: 'setupTick' },
     h('label', { class: 'setupMultiTick' }, h('span', {}, t), h('input', { type: 'checkbox', ...(v[k] ? { checked: true } : {}), onchange: e => {
       if (e.target.checked) v[k] = freeSpot(v, k); else delete v[k];
-      redraw(); } })),
+      after(); } })),
     // the Sight Glass: Left or Right only, two boxes (Rule 2.6); the rest: Front or Back, 20 places, a Drop Down
     // the Sight Glass: two Tick Boxes, Left and Right, one ticked (OakBarn Brewery, 2026-12-02, his Sight Glass picture)
     !v[k] || spotsOf(k).length < 2 ? '' : k === 'sight' ? h('div', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Which side?'),
       h('span', { class: 'setupWhereTicks' }, ...spotsOf(k).map(([s, w]) => h('label', { class: 'setupWhereTick' }, h('span', {}, w),
-        h('input', { type: 'checkbox', ...(v[k] === s ? { checked: true } : {}), onchange: e => { if (e.target.checked) v[k] = s; else e.target.checked = true; redraw(); } })))))
+        h('input', { type: 'checkbox', ...(v[k] === s ? { checked: true } : {}), onchange: e => { if (e.target.checked) v[k] = s; else e.target.checked = true; after(); } })))))
     : h('label', { class: 'setupWhere' }, positionName('span', { class: 'muted' }, 'Where on the vessel?'),
-      h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; redraw(); } },
+      h('select', { title: 'Where it is on the vessel', onchange: e => { v[k] = e.target.value; after(); } },
         // the Drain: only its own places, Center Low first (OakBarn Brewery, 2026-11-30); the rest: Front and Back, 20 places
         // a part with its own order (the Temperature Probe, OakBarn Brewery, 2026-12-02): the first places with no heading, then its sections
         ...(SPOT_GROUPS[k] ? SPOT_GROUPS[k].flatMap(([g, spots]) => { const os = spots.map(([s, w]) => spotOpt(v, k, s, w)); return g ? [h('optgroup', { label: g }, ...os)] : os; })
@@ -23949,7 +23952,8 @@ function vesselLayoutPop(parts, mrows, redraw) {
   // shows here and on the page
   const show = () => { pic.innerHTML = vesselLayoutSvg(parts);
     if (!mrows) return; const one = h('div', { class: 'vesselLayoutOne' }); one.innerHTML = vesselMatchSvg(parts);
-    match.replaceChildren(h('div', { class: 'vesselLayoutTicks' }, ...setupPartRows(mrows, parts, () => { show(); redraw?.(parts); })), h('span', { class: 'vesselLayoutEq' }, '='), one); };
+    // the Tick Boxes, each with its whole Where on the vessel? showing, then "=" and this vessel's Front and Back, names readable (2026-12-28)
+    match.replaceChildren(h('div', { class: 'vesselLayoutTicks' }, ...setupPartRows(mrows, parts, () => { show(); redraw?.(parts); })), h('div', { class: 'vesselLayoutRes' }, h('span', { class: 'vesselLayoutEq' }, '='), one)); };
   show();
   p.append(h('div', { class: 'bar' }, h('b', {}, 'Vessel Layout'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' },
       h('button', { type: 'button', class: 'primary', onclick: end }, 'Close'), h('button', { type: 'button', class: 'boxX', title: 'Close', 'aria-label': 'Close', onclick: end }, '✕'))),
@@ -25076,8 +25080,11 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
           const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
           // Vessel 1 sets the defaults: a part ticked, unticked or moved asks if it is the default (2026-12-05)
-          body.append(...setupPartRows(mrows, v, draw),
-            h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ ...v }, mrows, pv => { a[q.id] = { ...pv }; persist(); draw(); }) }, '📐 Vessel Layout')),
+          // an element's place stays only while an element heats it (his 4.2 picture: Gas Burner ticked, yet a Heating Element on the Back)
+          if (v.element && a[q.id.replace(/Parts$/, 'Heat')] !== 'element') { delete v.element; persist(); }
+          const layout = () => vesselLayoutPop({ ...a[q.id] }, mrows, pv => { a[q.id] = { ...pv }; persist(); draw(); });
+          body.append(...setupPartRows(mrows, v, () => { persist(); draw(); }, layout),
+            h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: layout }, '📐 Vessel Layout')),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'branch') {
           // the branch's first page: what it asks
