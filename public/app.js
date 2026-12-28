@@ -9918,7 +9918,7 @@ async function buildBrewery(a, how) {
   if (a.mfPick === 'own' && S.config.brewDefaults?.mfGrid?.circles?.length) {
     const m = mgFromFile(S.config.brewDefaults.mfGrid).m, bws = (vMade[0] || pMade[0])?.workspace || buildWs()?.name;
     const pr = m ? mgProblems(m, null, { loose: true }) : [];      // the Interview's grid only places its circles (2026-12-19)
-    if (m && bws && !pr.length) { try { const r = gridBuild(m, bws, { pumps: pMade.filter(e => e.workspace === bws) }); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
+    if (m && bws && !pr.length) { try { const r = gridBuild(m, bws, { pumps: pMade.filter(e => e.workspace === bws), manualExtra: true }); if (r.ports.length) gridAfter = r; } catch (err) { fails.push(`The Manifold Grid was not built (${err.message}).`); } }
     else if (m && pr.length) fails.push(`The Manifold Grid was not built: ${pr[0]}`);
   }
   if (String(a.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && vMade.length) {      // a pick that no longer fits the vessels and pumps: not built (2026-12-24)
@@ -11271,7 +11271,12 @@ function mgFromAnswers(side = 'hot', { items = [] } = {}) {
 }
 const MG_ROLE = { HLT: /^HLT|Hot Liquor/i, MT: /^Mash|MLT|Mash Tun/i, BK: /Kettle|^BK|Boil/i, FV: /Ferment|^FV/i };
 const MG_PLACE_ROW = 170;      // the Setup Interview grid's rows on the Build Tab: room for a 150 px pump
-function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already built (Save and Build all), moved to the P circles in order
+// a pump circle with no pump built for it and no imported Port: a Manual Pump (OakBarn Brewery, 2026-12-28, his 5.9 picture: "Additional
+// Pumps will be added as Manual Pumps. You can change them to Skynet Control once you have wired them"); with a Port, a pump Device
+const gridManualPump = (n, ws, label) => { const e = { type: MANUAL_PUMP_TYPE, subtype: 'pump', label, workspace: ws, w: 150, h: 150, ipIn: 'left', ipOut: 'right',
+  imageOff: PRESETS.pump.imageOff, imageOverlay: newOverlay('pump'), hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF', confirmation: true };
+  e.name = widgetSuggestion(e); return e; };
+function gridBuild(m, ws, { pumps = [], manualExtra = false } = {}) {      // pumps: the ones already built (Save and Build all), moved to the P circles in order; manualExtra: the Setup Interview's (gridManualPump)
   const P0 = mgPlan(m, { cell: MG.build, x0: 0, y0: 0 });
   // under the vessels already on the Tab, in the Manifold Area
   const vessels = draft.graphics.filter(g => g.kind === 'vessel' && g.workspace === ws && !g.attachTo && g.vesselType !== 'bfit' && eqClass(g));
@@ -11394,6 +11399,7 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
       const u = placeTabFitting(t, ws, tcName(t, draft.graphics), null); delete u.grouped; Object.assign(u, { label: label(n), labelVisible: false });
       if (!level) { u.ports.start.position = 'Top'; u.ports.end.position = 'Bottom'; u.rot = 90; }
       centerOn(u, at(n)); syncVesselPorts(u); out.items++; }
+    else if (n.code === 'P' && !n.port && manualExtra) { const e = gridManualPump(n, ws, label(n)); centerOn(e, at(n)); draft.elements.push(e); out.items++; }
     else if (n.code === 'EV' || n.code === 'P') {
       const e = n.code === 'EV' ? { ...(skyDevPreset(MBV_TPL) || clone(PRESETS.valve)), name: devName('ValveNew'), workspace: ws, label: label(n), orientation: level ? 'h' : 'v', imageOverlay: newOverlay('valve') }
         : { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
@@ -11411,8 +11417,8 @@ function gridBuild(m, ws, { pumps = [] } = {}) {      // pumps: the ones already
   for (const p of later.filter(q => q.what === 'hosed')) {
     const n = p.node; out.items++;
     if (n.code === 'P') {
-      const e = { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') };
-      centerOn(e, p.at); draft.elements.push(e); out.ports.push(e); if (n.port) out.start.set(e.name, n.port); hoseTo(p, devIps(e));
+      const e = n.port || !manualExtra ? { ...clone(PRESETS.pump), name: devName('PumpNew'), workspace: ws, label: label(n), imageOverlay: newOverlay('pump') } : gridManualPump(n, ws, label(n));
+      centerOn(e, p.at); draft.elements.push(e); if (e.type !== MANUAL_PUMP_TYPE) { out.ports.push(e); if (n.port) out.start.set(e.name, n.port); } hoseTo(p, devIps(e));
     } else if (n.code === 'HB') {
       const g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: false, mvFlipV: false };
       centerOn(g, p.at); draft.graphics.push(g); giveName(g, draft.graphics); hoseTo(p, mvEnds(g).filter(q => q.tap));
