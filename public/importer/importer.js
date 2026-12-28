@@ -1605,7 +1605,7 @@ function partsPage(box) {
 // that has two items with the same Label shows a blue note for 7 seconds the first time it opens. Accept is not held: the Voice Commands
 // table in Skynet settles them (Rule 15.5). A Future Use item counts too.
 function dupLabelNote(page) {
-  if ((state.dupShown ??= {})[page.kind]) return;      // shown with or without Voice Commands (2026-12-28: the suggested name is made regardless)
+  if (state.voiceUse !== true || (state.dupShown ??= {})[page.kind]) return;      // only with Voice Commands Yes; the suggested name is made regardless (2026-12-28)
   const { found } = partState(page), seen = new Map();
   for (const e of found) { if (skipOf(e)) continue; const l = String(labelOf(e) ?? '').trim(), k = l.toLowerCase(); if (k) seen.set(k, [...(seen.get(k) ?? []), l]); }
   const dups = [...seen.values()].filter(v => v.length > 1).map(v => v[0]);
@@ -1615,7 +1615,7 @@ function dupLabelNote(page) {
   let n = $('#dupNote'); if (!n) { n = document.createElement('div'); n.id = 'dupNote'; n.setAttribute('role', 'status'); document.body.append(n); }
   // OakBarn Brewery, 2026-12-28: "Just say that they are Duplicated and that a suggested Voice Command will be created (and only if they said
   // Yes to Voice Commands ...). The suggested name will be created regardless of their answer"
-  n.textContent = `${words} A suggested Skynet Name${state.voiceUse === true ? ' and a suggested Voice Command' : ''} will be created for each one.`;
+  n.textContent = `${words} A suggested Voice Command will be created for each one.`;
   n.classList.add('show'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 7000);
 }
 // what the item pages send to the Schema: per kind, each found item by its Skynet name with its details, and the empty slots

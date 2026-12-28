@@ -40,7 +40,10 @@ assert.match(imp, /goStep\(steps\(\)\.findIndex\(\(\[x\]\) => x === 'parts'\)\);
 // 10. Floats: the drawings large, right of the table, one above the other (2026-12-25; were small with Double Click to Enlarge)
 assert.match(imp, /const FLOAT_PICTURE = `<div class="floatPic floatLarge">\$\{floatOne\(true\)\}\$\{floatOne\(false\)\}<\/div>`;/);
 // 11. duplicate Labels: a blue note for 7 seconds the first time a page opens, Accept not held
-assert.match(imp, /give each one its own Voice Command later in Skynet \(☰ Menu > Voice Commands\)\./);
+// 2026-12-28 (Fritz): just says they are duplicated and that a suggested Voice Command will be made; only with Voice Commands Yes
+assert.match(imp, /is duplicated\.` :/);
+assert.match(imp, /A suggested Voice Command will be created for each one\./);
+assert.match(imp, /if \(state\.voiceUse !== true \|\| \(state\.dupShown \?\?= \{\}\)\[page\.kind\]\) return;/);
 assert.match(imp, /setTimeout\(\(\) => n\.classList\.remove\('show'\), 7000\)/);
 // 12. On/Off (Not Controlled), the Glycol probe, the Duty Cycle safe start, the mouse wheel
 assert.deepEqual(cleanPartDetails('gchiller', { as: 'hysteresis', probe: 'ChillerTemp' }), { as: 'hysteresis', probe: 'ChillerTemp' });
