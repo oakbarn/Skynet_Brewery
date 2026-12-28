@@ -409,10 +409,11 @@ export function vesselRows(n) {
     { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
       ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
     // which BIAB it is, on its Used for page (2026-12-28): a known one fills in its Size; My own pot is measured
-    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab',
-      ask: 'Which BIAB is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
-      choices: ctx => biabChoicesOf(ctx?.defaults), pics: ctx => biabPicsOf(ctx?.defaults), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
-      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), start: ctx => biabChoicesOf(ctx.defaults).some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : '' },
+    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab' || KETTLE_PICK_USES.includes(a?.[v + 'Use']),
+      ask: a => a?.[v + 'Use'] === 'biab' ? 'Which BIAB is it?' : 'Which kettle is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
+      choices: (ctx, a) => biabChoicesOf(ctx?.defaults, a?.[v + 'Use']), pics: (ctx, a) => biabPicsOf(ctx?.defaults, a?.[v + 'Use']), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), liveStart: a => KETTLE_PICK_USES.includes(a?.[v + 'Use']) ? BIAB_OWN : '',
+      start: ctx => { const use = D(ctx, 'Use'), list = biabChoicesOf(ctx.defaults, use); return list.some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : use && use !== 'biab' ? BIAB_OWN : ''; } },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', group: v + 'Q', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
@@ -562,9 +563,14 @@ export const BIAB_OWN = 'own';
 // page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
 export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
 const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
-const biabTiles = bd => biabModels(bd).flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
-export const biabChoicesOf = bd => [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
-export const biabPicsOf = bd => ({ ...Object.fromEntries(biabTiles(bd).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
+// a pot with its own heater (the DigiBoil, the 40 L heater) is also an HLT or a Brew Kettle (OakBarn Brewery, 2026-12-24: "DigiBoil = an HLT,
+// Brew Kettle or BIAB vessel"; 2026-12-27: "Or an HLT or BK"; the 40 L heater the same way is the coordinator's pick): those uses show
+// Which kettle is it? with only those pots, My own pot first and picked to start (no click added for a plain kettle)
+export const KETTLE_PICK_USES = ['hlt', 'bk', 'bkhlt'];
+const biabTiles = (bd, use) => (use && use !== 'biab' ? [...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS] : biabModels(bd))
+  .flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
+export const biabChoicesOf = (bd, use) => use && use !== 'biab' ? [[BIAB_OWN, 'My own pot'], ...biabTiles(bd, use).map(t => [t.k, t.words])] : [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+export const biabPicsOf = (bd, use) => ({ ...Object.fromEntries(biabTiles(bd, use).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
 // the Size a picked BIAB fills in, in the Units: its Diameter and Height, and the size it is sold as (Purported Volume); null: My own pot
 export function biabSizeOf(bd, k, units) {
   const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
