@@ -2728,7 +2728,9 @@ const pipeWidth = (p, bySize) => (p.hose ? hoseSize(p.workspace) : pipeSize(p.wo
 // on the manifold. On a normal tab, proportional"; since 2026-12-26 it had been drawn twice their size there).
 const FRONT_VALVE_BUILD_K = 0.5;
 const isFrontValvePic = o => /(?:_Front(?:_Elbow)?_(?:Open|Closed)|(?:Front_Elbow|Front)C?)\.svg$/.test(String(o?.image ?? ''));
-const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;
+// 👁 Preview shows the Build Tab as its real Tab: everything on a vessel in proportion there too (Rule 5.29; OakBarn Brewery, 2026-12-28: "in the
+// preview the valve size is wrong as it needs to be proportional to the vessels")
+const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || previewing || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;
 // The Default pipe size and hose size (☰ Menu > Default settings; Fritz, 2026-11-07: "setting a Default Pipe size and have all the
 // devices with Ips conform to that size", Rules 2.42 and 5.36): a new pipe or hose starts at it, and a Device, Pipe Fitting or other
 // item with IPs that has no pipe on it is drawn for the Default pipe size. 1/2" when not set.
