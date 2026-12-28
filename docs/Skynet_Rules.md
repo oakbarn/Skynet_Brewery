@@ -4000,7 +4000,10 @@ thread "Standardize valve size and IPs", Help 131).
   ends a quarter in from each side of its square box. Burners (Gas Burner, Flat Plate Ignition, Pilot Light) start at 100 and have no IPs. **The one exception:** Save and Build all draws a vessel at the scale that fits its slot (**about 30%**) of its
   full size with everything bundled on it (its valves, elbows, Sparge Return, probe tees and the pipes between them, each marked `vk`),
   and on a **normal Tab** those are drawn at 30% of their pipe size. On a **Build Tab** they are drawn full size, all but the Sight Glass, which is part of the vessel's drawing and stays at 30% there
-  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). A hose, or a pipe a
+  too (2026-12-25: "Except for one thing: Sight Glass at 30%"). **On a Build Tab a vessel's valves are the same size as the valves on
+  the manifold** (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"):
+  a front-view valve (the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its box, where a side-view valve uses its middle
+  half, so on a Build Tab a front-view valve is drawn at half its box, the same 75 as a manifold valve. Test: test/vesselvalvesize.test.js. A hose, or a pipe a
   user joins on later, is never made smaller.
   Hose or Pipe from the pump to its Inlet IP and Outlet IP ends in a **TC ferrule** on its spot (Rule 5.27).
 - **The IPs are always on the same spots:** Horizontal at the middle of the left and right sides, **(0, 150)** and **(300, 150)**;
@@ -12766,3 +12769,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "BR1w1_2_Ambient~Temp_HO #1 why on Hold?", "Also the CTRL Box Temp"): an imported Temperature Probe with no vessel (ambient, control box) goes on the Brew House Tab in a Gauge Area place, not the Hold Tab; the Importer's Skynet Tab column and suggested name say Brew House (BH).
 - 2026-12-28: Rule 2.75 changed (OakBarn Brewery: "Abenaki would have to move it to the Fermentation Tab. So make the Skynet Tab a DDLB"): the Importer's Interface/Ports Skynet Tab column is a drop-down list (Brew House, Fermentor, Hold); a pick goes in the file (el.skyTab) and the Panel builds the item on that Tab.
 - 2026-12-28: Rule 3.1 changed (OakBarn Brewery: "OK BR_1wire_1x2_Ambient~Temp_BH"; "the x is not mathematical?" Yes, "That makes it much plainer"): a 1-Wire Index ID is Interface ID + _1wire_ + circuit + x + probe Index (BM_1wire_1x2; was BM1w1_2); a circuit is BM_1wire_1; with no Interface ID OneWire_1x2.
+- 2026-12-28: Rule 5.29 fixed (OakBarn Brewery: "On the Build tab, same size as the valves on the manifold. On a normal tab, proportional"): since 2026-12-26 a vessel's front-view valves were drawn twice the manifold valve size on a Build Tab; now half their box there, the same 75 as a manifold valve. Normal Tab unchanged.

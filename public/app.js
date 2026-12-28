@@ -2712,7 +2712,13 @@ const pipeWidth = (p, bySize) => (p.hose ? hoseSize(p.workspace) : pipeSize(p.wo
 // Only on a normal Tab: on a Build Tab they are drawn full size (2026-12-25: "on a vessel on a normal tab, they are reduced to the 30%
 // when bundled with the vessel, but only on the normal tab. It will be different on a Build tab").
 // A Sight Glass is part of its vessel's drawing: 30% on a Build Tab too (2026-12-25: "Except for one thing: Sight Glass at 30%").
-const vkOf = o => +o?.vk > 0 && +o.vk < 1 && (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build) ? +o.vk : 1;
+// A front-view valve on a vessel (looking down its pipe: the outlet's Manual Ball or Butterfly Valve on a front elbow) fills its whole box,
+// where a side-view valve is drawn in the middle half of its box, 75 IP to IP (the Valve Standard). On a Build Tab it is drawn at half
+// its box, so it is the same size as the valves on the manifold (OakBarn Brewery, 2026-12-28: "On the Build tab, same size as the valves
+// on the manifold. On a normal tab, proportional"; since 2026-12-26 it had been drawn twice their size there).
+const FRONT_VALVE_BUILD_K = 0.5;
+const isFrontValvePic = o => /(?:_Front(?:_Elbow)?_(?:Open|Closed)|(?:Front_Elbow|Front)C?)\.svg$/.test(String(o?.image ?? ''));
+const vkOf = o => +o?.vk > 0 && +o.vk < 1 ? (isSightGlass(o) || !L().workspaces.find(w => w.name === o.workspace)?.build ? +o.vk : isFrontValvePic(o) ? Math.max(+o.vk, FRONT_VALVE_BUILD_K) : 1) : 1;
 // The Default pipe size and hose size (☰ Menu > Default settings; Fritz, 2026-11-07: "setting a Default Pipe size and have all the
 // devices with Ips conform to that size", Rules 2.42 and 5.36): a new pipe or hose starts at it, and a Device, Pipe Fitting or other
 // item with IPs that has no pipe on it is drawn for the Default pipe size. 1/2" when not set.
