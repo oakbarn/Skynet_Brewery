@@ -24243,7 +24243,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
     // a Manual Valve page: its Connection to Manifold is not chosen yet
     const connMissing = q => q?.kind === 'valves' ? valvesConnMissing(a, q.vessel) : !!q?.conn && !a[q.id + 'Conn'];
     // a row not answered yet (Next ▶ has the ⛔): on its own page, or on its vessel's one dialog
-    const grpBlocked = x => (mustBuild(x, a) && !builtLock) || (asTicks(x, ctx, a) ? tickedOf(x) == null || useBlank(x) || connMissing(x) || lblBlank(x) : x.kind === 'potpick' ? !tickedOf(x) : x.kind === 'aiohas' ? aioHasMissing(a[x.id]).length > 0 : x.kind === 'valves' ? connMissing(x) : x.kind === 'procpick' ? processPickMissing(a).length > 0 : x.must && !answered.has(x.id));
+    const grpBlocked = x => (mustBuild(x, a) && !builtLock) || (asTicks(x, ctx, a) ? tickedOf(x) == null || useBlank(x) || connMissing(x) || lblBlank(x) : x.kind === 'potpick' ? !(tickedOf(x) || x.liveStart?.(a)) : x.kind === 'aiohas' ? aioHasMissing(a[x.id]).length > 0 : x.kind === 'valves' ? connMissing(x) : x.kind === 'procpick' ? processPickMissing(a).length > 0 : x.must && !answered.has(x.id));
     let grpOn = false, grpRest = false;      // drawing a row of a vessel's one dialog (and not its first row)
     const noNext = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: 'Not available until this question is answered: click an answer.' }, 'Next ▶');
     let lblTyping = false;      // the Label box drew the page again as it was typed in: it keeps the focus
@@ -24706,6 +24706,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
+          // a kettle use (HLT, BK) starts on My own pot even when Used for was changed on this page (q.liveStart, 2026-12-28)
+          if (!tickedOf(q) && q.liveStart?.(a)) { a[q.id] = q.liveStart(a); ticked.set(q.id, a[q.id]); }
           const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k);
             // a BIAB picked fills in its Size below (q.fill, 2026-12-28); My own pot keeps what was typed
             const sz = q.fill?.(ctx, a, k); if (sz && q.sizeFrom) { a[q.sizeFrom] = sz; ticked.set(q.sizeFrom, sz); answered.add(q.sizeFrom); persist(); }

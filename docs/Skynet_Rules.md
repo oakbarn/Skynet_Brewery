@@ -2321,7 +2321,8 @@ answers and changes nothing until **✔ Finish**.
   Skynet over each, "similar to what they sell as graphics", "just similar profiles": Plastic Bucket first ("most people start there"),
   Conical, Unitank, Stainless Bucket, Glass Carboy,
   Plastic Carboy, Corny Keg ("I have fermented in them"), Other, and a **second row**: Stainless Conical Bucket, Plastic Pressure
-  Conical, Plastic Pressure Fermentor, Ceramic Crock ("Ceramic Crock Fermentation Vessel") and Plastic Jug with Tap ("plastic
+  Conical, Plastic Pressure Fermentor, Plastic Fermentor (ADDED 2026-12-28, OakBarn Brewery, of the 30 L flat-bottom FermZilla:
+  "Plastic Fermentor": round, flat bottom, an airlock, no pressure), Ceramic Crock ("Ceramic Crock Fermentation Vessel") and Plastic Jug with Tap ("plastic
   fermentors, 2 are" pressure fermentors, "create line drawing similar"): "On the Type add a second row (I know this violates the rule but here it makes sense)", the one exception to Rule 2.6's 8
   Tick Boxes on a line; no shop or maker names), then How is it cooled? with only the ways
   that fit that kind (Not Cooled, Fermentation Chamber, Peltier, Manual Ice Bath, Glycol Coil, Glycol Jacket: "Glycol can be Coil or
@@ -2768,6 +2769,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   BIAB system and of the DigiBoil (Clawhammer 10 gal and 20 gal, Ss Brewtech SVBS 12 gal, DigiBoil 8 gal and 65 L, Grainfather Sparge Water Heater 40 L) and **My own pot**, on
   the same page, one click (a must). A picked one fills in the Size (Diameter, Height, Purported Volume; still changed there) and ticks
   Internal Electric Element on How is it heated?; My own pot is measured as before.
+- **Which kettle is it?** (ADDED 2026-12-28, OakBarn Brewery, 2026-12-24/27: the DigiBoil is "an HLT, Brew Kettle or BIAB vessel"; "Or an
+  HLT or BK"; the Grainfather 40 L heater the same way is the coordinator's pick): Used for = HLT, Boil Kettle or BK and HLT shows the pots
+  with their own heater (DigiBoil 8 gal and 65 L, Grainfather Heater 40 L) after **My own pot**, which is picked to start (no click added
+  for a plain kettle). A picked one fills in the Size and ticks Internal Electric Element as on a BIAB.
 2.76 **A dialog with a selection or menu at the top keeps its top frozen** (OakBarn Brewery, 2026-11-27, of the Setup Interview: "Also
 this is frozen"; "And that should be a rule on any dialogs that have a selection or menu on the top"). The buttons, the title and the
 menu (steps strip, tabs, a selection) stay in place at the top of the dialog; only what is under them scrolls. First built in the
@@ -11389,6 +11394,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
+- 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery, his two Build a Vessel pictures): one dialog for each Hot Side vessel (Used for + Label, Size with Use 3 in, How heated, parts), then its box; BIAB a Used for choice (General Type BIAB, all three Process names, Bag, no None heat); no Steam Slayer asked on an HLT or Mash Tun. Rule 19.5 CHANGED: 🔨 Build a Vessel is the Interview's own vessel pages, 🔨 Build puts it on the Build Tab; BIAB in the General Type list. Rule 5.52: BIAB its own General Type. Help 248, 166.

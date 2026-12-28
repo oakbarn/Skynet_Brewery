@@ -565,7 +565,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(ids('3'), ['fermentorCount', 'f1Type', 'f1Cool', 'f2Type', 'f2Cool', 'f3Type', 'f3Cool']);
   assert.equal(ids('9').length, 19);
   assert.deepEqual(m.FERMENTOR_TYPES.map(([, w]) => w), ['Conical', 'Unitank', 'Stainless Bucket', 'Glass Carboy', 'Plastic Carboy', 'Corny Keg',
-    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
+    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Plastic Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.FERMENTOR_PICS[k], k + ': its picture');
   // "add a second row (I know this violates the rule but here it makes sense)": 8 on the first line, the rest on a second
   const ft = SETUP_QUESTIONS.find(q => q.id === 'f1Type');
@@ -1397,7 +1397,13 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.5, vheight: 19.8, volume: 20, calcVolume: 23 });
     assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
     assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));
-    assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'hlt' }, {}).some(q => q.id === 'v1Biab'), 'only a BIAB');
+    assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'mlt' }, {}).some(q => q.id === 'v1Biab'), 'not a Mash Tun');
+    // Which kettle is it? (2026-12-28): an HLT or BK gets the pots with their own heater, My own pot first and picked to start
+    assert.deepEqual(biabChoicesOf({}, 'hlt').map(([, t]) => t), ['My own pot', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L']);
+    const kq = shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'bk' }, {}).find(q => q.id === 'v1Biab');
+    assert.equal(kq.ask({ v1Use: 'bk' }), 'Which kettle is it?');
+    assert.equal(kq.liveStart({ v1Use: 'bk' }), BIAB_OWN, 'no click added for a plain kettle');
+    assert.equal(kq.liveStart({ v1Use: 'biab' }), '', 'a BIAB is picked');
     assert.deepEqual(aioChoicesOf({}).map(([, t]) => t), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather', 'New All in One']);
     assert.ok(!aioChoicesOf({ aioModels: [...aioModelsOf({}), { ...BIAB_MODELS[0] }] }).some(([k]) => k === 'clawhammer'), 'an older saved list drops a BIAB'); }
   assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');

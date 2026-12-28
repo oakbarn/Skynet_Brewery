@@ -409,10 +409,11 @@ export function vesselRows(n) {
     { id: v + 'AioHas', group: v + 'Q', step: 'Brewery', kind: 'aiohas', save: 'defaults', ifSet: true, aioNew: true, when, head: of, show: a => a?.[v + 'Use'] === 'aio' && a?.[v + 'Aio'] === AIO_NOT_LISTED,
       ask: 'What does it have?', why: 'Set each one for your own All in One.', start: ctx => aioHasClean(D(ctx, 'AioHas')) || '' },
     // which BIAB it is, on its Used for page (2026-12-28): a known one fills in its Size; My own pot is measured
-    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab',
-      ask: 'Which BIAB is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
-      choices: ctx => biabChoicesOf(ctx?.defaults), pics: ctx => biabPicsOf(ctx?.defaults), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
-      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), start: ctx => biabChoicesOf(ctx.defaults).some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : '' },
+    { id: v + 'Biab', group: v + 'Q', step: 'Brewery', kind: 'potpick', save: 'defaults', ifSet: true, when, head: of, show: a => a?.[v + 'Use'] === 'biab' || KETTLE_PICK_USES.includes(a?.[v + 'Use']),
+      ask: a => a?.[v + 'Use'] === 'biab' ? 'Which BIAB is it?' : 'Which kettle is it?', why: 'Click its picture: Skynet fills in its size. My own pot: measure it below.',
+      choices: (ctx, a) => biabChoicesOf(ctx?.defaults, a?.[v + 'Use']), pics: (ctx, a) => biabPicsOf(ctx?.defaults, a?.[v + 'Use']), sizeFrom: v + 'Size', heatFrom: v + 'Heat',
+      fill: (ctx, a, k) => biabSizeOf(ctx?.defaults, k, a?.units), liveStart: a => KETTLE_PICK_USES.includes(a?.[v + 'Use']) ? BIAB_OWN : '',
+      start: ctx => { const use = D(ctx, 'Use'), list = biabChoicesOf(ctx.defaults, use); return list.some(([k]) => k === D(ctx, 'Biab')) ? D(ctx, 'Biab') : use && use !== 'biab' ? BIAB_OWN : ''; } },
     // How is Vessel n heated?, the second page (2026-12-14: was the first); All in One ticked here ticks it on Used for too
     { id: v + 'Heat', group: v + 'Q', aioPair: v + 'Use', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head: of,
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
@@ -562,9 +563,14 @@ export const BIAB_OWN = 'own';
 // page: body 330 mm across, 625 mm high without its lid, outside sizes). Picked for the 40 L HLT (a KegLand unit may have been meant)
 export const HEATED_POTS = [{ id: 'gfswh', name: 'Grainfather Heater', like: 'pot', pic: 'Images/Skynet/Vessels/Vessel_Kettle_Tall.svg', sizes: [{ id: 'gfswh40', vol: 40, dia: 33, height: 62.5 }] }];
 const biabModels = bd => [...BIAB_MODELS, ...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS];
-const biabTiles = bd => biabModels(bd).flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
-export const biabChoicesOf = bd => [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
-export const biabPicsOf = bd => ({ ...Object.fromEntries(biabTiles(bd).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
+// a pot with its own heater (the DigiBoil, the 40 L heater) is also an HLT or a Brew Kettle (OakBarn Brewery, 2026-12-24: "DigiBoil = an HLT,
+// Brew Kettle or BIAB vessel"; 2026-12-27: "Or an HLT or BK"; the 40 L heater the same way is the coordinator's pick): those uses show
+// Which kettle is it? with only those pots, My own pot first and picked to start (no click added for a plain kettle)
+export const KETTLE_PICK_USES = ['hlt', 'bk', 'bkhlt'];
+const biabTiles = (bd, use) => (use && use !== 'biab' ? [...aioModelsOf(bd).filter(m => m.like === 'digiboil'), ...HEATED_POTS] : biabModels(bd))
+  .flatMap(m => (m.sizes || []).map(z => ({ k: `${m.id}.${z.id}`, words: `${m.name} ${z.label || `${z.vol} L`}`, pic: m.pic, m, z })));
+export const biabChoicesOf = (bd, use) => use && use !== 'biab' ? [[BIAB_OWN, 'My own pot'], ...biabTiles(bd, use).map(t => [t.k, t.words])] : [...biabTiles(bd).map(t => [t.k, t.words]), [BIAB_OWN, 'My own pot']];
+export const biabPicsOf = (bd, use) => ({ ...Object.fromEntries(biabTiles(bd, use).map(t => [t.k, t.pic])), [BIAB_OWN]: 'Images/Skynet/Vessels/Vessel_Kettle_Basic.svg' });
 // the Size a picked BIAB fills in, in the Units: its Diameter and Height, and the size it is sold as (Purported Volume); null: My own pot
 export function biabSizeOf(bd, k, units) {
   const t = biabTiles(bd).find(x => x.k === k); if (!t) return null;
@@ -1010,6 +1016,8 @@ export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'pelt
   ['ssconical', 'Stainless Conical Bucket', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
   ['pressureconical', 'Plastic Pressure Conical', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],
   ['pressurefermentor', 'Plastic Pressure Fermentor', ['none', 'chamber', 'peltier', 'icebath', 'glycolcoil']],      // the rounder one, no cone
+  // the 30 L flat-bottom FermZilla kind (OakBarn Brewery, 2026-12-28: "Plastic Fermentor"): round, flat bottom, an airlock, no pressure
+  ['plasticfermentor', 'Plastic Fermentor', ['none', 'chamber', 'peltier', 'icebath']],
   ['crock', 'Ceramic Crock', ['none', 'chamber', 'peltier', 'icebath']],
   ['plasticjug', 'Plastic Jug with Tap', ['none', 'chamber', 'peltier', 'icebath']],
   // (OakBarn Brewery, 2026-11-28: "Missing many of the new depictions of plastic fermentors I sent early as a picture"): the tall plain
@@ -1039,6 +1047,8 @@ export const FERMENTOR_PICS = {
   pressureconical: C('<path d="M15 48l-4 38M45 48l4 38M12 78h36" stroke="#7f7f7f" stroke-width="2.5"/><circle cx="30" cy="67" r="5" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 18q0-9 16-9t16 9v30l-10 12h-12l-10-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M15.3 18q0-7.7 14.7-7.7t14.7 7.7v4H15.3z" fill="#dff3f9"/><path d="M14 48h32" stroke="#7f7f7f" stroke-width="2"/><path d="M26 4h8v5h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
   // his pictures (OakBarn Brewery, 2026-11-28): colored, the beer in it, on a stand with a ring
   pressurefermentor: C('<defs><clipPath id="pfTop"><rect x="0" y="0" width="60" height="15"/></clipPath></defs><path d="M17 58l-4 28M43 58l4 28M15 80h30" stroke="#7f7f7f" stroke-width="2.5"/><path d="M19 56h22l3 22H16z" fill="#222"/><circle cx="30" cy="70" r="5" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="26" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="34" rx="17.8" ry="24.8" fill="#dff3f9" clip-path="url(#pfTop)"/><path d="M26 4h8v4h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
+  // the round plastic fermentor with a flat bottom and an airlock on its lid (2026-12-28), drawn like the others: the beer and light headspace
+  plasticfermentor: C('<defs><clipPath id="plfTop"><rect x="0" y="0" width="60" height="34"/></clipPath></defs><rect x="25" y="2" width="10" height="11" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 10V6q2-2 4 0v4" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 13v5" stroke="#7f7f7f" stroke-width="2"/><path d="M11 84V40q0-22 19-22t19 22v44z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 84V40q0-20.7 17.7-20.7T47.7 40v44z" fill="#dff3f9" clip-path="url(#plfTop)"/><path d="M8 84h44" stroke="#7f7f7f" stroke-width="2.5"/>'),
   // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
   plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/><path d="M27 72h6M30 72v5M27 77h6" stroke="#fafafa" stroke-width="2"/>'),
   // a tall drum with a grey lid, the beer in it and white headspace
