@@ -1390,7 +1390,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.deepEqual(M.map(m => m.name), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'DigiBoil', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather']);
   // a BIAB is never an All in One (OakBarn Brewery, 2026-12-27: "All BIAB are only BIAB Category and NOT All in One"); no DigiBoil either
   { const { BIAB_MODELS, aioChoicesOf } = await import('../public/setupinterview.js');
-    assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer BIAB', 'Ss Brewtech SVBS (eBIAB)']);
+    assert.deepEqual(BIAB_MODELS.map(m => m.name), ['Clawhammer', 'Ss Brewtech SVBS']);
+    // Which BIAB is it? (2026-12-28): each size of each BIAB system and of the DigiBoil, then My own pot; a pick fills in its Size
+    const { biabChoicesOf, biabSizeOf, BIAB_OWN, shownQuestions } = await import('../public/setupinterview.js');
+    assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L', 'My own pot']);
+    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.5, vheight: 19.8, volume: 20, calcVolume: 23 });
+    assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
+    assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));
+    assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'hlt' }, {}).some(q => q.id === 'v1Biab'), 'only a BIAB');
     assert.deepEqual(aioChoicesOf({}).map(([, t]) => t), ['BrewZilla Gen 4', 'BrewZilla Gen 3', 'Robobrew', 'Anvil Foundry', 'Braumeister', 'Grainfather', 'New All in One']);
     assert.ok(!aioChoicesOf({ aioModels: [...aioModelsOf({}), { ...BIAB_MODELS[0] }] }).some(([k]) => k === 'clawhammer'), 'an older saved list drops a BIAB'); }
   assert.deepEqual(aioVolumes(of('bz3')).map(([k]) => k), ['', 'bz35', 'bz65', 'bz100'], 'the old keys kept (Meaningless Key)');
@@ -1777,7 +1784,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const qi = id => SETUP_QUESTIONS.findIndex(q => q.id === id);
   assert.ok(qi('waterTabs') < qi('brewProcs') && qi('brewProcs') < qi('automation'), 'after Water, before the Interface');
   assert.deepEqual(m.brewStepsStart({ vesselCount: '3' }), ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean']);
-  assert.ok(m.brewStepsStart({ vesselCount: '3', fermentorCount: '1' }).includes('Ferment'), 'Ferment with a Fermentor');
+  assert.ok(!m.brewStepsStart({ vesselCount: '3', fermentorCount: '1' }).includes('Ferment'), 'no Ferment step: fermenting runs on its own');
   const tpl = [{ step: 'Mash', name: 'Skynet_Mash' }, { step: 'Mash', name: 'Skynet_Mash_1_Vessel' }, { step: 'Mash', name: 'Skynet_Mash_2_Vessel' }];
   assert.equal(m.brewTemplateOf({ vesselCount: '1' }, 'Mash', tpl), 'Skynet_Mash_1_Vessel');
   assert.equal(m.brewTemplateOf({ vesselCount: '2' }, 'Mash', tpl), 'Skynet_Mash_2_Vessel');
@@ -1786,7 +1793,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   const list = [['v1', 'element', 'element'], ['v1', 'probe', 'probe'], ['v2', 'probe', 'probe'], ['v3', 'element', 'element'], ['v3', 'probe', 'probe'], ['v3', 'burner', 'valve'], ['p1', 'pump', 'pump'], ['p2', 'pump', 'pump'], ['f1', 'probe', 'probe']]
     .map(([t, k, kind]) => ({ id: `${t}_${k}`, t, k, kind }));
   assert.deepEqual(m.brewJobsAuto({ vesselCount: '3', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk' }, list), { HLT_Heater: 'v1_element', HLT_Probe: 'v1_probe', Mash_Probe: 'v2_probe',
-    Boil_Heater: 'v3_element', Boil_Probe: 'v3_probe', Mash_Pump: 'p1_pump', Clean_Pump: 'p1_pump', Whirlpool_Pump: 'p2_pump', Chill_Pump: 'p2_pump', Transfer_Pump: 'p2_pump', Ferment_Probe: 'f1_probe' }, 'from what each vessel is used for');
+    Boil_Heater: 'v3_element', Boil_Probe: 'v3_probe', Mash_Pump: 'p1_pump', Clean_Pump: 'p1_pump', Whirlpool_Pump: 'p2_pump', Chill_Pump: 'p2_pump', Transfer_Pump: 'p2_pump' }, 'from what each vessel is used for');
   assert.ok(!m.brewJobFits('Chill_Water', list.find(x => x.k === 'burner')), 'a Gas Burner Valve is no water valve');
   { const two = [...list, { id: 'v4_element', t: 'v4', k: 'element', kind: 'element' }, { id: 'v4_probe', t: 'v4', k: 'probe', kind: 'probe' }];
     const o = m.brewJobsAuto({ vesselCount: '4', v1Use: 'hlt', v2Use: 'mlt', v3Use: 'bk', v4Use: 'hlt' }, two);

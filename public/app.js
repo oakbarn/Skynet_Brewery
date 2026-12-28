@@ -24623,12 +24623,17 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         } else if (q.kind === 'potpick') {
           // one vessel's simple pots, each drawn by Skynet on its cook top or Turkey Fryer (OakBarn Brewery, 2026-11-28): a click picks
           // one, Next ▶ goes on; Build it from parts asks the parts
-          const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k); draw(); };
+          const on = tickedOf(q), pickIt = k => { a[q.id] = k; ticked.set(q.id, k);
+            // a BIAB picked fills in its Size below (q.fill, 2026-12-28); My own pot keeps what was typed
+            const sz = q.fill?.(ctx, a, k); if (sz && q.sizeFrom) { a[q.sizeFrom] = sz; ticked.set(q.sizeFrom, sz); answered.add(q.sizeFrom); persist(); }
+            // each one has its own electric element: How is it heated? is ticked Internal Electric Element (still changed there)
+            if (sz && q.heatFrom) { a[q.heatFrom] = 'element'; ticked.set(q.heatFrom, 'element'); persist(); }
+            draw(); };
           // an All in One's pictures are its Vessel Templates' (q.pics, OakBarn Brewery, 2026-11-29)
           const pics = typeof q.pics === 'function' ? q.pics(ctx, a) : q.pics;      // an All in One's: Default settings' All in Ones (2026-12-27)
           body.append(h('div', { class: 'setupPots' }, ...choicesOf(q, ctx, a).map(([k, words]) => h('button', { type: 'button', class: 'setupPot' + (on === k ? ' cur' : ''), onclick: () => pickIt(k) },
             k === 'build' ? h('div', { class: 'setupPotBuild' }, '🔨') : pics?.[k] ? h('img', { src: media(pics[k]), alt: words, style: grpOn ? 'height:46px;width:auto' : 'height:120px;width:auto' })
-              : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', 120), h('b', {}, words)))),
+              : potLook(interviewPot({ ...a, [q.id]: k }, 'vessel'), 'built', grpOn ? 46 : 120), h('b', {}, words)))),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', !on ? noNext() : h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'aiohas') {
           // a New All in One's What does it have? (2026-12-27): the Build Tab All in One pop-up's boxes, each a must but the outlets and watts
@@ -26401,7 +26406,8 @@ async function newSchemaFromTemplate(name) {
   await saveLayout({ leave: true });
   // the Brew Process: every job picked, Whirlpool and Chill or Chill, then Build the Brew Day
   await api('PUT', '/ui/brewprocess', { templates: plan.templates, fields: plan.fields });
-  const built = await api('POST', '/ui/brewprocess/build'); BP = null;
+  // a Fermentor on its own has no Brew Day: each fermentor runs its own Fermentation Schedule (Rule 16.20)
+  const built = Object.values(plan.templates).some(Boolean) ? await api('POST', '/ui/brewprocess/build') : { built: [] }; BP = null;
   toast(`Schema "${name}" is ready: ${plan.elements.length} Devices and Widgets, Brew Day built (${built.built.length} Processes). Pipe the equipment, check each job in ☰ Menu > Brew Process (🎯 click it on the Tab), then ▶ Start Brew Day.`, false, 12000);
   if (r.simulator && !r.real) await newSchemaInterface(r.iface, r.wasSim);
   return schemaInterview({ short: true });      // About and Done (Rule 2.58): the Template's questions made the boards, Tabs and equipment
@@ -26547,7 +26553,7 @@ const NSI_TIP = {
 const NSI_KINDS = [['brew', 'Brewing (Brew House)'], ['ferment', 'Fermentation'], ['clean', 'Cleaning'], ['other', 'Other (you name it)']];
 const NSI_LEVELS = [['stove', 'Stove Top (Extract)'], ['partial', 'Extract with Partial Grain'], ['biab', 'All Grain, 1 Vessel (BIAB)'], ['two', 'All Grain, 2 Vessels'], ['mashtun', 'All Grain with Mash Tun (3 Vessels)']];
 // the Processes each one is offered (a Brew Process step: its Skynet Process Template), by what the Tab is for and its Level
-const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: ['Ferment'], clean: ['Clean'] };
+const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: [], clean: ['Clean'] };      // a Fermentation Tab: each fermentor's own Fermentation Schedule (Rule 16.20), no Brew Process step
 const NSI_NO_MASH = ['Heat_Strike', 'Strike', 'Mash'];
 const nsiProcs = (kind, level) => kind === 'other' ? Object.values(NSI_PROCS).flat() : (NSI_PROCS[kind] || []).filter(k => kind !== 'brew' || level !== 'stove' || !NSI_NO_MASH.includes(k)).filter(k => kind !== 'brew' || level !== 'partial' || !['Heat_Strike', 'Strike'].includes(k));
 const nsiTpl = (key, level) => ['Heat_Strike', 'Strike', 'Mash'].includes(key) && (level === 'biab' || level === 'two') ? `Skynet_${key}_${level === 'biab' ? 1 : 2}_Vessel` : `Skynet_${key}`;

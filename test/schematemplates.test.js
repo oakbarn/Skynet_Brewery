@@ -23,7 +23,7 @@ for (const st of Object.values(ST)) {
     for (const t of Object.values(st.process ?? {})) assert.ok(pt.list().some(x => x.name === t), `${st.name}: the Process Template ${t} is there`);
   } else {
     assert.equal(hotV.length, 0, 'the Fermentor Template has no hot side'); assert.equal(plan.tab, 'Fermentor');
-    assert.equal(plan.vessels.length, 1); assert.ok(plan.fields.Ferment_Probe && plan.fields.Ferment_Heater, 'the Ferment step has its jobs');
+    assert.equal(plan.vessels.length, 1); assert.ok(!Object.values(plan.templates).some(Boolean), 'no Brew Day: its fermentor runs its own Fermentation Schedule');
   }
   // every Device on its own Port, every name its own
   const ports = plan.elements.filter(e => e.channel !== undefined && e.channel !== '').map(e => e.channel);
@@ -32,9 +32,9 @@ for (const st of Object.values(ST)) {
   for (const n of Object.values(plan.fields)) assert.ok(plan.elements.some(e => e.name === n), `${st.name}: job item ${n} is made`);
   // the Brew Day builds and compiles
   const setup = { ...brewSetup({}), templates: { ...brewSetup({}).templates, ...plan.templates }, fields: plan.fields };
-  const out = buildBrewDay(setup, pt, plan.elements);
+  const out = Object.values(plan.templates).some(Boolean) ? buildBrewDay(setup, pt, plan.elements) : [];
   for (const x of out) assert.deepEqual(compile(x.text).errors, [], `${st.name}: ${x.name} compiles`);
-  if (st.name === 'Skynet_Fermentor') assert.deepEqual(out.map(x => x.name), ['Brew_1_Ferment'], 'a Fermentor on its own only ferments');
+  if (st.name === 'Skynet_Fermentor') assert.deepEqual(out.map(x => x.name), [], 'a Fermentor on its own: no Brew Day, its own Fermentation Schedule');
 }
 // the 1 and 2 Vessel models use their own Process Templates; the 3 Vessel uses the Skynet ones
 assert.equal(planSchema({ ...startAnswers(ST.Skynet_1_Vessel_1_Pump, {}), name: 'x' }).templates.Strike, 'Skynet_Strike_1_Vessel');
@@ -53,7 +53,7 @@ assert.equal(startAnswers(ST.Skynet_3_Vessel, { ns_fermentors: '0' }).fermentors
 // every Skynet Process Template compiles with every job picked and with none
 const els = [{ name: 'H', type: 'pid' }, { name: 'T', type: 'temperature' }, { name: 'tm', type: 'timer' }, { name: 'P', type: 'digitalOut', subtype: 'pump' }, { name: 'V', type: 'digitalOut', subtype: 'valve' }];
 const allF = { HLT_Heater: 'H', HLT_Probe: 'T', Mash_Heater: 'H', Mash_Probe: 'T', Mash_Pump: 'P', Mash_Timer: 'tm', Boil_Heater: 'H', Boil_Probe: 'T', Boil_Timer: 'tm', Chill_Pump: 'P', Wort_Probe: 'T',
-  Chill_Water: 'V', Hop_Infuser_Valve: 'V', Whirlpool_Pump: 'P', Transfer_Pump: 'P', Clean_Pump: 'P', Ferment_Heater: 'H', Ferment_Probe: 'T' };
+  Chill_Water: 'V', Hop_Infuser_Valve: 'V', Whirlpool_Pump: 'P', Transfer_Pump: 'P', Clean_Pump: 'P' };
 for (const t of pt.list().filter(x => x.cls === 'skynet')) for (const fields of [{}, allF]) {
   const templates = Object.fromEntries(MAJOR_STEPS.map(s => [s.key, s.key === t.step ? t.name : '']));
   for (const x of buildBrewDay({ templates, fields }, pt, els)) assert.deepEqual(compile(x.text).errors, [], `${t.name} compiles`);

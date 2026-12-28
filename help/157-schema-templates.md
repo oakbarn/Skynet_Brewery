@@ -14,7 +14,7 @@ Pick **Add new Schema ...** in the **🗂 Schema** dropdown (☰ Menu or the Top
 | **2 Vessel + 2 Pumps** | The same, with a mash pump and a kettle pump. | the 2 Vessel ones |
 | **3 Vessel** | Hot Liquor Tank (with a HERMS coil), mash tun and brew kettle, a mash pump and a kettle pump. The last hot side Template. | the Skynet ones |
 | **OakBarn Brewery** | Every vessel and pump of the OakBarn Brewery: Radiator, Big Mac, Mash Tun, Brew Kettle, Little Mac, the 65 L Brewzilla and the DigiBoil (both [set by hand](158-digiboil-and-brewzilla)), and the Red, Yellow, Green, Blue and White pumps. Take out what you do not have. | the Skynet ones |
-| **Fermentor** | On its own: only a Fermentor Tab, and a Brew Process that only ferments. | Ferment |
+| **Fermentor** | On its own: only a Fermentor Tab. Each fermentor runs its own Fermentation Schedule, so there is no Brew Day. | None |
 
 Then pick the **Interface** (your board). Each Device takes the next free Port on it. The new Schema starts in **Simulator Mode**: nothing real is switched until you press **🔌 Real**.
 
@@ -27,7 +27,7 @@ Then pick the **Interface** (your board). Each Device takes the next free Port o
 - **Whirlpool while chilling**: the Brew Day uses **Whirlpool and Chill** instead of **Chill**.
 - **Valves**: hand valves (Skynet asks you to turn them) or a motorized valve on each vessel outlet (and the chiller water).
 - **Supply Manifold**: none, a Long Tee with a Valve, a Double or a Triple, with manual or motorized valves.
-- **Fermentors**: how many go on the **Fermentor** Tab. Each has its temperature probe and a **glycol** valve that turns on above the fermentation temperature. Fermentor 1 does the Ferment step's jobs.
+- **Fermentors**: how many go on the **Fermentor** Tab. Each has its temperature probe and a **glycol** valve that turns on above the fermentation temperature. Each fermentor's own Fermentation Schedule uses them.
 
 Every question starts with Skynet's own answer (for example the 3 Vessel, an Immersion chiller and hand valves). Change any of them here, before you make the Schema.
 
