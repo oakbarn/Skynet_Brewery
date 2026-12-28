@@ -565,7 +565,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(ids('3'), ['fermentorCount', 'f1Type', 'f1Cool', 'f2Type', 'f2Cool', 'f3Type', 'f3Cool']);
   assert.equal(ids('9').length, 19);
   assert.deepEqual(m.FERMENTOR_TYPES.map(([, w]) => w), ['Conical', 'Unitank', 'Stainless Bucket', 'Glass Carboy', 'Plastic Carboy', 'Corny Keg',
-    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
+    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Plastic Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.FERMENTOR_PICS[k], k + ': its picture');
   // "add a second row (I know this violates the rule but here it makes sense)": 8 on the first line, the rest on a second
   const ft = SETUP_QUESTIONS.find(q => q.id === 'f1Type');

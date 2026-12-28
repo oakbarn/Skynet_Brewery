@@ -2321,7 +2321,8 @@ answers and changes nothing until **✔ Finish**.
   Skynet over each, "similar to what they sell as graphics", "just similar profiles": Plastic Bucket first ("most people start there"),
   Conical, Unitank, Stainless Bucket, Glass Carboy,
   Plastic Carboy, Corny Keg ("I have fermented in them"), Other, and a **second row**: Stainless Conical Bucket, Plastic Pressure
-  Conical, Plastic Pressure Fermentor, Ceramic Crock ("Ceramic Crock Fermentation Vessel") and Plastic Jug with Tap ("plastic
+  Conical, Plastic Pressure Fermentor, Plastic Fermentor (ADDED 2026-12-28, OakBarn Brewery, of the 30 L flat-bottom FermZilla:
+  "Plastic Fermentor": round, flat bottom, an airlock, no pressure), Ceramic Crock ("Ceramic Crock Fermentation Vessel") and Plastic Jug with Tap ("plastic
   fermentors, 2 are" pressure fermentors, "create line drawing similar"): "On the Type add a second row (I know this violates the rule but here it makes sense)", the one exception to Rule 2.6's 8
   Tick Boxes on a line; no shop or maker names), then How is it cooled? with only the ways
   that fit that kind (Not Cooled, Fermentation Chamber, Peltier, Manual Ice Bath, Glycol Coil, Glycol Jacket: "Glycol can be Coil or
@@ -11362,6 +11363,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
