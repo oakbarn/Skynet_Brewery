@@ -26366,7 +26366,8 @@ async function newSchemaFromTemplate(name) {
   await saveLayout({ leave: true });
   // the Brew Process: every job picked, Whirlpool and Chill or Chill, then Build the Brew Day
   await api('PUT', '/ui/brewprocess', { templates: plan.templates, fields: plan.fields });
-  const built = await api('POST', '/ui/brewprocess/build'); BP = null;
+  // a Fermentor on its own has no Brew Day: each fermentor runs its own Fermentation Schedule (Rule 16.20)
+  const built = Object.values(plan.templates).some(Boolean) ? await api('POST', '/ui/brewprocess/build') : { built: [] }; BP = null;
   toast(`Schema "${name}" is ready: ${plan.elements.length} Devices and Widgets, Brew Day built (${built.built.length} Processes). Pipe the equipment, check each job in ☰ Menu > Brew Process (🎯 click it on the Tab), then ▶ Start Brew Day.`, false, 12000);
   if (r.simulator && !r.real) await newSchemaInterface(r.iface, r.wasSim);
   return schemaInterview({ short: true });      // About and Done (Rule 2.58): the Template's questions made the boards, Tabs and equipment
@@ -26512,7 +26513,7 @@ const NSI_TIP = {
 const NSI_KINDS = [['brew', 'Brewing (Brew House)'], ['ferment', 'Fermentation'], ['clean', 'Cleaning'], ['other', 'Other (you name it)']];
 const NSI_LEVELS = [['stove', 'Stove Top (Extract)'], ['partial', 'Extract with Partial Grain'], ['biab', 'All Grain, 1 Vessel (BIAB)'], ['two', 'All Grain, 2 Vessels'], ['mashtun', 'All Grain with Mash Tun (3 Vessels)']];
 // the Processes each one is offered (a Brew Process step: its Skynet Process Template), by what the Tab is for and its Level
-const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: ['Ferment'], clean: ['Clean'] };
+const NSI_PROCS = { brew: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Whirlpool_and_Chill', 'Chill', 'Transfer_to_Fermentor'], ferment: [], clean: ['Clean'] };      // a Fermentation Tab: each fermentor's own Fermentation Schedule (Rule 16.20), no Brew Process step
 const NSI_NO_MASH = ['Heat_Strike', 'Strike', 'Mash'];
 const nsiProcs = (kind, level) => kind === 'other' ? Object.values(NSI_PROCS).flat() : (NSI_PROCS[kind] || []).filter(k => kind !== 'brew' || level !== 'stove' || !NSI_NO_MASH.includes(k)).filter(k => kind !== 'brew' || level !== 'partial' || !['Heat_Strike', 'Strike'].includes(k));
 const nsiTpl = (key, level) => ['Heat_Strike', 'Strike', 'Mash'].includes(key) && (level === 'biab' || level === 'two') ? `Skynet_${key}_${level === 'biab' ? 1 : 2}_Vessel` : `Skynet_${key}`;

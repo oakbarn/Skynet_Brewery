@@ -101,8 +101,8 @@ assert.equal(fv().fermStatus, 'oxygenated', 'a word that is not a Status changes
       assert.equal(mashDeltaFlow(out), want.replace(/\r\n/g, '\n'), `${c} ${f}: ${done}`);
     } }
   }
-  for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt', 'templates/process/Ferment/Skynet_Ferment.txt'])
-    assert.match(fs.readFileSync(f, 'utf8'), /fermentor_status "/, f);
+  for (const f of ['templates/process/Transfer_to_Fermentor/Skynet_Transfer_to_Fermentor.txt'])
+    assert.match(fs.readFileSync(f, 'utf8'), /fermentor_status "[\s\S]*start_fermentor/, f);
 }
 // pick_fermentor: the Ready fermentors are the buttons; the one picked keeps its own copy of the schedule
 { store.config.graphics.push({ id: 'g3', kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', name: 'Fermentor_2', label: 'Fermentor 2', workspace: 'Fermenting', fermStatus: 'ready' },

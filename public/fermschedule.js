@@ -99,8 +99,94 @@ export function recipeFermRows(r) {
   const own = cleanFermRows(r?.ferment);
   if (own.length) return own;
   const iv = fermRowsFromInterview(r?.interview ?? {});
-  if (iv.length) return iv;
-  return nn(r?.pitchTempC) !== null ? [row('Primary', r.pitchTempC, null, 'fermenting')] : [];
+  if (iv.length) return diacetylRows(r, iv);
+  return nn(r?.pitchTempC) !== null ? diacetylRows(r, [row('Primary', r.pitchTempC, null, 'fermenting')]) : [];
+}
+// ---- the Diacetyl Rest for lagers (OakBarn Brewery, 2026-12-28: "Also Diacetyl Rest For Lagers"; "Add only if the Brewer uses a low
+// temperature for fermentation, some brewers brew lagers at ale temps"; "Or ask the Brewer if above 15C"). A lager (a Yeast whose Type
+// is Lager) with no Diacetyl Rest row: its Primary below 15 °C gets one after the Primary, 2 days at 18 °C; at 15 °C or warmer the brewer
+// is asked once, when the schedule starts. The brewer can change or delete the row on the Ferment tab.
+export const DIACETYL_COLD_C = 15, DIACETYL_TEMP_C = 18, DIACETYL_DAYS = 2;
+export const isLagerRecipe = r => (r?.ingredients?.yeasts ?? []).some(y => /lager/i.test(String(y?.type ?? '')));
+export const hasDiacetylRow = rows => (rows ?? []).some(x => /diacetyl/i.test(String(x?.name ?? '')));
+export const diacetylRow = () => row('Diacetyl Rest', DIACETYL_TEMP_C, DIACETYL_DAYS, 'fermenting');
+const primaryAt = rows => { const i = (rows ?? []).findIndex(x => fermStatusKey(x?.status) === 'fermenting'); return i; };
+// 'add' (a cold lager), 'ask' (a warm lager, or one with no Primary temperature) or '' (not a lager, or it has one)
+export function diacetylNeed(r, rows) {
+  if (!isLagerRecipe(r) || hasDiacetylRow(rows)) return '';
+  const i = primaryAt(rows); if (i < 0) return '';
+  const t = nn(rows[i].tempC);
+  return t !== null && t < DIACETYL_COLD_C ? 'add' : 'ask';
+}
+export function withDiacetylRest(rows, at = primaryAt(rows)) {
+  if (at < 0 || hasDiacetylRow(rows) || rows.length >= FERM_ROWS_MAX) return rows;
+  return [...rows.slice(0, at + 1), diacetylRow(), ...rows.slice(at + 1)];
+}
+// a cold lager's rows with the Diacetyl Rest put in (used where a Recipe's rows are made: a recipe file, the Recipe Interview)
+export const diacetylRows = (r, rows) => diacetylNeed(r, rows) === 'add' ? withDiacetylRest(rows) : rows;
+
+// ---- what goes into the fermentor on its day (OakBarn Brewery, 2026-12-28: "One Schema per fermentor that starts with any Hops or
+// things from the Recipe"; Rule 16.20). Made from the Recipe when the fermentor is Filled and kept with its batch, so the next Brew Day
+// can load another Recipe. Each: { what, row, off (days from the start of that row) } or { what, day (days from the schedule's start) };
+// pull = days later the brewer is asked to take it out (a dry hop's Days).
+//   - a Dry Hop: on its day (Recipe Interview "On day"); else so its Days end with the last fermenting row (before a Lagering, Cold
+//     Crash or Conditioning row);
+//   - a Secondary hop: at the start of the Secondary row (none: as a Dry Hop);
+//   - a Primary misc (yeast nutrient ...): at the start; a Secondary misc (finings ...): its days before the fermenting rows end;
+//   - the Recipe's own steps on Ferment (Rule 17.24): at the start, or at the end of the last row.
+const kgWords = (kg, metric) => nn(kg) === null ? '' : metric ? `${Math.round(kg * 1000 * 10) / 10} g` : `${Math.round(kg * 35.274 * 100) / 100} oz`;
+export function fermAdds(r, rows, metric = false) {
+  rows = rows ?? []; const out = [];
+  if (!rows.length) return out;
+  const firstCold = rows.findIndex(x => ['lagering', 'conditioning'].includes(fermStatusKey(x?.status)));
+  const lastWarm = (firstCold > 0 ? firstCold : rows.length) - 1;
+  // so its days end with the last fermenting row: back through the rows before it when it is longer than that row
+  const endOf = days => {
+    let left = nn(days) ?? 0;
+    for (let i = Math.max(0, lastWarm); i >= 0; i--) {
+      const d = nn(rows[i]?.days);
+      if (d === null) return { row: i, off: 0 };
+      if (left <= d || i === 0) return { row: i, off: Math.max(0, d - left) };
+      left -= d;
+    }
+    return { row: 0, off: 0 };
+  };
+  const sec = rows.findIndex(x => fermStatusKey(x?.status) === 'secondary');
+  const dayOf = new Map((r?.interview?.dryHopDays ?? []).map(x => [String(x?.name ?? ''), nn(x?.day)]));
+  for (const h of r?.ingredients?.hops ?? []) {
+    const use = String(h?.use ?? '').toLowerCase(); if (use !== 'dry hop' && use !== 'secondary') continue;
+    const amt = kgWords(h.kg, metric), what = `${use === 'dry hop' ? 'Dry hop' : 'Secondary hop'}: ${amt ? amt + ' ' : ''}${txt(h.name, 80) || 'hops'}`;
+    const days = nn(h.dryDays), day = dayOf.get(String(h.name ?? ''));
+    const at = day !== null && day !== undefined ? { day: Math.max(0, day - 1) } : use === 'secondary' && sec >= 0 ? { row: sec, off: 0 } : endOf(days);
+    out.push({ what, ...at, ...(days ? { pull: days } : {}) });
+  }
+  for (const m of r?.ingredients?.miscs ?? []) {
+    const use = String(m?.use ?? '').toLowerCase(); if (use !== 'primary' && use !== 'secondary') continue;
+    const amt = nn(m.amount) !== null ? `${m.amount}${m.unit ? ' ' + m.unit : ''} ` : '';
+    const days = /day/i.test(String(m.timeUnit ?? '')) ? nn(m.time) : null;
+    out.push({ what: `Add ${amt}${txt(m.name, 80) || 'it'}`, ...(use === 'primary' ? { row: 0, off: 0 } : sec >= 0 && days === null ? { row: sec, off: 0 } : endOf(days)) });
+  }
+  for (const st of r?.recipeSteps ?? []) {
+    if (String(st?.step ?? '') !== 'Ferment' || !txt(st.what, 200)) continue;
+    out.push({ what: txt(st.what, 200), ...(st.when === 'end' ? { row: rows.length - 1, off: nn(rows[rows.length - 1].days) ?? 0 } : { row: 0, off: 0 }) });
+  }
+  return out;
+}
+// when a row starts (ms), or null while a row before it holds until it is ended
+export function rowStartAt(batch, i) {
+  const rows = batch?.rows ?? []; let t = +batch?.startedAt || 0;
+  for (let k = 0; k < i && k < rows.length; k++) {
+    const own = nn(batch.ends?.[k]), d = nn(rows[k].days);
+    if (own !== null) { t = Math.max(own, t); continue; }
+    if (d === null) return null;
+    t += d * DAY_MS;
+  }
+  return t;
+}
+// when an addition is due (ms), or null when not known yet
+export function addDueAt(batch, a) {
+  if (nn(a?.day) !== null) return (+batch?.startedAt || 0) + a.day * DAY_MS;
+  const s = rowStartAt(batch, a?.row ?? 0); return s === null ? null : s + (nn(a?.off) ?? 0) * DAY_MS;
 }
 export const fermRowsDays = rows => (rows ?? []).reduce((a, x) => a + (nn(x.days) ?? 0), 0);
 

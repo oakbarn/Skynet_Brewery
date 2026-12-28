@@ -1690,18 +1690,21 @@ export const probeFirst = (list, x) => { if (!PROBE_DEPENDS.includes(x?.k)) retu
 // premade process. Also need to make the premade process part of the new build as an option prior to the interface")
 // the steps, as lib/brewprocess.js MAJOR_STEPS (a test keeps them the same)
 export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'], ['Strike', 'Strike'], ['Mash', 'Mash'], ['Boil', 'Boil'],
-  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Clean', 'Clean'], ['Ferment', 'Ferment']];
+  ['Whirlpool_and_Chill', 'Whirlpool and Chill'], ['Chill', 'Chill'], ['Transfer_to_Fermentor', 'Transfer to Fermentor'], ['Clean', 'Clean']];
+// No Ferment step (OakBarn Brewery, 2026-12-28: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer
+// could not brew again till it was over"): each fermentor runs its own Fermentation Schedule, started at the end of Transfer to Fermentor
+// (Rule 16.20)
 export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
 export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
-// Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job); Ferment only with a Fermentor
-export const brewStepsStart = a => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill' && (k !== 'Ferment' || (fermentorCountOf(a?.fermentorCount) ?? 0) > 0));
+// Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job)
+export const brewStepsStart = () => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill');
 // the Premade Process Template a step uses: its 1 or 2 vessel one when there is one, from the list of Templates (lib/brewprocess.js)
 export const brewTemplateOf = (a, key, templates = []) => { const n = vesselCountOf(a?.vesselCount), v = `Skynet_${key}_${n}_Vessel`;
   return (n === 1 || n === 2) && templates.some(t => t.step === key && t.name === v) ? v : `Skynet_${key}`; };
 // the kind of Device on the Port list that can do each job (a job with none, a timer or the Fermentor control, is not asked here)
 export const BREW_JOB_KIND = { HLT_Heater: 'element', HLT_Probe: 'probe', Mash_Heater: 'element', Mash_Probe: 'probe', Mash_Pump: 'pump',
   Boil_Heater: 'element', Boil_Probe: 'probe', Chill_Pump: 'pump', Wort_Probe: 'probe', Chill_Water: 'valve', Hop_Infuser_Valve: 'valve',
-  Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump', Ferment_Probe: 'probe' };
+  Whirlpool_Pump: 'pump', Transfer_Pump: 'pump', Clean_Pump: 'pump' };
 // a Gas Burner Valve is no water valve, but it is its vessel's heater (2026-12-24: HLT GAS Cntl on a Port, and the HLT heater job said "by hand")
 export const brewJobFits = (job, x) => !!x && (x.k === 'burner' ? BREW_JOB_KIND[job] === 'element' : x.kind === BREW_JOB_KIND[job]);
 // Skynet's pick for each job, from what each vessel is used for: { job: id on the Device list }
@@ -1723,7 +1726,6 @@ export function brewJobsAuto(a, list) {
   // one pump does every pump job; with two or more, Pump 1 recirculates the mash and cleans, Pump 2 does the kettle's jobs
   const pumps = list.filter(x => x.k === 'pump');
   if (pumps.length) { put('Mash_Pump', pumps[0]); put('Clean_Pump', pumps[0]); for (const j of ['Whirlpool_Pump', 'Chill_Pump', 'Transfer_Pump']) put(j, pumps[1] || pumps[0]); }
-  put('Ferment_Probe', list.find(x => x.t === 'f1' && x.k === 'probe'));
   return o;
 }
 // the jobs to build: Skynet's picks from the answers, then the brewer's own picks over them (a.brewJobs holds only what the brewer picked, so
