@@ -159,7 +159,7 @@ pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé
 avec **Change** pour rouvrir la fenêtre.
 
 Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). C'est obligatoire :
-US et Metric sont décochés au départ, et toute autre action sur cette page montre une fenêtre rouge tant qu'aucun n'est choisi. Ce que
+les cases US et Metric sont décochées au départ (cocher l'une décoche l'autre), et toute autre action sur cette page montre une fenêtre rouge tant qu'aucun n'est choisi. Ce que
 montrent vos sondes BruControl (°F donne US, °C donne Metric) est donné à côté comme indice. Les changer convertit tout Volume déjà
 tapé dans les nouvelles unités. La page Units du Setup Interview arrive ensuite cochée avec votre choix.
 
@@ -336,7 +336,7 @@ Les étapes sont expliquées une par une ci-dessous :
    son nom le disent. Un **Bouton** arrive comme un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF,
    comme dans BruControl.
 6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
-   supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
+   écartez-en une (**🗑 Discard**, dernière colonne : il demande d'abord, et **Ctrl+Z** la ramène avec ses réponses) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
    ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
    coche chacun ; les coches déjà mises sont des suppositions d'après vos noms et vos Scripts. Une coche Heated lue dans un Script (une résistance ou un brûleur que le Script commande, ou un message comme « Light Boil Kettle Now ») indique **(from Script)**, et le survol montre la ligne du Script ; une cuve que le Script vous dit d'allumer, sans rien sur un Port pour la chauffer, indique **lit by hand** (allumée à la main). Un fermenteur (Cold Side) a ses propres questions plus
    tard ; chaque fermenteur numéroté (Ferm1, Ferm2 ...) a sa propre ligne, et le nombre de fermenteurs (Number of Fermentors) de l'Interview de configuration part de ceux-ci. Son **Volume** est facultatif ; s'il est tapé, c'est le **Purported Volume** (volume annoncé) de la cuve dans l'Interview de configuration (la taille, Size, d'un fermenteur). Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et

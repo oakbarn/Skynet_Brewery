@@ -152,8 +152,8 @@ here) and, once for the pair, what it becomes in Skynet with its Skynet name. On
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 
-**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). It is a must: US and Metric
-both start unticked, and anything else on that page shows a red pop-up until one is picked. What your BruControl probes show (°F is
+**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). It is a must: the US and Metric Tick Boxes
+both start unticked (ticking one unticks the other), and anything else on that page shows a red pop-up until one is picked. What your BruControl probes show (°F is
 US, °C is Metric) is given beside it as a hint. Changing them turns any Volume already typed into the new units. The Setup
 Interview's Units page then comes ticked with your pick.
 
@@ -321,8 +321,8 @@ The steps are explained one by one below:
    analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
    marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap
    only turns ON; a Process turns it OFF, as in BruControl.
-6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**, **Delete**
-   one (✖) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
+6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**,
+   **🗑 Discard** one (last column: it asks first, and **Ctrl+Z** brings it back with its answers) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
    your names and Scripts. A Heated tick read from a Script (a heater the Script runs, or a message such as "Light Boil Kettle Now")
    says **(from Script)**, and hovering shows the Script line; a vessel the Script tells you to light, with nothing on a Port to heat

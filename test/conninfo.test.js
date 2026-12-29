@@ -50,3 +50,17 @@ test('page 3 Next opens the Connection Information; its Next waits for Print or 
   assert.match(js, /b\.disabled = stop; b\.dataset\.blocked = stop \? CONN_WHY/);
   assert.equal((js.match(/connInfoDone\(\);\n\};/g) || []).length, 2, 'Print and Download each count');
 });
+test('Importer walk-through finds: same-name picks kept, page buttons hidden, floats line, Units ticks, vessel Discard', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
+  assert.match(js, /const sameKeep = !d && state\.samePick && state\.sameFile === state\.sel/, 'the picks made with OK stay for the same file');
+  assert.match(js, /state\.samePick = pick; state\.sameFile = state\.sel;/);
+  assert.match(js, /document\.body\.classList\.add\('sameOpen'\)/);
+  assert.match(css, /body\.sameOpen #back5, body\.sameOpen #back5a, body\.sameOpen #pageTools \{ visibility: hidden; \}/);
+  assert.match(js, /Fly Sparge floats are usually <b>Normally Closed<\/b>/);
+  assert.match(js, /\$\{found\.length && page\.kind === 'float' \? FLOAT_NC_NOTE : ''\}/);
+  assert.equal((js.match(/<input type="checkbox" name="vesUnits" class="vUnits"/g) || []).length, 2, 'Units are Tick Boxes');
+  assert.match(js, /<th rowspan="2" title="[^"]*">Discard<\/th><\/tr>/, 'Discard is the last column');
+  assert.match(js, /ask\('Discard this vessel\?'/, 'it asks first');
+  assert.match(js, /state\.vUndoApply\?\.\(\)/, 'Ctrl+Z brings it back');
+});
