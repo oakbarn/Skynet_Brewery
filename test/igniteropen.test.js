@@ -58,7 +58,7 @@ test('the Interview Dead Space and Safe Element Volume go on the vessel it build
 const css = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 
 test('the Burner draws its Integrated Igniter\'s Overlay at the Igniter\'s spot while the Igniter is On', () => {
-  assert.match(app, /function burnerIgSpot\(n, e\) \{[\s\S]{0,300}isGasBurner\(e\) \? burnerIgniter\(e\) : null;[\s\S]{0,120}S\.values\[ig\.name\]\?\.state \? ig\.igniterGlow \|\| 'bolt'/);
+  assert.match(app, /function burnerIgSpot\(n, e\) \{[\s\S]{0,300}isGasBurner\(e\) \? burnerIgniter\(e\) : null;[\s\S]{0,400}S\.values\[ig\.name\]\?\.state \? isPilot \? 'pilot' : ig\.igniterGlow \|\| 'orange'/);      // 2026-12-29: an orange glow, an auto Pilot's flame
   assert.match(app, /burnerIgSpot\(n, e\);\n  if \(!mine \|\| !on \|\| editing\)/);
 });
 

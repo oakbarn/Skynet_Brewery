@@ -78,7 +78,7 @@ assert.match(app, /const MBV_TOGGLE_OVERLAY = \(it, x = \{\}\) => it\?\.gasValve
 assert.match(app, /if \(isGasBurner\(it\) \|\| it\?\.gasValve \|\| it\?\.igniter\) list = list\.flatMap\(f => Array\.isArray\(f\) && f\[0\] === 'imageOverlay' \? noOverlayRows\(f\) : \[f\]\);/, 'no Overlay in its Properties');
 // the Igniter's box (2026-12-08, his Gas Burner Valve PDF): Overlay Type and Overlay; Stand Alone pictures; Width and Height only Stand Alone
 assert.match(app, /const IGNITER_LOOKS = \[\['integrated', 'Integrated'\], \['standalone', 'Stand Alone'\]\];/);
-assert.match(app, /const IGNITER_GLOWS = \[\['bolt', 'Small Flashing Lightning Bolt'\], \['red', 'Red Glow'\], \['orange', 'Orange Glow'\], \['yellow', 'Yellow Glow'\]\];/);
+assert.match(app, /const IGNITER_GLOWS = \[\['orange', 'Orange Glow'\], \['bolt', 'Small Flashing Lightning Bolt'\], \['red', 'Red Glow'\], \['yellow', 'Yellow Glow'\]\];/);
 assert.match(app, /c\?\.classList\.toggle\('igHide', !alone\)/, 'Width and Height only when Stand Alone');
 assert.match(app, /if \(k === 'igniter'\) setTimeout\(\(\) => oks\[0\]\?\.focus\(\), 0\);/, 'Igniter Type, then Save');
 assert.match(app, /const burnerOfIg = \(e, els = L\(\)\.elements\) => e\?\.burnerOf && !igniterAlone\(e\)/, 'a Stand Alone igniter is not drawn on its Burner');
@@ -95,3 +95,16 @@ for (const f of ['Flat_Plate_Off', 'Flat_Plate_On', 'Pilot_Off', 'Pilot_On']) as
   st.setProp('B', 'state', false); e2.I.igniterSec = 15; st.setProp('B', 'state', true); assert.equal(tt[0].ms, 15000, 'its own On Time');
   assert.match(srv, /new BurnerLight\(\{ store, defaults: \(\) => store\.config\.brewDefaults/);
 }
+
+// how each burner shows it is being lit (OakBarn Brewery, 2026-12-29): standing Pilot = Gas flowing note and flames at 1 s; Electronic =
+// orange glow at the burner's center; auto Pilot = big pilot flame with Pilot valve open, then small
+assert.match(app, /const PILOT_FLAME_MS = 1000, GAS_NOTE_MS = 4000, PILOT_BIG_MS = 5000;/);
+assert.match(app, /burnerNote\(n, pilot && left > 0 \? 'Gas flowing' : ''\);/);
+assert.match(app, /flameAt = pilot \? PILOT_FLAME_MS : FLAME_AT_MS/);
+assert.match(app, /h\('div', \{ class: 'igniteBolt igniteGlow', 'aria-hidden': 'true' \}\)/);
+assert.match(app, /s\.classList\.toggle\('big', big\); burnerNote\(n, big \? 'Pilot valve open' : ''\);/);
+assert.match(app, /igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'orange'/, 'a new Igniter starts on the Orange Glow');
+const css2 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+assert.match(css2, /\.el > \.igniteGlow \{ left: 50%; top: 50%; width: 26%;/, 'a good size glow at the center');
+assert.match(css2, /\.el > \.burnerIg\.pilot\.big \{ width: max\(26px, 16%\); \}/);
+console.log('burner lighting looks ok');
