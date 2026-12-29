@@ -51,7 +51,7 @@ function round2(v) { return Math.round(v * 100) / 100; }
   const r = premadeSets(V, [{ name: 'Push the Manifold', from: 'H', to: 'B', via: 'M' }], o);
   assert.equal(r.rows[0].set, 'Push the Manifold'); assert.deepEqual(r.rows[0].open, ['Pump 2']); }
 const app = read('public/app.js');
-assert.ok(app.includes("name: 'Push the Manifold', from: hlt.name, to: bk.name, via: mt.name"), 'a Pre-Made Manifold with an HLT, Mash Tun and Boil Kettle gets the push row');
+assert.ok(app.includes("name: 'Push the Manifold', from: pushFrom, to: bk.name, via: mt.name") && app.includes('const pushFrom = hlt ? hlt.name'), 'a Pre-Made Manifold with an HLT, Mash Tun and Boil Kettle gets the push row');
 
 // ---- the Brew Days: the samples have the lines once; a Brain's shipped one gets them once
 const THREE = ['processes/BrewDay_Flow.txt', 'samples/configs/three-vessel-one-pump/processes/BrewDay_Flow.txt', 'sample_schemas/three-vessel-two-pump/processes/BrewDay_Flow.txt'];
@@ -59,14 +59,18 @@ const AIO = ['all-in-one', 'brewzilla-3', 'brewzilla-4', 'digiboil-biab'].map(id
 for (const f of [...THREE, ...AIO]) { const t = read(f); assert.deepEqual(noSpargeFlowText(t).done, [], `${f}: has them already`); assert.deepEqual(fixFlowText(t).done, [], `${f}: nothing else to fix`); }
 for (const f of THREE) { const t = read(f);
   assert.ok(t.includes('skn_HLT_1.heater = off\nendif\n') && t.includes('if skn_rcp_Sparge_Type != "none"\n\tskn_HLT_1.setpoint = skn_rcp_Sparge_Temp'), `${f}: the HLT off, no sparge heating`);
-  assert.ok(/if skn_rcp_Sparge_Type == "none"\n\trecipe_steps "Mash", "end"\n\trecipe_steps "Boil", "start"\n[\s\S]{0,400}\tgoto "Pre_Boil_Readings"\nendif\n\[Transfer_Sparge_Water\]/.test(t), `${f}: skips the sparge and second runnings`);
+  assert.ok(/if skn_rcp_Sparge_Type == "none"\n\trecipe_steps "Mash", "end"\n\trecipe_steps "Boil", "start"\n[\s\S]{0,700}\tpush_manifold\n\tgoto "Pre_Boil_Readings"\nendif\n\[Transfer_Sparge_Water\]/.test(t), `${f}: skips the sparge and second runnings`);
   assert.ok(t.includes('skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume + skn_rcp_Push_Volume'), `${f}: the HLT holds the push water`);
-  assert.ok((t.match(/transfer skn_Brew~Kettle_1\.pushRow, skn_rcp_Push_Volume/g) ?? []).length >= 2, `${f}: the push after every last runnings`); }
+  assert.ok((t.match(/push_manifold\n/g) ?? []).length >= 2, `${f}: the push after every last runnings`); }
 for (const f of AIO) assert.ok(read(f).includes('if skn_Mash~Tun_1.fillRow != "" and skn_rcp_Sparge_Type != "none"'), f);
 for (const id of ['three-vessel-two-pump']) assert.ok(read(`sample_schemas/${id}/config.json`).includes('"name": "Push the Manifold"'), id);
 assert.ok(read('samples/configs/three-vessel-one-pump/config.json').includes('"name": "Push the Manifold"'));
 // a Brain's copy as shipped before (the last commit before this change): caught up once, a changed line left alone
 { let was = null; try { was = execSync('git show HEAD:processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
+  // the push first shipped as an if around a transfer: it becomes push_manifold (2026-12-29)
+  if (was && was.includes('\ttransfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume\n')) {
+    let out = null; catchUpFlow({ exists: () => true, read: () => was, write: (_, x) => { out = x; } });
+    assert.equal(out, read('processes/BrewDay_Flow.txt'), 'the if and transfer become push_manifold'); }
   if (was && !was.includes('skn_rcp_Push_Volume')) {
     let out = null; catchUpFlow({ exists: () => true, read: () => was, write: (_, x) => { out = x; } });
     assert.equal(out, read('processes/BrewDay_Flow.txt'), 'becomes the sample');
@@ -77,7 +81,8 @@ assert.ok(read('samples/configs/three-vessel-one-pump/config.json').includes('"n
 assert.ok(NO_SPARGE_FIXES.every(f => f.mark && f.old && f.now));
 // the Templates
 assert.ok(read('templates/process/Mash/Skynet_Mash.txt').includes('elseif skn_rcp_Sparge_Type == "none"\n  // No Sparge'));
-assert.ok(read('templates/process/Mash/Skynet_Mash.txt').includes('transfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume'));
+assert.ok(read('templates/process/Mash/Skynet_Mash.txt').includes('step "Push the Manifold"\n  push_manifold\n'));
+assert.ok(read('templates/process/Mash/Skynet_Mash_2_Vessel.txt').includes('step "Push the Manifold"\n  push_manifold\n'), 'the 2 vessel Mash pushes its own way');
 assert.ok(read('templates/process/Mash/Skynet_Mash_2_Vessel.txt').includes('if skn_rcp_Sparge_Type != "none"\nstep "Sparge water"'));
 assert.ok(read('templates/process/Mash/Skynet_Mash_1_Vessel.txt').includes('elseif skn_rcp_Sparge_Type == "none"\n  ask "Lift the "'));
 assert.ok(read('templates/process/Strike/Skynet_Strike.txt').includes('if skn_rcp_Sparge_Type == "none"\n{{HLT_Heater}} = off'));

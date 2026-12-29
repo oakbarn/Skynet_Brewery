@@ -186,6 +186,8 @@ After the last runnings, a little water from the HLT pushes the wort left in the
 
 It runs on the Transfer Profile row named **Push the Manifold**. On a 3 Vessel 2 Pump Manifold, that row sends the HLT water through the pump the wort ran on, so the pump and its pipes are cleared too. Skynet's Pre-Made 3 vessel Manifolds get this row and its Manifold Set by themselves. With no such row, the Mash Template asks you to do it by hand.
 
+A 2 vessel Manifold has no HLT, so its Pre-Made Manifold has three optional ticks, and you can tick any of them: **Tap Water before the pump** (Tap Water comes in at the far end of the wort pipe and the pump pushes it into the Boil Kettle), **Hot water from another pot** (such as a DigiBoil pumped in) and **A drain at the lowest point** (the wort left in the pipe runs into a pitcher). With more than one ticked, Brew Day asks which one to use, or you can skip the push. A 3 vessel Pre-Made Manifold can have the drain too; with an HLT the HLT always pushes, and the drain is for cleaning. In a Process the push is the command `push_manifold`.
+
 ### Your vessels by their job
 
 A Brew Day names each vessel by its job and a number, so the same steps fit your brewery:

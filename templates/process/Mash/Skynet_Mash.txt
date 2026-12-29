@@ -307,11 +307,7 @@ endif
 // to Push it"): by the Push the Manifold row when the Manifold has one, else by hand. 0 = no push (Default settings)
 if skn_rcp_Push_Volume > 0
   step "Push the Manifold"
-  if skn_Brew~Kettle_1.pushRow != ""
-    transfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume
-  else
-    ask "Push the wort left in the manifold into the boil kettle with about " + skn_rcp_Push_Volume + " " + skn_rcp_Volume_Units + " of water from the Hot Liquor Tank. Press Done when it is in."
-  endif
+  push_manifold
 endif
 @if HLT_Heater
 {{HLT_Heater}} = off

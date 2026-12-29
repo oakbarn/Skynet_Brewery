@@ -10038,15 +10038,25 @@ it can be done").
 - **The Manifold push**, with every Sparge Type: after the last runnings, **Manifold Push Water** from the HLT (Default settings, kept in
   litres, 1 L when none is set, 0 = no push; `skn_rcp_Push_Volume`) pushes the wort left in the Manifold into the Boil Kettle, and the
   HLT is filled with it too. It runs on the Transfer Profile row named **Push the Manifold** into the Boil Kettle (`skn_Brew~Kettle_1.pushRow`,
-  "" when there is none: the Mash Template then asks it by hand). On a 3 Vessel 2 Pump Manifold that row's Set sends the HLT water
+  "" when there is none: the Mash Template then asks it by hand; since 2026-12-29 the flows and Templates use `push_manifold`). On a 3 Vessel 2 Pump Manifold that row's Set sends the HLT water
   across the lower pipe through the pump the wort ran on (its `via` vessel, the Mash Tun), so that pump and its pipes are cleared too;
   on 1 pump the HLT to Boil Kettle path is the wort's path. Skynet's Pre-Made Manifolds with an HLT, a Mash Tun and a Boil Kettle get the
   row and its Skynet Set by themselves. The 3 Vessel samples have the row. Only the short dead legs off the shared pipe (a vessel's Outlet
   line up to it) keep their wort.
 - A BrewDay_Flow on the Brain gets these lines once, only where the lines Skynet shipped are still there (lib/flowcatchup.js
   NO_SPARGE_FIXES); one the brewer changed is left alone.
-- **Not built:** the 2 vessel Manifold push (no HLT; OakBarn Brewery: "So Tap, alternate pumped water (Like a Digiboil) or an optional
-  gravity drain on the manifold to drain WORT"): it changes the Manifold drawing, so a picture comes first. Low Oxygen brewing (later, after this work):
+- **The 2 vessel push and the drain** (ADDED 2026-12-29; OakBarn Brewery: "So Tap, alternate pumped water (Like a Digiboil) or an optional
+  gravity drain on the manifold to drain WORT"; his OK of the picture: "Tap water to the 1. Spot looks good"; "No, Optional ticks, but all
+  three could be selected. And the optional drain on a Three Vessel as well, I have one"; "If a 2 Vessel brewer has more than 1, ask on brew
+  day. On a 3 vessel with the HLT, the Drain is for cleaning"). A Pre-Made Manifold with 2 vessels and a pump has three optional ticks, off
+  to start, any mix: **Tap Water before the pump** (a Manual Valve at the far end of the wort pipe, under the first vessel, valve Push Tap
+  Water), **Hot water from another pot** (a DigiBoil or other pot pumped in, valve Push Hot Water) and **A drain at the lowest point**
+  (valve Drain). The drain tick is on 3 vessel Pre-Made Manifolds too. Each is a valve place and an open end on the picture and on the
+  Build. Every other Set shuts them. With the Tap Water tick, the Push the Manifold row runs from Tap Water through the pump into the Boil
+  Kettle. The Brew Day command **`push_manifold`** (no arguments) does the push: 0 Manifold Push Water = no push; with an HLT it always uses
+  the Push the Manifold row (the drain is for cleaning, never offered); with no HLT the ways are that row, the hot water valve and the
+  drain, and when there is more than one, one pop-up asks which (or skip). The hot water and the drain are asks done by hand.
+- **Not built:** Low Oxygen brewing (later, after this work):
   a choice on mash Recipes, BIAB and All in One included ("If some use it, we will offer it as a choice"; their lift worded slow,
   with little splashing), never on Extract or No Boil Recipes.
 
@@ -12987,3 +12997,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Importer Welcome page (OakBarn Brewery: "Replace the Next Button with Go to when appropriate. Also needs to skip the Print and Download dialog if they were past it"): while answers are kept, the top button is ▶ Go to where I left off; a file with answers kept (page 3 passed) skips the Connection Information pop-up. Help 143 (and French). Importer only.
 - 2026-12-29: Rule 15.4 CHANGED (OakBarn Brewery: "set the default to import"): every Interface starts ticked to import on the Importer's Interfaces page, one with no items too. Help 143 (and French). Importer only.
 - 2026-12-29: Importer Interface/Ports tables (OakBarn Brewery picture: "scroll bars???"): when the tables must share the page, a column of dropdowns, boxes or ticks keeps the width it needs (never narrower than its heading's longest word) and only the columns of words share the rest; a very narrow window breaks long words. No sideways scroll bar (Rule 2.84). Importer only.
+- 2026-12-29: Rule 17.32 CHANGED (OakBarn Brewery: "No, Optional ticks, but all three could be selected. And the optional drain on a Three Vessel as well"; "If a 2 Vessel brewer has more than 1, ask on brew day. On a 3 vessel with the HLT, the Drain is for cleaning"): 2 vessel push ticks (Tap Water before the pump, hot water from another pot, a drain), the drain on 3 vessel Manifolds, Brew Day command `push_manifold` (asks which way when more than one). Help 100 (and French).

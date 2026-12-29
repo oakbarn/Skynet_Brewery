@@ -26,7 +26,7 @@ assert.match(fly, /set its height for this batch/, 'the ask says to set its heig
 assert.match(flowTxt, /if skn_rcp_Sparge_Type == "fly"\n\tgoto "Fly_Sparge"\nendif\n/, 'a Fly Sparge Recipe takes it');
 
 // the Manifold push comes after the lauter, before the boil (test/nosparge.test.js runs it); 0 here keeps this test on the sparge
-assert.ok(fly.indexOf('transfer skn_Brew~Kettle_1.pushRow') > fly.indexOf('Stop the lauter'), 'Push the Manifold after the lauter');
+assert.ok(fly.indexOf('push_manifold') > fly.indexOf('Stop the lauter'), 'Push the Manifold after the lauter');
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skfs2-'));
 fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify(cfg));

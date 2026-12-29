@@ -72,7 +72,7 @@ console.log('red valves ok');
   assert.equal(pm.premadeLayout(3, 2, { returns, own, opts: { flow: true } }).flows.length, 2, 'two Flow Meter places');
   assert.equal(pm.premadeLayout(3, 2, { returns, own }).qds.filter(q => q.up).length, 1, 'no Fermentor outlet: the Boil Kettle\'s Tangential is a QD hose');
   assert.equal(pm.premadeLayout(3, 2, { fermenter: true, returns, own }).qds.length, 0);
-  assert.deepEqual(pm.mfOptsClean({ fly: false, x: 1 }), { fly: false, vvalves: false, tapValve: true, flow: false });
+  assert.deepEqual(pm.mfOptsClean({ fly: false, x: 1 }), { fly: false, vvalves: false, tapValve: true, flow: false, pushTap: false, pushPot: false, drain: false }, 'the push and drain ticks start off');
   // the Sets open the pump's Inlet valve too, both valves on a line, and no upper split with Batch Sparge
   const V = [{ name: 'Hout', vessel: 'h', side: 'out', col: 0 }, { name: 'Hin', vessel: 'h', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Mout2', vessel: 'm', side: 'out', col: 1 },
     { name: 'Min', vessel: 'm', side: 'in', col: 1 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'P1in', side: 'pumpIn', pump: 0 }, { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2in', side: 'pumpIn', pump: 1 }, { name: 'P2', side: 'pump', pump: 1 }];

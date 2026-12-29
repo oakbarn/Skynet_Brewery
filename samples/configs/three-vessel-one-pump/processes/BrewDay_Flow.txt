@@ -635,10 +635,9 @@ if skn_rcp_Sparge_Type == "none"
 	recipe_steps "Mash", "end"
 	recipe_steps "Boil", "start"
 	//the wort left in the Manifold is pushed into the Boil Kettle with a little water from the HLT (Rule 17.32; OakBarn Brewery,
-	//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"). 0 = no push (Default settings)
-	if skn_rcp_Push_Volume > 0 and skn_Brew~Kettle_1.pushRow != ""
-		transfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume
-	endif
+	//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"); a 2 vessel Manifold pushes its own way,
+	//asked when it has more than one ("If a 2 Vessel brewer has more than 1, ask on brew day"). 0 = no push (Default settings)
+	push_manifold
 	goto "Pre_Boil_Readings"
 endif
 [Transfer_Sparge_Water]
@@ -744,10 +743,9 @@ read_volume "secondRun"
 recipe_steps "Mash", "end"
 recipe_steps "Boil", "start"
 //the wort left in the Manifold is pushed into the Boil Kettle with a little water from the HLT (Rule 17.32; OakBarn Brewery,
-//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"). 0 = no push (Default settings)
-if skn_rcp_Push_Volume > 0 and skn_Brew~Kettle_1.pushRow != ""
-	transfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume
-endif
+//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"); a 2 vessel Manifold pushes its own way,
+//asked when it has more than one ("If a 2 Vessel brewer has more than 1, ask on brew day"). 0 = no push (Default settings)
+push_manifold
 goto "Pre_Boil_Readings"
 [Extract]
 step 1.00040 "Extract"

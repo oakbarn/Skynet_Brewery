@@ -186,6 +186,8 @@ Après le dernier soutirage, un peu d'eau du HLT pousse le moût resté dans le 
 
 Elle passe par la ligne du Transfer Profile nommée **Push the Manifold**. Sur un Manifold 3 cuves 2 pompes, cette ligne envoie l'eau du HLT par la pompe où le moût est passé, donc la pompe et ses tuyaux sont vidés aussi. Les Manifolds Pre-Made à 3 cuves de Skynet reçoivent cette ligne et son Manifold Set d'eux-mêmes. Sans cette ligne, le Template Mash vous demande de le faire à la main.
 
+Un Manifold 2 cuves n'a pas de HLT, donc son Manifold Pre-Made a trois cases optionnelles, et vous pouvez en cocher n'importe lesquelles : **Tap Water avant la pompe** (la Tap Water entre au bout du tuyau de moût et la pompe la pousse vers la Boil Kettle), **Eau chaude d'une autre cuve** (par exemple une DigiBoil pompée) et **Une vidange au point le plus bas** (le moût resté dans le tuyau coule dans un pichet). Avec plus d'une case cochée, le Brew Day demande laquelle utiliser, ou vous pouvez sauter la poussée. Un Manifold Pre-Made 3 cuves peut aussi avoir la vidange ; avec un HLT, c'est toujours le HLT qui pousse, et la vidange sert au nettoyage. Dans un Process, la poussée est la commande `push_manifold`.
+
 ### Vos cuves par leur rôle {#your-vessels-by-their-job}
 
 Un jour de brassage nomme chaque cuve par son rôle et un numéro, pour que les mêmes étapes conviennent à votre brasserie :
