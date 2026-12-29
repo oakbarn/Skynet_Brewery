@@ -94,7 +94,18 @@ console.log('brewhousefixes preview + gauge places ok');
 {
   const f = cut('function fitInto(items, to) {', '\nfunction reseatJoins');
   assert.match(f, /if \(b\[0\] >= 0 && b\[1\] >= 0 && b\[2\] <= \(\+to\.width \|\| 1600\) && b\[3\] <= \(\+to\.height \|\| 900\)\) return false;/);
-  assert.match(f, /if \(Math\.abs\(ddx\) <= 2 && Math\.abs\(ddy\) <= 2\) \{ p\.points = \[\[\.\.\.a\], \[\.\.\.c\]\]; continue; \}/);
+  // and stays level or upright: a pipe a pixel off level was let go when the Schema was opened again (an Abenaki import build saved,
+  // restarted, opened: the Elbow to Tee pipe ended on a loose coupling)
+  assert.match(f, /if \(Math\.abs\(ddx\) <= 2 && Math\.abs\(ddy\) <= 2\) \{ p\.points = \[\[\.\.\.a\], Math\.abs\(ddy\) >= Math\.abs\(ddx\) \? \[a\[0\], c\[1\]\] : \[c\[0\], a\[1\]\]\]; continue; \}/);
   assert.match(f, /if \(Array\.isArray\(x\.gaugeSlot\)\) x\.gaugeSlot = x\.gaugeSlot\.map\(v => sz\(\+v \|\| 0\)\);/);
   console.log('brewhousefixes fit ok');
+}
+// a Device Save and Build all made is not "new" in its dialog: opening an imported 1-Wire probe before the first Save layout and pressing
+// Save no longer refuses over a Port clash the build already asked about (an Abenaki import build: "DS18B20 probes need pin 4 ... but
+// BR_4_DI_FLOAT~SWITCH_BH uses it" on Save of the Control Box probe; it saved after)
+{
+  assert.match(app, /const brewBuilt = new WeakSet\(\);/);
+  assert.match(cut('async function buildBrewery(a, how) {', '\nasync function '), /if \(editing && draft\) await saveLayout\(\);\n  if \(editing && draft\) for \(const e of draft\.elements\) brewBuilt\.add\(e\);/);
+  assert.match(app, /const isNew = !S\.config\.elements\.some\(x => x\.name === item\.name\) && !brewBuilt\.has\(item\) && !\(S\.config\.buildDraft\?\.elements \|\| \[\]\)\.some\(x => x\.name === item\.name\);/);
+  console.log('brewhousefixes built ports ok');
 }

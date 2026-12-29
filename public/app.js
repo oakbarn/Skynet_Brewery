@@ -10002,6 +10002,9 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
   // their Graphs (a Tilt's Graph) are made on the Graphs Tab once the build is saved, as every imported Graph is (graphsAfterBuild)
   return { made, fails };
 }
+// the Devices and Widgets a Save and Build all made: their Ports were checked (and any clash answered) at the build, so their dialog's Save
+// does not check them again as new ones before the first Save layout
+const brewBuilt = new WeakSet();
 async function buildBrewery(a, how) {
   const newAioKept = [];      // each New All in One built: kept as a User Template Vessel and a known All in One once built (2026-12-27)
   // its joins IP to IP are kept while it builds, then each piece is put back on its IP (reseatJoins); let go of the hold however it ends
@@ -10347,6 +10350,7 @@ async function buildBrewery(a, how) {
   // Build stays open on the 🔨 Build Tab (Save layout keeps it): closing Skynet now brings it all back where it was (OakBarn Brewery,
   // 2026-12-28: "it should come back where it was, this is a Big Bug": only the Build Tab was kept, so Main and Equipment came back)
   if (editing && draft) await saveLayout();
+  if (editing && draft) for (const e of draft.elements) brewBuilt.add(e);      // its Ports were checked by the build (buildPortCheck)
   // every way out of the pop-ups after the build ends on the 🔨 Build Tab with the new build showing (OakBarn Brewery, 2026-12-28: "It should
   // land on the build tab")
   { const b = editing && buildWs(); if (b && wsName !== b.name) { wsName = b.name; sel = null; setView('workspace'); renderTabs(); renderWs(); } }
@@ -16220,7 +16224,8 @@ function fitInto(items, to) {
     const ws = p.workspace, a = ipPoint(p.from, ws), c = ipPoint(p.to, ws); if (!a || !c) continue;
     const [e0, e1] = p.points; if (Math.hypot(a[0] - e0[0], a[1] - e0[1]) <= 2 && Math.hypot(c[0] - e1[0], c[1] - e1[1]) <= 2) continue;
     const ddx = c[0] - a[0], ddy = c[1] - a[1], nx = Math.abs(ddx) <= 2 && Math.abs(ddy) > 2 ? -ddx : 0, ny = Math.abs(ddy) <= 2 && Math.abs(ddx) > 2 ? -ddy : 0;
-    if (Math.abs(ddx) <= 2 && Math.abs(ddy) <= 2) { p.points = [[...a], [...c]]; continue; }      // its two IPs sit on each other: a join
+    // its two IPs sit on each other: a join, still level or upright (a pipe a pixel off level is let go when the Schema is opened again)
+    if (Math.abs(ddx) <= 2 && Math.abs(ddy) <= 2) { p.points = [[...a], Math.abs(ddy) >= Math.abs(ddx) ? [a[0], c[1]] : [c[0], a[1]]]; continue; }
     if (!nx && !ny) continue;
     const free = o => o && items.includes(o) && o.kind !== 'pipe' && !(o.kind === 'vessel' && (!isUnit(o) || isBfit(o) && o.onVessel));      // never a vessel or a piece bundled on one
     const ot = pipeEndOwner(p.to), of = pipeEndOwner(p.from), [o, sx, sy] = free(ot) ? [ot, nx, ny] : free(of) ? [of, -nx, -ny] : []; if (!o) continue;
@@ -20940,7 +20945,10 @@ async function editItem(kind, id) {
         const bad = typedNameError(work.name, { suggestion: sug, was: item.name, what: isDevice(work) ? 'Device' : 'Widget' }); if (bad) throw new Error(bad);
       }
       if (isDevice(work) && work.name.toLowerCase() !== item.name.toLowerCase() && nameTaken(work.name, item)) throw new Error(`The name ${work.name} is already used. Device names must be unique.`);
-      const isNew = !S.config.elements.some(x => x.name === item.name);
+      // new = never saved: an item Save and Build all made (kept in the unfinished Build until Save layout, its Ports already checked by
+      // the build, brewBuilt) is not, so opening one of its imported probes before the first Save layout no longer refuses Save over its Ports
+      // (OakBarn Brewery, 2026-12-28 Abenaki import build: "DS18B20 probes need pin 4 ... BR_4_DI_FLOAT~SWITCH_BH uses it")
+      const isNew = !S.config.elements.some(x => x.name === item.name) && !brewBuilt.has(item) && !(S.config.buildDraft?.elements || []).some(x => x.name === item.name);
       if (isDevice(work) && (isNew || String(portKeys(work)) !== String(portKeys(item)) || work.sensor !== item.sensor || work.device !== item.device)) { const err = portError(work, item); if (err) throw new Error(err); }
       { const bad = heatHysProblem(work, draft.elements.find(e => e.name === work.input)); if (bad) throw new Error(bad); }      // Rule 6.29
       { const w = chillerDutyShort(work); if (w && !chillerDutyShort(item)) toast(w, true); }      // a Ferment Chiller's short Duty Cycle: one warning (PR 965 item 12)
