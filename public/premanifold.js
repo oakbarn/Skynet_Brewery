@@ -336,7 +336,15 @@ export function valvesOnPlaces(L, manual, motor) {
 }
 
 // the picture: the vessels by their Label, the pipes, Tees and Elbows, each pump, each valve place (a dashed ring) or its valve
-export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, tap = false, labels = [], returns = [], own = [], opts = {}, manual = 0, motor = 0, scale = 1 }) {
+// Built the other way round (Boil Kettle, Mash Tun, HLT from the left), the build mirrors the whole Manifold (OakBarn Brewery, 2026-12-28:
+// "Or The layout get flipped for the other Order"), so the picture is mirrored the same way: the Standard one drawn on the vessels taken
+// right to left, then turned over, its words kept readable (OakBarn Brewery, 2026-12-29: "Previous screen and this do not match", "Hose
+// bib on opposite side")
+const STD_RANK = { hlt: 0, bkhlt: 0, mlt: 1, bk: 2 };
+export const premadeMirrored = (uses = []) => { const r = uses.map(u => STD_RANK[u]); return r.length > 1 && r.every(x => x != null) && r.every((x, i) => !i || x < r[i - 1]); };
+export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, tap = false, labels = [], returns = [], own = [], uses = [], opts = {}, manual = 0, motor = 0, scale = 1 }) {
+  const mir = premadeMirrored(uses);
+  if (mir) [labels, returns, own] = [labels, returns, own].map(x => [...x].reverse());
   const L = premadeLayout(vessels, pumps, { fermenter, tap, returns, own, opts }), sp = valvesOnPlaces(L, manual, motor);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [];
@@ -393,6 +401,12 @@ export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, 
   }
   o.push('</svg>');
   if (W > L.w) { o[0] = o[0].replace(`viewBox="0 0 ${L.w} `, `viewBox="0 0 ${W} `).replace(`width="${Math.round(L.w * scale)}"`, `width="${Math.round(W * scale)}"`); o[1] = o[1].replace(`width="${L.w}"`, `width="${W}"`); }
+  if (mir) {      // the drawing turned over; each word put at its mirrored place, its anchor swapped, so it reads left to right
+    const body = o.slice(2, -1).join(''), TX = /<text\b[^>]*>[^<]*<\/text>/g, words = body.match(TX) || [];
+    const flip = t => t.replace(/ x="([-\d.]+)"/, (m, x) => ` x="${+(W - +x).toFixed(2)}"`).replace(/ text-anchor="(start|end)"/, (m, a) => ` text-anchor="${a === 'end' ? 'start' : 'end'}"`)
+      .replace(/^<text\b(?![^>]*text-anchor)/, '<text text-anchor="end"');
+    return o[0] + o[1] + `<g transform="matrix(-1 0 0 1 ${W} 0)">${body.replace(TX, '')}</g>` + words.map(flip).join('') + '</svg>';
+  }
   return o.join('');
 }
 

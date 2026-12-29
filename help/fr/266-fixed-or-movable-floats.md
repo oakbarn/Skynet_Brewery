@@ -39,4 +39,16 @@ if SPARGE_FLOAT.movable == true
 endif
 ```
 
+## Délai de redémarrage de la pompe {#pump-restart-delay}
+
+Dans un rinçage continu, le flotteur de la Mash Tun arrête l'eau de rinçage dès que la Mash Tun est pleine. Quand le flotteur est de
+nouveau libre, l'eau de rinçage ne repart qu'après le **délai de redémarrage de la pompe** du flotteur, pour que la pompe ne s'allume et ne
+s'éteigne pas sans arrêt.
+
+- Réglez-le dans les **Properties** du flotteur : **Pump restart delay (seconds)**. Vide : **30** secondes. Au moins **15**.
+- Il marche de la même façon pour un flotteur Normally Open et Normally Closed.
+- Pendant que la pompe attend, l'alarme Low flow de l'eau de rinçage reste silencieuse.
+
+`Float_Name.restartDelay` est le délai en secondes. Il est en lecture seule.
+
 Voir aussi : Sondes de température mobiles.

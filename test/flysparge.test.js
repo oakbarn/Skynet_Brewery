@@ -22,7 +22,7 @@ const part = fields => { const t = expand(tpl, fields), a = t.indexOf('step "Fly
 const run = async (fields, steps) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skf-'));
   const el = (name, type, subtype) => ({ name, type, ...(subtype ? { subtype } : {}), value: false });
-  fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [el('SP', 'digitalOut', 'valve'), el('WP', 'digitalOut', 'pump'), el('SF', 'digitalIn'), el('GF', 'digitalIn')] }));
+  fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify({ elements: [el('SP', 'digitalOut', 'valve'), el('WP', 'digitalOut', 'pump'), { ...el('SF', 'digitalIn'), floatRestart: 5 }, el('GF', 'digitalIn')] }));
   const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
   fs.mkdirSync(path.join(d, 'scripts'), { recursive: true });
   const eng = new Engine(store, path.join(d, 'scripts'), { logNow() {} });
@@ -32,9 +32,9 @@ const run = async (fields, steps) => {
   eng.start('fs');
   const v = n => store.getProp(n, 'value') === true, nap = ms => new Promise(r => setTimeout(r, ms));
   await nap(200);
-  for (const [set, want] of steps) {
+  for (const [set, want, ms = 2300] of steps) {
     for (const [n, x] of Object.entries(set)) store.setProp(n, 'value', x, 'hw');
-    await nap(2300);
+    await nap(ms);
     assert.deepEqual({ SP: v('SP'), WP: v('WP') }, want, JSON.stringify(set));
   }
   assert.ok(!out.includes('end'), 'it keeps going until Override');
@@ -44,7 +44,10 @@ const run = async (fields, steps) => {
   eng.stopAll(); clearTimeout(store._persistTimer);
 };
 // float way with a Wort Grant
-await run(all, [[{ SF: false, GF: false }, { SP: true, WP: false }], [{ SF: true, GF: true }, { SP: false, WP: true }], [{ SF: false }, { SP: true, WP: true }]]);
+// the float stops the sparge water at once; clear again, it waits the float's Pump restart delay (here the 15 second minimum) before
+// it runs again (OakBarn Brewery, 2026-12-29: a delay "so the pump does not constantly cycle"; "maybe 15 seconds min then")
+await run(all, [[{ SF: false, GF: false }, { SP: true, WP: false }], [{ SF: true, GF: true }, { SP: false, WP: true }], [{ SF: false }, { SP: false, WP: true }],
+  [{}, { SP: false, WP: true }, 8000], [{}, { SP: true, WP: true }, 8000]]);
 // 2 pump way: no floats, both run
 await run({ Sparge_Pump: 'SP', Wort_Pump: 'WP' }, [[{ SF: true }, { SP: true, WP: true }]]);
 console.log('fly sparge tests passed');
