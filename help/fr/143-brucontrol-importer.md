@@ -166,7 +166,8 @@ tapé dans les nouvelles unités. La page Units du Setup Interview arrive ensuit
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
 la page où vous étiez), **Next ▶ (review my answers)** (toutes vos réponses, depuis la première page, pour les vérifier) et **Start over**
-(il demande d'abord, puis efface les réponses gardées pour ce fichier). Vous pouvez aussi choisir
+(il demande d'abord, puis efface les réponses gardées pour ce fichier). Le bouton du haut de la page devient alors aussi **▶ Go to where I left off**, à la place de
+**Next ▶**. Un fichier que vous avez déjà passé au-delà de la page 3 ne montre plus la fenêtre Connection Information. Vous pouvez aussi choisir
 le même fichier de configuration : la page Names propose alors les trois mêmes choix : **▶ Carry on where I left off** (reprendre où j'en étais), **Next ▶ (review my
 answers)** ou **Start again** (elle demande d'abord). Cliquer sur **Next ▶** à la place n'efface jamais vos réponses : il propose les trois mêmes
 choix, et redemande avant de tout recommencer.
@@ -275,7 +276,7 @@ Les étapes sont expliquées une par une ci-dessous :
    son **Interface Type** (Arduino MEGA, ESP32 ...), sa **Connection** (une liste : USB, Ethernet ou WiFi, selon ce que la carte permet ; le fichier de BruControl dit seulement TCP ou Serial,
    donc Skynet met une carte TCP en Ethernet pour une Mega, une Grand Central, une Due ou une Uno, et en WiFi pour un ESP32, un ESP8266 ou
    une Feather M0 : changez-la si la vôtre utilise l'autre ; l'adresse TCP et le Port sont montrés dessous), si elle est
-   **Enabled**, et une case **Import** : une Interface avec des éléments commence cochée, une vide décochée. Décochez-en une pour la laisser de côté, avec
+   **Enabled**, et une case **Import** : chaque Interface commence cochée, même une sans éléments (elle est branchée et prête pour vos propres raisons). Décochez-en une pour la laisser de côté, avec
    ses éléments. Quand une Interface est un **ESP32**, une note explique **WROOM ou WROVER** : lisez le nom sur le capot métallique du module
    ESP32. Sur un WROOM, GPIO 16 et GPIO 17 sont des Ports normaux ; sur un WROVER ils servent à la mémoire supplémentaire du module (PSRAM) et ne
    peuvent pas servir. Un ESP32 qui avait déjà un Device sur GPIO 16 ou GPIO 17 dans BruControl est un WROOM : la note le nomme, et Skynet ne donne
@@ -330,6 +331,8 @@ Les étapes sont expliquées une par une ci-dessous :
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
+   La page **Floats** donne un conseil : les flotteurs de Fly Sparge sont en général **Normally Closed**, mais **Normally Open** peut
+   fonctionner avec un délai (le **Pump restart delay** du flotteur dans Skynet Panel). Les deux sont intégrés à Skynet Panel.
    Un **débitmètre** à impulsions arrive comme un Débitmètre Skynet : ses impulsions par unité viennent de son diviseur de débit (Rate
    Divider), ses unités de son suffixe. Un débitmètre analogique (par exemple un débitmètre magnétique 4-20 mA) ou un **capteur de volume**
    arrive comme une entrée analogique avec ses propres étalonnages, marquée débitmètre analogique ou capteur de volume quand ses unités ou

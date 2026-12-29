@@ -8500,8 +8500,10 @@ boards or sign-in. It keeps no Schemas: what it makes goes to the Brain (Rule 1.
     Upper Left, Upper Right) and a HERMS Coil tick box (unticked to start), as found in the names and Scripts, a **Motorized Ball Valve** dropdown of
     every motorized valve found (the guess is the vessel's own), and a **Manual Valves** dropdown, None,
     Manual Ball Valve or Manual Butterfly Valve, None to start, since BruControl never has them; OakBarn Brewery 2026-11-08), then the rest.
-    An **Interface (board) with no items** is **not** imported unless the brewer ticks its **Import** box on the convert page
-    (Fritz, 2026-11-08); the ones left out are named in the report.
+    Every **Interface (board)** starts with its **Import** box ticked, one with **no items** too (CHANGED 2026-12-29, OakBarn Brewery:
+    "They should be as they are connected and ready to deploy even if they currently have no function in either Skynet or BruControl,
+    but they are there for a User's reasons so we should just set the default to import"; before, an empty one started unticked); the
+    brewer can untick any, and the ones left out are named in the report.
     A **Tab with no items** is **not** imported, with its Placeholders, unless its box is ticked (Fritz, 2026-11-08); a Tab with
     items starts ticked and comes in unless the brewer unticks it (then it stays out with its items). BruControl **Globals are only listed** for now (OakBarn Brewery, 2026-11-08: "Globals will be dealt with later. For now, only
     list them"): each with its Tab, on the summary and in the import report; no Placeholder, no import and no question. The import
@@ -12949,3 +12951,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery: "The file has not been imported yet so we need to remove the button on the Dialog"): the Connection Information button is off the Importer Welcome page, and its Next is no longer blocked.
 - 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery, his page 3 picture; "OK a back can be added"): the Connection Information pop-up opens from Next on the Importer's page 3; Next ⛔ until Print or Download; ◀ Back to page 3.
 - 2026-12-29: Importer finds from OakBarn Brewery's walk-through (no Rule text changed): same-name picks made with OK are kept when the file is made again; the page buttons under the same-name pop-up are hidden; Floats page line "Contact: Fly Sparge floats are usually Normally Closed"; Units are Tick Boxes; a vessel's 🗑 Discard (last column) asks first and Ctrl+Z brings it back.
+- 2026-12-29: Importer Floats page line changed to a Hint (OakBarn Brewery: "Fly Sparge floats are usually Normally Closed but Normally Open can work with a Delay. Both are built into Skynet Panel"): the Delay is the float's Pump restart delay (Rule 6.59). Help 143 (and French). Importer only.
+- 2026-12-29: Importer Welcome page (OakBarn Brewery: "Replace the Next Button with Go to when appropriate. Also needs to skip the Print and Download dialog if they were past it"): while answers are kept, the top button is ▶ Go to where I left off; a file with answers kept (page 3 passed) skips the Connection Information pop-up. Help 143 (and French). Importer only.
+- 2026-12-29: Rule 15.4 CHANGED (OakBarn Brewery: "set the default to import"): every Interface starts ticked to import on the Importer's Interfaces page, one with no items too. Help 143 (and French). Importer only.
+- 2026-12-29: Importer Interface/Ports tables (OakBarn Brewery picture: "scroll bars???"): when the tables must share the page, a column of dropdowns, boxes or ticks keeps the width it needs (never narrower than its heading's longest word) and only the columns of words share the rest; a very narrow window breaks long words. No sideways scroll bar (Rule 2.84). Importer only.
