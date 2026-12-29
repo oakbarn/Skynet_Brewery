@@ -116,6 +116,10 @@ What a new Recipe starts with when you press **NEW** on the Recipe tab. You can 
 
 This only affects new User Recipes. This is your normal Batch size when Manually creating a Recipe in Skynet. Skynet does not pretend to be a Recipe Builder and can import a standard Beer.xml file from the popular Recipe builders with no coding on your part in Skynet. Simply create the recipe in your favorite Recipe Builder or get one from a forum or a friend and import it. As long as the import is in the beer.xml agreed standard, Skynet should import it. If you never plan to build a Recipe here you can ignore this entire Section as it has some defaults set to what is most common regardless.
 
+### Manifold Push Water (Gallons) or Manifold Push Water (Liters)
+
+After the last runnings, this much water from the HLT pushes the wort left in the Manifold into the Boil Kettle, with every Sparge Type. The HLT is filled with it too. It starts at 1 liter (about 0.26 gallon); 0 means no push. See **Push the Manifold** on the Brew Process Help.
+
 ### Mash Profile
 
 The Mash Profile a new Recipe starts with. Skynet Single Step, Batch Sparge: one rest at 152 °F (67 °C) for 60 minutes, the usual mash for most beers.

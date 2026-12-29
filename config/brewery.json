@@ -6453,6 +6453,23 @@
         "hist": []
       },
       "set": "Boil kettle to Fermenter"
+    },
+    {
+      "id": "tr8",
+      "name": "Push the Manifold",
+      "from": "HLT_Vessel",
+      "to": "BK_Vessel",
+      "open": [
+        "BM_22_DO@Pump_Pump_BH"
+      ],
+      "close": [],
+      "low": {
+        "hist": []
+      },
+      "regular": {
+        "hist": []
+      },
+      "set": "HLT to Boil kettle"
     }
   ],
   "probes": [],

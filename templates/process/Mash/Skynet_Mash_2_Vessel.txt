@@ -38,12 +38,15 @@ else
 @if Mash_Pump
 {{Mash_Pump}} = true
 @end
+// No Sparge (Rule 17.32): all the water went in at the strike, so there is no sparge water to heat
+if skn_rcp_Sparge_Type != "none"
 step "Sparge water"
 ask "While the mash rests, fill the empty kettle with the sparge water. Press Done when it is in."
 @if HLT_Heater
 {{HLT_Heater}}.setpoint = skn_rcp_Sparge_Temp
 {{HLT_Heater}} = on
 @end
+endif
 @each_mash_step
 if skn_rcp_Mash_Steps >= {{n}}
   step "Mash step {{n}}"
@@ -92,8 +95,14 @@ endif
 @if HLT_Heater
 {{HLT_Heater}} = off
 @end
+if skn_rcp_Sparge_Type == "none"
+step "Drain the mash"
+hop_alert "1st Wort"
+ask "No sparge: run all the wort into the kettle. Short of " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ": top off the kettle with water. Press Done when the kettle has it all."
+else
 step "Sparge"
 hop_alert "1st Wort"
 ask "Move the hot sparge water out of the kettle (into a cooler or bucket, or pump it over the grain as you go), then run the wort into the kettle and sparge with it. Collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ". Press Done when the kettle has it all."
+endif
 endif
 recipe_steps "Mash", "end"

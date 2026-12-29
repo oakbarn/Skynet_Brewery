@@ -115,7 +115,12 @@ endif
 @if HLT_Heater
 // the mash is done: the HLT heater stops following the HERMS probe and heats the sparge water by its own probe again
 {{HLT_Heater}}.follow = ""
+// No Sparge (Rule 17.32): no sparge water, so the HLT heat goes off
+if skn_rcp_Sparge_Type == "none"
+{{HLT_Heater}} = off
+else
 {{HLT_Heater}}.setpoint = skn_rcp_Sparge_Temp
+endif
 @else
 @if Mash_Heater
 {{Mash_Heater}} = off
@@ -290,9 +295,23 @@ if skn_rcp_Sparge_Type == "fly"
   endif
 @end
   print "Fly sparge done"
+elseif skn_rcp_Sparge_Type == "none"
+  // No Sparge (Rule 17.32): all the water went in at the strike, so the first runnings are all the wort
+  step "Drain the mash"
+  ask "No sparge: run all the wort from the mash tun into the boil kettle. Short of " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + ": top off the kettle with water. Turn the kettle heat on once the wort covers the heating element. Press Done when the mash tun is drained."
 else
 step "Sparge"
 ask "Sparge with water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the Hot Liquor Tank, slowly (at least 10 minutes), and collect " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort in the boil kettle. Turn the kettle heat on once the wort covers the heating element. Press Done when the kettle has it all."
+endif
+// the wort left in the Manifold, pushed into the Boil Kettle with a little HLT water (Rule 17.32; OakBarn Brewery, 2026-12-29: "Yes the HLT
+// to Push it"): by the Push the Manifold row when the Manifold has one, else by hand. 0 = no push (Default settings)
+if skn_rcp_Push_Volume > 0
+  step "Push the Manifold"
+  if skn_Brew~Kettle_1.pushRow != ""
+    transfer skn_Brew~Kettle_1.pushRow, skn_rcp_Push_Volume
+  else
+    ask "Push the wort left in the manifold into the boil kettle with about " + skn_rcp_Push_Volume + " " + skn_rcp_Volume_Units + " of water from the Hot Liquor Tank. Press Done when it is in."
+  endif
 endif
 @if HLT_Heater
 {{HLT_Heater}} = off

@@ -458,7 +458,9 @@ export function sharedSet(valves, r, { idOf, isTap, pumpName = () => '' }) {
   let pump = '';
   if (tap) { const t = by('tap'); if (t) open.push(t); if (upSide(to[0]) === 1) split('in'); }      // no Tap Water valve: the Hose Bib, by hand
   else {
-    let p = lowSide(vout[0]);      // the pump on the From vessel's side of the lower pipe; the upper split only if the To vessel is past it
+    // the Manifold push (Rule 17.32): HLT water through the pump the wort ran on (the via vessel's side), across the lower split
+  const viaOut = r.via ? all('out', v => v.vessel === idOf(r.via)) : [];
+  let p = lowSide(viaOut[0] ?? vout[0]);      // the pump on the From vessel's side of the lower pipe; the upper split only if the To vessel is past it
     if (!pumpName(p) && pumpName(1 - p)) p = 1 - p;      // that pump not there: the other one, across the lower split
     open.push(...vout, ...all('pumpIn', v => v.pump === p), by('pump', v => v.pump === p));
     if (lowSide(vout[0]) !== p) split('out');

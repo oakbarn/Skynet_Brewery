@@ -228,7 +228,7 @@ is reached on a vessel set by hand: the Boil switches from now on, as wait_boil 
 `place_Chiller` and `remove_Chiller` take a role for the vessel too (`place_Chiller = Immersion_Chiller, skn_Brew~Kettle_1`).
 Read only, for a Manifold (ADDED 2026-12-24, Rule 5.52): **`.fermRow`** (the Transfer Profile row from the vessel to a fermentor, the
 one pick_fermentor filled when several have one), **`.fillRow`** (the row into it from another vessel, never Tap or RO Water; two
-vessels filling it = none) and **`.hose`** (its Quick Disconnect hose in the Fermentor check's words), each "" when there is none, so a
+vessels filling it = none), **`.pushRow`** (the row named Push the Manifold into it, ADDED 2026-12-29, Rule 17.32) and **`.hose`** (its Quick Disconnect hose in the Fermentor check's words), each "" when there is none, so a
 Process can take the row or its hand step (`if skn_Brew~Kettle_1.fermRow != ""`). `transfer` itself never falls back. Its heater on a Port does it (a Gas Burner lights as always, Rule 2.75); a Brewzilla or DigiBoil asks for its own
 buttons (Rule 5.39); any other vessel with nothing on a Port asks a person, naming itself (OakBarn Brewery: "all other would have a Step
 that says Strike Temperature Set on your Grainfather"): "Set the temperature on your Grainfather to 152.1 °F." A role with no vessel
@@ -10017,6 +10017,37 @@ about 1/2 lb per 5 gallons; no source gives one cutoff, so 15% is Skynet's pick 
 a dry stout's 20 to 25% flaked barley gets it). The Hover Help says why (a sticky bed packs, most of all when a pump pulls on it). Help 99.
 **Both programs:** the BruControl Import has no Recipes; nothing changes there.
 
+17.32 **No Sparge, and the Manifold push** (OakBarn Brewery, 2026-12-29, typos fixed: "just add No Sparge which we should have
+regardless"; "Ok, max need for the Boil, a set Amount or the Ratio. The Boil Kettle can be topped off"; "or the ratio, leave it up to
+user"; "No Sparge would skip the Sparge and Second Run is all"; about the wort left in the Manifold: "It should as there could be a good
+amount of wort in the manifold"; "Yes the HLT to Push it"; "We need to have the standard 2 and 3 vessels manifolds be able to do that if
+it can be done").
+- **No sparge** is the third **Sparge Type** beside Batch and Fly, for every brewer. All the water goes in at the strike. A **No Sparge
+  Fill** pick shows beside the Sparge Type, and the user picks (Skynet never does): **The most the boil needs** (the PreBoil Volume plus
+  what the grain soaks up, 1 L/kg, but never more than the Brew on Tab's Mash Tun or All in One holds with the grain in, 0.67 L/kg),
+  **A set Strike Volume** (the Strike Volume as typed) or **The Grain Ratio**. **Expected PreBoil** (the Strike Volume less what the
+  grain soaks up) shows beside it. Calculate makes the Sparge Volume 0 and works out the Strike Temperature for the thinner mash; one
+  READ pop-up says what is off (water stopped at what the Mash Tun holds, more than it holds, no Mash Tun size, the Expected PreBoil short,
+  with how much water to top off the Boil Kettle with, or long). Nothing is held. A Process sees `skn_rcp_Sparge_Volume` as 0.
+- **The Brew Day skips only the sparge and the second runnings**: on the 3 Vessel samples the HLT heat goes off once the strike water is
+  in the mash tun (it is empty) and the sparge water is not heated, the Vorlauf words leave out the sparge water, and the first runnings
+  go straight on to the boil; on the All in One samples no sparge water is heated or sent, and the grain is lifted and drained only; the
+  Mash, Strike and 1 and 2 Vessel Templates do the same with their own asks. Short of the PreBoil Volume: top off the Boil Kettle.
+- **The Manifold push**, with every Sparge Type: after the last runnings, **Manifold Push Water** from the HLT (Default settings, kept in
+  litres, 1 L when none is set, 0 = no push; `skn_rcp_Push_Volume`) pushes the wort left in the Manifold into the Boil Kettle, and the
+  HLT is filled with it too. It runs on the Transfer Profile row named **Push the Manifold** into the Boil Kettle (`skn_Brew~Kettle_1.pushRow`,
+  "" when there is none: the Mash Template then asks it by hand). On a 3 Vessel 2 Pump Manifold that row's Set sends the HLT water
+  across the lower pipe through the pump the wort ran on (its `via` vessel, the Mash Tun), so that pump and its pipes are cleared too;
+  on 1 pump the HLT to Boil Kettle path is the wort's path. Skynet's Pre-Made Manifolds with an HLT, a Mash Tun and a Boil Kettle get the
+  row and its Skynet Set by themselves. The 3 Vessel samples have the row. Only the short dead legs off the shared pipe (a vessel's Outlet
+  line up to it) keep their wort.
+- A BrewDay_Flow on the Brain gets these lines once, only where the lines Skynet shipped are still there (lib/flowcatchup.js
+  NO_SPARGE_FIXES); one the brewer changed is left alone.
+- **Not built:** the 2 vessel Manifold push (no HLT; OakBarn Brewery: "So Tap, alternate pumped water (Like a Digiboil) or an optional
+  gravity drain on the manifold to drain WORT"): it changes the Manifold drawing, so a picture comes first. Low Oxygen brewing (later, after this work):
+  a choice on mash Recipes, BIAB and All in One included ("If some use it, we will offer it as a choice"; their lift worded slow,
+  with little splashing), never on Extract or No Boil Recipes.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -12949,3 +12980,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery: "The file has not been imported yet so we need to remove the button on the Dialog"): the Connection Information button is off the Importer Welcome page, and its Next is no longer blocked.
 - 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery, his page 3 picture; "OK a back can be added"): the Connection Information pop-up opens from Next on the Importer's page 3; Next ⛔ until Print or Download; ◀ Back to page 3.
 - 2026-12-29: Importer finds from OakBarn Brewery's walk-through (no Rule text changed): same-name picks made with OK are kept when the file is made again; the page buttons under the same-name pop-up are hidden; Floats page line "Contact: Fly Sparge floats are usually Normally Closed"; Units are Tick Boxes; a vessel's 🗑 Discard (last column) asks first and Ctrl+Z brings it back.
+- 2026-12-29: Added Rule 17.32 (No Sparge Fill pick, Expected PreBoil, Brew Day skips the sparge and second runnings; the Manifold push with HLT water after the last runnings, Push the Manifold row, Manifold Push Water default; OakBarn Brewery: "just add No Sparge which we should have regardless", "Yes the HLT to Push it"). Help 99, 100, 155.

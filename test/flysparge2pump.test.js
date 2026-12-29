@@ -25,13 +25,15 @@ assert.ok(askAt > 0 && askAt < pumpAt && askAt < fly.indexOf('set_manifold'), 't
 assert.match(fly, /set its height for this batch/, 'the ask says to set its height for this batch');
 assert.match(flowTxt, /if skn_rcp_Sparge_Type == "fly"\n\tgoto "Fly_Sparge"\nendif\n/, 'a Fly Sparge Recipe takes it');
 
+// the Manifold push comes after the lauter, before the boil (test/nosparge.test.js runs it); 0 here keeps this test on the sparge
+assert.ok(fly.indexOf('transfer skn_Brew~Kettle_1.pushRow') > fly.indexOf('Stop the lauter'), 'Push the Manifold after the lauter');
 const nap = ms => new Promise(r => setTimeout(r, ms));
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'skfs2-'));
 fs.writeFileSync(path.join(d, 'c.json'), JSON.stringify(cfg));
 const store = new Store(path.join(d, 'c.json'), path.join(d, 'data')); store.load();
 fs.mkdirSync(path.join(d, 'scripts'), { recursive: true });
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() {} });
-const real = eng.recipe; eng.recipe = () => ({ ...real(), skn_rcp_Boil_Volume: 24, skn_rcp_Sparge_Type: 'fly', skn_rcp_Sparge_Temp: 76 })      // the brewer's units are gallons: inside a Process the Boil Volume is still litres;
+const real = eng.recipe; eng.recipe = () => ({ ...real(), skn_rcp_Boil_Volume: 24, skn_rcp_Sparge_Type: 'fly', skn_rcp_Sparge_Temp: 76, skn_rcp_Push_Volume: 0 })      // the brewer's units are gallons: inside a Process the Boil Volume is still litres;
 const out = []; eng.on('print', p => out.push(String(p.text)));
 // the step on its own: up to the boil
 const src = 'new string vSMsg\n' + fly.replace('goto "Pre_Boil_Readings"', 'print "end"').replace('read_volume "secondRun"\n', '');     // the volume ask has its own tests

@@ -117,6 +117,10 @@ Ce avec quoi commence une nouvelle Recette quand vous appuyez sur **NEW** sur le
 
 Ne touche que les nouvelles Recettes de l'utilisateur. C'est votre taille de brassin habituelle quand vous faites une Recette à la main dans Skynet. Skynet ne prétend pas être un logiciel de recettes : il importe un fichier Beer.xml standard des logiciels de recettes connus, sans rien programmer dans Skynet. Faites simplement la recette dans votre logiciel de recettes préféré, ou prenez-en une sur un forum ou chez un ami, et importez-la. Tant que le fichier suit la norme beer.xml, Skynet devrait l'importer. Si vous ne comptez jamais faire de Recette ici, vous pouvez ignorer toute cette partie : elle a déjà les valeurs les plus courantes.
 
+### Manifold Push Water (Gallons) ou Manifold Push Water (Liters) {#manifold-push-water-gallons-or-manifold-push-water-liters}
+
+Après le dernier soutirage, cette quantité d'eau du HLT pousse le moût resté dans le Manifold vers la Boil Kettle, avec chaque Sparge Type. Le HLT en est rempli aussi. Elle commence à 1 litre (environ 0,26 gallon) ; 0 veut dire pas de poussée. Voir **Push the Manifold** dans l'aide du Processus de brassage.
+
 ### Mash Profile {#mash-profile}
 
 Le Profil d'empâtage d'une nouvelle Recette. Skynet Single Step, Batch Sparge : un palier à 152 °F (67 °C) pendant 60 minutes, l'empâtage habituel de la plupart des bières.

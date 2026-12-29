@@ -77,7 +77,7 @@ import { ON_PRESS, ON_PRESS_TIPS, pressProcessOf, pressNeedsProcess } from './on
 import { BOARDS, connChoices, wifiBoard, connOf, LINK_NAMES, NET_LINKS, boardOf, linkOf, isHeating, rating, heatingLinkWarning, LOST_LINK, lostLinkSec } from './links.js';
 import { CONNECTION_STANDARDS, textSize, stdShort, FITTING_KINDS, FITTING_SLOTS, THERMOWELL_POS, FITTING_PORTS, TEMPLATE_KINDS, VESSEL_KINDS, nameProblem, copyName, bundleName, fittingEnds, fittingPortStd, isCapOnly, isVesselWidget, isIntegratedVessel, vesselBase, isUserBundledVessel, keepDeviceFixed, DEVICE_FIXED } from './templates.js';
 import { FERM_ROW_STATUSES, FERM_ROWS_MAX, fermStatusWord, recipeFermRows, fermRowsDays, isFermenterVessel } from './fermschedule.js';
-import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe, riceHullSuggestion, riceHullLine, RICE_HULL_WHY } from './recipecalc.js';
+import { BREW_REMINDERS, DISPLAY_UNITS, grainTotalOn, fermTotalOn, weightTotalProblem, MISC_LINE_UNITS, RECIPE_DEFAULTS, displayUnits, kgTo, lTo, toL, cTo, toC, ratioTo, toRatio, HOP_USES, FERMENTABLE_TYPES, MISC_USES, hopKgToUse, hopSchedule, calculateRecipe, NO_SPARGE_FILL, PUSH_L, WATER_IONS, blendWater, recipeField, hopFieldName, toKg, sortHops, hopActualProblems, hopGroupOf, HOP_GROUPS, minutesHms, pullDate, hopIbu, isGrain, NEW_RECIPE, AFTER_BOIL_TYPES, FERM_MEASURES, HOP_MEASURES, hopUnitOf, YEAST_UNITS, yeastUnitOf, YEAST_FORMS, YEAST_TYPES, YEAST_FLOCS, MISC_TYPES, MISC_TIME_UNITS, gravityPoints, expectedGravity, mashedFerm, recipeTotals, COMMON_ADJUNCTS, OTHER_ADJUNCT, QUICK_ADJUNCTS, quickAdjunctOn, setQuickAdjunct, averageEfficiency, EFF_AVERAGE_OF, WATER_FIELDS, WATER_TARGET_FIELDS, WATER_OWN, targetWater, fToC, RECIPE_LEVELS, BREWER_TYPES, BREWER_TYPE_DEFAULT, brewerTypeOf, recipeLevel, levelOf, levelShowsTab, levelShowsBox, levelFermTypes, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, hiddenGrains, LATE_TYPES, resizeRecipe, riceHullSuggestion, riceHullLine, RICE_HULL_WHY } from './recipecalc.js';
 import { FLOW_COLORS, flowKey, flowHex, pipeFlowColor } from './flowcolor.js';
 import { isTabLink, tabPartner, linkProblem, linkedTabs, nextLinkName, renameLink } from './tablink.js';
 import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copied onto a Tab, never linked (Rule 2.62 #9)
@@ -28643,6 +28643,8 @@ function renderDefaultTab(box) {
     // "Move to New User Recipes"
     ['yeastStarter', 'Yeast Starter usually', 'bool', null, false, false, { tip: 'Information only: PreBrew reminds you a day or two ahead when it is On. It changes nothing else.' }],
     ['_batch', `Batch Size (${w.units === 'Metric' ? 'Liters' : 'Gallons'})`, 'num', null, false, false, { tip: DEF_TIPS.batch }],
+    // the Manifold push (Rule 17.32; OakBarn Brewery, 2026-12-29: "Yes the HLT to Push it"): HLT water after the last runnings
+    ['_push', `Manifold Push Water (${w.units === 'Metric' ? 'Liters' : 'Gallons'})`, 'num', null, false, false, { tip: 'After the last runnings, this much water from the HLT pushes the wort left in the Manifold into the Boil Kettle. The HLT is filled with it too. 0 = no push.' }],
     ['mashProfile', 'Mash Profile', 'sel', [...pick(S.mashProfiles, '(none)'), PROF_ADD], false, false, { tip: DEF_TIPS.mash }],
     ['boilProfile', 'Boil Profile', 'sel', [...pick(S.boilProfiles, '(none)'), PROF_ADD], false, false, { tip: DEF_TIPS.boil }],
     ['waterProfile', 'Water Profile', 'sel', [...S.waterProfiles.map(x => [x.id, x.name]), PROF_ADD], false, false, { tip: DEF_TIPS.water }],
@@ -28689,6 +28691,7 @@ function renderDefaultTab(box) {
   { const p = partsClean(d.hsvParts); for (const [k] of HSV_PARTS) d['_hsv_' + k] = p[k] ?? ''; }      // the Hot Side Vessel Default: its parts
   d._defProbe4 = probe4Read({ tempKind: tempKindOk(d.defTempKind) ? d.defTempKind : 'electronic', probeType: d.defProbeType || '' })._probe4;      // its one Probe Type list
   d._batch = Math.round(lTo(d.batchL, volUnit(d.units)) * 100) / 100;      // kept in liters, shown in Gallons or Liters (Default Tab 3)
+  d._push = Math.round(lTo(d.pushL ?? PUSH_L, volUnit(d.units)) * 100) / 100;      // the Manifold push (Rule 17.32), kept in liters
   d._grainLabel = grainWtLabel(d.units);
   // the boil temperature place (☰ Menu > Default settings > Boil temperature): kept in metres and hPa, shown per Units (Rule 2.59)
   const bt = S.boil?.settings ?? {}, btWas = btBoxes(bt, shownMetric);
@@ -28783,7 +28786,8 @@ function renderDefaultTab(box) {
     else d.interfaceCount = String(interfaceCountOf(d.interfaceCount));
     d.breweryBuild = breweryBuildOf(d);      // the Brewery Build: the Brewery answers kept together (Rule 2.75), with the sizes as saved
     if (d._batch === '' || d._batch === null || d._batch === undefined) d.batchL = null; else if (!(+d._batch > 0)) throw new Error('Batch Size must be more than 0'); else d.batchL = Math.round(toL(+d._batch, volUnit(shownUnits)) * 1000) / 1000;
-    delete d._w2g; delete d._batch; delete d._tabPipe; delete d._tabHose; delete d._grainLabel; delete d.grainLabel;
+    if (d._push === '' || d._push === null || d._push === undefined) delete d.pushL; else if (!(+d._push >= 0)) throw new Error('Manifold Push Water must be 0 or more'); else d.pushL = Math.round(toL(+d._push, volUnit(shownUnits)) * 1000) / 1000;
+    delete d._w2g; delete d._batch; delete d._push; delete d._tabPipe; delete d._tabHose; delete d._grainLabel; delete d.grainLabel;
     for (const k of ['batchSize', 'equipmentProfile', 'efficiency', 'grainTempC', 'strikeOffsetC', 'boilTime']) delete d[k];      // not on this Tab any more (Default Tab 3)
     for (const k of DISPLAY_UNITS.map(x => x[0])) delete d[k];      // amounts follow Units (US or Metric)
     for (const [k, t] of [['hopWarnMinutes', 'Warning before each hop drop'], ['alertMergeMinutes', 'Alerts this close together']]) if (d[k] !== undefined && !(+d[k] >= 0 && +d[k] <= 600)) throw new Error(`${t} must be 0 to 600 minutes`);
@@ -28991,6 +28995,11 @@ function premadeSetsFor(gs, els, transfers) {
   if (!pm.length) return null;
   const has = new Set(els.map(e => e.name));
   const pumpName = p => pm.map(g => g.pmSpot).find(t => t.pump === p && has.has(t.pumpName))?.pumpName || '';
+  // the Manifold push (Rule 17.32; OakBarn Brewery, 2026-12-29: "Yes the HLT to Push it"; "the standard 2 and 3 vessels manifolds"): with an
+  // HLT, a Mash Tun and a Boil Kettle, one more row, Push the Manifold, from the HLT to the Boil Kettle through the pump the wort ran on
+  const vt = t => gs.find(g => g.kind === 'vessel' && g.vtype === t && g.name), hlt = vt('HLT'), mt = vt('Mash Tun') ?? vt('MLT'), bk = vt('Brew Kettle');
+  if (hlt && mt && bk && !(transfers ?? []).some(r => /^push the manifold/i.test(r.name ?? '')))
+    transfers = [...(transfers ?? []), { id: `tr${(transfers ?? []).length + 1}`, name: 'Push the Manifold', from: hlt.name, to: bk.name, via: mt.name, open: [], close: [] }];
   return premadeSets(pm.map(g => ({ name: g.name, ...g.pmSpot })), transfers,
     { idOf: n => gs.find(g => g.name === n)?.id, isTap: n => n === XFER_TAP, pumpName, gravity: !pm.some(g => has.has(g.pmSpot.pumpName)) });
 }
@@ -32388,11 +32397,12 @@ function rcBrewOnPick(rc, changed) {
 // grains for its Efficiency (public/recipecalc.js resizeRecipe). Not ticked, the Brew Length is only a number, as before. Not saved:
 // Undo puts the Recipe back as it was saved.
 let rcResize = false;
+const NO_SPARGE_TIP = 'With No Sparge all the water goes in at the strike. Pick how much: the most the boil needs (never more than the Mash Tun holds with the grain in), the Strike Volume you type, or the Grain Ratio. Then press Calculate.';
 const RESIZE_TIP = 'Tick to resize the whole Recipe up or down. Then type the Brew Length of the new Recipe, or pick another Brew on Tab: every amount follows, and the Expected Gravity and IBU stay the same. Undo puts it back.';
 function rcResizeTo(rc, toLiters, fromEff, toEff, changed, quiet = false) {
   const got = resizeRecipe(rc, toLiters, fromEff, toEff);
   if (!got) { toast('Type a Brew Length first: Resize works from it', true); return false; }
-  Object.assign(rc, calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc)));
+  { const { noSparge, ...got2 } = calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc), rcTunLiters(rc)); Object.assign(rc, got2); }
   changed();
   const pct = f => `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)} %`;
   if (!quiet) toast(got.factor === 1 && got.grainFactor === 1 ? 'Nothing to resize'
@@ -32508,7 +32518,11 @@ function rcMain(pane, rc, u, changed) {
       rcBox('t', 'Grain Temperature', rcInput(rc, 'grainTempC', tmp), { ...T, field: 'skn_rcp_Grain_Temp' })),
     h('div', { class: 'rcRow' },
       rcBox('b', 'Sparge Volume', rcInput(rc, 'spargeLiters', vol), { ...V, field: 'skn_rcp_Sparge_Volume' }),
-      rcBox('g', 'Sparge Type', rcInput(rc, 'spargeType', { kind: 'sel', list: [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'No sparge']], ...c }), { field: 'skn_rcp_Sparge_Type' }),
+      rcBox('g', 'Sparge Type', rcInput(rc, 'spargeType', { kind: 'sel', list: [['batch', 'Batch'], ['fly', 'Fly'], ['none', 'No sparge']], onChange: () => { changed(); renderMenuPane(); } }), { field: 'skn_rcp_Sparge_Type' }),
+      // No Sparge (Rule 17.32): how much water goes in at the strike, picked by the brewer, and the PreBoil Volume that gives
+      ...(rc.spargeType === 'none' ? [
+        rcBox('g', 'No Sparge Fill', rcInput(rc, 'noSpargeFill', { kind: 'sel', list: Object.entries(NO_SPARGE_FILL), ...c }), { wide: true, tip: NO_SPARGE_TIP }),
+        calcBox('Expected PreBoil', 'strikeLiters', v => +v > 0 ? rcRound(lTo(Math.max(0, +v - (+rc.grainKg || 0) * 1.0), u.volumeUnit), 2) : '', u.volumeUnit, 'The wort the Boil Kettle gets with No Sparge: the Strike Volume less what the grain soaks up. Less than the PreBoil Volume: top off the Boil Kettle with water. Calculate works it out')] : []),
       rcBox('g', 'Sparge Minutes', rcInput(rc, 'spargeMinutes', { d: 0, ...c }), { unit: 'min', field: 'skn_rcp_Sparge_Minutes' }),
       rcBox('t', 'Sparge Temperature', rcInput(rc, 'spargeTempC', tmp), { ...T, field: 'skn_rcp_Sparge_Temp' }),
       rcBox('b', 'PreBoil Volume', rcInput(rc.volumes, 'boilLiters', vol), { ...V, field: 'skn_rcp_Boil_Volume' }),
@@ -32550,12 +32564,33 @@ async function rcCalculate(rc, changed) {
   }
   rcAAWarn = false;
   sortHops(rc);
-  Object.assign(rc, calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc))); changed();
+  const { noSparge, ...got } = calculateRecipe(rc, S.config.brewDefaults || {}, rcMashProfile(rc), undefined, rcEff(rc), rcStrikeOff(rc), rcTunLiters(rc));
+  Object.assign(rc, got); changed();
   // Calculate also saves (Panel Update 9, item 27: "No need to save button. Do it when it calculates")
   if (can('operator')) { await api('PUT', '/ui/recipe', rcWork); await rcLoad(); }
   renderMenuPane();
   toast('Calculated and saved');
+  if (noSparge?.warnings.length) readWarning('No Sparge', [...noSpargeWords(noSparge, rcUnits()), 'Click the Read Button to exit this dialog.']);
   return true;
+}
+// No Sparge (Rule 17.32): what Calculate found, in plain words (one READ pop-up; nothing is held)
+function noSpargeWords(x, u) {
+  const v = l => `${rcRound(lTo(l, u.volumeUnit), 2)} ${u.volumeUnit}`;
+  return x.warnings.map(k => ({
+    mashTun: `The Mash Tun holds ${v(x.tunL)}. With the grain in, it has room for only part of the water the boil needs, so the Strike Volume stops at what fits.`,
+    overTun: `The strike water and the grain take up ${v(x.mashL)}, but the Mash Tun holds only ${v(x.tunL)}.`,
+    noTun: 'The Brew on Tab has no Mash Tun size, so Skynet could not check that the strike water and the grain fit in it.',
+    short: `Expected PreBoil Volume ${v(x.preBoilL)}, but the Recipe needs ${v(x.recipePreBoilL)}. Top off the Boil Kettle with ${v(x.topOffL)} of water before the boil.`,
+    long: `Expected PreBoil Volume ${v(x.preBoilL)} is more than the Recipe's ${v(x.recipePreBoilL)}. The Boil Kettle gets more wort than the Recipe planned.`,
+  }[k]));
+}
+// what the Recipe's Brew on Tab's Mash Tun (or All in One) holds, in liters; null when the Tab has none with a size (Rule 17.32)
+function rcTunLiters(rc) {
+  const w = rcBrewTab(rc); if (!w) return null;
+  const g = (S.config.graphics || []).find(x => x.kind === 'vessel' && x.workspace === w.name && ['Mash Tun', 'MLT', 'All In One'].includes(x.vtype) && +(x.volume ?? x.maxVolume) > 0);
+  if (!g) return null;
+  const v = +(g.volume ?? g.maxVolume);
+  return g.units === 'Metric' ? v : v * 3.78541;
 }
 // a warning that has one button, READ, to close it
 function readWarning(title, lines) {
