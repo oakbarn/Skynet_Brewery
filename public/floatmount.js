@@ -21,3 +21,10 @@ export const floatVesselChoices = graphics => (graphics || []).filter(g => g?.ki
   .map(g => [g.id, String(g.label || g.name || g.id)]);
 // the words Brew Day uses when it asks for a Movable float to be put in place
 export const floatPlaceAsk = (name, where) => `Put the float ${name} in ${where}. You are responsible for making sure it is in the right place, and that it is safe. Press Done when it is in.`;
+// the fly sparge pump restart delay (OakBarn Brewery, 2026-12-29: "If you used a normally open to stop a pump, there would need to be a
+// delay (set by user but at least 30 sec so the pump does not constantly cycle) and then pump back on"; "maybe 15 seconds min then"): once
+// the mash tun float has stopped the sparge pump, the pump starts again only after the float has been clear this many seconds. Set on
+// the float (.floatRestart); empty = 30, below 15 = 15. The same for a Normally Open and a Normally Closed float (Contact, read the same).
+export const FLOAT_RESTART = { def: 30, min: 15 };
+export const FLOAT_RESTART_TIP = 'When this float stops a pump in a fly sparge, the pump starts again only after the float has been clear this many seconds, so it does not keep switching on and off. At least 15; empty: 30.';
+export const floatRestartSec = e => { const n = Number(e?.floatRestart); return e?.floatRestart === '' || e?.floatRestart == null || !Number.isFinite(n) ? FLOAT_RESTART.def : Math.max(FLOAT_RESTART.min, Math.round(n)); };

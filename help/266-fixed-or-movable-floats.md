@@ -36,4 +36,15 @@ if SPARGE_FLOAT.movable == true
 endif
 ```
 
+## Pump restart delay
+
+In a fly sparge, the mash tun float stops the sparge water at once when the Mash Tun is full. When the float is clear again, the
+sparge water starts again only after the float's **Pump restart delay**, so the pump does not keep switching on and off.
+
+- Set it in the float's **Properties**: **Pump restart delay (seconds)**. Empty: **30** seconds. The least it can be is **15**.
+- It works the same for a Normally Open and a Normally Closed float.
+- While the pump waits, the sparge water's Low flow alarm stays quiet.
+
+`Float_Name.restartDelay` is the delay in seconds. It is read only.
+
 See also: Movable Temperature Probes.

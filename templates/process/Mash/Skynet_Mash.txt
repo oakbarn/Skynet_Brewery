@@ -125,6 +125,10 @@ if skn_rcp_Sparge_Type == "fly"
   new value vV_Wort_Low
   new value vV_Sparge_Low
   new value vV_Sparge_On
+  // the mash tun float's pump restart delay (OakBarn Brewery, 2026-12-29: a delay "so the pump does not constantly cycle"): once the float
+  // has stopped the sparge water, it starts again only after the float has been clear the float's Pump restart delay (30 s, at least 15)
+  new value vV_Float_Held
+  new value vV_Float_Clear
   new value vV_Kettle_Lit
   new value vV_Low_Flow
   new value vV_Light_At
@@ -141,6 +145,16 @@ if skn_rcp_Sparge_Type == "fly"
 @if Sparge_Float
   if {{Sparge_Float}} == true
     {{Sparge_Pump}} = false
+    vV_Float_Held = 1
+    // -2: the first clear turn counts 0, so the wait is never shorter than the delay
+    vV_Float_Clear = -2
+  elseif vV_Float_Held == 1
+    // clear again: wait out the delay (2 seconds a turn) before the sparge water runs again
+    vV_Float_Clear += 2
+    if vV_Float_Clear >= {{Sparge_Float}}.restartDelay
+      vV_Float_Held = 0
+      {{Sparge_Pump}} = true
+    endif
   else
     {{Sparge_Pump}} = true
   endif

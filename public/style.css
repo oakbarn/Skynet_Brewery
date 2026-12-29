@@ -3001,3 +3001,6 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 .setupDlg .setupIfaceLine .setupIfaceNow { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .setupDlg .setupIfaceLine .setupIfaceBtn { justify-self: stretch; text-align: left; white-space: nowrap; }
 .setupDlg .setupIfaceLine .setupIfaceUsb { grid-column: 2 / -1; margin: 2px 0 0; }
+/* 🧲 Force Join switched on: the button shows it, and the Tab shows a crosshair to click an open IP */
+#forceJoin.on { background: var(--ok); }
+#ws.forceJoin, #ws.forceJoin * { cursor: crosshair !important; }

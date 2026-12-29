@@ -22,6 +22,8 @@ Un bout de tuyau rouge (ce à quoi il était joint n'existe plus) est aussi dans
 
 **🔗 Rejoin ends.** Des tuyaux séparés par accident se rejoignent d'un clic : chaque bout de tuyau ou de flexible libre à 25 px ou moins d'un IP se joint à cet IP, et deux bouts libres à 25 px ou moins l'un de l'autre se joignent entre eux. Quand l'IP est un peu à côté de la ligne du tuyau et que l'autre bout du tuyau est libre, tout le tuyau se déplace jusqu'à lui. **↩ Undo** l'annule. Faire glisser un bout libre sur un IP le joint de la même façon.
 
+**🧲 Force Join.** Pour un IP ouvert trop loin pour Rejoin ends, ou quand vous voulez choisir à quelle ouverture il se joint (un Tee en a trois), appuyez sur **🧲 Force Join** et cliquez sur l'IP ouvert (rouge) ou le bout de tuyau libre. Une fenêtre montre une image de cette partie du Tab avec un numéro sur chaque IP ouvert proche, le plus proche d'abord, et les mêmes numéros dans une liste. Cliquez sur un numéro. Le bout du tuyau va à cet IP quand le tuyau reste Horizontal, Vertical ou à 45 ; si son autre bout est libre, tout le tuyau se déplace ; sinon l'élément qui porte l'IP glisse jusqu'à lui et ses tuyaux suivent. Quand rien de cela n'est possible, rien ne bouge et un message dit ce qu'il faut (un Elbow ou un tuyau souple). **↩ Undo** annule une jonction. **Échap**, ou **🧲 Force Join** à nouveau, le désactive.
+
 ## Tuyaux souples (Hoses) {#hoses}
 
 Un tuyau souple est un tuyau flexible : il se courbe en arcs doux.
