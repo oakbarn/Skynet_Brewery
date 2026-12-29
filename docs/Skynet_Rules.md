@@ -2498,8 +2498,8 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   valve Closed first, then the From vessel's Outlet and the To vessel's Return on the first pump Open (Tap Water: its valve and the To
   vessel's Return, no pump); the row turns that pump on. A vessel to vessel row with no pump (Gravity) gets none. A big caveat (bold,
   red) is under the Manifold Tick Boxes and a blue pop-up shows when a Skynet Manifold is ticked: "This Manifold needs real piping, hoses,
-  fittings and valves. Skynet draws it, but you must have the parts and build it to match." On every page after it, until Save and Build
-  all, **↩ Choose a different Manifold** goes back to the Manifold page with no pick ticked; every other answer stays. Once a Manifold is picked again, **⏭ Back to Save and Build** (another page: **⏭ Back to where you were**) goes straight back to the page ↩ was clicked on, stopping on the first page before it still missing a Mandatory answer (OakBarn Brewery, 2026-12-28: "and if Choose a different manifold does not need any new answers or changes to an answer?"). **Save and Build your Brewery** shows the brewery's picture (its vessels and the Manifold picked, the Manifold page's picture) above Click to proceed (2026-12-28, his 7.1 picture: "Graphic of Brewery here"). A Manual Valve on a
+  fittings and valves. Skynet draws it, but you must have the parts and build it to match." On every page of the Manifold step after it
+  (**CHANGED 2026-12-29**, OakBarn Brewery, his 6.3 picture: no longer on the Interface pages or later), **↩ Choose a different Manifold** goes back to the Manifold page with no pick ticked; every other answer stays. Once a Manifold is picked again, **⏭ Back to Save and Build** (another page: **⏭ Back to where you were**) goes straight back to the page ↩ was clicked on, stopping on the first page before it still missing a Mandatory answer (OakBarn Brewery, 2026-12-28: "and if Choose a different manifold does not need any new answers or changes to an answer?"). **Save and Build your Brewery** shows the brewery's picture (its vessels and the Manifold picked, the Manifold page's picture) above Click to proceed (2026-12-28, his 7.1 picture: "Graphic of Brewery here"). A Manual Valve on a
   pipe has **➖ Make it a pipe** in its Properties (as a red valve has); once the layout is saved it is out of every Manifold Set.
   Every valve's Properties (Manual or Motorized) have **🧩 Manifold Sets…**: each Set with Open / Closed / Not in it, saved at once (for
   a Manifold drawn by hand; a new Closed step goes first, a new Open one last, before the Isolation Valve). It also opens right after a
@@ -2634,8 +2634,9 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   typos fixed). Ten finds, each one built here:
   1. **Plan page**: the **.brucfg Import** tick is first, with its words under it, then the pot ticks ("move the tick box up").
   2. **🔄 Start Over** shows only when there is something to lose: a later answer, imported Ports, or a finished interview. Its red
-     warning says what is lost: every answer after this page (the Plan page), or from this page on (How many Interfaces). A line beside
-     the button says the same. Start Over still never deletes a Schema.
+     warning says what is lost: every answer after this page (the Plan page). A line beside the button says the same. Start Over still
+     never deletes a Schema. **CHANGED 2026-12-29** (OakBarn Brewery, his 6.3 picture, both buttons crossed out; "A, change Rules"):
+     Start Over and Import File is on the **Plan page only**, no longer on How many Interfaces.
   3. **Next ▶ at the top** works on a page whose answer is already ticked when it opens (the Plan page's Import tick).
   4. **Vessel box focus order** ("Get them in natural order with no going back with enter or tab"; "do not skip except those with a
      do not enter"): Enter, Tab and a pick go to the **next box shown, top to bottom, left to right**, every box with a number, filled
@@ -6300,7 +6301,10 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 1. **Only that comes over:** the file's Interfaces (Name, Interface ID, Board, Connection, USB Port or Network address) and the items on their
    Ports or 1-Wire Indexes, each with its **name**, its **Display Name** (if it has one), its **type**, its Interface and its Port. Nothing
    else in the file is read (no Tabs, pictures, Widgets, settings or Processes). A Hydrometer and anything not on a Port are left out.
-2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…**. It picks the file: **The Importer's File (Path)**
+2. **The Interface step:** How many Interfaces has **📥 Interfaces from the Importer's file…** (**CHANGED 2026-12-29**, OakBarn Brewery,
+   his 6.3 picture: not when an import already brought the Interfaces; an Interface the import brought keeps its **Board** greyed out
+   with the ⛔ in its Connection Settings, "Changing a board requires rewiring and changes the BruControl as well when we said we did
+   not"; one added by hand, or one whose board the import could not tell, is still picked). It picks the file: **The Importer's File (Path)**
    on the Brain, starting at `Import\import.json` (OakBarn Brewery, 2026-12-12: "The Importer's file should be a Path and C:\Brewing\Import
    the default directory"; the Importer saves its latest file as **import.json** too, beside the dated copy, "so if defaults were used it
    would pop up here automatically"); a typed folder lists its .json files and its subfolders', newest first (read again whenever the
@@ -12888,3 +12892,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 5.25 note (OakBarn Brewery: "It look like a flow meter cannot connect to a Tee"; "Moved the valve and the IP on the left no rejoin"): a fitting slid along its pipe up to another fitting joins it IP to IP, and the pipe it left behind is joined on to it, so the line has no break.
 - 2026-12-28: Gauge Area readings CHANGED (OakBarn Brewery: "They should all be at the top"; "In order"; "I moved the CTRL Box to the Fermentor tab as well"): every reading with a grey place in one row along the top, vessel readings above their vessels, the rest between and beside them; a second row right under it only when they don't fit (the row along the bottom is gone); a reading moved to another Tab takes the first free place along that Tab's top. Finish Build no longer makes a build smaller that already fits inside the Tab, and a straight pipe a pixel or two out of line after that is put back in line.
 - 2026-12-28: Rule 5.48 bullet added (OakBarn Brewery: "Or The layout get flipped for the other Order"): the Standard Order HLT, Mash Tun, Boil Kettle; Boil Kettle, Mash Tun, HLT builds Skynet's Manifold mirrored with no pop-up; another order a fly sparge can not run in asks Use the Standard Order or Keep My Order.
+- 2026-12-29: Rule 2.75 CHANGED and Rule 6.46 CHANGED (OakBarn Brewery, his 6.3 picture, "A, change Rules"): 🔄 Start Over and Import File on the Plan page only; ↩ Choose a different Manifold only on the Manifold step's pages; 📥 Interfaces from the Importer's file hidden once an import brought the Interfaces; an imported Interface's Board is greyed out (no rewiring). Your Interfaces: one line each, ✎ Change Interface n Connection Settings, its pop-up titled Interface n: Connection Settings with Save.

@@ -23335,7 +23335,8 @@ function suggestHost(ips = [], devices = []) {
 // keep (the Setup Interview, OakBarn Brewery, 2026-11-28: "the process of creating a vessel, interface or something should be shared and
 // basically the same on a Build Tab or the interview"): the same pop-up, but the Interface it makes is given back, not saved in this
 // Schema (it is made when the brewery is built); names and ids: the other Interfaces of the interview, each must differ
-async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [] } = {}) {
+const IFACE_BOARD_LOCK_TIP = 'The Board came with the import. Changing it would mean rewiring, and Skynet needs no rewiring.';
+async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [], lockBoard = false, okWord = '' } = {}) {
   if (!can('admin')) { toast('Only an admin can add or change an Interface', true); return null; }
   const old = edit ? S.config.devices.find(d => d.name === start.name) : null;
   const renamable = true;      // a renamed Interface is found by its hidden key: every Device on it follows (OakBarn Brewery, 2026-12-28)
@@ -23367,7 +23368,9 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
     return [
       ...(renamable ? [['name', 'Name', 'text', null, false, false, { tip: IFACE_TIP.name }]] : [['_nm', `Name: ${o.name} (Devices use it, so it stays)`, 'note']]),
       ['id', 'Interface ID', 'text', null, false, false, { tip: ifaceIdTip(o.name, idNow(o), o.board) }],      // a saved one too, by an Admin (Rule 3.2)
-      ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: IFACE_TIP.board }],
+      // an Interface the import brought: its Board came with it and is greyed out with the ⛔ (OakBarn Brewery, 2026-12-29, his Interface 1
+      // picture); one the import could not tell (no board) is still picked here, and one added by hand always is
+      ['board', 'Board', 'sel', [...(o.board ? [] : [['', '(pick the board)']]), ...BOARDS], true, false, { tip: lockBoard && o.board ? IFACE_BOARD_LOCK_TIP : IFACE_TIP.board, ...(lockBoard && o.board ? { disabled: true } : {}) }],
       // a Mega format board may sit on a BruControl MEGA UniShield (Rule 6.47)
       ...(shieldFits(o.board) ? [['shield', 'Shield', 'sel', SHIELDS, true, false, { tip: SHIELD_TIP }]] : []),
       // an ESP32's module (OakBarn Brewery, 2026-12-17): WROOM, WROVER (GPIO16 and GPIO17 not offered) or Unknown (one warning)
@@ -23401,7 +23404,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
     if (lbl?.classList?.contains('tipLbl')) lbl.dataset.help = ifaceIdTip(o.name, idNow(o), o.board);
   };
   const oks = $$('#dlg button[value="ok"]'), was = oks.map(b => b.textContent);
-  for (const b of oks) b.textContent = old ? 'Save' : 'Add';
+  for (const b of oks) b.textContent = okWord || (old ? 'Save' : 'Add');
   const lookAgain = async sel => {
     const keep = [...sel.options].find(x => x.dataset.prev)?.value ?? '';
     await readPorts();
@@ -25563,7 +25566,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           const v = a[q.id] || {}, set = !!String(v.name ?? '').trim();
           const open = async () => {
             const others = IFACE_NUMS.filter(i => i !== q.n).map(i => a[`iface${i}`] || {});
-            const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `${headOf(q, a)}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
+            const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: set ? `${headOf(q, a)}: Connection Settings` : `${headOf(q, a)}: Add Interface`, okWord: set ? 'Save' : '', lockBoard: importFilled.has(q.id) && BOARDS.some(([b]) => b === v.board), keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
             // a new one saved: straight on, one click (Rule 2.44); the Interfaces page after the last one lists them all to check
             if (d) { a[q.id] = d; persist(); if (!set) return next(); } draw();
           };
@@ -25578,7 +25581,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           for (const n of IFACE_NUMS.slice(0, interfaceCountOf(a.interfaceCount) ?? 0)) {
             const v = a[`iface${n}`] || {}, o = ifaceClean(v), set = !!o.name;
             const change = async () => { const others = IFACE_NUMS.filter(i => i !== n).map(i => a[`iface${i}`] || {});
-              const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `Interface ${n}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
+              // an Interface already set: "Interface n: Connection Settings" and Save, not Add (OakBarn Brewery, 2026-12-29, his Interface 1
+              // picture, "Add" crossed out); the Board greyed out when the import brought it
+              const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: set ? `Interface ${n}: Connection Settings` : `Interface ${n}: Add Interface`, okWord: set ? 'Save' : '', lockBoard: importFilled.has(`iface${n}`) && BOARDS.some(([b]) => b === v.board), keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
               if (d) { a[`iface${n}`] = d; persist(); } draw(); };
             // one line each: Interface n in bold, its name, board, connection and address, then its button at the right, all the buttons
             // lined up (OakBarn Brewery, 2026-12-29, his Your Interfaces picture), so 9 fit with no scroll bar
@@ -25960,7 +25965,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               if (await ivSharedPorts(keep, ifs)) { const roles = await ivVesselParts(keep, ifs, a); if (roles) { keep.roles = roles; keep.picks = rolePicks(a, devicesLeft(a), keep, new Set(ifs.map(i => i.name))); await ivImportMore(keep, ifs); } }
               const bd = { ...(S.config.brewDefaults || {}), importPorts: keep, ...BRU_IMPORTED }; S.config.brewDefaults = bd; ctx.defaults = bd;
               await persist(); toast(`From ${r.keep.file}: ${put.added.length} added${put.updated.length ? `, ${put.updated.length} updated` : ''}`); draw(); });
-          if (q.id === 'interfaceCount') (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
+          // not when an import already brought the Interfaces (OakBarn Brewery, 2026-12-29, his 6.3 picture; Rule 6.46 changed)
+          if (q.id === 'interfaceCount' && !ctx.defaults?.importPorts?.items?.length) (p => askP ? askP.before(p) : body.append(p))(h('p', {}, h('button', { type: 'button', class: 'ivImportIfaces', title: 'Use the Interfaces in the file the Importer saved, so none are typed in here',
             onclick: () => ifaceImport() }, '📥 Interfaces from the Importer\'s file…')));
           // an import (.brucfg Import ticked on the Plan page; OakBarn Brewery, 2026-12-16, his 6.3 picture: "No import"): the first time this
           // page shows with nothing imported yet, the file's Interfaces pop up at once (the Importer's latest file,
@@ -25989,8 +25995,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       // if ok start fresh")
       // only when there are answers to lose, with a line saying what it does (OakBarn Brewery, 2026-12-23: "Yes, and a Caveat Pop Up if you
       // click it that you are losing any previous answers")
-      if (!done && ctx.importFound && ((q.id === 'potKind' && a.potKind === 'import') || q.id === 'interfaceCount')
-        && startOverLoses({ ...(S.config.brewDefaults || ctx.defaults || {}), setupAnswered: [...answered] }, q.id === 'potKind' ? 'potKind' : questionBefore(q.id))) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
+      // only on the Plan page now, no longer on How many Interfaces (OakBarn Brewery, 2026-12-29, his 6.3 picture; Rule 2.75 changed)
+      if (!done && ctx.importFound && q.id === 'potKind' && a.potKind === 'import'
+        && startOverLoses({ ...(S.config.brewDefaults || ctx.defaults || {}), setupAnswered: [...answered] }, 'potKind')) body.append(h('p', {}, h('button', { type: 'button', class: 'setupStartOver',
         'data-help': START_OVER_TIP, onclick: () => startOver(q.id) }, '🔄 Start Over and Import File'), ' ', h('span', { class: 'muted' }, startOverLine(q.id === 'potKind'))));
       // a picture made from the answers (Skynet's Pre-Made Manifold, Rule 2.75): under the Tick Boxes, the width of the page
       // the 3 vessel 2 pump Manifold's Tick Boxes, over its picture (OakBarn Brewery, 2026-12-27, his markup): each one redraws it
@@ -26002,7 +26009,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       // choices with what was done not saved"; "Once Built and saved, no need to go back"): on every page after a Skynet Pre-Made pick, until
       // Save and Build all. Back to the Manifold page with no pick ticked; every other answer stays (nothing of the Manifold is built yet)
       if (!done && /^skynet/.test(String(a.mfPick || ''))) { const j = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick');
-        if (j >= 0 && j < at) body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain', 'data-help': MF_AGAIN_TIP, onclick: () => {
+        // only on the Manifold step's own pages (OakBarn Brewery, 2026-12-29, his 6.3 picture; Rule 2.75 changed)
+        if (j >= 0 && j < at && q.step === 'Manifold') body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain', 'data-help': MF_AGAIN_TIP, onclick: () => {
           mfReturn = shownQuestions(a, ctx)[at]?.id || '';
           a.mfPick = ''; ticked.delete('mfPick'); answered.delete('mfPick'); skipped.delete('mfPick');
           if (ctx.defaults) ctx.defaults = { ...ctx.defaults, mfPick: '' }; if (S.config.brewDefaults) S.config.brewDefaults = { ...S.config.brewDefaults, mfPick: '' };

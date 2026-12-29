@@ -63,3 +63,16 @@ console.log('interviewfinds1229 tests passed');
   assert.ok(app2.includes("`✎ Change Interface ${n} Connection Settings`") && app2.includes("h('div', { class: 'setupIfaceSum setupIfaceLine' }, h('b', { class: 'setupIfaceNum' }, `Interface ${n}`)"));
   assert.ok(/\.setupIfaceLine \{ display: grid; grid-template-columns: max-content minmax\(0, 42em\) 24em;/.test(css2), 'the buttons in one column');
   console.log('Your Interfaces one line each ok'); }
+// 10. Page 6.3 (Rules 2.75 and 6.46 changed, "A, change Rules"): Start Over on the Plan page only, ↩ Choose a different Manifold only on
+// the Manifold step's pages, 📥 hidden once an import brought the Interfaces; the Connection Settings pop-up; an imported Board greyed out
+{ const app3 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app3.includes("if (!done && ctx.importFound && q.id === 'potKind' && a.potKind === 'import'"), 'Start Over: Plan page only');
+  assert.ok(!/\|\| q\.id === 'interfaceCount'\)\s*&& startOverLoses/.test(app3), 'not on How many Interfaces');
+  assert.ok(app3.includes("if (j >= 0 && j < at && q.step === 'Manifold') body.append(h('p', {}, h('button', { type: 'button', class: 'setupMfAgain',"), 'Manifold pages only');
+  assert.ok(app3.includes("if (q.id === 'interfaceCount' && !ctx.defaults?.importPorts?.items?.length) (p =>"), '📥 hidden after an import');
+  assert.ok(app3.includes("title: set ? `Interface ${n}: Connection Settings` : `Interface ${n}: Add Interface`, okWord: set ? 'Save' : '', lockBoard: importFilled.has(`iface${n}`) && BOARDS.some(([b]) => b === v.board)"));
+  assert.ok(app3.includes("tip: lockBoard && o.board ? IFACE_BOARD_LOCK_TIP : IFACE_TIP.board, ...(lockBoard && o.board ? { disabled: true } : {})"), 'the Board greyed out with the ⛔');
+  assert.ok(app3.includes("b.textContent = okWord || (old ? 'Save' : 'Add')"));
+  const rules = fs.readFileSync(new URL('../docs/Skynet_Rules.md', import.meta.url), 'utf8');
+  assert.ok(rules.includes('Start Over and Import File is on the **Plan page only**') && rules.includes('On every page of the Manifold step after it'));
+  console.log('page 6.3 and Connection Settings ok'); }
