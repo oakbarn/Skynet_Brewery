@@ -106,7 +106,7 @@ import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKinds
 import { openLink } from './extlinks.js';
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
-import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
+import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, FLOAT_RESTART, FLOAT_RESTART_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
 import { isPortPump, isHandPump, AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, KETTLE_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
 const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
@@ -18639,10 +18639,12 @@ function movableCheck(work, item) {
 function floatMountFields(it) {
   if (!isFloat(it)) return [];
   const gs = (draft || S.config)?.graphics ?? [];
-  if (it.integratedIn) { const v = gs.find(g => g.id === it.integratedIn); return [['_floatFixed', 'Fixed or Movable', 'ro', `Fixed on ${v?.label || v?.name || 'its vessel'} (built in)`, false, false, { tip: FLOAT_BUILT_IN_TIP }]]; }
+  // the fly sparge pump restart delay (2026-12-29, public/floatmount.js): every float has it, Fixed, Movable or built in
+  const restart = ['floatRestart', 'Pump restart delay (seconds)', 'num', null, false, false, { tip: FLOAT_RESTART_TIP, def: FLOAT_RESTART.def }];
+  if (it.integratedIn) { const v = gs.find(g => g.id === it.integratedIn); return [['_floatFixed', 'Fixed or Movable', 'ro', `Fixed on ${v?.label || v?.name || 'its vessel'} (built in)`, false, false, { tip: FLOAT_BUILT_IN_TIP }], restart]; }
   const vs = floatVesselChoices(gs);
   return [['floatMount', 'Fixed or Movable', 'sel', FLOAT_MOUNTS, true, false, { tip: FLOAT_MOUNT_TIP }],
-    ...(floatMount(it) === 'fixed' ? [['floatVessel', 'Vessel', 'sel', [['', 'Choose Vessel'], ...vs], false, false, { tip: FLOAT_VESSEL_TIP }]] : [])];
+    ...(floatMount(it) === 'fixed' ? [['floatVessel', 'Vessel', 'sel', [['', 'Choose Vessel'], ...vs], false, false, { tip: FLOAT_VESSEL_TIP }]] : []), restart];
 }
 // ---- the Hydrometer Device (OakBarn Brewery, 2026-11-09, Rule 6.25, public/hydrometer.js) ----
 // "add all the properties of the different Types to the General Hydrometer Properties but Grey it if not applicable to the type"
