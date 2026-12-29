@@ -329,14 +329,15 @@ async function api(req, res, p, q) {
     try { return json(res, 200, p === '/api/pick-file' ? await pickFile(resolveFolder(start) || CANDIDATES[0] || '') : await pickFolder(resolveFolder(start ?? ''))); }
     finally { boxOpen = false; }
   }
-  // the boards' connection information as text (OakBarn Brewery, 2026-12-29): the file given, else the one picked before, else the newest
-  // BruControl config (.brucfg) in the BruControl folders; none found: { pick: true } and the page opens the Windows Open box
-  if (p === '/api/conninfo-done' && m === 'POST') { settings.connInfoDone = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }
+  // the boards' connection information as text (OakBarn Brewery, 2026-12-29; "It should read the one imported"): the file being imported
+  // (the page sends it once picked), else the one page 3 starts on: the newest BruControl backup (.bak) of the config BruControl used last,
+  // else the first config file there; none: { pick: true } and the page opens the Windows Open box
   if (p === '/api/conninfo' && m === 'POST') {
     let { file } = await body(req); file = String(file ?? '');
-    if (!file && settings.file && fs.existsSync(settings.file)) file = settings.file;
-    if (!file) { const all = CANDIDATES.flatMap(c => { try { return findConfigs(c).files; } catch { return []; } }).filter(f => !f.isBackup && !f.isDefault);
-      file = all.map(f => ({ f, t: (() => { try { return fs.statSync(f.path).mtimeMs; } catch { return 0; } })() })).sort((a, b) => b.t - a.t)[0]?.f.path ?? ''; }
+    if (!file) { const home = CANDIDATES[0] ?? ''; let start = home;
+      try { const d = fs.readdirSync(home, { withFileTypes: true }).find(e => e.isDirectory() && BACKUP_FOLDER.test(e.name)); if (d) start = path.join(home, d.name); } catch { /* no folder */ }
+      const files = (() => { try { return findConfigs(start).files; } catch { return []; } })();
+      file = (files.find(f => f.isBackup) ?? files[0])?.path ?? ''; }
     if (!file) return json(res, 200, { pick: true });
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak).' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });

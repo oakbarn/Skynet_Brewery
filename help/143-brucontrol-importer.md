@@ -20,8 +20,9 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
 **🖨 Print and Download BruControl Connection Information** (bottom left, with a red border) comes first: **Next ▶** shows ⛔ until you
-have printed or saved it once on this computer, and a click on it says so. The button reads the config file you picked before, else the
-newest BruControl config file (.brucfg) in your BruControl folders; **📂 Another file…** picks a different one. The pop-up shows each board
+have printed or saved it once on this computer, and a click on it says so. It reads the file you import: the one page 3 starts on (the
+newest BruControl backup, of the config BruControl used last), or the one you picked; **📂 Pick the file to import…** picks another, and
+page 3 then starts on it. The pop-up shows each board
 (Interface): its ID, BruControl board, Skynet board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled, and how many
 items are on its Ports. **🖨 Print** prints it; **📄 Download** saves it as a text file (opens in Notepad). Keep it while you set up your
 Interfaces in Skynet. A network board's WiFi name and password are not in the BruControl file. **↺ Restart Fresh** asks for it again.

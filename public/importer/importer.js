@@ -273,8 +273,9 @@ $('#next1').onclick = $('#next1a').onclick = () => show(2);
 // 🖨 Print and Download BruControl Connection Information (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
 // BruControl Brewer can print or download it during the interview"): the file picked before, else BruControl's newest config; 📂 picks another
 async function connInfo(file = '') {
-  const r = await api('POST', '/api/conninfo', { file }, { wait: 0 });
+  const r = await api('POST', '/api/conninfo', { file: file || state.sel || state.leftOff?.file || '' }, { wait: 0 });      // the file being imported
   if (r.pick) return connInfoPick();
+  if (!state.sel) state.sel = r.file;      // page 3 starts on the same file
   const d = $('#connInfoDlg'); d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
   if (!d.open) d.showModal(); $('#connInfoPrint').focus();
 }
@@ -282,7 +283,7 @@ async function connInfoPick() {
   const r = await api('POST', '/api/pick-file', { start: state.start?.folder || state.start?.defaultFolder || '' }, { wait: 0 });
   if (r.busy) return toast('A Windows box is already open. Look for it on the taskbar, pick there or click Cancel.');
   if (r.none) return toast('Picking a file works on Windows.');
-  if (r.picked) return connInfo(r.picked);
+  if (r.picked) { state.sel = r.picked; return connInfo(r.picked); }      // the file picked here is the one imported
 }
 // ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
 // 2026-12-29: "have Do Not Enter on Next with Red Pop Up that the red needs to be first and surround the Print and Download with red border");

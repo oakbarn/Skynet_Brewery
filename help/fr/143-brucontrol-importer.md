@@ -20,9 +20,9 @@ l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Imp
 Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais BruControl ni ses fichiers. Cliquez sur **Next ▶**.
 
 **🖨 Print and Download BruControl Connection Information** (en bas à gauche, avec une bordure rouge) passe en premier : **Next ▶** montre ⛔
-tant que vous ne l'avez pas imprimé ou enregistré une fois sur cet ordinateur, et un clic dessus le dit. Le bouton lit le fichier de
-configuration choisi avant, sinon le plus récent fichier de configuration BruControl (.brucfg) de vos dossiers BruControl ; **📂 Another
-file…** en choisit un autre. La fenêtre montre chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la connexion, le
+tant que vous ne l'avez pas imprimé ou enregistré une fois sur cet ordinateur, et un clic dessus le dit. Il lit le fichier que vous importez :
+celui sur lequel la page 3 démarre (la plus récente sauvegarde BruControl, de la configuration utilisée en dernier), ou celui que vous avez
+choisi ; **📂 Pick the file to import…** en choisit un autre, et la page 3 démarre alors dessus. La fenêtre montre chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la connexion, le
 port USB (COM) ou l'adresse IP et le port, le temps de réponse, Enabled, et combien d'éléments sont sur ses ports. **🖨 Print** l'imprime ;
 **📄 Download** l'enregistre en fichier texte (il s'ouvre dans le Bloc-notes). Gardez-le pendant que vous configurez vos Interfaces dans
 Skynet. Le nom et le mot de passe WiFi d'une carte réseau ne sont pas dans le fichier BruControl. **↺ Restart Fresh** le redemande.

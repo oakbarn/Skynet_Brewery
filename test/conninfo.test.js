@@ -23,7 +23,7 @@ test('the Importer Welcome page has Print and Download BruControl Connection Inf
   assert.match(html, /id="connInfoBtn"[^>]*>🖨 Print and Download BruControl Connection Information</);
   assert.ok(html.indexOf('id="connInfoBtn"') < html.indexOf('id="next1"'), 'bottom left of the Welcome page, before Next');
   assert.match(html, /id="connInfoDlg"/);
-  assert.match(js, /api\('POST', '\/api\/conninfo'/);
+  assert.match(js, /api\('POST', '\/api\/conninfo', \{ file: file \|\| state\.sel \|\| state\.leftOff\?\.file/, 'it reads the file being imported');
   assert.match(srv, /p === '\/api\/conninfo' && m === 'POST'/);
   assert.match(srv, /connInfoText\(base, conv\.devices/);
 });

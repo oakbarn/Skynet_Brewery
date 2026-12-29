@@ -6534,7 +6534,7 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
 - Connection information (OakBarn Brewery, 2026-12-29: "I want a text file of the connection information so a BruControl Brewer can
   print or download it during the interview"; his Importer Welcome page picture; "have Do Not Enter on Next with Red Pop Up that the
   red needs to be first and surround the Print and Download with red border"): the Importer's Welcome page has, bottom left with a red
-  border, 🖨 Print and Download BruControl Connection Information (the file picked before, else the newest .brucfg; 📂 Another file…), a
+  border, 🖨 Print and Download BruControl Connection Information (the file being imported: "It should read the one imported"; page 3's start, the newest backup, until one is picked; 📂 Pick the file to import… also sets page 3), a
   plain text file (Windows line ends) with each Interface's ID, BruControl board,
   board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled and items on its Ports. Welcome's Next shows ⛔ and the red blocked pop-up until it is printed or downloaded once on
   that computer (kept in the Importer's settings; Restart Fresh asks again).
