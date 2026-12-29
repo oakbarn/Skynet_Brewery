@@ -263,8 +263,11 @@ if [ -n "$SZIP" ]; then
 fi
 chmod +x "$DEST"/install/linux/*.sh "$DEST"/install/mac/*.command 2>/dev/null || true
 
-echo "Getting the USB support package (needs internet)"
-( cd "$DEST" && npm install --no-audit --no-fund ) || echo "Could not get it. The panel still works; for USB boards run 'npm install' in $DEST later."
+# Already there and new enough (an Update after a Full install)? Then no download (Rule 9.27, install/usbready.js).
+if ! node "$DEST/install/usbready.js" "$DEST"; then
+  echo "Getting the USB support package (needs internet)"
+  ( cd "$DEST" && npm install --no-audit --no-fund ) || echo "Could not get it. The panel still works; for USB boards run 'npm install' in $DEST later."
+fi
 
 if getent group dialout >/dev/null && ! id -nG "$USER" | grep -qw dialout; then
   echo "Letting $USER use USB boards (dialout group)"

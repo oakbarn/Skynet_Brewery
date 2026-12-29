@@ -4,6 +4,8 @@
 
 **New Skynet pictures and sounds come with the update.** The Update Setup brings the ones added since the last one; the Brain adds the ones it does not have yet and never changes one you have. Nothing extra to run. See [The Skynet pictures and sounds](183-skynet-media-setup).
 
+**The USB board support is not downloaded again.** The first install gets it from the internet (it lets Skynet talk to USB boards and load ESP32 firmware). An update gets it again only when a part is missing, for example when the first install had no internet, or when the new version needs a newer one.
+
 **New and fixed Sample Schemas come with the update too.** A fixed one replaces its older copy; a Schema you already made from it is yours and is never touched. See [The Skynet Sample Schemas](184-skynet-sample-schemas-setup).
 
 | Folder | What is in it | On an update |

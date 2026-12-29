@@ -49,11 +49,12 @@ for /f "delims=" %%v in ('node -v') do echo  Node.js %%v is installed.
 echo.
 
 :haveusb
-:: 2. USB board support (the serialport package), if it is not there yet. The panel runs without it, on the simulator.
-if exist "node_modules\serialport" goto start
+:: 2. USB board support (serialport, and esptool-js for ESP32 firmware), if a part is missing or too old (install\usbready.js,
+::    Rule 9.27). The panel runs without it, on the simulator.
+node install\usbready.js >nul 2>nul && goto start
 echo  Getting the USB board support. This needs the internet and can take a minute...
 call npm install --no-audit --no-fund
-if not exist "node_modules\serialport" echo  Could not get the USB board support. The panel still works with the simulator. It tries again next start.
+node install\usbready.js >nul 2>nul || echo  Could not get the USB board support. The panel still works with the simulator. It tries again next start.
 echo.
 
 :start

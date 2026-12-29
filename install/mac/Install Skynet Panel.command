@@ -225,8 +225,11 @@ fi
 # Files copied from a download are marked "from the internet"; clear that so they open without warnings
 xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true
 
-echo "Getting the USB support package (needs internet)"
-( cd "$DEST" && npm install --no-audit --no-fund ) || echo "Could not get it. The panel still works; for USB boards run 'npm install' in $DEST later."
+# Already there and new enough (an Update after a Full install)? Then no download (Rule 9.27, install/usbready.js).
+if ! node "$DEST/install/usbready.js" "$DEST"; then
+  echo "Getting the USB support package (needs internet)"
+  ( cd "$DEST" && npm install --no-audit --no-fund ) || echo "Could not get it. The panel still works; for USB boards run 'npm install' in $DEST later."
+fi
 
 # ---------------------------------------------------------------- Desktop launcher
 # Any folder name works (Rule 9.15): the start file gets the folder in single quotes, so spaces, accents, $ and quotes are safe.
