@@ -2184,7 +2184,8 @@ export const SETUP_DROP = {
   tryIt: 'Try it. Choose a different flavor: click the Down Arrow.',
   // trying is mandatory here too, like 1.3 (OakBarn Brewery, 2026-12-28: "make the try it mandatory and add the note like the early morning
   // person dialog"): under Try it, and beside the ⛔ Next ▶ at the bottom, until a flavor other than Chocolate is chosen
-  mustWhy: 'Choosing one is Mandatory. Next will have Do Not Enter until you choose a different flavor. In Skynet, some answers are required to proceed, but they are things you will likely know.',
+  // his own words (OakBarn Brewery, 2026-12-29, his 1.4 picture, spelling corrected)
+  mustWhy: 'Trying it is Mandatory. Next will have Do Not Enter until you do. In Skynet, some answers are required to proceed, but they are things you will likely know. You can skip some answers, but the better you answer, the better the Brewery will match you.',
   mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Choose a different flavor!',
 };
 // the Hover Help of the ⛔ Next ▶ and Skip on 1.4 until a different flavor is chosen (2026-12-28)

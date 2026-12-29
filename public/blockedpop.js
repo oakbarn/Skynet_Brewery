@@ -22,17 +22,37 @@ export function showBlocked(title, text, doc = document) {
   dlg.querySelector('.blockedOk').focus();
   return dlg;
 }
-// what a stopped button says: its own words first
-export function blockedWords(btn) {
-  const own = btn.dataset.blocked || btn.title || btn.getAttribute('aria-description') || '';
-  return own.trim() ? [BLOCKED_WORDS, own.trim() === BLOCKED_WORDS ? '' : own.trim()] : [BLOCKED_WORDS, BLOCKED_GENERAL];
+// when nothing on the page is red, the heading and words do not send the brewer looking for red boxes (OakBarn Brewery, 2026-12-29,
+// his 1.3 picture: "No boxes red before or after pop up")
+export const BLOCKED_NO_RED = 'Answer This Page First';
+export const BLOCKED_NO_RED_GENERAL = 'Something on this page still needs your answer, or a choice is not made yet. Answer it first, then click again.';
+// what a stopped button says: its own words first. Hover Help takes a button's title away (public/hoverhelp.js keeps it in data-help,
+// a greyed box in data-grey-title), so those are read too: before, the pop-up lost the button's own words and gave the general sentence
+export function blockedWords(btn, red = true) {
+  const own = String(btn.dataset.blocked || btn.title || btn.dataset.help || btn.dataset.greyTitle || btn.getAttribute('aria-description') || '').trim();
+  const head = red ? BLOCKED_WORDS : BLOCKED_NO_RED;
+  return own && own !== BLOCKED_WORDS ? [head, own] : [head, red ? BLOCKED_GENERAL : BLOCKED_NO_RED_GENERAL];
+}
+// is anything on the stopped button's page marked red (a red outline or border on a box, a red Tick Box)?
+const isRed = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c || ''); return !!m && (m[4] == null || +m[4] > 0.3) && +m[1] >= 150 && +m[2] <= 120 && +m[3] <= 120; };
+export function pageHasRed(btn, doc = document) {
+  const root = btn?.closest?.('dialog[open]') || doc.body, win = doc.defaultView;
+  if (!root || !win?.getComputedStyle) return true;
+  for (const el of root.querySelectorAll('input, select, textarea, [role=combobox], .mustEmpty, .setupMustSel, .setupMustBox, .setupTicksMust, .labelBlank, .must, .ivBad')) {
+    if (el.closest('.blockedPop') || !el.getClientRects().length) continue;
+    const st = win.getComputedStyle(el);
+    if (st.visibility === 'hidden') continue;
+    if (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0 && isRed(st.outlineColor)) return true;
+    if (parseFloat(st.borderTopWidth) >= 1.5 && st.borderTopStyle !== 'none' && isRed(st.borderTopColor)) return true;
+  }
+  return false;
 }
 export function watchBlocked(doc = document) {
   if (doc._blockedWatch) return;
   doc._blockedWatch = true;
   doc.addEventListener('pointerdown', e => {      // a greyed out button gets no click, but it does get the pointerdown
     const b = e.target?.closest?.('button'); if (!isStopBtn(b)) return;
-    e.preventDefault(); const [h, t] = blockedWords(b); showBlocked(h, t, doc);
+    e.preventDefault(); const [h, t] = blockedWords(b, pageHasRed(b, doc)); showBlocked(h, t, doc);
   }, true);
 }
 // the same large box in the middle with a choice (OakBarn Brewery, 2026-12-28, Check the dimensions): buttons [[words, value, primary?]];

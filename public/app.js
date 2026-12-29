@@ -25058,7 +25058,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           if (q.ddlb) body.append(h('div', { class: 'setupUseDdlb' }, h('select', { 'data-k': q.id, class: on == null ? 'setupMustSel' : '', title: 'Pick what this vessel does on Brew Day.',
             onchange: e => { const k = e.target.value; const box = [...body.querySelectorAll('.setupTickWrap.setupTickHidden input[type=checkbox]')].find(c => c.dataset.k === k); if (box && !box.checked) box.click(); } },
             ...(on == null ? [h('option', { value: '' }, 'Choose')] : []), ...ch.map(([k, t]) => h('option', { value: k, ...(on != null && String(on) === String(k) ? { selected: true } : {}) }, t)))));
-          body.append(h('div', { class: 'setupTickWrap' + (q.ddlb ? ' setupTickHidden' : '') }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (q.tickNear ? ' setupTicksNear' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
+          body.append(h('div', { class: 'setupTickWrap' + (q.ddlb ? ' setupTickHidden' : '') + (on == null ? ' setupTicksMust' : '') }, h('div', { class: 'setupTickRows' }, ...tickRows.flatMap(rowCh => [h('div', { class: 'setupTicks' + (q.tickCol ? ' setupTicksCol' : '') + (q.tickNear ? ' setupTicksNear' : '') + (slotRows ? ' setupTicksSlots' : '') }, ...rowCh.map(c => c == null ? h('span', { class: 'setupTick setupTickGap', 'aria-hidden': 'true' }) : (([k, t, tip]) => h('label', { class: 'setupTick' }, q.pics?.[k] ? (() => { const pic = h('span', { class: 'setupTickPic' }); pic.innerHTML = q.pics[k]; return pic; })() : '', h('span', {}, t), tip ? h('span', { class: 'muted setupTickTip' }, tip) : '',
             h('input', { type: 'checkbox', 'data-k': String(k), ...(on != null && String(on) === String(k) ? { checked: true } : {}), onchange: e => {
               // another heat or cooling: its Skynet Control? starts as that one starts (2026-12-04)
               // .brucfg Import with no Importer's file yet: the Importer program starts and the interview closes (one exception to Rule 11.3)
@@ -25812,10 +25812,18 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         } else if (q.kind === 'size') {
           // the size of the vessel: a box for each, its unit beside it, and the Volume Skynet works out from Diameter and Height
           const units = a.units === 'Metric' ? 'Metric' : 'US', v = a[q.id] = a[q.id]?.units ? sizeIn(a[q.id], units) : { ...(a[q.id] || {}), units };      // Units changed: the numbers follow
+          // the Check the dimensions words in red right under it, as soon as Diameter and Height disagree with the Purported Volume, live
+          // as the numbers are typed (OakBarn Brewery, 2026-12-29, his 4.2 picture: "No warning about calculated vs purported"); the
+          // same limits and words as the pop-up at Next (volCheckOf), which stays; a ready-made pot at its own sizes and numbers kept
+          // with Keep these dimensions show none
+          const calcWarn = h('span', { class: 'setupCalcWarn', role: 'status' });
           const calc = h('p', { class: 'setupCalc' }), showCalc = () => { const c = sizeVolume(v, units);
             const sf = sizeFieldsOf(a, q.heat).some(([k]) => k === 'elementDepth') && sizeSafe(v, units);
             calc.textContent = (c ? `Volume worked out from Diameter and Height: ≈ ${c} ${sizeUnit('vol', units)}` : 'Type the Inside Diameter and Inside Height: Skynet works out the Volume.')
-              + (sf ? `. Safe Element Volume (covers the element, plus ${units === 'Metric' ? '2.5 cm' : '1 in'}): ≈ ${sf} ${sizeUnit('vol', units)}` : ''); };
+              + (sf ? `. Safe Element Volume (covers the element, plus ${units === 'Metric' ? '2.5 cm' : '1 in'}): ≈ ${sf} ${sizeUnit('vol', units)}` : '');
+            const pick = a[vk + 'Biab'], made = pick && pick !== BIAB_OWN ? biabSizeOf(ctx.defaults, pick, a.units) : null;
+            const chk = made && ['diameter', 'vheight', 'volume'].every(k => +made[k] === +v[k]) ? null : volCheckOf(v, a.units);
+            calcWarn.textContent = chk && v.volOk !== chk.key ? 'Check the dimensions: ' + chk.text : ''; calcWarn.hidden = !calcWarn.textContent; calc.append(calcWarn); };
           // small boxes with no up and down arrows, 3 decimals at most (2026-12-13); each name's hover help shows how to measure it (OakBarn Brewery,
           // 2026-11-28). The Dead Space two ways: change one and the other follows (from the one typed last when the size changes).
           // a Center Bottom Drain leaves nothing in the vessel: its Dead Space fills in as 0 (OakBarn Brewery, 2026-11-30: "Bottom drain the
@@ -26134,7 +26142,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         : h('span', { class: 'setupLook' + (x === 'primary' || y === 'primary' ? ' primary' : '') + (x === true ? ' setupNo' : '') }, t);
       // a row of Tick Boxes (screen 3): the first row shows where to click, the second shows one ticked, the third (live) is tried: a
       // click ticks one (only one), and Next ▶ goes on once one is ticked (2026-12-19, his 1.3 picture)
-      const ticks = (on, live, ptr) => { const row = h('div', { class: 'setupTicks' }, ...SETUP_TICK.boxes.map((t, i) => h('label', { class: 'setupTick' }, h('span', {}, t),
+      const ticks = (on, live, ptr) => { const row = h('div', { class: 'setupTicks' + (live && tickTry < 0 ? ' setupTicksMust' : '') }, ...SETUP_TICK.boxes.map((t, i) => h('label', { class: 'setupTick' }, h('span', {}, t),
         live ? h('input', { type: 'checkbox', ...(i === tickTry ? { checked: true } : {}), onchange: e => { for (const c of row.querySelectorAll('input')) if (c !== e.target) c.checked = false;
           tickTry = e.target.checked ? i : -1; tickAck = false; draw(); setTimeout(() => d.querySelectorAll('.setupTryRow input')[i]?.focus()); } })
           : (b => ptr && i === SETUP_TICK.ticked ? h('span', { class: 'setupTickAt' }, b, clickPointer()) : b)(h('span', { class: 'setupTickBox' }, i === on ? '✔' : '')))));
@@ -26154,7 +26162,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       const tryDrop = () => {
         const opts = [D.ask, ...D.choices]; let cur = dropTry > 0 ? dropTry : D.picked + 1, hi = cur;
         const txt = h('span', {}, opts[cur]), list = h('div', { class: 'setupDropOpen setupDropList hidden', role: 'listbox' });
-        const box = h('div', { class: 'setupDropLook picked setupDropBox', tabindex: '0', role: 'combobox', 'aria-expanded': 'false', 'aria-label': D.ask }, txt, h('span', { class: 'setupDropArrow' }, '▾'));
+        const box = h('div', { class: 'setupDropLook picked setupDropBox' + (dropTry < 1 ? ' setupMustBox' : ''), tabindex: '0', role: 'combobox', 'aria-expanded': 'false', 'aria-label': D.ask }, txt, h('span', { class: 'setupDropArrow' }, '▾'));
         const isOpen = () => !list.classList.contains('hidden');
         // the rows are made once; a repaint only moves the highlight (OakBarn Brewery, 2026-12-27: "I clicked Cookie but the box kept
         // Chocolate. It needs to be dynamic"): rows remade under the mouse were swapped away mid click, so the click was lost
@@ -26202,7 +26210,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         h('div', { class: 'setupDropRow setupDropTryRow' }, h('div', { class: 'setupDropOpen' }, h('div', { class: 'setupDropHead' }, D.ask),
           // a click on a flavor in the drawing makes the same pick in the box to try (OakBarn Brewery, 2026-12-27: a new brewer clicks there too)
           ...D.choices.map((c, i) => h('div', { class: i === D.picked ? 'setupDropHi setupAt' : '', style: 'cursor:pointer', onclick: () => tryBox.pickAt(i + 1) }, c, i === D.picked ? clickPointer('82%', '50%') : ''))),
-          h('div', { class: 'setupDropTry' }, tryBox, h('span', { class: 'setupHintArrow' }, '⬅'), h('b', {}, D.tryIt), ...(dropTry < 1 ? [h('p', { class: 'setupMustWhy' }, D.mustWhy)] : []))), proceed); }
+          h('div', { class: 'setupDropTry' }, tryBox, h('span', { class: 'setupHintArrow' }, '⬅'), h('div', { class: 'setupDropWords' }, h('b', {}, D.tryIt), ...(dropTry < 1 ? [h('p', { class: 'setupMustWhy' }, D.mustWhy)] : [])))), proceed); }
       else if (page === 'tick') body.replaceChildren(h('p', { class: 'setupGuideIntro' }, SETUP_TICK.intro), h('div', { class: 'setupGuideIntro setupDropTry' }, (l => { l.addEventListener('click', () => fieldTip(SETUP_TICK.ask, SETUP_TICK_HELP)); return l; })(h('span', { class: 'tipLbl', 'data-help': SETUP_TICK_HELP }, SETUP_TICK.ask)),
           h('span', { class: 'setupHintArrow' }, '⬅'), h('span', { class: 'setupTickHint' }, SETUP_TICK.hint)),
         h('div', { class: 'setupTryWrap' }, ticks(-1, false, true), h('div', { class: 'setupClick' }), ticks(SETUP_TICK.ticked, false),
