@@ -99,3 +99,18 @@ et la sonde de la Brew Kettle.
 
 Le Setup Interview fait de même sur sa page des ports : une tâche que deux cuves peuvent faire commence non choisie, en rouge, jusqu'à
 ce que vous choisissiez laquelle.
+
+Une fois la construction du Setup Interview enregistrée, il remplit aussi les tâches qu'une cuve ne peut pas dire, sauf celles que
+vous avez choisies sur la page des ports :
+
+- **Les pompes**, d'après vos lignes du Transfer Profile : la pompe qui vide la Mash Tun recircule la maische et envoie le moût vers
+  la cuve d'ébullition, la pompe de la ligne HLT vers Mash Tun envoie l'eau de rinçage, et la pompe de la Brew Kettle fait le
+  whirlpool, le refroidissement et le transfert.
+- **Le flotteur du rinçage continu**, d'après son nom : celui qui contient Grant est le flotteur du Wort Grant ; le flotteur de la
+  Mash Tun est le seul autre, ou celui qui dit Sparge, Mash ou Tun.
+- **Les débitmètres**, d'après leurs noms : celui qui dit Sparge est le débitmètre du rinçage, celui qui dit Lauter, Wort, Runoff ou
+  Kettle est celui du moût. Une brasserie sans débitmètre n'en reçoit aucun.
+- Une tâche qu'il ne peut pas dire reste vide, à choisir dans **☰ Menu > Brew Process**.
+
+Sans minuterie d'ébullition ou d'empâtage choisie, le Brew Day utilise les minuteries Boil et Mash de Skynet, donc l'ébullition
+montre toujours son temps restant et les alertes de houblon démarrent avec elle.

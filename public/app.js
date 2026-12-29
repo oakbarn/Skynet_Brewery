@@ -86,7 +86,7 @@ import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet conf
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
 import { importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
-import { roleMatch, brewJobDevice } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
+import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
 import { CV_FORMATS, cvDataType, isCodeValue, codeWithValue } from './codevalue.js';
@@ -10332,9 +10332,10 @@ async function buildBrewery(a, how) {
   // finished (OakBarn Brewery, 2026-12-04: "A temporary Build if not saved must not be trashed even with a computer shut down"; Rule 4.1)
   // the premade Brew Processes ticked (Rule 2.75, 2026-12-08), each job on the Name its Device was saved with, built once this build is saved
   // each job also keeps its Device's Interface and Port, so it is found after Finish Build ... > Move to Tab adds the Tab ID to its name
-  { const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsNow(a, list.filter(x => devs[x.id]?.name && !devs[x.id]?.leftOut), (a.brewJobsV ?? S.config.brewDefaults?.brewJobsV) === 2 ? a.brewJobs ?? S.config.brewDefaults?.brewJobs : {});
+  { const picked = (a.brewJobsV ?? S.config.brewDefaults?.brewJobsV) === 2 ? a.brewJobs ?? S.config.brewDefaults?.brewJobs ?? {} : {};
+    const steps = brewStepsClean(a.brewProcs) ?? [], jobs = brewJobsNow(a, list.filter(x => devs[x.id]?.name && !devs[x.id]?.leftOut), picked);
     const jobOf = id => { if (id === SKIP_JOB) return { name: SKIP_JOB, skip: true }; const n = devs[id]?.name || '', e = n && draft.elements.find(x => x.name === n); return n ? { name: n, type: e?.type || '', ports: e ? portKeys(e) : [] } : null; };
-    await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), vesselCount: a.vesselCount } : null); }
+    await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), mine: Object.keys(picked), vesselCount: a.vesselCount } : null); }      // mine: the jobs the brewer picked on the Match page, never changed after the build
   await keepBuildNow();
   waterAfterSave = waterPick(a.waterTabs);      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15); No Water Tab: the Transfer Profile rows only (2026-12-24)
   toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
@@ -28874,6 +28875,10 @@ async function brewAfterBuild() {
     const bp = await api('GET', '/ui/brewprocess'), els = S.config.elements || [];
     const templates = Object.fromEntries(bp.steps.map(st => [st.key, p.steps.includes(st.key) ? brewTemplateOf({ vesselCount: p.vesselCount }, st.key, bp.templates) : '']));
     const fields = Object.fromEntries(Object.keys(BREW_JOB_KIND).map(j => [j, p.jobs?.[j]?.skip ? SKIP_JOB : brewJobDevice(els, p.jobs?.[j])]));
+    // the jobs the built brewery tells (2026-12-29): each pump by what its transfer rows move, the fly sparge float and both Flow Meters by
+    // their words; a job the brewer picked is kept (an older build kept no list of them: then only a blank job is filled)
+    const mine = new Set(p.mine ?? Object.keys(fields).filter(j => fields[j]));
+    for (const [j, n] of Object.entries(brewJobsFromBuild(S.config))) if (!mine.has(j) && fields[j] !== SKIP_JOB) fields[j] = n;
     const m = roleMatch(S.config, fields);
     Object.assign(fields, m.set);
     for (const x of m.ask) {
