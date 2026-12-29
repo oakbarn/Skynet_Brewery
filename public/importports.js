@@ -870,7 +870,26 @@ export function connInfoText(file, ifaces, items = [], when = '') {
   L.push('Skynet Panel: Interface Connection Information', '');
   L.push(`From the BruControl file: ${file || '(not named)'}`); if (when) L.push(`Made: ${when}`);
   L.push(`Interfaces: ${ifaces.length}`, '');
-  L.push('Keep this while you set up Skynet. Each Interface is a board BruControl talked to;', 'Skynet talks to the same board the same way.', '');
+  // the words at the top (OakBarn Brewery, 2026-12-29, his own text, spelling corrected: "Replace the text at the top with this")
+  L.push('Keep this while you set up Skynet. Each Interface is a board BruControl talked to, with its connection information.',
+    'This is also handy information if you restore the BruControl Firmware to your Interfaces.',
+    'Skynet Panel uses the same connections to talk to the same boards the same way.', '');
+  L.push('FIRMWARE', '',
+    'Firmware (Skynet or BruControl) must be loaded via USB. To restore the BruControl Firmware, follow the instructions',
+    'from BruControl. Skynet was only designed for BruControl Firmware 46 and below. Loading Skynet also requires that the',
+    'firmware be uploaded via a USB cable first. Skynet only uploads its firmware when you decide to load it, and it is',
+    'very easy to do:', '',
+    '1. Connect your Interfaces via a USB cable to the same computer (a hub may or may not work).',
+    '   You can do them one at a time if necessary.',
+    '2. Tell Skynet Panel to update the firmware on the Interfaces: Menu > Interfaces > Switch every board...',
+    '3. Confirm the overwrite. Any firmware (including BruControl\'s) will be replaced. BruControl will no longer connect.',
+    '4. That\'s it. No external terminal program needed.', '',
+    'If you have screw shields and can replace the Interfaces with new ones, you can keep BruControl on the old Interfaces',
+    'and put Skynet on the new ones. No rewiring or restoring BruControl, as you can simply swap the Interfaces.', '',
+    'Any change of wiring made after the transfer affects both BruControl and Skynet: neither one magically sets the other',
+    'correct.', '',
+    'When Skynet loads its firmware, it tries to keep a copy of the firmware already on each board, and it can attempt to',
+    'restore it (Menu > Interfaces > Put the old firmware back...), but this is not guaranteed.', '', 'YOUR INTERFACES', '');
   ifaces.forEach((d, i) => {
     const n = items.filter(it => it.iface === d.name).length, serial = (d.connection || 'serial') === 'serial';
     L.push(`Interface ${i + 1}: ${d.name || '(no name)'}`);
@@ -886,5 +905,6 @@ export function connInfoText(file, ifaces, items = [], when = '') {
     L.push(`  Items on its Ports:  ${n}`, '');
   });
   L.push('A network board\'s WiFi name and password are not in the BruControl file:', 'the Skynet firmware asks for them when it is loaded.');
+
   return L.join('\r\n') + '\r\n';
 }

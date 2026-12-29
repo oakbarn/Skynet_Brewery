@@ -46,3 +46,10 @@ test('the Welcome page has the welcome in OakBarn Brewery\'s own words, heading 
   assert.match(html, /it is a tall ladder rather than a mountain|It is a learning curve, but it is a tall ladder rather than a mountain/);
   assert.ok(html.indexOf('class="fwCaveat"') < html.indexOf('<h1>Welcome, BruControl brewer</h1>'), 'the firmware caveat above the box');
 });
+test('the text file starts with OakBarn Brewery\'s own firmware words, then the Interfaces', () => {
+  const t = connInfoText('x.brucfg', [{ name: 'A', id: 'BR', board: 'mega', connection: 'serial', port: 'COM3' }]);
+  assert.match(t, /This is also handy information if you restore the BruControl Firmware to your Interfaces\./);
+  assert.match(t, /Menu > Interfaces > Switch every board\.\.\./);
+  assert.match(t, /but this is not guaranteed\./);
+  assert.ok(t.indexOf('FIRMWARE') < t.indexOf('YOUR INTERFACES') && t.indexOf('YOUR INTERFACES') < t.indexOf('Interface 1: A'), 'his words at the top');
+});
