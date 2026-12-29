@@ -642,7 +642,9 @@ async function convert(again = null) {
     state.connect = r.connect;
     state.r = r; exampleName();
     // two items with the same BruControl name: the brewer picks the one imported before any page (a BruControl glitch, 2026-12-18)
-    await sameNames();
+    // ◀ Back on that pop-up goes back to the Names page (OakBarn Brewery, 2026-12-29: "back button does not work"): the pop-up covers
+    // the page, so the page's own Back can't be clicked while it is up. The convert is left; Next on the Names page makes it again
+    if (await sameNames() === 'back') { state.converted = false; show(4); return; }
     await io3Pop();
     const to = d ? (steps().some(([x]) => x === d.sub5) ? d.sub5 : ['skip', 'tabs', 'sum'].includes(d.sub5) ? 'skynet' : 'if') : again?.to ?? 'if';      // a page no longer walked: the last page
     sub5(to);
@@ -944,14 +946,16 @@ function sameNames(force = false) {
     for (const b of d.querySelectorAll('.sameOkBtn')) b.onclick = () => {
       state.samePick = pick; state.itemPicks ??= {};
       for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
-      saveProgress(); d.close(); done();
+      saveProgress(); d.close(); done('ok');
     };
+    for (const b of d.querySelectorAll('.sameBackBtn')) b.onclick = () => { d.close(); done('back'); };      // nothing ticked here is kept
     check(); d.showModal(); (d.querySelector('.sameTick') ?? $('#sameOk')).focus();
   });
 }
 document.addEventListener('click', async ev => {
   if (!ev.target.closest?.('.sameAgain')) return;
-  await sameNames(true); goStep(stepAt());      // the page again, with the new pick
+  if (await sameNames(true) === 'back') return;      // Back: nothing changed, the page stays as it is
+  goStep(stepAt());      // the page again, with the new pick
 });
 // every item and Widget by its key, for the live name column
 const allItems = () => [...(state.r?.portItems ?? []), ...(state.r?.appItems ?? [])];
