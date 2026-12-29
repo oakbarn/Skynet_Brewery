@@ -10360,15 +10360,54 @@ async function buildBrewery(a, how) {
 // words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
 // its line starts open under the vessel. Two or three pumps: premadeMulti, below.
 const PM_GAP = 60, PM_ROW = 60;
-function premadeBuild(vessels, pumps, plan, ws, fermWs = '') {
+function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
-  premadeLay(vessels, pumps, plan, ws, fermWs, info); premadeValves(ws, info, pumps);
+  const { vessels, plan } = premadeOrder(vessels0, plan0);
+  if (plan.mirror) { const xs = vessels.flatMap(g => [+g.x || 0, (+g.x || 0) + (+g.w || 200)]), C2 = Math.round(Math.min(...xs) + Math.max(...xs)); info.mx = x => C2 - x; }
+  premadeLay(vessels, pumps, plan, ws, fermWs, info);
+  if (info.mx) premadeMirror(ws, info, g0, pumps, at0);
+  premadeValves(ws, info, pumps);
   premadeShift(vessels, pumps, ws, info, g0, at0);
   const others = plan.join && plan.others?.length ? premadeOthers(vessels, plan.others, pumps, ws, g0) : null;
   if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
   if (others) premadePlaceOthers(vessels, others, ws);
   premadeReturns(vessels, plan, ws, info);
   premadeUncross(ws, g0);
+}
+// the vessels the Manifold joins, left to right as they stand in the Standard Order (HLT, Mash Tun, Boil Kettle), and each one's Return
+// kind, own valves and Label with it (the plan lists them by vessel number, which is not the order on the Tab once they are ordered)
+// Built the other way round (Boil Kettle, Mash Tun, HLT from the left), the whole Manifold is a mirror of the Standard one (OakBarn Brewery,
+// 2026-12-28: "Or The layout get flipped for the other Order"): it is laid out in the Standard Order on the vessels seen in a mirror, then
+// mirrored back under them, so the fly sparge works the same in both orders
+function premadeOrder(vessels, plan) {
+  const lab = g => String(g.label || '').trim().toLowerCase(), labels = (plan.labels || []).map(l => String(l || '').trim().toLowerCase());
+  const idx = vessels.map((g, i) => { const k = labels.indexOf(lab(g)); return k >= 0 && lab(g) && labels.indexOf(lab(g), k + 1) < 0 ? k : i; });
+  const rank = vessels.map((g, i) => STD_VESSEL_RANK[plan.uses?.[idx[i]]]);
+  const cx = g => (+g.x || 0) + (+g.w || 200) / 2, byX = vessels.map((g, i) => i).sort((p, q) => cx(vessels[p]) - cx(vessels[q]));
+  const r = byX.map(i => rank[i]), mirror = r.length > 1 && r.every(x => x != null) && r.every((x, i) => !i || x < r[i - 1]);
+  const order = mirror ? [...byX].reverse() : byX, pick = k => Array.isArray(plan[k]) ? order.map(i => plan[k][idx[i]]) : plan[k];
+  return { vessels: order.map(i => vessels[i]), plan: { ...plan, returns: pick('returns'), own: pick('own'), labels: pick('labels'), uses: pick('uses'), mirror } };
+}
+// the mirror: everything the Manifold made on the Tab (its pipes, hoses, fittings, open ends, Hose Bib, Tab Link) and the pumps it placed,
+// mirrored across the vessels' middle: a fitting turned the other way and flipped, so each arm keeps its pipe; a pump flipped, its Inlet
+// and Outlet sides swapped; each pipe's end then put back on the IP it joins. Its valve places and lines are mirrored with it
+function premadeMirror(ws, info, g0, pumps, at0) {
+  const mx = info.mx, made = draft.graphics.filter(g => g.workspace === ws && !g0.has(g)), mine = new Set(made.map(g => g.id));
+  for (const g of made) {
+    if (Array.isArray(g.points)) { g.points = g.points.map(([x, y, ...r]) => [mx(x), y, ...r]); continue; }
+    if (g.attachTo && mine.has(g.attachTo)) continue;      // a fitting's IPs: put back on it below
+    g.x = +(mx((+g.x || 0) + (+g.w || 90))).toFixed(2);
+    if (g.fitting === 'manualValve') g.mvFlipH = !g.mvFlipH;
+    else if (made.some(y => y.attachTo === g.id)) { const r = ((360 - (+g.rot || 0)) % 360 + 360) % 360; if (r) g.rot = r; else delete g.rot; if (g.flipH) delete g.flipH; else g.flipH = true; placeUnitParts(g); }
+  }
+  const side = { left: 'right', right: 'left' };
+  for (const e of pumps) { const w = at0.get(e); if (!w || (w[0] === e.x && w[1] === e.y)) continue;
+    e.x = Math.round(mx((+e.x || 0) + (+e.w || 150))); if (e.flipH) delete e.flipH; else e.flipH = true;
+    for (const k of ['ipIn', 'ipOut']) if (side[e[k]]) e[k] = side[e[k]]; }
+  for (const p of made.filter(p => Array.isArray(p.points))) for (const [k, i] of [['from', 0], ['to', p.points.length - 1]]) {
+    const c = p[k] && ipPoint(p[k], ws); if (c) p.points[i] = c.map(v => +(+v).toFixed(2)); }
+  for (const l of info.lines || []) for (const s of ['out', 'ret']) if (l[s]?.c) l[s].c = [mx(l[s].c[0]), l[s].c[1]];
+  info.gaps = (info.gaps || []).map(([a, b, tag]) => [[mx(a[0]), a[1]], [mx(b[0]), b[1]], tag]);
 }
 // each Manifold valve joined the right way round once everything has moved: a valve put in its place before the rows were moved together
 // could end up with the pipe from the fitting above on its lower IP and the pipe below on its upper one, so each pipe ran on under the valve
@@ -10626,6 +10665,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
     if (Math.abs(r.c[0] - o.c[0]) < 40) r = open([o.c[0] + 60, Math.max(r.c[1], bot + 20)]);      // never on top of each other
     lines.push({ g, out: o, ret: r });
   }
+  if (info.mx) for (const l of lines) for (const s of ['out', 'ret']) l[s] = { ...l[s], c: [info.mx(l[s].c[0]), l[s].c[1]] };      // the mirror (premadeOrder): laid out on the vessels seen in it
   const top = Math.max(...lines.flatMap(l => [l.out.c[1], l.ret.c[1]]), ...vessels.map(g => (+g.y || 0) + (+g.h || 0)));
   const multi = +plan.pumps >= 2, yR = Math.round(top + (multi ? 70 : 150)), yO = yR + PM_ROW;      // one pump or none: room above the rows for each line's valve (2026-12-26)
   // every line up from the rows ends open at the same height, NOT joined to a vessel (OakBarn Brewery, 2026-12-08, his Build Tab picture: "The
@@ -10760,7 +10800,7 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // a vessel whose Return opening (its Tangential Inlet, or its Sparge Return run's end) is left of its Outlet: its two lines swap places,
   // so its two hoses run straight down and never cross (2026-12-27); a Return on the right keeps the order of his drawings. A Pump's drop
   // that would land on a swapped Outlet line moves: Pump 1's joins the Outlet's Elbow (a Tee), Pump 2's goes under the vessel's Return line
-  const xOf = c => c ? +c[0] : null;
+  const xOf = c => c ? (info.mx ? info.mx(+c[0]) : +c[0]) : null;      // seen in the mirror too (premadeOrder)
   const retLeft = (l, i) => {
     const k = plan.returns?.[i] || 'tangential', g = l.g, oc = vesselRunEnd(g, 'outlet')?.c; if (!oc || !['tangential', 'sparge'].includes(k)) return false;
     const id = k === 'sparge' && spargeEnds.get(g), rc = id ? ipPoint(id, ws) : vesselRunEnd(g, k)?.c;
@@ -10771,6 +10811,9 @@ function premadeShared({ lines, pumps, plan, ws, top, fit, run, pipe, open, hose
   // the shared pipe's Flow Meter place (2026-12-28) needs room between Pump 1's riser and the first vessel's Return Tee: a swapped first
   // vessel brings that Tee a column nearer, so the riser (with its Tap Water) moves a column left
   if (opts.flow && plan.tap && plan.returns?.[1] === 'sparge' && col.ar - col.r1 < 2 * C) col.r1 = col.ar - 2 * C;
+  // the Fermentor outlet's Tee goes between the last vessel's Outlet line and its Return Tee when that Return is on the right (his drawings,
+  // and every vessel of the mirrored Manifold): half a column more room there, so the two Tees never butt end to end with no pipe between
+  if (!(P3 || P1 || P22 || P11) && plan.fermenter && col.co < col.cr) for (const k of ['cr', 'r2']) col[k] += Math.round(C / 2);
   const vx = [[col.ao, col.ar], [col.bo, col.br], [col.co, col.cr]];
   ls.forEach((l, i) => { l.out.c = [vx[i][0], yUp]; l.ret.c = [vx[i][1], yUp]; });
   // a vessel line: its open top, a gap (its valve), on down to its Tee or Elbow. A vessel with its own valve on that opening (its Outlet,
@@ -11146,9 +11189,12 @@ const STD_VESSEL_RANK = { hlt: 0, bkhlt: 0, mlt: 1, bk: 2 };
 const stdVesselOrder = (a, ts) => ts.map((t, i) => [t, STD_VESSEL_RANK[a?.[`${t}Use`]] ?? 3, i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]);
 // an order the Skynet Manifold can not fly sparge in: the HLT to the Sparge Arm and the Mash Tun to the Boil Kettle would share a pipe
 const flyOrderBad = (a, vs) => { const r = vs.map(t => STD_VESSEL_RANK[a?.[`${t}Use`]]).filter(x => x != null);
-  return (a?.flySparge === 'yes' || !!a?.mfOpts?.fly) && r.includes(1) && r.some((x, i) => i && x < r[i - 1]); };
+  return (a?.flySparge === 'yes' || !!a?.mfOpts?.fly) && r.includes(1) && r.some((x, i) => i && x < r[i - 1]) && !mirrorOrder(a, vs); };
+// the Standard Order the other way round (Boil Kettle, Mash Tun, HLT from the left): no pop-up, the Skynet Manifold is built mirrored
+// (OakBarn Brewery, 2026-12-28; premadeOrder)
+const mirrorOrder = (a, vs) => { const r = vs.map(t => STD_VESSEL_RANK[a?.[`${t}Use`]]); return r.length > 1 && r.every(x => x != null) && r.every((x, i) => !i || x < r[i - 1]); };
 const FLY_ORDER_TITLE = 'This order can not fly sparge';
-const FLY_ORDER_TEXT = 'In this order, the HLT to the Sparge Arm and the Mash Tun to the Boil Kettle would share a pipe on Skynet\'s Manifold, so the fly sparge and the lauter can not run at the same time. The Standard Order is HLT, Mash Tun, Boil Kettle from the left.';
+const FLY_ORDER_TEXT = 'In this order, the HLT to the Sparge Arm and the Mash Tun to the Boil Kettle would share a pipe on Skynet\'s Manifold, so the fly sparge and the lauter can not run at the same time. The Standard Order is HLT, Mash Tun, Boil Kettle from the left (or Boil Kettle, Mash Tun, HLT: Skynet\'s Manifold is then built mirrored).';
 function setOrderOf(a) {
   const bd = S.config?.brewDefaults || {}, g = a.mfPick === 'own' && bd.mfGrid ? mgFromFile(bd.mfGrid).m : null;
   const vLabel = t => ownerLabel(a, t) || (t === 'vessel' ? 'Vessel 1' : `Vessel ${t.slice(1)}`), byCol = (x, y) => x.c - y.c || x.r - y.r;

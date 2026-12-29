@@ -11,7 +11,7 @@ assert.deepEqual(stdVesselOrder(a, ['v1', 'v2', 'v3']), ['v3', 'v2', 'v1'], 'ent
 assert.deepEqual(stdVesselOrder({ v1Use: 'mlt', v2Use: 'bkhlt' }, ['v1', 'v2']), ['v2', 'v1'], '2 vessels: the BK and HLT one, then the Mash Tun');
 assert.deepEqual(stdVesselOrder({ v1Use: 'other', v2Use: 'bk', v3Use: 'hlt', v4Use: 'mlt' }, ['v1', 'v2', 'v3', 'v4']), ['v3', 'v4', 'v2', 'v1'], '4: any other vessel after them');
 assert.equal(flyOrderBad(a, ['v3', 'v2', 'v1']), false, 'the Standard Order');
-assert.equal(flyOrderBad(a, ['v1', 'v2', 'v3']), true, 'Boil Kettle, Mash Tun, HLT asks');
+assert.equal(flyOrderBad(a, ['v1', 'v2', 'v3']), false, 'Boil Kettle, Mash Tun, HLT: no pop-up, the Manifold is mirrored');
 assert.equal(flyOrderBad(a, ['v2', 'v3', 'v1']), true, 'the Mash Tun at an end asks');
 assert.equal(flyOrderBad({ ...a, flySparge: 'no' }, ['v1', 'v2', 'v3']), false, 'no fly sparge: no pop-up');
 assert.match(app, /else \{ const ts = buildTargets\(a\), so = stdVesselOrder\(a, ts\);/, 'never ordered: the Standard Order is used');

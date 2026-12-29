@@ -4773,6 +4773,12 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
   pumps, with no Pre-Made Manifold, which places its own pumps) that opens as Next leaves the Manifold step when there is something
   to order (brewDefaults.mfVesselOrder, mfPumpOrder); an order saved on 7.1 before is kept until that order changes. It is asked once,
   and again only when the vessels or pumps have changed (their names are kept with the order, mfOrderKey).
+- **The Standard Order and its mirror** (OakBarn Brewery, 2026-12-28: "That the way I order them and it was wrong. Maybe Auto Order for a
+  Standard Layout so the Fly sparge works"; "Or The layout get flipped for the other Order"): Order your vessels starts on the Standard
+  Order, HLT, Mash Tun, Boil Kettle from the left (any other vessel after them). Boil Kettle, Mash Tun, HLT from the left asks nothing:
+  Skynet's Manifold is built as the mirror image of the Standard one (pumps, Tap Water, Fermentor outlet, valves and Flow Meter places
+  all on the other side), so the fly sparge works the same. Any other order a fly sparge can not run in (the Mash Tun at an end) asks
+  once in the large tan pop-up: Use the Standard Order (focus) or Keep My Order.
 - **A circle moves to the other tab** (OakBarn Brewery, 2026-12-21, his markup on the Interview's grid: "able to move to different tab in
   same position, if conflict move Right or Left till open, shortest way"): with a valve or pump picked, a click on the other tab (🔥 Hot
   Side / 🧊 Fermentors) moves it there, same point; a taken point = the nearest free point on its row, Right first on a tie; its lines
@@ -12880,3 +12886,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Skynet Manifold Flow Meter places CHANGED (coordinator's find on the build pictures: with no meter there, the open place left the upper pipe in two, so nothing flowed to the HLT or the Boil Kettle): a place with no Flow Meter built in it is closed into one straight pipe at the end of Save and Build all; a Flow Meter fitting dropped on it later still cuts it.
 - 2026-12-28: Rule 5.25 note (OakBarn Brewery: "It look like a flow meter cannot connect to a Tee"; "Moved the valve and the IP on the left no rejoin"): a fitting slid along its pipe up to another fitting joins it IP to IP, and the pipe it left behind is joined on to it, so the line has no break.
 - 2026-12-28: Gauge Area readings CHANGED (OakBarn Brewery: "They should all be at the top"; "In order"; "I moved the CTRL Box to the Fermentor tab as well"): every reading with a grey place in one row along the top, vessel readings above their vessels, the rest between and beside them; a second row right under it only when they don't fit (the row along the bottom is gone); a reading moved to another Tab takes the first free place along that Tab's top. Finish Build no longer makes a build smaller that already fits inside the Tab, and a straight pipe a pixel or two out of line after that is put back in line.
+- 2026-12-28: Rule 5.48 bullet added (OakBarn Brewery: "Or The layout get flipped for the other Order"): the Standard Order HLT, Mash Tun, Boil Kettle; Boil Kettle, Mash Tun, HLT builds Skynet's Manifold mirrored with no pop-up; another order a fly sparge can not run in asks Use the Standard Order or Keep My Order.
