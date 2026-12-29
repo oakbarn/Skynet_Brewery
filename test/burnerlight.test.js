@@ -102,9 +102,13 @@ assert.match(app, /const PILOT_FLAME_MS = 1000, GAS_NOTE_MS = 4000, PILOT_BIG_MS
 assert.match(app, /burnerNote\(n, pilot && left > 0 \? 'Gas flowing' : ''\);/);
 assert.match(app, /flameAt = pilot \? PILOT_FLAME_MS : FLAME_AT_MS/);
 assert.match(app, /h\('div', \{ class: 'igniteBolt igniteGlow', 'aria-hidden': 'true' \}\)/);
-assert.match(app, /s\.classList\.toggle\('big', big\); burnerNote\(n, big \? 'Pilot valve open' : ''\);/);
 assert.match(app, /igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'orange'/, 'a new Igniter starts on the Orange Glow');
 const css2 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 assert.match(css2, /\.el > \.igniteGlow \{ left: 50%; top: 50%; width: 26%;/, 'a good size glow at the center');
 assert.match(css2, /\.el > \.burnerIg\.pilot\.big \{ width: max\(26px, 16%\); \}/);
 console.log('burner lighting looks ok');
+// the auto Pilot's "Pilot valve open" note is not wiped by the burner's own lighting (found in Simulation 2026-12-29: the note never showed)
+assert.match(app, /s\.classList\.toggle\('big', big\); n\._pilotNote = big; burnerNote\(n, big \? 'Pilot valve open' : ''\);/);
+assert.match(app, /if \(!n\._pilotNote\) burnerNote\(n, pilot && left > 0 \? 'Gas flowing' : ''\);/);
+assert.match(app, /if \(gas && !n\._pilotNote\) burnerNote\(n, ''\); return img; \}/);
+console.log('auto pilot note ok');
