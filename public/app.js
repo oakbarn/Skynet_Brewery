@@ -112,6 +112,26 @@ const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      //
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
+// Memory let go (OakBarn Brewery, 2026-12-29: "Memory cleaning for anything no longer needed should be implemented everywhere as that
+// was a huge issue for me in BruControl"): a window listener that belongs to one page or dialog is taken off as soon as that page or
+// dialog is gone, not at the next window resize. Without this, every Setup Interview page drawn stayed in memory until a resize.
+const pageListeners = new Set();      // { el, type, fn, opts, at, seen }
+function sweepPageListeners() {
+  const now = Date.now();
+  for (const x of pageListeners) {
+    if (x.el.isConnected) { x.seen = true; continue; }
+    if (!x.seen && now - x.at < 2000) continue;      // made, not on the page yet
+    removeEventListener(x.type, x.fn, x.opts); pageListeners.delete(x);
+  }
+  if (!pageListeners.size && pageSweep) { clearInterval(pageSweep); pageSweep = null; }
+}
+let pageSweep = null;
+function listenWhileHere(el, type, fn, opts) {
+  const x = { el, type, fn, opts, at: Date.now(), seen: el.isConnected }; pageListeners.add(x); addEventListener(type, fn, opts);
+  if (!pageSweep) pageSweep = setInterval(sweepPageListeners, 3000);
+  return x;
+}
+document.addEventListener('close', () => setTimeout(sweepPageListeners), true);      // a dialog closed: let its listeners go now
 const $$ = s => [...document.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -11741,7 +11761,7 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null, 
     drawTools(); draw(); dlg.showModal();
     // ✔ Use this, Close and ✕ under the Sound and Emergency Off buttons that stay on top of every dialog (OakBarn Brewery, 2026-12-17,
     // Manifold Grid picture: "Sound Icon and Emergency Off cover Use button. Move the Use and Close Button lower")
-    belowSafeBar(btns); const reBtns = () => { if (!dlg.open) return removeEventListener('resize', reBtns); belowSafeBar(btns); }; addEventListener('resize', reBtns);
+    belowSafeBar(btns); const reBtns = () => { if (dlg.open) belowSafeBar(btns); }; listenWhileHere(dlg, 'resize', reBtns);
   });
 }
 // Vessel > Manifold from a grid: the grid, then 🔨 Build on the Build Tab
@@ -14659,12 +14679,12 @@ function pumpPicPop(list, cur, done, pics = PUMP_PICS, head = 'Choose the pump',
   document.body.append(d); d.showModal();
 }
 function underTick(p) {
-  const place = () => { if (!p.isConnected) { removeEventListener('resize', place); return; } const t = p.closest('.setupDlg, .dlgBody, body')?.querySelector('.setupTicks .setupTick input:checked'), sel = p.querySelector('select, input');
+  const place = () => { if (!p.isConnected) return; const t = p.closest('.setupDlg, .dlgBody, body')?.querySelector('.setupTicks .setupTick input:checked'), sel = p.querySelector('select, input');
     p.style.width = ''; if (!t || !sel) return;
     const tr = t.getBoundingClientRect(), pr = p.getBoundingClientRect(), want = tr.left + tr.width / 2 - pr.left + sel.offsetWidth / 2;
     const box = p.closest('.setupDlg')?.getBoundingClientRect(), room = box ? box.right - pr.left - 16 : (p.parentElement?.getBoundingClientRect().width ?? want);      // up to the dialog's edge (the last Tick Box)
     if (want > p.scrollWidth) p.style.width = Math.min(want, room) + 'px'; };      // at the right edge when centred would be past it
-  requestAnimationFrame(place); addEventListener('resize', place, { passive: true });
+  requestAnimationFrame(place); listenWhileHere(p, 'resize', place, { passive: true });      // let go when the page is gone
   return p;
 }
 const POT_MV_SIDE = 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg';
