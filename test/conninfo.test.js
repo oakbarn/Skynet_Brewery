@@ -38,3 +38,11 @@ test('Next on Welcome waits for the connection information; the button has a red
   assert.match(srv, /delete settings\.connInfoDone;/, 'Restart Fresh asks again');
   assert.match(readFileSync(new URL('../public/blockedpop.js', import.meta.url), 'utf8'), /\.mustRed, /, 'the pop-up says the red comes first');
 });
+test('the Welcome page has the welcome in OakBarn Brewery\'s own words, heading in the box', () => {
+  const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="card welcome">\s*\n\s*<h1>Welcome, BruControl brewer<\/h1>/);
+  assert.match(html, /This Importer leads you through an interview to bring all your Elements over to Skynet/);
+  assert.match(html, /The Skynet Panel has its own firmware\. And like BruControl, it is loaded via a USB cable\./);
+  assert.match(html, /it is a tall ladder rather than a mountain|It is a learning curve, but it is a tall ladder rather than a mountain/);
+  assert.ok(html.indexOf('class="fwCaveat"') < html.indexOf('<h1>Welcome, BruControl brewer</h1>'), 'the firmware caveat above the box');
+});
