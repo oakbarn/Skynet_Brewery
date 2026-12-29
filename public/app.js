@@ -4092,9 +4092,9 @@ function igniteBolt(n, e, e0, on, img) {
   const kind = gas ? igniterKind(e) : '', pilot = kind === 'pilot', glow = bolt || (kind === 'electronic' && !burnerIgniter(e));      // a built-in Igniter Device glows on its own (burnerIgSpot)
   let b = n.querySelector(':scope > .igniteBolt');
   burnerIgSpot(n, e);
-  if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); if (gas) burnerNote(n, ''); return img; }
+  if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); if (gas && !n._pilotNote) burnerNote(n, ''); return img; }
   const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, flameAt = pilot ? PILOT_FLAME_MS : FLAME_AT_MS, end = pilot ? GAS_NOTE_MS : IGNITE_MS, left = end - gone;
-  burnerNote(n, pilot && left > 0 ? 'Gas flowing' : '');
+  if (!n._pilotNote) burnerNote(n, pilot && left > 0 ? 'Gas flowing' : '');      // an auto Pilot's own note wins while it shows (burnerIgSpot)
   if (left <= 0) { b?.remove(); return img; }
   if (glow && !b) { b = h('div', { class: 'igniteBolt igniteGlow', 'aria-hidden': 'true' }); n.append(b); }      // the orange glow at its center
   else if (!glow) b?.remove();
@@ -4110,15 +4110,16 @@ function burnerIgSpot(n, e) {
   // an Electronic igniter: an orange glow unless another Overlay was picked; an auto Pilot: its flame (2026-12-29)
   const gl = ig && S.values[ig.name]?.state ? isPilot ? 'pilot' : ig.igniterGlow || 'orange' : '';
   let s = n.querySelector(':scope > .burnerIg');
-  if (!gl) { s?.remove(); if (n._pilotAt) burnerNote(n, ''); n._pilotAt = 0; clearTimeout(n._pilotT); return; }
+  if (!gl) { s?.remove(); if (n._pilotAt) burnerNote(n, ''); n._pilotAt = 0; n._pilotNote = false; clearTimeout(n._pilotT); return; }
   if (!s) { s = h('div', { class: 'burnerIg', 'aria-hidden': 'true' }); n.append(s); }
   const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at, mid = gl !== 'bolt' && gl !== 'pilot';
   s.style.left = `${mid ? 50 : (f.x + f.w / 2) * 100}%`; s.style.top = `${mid ? 50 : (f.y + f.h / 2) * 100}%`;      // a glow at the burner's center
   s.classList.toggle('bolt', gl === 'bolt'); s.classList.toggle('pilot', gl === 'pilot'); s.classList.toggle('mid', mid);
+  if (gl !== 'pilot') n._pilotNote = false;
   if (gl === 'pilot') {      // big when first demanded, with a note that its valve is open; small once lit
     const at = n._pilotAt ||= Date.now(), big = Date.now() - at < PILOT_BIG_MS;
     if (!s.querySelector('path')) s.innerHTML = PILOT_FLAME; s.style.removeProperty('--igGlow');
-    s.classList.toggle('big', big); burnerNote(n, big ? 'Pilot valve open' : '');
+    s.classList.toggle('big', big); n._pilotNote = big; burnerNote(n, big ? 'Pilot valve open' : '');
     clearTimeout(n._pilotT); if (big) n._pilotT = setTimeout(() => { if (n.isConnected) burnerIgSpot(n, e); }, PILOT_BIG_MS - (Date.now() - at) + 50);
   } else if (gl === 'bolt') { if (!s.querySelector('path') || s.classList.contains('pilot')) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
   else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.orange); }
