@@ -59,6 +59,7 @@ import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance s
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample } from './lib/samples.js';
+import { addSampleRecipes } from './lib/samplerecipes.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
@@ -312,6 +313,8 @@ const catchUpNewBrewDay = () => {
   // the Fermentation Schedule (Rule 16.20, lib/fermrun.js): each fermentor's own Process and its schedule display, once
   try { const fr = addFermentProcesses(store, engine, store.config.brewDefaults?.units === 'Metric', engine.skyNow()); if (fr.processes.length || fr.displays.length) { console.log(`Fermentation Schedule: ${[...fr.processes, ...fr.displays].join(', ')}`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Fermentation Schedule Processes not added: ${e.message}`); }
+  // the sample's own saved Recipes (lib/samplerecipes.js): put in the Recipe library once for a Schema made from that sample
+  try { const sr = addSampleRecipes(SAMPLES, store, recipes); if (sr.length) console.log(`Sample Recipes saved: ${sr.join(', ')}`); } catch (e) { console.error(`Sample Recipes not saved: ${e.message}`); }
   // Use Voice Commands = No (Rule 6.18, lib/voicecurtain.js): every Voice Command kept Unique behind the curtain
   try { const v = voiceCurtain(store); if (v.length) { console.log(`Voice Commands set behind the curtain: ${v.length}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Voice Commands not set: ${e.message}`); }
 };
