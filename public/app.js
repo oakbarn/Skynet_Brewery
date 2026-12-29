@@ -25139,7 +25139,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           ...(its.every(x => x === q || x === pq) ? [] : [h('p', {}, 'It asks:'), ...(joined.id === '_brewery' ? breweryAsks() : joined.id === '_manifold' ? groupAsks('Manifold', 'pumpTotal', 'p', 'pump') : [h('ul', { class: 'setupBranch' }, ...its.filter(x => !its.some(y => y.pair === x.id)).map(x => h('li', {}, askOf(x, a))))])]));
         if (q.note) body.append(h('p', { class: 'setupWarn' }, '⚠ ' + q.note));
         // the words before the question (q.lead, his pictures), then a bigger heading over the question (q.head)
-        if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' + (q.bigLead ? ' setupLeadBig' : '') }, t)));
+        // page 1.6: the start words first, then "And now for that 1st Question:" over the Units words (OakBarn Brewery, 2026-12-29, his 1.6 picture)
+        if (q.startWords) body.append(h('p', { class: 'setupHead2' }, SETUP_START.head), ...SETUP_START.paras.map(t => h('p', { class: 'setupWelcomeText setupStartText' }, t)), h('p', { class: 'setupHead2 setupFirstQ' }, SETUP_START.first));
+        if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' + (q.bigLead ? ' setupLeadBig' : '') + (q.startWords ? ' setupStartText' : '') }, t)));
         // the Default Pump: the pump every new pump starts on, the same as Pump on ☰ Menu > Default settings (OakBarn Brewery, 2026-12-03,
         // his 5.1 picture and "to set the Default Pump in Default settings"); a pump not set yet follows it
         if (q.defPump) { const d = S.config.brewDefaults || {}, list = ALL_PUMP_MODELS.map(([t, k]) => [t, k]);
@@ -26230,7 +26232,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         if (q.id === qs.find(x => x.step === 'Brewery' && x.kind !== 'branch')?.id) body.querySelector('.setupBuiltNote').after(h('p', {}, h('button', { type: 'button', class: 'primary setupNewBrewery',
           title: 'Start over in the Brewery, Manifold and Interface steps for a new Brewery Schema. Your Schemas stay as they are; the other steps keep their answers.', onclick: () => newBrewery().catch(e => toast(e.message, true)) }, '🆕 Start a new Brewery Schema')));
       }
-      title.textContent = vesselBuild ? `${vesselBuild.rebuild ? `📋 ${vesselBuild.rebuild.label || vesselBuild.rebuild.name}` : '🔨 Build a Vessel'}: ${q?.kind === 'vesselbox' ? 'as Skynet will build it' : 'the questions'}` : done ? 'Setup Interview: Done' : `Setup Interview ${q.step}: ${pageNumber(qs, at)}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
+      title.textContent = vesselBuild ? `${vesselBuild.rebuild ? `📋 ${vesselBuild.rebuild.label || vesselBuild.rebuild.name}` : '🔨 Build a Vessel'}: ${q?.kind === 'vesselbox' ? 'as Skynet will build it' : 'the questions'}` : done ? 'Setup Interview: Done' : q.id === 'units' ? `Setup Interview: ${pageNumber(qs, at)}` : `Setup Interview ${q.step}: ${pageNumber(qs, at)}`;      // numbered (1.1, 2.1, 3.1, 3.2 ...)
       // the steps strip of this page (it was stuck on a comment line, so a question page kept the strip of the page before)
       stripBox.replaceChildren(strip);
       if (vesselBuild) stripBox.replaceChildren();      // 🔨 Build a Vessel has no steps
@@ -26402,10 +26404,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             ...(br ? [h('p', {}, 'It asks:'), h('ul', { class: 'setupBranch' }, ...qsOf.filter(x => x.kind !== 'branch').map(x => h('li', {}, askOf(x, a))))] : [])] : []));
       };
       const sampleStrip = h('ol', { class: 'nsiSteps setupSampleStrip' }, ...SETUP_STEPS.map(st => h('li', { 'data-step': st, class: st === HS.sample ? 'setupAt' : '', style: 'cursor:pointer', title: 'Try it: shows how this step looks', onclick: () => showStep(st) }, st, st === HS.sample ? clickPointer('55%', '55%') : '')));
-      if (page === 'start') body.replaceChildren(...SETUP_START.paras.map(t => h('p', { class: 'setupWelcomeText setupWelcomeBig' }, t)),      // 1.6 in the Welcome's bigger font (his 1.6 picture)
-
-        h('p', { class: 'setupProceed' }, h('b', {}, SETUP_START.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶')));
-      else if (page === 'hot') { body.replaceChildren(h('p', { class: 'setupGuideIntro' }, HS.intro), h('p', { class: 'setupGuideIntro' }, HS.spots), h('p', { class: 'setupGuideIntro' }, HS.click.replace('{n}', SETUP_STEPS.indexOf(HS.sample) + 1)),
+      if (page === 'hot') { body.replaceChildren(h('p', { class: 'setupGuideIntro' }, HS.intro), h('p', { class: 'setupGuideIntro' }, HS.spots), h('p', { class: 'setupGuideIntro' }, HS.click.replace('{n}', SETUP_STEPS.indexOf(HS.sample) + 1)),
         sampleStrip, h('div', { class: 'setupClick' }), sample, proceed); showStep(HS.sample); }
       else if (page === 'drop') { const tryBox = tryDrop(); body.replaceChildren(...D.intro.map(t => h('p', { class: 'setupGuideIntro' }, t)), tryIt, said,
         h('p', { class: 'setupGuideIntro' }, D.arrow), h('div', { class: 'setupDropRow setupPtrRoom' }, shut(D.ask, '', true)),

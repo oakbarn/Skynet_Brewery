@@ -37,8 +37,9 @@ Les boutons, le titre et la bande d’étapes restent figés en haut : seule la 
   (les interfaces) sont passées par Next ▶ ; ◀ Back et la barre des étapes les ouvrent toujours.
 - Chaque page commence sur la réponse de Skynet (ou sur votre réponse enregistrée quand vous le relancez) : Next, Next, Next donne un
   panneau qui fonctionne.
-- **La question 1, US or Metric**, commence par quelques mots sur les unités (toutes les données sont gardées en métrique à
-  l’intérieur ; seul ce que vous voyez ou saisissez change), puis « And now for that 1st Question: US or Metric Units? Choose One. »
+- **La question 1, US or Metric**, est la page **1.6** : elle commence par les mots du début de l’entretien (plus bas), puis « And now
+  for that 1st Question: », quelques mots sur les unités (toutes les données sont gardées en métrique à
+  l’intérieur ; seul ce que vous voyez ou saisissez change), puis « US or Metric Units? Choose One. »
   avec deux **cases à cocher**. Cocher ne fait pas avancer : chaque **Next ▶** porte le ⛔ tant qu’aucune case n’est cochée. Comme la page se lit comme un Read Me, un grand **⬅ Click One** se
   tient à côté des deux cases jusqu’à ce qu’une soit cochée ; il disparaît alors et **Click Next ⬇** montre Next ▶. Seule cette première
   page les a, pour montrer comment faire.
@@ -84,10 +85,13 @@ Chaque passage commence par six écrans avant la première question. **Next ▶*
 5. **Hot Spots** (zones cliquables) : la bande d’étapes en haut n’est faite que de zones cliquables : cliquez sur une étape pour y
    aller. La bande d’exemple de cet écran peut être essayée : cliquez sur une étape (elle commence sur 5. Other Defaults) et l’écran
    montre dessous à quoi ressemble la page de cette étape.
-6. **Let's get to the Interview** (passons à l’entretien) : l’entretien commence par deux questions faciles. Il n’y a pas de mauvaise réponse : donnez votre meilleure estimation, mais plus vous êtes
-   précis, plus les écrans de Skynet ressemblent à VOTRE brasserie. L’écran dit aussi que Skynet a des Processes « tout faits » pour
-   le jour de brassage, du coaching pas à pas à une brasserie automatisée, et que le code qu’ils demandent doit être une échelle, pas
-   une montagne.
+6. **Question 1, Units** (page **1.6**) : la première question est sur la même page que le début de l’entretien. Elle commence par
+   « We are now going to start the interview with two easy questions. » Il n’y a pas de mauvaise réponse : donnez votre meilleure
+   estimation, mais plus vous êtes précis, plus les écrans de Skynet ressemblent à VOTRE brasserie. L’écran dit aussi que Skynet a
+   des Processes standard pour le jour de brassage, du coaching pas à pas à une brasserie automatisée, qu’il peut importer un fichier
+   Beer.xml et vous avertit des Hop Drops, que le degré d’automatisation dépend de vous et ne demande aucun code, et que le code des
+   Processes est là si vous le voulez : une échelle, pas une montagne. Puis « And now for that 1st Question: » et les Tick Boxes des
+   unités (plus haut).
 
 ## La page de bienvenue {#the-welcome-page}
 
@@ -96,7 +100,7 @@ les téléphones et les petits écrans : Skynet peut être commandé depuis pres
 connexion Internet, mais il est bien plus facile de concevoir sur un ordinateur, car les détails fins sont difficiles à voir sur un
 petit écran. En dessous, la page explique ce qu’est l’entretien : rien n’est gravé dans le marbre, chaque réponse peut être changée à
 tout moment dans **☰ Menu > Default settings**, et vous pouvez relancer l’entretien depuis ☰ Menu. Son **◀ Back** porte le ⛔ (rien n’est avant elle). **◀ Back** sur la
-première question revient à l’écran Let's get to the Interview.
+première question (1.6) revient à l’écran Hot Spots (1.5).
 
 À chaque ouverture de l’entretien, la fenêtre rouge **Safety First!** s’affiche par-dessus la page Welcome : c’est vous, et non Skynet,
 qui êtes toujours le premier responsable de la sécurité et du contrôle. Cliquez sur **✔ Acknowledge** pour continuer.

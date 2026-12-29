@@ -2138,12 +2138,12 @@ export const SETUP_GUIDE = {
     [[['✖ Close'], ['✕']], 'Closes the interview.'],
     // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
     [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
-    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 2.1 and Brewer Type: 3.1 are BOTH answered.'],
+    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 1.6 and Brewer Type: 3.1 are BOTH answered.'],
     // resting on ☰ Hamburger Menu pops up the Menu picture: 1 click ☰ Menu, 2 click 🧭 Setup Interview (OakBarn Brewery, 2026-12-01,
     // his 1.2 picture: "Hamburger Help Pop up for hover help")
     [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.', { menuPic: '☰ Hamburger Menu' }],
-    [[['Skip'], ['Skip', true]], 'Once on Units: 2.1, Skip is no longer available until BOTH Units: 2.1 and Brewer Type: 3.1 choices are made.', { col: true }],
-    [[['Next ▶', true, 'primary']], ['Once on Units: 2.1, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
+    [[['Skip'], ['Skip', true]], 'Once on Units: 1.6, Skip is no longer available until BOTH Units: 1.6 and Brewer Type: 3.1 choices are made.', { col: true }],
+    [[['Next ▶', true, 'primary']], ['Once on Units: 1.6, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
   ],
 };
 
@@ -2209,21 +2209,27 @@ export const SETUP_HOTSPOTS = {
   click: 'Click {n}. Other Defaults and you are taken to the Setup Interview: Other Defaults',
 };
 
-// Screen 6, the last one before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected)
+// Screen 6, the words before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected). Since 2026-12-29
+// (his new 1.6 picture) they are on the same page as question 1, the Units: the first line is a heading, then his words, then "And now
+// for that 1st Question:" over the Units words; Click to proceed: Next ▶ at the bottom as on every page
 export const SETUP_START = {
+  head: 'We are now going to start the interview with two easy questions.',
   paras: [
-    'We are now going to start the interview with two easy questions.',
-    'Answer the questions to the best of your knowledge; there are no bad answers. You will not be graded. These are only an aid to you, and if you do not know the answer or it just doesn\'t matter... Try to use the best answer or just take your best guess. But the more accurate you are, the more the Brewery will match your existing Brewery. Skynet wants its screens to look like YOUR Brewery as much as the limitations of this program allow.',
-    'Skynet has some "canned" Processes that allow for the flow of the Brew Day to help you brew. It can be as simple as Step by Step coaching, or an automated Brewery that controls Pumps and delivers hop warnings to the Brewer. It can be as simple or complicated as you want to make it.',
-    'Unfortunately, there is some coding involved that has a learning curve. Hopefully, with the way it was designed, the "canned" samples, the error handling and the predictive text, the learning curve is a ladder and not a mountain.',
+    'Answer the questions to the best of your knowledge; there are no bad answers. You will not be graded. These are only an aid to you, and if you do not know the answer or it just doesn\'t matter... Try to use the best answer or just take your best guess. But the more accurate you are, the more the Brewery will match your existing Brewery or the one you want. Skynet wants its screens to look like YOUR Brewery as much as the limitations of this program allow.',
+    'Skynet has some standard Processes that allow for the flow of the Brew Day to help you brew. It can be as simple as Step by Step coaching, or an automated Brewery that controls Pumps and delivers hop warnings to the Brewer. It can be as simple or complicated as you want to make it. It can import a Beer.xml file with a simple browse to select the xml file (you have to provide the file). It automatically warns you of Hop Drops if you have them. Basically, Skynet can take you through a regular Brew Day, whether you are a brand new brewer or a sophisticated 3 Vessel IPA All Grain Brewer.',
+    'The amount of automation and complexity of the Brewery is up to you. It can be very simple, like reading a step by step guide for you brewing one of those new No Boil kits, or a complex eight Hop, All Grain, Multi Step Mash, Fly Sparge brew, and the last Hop Drop in the whirlpool at 152°F (66.7°C) and held for 04:22. And it can do this without writing a single line of code.',
+    'Fortunately, there is coding available if you want to create or modify a Process. Unfortunately, Process coding involves a learning curve. Hopefully, with the way it was designed, the standard samples, the error handling and the predictive text, the learning curve is a ladder and not a mountain. And you may never have to do it, but it is available.',
   ],
-  proceed: 'Let\'s get to the Interview:',
+  first: 'And now for that 1st Question:',
 };
 // the screens before question 1, in Fritz's order (at -6 is the first)
-export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot', 'start'];
+// (the start page, 1.6, is the Units page since 2026-12-29: his 1.6 picture puts his start words and question 1 on one page)
+export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot'];
 // the number at the top of each intro page, given page by page (OakBarn Brewery, 2026-12-01: "Add the 1.1 at the Top and Renumber every Dialog
 // in the interview. If it seems that it is a daughter Dialog use 1.1a"; "I will put the page numbers on 1 by 1")
-export const SETUP_INTRO_NUMS = { welcome: '1.1', guide: '1.2', tick: '1.3', drop: '1.4', hot: '1.5', start: '1.6' };
+export const SETUP_INTRO_NUMS = { welcome: '1.1', guide: '1.2', tick: '1.3', drop: '1.4', hot: '1.5' };
+// question 1, the Units, is page 1.6 with the start words above it (OakBarn Brewery, 2026-12-29, his 1.6 picture)
+export const UNITS_PAGE = '1.6';
 
 export const SETUP_QUESTIONS = [
   // ---- 1 and 2: must be answered (Skip shows 🚫 Not allowed)
@@ -2231,12 +2237,11 @@ export const SETUP_QUESTIONS = [
   // is made"): the words before the question (lead), then the question as Tick Boxes (tick: true); every Next ▶ has the ⛔ until one
   // is ticked
   { id: 'units', step: 'Units', kind: 'pick', tick: true, save: 'defaults', must: true,
-    lead: ['What Units do you prefer to work in? There are only two choices: US or Metric. This is only how your data and entries are handled. One is not more precise than the other, as the limitations of precision are more based on the physical nature of the hardware, like a Temperature Probe.',
-      'All calculations and stored data are always kept as metric, and this choice only affects what you see or enter on the screen. There are a lot of things that go on behind the scenes that you cannot see or influence.',
-      'Two Examples:',
-      'newSec is a command that can change a time into seconds. That is needed to get an elapsed time into a seconds format for calculations. You do not need to see it or affect it other than providing the time (although in some cases Skynet has already decided what timer to use).',
-      'Skynet can import an XML file from BeerSmith (and others). All you need to do is supply the files, and Skynet does the rest. You can take a break and get a snack while things go on behind the screens, but be fast as it does not take much time.'],
-    head: 'And now for that 1st Question:',
+    // his 1.6 picture (2026-12-29): the start words first (startWords: SETUP_START), then one paragraph; the Two Examples are gone
+    startWords: true,
+    lead: ['What Units do you prefer to work in? There are only two choices: US or Metric. This is only how your data and entries are handled. One is not more precise than the other, as the limitations of precision are more based on the physical nature of the hardware, like a Temperature Probe. All calculations and stored data are always kept as metric, and this choice only affects what you see or enter on the screen.'],
+    head: 'US or Metric Units? Choose One.',
+    noAsk: true,
     ask: 'US or Metric Units? Choose One.',
     why: '',
     choices: [['US', 'US', 'gallons, pounds, °F'], ['Metric', 'Metric', 'liters, kilograms, °C']],
@@ -2701,9 +2706,11 @@ export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use'
 // his picture with ⛔ on Skip and Next: "Only on a new schema")
 export const mustBuild = (q, a) => q?.kind === 'buildall' && (a?.[q.id]?.how ?? 'new') === 'new';
 export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
+  if (q.id === 'units') return UNITS_PAGE;
   const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i) && !groupedRow(qs, i);
   let n = 0; for (let i = 0; i <= at; i++) if (qs[i].step === q.step && isPage(i)) n++;
-  // the intro pages are 1.1 to 1.6, so a step's pages start at 2: Units 2.1, Brewer Type 3.1 (OakBarn Brewery, 2026-12-01, his 2.1 picture)
+  // the intro pages are 1.1 to 1.5 and the Units page is 1.6, so the other steps' pages start at 3: Brewer Type 3.1 (OakBarn Brewery,
+  // 2026-12-01, his 2.1 picture; 2026-12-29, his 1.6 picture)
   return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);

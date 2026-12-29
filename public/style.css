@@ -2438,6 +2438,9 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupDropPicked { background: #9fd8ea; color: #111; font-weight: 700; }
 .setupDlg .setupDropTryRow { align-items: flex-start; gap: 90px; }
 .setupDlg .setupDropTryRow .setupDropTry { margin-top: 2px; }
+/* page 1.6: the start words and the Units words fill the page's width, as in his 1.6 picture (2026-12-29) */
+.setupDlg .setupStartText { max-width: none; margin: 0 0 0.7em; }
+.setupDlg .setupStartText + .setupHead2 { margin-top: 0.5em; }
 .setupDlg .setupLeadBig { max-width: none; font-size: clamp(1.05em, 1.9vh, 1.35em); line-height: 1.5; }
 .setupDlg .setupLeadBig ~ .setupHead2 { font-size: clamp(1.25em, 2.4vh, 1.75em); margin-top: 1.1em; }
 /* 4.1: what the Brewery asks, grouped by vessel; the number box with its words beside it */

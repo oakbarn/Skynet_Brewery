@@ -34,8 +34,9 @@ The buttons, the title and the steps strip are frozen at the top: only the page 
   order, even one already answered (green): no question is ever skipped for you. One exception: the pages the Importer's file
   filled in completely (the Interfaces) are passed by Next ▶; ◀ Back and the step strip still open them.
 - Every page starts on Skynet's own answer (or on your saved answer when you run it again), so Next, Next, Next gives a working panel.
-- **Question 1, US or Metric**, starts with a few words about Units (all data is kept in metric inside; only what you see or
-  enter changes), then "And now for that 1st Question: US or Metric Units? Choose One." as two **Tick Boxes**. A tick does not go
+- **Question 1, US or Metric**, is page **1.6**: it starts with the words of the start of the interview (below), then "And now for
+  that 1st Question:", a few words about Units (all data is kept in metric inside; only what you see or enter changes), then "US or
+  Metric Units? Choose One." as two **Tick Boxes**. A tick does not go
   on: every **Next ▶** has the ⛔ until one is ticked. Because the page reads like a Read Me, a big **⬅ Click One** sits beside the
   two Tick Boxes until one is ticked; then it goes and **Click Next ⬇** points at Next ▶. Only this first page has them, to show how.
 - **Every answer is saved the moment you give it** (Next, or a click on a choice), on the Brain, like a gGlobal: it stays even if
@@ -76,10 +77,12 @@ goes on; **◀ Back** goes to the screen before.
    any dialog) brings up one big tan box in the middle of the screen that says what is still needed.
 5. **Hot Spots**: the steps strip at the top is all Hot Spots: click a step to go to it. The sample strip on this screen can be
    tried: click a step (it starts on 5. Other Defaults) and the screen shows below how that step's page looks.
-6. **Let's get to the Interview**: the interview starts with two easy questions. There
-   are no bad answers: take your best guess, but the more accurate you are, the more Skynet's screens look like YOUR Brewery. It
-   also says that Skynet has "canned" Processes for the Brew Day, from Step by Step coaching to an automated Brewery, and that the
-   coding they need is meant to be a ladder, not a mountain.
+6. **Question 1, Units** (page **1.6**): the first question is on the same page as the start of the interview. It starts with
+   "We are now going to start the interview with two easy questions." There are no bad answers: take your best guess, but the more
+   accurate you are, the more Skynet's screens look like YOUR Brewery. It also says that Skynet has standard Processes for the Brew
+   Day, from Step by Step coaching to an automated Brewery, that it can import a Beer.xml file and warns you of Hop Drops, that the
+   amount of automation is up to you and needs no code, and that Process coding is there if you want it: a ladder, not a mountain.
+   Then "And now for that 1st Question:" and the Units Tick Boxes (above).
 
 ## The Welcome page
 
@@ -88,7 +91,7 @@ screens: Skynet may be controlled from almost any device with a browser and inte
 on a computer, because finer details are hard to see on a small screen. Under it, the page says what the interview is: nothing is
 written in stone, every answer can be changed any time on **☰ Menu > Default settings**, and you can run the interview again from
 ☰ Menu. Its **◀ Back** has the ⛔ (nothing is before it). **◀ Back** on the first
-question comes back to the Let's get to the Interview screen.
+question (1.6) comes back to the Hot Spots screen (1.5).
 
 Each time the interview opens, the red **Safety First!** pop-up shows on top of the Welcome page: you, and not Skynet, are always the
 Main Safety and Control. Click **✔ Acknowledge** to go on.

@@ -331,7 +331,7 @@ assert.equal(SETUP_GUIDE.rows.length, 10);
   assert.equal(sm.freeSpot({ sparge: 'fhl' }, 'steamSlayer'), 'fhr'); assert.equal(sm.freeSpot({ sparge: 'fhl', x: 'fhr' }, 'steamSlayer'), 'bhl');
   assert.equal(sm.freeSpot({ skirt: 'fmlc' }, 'probe'), 'fml', 'the probe moves on when its own place is taken'); assert.equal(new Set(pl.map(([k]) => k)).size, VESSEL_SPOTS.length); }
 assert.ok(SETUP_GUIDE.rows.some(([, t, o]) => o?.menuPic && t.includes(o.menuPic)));   // 1.2: ☰ Hamburger Menu pops up the Menu picture      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
-assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 2\.1 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
+assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 1\.6 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
 assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));
 assert.deepEqual(SETUP_TICK.boxes, ['Yes', 'If 11:59 = morning', 'No']);
 assert.doesNotMatch(JSON.stringify([SETUP_GUIDE, SETUP_TICK]), /aswered|avaiable|avialable|retun|unitl/);
@@ -348,13 +348,13 @@ assert.doesNotMatch(JSON.stringify(SETUP_DROP), /Some times|avaiable|Sherbert/);
 assert.ok(SETUP_STEPS.includes(SETUP_HOTSPOTS.sample));
 assert.doesNotMatch(JSON.stringify(SETUP_HOTSPOTS), /avaiable|Navigate|jumped/);
 // screen 6: the start page, the last before question 1 (spelling fixed)
-assert.deepEqual(SETUP_INTRO, ['welcome', 'guide', 'tick', 'drop', 'hot', 'start']);
+assert.deepEqual(SETUP_INTRO, ['welcome', 'guide', 'tick', 'drop', 'hot']);
 assert.equal(SETUP_START.paras.length, 4);
 assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfornately|take you best/);
 // question 1 (2026-11-27): words before it, Tick Boxes, Next ⛔ until ticked; every strip step ⛔ until 1 and 2 are answered
 {
   const u = SETUP_QUESTIONS.find(q => q.id === 'units');
-  assert.ok(u.tick && u.lead.length === 5 && u.head === 'And now for that 1st Question:' && u.ask === 'US or Metric Units? Choose One.');
+  assert.ok(u.tick && u.lead.length === 1 && u.head === 'US or Metric Units? Choose One.' && u.ask === 'US or Metric Units? Choose One.');
   assert.doesNotMatch(JSON.stringify(u.lead), /perfer|limitaions|Temperatue|seances|eleasphed|caculations|a xml|thing go/);
   const appSrc = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(appSrc, /const stepShut = \(st, qs\) => st !== 'Help Language' && \(mustMissing\(qs, answered\)\.length > 0 \|\| \(st === 'Initial Build' && qs\.some\(x => x\.id === 'devicePorts'\) && devicesLeft\(a\)\.length > 0\)\);/);
@@ -1032,7 +1032,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 2026-11-29: every page numbered by its step (1.1, 2.1, 3.1, 3.2 ...); a joined branch or a paired row is on another page
 { const { pageNumber, joinedBranch, pairedRow, groupedRow } = await import('../public/setupinterview.js');
   const c = ctx(), qs = shownQuestions({ ...startAnswers(c), vesselCount: '1', vesselHeat: 'noheat' }, c);
-  assert.equal(pageNumber(qs, qs.findIndex(q => q.id === 'units')), '2.1');
+  assert.equal(pageNumber(qs, qs.findIndex(q => q.id === 'units')), '1.6');
   const br = qs.filter((q, i) => q.step === 'Brewery' && !(joinedBranch(qs, i + 1) === q) && !pairedRow(qs, i) && !groupedRow(qs, i));      // a vessel's one dialog is one page (2026-12-27)
   assert.deepEqual(br.map(q => pageNumber(qs, qs.indexOf(q))), br.map((_, i) => `4.${i + 1}`));
   assert.equal(pageNumber(qs, qs.length), '');
@@ -1309,14 +1309,14 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: question page strip ok'); }
 // 1.2 to 1.6 numbered, the Drop Down's last box can be tried, the Hot Spots line says the step's number now (OakBarn Brewery, 2026-12-01)
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.deepEqual(m.SETUP_INTRO.map(p => m.SETUP_INTRO_NUMS[p]), ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6']);
+  assert.deepEqual(m.SETUP_INTRO.map(p => m.SETUP_INTRO_NUMS[p]), ['1.1', '1.2', '1.3', '1.4', '1.5']);
   assert.match(m.SETUP_HOTSPOTS.click, /\{n\}\. Other Defaults/); assert.ok(m.SETUP_DROP.tryIt);
   assert.match(src, /HS\.click\.replace\('\{n\}', SETUP_STEPS\.indexOf\(HS\.sample\) \+ 1\)/);
   // the box to try sits beside the open list picture and shows the pick itself, like a real Drop Down (OakBarn Brewery, 2026-12-25)
   assert.match(src, /h\('div', \{ class: 'setupDropRow setupDropTryRow' \}, h\('div', \{ class: 'setupDropOpen' \}/);
   // its list opens under the box with the question as the first line (OakBarn Brewery, 2026-12-26)
   assert.match(src, /h\('div', \{ class: 'setupDropTry' \}, tryBox, /); assert.match(src, /const opts = \[D\.ask, \.\.\.D\.choices\]; let cur = dropTry > 0 \? dropTry : D\.picked \+ 1/); assert.doesNotMatch(src, /was\.textContent/);
-  assert.match(src, /`Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
+  assert.match(src, /q\.id === 'units' \? `Setup Interview: \$\{pageNumber\(qs, at\)\}` : `Setup Interview \$\{q\.step\}: \$\{pageNumber\(qs, at\)\}`/);
   console.log('setup interview: intro pages 1.2-1.6 ok'); }
 // Voice Command on the third line, under Label Visible, with its "same as Label" Tick Box, on every dialog that has it (OakBarn Brewery, 2026-12-01)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -2115,3 +2115,21 @@ console.log('setup interview Other General Type tests passed');
   assert.ok(FERM_COPY_KEYS.includes('Drain') && FERM_COPY_KEYS.includes('DrainOf'));
   console.log('fermentor Drain ok');
 }
+
+// page 1.6 (OakBarn Brewery, 2026-12-29, his 1.6 picture): the start words and question 1, the Units, on ONE page; the old start page is gone
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const u = m.SETUP_QUESTIONS.find(q => q.id === 'units'), qs = m.shownQuestions({}, { brewerTypes: [], defaults: {} });
+  assert.ok(!m.SETUP_INTRO.includes('start'), 'no separate start page');
+  assert.equal(m.pageNumber(qs, qs.indexOf(qs.find(q => q.id === 'units'))), '1.6');
+  assert.ok(u.startWords && u.noAsk); assert.equal(u.head, 'US or Metric Units? Choose One.'); assert.equal(u.lead.length, 1);
+  assert.match(u.lead[0], /^What Units do you prefer.*Temperature Probe\. All calculations and stored data are always kept as metric, and this choice only affects what you see or enter on the screen\.$/);
+  assert.equal(m.SETUP_START.head, 'We are now going to start the interview with two easy questions.');
+  assert.equal(m.SETUP_START.first, 'And now for that 1st Question:');
+  assert.match(m.SETUP_START.paras[1], /standard Processes.*Beer\.xml.*Hop Drops/);
+  assert.match(m.SETUP_START.paras[2], /152°F \(66\.7°C\)/);
+  assert.match(m.SETUP_START.paras[3], /^Fortunately, there is coding available/);
+  assert.doesNotMatch(JSON.stringify(m.SETUP_START) + u.lead[0], /canned|Two Examples|newSec/);
+  assert.doesNotMatch(src, /page === 'start'/);
+  assert.match(src, /if \(q\.startWords\) body\.append\(h\('p', \{ class: 'setupHead2' \}, SETUP_START\.head\)/);
+  assert.doesNotMatch(JSON.stringify(m.SETUP_GUIDE), /Units: 2\.1/);
+  console.log('setup interview: 1.6 start words + Units on one page ok'); }
