@@ -2994,3 +2994,10 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 .vesselLayout .vesselLayoutTicks .setupWhere { margin-top: 2px; }
 .vesselLayout .vesselLayoutOne svg { height: auto; width: 100%; max-height: min(290px, 32vh); }
 .vesselLayout svg text { paint-order: stroke; stroke: var(--panel, #222); stroke-width: 4px; stroke-linejoin: round; }
+
+/* Your Interfaces: one line each, Interface n in bold, its words, its button at the right, the buttons lined up (OakBarn Brewery, 2026-12-29) */
+.setupDlg .setupIfaceLine { display: grid; grid-template-columns: max-content minmax(0, 42em) 24em; justify-content: start; align-items: center; column-gap: 16px; margin: 6px 0; }
+.setupDlg .setupIfaceLine .setupIfaceNum { font-size: 1.25em; white-space: nowrap; }
+.setupDlg .setupIfaceLine .setupIfaceNow { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setupDlg .setupIfaceLine .setupIfaceBtn { justify-self: stretch; text-align: left; white-space: nowrap; }
+.setupDlg .setupIfaceLine .setupIfaceUsb { grid-column: 2 / -1; margin: 2px 0 0; }

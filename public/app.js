@@ -25580,9 +25580,11 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             const change = async () => { const others = IFACE_NUMS.filter(i => i !== n).map(i => a[`iface${i}`] || {});
               const d = await addInterfaceDialog({ ...v, ...(set ? {} : { name: '' }) }, { title: `Interface ${n}: Add Interface`, keep: true, names: others.map(x => x.name).filter(Boolean), ids: others.map(x => x.id).filter(Boolean) });
               if (d) { a[`iface${n}`] = d; persist(); } draw(); };
-            body.append(h('div', { class: 'setupIfaceSum' }, h('p', { class: 'setupHead2' }, `Interface ${n}`), h('p', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
-              set && o.connection === 'serial' && !o.port ? h('p', { class: 'setupIfaceUsb' }, IFACE_USB_NOTE) : '',
-              h('p', {}, h('button', { type: 'button', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => change().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${n}` : `➕ Add Interface ${n}`))));
+            // one line each: Interface n in bold, its name, board, connection and address, then its button at the right, all the buttons
+            // lined up (OakBarn Brewery, 2026-12-29, his Your Interfaces picture), so 9 fit with no scroll bar
+            body.append(h('div', { class: 'setupIfaceSum setupIfaceLine' }, h('b', { class: 'setupIfaceNum' }, `Interface ${n}`), h('span', { class: 'setupIfaceNow' + (set ? '' : ' muted') }, set ? ifaceWords(v) : 'Not set up yet.'),
+              h('button', { type: 'button', class: 'setupIfaceBtn', title: 'Opens Add Interface, the same pop-up as in a Schema', onclick: () => change().catch(e => toast(e.message, true)) }, set ? `✎ Change Interface ${n} Connection Settings` : `➕ Add Interface ${n}`),
+              set && o.connection === 'serial' && !o.port ? h('p', { class: 'setupIfaceUsb' }, IFACE_USB_NOTE) : ''));
           }
           body.append(h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'buildall') {

@@ -58,3 +58,8 @@ assert.deepEqual(gb.gasMethodChoices({ igniter: 'pilot', sky: true, probe: true 
 assert.deepEqual(gb.gasMethodChoices({ igniter: 'hand', sky: true, probe: true }), ['onoff'], 'Hand Lit: Direct only (Rule 6.49)');
 assert.ok(!gb.gasMethodChoices({ igniter: 'pilot', sky: true, probe: false }).includes('hysteresis'), 'no probe: no Hysteresis');
 console.log('interviewfinds1229 tests passed');
+// 9. Your Interfaces: one line each, the button at the right reading Change Interface n Connection Settings, lined up
+{ const app2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css2 = fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.ok(app2.includes("`✎ Change Interface ${n} Connection Settings`") && app2.includes("h('div', { class: 'setupIfaceSum setupIfaceLine' }, h('b', { class: 'setupIfaceNum' }, `Interface ${n}`)"));
+  assert.ok(/\.setupIfaceLine \{ display: grid; grid-template-columns: max-content minmax\(0, 42em\) 24em;/.test(css2), 'the buttons in one column');
+  console.log('Your Interfaces one line each ok'); }
