@@ -26,7 +26,7 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   assert.ok(r.strikeTempC > 73 && r.strikeTempC < 74.5, 'strike about 164.7 F for 152 F');
   assert.ok(r.mash.steps[0].infuseL < 13);
   assert.equal(r.level, 4); assert.equal(r.boilTime, 90); assert.equal(r.spargeType, 'batch');
-  assert.equal(r.brewer, 'OakBarn Brewery');
+  assert.equal(r.brewer, '');      // a kit Recipe: no brewer named until the kit maker is known
   assert.ok(!JSON.stringify(r).includes('Fritz'));
   assert.ok(r.volumes.batchLiters <= 18.93 + 0.01, 'fits the sample Brew House (5 gal)');
 }
