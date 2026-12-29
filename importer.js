@@ -22,7 +22,7 @@ import { importBruControl } from './lib/bruimport.js';     // the NEW import fun
 import { isHeatElem, isCoolPump, HEAT_KEYS, PUMP_METHOD_KEYS } from './public/heatmethod.js';
 import { HYDRO_MODELS } from './public/hydrometer.js';
 import { buildMediaFile, mediaFileName } from './lib/importmedia.js';
-import { vesselsFromFile, pageVessels, fermControls, applyPageVoices, applyHiddenVoices } from './public/importports.js';
+import { vesselsFromFile, pageVessels, fermControls, applyPageVoices, applyHiddenVoices, connInfoText } from './public/importports.js';
 import { POT_VALVES, POT_OUTLET, POT_TANGENTIAL, POT_HEAT, POT_SPARGE, POT_STEAM, POT_HERMS, VESSEL_USES } from './public/vesselpot.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -297,11 +297,13 @@ async function api(req, res, p, q) {
     // a file already exported (PR 965 test run, new item 14): its time, for the big red box on the Welcome page
     let exported = null; try { exported = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; } catch { /* none yet */ }
     if (exported && exported <= (settings.exportForgot ?? 0)) exported = null;      // forgotten by a fresh start; a new export shows again
-    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
+    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '', connInfoDone: !!settings.connInfoDone });
   }
   // a fresh start (OakBarn Brewery, 2026-12-27: "If I start afresh, I want to start afresh"): the Welcome page's red "You already
   // exported a file" box is forgotten. Only the Importer's memory of it: the exported file itself and the Panel's Schemas are not touched
   if (p === '/api/fresh' && m === 'POST') {
+    delete settings.connInfoDone;      // the connection information is asked for again (OakBarn Brewery, 2026-12-29)
+    try { saveSettings(SETTINGS, settings); } catch { /* not remembered */ }
     try { settings.exportForgot = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; saveSettings(SETTINGS, settings); } catch { /* no export yet */ }
     return json(res, 200, { ok: true });
   }
@@ -326,6 +328,24 @@ async function api(req, res, p, q) {
     boxOpen = true;
     try { return json(res, 200, p === '/api/pick-file' ? await pickFile(resolveFolder(start) || CANDIDATES[0] || '') : await pickFolder(resolveFolder(start ?? ''))); }
     finally { boxOpen = false; }
+  }
+  // the boards' connection information as text (OakBarn Brewery, 2026-12-29): the file given, else the one picked before, else the newest
+  // BruControl config (.brucfg) in the BruControl folders; none found: { pick: true } and the page opens the Windows Open box
+  if (p === '/api/conninfo-done' && m === 'POST') { settings.connInfoDone = new Date().toISOString(); try { saveSettings(SETTINGS, settings); } catch { /* asked again next time */ } return json(res, 200, { ok: true }); }
+  if (p === '/api/conninfo' && m === 'POST') {
+    let { file } = await body(req); file = String(file ?? '');
+    if (!file && settings.file && fs.existsSync(settings.file)) file = settings.file;
+    if (!file) { const all = CANDIDATES.flatMap(c => { try { return findConfigs(c).files; } catch { return []; } }).filter(f => !f.isBackup && !f.isDefault);
+      file = all.map(f => ({ f, t: (() => { try { return fs.statSync(f.path).mtimeMs; } catch { return 0; } })() })).sort((a, b) => b.t - a.t)[0]?.f.path ?? ''; }
+    if (!file) return json(res, 200, { pick: true });
+    if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak).' });
+    if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
+    try {
+      const { conv } = importBruControl(fs.readFileSync(file, 'utf8')), base = path.basename(file);
+      const items = (conv.elements ?? []).filter(e => e.device).map(e => ({ iface: e.device }));
+      const name = `BruControl_Connection_Information_${base.replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_')}.txt`;
+      return json(res, 200, { file, name, text: connInfoText(base, conv.devices ?? [], items, new Date().toLocaleString()) });
+    } catch (e) { return json(res, 400, { error: e.message }); }
   }
   if (p === '/api/peek' && m === 'GET') {
     const file = q.get('file') ?? '';

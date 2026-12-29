@@ -870,7 +870,7 @@ export function connInfoText(file, ifaces, items = [], when = '') {
   L.push('Skynet Panel: Interface Connection Information', '');
   L.push(`From the BruControl file: ${file || '(not named)'}`); if (when) L.push(`Made: ${when}`);
   L.push(`Interfaces: ${ifaces.length}`, '');
-  L.push('Keep this while you set up Skynet. Each Interface is a board BruControl talked to; Skynet talks to the same board the same way.', '');
+  L.push('Keep this while you set up Skynet. Each Interface is a board BruControl talked to;', 'Skynet talks to the same board the same way.', '');
   ifaces.forEach((d, i) => {
     const n = items.filter(it => it.iface === d.name).length, serial = (d.connection || 'serial') === 'serial';
     L.push(`Interface ${i + 1}: ${d.name || '(no name)'}`);
@@ -885,6 +885,6 @@ export function connInfoText(file, ifaces, items = [], when = '') {
     L.push(`  Enabled:             ${d.enabled === false ? 'No' : 'Yes'}`);
     L.push(`  Items on its Ports:  ${n}`, '');
   });
-  L.push('A network board\'s WiFi name and password are not in the BruControl file: the Skynet firmware asks for them when it is loaded.');
+  L.push('A network board\'s WiFi name and password are not in the BruControl file:', 'the Skynet firmware asks for them when it is loaded.');
   return L.join('\r\n') + '\r\n';
 }

@@ -12217,18 +12217,6 @@ const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board
 // The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
 // Interview's Interfaces (none are typed in by hand: they replace any there) and keeps the file's items for the Ports page.
 // Resolves { ifaces, keep } or null (closed)
-// 📄 Download and 🖨 Print the Interfaces' connection information as a text file (OakBarn Brewery, 2026-12-29: "a text file of the
-// connection information so a BruControl Brewer can print or download it during the interview"; "I will tell you the dialog where those
-// buttons will go, just create the text file"): ready, not on any dialog yet
-function connInfoBtns(file, ifaces, items) {
-  const text = () => connInfoText(file, ifaces, items, new Date().toLocaleString());
-  const name = `Skynet_Interface_Connections_${String(file || 'BruControl').replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_')}.txt`;
-  const dl = h('button', { type: 'button', class: 'connInfoDl', title: 'Save a text file of each Interface\'s board, connection, USB (COM) Port or IP Address and Port' }, '📄 Download Connection Information');
-  const pr = h('button', { type: 'button', class: 'connInfoPrint', title: 'Print each Interface\'s board, connection, USB (COM) Port or IP Address and Port' }, '🖨 Print Connection Information');
-  dl.onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([text()], { type: 'text/plain' })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  pr.onclick = () => { const wdw = window.open('', '_blank'); if (!wdw) return toast('Allow pop-ups to print', true); wdw.document.title = name; const pre = wdw.document.createElement('pre'); pre.style.font = '13px Consolas, monospace'; pre.textContent = text(); wdw.document.body.append(pre); wdw.print(); };
-  return h('p', { class: 'dlgBtns connInfoBtns' }, dl, ' ', pr);
-}
 async function ivImportIfaces(a, direct = '') {
   const got = await ivPortsFile(direct); if (!got) return null;
   const mine = typedIfaces(a); let how = mine.length ? 'keep' : 'replace';

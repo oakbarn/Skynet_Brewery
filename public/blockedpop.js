@@ -38,7 +38,7 @@ const isRed = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/
 export function pageHasRed(btn, doc = document) {
   const root = btn?.closest?.('dialog[open]') || doc.body, win = doc.defaultView;
   if (!root || !win?.getComputedStyle) return true;
-  for (const el of root.querySelectorAll('input, select, textarea, [role=combobox], .mustEmpty, .setupMustSel, .setupMustBox, .setupTicksMust, .labelBlank, .must, .ivBad')) {
+  for (const el of root.querySelectorAll('input, select, textarea, [role=combobox], .mustEmpty, .setupMustSel, .setupMustBox, .setupTicksMust, .labelBlank, .must, .mustRed, .ivBad')) {
     if (el.closest('.blockedPop') || !el.getClientRects().length) continue;
     const st = win.getComputedStyle(el);
     if (st.visibility === 'hidden') continue;

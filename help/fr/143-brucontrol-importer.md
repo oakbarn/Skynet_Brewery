@@ -19,6 +19,14 @@ l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Imp
 
 Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais BruControl ni ses fichiers. Cliquez sur **Next ▶**.
 
+**🖨 Print and Download BruControl Connection Information** (en bas à gauche, avec une bordure rouge) passe en premier : **Next ▶** montre ⛔
+tant que vous ne l'avez pas imprimé ou enregistré une fois sur cet ordinateur, et un clic dessus le dit. Le bouton lit le fichier de
+configuration choisi avant, sinon le plus récent fichier de configuration BruControl (.brucfg) de vos dossiers BruControl ; **📂 Another
+file…** en choisit un autre. La fenêtre montre chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la connexion, le
+port USB (COM) ou l'adresse IP et le port, le temps de réponse, Enabled, et combien d'éléments sont sur ses ports. **🖨 Print** l'imprime ;
+**📄 Download** l'enregistre en fichier texte (il s'ouvre dans le Bloc-notes). Gardez-le pendant que vous configurez vos Interfaces dans
+Skynet. Le nom et le mot de passe WiFi d'une carte réseau ne sont pas dans le fichier BruControl. **↺ Restart Fresh** le redemande.
+
 **Déjà exporté ?** Une fois que l’Importer a exporté un fichier, un grand encadré rouge en haut de la page de bienvenue le dit, avec sa
 date : si vous avez déjà configuré votre Skynet Brewery avec, ne le refaites pas, sauf si vous voulez tout recommencer. **Exporter à
 nouveau relance le Setup Interview dans Skynet** : Skynet demande alors une fois **Keep my brewery** ou **Start Over**, et Start Over
