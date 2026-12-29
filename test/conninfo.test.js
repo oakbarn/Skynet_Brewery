@@ -16,28 +16,6 @@ test('the connection information text has each Interface and its USB Port or IP 
   assert.match(t, /Interface 2: Tilt ESP[\s\S]*IP Address: +192\.168\.1\.60\r\n  Network Port: +5000[\s\S]*Enabled: +No/);
   assert.ok(!/[^\r]\n/.test(t), 'Windows line ends, for Notepad');
 });
-test('the Importer Welcome page has Print and Download BruControl Connection Information', () => {
-  const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
-  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  const srv = readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
-  assert.match(html, /id="connInfoBtn"[^>]*>🖨 Print and Download BruControl Connection Information</);
-  assert.ok(html.indexOf('id="connInfoBtn"') < html.indexOf('id="next1"'), 'bottom left of the Welcome page, before Next');
-  assert.match(html, /id="connInfoDlg"/);
-  assert.match(js, /api\('POST', '\/api\/conninfo', \{ file: file \|\| state\.sel \|\| state\.leftOff\?\.file/, 'it reads the file being imported');
-  assert.match(srv, /p === '\/api\/conninfo' && m === 'POST'/);
-  assert.match(srv, /connInfoText\(base, conv\.devices/);
-});
-test('Next on Welcome waits for the connection information; the button has a red border', () => {
-  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  const srv = readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
-  assert.match(js, /connInfoStop\(!state\.start\.connInfoDone\)/);
-  assert.match(js, /classList\.toggle\('mustRed', stop\)/);
-  assert.match(js, /for \(const id of \['#next1', '#next1a'\]\)[^\n]*b\.disabled = stop; b\.dataset\.blocked = stop \? CONN_WHY/);
-  assert.equal((js.match(/connInfoDone\(\);\n\};/g) || []).length, 2, 'Print and Download each count');
-  assert.match(srv, /connInfoDone: !!settings\.connInfoDone/);
-  assert.match(srv, /delete settings\.connInfoDone;/, 'Restart Fresh asks again');
-  assert.match(readFileSync(new URL('../public/blockedpop.js', import.meta.url), 'utf8'), /\.mustRed, /, 'the pop-up says the red comes first');
-});
 test('the Welcome page has the welcome in OakBarn Brewery\'s own words, heading in the box', () => {
   const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   assert.match(html, /<div class="card welcome">\s*\n\s*<h1>Welcome, BruControl brewer<\/h1>/);
@@ -52,4 +30,14 @@ test('the text file starts with OakBarn Brewery\'s own firmware words, then the 
   assert.match(t, /Menu > Interfaces > Switch every board\.\.\./);
   assert.match(t, /but this is not guaranteed\./);
   assert.ok(t.indexOf('FIRMWARE') < t.indexOf('YOUR INTERFACES') && t.indexOf('YOUR INTERFACES') < t.indexOf('Interface 1: A'), 'his words at the top');
+});
+test('the Connection Information button is off the Welcome page until a file is picked; Next is not blocked', () => {
+  const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const srv = readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
+  assert.ok(!/id="connInfoBtn"/.test(html), 'no button on Welcome');
+  assert.match(html, /id="connInfoDlg"/, 'the pop-up is kept for the page that gets it');
+  assert.ok(!/connInfoStop\(!state\.start\.connInfoDone\)/.test(js), 'Next on Welcome is not blocked');
+  assert.match(js, /api\('POST', '\/api\/conninfo', \{ file: file \|\| state\.sel \|\| state\.leftOff\?\.file/, 'it reads the file being imported');
+  assert.match(srv, /p === '\/api\/conninfo' && m === 'POST'/);
 });

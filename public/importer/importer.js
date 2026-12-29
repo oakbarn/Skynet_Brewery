@@ -217,7 +217,6 @@ $('#resumeNo').onclick = async () => {
 async function init() {
   try {
     state.start = await api('GET', '/api/start');
-    connInfoStop(!state.start.connInfoDone);
     $('#ver').textContent = state.start.version ? 'Panel version ' + state.start.version : '';
     state.sel = '';      // nothing kept from an earlier pick: the newest backup starts picked on page 3 (OakBarn Brewery, 2026-12-25)
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
@@ -285,16 +284,15 @@ async function connInfoPick() {
   if (r.none) return toast('Picking a file works on Windows.');
   if (r.picked) { state.sel = r.picked; return connInfo(r.picked); }      // the file picked here is the one imported
 }
-// ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
+// not used while the button is off the Welcome page (2026-12-29): ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
 // 2026-12-29: "have Do Not Enter on Next with Red Pop Up that the red needs to be first and surround the Print and Download with red border");
 // kept on this computer, so it is asked only once
 const CONN_WHY = 'Print or Download your BruControl Connection Information first: the button marked in red, at the bottom left. You need it to set up your Interfaces (boards) in Skynet.';
 function connInfoStop(stop) {
-  $('#connInfoBtn').classList.toggle('mustRed', stop);
+  $('#connInfoBtn')?.classList.toggle('mustRed', stop);
   for (const id of ['#next1', '#next1a']) { const b = $(id); if (!b) continue; b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; const t = b.textContent.replace(/^⛔\s*/, ''); b.textContent = stop ? STOP_SIGN + t : t; }
 }
 async function connInfoDone() { if (state.start) state.start.connInfoDone = true; connInfoStop(false); try { await api('POST', '/api/conninfo-done', {}); } catch { /* asked again next time */ } }
-$('#connInfoBtn').onclick = () => connInfo().catch(e => toast(e.message));
 $('#connInfoOther').onclick = () => connInfoPick().catch(e => toast(e.message));
 $('#connInfoClose').onclick = () => $('#connInfoDlg').close();
 $('#connInfoSave').onclick = () => {

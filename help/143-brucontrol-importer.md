@@ -19,14 +19,6 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
-**🖨 Print and Download BruControl Connection Information** (bottom left, with a red border) comes first: **Next ▶** shows ⛔ until you
-have printed or saved it once on this computer, and a click on it says so. It reads the file you import: the one page 3 starts on (the
-newest BruControl backup, of the config BruControl used last), or the one you picked; **📂 Pick the file to import…** picks another, and
-page 3 then starts on it. The pop-up shows each board
-(Interface): its ID, BruControl board, Skynet board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled, and how many
-items are on its Ports. **🖨 Print** prints it; **📄 Download** saves it as a text file (opens in Notepad). Keep it while you set up your
-Interfaces in Skynet. A network board's WiFi name and password are not in the BruControl file. **↺ Restart Fresh** asks for it again.
-
 **Already exported?** Once the Importer has exported a file, a big red box at the top of the Welcome page says so, with its date: if
 you already set up your Skynet Brewery from it, don't do it again unless you want to start over. **Exporting again restarts the Setup
 Interview in Skynet**: Skynet then asks once, **Keep my brewery** or **Start Over**, and Start Over builds a new Schema. The box blocks
