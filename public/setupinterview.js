@@ -304,6 +304,9 @@ export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filte
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
 // by Skynet, the Front, the Back and the Sight Glass; the places of the parts ticked are filled in. An SVG string, colors from the page
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// the Vessel Layout pop-up's title from the vessel's heading on its page ("Vessel 2 of 3 (Mash Tun)"), so the title says which vessel it is, its Label first (OakBarn
+// Brewery, 2026-12-29: "Vessel Label at the top"): Vessel Layout: Mash Tun (Vessel 2 of 3); just the number while the Label is blank
+export const layoutTitle = head => { const m = /^(Vessel \d+ of \d+) \((.+)\)$/.exec(String(head || '')); return m ? `Vessel Layout: ${m[2]} (${m[1]})` : head ? `Vessel Layout: ${head}` : 'Vessel Layout'; };
 export function vesselLayoutSvg(parts = {}) {
   const on = partsClean(parts), used = new Map(VESSEL_PARTS.filter(([k]) => on[k]).map(([k, t]) => [on[k], t]));
   const W = 220, Hh = 300, M = 120, PW = W + 2 * M, top = 50, out = [];
@@ -314,7 +317,9 @@ export function vesselLayoutSvg(parts = {}) {
     for (const [key, w, x, y, la] of spots) {
       const cx = x0 + x * W, cy = top + y * Hh, part = used.get(key);
       out.push(`<circle cx="${cx}" cy="${cy}" r="8" stroke="${color}" stroke-width="3" fill="${part ? color : 'none'}"><title>${esc(part ? `${part}: ${w}` : w)}</title></circle>`);
-      const [tx, ty, an] = la === 'none' ? [] : x < 0.15 ? [x0 - 12, cy + 4, 'end'] : x > 0.85 ? [x0 + W + 12, cy + 4, 'start'] : w.includes('Mid Low Center') ? [cx, cy + 24, 'middle'] : y > 0.9 ? [cx, top + Hh + 18, 'middle'] : [cx, cy - 14, 'middle'];
+      // Mid Low Left and Mid Low Right: their names kept inside the vessel, from its own side (OakBarn Brewery, 2026-12-29: Mid Low Right ran
+      // across the vessel's right edge)
+      const [tx, ty, an] = la === 'none' ? [] : x < 0.15 ? [x0 - 12, cy + 4, 'end'] : x > 0.85 ? [x0 + W + 12, cy + 4, 'start'] : w.endsWith('Mid Low Left') ? [x0 + 8, cy - 14, 'start'] : w.endsWith('Mid Low Right') ? [x0 + W - 8, cy - 14, 'end'] : w.includes('Mid Low Center') ? [cx, cy + 24, 'middle'] : y > 0.9 ? [cx, top + Hh + 18, 'middle'] : [cx, cy - 14, 'middle'];
       // the place's name only (OakBarn Brewery's picture, 2026-11-30: a part's name beside it was cut off at the edge or ran into the next
       // label); bold when a part ticked is there, the part's name in its hover and in the Match picture under it
       if (tx !== undefined) out.push(`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="15" fill="currentColor"${part ? ' font-weight="700"' : ''}>${esc(w)}</text>`);
@@ -759,7 +764,7 @@ export const VESSEL_PROCESS = { 'Brew Kettle': 'skn_Boil_Temp', 'Mash Tun': 'skn
 export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map(n => `${VESSEL_PROCESS[vtype]}_${n}`) : [];
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'aioPump', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
-  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
+  'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heaterMethodPicked', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
   'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol', 'probeMove', 'spargeProbeMove'];
 const VESSEL_BOX_MAPS = ['extras', 'extraFits', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
@@ -997,6 +1002,9 @@ export const FERM_COPY_KEYS = ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'Si
 export function copyFermentor(a, from, to) {
   const out = {};
   for (const k of FERM_COPY_KEYS) { const x = a?.[`f${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`f${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
+  // Use Suggested ticked on the one copied: ticked here too, with this fermentor's own suggested name (OakBarn Brewery, 2026-12-29, his 4.17
+  // picture: "copy should include having the use suggested button clicked if it was in the copied vessel"); a typed Label is never copied
+  if (a?.[`f${from}Label`] === `Fermentor ${from}`) out[`f${to}Label`] = `Fermentor ${to}`;
   return out;
 }
 // the fermentor number of a fermentor's first question (f3Type: 3), or 0
@@ -2184,7 +2192,8 @@ export const SETUP_DROP = {
   tryIt: 'Try it. Choose a different flavor: click the Down Arrow.',
   // trying is mandatory here too, like 1.3 (OakBarn Brewery, 2026-12-28: "make the try it mandatory and add the note like the early morning
   // person dialog"): under Try it, and beside the ⛔ Next ▶ at the bottom, until a flavor other than Chocolate is chosen
-  mustWhy: 'Choosing one is Mandatory. Next will have Do Not Enter until you choose a different flavor. In Skynet, some answers are required to proceed, but they are things you will likely know.',
+  // his own words (OakBarn Brewery, 2026-12-29, his 1.4 picture, spelling corrected)
+  mustWhy: 'Trying it is Mandatory. Next will have Do Not Enter until you do. In Skynet, some answers are required to proceed, but they are things you will likely know. You can skip some answers, but the better you answer, the better the Brewery will match you.',
   mustTry: 'Notice Next is greyed out and has the Do Not Enter. Trying is mandatory. Choose a different flavor!',
 };
 // the Hover Help of the ⛔ Next ▶ and Skip on 1.4 until a different flavor is chosen (2026-12-28)

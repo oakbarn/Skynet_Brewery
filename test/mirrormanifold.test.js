@@ -51,3 +51,19 @@ assert.match(app, /const xOf = c => c \? \(info\.mx \? info\.mx\(\+c\[0\]\) : \+
 // the Fermentor outlet's Tee never butts on the last vessel's Return Tee (a Return on the right, and the mirror)
 assert.match(app, /plan\.fermenter && col\.co < col\.cr\) for \(const k of \['cr', 'r2'\]\) col\[k\] \+= Math\.round\(C \/ 2\);/);
 console.log('mirrormanifold ok');
+// the Setup Interview's picture is mirrored the same way (OakBarn Brewery, 2026-12-29: "Previous screen and this do not match", "Hose bib
+// on opposite side"): Boil Kettle, Mash Tun, HLT puts the Hose Bib and Tap Water on the right, as the build does; its words stay readable
+{
+  const pm = await import('../public/premanifold.js');
+  assert.equal(pm.premadeMirrored(['bk', 'mlt', 'hlt']), true); assert.equal(pm.premadeMirrored(['hlt', 'mlt', 'bk']), false);
+  assert.equal(pm.premadeMirrored(['mlt', 'hlt', 'bk']), false, 'the Mash Tun at an end: not mirrored');
+  const a = { vessels: 3, pumps: 2, fermenter: true, fermQd: true, tap: true, returns: ['tangential', 'sparge', 'tangential'], own: [{ out: true, in: true }, { out: true, in: true }, { out: true, in: true }] };
+  const std = pm.premadeSvg({ ...a, labels: ['HLT', 'Mash Tun', 'Boil Kettle'], uses: ['hlt', 'mlt', 'bk'] });
+  const mir = pm.premadeSvg({ ...a, labels: ['Boil Kettle', 'Mash Tun', 'HLT'], uses: ['bk', 'mlt', 'hlt'] });
+  const W = +std.match(/viewBox="0 0 (\d+)/)[1], xOf = (s, t) => +s.match(new RegExp(`<text[^>]*x="([-\\d.]+)"[^>]*>${t}</text>`))[1];
+  assert.ok(!/matrix/.test(std), 'the Standard Order is drawn as it is');
+  assert.match(mir, /<g transform="matrix\(-1 0 0 1 \d+ 0\)">/, 'the drawing turned over');
+  assert.ok(xOf(std, 'Hose Bib') < W / 2 && xOf(mir, 'Hose Bib') > W / 2, 'the Hose Bib on the right, as the build puts it');
+  assert.ok(xOf(mir, 'Boil Kettle') < xOf(mir, 'Mash Tun') && xOf(mir, 'Mash Tun') < xOf(mir, 'HLT'), 'the vessels left to right as ordered');
+  assert.ok(!/<g transform[^>]*>[^]*<text/.test(mir.split('</g>')[0]), 'no word inside the turned-over drawing');
+}

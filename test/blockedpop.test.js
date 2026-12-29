@@ -11,7 +11,7 @@ assert.ok(/dialog\.blockedPop \{[^}]*background: #f3e6b4;[^}]*border: 4px solid 
 assert.ok(imp.includes("showBlocked('Pick the Units first'"), 'the Units keep their own words');
 // 1.4
 const si = await import('../public/setupinterview.js');
-assert.ok(si.SETUP_DROP.mustWhy.startsWith('Choosing one is Mandatory. Next will have Do Not Enter until you choose a different flavor.') && si.SETUP_DROP.mustTry && si.SETUP_DROP_TIP);
+assert.ok(si.SETUP_DROP.mustWhy.startsWith('Trying it is Mandatory. Next will have Do Not Enter until you do.') && si.SETUP_DROP.mustTry && si.SETUP_DROP_TIP);
 assert.ok(app.includes("(page === 'drop' && dropTry < 1)") && app.includes("dropTry = i > 0 && i !== D.picked + 1 ? i : 0;"), 'Chocolate does not count');
 // kettles: inside sizes, Skynet Control? unticked
 const db = si.AIO_MODELS.find(m => m.id === 'db');
