@@ -479,3 +479,5 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 
 /* under the same-name pop-up, the page's buttons that can't be used there are not shown (OakBarn Brewery, 2026-12-29) */
 body.sameOpen #back5, body.sameOpen #back5a, body.sameOpen #pageTools { visibility: hidden; }
+
+.itemTable.fitBreak td, .itemTable.fitBreak th { overflow-wrap: anywhere; }      /* a very narrow window: a long word breaks rather than a sideways scroll bar */
