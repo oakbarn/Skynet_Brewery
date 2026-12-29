@@ -217,6 +217,7 @@ $('#resumeNo').onclick = async () => {
 async function init() {
   try {
     state.start = await api('GET', '/api/start');
+    connInfoStop(!state.start.connInfoDone);
     $('#ver').textContent = state.start.version ? 'Panel version ' + state.start.version : '';
     state.sel = '';      // nothing kept from an earlier pick: the newest backup starts picked on page 3 (OakBarn Brewery, 2026-12-25)
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
@@ -269,6 +270,43 @@ $('#leftOffNo').onclick = async () => {
 };
 
 $('#next1').onclick = $('#next1a').onclick = () => show(2);
+// 🖨 Print and Download BruControl Connection Information (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
+// BruControl Brewer can print or download it during the interview"): the file picked before, else BruControl's newest config; 📂 picks another
+async function connInfo(file = '') {
+  const r = await api('POST', '/api/conninfo', { file }, { wait: 0 });
+  if (r.pick) return connInfoPick();
+  const d = $('#connInfoDlg'); d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
+  if (!d.open) d.showModal(); $('#connInfoPrint').focus();
+}
+async function connInfoPick() {
+  const r = await api('POST', '/api/pick-file', { start: state.start?.folder || state.start?.defaultFolder || '' }, { wait: 0 });
+  if (r.busy) return toast('A Windows box is already open. Look for it on the taskbar, pick there or click Cancel.');
+  if (r.none) return toast('Picking a file works on Windows.');
+  if (r.picked) return connInfo(r.picked);
+}
+// ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
+// 2026-12-29: "have Do Not Enter on Next with Red Pop Up that the red needs to be first and surround the Print and Download with red border");
+// kept on this computer, so it is asked only once
+const CONN_WHY = 'Print or Download your BruControl Connection Information first: the button marked in red, at the bottom left. You need it to set up your Interfaces (boards) in Skynet.';
+function connInfoStop(stop) {
+  $('#connInfoBtn').classList.toggle('mustRed', stop);
+  for (const id of ['#next1', '#next1a']) { const b = $(id); if (!b) continue; b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; const t = b.textContent.replace(/^⛔\s*/, ''); b.textContent = stop ? STOP_SIGN + t : t; }
+}
+async function connInfoDone() { if (state.start) state.start.connInfoDone = true; connInfoStop(false); try { await api('POST', '/api/conninfo-done', {}); } catch { /* asked again next time */ } }
+$('#connInfoBtn').onclick = () => connInfo().catch(e => toast(e.message));
+$('#connInfoOther').onclick = () => connInfoPick().catch(e => toast(e.message));
+$('#connInfoClose').onclick = () => $('#connInfoDlg').close();
+$('#connInfoSave').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#connInfoText').textContent.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }));
+  a.download = $('#connInfoDlg').dataset.name || 'BruControl_Connection_Information.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  connInfoDone();
+};
+$('#connInfoPrint').onclick = () => {      // a hidden frame with only the text, so the page itself is not printed
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.append(f);
+  const doc = f.contentDocument; doc.title = $('#connInfoDlg').dataset.name || ''; const pre = doc.createElement('pre'); pre.style.font = '12pt Consolas, monospace'; pre.textContent = $('#connInfoText').textContent; doc.body.append(pre);
+  f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000);
+  connInfoDone();
+};
 for (const id of ['#back2', '#back2a']) $(id).onclick = () => show(1);
 // 📖 More under "Some new words" (OakBarn Brewery markup, 2026-12-20: "a Button at the bottom for More that will Pop up the whole list"):
 // the rest of the BruControl -> Skynet words, with no repeats of the table on the page ("Take out and do not duplicate entries (Like

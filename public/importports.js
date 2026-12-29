@@ -861,3 +861,30 @@ export function importHints(ip) {
 }
 // the hint's items in words: "SPARGE FLOW", "SPARGE FLOW and Sparge Pump", "A, B and C"
 export const hintNames = l => l.length < 2 ? (l[0] || '') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
+
+// The Interfaces' connection information as a plain text file (OakBarn Brewery, 2026-12-29: "I want a text file of the connection
+// information so a BruControl Brewer can print or download it during the interview"): Windows line ends, so Notepad shows it as is
+export function connInfoText(file, ifaces, items = [], when = '') {
+  const L = [], board = d => BOARDS.find(([b]) => b === d.board)?.[1] || d.board || '(not known: pick the board)';
+  const link = d => connChoices(d.board).find(([c]) => c === d.connection)?.[1] || (d.connection === 'serial' ? 'USB (Serial)' : d.connection || '');
+  L.push('Skynet Panel: Interface Connection Information', '');
+  L.push(`From the BruControl file: ${file || '(not named)'}`); if (when) L.push(`Made: ${when}`);
+  L.push(`Interfaces: ${ifaces.length}`, '');
+  L.push('Keep this while you set up Skynet. Each Interface is a board BruControl talked to;', 'Skynet talks to the same board the same way.', '');
+  ifaces.forEach((d, i) => {
+    const n = items.filter(it => it.iface === d.name).length, serial = (d.connection || 'serial') === 'serial';
+    L.push(`Interface ${i + 1}: ${d.name || '(no name)'}`);
+    if (d.id) L.push(`  Interface ID:        ${d.id}`);
+    if (d.bru?.typeName) L.push(`  BruControl board:    ${d.bru.typeName}`);
+    L.push(`  Board:               ${board(d)}`);
+    L.push(`  Connection:          ${link(d)}`);
+    if (d.bru?.interface) L.push(`  BruControl link:     ${d.bru.interface}`);
+    if (serial) L.push(`  USB (COM) Port:      ${d.port || '(not set)'}`);
+    else { L.push(`  IP Address:          ${d.host || '(not set)'}`); L.push(`  Network Port:        ${d.port || '(not set)'}`); }
+    if (d.answerSec) L.push(`  Answer within:       ${d.answerSec} seconds`);
+    L.push(`  Enabled:             ${d.enabled === false ? 'No' : 'Yes'}`);
+    L.push(`  Items on its Ports:  ${n}`, '');
+  });
+  L.push('A network board\'s WiFi name and password are not in the BruControl file:', 'the Skynet firmware asks for them when it is loaded.');
+  return L.join('\r\n') + '\r\n';
+}

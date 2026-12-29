@@ -72,7 +72,9 @@
       <p>That is the first difference: <b>where you added an Element in BruControl, you add a Device in Skynet.</b> Let's look at
         the differences now.</p>
     </div>
-    <div class="buttons"><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
+    <!-- the boards' connection information to print or keep (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
+         BruControl Brewer can print or download it during the interview", his Welcome page picture: bottom left) -->
+    <div class="buttons"><button type="button" class="primary" id="connInfoBtn" title="Your BruControl boards' connection information (board, USB COM Port or IP Address and Port) to print or save as a text file">🖨 Print and Download BruControl Connection Information</button><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
   </section>
 
   <!-- Step 2: what is the same and what is different -->
@@ -675,6 +677,10 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     BH is the Tab ID).</p>
   <div class="wordsScroll"><table class="words" id="allWords"><thead><tr><th>BruControl</th><th>Skynet</th></tr></thead><tbody></tbody></table></div>
   <div class="buttons"><span class="spacer"></span><button class="primary" id="wordsOk">✔ OK</button></div></dialog>
+<dialog id="connInfoDlg" class="connInfoDlg"><h2>BruControl Connection Information</h2>
+  <p class="muted" id="connInfoFile"></p>
+  <pre id="connInfoText" class="connInfoText"></pre>
+  <div class="buttons"><button type="button" class="primary" id="connInfoPrint" title="Print this connection information">🖨 Print</button><button type="button" class="primary" id="connInfoSave" title="Save this connection information as a text file">📄 Download</button><button type="button" id="connInfoOther" title="Use another BruControl config file">📂 Another file…</button><span class="spacer"></span><button type="button" id="connInfoClose">✕ Close</button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>
