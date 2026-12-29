@@ -31,4 +31,30 @@ assert.ok(app.includes("calcWarn.textContent = chk && v.volOk !== chk.key ? 'Che
 assert.ok(app.includes("if (chk && sz.volOk !== chk.key) return askBig('Check the dimensions'"), 'the pop-up at Next stays');
 const kept = si.sizeClean({ diameter: 15.5, vheight: 27.625, volume: 16, volOk: si.volKeyOf({ diameter: 15.5, vheight: 27, volume: 16 }) }, 'US');
 assert.ok(!kept.volOk, 'an old Keep these dimensions does not cover changed numbers');
+
+// 4. No scroll bar at 1920 x 1080 (about 940 px of page): the Interview 1300 px wide, a vessel's parts on one row, the Vessel Layout's
+// "=" picture beside the Tick Boxes (checked in a real browser with every part ticked: page 4.2 and the pop-up have no scroll bar)
+assert.ok(css.includes('.miniDlg.setupDlg { max-width: min(1300px, calc(100vw - 32px)); }'), 'Interview 1300 px');
+assert.ok(css.includes('.setupDlg .setupTicks.setupMulti.setupMultiOne { grid-template-columns: none; grid-auto-flow: column;') && app.includes("(rowCh.length > 6 ? ' setupMultiOne' : '')") && app.includes("mch.length > q.tickRow && window.innerWidth < 1500 ?"), 'parts on one row');
+assert.ok(css.includes('.vesselLayout .vesselLayoutMatch { flex-direction: row;') && css.includes('.vesselLayout .vesselLayoutPic svg { max-height: 30vh; }'), 'Vessel Layout side by side');
+// 5. Vessel Layout: its vessel's Label at the top; Mid Low Left/Right names inside the vessel
+assert.equal(si.layoutTitle('Vessel 2 of 3 (Mash Tun)'), 'Vessel Layout: Mash Tun (Vessel 2 of 3)');
+assert.equal(si.layoutTitle('Vessel 2 of 3'), 'Vessel Layout: Vessel 2 of 3');
+assert.equal(si.layoutTitle(''), 'Vessel Layout');
+{ const svg = si.vesselLayoutSvg({}), W = 220, M = 120;
+  for (const m of svg.matchAll(/<text x="([\d.]+)" y="[\d.]+" text-anchor="(\w+)"[^>]*>(?:Mid Low (Left|Right))<\/text>/g)) {
+    const x = +m[1], panel = Math.floor(x / (W + 2 * M)), x0 = panel * (W + 2 * M) + M;
+    assert.ok(m[3] === 'Left' ? m[2] === 'start' && x > x0 : m[2] === 'end' && x < x0 + W, `Mid Low ${m[3]} inside the vessel`); } }
+// 6. 5.9 How many Pumps starts on the pumps counted (the imported ones) while blank
+assert.ok(app.includes("if (q.id === 'mfPumps' && !answered.has(q.id) && (a[q.id] == null || a[q.id] === '') && pumpTotalOf(a.pumpTotal) != null) a[q.id] = String(pumpTotalOf(a.pumpTotal));"));
+// 7. Copy Fermentor: Use Suggested goes with it, with this fermentor's own name; a typed Label never
+assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Fermentor 1' }, 1, 2).f2Label, 'Fermentor 2');
+assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Big Bertha' }, 1, 2).f2Label, undefined);
+// 8. 4.7 Gas Burner: a gas valve Skynet runs, an igniter (not Hand Lit) and a probe start on Hysteresis; a picked Method stays; Hand Lit Direct only
+assert.ok(app.includes("const start = ks.includes('hysteresis') ? 'hysteresis' : ks[0];") && app.includes("(!w.heaterMethodPicked && w.heaterMethod !== start)") && app.includes("if (t.dataset.k === 'heaterMethod') obj.heaterMethodPicked = true;"));
+assert.ok(si.vesselBoxClean({ heaterMethod: 'onoff', heaterMethodPicked: true }).heaterMethodPicked === true, 'the pick is kept');
+const gb = await import('../public/gasburner.js');
+assert.deepEqual(gb.gasMethodChoices({ igniter: 'pilot', sky: true, probe: true })[1], 'hysteresis');
+assert.deepEqual(gb.gasMethodChoices({ igniter: 'hand', sky: true, probe: true }), ['onoff'], 'Hand Lit: Direct only (Rule 6.49)');
+assert.ok(!gb.gasMethodChoices({ igniter: 'pilot', sky: true, probe: false }).includes('hysteresis'), 'no probe: no Hysteresis');
 console.log('interviewfinds1229 tests passed');
