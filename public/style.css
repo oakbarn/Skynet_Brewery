@@ -2627,7 +2627,16 @@ dialog#dlg:has(#dlgBody [data-k="lostLinkSec"]) #dlgBody > .dlgHead.full { posit
 .el > .burnerIg.bolt svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px #ffe14d); }
 .el > .burnerIg:not(.bolt) { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6 0, var(--igGlow) 45%, transparent 72%); animation: igGlowSpot 1.6s ease-in-out infinite alternate; }
 @keyframes igGlowSpot { from { opacity: .65; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .el > .burnerIg { animation: none; } }
+/* how a burner shows it is being lit (2026-12-29): an Electronic ignition's good size orange glow at the burner's center; an auto Pilot's
+   flame, big when first demanded, small once lit; a note on the burner ("Gas flowing" for a standing pilot, "Pilot valve open") */
+.el > .igniteGlow { left: 50%; top: 50%; width: 26%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff8 0, #ff8a1f 40%, #ff8a1f66 58%, transparent 72%); animation: igGlowSpot .8s ease-in-out infinite alternate; }
+.el > .burnerIg.mid { width: max(28px, 26%); }
+.el > .burnerIg.pilot { width: max(12px, 6%); transition: width .6s ease; }
+.el > .burnerIg.pilot.big { width: max(26px, 16%); }
+.el > .burnerIg.pilot svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 4px #ff9a1f); }
+.el > .burnerNote { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); background: var(--hhBg, #f3e3c3); color: var(--hhInk, #111); border: 1px solid #8a6d3b; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; z-index: 4; animation: burnerNoteIn .25s ease-out; }
+@keyframes burnerNoteIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .el > .burnerIg, .el > .igniteGlow, .el > .burnerNote { animation: none; transition: none; } }
 #dlgBody > .igHide { display: none !important; }
 
 /* Edit layout (OakBarn Brewery, 2026-12-07, Manifold 1, item 3: "get rid of the Green Circle (Valve Open) ... it does not need to show when

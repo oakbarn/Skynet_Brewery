@@ -45,7 +45,7 @@ import { IP_SIZES, ipTypePick, defaultIpType, pumpIpType, ipFamily, ipFits, ipTy
 import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, factsOf, factLines, powerOf, useOf, isDcPower, powerText, selfPrimeOf } from './pumps.js';
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
 import { tuneHighestDefault } from './autotune.js';
-import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday, gasMethodKeys, gasMethodChoices, MANUAL_CONTROL, MANUAL_CONTROL_WORDS, manualGasLine } from './gasburner.js';      // the Gas Burner (Rule 6.49)
+import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday, igniterKind, gasMethodKeys, gasMethodChoices, MANUAL_CONTROL, MANUAL_CONTROL_WORDS, manualGasLine } from './gasburner.js';      // the Gas Burner (Rule 6.49)
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
 import { SKIP_JOB, NO_SKIP_JOBS, isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FERM_CHILL_METHOD_KEYS, chillerDutyShort, CHILLER_DUTY_START_MS, HEAT_METHODS, heatSendsPwm, switchedBy, HEAT_SETTINGS, HEAT_MAIN, NEEDS_PROBE, PERCENT_METHODS, AUTO_PERCENT_METHODS, probeStep, isHeatElem, noNoneTap, methodButtonWord, isCoolPump, PUMP_METHOD_KEYS, heatMethodKey, heatMethodWord, heatMethodCode, startMethod, methodChoices, controlMethods, allowedMethods, TYPE_METHOD, switchedByChoices, heatHysRange, heatHysProblem, heatDefault, methodLabel, methodWhy, coolsBy, isMethodDevice } from './heatmethod.js';
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
@@ -2011,7 +2011,7 @@ IGNITER_BURNER.pilotValve = IGNITER_BURNER.pilot;
 // jet (the pictures above), or Stand Alone, an item of its own with its own Width and Height and its own pictures (Skynet drawings 298-301,
 // "Draw my own like it", "Draw a Stand alone Pilot Flame"); while it is On it shows a Small Flashing Lightning Bolt or a Red, Orange or Yellow Glow
 const IGNITER_LOOKS = [['integrated', 'Integrated'], ['standalone', 'Stand Alone']];
-const IGNITER_GLOWS = [['bolt', 'Small Flashing Lightning Bolt'], ['red', 'Red Glow'], ['orange', 'Orange Glow'], ['yellow', 'Yellow Glow']];
+const IGNITER_GLOWS = [['orange', 'Orange Glow'], ['bolt', 'Small Flashing Lightning Bolt'], ['red', 'Red Glow'], ['yellow', 'Yellow Glow']];      // Orange Glow to start (2026-12-29)
 const IGNITER_GLOW_COLOR = { red: '#ff3b1f', orange: '#ff8a1f', yellow: '#ffd21f' };
 const IGNITER_ALONE = { flat: [OE + 'Skynet_Igniter_Flat_Plate_Off.svg', OE + 'Skynet_Igniter_Flat_Plate_On.svg'], pilot: [OE + 'Skynet_Igniter_Pilot_Off.svg', OE + 'Skynet_Igniter_Pilot_On.svg'] };
 IGNITER_ALONE.pilotValve = IGNITER_ALONE.pilot;
@@ -2073,7 +2073,7 @@ function gasBurnerRows(it) {
 // the Igniter built into a Burner (an Electronic igniter, Rule 6.49): its Add box, then it sits on the burner's front center jet
 async function addBurnerIgniter(e) {
   const free = b => { let i = 1; while (draft.elements.some(x => x.name === b + i)) i++; return b + i; };
-  const ig = { name: free('IgniterNew'), type: 'digitalOut', igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'bolt', workspace: e.workspace, x: e.x, y: e.y, w: 150, h: 150,
+  const ig = { name: free('IgniterNew'), type: 'digitalOut', igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'orange', workspace: e.workspace, x: e.x, y: e.y, w: 150, h: 150,
     ...(String(e.label ?? '').trim() ? { _labelStart: true, _ivBox: { label: `${String(e.label).replace(/\s*(Gas Valve|Burner)$/i, '')} Igniter` } } : {}), _title: 'Igniter' };
   [ig.imageOff, ig.imageOn] = IGNITER_BURNER.flat.pics;
   const ok = await newDeviceDialog(ig, 'Igniter', 'Igniter'); delete ig._labelStart; delete ig._ivBox;
@@ -2138,7 +2138,7 @@ const IGNITER_SEC = 10;
 const igniterSecDefault = () => +S.config.brewDefaults?.igniterSec > 0 ? +S.config.brewDefaults.igniterSec : IGNITER_SEC;
 const IGNITER_SEC_TIP = 'How many seconds the igniter stays on, with its Overlay, each time the burner turns on. Then it turns off and the Burner Lit Alarm asks you to check the flame.';
 const IGNITER_SEC_ROW = () => ['igniterSec', 'On Time (seconds)', 'num', null, false, false, { tip: IGNITER_SEC_TIP, def: igniterSecDefault() }];
-const IGNITER_GLOW_TIP = 'What shows on the igniter while it is On: a small flashing lightning bolt, or a red, orange or yellow glow.';
+const IGNITER_GLOW_TIP = 'What shows on the burner while its igniter is On: an orange glow at the burner\'s center, a small flashing lightning bolt, or a red or yellow glow.';
 const IGNITER_LEAVE = 'Generally a bad idea to have other pictures than igniters on an Igniter.';
 const inGroup = (p, g) => !g || (g === IGNITER_GROUP ? IGNITER_PICS.has(p) : g === BURNER_GROUP ? isBurnerPic(p) : g === '-' ? !groupOf(p) : groupOf(p).toLowerCase() === g.toLowerCase());
 let lastGroup = {}; try { lastGroup = JSON.parse(localStorage.getItem('picGroup') || '{}'); } catch { }
@@ -4074,34 +4074,54 @@ function fitPvSv(vl) {
 // IGNITE_MS, the flames show from FLAME_AT_MS, with the bolt still flashing; a burner with its own Igniter Device flashes it the same way
 const IGNITE_PIC = 'Images/Skynet/Other_Equipment/Burner_Ignition_On.svg', IGNITE_MS = 10000, FLAME_AT_MS = 8000;
 const IGNITE_BOLT = '<svg viewBox="0 0 20 32" xmlns="http://www.w3.org/2000/svg"><path d="M12 0 2 18h7l-3 14L18 12h-7z" fill="#ffe14d" stroke="#b8860b" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+// How each kind of burner shows it is being lit (OakBarn Brewery, 2026-12-29: "when a Gas Burner is being lit with a standing pilot light we
+// need to see flow of gas with a pop up and a standing pilot light should have flame quickly, when it is an auto pilot light, it should be
+// bigger when first demanded and can be small like these once lit but the user need to know it has started (valve open) if an electronic
+// ignition good size orange glow at center of burner"):
+// - a standing Pilot burner: a "Gas flowing" note pops up on it for GAS_NOTE_MS and its flames show after PILOT_FLAME_MS, not 8 s
+// - an Electronic ignition: a good size orange glow at the burner's center while it sparks (in place of the small bolt on its jet)
+// - an auto Pilot (its built-in Igniter is a Pilot that Skynet turns on): the pilot flame big for PILOT_BIG_MS with a "Pilot valve open"
+//   note, then small while it stays lit (burnerIgSpot)
+const PILOT_FLAME_MS = 1000, GAS_NOTE_MS = 4000, PILOT_BIG_MS = 5000;
+const PILOT_FLAME = '<svg viewBox="0 0 20 32" xmlns="http://www.w3.org/2000/svg"><path d="M10 1C13 8 18 12 18 20a8 8 0 0 1-16 0c0-6 5-9 8-19z" fill="#ff9a1f"/><path d="M10 12c2 4 4 6 4 10a4 4 0 0 1-8 0c0-3 2-5 4-10z" fill="#3fa9ff"/></svg>';
+const burnerNote = (n, text) => { let t = n.querySelector(':scope > .burnerNote'); if (!text) { t?.remove(); return; } if (!t) { t = h('div', { class: 'burnerNote', 'aria-live': 'polite' }); n.append(t); } if (t.textContent !== text) t.textContent = text; };
 function igniteBolt(n, e, e0, on, img) {
   // every gas burner: no flames for its first 8 s ("gas valve, after 8 seconds Blue Flame, after 10 second Warning"); the bolt only with ignition
-  // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s)
-  const bolt = (e.imageOn || '') === IGNITE_PIC, mine = bolt || isGasBurner(e);      // an Igniter shows its own Overlay while it is On (2026-12-08)
+  // (2026-12-07: "On pilot light": a Pilot Light burner has no bolt, only the flames at 8 s; 2026-12-29: a standing pilot lights it quickly)
+  const bolt = (e.imageOn || '') === IGNITE_PIC, gas = isGasBurner(e), mine = bolt || gas;      // an Igniter shows its own Overlay while it is On (2026-12-08)
+  const kind = gas ? igniterKind(e) : '', pilot = kind === 'pilot', glow = bolt || (kind === 'electronic' && !burnerIgniter(e));      // a built-in Igniter Device glows on its own (burnerIgSpot)
   let b = n.querySelector(':scope > .igniteBolt');
   burnerIgSpot(n, e);
-  if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); return img; }
-  const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, left = IGNITE_MS - gone;
+  if (!mine || !on || editing) { n._igniteAt = 0; clearTimeout(n._igniteT); b?.remove(); if (gas) burnerNote(n, ''); return img; }
+  const at = n._igniteAt ||= Date.now(), gone = Date.now() - at, flameAt = pilot ? PILOT_FLAME_MS : FLAME_AT_MS, end = pilot ? GAS_NOTE_MS : IGNITE_MS, left = end - gone;
+  burnerNote(n, pilot && left > 0 ? 'Gas flowing' : '');
   if (left <= 0) { b?.remove(); return img; }
-  if (bolt && !b) { b = h('div', { class: 'igniteBolt', 'aria-hidden': 'true' }); b.innerHTML = IGNITE_BOLT; n.append(b); }
-  if (!bolt && gone >= FLAME_AT_MS) return img;
-  clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, (gone < FLAME_AT_MS ? FLAME_AT_MS - gone : left) + 50);      // the flames at 8 s, the bolt gone at 10 s
-  return gone < FLAME_AT_MS ? e.imageOff || img : img;
+  if (glow && !b) { b = h('div', { class: 'igniteBolt igniteGlow', 'aria-hidden': 'true' }); n.append(b); }      // the orange glow at its center
+  else if (!glow) b?.remove();
+  clearTimeout(n._igniteT); n._igniteT = setTimeout(() => { if (n.isConnected) fillEl(n, e0); }, (gone < flameAt ? flameAt - gone : left) + 50);      // the flames, then the glow or note gone
+  return gone < flameAt ? e.imageOff || img : img;
 }
 // a Burner's built-in Igniter while it is On (OakBarn Brewery, 2026-12-12, "clicking burner does nothing": the burner showed no flames for
 // its first 8 s and the Igniter's Overlay was drawn on the Igniter, a few pixels wide and under the burner picture, so a click looked dead):
 // its Overlay, the Small Flashing Lightning Bolt or its Glow, is drawn on the Burner's picture at the Igniter's spot, big enough to see
 function burnerIgSpot(n, e) {
   const ig = !editing && n.dataset.name === e.name && isGasBurner(e) ? burnerIgniter(e) : null;
-  const gl = ig && S.values[ig.name]?.state ? ig.igniterGlow || 'bolt' : '';
+  const isPilot = ig && (['pilot', 'pilotValve'].includes(ig.igniter) || igniterOnBurner(ig) === IGNITER_BURNER.pilot);
+  // an Electronic igniter: an orange glow unless another Overlay was picked; an auto Pilot: its flame (2026-12-29)
+  const gl = ig && S.values[ig.name]?.state ? isPilot ? 'pilot' : ig.igniterGlow || 'orange' : '';
   let s = n.querySelector(':scope > .burnerIg');
-  if (!gl) { s?.remove(); return; }
+  if (!gl) { s?.remove(); if (n._pilotAt) burnerNote(n, ''); n._pilotAt = 0; clearTimeout(n._pilotT); return; }
   if (!s) { s = h('div', { class: 'burnerIg', 'aria-hidden': 'true' }); n.append(s); }
-  const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at;
-  s.style.left = `${(f.x + f.w / 2) * 100}%`; s.style.top = `${(f.y + f.h / 2) * 100}%`;
-  s.classList.toggle('bolt', gl === 'bolt');
-  if (gl === 'bolt') { if (!s.firstChild) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
-  else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.red); }
+  const t = IGNITER_BURNER[ig.igniter] || igniterOnBurner(ig) || IGNITER_BURNER.flat, f = t.at, mid = gl !== 'bolt' && gl !== 'pilot';
+  s.style.left = `${mid ? 50 : (f.x + f.w / 2) * 100}%`; s.style.top = `${mid ? 50 : (f.y + f.h / 2) * 100}%`;      // a glow at the burner's center
+  s.classList.toggle('bolt', gl === 'bolt'); s.classList.toggle('pilot', gl === 'pilot'); s.classList.toggle('mid', mid);
+  if (gl === 'pilot') {      // big when first demanded, with a note that its valve is open; small once lit
+    const at = n._pilotAt ||= Date.now(), big = Date.now() - at < PILOT_BIG_MS;
+    if (!s.querySelector('path')) s.innerHTML = PILOT_FLAME; s.style.removeProperty('--igGlow');
+    s.classList.toggle('big', big); burnerNote(n, big ? 'Pilot valve open' : '');
+    clearTimeout(n._pilotT); if (big) n._pilotT = setTimeout(() => { if (n.isConnected) burnerIgSpot(n, e); }, PILOT_BIG_MS - (Date.now() - at) + 50);
+  } else if (gl === 'bolt') { if (!s.querySelector('path') || s.classList.contains('pilot')) s.innerHTML = IGNITE_BOLT; s.style.removeProperty('--igGlow'); }
+  else { s.replaceChildren(); s.style.setProperty('--igGlow', IGNITER_GLOW_COLOR[gl] || IGNITER_GLOW_COLOR.orange); }
 }
 // The Mash Delta and Fermentor Deltas (Rule 2.90, public/mashdelta.js): the difference in the Units with its sign and a word, on Blue
 // (below the Floor), Green (between) or Red (above the Roof); --- on grey when there is nothing to show. The Floor and Roof come from
@@ -4306,7 +4326,7 @@ function fillEl(n, e0) {
   // action is required"): its Fore color (Properties or a Process, wgt_SW_Advance_BH.forecolor = "Green") lights the lamp in that color
   if (n.classList.contains('lampOnly')) { const lc = lampColor(firstSet(v.forecolor, e.foreColor)); n.classList.toggle('lampLit', !!lc); if (lc) n.style.setProperty('--lamp', lc); else n.style.removeProperty('--lamp'); }
   img = igniteBolt(n, e, e0, on, img);      // firing: the burner without flames, the bolt on its jet
-  { const gl = e.igniter && on && !editing && !burnerOfIg(e) ? e.igniterGlow || 'bolt' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
+  { const gl = e.igniter && on && !editing && !burnerOfIg(e) ? e.igniterGlow || 'orange' : '', col = IGNITER_GLOW_COLOR[gl];      // an Igniter while it is On: its Overlay (2026-12-08)
     n.classList.toggle('igGlow', !!col); if (col) n.style.setProperty('--igGlow', col); else n.style.removeProperty('--igGlow');
     let ib = n.querySelector(':scope > .igBolt'); if (gl === 'bolt' && !ib) { ib = h('div', { class: 'igBolt', 'aria-hidden': 'true' }); ib.innerHTML = IGNITE_BOLT; n.append(ib); } else if (gl !== 'bolt') ib?.remove(); }
   n.classList.toggle('vhidden', v.visibility === 'hidden' || v.hidden === true || (e.type === 'alarm' && !!e.alarmClass && !v.active) || (e.type === 'soundPlayer' && !v.active));   // .hidden = true wins over .visible = true; an Alarm Widget shows only while it is On (Rule 7.21; faint in Edit layout)
@@ -12698,7 +12718,7 @@ async function newDeviceDialog(e, hint, what) {
   if (mbv && !String(work.label ?? '').trim()) work.label = autoLabel(e.gasValve ? 'user_GV' : 'mBV');      // a Gas Valve: user_GV_1 (OakBarn Brewery, 2026-11-30: "label will start with user_")
   if (e.gasValve) Object.assign(work, { gasValve: e.gasValve, gasPower: e.gasPower, burnerVoice: e.burnerVoice ?? '', ignition: ignitionOf(e), heatMethod: GAS_METHOD_KEYS.includes(e.heatMethod) ? e.heatMethod : 'onoff' });
   if (e.igniter) { const [off, on] = igniterPics({ igniter: e.igniter, igniterLook: e.igniterLook || 'integrated' });      // no pictures yet (the Setup Interview's Igniter): its Type's, as the Graphic (OakBarn Brewery, 2026-12-08, his Add Device: Igniter picture: "Graphic is integrated Burner pix")
-    Object.assign(work, { igniter: e.igniter, igniterLook: e.igniterLook || 'integrated', igniterGlow: e.igniterGlow || 'bolt', imageOff: e.imageOff || off, imageOn: e.imageOn || on }); }      // its pictures show on its Graphic
+    Object.assign(work, { igniter: e.igniter, igniterLook: e.igniterLook || 'integrated', igniterGlow: e.igniterGlow || 'orange', imageOff: e.imageOff || off, imageOn: e.imageOn || on }); }      // its pictures show on its Graphic
   { const hm = heatMode(e); if (hm != null && !String(work.label ?? '').trim()) work.label = autoLabel(hm ? 'hE_' + hm : 'hE'); }     // a Heating Element: hE_1 (its method can change, Rule 6.19); the old control Devices hE_PID_1 ...
   if (pr && !String(work.label ?? '').trim()) work.label = probeAutoLabel(work.typeCode || defaultCode(e));       // a Temperature Probe: tP_1W_1, tP_RTD_1 ... (Rule 18.26)
   if (pwm && !String(work.label ?? '').trim()) work.label = autoLabel(pwmAutoLabel(e));      // PWM_1, 4_20_1, 0_10_1 ... (Fritz, 2026-11-05, Rule 18.25)
@@ -13099,7 +13119,7 @@ async function newDeviceDialog(e, hint, what) {
         if (work.pseudoPwm && canPseudoPwm(e)) e.pseudoPwm = true;       // a plain pin, switched by the Brain (Fritz, 2026-11-05)
         for (const k of ['label', 'hideName', 'device', 'channel', ...(e.type === 'scale' ? ['sckPin'] : []), 'probeIndex', 'owCircuit', 'typeCode', 'workspace', ...PORT_POP_KEYS, ...(dd ? [...(pwm ? [] : ['tap']), 'imageOff', 'imageOverlay', 'flipH', 'flipV', 'nameFontSize', 'nameFontFamily', 'nameBold', 'nameColor', 'nameBg', 'nameAlign'] : []),
           ...(isPumpDev(e) ? ['cover', 'coverColor', 'pumpIn', 'pumpOut', 'pumpLink', 'ipTypeIn', 'ipTypeOut', ...PUMP_TYPE_KEYS] : []), ...(elem && !isSkyElem(e) ? ['imageOn'] : []), ...(mbv ? ['tapwater', 'closeAll', 'openAll'] : []), ...(pwm ? ['initial', 'precision', 'signal', 'units', 'rangeLow', 'rangeHigh', 'voltTable'] : []), ...(pr ? ['units', 'precision', 'offset', 'probeVessel', ...PROBE_SETTING_KEYS, ...MOVABLE_KEYS] : []), ...(mbv && !e.template ? ['imageOn', 'orientation', 'ipInX', 'ipInY', 'ipOutX', 'ipOutY'] : [])]) if (work[k] === undefined || work[k] === '') delete e[k]; else e[k] = work[k];
-        if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'bolt'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
+        if (e.igniter) { e.igniter = work.igniter || e.igniter; e.igniterLook = work.igniterLook || 'integrated'; e.igniterGlow = work.igniterGlow || 'orange'; e.igniterSec = +work.igniterSec > 0 ? +work.igniterSec : igniterSecDefault();      // its Type, Overlay Type, Overlay (2026-12-08) and On Time (2026-12-10)
           if (!work.imageOn || IGNITER_PICS.has(work.imageOn)) [e.imageOff, e.imageOn] = igniterPics(e); else [e.imageOff, e.imageOn] = [work.imageOff, work.imageOn]; }
         if (e.gasValve && !isIntegratedBurner(e)) { e.ignition = ignitionKey(work.ignition) || ignitionOf(e); e.heatMethod = GAS_METHOD_KEYS.includes(work.heatMethod) ? work.heatMethod : 'onoff'; if (e.heatMethod !== 'onoff') e['methodSpot_' + e.heatMethod] = true; }      // the Gas Burner's Igniter and Method (Rule 6.49)
         if (e.gasValve && isIntegratedBurner(e)) e.heatMethod = 'onoff';
