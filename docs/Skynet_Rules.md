@@ -6532,12 +6532,13 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    operated? is skipped too (OakBarn Brewery, 2026-12-19, his 5.12 test: "if none, skip"; importNoValves).
    (importValveItems / importValveWiring in public/setupinterview.js)
 - Connection information (OakBarn Brewery, 2026-12-29: "I want a text file of the connection information so a BruControl Brewer can
-  print or download it during the interview"; his Importer Welcome page picture; "have Do Not Enter on Next with Red Pop Up that the
-  red needs to be first and surround the Print and Download with red border"): the Importer's Welcome page has, bottom left with a red
-  border, 🖨 Print and Download BruControl Connection Information (the file picked before, else the newest .brucfg; 📂 Another file…), a
-  plain text file (Windows line ends) with each Interface's ID, BruControl board,
-  board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled and items on its Ports. Welcome's Next shows ⛔ and the red blocked pop-up until it is printed or downloaded once on
-  that computer (kept in the Importer's settings; Restart Fresh asks again).
+  print or download it during the interview"; then "The file has not been imported yet so we need to remove the button on the Dialog"):
+  a plain text file (Windows line ends) of the file being imported, his own words on firmware at the top, then each Interface's ID,
+  BruControl board, board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled and items on its Ports. Its pop-up
+  opens from Next on the Importer's page 3, on the file picked there (his page 3 picture: "click next for the Print and Download Pop
+  Up ... Close change to Next with Do not enter and red around print and Download and not allow [Next] until one or other is clicked";
+  "OK a back can be added"): 🖨 Print and 📄 Download with a red border, Next ▶ with ⛔ and the red blocked pop-up until one is clicked
+  for that file, ◀ Back (or Esc) back to page 3.
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -12945,3 +12946,6 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 16.1 HERMS mash added (OakBarn Brewery, as he left for the night: "If questions, use your recommended"; way A): a new Brew Process job HERMS_Probe; the Skynet_Mash Template heats the mash with the HLT heater following it (new heater properties .follow, .followpump, .followmax in lib/control.js), only while the mash pump runs, both probes read and the HLT water stays below the Setpoint + 15 °F (8 °C); then back to the sparge water on its own probe. Rule 6.44 item 7: the only probe that says HERMS fills the job. Help 253 (and French). Panel only.
 - 2026-12-29: Rule 5.53 bullets added (OakBarn Brewery: "if a hose is drawn to a tab it appears on that tab"; "Make the 200 px Blue Dot a default setting"): a hose drawn or dropped on another Tab's button goes on there through a new Tab Link pair; QD hose bend dots every 200 px, a Default setting.
 - 2026-12-29: Rule 6.46 bullet added (OakBarn Brewery: "I want a text file of the connection information so a BruControl Brewer can print or download it during the interview"): 🖨 Print and Download BruControl Connection Information on the Importer's Welcome page, red border, Next ⛔ until done.
+- 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery: "The file has not been imported yet so we need to remove the button on the Dialog"): the Connection Information button is off the Importer Welcome page, and its Next is no longer blocked.
+- 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery, his page 3 picture; "OK a back can be added"): the Connection Information pop-up opens from Next on the Importer's page 3; Next ⛔ until Print or Download; ◀ Back to page 3.
+- 2026-12-29: Importer finds from OakBarn Brewery's walk-through (no Rule text changed): same-name picks made with OK are kept when the file is made again; the page buttons under the same-name pop-up are hidden; Floats page line "Contact: Fly Sparge floats are usually Normally Closed"; Units are Tick Boxes; a vessel's 🗑 Discard (last column) asks first and Ctrl+Z brings it back.

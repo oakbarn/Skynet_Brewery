@@ -47,10 +47,6 @@
         straight to the Skynet Panel and the interview for a new Skynet Brewer. Welcome aboard!</p>
       <p class="noImportBtn"><button type="button" class="launchBtn" id="launchSkynet1" title="Start the Skynet Panel in your default browser and close the Importer. Nothing is imported."><img src="/favicon.svg" alt=""> Launch Skynet</button></p>
     </div>
-    <h1>Welcome, BruControl brewer</h1>
-    <p class="lead">This Importer turns your BruControl setup into a <b>Skynet Schema</b>, so your brewery comes up in Skynet with your
-    boards, your Devices, your screens and your scripts. It only <b>reads</b> your BruControl files. BruControl and its files are
-    never changed, so you can keep brewing with BruControl until your boards get the Skynet firmware.</p>
     <!-- the firmware the Importer was made for (OakBarn Brewery, 2026-12-22: "add a Caveat on the BruControl Import Firmware 46 and earlier").
          A .brucfg file does not say which firmware its boards run, so this always shows. -->
     <p class="fwCaveat">⚠ This import was made for BruControl Firmware 46 and earlier. Later firmware has not been checked.</p>
@@ -61,7 +57,33 @@
     <div class="card resume hidden" id="leftOff"><p><b>You were part way through importing <span id="leftOffFile"></span></b> <span id="leftOffWhen" class="small muted"></span>.</p>
       <p>Go to where you left off with all your answers, <b>Next</b> to review your answers from the first page, or start over: starting over deletes the answers kept for that file.</p>
       <div class="buttons"><button class="primary" id="leftOffYes">▶ Go to where I left off</button><button id="leftOffReview" title="Your answers are kept: go through every page from the first one to check them">Next ▶ (review my answers)</button><span class="spacer"></span><button id="leftOffNo">Start over</button></div></div>
+    <!-- the welcome in OakBarn Brewery's own words (2026-12-29, his Welcome page picture; spelling corrected), the heading in the box -->
     <div class="card welcome">
+      <h1>Welcome, BruControl brewer</h1>
+      <p>This Importer leads you through an interview to bring all your Elements over to Skynet, to set up a Skynet Brewery that takes
+        advantage of the many new features that are automatic in Skynet (importing a Beer.xml with zero coding, a warning about a Hop
+        drop, some standard Brew Day Processes (BruControl Scripts) and many more). It imports your Interfaces (Arduinos). Your
+        Workspaces, Globals, Scripts and other BruControl items are also brought over, but not used in the original Skynet Panel Brewery
+        build, as they are not needed. The Skynet Panel Brew Day can take you through a normal Brew Day, tailored to some of the common
+        things (Batch Sparge or Fly Sparge, user choice) that you can easily set. There is no coding involved in using a Skynet Panel
+        Brewery imported from BruControl. You can try it in a simulated mode, which does not even need any Interface connected to the
+        Skynet Panel Brain, as they are virtual in simulation mode. And if you create a new Schema (BruControl Configuration), you can
+        always test the new Schema in simulation mode before going "live".</p>
+      <p>The Skynet Panel has its own firmware. And like BruControl, it is loaded via a USB cable. Until you decide to add the firmware
+        to the Interfaces, BruControl will continue to function as it did before the import. Skynet only reads BruControl files, but
+        does nothing to them. Once you elect to load the Skynet Firmware, BruControl has lost its firmware, so it will no longer connect.
+        You can restore the BruControl firmware back to the Interfaces, and BruControl should be back to normal. You will need to set up
+        the connection again, however. If you have pluggable screw shields, an easy solution is to replace the Arduinos on those screw
+        shields to use for Skynet. The choice is yours. And Skynet never adds the Skynet Firmware without you doing it. But loading the
+        firmware over the USB is fairly simple: just tell Skynet to load the firmware and it is done.</p>
+      <p>Later, if you decide to, you can set up your Brewery with your own Workspaces, Scripts and so on. The look and feel will be
+        similar to your BruControl look and feel, but many of the new desired functions of Skynet will not be incorporated. You can add
+        them yourself into your Processes (your Scripts become Processes in Skynet). That does involve coding on your part, but the way
+        to code, while similar to BruControl (and any other coding), is much easier and has predictive text allowing you to quickly
+        code. It is a learning curve, but it is a tall ladder rather than a mountain. The decision to create your BruControl look and
+        feel is your choice, and if you do that, it will be an involved setup, as it will need quite a bit of input on your part,
+        especially if you used Globals for anything other than variables with a Global scope. But Skynet will lead you through that
+        setup.</p>
       <p>In Skynet, everything you see and touch (the user interface) is in a <b>browser</b>: Microsoft Edge, Chrome, Firefox,
         DuckDuckGo, Safari and others.</p>
       <p>The <b>Skynet Panel</b> is the brewery program. Its <b>Brain</b> can run on this Windows computer (or any computer with
@@ -72,9 +94,9 @@
       <p>That is the first difference: <b>where you added an Element in BruControl, you add a Device in Skynet.</b> Let's look at
         the differences now.</p>
     </div>
-    <!-- the boards' connection information to print or keep (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
-         BruControl Brewer can print or download it during the interview", his Welcome page picture: bottom left) -->
-    <div class="buttons"><button type="button" class="primary" id="connInfoBtn" title="Your BruControl boards' connection information (board, USB COM Port or IP Address and Port) to print or save as a text file">🖨 Print and Download BruControl Connection Information</button><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
+    <!-- 🖨 Print and Download BruControl Connection Information was here (PR 1074); taken off (OakBarn Brewery, 2026-12-29: "The file has not
+         been imported yet so we need to remove the button on the Dialog"). The pop-up (#connInfoDlg) stays, for the page that gets it -->
+    <div class="buttons"><span class="spacer"></span><button class="primary" id="next1">Next ▶</button></div>
   </section>
 
   <!-- Step 2: what is the same and what is different -->
@@ -677,10 +699,13 @@ new value gV_GobblyGook = 10       (a name starting gV_ makes it a gGlobal)</pre
     BH is the Tab ID).</p>
   <div class="wordsScroll"><table class="words" id="allWords"><thead><tr><th>BruControl</th><th>Skynet</th></tr></thead><tbody></tbody></table></div>
   <div class="buttons"><span class="spacer"></span><button class="primary" id="wordsOk">✔ OK</button></div></dialog>
+<!-- the boards' connection information of the file picked on page 3 (OakBarn Brewery, 2026-12-29, his page 3 picture: "click next for the
+     Print and Download Pop Up ... Close change to Next with Do not enter and red around print and Download and not allow [Next] until one
+     or other is clicked"); ◀ Back goes back to page 3, as Back always works in an interview -->
 <dialog id="connInfoDlg" class="connInfoDlg"><h2>BruControl Connection Information</h2>
   <p class="muted" id="connInfoFile"></p>
   <pre id="connInfoText" class="connInfoText"></pre>
-  <div class="buttons"><button type="button" class="primary" id="connInfoPrint" title="Print this connection information">🖨 Print</button><button type="button" class="primary" id="connInfoSave" title="Save this connection information as a text file">📄 Download</button><button type="button" id="connInfoOther" title="Use another BruControl config file">📂 Another file…</button><span class="spacer"></span><button type="button" id="connInfoClose">✕ Close</button></div></dialog>
+  <div class="buttons"><button type="button" id="connInfoBack" title="Back to page 3, to pick another file">◀ Back</button><button type="button" class="primary" id="connInfoPrint" title="Print this connection information">🖨 Print</button><button type="button" class="primary" id="connInfoSave" title="Save this connection information as a text file">📄 Download</button><span class="spacer"></span><span class="fillRedFirst" id="connInfoRed" role="status">Print or Download first</span><button type="button" class="primary" id="connInfoNext">Next ▶</button></div></dialog>
 <div id="toast" class="hidden"></div>
 <script type="module" src="/hoverhelp.js"></script>
 <script type="module" src="/extlinks.js"></script>

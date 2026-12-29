@@ -169,6 +169,7 @@ async function next() {
   if (!state.sel) return;
   try {
     await api('POST', '/api/choose', { file: state.sel });
+    if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
     state.converted = false; state.reached = Math.min(state.reached ?? 1, 4); state.max5 = 0;
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
     // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
@@ -217,7 +218,6 @@ $('#resumeNo').onclick = async () => {
 async function init() {
   try {
     state.start = await api('GET', '/api/start');
-    connInfoStop(!state.start.connInfoDone);
     $('#ver').textContent = state.start.version ? 'Panel version ' + state.start.version : '';
     state.sel = '';      // nothing kept from an earlier pick: the newest backup starts picked on page 3 (OakBarn Brewery, 2026-12-25)
     state.panel = await api('GET', '/api/panel-defaults').catch(() => ({}));      // the Panel's own Default settings on this computer
@@ -270,32 +270,36 @@ $('#leftOffNo').onclick = async () => {
 };
 
 $('#next1').onclick = $('#next1a').onclick = () => show(2);
-// 🖨 Print and Download BruControl Connection Information (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
-// BruControl Brewer can print or download it during the interview"): the file picked before, else BruControl's newest config; 📂 picks another
-async function connInfo(file = '') {
-  const r = await api('POST', '/api/conninfo', { file }, { wait: 0 });
-  if (r.pick) return connInfoPick();
-  const d = $('#connInfoDlg'); d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
-  if (!d.open) d.showModal(); $('#connInfoPrint').focus();
-}
-async function connInfoPick() {
-  const r = await api('POST', '/api/pick-file', { start: state.start?.folder || state.start?.defaultFolder || '' }, { wait: 0 });
-  if (r.busy) return toast('A Windows box is already open. Look for it on the taskbar, pick there or click Cancel.');
-  if (r.none) return toast('Picking a file works on Windows.');
-  if (r.picked) return connInfo(r.picked);
-}
-// ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
-// 2026-12-29: "have Do Not Enter on Next with Red Pop Up that the red needs to be first and surround the Print and Download with red border");
-// kept on this computer, so it is asked only once
-const CONN_WHY = 'Print or Download your BruControl Connection Information first: the button marked in red, at the bottom left. You need it to set up your Interfaces (boards) in Skynet.';
+// Ctrl+Z on Your vessels brings back the last vessel discarded (a box being typed in keeps its own Ctrl+Z)
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || state.sub5 !== 'vessels' || document.querySelector('dialog[open]')) return;
+  if (e.target.closest?.('input[type=text], input[type=number], input:not([type]), textarea')) return;
+  if (state.vUndoApply?.()) e.preventDefault();
+});
+// The boards' connection information, between page 3 and page 4 (OakBarn Brewery, 2026-12-29: "It should read the one imported"; his
+// page 3 picture: "click next for the Print and Download Pop Up ... Close change to Next with Do not enter and red around print and
+// Download and not allow [Next] until one or other is clicked"): page 3's Next opens it on the file picked there. Next ▶ shows ⛔ and the
+// red blocked pop-up until 🖨 Print or 📄 Download is clicked for that file; ◀ Back (or Esc) stays on page 3. Resolves true for Next.
+const CONN_WHY = 'Print or Download your BruControl Connection Information first: the buttons marked in red. You need it to set up your Interfaces (boards) in Skynet.';
+state.connDone = {};
 function connInfoStop(stop) {
-  $('#connInfoBtn').classList.toggle('mustRed', stop);
-  for (const id of ['#next1', '#next1a']) { const b = $(id); if (!b) continue; b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; const t = b.textContent.replace(/^⛔\s*/, ''); b.textContent = stop ? STOP_SIGN + t : t; }
+  for (const id of ['#connInfoPrint', '#connInfoSave']) $(id).classList.toggle('mustRed', stop);
+  const b = $('#connInfoNext'); b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; b.textContent = (stop ? STOP_SIGN : '') + 'Next ▶';
+  $('#connInfoRed').hidden = !stop;
 }
-async function connInfoDone() { if (state.start) state.start.connInfoDone = true; connInfoStop(false); try { await api('POST', '/api/conninfo-done', {}); } catch { /* asked again next time */ } }
-$('#connInfoBtn').onclick = () => connInfo().catch(e => toast(e.message));
-$('#connInfoOther').onclick = () => connInfoPick().catch(e => toast(e.message));
-$('#connInfoClose').onclick = () => $('#connInfoDlg').close();
+function connInfoDone() { state.connDone[state.connFile] = true; connInfoStop(false); }
+async function connInfoGate(file) {
+  const r = await api('POST', '/api/conninfo', { file }, { wait: 0 });
+  const d = $('#connInfoDlg'); state.connFile = file; d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
+  connInfoStop(!state.connDone[file]);
+  return new Promise(resolve => {
+    let go = false; const end = () => { d.removeEventListener('close', end); resolve(go); };
+    d.addEventListener('close', end);
+    $('#connInfoNext').onclick = () => { if (!state.connDone[file]) return; go = true; d.close(); };
+    $('#connInfoBack').onclick = () => d.close();
+    d.showModal(); (state.connDone[file] ? $('#connInfoNext') : $('#connInfoPrint')).focus();
+  });
+}
 $('#connInfoSave').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#connInfoText').textContent.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }));
   a.download = $('#connInfoDlg').dataset.name || 'BruControl_Connection_Information.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -659,11 +663,15 @@ async function convert(again = null) {
   const d = again?.restore;      // the answers kept from last time (come back later)
   const names = d ? (d.names === 'bru' ? 'bru' : 'skynet') : again ? state.names : await namesChoice();
   state.names = names;
+  // the same-name picks made with OK stay when the same file is made again (OakBarn Brewery, 2026-12-29, his Boards and Tabs picture:
+  // tick, OK, Back on the Interfaces page, Next: "The selection was not saved after OK was clicked. Needs to be saved")
+  const sameKeep = !d && state.samePick && state.sameFile === state.sel ? { pick: state.samePick, items: Object.fromEntries(sameGroups().flatMap(g => g.items).map(i => [i.bruId, state.itemPicks?.[i.bruId]]).filter(([, v]) => v)) } : null;
   if (!again || d) {
     Object.assign(state, { keepIfs: null, keepTabs: null, ids: null, ifNames: null, ifModules: null, ifLinks: null, itemPicks: null, samePick: null, parts: null, kindOf: null, partPage: 0, wPage: 0, max5: 0, savedConnect: null });
     if (d) Object.assign(state, { keepIfs: Array.isArray(d.keepIfs) ? new Set(d.keepIfs) : null, keepTabs: Array.isArray(d.keepTabs) ? new Set(d.keepTabs) : null,
       ids: d.ids ?? null, ifNames: d.ifNames && typeof d.ifNames === 'object' ? d.ifNames : null, ifModules: d.ifModules && typeof d.ifModules === 'object' ? d.ifModules : null, ifLinks: d.ifLinks && typeof d.ifLinks === 'object' ? d.ifLinks : null, itemPicks: d.itemPicks ?? null, samePick: d.samePick && typeof d.samePick === 'object' ? d.samePick : null, ...(typeof d.voiceUse === 'boolean' ? { voiceUse: d.voiceUse } : {}), parts: d.parts ?? null, kindOf: d.kindOf ?? null, partPage: d.partPage ?? 0, wPage: d.wPage ?? 0, max5: Number(d.max5) || 0, savedConnect: d.connect ?? null });
   }
+  if (sameKeep) { state.samePick = sameKeep.pick; state.itemPicks = { ...(state.itemPicks ?? {}), ...sameKeep.items }; }
   show(5);
   const box = $('#convBody'); box.innerHTML = '<p class="muted">Making the Import Copy and converting it…</p>';
   sub5('busy');
@@ -746,8 +754,8 @@ function unitsAsk() {
   const p = !!state.unitsPicked, m = p && state.units === 'Metric', u = p && state.units !== 'Metric';
   const g = !p && state.unitsHint ? `<span class="small muted">${esc(state.unitsHint)}</span>` : '';
   queueMicrotask(() => { if (state.sub5 === 'vessels') stopAccept(!p, false, 'Pick the Units first: tick US or Metric at the top of this page.'); });      // ⛔ Accept and the tan box until a Units pick, still clickable for the pop-up
-  return `<p class="unitsAsk unitsBig${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
-    <label class="choice inline"><input type="radio" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
+  return `<p class="unitsAsk unitsBig${p ? '' : ' mustPick'}"><b>Units:</b> <label class="choice inline"><input type="checkbox" name="vesUnits" class="vUnits" value="US"${u ? ' checked' : ''}> <b>US</b>: Gallons, °F (Fahrenheit), inches, pounds</label>
+    <label class="choice inline"><input type="checkbox" name="vesUnits" class="vUnits" value="Metric"${m ? ' checked' : ''}> <b>Metric</b>: Liters, °C (Celsius), centimeters, kilograms</label> ${g}${p ? '' : MUST_TAG}</p>`;
 }
 const UNITS_FIRST = () => showBlocked('Pick the Units first', 'Mandatory: tick US or Metric at the top of this page first. Every Volume on it is in those Units.');      // the big pop-up in the middle (2026-12-28)
 function setUnits(u) {
@@ -776,17 +784,16 @@ function vesselsHtml() {
   // Units first, in their own box across the page, above the vessels box (OakBarn Brewery markup, 2026-12-28: "Unit selection first and bigger than before")
   return `${unitsAsk()}<div class="card"><p>These are the vessels the Importer found in your BruControl names and Scripts. Check each one: its name, its
       <b>Side</b>, what it is <b>Used for</b> and how it is <b>Heated</b> (one tick each), and its <b>Volume</b> if you know it. The ticks
-      already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Delete a vessel that is not yours, or add one the Importer
+      already set are guesses from your names and Scripts (a tick read from a Script says so; hover to see its line), so change any that are wrong. Discard a vessel that is not yours (Ctrl+Z brings it back), or add one the Importer
       missed. Skynet asks for the rest of each vessel (its size, outlets, valves and fittings) when it builds it in the Setup Interview.</p>
-    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Delete</th><th rowspan="2">Volume${state.unitsPicked ? ` (${state.units === 'Metric' ? 'L' : 'gal'})` : ''}<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th></tr>
+    <div class="vesWrap"><table class="vesTable"><tr><th rowspan="2">Vessel</th><th rowspan="2">Side</th><th rowspan="2">Volume${state.unitsPicked ? ` (${state.units === 'Metric' ? 'L' : 'gal'})` : ''}<div class="colNote">optional</div></th><th colspan="${VESSEL_USES.length}">Used for</th><th colspan="3">Heated</th><th rowspan="2" title="Leave a vessel out (the guess was wrong). Ctrl+Z brings it back">Discard</th></tr>
     <tr>${VESSEL_USES.map(([k, n]) => `<th class="c small">${esc(k === 'bkhlt' ? 'BK and HLT' : k === 'aio' ? 'All in One' : k === 'other' ? 'Other' : k.toUpperCase())}</th>`).join('')}${heats.map(([, n]) => `<th class="c small">${n}</th>`).join('')}</tr>
     ${vs.map(v => `<tr>${[
       `<input class="vd vName" data-v="${esc(v.key)}" data-k="name" value="${esc(v.name)}" maxlength="40" title="The vessel's name" aria-label="Vessel name">`,
       sideSelect(v.side, `class="vd" data-v="${esc(v.key)}" data-k="side"`),
-      `<button type="button" class="vDel" data-v="${esc(v.key)}" title="Delete this vessel (the guess was wrong)" aria-label="Delete ${esc(v.name)}">✖</button>`,
       `<input type="number" class="vd num" data-v="${esc(v.key)}" data-k="volume" min="0" step="any" value="${esc(v.details?.volume ?? '')}" title="How much it holds, in ${state.units === 'Metric' ? 'Liters' : 'Gallons'}. Skynet works out the exact size in the Setup Interview" aria-label="${esc(v.name)} volume">`].map(c => `<td>${c}</td>`).join('')}
       ${v.side === 'cold' ? `<td colspan="${VESSEL_USES.length + 3}" class="small muted">A Fermentor: its own questions come in the Setup Interview</td>`
-        : VESSEL_USES.map(([k, n]) => tick(v, 'use', k, n)).join('') + heats.map(([k, n]) => tick(v, 'heat', k, n)).join('')}</tr>`).join('')}</table></div>${add}</div>`;
+        : VESSEL_USES.map(([k, n]) => tick(v, 'use', k, n)).join('') + heats.map(([k, n]) => tick(v, 'heat', k, n)).join('')}<td class="c"><button type="button" class="vDel" data-v="${esc(v.key)}" title="Leave this vessel out (the guess was wrong). It asks first; Ctrl+Z brings it back" aria-label="Discard ${esc(v.name)}">🗑 Discard</button></td></tr>`).join('')}</table></div>${add}</div>`;
 }
 // The items on each Interface (OakBarn Brewery, 2026-11-08: "Insert a New Page after the Tab Page for the Elements associated with an
 // Interface are all Listed"): one table per Interface (board), each item by its port, with its BruControl name, what it becomes in
@@ -887,6 +894,9 @@ const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggeste
 // on the page itself, between the page's top box and its table, where it can always be read (OakBarn Brewery, 2026-12-23, his Hydrometers
 // page picture: the Label words moved out of the Label column name to a line of their own above the table)
 // and what Show does, with a small empty tick box (OakBarn Brewery markup, 2026-12-26, Pumps page): every page with the Label paragraph has a Show column
+// the Floats page's third line, under Label and Show (OakBarn Brewery, 2026-12-29, his Your Floats picture: "find a place to add Fly
+// Sparge floats are normally Closed"); "usually", since a brewer may have wired a Normally Open one, and the Contact box still lets them pick
+const FLOAT_NC_NOTE = '<p class="labelNote"><b>Contact:</b> Fly Sparge floats are usually <b>Normally Closed</b>.</p>';
 const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p><p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>`;
 // "BruControl Display Name" (OakBarn Brewery, 2026-12-23, his Graphs (Charts) page picture): the name came from BruControl
 const pickHeadsOf = (what = '') => `<th>BruControl Display Name</th><th class="labelHead">Label</th><th class="tickHead" title="Display the ${what}Label on the Tab (screen). Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>`;
@@ -982,11 +992,14 @@ function sameNames(force = false) {
     d.oncancel = ev => ev.preventDefault();      // no way round it: Esc does nothing
     for (const b of d.querySelectorAll('.whereBtn')) b.onclick = () => whereUsed(groups[Number(b.dataset.g)]);
     for (const b of d.querySelectorAll('.sameOkBtn')) b.onclick = () => {
-      state.samePick = pick; state.itemPicks ??= {};
+      state.samePick = pick; state.sameFile = state.sel; state.itemPicks ??= {};
       for (const g of groups) for (const i of g.items) { const p = state.itemPicks[i.bruId] ??= { label: i.label }; p.skip = i.bruId !== pick[g.name]; }
       saveProgress(); d.close(); done('ok');
     };
     for (const b of d.querySelectorAll('.sameBackBtn')) b.onclick = () => { d.close(); done('back'); };      // nothing ticked here is kept
+    // the page's own Back, Restore Page to Import and Restart Fresh can't be used under the pop-up, so they are not shown while it is up
+    // (OakBarn Brewery, 2026-12-29, his Boards and Tabs picture: "Do not work so delete"); the pop-up's own ◀ Back and OK stay
+    document.body.classList.add('sameOpen'); d.addEventListener('close', () => document.body.classList.remove('sameOpen'), { once: true });
     check(); d.showModal(); (d.querySelector('.sameTick') ?? $('#sameOk')).focus();
   });
 }
@@ -1575,7 +1588,7 @@ function partsPage(box) {
       ${page.setAll ? `<p class="setAll"><b>Set every ${esc(page.one)}:</b> ${page.setAll.map(k => { const f = page.fields.find(x => x.k === k);
         return `<label>${esc(f.name)} <select class="setAllPick" data-f="${k}" aria-label="${esc(f.name)} for every ${esc(page.one)}">${f.list.filter(([v]) => v !== 'user').map(([v, n]) => `<option value="${esc(v)}"${(p.setAll?.[k] ?? '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`; }).join(' ')}
         <span class="small muted">Every line follows a change here; any line can then be set differently.</span></p>` : ''}</div>
-      ${found.length ? LABEL_NOTE : ''}<div class="card${page.kind === 'float' ? ' floatRow' : ''}">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs To</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}${noteCol(found) ? NOTE_HEAD : ''}</tr>
+      ${found.length ? LABEL_NOTE : ''}${found.length && page.kind === 'float' ? FLOAT_NC_NOTE : ''}<div class="card${page.kind === 'float' ? ' floatRow' : ''}">${found.length ? `<div class="vesWrap"><table class="itemTable partTable"><tr><th>#</th><th>BruControl name</th>${pickHeads}<th>Belongs To</th><th title="${esc(IFACE_TIP)}">Interface</th><th title="${esc(PORT_TIP)}">Port</th>${page.fields.map(f => `<th${f.colHelp ?? f.help ? ` title="${esc(f.colHelp ?? f.help)}"` : ''}>${esc(f.name)}</th>`).join('')}${page.methods ? controlHead : ''}${nameHeads}${noteCol(found) ? NOTE_HEAD : ''}</tr>
         ${found.map((e, i) => { const d = p.items[itemKey(e)], a = `data-i="${esc(itemKey(e))}"`;
           return row([`${i + 1}`, e.generic ? `<b title="One Heating Element made of these BruControl Elements on one Port">HE</b><div class="small muted">${e.merged.map(esc).join('<br>')}</div>` : esc(e.bru), ...pickCells(e), belongs(e), esc(ifName(e.device)?.id ?? e.device), esc(e.port),
             ...page.fields.map(f => fieldHtml(f, d?.[f.k], a, d)), ...(page.methods ? [controlCell(d, a, page.kind, e)] : []), nameCell(e), importCell(e), ...noteCells(found, e)], ['n', '', '', '', '', '', '', 'c', 'c']); }).join('')}
@@ -2028,12 +2041,26 @@ function sub5(which) {
         let n = vs.length + 1; while (vs.some(v => v.key === 'V' + n)) n++;
         vs.push({ key: 'V' + n, name: 'Vessel ' + n, side: 'hot', details: { use: '', outlet: 'low', outletValve: 'mballElbow', tangential: 'none', tangentialValve: '', heat: 'none', sparge: 'none', steam: 'none', herms: 'none', motorValve: '', heater: null, probe: null, found: {} } });
       } else if (e.target.closest('.vDel')) {
-        const i = vs.findIndex(v => v.key === e.target.closest('.vDel').dataset.v); if (i >= 0) vs.splice(i, 1);
+        // 🗑 Discard asks first, and Ctrl+Z brings it back with all its answers (OakBarn Brewery, 2026-12-29, his Your vessels picture:
+        // "I delete but could not get it back so either CTRL Z works or ... a Nanny to confirm. And change this to a Discard Button and move
+        // [the] column to the last one"; "Go ahead and add the Confirm nanny")
+        const key = e.target.closest('.vDel').dataset.v, i = vs.findIndex(v => v.key === key); if (i < 0) return;
+        ask('Discard this vessel?', `<p><b>${esc(vs[i].name)}</b> is left out of the import. <b>Ctrl+Z</b> brings it back with its answers.</p>`, '🗑 Discard', 'Keep it').then(yes => {
+          if (!yes) return; const j = vs.findIndex(v => v.key === key); if (j < 0) return;
+          (state.vUndo ??= []).push({ v: vs[j], at: j }); vs.splice(j, 1);
+          state.connect.vv = (state.connect.vv ?? 0) + 1; box.innerHTML = vesselsHtml(); saveProgress();
+        });
+        return;
       } else return;
       state.connect.vv = (state.connect.vv ?? 0) + 1;
       box.innerHTML = vesselsHtml();
     };
-    state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; } box.onchange = null; box.onclick = null; forward(); };
+    state.vUndoApply = () => {      // Ctrl+Z: the last vessel discarded comes back where it was
+      const u = state.vUndo?.pop(); if (!u) return false; const vs = state.connect.parts.vessels;
+      if (!vs.some(v => v.key === u.v.key)) vs.splice(Math.min(u.at, vs.length), 0, u.v);
+      state.connect.vv = (state.connect.vv ?? 0) + 1; box.innerHTML = vesselsHtml(); saveProgress(); toast(`${u.v.name} is back.`); return true;
+    };
+    state.accept = () => { if (!state.unitsPicked) { UNITS_FIRST(); return; } box.onchange = null; box.onclick = null; state.vUndo = null; state.vUndoApply = null; forward(); };      // the page is settled: its Ctrl+Z list is let go (OakBarn Brewery, 2026-12-29: "clean memory stacks during an interview when no longer needed")
     return;
   }
   for (const id of ['#next5', '#next5a']) $(id).disabled = false;

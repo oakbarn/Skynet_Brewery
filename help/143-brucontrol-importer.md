@@ -19,13 +19,6 @@ there when you answer Yes to its BruControl question (see Installing the Importe
 
 A short welcome: what the Importer does, and that it never changes BruControl or its files. Click **Next ▶**.
 
-**🖨 Print and Download BruControl Connection Information** (bottom left, with a red border) comes first: **Next ▶** shows ⛔ until you
-have printed or saved it once on this computer, and a click on it says so. The button reads the config file you picked before, else the
-newest BruControl config file (.brucfg) in your BruControl folders; **📂 Another file…** picks a different one. The pop-up shows each board
-(Interface): its ID, BruControl board, Skynet board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled, and how many
-items are on its Ports. **🖨 Print** prints it; **📄 Download** saves it as a text file (opens in Notepad). Keep it while you set up your
-Interfaces in Skynet. A network board's WiFi name and password are not in the BruControl file. **↺ Restart Fresh** asks for it again.
-
 **Already exported?** Once the Importer has exported a file, a big red box at the top of the Welcome page says so, with its date: if
 you already set up your Skynet Brewery from it, don't do it again unless you want to start over. **Exporting again restarts the Setup
 Interview in Skynet**: Skynet then asks once, **Keep my brewery** or **Start Over**, and Start Over builds a new Schema. The box blocks
@@ -112,6 +105,12 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
   Processes (scripts) and gGlobals it has.
 - **Double-click** a file (or click it and **Next ▶**) to pick it and go on. Back and Next are at the top and the bottom.
 
+**BruControl Connection Information.** Next opens a pop-up with the connection information of the file you picked: first how to load
+firmware (Skynet or BruControl) over USB, then each board (Interface): its ID, BruControl board, Skynet board, connection, USB (COM)
+Port or IP Address and Port, answer time, Enabled, and how many items are on its Ports. **🖨 Print** and **📄 Download** (a text file
+that opens in Notepad) have a red border, and the pop-up's **Next ▶** shows ⛔ until you click one of them for that file: keep it while
+you set up your Interfaces in Skynet. **◀ Back** (or Esc) goes back to this page to pick another file.
+
 ## Names
 
 **Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,
@@ -153,8 +152,8 @@ here) and, once for the pair, what it becomes in Skynet with its Skynet name. On
 on the Tab, the top one is ticked for you. **OK** goes on when each name has one ticked. The one left out shows a red note under its
 Label on its page, with **Change** to open the dialog again.
 
-**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). It is a must: US and Metric
-both start unticked, and anything else on that page shows a red pop-up until one is picked. What your BruControl probes show (°F is
+**Units** are asked on the **Vessels** page, the first page that shows any units (beside the Volume). It is a must: the US and Metric Tick Boxes
+both start unticked (ticking one unticks the other), and anything else on that page shows a red pop-up until one is picked. What your BruControl probes show (°F is
 US, °C is Metric) is given beside it as a hint. Changing them turns any Volume already typed into the new units. The Setup
 Interview's Units page then comes ticked with your pick.
 
@@ -322,8 +321,8 @@ The steps are explained one by one below:
    analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
    marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap
    only turns ON; a Process turns it OFF, as in BruControl.
-6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**, **Delete**
-   one (✖) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
+6. **Your vessels.** The vessels found in your BruControl names and Scripts, one row each: rename one, set its **Side**,
+   **🗑 Discard** one (last column: it asks first, and **Ctrl+Z** brings it back with its answers) or **➕ Add a vessel**. Tick what each one is **Used for** (BK, HLT, BK and HLT, MLT, All in One or Other: the Setup
    Interview's own list) and how it is **Heated** (Not Heated, Gas or Electric), one tick each; the ticks already set are guesses from
    your names and Scripts. A Heated tick read from a Script (a heater the Script runs, or a message such as "Light Boil Kettle Now")
    says **(from Script)**, and hovering shows the Script line; a vessel the Script tells you to light, with nothing on a Port to heat

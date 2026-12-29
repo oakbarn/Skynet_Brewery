@@ -19,14 +19,6 @@ l'y met quand vous répondez Oui à sa question BruControl (voir Installer l'Imp
 
 Un court mot de bienvenue : ce que fait l'Importer, et qu'il ne change jamais BruControl ni ses fichiers. Cliquez sur **Next ▶**.
 
-**🖨 Print and Download BruControl Connection Information** (en bas à gauche, avec une bordure rouge) passe en premier : **Next ▶** montre ⛔
-tant que vous ne l'avez pas imprimé ou enregistré une fois sur cet ordinateur, et un clic dessus le dit. Le bouton lit le fichier de
-configuration choisi avant, sinon le plus récent fichier de configuration BruControl (.brucfg) de vos dossiers BruControl ; **📂 Another
-file…** en choisit un autre. La fenêtre montre chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la connexion, le
-port USB (COM) ou l'adresse IP et le port, le temps de réponse, Enabled, et combien d'éléments sont sur ses ports. **🖨 Print** l'imprime ;
-**📄 Download** l'enregistre en fichier texte (il s'ouvre dans le Bloc-notes). Gardez-le pendant que vous configurez vos Interfaces dans
-Skynet. Le nom et le mot de passe WiFi d'une carte réseau ne sont pas dans le fichier BruControl. **↺ Restart Fresh** le redemande.
-
 **Déjà exporté ?** Une fois que l’Importer a exporté un fichier, un grand encadré rouge en haut de la page de bienvenue le dit, avec sa
 date : si vous avez déjà configuré votre Skynet Brewery avec, ne le refaites pas, sauf si vous voulez tout recommencer. **Exporter à
 nouveau relance le Setup Interview dans Skynet** : Skynet demande alors une fois **Keep my brewery** ou **Start Over**, et Start Over
@@ -113,6 +105,13 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
   de Processes (scripts) et de gGlobals il a.
 - **Double-cliquez** sur un fichier (ou cliquez dessus puis **Next ▶**) pour le choisir et continuer. Back et Next sont en haut et en bas.
 
+**Informations de connexion BruControl.** Next ouvre une fenêtre avec les informations de connexion du fichier choisi : d'abord comment
+charger un firmware (Skynet ou BruControl) par USB, puis chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la
+connexion, le port USB (COM) ou l'adresse IP et le port, le temps de réponse, Enabled, et combien d'éléments sont sur ses ports.
+**🖨 Print** et **📄 Download** (un fichier texte qui s'ouvre dans le Bloc-notes) ont une bordure rouge, et le **Next ▶** de la fenêtre
+montre ⛔ tant que vous n'avez pas cliqué l'un des deux pour ce fichier : gardez-le pendant que vous configurez vos Interfaces dans
+Skynet. **◀ Back** (ou Échap) revient à cette page pour choisir un autre fichier.
+
 ## Noms {#names}
 
 **Vos Labels peuvent être vos Voice Commands.** La première fois que la page Noms s'ouvre, une fenêtre bleue l'explique : chaque élément
@@ -160,7 +159,7 @@ pour vous. **OK** s'active quand chaque nom a un élément coché. Celui laissé
 avec **Change** pour rouvrir la fenêtre.
 
 Les **Units** sont demandées sur la page **Vessels**, la première page qui montre des unités (à côté du Volume). C'est obligatoire :
-US et Metric sont décochés au départ, et toute autre action sur cette page montre une fenêtre rouge tant qu'aucun n'est choisi. Ce que
+les cases US et Metric sont décochées au départ (cocher l'une décoche l'autre), et toute autre action sur cette page montre une fenêtre rouge tant qu'aucun n'est choisi. Ce que
 montrent vos sondes BruControl (°F donne US, °C donne Metric) est donné à côté comme indice. Les changer convertit tout Volume déjà
 tapé dans les nouvelles unités. La page Units du Setup Interview arrive ensuite cochée avec votre choix.
 
@@ -337,7 +336,7 @@ Les étapes sont expliquées une par une ci-dessous :
    son nom le disent. Un **Bouton** arrive comme un Bouton lumineux qu'un appui ne fait que mettre sur ON ; un Processus le remet sur OFF,
    comme dans BruControl.
 6. **Vos cuves.** Les cuves trouvées dans vos noms et Scripts BruControl, une ligne chacune : renommez-en une, réglez son **Side**,
-   supprimez-en une (✖, **Delete**) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
+   écartez-en une (**🗑 Discard**, dernière colonne : il demande d'abord, et **Ctrl+Z** la ramène avec ses réponses) ou **➕ Add a vessel**. Cochez à quoi chacune sert, **Used for** (BK, HLT, BK and HLT, MLT, All in One
    ou Other : la liste de l'Interview de configuration) et comment elle est chauffée, **Heated** (Not Heated, Gas ou Electric), une
    coche chacun ; les coches déjà mises sont des suppositions d'après vos noms et vos Scripts. Une coche Heated lue dans un Script (une résistance ou un brûleur que le Script commande, ou un message comme « Light Boil Kettle Now ») indique **(from Script)**, et le survol montre la ligne du Script ; une cuve que le Script vous dit d'allumer, sans rien sur un Port pour la chauffer, indique **lit by hand** (allumée à la main). Un fermenteur (Cold Side) a ses propres questions plus
    tard ; chaque fermenteur numéroté (Ferm1, Ferm2 ...) a sa propre ligne, et le nombre de fermenteurs (Number of Fermentors) de l'Interview de configuration part de ceux-ci. Son **Volume** est facultatif ; s'il est tapé, c'est le **Purported Volume** (volume annoncé) de la cuve dans l'Interview de configuration (la taille, Size, d'un fermenteur). Il n'y a pas de hauteur ni de diamètre ici : Skynet demande la taille, les sorties, les vannes et
