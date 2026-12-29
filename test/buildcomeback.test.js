@@ -31,7 +31,7 @@ const back = app.slice(app.indexOf('async function detourAndBack('), app.indexOf
 assert.match(back, /const keep = wsName;[\s\S]*wsName = keep/, 'the Add box comes back on the Tab you were on');
 
 // the Tab bar
-assert.match(app, /onclick: \(\) => \{ if \(w\.name !== wsName\) tabLeft = \{ from: wsName, at: Date\.now\(\) \};/, 'the first click remembers the Tab it left');
+assert.match(app, /onclick: \(\) => \{ (?:if \(hoseDrawnToTab\(w\)\) return; )?if \(w\.name !== wsName\) tabLeft = \{ from: wsName, at: Date\.now\(\) \};/, 'the first click remembers the Tab it left');
 const dbl = app.slice(app.indexOf('function tabDblClick('), app.indexOf('function renderTabs('));
 assert.match(dbl, /\.build/, 'only from the Build Tab');
 assert.match(dbl, /editWorkspace\(\)\.finally\(/, 'back after Tab settings close');

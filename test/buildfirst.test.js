@@ -99,7 +99,7 @@ assert.match(help, /### The Watermark/, 'Help 55 Watermark');
   for (const b of ['drawPipe', 'drawQdHose', 'drawHose']) assert.ok(src.includes(`$('#${b}').onclick = () => { stopDrawing(); drawAgain = '${b}';`), b + ' stays on');
   assert.match(src, /const again = drawAgain; stopDrawing\(true\);/, 'finishing one keeps it on');
   assert.match(src, /renderWs\(\); reArm\(\);\n\}/, 'and arms the next one');
-  assert.match(src, /if \(b && b\.id !== drawAgain && b\.id !== 'finishPipe'\) stopDrawing\(\);/, 'any other button lets go');
+  assert.match(src, /if \(b && b\.id !== drawAgain && b\.id !== 'finishPipe'( && !\(drawHose[^\n]*?\))?\) stopDrawing\(\);/, 'any other button lets go');
 }
 { // Finish Build fits a Build that is too big into its Tab (2026-12-07: "It should be built to fit the screen")
   const src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
