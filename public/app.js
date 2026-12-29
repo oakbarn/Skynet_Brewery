@@ -807,7 +807,7 @@ function tabDblClick() {
 }
 function renderTabs() {
   const t = $('#wsTabs'); t.innerHTML = '';
-  for (const w of shownTabs()) t.append(h('button', { class: (w === curWs() && !menuTab ? 'active' : '') + (w.build ? ' buildTab' : '') + (isHiddenTab(w) ? ' hiddenTab' : ''), onclick: () => { if (w.name !== wsName) tabLeft = { from: wsName, at: Date.now() }; wsName = w.name; sel = null; leaveMenuTab(); renderTabs(); renderWs(); },
+  for (const w of shownTabs()) t.append(h('button', { 'data-ws': w.name, class: (w === curWs() && !menuTab ? 'active' : '') + (w.build ? ' buildTab' : '') + (isHiddenTab(w) ? ' hiddenTab' : ''), onclick: () => { if (hoseDrawnToTab(w)) return; if (w.name !== wsName) tabLeft = { from: wsName, at: Date.now() }; wsName = w.name; sel = null; leaveMenuTab(); renderTabs(); renderWs(); },
     ondblclick: () => { if (editing) tabDblClick(); }, ...(editing ? { title: w.build ? 'Build Tab: build the new thing here, then press Finish Build ...' : `${isHiddenTab(w) ? 'Hidden Special Tab: shows only in Edit layout. ' : ''}Tab ID ${w.id || '(given when saved)'}. Double-click for Tab settings` } : {}) }, w.build ? '🔨 ' + w.name : isHiddenTab(w) ? '👻 ' + w.name : w.name));
   $('#saveBuild').classList.toggle('hidden', !buildWs());
   $('#previewBuild').classList.toggle('hidden', !buildWs());
@@ -7608,8 +7608,13 @@ function showGeo(ev, it) {
   geoTip.textContent = `X ${Math.round(it.x || 0)}   Y ${Math.round(it.y || 0)}   W ${Math.round(it.w || 0)}   H ${Math.round(it.h || 0)}`;
   geoTip.style.left = ev.clientX + 16 + 'px'; geoTip.style.top = ev.clientY + 16 + 'px'; geoTip.classList.remove('hidden');
 }
-window.addEventListener('pointerup', () => {
+window.addEventListener('pointerup', ev => {
   cancelLongPress(); geoTip.classList.add('hidden');
+  // a hose's open end dragged onto a Tab button goes on to that Tab (OakBarn Brewery, 2026-12-29)
+  if (drag?.mode === 'point' && drag.moved && drag.item?.hose && (drag.i === 0 || drag.i === drag.item.points.length - 1)) {
+    const tb = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('#wsTabs button[data-ws]'), w = tb && draft?.workspaces.find(x => x.name === tb.dataset.ws);
+    if (w && w.name !== drag.item.workspace) { const it = drag.item, k = drag.i === 0 ? 'from' : 'to'; drag = null; hoseToTab(it, k, w.name); return; }
+  }
   if (drag) drag.done = true;       // let go: a loose end where it is dropped may now join a pipe (joinLooseEnds)
   if (drag?.mode === 'move' && drag.item.kind === 'ip' && !isFitting(drag.item)) attachIp(drag.item);
   if (drag?.mode === 'move' && drag.moved) {      // a free Tab_Fitting (or its Start IP) dropped on a vessel port joins it
@@ -7643,6 +7648,7 @@ window.addEventListener('pointerup', () => {
   }
   if (drag?.mode === 'point' && drag.moved && isQdHose(drag.item) && drag.i === drag.item.points.length - 1) {     // a QD hose's free end (Rule 5.28)
     const t = qdTarget(drag.item, drag.item.points[drag.i]); drag.item.to = t?.id ?? null; if (t) drag.item.points[drag.i] = [...t.c];
+    qdBendDots(drag.item);      // pulled long: a bend dot every 200 px to grab
   }
   else if (drag?.mode === 'point' && drag.moved && (drag.i === 0 || drag.i === drag.item.points.length - 1)) rejoinEnds(null, drag.item, drag.i === 0 ? 'from' : 'to');     // the let-go end dropped on an IP joins it (Rule 5.37); the other end stays as it is
   if (drag?.mode === 'point' || drag?.mode === 'pipe') renderWs();
@@ -7686,7 +7692,7 @@ document.addEventListener('keydown', ev => {
 });
 // any other button or drop down of Edit layout lets go of ▬ Pipe / 〰 Hose (the button itself starts a new one)
 document.addEventListener('pointerdown', ev => { if (!drawAgain) return; const b = ev.target?.closest?.('#editBar button, #editBar select, .menuBtn, .tabs button');
-  if (b && b.id !== drawAgain && b.id !== 'finishPipe') stopDrawing(); }, true);
+  if (b && b.id !== drawAgain && b.id !== 'finishPipe' && !(drawHose && drawPts?.length && b.closest('#wsTabs') && b.dataset.ws !== wsName)) stopDrawing(); }, true);      // a hose being drawn may go on to another Tab (hoseDrawnToTab)
 // Touch screens have no double-click: hold a finger on an item for 0.6 s to open its properties
 let lp = null;
 function startLongPress(ev, kind, id) {
@@ -8371,6 +8377,66 @@ function deletePipe(p) {
   draft.graphics = draft.graphics.filter(g => !own.includes(g));
   return own.length;
 }
+// A hose drawn or dragged to another Tab (OakBarn Brewery, 2026-12-29: "if a hose is drawn to a tab it appears on that tab. one side of the
+// hose needs to be anchored to the side and enough hose to easily grab the end"): click a Tab button while drawing a hose, or drop a hose's
+// open end on a Tab button. On this Tab the hose ends at the nearer side on a Tab Link (Rule 5.53); the other Tab opens with its partner
+// anchored on the opposite side and the same kind of hose (a Quick Disconnect hose stays one) coming in from it, HOSE_IN_PX long, its end
+// loose to grab and put where it goes
+const HOSE_IN_PX = 220, QD_BEND_PX = 200;
+const qdBendPx = () => +S.config.brewDefaults?.qdBendPx >= 50 ? +S.config.brewDefaults.qdBendPx : QD_BEND_PX;      // ☰ Menu > Default settings (2026-12-29: "Make the 200 px Blue Dot a default setting")
+// a long Quick Disconnect hose (OakBarn Brewery, 2026-12-29: "simply add a Bend dot every 200 px"; "Make the 200 px Blue Dot a default
+// setting and add that in the Default settings as well"): every stretch longer than that gets bend points along it, so there is always
+// one near to grab
+function qdBendDots(p) {
+  if (!p?.qd || !Array.isArray(p.points)) return;
+  const out = [p.points[0]];
+  for (let i = 1; i < p.points.length; i++) {
+    const a = p.points[i - 1], b = p.points[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / qdBendPx());
+    for (let j = 1; j < n; j++) out.push([Math.round(a[0] + (b[0] - a[0]) * j / n), Math.round(a[1] + (b[1] - a[1]) * j / n)]);
+    out.push(b);
+  }
+  p.points = out;
+}
+function hoseDrawnToTab(w) {
+  if (!editing || !draft || !drawHose || !drawPts?.length || w.name === wsName) return false;
+  const tab = curWs(), W = +tab?.width || 1600, last = drawPts[drawPts.length - 1];
+  drawPts.push([last[0] < W / 2 ? 0 : W, last[1]]);      // on to the nearer side
+  finishPipe(null); stopDrawing();      // the hose tool lets go, so the end on the other Tab can be grabbed at once
+  const g = sel && findItem('gfx', sel.id); if (g?.hose) hoseToTab(g, 'to', w.name);
+  return true;
+}
+function hoseToTab(p, k, tabName) {
+  const ws = p.workspace, tab = draft.workspaces.find(x => x.name === ws), to = draft.workspaces.find(x => x.name === tabName); if (!to) return;
+  pushUndo(`hose to ${tabName}`); const wasQd = !!p.qd;
+  const i = k === 'from' ? 0 : p.points.length - 1, W = +tab?.width || 1600, H = +tab?.height || 900, end = p.points[i];
+  const right = end[0] >= W / 2, y = Math.round(Math.max(40, Math.min(H - 40, end[1])));
+  // this side: its old loose coupling goes, a Tab Link on the side takes the end
+  const old = p[k], own = typeof old === 'string' && ownCoupling(old, p); if (own) draft.graphics = draft.graphics.filter(x => x !== own);
+  const link = nextLinkName(draft.graphics);
+  const a = { id: newId(), kind: 'ip', workspace: ws, x: right ? W - 40 : 0, y: y - 20, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
+  draft.graphics.push(a); giveName(a, draft.graphics);
+  p[k] = a.id; p.points[i] = ipCenter(a);
+  if (p.qd && k === 'to') { p.qd = false; delete p.qdOn; }      // its far end is now on the other Tab: this piece is plain hose to the side
+  // the other Tab: the partner on the opposite side, the hose coming in from it with its end loose
+  const W2 = +to.width || 1600, H2 = +to.height || 900, left = right;
+  // on a clear stretch of that side, nearest the height it left this Tab at, so the hose and its end are not under a Device
+  const boxes = [...draft.elements.filter(e => e.workspace === tabName), ...draft.graphics.filter(g => g.workspace === tabName && !Array.isArray(g.points))]
+    .map(o => [+o.x || 0, +o.y || 0, (+o.x || 0) + (+o.w || 0), (+o.y || 0) + (+o.h || 0)]);
+  const band = yy => { const x0 = left ? 0 : W2 - HOSE_IN_PX - 40, x1 = x0 + HOSE_IN_PX + 40; return !boxes.some(([a, b2, c2, d]) => a < x1 && c2 > x0 && b2 < yy + 100 && d > yy - 30); };
+  let y2 = Math.round(Math.max(40, Math.min(H2 - 130, y)));
+  for (let d = 0; d <= H2; d += 20) { const up = y2 - d, dn = y2 + d; if (dn <= H2 - 130 && band(dn)) { y2 = dn; break; } if (up >= 40 && band(up)) { y2 = up; break; } }
+  const b = { id: newId(), kind: 'ip', workspace: tabName, x: left ? 0 : W2 - 40, y: y2 - 20, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
+  draft.graphics.push(b); giveName(b, draft.graphics);
+  const c = ipCenter(b), dx = left ? 1 : -1, pts = [c, [c[0] + dx * HOSE_IN_PX * 0.45, c[1] + 70], [c[0] + dx * HOSE_IN_PX, c[1] + 20]].map(q => q.map(Math.round));
+  const q = { id: newId(), kind: 'pipe', hose: true, workspace: tabName, points: pts, color: p.color || '#c9ced3', size: p.size || String(defHoseIn()), from: b.id, to: null };
+  if (wasQd) q.qd = true;
+  stampIpType(q);
+  if (!q.qd) q.to = endCoupling(q.points, q.points.length - 1, q.points.length - 2, tabName);
+  qdBendDots(q); giveName(q, draft.graphics); if (!String(q.label ?? '').trim()) q.label = q.name;
+  draft.graphics.push(q); moveLayer(draft, tabName, q, 1);
+  tabLeft = { from: ws, at: Date.now() }; wsName = tabName; sel = { kind: 'gfx', id: q.id }; renderTabs(); renderWs();
+  undoNote(`🔗 ${p.name || p.label} goes on to the ${to.label || tabName} Tab through Tab Link ${link}: its end there is loose to put where it goes. ↩ Undo (Ctrl+Z) undoes it.`, () => undoLast(), 8000);
+}
 let pipeDoneAt = 0;      // when the last pipe or hose was finished: the rest of that double-click is not a new one
 function finishPipe(to) {
   pipeDoneAt = Date.now();
@@ -8396,6 +8462,7 @@ function finishPipe(to) {
     const id = [g.from, g.to].find(id => typeof id === 'string' && draft.graphics.some(x => x.kind === 'pipe' && !x.hose && x !== g && x.workspace === wsName && (x.from === id || x.to === id)));
     if (id) takeNeighbour(g, draft.graphics.find(x => x.kind === 'pipe' && !x.hose && x !== g && x.workspace === wsName && (x.from === id || x.to === id)), id);
   }
+  if (qd) qdBendDots(g);
   giveName(g, draft.graphics);
   // saved as drawn, with no Properties pop-up (OakBarn Brewery, 2026-12-07, Manifold 1: "Save should be implicit for a Pipe or Hose and no
   // need for the Pop Up Dialog. If Not drawn correctly you can use the Delete Key"): it stays picked, so the Delete key takes it away
@@ -28490,6 +28557,7 @@ function renderDefaultTab(box) {
     ['_psb', 'Sizes', 'box'],
     ['defOpenSize', 'IP Openings', 'sel', sizePick(OPEN_SIZES), true, false, { tip: 'The size a new opening (IP) on a vessel starts with.', with: ['defOpenIp', 'IP Type', 'sel', ipTypePick(+d.defOpenSize || 1.5), false, false, { tip: 'The IP Type a new opening on a vessel starts with.' }] }],
     ['defHoseSize', 'Default Hose Size', 'sel', sizePick(HOSE_SIZES), true, false, { tip: DEF_TIPS.hose, with: ['defHoseIp', 'IP Type', 'sel', ipTypePick(+d.defHoseSize || 0.5).filter(([t]) => ipFamily(t) !== 'qd'), false, false, { tip: DEF_IP_TIPS.hose }] }],
+    ['qdBendPx', 'QD Hose Bend Dot every (px)', 'num', null, false, false, { tip: 'A long Quick Disconnect hose gets a blue bend dot this often along it, so there is always one near to grab and drag. 200 to start; 50 at least.', def: QD_BEND_PX }],
     ['defPipeSize', 'Default Pipe Size', 'sel', sizePick(PIPE_SIZES), true, false, { tip: DEF_TIPS.pipe, with: ['defPipeIp', 'IP Type', 'sel', ipTypePick(+d.defPipeSize || 0.5), false, false, { tip: DEF_IP_TIPS.pipe }] }],
     // the Pipe and Hose pixels moved into the Tab Profile with the New Tabs boxes (OakBarn Brewery, 2026-11-17: "Tab Profile")
     // IP Type sizes (OakBarn Brewery, 2026-11-16: "A list of the sizes and type in Defualts with a TickBox to show in the List"; "all

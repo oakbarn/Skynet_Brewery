@@ -16,6 +16,19 @@ other, so the flow colors carry on to the other Tab. Skynet draws no spray at a 
 
 Under each Tab Link Skynet shows the Tab it goes on to. On a running Tab, click it to open that Tab.
 
+## Drawing a hose to another Tab
+
+While you draw a hose, click the button of another Tab at the top (or drag a hose's loose end onto that button). Skynet:
+
+- ends the hose on this Tab at a new Tab Link on the nearer side;
+- opens the other Tab, with the partner Tab Link on the opposite side, in a clear stretch;
+- draws the same hose coming in from there, with enough hose to grab its loose end and put it where it goes.
+
+A Quick Disconnect hose stays a Quick Disconnect hose on the other Tab. **Undo** (Ctrl+Z) takes it all back.
+
+A long Quick Disconnect hose gets a blue bend dot every 200 px, so there is always one near to grab and drag. Change how often in
+☰ Menu > Default settings, **QD Hose Bend Dot every (px)**.
+
 ## One partner only
 
 A Tab Link has exactly one partner. For several Fermentors, put Tees and a valve for each one after the Tab Link, as in a real

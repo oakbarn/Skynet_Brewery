@@ -5016,6 +5016,13 @@ sophisticated setup with motorized valves"; Help 269).
   FV 1"); when Skynet can't tell which hose, "No Quick Disconnect hose is shown in FV 1: put it ...". Done moves the drawing there and
   always goes on. A transfer has no hose ask of its own: no hose move before the pump, and the Manifold Set's blue
   check (Rule 16.17) is as it was. `Hose_1.connect` in a Process is unchanged (Rule 5.34).
+- Drawing a hose to another Tab (OakBarn Brewery, 2026-12-29: "if a hose is drawn to a tab it appears on that tab. one side of the
+  hose needs to be anchored to the side and enough hose to easily grab the end"): while a hose is drawn, a click on another Tab's button
+  (or a hose's loose end dropped on it) ends the hose at a new Tab Link on the nearer side of this Tab, opens the other Tab with the
+  partner Tab Link on its opposite side in a clear stretch, and draws the same kind of hose (Quick Disconnect stays Quick Disconnect)
+  from it with about 220 px of hose and a loose end to grab. One Undo takes it all back.
+- A long Quick Disconnect hose gets a blue bend dot every 200 px ("simply add a Bend dot every 200 px"; "Make the 200 px Blue Dot a
+  default setting and add that in the Default settings as well"): ☰ Menu > Default settings, QD Hose Bend Dot every (px), 50 at least.
 
 5.54 **Hoses, pipes, valves and fittings work the same on every Tab** (OakBarn Brewery, 2026-12-24: "If the fermentor has a QD IP, it
 should connect. I would have assumed it would on the hotside. Hose, Pipes, Valves and so on should be no different regardless of a
@@ -12929,3 +12936,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 2.75 CHANGED (OakBarn Brewery: "when a Gas Burner is being lit with a standing pilot light we need to see flow of gas with a pop up ... if an electronic ignition good size orange glow at center of burner"): standing Pilot = Gas flowing note 4 s and flames at 1 s; Electronic = orange glow at the burner's center (Orange Glow is now the Igniter's starting Overlay, was the Small Flashing Lightning Bolt); auto Pilot = big pilot flame 5 s with Pilot valve open, then small. Checked against both programs: Panel only.
 - 2026-12-29: Rule 16.1 CHANGED and Rule 6.59 bullet added (OakBarn Brewery: "If you used a normally open to stop a pump, there would need to be a delay (set by user but at least 30 sec so the pump does not constantly cycle) and then pump back on"; "maybe 15 seconds min then"): the fly sparge float stops the sparge water at once and lets it run again only after the float's Pump restart delay (30 s unless set, at least 15 s), for both float kinds; the sparge Low flow alarm stays quiet while it waits. Help 266 (and French). Panel only.
 - 2026-12-29: Rule 16.1 HERMS mash added (OakBarn Brewery, as he left for the night: "If questions, use your recommended"; way A): a new Brew Process job HERMS_Probe; the Skynet_Mash Template heats the mash with the HLT heater following it (new heater properties .follow, .followpump, .followmax in lib/control.js), only while the mash pump runs, both probes read and the HLT water stays below the Setpoint + 15 °F (8 °C); then back to the sparge water on its own probe. Rule 6.44 item 7: the only probe that says HERMS fills the job. Help 253 (and French). Panel only.
+- 2026-12-29: Rule 5.53 bullets added (OakBarn Brewery: "if a hose is drawn to a tab it appears on that tab"; "Make the 200 px Blue Dot a default setting"): a hose drawn or dropped on another Tab's button goes on there through a new Tab Link pair; QD hose bend dots every 200 px, a Default setting.

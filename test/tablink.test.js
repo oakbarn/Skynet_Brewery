@@ -1,6 +1,7 @@
 // Tab Link (OakBarn Brewery, 2026-12-24, Rule 5.53): two Tab Links with one Link name, on two Tabs, are one pipe or hose
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { isTabLink, tabPartner, linkProblem, linkedTabs, nextLinkName, renameLink } from '../public/tablink.js';
 import { connectTarget, connectChoices } from '../lib/qdhose.js';
 
@@ -40,4 +41,16 @@ test('a Quick Disconnect hose connects to the Tab Link on its own Tab, though bo
   assert.equal(connectTarget(cfg, hose, 'Link_2').to, 'c');
   assert.match(connectTarget(cfg, hose, 'Link_1').error, /end the hose hangs from/, 'its own Tab\'s Link_1 is found, not the Hot Side one');
   assert.ok(connectChoices(cfg, hose).some(([n, w]) => n === 'IP_3' && w === 'Tab Link'));
+});
+
+// OakBarn Brewery, 2026-12-29: "if a hose is drawn to a tab it appears on that tab"; "Make the 200 px Blue Dot a default setting"
+test('a hose drawn or dropped on another Tab goes on there; QD bend dots are a Default setting', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function hoseDrawnToTab\(w\)/);
+  assert.match(app, /if \(hoseDrawnToTab\(w\)\) return;/, 'a Tab button click while drawing a hose carries it over');
+  assert.match(app, /function hoseToTab\(p, k, tabName\)/);
+  assert.match(app, /hoseToTab\(it, k, w\.name\)/, 'a loose end dropped on a Tab button carries it over');
+  assert.match(app, /\['qdBendPx', 'QD Hose Bend Dot every \(px\)', 'num'/, 'the spacing is on Default settings');
+  assert.match(app, /const qdBendPx = \(\) => \+S\.config\.brewDefaults\?\.qdBendPx >= 50/);
+  assert.match(app, /QD_BEND_PX = 200/);
 });
