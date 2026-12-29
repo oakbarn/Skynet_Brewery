@@ -24,6 +24,16 @@ The best pick is also shown in **gray after the cursor**. To take it:
 | **Esc** | Closes the list |
 | Click or tap | Takes that pick |
 
+## A quick way to type a Device name
+
+A Device's name starts with its Interface ID and its Port, such as `BR_1wire_1x1` in `BR_1wire_1x1_Cntl~Box~Temp_BH`, and that front part does not change. So you only need to type the Interface ID and the Port:
+
+- Type `BR_1wire_1x1`. When no other Device starts that way, it is the only name in the list and it shows in gray after the cursor. Press **Tab**, **Enter** or the **Right arrow** and the full name goes into the line.
+- When another Port starts the same way, such as `BR_2` and `BR_25`, the list shows both. Pick the one you want, or type the underscore after the Port: `BR_2_` can only be Port 2.
+- Nothing goes in by itself: the full name goes in when you press the key or pick it from the list.
+
+The full name is what goes into the Process, so the line is easy to read later. It still follows the Device if you rename it, or move it to another Tab and its Tab ID at the end changes (see [Name Change and hidden keys](80-name-change-and-hidden-keys)).
+
 ## After a dot: attributes
 
 Type a name and a dot, and the list shows that item's attributes, with its main value first (`.state` for a pump, `.value` for a probe). Each letter you type narrows the list to the attributes that start with those letters:

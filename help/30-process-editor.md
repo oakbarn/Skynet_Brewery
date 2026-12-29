@@ -73,7 +73,7 @@ A Process has a hidden key, so **Rename** only changes its name: every other Pro
 
 ## Predictive text: Ctrl+Space
 
-While you type, a list offers the commands and names that fit; press **Ctrl+Space** or **💡 Suggest** to see what can go at the cursor. See [Predictive text](79-predictive-text).
+While you type, a list offers the commands and names that fit; press **Ctrl+Space** or **💡 Suggest** to see what can go at the cursor. For a Device, typing its Interface ID and Port is enough, such as `BR_1wire_1x1` or `BR_2_`. See [Predictive text](79-predictive-text).
 
 ## Picture paths: Alt+P
 

@@ -24,6 +24,16 @@ Le meilleur choix est aussi montré **en gris après le curseur**. Pour le prend
 | **Échap** | Ferme la liste |
 | Clic ou toucher | Prend ce choix |
 
+## Une façon rapide de taper un nom de Device {#a-quick-way-to-type-a-device-name}
+
+Le nom d'un Device commence par son ID d'Interface et son Port, comme `BR_1wire_1x1` dans `BR_1wire_1x1_Cntl~Box~Temp_BH`, et cette partie avant ne change pas. Il suffit donc de taper l'ID d'Interface et le Port :
+
+- Tapez `BR_1wire_1x1`. Quand aucun autre Device ne commence ainsi, c'est le seul nom dans la liste et il s'affiche en gris après le curseur. Appuyez sur **Tab**, **Entrée** ou la **Flèche droite** et le nom complet va dans la ligne.
+- Quand un autre Port commence de la même façon, comme `BR_2` et `BR_25`, la liste montre les deux. Choisissez celui que vous voulez, ou tapez le trait de soulignement après le Port : `BR_2_` ne peut être que le Port 2.
+- Rien ne s'ajoute tout seul : le nom complet va dans la ligne quand vous appuyez sur la touche ou le choisissez dans la liste.
+
+C'est le nom complet qui va dans le Process, donc la ligne reste facile à lire plus tard. Il suit toujours le Device si vous le renommez, ou si vous le déplacez vers un autre Tab et que son Tab ID à la fin change (voir [Changement de nom et clés cachées](80-name-change-and-hidden-keys)).
+
 ## Après un point : les attributs {#after-a-dot-attributes}
 
 Tapez un nom et un point, et la liste montre les attributs de cet élément, avec sa valeur principale en premier (`.state` pour une pompe, `.value` pour une sonde). Chaque lettre que vous tapez réduit la liste aux attributs qui commencent par ces lettres :
