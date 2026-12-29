@@ -17,6 +17,19 @@ l'autre, donc les couleurs de flux continuent sur l'autre onglet. Skynet ne dess
 
 Sous chaque Tab Link, Skynet montre l'onglet vers lequel il va. Sur un onglet en marche, cliquez dessus pour ouvrir cet onglet.
 
+## Tirer un boyau vers un autre onglet {#drawing-a-hose-to-another-tab}
+
+Pendant que vous tirez un boyau, cliquez sur le bouton d'un autre onglet en haut (ou glissez le bout libre d'un boyau sur ce bouton). Skynet :
+
+- termine le boyau sur cet onglet à un nouveau Tab Link, du côté le plus proche ;
+- ouvre l'autre onglet, avec le Tab Link partenaire du côté opposé, dans un espace libre ;
+- y dessine le même boyau qui arrive de là, avec assez de boyau pour saisir son bout libre et le mettre où il va.
+
+Un boyau à raccord rapide reste un boyau à raccord rapide sur l'autre onglet. **Undo** (Ctrl+Z) annule le tout.
+
+Un long boyau à raccord rapide reçoit un point de courbure bleu tous les 200 px, pour qu'il y en ait toujours un à portée pour le saisir et
+le glisser. Changez l'intervalle dans ☰ Menu > Default settings, **QD Hose Bend Dot every (px)**.
+
 ## Un seul partenaire {#one-partner-only}
 
 Un Tab Link a exactement un partenaire. Pour plusieurs fermenteurs, mettez des tés et une vanne pour chacun après le Tab Link, comme
