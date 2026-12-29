@@ -896,7 +896,7 @@ const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggeste
 // and what Show does, with a small empty tick box (OakBarn Brewery markup, 2026-12-26, Pumps page): every page with the Label paragraph has a Show column
 // the Floats page's third line, under Label and Show (OakBarn Brewery, 2026-12-29, his Your Floats picture: "find a place to add Fly
 // Sparge floats are normally Closed"); "usually", since a brewer may have wired a Normally Open one, and the Contact box still lets them pick
-const FLOAT_NC_NOTE = '<p class="labelNote"><b>Contact:</b> Fly Sparge floats are usually <b>Normally Closed</b>.</p>';
+const FLOAT_NC_NOTE = '<p class="labelNote"><b>Hint:</b> Fly Sparge floats are usually <b>Normally Closed</b>, but <b>Normally Open</b> can work with a Delay. Both are built into Skynet Panel.</p>';
 const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p><p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>`;
 // "BruControl Display Name" (OakBarn Brewery, 2026-12-23, his Graphs (Charts) page picture): the name came from BruControl
 const pickHeadsOf = (what = '') => `<th>BruControl Display Name</th><th class="labelHead">Label</th><th class="tickHead" title="Display the ${what}Label on the Tab (screen). Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>`;

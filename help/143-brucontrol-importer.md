@@ -317,6 +317,8 @@ The steps are explained one by one below:
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget**: Skynet asks you to do it by hand and confirm it is done.
+   The **Floats** page has a hint: Fly Sparge floats are usually **Normally Closed**, but **Normally Open** can work with a Delay
+   (the float's **Pump restart delay** in Skynet Panel). Both are built into Skynet Panel.
    A pulse **flow meter** comes in as a Skynet Flow meter: its pulses per unit come from its Rate Divider, its Units from its Suffix. An
    analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
    marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap

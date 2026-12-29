@@ -57,7 +57,7 @@ test('Importer walk-through finds: same-name picks kept, page buttons hidden, fl
   assert.match(js, /state\.samePick = pick; state\.sameFile = state\.sel;/);
   assert.match(js, /document\.body\.classList\.add\('sameOpen'\)/);
   assert.match(css, /body\.sameOpen #back5, body\.sameOpen #back5a, body\.sameOpen #pageTools \{ visibility: hidden; \}/);
-  assert.match(js, /Fly Sparge floats are usually <b>Normally Closed<\/b>/);
+  assert.match(js, /<b>Hint:<\/b> Fly Sparge floats are usually <b>Normally Closed<\/b>, but <b>Normally Open<\/b> can work with a Delay\. Both are built into Skynet Panel\./);
   assert.match(js, /\$\{found\.length && page\.kind === 'float' \? FLOAT_NC_NOTE : ''\}/);
   assert.equal((js.match(/<input type="checkbox" name="vesUnits" class="vUnits"/g) || []).length, 2, 'Units are Tick Boxes');
   assert.match(js, /<th rowspan="2" title="[^"]*">Discard<\/th><\/tr>/, 'Discard is the last column');

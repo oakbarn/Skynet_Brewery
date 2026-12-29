@@ -330,6 +330,8 @@ Les étapes sont expliquées une par une ci-dessous :
    Une méthode qui n'est pas recommandée dit d'abord pourquoi, avec **Use it anyway**. Les vannes demandent leur type, la **Connection** (TC, NPT ou BSP : comment la vanne est montée dans votre collecteur), la **Size** et le
    **Voltage**. Tout est dans l'[aide 165](165-importer-item-and-widget-pages). Un élément en plus que vous ajoutez n'a pas de Port d'Interface, donc il
    deviendra un **Confirmation Widget** : Skynet vous demande de le faire à la main et de confirmer que c'est fait.
+   La page **Floats** donne un conseil : les flotteurs de Fly Sparge sont en général **Normally Closed**, mais **Normally Open** peut
+   fonctionner avec un délai (le **Pump restart delay** du flotteur dans Skynet Panel). Les deux sont intégrés à Skynet Panel.
    Un **débitmètre** à impulsions arrive comme un Débitmètre Skynet : ses impulsions par unité viennent de son diviseur de débit (Rate
    Divider), ses unités de son suffixe. Un débitmètre analogique (par exemple un débitmètre magnétique 4-20 mA) ou un **capteur de volume**
    arrive comme une entrée analogique avec ses propres étalonnages, marquée débitmètre analogique ou capteur de volume quand ses unités ou
