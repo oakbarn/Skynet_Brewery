@@ -1983,7 +1983,7 @@ export const mfPlanOf = a => ({ vessels: mfBig(a) ? PREMADE_MAX_VESSELS : vessel
   fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
-  labels: mfTags(a).map(t => ownerLabel(a, t)),
+  labels: mfTags(a).map(t => ownerLabel(a, t)), uses: mfTags(a).map(t => a?.[t + 'Use'] || ''),
   returns: mfTags(a).map(t => returnKindOf(a, t)),
   own: mfTags(a).map(t => ownValvesOf(a, t)),
   opts: mfOptsClean({ ...a?.mfOpts, ...(a?.flySparge === 'yes' || a?.flySparge === 'no' ? { fly: a.flySparge === 'yes' } : {}) }) });
