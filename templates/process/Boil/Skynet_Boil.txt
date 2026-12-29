@@ -34,7 +34,15 @@ ask "About 17 minutes left: put the chiller in the boil (or run hot wort through
 wait {{Boil_Timer}} <= 00:00:00
 stop {{Boil_Timer}}
 @else
-sleep skn_rcp_Boil_Time * 1000
+// no Boil timer picked: Skynet's own Boil Timer (Rule 2.68), so the boil still shows its time left, the hop alerts start with it and
+// the chiller is still sanitized (2026-12-29: with only a sleep here, an imported brewery had no timer and no hop alerts)
+skn_Boil_Timer = skn_rcp_Boil_Time
+start skn_Boil_Timer
+wait skn_Boil_Timer <= 00:17:00
+step "Sanitize the chiller"
+ask "About 17 minutes left: put the chiller in the boil (or run hot wort through it) to sanitize it, and add the yeast nutrient and Whirlfloc at 15 minutes. Press Done when it is in."
+wait skn_Boil_Timer <= 00:00:00
+stop skn_Boil_Timer
 @end
 step "Flame out"
 @if Boil_Heater

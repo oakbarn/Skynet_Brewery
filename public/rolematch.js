@@ -53,3 +53,43 @@ export function brewJobDevice(elements, x) {
   const want = new Set(x.ports || []);
   return want.size ? els.find(e => e && (!x.type || e.type === x.type) && portKeys(e).some(k => want.has(k)))?.name || '' : '';
 }
+
+// ---- The jobs a vessel's role can't tell, filled from the brewery once it is built (OakBarn Brewery, 2026-12-29, after the Abenaki import
+// check: "yes" to filling the wrong and blank Devices). The pumps come from the transfer rows (Rule 16.15), which already know which pump
+// moves what out of which vessel: the Mash Tun's outlet pump recirculates the mash and sends the wort to the kettle, the Hot Liquor Tank's
+// sends the sparge water, the Boil Kettle's whirlpools, chills and transfers (Abenaki: PUMP 1 on the HLT rows, PUMP 2 on the Mash Tun and
+// Boil Kettle rows; Pump 1 for the mash was wrong). The fly sparge float and the two flow meters come by their words (name, Label, the
+// name they were imported with): a float or level switch with Grant in it is the Wort Grant float, else the mash tun float (the only one,
+// or the one that says Sparge, Mash or Tun); a flow meter that says Sparge is the sparge meter, one that says Lauter, Wort, Runoff, Kettle or
+// BK the wort meter (Sparge FM and Wort FM, SPARGE FLOW and LAUTER RATE). Fixed word rules, no AI. A job it can't tell stays as it was.
+// Pure: cfg = the Schema (elements, graphics, transfers). Returns { job: Device name }.
+const words = e => [e?.name, e?.label, e?.bru?.name, e?.bru?.display, e?.apiName].filter(Boolean).join(' ')
+  .replace(/[_~@.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+const said = (e, re) => re.test(words(e));
+export function brewJobsFromBuild(cfg) {
+  const els = cfg?.elements || [], byName = new Map(els.map(e => [e?.name, e])), o = {};
+  const vessels = (cfg?.graphics || []).filter(g => g?.kind === 'vessel' && g.vtype);
+  const roleNames = role => new Set(vessels.filter(v => v.vtype === role).map(v => v.name));
+  const HLT = roleNames('HLT'), MT = roleNames('Mash Tun'), BK = roleNames('Brew Kettle'), FV = new Set(vessels.filter(v => /^ferment/i.test(v.vtype)).map(v => v.name));
+  const pumpOf = r => (r?.open || []).map(n => byName.get(n)).find(e => e?.type === 'digitalOut' && e.subtype === 'pump')?.name || '';
+  const rows = (cfg?.transfers || []).filter(r => r && pumpOf(r));
+  const pick = (from, to) => { const r = rows.find(x => from.has(x.from) && (!to || to.has(x.to))); return r ? pumpOf(r) : ''; };
+  const one = (j, n) => { if (n) o[j] = n; };
+  const mtPump = pick(MT, BK) || pick(MT), bkPump = pick(BK, FV) || pick(BK), hltPump = pick(HLT, MT);
+  one('Mash_Pump', mtPump); one('Wort_Pump', pick(MT, BK));
+  if (hltPump && hltPump !== o.Wort_Pump) one('Sparge_Pump', hltPump);      // one pump can't send the sparge water and the wort at once
+  for (const j of ['Whirlpool_Pump', 'Chill_Pump', 'Transfer_Pump']) one(j, bkPump);
+  // the floats and meters of the Hot Side (never a fermentor's)
+  const hot = e => !said(e, /\b(ferm\w*|fv\d*)\b/i);
+  const floats = els.filter(e => e?.type === 'digitalIn' && hot(e) && said(e, /\b(float|level)\b/i));
+  const grant = floats.filter(e => said(e, /\bgrant\b/i)), mash = floats.filter(e => !grant.includes(e));
+  one('Grant_Float', grant.length === 1 ? grant[0].name : '');
+  const tun = mash.filter(e => said(e, /\b(sparge|mash|tun|mlt|mt)\b/i));
+  one('Sparge_Float', tun.length === 1 ? tun[0].name : mash.length === 1 ? mash[0].name : '');
+  const meters = els.filter(e => e?.type === 'flowMeter' && hot(e));
+  const sp = meters.filter(e => said(e, /\bsparge\b/i)), wo = meters.filter(e => !sp.includes(e) && said(e, /\b(lauter\w*|wort|run\s*off|kettle|bk)\b/i));
+  if (sp.length === 1) one('Sparge_Flow', sp[0].name);
+  if (wo.length === 1) one('Wort_Flow', wo[0].name);
+  else if (!wo.length && sp.length === 1 && meters.length === 2) one('Wort_Flow', meters.find(e => e !== sp[0]).name);      // two meters, one says Sparge: the other is the wort's
+  return o;
+}

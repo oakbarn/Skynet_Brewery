@@ -92,3 +92,16 @@ into the vessel that does each job: the HLT's heater and probe, the Mash Tun's p
 - A renamed Device: its Brew Process jobs follow the new name, as its Processes do.
 
 The Setup Interview does the same on its Port page: a job two vessels can do starts unpicked, in red, until you pick which one.
+
+Once the Setup Interview's build is saved, it also fills the jobs a vessel can't tell, unless you picked them on the Port page:
+
+- **Pumps**, from your Transfer Profile rows: the pump that empties the Mash Tun recirculates the mash and sends the wort to the
+  kettle, the pump on the HLT to Mash Tun row sends the sparge water, and the Brew Kettle's pump whirlpools, chills and transfers.
+- **The fly sparge float**, by its name: one with Grant in it is the Wort Grant float; the mash tun float is the only other one, or the
+  one that says Sparge, Mash or Tun.
+- **The Flow Meters**, by their names: the one that says Sparge is the sparge meter, the one that says Lauter, Wort, Runoff or Kettle
+  is the wort meter. A brewery with no Flow Meters gets none.
+- A job it can't tell stays blank, to pick on **☰ Menu > Brew Process**.
+
+With no Boil or Mash timer picked, the Brew Day uses Skynet's own Boil and Mash Timers, so the boil still shows its time left and
+the hop alerts start with it.
