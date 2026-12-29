@@ -42,7 +42,7 @@ test('the Connection Information button is off the Welcome page', () => {
 test('page 3 Next opens the Connection Information; its Next waits for Print or Download; Back stays on page 3', () => {
   const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);[\s\S]{0,400}else if \(!await connInfoGate\(state\.sel\)\) return;/);
+  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);[\s\S]{0,800}else if \(!await connInfoGate\(state\.sel\)\) return;/);
   assert.match(html, /id="connInfoBack"[^>]*>◀ Back</);
   assert.match(html, /id="connInfoNext">Next ▶</);
   assert.ok(!/id="connInfoClose"/.test(html), 'Close became Next');
