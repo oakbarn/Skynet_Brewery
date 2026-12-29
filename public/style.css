@@ -2438,6 +2438,24 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupDropPicked { background: #9fd8ea; color: #111; font-weight: 700; }
 .setupDlg .setupDropTryRow { align-items: flex-start; gap: 90px; }
 .setupDlg .setupDropTryRow .setupDropTry { margin-top: 2px; }
+/* 3.2 Plan: the .brucfg file's name beside its Tick Box, Start Over New Import at the right of that row, Gristmark + beer.xml words at the
+   bottom (his 3.2 picture, 2026-12-29) */
+.setupDlg .setupTicks.setupTicksCol:has(input[data-k="import"]) { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: nowrap; }
+.setupDlg .setupTicks.setupTicksCol:has(input[data-k="import"]) > .setupTick { flex: 0 0 auto; }
+.setupDlg .setupImportName { margin-left: 18px; font-weight: 700; white-space: nowrap; }
+.setupDlg .setupImportBtn { margin-left: auto; }
+.setupDlg .setupPlanXml { display: flex; align-items: center; gap: 18px; margin: 18px 0 6px; }
+.setupDlg .setupPlanXml p { margin: 0; max-width: none; }
+.setupDlg .setupPlanXml img, .setupDlg .setupPlanXml .rcGristmark img { display: block; width: 52px; height: 52px; }
+.setupDlg .setupPlanXml .rcGristmark { flex: 0 0 auto; }
+/* 3.1: Low Oxygen and Sparge Method under the Brewer Type ticks, at the right (his 3.1 picture, 2026-12-29) */
+.setupDlg .setupBrewExtras { display: flex; justify-content: flex-end; align-items: flex-start; gap: 48px; margin: 28px 0 8px; }
+.setupDlg .setupLowOx { flex: 0 0 auto; }
+.setupDlg .setupSparge label { display: flex; flex-direction: column; gap: 8px; }
+.setupDlg .setupSparge select { min-width: 230px; font-weight: 700; }
+.setupDlg .setupSpargeNote { max-width: 230px; margin: 10px 0 0; font-weight: 700; }
+.setupDlg .setupPreHead { margin-bottom: 0; }
+.setupDlg .setupPreHead + .setupHead2 { margin-top: 2px; }
 /* page 1.6: the start words and the Units words fill the page's width, as in his 1.6 picture (2026-12-29) */
 .setupDlg .setupStartText { max-width: none; margin: 0 0 0.7em; }
 .setupDlg .setupStartText + .setupHead2 { margin-top: 0.5em; }

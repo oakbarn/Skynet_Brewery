@@ -2026,9 +2026,9 @@ console.log('setup interview Other General Type tests passed');
     hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true };
   assert.deepEqual(startOverDefaults(bd), { hoverDelay: 600, textLarge: 18, touchMove: true, hsvOutletValve: 'manual', newPumpOverlay: 'x.svg', shutDownBrain: true });
   for (const k of ['airport', 'elevation', 'helpLang']) assert.ok(setupAnswerKeys().has(k), k);      // never in brewDefaults: the Boil Temperature and this browser keep them
-  assert.equal(START_OVER_WARN, 'Start Over and Import File? You will lose every answer from this page on.');      // plainer, 2026-12-23
+  assert.equal(START_OVER_WARN, 'Start Over New Import? You will lose every answer from this page on.');      // renamed, his 3.2 picture 2026-12-29      // plainer, 2026-12-23
   const appSrc2 = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(appSrc2, /'🔄 Start Over and Import File'/);
+  assert.match(appSrc2, /START_OVER_IMPORT\)/); assert.equal((await import('../public/setupinterview.js')).START_OVER_IMPORT, '🔄 Start Over New Import');
   assert.match(appSrc2, /setupPop\('red', startOverWarn\(from === 'potKind'\), \[\['◀ Keep my answers', false\], \['🔄 Start Over', true, 'primary'\]\]/);
   assert.match(appSrc2, /brewPending: null/);
   assert.match(appSrc2, /res\(setupInterview\(\{ fresh: plan \? \{ after: 'potKind' \} : \{ at: from \}, again: true \}\)\)/);
@@ -2133,3 +2133,61 @@ console.log('setup interview Other General Type tests passed');
   assert.match(src, /if \(q\.startWords\) body\.append\(h\('p', \{ class: 'setupHead2' \}, SETUP_START\.head\)/);
   assert.doesNotMatch(JSON.stringify(m.SETUP_GUIDE), /Units: 2\.1/);
   console.log('setup interview: 1.6 start words + Units on one page ok'); }
+
+// 3.1 (OakBarn Brewery, 2026-12-29, his 3.1 picture): Second Question:, Low Oxygen for BIAB, All In One and both All Grains, Sparge Method for both All Grains
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'brewerType').preHead, 'Second Question:');
+  assert.deepEqual(['cankit', 'partial', 'biab', 'allinone', 'allgrain', 'allgrainmill'].map(m.lowOxygenShown), [false, false, true, true, true, true]);
+  assert.deepEqual(['cankit', 'partial', 'biab', 'allinone', 'allgrain', 'allgrainmill'].map(m.spargeShown), [false, false, false, false, true, true]);
+  assert.deepEqual(m.SPARGE_METHODS.map(([k]) => k), ['batch', 'fly', 'none'], 'the Recipe Sparge Type values');
+  const ctx = { brewerTypes: [['allgrainmill', 'x'], ['biab', 'y'], ['cankit', 'z']], brewerTypeDefault: 'allgrainmill', defaults: {} };
+  const save = (a, ids) => m.setupSave(a, ctx, undefined, new Set(ids), true).brewDefaults;
+  let d = save({ units: 'US', brewerType: 'allgrainmill', lowOxygen: true, spargeMethod: 'fly' }, ['brewerType']);
+  assert.equal(d.lowOxygen, true); assert.equal(d.spargeMethod, 'fly');
+  d = save({ units: 'US', brewerType: 'biab', lowOxygen: true, spargeMethod: 'fly' }, ['brewerType']);
+  assert.equal(d.lowOxygen, true); assert.equal(d.spargeMethod, undefined, 'BIAB shows no Sparge Method');
+  d = save({ units: 'US', brewerType: 'cankit', lowOxygen: true }, ['brewerType']);
+  assert.equal(d.lowOxygen, undefined, 'Extract shows no Low Oxygen');
+  const st = m.startAnswers({ ...ctx, defaults: { lowOxygen: true, spargeMethod: 'none' } });
+  assert.equal(st.lowOxygen, true); assert.equal(st.spargeMethod, 'none');
+  assert.match(m.SPARGE_NOTE, /not "locked" into a Sparge Method/);
+  assert.match(src, /'data-k': 'spargeMethod'/); assert.match(src, /'data-k': 'lowOxygen'/);
+  assert.match(src, /\['lowOxygen', 'Low Oxygen', 'bool'/); assert.match(src, /\['spargeMethod', 'Sparge Method', 'sel'/);
+  console.log('setup interview: 3.1 Low Oxygen + Sparge Method ok'); }
+
+// 3.2 Plan (OakBarn Brewery, 2026-12-29, his 3.2 picture): file name beside .brucfg Import, Start Over New Import on that row, Gristmark + beer.xml at the bottom
+{ const m = await import('../public/setupinterview.js'), fs = await import('node:fs'), src = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.ok(!m.IMPORT_PLAN_PARAS.some(t => /beer\.xml/.test(t)), 'beer.xml words left the import words');
+  assert.match(m.PLAN_BEERXML, /^A beer\.xml recipe file \(BeerSmith and others\) can be imported without any coding on your part\./);
+  assert.equal(m.START_OVER_IMPORT, '🔄 Start Over New Import');
+  assert.match(src, /ctx\.importSource = r\.source \|\| ''/); assert.match(srv, /source: path\.basename\(obj\.source\)/);
+  assert.match(src, /class: 'setupImportName'/); assert.match(src, /class: 'setupImportBtn'/);
+  assert.match(src, /h\('div', \{ class: 'setupPlanXml' \},\n\s+h\('a', \{ class: 'rcGristmark', href: GRISTMARK_URL/);
+  assert.doesNotMatch(src, /'🔄 Start Over and Import File'/);
+  console.log('setup interview: 3.2 Plan file name + Start Over New Import + Gristmark ok'); }
+
+// the Vessel Layout's vessel picture draws the skirt when the Drain is Bottom on Skirt, and no empty Back for it (OakBarn Brewery, 2026-12-29)
+{ const m = await import('../public/setupinterview.js');
+  const sk = m.vesselMatchSvg({ skirt: 'bottom', probe: 'fmlc' }), dr = m.vesselMatchSvg({ skirt: 'drain' }), fl = m.vesselMatchSvg({ skirt: 'flc' });
+  assert.match(sk, /<title>Skirt<\/title>/); assert.doesNotMatch(dr, /<title>Skirt<\/title>/); assert.doesNotMatch(fl, /<title>Skirt<\/title>/);
+  assert.doesNotMatch(sk, />Back</, 'a Drain on the skirt shows no Back');
+  assert.match(m.vesselMatchSvg({ skirt: 'bottom', probe: 'bmlc' }), />Back</, 'a part on the Back still shows it');
+  console.log('setup interview: Vessel Layout skirt ok'); }
+
+// the Vessel Layout pop-up has no Hover Help with the Vessel Layout picture in it (OakBarn Brewery, 2026-12-29)
+{ const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /for \(const el of match\.querySelectorAll\('\[title\], \[data-help\]'\)\) for \(const at of \['title', 'data-help'\]\) if \(String\(el\.getAttribute\(at\) \|\| ''\)\.includes\('⟪layout:⟫'\)\) el\.removeAttribute\(at\);/);
+  console.log('setup interview: Vessel Layout pop-up without layout balloons ok'); }
+
+// the import's Skynet Control? pop-up: once acknowledged for a vessel or fermentor, not again when the brewer comes back (OakBarn Brewery, 2026-12-29)
+{ const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.deepEqual([...m.skyAckedOf({ skyAcked: ['v1Heat', 'f2Cool', 'junk'] })], ['v1Heat', 'f2Cool']);
+  assert.equal(m.skyAckedOf({}).size, 0);
+  assert.ok(m.setupAnswerKeys().has('skyAcked'), 'a Start Over empties it');
+  assert.equal(m.startOverFrom({ skyAcked: ['v1Heat'], units: 'US', potKind: 'import' }, 'potKind').skyAcked, undefined);
+  assert.equal(m.startOverFrom({ lowOxygen: true, spargeMethod: 'fly', brewerType: 'allgrain', potKind: 'import' }, 'potKind').lowOxygen, true, 'kept with Brewer Type');
+  assert.equal(m.startOverDefaults({ lowOxygen: true, spargeMethod: 'fly' }).spargeMethod, undefined, 'a full Start Over empties them');
+  assert.match(src, /if \(sky && !skyPage && !skyAckedOf\(ctx\.defaults\)\.has\(skyId\)\)/);
+  assert.match(src, /else if \(fsky && !skyPage && !skyAckedOf\(ctx\.defaults\)\.has\(q\.id\)\)/);
+  assert.match(src, /acked\.add\(id\); ctx\.defaults = \{ \.\.\.\(ctx\.defaults \|\| \{\}\), skyAcked: \[\.\.\.acked\] \}; persist\(\);/);
+  console.log('setup interview: Skynet Control pop-up once per vessel ok'); }
