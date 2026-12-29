@@ -42,7 +42,7 @@ test('the Connection Information button is off the Welcome page', () => {
 test('page 3 Next opens the Connection Information; its Next waits for Print or Download; Back stays on page 3', () => {
   const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);\n\s*if \(!await connInfoGate\(state\.sel\)\) return;/);
+  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);[\s\S]{0,800}else if \(!await connInfoGate\(state\.sel\)\) return;/);
   assert.match(html, /id="connInfoBack"[^>]*>◀ Back</);
   assert.match(html, /id="connInfoNext">Next ▶</);
   assert.ok(!/id="connInfoClose"/.test(html), 'Close became Next');
@@ -57,10 +57,31 @@ test('Importer walk-through finds: same-name picks kept, page buttons hidden, fl
   assert.match(js, /state\.samePick = pick; state\.sameFile = state\.sel;/);
   assert.match(js, /document\.body\.classList\.add\('sameOpen'\)/);
   assert.match(css, /body\.sameOpen #back5, body\.sameOpen #back5a, body\.sameOpen #pageTools \{ visibility: hidden; \}/);
-  assert.match(js, /Fly Sparge floats are usually <b>Normally Closed<\/b>/);
+  assert.match(js, /<b>Hint:<\/b> Fly Sparge floats are usually <b>Normally Closed<\/b>, but <b>Normally Open<\/b> can work with a Delay\. Both are built into Skynet Panel\./);
   assert.match(js, /\$\{found\.length && page\.kind === 'float' \? FLOAT_NC_NOTE : ''\}/);
   assert.equal((js.match(/<input type="checkbox" name="vesUnits" class="vUnits"/g) || []).length, 2, 'Units are Tick Boxes');
   assert.match(js, /<th rowspan="2" title="[^"]*">Discard<\/th><\/tr>/, 'Discard is the last column');
   assert.match(js, /ask\('Discard this vessel\?'/, 'it asks first');
   assert.match(js, /state\.vUndoApply\?\.\(\)/, 'Ctrl+Z brings it back');
+});
+test('Importer Welcome: top button goes to where I left off; a file already past page 3 skips the connection pop-up', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(js, /b\.textContent = lo \? '▶ Go to where I left off' : 'Next ▶';/);
+  assert.match(js, /b\.onclick = lo \? \(\) => \$\('#leftOffYes'\)\.click\(\) : \(\) => show\(2\);/);
+  assert.match(js, /\$\('#leftOff'\)\.classList\.add\('hidden'\); leftOffTop\(\);/, 'Start over puts Next ▶ back');
+  assert.match(js, /if \(kept\?\.data\) state\.connDone\[state\.sel\] = true;\n\s*else if \(!await connInfoGate\(state\.sel\)\) return;/);
+});
+test('Importer Interfaces page: every Interface starts ticked to import, one with no items too', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(js, /state\.keepIfs \?\?= new Set\(r\.interfaces\.map\(d => d\.name\)\);/);
+  assert.match(js, /keepIfs: \[\.\.\.\(state\.keepIfs \?\? new Set\(state\.r\.interfaces\.map\(d => d\.name\)\)\)\]/);
+  assert.doesNotMatch(js, /interfaces\.filter\(d => d\.items\)/, 'an empty Interface no longer starts unticked');
+});
+test('Importer Interface/Ports tables: a column of dropdowns keeps its width, so no sideways scroll bar', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
+  assert.match(js, /const ctl = \[\.\.\.td\.querySelectorAll\('select, input, button'\)\]/, 'dropdown columns are measured');
+  assert.match(js, /const px = w\.map|let px = w\.map\(\(x, i\) => fixed\[i\] \? fixed\[i\]/, 'they keep their width; words share the rest');
+  assert.doesNotMatch(js, /t\.style\.width = sum <= room \? `\$\{Math\.ceil\(sum\)\}px` : '100%';/, 'no more 100% share that pushed dropdowns out');
+  assert.match(css, /\.itemTable\.fitBreak td, \.itemTable\.fitBreak th \{ overflow-wrap: anywhere; \}/);
 });

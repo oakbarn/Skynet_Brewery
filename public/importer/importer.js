@@ -169,7 +169,11 @@ async function next() {
   if (!state.sel) return;
   try {
     await api('POST', '/api/choose', { file: state.sel });
-    if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
+    // the connection pop-up is skipped once the brewer was past it for this file: answers kept for it mean page 3 was passed
+    // (OakBarn Brewery, 2026-12-29: "Also needs to skip the Print and Download dialog if they were past it")
+    const kept = await api('GET', '/api/progress?file=' + encodeURIComponent(state.sel)).catch(() => null);
+    if (kept?.data) state.connDone[state.sel] = true;
+    else if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
     state.converted = false; state.reached = Math.min(state.reached ?? 1, 4); state.max5 = 0;
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
     // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
@@ -236,6 +240,7 @@ async function init() {
       $('#leftOff').classList.remove('hidden');
     }
   } catch { /* nothing kept */ }
+  leftOffTop();
   show(1);
   if (state.start && !state.start.safetyAck) await safetyFirst();
 }
@@ -265,11 +270,20 @@ $('#leftOffNo').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
   if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
   await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
-  state.leftOff = null; $('#leftOff').classList.add('hidden');
+  state.leftOff = null; $('#leftOff').classList.add('hidden'); leftOffTop();
   forgetExport();
 };
 
-$('#next1').onclick = $('#next1a').onclick = () => show(2);
+$('#next1').onclick = () => show(2);
+// the Welcome page's top button is ▶ Go to where I left off while answers are kept, else Next ▶ (OakBarn Brewery, 2026-12-29: "Replace
+// the Next Button with Go to when appropriate")
+function leftOffTop() {
+  const b = $('#next1a'), lo = !!state.leftOff;
+  b.textContent = lo ? '▶ Go to where I left off' : 'Next ▶';
+  b.title = lo ? 'Carry on with all your answers, on the page where you left off' : '';
+  b.onclick = lo ? () => $('#leftOffYes').click() : () => show(2);
+}
+leftOffTop();
 // Ctrl+Z on Your vessels brings back the last vessel discarded (a box being typed in keeps its own Ctrl+Z)
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || state.sub5 !== 'vessels' || document.querySelector('dialog[open]')) return;
@@ -896,7 +910,7 @@ const LABELS_TEXT = `Skynet Labels are mandatory and become part of the suggeste
 // and what Show does, with a small empty tick box (OakBarn Brewery markup, 2026-12-26, Pumps page): every page with the Label paragraph has a Show column
 // the Floats page's third line, under Label and Show (OakBarn Brewery, 2026-12-29, his Your Floats picture: "find a place to add Fly
 // Sparge floats are normally Closed"); "usually", since a brewer may have wired a Normally Open one, and the Contact box still lets them pick
-const FLOAT_NC_NOTE = '<p class="labelNote"><b>Contact:</b> Fly Sparge floats are usually <b>Normally Closed</b>.</p>';
+const FLOAT_NC_NOTE = '<p class="labelNote"><b>Hint:</b> Fly Sparge floats are usually <b>Normally Closed</b>, but <b>Normally Open</b> can work with a Delay. Both are built into Skynet Panel.</p>';
 const LABEL_NOTE = `<p class="labelNote"><b>Label:</b> ${LABELS_TEXT}</p><p class="labelNote showNote"><b>Show</b> <span class="showBox"></span>: If ticked, displays the Label on the Tab.</p>`;
 // "BruControl Display Name" (OakBarn Brewery, 2026-12-23, his Graphs (Charts) page picture): the name came from BruControl
 const pickHeadsOf = (what = '') => `<th>BruControl Display Name</th><th class="labelHead">Label</th><th class="tickHead" title="Display the ${what}Label on the Tab (screen). Ticked: the Label is shown on the Tab, as BruControl showed the name">Show</th>`;
@@ -1843,13 +1857,14 @@ function sub5(which) {
   setTimeout(focusLabel);      // after the page is drawn: its first Label has the focus
   const r = state.r, box = $('#convBody');
   if (which === 'if') {
-    // the Import box (OakBarn Brewery, 2026-11-08): an Interface with items starts ticked, an empty one unticked; any can be changed.
+    // the Import box: every Interface starts ticked, one with no items too (OakBarn Brewery, 2026-12-29: "They should be as they are
+    // connected and ready to deploy even if they currently have no function ... so we should just set the default to import"); any can be changed.
     // The Interfaces are all settled here, at the start (the summary no longer asks about them).
-    state.keepIfs ??= new Set(r.interfaces.filter(d => d.items).map(d => d.name));
+    state.keepIfs ??= new Set(r.interfaces.map(d => d.name));
     const espIf = r.interfaces.some(d => d.board === 'esp32');
     // the chip pictures stand beside the table and its words, so the page fits the window (OakBarn Brewery, 2026-12-25: no scrolling)
-    box.innerHTML = `<div class="card${espIf ? ' ifCard' : ''}"><div class="ifLeft"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
-      <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
+    box.innerHTML = `<div class="card${espIf ? ' ifCard' : ''}"><div class="ifLeft"><p>These are the Interfaces (boards) in your BruControl config file. Every Interface starts
+      <b>ticked</b> to import, even one with no items: it is connected and ready for your own reasons. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
       <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th>${r.interfaces.some(d => d.board === 'esp32') ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), linkCell(d), d.enabled ? '✓' : '✗',
@@ -2294,7 +2309,7 @@ $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
     const r = await api('POST', '/api/save', { file: state.sel, units: state.units, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
-      keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
+      keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
       ifModules: Object.fromEntries(state.r.interfaces.filter(d => d.board === 'esp32').map(d => [d.name, moduleOfIfSafe(d)])),
       ifLinks: Object.fromEntries(state.r.interfaces.filter(d => (d.links ?? []).length).map(d => [d.name, linkOfIf(d)])),
@@ -2572,9 +2587,46 @@ function sameCols(tabs) {
     if (w.reduce((a, b) => a + b, 0) <= room) break;
   }
   const sum = w.reduce((a, b) => a + b, 0) || 1;
+  if (sum <= room) {
+    for (const t of tabs) { t.style.tableLayout = 'fixed'; t.style.width = `${Math.ceil(sum)}px`; heads(t).forEach((th, i) => { th.style.width = `${(100 * (w[i] ?? 0) / sum).toFixed(3)}%`; }); }
+    return;
+  }
+  // too wide: a column of dropdowns, boxes or ticks can't wrap, so it keeps the width its widest one needs, and only the columns of
+  // words share what is left (OakBarn Brewery, 2026-12-29 picture of the Interface/Ports tables: "scroll bars???": a share smaller
+  // than its dropdown pushed the dropdown out of its column, and each table got a sideways scroll bar)
+  const fixed = [];
+  for (const t of tabs) for (const tr of t.rows) [...tr.cells].forEach((td, i) => {
+    const ctl = [...td.querySelectorAll('select, input, button')].filter(e => e.offsetParent);
+    if (!ctl.length) return;
+    const cs = getComputedStyle(td), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    fixed[i] = Math.max(fixed[i] ?? 0, Math.ceil(Math.max(...ctl.map(e => e.getBoundingClientRect().width)) + pad + 1));
+  });
+  // a fixed column is never narrower than the longest word of its heading (Show, Import), so the headings don't run into each other
+  const ruler = document.createElement('canvas').getContext('2d');
+  // and no column of words is narrower than its longest word (a Port number, Workspace), so a word is never cut or run into the next
+  const least = [], wordOf = el => { const cs = getComputedStyle(el); ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return Math.ceil(Math.max(0, ...el.textContent.split(/\s+/).map(x => ruler.measureText(x).width)) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2); };
+  for (const t of tabs) heads(t).forEach((th, i) => { const h = wordOf(th); if (fixed[i]) fixed[i] = Math.max(fixed[i], h); else least[i] = Math.max(least[i] ?? 0, h); });
+  for (const t of tabs) for (const tr of [...t.rows].slice(1)) [...tr.cells].forEach((td, i) => { if (!fixed[i] && !td.querySelector('code')) least[i] = Math.max(least[i] ?? 0, wordOf(td)); });
+  const fixedSum = fixed.reduce((a, b) => a + (b ?? 0), 0), free = Math.max(0, room - fixedSum);
+  const wordSum = w.reduce((a, b, i) => a + (fixed[i] ? 0 : b), 0) || 1;
+  let px = w.map((x, i) => fixed[i] ? fixed[i] : Math.max(least[i] ?? 0, Math.floor(free * x / wordSum)));
+  // what the longest words took is taken back from the columns that still have more than their least
+  let over = px.reduce((a, b) => a + b, 0) - room;
+  if (over > 0) {
+    const spare = px.map((x, i) => fixed[i] ? 0 : Math.max(0, x - (least[i] ?? 0))), spareSum = spare.reduce((a, b) => a + b, 0);
+    if (spareSum > 0) px = px.map((x, i) => x - Math.ceil(Math.min(over, spareSum) * spare[i] / spareSum));
+  }
+  // a very narrow window: still too wide, so the columns of words shrink to fit and a long word breaks (.fitBreak) rather than the
+  // table getting a sideways scroll bar (Rule 2.84)
+  over = px.reduce((a, b) => a + b, 0) - room;
+  const brk = over > 0;
+  if (brk) { const ws = px.reduce((a, b, i) => a + (fixed[i] ? 0 : b), 0) || 1; px = px.map((x, i) => fixed[i] ? x : Math.max(20, Math.floor(x - over * x / ws) - 1)); }
+  for (const t of tabs) t.classList.toggle('fitBreak', brk);
+  const total = px.reduce((a, b) => a + b, 0);
   for (const t of tabs) {
-    t.style.tableLayout = 'fixed'; t.style.width = sum <= room ? `${Math.ceil(sum)}px` : '100%';
-    heads(t).forEach((th, i) => { th.style.width = `${(100 * (w[i] ?? 0) / sum).toFixed(3)}%`; });
+    t.style.tableLayout = 'fixed'; t.style.width = `${Math.max(total, 1)}px`;
+    heads(t).forEach((th, i) => { th.style.width = `${px[i] ?? 0}px`; });
   }
 }
 function fitTables() {

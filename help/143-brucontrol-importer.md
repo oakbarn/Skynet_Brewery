@@ -160,7 +160,8 @@ Interview's Units page then comes ticked with your pick.
 **Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
 the page you were on), **Next ▶ (review my answers)** (all your answers, from the first page, to check them) and **Start over**
-(it asks first, then deletes the answers kept for that file). You can also pick
+(it asks first, then deletes the answers kept for that file). The page's top button is then **▶ Go to where I left off** too, in place of
+**Next ▶**. A file you already took past page 3 does not show the Connection Information pop-up again. You can also pick
 the same config file: the Names page then offers the same three choices: **▶ Carry on where I left off**, **Next ▶ (review my
 answers)** or **Start again** (it asks first). Clicking **Next ▶** instead never wipes your answers out: it asks with the same three
 choices, and asks again before starting over.
@@ -262,7 +263,7 @@ The steps are explained one by one below:
    its **Interface Type** (Arduino MEGA, ESP32 ...), its **Connection** (a list: USB, Ethernet or WiFi, as that board allows; BruControl's file only says TCP or Serial, so Skynet starts a
    TCP board on Ethernet for a Mega, Grand Central, Due or Uno and on WiFi for an ESP32, ESP8266 or Feather M0: change it if yours uses
    the other; the TCP address and Port are shown under it), whether it is
-   **Enabled**, and an **Import** box: an Interface with items starts ticked, an empty one unticked. Untick one to leave it out, with
+   **Enabled**, and an **Import** box: every Interface starts ticked, even one with no items (it is connected and ready for your own reasons). Untick one to leave it out, with
    its items. When any Interface is an **ESP32**, a note explains **WROOM or WROVER**: read the name on the metal cover of the ESP32
    module. On a WROOM, GPIO 16 and GPIO 17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
    ESP32 that already ran a Device on GPIO 16 or GPIO 17 in BruControl is a WROOM. A drawing shows where to look on the chip, and each ESP32
@@ -317,6 +318,8 @@ The steps are explained one by one below:
    A method that is not recommended says why first, with **Use it anyway**. Valves ask their type, **Connection** (TC, NPT or BSP: how the valve is built into your manifold), **Size** and
    **Voltage**. Everything is in [Help 165](165-importer-item-and-widget-pages). An extra one you add has no Interface Port, so it will
    become a **Confirmation Widget**: Skynet asks you to do it by hand and confirm it is done.
+   The **Floats** page has a hint: Fly Sparge floats are usually **Normally Closed**, but **Normally Open** can work with a Delay
+   (the float's **Pump restart delay** in Skynet Panel). Both are built into Skynet Panel.
    A pulse **flow meter** comes in as a Skynet Flow meter: its pulses per unit come from its Rate Divider, its Units from its Suffix. An
    analog meter (for example a 4-20 mA magnetic flow meter) or a **Volume Sensor** comes in as an Analog input with its own calibrations,
    marked as an Analog flow meter or a Volume sensor when its Units or name say so. A **Button** comes in as a Lighted Button that a tap
