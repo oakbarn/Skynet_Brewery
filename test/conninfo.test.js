@@ -77,3 +77,11 @@ test('Importer Interfaces page: every Interface starts ticked to import, one wit
   assert.match(js, /keepIfs: \[\.\.\.\(state\.keepIfs \?\? new Set\(state\.r\.interfaces\.map\(d => d\.name\)\)\)\]/);
   assert.doesNotMatch(js, /interfaces\.filter\(d => d\.items\)/, 'an empty Interface no longer starts unticked');
 });
+test('Importer Interface/Ports tables: a column of dropdowns keeps its width, so no sideways scroll bar', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/importer/importer.css', import.meta.url), 'utf8');
+  assert.match(js, /const ctl = \[\.\.\.td\.querySelectorAll\('select, input, button'\)\]/, 'dropdown columns are measured');
+  assert.match(js, /const px = w\.map|let px = w\.map\(\(x, i\) => fixed\[i\] \? fixed\[i\]/, 'they keep their width; words share the rest');
+  assert.doesNotMatch(js, /t\.style\.width = sum <= room \? `\$\{Math\.ceil\(sum\)\}px` : '100%';/, 'no more 100% share that pushed dropdowns out');
+  assert.match(css, /\.itemTable\.fitBreak td, \.itemTable\.fitBreak th \{ overflow-wrap: anywhere; \}/);
+});

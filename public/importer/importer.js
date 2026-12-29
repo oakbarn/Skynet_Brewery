@@ -2587,9 +2587,46 @@ function sameCols(tabs) {
     if (w.reduce((a, b) => a + b, 0) <= room) break;
   }
   const sum = w.reduce((a, b) => a + b, 0) || 1;
+  if (sum <= room) {
+    for (const t of tabs) { t.style.tableLayout = 'fixed'; t.style.width = `${Math.ceil(sum)}px`; heads(t).forEach((th, i) => { th.style.width = `${(100 * (w[i] ?? 0) / sum).toFixed(3)}%`; }); }
+    return;
+  }
+  // too wide: a column of dropdowns, boxes or ticks can't wrap, so it keeps the width its widest one needs, and only the columns of
+  // words share what is left (OakBarn Brewery, 2026-12-29 picture of the Interface/Ports tables: "scroll bars???": a share smaller
+  // than its dropdown pushed the dropdown out of its column, and each table got a sideways scroll bar)
+  const fixed = [];
+  for (const t of tabs) for (const tr of t.rows) [...tr.cells].forEach((td, i) => {
+    const ctl = [...td.querySelectorAll('select, input, button')].filter(e => e.offsetParent);
+    if (!ctl.length) return;
+    const cs = getComputedStyle(td), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    fixed[i] = Math.max(fixed[i] ?? 0, Math.ceil(Math.max(...ctl.map(e => e.getBoundingClientRect().width)) + pad + 1));
+  });
+  // a fixed column is never narrower than the longest word of its heading (Show, Import), so the headings don't run into each other
+  const ruler = document.createElement('canvas').getContext('2d');
+  // and no column of words is narrower than its longest word (a Port number, Workspace), so a word is never cut or run into the next
+  const least = [], wordOf = el => { const cs = getComputedStyle(el); ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return Math.ceil(Math.max(0, ...el.textContent.split(/\s+/).map(x => ruler.measureText(x).width)) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2); };
+  for (const t of tabs) heads(t).forEach((th, i) => { const h = wordOf(th); if (fixed[i]) fixed[i] = Math.max(fixed[i], h); else least[i] = Math.max(least[i] ?? 0, h); });
+  for (const t of tabs) for (const tr of [...t.rows].slice(1)) [...tr.cells].forEach((td, i) => { if (!fixed[i] && !td.querySelector('code')) least[i] = Math.max(least[i] ?? 0, wordOf(td)); });
+  const fixedSum = fixed.reduce((a, b) => a + (b ?? 0), 0), free = Math.max(0, room - fixedSum);
+  const wordSum = w.reduce((a, b, i) => a + (fixed[i] ? 0 : b), 0) || 1;
+  let px = w.map((x, i) => fixed[i] ? fixed[i] : Math.max(least[i] ?? 0, Math.floor(free * x / wordSum)));
+  // what the longest words took is taken back from the columns that still have more than their least
+  let over = px.reduce((a, b) => a + b, 0) - room;
+  if (over > 0) {
+    const spare = px.map((x, i) => fixed[i] ? 0 : Math.max(0, x - (least[i] ?? 0))), spareSum = spare.reduce((a, b) => a + b, 0);
+    if (spareSum > 0) px = px.map((x, i) => x - Math.ceil(Math.min(over, spareSum) * spare[i] / spareSum));
+  }
+  // a very narrow window: still too wide, so the columns of words shrink to fit and a long word breaks (.fitBreak) rather than the
+  // table getting a sideways scroll bar (Rule 2.84)
+  over = px.reduce((a, b) => a + b, 0) - room;
+  const brk = over > 0;
+  if (brk) { const ws = px.reduce((a, b, i) => a + (fixed[i] ? 0 : b), 0) || 1; px = px.map((x, i) => fixed[i] ? x : Math.max(20, Math.floor(x - over * x / ws) - 1)); }
+  for (const t of tabs) t.classList.toggle('fitBreak', brk);
+  const total = px.reduce((a, b) => a + b, 0);
   for (const t of tabs) {
-    t.style.tableLayout = 'fixed'; t.style.width = sum <= room ? `${Math.ceil(sum)}px` : '100%';
-    heads(t).forEach((th, i) => { th.style.width = `${(100 * (w[i] ?? 0) / sum).toFixed(3)}%`; });
+    t.style.tableLayout = 'fixed'; t.style.width = `${Math.max(total, 1)}px`;
+    heads(t).forEach((th, i) => { th.style.width = `${px[i] ?? 0}px`; });
   }
 }
 function fitTables() {
