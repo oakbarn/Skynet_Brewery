@@ -166,7 +166,8 @@ tapé dans les nouvelles unités. La page Units du Setup Interview arrive ensuit
 **Revenir plus tard.** Chaque réponse que vous donnez est gardée un instant après. Quand vous rouvrez l'Importer, la page
 **Welcome** montre le fichier que vous étiez en train d'importer, avec trois boutons : **▶ Go to where I left off** (toutes vos réponses, sur
 la page où vous étiez), **Next ▶ (review my answers)** (toutes vos réponses, depuis la première page, pour les vérifier) et **Start over**
-(il demande d'abord, puis efface les réponses gardées pour ce fichier). Vous pouvez aussi choisir
+(il demande d'abord, puis efface les réponses gardées pour ce fichier). Le bouton du haut de la page devient alors aussi **▶ Go to where I left off**, à la place de
+**Next ▶**. Un fichier que vous avez déjà passé au-delà de la page 3 ne montre plus la fenêtre Connection Information. Vous pouvez aussi choisir
 le même fichier de configuration : la page Names propose alors les trois mêmes choix : **▶ Carry on where I left off** (reprendre où j'en étais), **Next ▶ (review my
 answers)** ou **Start again** (elle demande d'abord). Cliquer sur **Next ▶** à la place n'efface jamais vos réponses : il propose les trois mêmes
 choix, et redemande avant de tout recommencer.

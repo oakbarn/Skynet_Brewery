@@ -169,7 +169,11 @@ async function next() {
   if (!state.sel) return;
   try {
     await api('POST', '/api/choose', { file: state.sel });
-    if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
+    // the connection pop-up is skipped once the brewer was past it for this file: answers kept for it mean page 3 was passed
+    // (OakBarn Brewery, 2026-12-29: "Also needs to skip the Print and Download dialog if they were past it")
+    const kept = await api('GET', '/api/progress?file=' + encodeURIComponent(state.sel)).catch(() => null);
+    if (kept?.data) state.connDone[state.sel] = true;
+    else if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
     state.converted = false; state.reached = Math.min(state.reached ?? 1, 4); state.max5 = 0;
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
     // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
@@ -236,6 +240,7 @@ async function init() {
       $('#leftOff').classList.remove('hidden');
     }
   } catch { /* nothing kept */ }
+  leftOffTop();
   show(1);
   if (state.start && !state.start.safetyAck) await safetyFirst();
 }
@@ -265,11 +270,20 @@ $('#leftOffNo').onclick = async () => {
   const lo = state.leftOff; if (!lo) return;
   if (!await ask('Start over?', `<p>The answers kept for <b>${esc(lo.file.split(/[\\/]/).pop())}</b> are deleted, and the Import starts again from its first guesses.</p>`, 'Yes, start over', 'No, keep them')) return;
   await api('POST', '/api/progress', { file: lo.file, clear: true }).catch(e => toast(e.message));
-  state.leftOff = null; $('#leftOff').classList.add('hidden');
+  state.leftOff = null; $('#leftOff').classList.add('hidden'); leftOffTop();
   forgetExport();
 };
 
-$('#next1').onclick = $('#next1a').onclick = () => show(2);
+$('#next1').onclick = () => show(2);
+// the Welcome page's top button is ▶ Go to where I left off while answers are kept, else Next ▶ (OakBarn Brewery, 2026-12-29: "Replace
+// the Next Button with Go to when appropriate")
+function leftOffTop() {
+  const b = $('#next1a'), lo = !!state.leftOff;
+  b.textContent = lo ? '▶ Go to where I left off' : 'Next ▶';
+  b.title = lo ? 'Carry on with all your answers, on the page where you left off' : '';
+  b.onclick = lo ? () => $('#leftOffYes').click() : () => show(2);
+}
+leftOffTop();
 // Ctrl+Z on Your vessels brings back the last vessel discarded (a box being typed in keeps its own Ctrl+Z)
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || state.sub5 !== 'vessels' || document.querySelector('dialog[open]')) return;

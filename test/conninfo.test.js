@@ -42,7 +42,7 @@ test('the Connection Information button is off the Welcome page', () => {
 test('page 3 Next opens the Connection Information; its Next waits for Print or Download; Back stays on page 3', () => {
   const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);\n\s*if \(!await connInfoGate\(state\.sel\)\) return;/);
+  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);[\s\S]{0,400}else if \(!await connInfoGate\(state\.sel\)\) return;/);
   assert.match(html, /id="connInfoBack"[^>]*>◀ Back</);
   assert.match(html, /id="connInfoNext">Next ▶</);
   assert.ok(!/id="connInfoClose"/.test(html), 'Close became Next');
@@ -63,4 +63,11 @@ test('Importer walk-through finds: same-name picks kept, page buttons hidden, fl
   assert.match(js, /<th rowspan="2" title="[^"]*">Discard<\/th><\/tr>/, 'Discard is the last column');
   assert.match(js, /ask\('Discard this vessel\?'/, 'it asks first');
   assert.match(js, /state\.vUndoApply\?\.\(\)/, 'Ctrl+Z brings it back');
+});
+test('Importer Welcome: top button goes to where I left off; a file already past page 3 skips the connection pop-up', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(js, /b\.textContent = lo \? '▶ Go to where I left off' : 'Next ▶';/);
+  assert.match(js, /b\.onclick = lo \? \(\) => \$\('#leftOffYes'\)\.click\(\) : \(\) => show\(2\);/);
+  assert.match(js, /\$\('#leftOff'\)\.classList\.add\('hidden'\); leftOffTop\(\);/, 'Start over puts Next ▶ back');
+  assert.match(js, /if \(kept\?\.data\) state\.connDone\[state\.sel\] = true;\n\s*else if \(!await connInfoGate\(state\.sel\)\) return;/);
 });

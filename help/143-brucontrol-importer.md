@@ -160,7 +160,8 @@ Interview's Units page then comes ticked with your pick.
 **Coming back later.** Every answer you give is kept a moment after you give it. When you open the Importer again, the
 **Welcome** page shows the file you were part way through, with three buttons: **▶ Go to where I left off** (all your answers, on
 the page you were on), **Next ▶ (review my answers)** (all your answers, from the first page, to check them) and **Start over**
-(it asks first, then deletes the answers kept for that file). You can also pick
+(it asks first, then deletes the answers kept for that file). The page's top button is then **▶ Go to where I left off** too, in place of
+**Next ▶**. A file you already took past page 3 does not show the Connection Information pop-up again. You can also pick
 the same config file: the Names page then offers the same three choices: **▶ Carry on where I left off**, **Next ▶ (review my
 answers)** or **Start again** (it asks first). Clicking **Next ▶** instead never wipes your answers out: it asks with the same three
 choices, and asks again before starting over.
