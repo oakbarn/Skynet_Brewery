@@ -41,6 +41,7 @@ main { padding: 10px 14px; }
 #editBar .editRow:not(.buildPics) > select { padding: 3px 2px; }
 #editBar .editRow:first-child .plus { font-size: .85em; }
 #editBar .hintRow:has(#editHint:empty) { display: none; }     /* the hint: one line only while it has something to say; the whole text is its hover */
+#editBar .hintRow { min-width: 0; max-width: 100%; overflow: hidden; flex-wrap: nowrap; }     /* never wider than the screen: a long hint once made the whole page scroll sideways (2026-12-29: "NO Scrolling unless absolutely necessary") */
 #editBar #editHint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #editBar select { width: auto; max-width: 12em; flex: 0 0 auto; field-sizing: content; }     /* as wide as its name (Chrome, Edge), at most 12em */
 #editBar .plus { color: #d21; font-weight: bold; }

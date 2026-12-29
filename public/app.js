@@ -13763,12 +13763,12 @@ const turnKind = g => !g || g.locked ? '' : isCap(g) ? '' : (isSkyV(g) && isKett
 function updTurnBar(item) {
   const k = editing && !previewing ? turnKind(item) : '';
   $('#turnBar').classList.toggle('hidden', !k);
-  for (const b of $$('#turnBar .flip')) b.disabled = k !== 'all';
+  for (const b of $$('#turnBar .flip')) b.disabled = k !== 'all' && !(k === 'turn' && keyFlipsValve(item));      // a Manual Valve or Hose Bib flips too
   if (k === 'kettle') { $('#turnFlipH').disabled = false; for (const id of ['#turnFlipV', '#turnL45', '#turnR45']) $(id).disabled = true; }     // a kettle stays upright (Rule 5.5)
   else for (const id of ['#turnL45', '#turnR45']) $(id).disabled = false;
   if (zoomBox?.turn) {        // the same buttons in the Zoom box, a quarter turn at a time
     zoomBox.turn.hidden = !k;
-    for (const b of zoomBox.turn.querySelectorAll('button')) { const op = b.dataset.op; b.disabled = op === 'h' ? !['all', 'kettle'].includes(k) : op === 'v' ? k !== 'all' : k === 'kettle'; }
+    for (const b of zoomBox.turn.querySelectorAll('button')) { const op = b.dataset.op; b.disabled = op === 'h' ? !['all', 'kettle'].includes(k) && !(k === 'turn' && keyFlipsValve(item)) : op === 'v' ? k !== 'all' && !(k === 'turn' && keyFlipsValve(item)) : k === 'kettle'; }
   }
 }
 // H, V and Shift + H on a valve in the Zoom box (OakBarn Brewery, 2026-11-25: "And have V and H and Shift + H work on devices in the Build
@@ -13812,6 +13812,9 @@ function turnSel(op) {
     }
     placeUnitParts(g); renderWs(); letGoBentEnds(); return;
   }
+  // a Manual Valve or Hose Bib: ⇆ Flip H and ⇅ Flip V flip it, the same as its Flip boxes and H / V (OakBarn Brewery, 2026-12-29: "Hose bib
+  // will not flip")
+  if (k === 'turn' && typeof op !== 'number' && keyFlipsValve(g)) return flipValveKey(g, op);
   if (k === 'turn') { if (typeof op === 'number') g.rotate = String(((+g.rotate || 0) + op + 360) % 360); renderWs(); return; }
   const before = clone(g), r = (typeof op === 'number' ? op : 0) * Math.PI / 180;
   const M = op === 'h' ? [-1, 0, 0, 1] : op === 'v' ? [1, 0, 0, -1] : [Math.cos(r), -Math.sin(r), Math.sin(r), Math.cos(r)];
@@ -20723,6 +20726,9 @@ async function deleteItem(kind, item) {
   const gone = type === 'ip' ? [item.id, ...eqPorts(item).map(q => q.id)] : hasIps(item) ? devIps(item).map(q => q.id) : isClone(item) ? [`dev:${item.name}:in`, `dev:${item.name}:out`] : eqPorts(item).map(q => q.id);
   for (const g of kids) gone.push(`dev:${g.name}:in`, `dev:${g.name}:out`);
   draft.graphics = draft.graphics.filter(g => !kids.includes(g));
+  // a Tee, Elbow or other Skynet Fitting: its own IPs go with it, so no red dot is left where it was and its pipes' ends are let go
+  // (OakBarn Brewery, 2026-12-29: "I deleted the Tee but the couplings stayed")
+  if (type !== 'vessel' && isUnit(item)) { const own = draft.graphics.filter(g => g.kind === 'ip' && g.attachTo === item.id); gone.push(...own.map(g => g.id)); draft.graphics = draft.graphics.filter(g => !own.includes(g)); }
   if (type === 'vessel') {       // its own port IPs go with it; IPs that were only dropped on it stay
     for (const f of draft.graphics.filter(g => isBfit(g) && g.onVessel === item.id)) {     // and the Tab_Fittings joined to it
       for (const g of draft.graphics) if (g.attachTo === f.id && g.port) gone.push(g.id);
