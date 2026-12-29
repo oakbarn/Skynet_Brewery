@@ -86,6 +86,9 @@ export function brewJobsFromBuild(cfg) {
   one('Grant_Float', grant.length === 1 ? grant[0].name : '');
   const tun = mash.filter(e => said(e, /\b(sparge|mash|tun|mlt|mt)\b/i));
   one('Sparge_Float', tun.length === 1 ? tun[0].name : mash.length === 1 ? mash[0].name : '');
+  // the HERMS coil's probe (2026-12-29): the only temperature probe that says HERMS; the HLT heater heats the mash by it (Rule 16.1)
+  const herms = els.filter(e => e?.type === 'temperature' && said(e, /\bherms\b/i));
+  if (herms.length === 1) one('HERMS_Probe', herms[0].name);
   const meters = els.filter(e => e?.type === 'flowMeter' && hot(e));
   const sp = meters.filter(e => said(e, /\bsparge\b/i)), wo = meters.filter(e => !sp.includes(e) && said(e, /\b(lauter\w*|wort|run\s*off|kettle|bk)\b/i));
   if (sp.length === 1) one('Sparge_Flow', sp[0].name);

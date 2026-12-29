@@ -101,6 +101,9 @@ Once the Setup Interview's build is saved, it also fills the jobs a vessel can't
   one that says Sparge, Mash or Tun.
 - **The Flow Meters**, by their names: the one that says Sparge is the sparge meter, the one that says Lauter, Wort, Runoff or Kettle
   is the wort meter. A brewery with no Flow Meters gets none.
+- **The HERMS probe**, by its name: the only Temperature Probe that says HERMS. With it, the mash is heated by the HLT heater
+  following that probe, only while the mash pump runs, and never with the HLT water more than 15 °F (8 °C) over the mash
+  temperature. When the mash is done, the HLT heats the sparge water by its own probe again.
 - A job it can't tell stays blank, to pick on **☰ Menu > Brew Process**.
 
 With no Boil or Mash timer picked, the Brew Day uses Skynet's own Boil and Mash Timers, so the boil still shows its time left and

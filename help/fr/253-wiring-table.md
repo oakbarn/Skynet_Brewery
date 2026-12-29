@@ -110,6 +110,9 @@ vous avez choisies sur la page des ports :
   Mash Tun est le seul autre, ou celui qui dit Sparge, Mash ou Tun.
 - **Les débitmètres**, d'après leurs noms : celui qui dit Sparge est le débitmètre du rinçage, celui qui dit Lauter, Wort, Runoff ou
   Kettle est celui du moût. Une brasserie sans débitmètre n'en reçoit aucun.
+- **La sonde HERMS**, d'après son nom : la seule Temperature Probe qui dit HERMS. Avec elle, la maische est chauffée par le chauffage
+  de la HLT qui suit cette sonde, seulement pendant que la pompe de maische tourne, et jamais avec l'eau de la HLT plus de 15 °F (8 °C)
+  au-dessus de la température de maische. Une fois l'empâtage fini, la HLT chauffe l'eau de rinçage avec sa propre sonde.
 - Une tâche qu'il ne peut pas dire reste vide, à choisir dans **☰ Menu > Brew Process**.
 
 Sans minuterie d'ébullition ou d'empâtage choisie, le Brew Day utilise les minuteries Boil et Mash de Skynet, donc l'ébullition

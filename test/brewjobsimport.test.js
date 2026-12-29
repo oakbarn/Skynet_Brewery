@@ -58,6 +58,10 @@ const cfg = {
 };
 assert.deepEqual(brewJobsFromBuild(cfg), { Mash_Pump: P2, Wort_Pump: P2, Sparge_Pump: P1, Whirlpool_Pump: P2, Chill_Pump: P2, Transfer_Pump: P2,
   Sparge_Float: 'BR_4_DI_FLOAT~SWITCH_BH', Sparge_Flow: 'BR_15_FLOW@FlowM_SPARGE~FLOW_BH', Wort_Flow: 'BR_14_FLOW@FlowM_LAUTER~RATE_BH' }, 'the import check, filled right');
+// a probe that says HERMS is the HERMS coil probe (one only)
+{ const c = structuredClone(cfg); c.elements.push(el('BR_3_TEMP@RTD_HERMS~Temp_BH', 'temperature'));
+  assert.equal(brewJobsFromBuild(c).HERMS_Probe, 'BR_3_TEMP@RTD_HERMS~Temp_BH');
+  c.elements.push(el('BR_5_TEMP@RTD_HERMS~In_BH', 'temperature')); assert.equal(brewJobsFromBuild(c).HERMS_Probe, undefined, 'two: not guessed'); }
 // one pump for everything: no sparge pump (it can't send the sparge water and the wort at once)
 { const c = structuredClone(cfg); c.transfers = c.transfers.map(r => ({ ...r, open: r.open.map(n => n === P1 ? P2 : n) }));
   const o = brewJobsFromBuild(c); assert.equal(o.Mash_Pump, P2); assert.equal(o.Sparge_Pump, undefined); }

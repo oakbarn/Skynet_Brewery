@@ -42,9 +42,27 @@ else
 if skn_rcp_Mash_Steps >= {{n}}
   step "Mash step {{n}}"
   print "Mash step {{n}}: " + skn_rcp_Mash_Step_{{n}}_Name + " at " + skn_rcp_Mash_Step_{{n}}_Temp + skn_rcp_Temp_Units + " for " + skn_rcp_Mash_Step_{{n}}_Time
+@if HERMS_Probe
+@if HLT_Heater
+  // HERMS (OakBarn Brewery, 2026-12-29): the HLT heater heats the mash by the coil's wort out probe, only while the mash pump runs, and
+  // never past its own water's Setpoint + 15 °F (8 °C); off when the pump stops or a probe is lost (the Brain sees to it)
+  {{HLT_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
+@if Mash_Pump
+  {{HLT_Heater}}.followpump = "{{Mash_Pump}}"
+@end
+  {{HLT_Heater}}.follow = "{{HERMS_Probe}}"
+  {{HLT_Heater}} = on
+@else
 @if Mash_Heater
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
   {{Mash_Heater}} = on
+@end
+@end
+@else
+@if Mash_Heater
+  {{Mash_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
+  {{Mash_Heater}} = on
+@end
 @end
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Step_{{n}}_Temp - 1
@@ -74,8 +92,18 @@ endif
 @end
 step "Mash out"
 if skn_rcp_Mash_Out_Temp > 0
+@if HERMS_Probe
+@if HLT_Heater
+  {{HLT_Heater}}.setpoint = skn_rcp_Mash_Out_Temp
+@else
 @if Mash_Heater
   {{Mash_Heater}}.setpoint = skn_rcp_Mash_Out_Temp
+@end
+@end
+@else
+@if Mash_Heater
+  {{Mash_Heater}}.setpoint = skn_rcp_Mash_Out_Temp
+@end
 @end
 @if Mash_Probe
   wait {{Mash_Probe}} >= skn_rcp_Mash_Out_Temp - 1
@@ -83,8 +111,20 @@ if skn_rcp_Mash_Out_Temp > 0
   ask "Bring the mash to " + skn_rcp_Mash_Out_Temp + skn_rcp_Temp_Units + " for the mash out. Press Done when it is there."
 @end
 endif
+@if HERMS_Probe
+@if HLT_Heater
+// the mash is done: the HLT heater stops following the HERMS probe and heats the sparge water by its own probe again
+{{HLT_Heater}}.follow = ""
+{{HLT_Heater}}.setpoint = skn_rcp_Sparge_Temp
+@else
 @if Mash_Heater
 {{Mash_Heater}} = off
+@end
+@end
+@else
+@if Mash_Heater
+{{Mash_Heater}} = off
+@end
 @end
 @if Mash_Pump
 {{Mash_Pump}} = false
