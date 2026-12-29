@@ -56,7 +56,7 @@ for (const x of [f, { ...f, HERMS_Probe: '' }, { ...f, Mash_Pump: '' }, {}]) ass
 const herms = expand(tpl, f), plain = expand(tpl, { ...f, HERMS_Probe: '' });
 assert.match(herms, /HLT_Heat\.followpump = "Pump"\n\s*HLT_Heat\.follow = "HERMS_Temp"/);
 assert.doesNotMatch(herms, /MT_Gas = on/, 'the Mash Tun burner is not used with a HERMS');
-assert.match(herms, /HLT_Heat\.follow = ""\n\s*HLT_Heat\.setpoint = skn_rcp_Sparge_Temp/, 'the mash ends: back to the sparge water on its own probe');
+assert.match(herms, /HLT_Heat\.follow = ""\n(?:\/\/.*\n)?\s*if skn_rcp_Sparge_Type == "none"\n\s*HLT_Heat = off\n\s*else\n\s*HLT_Heat\.setpoint = skn_rcp_Sparge_Temp\n\s*endif/, 'the mash ends: back to the sparge water on its own probe (No Sparge: the HLT heat goes off, Rule 17.32)');
 assert.ok(herms.indexOf('HLT_Heat.follow = ""') < herms.indexOf('Pump = false'), 'it stops following before the pump stops');
 assert.doesNotMatch(plain, /follow/, 'no HERMS probe: as before');
 assert.match(plain, /MT_Gas = on/);
