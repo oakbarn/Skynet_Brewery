@@ -2766,5 +2766,7 @@
  "Where its beer comes out: a Bottom Drain (the cone or the bottom), a tap Front Low, or No Drain (siphoned or poured). It starts on what most of this kind have.": "Où sort sa bière : un Bottom Drain (le cône ou le fond), un robinet Front Low, ou No Drain (siphonnée ou versée). Il commence sur ce qu'ont la plupart de ce type.",
  "Load the Skynet firmware onto your boards now. A red warning comes first, and you can still back out.": "Charger maintenant le firmware Skynet sur vos cartes. Un avertissement rouge vient d'abord, et vous pouvez encore reculer.",
  "Back Out, Change Nothing": "Reculer, ne rien changer",
- "A long Quick Disconnect hose gets a blue bend dot this often along it, so there is always one near to grab and drag. 200 to start; 50 at least.": "Un long tuyau Quick Disconnect reçoit un point de courbure bleu à cet intervalle, pour qu'il y en ait toujours un à portée pour le saisir et le glisser. 200 au départ ; 50 au moins."
+ "A long Quick Disconnect hose gets a blue bend dot this often along it, so there is always one near to grab and drag. 200 to start; 50 at least.": "Un long tuyau Quick Disconnect reçoit un point de courbure bleu à cet intervalle, pour qu'il y en ait toujours un à portée pour le saisir et le glisser. 200 au départ ; 50 au moins.",
+ "Save a text file of each Interface's board, connection, USB (COM) Port or IP Address and Port": "Enregistrer un fichier texte avec la carte, la connexion, le port USB (COM) ou l'adresse IP et le port de chaque Interface",
+ "Print each Interface's board, connection, USB (COM) Port or IP Address and Port": "Imprimer la carte, la connexion, le port USB (COM) ou l'adresse IP et le port de chaque Interface"
 }

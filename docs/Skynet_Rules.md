@@ -6531,6 +6531,10 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
    An import whose file has **no** motorized valves skips How many Motorized Valves? (the answer is 0), so How are the Motorized Valves
    operated? is skipped too (OakBarn Brewery, 2026-12-19, his 5.12 test: "if none, skip"; importNoValves).
    (importValveItems / importValveWiring in public/setupinterview.js)
+- Connection information (OakBarn Brewery, 2026-12-29: "I want a text file of the connection information so a BruControl Brewer can
+  print or download it during the interview"; "I will tell you the dialog where those buttons will go, just create the text file"):
+  the Interfaces' connection information as a plain text file (Windows line ends) with each Interface's ID, BruControl board,
+  board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled and items on its Ports. Its 📄 Download and 🖨 Print buttons go on the dialog OakBarn Brewery names.
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -12937,3 +12941,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 16.1 CHANGED and Rule 6.59 bullet added (OakBarn Brewery: "If you used a normally open to stop a pump, there would need to be a delay (set by user but at least 30 sec so the pump does not constantly cycle) and then pump back on"; "maybe 15 seconds min then"): the fly sparge float stops the sparge water at once and lets it run again only after the float's Pump restart delay (30 s unless set, at least 15 s), for both float kinds; the sparge Low flow alarm stays quiet while it waits. Help 266 (and French). Panel only.
 - 2026-12-29: Rule 16.1 HERMS mash added (OakBarn Brewery, as he left for the night: "If questions, use your recommended"; way A): a new Brew Process job HERMS_Probe; the Skynet_Mash Template heats the mash with the HLT heater following it (new heater properties .follow, .followpump, .followmax in lib/control.js), only while the mash pump runs, both probes read and the HLT water stays below the Setpoint + 15 °F (8 °C); then back to the sparge water on its own probe. Rule 6.44 item 7: the only probe that says HERMS fills the job. Help 253 (and French). Panel only.
 - 2026-12-29: Rule 5.53 bullets added (OakBarn Brewery: "if a hose is drawn to a tab it appears on that tab"; "Make the 200 px Blue Dot a default setting"): a hose drawn or dropped on another Tab's button goes on there through a new Tab Link pair; QD hose bend dots every 200 px, a Default setting.
+- 2026-12-29: Rule 6.46 bullet added (OakBarn Brewery: "I want a text file of the connection information so a BruControl Brewer can print or download it during the interview"): the connection information text file (its buttons wait for the dialog to be named).

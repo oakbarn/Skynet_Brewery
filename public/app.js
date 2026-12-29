@@ -84,7 +84,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -12217,6 +12217,18 @@ const ivBoardWords = d => `${BOARDS.find(([b]) => b === d.board)?.[1] || d.board
 // The Interface step (How many Interfaces): the file's Interfaces, each with a Use Tick Box (ticked to start). Save makes the ticked ones the
 // Interview's Interfaces (none are typed in by hand: they replace any there) and keeps the file's items for the Ports page.
 // Resolves { ifaces, keep } or null (closed)
+// 📄 Download and 🖨 Print the Interfaces' connection information as a text file (OakBarn Brewery, 2026-12-29: "a text file of the
+// connection information so a BruControl Brewer can print or download it during the interview"; "I will tell you the dialog where those
+// buttons will go, just create the text file"): ready, not on any dialog yet
+function connInfoBtns(file, ifaces, items) {
+  const text = () => connInfoText(file, ifaces, items, new Date().toLocaleString());
+  const name = `Skynet_Interface_Connections_${String(file || 'BruControl').replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_')}.txt`;
+  const dl = h('button', { type: 'button', class: 'connInfoDl', title: 'Save a text file of each Interface\'s board, connection, USB (COM) Port or IP Address and Port' }, '📄 Download Connection Information');
+  const pr = h('button', { type: 'button', class: 'connInfoPrint', title: 'Print each Interface\'s board, connection, USB (COM) Port or IP Address and Port' }, '🖨 Print Connection Information');
+  dl.onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([text()], { type: 'text/plain' })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
+  pr.onclick = () => { const wdw = window.open('', '_blank'); if (!wdw) return toast('Allow pop-ups to print', true); wdw.document.title = name; const pre = wdw.document.createElement('pre'); pre.style.font = '13px Consolas, monospace'; pre.textContent = text(); wdw.document.body.append(pre); wdw.print(); };
+  return h('p', { class: 'dlgBtns connInfoBtns' }, dl, ' ', pr);
+}
 async function ivImportIfaces(a, direct = '') {
   const got = await ivPortsFile(direct); if (!got) return null;
   const mine = typedIfaces(a); let how = mine.length ? 'keep' : 'replace';
