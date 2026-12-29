@@ -216,3 +216,18 @@ console.log('vessel parts fermentors ok');
   const ok = setupSave({ ...d }, { ...cx(d), ...bd }); assert.ok(JSON.stringify(ok).includes('"mfPickFor":"3x2"'), 'a fresh pick saves its counts');
   console.log('more than 3 vessels and pick again ok');
 }
+
+// 2026-12-29 (OakBarn Brewery, his 5.14 picture: "hose bib still backwards"): the Hose Bib's wall side away from the Manifold, its hose
+// leaving the thread toward it, in the Interview picture and on the Tab the Manifold builds
+{
+  const svg = premadeSvg({ vessels: 3, pumps: 2, tap: true, fermenter: true });
+  const img = /<image class="pmHoseBib"[^>]*x="([-\d.]+)"[^>]*width="64"[^>]*transform="translate\(([-\d.]+) 0\) scale\(-1 1\)"/.exec(svg);
+  assert.ok(img, 'the Hose Bib picture is mirrored');
+  assert.equal(+img[2], 2 * +img[1] + 64, 'mirrored in its own place');
+  const { BIB_THREAD_X } = await import('../public/premanifold.js');
+  assert.ok(BIB_THREAD_X > 32, 'the hose leaves the right half (the thread side) once mirrored');
+  assert.match(svg, new RegExp(`<path d="M${+img[1] + BIB_THREAD_X} `), 'the hose starts at the thread');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const hoseBib = p => \{[^\n]*mvFlipH: true/, 'the built Hose Bib is flipped too');
+  console.log('interview finds 12-24: Hose Bib faces the right way ok');
+}

@@ -12,6 +12,8 @@
 
 // the Hose Bib (Tap Water Valve) picture
 export const HOSE_BIB_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg';
+// its hose thread in the 64 px picture once mirrored: the SVG's thread is at x 100 of 300 (its wall side on the right), so 200 of 300
+export const BIB_THREAD_X = Math.round(64 * 200 / 300);
 
 export const PM = { vx0: 140, vgap: 300, vw: 170, vtop: 20, vh: 120, row0: 210, rowGap: 230, retToOut: 60, stub: 60, drop: 30 };
 
@@ -383,8 +385,10 @@ export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, 
   // the Hose Bib the Tap Water line starts at, a hose from its spout; the Tab Link the to Fermentor line ends on (OakBarn Brewery,
   // 2026-12-26: "Add the Hose Bib to the Tap water line and the Connector to the fermentor Line"; "fermentor tab connector")
   if (L.tapEnd) { const { x, y } = L.tapEnd, bx = x - 92, by = y - 74;
-    o.push(`<image href="/media?path=${encodeURIComponent(HOSE_BIB_PIC)}" x="${bx}" y="${by}" width="64" height="64"/>`);
-    o.push(`<path d="M${bx + 32} ${by + 47} V${y} H${x}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linejoin="round"/>`);
+    // mirrored (OakBarn Brewery, 2026-12-29: "hose bib still backwards"): the picture has its wall side on the right, so it faced the
+    // Manifold; flipped, the wall side is on the left and the hose leaves its thread (bottom right) toward the Manifold
+    o.push(`<image class="pmHoseBib" href="/media?path=${encodeURIComponent(HOSE_BIB_PIC)}" x="${bx}" y="${by}" width="64" height="64" transform="translate(${2 * bx + 64} 0) scale(-1 1)"/>`);
+    o.push(`<path d="M${bx + BIB_THREAD_X} ${by + 62} V${y} H${x}" fill="none" stroke="#e8ecef" stroke-width="6" stroke-linejoin="round"/>`);
     o.push(`<text x="${bx + 32}" y="${by - 6}" text-anchor="middle" font-size="13" fill="#eee">Hose Bib</text>`); }
   // no Fermentor Room Manifold (2026-12-27): a Quick Disconnect hose put on the fermentor
   if (L.fermEnd && fermQd) { const { x, y } = L.fermEnd;

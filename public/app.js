@@ -10795,7 +10795,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // 2026-12-26, his 5.11 pictures: "Add the Hose Bib to the Tap water line and the Connector to the fermentor Line"; "fermentor tab
   // connector"): the Hose Bib (Rule 18.45) up and left of the line's open end, a hose from its hose outlet to that end (as the Manifold
   // Grid builds one); the Tab Link (Rule 5.53) right on the line's end, its partner on the Fermentor Tab
-  const hoseBib = p => { const c = p.points[1], g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: false, mvFlipV: false };
+  const hoseBib = p => { const c = p.points[1], g = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w: 90, h: 90, color: '#8a8f96', confirmation: true, image: TAP_PIC, label: tapLabel(draft.graphics), mvFlipH: true, mvFlipV: false };      // flipped: its wall side away from the Manifold, its hose outlet toward it (2026-12-29: "hose bib still backwards"); the mirror (premadeOrder) turns it back
     g.x = Math.round(c[0] - 150); g.y = Math.round(c[1] - 110); draft.graphics.push(g); giveName(g, draft.graphics);
     const q = mvEnds(g).find(x => x.tap); if (!q) return;
     const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: [c.map(Math.round), q.c], color: '#c9ced3', size: String(defHoseIn()), from: p.to, to: q.id };
@@ -29013,7 +29013,7 @@ function tapWaterSection(admin) {
 // the SPG Calibrate button. Nothing already there is added again, and no Process is ever written over (they are shared by every Schema).
 let ivBrewProcess = null;      // ☰ Menu > Brew Process's steps, jobs and Templates, read once for the Setup Interview
 let waterAfterSave = null;      // the Setup Interview's pick, made once its build is saved
-const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, a Vessel to Vessel grid (a button for each pair: it asks the minutes, or how much with the SPG Tab), and a Heat button for each electric vessel (it starts heating at the time you type). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
+const WATER_TAB_TIP = 'Water Tab: a Fill button for each vessel (it asks how much, then fills by its SPG) with its Override, a Vessel to Vessel grid (a button for each pair: it asks how much, then moves it by its SPG), and a Heat button for each electric vessel (it starts heating at the time you type). SPG Tab: each fill rate (seconds per gallon) as a gGlobal you can view or set by hand, and the SPG Calibrate button. Only what is not there yet is added.';
 // a Pre-Made Manifold's Manifold Sets, filled by Skynet (OakBarn Brewery, 2026-12-26; public/premanifold.js premadeSets): each Transfer
 // Profile row with no Set gets one from the valves Skynet put on the places (their line, pmSpot), and turns its pump on; nothing is
 // ticked by hand. A Set of that name already there is kept as it is. Returns the PUT's answer when rows changed

@@ -2454,7 +2454,8 @@ export const SETUP_QUESTIONS = [
     belowTicks: [
       WATER_BEHIND,
       'No Water Tab: the Brew Day asks you how many minutes each transfer runs, instead of using an SPG. You can still watch the transfers, or set up your own or change the Standard Skynet Processes (scripts).',
-      'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
+      // changed 2026-12-29 (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): the grid asks how much, not a time
+      'Water Tab. A Fill button for each vessel and a grid for Vessel to Vessel transfers: each asks how much, and Skynet times it by the SPG behind the scenes.',
       'Water Tab and SPG Tab. The SPG is a Seconds per Gallon transfer rate. It is built by trial and error and can be updated on a regular basis based on actual transfers. It is set by a Setting Process or the first time a transfer is made. It constantly self-improves the rate (with your choice to update or not). It requires that the pumps and manifold be the same, or the rate may change. It also requires that the pressure of the tap water is the same for any tap water fills. A constant pressure reducer can be placed on the tap water outlet to maintain a constant pressure.',
       'You can change your choice under the ☰ Menu > Water and SPG Tabs.',
       'A Water Profile in a Recipe can have some effect on how vessels are filled or not.'],

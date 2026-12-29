@@ -2508,6 +2508,11 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   transfer instead of using an SPG (every `transfer` asks "how many minutes", the minutes typed last for that row filled in, and runs as
   `transfer_time`: no volumes asked, no rate learned unless the vessel was measured just before, Rule 16.15). No tap water valve known (none imported): a line says tap water fills need a tap water source and a
   valve to work correctly; it blocks nothing.
+- **CHANGED 2026-12-29, Water Tab = Water Tab and SPG Tab** (OakBarn Brewery: "It should be somewhat automatic. Even if the user cannot
+  see it, the Water Tab and Water Tab and SPG should be about the same procedure, only the SPG tab displayed and can manually change";
+  "Yes and the same method. Water Tab is the same Water Tab on the Water Tab and SPG"). The Water Tab is the same on both picks: its Fill
+  buttons and its Vessel to Vessel grid ask how much and time it by the SPG. Water Tab and SPG Tab only adds the SPG Tab (the rates shown
+  and changed by hand). The page's Water Tab words say so.
 - **CHANGED 2026-12-26, a Skynet Manifold's valves, Sets and caveat** (OakBarn Brewery: "maybe if they pick a Skynet Manifold it has the
   manual valves already"; "We add a big Caveat that the Manifold requires piping, hoses, fittings, and valves"; "If they do not want the
   skynet manifold, an easy way to get back to the choices with what was done not saved"; "Once Built and saved, no need to go back").
@@ -9140,10 +9145,10 @@ with their SPG Rate (seconds per gallon)").
   to Vessel transfer were you can provide a time for the transfer to take place"; "It can be vessel to vessel"): under the Fill
   buttons, a row per From vessel and a column per To vessel, one Process Widget for each pair with a Transfer Profile row (none where a
   vessel meets itself), each with its own Override (Rule 16.11) in one spot under the grid, shown only while its own transfer runs.
-  **Water Tab only:** the button asks the minutes (`gV_Transfer_Minutes`) and runs **`transfer_time "Row", minutes`**: the row's
-  Manifold Set, its check and its pump, as `transfer`, for that long, with no volumes asked, no Measured Volume and no rate learned
-  (unless the vessel was measured just before it: then its volume is asked after and can teach the rate, see above).
-  **Water Tab and SPG Tab:** it asks how much and runs `transfer`, like a Fill button. The 3 Vessel 1 Pump sample and the default
+  **CHANGED 2026-12-29** (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"; "the same method"): on **both**
+  Water picks the button asks how much and runs `transfer`, like a Fill button; the SPG times it behind the scenes and the Measured
+  Volume typed after teaches it. The SPG Tab only shows the rates and lets them be changed by hand. Was: Water Tab only asked the minutes
+  (`gV_Transfer_Minutes`) and ran `transfer_time` (still a Process command, and No Water Tab still times transfers by minutes). The 3 Vessel 1 Pump sample and the default
   Schema have it for their three vessel to vessel rows.
 - **Heat at a time on the Water Tab** (OakBarn Brewery, 2026-12-19: "we will build in a C Delay of when to start but only for an
   electric heater to start"; picked a Water Tab button and a clock time): right of the grid, a **Heat** Process Widget for each vessel
@@ -12958,6 +12963,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 2.75 CHANGED (OakBarn Brewery, his 3.2 picture): 🔄 Start Over New Import (was Start Over and Import File) on the .brucfg Import row; the .brucfg file's name beside its Tick Box; Gristmark icon + beer.xml words at the bottom of the Plan page for every brewer. Help 248 (and French). Panel only.
 - 2026-12-29: Rule 2.75 ADDED bullet (OakBarn Brewery, his 3.1 picture): Low Oxygen Tick Box (BIAB, All In One, both All Grains) and Sparge Method drop down (both All Grains) under the Brewer Type ticks, "Second Question:" heading; saved as brewDefaults.lowOxygen / spargeMethod and on Default settings. Help 248 (and French). Panel only.
 - 2026-12-29: Rule 2.75 CHANGED (OakBarn Brewery, his 1.6 picture and "the Units page need to be deleted as it is on the page where I also changed a lot of the text"): the start words and question 1, the Units, are one page, 1.6, titled Setup Interview: 1.6; his new start words (standard Processes, Beer.xml, Hop Drops, no code needed, coding available); the Units words cut to one paragraph (the Two Examples are gone); Click Next points at the bottom Next ▶. Help 248 (and French). Panel only.
+- 2026-12-29: Rule 16.15 CHANGED and Rule 2.75 CHANGED (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): the Vessel to Vessel grid asks how much and runs `transfer` on Water Tab only too (was: the minutes and `transfer_time`); the 3 Vessel 1 Pump sample and the default Schema changed to match; Water page words. Help 250 (and French).
 - 2026-12-29: Rule 2.75 page 5.1 (OakBarn Brewery, his 5.1 picture: "Moves the default away from the selection making it clearer"): the Default Pump sits at the top of the page, above The Manifold Interview, with "What is your most common Pump? This only sets the default choice." beside its heading; the import words on the pumps and Hot Side vessels pages name the file ("Your OakBarn_2026.brucfg import found ...").
 - 2026-12-29: Rule 2.75 CHANGED and Rule 6.46 CHANGED (OakBarn Brewery, his 6.3 picture, "A, change Rules"): 🔄 Start Over and Import File on the Plan page only; ↩ Choose a different Manifold only on the Manifold step's pages; 📥 Interfaces from the Importer's file hidden once an import brought the Interfaces; an imported Interface's Board is greyed out (no rewiring). Your Interfaces: one line each, ✎ Change Interface n Connection Settings, its pop-up titled Interface n: Connection Settings with Save.
 - 2026-12-28: Rule 5.37 bullet added (OakBarn Brewery: a force join idea, "and with the numbers on a tee as to which to join with what"): 🧲 Force Join, after 🔗 Rejoin ends: click an open IP or let-go end at any distance, pick a numbered open IP near it, joined IP to IP without tilting a pipe.
