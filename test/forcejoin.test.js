@@ -32,3 +32,11 @@ assert.match(app, /const why = fjJoin\(a, b, ws\);\n\s*if \(why\) \{ undoList\.p
   T(hose, 'to', [140, 30])(); assert.deepEqual(hose.points[2], [140, 30], 'a hose just bends to it');
 }
 console.log('forcejoin ok');
+// a Tee deleted takes its own IPs with it (OakBarn Brewery, 2026-12-29: "I deleted the Tee but the couplings stayed")
+assert.match(app, /if \(type !== 'vessel' && isUnit\(item\)\) \{ const own = draft\.graphics\.filter\(g => g\.kind === 'ip' && g\.attachTo === item\.id\); gone\.push\(\.\.\.own\.map\(g => g\.id\)\); draft\.graphics = draft\.graphics\.filter\(g => !own\.includes\(g\)\); \}/);
+// ⇆ Flip H and ⇅ Flip V flip a Manual Valve or Hose Bib (OakBarn Brewery, 2026-12-29: "Hose bib will not flip")
+assert.match(app, /if \(k === 'turn' && typeof op !== 'number' && keyFlipsValve\(g\)\) return flipValveKey\(g, op\);/);
+assert.match(app, /b\.disabled = k !== 'all' && !\(k === 'turn' && keyFlipsValve\(item\)\);/);
+// the hint line never makes the page wider than the screen (OakBarn Brewery, 2026-12-29: "NO Scrolling unless absolutely necessary")
+assert.match(fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'), /#editBar \.hintRow \{ min-width: 0; max-width: 100%; overflow: hidden; flex-wrap: nowrap; \}/);
+console.log('forcejoin finds ok');
