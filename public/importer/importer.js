@@ -1857,13 +1857,14 @@ function sub5(which) {
   setTimeout(focusLabel);      // after the page is drawn: its first Label has the focus
   const r = state.r, box = $('#convBody');
   if (which === 'if') {
-    // the Import box (OakBarn Brewery, 2026-11-08): an Interface with items starts ticked, an empty one unticked; any can be changed.
+    // the Import box: every Interface starts ticked, one with no items too (OakBarn Brewery, 2026-12-29: "They should be as they are
+    // connected and ready to deploy even if they currently have no function ... so we should just set the default to import"); any can be changed.
     // The Interfaces are all settled here, at the start (the summary no longer asks about them).
-    state.keepIfs ??= new Set(r.interfaces.filter(d => d.items).map(d => d.name));
+    state.keepIfs ??= new Set(r.interfaces.map(d => d.name));
     const espIf = r.interfaces.some(d => d.board === 'esp32');
     // the chip pictures stand beside the table and its words, so the page fits the window (OakBarn Brewery, 2026-12-25: no scrolling)
-    box.innerHTML = `<div class="card${espIf ? ' ifCard' : ''}"><div class="ifLeft"><p>These are the Interfaces (boards) in your BruControl config file. An Interface with items starts
-      <b>ticked</b> to import; an empty one starts unticked. You can tick or untick any of them: an unticked Interface is not imported,
+    box.innerHTML = `<div class="card${espIf ? ' ifCard' : ''}"><div class="ifLeft"><p>These are the Interfaces (boards) in your BruControl config file. Every Interface starts
+      <b>ticked</b> to import, even one with no items: it is connected and ready for your own reasons. You can tick or untick any of them: an unticked Interface is not imported,
       with its items. The <b>ID</b> column is new in Skynet and is explained on the next page.</p>
       <table class="ifTable"><tr><th title="${esc(BRU_IFACE_TIP)}">Interface</th><th title="${esc(ID_TIP)}">ID</th><th>Items</th><th>Interface Type</th><th>Interface Connection</th><th>Enabled</th><th>Import</th>${r.interfaces.some(d => d.board === 'esp32') ? `<th title="${esc(MODULE_TIP)}">ESP32 Module</th>` : ''}</tr>
       ${r.interfaces.map(d => row([esc(d.name), `<span class="greyId">${esc(d.id)}</span>`, d.items, esc(d.typeName || ''), linkCell(d), d.enabled ? '✓' : '✗',
@@ -2308,7 +2309,7 @@ $('#saveBtn').onclick = async () => {
   const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Exporting…';
   try {
     const r = await api('POST', '/api/save', { file: state.sel, units: state.units, name: $('#schemaName').value, connect: withDetails(connectState() ?? { vessels: state.connect?.parts?.vessels ?? [], chains: state.connect?.chains ?? [], fermenters: state.connect?.fermenters ?? [], places: {} }),
-      keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.filter(d => d.items).map(d => d.name)))],
+      keepIfs: [...(state.keepIfs ?? new Set(state.r.interfaces.map(d => d.name)))],
       ifNames: Object.fromEntries(state.r.interfaces.map(d => [d.name, state.ifNames?.[d.name] ?? skynetIfaceName(d.name, (state.ids ?? {})[d.name] || d.id)])),
       ifModules: Object.fromEntries(state.r.interfaces.filter(d => d.board === 'esp32').map(d => [d.name, moduleOfIfSafe(d)])),
       ifLinks: Object.fromEntries(state.r.interfaces.filter(d => (d.links ?? []).length).map(d => [d.name, linkOfIf(d)])),

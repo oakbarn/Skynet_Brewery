@@ -263,7 +263,7 @@ The steps are explained one by one below:
    its **Interface Type** (Arduino MEGA, ESP32 ...), its **Connection** (a list: USB, Ethernet or WiFi, as that board allows; BruControl's file only says TCP or Serial, so Skynet starts a
    TCP board on Ethernet for a Mega, Grand Central, Due or Uno and on WiFi for an ESP32, ESP8266 or Feather M0: change it if yours uses
    the other; the TCP address and Port are shown under it), whether it is
-   **Enabled**, and an **Import** box: an Interface with items starts ticked, an empty one unticked. Untick one to leave it out, with
+   **Enabled**, and an **Import** box: every Interface starts ticked, even one with no items (it is connected and ready for your own reasons). Untick one to leave it out, with
    its items. When any Interface is an **ESP32**, a note explains **WROOM or WROVER**: read the name on the metal cover of the ESP32
    module. On a WROOM, GPIO 16 and GPIO 17 are normal Ports; on a WROVER they run the module's extra memory (PSRAM) and can't be used. An
    ESP32 that already ran a Device on GPIO 16 or GPIO 17 in BruControl is a WROOM. A drawing shows where to look on the chip, and each ESP32

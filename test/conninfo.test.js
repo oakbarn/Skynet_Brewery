@@ -71,3 +71,9 @@ test('Importer Welcome: top button goes to where I left off; a file already past
   assert.match(js, /\$\('#leftOff'\)\.classList\.add\('hidden'\); leftOffTop\(\);/, 'Start over puts Next ▶ back');
   assert.match(js, /if \(kept\?\.data\) state\.connDone\[state\.sel\] = true;\n\s*else if \(!await connInfoGate\(state\.sel\)\) return;/);
 });
+test('Importer Interfaces page: every Interface starts ticked to import, one with no items too', () => {
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(js, /state\.keepIfs \?\?= new Set\(r\.interfaces\.map\(d => d\.name\)\);/);
+  assert.match(js, /keepIfs: \[\.\.\.\(state\.keepIfs \?\? new Set\(state\.r\.interfaces\.map\(d => d\.name\)\)\)\]/);
+  assert.doesNotMatch(js, /interfaces\.filter\(d => d\.items\)/, 'an empty Interface no longer starts unticked');
+});
