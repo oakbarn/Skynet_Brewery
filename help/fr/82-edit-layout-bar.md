@@ -6,7 +6,7 @@ La barre **Edit layout** (appuyez sur le bouton bleu Edit layout à côté de **
 |---|---|
 | **1** | Les Devices à gauche (avec **Vessel** juste avant ⧉ Clone Device), les Widgets à droite |
 | **2** | Les images : cliquez-en une pour la mettre sur le Build Tab (voir plus bas) |
-| **3** | 🗑 Delete, ↩ Undo, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, 🔗 Rejoin ends, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
+| **3** | 🗑 Delete, ↩ Undo, ↔ Horizontal, ↕ Vertical, ◀ Move, Move ▶, ▬ Pipe, 〰 Hose, Draw QD hose, Elbows, Tees …, **Add equipment ➕**, 🔗 Rejoin ends, 🧲 Force Join, les boutons pour tourner, 🔒 Lock, Lock All, Unlock All, Suggested Names |
 | **4** | ⚙ Tab settings, New tab, 👻 Hidden Tab, Hidden Tabs, 🔨 Build Tab, 🔨 To Build Tab, Templates, 📝 Processes et le **?** orange, 👁 Preview, ✅ Finish Build ..., puis tout à droite Update Schema Version, Save layout, Exit |
 | **5** | L'aide, sur une ligne, seulement quand elle a quelque chose à dire (pointez-la pour tout lire) |
 

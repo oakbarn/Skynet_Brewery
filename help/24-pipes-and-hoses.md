@@ -21,6 +21,8 @@ A red pipe end (what it was joined to is gone) is in the join area too, as "The 
 
 **🔗 Rejoin ends.** Pipes that came apart by accident join again with one click: every let-go pipe or hose end within 25 px of an IP joins that IP, and two let-go ends within 25 px of each other join each other. When the IP is a little off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **↩ Undo** undoes it. Dragging a let-go end onto an IP joins it the same way.
 
+**🧲 Force Join.** For an open IP that is too far for Rejoin ends, or when you want to pick which opening it joins (a Tee has three), press **🧲 Force Join** and click the open (red) IP or let-go pipe end. A pop-up shows a picture of that part of the Tab with a number on each open IP near it, closest first, and the same numbers in a list. Click a number. The pipe end goes to that IP when the pipe stays Horizontal, Vertical or 45; if its other end is free, the whole pipe moves over; otherwise the item with the IP slides to it and its pipes follow. When none of that can be done, nothing moves and a message says what is needed (an Elbow or a hose). **↩ Undo** undoes a join. **Esc**, or **🧲 Force Join** again, turns it off.
+
 ## Hoses
 
 A hose is a flexible pipe: it bends in smooth curves.
