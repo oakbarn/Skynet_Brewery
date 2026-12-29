@@ -2191,3 +2191,16 @@ console.log('setup interview Other General Type tests passed');
   assert.match(src, /else if \(fsky && !skyPage && !skyAckedOf\(ctx\.defaults\)\.has\(q\.id\)\)/);
   assert.match(src, /acked\.add\(id\); ctx\.defaults = \{ \.\.\.\(ctx\.defaults \|\| \{\}\), skyAcked: \[\.\.\.acked\] \}; persist\(\);/);
   console.log('setup interview: Skynet Control pop-up once per vessel ok'); }
+
+// 2026-12-29 (his 5.1 picture: "Moves the default away from the selection making it clearer"): the Default Pump at the top of page 5.1,
+// above The Manifold Interview, with its words beside the heading
+{
+  const S = await import('../public/setupinterview.js');
+  assert.equal(S.DEF_PUMP_WHY, 'What is your most common Pump? This only sets the default choice.');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /class: 'setupDefPumpWhy' \}, DEF_PUMP_WHY/);
+  assert.match(app, /const top = joined \? body\.querySelector\(':scope > \.setupAsk'\) : null;\s*if \(top\) top\.before\(defBox\)/, 'placed before The Manifold Interview');
+  assert.match(app, /importPumpWords\(ctx\.importPumps, ctx\.importSource\)/, 'the pump words name the file');
+  assert.match(app, /importVesselWords\(ctx\.importVessels, ctx\.importSource\)/, 'the vessel words name the file');
+  console.log('setup interview: 5.1 Default Pump at the top ok');
+}

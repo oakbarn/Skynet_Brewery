@@ -1356,8 +1356,12 @@ export const importHotVessels = list => (Array.isArray(list) ? list : []).filter
 // fills its Port from that Label
 export const importPumpItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'pump' && ['digitalOut', 'pwmOut'].includes(it.type));
 export const importPumpLabel = it => String(it?.display || it?.name || '').trim().slice(0, 40);
-export const importPumpWords = items => { const p = importPumpItems(items); if (!p.length) return '';
-  return `Your .brucfg import found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
+// whose import (OakBarn Brewery, 2026-12-29, his 5.1 picture: the file name after "Your"): the file the Importer read, else plain .brucfg
+// the words beside the Default Pump heading on page 5.1 (OakBarn Brewery, 2026-12-29, his 5.1 picture, spelling corrected)
+export const DEF_PUMP_WHY = 'What is your most common Pump? This only sets the default choice.';
+export const importYour = source => { const f = String(source ?? '').split(/[\\/]/).pop().trim().slice(0, 80); return `Your ${f || '.brucfg'} import`; };
+export const importPumpWords = (items, source) => { const p = importPumpItems(items); if (!p.length) return '';
+  return `${importYour(source)} found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
     + 'is the total number of pumps, the imported ones included.'; };
 // pump n's Label and Cover from the imported pump of the same number, or null (no imported pump n)
 export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
@@ -1383,11 +1387,11 @@ export const importNoValves = (a, ctx) => a?.potKind === 'import' && !!ctx?.impo
 export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
-export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
+export const importVesselWords = (list, source) => { const v = importHotVessels(list); if (!v.length) return '';
   const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && !l.toLowerCase().includes(r.split(' ').pop().toLowerCase()) ? `${l} (${r})` : l; });      // Boil Kettle is a Brew Kettle: no (Brew Kettle) after it (2026-12-15)
   // (OakBarn Brewery, 2026-12-15, spelling corrected: "explain vessel can be created so the number of vessels includes the ones from an import,
   // but this needs to be the total number of Hot Side Vessels to be put on the TAB")
-  return `Your .brucfg import found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
+  return `${importYour(source)} found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
     + 'is the total number of Hot Side vessels to put on the Tab, the imported ones included.'; };
 // Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture, spelling corrected: "if a vessel is in the import file a
 // DDLB pops up on which one to choose for vessel 1 and so on until all are chosen"): the Hot Side vessels not yet picked for another vessel

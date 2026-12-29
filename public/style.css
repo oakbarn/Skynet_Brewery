@@ -3035,3 +3035,8 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 /* 🧲 Force Join switched on: the button shows it, and the Tab shows a crosshair to click an open IP */
 #forceJoin.on { background: var(--ok); }
 #ws.forceJoin, #ws.forceJoin * { cursor: crosshair !important; }
+
+/* page 5.1: the Default Pump at the top, apart from the Number of Pumps (2026-12-29, his 5.1 picture) */
+.setupDefPump { margin-bottom: 1.6em; }
+.setupDefPumpHead { display: flex; align-items: baseline; gap: 1em; flex-wrap: wrap; }
+.setupDefPumpWhy { font-size: 0.6em; font-weight: 600; }
