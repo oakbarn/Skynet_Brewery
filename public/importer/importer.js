@@ -169,6 +169,7 @@ async function next() {
   if (!state.sel) return;
   try {
     await api('POST', '/api/choose', { file: state.sel });
+    if (!await connInfoGate(state.sel)) return;      // ◀ Back: stays on page 3
     state.converted = false; state.reached = Math.min(state.reached ?? 1, 4); state.max5 = 0;
     $('#chosen').textContent = state.files.find(f => f.path === state.sel)?.name ?? state.sel;
     // Units (OakBarn Brewery, 2026-11-08): the guess from BruControl's probes; the question itself is on the Vessels page (2026-12-26)
@@ -269,32 +270,30 @@ $('#leftOffNo').onclick = async () => {
 };
 
 $('#next1').onclick = $('#next1a').onclick = () => show(2);
-// 🖨 Print and Download BruControl Connection Information (OakBarn Brewery, 2026-12-29: "a text file of the connection information so a
-// BruControl Brewer can print or download it during the interview"): the file picked before, else BruControl's newest config; 📂 picks another
-async function connInfo(file = '') {
-  const r = await api('POST', '/api/conninfo', { file: file || state.sel || state.leftOff?.file || '' }, { wait: 0 });      // the file being imported
-  if (r.pick) return connInfoPick();
-  if (!state.sel) state.sel = r.file;      // page 3 starts on the same file
-  const d = $('#connInfoDlg'); d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
-  if (!d.open) d.showModal(); $('#connInfoPrint').focus();
-}
-async function connInfoPick() {
-  const r = await api('POST', '/api/pick-file', { start: state.start?.folder || state.start?.defaultFolder || '' }, { wait: 0 });
-  if (r.busy) return toast('A Windows box is already open. Look for it on the taskbar, pick there or click Cancel.');
-  if (r.none) return toast('Picking a file works on Windows.');
-  if (r.picked) { state.sel = r.picked; return connInfo(r.picked); }      // the file picked here is the one imported
-}
-// not used while the button is off the Welcome page (2026-12-29): ⛔ on the Welcome page's Next and a red border on the button until the connection information is printed or saved once (OakBarn Brewery,
-// 2026-12-29: "have Do Not Enter on Next with Red Pop Up that the red needs to be first and surround the Print and Download with red border");
-// kept on this computer, so it is asked only once
-const CONN_WHY = 'Print or Download your BruControl Connection Information first: the button marked in red, at the bottom left. You need it to set up your Interfaces (boards) in Skynet.';
+// The boards' connection information, between page 3 and page 4 (OakBarn Brewery, 2026-12-29: "It should read the one imported"; his
+// page 3 picture: "click next for the Print and Download Pop Up ... Close change to Next with Do not enter and red around print and
+// Download and not allow [Next] until one or other is clicked"): page 3's Next opens it on the file picked there. Next ▶ shows ⛔ and the
+// red blocked pop-up until 🖨 Print or 📄 Download is clicked for that file; ◀ Back (or Esc) stays on page 3. Resolves true for Next.
+const CONN_WHY = 'Print or Download your BruControl Connection Information first: the buttons marked in red. You need it to set up your Interfaces (boards) in Skynet.';
+state.connDone = {};
 function connInfoStop(stop) {
-  $('#connInfoBtn')?.classList.toggle('mustRed', stop);
-  for (const id of ['#next1', '#next1a']) { const b = $(id); if (!b) continue; b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; const t = b.textContent.replace(/^⛔\s*/, ''); b.textContent = stop ? STOP_SIGN + t : t; }
+  for (const id of ['#connInfoPrint', '#connInfoSave']) $(id).classList.toggle('mustRed', stop);
+  const b = $('#connInfoNext'); b.disabled = stop; b.dataset.blocked = stop ? CONN_WHY : ''; b.textContent = (stop ? STOP_SIGN : '') + 'Next ▶';
+  $('#connInfoRed').hidden = !stop;
 }
-async function connInfoDone() { if (state.start) state.start.connInfoDone = true; connInfoStop(false); try { await api('POST', '/api/conninfo-done', {}); } catch { /* asked again next time */ } }
-$('#connInfoOther').onclick = () => connInfoPick().catch(e => toast(e.message));
-$('#connInfoClose').onclick = () => $('#connInfoDlg').close();
+function connInfoDone() { state.connDone[state.connFile] = true; connInfoStop(false); }
+async function connInfoGate(file) {
+  const r = await api('POST', '/api/conninfo', { file }, { wait: 0 });
+  const d = $('#connInfoDlg'); state.connFile = file; d.dataset.name = r.name; $('#connInfoFile').textContent = `From ${r.file}`; $('#connInfoText').textContent = r.text;
+  connInfoStop(!state.connDone[file]);
+  return new Promise(resolve => {
+    let go = false; const end = () => { d.removeEventListener('close', end); resolve(go); };
+    d.addEventListener('close', end);
+    $('#connInfoNext').onclick = () => { if (!state.connDone[file]) return; go = true; d.close(); };
+    $('#connInfoBack').onclick = () => d.close();
+    d.showModal(); (state.connDone[file] ? $('#connInfoNext') : $('#connInfoPrint')).focus();
+  });
+}
 $('#connInfoSave').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#connInfoText').textContent.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }));
   a.download = $('#connInfoDlg').dataset.name || 'BruControl_Connection_Information.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

@@ -105,6 +105,12 @@ file…**; **⌂ Documents\BruControl** goes back to BruControl's own folder.
   Processes (scripts) and gGlobals it has.
 - **Double-click** a file (or click it and **Next ▶**) to pick it and go on. Back and Next are at the top and the bottom.
 
+**BruControl Connection Information.** Next opens a pop-up with the connection information of the file you picked: first how to load
+firmware (Skynet or BruControl) over USB, then each board (Interface): its ID, BruControl board, Skynet board, connection, USB (COM)
+Port or IP Address and Port, answer time, Enabled, and how many items are on its Ports. **🖨 Print** and **📄 Download** (a text file
+that opens in Notepad) have a red border, and the pop-up's **Next ▶** shows ⛔ until you click one of them for that file: keep it while
+you set up your Interfaces in Skynet. **◀ Back** (or Esc) goes back to this page to pick another file.
+
 ## Names
 
 **Your Labels can be your Voice Commands.** The first time the Names page opens, a blue pop-up explains it: every item gets a Label,

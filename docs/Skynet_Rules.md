@@ -6535,7 +6535,10 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
   print or download it during the interview"; then "The file has not been imported yet so we need to remove the button on the Dialog"):
   a plain text file (Windows line ends) of the file being imported, his own words on firmware at the top, then each Interface's ID,
   BruControl board, board, connection, USB (COM) Port or IP Address and Port, answer time, Enabled and items on its Ports. Its pop-up
-  (🖨 Print, 📄 Download) is built; its button is on no page until OakBarn Brewery picks one after the file is picked.
+  opens from Next on the Importer's page 3, on the file picked there (his page 3 picture: "click next for the Print and Download Pop
+  Up ... Close change to Next with Do not enter and red around print and Download and not allow [Next] until one or other is clicked";
+  "OK a back can be added"): 🖨 Print and 📄 Download with a red border, Next ▶ with ⛔ and the red blocked pop-up until one is clicked
+  for that file, ◀ Back (or Esc) back to page 3.
 
 6.47 **BruControl MEGA UniShield** (OakBarn Brewery, 2026-12-13: "Brucontrol sold some integrated Interface with Relay boards that had
 some limitations on output from the board to a port"; "People could buy a Unishield and it will work fine with skynet"; he picked "Warn
@@ -12944,3 +12947,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 5.53 bullets added (OakBarn Brewery: "if a hose is drawn to a tab it appears on that tab"; "Make the 200 px Blue Dot a default setting"): a hose drawn or dropped on another Tab's button goes on there through a new Tab Link pair; QD hose bend dots every 200 px, a Default setting.
 - 2026-12-29: Rule 6.46 bullet added (OakBarn Brewery: "I want a text file of the connection information so a BruControl Brewer can print or download it during the interview"): 🖨 Print and Download BruControl Connection Information on the Importer's Welcome page, red border, Next ⛔ until done.
 - 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery: "The file has not been imported yet so we need to remove the button on the Dialog"): the Connection Information button is off the Importer Welcome page, and its Next is no longer blocked.
+- 2026-12-29: Rule 6.46 bullet CHANGED (OakBarn Brewery, his page 3 picture; "OK a back can be added"): the Connection Information pop-up opens from Next on the Importer's page 3; Next ⛔ until Print or Download; ◀ Back to page 3.

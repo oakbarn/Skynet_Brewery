@@ -472,7 +472,7 @@ body.importerStopped button::after { content: '⛔'; position: absolute; left: 5
 .unitsAsk.unitsBig .small { font-size: 0.8em; }
 
 /* the boards' connection information (OakBarn Brewery, 2026-12-29) */
-.connInfoDlg { width: min(900px, 94vw); }
-.connInfoText { max-height: 60vh; overflow: auto; background: #fff; color: #000; padding: 10px 14px; border: 1px solid #999; font: 13px Consolas, monospace; white-space: pre; }
+.connInfoDlg { width: min(1100px, 96vw); }
+.connInfoText { max-height: 60vh; overflow: auto; background: #fff; color: #000; padding: 10px 14px; border: 1px solid #999; font: 13px Consolas, monospace; white-space: pre-wrap; }
 #connInfoDlg .buttons { gap: 8px; }
-#connInfoBtn.mustRed { outline: 4px solid #c00000; outline-offset: 3px; }
+#connInfoDlg .mustRed { outline: 4px solid #c00000; outline-offset: 3px; }

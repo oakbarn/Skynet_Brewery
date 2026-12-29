@@ -297,13 +297,11 @@ async function api(req, res, p, q) {
     // a file already exported (PR 965 test run, new item 14): its time, for the big red box on the Welcome page
     let exported = null; try { exported = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; } catch { /* none yet */ }
     if (exported && exported <= (settings.exportForgot ?? 0)) exported = null;      // forgotten by a fresh start; a new export shows again
-    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '', connInfoDone: !!settings.connInfoDone });
+    return json(res, 200, { exported, version: readVersion(ROOT).version || '', windows: WIN, importFolder: IMPORT_DIR, defaultFolder: home, backupFolder: backups, folder: backups || home, lastFolder: settings.folder ?? '', file: settings.file ?? '', safetyAck: settings.safetyAck ?? '' });
   }
   // a fresh start (OakBarn Brewery, 2026-12-27: "If I start afresh, I want to start afresh"): the Welcome page's red "You already
   // exported a file" box is forgotten. Only the Importer's memory of it: the exported file itself and the Panel's Schemas are not touched
   if (p === '/api/fresh' && m === 'POST') {
-    delete settings.connInfoDone;      // the connection information is asked for again (OakBarn Brewery, 2026-12-29)
-    try { saveSettings(SETTINGS, settings); } catch { /* not remembered */ }
     try { settings.exportForgot = fs.statSync(path.join(IMPORT_DIR, IMPORT_LATEST)).mtimeMs; saveSettings(SETTINGS, settings); } catch { /* no export yet */ }
     return json(res, 200, { ok: true });
   }

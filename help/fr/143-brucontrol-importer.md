@@ -105,6 +105,13 @@ file…** ; **⌂ Documents\BruControl** revient au propre dossier de BruControl
   de Processes (scripts) et de gGlobals il a.
 - **Double-cliquez** sur un fichier (ou cliquez dessus puis **Next ▶**) pour le choisir et continuer. Back et Next sont en haut et en bas.
 
+**Informations de connexion BruControl.** Next ouvre une fenêtre avec les informations de connexion du fichier choisi : d'abord comment
+charger un firmware (Skynet ou BruControl) par USB, puis chaque carte (Interface) : son ID, la carte BruControl, la carte Skynet, la
+connexion, le port USB (COM) ou l'adresse IP et le port, le temps de réponse, Enabled, et combien d'éléments sont sur ses ports.
+**🖨 Print** et **📄 Download** (un fichier texte qui s'ouvre dans le Bloc-notes) ont une bordure rouge, et le **Next ▶** de la fenêtre
+montre ⛔ tant que vous n'avez pas cliqué l'un des deux pour ce fichier : gardez-le pendant que vous configurez vos Interfaces dans
+Skynet. **◀ Back** (ou Échap) revient à cette page pour choisir un autre fichier.
+
 ## Noms {#names}
 
 **Vos Labels peuvent être vos Voice Commands.** La première fois que la page Noms s'ouvre, une fenêtre bleue l'explique : chaque élément

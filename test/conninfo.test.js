@@ -31,13 +31,22 @@ test('the text file starts with OakBarn Brewery\'s own firmware words, then the 
   assert.match(t, /but this is not guaranteed\./);
   assert.ok(t.indexOf('FIRMWARE') < t.indexOf('YOUR INTERFACES') && t.indexOf('YOUR INTERFACES') < t.indexOf('Interface 1: A'), 'his words at the top');
 });
-test('the Connection Information button is off the Welcome page until a file is picked; Next is not blocked', () => {
+test('the Connection Information button is off the Welcome page', () => {
   const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
   const srv = readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
   assert.ok(!/id="connInfoBtn"/.test(html), 'no button on Welcome');
-  assert.match(html, /id="connInfoDlg"/, 'the pop-up is kept for the page that gets it');
-  assert.ok(!/connInfoStop\(!state\.start\.connInfoDone\)/.test(js), 'Next on Welcome is not blocked');
-  assert.match(js, /api\('POST', '\/api\/conninfo', \{ file: file \|\| state\.sel \|\| state\.leftOff\?\.file/, 'it reads the file being imported');
+  assert.match(js, /api\('POST', '\/api\/conninfo', \{ file \}/, 'it reads the file being imported');
   assert.match(srv, /p === '\/api\/conninfo' && m === 'POST'/);
+});
+test('page 3 Next opens the Connection Information; its Next waits for Print or Download; Back stays on page 3', () => {
+  const html = readFileSync(new URL('../public/importer/index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
+  assert.match(js, /await api\('POST', '\/api\/choose', \{ file: state\.sel \}\);\n\s*if \(!await connInfoGate\(state\.sel\)\) return;/);
+  assert.match(html, /id="connInfoBack"[^>]*>◀ Back</);
+  assert.match(html, /id="connInfoNext">Next ▶</);
+  assert.ok(!/id="connInfoClose"/.test(html), 'Close became Next');
+  assert.match(js, /for \(const id of \['#connInfoPrint', '#connInfoSave'\]\) \$\(id\)\.classList\.toggle\('mustRed', stop\)/);
+  assert.match(js, /b\.disabled = stop; b\.dataset\.blocked = stop \? CONN_WHY/);
+  assert.equal((js.match(/connInfoDone\(\);\n\};/g) || []).length, 2, 'Print and Download each count');
 });
