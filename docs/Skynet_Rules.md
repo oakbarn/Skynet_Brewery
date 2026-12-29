@@ -7516,7 +7516,7 @@ in `Sandbox/` (Rule 16.8) and are added **one at a time**, each only after it is
 Setup (Rule 9.12) it only ADDS: a sample already there by that name is never changed, nothing is deleted (Rule #1), and a redone
 sample gets a new name. The panel lists `sample_schemas` after the 3 Vessel sample under Add a Sample Schema (Rule 10.6); a name
 already in `samples/configs` wins. **A Schema from another brewer** goes in the same folder (its `sample.json`, `config.json` and
-`processes/`) and comes in the same way. **Saved Recipes with a sample** (OakBarn Brewery, 2026-12-28: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample folder may also hold `recipes/` (one saved Recipe per file); loading the sample, or a Schema made from it before it had them (once), puts each in the Recipe library, never over a saved Recipe with the same name, and one the brewer deleted is not put back. Nothing is opened. Both 3 Vessel samples have **Bulldozer Honeyweizen** (lib/samplerecipes.js). An update of the panel never touches `sample_schemas`. The three samples older versions put in `samples/configs`
+`processes/`) and comes in the same way. **Saved Recipes with a sample** (OakBarn Brewery, 2026-12-28: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample folder may also hold `recipes/` (one saved Recipe per file); loading the sample, or a Schema made from it before it had them (once), puts each in the Recipe library, never over a saved Recipe with the same name, and one the brewer deleted is not put back. Nothing is opened. Both 3 Vessel samples have OakBarn Brewery's own **OakBarn's Brumalt Hefeweizen Ale** (lib/samplerecipes.js). An update of the panel never touches `sample_schemas`. The three samples older versions put in `samples/configs`
 (two-vessel-one-pump, brewzilla-brew-day, oakbarn-brucontrol) are **moved, never deleted**, to `backups/old_samples_<date>` on an
 update; nothing else is touched (a user's own Schemas are in `config/schemas`, never in `samples`). **Videos:** Help 83 links
 "How to use the 3 Vessel sample, step by step" and "How to add another Pump and edit the manifold in the 3 Vessel sample" (marked
@@ -11449,7 +11449,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
-- 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring Bulldozer Honeyweizen, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
+- 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.

@@ -1,5 +1,5 @@
 // Saved Recipes that come with a sample: node --no-warnings test/samplerecipes.test.js
-// OakBarn Brewery, 2026-12-28: "Make this a sample saved Recipe in the 3 Vessel Sample" (Bulldozer Honeyweizen, both 3 Vessel samples)
+// OakBarn Brewery, 2026-12-28: "Make this a sample saved Recipe in the 3 Vessel Sample" (his own OakBarn's Brumalt Hefeweizen Ale, both 3 Vessel samples)
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import { RecipeStore, readBeerXmlRecipe, cleanRecipe } from '../lib/recipe.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAMPLES = [path.join(ROOT, 'samples', 'configs'), path.join(ROOT, 'sample_schemas')];
-const NAME = 'Bulldozer Honeyweizen';
+const NAME = "OakBarn's Brumalt Hefeweizen Ale";
 
 // both 3 Vessel samples have it, the same Recipe
 for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
@@ -22,11 +22,15 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   assert.ok(Math.abs(r.ingredients.yeasts[0].maxTempC - 23.89) < 0.01, 'yeast max 75 F');
   assert.deepEqual([r.ingredients.yeasts[0].amount, r.ingredients.yeasts[0].unit], [1, 'Packs']);
   assert.ok(Math.abs(r.waterToGrain - 2.608) < 0.001, '1.25 qt/lb');
-  assert.ok(r.strikeLiters > 10 && r.strikeLiters < 11, 'about 11 qt of strike water, not 548');
+  assert.ok(r.strikeLiters > 10 && r.strikeLiters < 11, 'about 10.6 qt of strike water (8.5 lb at 1.25 qt/lb), not 580');
   assert.ok(r.strikeTempC > 73 && r.strikeTempC < 74.5, 'strike about 164.7 F for 152 F');
-  assert.ok(r.mash.steps[0].infuseL < 13);
+  assert.ok(r.mash.steps[0].infuseL < 13);      // 1.25 qt/lb x 8.5 lb + 0.5 gal dead space
+  assert.ok(Math.abs(r.ingredients.fermentables[2].kg - 0.1134) < 0.001, 'Brumalt 4 oz (OakBarn Brewery, 2026-12-29)');
+  assert.deepEqual([r.og, r.fg], [1.046, 1.012]);
+  assert.deepEqual(r.ingredients.fermentables.map(f => f.name), ['Pale Malt (2 Row) US', 'White Wheat Malt', 'Brumalt', 'Vienna Malt']);
+  assert.ok(r.ingredients.fermentables.every(f => !f.notes) && !r.notes, 'no BeerSmith notes in the public file');
   assert.equal(r.level, 4); assert.equal(r.boilTime, 90); assert.equal(r.spargeType, 'batch');
-  assert.equal(r.brewer, '');      // a kit Recipe: no brewer named until the kit maker is known
+  assert.equal(r.brewer, 'OakBarn Brewery');
   assert.ok(!JSON.stringify(r).includes('Fritz'));
   assert.ok(r.volumes.batchLiters <= 18.93 + 0.01, 'fits the sample Brew House (5 gal)');
 }
