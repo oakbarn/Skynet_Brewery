@@ -4505,6 +4505,13 @@ Fitting or Widget, but the Option to Unlock as the user may not want to, and may
   coupling is made). The bend of a TC Pipe Fitting is offered only when no real IP is in the area. A red end dragged onto an IP joins it;
   when the IP is off the pipe's line and the pipe's other end is free, the whole pipe moves over to it. **🔗 Rejoin ends** (Edit layout
   bar): every let-go end within 25 px of an IP joins it, two let-go ends within 25 px join each other; ↩ Undo undoes it. Help 24.
+- **🧲 Force Join** (OakBarn Brewery, 2026-12-28: a force join menu idea, "and with the numbers on a tee as to which to join with what"):
+  an Edit layout bar button right after 🔗 Rejoin ends. While it is on, a click on an open (red) IP or let-go pipe end, at any distance,
+  opens a pop-up: a zoomed picture of that part of the Tab with a number on each open IP near it (up to 9, closest first, within
+  600 px; never its own item's other IPs or its own pipe's other end), and the same numbers in a list in plain words. The one picked is
+  joined IP to IP: the pipe end goes to it when the pipe stays Horizontal, Vertical or 45 (Rule 5.19); else the whole pipe moves when
+  its far end is free; else the item with the IP slides to it with its pipes following. When none can be done nothing moves and it says
+  what is needed (an Elbow or a hose). ↩ Undo undoes a join; Esc or the button again turns it off. Help 24.
 5.39 **Hand-set appliance vessels: the DigiBoil and the 65 L Brewzilla** (Fritz, 2026-11-07: "a DigiBoil Widget Vessel. It has its
 own Heating but no control from Skynet at all"; "The 65 L Brewzilla Widget has 4 switches one Intergrated Bottom Drain Pump, 3
 Heater"; thread "Add DigiBoil manual vessel widget", Help 158).
@@ -12888,3 +12895,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 5.25 note (OakBarn Brewery: "It look like a flow meter cannot connect to a Tee"; "Moved the valve and the IP on the left no rejoin"): a fitting slid along its pipe up to another fitting joins it IP to IP, and the pipe it left behind is joined on to it, so the line has no break.
 - 2026-12-28: Gauge Area readings CHANGED (OakBarn Brewery: "They should all be at the top"; "In order"; "I moved the CTRL Box to the Fermentor tab as well"): every reading with a grey place in one row along the top, vessel readings above their vessels, the rest between and beside them; a second row right under it only when they don't fit (the row along the bottom is gone); a reading moved to another Tab takes the first free place along that Tab's top. Finish Build no longer makes a build smaller that already fits inside the Tab, and a straight pipe a pixel or two out of line after that is put back in line.
 - 2026-12-28: Rule 5.48 bullet added (OakBarn Brewery: "Or The layout get flipped for the other Order"): the Standard Order HLT, Mash Tun, Boil Kettle; Boil Kettle, Mash Tun, HLT builds Skynet's Manifold mirrored with no pop-up; another order a fly sparge can not run in asks Use the Standard Order or Keep My Order.
+- 2026-12-28: Rule 5.37 bullet added (OakBarn Brewery: a force join idea, "and with the numbers on a tee as to which to join with what"): 🧲 Force Join, after 🔗 Rejoin ends: click an open IP or let-go end at any distance, pick a numbered open IP near it, joined IP to IP without tilting a pipe.

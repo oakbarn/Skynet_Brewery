@@ -5988,6 +5988,90 @@ function rejoinAll() {
   renderWs();
   if (n) undoNote(`🔗 ${n} pipe end${n === 1 ? '' : 's'} joined again.`, () => undoLast(), 8000, '↩ Undo'); else { undoList.pop(); toast('No let-go pipe end is within 25 px of an IP or another end.', false, 4000); }
 }
+// 🧲 Force Join (OakBarn Brewery, 2026-12-28: a force join idea "and with the numbers on a tee as to which to join with what"): with the
+// button on, a click on an open (red) IP, an item's IP with nothing on it or a let-go pipe end, at any distance, opens a pop-up with
+// the open IPs nearest it, numbered on a zoomed picture of the Tab (a Tee shows a number on each of its open openings) and in a list.
+// The one picked is joined to it IP to IP: the pipe end goes to it when the pipe stays Horizontal, Vertical or 45 (Rule 5.19), or the
+// whole pipe moves when its far end is free, or the item slides to it with its pipes following; when none of that can be done nothing
+// moves and it says why. Esc or the button again turns it off. ↩ Undo undoes a join.
+let forceJoinOn = false;
+const FJ_PX = 600, FJ_MAX = 9;
+function fjOpen(id, ws) {
+  const ps = draft.graphics.filter(p => p.kind === 'pipe' && p.workspace === ws && (p.from === id || p.to === id));
+  if (!ps.length) return { id };
+  const g = draft.graphics.find(x => x.id === id && x.kind === 'ip');
+  if (ps.length === 1 && g && g.fitting === 'coupling' && !g.port && !g.attachTo && ownCoupling(id, ps[0])) return { id, p: ps[0], k: ps[0].from === id ? 'from' : 'to' };
+  return null;
+}
+function fjOpenIps(ws) {
+  const out = [];
+  for (const q of allIps(ws)) { const o = fjOpen(q.id, ws), c = o && ipPoint(q.id, ws); if (c) out.push({ ...o, c, label: q.label }); }
+  return out;
+}
+// moving a pipe's end to c: a function that does it, or null when the pipe would tilt
+function fjEndTo(p, k, c) {
+  const pts = p.points, n = pts.length, i = k === 'from' ? 0 : n - 1, nb = k === 'from' ? 1 : n - 2, other = k === 'from' ? p.to : p.from;
+  if (p.hose) return () => { pts[i] = [...c]; };
+  if (onAngle(pts[nb], c, 0.5) && dirOf(c[0] - pts[nb][0], c[1] - pts[nb][1]) === dirOf(pts[i][0] - pts[nb][0], pts[i][1] - pts[nb][1])) return () => { pts[i] = [...c]; };
+  if (!other || ownCoupling(other, p)) { const dx = c[0] - pts[i][0], dy = c[1] - pts[i][1];
+    return () => { for (const q of pts) { q[0] += dx; q[1] += dy; } const oc = other && ownCoupling(other, p); if (oc) { oc.x = (+oc.x || 0) + dx; oc.y = (+oc.y || 0) + dy; } }; }
+  return null;
+}
+// the item an IP is on slides by dx, dy with its pipes following: a function that does it, or null
+function fjSlide(id, dx, dy, ws) {
+  const it = zoomMover(id); if (!it || it.fitting === 'coupling' || !slideOk(it)) return null;
+  const plan = pipesFollow(it, dx, dy, ws); if (plan.blocked.length) return null;
+  return () => { slideBy(it, dx, dy); for (const f of plan.moves) f(); };
+}
+// joins open IP a to open IP b; returns null when joined, else why not
+function fjJoin(a, b, ws) {
+  if (a.p && !b.p) [a, b] = [b, a];      // an item's IP first, a pipe end second
+  const word = x => String(x.label || 'that IP').replace(/[_~]/g, ' ');
+  if (!a.p && !b.p) {      // two items: one slides onto the other, joined IP to IP
+    const dx = b.c[0] - a.c[0], dy = b.c[1] - a.c[1], go = fjSlide(a.id, dx, dy, ws) || fjSlide(b.id, -dx, -dy, ws);
+    if (!go) return `${word(a)} and ${word(b)} can't be joined: moving either one would tilt a pipe or pull a join apart. Put in an Elbow or a hose, or move one by hand first.`;
+    go(); directJoin(a.id, b.id, ws); return null;
+  }
+  if (!a.p) {      // an item's IP and a pipe end
+    const go = fjEndTo(b.p, b.k, a.c) || fjSlide(a.id, b.c[0] - a.c[0], b.c[1] - a.c[1], ws);
+    if (!go) return `${b.p.name || 'The pipe'} can't reach ${word(a)}: it runs only Horizontal, Vertical or 45 and its other end is joined, and ${word(a)} can't slide to it. Put in an Elbow or a hose.`;
+    go(); const own = ownCoupling(b.id, b.p); if (own) draft.graphics = draft.graphics.filter(x => x !== own);
+    b.p[b.k] = a.id; delete b.p[b.k === 'from' ? 'plainFrom' : 'plainTo'];
+    const c = ipPoint(a.id, ws); if (c) b.p.points[b.k === 'from' ? 0 : b.p.points.length - 1] = [...c];
+    joinIpType(draft, b.p, b.k); return null;
+  }
+  if (a.p === b.p) return 'Those are the two ends of the same pipe.';
+  // two pipe ends: one goes to the other and they share its coupling
+  let [x, y] = [b, a], go = fjEndTo(x.p, x.k, y.c); if (!go) { [x, y] = [a, b]; go = fjEndTo(x.p, x.k, y.c); }
+  if (!go) return `${a.p.name || 'One pipe'} and ${b.p.name || 'the other'} can't meet: each runs only Horizontal, Vertical or 45 and both other ends are joined. Put in an Elbow or a hose.`;
+  go(); const own = ownCoupling(x.id, x.p); if (own) draft.graphics = draft.graphics.filter(q => q !== own);
+  x.p[x.k] = y.id; delete x.p[x.k === 'from' ? 'plainFrom' : 'plainTo']; x.p.points[x.k === 'from' ? 0 : x.p.points.length - 1] = [...(ipPoint(y.id, ws) || y.c)];
+  return null;
+}
+function setForceJoin(on) {
+  forceJoinOn = !!on && !!draft && editing;
+  $('#forceJoin')?.classList.toggle('on', forceJoinOn); $('#ws')?.classList.toggle('forceJoin', forceJoinOn);
+  const hint = $('#editHint'); if (hint && forceJoinOn) hint.textContent = '🧲 Force Join: click an open (red) IP or pipe end, then the number of the IP to join it to. Esc or 🧲 Force Join again turns it off.';
+}
+function forceJoinClick(ev) {
+  if (!forceJoinOn || !draft) return false;
+  const ws = wsName, at = canvasPt(ev), open = fjOpenIps(ws), dist = x => Math.hypot(x.c[0] - at[0], x.c[1] - at[1]);
+  const a = open.filter(x => dist(x) <= 18 / Math.max(0.3, Z())).sort((p, q) => dist(p) - dist(q))[0];
+  if (!a) { toast('Click right on an open (red) IP or pipe end.', false, 3500); return true; }
+  if (a.p) a.label = `${a.p.name || 'pipe'} open end`;      // a let-go pipe end: named by its pipe, not by its coupling
+  const own = zoomMover(a.id), mine = new Set(own && own.fitting !== 'coupling' ? grabIpIds(own) : [a.id]);
+  const d0 = x => Math.hypot(x.c[0] - a.c[0], x.c[1] - a.c[1]);
+  const near = open.filter(x => !mine.has(x.id) && x.id !== a.id && !(a.p && x.p === a.p) && d0(x) <= FJ_PX).sort((p, q) => d0(p) - d0(q)).slice(0, FJ_MAX);
+  if (!near.length) { toast(`No other open IP is within ${FJ_PX} px of ${String(a.label || 'it').replace(/[_~]/g, ' ')}.`, false, 4000); return true; }
+  pickJoin({ near: near.map(x => ({ id: x.id, c: x.c })) }, a.c, pick => {
+    const b = near.find(x => x.id === pick.id); if (!b) return;
+    pushUndo('force join');
+    const why = fjJoin(a, b, ws);
+    if (why) { undoList.pop(); toast(why, true, 9000); return; }
+    renderWs(); undoNote(`🧲 ${String(a.label || 'It').replace(/[_~]/g, ' ')} joined to ${String(b.label || 'it').replace(/[_~]/g, ' ')}.`, () => undoLast(), 8000, '↩ Undo');
+  }, { ask: `Force Join ${String(a.label || 'this IP').replace(/[_~]/g, ' ')} to which one?`, far: true });
+  return true;
+}
 function rejoinEnds(only = null, one = null, end = null) {
   if (!draft) return 0;
   let n = 0;
@@ -6795,6 +6879,9 @@ $('#editInfo').addEventListener('click', editInfoPopup);
 new MutationObserver(() => { const e = $('#editHint'); e.title = e.textContent; }).observe($('#editHint'), { childList: true, characterData: true, subtree: true });
 $('#undoMove').addEventListener('click', undoLast);
 $('#rejoinEnds').addEventListener('click', rejoinAll);
+$('#forceJoin')?.addEventListener('click', () => setForceJoin(!forceJoinOn));
+$('#ws').addEventListener('pointerdown', ev => { if (forceJoinOn && ev.button === 0 && forceJoinClick(ev)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+addEventListener('keydown', ev => { if (forceJoinOn && ev.key === 'Escape' && !document.querySelector('dialog[open]')) { setForceJoin(false); ev.stopPropagation(); } }, true);
 $('#redToPipes').addEventListener('click', redAllToPipes);
 { const b = $('#no45'), show = () => { b.setAttribute('aria-pressed', String(pipeNo45)); b.classList.toggle('on', pipeNo45); b.textContent = pipeNo45 ? '🚫 45 Off: on' : '🚫 45 Off'; };
   show(); b.addEventListener('click', () => { pipeNo45 = !pipeNo45; try { localStorage.setItem('skynet.no45', pipeNo45 ? '1' : '0'); } catch {} show();
@@ -7998,8 +8085,9 @@ function clearOne(s, at) {
   if (d(L[0]) * z > 10 || (d(L[1]) - d(L[0])) * z < 8) return false;
   s.near = [L[0]]; s.c = [...L[0].c]; s.id = L[0].id; return true;
 }
-function pickJoin(s, at, done) {
-  const K = 3, BOX = 420, r = drawJoinR();
+// o.ask / o.far (🧲 Force Join): its own question, and a view zoomed out far enough to show every numbered IP
+function pickJoin(s, at, done, o = {}) {
+  const BOX = 420, far = Math.max(0, ...s.near.map(x => Math.hypot(x.c[0] - at[0], x.c[1] - at[1]))), K = o.far ? Math.max(0.5, Math.min(3, (BOX / 2 - 30) / Math.max(1, far))) : 3, r = o.far ? 14 / K : drawJoinR();
   const view = h('div', { class: 'joinView', style: `width:${BOX}px;height:${BOX}px` });
   const ws = $('#ws'), copy = ws.cloneNode(true);
   copy.querySelectorAll('.drawmark').forEach(n => n.remove());
@@ -8022,7 +8110,7 @@ function pickJoin(s, at, done) {
     return String(labels.get(x.id) || (g ? ipName(g) : 'one')).replace(/[_~]/g, ' '); };
   const words = s.near.map(word), nameOf = x => { const i = s.near.indexOf(x), w = words[i]; return words.filter(q => q === w).length > 1 ? `${w} ${words.slice(0, i + 1).filter(q => q === w).length}` : w; };
   const d = h('dialog', { class: 'infoDlg joinDlg', 'data-nomenu': true },
-    h('div', { class: 'bar' }, h('h3', {}, `Join the ${drawHose ? 'hose' : 'pipe'} to which one?`), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
+    h('div', { class: 'bar' }, h('h3', {}, o.ask || `Join the ${drawHose ? 'hose' : 'pipe'} to which one?`), h('span', { class: 'spacer' }), h('button', { type: 'button', class: 'big', title: 'Join nothing: pick again', onclick: close }, 'Cancel')),
     h('p', {}, 'Click its number.'),
     view,
     h('div', { class: 'vdBtns' }, ...s.near.map((x, i) => h('button', { type: 'button', class: 'big', title: nameOf(x), onclick: () => go(x) }, `${i + 1}. ${nameOf(x)}`))));
