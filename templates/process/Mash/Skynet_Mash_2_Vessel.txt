@@ -17,7 +17,11 @@ elseif skn_rcp_Level == 3
   wait {{Mash_Timer}} <= 00:00:00
   stop {{Mash_Timer}}
 @else
-  sleep skn_rcp_Mash_Step_1_Time * 1000
+  // no Mash timer picked: Skynet's own Mash Timer (Rule 2.68), so the time left shows
+  skn_Mash_Timer = skn_rcp_Mash_Step_1_Time
+  start skn_Mash_Timer
+  wait skn_Mash_Timer <= 00:00:00
+  stop skn_Mash_Timer
 @end
   step "Grain out"
   ask "Lift the grain bag out and let it drain (do not squeeze it). Press Done when it is out."
@@ -67,7 +71,10 @@ if skn_rcp_Mash_Steps >= {{n}}
   if {{n}} == 1
     hop_alert "Mash"
   endif
-  sleep skn_rcp_Mash_Step_{{n}}_Time * 1000
+  skn_Mash_Timer = skn_rcp_Mash_Step_{{n}}_Time
+  start skn_Mash_Timer
+  wait skn_Mash_Timer <= 00:00:00
+  stop skn_Mash_Timer
 @end
 endif
 @end

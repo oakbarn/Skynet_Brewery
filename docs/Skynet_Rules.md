@@ -6278,6 +6278,16 @@ largely be set up for their own Brewery with very little user help"; he picked b
    and **None: skip it** (left out of the Brew Process: neither its Device lines nor its by-hand lines). Heating the strike water, the
    mash and the boil, and the temperatures those steps wait on (HLT, Mash and Boil heater and probe), have only the by-hand None; a skip
    saved for one of them is built as by hand. Also on ☰ Menu > Brew Process.
+7. **Added 2026-12-29** (OakBarn Brewery: "when we bring over a 3 vessel brewery from BruControl, we will need to populate the Processes
+   with the BruControl Devices"; "Yes, just the Devices"): once the build is saved, the jobs the vessel roles can't tell come from the
+   built brewery, for every job the brewer did not pick on the Port page. **Pumps** from the Transfer Profile rows (Rule 16.15): the
+   pump on the Mash Tun's rows is the Mash and Wort pump, the pump on the HLT to Mash Tun row the Sparge pump (only when it is not the
+   wort's pump too), the pump on the Boil Kettle's rows the Whirlpool, Chill and Transfer pump. **The fly sparge float** (a float or
+   level input that is not a fermentor's): one with Grant in its name is the Wort Grant float; the only other one, or the one that says
+   Sparge, Mash or Tun, the mash tun float. **Flow Meters:** the one that says Sparge is the sparge meter, the one that says Lauter, Wort,
+   Runoff or Kettle the wort meter (of two, when only one says Sparge, the other is the wort's). Fixed word rules: a job they can't
+   tell stays blank, nothing in the file means nothing is filled (no Flow Meters: no Flow Meter jobs). Also changeable on ☰ Menu >
+   Brew Process.
 Help 253.
 6.45 **Wiring Table Save asks for the Schema's name; a sample always saves to a new Schema** (OakBarn Brewery, 2026-12-12: "when you
 change the Wiring Tab changes and save, pop up name of new schema and always save from a sample to new schema").
@@ -12888,3 +12898,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 5.25 note (OakBarn Brewery: "It look like a flow meter cannot connect to a Tee"; "Moved the valve and the IP on the left no rejoin"): a fitting slid along its pipe up to another fitting joins it IP to IP, and the pipe it left behind is joined on to it, so the line has no break.
 - 2026-12-28: Gauge Area readings CHANGED (OakBarn Brewery: "They should all be at the top"; "In order"; "I moved the CTRL Box to the Fermentor tab as well"): every reading with a grey place in one row along the top, vessel readings above their vessels, the rest between and beside them; a second row right under it only when they don't fit (the row along the bottom is gone); a reading moved to another Tab takes the first free place along that Tab's top. Finish Build no longer makes a build smaller that already fits inside the Tab, and a straight pipe a pixel or two out of line after that is put back in line.
 - 2026-12-28: Rule 5.48 bullet added (OakBarn Brewery: "Or The layout get flipped for the other Order"): the Standard Order HLT, Mash Tun, Boil Kettle; Boil Kettle, Mash Tun, HLT builds Skynet's Manifold mirrored with no pop-up; another order a fly sparge can not run in asks Use the Standard Order or Keep My Order.
+- 2026-12-29: Rule 6.44 item 7 added and Rule 2.68 used for the Brew Day (OakBarn Brewery: "when we bring over a 3 vessel brewery from BruControl, we will need to populate the Processes with the BruControl Devices", "Yes, just the Devices"): the check of an imported 3 vessel brewery found the mash pump on the HLT's pump, and the sparge pump, wort pump, mash tun float and both Flow Meters blank. Now they come from the Transfer Profile rows and the Devices' words once the build is saved (only jobs the brewer did not pick). With no Boil or Mash timer picked, the Skynet Brew Day Templates use Skynet's own Brew Timers (skn_Boil_Timer, skn_Mash_Timer) in place of a sleep, so the boil shows its time left, the hop alerts start with it and the chiller sanitize step still comes. Panel only.
