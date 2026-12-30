@@ -4912,6 +4912,8 @@ const toggleManualValve = guard(async id => {
   if (!g.name) throw new Error('Save the layout once (Edit layout > Save layout) so this Manual Valve gets its name');
   if (g.redValve) { toast(RED_VALVE_WORDS, false, 7000); return; }      // a red valve is a pipe: always open, nothing to turn
   const open = !mvOpen(g);
+  // cleaner in the Mash Tun (Rule 16.25): a valve that would join it to the wort gets the red Nanny first, and stays shut until it is answered
+  if (open && (await api('POST', '/ui/cleaner/check', { name: g.name }))?.held) return;
   // .confirmation (on to start, Rule 1.28): "When Manually Clicked, The Popup Confirmation will still Pop Up"
   if (isConfirmation(g) && !(await byHandAsk(g.label || g.name, byHandWords(g, open)))) return;
   await api('POST', '/ui/set', { name: g.name, prop: 'state', value: open });
