@@ -105,6 +105,7 @@ import { isTempDelta, deltaLines, deltaZone, deltaText, DELTA_ZONES, DELTA_BAND_
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
+import { GUIDE_GROUPS, GUIDES_INDEX, GUIDES_TIP, GUIDES_NOTE, guideUrl } from './brewguides.js';      // ☰ Menu > Brewing guides (Rule 11.18)
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
 import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, FLOAT_RESTART, FLOAT_RESTART_TIP, isFloat, floatMount, isMovableFloat, floatVesselChoices } from './floatmount.js';      // Fixed or Movable floats (Rule 6.59)
@@ -27739,6 +27740,8 @@ const MENU = [
   // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
   // Tap Water section as on Default settings
   { key: 'tapwater', title: 'Tap Water', tip: 'Update your tap water numbers from the Water Department\'s report or a Test Kit', render: renderTapWaterTab },
+  // Brewing guides (OakBarn Brewery, 2026-12-30: "Dialog with links to the Oakbarn page for all of the instructions"; Rule 11.18)
+  { key: 'brewguides', title: 'Brewing guides', tip: GUIDES_TIP, render: renderBrewGuidesTab },
   { key: 'water', title: 'Water Profile', tip: 'Your water: its minerals, and how much distilled or RO water it is cut with', render: renderBrewProfileTab('water') },
   { key: 'fermentation', title: 'Fermentation', coming: 'Coming in a later stage (gravity, ABV, CO2, dates)' },
   { key: 'buildtemplate', title: 'Build Template', tip: 'Make and change Device Templates: every attribute, and a "user can set" box on each (Admins)', render: renderBuildTemplateTab, admin: true },
@@ -29973,6 +29976,15 @@ async function editProcessTemplate(st, name, copy) {
     ta, bar());
   attachFind(ta);      // Ctrl+F Find and Ctrl+H Replace in this box (Rule 2.65)
   document.body.append(d); d.showModal();
+}
+// ☰ Menu > Brewing guides (Rule 11.18, Help 270): every how-to page on oakbarnbrewery.com, by group; each opens in the default browser
+function renderBrewGuidesTab(box) {
+  const link = (url, text, tip) => h('a', { href: url, target: '_blank', rel: 'noopener', title: tip, class: 'guideLink' }, text);
+  box.append(h('h3', {}, 'Brewing guides'), h('div', { class: 'menuNarrow brewGuides' },
+    h('p', { class: 'muted' }, GUIDES_NOTE),
+    ...GUIDE_GROUPS.map(([group, list]) => h('section', {}, h('h4', {}, group),
+      h('ul', { class: 'guideList' }, ...list.map(([file, title, tip]) => h('li', {}, link(guideUrl(file), title, tip)))))),
+    h('p', {}, link(GUIDES_INDEX, '📖 All brewing guides', 'The list of every guide on oakbarnbrewery.com, the newest ones too'))));
 }
 function renderAboutTab(box) {
   const act = S.schemas?.active || S.config.schema || {}, row = S.schemas?.list.find(x => x.id === act.id);

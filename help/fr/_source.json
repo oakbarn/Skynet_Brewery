@@ -79,7 +79,7 @@
  "79-predictive-text": "80fe8a0ea812dde5",
  "80-name-change-and-hidden-keys": "0596c77a87af3260",
  "82-edit-layout-bar": "a910d949d2676ccf",
- "83-sample-schemas": "7eeddf0526aa83b3",
+ "83-sample-schemas": "8bcd1a8f0df65ff8",
  "84-gkonstant-and-gapi": "f295526790c453ae",
  "85-simulator-bar": "3467db151f4b396e",
  "86-ip-snap-and-valve-pictures": "a4276323e3350632",
@@ -178,7 +178,7 @@
  "181-heat-hysteresis-switched-by": "fec307133a8bd86f",
  "182-fermentor-control": "2625f7e053ca96a3",
  "183-skynet-media-setup": "c1f70f2b02e58d73",
- "184-skynet-sample-schemas-setup": "55b7129529393c12",
+ "184-skynet-sample-schemas-setup": "9edca29ec2fb9f52",
  "186-sounds-from-a-web-link": "b8dc2b26924b979a",
  "187-color-picker": "73d16aab144a5d31",
  "188-step-by-step-add-a-schema": "5666eb48397f0752",
@@ -263,5 +263,6 @@
  "267-manual-widgets-y-fitting-all-in-one": "a8b5b8cef430fdb8",
  "268-all-in-one-attributes-and-heater-switches": "83edc2a6b17141b2",
  "269-tab-links": "e65bd8793d4528bb",
- "270-cleaner-in-the-mash-tun": "0aa2ebe5ac2c1760"
+ "270-brewing-guides": "a69b7aac89fa84fc",
+ "271-cleaner-in-the-mash-tun": "0aa2ebe5ac2c1760"
 }
