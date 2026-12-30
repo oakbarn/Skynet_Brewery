@@ -347,14 +347,18 @@ export function vesselLayoutSvg(parts = {}) {
 // a Sight Glass a tube on its side. An SVG string, colors from the page
 // a Drain under the vessel: through its bottom, or in its skirt
 const under = s => s === 'bottom' || s === 'drain';
+export const SKIRT_DEPTH = 32;      // how far the skirt reaches below the vessel's bottom in the Vessel Layout picture
 export function vesselMatchSvg(parts = {}) {
   const on = partsClean(parts), place = Object.fromEntries(LAYOUT_PLACES.map(([k, , x, y]) => [k, [x, y]]));
   // names large enough to read in the Vessel Layout pop-up (OakBarn Brewery, 2026-12-28: the names were very small)
-  const W = 150, Hh = 200, M = 175, top = 40, FS = 20, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight')), out = [];
+  const W = 150, Hh = 200, M = 175, top = 40, FS = 20, sides = LAYOUT_SIDES.filter(([s], i) => !i || VESSEL_PARTS.some(([k]) => on[k]?.[0] === s && k !== 'sight' && !under(on[k]))), out = [];      // a Drain under the vessel ('bottom' starts with b) is not on the Back
   sides.forEach(([s, sw], i) => {
     const x0 = M + i * (W + 2 * M), color = i ? '#a050c8' : '#e03c3c';
     out.push(`<text x="${x0 + W / 2}" y="${top - 14}" text-anchor="middle" font-weight="700" font-size="${FS + 2}" fill="currentColor">${esc(sw)}</text>`,
       `<rect x="${x0}" y="${top}" width="${W}" height="${Hh}" fill="none" stroke="currentColor" stroke-width="2.5"/>`);
+    // a Drain on the skirt: the skirt drawn, the vessel's walls carried on below its bottom (OakBarn Brewery, 2026-12-29: "Draw the skirt is
+    // bottom drain with skirt picked")
+    if (on.skirt === 'bottom') out.push(`<path d="M${x0} ${top + Hh} v${SKIRT_DEPTH} M${x0 + W} ${top + Hh} v${SKIRT_DEPTH}" fill="none" stroke="currentColor" stroke-width="2.5"><title>Skirt</title></path>`);
     if (!i && on.sight) { const x = x0 + (on.sight === 'left' ? 0.12 : 0.88) * W;
       out.push(`<line x1="${x}" y1="${top + 0.12 * Hh}" x2="${x}" y2="${top + 0.85 * Hh}" stroke="${color}" stroke-width="4"><title>Sight Glass</title></line>`); }
     VESSEL_PARTS.filter(([k]) => on[k] && k !== 'sight' && (under(on[k]) ? !i : on[k][0] === s)).forEach(([k, t0]) => { const t = PARTS_WORDS[k] || t0;
@@ -364,7 +368,7 @@ export function vesselMatchSvg(parts = {}) {
         `<text x="${under(on[k]) ? cx + 12 : tx}" y="${cy + 4}" text-anchor="${under(on[k]) ? 'start' : an}" font-size="${FS}" font-weight="700" fill="currentColor">${esc(t)}</text>`);
     });
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 40}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sides.length * (W + 2 * M)} ${top + Hh + 44}" width="100%" role="img" aria-label="Your vessel's parts">${out.join('')}</svg>`;
 }
 // the IPs of a vessel drawn like OakBarn Brewery's picture (2026-11-28: "More like this and a Redo to take you back if a User forgot an
 // IP"): the vessel seen from the front, a numbered red circle on each part ticked (dashed: on the Back), the list beside it. An SVG
@@ -1352,8 +1356,12 @@ export const importHotVessels = list => (Array.isArray(list) ? list : []).filter
 // fills its Port from that Label
 export const importPumpItems = items => (Array.isArray(items) ? items : []).filter(it => it && it.subtype === 'pump' && ['digitalOut', 'pwmOut'].includes(it.type));
 export const importPumpLabel = it => String(it?.display || it?.name || '').trim().slice(0, 40);
-export const importPumpWords = items => { const p = importPumpItems(items); if (!p.length) return '';
-  return `Your .brucfg import found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
+// whose import (OakBarn Brewery, 2026-12-29, his 5.1 picture: the file name after "Your"): the file the Importer read, else plain .brucfg
+// the words beside the Default Pump heading on page 5.1 (OakBarn Brewery, 2026-12-29, his 5.1 picture, spelling corrected)
+export const DEF_PUMP_WHY = 'What is your most common Pump? This only sets the default choice.';
+export const importYour = source => { const f = String(source ?? '').split(/[\\/]/).pop().trim().slice(0, 80); return `Your ${f || '.brucfg'} import`; };
+export const importPumpWords = (items, source) => { const p = importPumpItems(items); if (!p.length) return '';
+  return `${importYour(source)} found ${p.length} pump${p.length === 1 ? '' : 's'}: ${andList(p.map(importPumpLabel))}. You can also add more pumps. The number above `
     + 'is the total number of pumps, the imported ones included.'; };
 // pump n's Label and Cover from the imported pump of the same number, or null (no imported pump n)
 export const importPumpOf = (items, n) => { const it = importPumpItems(items)[n - 1]; if (!it) return null;
@@ -1379,11 +1387,11 @@ export const importNoValves = (a, ctx) => a?.potKind === 'import' && !!ctx?.impo
 export const importValveWiring = items => { const v = importValveItems(items); return v.length && v.every(it => String(it.close ?? '') !== '') ? 'separate' : ''; };
 const ROLE_SAY = { bk: 'Brew Kettle', hlt: 'HLT', mlt: 'Mash Tun', bkhlt: 'Brew Kettle and HLT' };
 const andList = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
-export const importVesselWords = list => { const v = importHotVessels(list); if (!v.length) return '';
+export const importVesselWords = (list, source) => { const v = importHotVessels(list); if (!v.length) return '';
   const names = v.map(x => { const l = String(x.label).trim(), r = ROLE_SAY[x.role]; return r && !l.toLowerCase().includes(r.split(' ').pop().toLowerCase()) ? `${l} (${r})` : l; });      // Boil Kettle is a Brew Kettle: no (Brew Kettle) after it (2026-12-15)
   // (OakBarn Brewery, 2026-12-15, spelling corrected: "explain vessel can be created so the number of vessels includes the ones from an import,
   // but this needs to be the total number of Hot Side Vessels to be put on the TAB")
-  return `Your .brucfg import found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
+  return `${importYour(source)} found ${v.length} vessel${v.length === 1 ? '' : 's'}: ${andList(names)}. You can also create more vessels. The number above `
     + 'is the total number of Hot Side vessels to put on the Tab, the imported ones included.'; };
 // Which imported vessel is Vessel n (OakBarn Brewery, 2026-12-15, his 4.2 picture, spelling corrected: "if a vessel is in the import file a
 // DDLB pops up on which one to choose for vessel 1 and so on until all are chosen"): the Hot Side vessels not yet picked for another vessel
@@ -1409,6 +1417,10 @@ export const importAskFor = (a, list, id) => { const m = /^v(\d+)[A-Z]/.exec(Str
 // How is Vessel n heated? for a vessel from the import that a gas burner or an element heats (OakBarn Brewery, 2026-12-18: "a Blue Popup
 // here telling the user to select Skynet Control if the interface will control it or unclicked if Manual Control. Have that with
 // acknowledgement for each vessel added from the import"): the blue pop-up's words, or null
+// the import's Skynet Control? pop-up once acknowledged for a vessel or fermentor is not shown again when the brewer comes back (OakBarn
+// Brewery, 2026-12-29: "if ever acknowledged for this vessel skip if a user came back"): brewDefaults.skyAcked lists their page ids (v1Heat,
+// f2Cool); a Start Over empties it
+export const skyAckedOf = d => new Set(Array.isArray(d?.skyAcked) ? d.skyAcked.filter(x => /^(v\d+Heat|f\d+Cool)$/.test(x)) : []);
 export const importSkyAsk = (a, list, id) => { const m = /^v(\d+)Heat$/.exec(String(id ?? '')); if (!m) return null;
   const n = +m[1]; if (n > (vesselCountOf(a?.vesselCount) ?? 0)) return null;
   const low = x => String(x ?? '').trim().toLowerCase(), mine = low(a?.[`v${n}Label`]);
@@ -1483,13 +1495,17 @@ export const IMPORT_PLAN_PARAS = [
   'You have exported a file from your .brucfg file. This brings over your wiring map and the possibility to import your scripts as Processes in Skynet.',
   'There are many new things in Skynet that were not available in your brewing program. Skynet has manual Widgets that are similar to your '
     + 'brewing program\'s Elements, but are manually controlled, and the Processes give you the ability to confirm that they have been turned off or on.',
-  'In addition, things like a beer.xml recipe file (BeerSmith and others) can be imported without any coding on your part. Additionally, Hop '
-    + 'Pre-Warnings and Hop Drops are set up by the recipe. Every brew day begins with a recipe. This is all done in the back house, and you need '
-    + 'to do little other than supply the recipe.',
   'Skynet will attempt to bring over the .brucfg file as best as possible, but because of the new items in Skynet, you will need to set those '
     + 'things up, and because of the way things were done in your brewing program, the import will need your assistance to make sure it is YOUR '
     + 'decision and not Skynet\'s. With Import ticked, just click Next to start the interview for an import. If you want to start from scratch, '
     + 'as if you had never used your brewing program, just choose a different Tick Box.'];
+// at the bottom of the Plan page for every brewer, with Gristmark's icon and link before it (OakBarn Brewery, 2026-12-29, his 3.2 picture:
+// "GristMark Icon and Link"; moved out of the import words, spelling corrected)
+export const PLAN_BEERXML = 'A beer.xml recipe file (BeerSmith and others) can be imported without any coding on your part. Additionally, Hop '
+  + 'Pre-Warnings and Hop Drops are set up by the recipe. Every brew day begins with a recipe. This is all done in the back house, and you need '
+  + 'to do little other than supply the recipe.';
+// the button on the .brucfg Import row (his 3.2 picture, 2026-12-29: "Start Over New Import")
+export const START_OVER_IMPORT = '🔄 Start Over New Import';
 export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
   ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
 // his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
@@ -1853,7 +1869,23 @@ export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'
 // No Ferment step (OakBarn Brewery, 2026-12-28: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer
 // could not brew again till it was over"): each fermentor runs its own Fermentation Schedule, started at the end of Transfer to Fermentor
 // (Rule 16.20)
-export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
+export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];
+// page 5.15, Standard Brew Day Processes (OakBarn Brewery, 2026-12-29, his 5.15 picture, spelling corrected): his words, and his table
+// (a row per kind of brew, '' = not a step of that brew, WHIRLPOOL = the one a user may set; unticked to start, his words say to tick it:
+// "It could be unticked but the text needs to say if you whirlpool, tick the Box")
+export const STD_PROCS_WORDS = 'These are the standard Brew Day Process Steps for a normal brew day. The only one a user may set is the Whirlpool: if you whirlpool, tick the Whirlpool box. '
+  + 'The Processes that a Brew Day will use are based upon the Recipe selected, created or imported in the PreBrew Process. They use logic trees based on the Recipe, '
+  + 'your Manifold (built shortly, if you have one), and some of your answers and equipment. If you find that something is missing or you need to remove something, '
+  + 'the Processes can be modified, as they are code. If you do modify the code, run it in Simulation mode first to see if the new modified Process does what you '
+  + 'think you made it do before going live.';
+export const WHIRLPOOL = 'Whirlpool';
+export const STD_PROC_ROWS = [
+  ['No Boil', ['PreBrew', 'Sanitize', 'Add', 'Mix', '', '', '', 'Transfer to Fermentor', 'Clean']],
+  ['Extract', ['PreBrew', 'Heat Water', 'Add', 'Mix', 'Boil', WHIRLPOOL, 'Chill', 'Transfer to Fermentor', 'Clean']],
+  ['Grain', ['PreBrew', 'Heat Strike', 'Strike', 'Mash', 'Boil', WHIRLPOOL, 'Chill', 'Transfer to Fermentor', 'Clean']]];
+export const WHIRLPOOL_TIP = 'Tick it if you whirlpool: the Brew Day uses Whirlpool and Chill. Unticked: Chill alone.';
+// every standard step, with the Whirlpool as picked (Whirlpool and Chill when ticked, Chill alone when not)
+export const stdBrewSteps = whirl => BREW_STEPS.map(([k]) => k).filter(k => k !== (whirl ? 'Chill' : 'Whirlpool_and_Chill'));      // two ways to do the same job: a Brew Day uses one of them
 export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
 // Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job)
 export const brewStepsStart = () => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill');
@@ -2108,6 +2140,19 @@ const MILL = 'allgrainmill', GRAIN = 'allgrain', BIAB = 'biab', AIO = 'allinone'
 export const GRAIN_TYPES = [BIAB, AIO, GRAIN, MILL];
 // question 2's Tick Boxes, in Fritz's words (2026-11-27), each a Brewer Type (public/recipecalc.js BREWER_TYPES)
 // (2026-11-27 later: "Add All in One Brewer and BIAB to brewer types")
+// Under the Brewer Type ticks (OakBarn Brewery, 2026-12-29, his 3.1 picture: "the Low Oxygen pop up with BIAB, All In One, Both All Grains
+// and Sparge area on Both all grains"): a Low Oxygen Tick Box for BIAB, All In One and both All Grains; a Sparge Method drop down for both
+// All Grains only. Saved as brewDefaults.lowOxygen (true or left out) and brewDefaults.spargeMethod (batch / fly / none, the Recipe's
+// Sparge Type values); not a must. The Recipe and Brew Day read them as their starting values.
+export const LOW_OXYGEN_TYPES = [BIAB, AIO, GRAIN, MILL];
+export const SPARGE_TYPES_FOR = [GRAIN, MILL];
+export const SPARGE_METHODS = [['batch', 'Batch Sparge'], ['fly', 'Fly Sparge'], ['none', 'No Sparge']];
+export const SPARGE_PICK = 'Most Used Sparge Method';
+export const SPARGE_NOTE = 'You are not "locked" into a Sparge Method; this sets your default choice.';
+export const LOW_OXYGEN_TIP = 'Tick if you brew Low Oxygen. It only sets your default; any brew can still be made either way.';
+export const SPARGE_TIP = 'The sparge you use most. New Recipes start on it, and you can change it on any Recipe.';
+export const lowOxygenShown = t => LOW_OXYGEN_TYPES.includes(t);
+export const spargeShown = t => SPARGE_TYPES_FOR.includes(t);
 export const BREWER_TICKS = [['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
 const L_PER_GAL = 3.785411784;
 const round2 = n => Math.round(n * 100) / 100;
@@ -2138,12 +2183,12 @@ export const SETUP_GUIDE = {
     [[['✖ Close'], ['✕']], 'Closes the interview.'],
     // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
     [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
-    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 2.1 and Brewer Type: 3.1 are BOTH answered.'],
+    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 1.6 and Brewer Type: 3.1 are BOTH answered.'],
     // resting on ☰ Hamburger Menu pops up the Menu picture: 1 click ☰ Menu, 2 click 🧭 Setup Interview (OakBarn Brewery, 2026-12-01,
     // his 1.2 picture: "Hamburger Help Pop up for hover help")
     [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.', { menuPic: '☰ Hamburger Menu' }],
-    [[['Skip'], ['Skip', true]], 'Once on Units: 2.1, Skip is no longer available until BOTH Units: 2.1 and Brewer Type: 3.1 choices are made.', { col: true }],
-    [[['Next ▶', true, 'primary']], ['Once on Units: 2.1, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
+    [[['Skip'], ['Skip', true]], 'Once on Units: 1.6, Skip is no longer available until BOTH Units: 1.6 and Brewer Type: 3.1 choices are made.', { col: true }],
+    [[['Next ▶', true, 'primary']], ['Once on Units: 1.6, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
   ],
 };
 
@@ -2209,21 +2254,27 @@ export const SETUP_HOTSPOTS = {
   click: 'Click {n}. Other Defaults and you are taken to the Setup Interview: Other Defaults',
 };
 
-// Screen 6, the last one before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected)
+// Screen 6, the words before question 1 (OakBarn Brewery, 2026-11-27, his picture, spelling and grammar corrected). Since 2026-12-29
+// (his new 1.6 picture) they are on the same page as question 1, the Units: the first line is a heading, then his words, then "And now
+// for that 1st Question:" over the Units words; Click to proceed: Next ▶ at the bottom as on every page
 export const SETUP_START = {
+  head: 'We are now going to start the interview with two easy questions.',
   paras: [
-    'We are now going to start the interview with two easy questions.',
-    'Answer the questions to the best of your knowledge; there are no bad answers. You will not be graded. These are only an aid to you, and if you do not know the answer or it just doesn\'t matter... Try to use the best answer or just take your best guess. But the more accurate you are, the more the Brewery will match your existing Brewery. Skynet wants its screens to look like YOUR Brewery as much as the limitations of this program allow.',
-    'Skynet has some "canned" Processes that allow for the flow of the Brew Day to help you brew. It can be as simple as Step by Step coaching, or an automated Brewery that controls Pumps and delivers hop warnings to the Brewer. It can be as simple or complicated as you want to make it.',
-    'Unfortunately, there is some coding involved that has a learning curve. Hopefully, with the way it was designed, the "canned" samples, the error handling and the predictive text, the learning curve is a ladder and not a mountain.',
+    'Answer the questions to the best of your knowledge; there are no bad answers. You will not be graded. These are only an aid to you, and if you do not know the answer or it just doesn\'t matter... Try to use the best answer or just take your best guess. But the more accurate you are, the more the Brewery will match your existing Brewery or the one you want. Skynet wants its screens to look like YOUR Brewery as much as the limitations of this program allow.',
+    'Skynet has some standard Processes that allow for the flow of the Brew Day to help you brew. It can be as simple as Step by Step coaching, or an automated Brewery that controls Pumps and delivers hop warnings to the Brewer. It can be as simple or complicated as you want to make it. It can import a Beer.xml file with a simple browse to select the xml file (you have to provide the file). It automatically warns you of Hop Drops if you have them. Basically, Skynet can take you through a regular Brew Day, whether you are a brand new brewer or a sophisticated 3 Vessel IPA All Grain Brewer.',
+    'The amount of automation and complexity of the Brewery is up to you. It can be very simple, like reading a step by step guide for you brewing one of those new No Boil kits, or a complex eight Hop, All Grain, Multi Step Mash, Fly Sparge brew, and the last Hop Drop in the whirlpool at 152°F (66.7°C) and held for 04:22. And it can do this without writing a single line of code.',
+    'Fortunately, there is coding available if you want to create or modify a Process. Unfortunately, Process coding involves a learning curve. Hopefully, with the way it was designed, the standard samples, the error handling and the predictive text, the learning curve is a ladder and not a mountain. And you may never have to do it, but it is available.',
   ],
-  proceed: 'Let\'s get to the Interview:',
+  first: 'And now for that 1st Question:',
 };
 // the screens before question 1, in Fritz's order (at -6 is the first)
-export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot', 'start'];
+// (the start page, 1.6, is the Units page since 2026-12-29: his 1.6 picture puts his start words and question 1 on one page)
+export const SETUP_INTRO = ['welcome', 'guide', 'tick', 'drop', 'hot'];
 // the number at the top of each intro page, given page by page (OakBarn Brewery, 2026-12-01: "Add the 1.1 at the Top and Renumber every Dialog
 // in the interview. If it seems that it is a daughter Dialog use 1.1a"; "I will put the page numbers on 1 by 1")
-export const SETUP_INTRO_NUMS = { welcome: '1.1', guide: '1.2', tick: '1.3', drop: '1.4', hot: '1.5', start: '1.6' };
+export const SETUP_INTRO_NUMS = { welcome: '1.1', guide: '1.2', tick: '1.3', drop: '1.4', hot: '1.5' };
+// question 1, the Units, is page 1.6 with the start words above it (OakBarn Brewery, 2026-12-29, his 1.6 picture)
+export const UNITS_PAGE = '1.6';
 
 export const SETUP_QUESTIONS = [
   // ---- 1 and 2: must be answered (Skip shows 🚫 Not allowed)
@@ -2231,12 +2282,11 @@ export const SETUP_QUESTIONS = [
   // is made"): the words before the question (lead), then the question as Tick Boxes (tick: true); every Next ▶ has the ⛔ until one
   // is ticked
   { id: 'units', step: 'Units', kind: 'pick', tick: true, save: 'defaults', must: true,
-    lead: ['What Units do you prefer to work in? There are only two choices: US or Metric. This is only how your data and entries are handled. One is not more precise than the other, as the limitations of precision are more based on the physical nature of the hardware, like a Temperature Probe.',
-      'All calculations and stored data are always kept as metric, and this choice only affects what you see or enter on the screen. There are a lot of things that go on behind the scenes that you cannot see or influence.',
-      'Two Examples:',
-      'newSec is a command that can change a time into seconds. That is needed to get an elapsed time into a seconds format for calculations. You do not need to see it or affect it other than providing the time (although in some cases Skynet has already decided what timer to use).',
-      'Skynet can import an XML file from BeerSmith (and others). All you need to do is supply the files, and Skynet does the rest. You can take a break and get a snack while things go on behind the screens, but be fast as it does not take much time.'],
-    head: 'And now for that 1st Question:',
+    // his 1.6 picture (2026-12-29): the start words first (startWords: SETUP_START), then one paragraph; the Two Examples are gone
+    startWords: true,
+    lead: ['What Units do you prefer to work in? There are only two choices: US or Metric. This is only how your data and entries are handled. One is not more precise than the other, as the limitations of precision are more based on the physical nature of the hardware, like a Temperature Probe. All calculations and stored data are always kept as metric, and this choice only affects what you see or enter on the screen.'],
+    head: 'US or Metric Units? Choose One.',
+    noAsk: true,
     ask: 'US or Metric Units? Choose One.',
     why: '',
     choices: [['US', 'US', 'gallons, pounds, °F'], ['Metric', 'Metric', 'liters, kilograms, °C']],
@@ -2250,6 +2300,8 @@ export const SETUP_QUESTIONS = [
     // his 3.1 picture (OakBarn Brewery, 2026-12-01, spelling corrected): the words before in a bigger font that fills the page, then two
     // bigger lines that stand out
     bigLead: true,
+    // "Second Question:" over his two lines (OakBarn Brewery, 2026-12-29, his 3.1 picture)
+    preHead: 'Second Question:',
     head: 'This only helps steer the Interview. All things are available in Skynet at all times.',
     ask: 'What is YOUR Highest Level of Brewing?',
     why: '',
@@ -2418,7 +2470,8 @@ export const SETUP_QUESTIONS = [
     belowTicks: [
       WATER_BEHIND,
       'No Water Tab: the Brew Day asks you how many minutes each transfer runs, instead of using an SPG. You can still watch the transfers, or set up your own or change the Standard Skynet Processes (scripts).',
-      'Water Tab. This creates a grid for Vessel to Vessel transfer where you can provide a time for the transfer to take place.',
+      // changed 2026-12-29 (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): the grid asks how much, not a time
+      'Water Tab. A Fill button for each vessel and a grid for Vessel to Vessel transfers: each asks how much, and Skynet times it by the SPG behind the scenes.',
       'Water Tab and SPG Tab. The SPG is a Seconds per Gallon transfer rate. It is built by trial and error and can be updated on a regular basis based on actual transfers. It is set by a Setting Process or the first time a transfer is made. It constantly self-improves the rate (with your choice to update or not). It requires that the pumps and manifold be the same, or the rate may change. It also requires that the pressure of the tap water is the same for any tap water fills. A constant pressure reducer can be placed on the tap water outlet to maintain a constant pressure.',
       'You can change your choice under the ☰ Menu > Water and SPG Tabs.',
       'A Water Profile in a Recipe can have some effect on how vessels are filled or not.'],
@@ -2495,9 +2548,11 @@ export const SETUP_QUESTIONS = [
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
   // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved
+  // Standard Brew Day Processes (OakBarn Brewery, 2026-12-29, his 5.15 picture, spelling corrected): a table of the standard steps for
+  // No Boil, Extract and Grain; every step is built, the only choice is the Whirlpool (Whirlpool and Chill, or Chill alone)
   { id: 'brewProcs', step: 'Manifold', kind: 'procticks', save: 'defaults',
-    head: 'Brew Process', ask: 'Which premade Brew Processes do you want?',
-    why: 'Each one is a premade Process for one step of a brew day. Skynet builds the ticked ones with your own Devices once your brewery is saved, and the Match each Device to a Port page shows which Device does each job. Tick none for no Processes. They are on ☰ Menu > Brew Process later.',
+    head: 'Standard Brew Day Processes', ask: 'Standard Brew Day Processes', noAsk: true, noWhy: true,      // his heading alone (no Brew Process heading over it, no question under it)
+    why: STD_PROCS_WORDS,
     choices: BREW_STEPS,
     start: (ctx, a) => brewStepsClean(ctx.defaults?.brewProcs) ?? brewStepsStart(a ?? ctx.defaults) },
 
@@ -2701,9 +2756,11 @@ export const groupShown = rows => { const o = rows.some(x => x.id.endsWith('Use'
 // his picture with ⛔ on Skip and Next: "Only on a new schema")
 export const mustBuild = (q, a) => q?.kind === 'buildall' && (a?.[q.id]?.how ?? 'new') === 'new';
 export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
+  if (q.id === 'units') return UNITS_PAGE;
   const isPage = i => !(joinedBranch(qs, i + 1) === qs[i]) && !pairedRow(qs, i) && !groupedRow(qs, i);
   let n = 0; for (let i = 0; i <= at; i++) if (qs[i].step === q.step && isPage(i)) n++;
-  // the intro pages are 1.1 to 1.6, so a step's pages start at 2: Units 2.1, Brewer Type 3.1 (OakBarn Brewery, 2026-12-01, his 2.1 picture)
+  // the intro pages are 1.1 to 1.5 and the Units page is 1.6, so the other steps' pages start at 3: Brewer Type 3.1 (OakBarn Brewery,
+  // 2026-12-01, his 2.1 picture; 2026-12-29, his 1.6 picture)
   return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
@@ -2722,6 +2779,9 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
+  // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
+  if (ctx.defaults?.lowOxygen === true) a.lowOxygen = true;
+  if (SPARGE_METHODS.some(([k]) => k === ctx.defaults?.spargeMethod)) a.spargeMethod = ctx.defaults.spargeMethod;
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
@@ -2923,7 +2983,10 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.id === 'mfPick') { if (a.mfPick) brewDefaults.mfPickFor = mfCountKey(a); else delete brewDefaults.mfPickFor; }      // the count it was picked for      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
-      else if (q.id === 'brewerType') brewDefaults.brewerType = v;
+      else if (q.id === 'brewerType') { brewDefaults.brewerType = v;
+        // Low Oxygen and Sparge Method on the same page, kept only for the Brewer Types that show them (his 3.1 picture, 2026-12-29)
+        if (lowOxygenShown(v) && a.lowOxygen === true) brewDefaults.lowOxygen = true; else delete brewDefaults.lowOxygen;
+        if (spargeShown(v) && SPARGE_METHODS.some(([k]) => k === a.spargeMethod)) brewDefaults.spargeMethod = a.spargeMethod; else if (!spargeShown(v)) delete brewDefaults.spargeMethod; }
       else if (q.id === 'vesselCount') brewDefaults.vesselCount = String(vesselCountOf(v));
       else if (q.id === 'interfaceCount') { if (interfaceCountOf(v) != null) brewDefaults.interfaceCount = String(interfaceCountOf(v)); }      // not typed: not set
       else if (q.id === 'fermentorCount') { if (fermentorCountOf(v)) brewDefaults.fermentorCount = String(fermentorCountOf(v)); }      // not typed: not set
@@ -2963,11 +3026,12 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel', 'mfOpts'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel', 'mfOpts', 'skyAcked'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {
     ks.add(q.id);
+    if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); }      // on its page (2026-12-29)
     if (q.conn) ks.add(q.id + 'Conn');
     for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
     if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));
@@ -3008,7 +3072,7 @@ export function startOverLoses(bd, keepThrough, list = SETUP_QUESTIONS) {
 }
 // the one warning (his words, 2026-12-18; "from this point on", 2026-12-21), plain about what is lost (2026-12-23: "a Caveat Pop Up if you
 // click it that you are losing any previous answers"); plan: on the Plan page (Units, Brewer Type and the Plan stay)
-export const startOverWarn = plan => plan ? 'Start Over and Import File? You will lose every answer after this page.' : 'Start Over and Import File? You will lose every answer from this page on.';
+export const startOverWarn = plan => plan ? 'Start Over New Import? You will lose every answer after this page.' : 'Start Over New Import? You will lose every answer from this page on.';
 export const START_OVER_WARN = startOverWarn(false);
 export const startOverParas = plan => [plan ? 'Units, Brewer Type and this Plan stay. Every answer after this page is emptied (Brewery, Manifold, Interfaces, the Ports from the Importer, Initial Build ...), and the Interview goes on with the newest file from the Importer. Your Schemas and Tabs stay as they are.'
   : 'Your answers before this page stay. Every answer from this page on is emptied (Interfaces, the Ports from the Importer, Initial Build ...), and the Interview goes on here with the newest file from the Importer. Your Schemas and Tabs stay as they are.'];

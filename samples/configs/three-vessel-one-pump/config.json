@@ -1342,13 +1342,6 @@
    "layer": 126
   },
   {
-   "name": "gV_Transfer_Minutes",
-   "type": "gGlobal",
-   "kind": "value",
-   "initial": 0,
-   "dataType": "value"
-  },
-  {
    "workspace": "Water",
    "type": "processWidget",
    "label": "Heat Hot liquor tank",

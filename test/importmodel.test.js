@@ -66,7 +66,8 @@ console.log('importmodel ok');
   assert.equal(importSkyAsk(a, v, 'v1Use'), null, 'only on How is Vessel n heated?');
   assert.equal(importSkyAsk({ ...a, v1Label: 'My pot' }, v, 'v1Heat'), null, 'a vessel not from the import');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /setupPop\('blue', sky\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: skyTickParas\(sky\) \}\)/);
+  assert.match(app, /setupPop\('blue', pop\.text, \[\['✔ Acknowledge', true, 'primary'\]\], \{ paras: skyTickParas\(pop\) \}\)/);      // asked once per vessel since 2026-12-29 (skyAck)
+  assert.match(app, /skyAck\(skyId, sky\)/);
   console.log('import Skynet Control pop-up tests passed');
 }
 // 10B. Igniter Hand Lit (No Safety) (OakBarn Brewery, 2026-12-18): a choice of its own, no Igniter row; a burner the Scripts say is lit by
@@ -126,3 +127,7 @@ console.log('importmodel ok');
   assert.match(imp, /fermControls\(out\.vessels, out\.schema\.elements, fermentorNumbers\)/);
   console.log('import fermentor Dead Band tests passed');
 }
+
+// 2026-12-29: the vessels' words name the file too
+assert.match(importVesselWords([{ label: 'Big Mac', role: 'hlt', heat: 'element' }], 'OakBarn_2026.brucfg'), /^Your OakBarn_2026\.brucfg import found 1 vessel/);
+console.log('import model: file name after Your ok');

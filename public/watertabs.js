@@ -39,13 +39,15 @@ export function fillProcText(v, rows) {
 
 // The Vessel to Vessel grid (OakBarn Brewery, 2026-12-19, Interview 5.6: "Water Tab. This Creates a grid for Vessel to Vessel transfer
 // were you can provide a time for the transfer to take place"): a button for each From vessel (row) and To vessel (column), each on
-// that pair's Transfer Profile row. Water Tab only: it asks the minutes and runs that long (transfer_time). Water Tab and SPG Tab: it
-// asks how much and the SPG sets the time (transfer), like a Fill button.
+// that pair's Transfer Profile row. It asks how much and the SPG sets the time (transfer), like a Fill button, on both Water picks
+// (changed 2026-12-29: Water Tab only asked the minutes before)
 export const moveProcName = (a, b) => `Manifold_Move_${word(labelOf(a)) || word(a.name)}_to_${word(labelOf(b)) || word(b.name)}`;
 export function moveProcText(a, b, rows, pick) {
   const r = a !== b && rowOf(rows, a.name, b.name); if (!r) return null;
   const n = moveProcName(a, b), la = say(labelOf(a)), lb = say(labelOf(b)), row = say(r.name);
-  if (wantsSpg(pick)) return [`//${n}`, ...HEAD,
+  // the same on Water Tab and on Water Tab and SPG Tab (OakBarn Brewery, 2026-12-29: "Water Tab is the same Water Tab on the Water Tab and
+  // SPG"; "It should be somewhat automatic"): it asks how much and the SPG times it; only the SPG Tab shows the rates. pick is not used
+  return [`//${n}`, ...HEAD,
     `//The "${la} to ${lb}" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how much, in your Units, then moves it`,
     `//by time with the Transfer Profile row "${r.name}": the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.`,
     'new value vVMove = 0',
@@ -53,11 +55,6 @@ export function moveProcText(a, b, rows, pick) {
     'vVMove = gV_Fill_Volume',
     'if skn_rcp_Volume_Units == "gal"', '\tvVMove = gV_Fill_Volume * skn_const_L_p_Gal', 'endif',
     `transfer "${row}", vVMove`, ''].join('\n');
-  return [`//${n}`, ...HEAD,
-    `//The "${la} to ${lb}" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how many minutes, then runs the`,
-    `//Transfer Profile row "${r.name}" for that long: the manifold is set and checked, the flow runs the time you typed, then it is all turned off.`,
-    `ask "How many minutes to run ${la} to ${lb}? Type the minutes, then press Done." gV_Transfer_Minutes`,
-    `transfer_time "${row}", gV_Transfer_Minutes`, ''].join('\n');
 }
 
 // Heat at a time (OakBarn Brewery, 2026-12-19: "a Delay of when to start but only for an electric heater to start"; picked a clock time and
@@ -170,7 +167,6 @@ export function waterPlan({ vessels, rows, pick, have = {}, procName = (n => n) 
     if (!els.some(e => e.name === 'gT_Heat_Start')) add.elements.push({ name: 'gT_Heat_Start', type: 'gGlobal', kind: 'time', initial: '05:30:00' });
     if (!els.some(e => e.name === 'gV_Heat_Temp')) add.elements.push({ name: 'gV_Heat_Temp', type: 'gGlobal', kind: 'value', initial: 0 });
   }
-  if (grid && !wantsSpg(pick) && !els.some(e => e.name === 'gV_Transfer_Minutes')) add.elements.push({ name: 'gV_Transfer_Minutes', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!els.some(e => e.name === 'gV_Fill_Volume')) add.elements.push({ name: 'gV_Fill_Volume', type: 'gGlobal', kind: 'value', initial: 0 });
   if (!wantsSpg(pick)) return add;
   // the SPG Tab: each path's gGlobal (Rule 1.19: only to view it or set it by hand), Tap Water first, then each vessel's transfers
