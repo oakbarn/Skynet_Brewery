@@ -100,10 +100,10 @@ how much water, in your Units, then runs the same transfer from Tap Water: the v
 and the Measured Volume is asked after. The amount you type is kept in `gV_Fill_Volume`.
 
 Under the Fill buttons is the **Vessel to Vessel** grid: each row is the vessel the liquid comes From, each column the vessel it goes
-To, with one button for each pair that has a Transfer Profile row (**Hot liquor tank to Mash tun** ...). With the Water Tab only, a
-button asks **how many minutes**, then runs that row for that long (`transfer_time`): the manifold is set and checked, the pump runs,
-then it is all turned off. No volumes are asked and no rate is learned. With the SPG Tab too, it asks **how much** instead and the
-rate sets the time, like a Fill button. Each button's **Override** is in one spot under the grid; only the one of the transfer that
+To, with one button for each pair that has a Transfer Profile row (**Hot liquor tank to Mash tun** ...). A button asks **how much**
+and the rate sets the time, like a Fill button. This is the same with the Water Tab only and with the SPG Tab too: the SPG Tab only
+shows each rate and lets you change it by hand. Without the SPG Tab the rate still learns from the Measured Volume you type after a
+transfer. Each button's **Override** is in one spot under the grid; only the one of the transfer that
 is running shows.
 
 With **No Water Tab** picked on the Setup Interview, every `transfer` of a Process (the Brew Day's too) asks **how many minutes** it should

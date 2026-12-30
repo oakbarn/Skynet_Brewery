@@ -28,6 +28,12 @@ step "Grain ready"
 ask "Have the grain (" + skn_rcp_Total_Grain_Weight + " " + skn_rcp_Weight_Units + ") milled and ready to add. Press Done when it is ready."
 step "Strike water to the mash tun"
 ask "Move " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + " of strike water from the Hot Liquor Tank into the mash tun. Press Done when it is in."
+@if HLT_Heater
+// No Sparge (Rule 17.32): all the water went in at the strike, so the Hot Liquor Tank is empty: its heat goes off now
+if skn_rcp_Sparge_Type == "none"
+{{HLT_Heater}} = off
+endif
+@end
 @if Mash_Pump
 ask "Set the valves so the mash pump recirculates the mash tun (through the HERMS coil or RIMS tube). Press Done when they are set."
 {{Mash_Pump}} = true
@@ -35,7 +41,10 @@ ask "Set the valves so the mash pump recirculates the mash tun (through the HERM
 step "Dough in"
 ask "Add the grain slowly: add, stir, add, stir, and stir out every dough ball with the mash paddle. Press Done when it is all in."
 @if HLT_Heater
+// the sparge water heats while the mash runs; No Sparge has none (Rule 17.32)
+if skn_rcp_Sparge_Type != "none"
 {{HLT_Heater}}.setpoint = skn_rcp_Sparge_Temp
+endif
 @end
 step "Vorlauf"
 ask "Recirculate the first cloudy runnings back on top of the mash until they run clear: this sets the grain bed. Press Done when it runs clear."

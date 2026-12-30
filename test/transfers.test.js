@@ -43,7 +43,7 @@ assert.match(compile('transfer "Tap Water to HLT"').errors.map(e => e.msg).join(
 // the sample and the default Schema have the same sample Transfer Profile (Rule 15.3), every name in it is on the Schema
 for (const f of [path.join(SAMPLES, 'three-vessel-one-pump', 'config.json'), path.join(ROOT, 'config', 'brewery.json')]) {
   const c = JSON.parse(fs.readFileSync(f, 'utf8')), names = new Set([...c.elements.map(e => e.name), ...c.graphics.map(g => g.name).filter(Boolean)]);
-  assert.equal(c.transfers?.length, 7, `${f}: seven rows`);
+  assert.equal(c.transfers?.length, 8, `${f}: eight rows (the 8th pushes the Manifold, 2026-12-29)`);
   for (const r of c.transfers) for (const n of [...r.open, ...r.close]) assert.ok(names.has(n), `${r.name}: ${n} is on the Schema`);
   // each row picks its Skynet Manifold Set of the same name (Rule 16.17, 2026-12-13): the Set sets the valves, the row turns the pump on last
   for (const r of c.transfers) { const m = c.manifoldSets.find(x => x.name === r.set); assert.ok(m?.skynet, `${r.name}: its Skynet Manifold Set`); for (const s of m.steps) assert.ok(names.has(s.valve), `${m.name}: ${s.valve} is on the Schema`); }
@@ -68,7 +68,7 @@ const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { }, scriptSta
 const hw = new Hardware(store);
 loadSample(SAMPLES, 'three-vessel-one-pump', { store, engine: eng, hw });
 store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), units: 'US' };
-assert.equal(store.config.transfers?.length, 7, 'the sample loads its Transfer Profile');
+assert.equal(store.config.transfers?.length, 8, 'the sample loads its Transfer Profile');
 const until = async (f, ms = 15000) => { for (let i = 0; i < ms / 25 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return f(); };
 const on = n => !!store.getProp(n, 'state');
 const asked = p => eng.valveList().find(a => a.ask && a.process === p);
@@ -307,8 +307,8 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   eng.start('SPG_Calibrate_W', 'user');
   assert.ok(await until(() => eng.list().find(x => x.name === 'SPG_Calibrate_W')?.state !== 'running', 120000), 'SPG Calibrate ends');
   clearInterval(ans2); clock.setSpeed(1);
-  const vn = vs.map(v => v.name), paths = all.filter(r => (r.from === T.TAP || vn.includes(r.from)) && vn.includes(r.to));
-  assert.equal(paths.length, 9, '3 from the tap and 6 vessel to vessel');
+  const vn = vs.map(v => v.name), paths = all.filter(r => (r.from === T.TAP || vn.includes(r.from)) && vn.includes(r.to) && !/^push the manifold/i.test(r.name));
+  assert.equal(paths.length, 9, '3 from the tap and 6 vessel to vessel (Push the Manifold runs the same two vessels, so it is timed once)');
   for (const r of paths) assert.ok(moved2.includes(r.name), `SPG Calibrate moved ${r.name} (${moved2})`);
   assert.ok(moved2.indexOf('Tap Water to Boil kettle') < moved2.indexOf('HLT to Mash tun'), 'tap water first, then vessel to vessel');
   // a Process of the same name is never written over: the same words use it, other words get _2
@@ -344,12 +344,14 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.equal(mo.length, 6, 'each grid button has its Override');
   assert.ok(mo.every(g => g.showWhen === 'wait' && g.x === mo[0].x && g.y === mo[0].y), 'all in one spot, each only while its own transfer runs');
   assert.ok(ew.graphics.some(g => g.kind === 'text' && g.label === 'Vessel to Vessel'), 'the grid has its heading');
-  assert.ok(ew.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'Water Tab only: the minutes are kept in gV_Transfer_Minutes');
-  assert.ok(!empty.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'with the SPG Tab the grid asks how much instead');
+  // 2026-12-29 (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): no minutes on either pick
+  assert.ok(!ew.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'Water Tab only: the grid asks how much too, no minutes gGlobal');
+  assert.ok(!empty.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'with the SPG Tab the grid asks how much');
   assert.equal(W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: { elements: [...ew.elements], graphics: [...ew.graphics] } }).elements.filter(e => e.type === 'processWidget').length, 0, 'made twice: nothing added again');
   const tw = W.moveProcText(vs[0], vs[1], all, 'water'), ts = W.moveProcText(vs[0], vs[1], all, 'spg');
   assert.deepEqual(eng.check(tw).errors, [], 'the timed grid Process has no errors'); assert.deepEqual(eng.check(ts).errors, [], 'the SPG grid Process has no errors');
-  assert.match(tw, /transfer_time "HLT to Mash tun", gV_Transfer_Minutes/); assert.match(ts, /transfer "HLT to Mash tun", vVMove/);
+  assert.match(ts, /transfer "HLT to Mash tun", vVMove/); assert.equal(tw, ts, 'Water Tab only: the same Process as with the SPG Tab (2026-12-29)');
+  assert.doesNotMatch(tw, /transfer_time|minutes/i, 'Water Tab only no longer asks minutes');
   assert.equal(W.moveProcText(vs[0], vs[0], all, 'water'), null, 'not a vessel to itself');
   // transfer_time: the row runs the minutes given; no volumes asked, no Measured Volume, no rate learned
   assert.match(compile('transfer_time "HLT to Mash tun"').errors.map(e => e.msg).join(), /transfer_time needs the Transfer Profile row and the minutes/);

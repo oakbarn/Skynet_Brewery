@@ -81,6 +81,17 @@ The Recipe tab and each of its tabs (HOPs, Pre and Post Boil Hops, Drops, Grain,
 
 You can still open any tab with its button on the Recipe tab.
 
+## No Sparge
+
+With **Sparge Type** set to **No sparge**, all the water goes in at the strike and there is no sparge water. Two more boxes show beside it:
+
+- **No Sparge Fill**: how much strike water. **The most the boil needs** is the PreBoil Volume plus what the grain soaks up, but never more than the Mash Tun on the Brew on Tab holds with the grain in. **A set Strike Volume** keeps the Strike Volume you type. **The Grain Ratio** uses the Grain Ratio box. You pick: Skynet never picks for you.
+- **Expected PreBoil**: the wort the Boil Kettle gets, the Strike Volume less what the grain soaks up.
+
+Press **Calculate**. The Sparge Volume becomes 0, and the Strike Temperature is worked out for the thinner mash. One pop-up with a **READ** button says what is off, if anything: the water stops at what the Mash Tun holds, the water and grain are more than the Mash Tun holds, the Brew on Tab has no Mash Tun size, or the Expected PreBoil is less than the PreBoil Volume (top off the Boil Kettle with the water it names) or more. Nothing is held: the Recipe is saved as always.
+
+The technical side: the grain takes up 0.67 L for each kg (about 0.08 gal/lb) in the mash, and soaks up 1 L for each kg (0.12 gal/lb). A Process sees `skn_rcp_Sparge_Type` as `none` and `skn_rcp_Sparge_Volume` as 0.
+
 ## Skynet_Fields
 
 Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has a fixed Skynet name that starts with `skn_rcp_`, shown when the mouse rests on the box. A Process reads them (they are read only there), for example `skn_rcp_Strike_Temp`, `skn_rcp_Boil_Minutes` or `skn_rcp_Pitch_Temp`. The names never change.

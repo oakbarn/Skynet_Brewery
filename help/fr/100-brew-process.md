@@ -172,6 +172,22 @@ Le jour de brassage de l'échantillon 3 Vessel suit les étapes standard :
 
 **Tout-en-un** (les échantillons Brewzilla 3, BrewZilla Gen 4, All in One et DigiBoil BIAB, un seul Jour de Brassage pour chaque marque : ses mots, ses interrupteurs, sa pompe, ses sorties et son porte-grain viennent des réglages de la cuve) : pas de transfert de l'eau d'empâtage ni du moût, et pas de second Vorlauf car la pompe fait recirculer la maische. Remplissez-le avec toute l'eau et mélangez, puis versez tout sauf l'eau d'empâtage dans la casserole où vous chauffez l'eau de rinçage : l'eau de rinçage d'un tout-en-un est toujours chauffée ailleurs. Une fois l'empâtage commencé, il vous demande de lancer la chauffe de cette eau. Puis viennent Airlock et Clean, comme sur le 3 Vessel.
 
+### Sans rinçage (No Sparge) {#no-sparge}
+
+Quand le **Sparge Type** de la Recette est **No sparge**, toute l'eau entre à l'empâtage, donc le jour de brassage saute le rinçage et le second soutirage. Tout le reste se passe comme avant.
+
+- Sur les exemples à 3 cuves : le HLT est rempli de l'eau d'empâtage seulement (et de l'eau de poussée du Manifold), son chauffage s'arrête dès que l'eau d'empâtage est dans la cuve d'empâtage, et le premier soutirage passe directement à l'ébullition.
+- Sur les exemples All in One : aucune eau de rinçage n'est chauffée, et le grain est seulement levé et égoutté.
+- Si la cuve d'ébullition n'atteint pas le PreBoil Volume, complétez avec de l'eau. L'onglet Recette dit combien (voir **No Sparge Fill** dans l'aide de l'onglet Recette).
+
+### Pousser le Manifold (Push the Manifold) {#push-the-manifold}
+
+Après le dernier soutirage, un peu d'eau du HLT pousse le moût resté dans le Manifold vers la Boil Kettle. Cela se fait avec chaque Sparge Type. La quantité d'eau est **Manifold Push Water** dans Default settings (1 L, environ 0,26 gal, au départ ; 0 = pas de poussée), et le HLT en est rempli aussi.
+
+Elle passe par la ligne du Transfer Profile nommée **Push the Manifold**. Sur un Manifold 3 cuves 2 pompes, cette ligne envoie l'eau du HLT par la pompe où le moût est passé, donc la pompe et ses tuyaux sont vidés aussi. Les Manifolds Pre-Made à 3 cuves de Skynet reçoivent cette ligne et son Manifold Set d'eux-mêmes. Sans cette ligne, le Template Mash vous demande de le faire à la main.
+
+Un Manifold 2 cuves n'a pas de HLT, donc son Manifold Pre-Made a trois cases optionnelles, et vous pouvez en cocher n'importe lesquelles : **Tap Water avant la pompe** (la Tap Water entre au bout du tuyau de moût et la pompe la pousse vers la Boil Kettle), **Eau chaude d'une autre cuve** (par exemple une DigiBoil pompée) et **Une vidange au point le plus bas** (le moût resté dans le tuyau coule dans un pichet). Avec plus d'une case cochée, le Brew Day demande laquelle utiliser, ou vous pouvez sauter la poussée. Un Manifold Pre-Made 3 cuves peut aussi avoir la vidange ; avec un HLT, c'est toujours le HLT qui pousse, et la vidange sert au nettoyage. Dans un Process, la poussée est la commande `push_manifold`.
+
 ### Vos cuves par leur rôle {#your-vessels-by-their-job}
 
 Un jour de brassage nomme chaque cuve par son rôle et un numéro, pour que les mêmes étapes conviennent à votre brasserie :

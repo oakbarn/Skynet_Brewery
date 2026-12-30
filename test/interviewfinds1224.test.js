@@ -216,3 +216,29 @@ console.log('vessel parts fermentors ok');
   const ok = setupSave({ ...d }, { ...cx(d), ...bd }); assert.ok(JSON.stringify(ok).includes('"mfPickFor":"3x2"'), 'a fresh pick saves its counts');
   console.log('more than 3 vessels and pick again ok');
 }
+
+// 2026-12-29 (OakBarn Brewery, his 5.14 picture: "hose bib still backwards"): the Hose Bib's wall side away from the Manifold, its hose
+// leaving the thread toward it, in the Interview picture and on the Tab the Manifold builds
+{
+  const svg = premadeSvg({ vessels: 3, pumps: 2, tap: true, fermenter: true });
+  const img = /<image class="pmHoseBib"[^>]*x="([-\d.]+)"[^>]*width="64"[^>]*transform="translate\(([-\d.]+) 0\) scale\(-1 1\)"/.exec(svg);
+  assert.ok(img, 'the Hose Bib picture is mirrored');
+  assert.equal(+img[2], 2 * +img[1] + 64, 'mirrored in its own place');
+  const { BIB_THREAD_X } = await import('../public/premanifold.js');
+  assert.ok(BIB_THREAD_X > 32, 'the hose leaves the right half (the thread side) once mirrored');
+  assert.match(svg, new RegExp(`<path d="M${+img[1] + BIB_THREAD_X} `), 'the hose starts at the thread');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const hoseBib = p => \{[^\n]*mvFlipH: true/, 'the built Hose Bib is flipped too');
+  console.log('interview finds 12-24: Hose Bib faces the right way ok');
+}
+
+// 2026-12-29 (his Brew House picture: "did not connect to fermentor tab and create a hose in Fermentor Tab"): the Fermentor leg's Tab Link
+// joins a Fermentor Tab the Schema already has, a hose hangs from its partner there, and a QD hose's loose end stays beside the leg
+{
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /premadeBuild\([^\n]*, premadeFermWs\(a\)\);/, 'the Fermentor Tab is found for the build');
+  assert.match(app, /function premadeFermWs\(a\) \{\n  if \(interviewTabOf\(a, 'f1'\) === 'Fermentor'\) return 'Fermentor';\n  return draft\.workspaces\.find\(w => !w\.build && \/\^fermentors\?\$\/i/, 'an existing Fermentor Tab counts');
+  assert.match(app, /if \(t\) \{ hp\.from = t\.id; const c = ipCenter\(t\); hp\.points = \[c\.map/, 'the QD hose loose end is put back beside the leg');
+  assert.match(app, /delete tl\.coldKey;\n[^\n]*\n      const c = ipCenter\(tl\), hp = \{ id: newId\(\), kind: 'pipe', hose: true, workspace: tl\.workspace,[^\n]*from: tl\.id/, 'a hose from the partner on the Fermentor Tab');
+  console.log('interview finds 12-24: Fermentor Tab Link and hose ok');
+}

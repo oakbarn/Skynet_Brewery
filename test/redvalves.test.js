@@ -72,7 +72,7 @@ console.log('red valves ok');
   assert.equal(pm.premadeLayout(3, 2, { returns, own, opts: { flow: true } }).flows.length, 2, 'two Flow Meter places');
   assert.equal(pm.premadeLayout(3, 2, { returns, own }).qds.filter(q => q.up).length, 1, 'no Fermentor outlet: the Boil Kettle\'s Tangential is a QD hose');
   assert.equal(pm.premadeLayout(3, 2, { fermenter: true, returns, own }).qds.length, 0);
-  assert.deepEqual(pm.mfOptsClean({ fly: false, x: 1 }), { fly: false, vvalves: false, tapValve: true, flow: false });
+  assert.deepEqual(pm.mfOptsClean({ fly: false, x: 1 }), { fly: false, vvalves: false, tapValve: true, flow: false, pushTap: false, pushPot: false, drain: false }, 'the push and drain ticks start off');
   // the Sets open the pump's Inlet valve too, both valves on a line, and no upper split with Batch Sparge
   const V = [{ name: 'Hout', vessel: 'h', side: 'out', col: 0 }, { name: 'Hin', vessel: 'h', side: 'in', col: 0 }, { name: 'Mout', vessel: 'm', side: 'out', col: 1 }, { name: 'Mout2', vessel: 'm', side: 'out', col: 1 },
     { name: 'Min', vessel: 'm', side: 'in', col: 1 }, { name: 'Bin', vessel: 'b', side: 'in', col: 2 }, { name: 'P1in', side: 'pumpIn', pump: 0 }, { name: 'P1', side: 'pump', pump: 0 }, { name: 'P2in', side: 'pumpIn', pump: 1 }, { name: 'P2', side: 'pump', pump: 1 }];
@@ -232,8 +232,9 @@ console.log('red valves ok');
   assert.ok(q.show({ mfPlanNow: 'yes' }) && !q.show({ haveManifold: 'no' }));
   assert.equal(si.mfPlanOf({ fermManifold: 'no' }).fermQd, true); assert.equal(si.mfPlanOf({ fermManifold: 'yes' }).fermRoom, true);
   const svg = o => pm.premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, ...o });
-  assert.match(svg({ fermQd: true }), /QD hose/); assert.doesNotMatch(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/);
-  assert.ok(app.includes('const linkEnd = c => { if (plan.fermQd || !fermTab) {') && app.includes('for (const hp of info.qdPend || [])'));
+  // changed 2026-12-29 ("did not connect to fermentor tab and create a hose in Fermentor Tab"): the Tab Link always, the QD hose on the Fermentor Tab
+  assert.match(svg({ fermQd: true }), /QD hose there/); assert.match(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/); assert.doesNotMatch(svg({}), /QD hose/);
+  assert.ok(app.includes('const linkEnd = c => { if (!fermTab) {') && app.includes('for (const hp of info.qdPend || [])') && app.includes("...(tl.coldQd ? { qd: true } : {})"));
   console.log('Fermentor Room Manifold ok');
 }
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)

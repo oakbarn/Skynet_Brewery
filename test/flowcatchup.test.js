@@ -22,7 +22,7 @@ if (old) {
   // that is the Brew Day as shipped before the step panel, which lib/steppanel.js then replaces with the sample's (now)
   assert.equal(textStamp(stepped), SHIPPED_BEFORE.BrewDay_Flow, 'it becomes the one the step panel catch-up replaces');
   let wrote = null; const eng = { exists: () => true, read: () => old, write: (n, t) => { wrote = [n, t]; } };
-  assert.deepEqual(catchUpFlow(eng), ['Mash Step 1 order', 'Named Sections (24)', 'Fermentor spelling: Filling the fermenter', 'Fermentor spelling: Transferring to the Fermenter', 'Start in Real mode? (ask_mode)']);      // Fermentor (2026-12-26), then ask_mode (Rule 10.15, 2026-12-25) last assert.equal(wrote[0], 'BrewDay_Flow');
+  assert.deepEqual(catchUpFlow(eng), ['Mash Step 1 order', 'Named Sections (24)', 'Fermentor spelling: Filling the fermenter', 'Fermentor spelling: Transferring to the Fermenter', 'No Sparge: Vorlauf words', 'Start in Real mode? (ask_mode)']);      // Fermentor (2026-12-26), then ask_mode (Rule 10.15, 2026-12-25) last assert.equal(wrote[0], 'BrewDay_Flow');
 }
 // Skynet writes Fermentor (OakBarn Brewery, 2026-12-26): the 4 lines shipped with "fermenter" change only while each is exactly as shipped
 { const shipped = SPELL_FIXES.map(f => f.old.slice(1)).join('');
