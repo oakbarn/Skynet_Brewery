@@ -32331,7 +32331,7 @@ async function rcLoad() { rcView = await api('GET', '/ui/recipe'); rcWork = clon
 // works out and saves the whole Recipe (as before), then goes on. On Recipe Steps, the last, they go back to the Recipe tab.
 let rcPageChanged = false, rcFlowAt = null;
 const GRISTMARK_URL = 'https://app.gristmark.com/';
-const GRISTMARK_TIP = 'Opens Gristmark, a free recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here';
+const GRISTMARK_TIP = 'Opens Gristmark, a recipe program in the browser (installed as an app, it opens there). Export a recipe from it as BeerXML, then IMPORT it here';
 const rcFlowOrder = rc => ['recipe', ...RC_DAUGHTERS.filter(([k]) => levelShowsTab(rc, k)).map(([k]) => k)];
 const rcFlowNext = rc => { const o = rcFlowOrder(rc), i = o.indexOf(rcSub); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; };
 const rcFlowWords = rc => rcPageChanged ? 'Calculate' : rcFlowNext(rc) ? 'Next ▶' : '✔ Done';
@@ -32438,7 +32438,7 @@ function renderRecipeTab(box) {
       h('button', { class: 'rcYellow', onclick: fresh, title: 'Clear the Recipe and start a new one from the Defaults' }, 'NEW'),
       h('button', { class: 'rcYellow', onclick: guard(() => recipeInterview()), title: 'Make the Recipe by answering questions, one page at a time: every amount, time and temperature' }, '🧭 INTERVIEW'), levelBox, h('b', {}, 'Fields can be edited.')] : !sub ? levelBox : '',
     // Gristmark (OakBarn Brewery, 2026-12-16: "Integrate a link to a website called Gristmark on the Page somewhere at the Top. Gristmark is
-    // a recipe program. If installed locally, a Link to it"): a free recipe program in the browser; installed from the browser as an app,
+    // a recipe program. If installed locally, a Link to it"): a recipe program in the browser; installed from the browser as an app,
     // the same link opens it. Its recipes export as BeerXML for IMPORT here. The link is Gristmark's own icon (2026-12-16: Gristmark gave
     // written permission to use it in Skynet only as a link to gristmark.com; credit in README Media credits + Media_Licenses.csv, Rule 9.12).
     h('a', { class: 'rcGristmark', href: GRISTMARK_URL, target: '_blank', rel: 'noopener noreferrer', title: GRISTMARK_TIP },
