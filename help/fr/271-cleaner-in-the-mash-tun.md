@@ -46,8 +46,15 @@ Les étapes du Brew Day de Skynet ne demandent jamais : le Process du Brew Day q
 poussée du Manifold, un écoulement tardif, le whirlpool, le refroidissement et le transfert vers le fermenteur).
 
 Un Process que vous démarrez vous-même pendant la garde (un Process Widget, un Process à vous) demande comme un clic. Il attend la fenêtre
-rouge, et seul ce Process attend : la minuterie d'ébullition, les alertes de houblon et tous les autres Process continuent. Do Not Open :
-la vanne reste fermée et le Process continue à sa ligne suivante.
+rouge, et seul ce Process attend : la minuterie d'ébullition, les alertes de houblon et tous les autres Process continuent.
+
+Do Not Open garde la vanne fermée et **arrête ce Process** là, avec la fenêtre rouge d'erreur qui dit pourquoi. Ainsi une pompe ou un
+transfert minuté après elle ne tourne jamais comme si la vanne était ouverte. Un transfert arrête d'abord la pompe qu'il a démarrée.
+Dans la fenêtre d'erreur, vous choisissez la suite, comme pour toute erreur : **🔧 Try again** (la fenêtre rouge revient), **▶ Resume
+at the next line** (la vanne reste fermée et les lignes suivantes s'exécutent), ou la fermer pour laisser le Process arrêté.
+
+Seuls les boutons d'un écran y répondent. Un Done par la voix ou MQTT ne le fait pas, la fenêtre n'a pas de ✕, et un Process arrêté
+pendant qu'il attend laisse la vanne fermée.
 
 ## Vannes manuelles et pompes {#manual-valves-and-pumps}
 

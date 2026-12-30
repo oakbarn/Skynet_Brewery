@@ -45,8 +45,15 @@ Skynet's own Brew Day steps are never asked: the Brew Day Process that turned th
 Manifold push, a late runoff, the whirlpool, the chill and the transfer to the Fermentor).
 
 A Process you start yourself while the guard is on (a Process Widget, a Process of your own) is asked like a click. It waits on the red
-pop-up, and only that Process waits: the boil timer, the hop alerts and every other Process run on. Do Not Open: the valve stays closed
-and the Process goes on with its next line.
+pop-up, and only that Process waits: the boil timer, the hop alerts and every other Process run on.
+
+Do Not Open keeps the valve closed and **stops that Process** there, with the red error pop-up saying why. That way a pump or a timed
+transfer after it never runs as if the valve were open. A transfer turns off the pump it started first. In the error pop-up you pick
+what happens next, as for any error: **🔧 Try again** (the red pop-up comes back), **▶ Resume at the next line** (the valve stays
+closed and the lines after it run), or close it to leave the Process stopped.
+
+Only the buttons on a screen answer it. A voice or MQTT Done doesn't, the pop-up has no ✕, and a Process stopped while it waits leaves
+the valve closed.
 
 ## Manual valves and pumps
 

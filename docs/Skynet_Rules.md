@@ -9524,7 +9524,10 @@ Nanny of the same that says second Chance (Exception to nanny rule)"). public/cl
   pop-up.
 - **A Process** opening one (a valve line, `open_valve`, `open_all_valves`, a Manifold Set, a transfer, a Manual valve ask) waits on the
   Nanny; only that Process waits, the boil timer, hop alerts and every other Process run on. Do Not Open: the valve stays shut (no by-hand
-  pop-up) and the Process goes on with its next line. **Skynet's own Brew Day steps are never asked:** the Process that turned the guard
+  pop-up) and the Process STOPS there with an error stop in plain words ("... was not opened: Do Not Open was picked ..."), so a pump on
+  or a timed transfer after it never runs as if it were open; the brewer picks Resume, Skip or Stop (Rule 10.14). A transfer refused on
+  the way first turns off what it turned on (its pump: an Isolation Valve opens after the flow starts). Only Open Anyway on a screen opens
+  it: voice and MQTT Done can't answer a choice, the pop-up has no close, and a Process stopped while it waits leaves the valve shut. **Skynet's own Brew Day steps are never asked:** the Process that turned the guard
   on and every Process it started (Manifold push, late runoff, whirlpool, chill, Fermentor transfer).
 - **Pumps are never stopped or blocked** (OakBarn Brewery, 2026-12-24, on the hose check: "We cannot stop idiots"); a running pump is only
   named in the Nanny. Skynet can't hold a Manual valve shut (Rule 2.87: the brewer is the Main Safety). Help 271.

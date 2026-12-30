@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { cleanerHit, cleanerWords, isWortSide, CLEANER_CHOICES } from '../public/cleanerguard.js';
 import { Store } from '../lib/store.js';
 import { Engine } from '../lib/engine.js';
+import { Hardware } from '../lib/hardware.js';
+import { loadSample } from '../lib/samples.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -106,14 +108,24 @@ assert.ok(await until(() => !!redAsk())); eng.confirmValve(redAsk().name, 'shut'
 // the drain only lets the cleaner out to an open end: never asked
 assert.notEqual(store.setProp('V_Drain', 'state', true, 'ui'), false); assert.equal(st('V_Drain'), true, 'the drain opens at once'); store.setProp('V_Drain', 'state', false, 'ui');
 
-// a brewer's own Process (not started by the Brew Day) is asked; Do Not Open goes on to its next line with the valve shut
+// a brewer's own Process (not started by the Brew Day) is asked; Do Not Open STOPS it there (its next lines would run as if it were
+// open), an error stop in plain words, the valve shut and the guard kept
 eng.write('Clean_MT', 'V_MT_BK = true\nDone = 5\n');
 eng.start('Clean_MT');
 assert.ok(await until(() => !!redAsk()), 'a User Process gets the Nanny');
 assert.equal(redAsk().process, 'Clean_MT');
+// voice or MQTT Done can't answer it: only a screen's buttons
+assert.match(eng.pressDone(), /^no pop-up with a Done button is showing/, 'Done by voice does not answer the Nanny');
+assert.ok(!!redAsk(), 'still up after a voice Done');
 eng.confirmValve(redAsk().name, 'shut');
-assert.ok(await until(() => store.getProp('Done', 'value') === 5), 'Do Not Open: the Process goes on');
+assert.ok(await until(() => !eng.running.has('Clean_MT')), 'Do Not Open: the Process stops');
+assert.equal(store.getProp('Done', 'value'), 0, 'the line after it did not run');
 assert.equal(st('V_MT_BK'), false, 'and the valve stayed shut');
+const es = eng.errorStopList().find(e => e.process === 'Clean_MT');
+assert.ok(es, 'an error stop: the brewer picks Resume, Skip or Stop');
+assert.match(es.msg, /^Mash Tun to Kettle was not opened: Do Not Open was picked, because cleaner in Mash Tun could reach the beer/);
+assert.equal(store.config.cleanerGuard?.process, 'BrewDay_Flow', 'the guard stays on');
+eng.closeErrorStop('Clean_MT');
 // Open Anyway twice from a Process opens it
 eng.start('Clean_MT');
 assert.ok(await until(() => !!redAsk())); eng.confirmValve(redAsk().name, 'open');
@@ -155,6 +167,39 @@ eng.stopAll();
   e3.write('BrewDay_Flow', 'recipe_steps "Boil", "start"\n');
   e3.start('BrewDay_Flow'); await until(() => !e3.running.has('BrewDay_Flow'));
   assert.equal(s3.config.cleanerGuard, undefined, 'no Mash Tun: no guard');
+}
+// ---- a transfer on the 3 Vessel 1 Pump sample whose Isolation Valve is refused: the pump it started goes off, and the Process stops ----
+{
+  const d4 = fs.mkdtempSync(path.join(os.tmpdir(), 'cleanxfer'));
+  fs.mkdirSync(path.join(d4, 'config')); fs.mkdirSync(path.join(d4, 'scripts'));
+  fs.writeFileSync(path.join(d4, 'config', 'brewery.json'), JSON.stringify({ title: 'x', mediaRoots: [path.join(root, 'media')], chooseSample: true, elements: [] }));
+  const s4 = new Store(path.join(d4, 'config', 'brewery.json'), path.join(d4, 'data')); s4.load();
+  const e4 = new Engine(s4, path.join(d4, 'scripts'), { logNow() { }, scriptStarted() { } });
+  loadSample(path.join(root, 'samples', 'configs'), 'three-vessel-one-pump', { store: s4, engine: e4, hw: new Hardware(s4) });
+  s4.config.cleanerGuard = { process: 'BrewDay_Flow', since: Date.now() };
+  for (const g of s4.config.graphics.filter(x => x.kind === 'vessel')) g.measAt = 0;
+  const PUMP = 'BM_22_DO@Pump_Pump_BH', ISO = 'BM_28_DO@Valve_E_To~kettle_BH';
+  e4.write('My_Move', '//t\ntransfer "Mash tun to Boil kettle", 5\nprint "moved"\n');
+  e4.start('My_Move', 'user');
+  const ask4 = () => e4.valveList().find(a => a.process === 'My_Move' && !a.widget);
+  let red = null;
+  for (let i = 0; i < 400 && !red; i++) {
+    const a = ask4();
+    if (a?.bad && a.choices) { red = a; break; }
+    try { if (a?.input) e4.confirmValve(a.name, a.input.value ?? ''); else if (a?.choices) e4.confirmValve(a.name, a.choices[0][1]); else if (a) e4.confirmValve(a.name); } catch { }
+    await new Promise(r => setTimeout(r, 50));
+  }
+  if (!red) console.log(e4.list().filter(x => x.name === 'My_Move'), e4.valveList());
+  assert.ok(red, 'the transfer reaches the red Nanny');
+  assert.match(red.label, /opening .*will contaminate the beer/);
+  assert.equal(s4.getProp(PUMP, 'state'), true, 'the pump was on when the Isolation Valve was asked for (it opens after the flow starts)');
+  assert.match(red.label, /is running, so it would move at once/, 'the running pump is named');
+  e4.confirmValve(red.name, 'shut');
+  assert.ok(await until(() => !e4.running.has('My_Move')), 'Do Not Open: the transfer stops');
+  assert.equal(s4.getProp(PUMP, 'state'), false, 'the pump it started is off again');
+  assert.equal(s4.getProp(ISO, 'state'), false, 'the valve stayed shut');
+  assert.ok(e4.errorStopList().some(e => e.process === 'My_Move' && /was not opened: Do Not Open was picked/.test(e.msg)), 'an error stop in plain words');
+  e4.stopAll();
 }
 console.log('cleaner guard tests passed');
 process.exit(0);
