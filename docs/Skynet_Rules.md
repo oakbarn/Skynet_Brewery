@@ -2611,6 +2611,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   not, QD Hose"): asked before the Manifold pick, "Do you have a Fermentor Room Manifold?". Yes: the Fermentor leg ends on the Tab Link to
   the Fermentor Tab. No: the leg keeps its valve and ends on a Quick Disconnect hose put on the fermentor, no Tab Link. With no Fermentor
   outlet picked, the last vessel's Tangential Inlet is still the QD hose (as before).
+  CHANGED 2026-12-29 (OakBarn Brewery, his Brew House picture: "did not connect to fermentor tab and create a hose in Fermentor Tab"):
+  when there is a Fermentor Tab (the Interview's, or one the Schema already has), the Fermentor leg always ends on the Tab Link, and its
+  partner on the Fermentor Tab gets a hose (No: a Quick Disconnect hose); with no Fermentor Tab, the QD hose stays on the leg, its loose end
+  beside it. The Interview picture says "(QD hose there)" under the Tab Link for No.
 - **CHANGED 2026-12-27, the two lines under a vessel swap places when its Return is on its left**: a vessel whose Return opening (its
   Tangential Inlet, or its Sparge Return run's end) is left of its Outlet gets its Return line left of its Outlet line, so its two hoses run
   straight down and never cross; a Return on the right keeps the order of his drawings. Every valve, split and Set stays the same. Each
@@ -12967,6 +12971,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 2.75 CHANGED (OakBarn Brewery, his 3.2 picture): 🔄 Start Over New Import (was Start Over and Import File) on the .brucfg Import row; the .brucfg file's name beside its Tick Box; Gristmark icon + beer.xml words at the bottom of the Plan page for every brewer. Help 248 (and French). Panel only.
 - 2026-12-29: Rule 2.75 ADDED bullet (OakBarn Brewery, his 3.1 picture): Low Oxygen Tick Box (BIAB, All In One, both All Grains) and Sparge Method drop down (both All Grains) under the Brewer Type ticks, "Second Question:" heading; saved as brewDefaults.lowOxygen / spargeMethod and on Default settings. Help 248 (and French). Panel only.
 - 2026-12-29: Rule 2.75 CHANGED (OakBarn Brewery, his 1.6 picture and "the Units page need to be deleted as it is on the page where I also changed a lot of the text"): the start words and question 1, the Units, are one page, 1.6, titled Setup Interview: 1.6; his new start words (standard Processes, Beer.xml, Hop Drops, no code needed, coding available); the Units words cut to one paragraph (the Two Examples are gone); Click Next points at the bottom Next ▶. Help 248 (and French). Panel only.
+- 2026-12-29: Rule 2.75 CHANGED (Fermentor Room Manifold No): the Tab Link to a Fermentor Tab always, its hose on the Fermentor Tab; a QD hose kept on the leg no longer runs across the Tab.
 - 2026-12-29: Rule 2.75 CHANGED (his 5.15 picture): Standard Brew Day Processes table; every step built, only the Whirlpool tick is a choice. Help 248 (and French).
 - 2026-12-29: Rule 16.15 CHANGED and Rule 2.75 CHANGED (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): the Vessel to Vessel grid asks how much and runs `transfer` on Water Tab only too (was: the minutes and `transfer_time`); the 3 Vessel 1 Pump sample and the default Schema changed to match; Water page words. Help 250 (and French).
 - 2026-12-29: Rule 2.75 page 5.1 (OakBarn Brewery, his 5.1 picture: "Moves the default away from the selection making it clearer"): the Default Pump sits at the top of the page, above The Manifold Interview, with "What is your most common Pump? This only sets the default choice." beside its heading; the import words on the pumps and Hot Side vessels pages name the file ("Your OakBarn_2026.brucfg import found ...").

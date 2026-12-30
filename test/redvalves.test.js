@@ -232,8 +232,9 @@ console.log('red valves ok');
   assert.ok(q.show({ mfPlanNow: 'yes' }) && !q.show({ haveManifold: 'no' }));
   assert.equal(si.mfPlanOf({ fermManifold: 'no' }).fermQd, true); assert.equal(si.mfPlanOf({ fermManifold: 'yes' }).fermRoom, true);
   const svg = o => pm.premadeSvg({ vessels: 3, pumps: 2, fermenter: true, tap: true, ...o });
-  assert.match(svg({ fermQd: true }), /QD hose/); assert.doesNotMatch(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/);
-  assert.ok(app.includes('const linkEnd = c => { if (plan.fermQd || !fermTab) {') && app.includes('for (const hp of info.qdPend || [])'));
+  // changed 2026-12-29 ("did not connect to fermentor tab and create a hose in Fermentor Tab"): the Tab Link always, the QD hose on the Fermentor Tab
+  assert.match(svg({ fermQd: true }), /QD hose there/); assert.match(svg({ fermQd: true }), /Tab Link/); assert.match(svg({}), /Tab Link/); assert.doesNotMatch(svg({}), /QD hose/);
+  assert.ok(app.includes('const linkEnd = c => { if (!fermTab) {') && app.includes('for (const hp of info.qdPend || [])') && app.includes("...(tl.coldQd ? { qd: true } : {})"));
   console.log('Fermentor Room Manifold ok');
 }
 // the 2 pump one's Fly Sparge: its two rows run at once, neither shuts the other's valves (2026-12-27)

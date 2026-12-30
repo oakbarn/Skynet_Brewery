@@ -10371,7 +10371,7 @@ async function buildBrewery(a, how) {
     const plan = mfPlanOf(a), mv = plan.join ? plan.join.map(t => under[t]?.g).filter(Boolean) : vMade;
     if (plan.join) plan.others = vMade.filter(g => g.workspace === bws && !mv.includes(g));
     if (plan.join && mv.length !== plan.join.length) fails.push('The Pre-Made Manifold was not built (pick the HLT, Mash Tun and Boil Kettle it joins on the Manifold pages).');
-    else try { premadeBuild(mv.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), plan, bws, interviewTabOf(a, 'f1') === 'Fermentor' ? 'Fermentor' : '');
+    else try { premadeBuild(mv.filter(g => g.workspace === bws), pMade.filter(e => e.workspace === bws), plan, bws, premadeFermWs(a));
       for (const u of Object.values(under)) if (u.g && u.g.workspace === bws) u.x = +u.g.x || 0; }      // a vessel moved over its lines (premadeAlign): its burner and Devices go under it
     catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
@@ -10403,7 +10403,10 @@ async function buildBrewery(a, how) {
   // with any pick now: the Fermentors' Easy Placement follows a Pre-Made Manifold too (2026-12-26); its cold side Devices' spots
   let coldSpots = null;
   { const fr = mgFermBuild(); coldSpots = fr?.r?.spots || null;
-    { const tl = draft.graphics.find(g => g.coldKey === 'tablink'); if (tl) { if (coldSpots?.get('tablink')) { const [cx, cy] = coldSpots.get('tablink'); tl.x = Math.round(cx - 20); tl.y = Math.round(cy - 20); } delete tl.coldKey; } }      // the Tab Link from the Hot Side, where it was placed
+    { const tl = draft.graphics.find(g => g.coldKey === 'tablink'); if (tl) { if (coldSpots?.get('tablink')) { const [cx, cy] = coldSpots.get('tablink'); tl.x = Math.round(cx - 20); tl.y = Math.round(cy - 20); } delete tl.coldKey;
+      // a hose from it on the Fermentor Tab, to be put on a fermentor (2026-12-29: "create a hose in Fermentor Tab")
+      const c = ipCenter(tl), hp = { id: newId(), kind: 'pipe', hose: true, workspace: tl.workspace, points: [c.map(Math.round), [Math.round(c[0] + 30), Math.round(c[1] + 80)]], color: '#c9ced3', size: String(defHoseIn()), from: tl.id, to: null, ...(tl.coldQd ? { qd: true } : {}) }; delete tl.coldQd;
+      stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); } }      // the Tab Link from the Hot Side, where it was placed
     if (fr?.error) fails.push(fr.error);
     else if (fr?.r?.ports.length) gridAfter = gridAfter ? { ports: [...gridAfter.ports, ...fr.r.ports], start: new Map([...gridAfter.start, ...fr.r.start]) } : fr.r; }
   // the Devices with no IP on a vessel: on the Build Tab, as saved on the list
@@ -10541,6 +10544,13 @@ async function buildBrewery(a, how) {
 // words: "build the sample without Valves"): a gap (two open ends) is a valve's place. A vessel's run with no open end to start from:
 // its line starts open under the vessel. Two or three pumps: premadeMulti, below.
 const PM_GAP = 60, PM_ROW = 60;
+// the Tab the Fermentor leg's Tab Link joins: the Interview's Fermentor Tab, else a Fermentor Tab the Schema already has (OakBarn Brewery,
+// 2026-12-29, his Brew House picture: "did not connect to fermentor tab and create a hose in Fermentor Tab": his Fermentor Tab was there,
+// yet no fermentor of the Interview was on it, so the leg got a loose hose)
+function premadeFermWs(a) {
+  if (interviewTabOf(a, 'f1') === 'Fermentor') return 'Fermentor';
+  return draft.workspaces.find(w => !w.build && /^fermentors?$/i.test(String(w.name || '').trim()))?.name || '';
+}
 function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
   const { vessels, plan } = premadeOrder(vessels0, plan0);
@@ -10746,7 +10756,9 @@ const spargeEnds = new WeakMap();      // a vessel built just now -> the IP at t
 function premadeReturns(vessels, plan, ws, info) {
   if (!info.lines) return;
   const at = c => draft.graphics.find(x => x.kind === 'ip' && x.workspace === ws && x.fitting === 'coupling' && Math.hypot(ipCenter(x)[0] - c[0], ipCenter(x)[1] - c[1]) < 2);
-  for (const hp of info.qdPend || []) { const t = at(hp.points[0]); if (t) hp.from = t.id; }      // the Fermentor leg's QD hose (no Fermentor Room Manifold)
+  // the Fermentor leg's QD hose (no Fermentor Room Manifold): joined to the leg's open end, and its loose end put back beside it; it was left
+  // where the leg was before the Manifold moved under the vessels, so the hose ran across the whole Tab (2026-12-29, his Brew House picture)
+  for (const hp of info.qdPend || []) { const t = at(hp.points[0]); if (t) { hp.from = t.id; const c = ipCenter(t); hp.points = [c.map(v => +(+v).toFixed(2)), [Math.round(c[0] + 30), Math.round(c[1] + 80)]]; } }
   // up from the manifold to just under the burners, across to beside its vessel's burner, then up: between the burners, never through one
   // (2026-12-26, the manifold moved down below the Burner Area)
   const way = (g, a, b) => { if (info.floor == null || a[1] < info.floor + 10 || Math.abs(a[0] - b[0]) < 200) return [a, b];      // right under it (premadeAlign): straight up, or short across
@@ -10807,12 +10819,14 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // no Fermentor Tab to link to either: a QD hose too, never a Tab Link with no partner (an "Open end", OakBarn Brewery, 2026-12-28: the red end
   // on the fermentor drop)
   const fermTab = !!fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs);
-  const linkEnd = c => { if (plan.fermQd || !fermTab) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
+  // a Fermentor Tab there: always the Tab Link; with no Fermentor Room Manifold its Quick Disconnect hose is on the Fermentor Tab, from the
+  // partner (OakBarn Brewery, 2026-12-29: "did not connect to fermentor tab and create a hose in Fermentor Tab"); no Fermentor Tab: the QD hose here
+  const linkEnd = c => { if (!fermTab) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
       stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); (info.qdPend ??= []).push(hp); return o; }      // joined to the leg's open end once it is made (premadeReturns)
     const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
     if (fermTab) {      // its partner: on the Fermentor Tab, top left, to be piped to the fermentors there
-      const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink' }; draft.graphics.push(o); giveName(o, draft.graphics); }
+      const o = { id: newId(), kind: 'ip', workspace: fermWs, x: 10, y: 10, w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link, coldKey: 'tablink', ...(plan.fermQd ? { coldQd: true } : {}) }; draft.graphics.push(o); giveName(o, draft.graphics); }
     return { id: g.id, c: ipCenter(g) }; };
   // an Elbow or Tee with its bend on `at`, its arms the ways given ([dx, dy] each); returns its arms in that order ({ id, c })
   const fit = (kind, at, dirs) => {
