@@ -15716,7 +15716,7 @@ const VB_NEW_MBV = '\0mbv', VB_MV = '\0mv:';
 async function vbChainDlg(g, k, opening) {
   const list = vbPieceList(opening), start = vbDirOf(g, k)[0] ? 'h' : 'v';
   const free = () => draft.elements.filter(e => isMbvDev(e) && !e.integratedIn && !draft.graphics.some(p => p.kind === 'pipe' && [p.from, p.to].some(x => String(x).startsWith(`dev:${e.name}:`))));
-  const mvs = MV_PICS.filter(([pic]) => /Ball_Valve_Side|Butterfly_ClosedH/.test(pic) || pic === '');      // level pictures: an up and down run turns them
+  const mvs = MV_PICS.filter(([pic]) => pic === MF_MANUAL_PIC || /Ball_Valve_Side|Butterfly_ClosedH/.test(pic) || pic === '').sort((a, b) => (b[0] === MF_MANUAL_PIC) - (a[0] === MF_MANUAL_PIC));      // the valve with a handle first (Rule 5.15)      // level pictures: an up and down run turns them
   const valveChoices = [...free().map(e => [e.name, `${e.label ? e.label + ': ' : ''}${e.name} (Motorized)`]), [VB_NEW_MBV, '➕ Add New Motorized Ball Valve…'],
     ...mvs.map(([pic, word]) => [VB_MV + pic, `➕ Add Manual Valve Widget: ${pic ? word.replace(' (level pipe)', '') : 'Plain manual valve'}`])];
   const o = { p0: 'none', p1: 'none', p2: 'none', v0: valveChoices[0][0], v1: valveChoices[0][0], v2: valveChoices[0][0], sKind: 'arm' };
@@ -15798,6 +15798,9 @@ function addIpFit(fit, kind, more = null) {      // more: set on it (the picture
   // (the same picture, IPs and Blue flow); .ro gives it its own Type and Label
   if (kind === 'ro') { g.ro = true; g.label = roLabel(draft.graphics); }       // the Tap Water Valve (Rule 5.33); its Inlet (TAP) starts on the left, Left to Right (Panel Update 14)
   if (fit === 'manualValve') g.confirmation = true;       // a Confirmation Widget to start (Rule 1.28)
+  // a new Manual Valve starts as the Manual Ball Valve with its handle (OakBarn Brewery, 2026-12-30: "the original default should be the
+  // valve with a handle"; Rule 5.15); the plain drawn valve stays in its Picture list
+  if (fit === 'manualValve' && !kind) g.image = MF_MANUAL_PIC;
   if (more) Object.assign(g, more);
   draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
 }
