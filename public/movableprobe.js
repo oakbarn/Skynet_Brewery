@@ -6,6 +6,8 @@
 // at most 2 movable probes in a Schema, and never a probe whose Vessel Type is HLT.
 // Shared by the Panel (public/app.js), the Brain's control (lib/control.js) and the Processes (lib/engine.js, move_probe).
 
+import { CALIBRATING } from './probecal.js';      // a probe in ice or boiling water for its calibration (Rule 6.61) is away too
+
 export const MOVABLE_MAX = 2;          // "a couple"
 export const PLACE_ROWS = 4;           // Place 1 to Place 4
 export const NEVER_MOVES = ['HLT'];    // "an HLT is never finished"
@@ -65,6 +67,7 @@ export function placesFor(p, ctlName) {
 
 // true when the probe is somewhere else than where this Device needs it: the Device gets no reading and stays Off
 export function probeAway(p, ctlName) {
+  if (p?.name && CALIBRATING.has(p.name)) return true;
   if (!isMovable(p)) return false;
   const now = placeNow(p);
   return !placesFor(p, ctlName).some(n => same(n, now));
