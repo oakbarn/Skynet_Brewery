@@ -1869,7 +1869,23 @@ export const BREW_STEPS = [['PreBrew', 'PreBrew'], ['Heat_Strike', 'Heat Strike'
 // No Ferment step (OakBarn Brewery, 2026-12-28: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer
 // could not brew again till it was over"): each fermentor runs its own Fermentation Schedule, started at the end of Transfer to Fermentor
 // (Rule 16.20)
-export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];      // two ways to do the same job: a Brew Day uses one of them
+export const CHILL_PAIR = ['Whirlpool_and_Chill', 'Chill'];
+// page 5.15, Standard Brew Day Processes (OakBarn Brewery, 2026-12-29, his 5.15 picture, spelling corrected): his words, and his table
+// (a row per kind of brew, '' = not a step of that brew, WHIRLPOOL = the one a user may set; unticked to start, his words say to tick it:
+// "It could be unticked but the text needs to say if you whirlpool, tick the Box")
+export const STD_PROCS_WORDS = 'These are the standard Brew Day Process Steps for a normal brew day. The only one a user may set is the Whirlpool: if you whirlpool, tick the Whirlpool box. '
+  + 'The Processes that a Brew Day will use are based upon the Recipe selected, created or imported in the PreBrew Process. They use logic trees based on the Recipe, '
+  + 'your Manifold (built shortly, if you have one), and some of your answers and equipment. If you find that something is missing or you need to remove something, '
+  + 'the Processes can be modified, as they are code. If you do modify the code, run it in Simulation mode first to see if the new modified Process does what you '
+  + 'think you made it do before going live.';
+export const WHIRLPOOL = 'Whirlpool';
+export const STD_PROC_ROWS = [
+  ['No Boil', ['PreBrew', 'Sanitize', 'Add', 'Mix', '', '', '', 'Transfer to Fermentor', 'Clean']],
+  ['Extract', ['PreBrew', 'Heat Water', 'Add', 'Mix', 'Boil', WHIRLPOOL, 'Chill', 'Transfer to Fermentor', 'Clean']],
+  ['Grain', ['PreBrew', 'Heat Strike', 'Strike', 'Mash', 'Boil', WHIRLPOOL, 'Chill', 'Transfer to Fermentor', 'Clean']]];
+export const WHIRLPOOL_TIP = 'Tick it if you whirlpool: the Brew Day uses Whirlpool and Chill. Unticked: Chill alone.';
+// every standard step, with the Whirlpool as picked (Whirlpool and Chill when ticked, Chill alone when not)
+export const stdBrewSteps = whirl => BREW_STEPS.map(([k]) => k).filter(k => k !== (whirl ? 'Chill' : 'Whirlpool_and_Chill'));      // two ways to do the same job: a Brew Day uses one of them
 export const brewStepsClean = v => Array.isArray(v) ? BREW_STEPS.map(([k]) => k).filter(k => v.includes(k)) : null;
 // Skynet's picks to start: every step but Whirlpool and Chill (Chill does that job)
 export const brewStepsStart = () => BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill');
@@ -2532,9 +2548,11 @@ export const SETUP_QUESTIONS = [
 
   // the premade Brew Processes (OakBarn Brewery, 2026-12-08: "make the premade process part of the new build as an option prior to the
   // interface"): one page of Tick Boxes, Skynet's picks to start; built with the brewery's own Devices once the build is saved
+  // Standard Brew Day Processes (OakBarn Brewery, 2026-12-29, his 5.15 picture, spelling corrected): a table of the standard steps for
+  // No Boil, Extract and Grain; every step is built, the only choice is the Whirlpool (Whirlpool and Chill, or Chill alone)
   { id: 'brewProcs', step: 'Manifold', kind: 'procticks', save: 'defaults',
-    head: 'Brew Process', ask: 'Which premade Brew Processes do you want?',
-    why: 'Each one is a premade Process for one step of a brew day. Skynet builds the ticked ones with your own Devices once your brewery is saved, and the Match each Device to a Port page shows which Device does each job. Tick none for no Processes. They are on ☰ Menu > Brew Process later.',
+    head: 'Standard Brew Day Processes', ask: 'Standard Brew Day Processes', noAsk: true, noWhy: true,      // his heading alone (no Brew Process heading over it, no question under it)
+    why: STD_PROCS_WORDS,
     choices: BREW_STEPS,
     start: (ctx, a) => brewStepsClean(ctx.defaults?.brewProcs) ?? brewStepsStart(a ?? ctx.defaults) },
 

@@ -3040,3 +3040,17 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 .setupDefPump { margin-bottom: 1.6em; }
 .setupDefPumpHead { display: flex; align-items: baseline; gap: 1em; flex-wrap: wrap; }
 .setupDefPumpWhy { font-size: 0.6em; font-weight: 600; }
+
+/* page 5.15 Standard Brew Day Processes (2026-12-29, his 5.15 picture) */
+:is(#ivNoId, .setupWelcomeText).stdProcWords { font-weight: 700; max-width: none; }
+.stdProcTable { border-collapse: collapse; width: 100%; margin-top: 1.5em; table-layout: fixed; }
+.stdProcTable th, .stdProcTable td { border: 2px solid #ccc; text-align: center; padding: 6px 4px; font-weight: 700; width: 10%; }
+.stdProcTable td > span:first-child, .stdProcWhirl label > span { display: block; min-height: 1.3em; white-space: nowrap; }
+.stdProcBox { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 3px; font-size: 16px; }
+.stdProcOn { background: #2e9e5b; color: #fff; }
+.stdProcOff { background: #fff; color: #d62828; border: 2px solid #d62828; line-height: 18px; }
+.stdProcWhirl { background: #9a9a9a; }
+.stdProcWhirl label { cursor: pointer; display: flex !important; flex-direction: column; align-items: center; gap: 2px; margin: 0 !important; }
+.stdProcTable th { width: 8%; }
+.stdProcTable td:nth-child(9) { width: 14%; }
+.stdProcWhirl input { width: 22px; height: 22px; accent-color: #2e9e5b; cursor: pointer; }

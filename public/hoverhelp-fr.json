@@ -2769,5 +2769,6 @@
  "A long Quick Disconnect hose gets a blue bend dot this often along it, so there is always one near to grab and drag. 200 to start; 50 at least.": "Un long tuyau Quick Disconnect reçoit un point de courbure bleu à cet intervalle, pour qu'il y en ait toujours un à portée pour le saisir et le glisser. 200 au départ ; 50 au moins.",
  "Tick if you brew Low Oxygen. It only sets your default; any brew can still be made either way.": "Cochez si vous brassez à faible oxygène (Low Oxygen). Cela fixe seulement votre choix par défaut ; chaque brassin peut encore se faire d’une façon ou de l’autre.",
  "The sparge you use most. New Recipes start on it, and you can change it on any Recipe.": "Le rinçage (sparge) que vous utilisez le plus. Les nouvelles Recipes commencent sur lui, et vous pouvez le changer sur chaque Recipe.",
- "The file the Importer read": "Le fichier lu par l’Importer"
+ "The file the Importer read": "Le fichier lu par l’Importer",
+ "Tick it if you whirlpool: the Brew Day uses Whirlpool and Chill. Unticked: Chill alone.": "Cochez si vous faites un whirlpool : le jour de brassage utilise Whirlpool and Chill. Décochée : Chill seul."
 }

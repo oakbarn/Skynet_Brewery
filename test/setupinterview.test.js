@@ -1818,7 +1818,16 @@ console.log('setup interview: size boxes and Click to proceed ok');
     assert.ok(!o.HLT_Heater && !o.HLT_Probe && o.Boil_Probe === 'v3_probe', 'no pick for a job two vessels can do; the rest still picked'); }
   assert.deepEqual(m.brewJobsClean({ Mash_Pump: 'p9_pump', Boil_Probe: '', Nope: 'v1_probe', HLT_Probe: 'v1_probe' }, list), { Boil_Probe: '', HLT_Probe: 'v1_probe' });
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes('if (CHILL_PAIR.includes(k)) for (const o of CHILL_PAIR) if (o !== k) cur.delete(o);'), 'Tick Boxes; Whirlpool and Chill or Chill');
+  assert.ok(app.includes("} else if (q.kind === 'procticks') {") && app.includes("a[q.id] = stdBrewSteps(whirl);"), 'every standard step; Whirlpool and Chill or Chill (2026-12-29 table)');
+  // 2026-12-29 (his 5.15 picture: "Not letting the user choose much is the way to go. Those steps are all useful and needed")
+  assert.deepEqual(m.stdBrewSteps(false), m.BREW_STEPS.map(([k]) => k).filter(k => k !== 'Whirlpool_and_Chill'), 'no Whirlpool: every step with Chill alone');
+  assert.deepEqual(m.stdBrewSteps(true), m.BREW_STEPS.map(([k]) => k).filter(k => k !== 'Chill'), 'Whirlpool: Whirlpool and Chill in place of Chill');
+  assert.deepEqual(m.STD_PROC_ROWS.map(([b]) => b), ['No Boil', 'Extract', 'Grain'], 'his three rows');
+  assert.ok(m.STD_PROC_ROWS.every(([, c]) => c.length === 9), 'nine columns each');
+  assert.deepEqual(m.STD_PROC_ROWS[0][1].slice(4, 7), ['', '', ''], 'No Boil: no Boil, Whirlpool or Chill');
+  assert.equal(m.STD_PROC_ROWS.flatMap(([, c]) => c).filter(c => c === m.WHIRLPOOL).length, 2, 'the Whirlpool is the one choice (Extract and Grain)');
+  assert.match(m.STD_PROCS_WORDS, /^These are the standard Brew Day Process Steps for a normal brew day\. The only one a user may set is the Whirlpool/);
+  assert.equal(m.SETUP_QUESTIONS.find(q => q.id === 'brewProcs').head, 'Standard Brew Day Processes');
   assert.ok(app.includes("h('h4', {}, 'Brew Process jobs')") && app.includes('...live.filter(x => brewJobFits(j, x))'), 'the jobs on the Port page');
   assert.ok(app.includes('else { setEditing(false); if (!snap) afterInterviewBuild(); }') && app.includes("await api('PUT', '/ui/brewprocess', { templates, fields });"), 'built once the build is saved');
   console.log('setup interview: premade Brew Processes ok');
@@ -2203,4 +2212,12 @@ console.log('setup interview Other General Type tests passed');
   assert.match(app, /importPumpWords\(ctx\.importPumps, ctx\.importSource\)/, 'the pump words name the file');
   assert.match(app, /importVesselWords\(ctx\.importVessels, ctx\.importSource\)/, 'the vessel words name the file');
   console.log('setup interview: 5.1 Default Pump at the top ok');
+}
+
+// 2026-12-29: the Whirlpool starts unticked and the words say to tick it ("the text needs to say if you whirlpool, tick the Box")
+{
+  const m = await import('../public/setupinterview.js');
+  assert.match(m.STD_PROCS_WORDS, /if you whirlpool, tick the Whirlpool box\./);
+  assert.ok(!m.brewStepsStart().includes('Whirlpool_and_Chill'), 'unticked to start');
+  console.log('setup interview: Whirlpool words ok');
 }
