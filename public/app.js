@@ -96,7 +96,7 @@ import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './de
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
 import { isDropIn, heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
-import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
+import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
 import { needsTurn, unitShown, showLetter, tShow, dShow, tBack, boxShow, boxBack } from './tempshow.js';
@@ -11817,6 +11817,41 @@ function mgFermBuild() {
   if (!ws) return { error: 'The Fermentors\' manifold was not built: there is no Fermentor Tab yet.' };
   try { return { r: gridBuild(mf, ws), ws }; } catch (err) { return { error: `The Fermentors' manifold was not built (${err.message}).` }; }
 }
+// the Build Tab grid's columns and rows (mgSpread), and its vessels moved over their columns (gridBuild, 2026-12-30). The vessel circle's
+// vessel: by its Label, else the n-th of its kind from the left, as the vessel lines are joined below
+function gridVesselOf(m, n, vessels) {
+  const list = vessels.filter(g => MG_ROLE[n.code]?.test(String(g.vtype || '')) || MG_ROLE[n.code]?.test(String(g.label || ''))).sort((a, b) => (+a.x || 0) - (+b.x || 0));
+  return (n.label && vessels.find(v => String(v.label || '').trim().toLowerCase() === n.label.trim().toLowerCase())) || list[m.nodes.filter(q => q.code === n.code).indexOf(n)] || null;
+}
+// where a vessel's Outlet line leaves it: the free end of the fitting on its Outlet (a Template's Elbow), else the Outlet IP
+function gridOutletX(g) {
+  const ip = draft.graphics.find(q => q.kind === 'ip' && q.attachTo === g.id && /outlet|drain/i.test(String(q.port || ''))); if (!ip) return (+g.x || 0) + (+g.w || 0) / 2;
+  const f = draft.graphics.find(q => isBfit(q) && q.onVessel === g.id && q.onPort === ip.port);
+  const end = f && draft.graphics.find(q => q.kind === 'ip' && q.attachTo === f.id && q.port !== 'start' && !pipesOn(q.id, g.workspace).length);
+  return ipCenter(end || ip)[0];
+}
+function gridSpread(m, P0, vessels, x0, y0) {
+  const vn = m.nodes.filter(n => mgKind(n.code) === 'vessel').map(n => ({ n, g: gridVesselOf(m, n, vessels) })).filter(q => q.g);
+  const widths = new Map(vn.map(q => [q.n.c, Math.max(+q.g.w || 200, widths0(q.g))]));
+  const sp = mgSpread([...P0.points.map(p => p.c), ...m.nodes.map(n => n.c)], [...P0.points.map(p => p.r), ...m.nodes.map(n => n.r)], { step: MG.build, x0, y0, widths });
+  // the whole row of vessels starts where the first one already stands, when that is further right (never squeezed to the left)
+  const first = vn.sort((a, b) => a.n.c - b.n.c)[0], shift = first ? Math.max(0, gridOutletX(first.g) - sp.xOf(first.n.c)) : 0;
+  const out = shift ? { xOf: c => sp.xOf(c) + shift, yOf: sp.yOf } : sp, moved = new Set();
+  for (const { n, g } of vn) {
+    if (moved.has(g) || g.locked) continue;
+    const parts = new Set([g, ...bundleParts(g)]), ids = new Set([...parts].map(q => q.id)), own = new Set(draft.graphics.filter(q => q.kind === 'ip' && ids.has(q.attachTo)).map(q => q.id));
+    const piped = draft.graphics.filter(q => q.kind === 'pipe' && q.workspace === g.workspace && (own.has(q.from) || own.has(q.to)));
+    if (piped.some(q => !(own.has(q.from) && own.has(q.to)) && q.tplHose !== g.id)) continue;      // joined to something outside it: it stays
+    const dx = Math.round(out.xOf(n.c) - gridOutletX(g)); if (!dx) continue;
+    g.x = (+g.x || 0) + dx; shiftVesselParts(g, dx, 0); shiftTplHoses(g, dx);
+    for (const q of piped) if (q.tplHose !== g.id) q.points = q.points.map(([x, y, ...r]) => [x + dx, y, ...r]);
+    moved.add(g);
+  }
+  return out;
+}
+// a vessel's width with its Sparge Return / Steam Slayer chains out its sides (so two vessels side by side never touch)
+const widths0 = g => { const xs = bundleParts(g).filter(q => q.kind !== 'ip').flatMap(q => [+q.x || 0, (+q.x || 0) + (+q.w || 0)]); if (!xs.length) return +g.w || 200;
+  const c = (+g.x || 0) + (+g.w || 0) / 2; return 2 * Math.max(...xs.map(x => Math.abs(x - c))); };
 async function gridBuildAndPorts(m, ws, more = null) {
   if (!TPL) await loadTemplates();
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements) };
@@ -11898,13 +11933,17 @@ function gridBuild(m, ws, { pumps = [], manualExtra = false } = {}) {      // pu
   const vessels = draft.graphics.filter(g => g.kind === 'vessel' && g.workspace === ws && !g.attachTo && g.vesselType !== 'bfit' && eqClass(g));
   const yTop = Math.max(BUILD_AREAS.manifold.y, ...vessels.map(g => (+g.y || 0) + (+g.h || 0) + 220));
   const x0 = BUILD_AREAS.manifold.x + 60, y0 = yTop;
-  const P = mgPlan(m, { cell: MG.build, x0, y0 }), pts = new Map(P.points.map(p => [p.key, p]));
+  // the 🔨 Build Tab's grid with lines (2026-12-30): only the columns and rows used take room, and each vessel on the Build Tab moves
+  // over its own column, its Outlet over its line, so the pipes drop straight down to it (it stood where it was built, and the manifold
+  // spread wide beside it). Only a vessel of this Build that nothing outside it is piped to moves; one on a Tab never does.
+  const btab = draft.workspaces.find(w => w.name === ws), spread = !!btab?.build && P0.runs.length > 0 ? gridSpread(m, P0, vessels, x0, y0) : null;
+  const P = mgPlan(m, { cell: MG.build, x0, y0, ...(spread ? { xOf: spread.xOf, yOf: spread.yOf } : {}) }), pts = new Map(P.points.map(p => [p.key, p]));
   // a grid with lines: the Tab as big as the points used, not the whole grid (the grid is 32 wide now). One that only places (the Setup
   // Interview's) is sized to what it placed, at the end: its columns are spread by the vessels, not one grid step each, so a 5000 px wide
   // Tab made everything look small (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Why is every thing so small?")
   const bt = draft.workspaces.find(w => w.name === ws), placing = !P.runs.length; if (bt && !placing) {
     const cMax = Math.max(0, ...m.nodes.map(n => n.c), ...P.points.map(p => p.c)), rMax = Math.max(0, ...m.nodes.map(n => n.r), ...P.points.map(p => p.r));
-    bt.width = Math.max(+bt.width || 1600, x0 + cMax * MG.build + 300); bt.height = Math.max(+bt.height || 900, y0 + rMax * MG.build + 300); }
+    bt.width = Math.max(+bt.width || 1600, (spread ? spread.xOf(cMax) : x0 + cMax * MG.build) + 300); bt.height = Math.max(+bt.height || 900, (spread ? spread.yOf(rMax) : y0 + rMax * MG.build) + 300); }
   const size = defPipeIn(), out = { pipes: 0, fits: 0, items: 0, notes: [], ports: [], start: new Map() };      // start: the Interface and Port each starts on (an imported circle)
   const open = c => ({ id: null, c: c.map(Math.round) });
   const run = (A, B, hose = false) => { const p = vbPipe(ws, A.id, B.id, A.c, B.c, size); out.pipes++;
