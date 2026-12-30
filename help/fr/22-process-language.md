@@ -174,7 +174,7 @@ Ces mots appartiennent au langage des Processes, donc aucun d'eux ne peut être 
 - **Valeurs :** `NULL`, `true`, `false`, `on`, `off`, `now`, `visible`, `hidden`, `countdown`, `countup`, `none`
 - **Mots de liaison :** `and`, `or`, `not`
 - **Types de variable :** `value`, `string`, `bool`, `time`, `datetime`
-- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `ask_mode`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `read_volume`, `push_manifold`, `brew_comment`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`
+- **Commandes :** `if`, `elseif`, `else`, `endif`, `goto`, `goLine`, `sleep`, `delay`, `wait`, `start`, `stop`, `restart`, `reset`, `print`, `show`, `new`, `declare`, `play`, `step`, `ask`, `ask_Tab`, `send_db`, `DBSend` (après un nom : `HLT_PID.setpoint DBSend`), `send_db_group`, `start_db_group`, `stop_db_group`, `lock_equipment`, `unlock_equipment`, `close_all_valves`, `open_all_valves`, `open_valve`, `close_valve`, `all_pumps_off`, `all_heaters_off`, `import_recipe`, `start_hop_alerts`, `stop_hop_alerts`, `hop_alert`, `take_reading`, `ask_recipe`, `pick_recipe`, `ask_mode`, `pick_fermentor`, `ready_fermentor`, `fermentor_status`, `set_fermentor_status`, `start_fermentor`, `ferment_schedule`, `recipe_steps`, `wait_boil`, `place_Chiller`, `remove_Chiller`, `show_Override`, `hide_Override`, `show_Alarm`, `hide_Alarm`, `transfer`, `transfer_time`, `read_volume`, `push_manifold`, `brew_comment`, `wait_until`, `set_manifold`, `check_equipment`, `move_probe`, `calibrate_probe`
 - **Lieux :** `tab`, `workspace`
 - **Skynet Constants :** chaque nom qui commence par `skn_const_` (voir plus haut)
 
@@ -291,6 +291,17 @@ chauffe ou refroidit par elle reste Off. Voir [Sondes de température Movable](2
 
 ```
 move_probe Mash_Probe, "Plate Chiller"
+```
+
+## Étalonner une sonde : calibrate_probe {#calibrate-a-probe-calibrate-probe}
+
+`calibrate_probe Mash_Probe, "both"` étalonne une sonde de température dans un bain de glace et dans l'eau bouillante (`"ice"`,
+`"boil"`, `"both"` ou `"thermometer"`). Sans sonde ou sans façon, il le demande. Il attend une lecture stable à chaque point, montre
+l'ancienne et la nouvelle correction et ne l'enregistre que quand Save est pressé. Ce qui chauffe ou refroidit par la sonde reste Off
+pendant ce temps. Voir [Étalonnage des sondes](272-probe-calibration).
+
+```
+calibrate_probe Mash_Probe, "both"
 ```
 
 ## Les noms n'ont pas d'espaces {#names-have-no-spaces}

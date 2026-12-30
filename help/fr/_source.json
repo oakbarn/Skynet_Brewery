@@ -21,7 +21,7 @@
  "19-installing": "7c7ec887f7bd973d",
  "20-simulation": "618cdb666e4438e0",
  "21-alarms-and-sound": "f83996f9bd3f9bd1",
- "22-process-language": "eb9d52620af137d8",
+ "22-process-language": "920f71a3233b3424",
  "23-restarting-processes": "e262ca9d0c4edc3e",
  "24-pipes-and-hoses": "4058124dbcddc98e",
  "25-picture-paths": "1e9e59eba3e0b1ad",
@@ -150,7 +150,7 @@
  "153-move-alone-swap-put-back": "f30fdb07bf2f1aca",
  "154-properties-hotspots": "645c662c1269a2fd",
  "155-default-settings": "cc4afecd2f021cec",
- "156-precise-heating": "8fd94eeafd51a4bb",
+ "156-precise-heating": "d3d6dbe5fcf504ea",
  "157-schema-templates": "8a365decf2a4792f",
  "158-digiboil-and-brewzilla": "9539ec7683a39483",
  "159-graph-widget": "ab048b1190321a9d",
@@ -263,5 +263,7 @@
  "267-manual-widgets-y-fitting-all-in-one": "a8b5b8cef430fdb8",
  "268-all-in-one-attributes-and-heater-switches": "83edc2a6b17141b2",
  "269-tab-links": "e65bd8793d4528bb",
- "270-brewing-guides": "a69b7aac89fa84fc"
+ "270-brewing-guides": "a69b7aac89fa84fc",
+ "271-cleaner-in-the-mash-tun": "05d669b265f5d105",
+ "272-probe-calibration": "b919cf4673c0f81f"
 }
