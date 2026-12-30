@@ -4885,6 +4885,14 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
 - **Problems stay until acknowledged** (OakBarn Brewery, 2026-12-18: "The Red Pop up was too quick and cryptic. I have no idea what the
   issue is"): ✔ Use this / 🔨 Build with a problem left shows every problem, in plain words, on the red pop-up that stays until
   ✔ Acknowledge (Rule 2.74), and each circle with a problem gets a blinking red ring on the grid.
+- **The vessels over their lines** (2026-12-30, found while making the manifold how-to video; the coordinator picked "fix it first" for
+  OakBarn Brewery, who decides the merge): on the 🔨 Build Tab, the grid's 🔨 Build moved nothing but the manifold, one wide step (150 px) a grid
+  column, so a 3 vessel manifold was 4000 px wide while the vessels stood bunched at the left, and long pipes crossed back to them. Now
+  only the columns and rows something is on take room (a column one step, a row two steps when a grid row or more is between, so a
+  valve and the Tee under it keep a pipe between them), two vessel columns sit far enough apart for the two vessels, and each vessel of
+  the Build moves left or right so its Outlet line drops straight down to its grid line (public/manifoldgrid.js mgSpread, gridSpread in
+  public/app.js). A vessel that is locked, or piped to something that is not its own part, stays where it is. A grid on a Tab (the
+  Fermentors' on the Fermentor Tab) and the Setup Interview's placing grid are built as before. Test: test/gridspread.test.js.
 Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
 5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2

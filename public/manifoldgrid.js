@@ -205,8 +205,10 @@ export function mgProblems(m, bad = null, { loose = false } = {}) {
 // arms (the ways its lines go) and what goes there: elbow, tee, cross, end (an open end), vessel, hosed (a pump, chiller or RIMS tube
 // with its line ends open beside it), item (an inline valve on a straight line, put on the pipe after it is drawn), or none (a line just
 // runs through). runs: the straight pipes between two points that are not none.
-export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
-  const at = (c, r) => [x0 + c * cell, y0 + r * cell];
+// xOf / yOf (optional): where a column or row (a fraction too) goes, in place of one cell a step (the Build Tab's grid, mgSpread)
+export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0, xOf = null, yOf = null } = {}) {
+  const X = c => xOf ? xOf(c) : x0 + c * cell, Y = r => yOf ? yOf(r) : y0 + r * cell;
+  const at = (c, r) => [X(c), Y(r)];
   const pts = new Map();
   const pt = (c, r) => { const k = keyOf(c, r); if (!pts.has(k)) pts.set(k, { key: k, c, r, at: at(c, r), arms: [], node: mgNodeAt(m, c, r) }); return pts.get(k); };
   for (const l of m.lines) {
@@ -248,9 +250,27 @@ export function mgPlan(m, { cell = MG.build, x0 = 0, y0 = 0 } = {}) {
     const o = (want.length ? want : opts).sort((x, y) => len(y.r) - len(x.r))[0];
     if (!o) { p.what = 'itemEnd'; continue; }
     const k = o.r.through.length ? 0.5 : len(o.r) / 2;
-    p.vAt = [p.at[0] + o.a.d[0] * k * cell, p.at[1] + o.a.d[1] * k * cell]; p.vLevel = o.a.d[1] === 0;
+    p.vAt = [X(p.c + o.a.d[0] * k), Y(p.r + o.a.d[1] * k)]; p.vLevel = o.a.d[1] === 0;
   }
   return { points: [...pts.values()], runs, cell };
+}
+
+// The Build Tab's grid with lines (2026-12-30, the manifold how-to video: the vessels stood bunched at the left while the manifold spread
+// one wide step a column, so long pipes ran back across to them): only the columns and rows something is on take room, one step each,
+// and two vessel columns sit far enough apart for the two vessels (widths: column -> vessel width). Returns { xOf, yOf, colX } where
+// xOf / yOf take a fraction too (a valve half way along a pipe).
+// A row two or more grid rows below the last one used is two steps down (a valve and a Tee need that room between them); columns are one step.
+export function mgSpread(cols, rows, { step = MG.build, x0 = 0, y0 = 0, widths = new Map(), gap = 100 } = {}) {
+  const line = (used, base, wide, cap = 1) => { const u = [...new Set(used)].sort((a, b) => a - b), at = new Map(); let x = base, lastV = null;
+    u.forEach((c, i) => { if (i) x += step * Math.min(cap, c - u[i - 1]);
+      if (wide && wide.has(c)) { if (lastV) x = Math.max(x, lastV.x + (lastV.w + wide.get(c)) / 2 + gap); lastV = { x, w: wide.get(c) }; }
+      at.set(c, x); });
+    const f = v => { if (!u.length) return base + v * step; if (at.has(v)) return at.get(v);
+      if (v < u[0]) return at.get(u[0]) - (u[0] - v) * step; if (v > u[u.length - 1]) return at.get(u[u.length - 1]) + (v - u[u.length - 1]) * step;
+      const i = u.findIndex(q => q > v), a = u[i - 1], b = u[i]; return at.get(a) + (v - a) / (b - a) * (at.get(b) - at.get(a)); };
+    return { f, at }; };
+  const X = line(cols, x0, widths), Y = line(rows, y0, null, 2);
+  return { xOf: X.f, yOf: Y.f, colX: X.at };
 }
 
 // the grid as a picture (the dialog draws it, and the Setup Interview shows it under its ticks)
