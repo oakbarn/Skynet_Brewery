@@ -1,8 +1,11 @@
 # Ajouter un Schema exemple {#add-a-sample-schema}
 
-La liste des Schemas (sur la Menu Bar, sur le Tab ☰ Menu > Schema et sur le Tab About) a en bas une section appelée **Add a Sample Schema**. Elle liste les brasseries exemples toutes prêtes fournies avec Skynet. Pour l'instant, il y en a cinq :
+La liste des Schemas (sur la Menu Bar, sur le Tab ☰ Menu > Schema et sur le Tab About) a en bas une section appelée **Add a Sample Schema**. Elle liste les brasseries exemples toutes prêtes fournies avec Skynet. Pour l'instant, il y en a six :
 
 - **Three vessels, one pump** (trois cuves, une pompe ; c'est aussi le Schema avec lequel commence un nouveau panel)
+- **Three vessels, two pumps (Fly Sparge)** : une HLT, une cuve d'empâtage et une bouilloire sur un manifold avec deux pompes,
+  des vannes motorisées, deux débitmètres et un flotteur dans la cuve d'empâtage. Son Jour de Brassage rince en continu (fly sparge),
+  ou par lots (batch sparge) selon la Recette.
 - **Brewzilla 3** : un Brewzilla tout-en-un de 65 L sans automatisation, tout se règle à la main. Skynet vous dit quoi
   régler sur le Brewzilla (marche, consigne, chauffes, pompe) et attend votre **Done**. Il a aussi le **Water Tab** de
   l'exemple à 3 cuves : ses deux vannes d'eau sont automatisées, mais vous les lancez quand même avec un bouton.

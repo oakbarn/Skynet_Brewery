@@ -8303,6 +8303,13 @@ English, French, User Language."; "Right to LEFT will Not work but allow"):
 column is a name (a `code` or **bold** word alone in its cell, such as `skn_Boil_Temp`), that column is on one line; the other columns
 wrap. Both programs: the BruControl Import's Build page uses the Panel's Help. (public/style.css `.hpTable`)
 
+11.18 **Brewing guides: links to the OakBarn Brewery how-to pages** (OakBarn Brewery, 2026-12-30: "and Dialog with links to the Oakbarn
+page for all of the instructions"): **☰ Menu > Brewing guides** lists every brewing guide on oakbarnbrewery.com/brewing/, in the same
+groups and with the same titles as the site's index page, one line each, with a short tip on hover. A click opens the guide in the
+default browser ("Outside links open in the default browser", under How Rules work). **📖 All brewing guides** opens the site's
+index, so a guide added to the site is reached before Skynet's list is updated. Only OakBarn Brewery's own pages are listed: no shop
+or affiliate links. A new guide is one line in `public/brewguides.js`; a test checks every line is an oakbarnbrewery.com page. Help 270.
+
 ## 12. Privacy and sharing
 
 12.1 **Nothing is posted or announced anywhere without Fritz's word.** The announcement goes only to
@@ -11612,6 +11619,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.

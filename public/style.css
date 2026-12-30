@@ -1009,6 +1009,9 @@ body.onWorkspace #top .menuCopy { display: none; }
   .menuList { max-width: calc(100vw - 24px); }
 }
 .menuNarrow { max-width: 660px; }
+.brewGuides h4 { margin: 12px 0 4px; }
+.guideList { margin: 0; padding-left: 20px; }
+.guideList li { margin: 3px 0; white-space: nowrap; }      /* one line each (Single Line for Text) */
 /* the Transfer Profile on Default settings (Rule 16.15): one box per row, the chain as chips with a ➕ Add… pick */
 .xferWrap .xferGrid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; align-items: center; }
 .xferWrap .xferChain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
