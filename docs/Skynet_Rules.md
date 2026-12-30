@@ -1697,6 +1697,9 @@ for a big delete or change. They all ask in **one shared Skynet box** (public/sk
 - The question is the heading; the rest of the old message is the text under it, word for word.
 - **One warning only:** one box, no second "Are you sure?", nothing to type or tick (only Remove an Interface keeps its typed ID,
   Rule 2.63). It is a modal dialog, so it is on top of everything (Rule 18.53).
+  *One exception* (OakBarn Brewery, 2026-12-30: "Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny
+  rule)"): the red cleaner Nanny of Rule 16.25 asks a second time, SECOND CHANCE, before a valve that would let cleaner from the Mash Tun
+  reach the beer opens. Only there.
 - Used for: Delete a Tab, a Schema, a gGlobal, an Equipment Profile, a Profile, a Device Template, a Template,
   a User Process Template, a User Style, a Process (to the Recycle Bin) and a Process for good, a CSV set, a 1-Wire circuit or Index
   in use, a Help page, media files; Throw away the Build Tab; Replace in many Processes; Remove a user, an Approved Device, the
@@ -6757,6 +6760,35 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
 - Nothing is asked for a Port that was not picked: a Device already saved on it, or put there by the Importer's file.
 - Help 206 (EN and FR). The tests check the words and the tag.
 
+6.61 **Probe Calibration** (OakBarn Brewery, 2026-12-30: "In Calibration, we need to add the calibration steps in Skynet Panel Hamburger
+  Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"; "That calibration add a corrections to a
+  probe"; "setting your true elevation and getting the current pressure from the nearest airport in Skynet gives a much more accurate
+  test for boiling water"). **☰ Menu > Probe Calibration** (a Menu tab) has the steps, the boil point Skynet works out now and a row for
+  each Temperature Probe: its reading, its correction, when it was calibrated, **🌡 Calibrate** and **↩ Put back** (Admins).
+- **🌡 Calibrate** starts the Process **Probe_Calibrate** (made on the Brain the first time; a brewer may change it) for that probe. Its
+  one line, `calibrate_probe`, asks what it is not given: the probe, then the way: **🧊 Ice bath** (32 °F, 0 °C), **♨ Boiling water**,
+  **🧊 + ♨ Both (best)** or **🌡 Certified thermometer** (the brewer types what the thermometer reads). `calibrate_probe Mash_Probe, "both"`
+  in any Process asks neither.
+- **Boiling water is checked against skn_Boil_Temp** (Rule 1.18, 2.27), never a fixed 212 °F: the airport's altimeter setting (its
+  pressure brought to sea level) is taken up to the brewery's own Elevation once. When the Elevation is still the airport's, the pop-up
+  and the Menu tab say to type the brewery's own; with no airport report (standard air) they say an ice bath or a thermometer is truer.
+- **A steady reading:** at each point Skynet waits until the reading moves no more than 0.2 °F (0.1 °C) for 60 seconds and takes its
+  average; not steady in 10 minutes: Wait longer / Use it / Stop. No reading: Try again / Stop.
+- **The correction is the probe's Two-point calibration** (calLowRead/True, calHighRead/True, Help 156); the Calibration offset is folded
+  in (0). One point keeps the probe's other point (an ice bath today, boiling water another day = two points). A certified
+  thermometer's point below 50 °C (122 °F) is the low point, above it the high point. More calibrations (Rule 6.24) that are straight
+  lines are worked through; one that is not (a Lookup Table, Floor, Ceiling, Steinhart-Hart) stops it until it is switched off.
+- **Far off is told, never hidden:** more than 4 °F (2.2 °C) from the truth before any correction, or a two-point slope off by more than
+  10 %, shows a RED pop-up (probably faulty, in the wrong place, wired wrong or the wrong Probe Type): **Don't save** or **Save anyway**
+  (the brewer picks, Rule 10.14).
+- **Never under something running:** not started while a heater or cooler that heats or cools by the probe (or follows it) is On, or
+  another running Process names it. While it runs, whatever heats or cools by that probe gets no reading and stays Off (as a Movable
+  probe that is somewhere else, Rule 6.58).
+- **Old and new before Save:** the last pop-up shows the correction now and the new one, and what the probe shows at each point with
+  each. **💾 Save** or **Keep old**. Save keeps the old one (`.calPrev`, with `.calAt`, `.calHow`), so **↩ Put back** brings it back
+  (and the one it replaced can be put back again).
+- Help 272 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -8933,6 +8965,7 @@ Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up t
 same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
 Off is Done for it.
 *One exception* (OakBarn Brewery, 2026-12-13): an empty Skynet Manifold Set shows a red pop-up, then a blue one (Rule 16.17).
+Not a Process alarm either: the red cleaner Nanny of Rule 16.25 (OakBarn Brewery, 2026-12-30: "a Red Nanny") is a safety pop-up on every screen that Skynet puts up itself, like an error stop, and nothing a user writes in a Process.
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -9514,6 +9547,38 @@ need estimated and Measure separate Volumes"; "This all needs to be back house b
 - A **flow meter** (later) gives an Estimated Volume only; **scales** (docs/Scale_Equipment.md) would make every volume Measured.
 - Not built yet: the Kegging or Bottling Process (the `packaged` reading and the Cold Side comment), the end flush timed stop, scales
   as a reading source, and the learned Boil Off in the Equipment Profile's "Check the volumes". Help 264.
+
+16.25 **Cleaner in the Mash Tun: a valve that would let it reach the beer asks twice** (OakBarn Brewery, 2026-12-30: "The HLT never
+having anything but water is a selling point and the fact that the mash tun can be cleaned while the wort is boiling may be a good Thing.
+And build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer. Don't Open, but
+a Red Nanny saying the opening of that valve will contaminate the beer. Open Anyway or Do Not Open as the default. Open Anyway gets another
+Nanny of the same that says second Chance (Exception to nanny rule)"). public/cleanerguard.js, lib/engine.js (`_cleanerGate`,
+`cleanerAsk`), lib/store.js (`setProp`):
+- **When (picked for him, easy to change: Skynet can't sense cleaner):** on by itself at `recipe_steps "Boil", "start"` (the last
+  runnings are in the Boil Kettle), off at `recipe_steps "Transfer to Fermentor", "end"`, on New Brew Day (`pick_recipe`), when the Brew
+  Day Process is stopped (Stop, Stop all, Emergency Off) or comes to its end, and when it is given up (its error pop-up closed, or too
+  many restarts). An error stop keeps it (the brewer may Resume), and so does Restart Step / Restart Process. Kept in the Schema
+  (`cleanerGuard`), so a Brain restart or Standby in the middle of a boil keeps it. No vessel with Vessel Type Mash Tun: no guard.
+- **Which valves:** only one whose opening would JOIN a Mash Tun to the wort. Skynet walks the drawing from each Mash Tun along pipes and
+  hoses, through fittings, pumps, chillers and Tab Links, and through the valves open now (a Manual valve by what its Tab shows; a red
+  valve is a pipe). It asks only when the walk reaches no wort vessel with the valve shut and does with it open. The wort side is every
+  tank but the Mash Tuns and the HLT (water only). A drain to an open end, the Mash Tun's own loop and the HLT never ask, nor does a valve
+  when the two are joined already.
+- **The red Nanny** (red ask, `bad`): "If there is cleaner in <Mash Tun>, opening <valve> will contaminate the beer: it joins <Mash Tun>
+  to <vessel>." (true whether or not cleaner went in), plus the running pumps on the way. Buttons **Do Not Open** (first, the default)
+  and **Open Anyway**. Open Anyway brings the same Nanny with **SECOND CHANCE**; only the second Open Anyway opens the valve, once.
+- **A click, Voice, MQTT, the API or an Alarm** that opens such a valve: it stays shut and the Nanny goes to every screen (like the Hand
+  Lit burner pop-up). Not answered in 2 minutes it goes away, still shut. A Manual Valve Widget clicked open gets it before its "by hand"
+  pop-up.
+- **A Process** opening one (a valve line, `open_valve`, `open_all_valves`, a Manifold Set, a transfer, a Manual valve ask) waits on the
+  Nanny; only that Process waits, the boil timer, hop alerts and every other Process run on. Do Not Open: the valve stays shut (no by-hand
+  pop-up) and the Process STOPS there with an error stop in plain words ("... was not opened: Do Not Open was picked ..."), so a pump on
+  or a timed transfer after it never runs as if it were open; the brewer picks Resume, Skip or Stop (Rule 10.14). A transfer refused on
+  the way first turns off what it turned on (its pump: an Isolation Valve opens after the flow starts). Only Open Anyway on a screen opens
+  it: voice and MQTT Done can't answer a choice, the pop-up has no close, and a Process stopped while it waits leaves the valve shut. **Skynet's own Brew Day steps are never asked:** the Process that turned the guard
+  on and every Process it started (Manifold push, late runoff, whirlpool, chill, Fermentor transfer).
+- **Pumps are never stopped or blocked** (OakBarn Brewery, 2026-12-24, on the hose check: "We cannot stop idiots"); a running pump is only
+  named in the Nanny. Skynet can't hold a Manual valve shut (Rule 2.87: the brewer is the Main Safety). Help 271.
 
 ## 17. Recipes
 
@@ -11638,6 +11703,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
@@ -13108,3 +13174,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).
 - 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
+- 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).

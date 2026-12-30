@@ -1012,6 +1012,12 @@ body.onWorkspace #top .menuCopy { display: none; }
 .brewGuides h4 { margin: 12px 0 4px; }
 .guideList { margin: 0; padding-left: 20px; }
 .guideList li { margin: 3px 0; white-space: nowrap; }      /* one line each (Single Line for Text) */
+.probeCalWays { padding-left: 20px; }
+.probeCalWays li { margin: 4px 0; }
+.probeCalTable { border-collapse: collapse; margin-top: 8px; }
+.probeCalTable th, .probeCalTable td { padding: 3px 8px; text-align: left; border-bottom: 1px solid var(--line, #ccc); }
+.probeCalTable td { white-space: nowrap; }      /* data on one line (Rule: no word wrap of data in a field); headings may wrap */
+.probeCalTable td button { margin-right: 4px; }
 /* the Transfer Profile on Default settings (Rule 16.15): one box per row, the chain as chips with a ➕ Add… pick */
 .xferWrap .xferGrid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; align-items: center; }
 .xferWrap .xferChain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

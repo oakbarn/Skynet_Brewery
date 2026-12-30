@@ -105,6 +105,7 @@ import { isTempDelta, deltaLines, deltaZone, deltaText, DELTA_ZONES, DELTA_BAND_
 import { qNeedsTurn, qShow, qUnitShown, qBoxShow, qBoxBack, qtyFamily, METRIC_PRESSURE, qtyOwn } from './qtyshow.js';
 import { EQUIP_FIELDS, deltaC, UNIT_SYSTEMS, VESSEL_TYPES, HEAT_KINDS, heatKindsFor, VALVE_SERVICE, SPARGE, MASH_STEPS, brewVolumes, volUnit, tempUnit, firstOfType, HOP_STANDS, hopStands, standOf, standReady } from './brewcalc.js';
 import { openLink } from './extlinks.js';
+import { CAL_PROCESS, boilWords, corrText, uName as calUnit } from './probecal.js';      // ☰ Menu > Probe Calibration (Rule 6.61)
 import { GUIDE_GROUPS, GUIDES_INDEX, GUIDES_TIP, GUIDES_NOTE, guideUrl } from './brewguides.js';      // ☰ Menu > Brewing guides (Rule 11.18)
 import { errSplit, whyOf } from './errorfix.js';      // the Error Log entry's words in two (Error Text PDF, 2026-11-25)
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, FUTURE_USE_TYPES, FUTURE_INPUT_TYPES, canFutureUse } from './futureuse.js';
@@ -361,7 +362,8 @@ function renderValves(all = []) {
   if (!list.length) { if (d?.open) d.close(); return; }
   if (!d) { d = h('dialog', { id: 'valveDlg', class: 'valveDlg', 'data-nomenu': true }); d.addEventListener('cancel', e => e.preventDefault()); document.body.append(d); dlgMovable(d); }
   d.innerHTML = '';
-  d.append(h('h3', {}, list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand'), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
+  const ownTitle = list.every(a => a.ask && a.title) ? list[0].title : '';      // a Process ask with its own title (Probe Calibration, Rule 6.61)
+  d.append(h('h3', {}, ownTitle || (list.every(a => a.ask) ? '📋 Brew Day' : list.every(a => a.hose) ? '🔗 Quick Disconnect hose' : list.every(a => !a.say || ['OPEN', 'CLOSE'].includes(a.say)) ? '✋ Manual valve' : '✋ By hand')), ...list.map(a => a.hose ? h('div', { class: 'valveAsk' },
     // Hose_1.connect = QD_1 in a Process (Rule 5.34): the hose is already drawn there; a person moves the real one and presses Done
     h('div', { class: 'valveDo' }, `PUT ${a.label} ${a.where}`),
     a.note ? h('div', {}, a.note) : '',      // why it moves: a transfer needs it somewhere else (Rule 5.53)
@@ -4912,6 +4914,8 @@ const toggleManualValve = guard(async id => {
   if (!g.name) throw new Error('Save the layout once (Edit layout > Save layout) so this Manual Valve gets its name');
   if (g.redValve) { toast(RED_VALVE_WORDS, false, 7000); return; }      // a red valve is a pipe: always open, nothing to turn
   const open = !mvOpen(g);
+  // cleaner in the Mash Tun (Rule 16.25): a valve that would join it to the wort gets the red Nanny first, and stays shut until it is answered
+  if (open && (await api('POST', '/ui/cleaner/check', { name: g.name }))?.held) return;
   // .confirmation (on to start, Rule 1.28): "When Manually Clicked, The Popup Confirmation will still Pop Up"
   if (isConfirmation(g) && !(await byHandAsk(g.label || g.name, byHandWords(g, open)))) return;
   await api('POST', '/ui/set', { name: g.name, prop: 'state', value: open });
@@ -27777,6 +27781,9 @@ const MENU = [
   // Tap Water on its own ☰ Menu line (OakBarn Brewery, 2026-12-20: "put in Hamburger menu to update analysis of tap water"): the same
   // Tap Water section as on Default settings
   { key: 'tapwater', title: 'Tap Water', tip: 'Update your tap water numbers from the Water Department\'s report or a Test Kit', render: renderTapWaterTab },
+  // Probe Calibration (OakBarn Brewery, 2026-12-30: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with
+  // ICE Bath and Boiling water or a Certified Thermometer"; Rule 6.61)
+  { key: 'probecal', title: 'Probe Calibration', tip: 'Check a Temperature Probe in an ice bath, boiling water or beside a certified thermometer, and save the correction', render: renderProbeCalTab },
   // Brewing guides (OakBarn Brewery, 2026-12-30: "Dialog with links to the Oakbarn page for all of the instructions"; Rule 11.18)
   { key: 'brewguides', title: 'Brewing guides', tip: GUIDES_TIP, render: renderBrewGuidesTab },
   { key: 'water', title: 'Water Profile', tip: 'Your water: its minerals, and how much distilled or RO water it is cut with', render: renderBrewProfileTab('water') },
@@ -30013,6 +30020,35 @@ async function editProcessTemplate(st, name, copy) {
     ta, bar());
   attachFind(ta);      // Ctrl+F Find and Ctrl+H Replace in this box (Rule 2.65)
   document.body.append(d); d.showModal();
+}
+// ☰ Menu > Probe Calibration (Rule 6.61, Help 272): the steps, the boil point Skynet works out now, and each Temperature Probe with its
+// correction; 🌡 Calibrate starts the Process Probe_Calibrate for it, ↩ Put back brings back the correction it had before
+function renderProbeCalTab(box) {
+  if (!S.boil && !renderProbeCalTab.asking) { renderProbeCalTab.asking = true; api('GET', '/ui/boiltemp').then(st => { S.boil = st; if (menuTab === 'probecal') renderMenuPane(); }).catch(() => { }).finally(() => { renderProbeCalTab.asking = false; }); }
+  const admin = can('admin'), units = S.config.brewDefaults?.units === 'Metric' ? '°C' : '°F', b = boilWords(S.boil, units);
+  const running = (S.scripts || []).some(x => (x.name ?? x) === CAL_PROCESS && x.state === 'running');
+  const probes = (S.config.elements ?? []).filter(e => e.type === 'temperature');
+  const reads = e => { const v = Number(S.values[e.name]?.value); return Number.isFinite(v) ? `${Math.round(v * 10) / 10} ${calUnit(e.units)}` : 'no reading'; };
+  const when = e => e.calAt ? new Date(e.calAt).toLocaleDateString() : '';
+  const go = (e, undo) => guard(async () => {
+    if (undo) { const r = await api('POST', '/ui/probecal/undo', { probe: e.name }); await load(); renderMenuPane(); toast(`${e.label || e.name}: the earlier correction is back (${r.now})`); return; }
+    await api('POST', '/ui/probecal/start', { probe: e.name }); toast(`${CAL_PROCESS} started for ${e.label || e.name}: follow its pop-ups`);
+  });
+  box.append(h('h3', {}, 'Probe Calibration'), h('div', { class: 'menuNarrow probeCal' },
+    h('p', {}, 'A probe can read a little high or low. Skynet checks it against a temperature it knows and saves a correction on the probe. Pick the probe and press 🌡 Calibrate: the Process ', h('b', {}, CAL_PROCESS), ' walks you through it, one pop-up at a time.'),
+    h('ul', { class: 'probeCalWays' },
+      h('li', {}, h('b', {}, '🧊 Ice bath: '), 'crushed ice with a little cold water, stirred. The truth is 32 °F (0 °C).'),
+      h('li', {}, h('b', {}, '♨ Boiling water: '), b.words, ...b.notes.map(t => h('div', { class: 'muted' }, t))),
+      h('li', {}, h('b', {}, '🧊 + ♨ Both (best): '), 'two points also fix a probe that is right at one end and off at the other.'),
+      h('li', {}, h('b', {}, '🌡 Certified thermometer: '), 'the probe and the thermometer side by side in the same water; you type what the thermometer reads.')),
+    h('p', { class: 'muted' }, 'Skynet waits until the reading holds steady. While it runs, whatever heats or cools by that probe stays Off. A probe far off is probably faulty or wired wrong: you are told, and nothing is saved unless you say so. The old and the new correction are shown before Save.'),
+    probes.length ? h('table', { class: 'probeCalTable' },
+      h('tr', {}, h('th', {}, 'Probe'), h('th', {}, 'Reads now'), h('th', {}, 'Correction'), h('th', {}, 'Calibrated'), h('th', {}, '')),
+      ...probes.map(e => h('tr', {}, h('td', {}, e.label || e.name), h('td', {}, reads(e)), h('td', {}, corrText(e)), h('td', {}, when(e)),
+        h('td', {}, admin ? h('button', { title: running ? 'A calibration is running now: finish it first' : 'Start the Probe Calibration for this probe', disabled: running, onclick: go(e) }, '🌡 Calibrate') : '',
+          admin && e.calPrev ? h('button', { title: 'Put back the correction this probe had before its last calibration', onclick: go(e, true) }, '↩ Put back') : ''))))
+      : h('p', { class: 'muted' }, 'This Schema has no Temperature Probe yet.'),
+    admin ? '' : h('p', { class: 'muted' }, 'An Admin calibrates a probe.')));
 }
 // ☰ Menu > Brewing guides (Rule 11.18, Help 270): every how-to page on oakbarnbrewery.com, by group; each opens in the default browser
 function renderBrewGuidesTab(box) {
