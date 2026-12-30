@@ -23,3 +23,4 @@ it stays, or it is taken out.
 | https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Special_Characters.md | 46 Interface, Tab and Device names, 63 Allowed names | Directed (2026-11-11) |
 | https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md | 15 MQTT and voice | Directed (2026-12-10) |
 | https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Home_Assistant_Backup.md | 15 MQTT and voice | Directed (2026-12-11) |
+| https://oakbarnbrewery.com/brewing/ | 270 Brewing guides | Directed (2026-12-30) |

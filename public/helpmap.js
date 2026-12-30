@@ -187,6 +187,7 @@ const MENU_TOPICS = {
   brewprocess: { 'Which Device': ['brew-process', 'which-device-does-each-job'], 'Recipe values': ['brew-process', 'recipe-values'], _: ['brew-process'] },
   learned: { _: ['brew-volumes', 'learned-numbers'] },
   brewreport: { _: ['brew-volumes', 'the-brew-report'] },
+  brewguides: { _: ['brewing-guides'] },
   schema: { 'Schemas on this Brain': ['schema-switching-and-cloning', 'clone-a-schema'], 'Add a Sample Schema': ['sample-schemas'], _: ['schema-switching-and-cloning'] },
 };
 export function menuTopic(key, heading, main = true) {

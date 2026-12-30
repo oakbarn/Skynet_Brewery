@@ -1,8 +1,10 @@
 # Add a Sample Schema
 
-The Schema dropdown (on the Menu Bar, the ☰ Menu > Schema tab and the About tab) has a section at the bottom called **Add a Sample Schema**. It lists the ready-made sample breweries that come with Skynet. For now there are five:
+The Schema dropdown (on the Menu Bar, the ☰ Menu > Schema tab and the About tab) has a section at the bottom called **Add a Sample Schema**. It lists the ready-made sample breweries that come with Skynet. For now there are six:
 
 - **Three vessels, one pump** (also the Schema a new panel starts with)
+- **Three vessels, two pumps (Fly Sparge)**: an HLT, a mash tun and a boil kettle on a manifold with two pumps, motorized valves,
+  two flow meters and a float in the mash tun. Its Brew Day fly sparges (or batch sparges, by the Recipe).
 - **Brewzilla 3**: a 65 L Brewzilla all in one with no automation, everything set by hand. Skynet tells you what to set on
   the Brewzilla (power, set point, heaters, pump) and waits for your **Done**. It also has the **Water Tab** of the 3 Vessel
   sample: its two water valves are automated, but you still start them with a button.
