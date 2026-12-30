@@ -21,7 +21,7 @@
 // Box kinds: text · num · sg (gravity) · pct · temp (°F / °C) · vol (gal / L) · wt (lb / kg) · hopwt (oz / g) · min · days · yesno · pick
 // (6 or fewer choices are one-click boxes, more a dropdown, Rule 2.6). Amounts are typed in the brewer's Units and kept metric (Rule
 // 2.59). A box whose Recipe field does not exist yet is kept in the Recipe's `interview` part, so no answer is ever lost.
-import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS } from './recipecalc.js';
+import { toC, toL, toKg, toRatio, cTo, lTo, kgTo, ratioTo, RECIPE_STEP_MAJORS, RECIPE_STEP_WHEN, COMMON_ADJUNCTS, NO_BOIL_WATER, NO_BOIL_SANITIZER } from './recipecalc.js';
 import { fermRowsFromInterview, diacetylRows } from './fermschedule.js';
 // the Target water pick's Tap Water (the Recipe keeps it as '')
 export const WATER_TAP = 'tap';
@@ -46,6 +46,15 @@ const EXTRACT_KIND = [['extract', 'Liquid'], ['dry extract', 'Dry']];
 // E1a: the units the kit's sheet is in (OakBarn Brewery, 2026-12-19: "Is the Kit Metric Or US. If Metric add the ingrediants in waht the
 // recipe says but convert on the same place to what standard the user has ... The Kit should be enterd in what the kit says")
 export const KIT_UNITS = [['metric', 'Metric (L, kg, g, °C)'], ['us', 'US (gal, lb, oz, °F)']];
+// No Boil (0 minutes): the kind of water and the sanitizer, picked here at Pre Brew or the brewer's own words (Rule 17.33; OakBarn Brewery,
+// 2026-12-30: "we will tell the user to choose a method in the Pre Brew or make his own. And what kind of water also in the PreBrew");
+// the boil minutes and the cool-to only when the water is boiled now
+const nb0 = a => a.boilMin === 0, nbNow = a => nb0(a) && (a.nbWater ?? 'now') === 'now';
+const NB_BOXES = [{ k: 'nbWater', label: 'No Boil: the water', kind: 'pick', choices: NO_BOIL_WATER.map(([k, l]) => [k, l]), show: nb0 },
+  { k: 'nbWaterText', label: 'Your own water words', kind: 'text', show: a => nb0(a) && a.nbWater === 'own' },
+  { k: 'waterBoilMin', label: 'No Boil: boil the water for', kind: 'min', show: nbNow }, { k: 'waterCoolTemp', label: 'No Boil: cool the water to', kind: 'temp', show: nbNow },
+  { k: 'nbSanitizer', label: 'No Boil: sanitize with', kind: 'pick', choices: NO_BOIL_SANITIZER.map(([k, l]) => [k, l]), show: nb0 },
+  { k: 'nbSanitizerText', label: 'Your own sanitizing words', kind: 'text', show: a => nb0(a) && a.nbSanitizer === 'own' }];
 
 const isKit = a => a.R2 === true, isGrain = a => a.R2 === false && a.R3 === true, isOther = a => a.R2 === false && a.R3 === false;
 const kitKind = a => String(a.E2_kind || '2');
@@ -93,7 +102,7 @@ export const RECIPE_QUESTIONS = [
     boxes: [{ k: 'extractAddTemp', label: 'Heat to', kind: 'temp' }, { k: 'offHeat', label: 'Off the heat to stir in', kind: 'yesno' }], next: a => kitHops(a) ? 'E13' : 'K1' },
   // second, right after the kit's units (OakBarn Brewery, 2026-12-19: "Next if Boil : length of Boil"); then E10, then E1 on as before
   { id: 'E12', branch: 'Extract Kit', ask: 'Boil: how many minutes? (0 = No Boil)', why: 'With No Boil the water is still boiled and cooled for sanitation: for how many minutes, and cooled to what temperature?',
-    boxes: [{ k: 'boilMin', label: 'Boil', kind: 'min' }, { k: 'waterBoilMin', label: 'No Boil: boil the water for', kind: 'min', show: a => a.boilMin === 0 }, { k: 'waterCoolTemp', label: 'No Boil: cool the water to', kind: 'temp', show: a => a.boilMin === 0 }],
+    boxes: [{ k: 'boilMin', label: 'Boil', kind: 'min' }, ...NB_BOXES],
     next: 'E10' },
   { id: 'E13', branch: 'Extract Kit', ask: 'Each hop: name, amount, AAU % on the sheet, use and minutes before the end?', show: a => kitHops(a), next: 'E14',
     list: { k: 'hops', cols: [{ k: 'name', label: 'Hop', kind: 'text' }, { k: 'amt', label: 'Amount', kind: 'hopwt' }, { k: 'aa', label: 'AAU %', kind: 'pct' }, { k: 'use', label: 'Use', kind: 'pick', choices: HOP_USE }, { k: 'min', label: 'Minutes', kind: 'min' }] } },
@@ -153,7 +162,7 @@ export const RECIPE_QUESTIONS = [
     list: { k: 'adds', cols: [{ k: 'name', label: 'Ingredient', kind: 'text' }, { k: 'amount', label: 'Amount', kind: 'num' }, { k: 'unit', label: 'Unit (g, cup, lb ...)', kind: 'text' }] }, next: 'O4' },
   { id: 'O4', branch: 'Other Brews', ask: 'Infuse or steep (ginger, tea, spices): how much water, how hot, how long?',
     boxes: [{ k: 'steepVol', label: 'Water', kind: 'vol' }, { k: 'steepTemp', label: 'At', kind: 'temp' }, { k: 'steepMin', label: 'For', kind: 'min' }], next: 'O5' },
-  { id: 'O5', branch: 'Other Brews', ask: 'Heat or boil anything? For how many minutes? (0 = no boil)', boxes: [{ k: 'boilMin', label: 'Boil', kind: 'min' }], next: 'O6' },
+  { id: 'O5', branch: 'Other Brews', ask: 'Heat or boil anything? For how many minutes? (0 = no boil)', boxes: [{ k: 'boilMin', label: 'Boil', kind: 'min' }, ...NB_BOXES], next: 'O6' },
   { id: 'O6', branch: 'Other Brews', ask: 'Cool to what temperature before the yeast (or SCOBY) goes in?', boxes: [{ k: 'pitchTemp', label: 'Cool to', kind: 'temp' }], next: 'O7' },
   { id: 'O7', branch: 'Other Brews', ask: 'Mead: the nutrient schedule (when, how much)?', show: a => a.brewKind === 'mead', boxes: [{ k: 'nutrients', label: 'Schedule', kind: 'text' }], next: 'O8' },
   { id: 'O8', branch: 'Other Brews', ask: 'Kombucha: first ferment days, second ferment days and its flavoring?', show: a => a.brewKind === 'kombucha',
@@ -280,6 +289,16 @@ export function interviewRecipe(a, { metric = false, base = {}, ctx = {} } = {})
     ingredients: { fermentables: ferms, hops, yeasts, miscs, waters: [] },
   };
   if (has('grainTemp') && m('temp', 'grainTemp') !== null) r.grainTempC = m('temp', 'grainTemp');
+  // 0 minutes of boil = a No Boil Recipe, with its water and sanitizer picks (Rule 17.33)
+  if (boilMin === 0) {
+    r.noBoil = true;
+    if (has('nbWater') && a.nbWater) r.noBoilWater = a.nbWater;
+    if (has('nbSanitizer') && a.nbSanitizer) r.noBoilSanitizer = a.nbSanitizer;
+    if (t('nbWaterText')) r.noBoilWaterText = t('nbWaterText');
+    if (t('nbSanitizerText')) r.noBoilSanitizerText = t('nbSanitizerText');
+    if (has('waterBoilMin') && num(a.waterBoilMin) !== null) r.waterBoilMin = num(a.waterBoilMin);
+    if (m('temp', 'waterCoolTemp') !== null) r.waterCoolTempC = m('temp', 'waterCoolTemp');
+  }
   if (has('w2g') && m('ratio', 'w2g') !== null) r.waterToGrain = m('ratio', 'w2g');
   if (has('strikeVol')) r.strikeLiters = m('vol', 'strikeVol');
   if (has('strikeTemp')) r.strikeTempC = m('temp', 'strikeTemp');

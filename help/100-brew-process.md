@@ -22,7 +22,7 @@ There is no Ferment step. Fermenting can last weeks, so each fermentor runs its 
 
 | Recipe | Heat Strike | Strike | Mash | Boil and Chill |
 |---|---|---|---|---|
-| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | Sterilize the water (10 minutes at the boil), then cool it to the fermentation temperature | Stir in the kit (or the honey) | Passed | Passed |
+| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | The Sanitize step: the water picked on the Recipe (boiled for its minutes and cooled, or RO, bottled, boiled ahead, tap with a Campden tablet, or your own words) | Stir in the kit (or the honey) | Passed | Passed |
 | **1 Can Kit** and **2 Extract** | Pre heat the water in the kettle (about 70 °C / 158 °F) | Heat off, stir in the extract | Passed | As usual |
 | **3 Partial Grain** | Heat the steep water to the first mash step temperature | The grain bag in to steep | Steep for the first mash step time, grain out, then stir in the extract | As usual |
 | **4 All Grain** | As usual | As usual | As usual | As usual |
@@ -187,6 +187,10 @@ After the last runnings, a little water from the HLT pushes the wort left in the
 It runs on the Transfer Profile row named **Push the Manifold**. On a 3 Vessel 2 Pump Manifold, that row sends the HLT water through the pump the wort ran on, so the pump and its pipes are cleared too. Skynet's Pre-Made 3 vessel Manifolds get this row and its Manifold Set by themselves. With no such row, the Mash Template asks you to do it by hand.
 
 A 2 vessel Manifold has no HLT, so its Pre-Made Manifold has three optional ticks, and you can tick any of them: **Tap Water before the pump** (Tap Water comes in at the far end of the wort pipe and the pump pushes it into the Boil Kettle), **Hot water from another pot** (such as a DigiBoil pumped in) and **A drain at the lowest point** (the wort left in the pipe runs into a pitcher). With more than one ticked, Brew Day asks which one to use, or you can skip the push. A 3 vessel Pre-Made Manifold can have the drain too; with an HLT the HLT always pushes, and the drain is for cleaning. In a Process the push is the command `push_manifold`.
+
+### Low Oxygen
+
+**Low Oxygen** is a tick on a mash Recipe (All Grain, BIAB and All in One; never an Extract or a No Boil Recipe). A new Recipe starts ticked when you ticked Low Oxygen in the Setup Interview, and on the Sparge Method you picked there. Brew Day then adds words to its own steps: the lid on and your oxygen scavenger (such as sodium metabisulfite) at the strike, underlet (the strike water in from below) or a gentle stir under the surface at the dough-in, the hose end under the wort in the runnings, and a slow lift of the bag, basket or malt pipe. Nothing else changes.
 
 ### Your vessels by their job
 

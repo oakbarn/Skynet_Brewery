@@ -66,9 +66,9 @@ assert.ok(fs.readFileSync('sample_schemas/brewzilla-3/processes/BrewDay_Flow.txt
   assert.ok(at('[Fill_HLT]') < at('[Heat_Strike_Start]') && at('[Heat_Strike_Start]') < at('[Start_Brew_Day]') && at('[Start_Brew_Day]') < at('[Heat_Strike_Water]') && at('[Heat_Strike_Water]') < at('[Strike_Water_Ready]'), 'steps 3, 4, 5-6, 7 in order');
   assert.ok(at('wait_until gT_Heat_Strike_At') > at('[Heat_Strike_Start]') && at('wait_until gT_Heat_Strike_At') < at('[Start_Brew_Day]'), 'the delayed heat start');
   assert.ok(at('skn_HLT_1.setpoint = skn_rcp_Strike_Temp') < at('[Start_Brew_Day]'), 'heating starts before the brewer starts the brew');
-  const ag = now.slice(0, now.indexOf('[Extract]'));      // the All Grain way (the Extract way starts it at its own Start Brew Day)
+  const ag = now.slice(0, now.indexOf('[No_Boil]'));      // the All Grain way (the No Boil and Extract ways start it at their own Start Brew Day)
   assert.equal(ag.indexOf('start "wgt_TMR_Brew~day_BH"'), ag.lastIndexOf('start "wgt_TMR_Brew~day_BH"'), 'the Brew day timer starts once');
-  assert.equal(now.split('start "wgt_TMR_Brew~day_BH"').length, 3, 'and once on the Extract way');
+  assert.equal(now.split('start "wgt_TMR_Brew~day_BH"').length, 4, 'and once each on the No Boil (Rule 17.33) and Extract ways');
   assert.ok(at('start "wgt_TMR_Brew~day_BH"') > at('[Start_Brew_Day]') && at('start "wgt_TMR_Brew~day_BH"') < at('[Heat_Strike_Water]'), 'the Brew day timer starts at Start_Brew_Day');
   const sp = at('.setpoint = skn_rcp_Sparge_Temp');
   assert.equal(sp, now.lastIndexOf('.setpoint = skn_rcp_Sparge_Temp'), 'the sparge set point once');

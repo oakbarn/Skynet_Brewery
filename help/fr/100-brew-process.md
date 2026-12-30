@@ -22,7 +22,7 @@ Il n'y a pas d'étape Ferment. La fermentation peut durer des semaines : chaque 
 
 | Recette | Heat Strike | Strike | Mash | Boil et refroidissement |
 |---|---|---|---|---|
-| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | Stériliser l'eau (10 minutes à ébullition), puis la refroidir à la température de fermentation | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
+| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | L'étape Sanitize : l'eau choisie sur la recette (bouillie le temps indiqué puis refroidie, ou RO, en bouteille, bouillie à l'avance, du robinet avec un comprimé de Campden, ou vos propres mots) | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
 | **1 Can Kit** et **2 Extract** | Préchauffer l'eau dans la bouilloire (environ 70 °C / 158 °F) | Chauffe coupée, incorporer l'extrait en remuant | Passée | Comme d'habitude |
 | **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
 | **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |
@@ -187,6 +187,10 @@ Après le dernier soutirage, un peu d'eau du HLT pousse le moût resté dans le 
 Elle passe par la ligne du Transfer Profile nommée **Push the Manifold**. Sur un Manifold 3 cuves 2 pompes, cette ligne envoie l'eau du HLT par la pompe où le moût est passé, donc la pompe et ses tuyaux sont vidés aussi. Les Manifolds Pre-Made à 3 cuves de Skynet reçoivent cette ligne et son Manifold Set d'eux-mêmes. Sans cette ligne, le Template Mash vous demande de le faire à la main.
 
 Un Manifold 2 cuves n'a pas de HLT, donc son Manifold Pre-Made a trois cases optionnelles, et vous pouvez en cocher n'importe lesquelles : **Tap Water avant la pompe** (la Tap Water entre au bout du tuyau de moût et la pompe la pousse vers la Boil Kettle), **Eau chaude d'une autre cuve** (par exemple une DigiBoil pompée) et **Une vidange au point le plus bas** (le moût resté dans le tuyau coule dans un pichet). Avec plus d'une case cochée, le Brew Day demande laquelle utiliser, ou vous pouvez sauter la poussée. Un Manifold Pre-Made 3 cuves peut aussi avoir la vidange ; avec un HLT, c'est toujours le HLT qui pousse, et la vidange sert au nettoyage. Dans un Process, la poussée est la commande `push_manifold`.
+
+### Low Oxygen {#low-oxygen}
+
+**Low Oxygen** est une case sur une recette à empâtage (All Grain, BIAB et All in One ; jamais une recette Extract ou No Boil). Une nouvelle recette commence cochée si vous avez coché Low Oxygen dans le Setup Interview, et sur le Sparge Method choisi là. Le Brew Day ajoute alors des mots à ses propres étapes : le couvercle fermé et votre capteur d'oxygène (par exemple le métabisulfite de sodium) au strike, l'empâtage par le bas (underlet, l'eau de strike entre par le bas) ou en remuant doucement sous la surface, le bout du tuyau sous le moût pendant les soutirages, et une levée lente du sac, du panier ou du malt pipe. Rien d'autre ne change.
 
 ### Vos cuves par leur rôle {#your-vessels-by-their-job}
 

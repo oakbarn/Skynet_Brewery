@@ -87,6 +87,10 @@ endif
 if skn_rcp_Water_Built == true
 	vSMsg = "The strike water, " + skn_rcp_Strike_Volume + " " + skn_rcp_Volume_Units + ", was built at Set Waters and is in the " + vSName + vSGrainIn + " Enter the strike volume on the Reporting Tab."
 endif
+//No Boil (Rule 17.33): the Sanitize step's water, picked at Pre Brew, fills the sanitized vessel
+if skn_rcp_No_Boil == true
+	vSMsg = "Sanitize: the water. " + skn_rcp_No_Boil_Water_Text + " Fill the sanitized " + vSName + " with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " and cover it. Enter the volume on the Reporting Tab."
+endif
 [Fill_Vessel]
 step 1.00002 "Fill_Vessel"
 gV_Brew_Status = 102
@@ -120,6 +124,10 @@ wait gV_Brew_Status == 121
 wgt_SW_Advance_BH.visible = false
 wgt_TMR_Brew~day_BH = 00:00:00
 start "wgt_TMR_Brew~day_BH"
+//No Boil (Rule 17.33): its own way
+if skn_rcp_No_Boil == true
+	goto "No_Boil"
+endif
 if skn_rcp_Level < 4
 	goto "Extract"
 endif
@@ -139,6 +147,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Heating Strike Water"
+//Low Oxygen (Rule 17.34): the lid on, an oxygen scavenger
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: keep the lid on, and add your oxygen scavenger (such as sodium metabisulfite) the way your method says."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Strike Temp Reached?"
 wgt_SW_Advance_BH.visible = true
@@ -164,6 +176,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Doughing In"
+//Low Oxygen (Rule 17.34): a gentle stir
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: stir slowly under the surface, no splashing."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Grain In?"
 wgt_SW_Advance_BH.visible = true
@@ -348,6 +364,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Lifting and Sparging"
+//Low Oxygen (Rule 17.34): a slow lift
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: lift slowly and let it drain, with little splashing."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = vSGrainOut
 wgt_SW_Advance_BH.visible = true
@@ -361,6 +381,50 @@ recipe_steps "Mash", "end"
 send_db "wgt_VAL_Pre~boil~volume_RE"
 send_db "wgt_VAL_Pre~boil~gravity_RE"
 goto "Boil"
+[No_Boil]
+step 1.00045 "No_Boil"
+//No Boil (Rule 17.33; OakBarn Brewery, 2026-12-30, typos fixed: "It would be Branches in the Sanitize step ... The steps would be in the
+//sanitize regardless"): no mash, boil or chill. Everything was sanitized with the sanitizer picked at Pre Brew (held at the start of
+//PreBrew) and the water picked there is in the vessel; boiled now: boiled for the Recipe's minutes, then cooled. Then the kit goes in
+gV_Brew_Status = 342
+wgt_TMR_Step~timer_BH.label = "Sanitize: the water"
+if skn_rcp_No_Boil_Water != "now"
+	goto "No_Boil_Kit"
+endif
+skn_Brew~Kettle_1.setpoint = 100
+skn_Brew~Kettle_1.heater = on
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Sanitize: the water. Click Done when the " + vSName + " is boiling."
+else
+	wait skn_Brew~Kettle_1.temp >= skn_rcp_Boil_Start_Temp
+endif
+vSMsg = "Sanitize: boiling the water for " + skn_rcp_Water_Boil_Minutes + " minutes."
+wgt_TXT_Step~text_BH = vSMsg
+sleep skn_rcp_Water_Boil_Minutes * 1000 * vVScale
+skn_Brew~Kettle_1.heater = off
+if skn_Brew~Kettle_1.temp == NULL
+	ask "Sanitize: cool the water to " + skn_rcp_Water_Cool_Temp + " " + skn_rcp_Temp_Units + " (the chiller, or the " + vSName + " in an ice bath), keeping it covered. Press Done when it is cool."
+else
+	ask "Sanitize: cool the water to " + skn_rcp_Water_Cool_Temp + " " + skn_rcp_Temp_Units + " (the chiller, or the " + vSName + " in an ice bath), keeping it covered. Press Done when the cooling has started."
+	wait skn_Brew~Kettle_1.temp <= skn_rcp_Water_Cool_Temp
+endif
+print "No Boil: water boiled and cooled"
+[No_Boil_Kit]
+step 1.00046 "No_Boil_Kit"
+gV_Brew_Status = 344
+vSMsg = "Sanitize the can opener and spoon, then stir the kit into the water until it is all dissolved, no clumps. Click when it is in."
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Adding the Kit"
+wgt_TXT_Step~text_BH = vSMsg
+wgt_TXT_Advance~label_BH = "Kit In?"
+wgt_SW_Advance_BH.visible = true
+wait gV_Brew_Status == 345
+wgt_SW_Advance_BH.visible = false
+recipe_steps "Transfer to Fermentor", "start"
+goto "Ready_To_Transfer"
 [Extract]
 step 1.00013 "Extract"
 if skn_rcp_Level != 3

@@ -130,8 +130,34 @@ const reminderWanted = (x, r) => x.only === 'dry' ? yeastForms(r).some(f => f.in
 // anything, so at the start of PreBrew one check that holds the Brew Day; null = not a No Boil Recipe, or Sanitize switched off
 export function noBoilSanitize(r, d = {}) {
   if (!r || !isNoBoil(r) || d?.[`rmd_sanitize`] === false) return null;
-  return 'No Boil: nothing is boiled, so sanitize everything before you start. The fermentor (clean it first if it is Dirty), the mixing pot, the spoon, the lid, the airlock and the hoses: everything that touches the wort. Press Done when it is all sanitized.';
+  return 'No Boil: nothing is boiled, so sanitize everything before you start. The fermentor (clean it first if it is Dirty), the mixing pot, the spoon, the lid, the airlock and the hoses: everything that touches the wort. '
+    + `${noBoilSanitizerText(r)} Press Done when it is all sanitized.`;
 }
+// No Boil picks made at Pre Brew (OakBarn Brewery, 2026-12-30, typos fixed: "It would be Branches in the Sanitize step. It could be boil the
+// water and cool it, use RO Water. Use hot water to sanitize the Pot, other methods of sanitation ... we will tell the user to choose a
+// method in the Pre Brew or make his own. And what kind of water also in the PreBrew. The steps would be in the sanitize regardless").
+// Each pick: [key, label, the words the Sanitize step says]. 'own' = the brewer's own words (noBoilWaterText / noBoilSanitizerText)
+export const NO_BOIL_WATER = [
+  ['now', 'Boil and cool it now', 'Skynet boils the water for the Recipe\'s minutes, then it is cooled, covered.'],
+  ['ahead', 'Boiled and cooled ahead', 'Use the water you boiled and cooled ahead of time, kept covered.'],
+  ['ro', 'RO or distilled', 'Use RO or distilled water as it is.'],
+  ['bottled', 'Bottled water', 'Use sealed bottled water as it is. Wipe the cap and neck with sanitizer before you open it.'],
+  ['tap', 'Tap water with a Campden tablet', 'Use tap water with a Campden tablet crushed into it (1 tablet treats about 20 gal or 75 L). Stir it in and wait a few minutes.'],
+  ['own', 'My own', '']];
+export const NO_BOIL_SANITIZER = [
+  ['norinse', 'No-rinse sanitizer', 'Clean first, then use a no-rinse acid sanitizer (like Star San) mixed as its label says: wet every surface for at least 1 to 2 minutes. Do not rinse; the foam is fine.'],
+  ['iodophor', 'Iodophor', 'Clean first, then use iodophor mixed as its label says (about 12.5 ppm): wet every surface for at least 2 minutes. Do not rinse.'],
+  ['hot', 'Hot water', 'Clean first, then sanitize the pot, the spoon and the tools with hot water, at least 170 °F (77 °C), for a few minutes. Small tools can be boiled. Hot water is not for plastic that softens.'],
+  ['own', 'My own', '']];
+const nbPick = (list, k) => list.find(x => x[0] === k) ?? list[0];
+export const noBoilWater = r => nbPick(NO_BOIL_WATER, r?.noBoilWater)[0];
+export const noBoilSanitizer = r => nbPick(NO_BOIL_SANITIZER, r?.noBoilSanitizer)[0];
+// the words for each pick: the brewer's own when 'own' (none typed = the pick's label)
+export const noBoilWaterText = r => noBoilWater(r) === 'own' ? (String(r?.noBoilWaterText ?? '').trim() || 'Use the water you picked.') : nbPick(NO_BOIL_WATER, r?.noBoilWater)[2];
+export const noBoilSanitizerText = r => noBoilSanitizer(r) === 'own' ? (String(r?.noBoilSanitizerText ?? '').trim() || 'Sanitize them your own way.') : nbPick(NO_BOIL_SANITIZER, r?.noBoilSanitizer)[2];
+// the water's boil minutes (the Recipe box, else the Recipe Interview's answer, else 10) and its cool-to temperature (else the Pitch At)
+export const noBoilWaterMin = r => [r?.waterBoilMin, r?.interview?.waterBoilMinutes].map(v => v === '' || v == null ? NaN : +v).find(v => Number.isFinite(v) && v >= 0) ?? 10;
+export const noBoilCoolC = r => [r?.waterCoolTempC, r?.interview?.waterCoolTempC, r?.pitchTempC].map(v => v === '' || v == null ? NaN : +v).find(Number.isFinite) ?? null;
 // the Brew Day Reminders this Recipe gets: { key, label, when, min, text }, each with the Default settings' own minutes and words
 export function brewReminders(r, d = {}) {
   if (!r) return [];
@@ -341,6 +367,10 @@ export function recipeLevel(r) {
   return t === 'extract' ? 2 : t === 'partial mash' ? 3 : 4;
 }
 export const isNoBoil = r => r?.noBoil === true;
+// Low Oxygen (Rule 17.34; OakBarn Brewery, 2026-12-29: "leave off as a Choice for Low Oxygen" on Extract; "How about BIAB and All in One";
+// "If some use it, we will offer it as a choice"): a choice only on a mash Recipe (Level 4 and up: All Grain, BIAB, All in One), never No Boil
+export const lowOxygenOffered = r => recipeLevel(r) >= 4 && !isNoBoil(r);
+export const isLowOxygen = r => r?.lowOxygen === true && lowOxygenOffered(r);
 export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
@@ -355,6 +385,10 @@ export function newUserRecipe(d = {}, boil = []) {
   const r = blankRecipe({ ...NEW_RECIPE, ...d });
   const bp = boil.find(x => x.id === r.boilProfile);
   if (bp && Number.isFinite(+bp.boilTime)) r.boilTime = +bp.boilTime;
+  // the Sparge Method picked in the Setup Interview (brewDefaults.spargeMethod, 2026-12-29): a new Recipe starts on it (Rule 17.32)
+  if (['batch', 'fly', 'none'].includes(d.spargeMethod)) r.spargeType = d.spargeMethod;
+  // Low Oxygen ticked in the Setup Interview (brewDefaults.lowOxygen): a new Recipe starts Low Oxygen (Rule 17.34)
+  if (d.lowOxygen === true) r.lowOxygen = true;
   return r;
 }
 export function blankRecipe(d = {}) {
@@ -669,6 +703,14 @@ export const RECIPE_FIELDS = [
   // "So we likely need a no Boil { Check Box} in the recipe"): a Tick Box on any Recipe. The Skynet Process Templates branch on it and on
   // skn_rcp_Level (Rule 16.1)
   ['skn_rcp_No_Boil', 'No Boil (a No Boil kit, a Mead or any Recipe with no boil: no Mash, Boil or Chill on Brew Day)', r => isNoBoil(r)],
+  ['skn_rcp_Low_Oxygen', 'Low Oxygen (a mash Recipe brewed Low Oxygen: underlet or a gentle dough-in, no splashing)', r => isLowOxygen(r)],
+  // No Boil: the water and the sanitizer picked at Pre Brew (Rule 17.33), the words each gives, and the water's boil minutes and cool-to
+  ['skn_rcp_No_Boil_Water', 'No Boil: the water (now, ahead, ro, bottled, tap, own)', r => noBoilWater(r)],
+  ['skn_rcp_No_Boil_Water_Text', 'No Boil: what to do with the water', r => noBoilWaterText(r)],
+  ['skn_rcp_No_Boil_Sanitizer', 'No Boil: the sanitizer (norinse, iodophor, hot, own)', r => noBoilSanitizer(r)],
+  ['skn_rcp_No_Boil_Sanitizer_Text', 'No Boil: how to sanitize', r => noBoilSanitizerText(r)],
+  ['skn_rcp_Water_Boil_Minutes', 'No Boil: boil the water for (minutes)', r => noBoilWaterMin(r)],
+  ['skn_rcp_Water_Cool_Temp', 'No Boil: cool the water to', (r, u) => cTo(noBoilCoolC(r), u.tempUnit)],
   ['skn_rcp_Whirlpool_Minutes', 'Whirlpool Minutes', r => r.whirlpoolMinutes],
   ['skn_rcp_Boil_Profile', 'Boil Profile (its id)', r => r.boilProfile ?? ''],
   // the three Hop Stands: the Recipe's own numbers here (the Brain fills in the rest from the Boil Profile and Default settings)
