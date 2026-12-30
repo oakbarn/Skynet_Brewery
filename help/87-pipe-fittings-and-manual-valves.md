@@ -49,7 +49,9 @@ A **Manual Valve** is a special Widget: a pipe fitting you turn by hand, and a p
     Process that uses the old Name follows it. The Change Name box and its buttons are for the mouse only.
   - **.confirmation**.
   - **Graphic**: the valve as it will be on the Tab, kept up to date while you pick.
-  - **Picture**, then **Orientation** (Horizontal or Vertical) with **Flip Horizontal** and **Flip Vertical** on its line (OakBarn
+  - **Picture**: a new Manual Valve starts as the **Manual Ball Valve, side view** (the valve with a handle). **Plain (the drawn
+    valve)** and the other pictures are still in the list. Valves already on your Tabs keep the picture they have.
+  - Then **Orientation** (Horizontal or Vertical) with **Flip Horizontal** and **Flip Vertical** on its line (OakBarn
     Brewery, Panel Update 14: "Manual Valve Picture Flips Horizontal. Flow direction is always bi-direction but the graphic would show the
     handle in the opposite direction because of the Picture Flip"). Horizontal is the picture as drawn (handle on
     top); Vertical turns it a quarter turn, the handle to the left. Flip Horizontal mirrors it left to right (the handle points the other

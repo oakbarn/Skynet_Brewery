@@ -49,7 +49,9 @@ Une **Manual Valve** (vanne manuelle) est un Widget spécial : un raccord qu'on 
     sur 💾 Save, et chaque Process qui utilise l'ancien Name le suit. La case Change Name et ses boutons sont pour la souris seulement.
   - **.confirmation**.
   - **Graphic** : la vanne telle qu'elle sera dans le Tab, tenue à jour pendant que vous choisissez.
-  - **Picture**, puis **Orientation** (Horizontal ou Vertical) avec **Flip Horizontal** et **Flip Vertical** sur sa ligne (OakBarn
+  - **Picture** : une nouvelle Manual Valve commence avec l'image **Manual Ball Valve, side view** (la vanne avec sa poignée). **Plain
+    (the drawn valve)** et les autres images restent dans la liste. Les vannes déjà sur vos onglets gardent leur image.
+  - Puis **Orientation** (Horizontal ou Vertical) avec **Flip Horizontal** et **Flip Vertical** sur sa ligne (OakBarn
     Brewery, Panel Update 14 : « L'image de la Manual Valve se retourne de gauche à droite. Le sens d'écoulement est toujours dans les
     deux sens, mais l'image montre la poignée dans l'autre sens à cause du retournement » ). Horizontal est l'image
     telle qu'elle est dessinée (poignée en haut) ; Vertical la tourne d'un quart de tour, la poignée à gauche. Flip Horizontal la
