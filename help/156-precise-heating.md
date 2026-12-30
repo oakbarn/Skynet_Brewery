@@ -51,11 +51,15 @@ everywhere. Many probes are right at one end and a little off at the other, so t
 **Two-point calibration** (the ⬢ on its line):
 
 1. Put the probe in **ice water** (lots of ice, a little water, stirred). The truth is **32 °F (0 °C)**. Write what it read.
-2. Put it in **boiling water**. Water boils about **1 °F lower for every 500 ft** above sea level: 212 °F at sea level, 207 °F
-   at 2,500 ft, 202 °F at 5,000 ft (100 °C, 97.2 °C, 94.4 °C). Write what it read and the true boiling point.
+2. Put it in **boiling water**. Water boils cooler higher up and when the air pressure is low (about 202 °F, 94.7 °C, a mile up),
+   so the truth is the boil point Skynet works out now from your airport and your Elevation ([Boil temperature](238-boil-temperature)),
+   not 212 °F. Write what it read and that boil point.
 
 Skynet then corrects every reading in between. The Calibration offset is still added after it, for a last small tweak. With
 only one point filled in, it works like an offset.
+
+**☰ Menu > Probe Calibration** does all of this for you: it waits for a steady reading, uses Skynet's boil point, warns you when a
+probe is far off and fills in the Two-point calibration. See [Probe Calibration](271-probe-calibration).
 
 ## Use it
 

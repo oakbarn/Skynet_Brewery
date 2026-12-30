@@ -51,11 +51,15 @@ partout. Beaucoup de sondes sont justes à un bout et un peu fausses à l'autre,
 **Two-point calibration** (étalonnage en deux points ; le ⬢ sur sa ligne) :
 
 1. Mettez la sonde dans de l'**eau glacée** (beaucoup de glace, un peu d'eau, remuée). La vraie valeur est **32 °F (0 °C)**. Notez ce qu'elle a lu.
-2. Mettez-la dans de l'**eau bouillante**. L'eau bout environ **1 °F plus bas tous les 500 pieds** (environ 150 m) au-dessus du niveau de la mer : 212 °F au niveau de la mer, 207 °F
-   à 2 500 pieds, 202 °F à 5 000 pieds (100 °C, 97,2 °C, 94,4 °C). Notez ce qu'elle a lu et le vrai point d'ébullition.
+2. Mettez-la dans de l'**eau bouillante**. L'eau bout plus bas en altitude et quand la pression de l'air est basse (environ
+   94,7 °C, 202 °F, à 1 600 m), donc la vraie valeur est le point d'ébullition que Skynet calcule maintenant d'après votre aéroport et
+   votre altitude ([Température d'ébullition](238-boil-temperature)), pas 100 °C. Notez ce qu'elle a lu et ce point d'ébullition.
 
 Skynet corrige ensuite chaque lecture entre les deux. Le Calibration offset est encore ajouté après, pour un dernier petit réglage. Avec
 un seul point rempli, cela marche comme un offset.
+
+**☰ Menu > Probe Calibration** fait tout cela pour vous : il attend une lecture stable, utilise le point d'ébullition de Skynet, vous
+prévient quand une sonde est très fausse et remplit le Two-point calibration. Voir [Étalonnage des sondes](271-probe-calibration).
 
 ## L'utiliser {#use-it}
 

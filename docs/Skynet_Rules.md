@@ -6749,6 +6749,35 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
 - Nothing is asked for a Port that was not picked: a Device already saved on it, or put there by the Importer's file.
 - Help 206 (EN and FR). The tests check the words and the tag.
 
+6.61 **Probe Calibration** (OakBarn Brewery, 2026-12-30: "In Calibration, we need to add the calibration steps in Skynet Panel Hamburger
+  Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"; "That calibration add a corrections to a
+  probe"; "setting your true elevation and getting the current pressure from the nearest airport in Skynet gives a much more accurate
+  test for boiling water"). **☰ Menu > Probe Calibration** (a Menu tab) has the steps, the boil point Skynet works out now and a row for
+  each Temperature Probe: its reading, its correction, when it was calibrated, **🌡 Calibrate** and **↩ Put back** (Admins).
+- **🌡 Calibrate** starts the Process **Probe_Calibrate** (made on the Brain the first time; a brewer may change it) for that probe. Its
+  one line, `calibrate_probe`, asks what it is not given: the probe, then the way: **🧊 Ice bath** (32 °F, 0 °C), **♨ Boiling water**,
+  **🧊 + ♨ Both (best)** or **🌡 Certified thermometer** (the brewer types what the thermometer reads). `calibrate_probe Mash_Probe, "both"`
+  in any Process asks neither.
+- **Boiling water is checked against skn_Boil_Temp** (Rule 1.18, 2.27), never a fixed 212 °F: the airport's altimeter setting (its
+  pressure brought to sea level) is taken up to the brewery's own Elevation once. When the Elevation is still the airport's, the pop-up
+  and the Menu tab say to type the brewery's own; with no airport report (standard air) they say an ice bath or a thermometer is truer.
+- **A steady reading:** at each point Skynet waits until the reading moves no more than 0.2 °F (0.1 °C) for 60 seconds and takes its
+  average; not steady in 10 minutes: Wait longer / Use it / Stop. No reading: Try again / Stop.
+- **The correction is the probe's Two-point calibration** (calLowRead/True, calHighRead/True, Help 156); the Calibration offset is folded
+  in (0). One point keeps the probe's other point (an ice bath today, boiling water another day = two points). A certified
+  thermometer's point below 50 °C (122 °F) is the low point, above it the high point. More calibrations (Rule 6.24) that are straight
+  lines are worked through; one that is not (a Lookup Table, Floor, Ceiling, Steinhart-Hart) stops it until it is switched off.
+- **Far off is told, never hidden:** more than 4 °F (2.2 °C) from the truth before any correction, or a two-point slope off by more than
+  10 %, shows a RED pop-up (probably faulty, in the wrong place, wired wrong or the wrong Probe Type): **Don't save** or **Save anyway**
+  (the brewer picks, Rule 10.14).
+- **Never under something running:** not started while a heater or cooler that heats or cools by the probe (or follows it) is On, or
+  another running Process names it. While it runs, whatever heats or cools by that probe gets no reading and stays Off (as a Movable
+  probe that is somewhere else, Rule 6.58).
+- **Old and new before Save:** the last pop-up shows the correction now and the new one, and what the probe shows at each point with
+  each. **💾 Save** or **Keep old**. Save keeps the old one (`.calPrev`, with `.calAt`, `.calHow`), so **↩ Put back** brings it back
+  (and the one it replaced can be put back again).
+- Help 271 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -13088,3 +13117,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).
 - 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
+- 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 271, 22, 156 (and French).

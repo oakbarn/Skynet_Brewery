@@ -365,6 +365,7 @@ engine.templates = templates;      // place_Chiller = Immersion_Chiller, BK_Vess
 // in config/process_templates. skn_rcp_ Recipe values use the Default tab's Mash and Boil Profiles while no Recipe is loaded.
 const processTemplates = new ProcessTemplates(path.join(ROOT, 'templates', 'process'), path.join(path.dirname(CONFIG), 'process_templates'));
 engine.waterList = () => brewProfiles.water.list();      // the Brew Day water steps (Rule 17.28 pt 6)
+engine.boilInfo = () => boil.status();      // the boil point and where it came from, for the Probe Calibration's boiling water (Rule 6.61)
 engine.recipe = () => recipeValues(store.config, { mash: brewProfiles.mash.list(), boil: brewProfiles.boil.list(), water: brewProfiles.water.list(), eff: brewOnEfficiency(store.config, profiles) }, { kept: true });      // a Process reads them in metric (Rule 2.59)
 engine.onLock = (what, on, by) => schemas.lock(on, `Process ${by}`);      // lock_Equipment / unlock_Equipment
 // The Recipe (☰ Menu > Recipe): the one in use is config.recipe, saved ones are in config/recipes. Hop alerts run in the background.
@@ -1316,6 +1317,9 @@ async function route(req, res) {
   }
   // Simulation mode: everyone sees it, admins change it
   // ☰ Menu > Default settings > Boil temperature: the airport's ICAO code, Elevation and a typed pressure. Everyone sees it, Admins change it.
+  // ☰ Menu > Probe Calibration (Rule 6.61): start the Process Probe_Calibrate for one probe, or put its old correction back (Admins)
+  if (p === '/ui/probecal/start' && m === 'POST') { try { const b = await jsonBody(req), r = engine.startCalibration(b.probe, me.name || 'user'); return r?.ok === false ? fail(res, 400, r.msg) : ok(res, { process: 'Probe_Calibrate' }); } catch (e) { return fail(res, 400, e.message); } }
+  if (p === '/ui/probecal/undo' && m === 'POST') { try { return ok(res, engine.undoCalibration((await jsonBody(req)).probe)); } catch (e) { return fail(res, 400, e.message); } }
   if (p === '/ui/boiltemp' && m === 'GET') return ok(res, boil.status());
   if (p === '/ui/boiltemp' && m === 'PUT') { try { return ok(res, await boil.save(await jsonBody(req))); } catch (e) { return fail(res, 400, e.message); } }
   if (p === '/ui/boiltemp/test' && m === 'POST') return ok(res, await boil.refresh());      // Test: fetch the report now
