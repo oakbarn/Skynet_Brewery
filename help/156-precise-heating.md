@@ -59,7 +59,7 @@ Skynet then corrects every reading in between. The Calibration offset is still a
 only one point filled in, it works like an offset.
 
 **☰ Menu > Probe Calibration** does all of this for you: it waits for a steady reading, uses Skynet's boil point, warns you when a
-probe is far off and fills in the Two-point calibration. See [Probe Calibration](271-probe-calibration).
+probe is far off and fills in the Two-point calibration. See [Probe Calibration](272-probe-calibration).
 
 ## Use it
 

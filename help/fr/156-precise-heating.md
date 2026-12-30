@@ -59,7 +59,7 @@ Skynet corrige ensuite chaque lecture entre les deux. Le Calibration offset est 
 un seul point rempli, cela marche comme un offset.
 
 **☰ Menu > Probe Calibration** fait tout cela pour vous : il attend une lecture stable, utilise le point d'ébullition de Skynet, vous
-prévient quand une sonde est très fausse et remplit le Two-point calibration. Voir [Étalonnage des sondes](271-probe-calibration).
+prévient quand une sonde est très fausse et remplit le Two-point calibration. Voir [Étalonnage des sondes](272-probe-calibration).
 
 ## L'utiliser {#use-it}
 

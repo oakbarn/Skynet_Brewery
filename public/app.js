@@ -29980,7 +29980,7 @@ async function editProcessTemplate(st, name, copy) {
   attachFind(ta);      // Ctrl+F Find and Ctrl+H Replace in this box (Rule 2.65)
   document.body.append(d); d.showModal();
 }
-// ☰ Menu > Probe Calibration (Rule 6.61, Help 271): the steps, the boil point Skynet works out now, and each Temperature Probe with its
+// ☰ Menu > Probe Calibration (Rule 6.61, Help 272): the steps, the boil point Skynet works out now, and each Temperature Probe with its
 // correction; 🌡 Calibrate starts the Process Probe_Calibrate for it, ↩ Put back brings back the correction it had before
 function renderProbeCalTab(box) {
   if (!S.boil && !renderProbeCalTab.asking) { renderProbeCalTab.asking = true; api('GET', '/ui/boiltemp').then(st => { S.boil = st; if (menuTab === 'probecal') renderMenuPane(); }).catch(() => { }).finally(() => { renderProbeCalTab.asking = false; }); }

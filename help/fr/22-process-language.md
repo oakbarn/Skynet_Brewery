@@ -298,7 +298,7 @@ move_probe Mash_Probe, "Plate Chiller"
 `calibrate_probe Mash_Probe, "both"` étalonne une sonde de température dans un bain de glace et dans l'eau bouillante (`"ice"`,
 `"boil"`, `"both"` ou `"thermometer"`). Sans sonde ou sans façon, il le demande. Il attend une lecture stable à chaque point, montre
 l'ancienne et la nouvelle correction et ne l'enregistre que quand Save est pressé. Ce qui chauffe ou refroidit par la sonde reste Off
-pendant ce temps. Voir [Étalonnage des sondes](271-probe-calibration).
+pendant ce temps. Voir [Étalonnage des sondes](272-probe-calibration).
 
 ```
 calibrate_probe Mash_Probe, "both"

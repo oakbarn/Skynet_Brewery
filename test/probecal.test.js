@@ -1,4 +1,4 @@
-// Probe Calibration (Rule 6.61, Help 271): node --no-warnings test/probecal.test.js
+// Probe Calibration (Rule 6.61, Help 272): node --no-warnings test/probecal.test.js
 // OakBarn Brewery, 2026-12-30: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling
 // water or a Certified Thermometer"; "That calibration add a corrections to a probe"; "setting your true elevation and getting the current
 // pressure from the nearest airport in Skynet gives a much more accurate test for boiling water".
@@ -92,7 +92,7 @@ const near = (a, b, d = 0.01, m = '') => assert.ok(Math.abs(a - b) <= d, `${m} $
 
 // --- the command is known everywhere a command is listed; the Menu tab, its Help and its Rule
 assert.ok(KEYWORDS.has('calibrate_probe') && PROCESS_WORDS.has('calibrate_probe') && COMMANDS.includes('calibrate_probe') && SKYNET_SPECIAL.includes('calibrate_probe'));
-for (const f of ['docs/Process_Skynet_Commands.md', 'docs/Skynet_Process_Notepad++.xml', 'help/22-process-language.md', 'help/fr/22-process-language.md', 'help/271-probe-calibration.md', 'help/fr/271-probe-calibration.md'])
+for (const f of ['docs/Process_Skynet_Commands.md', 'docs/Skynet_Process_Notepad++.xml', 'help/22-process-language.md', 'help/fr/22-process-language.md', 'help/272-probe-calibration.md', 'help/fr/272-probe-calibration.md'])
   assert.match(fs.readFileSync(f, 'utf8'), /calibrate_probe/, f);
 assert.equal(compile('calibrate_probe').stmts[0].op, 'calprobe');
 assert.equal(compile('calibrate_probe MT_Probe, "Both"').stmts[0].way, 'both');

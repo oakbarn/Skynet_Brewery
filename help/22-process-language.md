@@ -294,7 +294,7 @@ move_probe Mash_Probe, "Plate Chiller"
 `calibrate_probe Mash_Probe, "both"` calibrates a Temperature Probe in an ice bath and boiling water (`"ice"`, `"boil"`, `"both"` or
 `"thermometer"`). With no probe or no way, it asks. It waits for a steady reading at each point, shows the old and the new correction
 and saves it only when Save is pressed. Whatever heats or cools by the probe stays Off while it runs. See
-[Probe Calibration](271-probe-calibration).
+[Probe Calibration](272-probe-calibration).
 
 ```
 calibrate_probe Mash_Probe, "both"

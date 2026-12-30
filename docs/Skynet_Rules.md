@@ -6776,7 +6776,7 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
 - **Old and new before Save:** the last pop-up shows the correction now and the new one, and what the probe shows at each point with
   each. **💾 Save** or **Keep old**. Save keeps the old one (`.calPrev`, with `.calAt`, `.calHow`), so **↩ Put back** brings it back
   (and the one it replaced can be put back again).
-- Help 271 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
+- Help 272 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
 
 ## 7. Pictures
 
@@ -13117,4 +13117,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).
 - 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
-- 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 271, 22, 156 (and French).
+- 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
