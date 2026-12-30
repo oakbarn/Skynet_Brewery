@@ -7,9 +7,14 @@
 recipe_steps "Heat Strike", "start"
 // the Recipe Level picks the way (OakBarn Brewery, 2026-12-08: "We write the Process so they Branch depending on recipe level")
 if skn_rcp_No_Boil == true
-  step "Fill the kettle"
-  ask "Fill the kettle with " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."
-  step "Sterilize the water"
+  // No Boil (Rule 17.33; OakBarn Brewery, 2026-12-30: "It would be Branches in the Sanitize step ... The steps would be in the sanitize
+  // regardless"): the water picked at Pre Brew. Boiled now: for the Recipe's minutes, then cooled; any other: its own words
+  step "Sanitize: the water"
+  if skn_rcp_No_Boil_Water != "now"
+    ask skn_rcp_No_Boil_Water_Text + " Put " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of it in the sanitized kettle and cover it. Press Done when it is in."
+    print "Water ready: " + skn_rcp_No_Boil_Water
+  else
+  ask "Fill the kettle with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."
 @if Boil_Heater
   {{Boil_Heater}}.setpoint = skn_rcp_Boil_Start_Temp + 5
   {{Boil_Heater}} = on
@@ -20,8 +25,11 @@ if skn_rcp_No_Boil == true
 @end
 @if Boil_Probe
   wait {{Boil_Probe}} >= skn_rcp_Boil_Start_Temp
+@else
+  ask "Press Done when the water is boiling."
 @end
-  ask "Let the water boil for 10 minutes to sterilize it. Press Done when it has boiled 10 minutes."
+  print "Boiling the water for " + skn_rcp_Water_Boil_Minutes + " minutes"
+  sleep skn_rcp_Water_Boil_Minutes * 60000
 @if Boil_Heater
   {{Boil_Heater}} = off
 @else
@@ -30,11 +38,12 @@ if skn_rcp_No_Boil == true
   step "Cool the water"
 @if Wort_Probe
   ask "Cool the water (a chiller, or the kettle in an ice bath), keeping it covered. Press Done when the cooling has started."
-  wait {{Wort_Probe}} <= skn_rcp_Ferment_Temp
+  wait {{Wort_Probe}} <= skn_rcp_Water_Cool_Temp
 @else
-  ask "Cool the water to " + skn_rcp_Ferment_Temp + skn_rcp_Temp_Units + " (a chiller, or the kettle in an ice bath), keeping it covered. Press Done when it is cool."
+  ask "Cool the water to " + skn_rcp_Water_Cool_Temp + skn_rcp_Temp_Units + " (a chiller, or the kettle in an ice bath), keeping it covered. Press Done when it is cool."
 @end
   print "Water sterilized and cooled"
+  endif
 elseif skn_rcp_Level <= 2
   step "Fill the kettle"
   ask "Fill the kettle with " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of water. Press Done when it is full."

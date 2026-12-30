@@ -10060,6 +10060,22 @@ it can be done").
   a choice on mash Recipes, BIAB and All in One included ("If some use it, we will offer it as a choice"; their lift worded slow,
   with little splashing), never on Extract or No Boil Recipes.
 
+17.33 **No Boil: the water and the sanitizer** (OakBarn Brewery, 2026-12-30, typos fixed: "It would be Branches in the Sanitize step. It
+could be boil the water and cool it, use RO Water. Use hot water to sanitize the Pot, other methods of sanitation. See what the web says
+about no boil brewing and sanitation, but we will tell the user to choose a method in the Pre Brew or make his own. And what kind of water
+also in the PreBrew. The steps would be in the sanitize regardless").
+- A No Boil Recipe has two picks, on the Recipe tab under No Boil and in the Recipe Interview when the boil is 0 minutes (0 minutes there
+  also ticks No Boil): **No Boil Water** (Boil and cool it now, Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a
+  Campden tablet, My own) and **No Boil Sanitizer** (No-rinse sanitizer, Iodophor, Hot water at least 170 °F / 77 °C, My own). My own =
+  the brewer's own words. Boil and cool it now uses **Boil the water** (minutes; empty = the Interview's answer, else 10) and **Cool the
+  water to** (empty = the Interview's, else the Pitch At). Process values: `skn_rcp_No_Boil_Water`, `_Water_Text`, `skn_rcp_No_Boil_Sanitizer`,
+  `_Sanitizer_Text`, `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp`.
+- **The Sanitize step always runs**, its words branching on the picks: the held check at the start of PreBrew (Rule 17.30) says the
+  sanitizer's words; the water is the Sanitize step's water (boiled for the minutes and cooled, or the pick's words).
+- The sample Brew Days (3 Vessel and All in One) have a No Boil way: no strike, mash, boil or chill; Start Brew Day, the Sanitize water,
+  the kit stirred in, then the Transfer to Fermentor and everything after it as before (statuses 340 to 345). The Heat Strike Templates do
+  the same water. A BrewDay_Flow on the Brain gets the No Boil way once, only where Skynet's lines are still there (lib/noboilflow.js).
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -12998,3 +13014,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 15.4 CHANGED (OakBarn Brewery: "set the default to import"): every Interface starts ticked to import on the Importer's Interfaces page, one with no items too. Help 143 (and French). Importer only.
 - 2026-12-29: Importer Interface/Ports tables (OakBarn Brewery picture: "scroll bars???"): when the tables must share the page, a column of dropdowns, boxes or ticks keeps the width it needs (never narrower than its heading's longest word) and only the columns of words share the rest; a very narrow window breaks long words. No sideways scroll bar (Rule 2.84). Importer only.
 - 2026-12-29: Rule 17.32 CHANGED (OakBarn Brewery: "No, Optional ticks, but all three could be selected. And the optional drain on a Three Vessel as well"; "If a 2 Vessel brewer has more than 1, ask on brew day. On a 3 vessel with the HLT, the Drain is for cleaning"): 2 vessel push ticks (Tap Water before the pump, hot water from another pot, a drain), the drain on 3 vessel Manifolds, Brew Day command `push_manifold` (asks which way when more than one). Help 100 (and French).
+- 2026-12-30: Added Rule 17.33 (No Boil water and sanitizer picks at Pre Brew, the Sanitize step branches on them, the water boils for the Recipe's minutes, the sample Brew Days follow the No Boil tick; OakBarn Brewery: "we will tell the user to choose a method in the Pre Brew or make his own"). Help 99, 100 (and French).
