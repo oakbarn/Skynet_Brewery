@@ -4043,7 +4043,7 @@ Help 127).
   gets near"): every Fermentor kind has its top IP at the opening drawn on its picture (public/fermtop.js), and the hose end goes
   there. A wide top (Conical, Unitank, buckets, Crock, drums, the Plastic Fermentors and Jug) is still the whole top third. A **small
   opening** (Glass Carboy, Plastic Carboy, Corny Keg) is a round IP on the opening itself: the end goes in only within 50 px of it,
-  and the green circle shows there as it comes near; the Fermentor's Label fades while the end is over it so the circle shows.
+  and a bigger green circle (30 px, an IP's is 16) shows there as it comes near ("Maybe even bigger circle"); the Fermentor's Label fades while the end is over it so the circle shows.
 - **It flexes as it moves** (OakBarn Brewery, 2026-11-14: "When moving a QD Hose, add some bend points to make the Hose Movement
   dynamic"): while the end is dragged, the hose leaves its fixed end the way it did before and hangs through several bend points,
   sagging more the farther the end goes.

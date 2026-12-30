@@ -18,7 +18,7 @@ assert.deepEqual(fermTopOf(carboy), { x: 160, y: 112, small: true }, 'the carboy
 assert.equal(fermTopOf(kettle), null, 'a vessel with no Fermentor picture');
 
 // a carboy: near its neck the end goes in, at the neck (where the green circle shows)
-assert.deepEqual(topUnder(vs, [170, 130], mid), { v: carboy, c: [160, 112] });
+assert.deepEqual(topUnder(vs, [170, 130], mid), { v: carboy, c: [160, 112], small: true });
 assert.deepEqual(topUnder(vs, [160, 112 - SMALL_TOP_PX + 2], mid)?.v, carboy, 'just over the neck too');
 // its shoulder, still the top third but far from the neck: no, it stays loose
 assert.equal(topUnder(vs, [105, 155], mid), null);
@@ -30,6 +30,7 @@ assert.deepEqual(topUnder(vs, [710, 150], mid), { v: kettle, c: mid(kettle) }, '
 // the Panel uses it, for the drop and for where the hose is drawn (a regression guard)
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.match(app, /const top = topUnder\(/, 'qdTarget finds the top with topUnder');
+assert.match(app, /qdDrag\.target\.small \? SMALL_TOP_RING/, 'a small opening gets the bigger green circle');
 assert.match(app, /classList\.add\('qdInto'\)/, 'the Label fades so the green circle shows');
 assert.match(app, /const vtopPoint = v => \{ const ft = fermTopOf\(v\)/, 'the hose end is drawn in the Fermentor opening');
 console.log('fermtop ok');

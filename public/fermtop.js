@@ -12,7 +12,8 @@ export const FERM_TOPS = {
   ssconical: [8], pressureconical: [9], pressurefermentor: [8], plasticfermentor: [13], plasticjug: [4], plasticdrum: [7],
   tallbucket: [25], buckettap: [25],
 };
-export const SMALL_TOP_PX = 50;      // how near a hose end must come to a small opening for it to go in (the green circle shows)
+export const SMALL_TOP_PX = 50;
+export const SMALL_TOP_RING = 30;     // the green circle on a small opening, bigger than an IP's (OakBarn Brewery, 2026-12-30: "Maybe even bigger circle")      // how near a hose end must come to a small opening for it to go in (the green circle shows)
 // the opening of a Fermentor g as drawn on its Tab: { x, y, small }, or null when g has no Fermentor picture
 export function fermTopOf(g) {
   const t = g && FERM_TOPS[g.fermPic]; if (!t) return null;
@@ -28,7 +29,7 @@ export function topUnder(vessels, c, topPoint) {
     const d = Math.hypot(ft.x - c[0], ft.y - c[1]);
     if (d <= SMALL_TOP_PX && (!best || d < best.d)) best = { d, v, c: [ft.x, ft.y] };
   }
-  if (best) return { v: best.v, c: best.c };
+  if (best) return { v: best.v, c: best.c, small: true };
   const v = vessels.find(v => !fermTopOf(v)?.small && c[0] >= (v.x || 0) && c[0] <= (v.x || 0) + (v.w || 90) && c[1] >= (v.y || 0) && c[1] <= (v.y || 0) + (v.h || 90) / 3);
   return v ? { v, c: topPoint(v) } : null;
 }
