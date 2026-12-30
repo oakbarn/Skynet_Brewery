@@ -247,7 +247,7 @@
  "251-reserved-voice-commands": "5af99433da7fb3a9",
  "252-home-assistant-pi-power-relay": "29f43c8cf76a4a81",
  "253-wiring-table": "ce8793b504cb2b68",
- "254-manifold-grid": "22c96a6df375263d",
+ "254-manifold-grid": "9ab4487f77e2a615",
  "255-mega-unishield": "b5cf3941853c1e82",
  "256-manifold-sets": "5f709dc4cd7e0b77",
  "257-video-widget": "e5be4686cd137218",
@@ -264,5 +264,6 @@
  "268-all-in-one-attributes-and-heater-switches": "83edc2a6b17141b2",
  "269-tab-links": "e65bd8793d4528bb",
  "270-brewing-guides": "a69b7aac89fa84fc",
+ "271-cleaner-in-the-mash-tun": "05d669b265f5d105",
  "272-probe-calibration": "b919cf4673c0f81f"
 }

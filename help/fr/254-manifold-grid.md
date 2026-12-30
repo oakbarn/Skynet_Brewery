@@ -120,6 +120,7 @@ Joint au coin.
 ## Ce que fait Build {#what-build-does}
 
 - Le collecteur va sous les cuves, dans la Manifold Area du 🔨 Build Tab.
+- Chaque cuve du 🔨 Build Tab se déplace à gauche ou à droite pour que la ligne de sa sortie (Outlet) descende tout droit vers sa ligne, et le collecteur ne prend que la place qu'il lui faut : plus de longs tuyaux qui reviennent vers les cuves. Une cuve verrouillée, ou déjà raccordée à autre chose, reste où elle est.
 - La ligne d'un cercle de cuve est reliée à la **sortie** (Outlet) de cette cuve, ou à son **retour** (Return) quand la ligne vient
   d'en haut (ou que c'est sa deuxième ligne). Avec deux cuves du même genre, le premier cercle est la cuve de gauche. Une cuve qui
   n'est pas encore sur le Build Tab laisse la ligne ouverte (une extrémité rouge).

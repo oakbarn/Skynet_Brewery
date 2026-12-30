@@ -110,6 +110,7 @@ Flow Meter or Temperature Probe Tee (CV, FM, TP) must sit where the Pipe runs st
 ## What Build does
 
 - The Manifold goes under the vessels, in the Manifold Area of the 🔨 Build Tab.
+- Each vessel on the 🔨 Build Tab moves left or right so its Outlet line drops straight down to its line, and the Manifold takes only the room it needs: no long pipes back across to the vessels. A locked vessel, or one already piped to something else, stays where it is.
 - A vessel circle's line is joined to that vessel's **Outlet**, or its **Return** when the line comes from above (or is its second
   line). With two vessels of the same kind, the first circle is the vessel on the left. A vessel not on the Build Tab yet leaves the
   line open (a red end).

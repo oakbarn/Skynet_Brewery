@@ -1697,6 +1697,9 @@ for a big delete or change. They all ask in **one shared Skynet box** (public/sk
 - The question is the heading; the rest of the old message is the text under it, word for word.
 - **One warning only:** one box, no second "Are you sure?", nothing to type or tick (only Remove an Interface keeps its typed ID,
   Rule 2.63). It is a modal dialog, so it is on top of everything (Rule 18.53).
+  *One exception* (OakBarn Brewery, 2026-12-30: "Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny
+  rule)"): the red cleaner Nanny of Rule 16.25 asks a second time, SECOND CHANCE, before a valve that would let cleaner from the Mash Tun
+  reach the beer opens. Only there.
 - Used for: Delete a Tab, a Schema, a gGlobal, an Equipment Profile, a Profile, a Device Template, a Template,
   a User Process Template, a User Style, a Process (to the Recycle Bin) and a Process for good, a CSV set, a 1-Wire circuit or Index
   in use, a Help page, media files; Throw away the Build Tab; Replace in many Processes; Remove a user, an Approved Device, the
@@ -4885,6 +4888,14 @@ would sit over them (2026-12-17: "Sound Icon and Emergency Off cover Use button.
 - **Problems stay until acknowledged** (OakBarn Brewery, 2026-12-18: "The Red Pop up was too quick and cryptic. I have no idea what the
   issue is"): ✔ Use this / 🔨 Build with a problem left shows every problem, in plain words, on the red pop-up that stays until
   ✔ Acknowledge (Rule 2.74), and each circle with a problem gets a blinking red ring on the grid.
+- **The vessels over their lines** (2026-12-30, found while making the manifold how-to video; the coordinator picked "fix it first" for
+  OakBarn Brewery, who decides the merge): on the 🔨 Build Tab, the grid's 🔨 Build moved nothing but the manifold, one wide step (150 px) a grid
+  column, so a 3 vessel manifold was 4000 px wide while the vessels stood bunched at the left, and long pipes crossed back to them. Now
+  only the columns and rows something is on take room (a column one step, a row two steps when a grid row or more is between, so a
+  valve and the Tee under it keep a pipe between them), two vessel columns sit far enough apart for the two vessels, and each vessel of
+  the Build moves left or right so its Outlet line drops straight down to its grid line (public/manifoldgrid.js mgSpread, gridSpread in
+  public/app.js). A vessel that is locked, or piped to something that is not its own part, stays where it is. A grid on a Tab (the
+  Fermentors' on the Fermentor Tab) and the Setup Interview's placing grid are built as before. Test: test/gridspread.test.js.
 Help 254 (and French). Checked against both programs: the BruControl Import makes no Manifold Grid; nothing changes there.
 
 5.49 **The Skynet Motorized 3-Way L-Port Ball Valve** (OakBarn Brewery, 2026-12-13: "we have to have the different Port outlays for 2
@@ -8954,6 +8965,7 @@ Alarm comes On with "Answer it in the pop-up." under the words, and the pop-up t
 same way: its volumes, and Save the new rate / Keep the saved rate; its blue "SPG is good" keeps its pop-up too, and tapping the Alarm
 Off is Done for it.
 *One exception* (OakBarn Brewery, 2026-12-13): an empty Skynet Manifold Set shows a red pop-up, then a blue one (Rule 16.17).
+Not a Process alarm either: the red cleaner Nanny of Rule 16.25 (OakBarn Brewery, 2026-12-30: "a Red Nanny") is a safety pop-up on every screen that Skynet puts up itself, like an error stop, and nothing a user writes in a Process.
 **`ask "text" Name`** (OakBarn Brewery, 2026-11-20, on the Fire Hose Set Time: "a dialog ask for the time a global variable") adds a
 **box for the answer** to the same pop-up, filled with what Name holds now. Name is a gGlobal, a Value Widget, a Time Widget or a DateTime Widget (Time and DateTime added 2026-11-26); ✔ Done puts the answer
 in it (a time as hh:mm:ss, a number, or words, by its kind) and the Process goes on. A blank or wrong answer is not taken: the pop-up
@@ -9524,6 +9536,38 @@ need estimated and Measure separate Volumes"; "This all needs to be back house b
 - A **flow meter** (later) gives an Estimated Volume only; **scales** (docs/Scale_Equipment.md) would make every volume Measured.
 - Not built yet: the Kegging or Bottling Process (the `packaged` reading and the Cold Side comment), the end flush timed stop, scales
   as a reading source, and the learned Boil Off in the Equipment Profile's "Check the volumes". Help 264.
+
+16.25 **Cleaner in the Mash Tun: a valve that would let it reach the beer asks twice** (OakBarn Brewery, 2026-12-30: "The HLT never
+having anything but water is a selling point and the fact that the mash tun can be cleaned while the wort is boiling may be a good Thing.
+And build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer. Don't Open, but
+a Red Nanny saying the opening of that valve will contaminate the beer. Open Anyway or Do Not Open as the default. Open Anyway gets another
+Nanny of the same that says second Chance (Exception to nanny rule)"). public/cleanerguard.js, lib/engine.js (`_cleanerGate`,
+`cleanerAsk`), lib/store.js (`setProp`):
+- **When (picked for him, easy to change: Skynet can't sense cleaner):** on by itself at `recipe_steps "Boil", "start"` (the last
+  runnings are in the Boil Kettle), off at `recipe_steps "Transfer to Fermentor", "end"`, on New Brew Day (`pick_recipe`), when the Brew
+  Day Process is stopped (Stop, Stop all, Emergency Off) or comes to its end, and when it is given up (its error pop-up closed, or too
+  many restarts). An error stop keeps it (the brewer may Resume), and so does Restart Step / Restart Process. Kept in the Schema
+  (`cleanerGuard`), so a Brain restart or Standby in the middle of a boil keeps it. No vessel with Vessel Type Mash Tun: no guard.
+- **Which valves:** only one whose opening would JOIN a Mash Tun to the wort. Skynet walks the drawing from each Mash Tun along pipes and
+  hoses, through fittings, pumps, chillers and Tab Links, and through the valves open now (a Manual valve by what its Tab shows; a red
+  valve is a pipe). It asks only when the walk reaches no wort vessel with the valve shut and does with it open. The wort side is every
+  tank but the Mash Tuns and the HLT (water only). A drain to an open end, the Mash Tun's own loop and the HLT never ask, nor does a valve
+  when the two are joined already.
+- **The red Nanny** (red ask, `bad`): "If there is cleaner in <Mash Tun>, opening <valve> will contaminate the beer: it joins <Mash Tun>
+  to <vessel>." (true whether or not cleaner went in), plus the running pumps on the way. Buttons **Do Not Open** (first, the default)
+  and **Open Anyway**. Open Anyway brings the same Nanny with **SECOND CHANCE**; only the second Open Anyway opens the valve, once.
+- **A click, Voice, MQTT, the API or an Alarm** that opens such a valve: it stays shut and the Nanny goes to every screen (like the Hand
+  Lit burner pop-up). Not answered in 2 minutes it goes away, still shut. A Manual Valve Widget clicked open gets it before its "by hand"
+  pop-up.
+- **A Process** opening one (a valve line, `open_valve`, `open_all_valves`, a Manifold Set, a transfer, a Manual valve ask) waits on the
+  Nanny; only that Process waits, the boil timer, hop alerts and every other Process run on. Do Not Open: the valve stays shut (no by-hand
+  pop-up) and the Process STOPS there with an error stop in plain words ("... was not opened: Do Not Open was picked ..."), so a pump on
+  or a timed transfer after it never runs as if it were open; the brewer picks Resume, Skip or Stop (Rule 10.14). A transfer refused on
+  the way first turns off what it turned on (its pump: an Isolation Valve opens after the flow starts). Only Open Anyway on a screen opens
+  it: voice and MQTT Done can't answer a choice, the pop-up has no close, and a Process stopped while it waits leaves the valve shut. **Skynet's own Brew Day steps are never asked:** the Process that turned the guard
+  on and every Process it started (Manifold push, late runoff, whirlpool, chill, Fermentor transfer).
+- **Pumps are never stopped or blocked** (OakBarn Brewery, 2026-12-24, on the hose check: "We cannot stop idiots"); a running pump is only
+  named in the Nanny. Skynet can't hold a Manual valve shut (Rule 2.87: the brewer is the Main Safety). Help 271.
 
 ## 17. Recipes
 
@@ -11648,6 +11692,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
