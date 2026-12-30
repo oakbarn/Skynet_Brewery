@@ -4,6 +4,8 @@
 
 **Les nouvelles images et les nouveaux sons Skynet viennent avec la mise à jour.** L'Update Setup apporte ceux ajoutés depuis le dernier ; le Brain ajoute ceux qu'il n'a pas encore et ne change jamais un fichier que vous avez. Rien de plus à lancer. Voir [Les images et sons Skynet](183-skynet-media-setup).
 
+**La prise en charge des cartes USB n'est pas téléchargée de nouveau.** La première installation la prend sur internet (elle permet à Skynet de parler aux cartes USB et de charger le firmware ESP32). Une mise à jour la reprend seulement s'il en manque une partie, par exemple si la première installation n'avait pas internet, ou si la nouvelle version en demande une plus récente.
+
 **Les Sample Schemas (Schemas d'exemple) nouveaux et corrigés viennent aussi avec la mise à jour.** Un exemple corrigé remplace son ancienne copie ; un Schema que vous en avez déjà fait est à vous et n'est jamais touché. Voir [Les Sample Schemas Skynet](184-skynet-sample-schemas-setup).
 
 | Dossier | Ce qu'il contient | Lors d'une mise à jour |
