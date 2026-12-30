@@ -672,14 +672,22 @@ Section "Skynet Panel" SecMain
   CreateShortCut "$SMPROGRAMS\Skynet Panel\Panel folder.lnk" "$INSTDIR"
   CreateShortCut "$SMPROGRAMS\Skynet Panel\Uninstall Skynet Panel.lnk" "$INSTDIR\Uninstall Skynet Panel.exe"
 
-  ; USB boards (Arduino Mega and friends) need the serialport package. Not fatal if there is no internet.
+  ; USB boards (Arduino Mega and friends) need the serialport package, and loading ESP32 firmware needs esptool-js. Not fatal
+  ; if there is no internet. They live in node_modules, which no Setup touches, so an Update after a Full Setup skips the
+  ; download (OakBarn Brewery, 2026-12-29: "It should have been done with a full install", Rule 9.27): install\usbready.js
+  ; checks each one is there and new enough for this version's package.json, and only then is npm install left out.
   Call FindNode
   ${If} $R9 == 1
-    DetailPrint "Getting the USB support package (needs internet)..."
-    nsExec::ExecToLog '"$SYSDIR\cmd.exe" /c "set "PATH=$PROGRAMFILES64\nodejs;%PATH%" & cd /d "$INSTDIR" & npm install --no-audit --no-fund"'
+    nsExec::ExecToLog '"$SYSDIR\cmd.exe" /c "set "PATH=$PROGRAMFILES64\nodejs;%PATH%" & cd /d "$INSTDIR" & node install\usbready.js"'
     Pop $0
     ${If} $0 != 0
-      DetailPrint "Could not get the USB package. The panel still works; run npm install in the panel folder later for USB boards."
+      DetailPrint "Getting the USB support package (needs internet, at most 10 minutes)..."
+      ; A slow or stuck internet never holds the Setup: after 10 minutes it gives up and says so (the start file tries again).
+      nsExec::ExecToLog /TIMEOUT=600000 '"$SYSDIR\cmd.exe" /c "set "PATH=$PROGRAMFILES64\nodejs;%PATH%" & cd /d "$INSTDIR" & npm install --no-audit --no-fund"'
+      Pop $0
+      ${If} $0 != 0
+        DetailPrint "Could not get the USB package. The panel still works; Skynet Panel tries again each time it starts."
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 

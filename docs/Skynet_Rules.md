@@ -7830,6 +7830,16 @@ makes is **Skynet_Panel_Update_<version>.exe**, and its first screen says Skynet
 (it installs a new panel or updates one, Rule 9.22). The **Full Setup** keeps its name. The release check finds the newest release by
 either name, so an older Setup still updates. Help 18, 19, 183, 184, 191.
 
+9.27 **An Update does not download the USB board support again** (OakBarn Brewery, 2026-12-29: "Does the updater exe need the USB
+thing at the end? It should have been done with a full install"). The USB board support is the `optionalDependencies` in
+package.json (serialport for USB boards, esptool-js to load ESP32 firmware). It lives in `node_modules`, which no Setup, update
+choice or Start Fresh deletes. At the end of every Setup (Windows .exe, Mac and Linux installers) `install/usbready.js` checks that
+each part is in `node_modules` and new enough for the new version's package.json; only then is `npm install` left out. A part
+missing (a Full Setup with no internet, a deleted `node_modules`) or too old (a new Skynet asks for a newer one) still downloads, and
+a failed download still never stops the install. On Windows the download gives up after 10 minutes, so a slow or stuck internet
+never holds the Setup. The start file `Skynet_Brewer.bat` uses the same check, so a part the Setup could not get is tried again
+at the next start. Help 18. Test test/usbready.test.js.
+
 ## 10. Testing
 
 10.1 **Updates keep logins.** Installing a new version never removes users, passwords, sign-ins or the
