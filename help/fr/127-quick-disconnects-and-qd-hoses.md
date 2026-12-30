@@ -51,6 +51,10 @@ Pendant que vous faites glisser, le tuyau **fléchit** : il quitte la pompe comm
   ouvert d'un tuyau, le passage continue du flexible dans ce tuyau.
 - **n'importe où dans le tiers du haut d'une cuve** : tout le tiers du haut est un seul gros IP. C'est comme mettre le flexible dans le
   haut de la cuve, et le bout du flexible va au milieu du haut de la cuve.
+- **le haut d'un Fermentor** : chaque Fermentor a cet IP en haut, et le bout du flexible va dans l'ouverture dessinée sur son image
+  (le couvercle, ou le couvercle avec barboteur d'un seau). Une **petite ouverture**, le goulot d'une Carboy ou le couvercle d'un
+  Corny Keg, n'est pas tout le tiers du haut : approchez le bout de l'ouverture et un **cercle vert** s'y montre. Lâchez là et le
+  flexible est dedans. L'étiquette du Fermentor pâlit tant que le bout est dessus, pour bien voir le cercle.
 - **n'importe où ailleurs** : le bout est libre, il pend en l'air. Si quelque chose pousse de l'eau dans le flexible (une Tap Water
   Valve ouverte, ou une pompe en marche), elle coule par le bout ouvert, donc le flexible montre un passage et
   une éclaboussure d'eau de la couleur du passage. Un bout laissé dans un Té ou un Coude, ou tout près d'un IP, est dedans :

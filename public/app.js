@@ -44,6 +44,7 @@ import { chillerKind, chillerMaterials, cleanNumPlates, platesFromType, fillChil
 import { IP_SIZES, ipTypePick, defaultIpType, pumpIpType, ipFamily, ipFits, ipTypeChoices, ownerIpType, fitOwnedEnds, joinIpType, usedIpTypes, HOSE_BIB_END } from './iptype.js';
 import { PUMP_FACTS, PUMP_POWERS, PUMP_SPEEDS, PUMP_PORTS, isTcPort, pumpFacts, factsOf, factLines, powerOf, useOf, isDcPower, powerText, selfPrimeOf } from './pumps.js';
 import { FERM_TYPE, FERM_MODES, FERM_SETTINGS, isFermentor, fermProblems, fermHeatFits, fermCoolFits } from './fermentor.js';
+import { fermTopOf, topUnder, SMALL_TOP_RING } from './fermtop.js';
 import { tuneHighestDefault } from './autotune.js';
 import { BURNER_KINDS, BURNER_CAVEAT, RELIGHT_WARNING, IGNITIONS, gasPowersOf, burnerPicsOf, BURNER_PIC_SET, isIntegratedBurner, needsIgniterDevice, relightWarns, probeControls, ignitionOf, ignitionKey, INTEGRATED, burnersToday, igniterKind, gasMethodKeys, gasMethodChoices, MANUAL_CONTROL, MANUAL_CONTROL_WORDS, manualGasLine } from './gasburner.js';      // the Gas Burner (Rule 6.49)
 import { GAS_WARNING, NOT_UL, HELPER_NOTE, BACKUP_NOTE, CUTOFF_NOTE, FLAME_SAFETY, FLAME_DEFAULTS_F, FLAME_DEFAULTS_C, isGasBurner, flameSettings } from './flameout.js';
@@ -5430,7 +5431,8 @@ const isQdHose = p => p?.kind === 'pipe' && p.hose && p.qd;
 // as lib/qdhose.js qdEndMoves). Hoses only, one end at a time.
 const qdEndMoves = (p, end) => p?.kind === 'pipe' && !!p.hose && (end === 'from' ? ipFamily(p.ipTypeFrom) === 'qd' : !!p.qd || ipFamily(p.ipTypeTo) === 'qd');
 const vtopOf = id => typeof id === 'string' && id.startsWith('vtop:') ? id.slice(5) : null;
-const vtopPoint = v => [Math.round((v.x || 0) + (v.w || 90) / 2), Math.round((v.y || 0) + (v.h || 90) * 0.08)];      // the middle of the vessel's top
+// the middle of the vessel's top; a Fermentor: the opening of its picture (a carboy's neck, a lid), Rule 5.28
+const vtopPoint = v => { const ft = fermTopOf(v); return ft ? [ft.x, ft.y] : [Math.round((v.x || 0) + (v.w || 90) / 2), Math.round((v.y || 0) + (v.h || 90) * 0.08)]; };
 let qdDrag = null;            // a QD hose end being moved outside Edit layout
 let qdLockFlash = null;       // { id, end, until }: the ring that just locked onto an IP flashes red and yellow for 2 seconds
 let qdDragEnded = 0;          // when a QD hose end drag last ended: the right button's let-go is not a right-click for Help
@@ -6818,7 +6820,10 @@ function renderPipes() {
     }
   }
   $('#ws').append(...grabs);
-  if (qdDrag?.target) { const [x, y] = qdDrag.target.c; svg.append(mk('circle', { class: 'qdTarget', cx: x, cy: y, r: Math.max(16, pipeWidth(qdDrag.p) * 1.5) })); }
+  if (qdDrag?.target) { const [x, y] = qdDrag.target.c; svg.append(mk('circle', { class: 'qdTarget', cx: x, cy: y, r: Math.max(qdDrag.target.small ? SMALL_TOP_RING : 16, pipeWidth(qdDrag.p) * 1.5) })); }
+  // the vessel the end goes into: its Label fades while the end is over it, so the green circle on a small opening (a carboy's neck) shows
+  { const vt = qdDrag?.target && vtopOf(qdDrag.target.id); $$('#ws .gfx.vessel.qdInto').forEach(n => { if (n.dataset.gid !== vt) n.classList.remove('qdInto'); });
+    if (vt) $(`#ws .gfx.vessel[data-gid="${CSS.escape(vt)}"]`)?.classList.add('qdInto'); }
   // an IP glows while a pipe that starts or ends on it is flowing
   $$('#ws .gfx.ip').forEach(n => n.classList.toggle('live', liveIps.has(n.dataset.ipid || n.dataset.gid)));
   $$('#ws .gfx.vessel').forEach(n => n.classList.toggle('heating', !!n.dataset.heater && turnsOn(n.dataset.heater)));
@@ -30982,7 +30987,7 @@ function snapQd(q) {
   else if (q.qdOn) { delete q.qdOn; toast('Quick Disconnect taken off its IP'); }
 }
 // Where a Quick Disconnect hose end dropped at c goes: the nearest IP (a Quick Disconnect wins over the IP under it), else the
-// top third of a vessel, else nowhere (a loose end: no flow). Returns { id, c } or null.
+// top third of a vessel (a small Fermentor opening: near it), else nowhere (a loose end: no flow). Returns { id, c } or null.
 function qdTarget(p, c, end = 'to') {
   const ws = p.workspace, stay = p[end === 'to' ? 'from' : 'to'], under = qdOnIps(), r = Math.max(24, pipeWidth(p) * 2);
   let best = null;
@@ -30994,8 +30999,9 @@ function qdTarget(p, c, end = 'to') {
   }
   if (!best) best = pumpSpotHit(ws, c, r, true);        // on or near a pump: the nearest of its 8 IPs (Rule 5.27)
   if (best) return { id: best.id, c: best.c };
-  const v = [...L().graphics].reverse().find(v => hasTop(v) && v.workspace === ws && c[0] >= (v.x || 0) && c[0] <= (v.x || 0) + (v.w || 90) && c[1] >= (v.y || 0) && c[1] <= (v.y || 0) + (v.h || 90) / 3);
-  return v ? { id: 'vtop:' + v.id, c: vtopPoint(v) } : null;
+  // a wide top: anywhere in its top third; a small opening (a carboy's neck, OakBarn Brewery, 2026-12-30): only near it (fermtop.js)
+  const top = topUnder([...L().graphics].reverse().filter(v => hasTop(v) && v.workspace === ws), c, vtopPoint);
+  return top ? { id: 'vtop:' + top.v.id, c: top.c, small: !!top.small } : null;
 }
 // a moved hose hangs from its fixed end to its free end. It leaves its fixed end the way it did before (lead), then hangs in a curve
 // through several bend points, so it flexes as the end is dragged (OakBarn Brewery, 2026-11-14: "When moving a QD Hose, add some bend

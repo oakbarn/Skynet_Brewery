@@ -48,7 +48,7 @@ assert.match(app, /stoveTopOut: \{ title: 'Stove Top Vessel Bottom Outlet'[^\n]*
 assert.match(app, /\['ipTypeOut', 'Bottom Outlet IP Type', 'sel', ipChoices\(it\.ipTypeOut\)/, 'its IP Type, like a pipe end');
 assert.match(app, /if \(c === 'stoveTopOut'\) g\.ipTypeOut = defaultIpType\(/, 'it starts as the Default pipe IP Type');
 assert.match(app, /const hasTop = g => isKettle\(g\) \|\| isStove\(g\)/, 'both have a hose hang top');
-assert.match(app, /reverse\(\)\.find\(v => hasTop\(v\) && v\.workspace === ws/, 'a hose end dropped in the top third');
+assert.match(app, /reverse\(\)\.filter\(v => hasTop\(v\) && v\.workspace === ws\)/, 'a hose end dropped in the top third');
 assert.match(app, /x\.id === vt && hasTop\(x\)/, 'a hose in its top is drawn there');
 assert.match(app, /const isSized = g => isVW\(g\) \|\| isStove\(g\)/, 'it follows the Master Vessel Sizer');
 assert.match(app, /if \(isStove\(g\)\) return stoveAspect\(g\.vheight, g\.diameter, g\.vesselType === 'stoveTopOut'\)/, 'its shape is its Height and Width');
