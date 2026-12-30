@@ -7239,6 +7239,23 @@
     "hist": []
    },
    "set": "Boil kettle to Fermenter"
+  },
+  {
+   "id": "tr8",
+   "name": "Push the Manifold",
+   "from": "HLT_Vessel",
+   "to": "BK_Vessel",
+   "open": [
+    "BM_23_DO@Pump_Pump~2_BH"
+   ],
+   "close": [],
+   "low": {
+    "hist": []
+   },
+   "regular": {
+    "hist": []
+   },
+   "set": "Push the Manifold"
   }
  ],
  "manifoldSets": [
@@ -7657,6 +7674,104 @@
     },
     {
      "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
+     "open": true,
+     "wait": false,
+     "iso": true
+    }
+   ]
+  },
+  {
+   "id": "ms8",
+   "name": "Push the Manifold",
+   "skynet": true,
+   "steps": [
+    {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_27_DO@Valve_E_To~mash~tun_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_34_DO@Valve_E_To~HLT_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_29_DO@Valve_E_To~fermenter_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_36_DO@Valve_E_Pump~1~in_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_30_DO@Valve_E_Pump~1~out_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_38_DO@Valve_E_Fly~sparge~upper_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_31_DO@Valve_E_Firehose~Valve_WA",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "BM_26_DO@Valve_E_Kettle~out_BH",
+     "open": false,
+     "wait": false
+    },
+    {
+     "valve": "wgt_MV_HLT~out_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "BM_24_DO@Valve_E_HLT~out_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "BM_39_DO@Valve_E_Fly~sparge~lower_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "BM_37_DO@Valve_E_Pump~2~in_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "BM_35_DO@Valve_E_Pump~2~out_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "wgt_MV_Kettle~in_BH",
+     "open": true,
+     "wait": false
+    },
+    {
+     "valve": "BM_28_DO@Valve_E_To~kettle_BH",
      "open": true,
      "wait": false,
      "iso": true

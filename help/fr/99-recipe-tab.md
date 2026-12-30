@@ -81,6 +81,17 @@ L'onglet Recette et chacun de ses onglets (HOPs, Pre and Post Boil Hops, Drops, 
 
 Vous pouvez toujours ouvrir n'importe quel onglet avec son bouton sur l'onglet Recette.
 
+## Sans rinçage (No Sparge) {#no-sparge}
+
+Avec **Sparge Type** sur **No sparge**, toute l'eau entre à l'empâtage et il n'y a pas d'eau de rinçage. Deux cases de plus s'affichent à côté :
+
+- **No Sparge Fill** : combien d'eau d'empâtage. **The most the boil needs** est le PreBoil Volume plus ce que le grain absorbe, mais jamais plus que ce que la Mash Tun du Brew on Tab contient avec le grain dedans. **A set Strike Volume** garde le Strike Volume que vous tapez. **The Grain Ratio** utilise la case Grain Ratio. C'est vous qui choisissez : Skynet ne choisit jamais à votre place.
+- **Expected PreBoil** : le moût que reçoit la Boil Kettle, le Strike Volume moins ce que le grain absorbe.
+
+Appuyez sur **Calculate**. Le Sparge Volume devient 0, et la Strike Temperature est calculée pour la maische plus liquide. Une fenêtre avec un bouton **READ** dit ce qui ne va pas, s'il y a lieu : l'eau s'arrête à ce que contient la Mash Tun, l'eau et le grain dépassent ce que contient la Mash Tun, le Brew on Tab n'a pas de taille de Mash Tun, ou l'Expected PreBoil est plus petit que le PreBoil Volume (complétez la Boil Kettle avec l'eau indiquée) ou plus grand. Rien n'est bloqué : la Recette est enregistrée comme toujours.
+
+Le côté technique : le grain prend 0,67 L par kg (environ 0,08 gal/lb) dans la maische, et absorbe 1 L par kg (0,12 gal/lb). Un Process voit `skn_rcp_Sparge_Type` comme `none` et `skn_rcp_Sparge_Volume` comme 0.
+
 ## Skynet_Fields
 
 Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skynet_Field** : elle a un nom Skynet fixe qui commence par `skn_rcp_`, montré quand la souris se pose sur la case. Un Process les lit (ils y sont en lecture seule), par exemple `skn_rcp_Strike_Temp`, `skn_rcp_Boil_Minutes` ou `skn_rcp_Pitch_Temp`. Les noms ne changent jamais.

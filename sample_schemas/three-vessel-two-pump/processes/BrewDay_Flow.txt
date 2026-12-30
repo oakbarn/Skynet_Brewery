@@ -127,7 +127,7 @@ wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Filling the HLT. Click Override to advance early."
 //Rule 17.28: a Target water that is not Tap Water was built at Set Waters (the end of PreBrew), so the HLT is not filled with tap water
 if skn_rcp_Water_Built == false
-	transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume
+	transfer "Tap Water to HLT", skn_rcp_Strike_Volume + skn_rcp_Sparge_Volume + skn_rcp_Push_Volume
 endif
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
@@ -284,6 +284,10 @@ wgt_TXT_Step~Text~Top_BH.forecolor = "#111111"
 wgt_TXT_Step~Text~Top_BH = "Waiting on Transferring Strike Water. Click Override to advance early."
 transfer "HLT to Mash tun", skn_rcp_Strike_Volume
 read_volume "strike"
+//No Sparge (Rule 17.32): the HLT is empty, all the water went in at the strike, so its heat goes off now
+if skn_rcp_Sparge_Type == "none"
+	skn_HLT_1.heater = off
+endif
 wgt_TXT_Step~Text~Top_BH.backcolor = ""
 wgt_TXT_Step~Text~Top_BH.forecolor = ""
 wgt_TXT_Step~Next_BH.backcolor = ""
@@ -328,7 +332,10 @@ wgt_SW_Advance_BH.visible = false
 //Brew Day step 12 (OakBarn Brewery, 2026-12-20: "After the Mash Begins. Additional water may be needed after adding the Grain."):
 read_volume "strikeAdd"
 //the HLT stays at the strike temperature until the grain is in, then heats the sparge water while the mash runs
-skn_HLT_1.setpoint = skn_rcp_Sparge_Temp
+//No Sparge (Rule 17.32): no sparge water to heat in the HLT
+if skn_rcp_Sparge_Type != "none"
+	skn_HLT_1.setpoint = skn_rcp_Sparge_Temp
+endif
 recipe_steps "Strike", "end"
 recipe_steps "Mash", "start"
 wgt_VAL_Mash~Delta_BH.setpoint = skn_rcp_Mash_Step_1_Temp
@@ -359,6 +366,10 @@ BM_23_DO@Pump_Pump~2_BH = true
 step 1.00009 "Vorlauf"
 gV_Brew_Status = 152
 vSMsg = "Recirculating the mash (vorlauf). The HLT heats the sparge water. Click when the wort runs clear."
+//No Sparge (Rule 17.32): no sparge water in the words
+if skn_rcp_Sparge_Type == "none"
+	vSMsg = "Recirculating the mash (vorlauf). Click when the wort runs clear."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -703,6 +714,17 @@ BM_37_DO@Valve_E_Pump~2~in_BH = false
 BM_38_DO@Valve_E_Fly~sparge~upper_BH = false
 BM_39_DO@Valve_E_Fly~sparge~lower_BH = false
 read_volume "firstRun"
+//No Sparge (Rule 17.32): the first runnings are all the wort, so the sparge and the second runnings are skipped. Short of the
+//PreBoil Volume: top off the Boil Kettle with water (the Recipe tab says how much)
+if skn_rcp_Sparge_Type == "none"
+	recipe_steps "Mash", "end"
+	recipe_steps "Boil", "start"
+	//the wort left in the Manifold is pushed into the Boil Kettle with a little water from the HLT (Rule 17.32; OakBarn Brewery,
+	//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"); a 2 vessel Manifold pushes its own way,
+	//asked when it has more than one ("If a 2 Vessel brewer has more than 1, ask on brew day"). 0 = no push (Default settings)
+	push_manifold
+	goto "Pre_Boil_Readings"
+endif
 [Transfer_Sparge_Water]
 step 1.00018 "Transfer_Sparge_Water"
 gV_Brew_Status = 304
@@ -824,6 +846,10 @@ sleep 1000
 read_volume "secondRun"
 recipe_steps "Mash", "end"
 recipe_steps "Boil", "start"
+//the wort left in the Manifold is pushed into the Boil Kettle with a little water from the HLT (Rule 17.32; OakBarn Brewery,
+//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"); a 2 vessel Manifold pushes its own way,
+//asked when it has more than one ("If a 2 Vessel brewer has more than 1, ask on brew day"). 0 = no push (Default settings)
+push_manifold
 goto "Pre_Boil_Readings"
 [Fly_Sparge]
 step 1.00050 "Fly_Sparge"
@@ -954,6 +980,10 @@ sleep 1000
 read_volume "secondRun"
 recipe_steps "Mash", "end"
 recipe_steps "Boil", "start"
+//the wort left in the Manifold is pushed into the Boil Kettle with a little water from the HLT (Rule 17.32; OakBarn Brewery,
+//2026-12-29: "there could be a good amount of wort in the manifold"; "Yes the HLT to Push it"); a 2 vessel Manifold pushes its own way,
+//asked when it has more than one ("If a 2 Vessel brewer has more than 1, ask on brew day"). 0 = no push (Default settings)
+push_manifold
 goto "Pre_Boil_Readings"
 [Extract]
 step 1.00040 "Extract"

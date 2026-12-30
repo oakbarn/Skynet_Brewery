@@ -411,16 +411,44 @@ export function hopIbu(r, h, liters = n(r?.volumes?.batchLiters), boil = n(r?.bo
 // The Calculate button: Total Grain Weight, 1st Mash temperature, IBU, Strike Volume and Temperature and the Sparge Volume.
 // Grain absorption 1.0 L/kg (0.12 gal/lb) unless the Equipment Profile gives one (absorbLkg).
 // strikeOffC: the Brew on Tab's Strike offset in °C (Panel Updates entry 14), added to the Strike Temperature; none is 0
-export function calculateRecipe(r, d = {}, mp = null, absorbLkg = 1.0, eff = null, strikeOffC = 0) {
-  const tt = recipeTotals(r, d, mp, strikeOffC), first = firstMashStep(r, mp);
+// tunLiters: what the Brew on Tab's Mash Tun (or All in One) holds, null when not known (No Sparge, Rule 17.32)
+export function calculateRecipe(r, d = {}, mp = null, absorbLkg = 1.0, eff = null, strikeOffC = 0, tunLiters = null) {
+  let tt = recipeTotals(r, d, mp, strikeOffC); const first = firstMashStep(r, mp);
   const pre = n(r?.volumes?.boilLiters);
-  const spargeL = pre && tt.strikeL ? Math.max(0, pre - (tt.strikeL - tt.grainKg * absorbLkg)) : null;
+  const ns = (r?.spargeType || mp?.sparge) === 'none' ? noSpargeStrike(r, tt, pre, absorbLkg, tunLiters) : null;
+  if (ns) tt = { ...tt, strikeL: ns.strikeL, strikeC: ns.strikeL && tt.grainKg ? recipeTotals(r, d, mp, strikeOffC, ns.strikeL / tt.grainKg).strikeC : tt.strikeC };
+  const spargeL = ns ? 0 : pre && tt.strikeL ? Math.max(0, pre - (tt.strikeL - tt.grainKg * absorbLkg)) : null;
   const spargeC = r?.spargeTempC ?? (mp?.spargeTemp !== undefined ? (mp.units === 'Metric' ? n(mp.spargeTemp) : fToC(n(mp.spargeTemp))) : r?.mash?.spargeTempC ?? null);
   return { expectedSG: expectedGravity(r, eff), grainKg: tt.grainKg, firstMashC: first ? round(n(first.tempC), 1) : null, ibuCalc: tinsethIbu(r), strikeLiters: tt.strikeL || null, strikeTempC: tt.strikeC,
     spargeLiters: spargeL === null ? null : round(spargeL, 2), spargeTempC: spargeC === null ? null : round(spargeC, 1), spargeType: r?.spargeType || mp?.sparge || 'batch',
-    spargeMinutes: r?.spargeMinutes ?? (mp?.batchRest ?? null) };
+    spargeMinutes: r?.spargeMinutes ?? (mp?.batchRest ?? null), ...(ns ? { noSparge: ns.info } : {}) };
 }
-export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0) {
+// ---- No Sparge (Rule 17.32; OakBarn Brewery, 2026-12-29: "just add No Sparge which we should have regardless"; "max need for the Boil,
+// a set Amount or the Ratio. The Boil Kettle can be topped off"; "leave it up to user"): all the water goes in at the strike. The Recipe's
+// No Sparge Fill picks how much: the most the boil needs (the PreBoil Volume plus what the grain soaks up, never more than the Mash Tun
+// holds with the grain in), the Strike Volume as typed, or the Grain Ratio. The expected PreBoil Volume is shown, and the boil kettle
+// is topped off when it comes up short.
+export const NO_SPARGE_FILL = { boil: 'The most the boil needs', set: 'A set Strike Volume', ratio: 'The Grain Ratio' };
+export const PUSH_L = 1.0;      // the Manifold push water when Default settings has none (Rule 17.32), litres
+export const GRAIN_LITERS_PER_KG = 0.67;      // the room 1 kg of grain takes up in the mash (about 0.08 gal/lb)
+export function noSpargeStrike(r, tt, pre, absorbLkg = 1.0, tunLiters = null) {
+  const fill = NO_SPARGE_FILL[r?.noSpargeFill] ? r.noSpargeFill : 'boil', grain = n(tt.grainKg), tun = n(tunLiters) > 0 ? n(tunLiters) : null;
+  const room = tun ? Math.max(0, tun - grain * GRAIN_LITERS_PER_KG) : null;
+  let strikeL = fill === 'set' ? (n(r?.strikeLiters) || tt.strikeL) : fill === 'ratio' ? tt.strikeL : pre ? pre + grain * absorbLkg : tt.strikeL;
+  let capped = false;
+  if (fill === 'boil' && room !== null && strikeL > room) { strikeL = room; capped = true; }
+  strikeL = round(strikeL, 2);
+  const preBoilL = round(Math.max(0, strikeL - grain * absorbLkg), 2), mashL = round(strikeL + grain * GRAIN_LITERS_PER_KG, 2);
+  const warnings = [];
+  if (capped) warnings.push('mashTun');
+  else if (room !== null && strikeL > room) warnings.push('overTun');
+  if (fill === 'boil' && tun === null) warnings.push('noTun');
+  if (pre && preBoilL < pre - 0.05) warnings.push('short');
+  if (pre && preBoilL > pre + 0.05) warnings.push('long');
+  return { strikeL, info: { fill, preBoilL, mashL, tunL: tun, recipePreBoilL: pre || null, topOffL: pre && preBoilL < pre ? round(pre - preBoilL, 2) : 0, warnings } };
+}
+// ratioL: a Grain Ratio (L/kg) in place of the Recipe's own (No Sparge works out its own from the strike water)
+export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0, ratioL = null) {
   const D = { ...RECIPE_DEFAULTS, ...pickNums(d) };
   const f = r?.ingredients?.fermentables || [];
   // the Total Grain Weight and Total Fermentable Weight typed on the Grain and Fermentable tabs (Rule 17.8)
@@ -428,7 +456,7 @@ export function recipeTotals(r, d = {}, mp = null, strikeOffC = 0) {
   const grainKg = f.filter(x => !x.type || x.type === 'grain' || x.type === 'adjunct').reduce((a, x) => a + n(x.kg), 0) + typed;
   const allKg = f.reduce((a, x) => a + n(x.kg), 0) + typed + typedF;
   const hopKg = (r?.ingredients?.hops || []).reduce((a, x) => a + n(x.kg), 0);
-  const ratio = n(r?.waterToGrain) || D.waterToGrain, grainT = r?.grainTempC ?? D.grainTempC;
+  const ratio = n(ratioL) || n(r?.waterToGrain) || D.waterToGrain, grainT = r?.grainTempC ?? D.grainTempC;
   const first = firstMashStep(r, mp);
   const strikeL = grainKg * ratio;
   const strikeC = first && grainKg ? (0.41 / ratio) * (n(first.tempC) - n(grainT)) + n(first.tempC) + n(D.strikeOffsetC) + n(strikeOffC) : null;
@@ -631,7 +659,7 @@ export const RECIPE_FIELDS = [
   ['skn_rcp_Strike_Volume', 'Strike Volume', (r, u) => lTo(r.strikeLiters, u.volumeUnit)],
   ['skn_rcp_Strike_Temp', 'Strike Temperature', (r, u) => cTo(r.strikeTempC, u.tempUnit)],
   ['skn_rcp_Grain_Temp', 'Grain Temperature', (r, u) => cTo(r.grainTempC, u.tempUnit)],
-  ['skn_rcp_Sparge_Volume', 'Sparge Volume', (r, u) => lTo(r.spargeLiters, u.volumeUnit)],
+  ['skn_rcp_Sparge_Volume', 'Sparge Volume (0 with No Sparge)', (r, u) => r.spargeType === 'none' ? 0 : lTo(r.spargeLiters, u.volumeUnit)],
   ['skn_rcp_Sparge_Type', 'Sparge Type (batch, fly, none)', r => r.spargeType ?? ''],
   ['skn_rcp_Sparge_Minutes', 'Sparge Minutes', r => r.spargeMinutes],
   ['skn_rcp_Sparge_Temp', 'Sparge Temperature', (r, u) => cTo(r.spargeTempC, u.tempUnit)],
