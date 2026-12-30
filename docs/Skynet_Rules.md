@@ -9974,7 +9974,7 @@ Top. Gristmark is a recipe program. If installed locally, a Link to it"; "If the
    the Process: a Calculate or Save on the way does not let it go on, only ✔ Done does. The bar at the top says so. The too-big
    pop-up's Import New and Resize are not held (Rule 17.25: the Process goes on once the Recipe fits).
 3. **Drops** is read only: **◀ Back** returns to the Hops tab, Next ▶ goes on.
-4. **The Gristmark icon** at the top of the Recipe tab opens https://app.gristmark.com/ (a free recipe program in the browser; installed
+4. **The Gristmark icon** at the top of the Recipe tab opens https://app.gristmark.com/ (a recipe program in the browser; installed
    from the browser as an app, the same link opens it) in a new browser tab. *2026-12-16:* the plain "Gristmark ↗" text link became
    Gristmark's own icon (28 px), used with Gristmark's written permission only as this link (Rule 9.12 exception). Its Hover Help
    says what it does. Its recipes come in through IMPORT as BeerXML.
@@ -13080,3 +13080,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Rule 17.32 CHANGED (OakBarn Brewery: "No, Optional ticks, but all three could be selected. And the optional drain on a Three Vessel as well"; "If a 2 Vessel brewer has more than 1, ask on brew day. On a 3 vessel with the HLT, the Drain is for cleaning"): 2 vessel push ticks (Tap Water before the pump, hot water from another pot, a drain), the drain on 3 vessel Manifolds, Brew Day command `push_manifold` (asks which way when more than one). Help 100 (and French).
 - 2026-12-30: Added Rule 17.33 (No Boil water and sanitizer picks at Pre Brew, the Sanitize step branches on them, the water boils for the Recipe's minutes, the sample Brew Days follow the No Boil tick; OakBarn Brewery: "we will tell the user to choose a method in the Pre Brew or make his own"). Help 99, 100 (and French).
 - 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).
+- 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
