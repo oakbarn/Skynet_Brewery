@@ -2,7 +2,12 @@
 // Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
 //MIT License Granted for all Scripts and Configurations
 //Copyright © OakBarn Brewery 2026
-//The "Hot liquor tank to Mash tun" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how many minutes, then runs the
-//Transfer Profile row "HLT to Mash tun" for that long: the manifold is set and checked, the flow runs the time you typed, then it is all turned off.
-ask "How many minutes to run Hot liquor tank to Mash tun? Type the minutes, then press Done." gV_Transfer_Minutes
-transfer_time "HLT to Mash tun", gV_Transfer_Minutes
+//The "Hot liquor tank to Mash tun" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how much, in your Units, then moves it
+//by time with the Transfer Profile row "HLT to Mash tun": the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.
+new value vVMove = 0
+ask "How much to move from the Hot liquor tank to the Mash tun? Type it in " + skn_rcp_Volume_Units + ", then press Done." gV_Fill_Volume
+vVMove = gV_Fill_Volume
+if skn_rcp_Volume_Units == "gal"
+	vVMove = gV_Fill_Volume * skn_const_L_p_Gal
+endif
+transfer "HLT to Mash tun", vVMove

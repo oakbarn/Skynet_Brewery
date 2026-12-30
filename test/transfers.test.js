@@ -344,12 +344,14 @@ for (const n of ['Tap Water to HLT', 'HLT to Mash tun', 'Mash tun to Boil kettle
   assert.equal(mo.length, 6, 'each grid button has its Override');
   assert.ok(mo.every(g => g.showWhen === 'wait' && g.x === mo[0].x && g.y === mo[0].y), 'all in one spot, each only while its own transfer runs');
   assert.ok(ew.graphics.some(g => g.kind === 'text' && g.label === 'Vessel to Vessel'), 'the grid has its heading');
-  assert.ok(ew.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'Water Tab only: the minutes are kept in gV_Transfer_Minutes');
-  assert.ok(!empty.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'with the SPG Tab the grid asks how much instead');
+  // 2026-12-29 (OakBarn Brewery: "Water Tab is the same Water Tab on the Water Tab and SPG"): no minutes on either pick
+  assert.ok(!ew.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'Water Tab only: the grid asks how much too, no minutes gGlobal');
+  assert.ok(!empty.elements.some(e => e.name === 'gV_Transfer_Minutes'), 'with the SPG Tab the grid asks how much');
   assert.equal(W.waterPlan({ vessels: vs, rows: all, pick: 'water', have: { elements: [...ew.elements], graphics: [...ew.graphics] } }).elements.filter(e => e.type === 'processWidget').length, 0, 'made twice: nothing added again');
   const tw = W.moveProcText(vs[0], vs[1], all, 'water'), ts = W.moveProcText(vs[0], vs[1], all, 'spg');
   assert.deepEqual(eng.check(tw).errors, [], 'the timed grid Process has no errors'); assert.deepEqual(eng.check(ts).errors, [], 'the SPG grid Process has no errors');
-  assert.match(tw, /transfer_time "HLT to Mash tun", gV_Transfer_Minutes/); assert.match(ts, /transfer "HLT to Mash tun", vVMove/);
+  assert.match(ts, /transfer "HLT to Mash tun", vVMove/); assert.equal(tw, ts, 'Water Tab only: the same Process as with the SPG Tab (2026-12-29)');
+  assert.doesNotMatch(tw, /transfer_time|minutes/i, 'Water Tab only no longer asks minutes');
   assert.equal(W.moveProcText(vs[0], vs[0], all, 'water'), null, 'not a vessel to itself');
   // transfer_time: the row runs the minutes given; no volumes asked, no Measured Volume, no rate learned
   assert.match(compile('transfer_time "HLT to Mash tun"').errors.map(e => e.msg).join(), /transfer_time needs the Transfer Profile row and the minutes/);

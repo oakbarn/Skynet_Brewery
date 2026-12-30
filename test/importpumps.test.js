@@ -35,3 +35,9 @@ console.log('import interfaces ok');
   const labels = { p1: 'PUMP 1', p2: 'Pump 2', p3: 'Red Pump' };
   assert.deepEqual(namePicks(list, ip, new Set(['BruControl']), t => labels[t]), { 'p1:pump': 'BR|25', 'p2:pump': 'BR|26', 'p3:pump': 'BR|27' });
   console.log('pump numbers matched ok'); }
+
+// 2026-12-29 (his 5.1 picture): the file name the Importer read follows "Your"; no file name keeps the plain .brucfg words
+assert.match(importPumpWords(items, 'OakBarn_2026.brucfg'), /^Your OakBarn_2026\.brucfg import found 3 pumps:/);
+assert.match(importPumpWords(items, 'C:\\Brewing\\Import\\OakBarn_2026.brucfg'), /^Your OakBarn_2026\.brucfg import found/);
+assert.match(importPumpWords(items, ''), /^Your \.brucfg import found/);
+console.log('import pumps: file name after Your ok');

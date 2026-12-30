@@ -109,10 +109,10 @@ combien d'eau, dans vos Unités, puis lance le même transfert depuis Tap Water 
 débit enregistré, et le Measured Volume est demandé après. La quantité tapée est gardée dans `gV_Fill_Volume`.
 
 Sous les boutons Fill se trouve la grille **Vessel to Vessel** : chaque ligne est la cuve d'où vient le liquide (From), chaque colonne
-la cuve où il va (To), avec un bouton pour chaque paire qui a une ligne du Transfer Profile (**Hot liquor tank to Mash tun** ...). Avec
-le Tab Water seul, un bouton demande **combien de minutes**, puis lance cette ligne pendant ce temps (`transfer_time`) : le collecteur
-est réglé et vérifié, la pompe tourne, puis tout est coupé. Aucun volume n'est demandé et aucun débit n'est appris. Avec le Tab SPG
-aussi, il demande **combien** à la place et le débit règle le temps, comme un bouton Fill. L'**Override** de chaque bouton est au même
+la cuve où il va (To), avec un bouton pour chaque paire qui a une ligne du Transfer Profile (**Hot liquor tank to Mash tun** ...). Un
+bouton demande **combien** et le débit règle le temps, comme un bouton Fill. C'est pareil avec le Tab Water seul et avec le Tab SPG
+aussi : le Tab SPG montre seulement chaque débit et permet de le changer à la main. Sans le Tab SPG, le débit apprend quand même du
+Measured Volume tapé après un transfert. L'**Override** de chaque bouton est au même
 endroit sous la grille ; seul celui du transfert en cours se montre.
 
 Avec **No Water Tab** choisi dans le Setup Interview, chaque `transfer` d'un Process (celui du Brew Day aussi) demande **combien de
