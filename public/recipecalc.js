@@ -367,6 +367,10 @@ export function recipeLevel(r) {
   return t === 'extract' ? 2 : t === 'partial mash' ? 3 : 4;
 }
 export const isNoBoil = r => r?.noBoil === true;
+// Low Oxygen (Rule 17.34; OakBarn Brewery, 2026-12-29: "leave off as a Choice for Low Oxygen" on Extract; "How about BIAB and All in One";
+// "If some use it, we will offer it as a choice"): a choice only on a mash Recipe (Level 4 and up: All Grain, BIAB, All in One), never No Boil
+export const lowOxygenOffered = r => recipeLevel(r) >= 4 && !isNoBoil(r);
+export const isLowOxygen = r => r?.lowOxygen === true && lowOxygenOffered(r);
 export const levelOf = r => RECIPE_LEVELS.find(x => x.level === recipeLevel(r));
 export const levelShowsTab = (r, tab) => levelOf(r).tabs.includes(tab);
 export const levelFermTypes = r => levelOf(r).fermTypes;
@@ -381,6 +385,10 @@ export function newUserRecipe(d = {}, boil = []) {
   const r = blankRecipe({ ...NEW_RECIPE, ...d });
   const bp = boil.find(x => x.id === r.boilProfile);
   if (bp && Number.isFinite(+bp.boilTime)) r.boilTime = +bp.boilTime;
+  // the Sparge Method picked in the Setup Interview (brewDefaults.spargeMethod, 2026-12-29): a new Recipe starts on it (Rule 17.32)
+  if (['batch', 'fly', 'none'].includes(d.spargeMethod)) r.spargeType = d.spargeMethod;
+  // Low Oxygen ticked in the Setup Interview (brewDefaults.lowOxygen): a new Recipe starts Low Oxygen (Rule 17.34)
+  if (d.lowOxygen === true) r.lowOxygen = true;
   return r;
 }
 export function blankRecipe(d = {}) {
@@ -695,6 +703,7 @@ export const RECIPE_FIELDS = [
   // "So we likely need a no Boil { Check Box} in the recipe"): a Tick Box on any Recipe. The Skynet Process Templates branch on it and on
   // skn_rcp_Level (Rule 16.1)
   ['skn_rcp_No_Boil', 'No Boil (a No Boil kit, a Mead or any Recipe with no boil: no Mash, Boil or Chill on Brew Day)', r => isNoBoil(r)],
+  ['skn_rcp_Low_Oxygen', 'Low Oxygen (a mash Recipe brewed Low Oxygen: underlet or a gentle dough-in, no splashing)', r => isLowOxygen(r)],
   // No Boil: the water and the sanitizer picked at Pre Brew (Rule 17.33), the words each gives, and the water's boil minutes and cool-to
   ['skn_rcp_No_Boil_Water', 'No Boil: the water (now, ahead, ro, bottled, tap, own)', r => noBoilWater(r)],
   ['skn_rcp_No_Boil_Water_Text', 'No Boil: what to do with the water', r => noBoilWaterText(r)],

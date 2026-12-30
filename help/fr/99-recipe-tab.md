@@ -116,6 +116,7 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | PreBoil Volume | `skn_rcp_Boil_Volume` |
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
 | No Boil (une case à cocher) | `skn_rcp_No_Boil` |
+| Low Oxygen (une case à cocher, recettes à empâtage seulement) | `skn_rcp_Low_Oxygen` |
 | No Boil Water (son choix, et ses mots) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
 | No Boil Sanitizer (son choix, et ses mots) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |

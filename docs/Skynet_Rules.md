@@ -10103,6 +10103,17 @@ also in the PreBrew. The steps would be in the sanitize regardless").
   the kit stirred in, then the Transfer to Fermentor and everything after it as before (statuses 340 to 345). The Heat Strike Templates do
   the same water. A BrewDay_Flow on the Brain gets the No Boil way once, only where Skynet's lines are still there (lib/noboilflow.js).
 
+17.34 **Low Oxygen brewing** (OakBarn Brewery, 2026-12-29, typos fixed: "Yes, but leave off as a Choice for Low Oxygen" [on Extract]; "How
+about BIAB and All in One. Seems like the method of draining wort prevents low oxygen"; "If some use it, we will offer it as a choice";
+2026-12-30: "Get that fixed and then everything else and Merge All").
+- **Low Oxygen** is a Recipe tick (`skn_rcp_Low_Oxygen`), offered only on a mash Recipe (Level 4 and up: All Grain, BIAB, All in One),
+  never on an Extract, Partial Grain or No Boil Recipe (ticked there, it is not used). A new Recipe starts ticked when the Setup Interview's
+  Low Oxygen tick is on (brewDefaults.lowOxygen), and on its Sparge Method (brewDefaults.spargeMethod: batch, fly or none).
+- Only the dough-in is a real change (underlet, or a gentle stir under the surface, mash cap on); the rest is words added to the Brew Day's
+  own steps: the lid on and an oxygen scavenger at the strike (no amount: "the way your method says"), the hose end under the wort in the
+  runnings, a slow lift on an All in One. The sample Brew Days have them; a BrewDay_Flow on a Brain gets them once, in each section it still
+  has (lib/lowoxygenflow.js). Not built: a Low Oxygen question in the Recipe Interview, preboiling the strike water.
+
 ## 18. General Dialog Rules
 
 Fritz's **New General Dialog Rules** (2026-11-02, thread "Add the New General Dialog Rules"). His drawing of the layout is
@@ -13050,3 +13061,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-29: Importer Interface/Ports tables (OakBarn Brewery picture: "scroll bars???"): when the tables must share the page, a column of dropdowns, boxes or ticks keeps the width it needs (never narrower than its heading's longest word) and only the columns of words share the rest; a very narrow window breaks long words. No sideways scroll bar (Rule 2.84). Importer only.
 - 2026-12-29: Rule 17.32 CHANGED (OakBarn Brewery: "No, Optional ticks, but all three could be selected. And the optional drain on a Three Vessel as well"; "If a 2 Vessel brewer has more than 1, ask on brew day. On a 3 vessel with the HLT, the Drain is for cleaning"): 2 vessel push ticks (Tap Water before the pump, hot water from another pot, a drain), the drain on 3 vessel Manifolds, Brew Day command `push_manifold` (asks which way when more than one). Help 100 (and French).
 - 2026-12-30: Added Rule 17.33 (No Boil water and sanitizer picks at Pre Brew, the Sanitize step branches on them, the water boils for the Recipe's minutes, the sample Brew Days follow the No Boil tick; OakBarn Brewery: "we will tell the user to choose a method in the Pre Brew or make his own"). Help 99, 100 (and French).
+- 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).

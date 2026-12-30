@@ -147,6 +147,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Heating Strike Water"
+//Low Oxygen (Rule 17.34): the lid on, an oxygen scavenger
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: keep the lid on, and add your oxygen scavenger (such as sodium metabisulfite) the way your method says."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Strike Temp Reached?"
 wgt_SW_Advance_BH.visible = true
@@ -172,6 +176,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Doughing In"
+//Low Oxygen (Rule 17.34): a gentle stir
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: stir slowly under the surface, no splashing."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Grain In?"
 wgt_SW_Advance_BH.visible = true
@@ -356,6 +364,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Lifting and Sparging"
+//Low Oxygen (Rule 17.34): a slow lift
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: lift slowly and let it drain, with little splashing."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = vSGrainOut
 wgt_SW_Advance_BH.visible = true

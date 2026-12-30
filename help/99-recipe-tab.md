@@ -116,6 +116,7 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | PreBoil Volume | `skn_rcp_Boil_Volume` |
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
 | No Boil (a Tick Box) | `skn_rcp_No_Boil` |
+| Low Oxygen (a Tick Box, mash Recipes only) | `skn_rcp_Low_Oxygen` |
 | No Boil Water (its pick, and its words) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
 | No Boil Sanitizer (its pick, and its words) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |

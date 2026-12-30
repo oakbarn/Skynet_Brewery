@@ -17,7 +17,7 @@ assert.equal(el(WF)?.type, 'flowMeter'); assert.equal(el(SF)?.type, 'flowMeter')
 for (const f of fs.readdirSync(DIR + '/processes').filter(f => f.endsWith('.txt'))) assert.deepEqual(compile(fs.readFileSync(`${DIR}/processes/${f}`, 'utf8')).errors, [], f + ' compiles');
 const flowTxt = fs.readFileSync(DIR + '/processes/BrewDay_Flow.txt', 'utf8');
 assert.ok(!/Pump~out_BH/.test(flowTxt), 'no 1 pump valve names left');
-const a = flowTxt.indexOf('[Fly_Sparge]\n'), b = flowTxt.indexOf('[Extract]\n');
+const a = flowTxt.indexOf('[Fly_Sparge]\n'), b = flowTxt.indexOf('[No_Boil]\n');      // the No Boil way (Rule 17.33) comes next
 assert.ok(a > 0 && b > a, 'the Fly Sparge step is there');
 const fly = flowTxt.slice(a, b);
 const askAt = fly.indexOf('ask "Put the drop in float'), pumpAt = Math.min(...[P1, P2].map(p => fly.indexOf(p + ' = true')));

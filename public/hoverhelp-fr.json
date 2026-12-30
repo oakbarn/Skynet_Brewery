@@ -2779,5 +2779,7 @@
  "Tick if you brew Low Oxygen. It only sets your default; any brew can still be made either way.": "Cochez si vous brassez à faible oxygène (Low Oxygen). Cela fixe seulement votre choix par défaut ; chaque brassin peut encore se faire d’une façon ou de l’autre.",
  "The sparge you use most. New Recipes start on it, and you can change it on any Recipe.": "Le rinçage (sparge) que vous utilisez le plus. Les nouvelles Recipes commencent sur lui, et vous pouvez le changer sur chaque Recipe.",
  "The file the Importer read": "Le fichier lu par l’Importer",
- "Tick it if you whirlpool: the Brew Day uses Whirlpool and Chill. Unticked: Chill alone.": "Cochez si vous faites un whirlpool : le jour de brassage utilise Whirlpool and Chill. Décochée : Chill seul."
+ "Tick it if you whirlpool: the Brew Day uses Whirlpool and Chill. Unticked: Chill alone.": "Cochez si vous faites un whirlpool : le jour de brassage utilise Whirlpool and Chill. Décochée : Chill seul.",
+ "Tick to brew this Recipe Low Oxygen. Brew Day adds the words: the lid on and an oxygen scavenger at the strike, underlet or a gentle stir at the dough-in, no splashing, a slow lift.": "Cochez pour brasser cette recette en Low Oxygen. Le Brew Day ajoute les mots : le couvercle fermé et un capteur d'oxygène au strike, l'empâtage par le bas (underlet) ou en remuant doucement, sans éclaboussures, une levée lente.",
+ "A mash Recipe brewed Low Oxygen: underlet or a gentle dough-in, no splashing.": "Une recette à empâtage brassée en Low Oxygen : empâtage par le bas (underlet) ou en douceur, sans éclaboussures."
 }

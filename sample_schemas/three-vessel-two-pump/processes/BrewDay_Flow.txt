@@ -243,6 +243,10 @@ wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Strike Water Ready"
+//Low Oxygen (Rule 17.34): the lid on, an oxygen scavenger
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: keep the lid on, and add your oxygen scavenger (such as sodium metabisulfite) the way your method says."
+endif
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_TXT_Step~Next_BH = "Start Transfer?"
 wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
@@ -325,6 +329,10 @@ wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Adding the Grain"
+//Low Oxygen (Rule 17.34): underlet or a gentle stir
+if skn_rcp_Low_Oxygen == true
+	vSMsg = "Low Oxygen: underlet (the strike water in from below), or add the grain gently and stir slowly under the surface, no splashing. Put the mash cap on."
+endif
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_TXT_Step~Next_BH = "Grain Added?"
 wgt_TXT_Step~Next_BH.backcolor = "#27ae60"
@@ -677,6 +685,10 @@ wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring 1st Run"
+//Low Oxygen (Rule 17.34): no splashing
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: keep the hose end under the wort in the kettle, no splashing."
+endif
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_TXT_Step~Next_BH = "First Run Done?"
 //the step panel (Rule 16.19): red bar and red lamp, do it soon
@@ -823,6 +835,10 @@ wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.visible = true
 wgt_TMR_Step~timer_BH.label = "Transferring 2nd Run"
+//Low Oxygen (Rule 17.34): no splashing
+if skn_rcp_Low_Oxygen == true
+	vSMsg = vSMsg + " Low Oxygen: keep the hose end under the wort in the kettle, no splashing."
+endif
 wgt_TXT_Step~Text~Top_BH = vSMsg
 wgt_TXT_Step~Next_BH = "Mash Tun Drained?"
 wgt_TXT_Step~Next_BH.backcolor = "#c0392b"

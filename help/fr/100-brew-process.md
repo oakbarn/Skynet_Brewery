@@ -188,6 +188,10 @@ Elle passe par la ligne du Transfer Profile nommée **Push the Manifold**. Sur u
 
 Un Manifold 2 cuves n'a pas de HLT, donc son Manifold Pre-Made a trois cases optionnelles, et vous pouvez en cocher n'importe lesquelles : **Tap Water avant la pompe** (la Tap Water entre au bout du tuyau de moût et la pompe la pousse vers la Boil Kettle), **Eau chaude d'une autre cuve** (par exemple une DigiBoil pompée) et **Une vidange au point le plus bas** (le moût resté dans le tuyau coule dans un pichet). Avec plus d'une case cochée, le Brew Day demande laquelle utiliser, ou vous pouvez sauter la poussée. Un Manifold Pre-Made 3 cuves peut aussi avoir la vidange ; avec un HLT, c'est toujours le HLT qui pousse, et la vidange sert au nettoyage. Dans un Process, la poussée est la commande `push_manifold`.
 
+### Low Oxygen {#low-oxygen}
+
+**Low Oxygen** est une case sur une recette à empâtage (All Grain, BIAB et All in One ; jamais une recette Extract ou No Boil). Une nouvelle recette commence cochée si vous avez coché Low Oxygen dans le Setup Interview, et sur le Sparge Method choisi là. Le Brew Day ajoute alors des mots à ses propres étapes : le couvercle fermé et votre capteur d'oxygène (par exemple le métabisulfite de sodium) au strike, l'empâtage par le bas (underlet, l'eau de strike entre par le bas) ou en remuant doucement sous la surface, le bout du tuyau sous le moût pendant les soutirages, et une levée lente du sac, du panier ou du malt pipe. Rien d'autre ne change.
+
 ### Vos cuves par leur rôle {#your-vessels-by-their-job}
 
 Un jour de brassage nomme chaque cuve par son rôle et un numéro, pour que les mêmes étapes conviennent à votre brasserie :
