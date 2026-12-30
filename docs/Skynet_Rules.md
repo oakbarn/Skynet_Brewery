@@ -7602,8 +7602,8 @@ because we may fix those before adding and I would do That one at a Time. That w
 Schema from another Brewer"): the panel zip and the Skynet Panel Setup ship **only the 3 Vessel 1 Pump sample**
 (`samples/configs`). Every other Sample Schema ships as **Skynet_Sample_Schemas_Setup_<date>.exe** (Windows) and
 **Skynet_Sample_Schemas_<date>.zip** (Mac, Linux, Pi, by hand), on the same GitHub Releases page, into the panel's
-**`sample_schemas`** folder (repo `sample_schemas/`). **For now it holds no Schemas**, only its ReadMe: the set-aside samples stay
-in `Sandbox/` (Rule 16.8) and are added **one at a time**, each only after it is brought up to the current Rules. Like the Media
+**`sample_schemas`** folder (repo `sample_schemas/`). It holds its ReadMe and the extra samples (2026-12-30: Three vessels, two pumps; Two vessels, one pump; Brewzilla 3;
+BrewZilla Gen 4; All in One; DigiBoil BIAB); the other set-aside samples stay in `Sandbox/` (Rule 16.8) and are added **one at a time**, each only after it is brought up to the current Rules. Like the Media
 Setup (Rule 9.12) it only ADDS: a sample already there by that name is never changed, nothing is deleted (Rule #1), and a redone
 sample gets a new name. The panel lists `sample_schemas` after the 3 Vessel sample under Add a Sample Schema (Rule 10.6); a name
 already in `samples/configs` wins. **A Schema from another brewer** goes in the same folder (its `sample.json`, `config.json` and
@@ -8987,6 +8987,17 @@ the backup. Help 100 and 157.
   Pump 1 runs the sparge water while the float is open, and the flow meter alarms of Rule 16.23 run (Light the Boil Kettle, Low Flow
   for each meter, Stop the Lauter at the Boil Volume, counted from the sparge's start, in litres). Override ends it early. Other
   Recipes keep the Batch Sparge.
+- **NEW 2026-12-30, the 2 Vessel 1 Pump sample** (OakBarn Brewery: "And there is no two vessel one pump sample"; on its Hose Bib:
+  "we moved it to the left of the HLT/BK so it could flush", "[it] was between the Fermentor out and the MLT in") is an extra Sample
+  Schema (Rule 9.13), `sample_schemas/two-vessel-one-pump/`, remade from the 3 Vessel 1 Pump sample (the old set-aside sample in
+  `Sandbox/` is not used). Its Brew House is the Skynet Manifold for 2 vessels and 1 pump: one pot, **HLT and Boil kettle**
+  (`BK_Vessel`, vtype Brew Kettle, with the Kettle probe and element), and the **Mash tun**; the Tap Water Hose Bib, Manifold Valve
+  and Firehose stay on the pump riser, **left of the kettle**, so tap water can flush the whole manifold, never between the
+  Fermentor outlet and the Mash Tun inlet. Valves: Kettle out, To kettle, Mash tun out, To mash tun, Pump out, To fermenter (pins
+  24, 34, 25, 27, 30, 29) plus the Water Tab's two. Its Brew Day fills the kettle with the strike AND the sparge water, heats the
+  strike, sends it to the Mash Tun, keeps the sparge water heating in the kettle during the mash, then sends ALL of the sparge water
+  onto the mash, settles it, and sends ALL of the wort back to the kettle (one drain, no 2nd run) for the boil. No Manifold push
+  (no third vessel to push with). Its Water Tab and Transfer rows/Manifold Sets name the vessels "HLT and Boil kettle" and "Mash tun".
 - **The Process Samples** (OakBarn Brewery, 2026-11-19: "Process Samples first"; on where they run, 2026-11-20: "A But a new Tab")
   are written one at a time from OakBarn Brewery's own scripts and go in the test bed **on a Tab of their own**, so the Brew House
   Tab is not changed; each is in the sample and in `config/brewery.json` with its Processes in both `processes/` folders. His codes,
@@ -11647,6 +11658,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-27: Rule 2.75 and Rule 5.53 CHANGED: a 1 vessel Manifold's moved Return hose is asked back into the pot when the Clean step starts; nothing after the transfer ("No need even for a nanny"); the Fermentor check line no longer assumes the hose is in the pot.
 - 2026-12-27: Tab Settings: Delete moved to the left of its button rows, an exception to the one look of every dialog (OakBarn Brewery: "Yes, move the Button to the left side").
 - 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 1 Pump sample's Brew House now has the Skynet Manifold for 3 vessels and 1 pump with a Pump out valve (pin 30) and a Flow meter (pin 2) (OakBarn Brewery: "Better to Update the sample with a standard 3 vessel manifold"; "Add a flow meter into the one pump"). Default Schema follows; Brew Day keeps its Batch Sparge.
+- 2026-12-30: Rule 16.8 NEW bullet, the 2 Vessel 1 Pump sample (sample_schemas/two-vessel-one-pump): one pot for the HLT and the boil kettle plus a mash tun, Hose Bib on the pump riser left of the kettle so it can flush the manifold, strike and sparge water heated in the kettle, one drain (OakBarn Brewery: "And there is no two vessel one pump sample").
 - 2026-12-27: Rule 16.8 NEW bullet, the 3 Vessel 2 Pump (Fly Sparge) sample (sample_schemas/three-vessel-two-pump): Pump 2, two flow meters, a drop in Sparge float and a Fly Sparge Brew Day step (OakBarn Brewery: "the fly sparge Version", "two flow meters into the 2 pump", "The float needs to be drop in").
 - 2026-12-27: Rule 2.75 CHANGED bullet, the 3 vessel 2 pump Manifold's second Flow Meter place moved onto Pump 2's line between the third vessel's Return and Pump 2's riser (OakBarn Brewery: "Put it where it would measure best for a fly sparge").
 - 2026-12-27: Rule 2.75 CHANGED (OakBarn Brewery: "If a vessel is chosen as an All in One then its heat is a moot question, and if a vessel is something else, its heating method cannot be All In One"): How is Vessel n heated? follows Used for. An All in One shows only All in One (ticked, with Skynet Control?; changed on Used for); any other use never lists All in One.

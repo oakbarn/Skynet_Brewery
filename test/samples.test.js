@@ -17,7 +17,7 @@ assert.deepEqual(list.map(s => s.id), ['three-vessel-one-pump']);
 // Rule 9.13: the extra Sample Schemas (sample_schemas/, from the Sample Schemas Setup) are listed after the panel's own, and a name
 // the panel already has wins. The repo's sample_schemas/ holds the Brewzilla 3 sample (OakBarn Brewery, 2026-11-28: "Brewzilla 3 No
 // Automation everything manual but add the Water Tab and associated from 3 vessel") and its ReadMe.
-assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'three-vessel-two-pump', 'brewzilla-3', 'brewzilla-4', 'all-in-one', 'digiboil-biab']);
+assert.deepEqual(listSamples([SAMPLES, path.join(ROOT, 'sample_schemas')]).map(s => s.id), ['three-vessel-one-pump', 'three-vessel-two-pump', 'two-vessel-one-pump', 'brewzilla-3', 'brewzilla-4', 'all-in-one', 'digiboil-biab']);
 assert.ok(fs.existsSync(path.join(ROOT, 'sample_schemas', 'ReadMe.txt')));
 {
   const extra = fs.mkdtempSync(path.join(os.tmpdir(), 'bpx'));
@@ -100,7 +100,7 @@ for (const sm of list) {
 // ---- run each brew day, fast
 const OLD_NAMES = { testing: 'sw_Status_Testing', advance: 'sw_Advance_BrewStatus', alarms: ['alm_Hops', 'alm_Step', 'alm_Warning'] };
 const SKYNET_NAMES = { testing: 'wgt_SW_Testing_BH', advance: 'wgt_SW_Advance_BH', alarms: ['wgt_ALM~SB_Step~alarm_BH', 'wgt_ALM~SB_Warning_BH'] };
-const NAMES = { "three-vessel-one-pump": SKYNET_NAMES, "three-vessel-two-pump": SKYNET_NAMES, "brewzilla-3": SKYNET_NAMES, "brewzilla-4": SKYNET_NAMES, "all-in-one": SKYNET_NAMES, "digiboil-biab": SKYNET_NAMES };
+const NAMES = { "three-vessel-one-pump": SKYNET_NAMES, "three-vessel-two-pump": SKYNET_NAMES, "two-vessel-one-pump": SKYNET_NAMES, "brewzilla-3": SKYNET_NAMES, "brewzilla-4": SKYNET_NAMES, "all-in-one": SKYNET_NAMES, "digiboil-biab": SKYNET_NAMES };
 async function brewDay(id, tweak) {
   const { store, engine, hw } = scratch();
   loadSample([SAMPLES, path.join(ROOT, 'sample_schemas')], id, { store, engine, hw });
@@ -180,6 +180,20 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   for (const st of [302, 304, 308]) assert.ok(!r.seen.includes(st), `no runnings or batch sparge with a fly sparge (${r.seen})`);
   assert.ok(r.labels.includes('Fly Sparging'), `Step timer said Fly Sparging (${r.labels})`);
   console.log(`three-vessel-two-pump: fly sparge brew day ran in ${r.secs.toFixed(1)} s`);
+}
+// The 2 vessel 1 pump sample (OakBarn Brewery, 2026-12-30: "And there is no two vessel one pump sample"): one pot is the HLT and the boil
+// kettle, so the kettle takes the strike and the sparge water at once (step 104), the strike goes to the mash tun, all of the sparge water
+// follows after the mash (300), the mash settles (302) and all of the wort comes back to the kettle (306) for the boil. No HLT, no 2nd run.
+{ const r = await brewDay('two-vessel-one-pump', withSteps);
+  for (const t of ['Add 5 g gypsum to the mash', 'Check the pH', 'Store the hoses dry']) assert.ok(r.asked.some(a => a.includes(t)), `two-vessel-one-pump: Recipe Step "${t}" never showed (${r.asked})`);
+  for (const st of [100, 104, 120, 150, 300, 302, 306, 400, 500, 600, 608, 610, 612, 700, 999]) assert.ok(r.seen.includes(st), `two-vessel-one-pump: never reached step ${st} (${r.seen})`);
+  for (const l of ['Filling the Kettle', 'Transferring Strike Water', 'Mashing Step 1', 'Transferring Sparge Water', 'Settling the Mash', 'Transferring the Wort', 'Boiling', 'Transferring to the Fermentor', 'Pitching the Yeast']) assert.ok(r.labels.includes(l), `two-vessel-one-pump: Step timer never said "${l}" (${r.labels})`);
+  assert.ok(!r.labels.includes('Transferring 2nd Run'), 'two-vessel-one-pump: one drain, no 2nd run');
+  for (const t of ['Tap Water to HLT and Boil kettle', 'HLT and Boil kettle to Mash tun']) assert.ok(r.asked.some(a => a.startsWith(t + ': the flow ran')), `two-vessel-one-pump: no timed transfer ${t} (${r.asked})`);
+  assert.equal(r.asked.filter(a => a.startsWith('HLT and Boil kettle to Mash tun: the flow ran')).length, 2, 'two-vessel-one-pump: strike and sparge water both moved by time');
+  const drops = r.alerts.filter(a => a.kind === 'drop').map(a => a.text).join(' | ');
+  for (const h of ['Centennial', 'Citra', 'Mosaic', 'Amarillo']) assert.match(drops, new RegExp(h), `two-vessel-one-pump: no drop alert for ${h} (${drops})`);
+  console.log(`two-vessel-one-pump: brew day ran in ${r.secs.toFixed(1)} s through ${r.seen.length} steps`);
 }
 // The Brew Day water steps (Rule 17.28 pt 6; OakBarn Brewery, 2026-12-20: "At Set Waters the Brew Day shows each step ... and waits for Done";
 // "New RO Source like a Tap Source. If none then Fill by Hand"): half RO (no RO Water row: by hand), half tap (its row), the salts with Done,

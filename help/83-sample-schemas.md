@@ -1,10 +1,13 @@
 # Add a Sample Schema
 
-The Schema dropdown (on the Menu Bar, the ☰ Menu > Schema tab and the About tab) has a section at the bottom called **Add a Sample Schema**. It lists the ready-made sample breweries that come with Skynet. For now there are six:
+The Schema dropdown (on the Menu Bar, the ☰ Menu > Schema tab and the About tab) has a section at the bottom called **Add a Sample Schema**. It lists the ready-made sample breweries that come with Skynet. For now there are seven:
 
 - **Three vessels, one pump** (also the Schema a new panel starts with)
 - **Three vessels, two pumps (Fly Sparge)**: an HLT, a mash tun and a boil kettle on a manifold with two pumps, motorized valves,
   two flow meters and a float in the mash tun. Its Brew Day fly sparges (or batch sparges, by the Recipe).
+- **Two vessels, one pump**: one pot is both the HLT and the boil kettle, beside a mash tun, on a manifold with one pump and
+  motorized valves. The kettle heats the strike and the sparge water together; after the mash all of the sparge water goes onto
+  the grain and all of the wort comes back to the kettle for the boil (batch sparge).
 - **Brewzilla 3**: a 65 L Brewzilla all in one with no automation, everything set by hand. Skynet tells you what to set on
   the Brewzilla (power, set point, heaters, pump) and waits for your **Done**. It also has the **Water Tab** of the 3 Vessel
   sample: its two water valves are automated, but you still start them with a button.
@@ -15,9 +18,8 @@ The Schema dropdown (on the Menu Bar, the ☰ Menu > Schema tab and the About ta
 
 The last four run the same Brew Day: only the words change, from each vessel's own settings.
 
-The 3 Vessel sample is kept up to every new Rule, so it is the place to try new things. The other old sample (Two vessels,
-one pump) has been set aside for now. Each one comes back, one at a time, with the next **Update Setup**, once it is
-brought up to the current Rules (see [The Skynet Sample Schemas](184-skynet-sample-schemas-setup)).
+The 3 Vessel sample is kept up to every new Rule, so it is the place to try new things. More samples come, one at a time,
+with the next **Update Setup**, once each is brought up to the current Rules (see [The Skynet Sample Schemas](184-skynet-sample-schemas-setup)).
 Samples from that Setup are listed here too, after the 3 Vessel sample. (Some may also come back as Schema Templates, see
 [New Schema from a Skynet Template](157-schema-templates).)
 

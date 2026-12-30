@@ -1,0 +1,8 @@
+{
+  "order": 3.7,
+  "name": "Two vessels, one pump",
+  "title": "Two Vessel One Pump Brewery",
+  "version": "Two_Vessel_One_Pump_20261230T2300",
+  "description": "HLT and boil kettle in one pot, plus a mash tun, on the Skynet Manifold for 2 vessels and 1 pump: eight Motorized valves, a Flow meter, two temperature probes, one element, and a Water Tab with a Fire Hose valve and a motorized tap water valve. The kettle holds the strike and sparge water; guided brew day with batch sparge and hop alarms.",
+  "needs": "Arduino Mega (simulated until you switch it to real hardware on the Devices page)"
+}
