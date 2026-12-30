@@ -82,6 +82,7 @@ body.previewing #editBar .editRow > :is(input, select, textarea) { color: var(--
 @keyframes qdLock { 0% { border-color: #e53935; background: rgba(229,57,53,.35); } 50% { border-color: #ffd24a; background: rgba(255,210,74,.35); } }
 #ws .gfx.ip.qd { background-size: contain; background-repeat: no-repeat; background-position: center; z-index: 3; filter: drop-shadow(0 0 2px #000); }
 .pipes .qdTarget { fill: none; stroke: #3ddc84; stroke-width: 4; pointer-events: none; filter: drop-shadow(0 0 2px #000); }
+#ws .gfx.vessel.qdInto .vlabel { opacity: .15; }      /* a hose end going into its top: the Label fades so the green circle shows */
 .pipes .pipe, .pipes .flow, .pipes .drawing, .pipes .reducer { pointer-events: none; }
 .pipes .drawing { fill: none; stroke: var(--accent); stroke-width: 5; stroke-dasharray: 10 5; filter: drop-shadow(0 0 1.5px #000); }
 .pipes .pipeLabel { pointer-events: none; paint-order: stroke; stroke: #000; stroke-width: 3px; stroke-linejoin: round; }

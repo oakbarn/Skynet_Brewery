@@ -51,6 +51,10 @@ While you drag, the hose **flexes**: it leaves the pump the way it did before an
   flow goes on from the hose into that pipe.
 - **anywhere in the top third of a vessel**: the whole top third is one big IP. It is the same as putting the hose in the
   top of the vessel, and the hose end goes to the middle of the vessel's top.
+- **a Fermentor's top**: every Fermentor has this IP at its top, and the hose end goes into the opening drawn on its picture
+  (the lid, or the airlock lid of a bucket). A **small opening**, a Carboy's neck or a Corny Keg's lid, is not the whole top third:
+  bring the end near the opening and a **green circle** shows on it. Let go there and the hose is in. The Fermentor's Label fades
+  while the end is over it, so the circle is easy to see.
 - **anywhere else**: the end is loose, hanging in the air. If something pushes water into the hose (a Tap Water Valve that is On,
   or a running pump), it pours out of the open end, so the hose shows flow and a
   water splash in the color of the flow. An end left inside a Tee or Elbow, or very close to an IP, is in it: water goes on

@@ -4036,8 +4036,14 @@ Help 127).
   not only in Edit layout**: with the **left mouse button held a moment, then dragged** (Rule 2.9; the right button until 2026-11-24) on a computer, a **finger** on a phone or tablet (this is
   running the brewery, so it works in run mode, Rule 2.35). Dropped on an IP or a Quick Disconnect it joins it (a Quick Disconnect wins
   over the IP under it); anywhere in the **top third of a vessel** it is the same as putting the hose in the vessel's top (the whole top
-  third is one big IP); anywhere else the end is loose and no flow shows. Operators and admins can move it, the move is kept at once
+  third is one big IP; *changed 2026-12-30 for Fermentors, see below*); anywhere else the end is loose and no flow shows. Operators and admins can move it, the move is kept at once
   for every screen, and a 🔒 locked hose does not move.
+- **A Fermentor's top** (OakBarn Brewery, 2026-12-30: "vessels and Fermenters have a large IP at the top so you can drop in the
+  hose"; "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD
+  gets near"): every Fermentor kind has its top IP at the opening drawn on its picture (public/fermtop.js), and the hose end goes
+  there. A wide top (Conical, Unitank, buckets, Crock, drums, the Plastic Fermentors and Jug) is still the whole top third. A **small
+  opening** (Glass Carboy, Plastic Carboy, Corny Keg) is a round IP on the opening itself: the end goes in only within 50 px of it,
+  and a bigger green circle (30 px, an IP's is 16) shows there as it comes near ("Maybe even bigger circle"); the Fermentor's Label fades while the end is over it so the circle shows.
 - **It flexes as it moves** (OakBarn Brewery, 2026-11-14: "When moving a QD Hose, add some bend points to make the Hose Movement
   dynamic"): while the end is dragged, the hose leaves its fixed end the way it did before and hangs through several bend points,
   sagging more the farther the end goes.
@@ -13073,3 +13079,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 17.33 (No Boil water and sanitizer picks at Pre Brew, the Sanitize step branches on them, the water boils for the Recipe's minutes, the sample Brew Days follow the No Boil tick; OakBarn Brewery: "we will tell the user to choose a method in the Pre Brew or make his own"). Help 99, 100 (and French).
 - 2026-12-30: Added Rule 17.34 (Low Oxygen tick on mash Recipes, its Brew Day words; new Recipes start on the Setup Interview's Low Oxygen tick and Sparge Method). Help 99, 100 (and French).
 - 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
+- 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
