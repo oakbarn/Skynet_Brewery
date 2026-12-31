@@ -35,8 +35,24 @@ elseif skn_rcp_Level == 3
   ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."
   print "Extract in: on to the boil"
 else
+@if HERMS_Bath_Pump
+@if HERMS_Probe
+@else
+// an External HERMS with no HERMS probe set yet (2026-12-31): the Mash says so before it starts, instead of quietly running without it
+step "HERMS probe missing"
+ask "Your HLT has an External HERMS, but no probe is set for the wort coming out of the exchanger, so this Mash runs without the HERMS. To use it: Stop, set HERMS Probe on ☰ Menu > Brew Process, then Build the Brew Day again. Press Done to mash without the HERMS."
+@end
+@end
 @if Mash_Pump
 {{Mash_Pump}} = true
+@end
+@if HERMS_Probe
+@if HERMS_Bath_Pump
+// External HERMS (OakBarn Brewery, 2026-12-31): the HERMS Bath pump (his HLT Pump) sends the HLT water through the exchanger's outer tube
+// and back to the HLT while the wort goes through its inner tube. The "HERMS Bath" Manifold Set sets the valves for that first
+set_manifold "HERMS Bath"
+{{HERMS_Bath_Pump}} = true
+@end
 @end
 @each_mash_step
 if skn_rcp_Mash_Steps >= {{n}}
@@ -48,7 +64,12 @@ if skn_rcp_Mash_Steps >= {{n}}
   // never past its own water's Setpoint + 15 °F (8 °C); off when the pump stops or a probe is lost (the Brain sees to it)
   {{HLT_Heater}}.setpoint = skn_rcp_Mash_Step_{{n}}_Temp
 @if Mash_Pump
+@if HERMS_Bath_Pump
+  // an External HERMS: it heats only while both pumps run (no HLT water through the exchanger: nothing to heat the wort with)
+  {{HLT_Heater}}.followpump = "{{Mash_Pump}},{{HERMS_Bath_Pump}}"
+@else
   {{HLT_Heater}}.followpump = "{{Mash_Pump}}"
+@end
 @end
   {{HLT_Heater}}.follow = "{{HERMS_Probe}}"
   {{HLT_Heater}} = on
@@ -133,6 +154,12 @@ endif
 @end
 @if Mash_Pump
 {{Mash_Pump}} = false
+@end
+@if HERMS_Probe
+@if HERMS_Bath_Pump
+// the mash is done: the HERMS Bath pump stops, so the same pump is free for the sparge water
+{{HERMS_Bath_Pump}} = false
+@end
 @end
 step "First wort"
 @if Wort_Flow

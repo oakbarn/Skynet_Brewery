@@ -57,7 +57,7 @@ import { keepFermOn, restoreFermOn } from './lib/fermrestart.js';
 import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, runningFermentors, clockSuspect, readOffset, writeOffset, clockApart } from './lib/fermbackup.js';
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
-import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
+import { addManifoldSets, addManifoldIso, addCannedSets } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample, sampleOverwrites } from './lib/samples.js';
 import { addSampleRecipes } from './lib/samplerecipes.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -309,6 +309,8 @@ const catchUpNewBrewDay = () => {
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
+  // the canned Skynet Sets (the HERMS Bath, 2026-12-31): empty, once per Schema
+  try { const cs = addCannedSets(store); if (cs.length) { console.log(`Skynet Manifold Sets added: ${cs.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Skynet Manifold Sets not added: ${e.message}`); }
   // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
   try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
   // the Hop Drop Alarm (Rule 7.12, lib/processwidgets.js): a Hop Alarm made before it becomes one, once per Schema
