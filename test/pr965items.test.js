@@ -137,7 +137,9 @@ console.log('pr965items tests passed');
   assert.ok(!/\['voices'\]\]/.test(imp) && /\['items'\], \['skynet'\]\];/.test(imp), 'the Importer walks no Voice Commands page');
   assert.ok(/!answered \? \(applyHiddenVoices\(out\.schema\.elements\), \[\]\) : \(applyPageVoices\(out\.schema\.elements, voices\), \[\]\)/.test(srv), 'answers kept from the old page still count, else made behind the curtain');
   assert.ok(!app.includes('Import my Tabs and Processes'), 'the menu item has its new name everywhere');
-  assert.ok(app.includes("if (can('admin') && !S.importBuild && fromBruControl(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog)"), 'only for brewers who imported from BruControl');
+  // bruHeld = fromBruControl and not cleared (Rule 15.5 point 8, test/heldclear.test.js)
+  assert.ok(app.includes("if (can('admin') && !S.importBuild && bruHeld(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog)"), 'only for brewers who imported from BruControl');
+  assert.ok(fs.readFileSync(new URL('../public/bruimported.js', import.meta.url), 'utf8').includes('export const bruHeld = cfg => fromBruControl(cfg) && !cfg?.brewDefaults?.bruHeldCleared;'));
   assert.ok(!app.includes('OWN_NO_FILE') && app.includes("Your import file can\\'t be found."), 'no blue pop-up; a missing file gets a short word');
   const { fromBruControl } = await import('../public/bruimported.js');
   assert.equal(fromBruControl({}), false); assert.equal(fromBruControl({ brewDefaults: { bruImported: true } }), true);

@@ -2851,6 +2851,7 @@
  "Ticked by How is it heated? (Internal Electric Element)": "Cochée par How is it heated? (Internal Electric Element)",
  "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main.",
  "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle.",
+ "Never going back to your old program? Deletes the Workspaces, Scripts, Globals and other items your import holds for later. Your Devices, Tabs and Processes stay.": "Vous ne reviendrez jamais à votre ancien programme ? Supprime les Workspaces, Scripts, Globales et autres éléments que votre import garde pour plus tard. Vos Appareils, Onglets et Processus restent.",
  "Open the Manifold Grid to move a circle, turn a valve (H or V) or undo (Ctrl+Z). Save and Build all builds what you keep there.": "Ouvre le Manifold Grid pour déplacer un cercle, tourner une vanne (H ou V) ou annuler (Ctrl+Z). Save and Build all construit ce que vous y gardez.",
  "Locked so nothing moves by accident. Click to Unlock it and change the Manifold Grid.": "Verrouillé pour que rien ne bouge par accident. Cliquez pour le déverrouiller et changer le Manifold Grid.",
  "Lock it again, so nothing moves by accident.": "Verrouillez-le de nouveau, pour que rien ne bouge par accident."

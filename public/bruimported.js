@@ -7,4 +7,7 @@
 // Clear the import and Start Over keep, or that file itself. cfg: the Schema's config (S.config in the Panel, store.config on the Brain).
 export const fromBruControl = cfg => !!(cfg?.brewDefaults?.bruImported || cfg?.brewDefaults?.importPorts?.file);
 // the mark to save with brewDefaults when an Importer's file is read
-export const BRU_IMPORTED = { bruImported: true };
+// (bruHeldCleared false: a file read again may hold Workspaces and Scripts again, so the Menu offers them again, Rule 15.5 point 8)
+export const BRU_IMPORTED = { bruImported: true, bruHeldCleared: false };
+// what the import held for later (Workspaces, Scripts, Globals ...) still there? Cleared by ☰ Menu > Clear the import items held for later
+export const bruHeld = cfg => fromBruControl(cfg) && !cfg?.brewDefaults?.bruHeldCleared;
