@@ -3948,6 +3948,11 @@ straight Horizontal or Vertical pipe (or added right on one):
 - **Save and Build all puts its Flow Meter fittings in their pipes** (OakBarn Brewery, 2026-12-28: "the flow meters should be placed for
   the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold drop that feeds the Mash Tun's Sparge Arm,
   a Lauter (Wort) meter in the drop from the Mash Tun's Outlet, each cut in Vertical. With no such drop it stays under the manifold.
+  *Fixed 2026-12-31* (found while recording the manifold videos): a Flow meter Device picked **by hand** in a Flow Meter fitting's
+  Properties (Flow Meter: Select Flow meter Device or None), on the same Tab, now joins it the same way as a built one: the fitting shows
+  its Label, the Device's reading box keeps the flow and total, and the fitting has the IPs. Before, the fitting showed a second small
+  reading in the Device's own units (L/min) whatever the Units were. A fitting whose Device is on another Tab still shows the reading,
+  now in ☰ Menu > Settings > Units (Rule 2.59). Test: test/meterpick.test.js.
 - **No pipe or hose starts on an IP or a pipe end that is already joined** (OakBarn Brewery, 2026-12-28: "it is already taken so it
   should not have started a new Hose as there was no open IP"): a red note says so; start on an open (red) IP or an empty spot.
 - **Between the pipe's ends:** the pipe is cut into separate pipes, one joined to each of its IPs. The first keeps the pipe's
@@ -13188,3 +13193,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
+- 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
