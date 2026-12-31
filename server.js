@@ -103,6 +103,7 @@ import { Messaging, CARRIERS } from './lib/messaging.js';
 import { watchAlarmEmails } from './lib/alarmemail.js';
 import { cleanTalkLine } from './public/boardtalk.js';      // Board Talk (Rule 6.27)
 import { watchAlarmOutputs } from './lib/alarmoutputs.js';      // Alarm Digital Outputs (Rule 7.19)
+import { watchContactors } from './lib/contactor.js';      // a Contactor turned Off while its heater is On (Rule 6.63)
 import { watchDinPresses, followPressRename } from './lib/dinpress.js';      // a DIN button's On Press (Rule 6.38)
 import { BrainPower } from './lib/brainpower.js';      // sleep, Windows Update restarts and restarts (Rule 6.31)
 import { FlameWatch } from './lib/flamewatch.js';      // gas burner Flame Out safety (Rule 6.33)
@@ -543,6 +544,7 @@ watchAlarmEmails(store, {
 });
 // Alarm Digital Outputs (Rule 7.19): up to 2 Devices go ON and OFF with their Alarm
 watchAlarmOutputs(store, { log: text => { console.log(text); broadcast('print', { script: 'Alarm', text, ts: Date.now() }); } });
+watchContactors(store, { log: text => { console.log(text); broadcast('print', { script: 'Skynet', text, ts: Date.now() }); } });
 // On Press (OakBarn Brewery, 2026-11-19, Rule 6.38): a DIN push button runs a Process, Advances (Override) or cancels all alarms
 watchDinPresses(store, engine, { log: text => { console.log(text); broadcast('print', { script: 'DIN button', text, ts: Date.now() }); } });
 engine.on('show', ws => broadcast('show', ws));

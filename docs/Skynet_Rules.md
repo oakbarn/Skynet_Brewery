@@ -6866,6 +6866,37 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
 - Help 273 (EN and FR). The tests: test/valveswitch.test.js (a full simulated Brew Day on both 3 Vessel samples before, with every
   Manual Valve switched, and with only some switched).
 
+6.63 **Fan, Contactor (or Safety Relay) and Alarm Light Devices** (OakBarn Brewery, 2026-12-31, his Importer Digital Output page picture:
+  "add Fan and Contactor types with their own dialogs"; "the Manual Alarm is a Light (and could have optional Horn or Siren)"; "they are one
+  unit or the SSR could run both so no need for extra port"; "And a Relay can do the same as the contactor"; "in the set up for each element
+  (and a Rims Tube is an Element) if there is a Contactor or Relay Safety in addition to the On/Off of the heater"; "Add the optional
+  Contactor step Branch in turning on a electric element"). Each is ONE Device on ONE output Port (Rule 6.1), with its own Skynet picture
+  (Off and On), its own Add Device row (Devices: outputs) and its own Properties title and rows (public/owntypes.js):
+- **Fan** (Type ID Fan, DO@Fan; PWM@Fan on a PWM Port): a hot break fan, a vent or a cooling fan. No rows of its own.
+- **Contactor** (Type ID Cntctr, DO@Cntctr): **Which one** = Contactor or Safety Relay (a description only; both work the same way, and the
+  title follows it). **Powers** (read only) lists the heaters that name it.
+- **Each heater names its Contactor:** every Heating Element's Properties (a RIMS Tube's built-in heater too) have **Contactor or Safety
+  Relay**: None (the start) or one of the Contactor Devices. One Contactor may power several heaters.
+- **The optional Contactor step:** when a **Process** turns a heater On, its Contactor is turned On FIRST, then the heater. When a Process
+  turns the heater Off, its Contactor goes Off once no heater it powers is On. A **click** on the heater never turns the Contactor On (the
+  brewer's own safety step; OakBarn Brewery: "so I turn it on in my brewery"; "Process turns it on but it can be clicked"). A Contactor
+  turned Off by hand while its heater is On is left Off (the user decides, Rule 10.14) and the Process output says once that the heater has
+  no power; the next time a Process turns the heater On, the Contactor goes On again. `all_heaters_off`, Brew Day Stop and Emergency Off
+  (Rule 6.41 step 1) turn every Contactor Off (lib/heatersoff.js; nothing there turns one On). A heater with None, and a brewery with no
+  Contactor, runs every step exactly as before: no heater ever needs a Contactor (most breweries have none). lib/contactor.js.
+- **Alarm Light** (Type ID ALight, DO@ALight): **Comes on with it** = Light Only (the start), Light and Integral Horn, Light and Integral
+  Siren, Light and External Horn (same Voltage), Light and External Siren (same Voltage) (his list and order). It only says what the
+  brewer has: Skynet switches its one Port the same way. No voltage is asked and no wiring advice is given (OakBarn Brewery: "That is a
+  wiring issue for a user"). A Process turns it On to call the brewer; an Alarm turns it On with the Alarm as its Digital Output 1 or 2
+  (Rule 7.19).
+- **BruControl Importer:** its own pages **Fans**, **Contactors** and **Alarm Lights** after Glycol Chillers, in the Belongs To list.
+  Guessed by fixed words in the name: contactor or safety relay; fan (not one named for cooling); alarm, beacon, strobe, stack light,
+  warning light, siren or horn; before the heater words, so MB_14_do_RIMs_Contactor_Heat is a Contactor. The Contactors page asks
+  Which one and **Powers (Heating Element)** (optional; it starts on the one heater named like it): that heater comes in naming the
+  Contactor as its Contactor or Safety Relay. The Alarm Lights page asks Comes on with it (Pick one… first, then Light Only to start).
+- Pictures 316-321 (Rule 7.22). Help 274 (EN and FR). The tests: test/owntypes.test.js, test/contactorstep.test.js.
+- **Not built yet:** the Setup Interview tick for a heater's Contactor or Safety Relay (next PR).
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -13276,6 +13307,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
+- 2026-12-31: Added Rule 6.63 Fan, Contactor (or Safety Relay) and Alarm Light Devices (OakBarn Brewery: "add Fan and Contactor types with their own dialogs"): own Add Device rows, pictures, Properties and Importer pages; every heater (a RIMS Tube too) names its Contactor or Safety Relay, and a Process that turns a heater On turns its Contactor On first (a click never does); Emergency Off, all_heaters_off and Brew Day Stop turn Contactors Off. Help 274.
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).

@@ -6,7 +6,7 @@ Process can use the number or the file name, for example `MyAlarm.setgraphic = 1
 
 In the panel: Media page > **🔢 Skynet Picture numbers** shows this list with each picture, ready to print.
 
-278 pictures.
+284 pictures.
 
 | ID | File name | Group |
 |---:|---|---|
@@ -288,6 +288,12 @@ In the panel: Media page > **🔢 Skynet Picture numbers** shows this list with 
 | 313 | Skynet_TC15_Y.svg | Other Equipment |
 | 314 | Manual_TC15_3Way_L_Valve_Horizontal.svg | Valves |
 | 315 | Vessel_All_In_One.svg | Vessels |
+| 316 | Skynet_Alarm_Light_Off.svg | Lights LEDs |
+| 317 | Skynet_Alarm_Light_On.svg | Lights LEDs |
+| 318 | Skynet_Contactor_Off.svg | Other Equipment |
+| 319 | Skynet_Contactor_On.svg | Other Equipment |
+| 320 | Skynet_Fan_Off.svg | Other Equipment |
+| 321 | Skynet_Fan_On.svg | Other Equipment |
 
 ## Retired numbers (never used again)
 

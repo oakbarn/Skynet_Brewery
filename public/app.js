@@ -115,6 +115,7 @@ import { FLOAT_MOUNTS, FLOAT_MOUNT_TIP, FLOAT_VESSEL_TIP, FLOAT_BUILT_IN_TIP, FL
 import { isPortPump, isHandPump, AIO_CONTROLLERS, AIO_PUMPS, AIO_GRAINS, AIO_OUTLETS, AIO_SWITCH_COUNTS, AIO_SWITCHES_MAX, AIO_JOBS, AIO_GUESS_TITLE, KETTLE_GUESS_TITLE, aioGuessLines, aioDefaultsFor, AIO_SWITCH_NOTE, AIO_SWITCH_TIP, aioDefaultsOf, aioSwitchCount, switchPicks, suggestedPick, aioToCheck } from './aio.js';      // the All in One's attributes and heater switches (Rule 5.52)
 const isAioType = t => /^all\s*in\s*one$/i.test(String(t ?? '').trim());      // as public/vesselroles.js
 import { PLACE_ROWS, MOVE_WHEN, NEVER_MOVES, probePlaces, placeNow, movableProblem, MOVE_CAUTION as IV_MOVE_CAUTION, MOVE_TICK_TIP, canTickMovable, movableFromInterview } from './movableprobe.js';      // Movable probes (Rule 6.58)      // Future Use: No Hardware Yet (PR 965 test run, items 6 and 8)
+import { OWN_LOOKS, ALARM_SOUNDS, isHeaterDevice, OWN_WORDS, SAFETY_KINDS, ownWord } from './owntypes.js';      // Fans, Contactors and Alarm Lights (Rule 6.63)
 // Skynet Panel browser app (plain JavaScript, works in Chrome, Edge, Safari, Firefox, DuckDuckGo)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -8566,6 +8567,20 @@ $('#editMode').addEventListener('change', e => {
   if (!e.target.checked && editing) { e.target.checked = true; return leaveLayout(); }
   setEditing(e.target.checked);
 });
+// The own rows of a Contactor and an Alarm Light (Rule 6.63): the heater a Contactor powers (None, or a heater on this Schema), and what
+// comes on with an Alarm Light (a description only; its one Port is switched the same way). A Fan has none of its own.
+const ownEls = () => (editing ? draft?.elements : S.config?.elements) ?? [];
+// a heater's Contactor or Safety Relay: None, or one of the Contactor Devices (one Contactor may power several heaters)
+const contactorChoices = it => { const names = ownEls().filter(e => e.subtype === 'contactor' && e.name !== it.name).map(e => e.name).sort();
+  if (it.safetyContactor && !names.includes(it.safetyContactor)) names.unshift(it.safetyContactor);
+  return [['', 'None'], ...names.map(n => [n, n])]; };
+const poweredBy = it => ownEls().filter(e => e.safetyContactor && e.safetyContactor === it.name && isHeaterDevice(e)).map(e => e.label || e.name);
+const ownTypeFields = it => it.subtype === 'contactor' ? [['safetyKind', 'Which one', 'sel', SAFETY_KINDS, false, false, { tip: SAFETY_KIND_TIP }], ['_powers', 'Powers', 'ro', poweredBy(it).join(', ') || 'None yet: pick this Contactor in a heater\'s Contactor or Safety Relay', false, false, { tip: CONTACTOR_POWERS_TIP }]]
+  : it.subtype === 'alarmLight' ? [['alarmSound', 'Comes on with it', 'sel', ALARM_SOUNDS, false, false, { tip: ALARM_SOUND_TIP }]] : [];
+const SAFETY_KIND_TIP = 'A Contactor or a Safety Relay: both work the same way in Skynet. It only says which one you have.';
+const CONTACTOR_POWERS_TIP = 'The heaters that name this Contactor in their own Contactor or Safety Relay box. A Process that turns one of them On turns this Contactor On first.';
+const SAFETY_CONTACTOR_TIP = 'A Contactor or Safety Relay in addition to this heater\'s own On / Off. None: there is none. When a Process turns this heater On, it turns the Contactor On first, and Off again when no heater it powers is On. A click on the heater does not turn the Contactor On.';
+const ALARM_SOUND_TIP = 'What comes on with the light: nothing, or a Horn or Siren built in or added. It only says what you have. Skynet turns its one Port On and Off the same way.';
 // Ready-made Device Outputs: a Digital Output with its kind, IPs, pictures and tap behaviour already set (all can be changed after)
 const GLYCOL_PIC = 'Images/Skynet/Chillers/Skynet_Glycol_Chiller.svg';      // ONE generic glycol chiller picture for the Device and the Widget (Rule 6.48)
 const PRESETS = {
@@ -8582,6 +8597,8 @@ const PRESETS = {
   // right. It starts on Direct (just On or Off); Hysteresis is allowed too, with a plus Offset (it cools) and a 5 minute On delay so the
   // compressor never short cycles
   fermChiller: { type: 'digitalOut', subtype: 'fermChiller', typeCode: 'FChill', heatMethod: 'onoff', methodSpot_hysteresis: true, onOffset: 2, onDelay: 300, ipIn: 'left', ipOut: 'right', w: 150, h: 150, imageOff: GLYCOL_PIC, imageOverlay: BOLT, hideValue: true, tap: 'toggle', onText: 'ON', offText: 'OFF' },
+  // a Fan, a Contactor and an Alarm Light (Rule 6.63): their own Devices with their own Skynet pictures (public/owntypes.js)
+  fan: OWN_LOOKS.fan, contactor: OWN_LOOKS.contactor, alarmLight: OWN_LOOKS.alarmLight,
   valve: { type: 'digitalOut', subtype: 'valve', ipIn: 'top', ipOut: 'bottom', w: 150, h: 150, imageOff: 'Images/Skynet/Valves/Motorized_TC15_Ball_Valve_Vertical.svg', imageOverlay: BOLT, hideName: true, hideValue: true, tap: 'toggle', onText: 'OPEN', offText: 'CLOSED' },
 };
 // Arduino Mega 2560 pin lists for the pin picker. Analog pins are shown as A0-A15 with BruControl's number (54-69); either can be typed.
@@ -8606,6 +8623,10 @@ const ADD_MENU = [
     ['Valve (relay output with an IP at each end)', 'valve', 'Valve'],
     // the Ferment Chiller Device (Rule 6.48; the Manual Glycol Chiller Widget is with the Manual Widgets)
     ['Ferment Chiller (a glycol chiller on a relay output: Direct On / Off, Hysteresis by its Probe, or Duty Cycle)', 'fermChiller', 'FChill'],
+    // Fan, Contactor and Alarm Light (Rule 6.63, OakBarn Brewery 2026-12-31): each its own Device on one Port
+    ['Fan (on a relay output: a hot break fan, a vent or a cooling fan)', 'fan', 'Fan'],
+    ['Contactor or Safety Relay (on a relay output: powers heaters; each heater names it in its own Properties)', 'contactor', 'Cntctr'],
+    ['Alarm Light (on a relay output: a light, or a light with a Horn or Siren, on one Port)', 'alarmLight', 'ALight'],
     // was "Proportional valve 0-100 % (analog output)" (Fritz, 2026-11-03): the user's own proportional valve, beside the Skynet ones
     ['➕ New User Defined Proportional Valve 0-100 % (analog output): your own picture, you set its In and Out IPs', 'propValve', 'PropValve'],      // ➕ New: it makes one (OakBarn Brewery, 2026-11-18)
   ]],
@@ -16947,7 +16968,7 @@ const F = {
   digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW()] : []),
     // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
     ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_OF_TIP, open: { go: () => editItem('el', it.burnerOf), what: `the Properties of ${it.burnerOf}`, tip: 'Opens the Burner\'s own settings (its Gas Valve). When you close them, the Igniter comes back.' } }]] : []),
-['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)'], ['fermChiller', 'Ferment Chiller (a glycol chiller)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Motorized Valve Controlled By Skynet'], ['manual', 'Manual Valve']]],
+['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)'], ['fermChiller', 'Ferment Chiller (a glycol chiller)'], ['fan', 'Fan'], ['contactor', 'Contactor'], ['alarmLight', 'Alarm Light']], true], ...ownTypeFields(it), ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Motorized Valve Controlled By Skynet'], ['manual', 'Manual Valve']]],
     ['orientation', 'Orientation (where its two pipe ends are)', 'sel', [['', '(by its shape)'], ['h', 'Horizontal'], ['v', 'Vertical'], ['l45', '45 degrees Left'], ['r45', '45 degrees Right']]],
     ...IP_AT_FIELDS,
     ['service', 'Service (what flows through it; a Gas valve can heat a vessel)', 'sel', [['', '(not set)'], ...Object.entries(VALVE_SERVICE)]], ['tapwater', 'Tap water valve (open = tap water flows, no pump needed)', 'bool', undefined, true], ['tapwaterOut', 'Tap Water flows (a tap water valve only; the choices follow the way it sits)', 'sel', tapOutChoices(it)], ...VALVE_LIST_FIELDS(it)] : []), ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 22, or A5 = 59)', 'pin', 'digital'], ['activeLow', 'Active High / Active Low', 'hilo', null, false, false, { tip: ACTIVE_TIP }], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'], ['imageOn', 'Picture when on', 'gpick'], ['imageOff', 'Picture when off', 'gpick'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
@@ -17657,6 +17678,9 @@ function heatFields(it, x = {}) {
     ['heatMethod', 'Current Method', 'sel', on.map(([k, w]) => [k, methodLabel(w, k, coolsBy(it))]), true, 'b', { tip: m === 'hysteresis' ? HYS_HOVER_TIP : T.heatMethod, methodPop: true, with: [['methodShort', 'Short Label', 'bool', null, true, false, { tip: T.eMethodShort }], ['_onTog', 'On / Off', 'elemtog', null, false, false, { tip: T.elemTog }]], ...x }],
     // what switches it sets its Hysteresis range (OakBarn Brewery, 2026-11-10, Rule 6.29)
     ['switchedBy', 'Hardware Controller', 'sel', switchedByChoices(), true, false, { tip: T.switchedBy, ...x }],
+    // a Contactor or Safety Relay in addition to its own On / Off (Rule 6.63, OakBarn Brewery 2026-12-31: "in the set up for each element (and a
+    // Rims Tube is an Element) if there is a Contactor or Relay Safety in addition to the On/Off of the heater"): None, or a Contactor Device
+    ['safetyContactor', 'Contactor or Safety Relay', 'sel', contactorChoices(it), false, false, { tip: SAFETY_CONTACTOR_TIP }],
     ['_msHead', 'Method Settings', 'head', null, false, false, { tip: T.eMethodSet, ...x }],
     ['_msets', '', 'msets', HEAT_METHODS.map(([k, w]) => [k, w]), false, false, x],
     ...(on.length > 1 ? [['_cmHead', 'Control Method', 'head', null, false, false, { tip: T.controlMethod(it, m), ...x }], ['_balloons', '', 'mballoons', on, false, false, x]] : []),
@@ -20899,7 +20923,8 @@ function openTabProps(name) {
 }
 // The Properties title of a Device or Widget (Fritz, 2026-10-27): a Widget is a Widget, never an "element", e.g. Picture Widget, Digital Out Device
 const TYPE_TITLE = { hydrometer: 'Hydrometer', valueWidget: 'Value', codeValueWidget: 'Code Value', timeWidget: 'Time', dateTimeWidget: 'DateTime', gGlobal: 'gGlobal', pwmOut: 'PWM Output', analogIn: 'Analog Input', analogOut: 'Analog Output', digitalIn: 'Digital Input', digitalOut: 'Digital Output', pid: 'PID', deadband: 'Deadband', soundPlayer: 'Sound Player', [VIDEO_TYPE]: 'Video', flowMeter: 'Flow Meter', dutyCycle: 'Duty Cycle' };
-const elTitle = e => `${TYPE_TITLE[e.type] || e.type[0].toUpperCase() + e.type.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2')} ${isDevice(e) ? 'Device' : 'Widget'}`;
+// a Fan, Contactor or Alarm Light has its own title (Rule 6.63): Contactor Device
+const elTitle = e => `${OWN_WORDS[e.subtype] && (e.type === 'digitalOut' || e.type === 'pwmOut') ? ownWord(e) : TYPE_TITLE[e.type] || e.type[0].toUpperCase() + e.type.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2')} ${isDevice(e) ? 'Device' : 'Widget'}`;
 TYPE_TITLE[PROCESS_WIDGET_TYPE] = PROCESS_WIDGET_WORD.replace(/ Widget$/, '');      // "Process Widget Properties" (Rule 1.31)
 // 🗑 Delete an item (Properties Delete, and the Delete key in Edit layout): no "Delete this item?" box, ↩ Undo (Ctrl+Z) brings it back
 async function deleteItem(kind, item) {

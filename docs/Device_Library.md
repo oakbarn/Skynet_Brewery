@@ -219,6 +219,15 @@ What each ID means:
 - **Method:** Direct (On / Off), Hysteresis or Duty Cycle. **Temperature Probe:** controls it on Hysteresis, read only otherwise; Flame Out (Rule 6.33) always watches it.
 - Gas Type, Flame Out, Burner Lit alarm and Burner Voice Command as before. The caveat line is on its Properties page.
 
+### 4.3f Fan, Contactor (or Safety Relay) and Alarm Light (Rule 6.63)
+- **Add menu:** Devices: outputs > Fan / Contactor or Safety Relay / Alarm Light. Each is ONE Digital Output on ONE Port, its own Skynet
+  picture (Off and On: `Skynet_Fan_*`, `Skynet_Contactor_*`, `Skynet_Alarm_Light_*`), `subtype` fan / contactor / alarmLight
+  (public/owntypes.js). Names: `BM_26_DO@Fan_Hot~Break~Fan_BH`, `BM_14_DO@Cntctr_RIMs~Contactor_BH`, `BM_28_DO@ALight_Manually_BH`.
+- **Contactor:** Which one (`safetyKind`: contactor / relay), Powers (read only). Each heater names it in its own **Contactor or Safety
+  Relay** box (`safetyContactor`, a RIMS Tube's heater too); a Process that turns the heater On turns the Contactor On first (lib/contactor.js).
+- **Alarm Light:** Comes on with it (`alarmSound`: none, intHorn, intSiren, extHorn, extSiren); a description only.
+- **BruControl Importer:** pages Fans, Contactors, Alarm Lights.
+
 ### 4.3a Skynet Motorized Ball Valve Device (Skynet Template, Rules 5.16 and 5.17)
 - **Add menu:** Valves (and On/Off) on the Edit layout bar, at the top: **Motorized Ball Valve, open / closed (relay)**, then
   **Pick the valve** > **Skynet Motorized Ball Valve** (starts Horizontal). The Add box and Properties are the Pump's drill-down
