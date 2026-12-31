@@ -63,3 +63,14 @@ With Use Voice Commands on, the button reads **Load it now and set the Voice Com
 **☰ Menu > Voice Commands**: every Device and Widget with the words you say to Alexa, Google Home or Siri. **▶** says them out loud,
 **Hard to say?** and **Easier to say** offer plainer words, a red row is used twice or can't be used, and **Save** keeps them. You can
 open the same table from the Menu any time.
+
+## Clear what the import holds for later
+
+Never going back to your old program? **☰ Menu > 🗑 Clear the import items held for later** (Admins) deletes what your import file still holds
+for this page: the Workspaces not made into Tabs, the Scripts, Globals and Inspectors, and the items kept to bring in later.
+
+- A red warning comes first. It lists how many of each, and says it **can't be undone**. **Go back** changes nothing; **Yes, delete them**
+  clears them.
+- **These stay:** your Devices, Tabs and Processes, your old program's own files, and the firmware backups that
+  **↩ Put the old firmware back** uses. The Setup Interview can still read your Interfaces and Ports from the import file.
+- Afterwards both Menu items are gone. A new export from the Importer brings the items back.

@@ -177,7 +177,9 @@ console.log('importports guesses and SPI RTD tests passed');
   assert.equal(startVoice(items[2], { 'B|28': 'Mine' }, { 'B|28': '' }), '', 'a Voice Command left blank on purpose stays blank');
   assert.equal(startLabel(items[2], { 'B|28': 'Mine' }), 'Mine');
   assert.equal(importSuggested(items[0], 'BR', 'Red Pump', 'pump'), 'BR_24_DO@Pump_Red~Pump');
-  assert.equal(importSuggested(items[2], 'BR', 'Alarm Light', 'light'), 'BR_28_DO@Light_Alarm~Light');
+  // a Light alone named for an alarm is an Alarm Light, Light Only (OakBarn Brewery, 2026-12-31, Rule 6.63)
+  assert.equal(importSuggested(items[2], 'BR', 'Alarm Light', 'light'), 'BR_28_DO@ALight_Alarm~Light');
+  assert.equal(importSuggested(items[3], 'BR', 'Panel Light', 'light'), 'BR_30_DO@Light_Panel~Light');
   const c = importPortsClean({ file: 'f', items, picks: {}, roles: {}, kinds: { 'B|24': 'pump', 'B|9': 'pump', 'B|28': 'nope' }, labels: { 'B|28': 'A~b' } });
   assert.deepEqual([c.kinds, c.labels], [{ 'B|24': 'pump' }, { 'B|28': 'A b' }], 'kept: only known items and kinds'); }
 console.log('importports On / Off kinds and Names tests passed');
