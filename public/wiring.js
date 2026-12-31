@@ -5,6 +5,8 @@
 // Name keeps following it (the Port is part of the Name, Rule 3.1); the brewer sees the new Name and can untick it.
 // Pure functions here (used by public/app.js and test/wiring.test.js); the dialog itself is in public/app.js (wiringDialog).
 import { shieldWarning } from './unishield.js';
+import { cleanApiName, apiNameKey, apiNameProblem } from './apiname.js';
+import { tidyLabel } from './naming.js';
 import { isLinkLaterWarning, isDevice, portClash, busCheck, rtdPinError, ethernetPinError, lowVoltWarning, freePins, oneWirePort, oneWireId, oneWireCircuits, owCircuitOf, uniqueName, portKeys } from './naming.js';
 
 const isOneWire = e => e?.type === 'temperature' && (!e.sensor || e.sensor === 'ds18b20');
@@ -95,11 +97,16 @@ export const portFree = (e, iface, port, elements, devices) => !!iface && String
 // Processes follow on the Brain (the hidden key, Rule 3.6).
 export function applyWiring(cfg, picks, suggest, tabOf = () => '') {
   const elements = (cfg?.elements || []).map(e => ({ ...e })), graphics = (cfg?.graphics || []).map(g => ({ ...g }));
-  const changed = [], renaming = [];
+  const changed = [], renaming = [], edited = [];
   for (const [i, e] of elements.entries()) {
     const p = picks.get(e.name); if (!p || portLocked(e, cfg.devices)) continue;      // a real Interface's Port stays (Rule 18.35)
     const w = wiredAs(e, p.iface, p.port);
     if (w.device !== e.device || String(w.channel ?? '') !== String(e.channel ?? '') || owChoiceOf(w) !== owChoiceOf(e)) { elements[i] = w; changed.push(e.name); }
+    // its Label and Voice Command, typed in the table too (OakBarn Brewery, 2026-12-31: "allow the user in a dialog to also change the
+    // Label, add or change the voice command"); a blank Label is never saved (Rule 18.28)
+    const lab = typeof p.label === 'string' ? tidyLabel(p.label) : null, voice = typeof p.voice === 'string' ? cleanApiName(p.voice) : null;
+    if (lab && lab !== (e.label ?? '')) { elements[i] = { ...elements[i], label: lab }; if (!edited.includes(e.name)) edited.push(e.name); }
+    if (voice !== null && voice !== cleanApiName(e.apiName)) { const x = { ...elements[i] }; if (voice) x.apiName = voice; else delete x.apiName; elements[i] = x; if (!edited.includes(e.name)) edited.push(e.name); }
     if (p.rename) renaming.push(i);
   }
   // the new names: each made unique against every name that stays and every new name given before it
@@ -124,7 +131,7 @@ export function applyWiring(cfg, picks, suggest, tabOf = () => '') {
       }
     }
   }
-  return { elements, graphics, renames, changed };
+  return { elements, graphics, renames, changed, edited };
 }
 // every setting that names a renamed Device (follow, input, heater, a Clone's of ...), never its own name, Label or text
 const OWN = new Set(['name', 'displayName', 'label', 'text', 'description', 'units', 'unit']);
@@ -156,4 +163,14 @@ export function saveAsCheck(name, { active, fromSample, names = [] }) {
   if (low === String(active ?? '').toLowerCase()) return fromSample ? { error: 'This Schema came from a sample. Give the new Schema its own name, so the sample stays as it is.' } : { same: true };
   if (names.some(x => String(x).toLowerCase() === low)) return { error: `There is already a Schema called "${n}".` };
   return { fresh: true };
+}
+
+// A Label or Voice Command typed in the Wiring Table: '' when it is fine, else what is wrong (shown in its row, Save waits).
+// items: every item that has a Voice Command, as the table shows them now (its own row is skipped by name)
+export function labelProblem(label) { return tidyLabel(label) ? '' : 'The Label cannot be blank.'; }
+export function voiceProblem(v, selfName, items = []) {
+  const n = cleanApiName(v); if (!n) return '';
+  const bad = apiNameProblem(n); if (bad) return bad.replace(/^API_Name:?\s*/, 'Voice Command: ');
+  const k = apiNameKey(n), o = items.find(x => x && x.name !== selfName && apiNameKey(x.apiName) === k);
+  return o ? `The Voice Command must be Unique: "${n}" is already used by ${o.label || o.name}.` : '';
 }

@@ -18,10 +18,11 @@ Each row is one Device that is wired to a board. Rest the mouse on a column name
 | Column | What it shows |
 |---|---|
 | **Tab** | The Tab the Device is on. |
-| **Label** | The Label shown on the Tab. |
+| **Label** | The Label shown on the Tab. Type a new one here; it can't be blank. |
 | **Device Type** | The Device Type, for example DO@Pump. |
 | **Interface** | The board this Device is wired to. **➕ Add new Interface…** (the first choice) adds a board. |
 | **Port** | The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index (BM_1wire_1x4) instead. |
+| **Voice Command** | The words that run it by voice. Type new ones, or leave it blank for none. Shown when Voice Commands are used. |
 | **Name** | The Device name, and its new Name when it changes. |
 
 **Only sample Ports change here.** A sample Schema's board is a pretend one (a Sample Interface, in Simulator): its Ports are only
@@ -44,11 +45,16 @@ pop-up as everywhere else opens (see [Interfaces](76-interfaces)); the new board
 
 A DS18B20 probe picks its **1-Wire Index** instead of a pin. Which real probe is which is set on **Devices > 🌡 OneWire Probes**.
 
-## The Name follows the Port
+## The Name follows the Port and the Label
 
-The Port is part of a Device name (BM_22_DO@Pump_Pump_BH is on pin 22 of BM). When the Port changes, a Device that has its Suggested
-Name shows its new Name in green under the old one, with the **New Name** Tick Box ticked. Untick it to keep the old Name. A Device
-with a Name of its own keeps it unless you tick the box.
+The Port and the Label are part of a Device name (BM_22_DO@Pump_Pump_BH is the Pump on pin 22 of BM). When you change a row, its Name
+starts on the Suggested Skynet Name: the new Name shows in green under the old one, with the **New Name** Tick Box ticked. Untick it to
+keep the old Name.
+
+## Label and Voice Command
+
+Type a new **Label** or **Voice Command** right in the row. A Label can't be blank. Each Voice Command must be Unique (capitals and
+spaces don't count) and can't be one of Skynet's own; a problem shows in red in the row, and Save waits until it is fixed.
 
 Nothing is renamed until you Save. Then every Process, picture, pipe, Clone and Transfer Profile that used the old Name follows the new
 one by itself.

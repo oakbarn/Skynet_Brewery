@@ -18,10 +18,11 @@ Chaque ligne est un appareil câblé à une carte. Laissez la souris sur le nom 
 | Colonne | Ce qu'elle montre |
 |---|---|
 | **Tab** | L'onglet où se trouve l'appareil. |
-| **Label** | Le Label affiché sur l'onglet. |
+| **Label** | Le Label affiché sur l'onglet. Tapez-en un nouveau ici ; il ne peut pas être vide. |
 | **Device Type** | Le type d'appareil, par exemple DO@Pump. |
 | **Interface** | La carte à laquelle cet appareil est câblé. **➕ Add new Interface…** (le premier choix) ajoute une carte. |
 | **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM_1wire_1x4) à la place. |
+| **Voice Command** | Les mots qui le commandent à la voix. Tapez-en de nouveaux, ou laissez vide pour aucun. Affiché quand les Voice Commands sont utilisées. |
 | **Name** | Le nom de l'appareil, et son nouveau nom quand il change. |
 
 **Seuls les ports d'exemple changent ici.** La carte d'un Schema d'exemple est une carte fictive (une Sample Interface, en
@@ -47,11 +48,17 @@ ensuite dans chaque liste d'interfaces.
 Une sonde DS18B20 choisit son **index 1-Wire** au lieu d'une broche. Quelle sonde réelle est laquelle se règle dans
 **Devices > 🌡 OneWire Probes**.
 
-## Le nom suit le port {#the-name-follows-the-port}
+## Le nom suit le port et le Label {#the-name-follows-the-port-and-the-label}
 
-Le port fait partie du nom d'un appareil (BM_22_DO@Pump_Pump_BH est sur la broche 22 de BM). Quand le port change, un appareil qui
-porte son nom suggéré montre son nouveau nom en vert sous l'ancien, avec la case **New Name** cochée. Décochez-la pour garder l'ancien
-nom. Un appareil qui a son propre nom le garde, sauf si vous cochez la case.
+Le port et le Label font partie du nom d'un appareil (BM_22_DO@Pump_Pump_BH est la pompe sur la broche 22 de BM). Quand vous changez
+une ligne, son nom commence sur le nom suggéré par Skynet : le nouveau nom s'affiche en vert sous l'ancien, avec la case **New Name**
+cochée. Décochez-la pour garder l'ancien nom.
+
+## Label et Voice Command {#label-and-voice-command}
+
+Tapez un nouveau **Label** ou une nouvelle **Voice Command** directement dans la ligne. Un Label ne peut pas être vide. Chaque Voice
+Command doit être unique (majuscules et espaces ne comptent pas) et ne peut pas être une de celles de Skynet ; un problème s'affiche en
+rouge dans la ligne, et Save attend qu'il soit corrigé.
 
 Rien n'est renommé avant Save. Ensuite chaque Process, image, tuyau, Clone et Transfer Profile qui utilisait l'ancien nom suit le
 nouveau tout seul.

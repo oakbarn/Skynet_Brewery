@@ -6320,9 +6320,13 @@ sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiri
    PWM or counter pin is offered to a Device that doesn't need it, with the heads-up of point 6 in its row, so wiring already made can
    be matched. Two Devices never get one Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
    Devices > 🌡 OneWire Probes.
-5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
-   green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
-   (the box starts unticked). Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
+5. **Name:** a changed row's Name starts on its Suggested Name (Rule 3.1), following its new Interface, Port and Label (CHANGED
+   2026-12-31, OakBarn Brewery: "the name use the suggested Skynet name by default"; before, a Name of its own started unticked): the
+   row shows the new Name in green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name.
+   **Label** and **Voice Command** (Added 2026-12-31, OakBarn Brewery: "allow the user in a dialog to also change the Label, add or
+   change the voice command") are typed in the row: a Label is never blank (Rule 18.28); a Voice Command follows Rule 6.18 (Unique,
+   capitals and spaces not counting, never a reserved one; blank = none), its column shown only while Voice Commands are used. A
+   problem shows in red in the row (point 6) and Save waits. Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
    Clone and Transfer Profile row that used the old Name follows it (Rule 3.6).
 6. **Problems show in the row**, never as a pop-up: in red with ⛔ when Save can't go on (no Interface or Port picked, a bus pin, an RTD
    or Ethernet pin), and one warning for a changed row (a few-of-a-kind pin, a 3.3 V board).
@@ -13191,3 +13195,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
+- 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).

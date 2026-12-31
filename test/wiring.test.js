@@ -72,7 +72,7 @@ assert.equal(JSON.stringify(cfg.elements).includes(pump.name), true, 'the config
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 assert.match(html, /id="wiringBtn"/);
 assert.match(app, /\['Wiring Table', '#wiringBtn'\]/);
-const dlg = app.slice(app.indexOf('async function wiringDialog'), app.indexOf('async function wiringDialog') + 11000);
+const dlgAt = app.indexOf('async function wiringDialog'), dlg = app.slice(dlgAt, app.indexOf('\n}\n', dlgAt) + 2);
 assert.match(dlg, /dlgBtnGroup' }, save, undo, close, x\)/, 'Save · Undo · Close · ✕');
 assert.match(dlg, /addInterfaceDialog\(\{\}\)/, 'the same Add Interface pop-up');
 assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no browser pop-ups');
@@ -144,3 +144,29 @@ console.log('wiring import Port tests passed');
   assert.equal(saveAsStart('Three vessels, one pump', true, ['Three vessels, one pump']), 'Three vessels, one pump #2');
 }
 console.log('wiring all Ports tests passed');
+
+// the Label and the Voice Command are typed in the Wiring Table too, and the Name starts on the Suggested one (OakBarn Brewery,
+// 2026-12-31: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested
+// Skynet name by default")
+{ const { applyWiring, labelProblem, voiceProblem } = await import('../public/wiring.js');
+  const cfg = { devices: [{ name: 'Brewery Mega', board: 'mega', connection: 'simulator', sample: true }],
+    elements: [{ name: 'BM_22_DO@Pump_Pump_BH', type: 'digitalOut', subtype: 'pump', device: 'Brewery Mega', channel: '22', label: 'Pump', workspace: 'Brew House' },
+      { name: 'Kettle', type: 'digitalOut', subtype: 'valve', device: 'Brewery Mega', channel: '24', label: 'Kettle out', apiName: 'Kettle out', workspace: 'Brew House' }], graphics: [] };
+  const sug = e => `BM_${e.channel}_DO@Pump_${e.label.replace(/ /g, '~')}_BH`;
+  const r = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: ' Wort  Pump ', voice: ' wort pump ', rename: true }],
+    ['Kettle', { iface: 'Brewery Mega', port: '24', voice: '' }]]), sug);
+  assert.equal(r.elements[0].label, 'Wort  Pump'.replace('  ', '  '), 'the Label is trimmed');
+  assert.equal(r.elements[0].apiName, 'wort pump', 'the Voice Command is saved');
+  assert.equal(r.elements[0].name, 'BM_22_DO@Pump_Wort~~Pump_BH'.replace('~~', '~~'), 'the Name follows the new Label');
+  assert.equal(r.elements[1].apiName, undefined, 'a blank Voice Command is none');
+  assert.deepEqual(r.edited.sort(), ['BM_22_DO@Pump_Pump_BH', 'Kettle']);
+  const keep = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: '   ' }]]), sug);
+  assert.equal(keep.elements[0].label, 'Pump', 'a blank Label is never saved');
+  assert.ok(labelProblem('  '), 'a blank Label is a problem'); assert.equal(labelProblem('HLT'), '');
+  assert.match(voiceProblem('KETTLE  OUT', 'X', cfg.elements), /Unique/, 'capitals and spaces do not count');
+  assert.equal(voiceProblem('Kettle out', 'Kettle', cfg.elements), '', 'its own Voice Command is fine');
+  assert.match(voiceProblem('Done', 'X', []), /Voice Command/, 'a Skynet Voice Command is refused');
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("const renameOf = e => picks.get(e.name)?.rename ?? true;"), 'the Name starts on the Suggested Name');
+}
+console.log('wiring Label and Voice Command tests passed');
