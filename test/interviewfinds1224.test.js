@@ -22,7 +22,7 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
   const keys = a => mfPicksFor(a).map(x => x[0]);
   assert.deepEqual(keys({ vesselCount: '3', pumpTotal: '1' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap']);
   assert.deepEqual(keys({ vesselCount: '4', pumpTotal: '1' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'more than 3 vessels: a Skynet Manifold as a starting point (2026-12-27)');
-  assert.deepEqual(keys({ vesselCount: '2', pumpTotal: '4' }), ['own'], 'more than 3 pumps: Draw my Own');
+  assert.deepEqual(keys({ vesselCount: '2', pumpTotal: '4' }), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'more than 3 pumps: the Pre-Made ones too, up to 3 pumps in them (CHANGED 2026-12-31)');
   assert.match(mfPickWords({ vesselCount: '4', pumpTotal: '1' }), /Skynet's Manifolds are made for 1 to 3 vessels. You have 4: a Skynet Manifold is a starting point/);
   assert.equal(mfPickWords({ vesselCount: '3', pumpTotal: '2' }), '');
   const grav = mfPicksFor({ vesselCount: '2', pumpTotal: '0' });
@@ -197,7 +197,8 @@ console.log('vessel parts fermentors ok');
   assert.deepEqual(mfJoinOf(pk), ['v2', 'v3', 'v1'], '#1 of each job, in the order built');
   assert.deepEqual(mfJoinOf({ ...pk, mfVesselOrder: ['HLT 2', 'HLT', 'Mash Tun', 'BK 2', 'BK 1'] }), ['v5', 'v3', 'v4'], 'Order your vessels decides which is #1');
   assert.deepEqual(mfPlanOf(pk).labels, ['HLT', 'Mash Tun', 'BK 1']); assert.equal(mfPlanOf(pk).vessels, 3);
-  assert.deepEqual(mfPicksFor({ ...four, pumpTotal: '4' }).map(x => x[0]), ['own'], 'more than 3 pumps: Draw my Own only');
+  // CHANGED 2026-12-31 (his 5.20 picture): more than 3 pumps also gets the Pre-Made ones, with up to 3 pumps ticked in (test/premadepumps.test.js)
+  assert.deepEqual(mfPicksFor({ ...four, pumpTotal: '4' }).map(x => x[0]), ['own', 'skynet', 'skynetFerm', 'skynetFermTap'], 'more than 3 pumps: the Pre-Made ones too');
   const fm = SETUP_QUESTIONS.find(q => q.id === 'fermManifold');
   assert.equal(fm.show(four), true, 'the Fermentor Room Manifold question as for 3 vessels');
   const mp = SETUP_QUESTIONS.find(q => q.id === 'mfPick');

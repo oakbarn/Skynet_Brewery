@@ -1975,10 +1975,11 @@ export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.ves
   return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
 // the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
 // picks again for the new count; Skynet never carries the old pick over
-export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPlanOf(a).pumps}`;
+export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPumpsRaw(a)}`;
 export const mfPickStale = (a, from = a) => !!(from?.mfPickFor && from?.mfPick && from.mfPickFor !== mfCountKey(a));
 export const MF_REPICK_LINE = 'Your vessels or pumps changed since your last pick, so pick your Manifold again.';
 export const mfPickWords = a => { const pl = mfPlanOf(a);
+  if (mfPumpsBig(a) && premadeFits(pl.vessels, pl.pumps)) return [...(mfBig(a) ? [MF_BIG_LINE(vesselCountOf(a?.vesselCount))] : []), MF_PUMPS_BIG_LINE(mfPumpsRaw(a))].join(' ');
   if (mfBig(a) && premadeFits(pl.vessels, pl.pumps)) return MF_BIG_LINE(vesselCountOf(a?.vesselCount));
   return premadeFits(pl.vessels, pl.pumps) ? (pl.pumps ? '' : 'You have no pump, so the Pre-Made Manifolds are Gravity ones: each vessel drains down into the Outlet row, and its Fermentor outlet is a valve at the bottom of it. Gravity only works when the vessel being drained sits higher than the one being filled.')
     // more than 3 vessels (OakBarn Brewery, 2026-12-27: "I am not going to provide standards for more than 3 vessels. Up to user to draw the
@@ -2024,11 +2025,28 @@ export const mfJoinOf = a => { if (!mfBig(a) || !String(a?.mfPick || '').startsW
   const order = mfBuiltOrder(a), got = MF_JOBS.map(([k]) => order.find(t => mfDoes(a, t, k)) || '');
   got.forEach((t, i) => { if (!t || got.indexOf(t) !== i) got[i] = order.find(x => !got.includes(x)) || ''; });
   return got; };
+export const MF_PUMPS_BIG_LINE = n => `Skynet's Pre-Made Manifolds are made for 0 to ${PREMADE_MAX_PUMPS} pumps. You have ${n}: pick one and tick the pumps that are in it; the others are still built, but not connected to the Manifold. Or tick Draw my Own and the Manifold Grid opens.`;
 export const MF_BIG_LINE = n => `Skynet's Manifolds are made for 1 to ${PREMADE_MAX_VESSELS} vessels. You have ${n}: a Skynet Manifold is a starting point that joins your first HLT, Mash Tun and Boil Kettle, and your other vessels are yours to connect on the Build Tab. Or tick Draw my Own and the Manifold Grid opens.`;
 const mfTags = a => { const n = vesselCountOf(a?.vesselCount) ?? 1, j = mfJoinOf(a);
   return j ? j.map((t, i) => t || `v${i + 1}`) : Array.from({ length: n }, (_, i) => n === 1 ? 'vessel' : `v${i + 1}`); };
+// more than 3 pumps (OakBarn Brewery, 2026-12-31, his 5.20 picture: "allow 3 vessel 3 pump but with the caveat that the # of Pumps and or
+// Vessels exceed what is Connected to the manifold"): a Pre-Made Manifold uses up to 3 of them, the ones ticked on its page (they start on
+// the pumps whose names say a job, then the first ones); the others are still built with their Ports, beside the Manifold, not connected to it
+export const mfPumpsRaw = a => a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1;
+export const mfPumpsBig = a => mfPumpsRaw(a) > PREMADE_MAX_PUMPS;
+const MF_PUMP_JOB = /\b(hlt|hot\s*liquor|liquor|sparge|mash|mlt|tun|wort|kettle|bk|boil|transfer|main|brew)\b/i;
+export const mfPumpKeys = a => PUMP_NUMS.filter(n => (pumpTotalOf(a?.pumpTotal) ?? 0) >= n).map(n => `p${n}`);
+export const mfPumpsInStart = a => { const ks = mfPumpKeys(a), job = ks.filter(k => MF_PUMP_JOB.test(manifoldLabel(a, k).replace(/[_~]/g, ' ')));
+  return [...job, ...ks.filter(k => !job.includes(k))].slice(0, PREMADE_MAX_PUMPS); };
+// the pumps in the Manifold, in the pumps' order: null when every pump fits
+export const mfPumpsInOf = a => { if (!mfPumpsBig(a)) return null; const ks = mfPumpKeys(a);
+  const got = Array.isArray(a?.mfPumpsIn) ? ks.filter(k => a.mfPumpsIn.includes(k)).slice(0, PREMADE_MAX_PUMPS) : [];
+  return got.length ? got : mfPumpsInStart(a).sort((x, y) => ks.indexOf(x) - ks.indexOf(y)); };
+export const mfPumpsCaveat = a => { const n = mfPumpsRaw(a), m = (mfPumpsInOf(a) || []).length, left = n - m;
+  return `You have ${n} pumps. This Manifold uses ${m}: tick the ones that are in it. The other ${left} ${left === 1 ? 'is' : 'are'} still built with ${left === 1 ? 'its Port' : 'their Ports'}, beside the Manifold, but ${left === 1 ? "isn't" : "aren't"} connected to it.`; };
+export const MF_PUMPS_IN_HEAD = `Pumps in this Manifold (up to ${PREMADE_MAX_PUMPS})`;
 export const mfPlanOf = a => ({ vessels: mfBig(a) ? PREMADE_MAX_VESSELS : vesselCountOf(a?.vesselCount) ?? 1, join: mfJoinOf(a),
-  pumps: a?.haveManifold === 'yes' && pumpTotalOf(a?.mfPumps) != null ? pumpTotalOf(a.mfPumps) : pumpTotalOf(a?.pumpTotal) ?? 1,
+  pumps: mfPumpsBig(a) ? mfPumpsInOf(a).length : mfPumpsRaw(a), pumpsIn: mfPumpsInOf(a),
   fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
   motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
@@ -3041,7 +3059,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
 // ok start fresh"): every Default setting the Setup Interview keeps from its answers, so they can all be taken off at once. The Help
 // Language (kept in this browser) and the Airport and Elevation (the Boil Temperature settings) are not in brewDefaults and stay
 export const START_OVER_EXTRA = ['batchL', 'vesselLabel', 'breweryBuild', 'brewerLevel', 'setupAnswered', 'setupDone', 'setupFinished',
-  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfOrderKey', 'pumpModel', 'mfOpts', 'skyAcked'];
+  'importPorts', 'importFilled', 'brewPending', 'brewJobs', 'brewJobsV', 'mfGrid', 'mfGridFerm', 'mfVesselOrder', 'mfPumpOrder', 'mfPumpsIn', 'mfOrderKey', 'pumpModel', 'mfOpts', 'skyAcked'];
 export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {
