@@ -55,6 +55,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { cleanLabel, isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
+import { placeKey, guessAll, walkOrder, placeWords as vwWords } from './valvewalk.js';
 import { BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
@@ -859,7 +860,7 @@ function renderWs() {
   // Sparge Return valve and Elbow came off their joins)
   if (editing && draft && !drag && !holdJoins && !previewing) dropLooseDirect(draft);      // an IP to IP join whose IPs came apart goes (Rule 5.26)
   if (zoomBox && !zoomBox.down) setTimeout(() => zoomDraw(true), 0);      // the Zoom box shows the change at once (a turn, a flip, a join ...)
-  if (!previewing) { drawWs(); return markJobPick(); }
+  if (!previewing) { drawWs(); vwPaint(); return markJobPick(); }
   editing = false;
   try { drawWs(); } finally { editing = true; }
 }
@@ -5966,6 +5967,184 @@ function redToMine(g, e) {
   toast(`🔁 ${e.label || e.name} is on the red valve's spot and pipes. ↩ Undo (Ctrl+Z) puts the red valve back.`, false, 7000);
   if ((S.config.manifoldSets ?? []).length) valveSetsPop(e);
 }
+// 🎯 Place my valves, one at a time (Rule 5.55; OakBarn Brewery, 2026-12-31: "One valve at a Time with where it is in the manifold above
+// and the Manifold section ... like a mini build tab, but for the one valve to be repositioned"; "since I will be working with a 3 vessel 3
+// Pump manifold as a start, can it be integrated as best as possible in it?"; "and a build tab where I can see the Pipes and hoses, but only
+// manipulate the one valve and Hoses and pipes and fittings"). On the Tab in Edit layout: each of the brewer's own valves (on no pipe yet)
+// one at a time, the place of the Manifold Skynet guesses for it (public/valvewalk.js) marked; ✔ Good here puts it on that place (its spot,
+// pipes, Manifold Sets and Processes, as 🔁 Use my valve does), a click on another place puts it there. Everything else on the Tab is 🔒
+// locked while it runs but the valve shown, the pipes, hoses and fittings; the locks come off when it ends and are never saved.
+let valveWalk = null;
+const VW_START_TIP = 'Your own valves on this Tab that are on no pipe yet, one at a time: Skynet shows the place of the Manifold it guesses for each one, and Good here puts it on that place, its pipes and Manifold Sets. Everything else stays locked while you do it.';
+const vwPlaceOf = x => !!x?.pmSpot && x.workspace === valveWalk?.ws;
+const vwItem = ref => ref.startsWith('g:') ? draft.graphics.find(g => g.id === ref.slice(2)) : draft.elements.find(e => e.name === ref.slice(2));
+const vwRef = x => x.kind ? `g:${x.id}` : `e:${x.name}`;
+const vwLabel = x => String(x?.label || x?.name || '').trim();
+const vwOnPipe = x => grabIpIds(x).some(id => draft.graphics.some(p => p.kind === 'pipe' && (p.from === id || p.to === id)));
+// the brewer's valves on the Tab: a Motorized Valve Device on an Interface Port, or a Manual Valve Widget, on no pipe and on no place
+const vwMine = ws => [...draft.elements.filter(e => e.workspace === ws && !e.kind && e.subtype === 'valve' && !e.gasValve && !isInline(e) && hasIps(e) && !isClone(e) && e.device && String(e.channel ?? '') !== ''),
+  ...draft.graphics.filter(g => g.workspace === ws && isMv(g) && !isTapMv(g) && !g.redValve && !g.attachTo)].filter(x => !x.pmSpot && !vwOnPipe(x));
+// the places, each with its vessel as a number (the Manifold's vessels left to right; a place keeps its vessel's id) for the guesses
+function vwPlaces() {
+  const xs = [...draft.graphics, ...draft.elements].filter(vwPlaceOf), vid = [...new Set(xs.map(x => x.pmSpot.vessel).filter(v => typeof v === 'string' && v))];
+  const vg = id => draft.graphics.find(g => g.id === id), cx = id => { const g = vg(id); return g ? (+g.x || 0) + (+g.w || 0) / 2 : 1e9; };
+  vid.sort((p, q) => cx(p) - cx(q));
+  return xs.map(x => ({ ...x.pmSpot, vessel: vid.indexOf(x.pmSpot.vessel), key: placeKey(x.pmSpot), item: x, vesselLabel: vwLabel(vg(x.pmSpot.vessel)) }));
+}
+const vwVesselLabels = places => { const out = []; for (const p of places) if (p.vessel >= 0 && !out[p.vessel]) out[p.vessel] = p.vesselLabel || `Vessel ${p.vessel + 1}`; return out; };
+const vwPumpLabels = places => { const out = []; for (const p of places) if (p.side === 'pump' && +p.pump >= 0 && !out[+p.pump]) { const e = draft.elements.find(x => x.name === p.pumpName); out[+p.pump] = vwLabel(e) || `Pump ${+p.pump + 1}`; } return out; };
+const vwCtx = () => { const ps = vwPlaces(); return { vessels: vwVesselLabels(ps), pumps: vwPumpLabels(ps) }; };
+// a place is free when no valve of the brewer's (of this walk) is on it
+const vwFree = p => !valveWalk.list.includes(vwRef(p.item));
+function valveWalkStart({ quiet = false } = {}) {
+  if (!editing || !draft) return false;
+  const ws = wsName, mine = vwMine(ws), ps0 = [...draft.graphics, ...draft.elements].filter(x => x.pmSpot && x.workspace === ws);
+  if (!mine.length || !ps0.length) { if (!quiet) toast(!ps0.length ? 'There is no Manifold with valve places on this Tab (a Pre-Made Manifold or a sample\'s).' : 'Every valve on this Tab is already on a pipe: there is none of yours to place.', true, 7000); return false; }
+  valveWalk = { ws, list: [], i: 0, done: {}, home: {}, locked: [] };
+  const ps = vwPlaces(), ctx = { vessels: vwVesselLabels(ps), pumps: vwPumpLabels(ps) };
+  const vs = mine.map(x => ({ name: vwRef(x), label: vwLabel(x) })), guess = guessAll(vs, ps, ctx);
+  valveWalk.guess = guess; valveWalk.list = walkOrder(vs, guess, ps).map(v => v.name);
+  for (const r of valveWalk.list) { const x = vwItem(r); valveWalk.home[r] = { x: x.x, y: x.y }; }
+  // locked: everything on the Tab but the pipes, hoses, fittings and the parts that ride on them; the valve shown is unlocked by vwShow
+  for (const x of [...draft.graphics, ...draft.elements]) {
+    if (x.workspace !== ws || x.locked || x.kind === 'pipe' || x.attachTo || (isFitting(x) && !isMv(x)) || isBfit(x)) continue;
+    x.locked = true; valveWalk.locked.push(vwRef(x));
+  }
+  undoList = []; updUndoBtn();      // ↩ Undo starts here: nothing from before the walk is undone by it
+  vwShow(0); return true;
+}
+// the valve shown: unlocked, selected and scrolled to; its guessed place marked
+function vwShow(i) {
+  const W = valveWalk; if (!W) return;
+  W.i = Math.max(0, Math.min(W.list.length, i));
+  if (wsName !== W.ws && draft.workspaces.some(w => w.name === W.ws)) { wsName = W.ws; renderTabs(); }
+  for (const r of W.locked) { const x = vwItem(r); if (x) x.locked = true; }
+  for (const r of W.list) { const x = vwItem(r); if (x) { x.locked = true; if (!W.locked.includes(r)) W.locked.push(r); } }
+  const cur = W.i < W.list.length ? vwItem(W.list[W.i]) : null;
+  if (cur) { delete cur.locked; sel = cur.kind ? { kind: 'gfx', id: cur.id } : { kind: 'el', id: cur.name }; }
+  else sel = null;
+  renderWs(); vwPanel();
+  if (cur) setTimeout(() => $(cur.kind ? `#ws .gfx[data-gid="${CSS.escape(cur.id)}"]` : `#ws .el[data-name="${CSS.escape(cur.name)}"]`)?.scrollIntoView?.({ block: 'center', inline: 'center', behavior: 'smooth' }), 0);
+}
+// the place it is on now (its own pmSpot), else ''
+const vwOn = x => x?.pmSpot ? placeKey(x.pmSpot) : '';
+// a valve of the brewer's put on a place: its spot, turn and pipes; the place's own valve goes (its Manifold Sets and Processes follow on
+// Save, swapFrom), the place stays known on it (pmSpot) so the Sets fill. Already on another place: that place gets back a Manual Valve
+function vwPut(x, p) {
+  if (!x || !p || vwOn(x) === p.key) return;
+  pushUndo(`put ${vwLabel(x)} on ${p.key}`);
+  if (x.pmSpot) vwLift(x, false);
+  const g = p.item, ws = valveWalk.ws, gg = g.kind ? g : elGeom(g);
+  const up = g.kind ? (g.mvOrient === 'v' || !!(+g.rotate % 180)) : g.orientation === 'v';
+  if (x.kind) { const w = Math.round(Math.min(+gg.w || 75, +gg.h || 75)); x.w = x.h = w;
+    if (up) { x.mvOrient = 'v'; x.mvFlipH = true; x.mvFlipV = true; delete x.rotate; } else { delete x.mvOrient; delete x.mvFlipH; delete x.mvFlipV; delete x.rotate; } }
+  else if (isMbvDev(x)) x.orientation = up ? 'v' : 'h';
+  const xg = x.kind ? x : elGeom(x), w = +xg.w || 75, hh = +xg.h || 75;
+  const nx = Math.round((+gg.x || 0) + ((+gg.w || 75) - w) / 2), ny = Math.round((+gg.y || 0) + ((+gg.h || 75) - hh) / 2);
+  x.x = nx; x.y = ny;      // as 🔁 Use my valve puts it (redToMine)
+  swapValvePipes(g, x, ws);
+  if (g.kind) draft.graphics = draft.graphics.filter(q => q !== g); else draft.elements = draft.elements.filter(q => q !== g);
+  x.pmSpot = { ...g.pmSpot }; x.swapFrom = g.swapFrom || g.name;
+  valveWalk.done[vwRef(x)] = p.key;
+}
+// off its place: a Manual Valve back on the place (its spot, pipes and Label), and the valve back where it was before the walk
+function vwLift(x, undo = true) {
+  if (!x?.pmSpot) return; if (undo) pushUndo(`take ${vwLabel(x)} off its place`);
+  const ws = valveWalk.ws, gx = x.kind ? x : elGeom(x), w = Math.round(Math.min(+gx.w || 75, +gx.h || 75)), up = x.kind ? x.mvOrient === 'v' : x.orientation === 'v';
+  const m = { id: newId(), kind: 'ip', fitting: 'manualValve', workspace: ws, w, h: w, x: Math.round((+gx.x || 0) + ((+gx.w || w) - w) / 2), y: Math.round((+gx.y || 0) + ((+gx.h || w) - w) / 2),
+    color: '#8a8f96', confirmation: true, open: false, image: MF_MANUAL_PIC, pmSpot: { ...x.pmSpot }, ...(up ? { mvOrient: 'v', mvFlipH: true, mvFlipV: true } : {}) };
+  draft.graphics.push(m); giveName(m, draft.graphics); if (x.swapFrom) m.swapFrom = x.swapFrom;
+  swapValvePipes(x, m, ws);
+  delete x.pmSpot; delete x.swapFrom; const hm = valveWalk.home[vwRef(x)]; if (hm) { x.x = hm.x; x.y = hm.y; }
+  m.locked = true; valveWalk.locked.push(vwRef(m));
+  delete valveWalk.done[vwRef(x)];
+}
+function vwNext(how) {
+  const W = valveWalk; if (!W) return; const r = W.list[W.i], x = r && vwItem(r); if (!x) return vwShow(W.i + 1);
+  if (how === 'good') { const k = vwOn(x) || W.guess[r], p = k && vwPlaces().find(q => q.key === k && (vwFree(q) || q.item === x));
+    if (p) vwPut(x, p); else { if (x.pmSpot) vwLift(x); W.done[r] = 'out'; } }
+  else if (how === 'out') { if (x.pmSpot) vwLift(x); W.done[r] = 'out'; }
+  else if (how === 'later') { if (!x.pmSpot) W.done[r] = 'later'; }
+  vwShow(W.i + 1);
+}
+// ✔ Put the rest where guessed: each one left goes on its guessed place when it is still free, else stays beside the Manifold
+function vwRest() {
+  const W = valveWalk; if (!W) return;
+  for (let i = W.i; i < W.list.length; i++) { const r = W.list[i], x = vwItem(r); if (!x || W.done[r]) continue;
+    const p = W.guess[r] && vwPlaces().find(q => q.key === W.guess[r] && vwFree(q)); if (p) vwPut(x, p); else W.done[r] = 'out'; }
+  vwShow(W.list.length);
+}
+function valveWalkEnd() {
+  const W = valveWalk; if (!W) return; valveWalk = null;
+  for (const r of W.locked) { const x = vwItem(r); if (x) delete x.locked; }
+  $('#valveWalk')?.remove(); document.body.classList.remove('valveWalking');
+  if (editing && draft) renderWs();
+}
+// Save layout never keeps the walk's locks: off for the save, back on after it
+function vwUnlockForSave() { const W = valveWalk; if (!W) return null; const cur = W.list[W.i], on = W.locked.filter(r => r !== cur && vwItem(r)?.locked);
+  for (const r of on) delete vwItem(r).locked; return () => { if (valveWalk === W) for (const r of on) { const x = vwItem(r); if (x) x.locked = true; } }; }
+// the marks on the Tab: the valve shown (yellow), its place (yellow dashed), free places (red dashed), places with a valve of the brewer's (green)
+function vwPaint() {
+  const W = valveWalk; if (!W || !editing || wsName !== W.ws) return;
+  const nodeOf = x => $(x.kind ? `#ws .gfx[data-gid="${CSS.escape(x.id)}"]` : `#ws .el[data-name="${CSS.escape(x.name)}"]`);
+  const cur = W.i < W.list.length ? vwItem(W.list[W.i]) : null, want = cur ? vwOn(cur) || W.guess[W.list[W.i]] : '';
+  for (const p of vwPlaces()) { const n = nodeOf(p.item); if (!n) continue;
+    n.classList.add(vwFree(p) ? 'vwFree' : 'vwMine'); if (p.key === want && p.item !== cur) n.classList.add('vwWant');
+    if (vwFree(p) && cur) n.title = `Click to put ${vwLabel(cur)} here: ${vwWords(p, vwCtx())}`; }
+  if (cur) nodeOf(cur)?.classList.add('vwCur');
+}
+// a click on a place: the valve shown goes there
+$('#ws').addEventListener('pointerdown', ev => {
+  const W = valveWalk; if (!W || !editing || wsName !== W.ws || ev.button !== 0) return;
+  const n = ev.target.closest?.('.el[data-name], .gfx[data-gid]'); if (!n) return;
+  const x = n.dataset.name && !n.dataset.clone ? draft.elements.find(e => e.name === n.dataset.name) : draft.graphics.find(g => g.id === n.dataset.gid);
+  const cur = W.i < W.list.length ? vwItem(W.list[W.i]) : null; if (!x || !cur || x === cur || !vwPlaceOf(x)) return;
+  const p = vwPlaces().find(q => q.item === x); if (!p || !vwFree(p)) return;
+  ev.stopPropagation(); ev.preventDefault();
+  vwPut(cur, p); renderWs(); vwPanel();
+  toast(`${vwLabel(cur)} is on ${vwWords(p, vwCtx())}. ✔ Good here, next valve goes on; ↩ Undo (Ctrl+Z) takes it back.`, false, 6000);
+}, true);
+// the panel: the valve shown (its Label, kind, Interface and Port, where it goes), the list, and the buttons
+function vwPanel() {
+  const W = valveWalk; if (!W) return;
+  let box = $('#valveWalk'); if (!box) { box = h('div', { id: 'valveWalk', class: 'valveWalk' }); document.body.append(box); }
+  document.body.classList.add('valveWalking');
+  const ctx = vwCtx(), places = vwPlaces(), byKey = k => places.find(p => p.key === k);
+  const n = W.list.length, cur = W.i < n ? vwItem(W.list[W.i]) : null;
+  const btn = (t, f, cls = '', tip = '') => h('button', { type: 'button', class: cls, ...(tip ? { 'data-help': tip } : {}), onclick: () => { f(); } }, t);
+  const top = h('div', { class: 'vwTop' }, h('b', {}, '🎯 Place my valves'), h('span', { class: 'spacer' }),
+    btn('↶ Undo', () => undoLast(), '', 'Takes back the last thing done here (Ctrl+Z works too).'),
+    btn('Stop placing', () => valveWalkEnd(), '', 'Ends this. What is placed stays placed; the rest stays where it is. Save to keep it.'));
+  const kindOf = x => x.kind ? 'Manual Valve' : 'Motorized Valve';
+  const portOf = x => { if (x.kind) return 'no Port'; const pin = String(x.channel ?? '').trim(); return `${x.device || 'its Interface'}${pin ? `, Port ${pinLabel(pin, boardOfDevice(x, S.config.devices))}` : ''}`; };
+  let card;
+  if (cur) { const r = W.list[W.i], on = vwOn(cur), k = on || W.guess[r], p = k ? byKey(k) : null, taken = p && !vwFree(p) && p.item !== cur;
+    card = h('div', { class: 'vwCard' }, h('div', { class: 'vwCount' }, `${W.i + 1} of ${n}`), h('div', { class: 'vwName' }, vwLabel(cur)), h('div', { class: 'vwSub' }, `${kindOf(cur)} · ${portOf(cur)}`),
+      h('div', { class: 'vwWhere' }, h('b', {}, 'Where it goes: '), on ? `on ${vwWords(p, ctx)}. It is there now.` : p && !taken ? `on ${vwWords(p, ctx)}` : 'Skynet has no place for it in this Manifold.',
+        on ? '' : p && !taken ? h('span', { class: 'vwGuess' }, "Skynet's guess, from its name") : ''),
+      h('div', { class: 'vwHint' }, 'Click a red dashed valve place on the Tab to put it there instead. You can drag it, and move pipes, hoses and fittings. Everything else is 🔒 locked until you stop.'));
+  } else {
+    const placed = W.list.filter(r => vwOn(vwItem(r))), out = W.list.filter(r => !vwOn(vwItem(r)) && W.done[r] === 'out'), later = W.list.filter(r => !vwOn(vwItem(r)) && W.done[r] !== 'out');
+    const empty = places.filter(vwFree);
+    card = h('div', { class: 'vwCard' }, h('div', { class: 'vwName' }, 'All done'),
+      h('div', {}, `${placed.length} of yours ${placed.length === 1 ? 'is' : 'are'} on the Manifold.${out.length ? ` ${out.length} ${out.length === 1 ? 'is' : 'are'} not in this Manifold and stay beside it.` : ''}${later.length ? ` ${later.length} left for later: ${later.map(r => vwLabel(vwItem(r))).join(', ')}.` : ''}`),
+      empty.length ? h('div', { class: 'vwEmpty' }, h('b', {}, `Places with no valve of yours (${empty.length}):`), h('ul', {}, ...empty.map(p => h('li', {}, `${vwWords(p, ctx)}: ${p.item.kind ? 'stays a Manual Valve (turned by hand)' : `${vwLabel(p.item)} stays`}`))))
+        : h('div', {}, 'Every place of the Manifold has a valve of yours.'),
+      h('div', { class: 'vwHint' }, 'Save to keep it. 🎯 Place my valves in a valve place\'s Properties starts this again.'));
+  }
+  const mk = r => { const x = vwItem(r); if (!x) return null; const on = vwOn(x), st = W.list.indexOf(r) === W.i ? 'cur' : on ? 'done' : W.done[r] === 'out' ? 'out' : W.done[r] === 'later' ? 'later' : 'todo';
+    return h('div', { class: `vwIt ${st}`, title: on ? `On ${vwWords(byKey(on), ctx)}` : W.done[r] === 'out' ? 'Not in this Manifold' : '', onclick: () => vwShow(W.list.indexOf(r)) },
+      h('span', { class: 'vwMk' }, { cur: '▶', done: '✔', out: '↘', later: '?', todo: '○' }[st]), vwLabel(x)); };
+  const inM = W.list.filter(r => W.guess[r] || vwOn(vwItem(r))), notM = W.list.filter(r => !inM.includes(r));
+  const list = h('div', { class: 'vwList' }, h('div', { class: 'vwGrp' }, `In this Manifold (${inM.length})`), ...inM.map(mk), ...(notM.length ? [h('div', { class: 'vwGrp' }, `Not in this Manifold (${notM.length})`), ...notM.map(mk)] : []));
+  const bar = cur ? h('div', { class: 'vwBar' }, btn('◀ Previous', () => vwShow(W.i - 1), W.i ? '' : 'vwOff'),
+      btn('❓ I don\'t know yet', () => vwNext('later'), '', 'Leaves it where it is and goes on; it is listed at the end.'),
+      btn('↘ Not in this Manifold', () => vwNext('out'), '', 'It stays beside the Manifold, on no place (taken off a place if it was on one).'),
+      btn('✔ Good here, next valve ▶', () => vwNext('good'), 'primary', 'Puts it on the place shown (when it has one) and goes to the next valve.'),
+      btn('✔ Put the rest where guessed', () => vwRest(), '', 'Every valve not done yet goes on its guessed place, if it is still free; the others stay beside the Manifold.'))
+    : h('div', { class: 'vwBar' }, btn('◀ Previous', () => vwShow(n - 1)), h('span', { class: 'spacer' }), btn('✔ Finish', () => valveWalkEnd(), 'primary', 'Ends this and unlocks the Tab. Save to keep it.'));
+  box.replaceChildren(top, card, list, bar);
+}
 function propsRedValve(it) {
   if (!editing || !isMv(it) || !it.redValve) return;
   // set it up (OakBarn Brewery, 2026-12-26: "an easy way to add a red valve to the processes as a manual or motorized valve (if no motorized
@@ -6348,7 +6527,10 @@ function propsValveSwap(it) {
   if (pipe) pipe.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => { pushUndo(`make ${it.label || it.name} a pipe`); redToPipe(it); sel = null; renderWs(); }, 0); };
   const sets = h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': VALVE_SETS_WORDS }, '🧩 Manifold Sets…');
   sets.onclick = ev => { ev.preventDefault(); valveSetsPop(it); };
-  const t = h('span', { class: 'ttlExtra', 'data-for': '_valveSwap' }, b, ' ', sets, ...(pipe ? [' ', pipe] : []));
+  // a Manifold's valve place: 🎯 Place my valves, one at a time (Rule 5.55)
+  const walk = it.pmSpot && !valveWalk ? h('button', { type: 'button', class: 'propsUnlockIps tipLbl', 'data-help': VW_START_TIP }, '🎯 Place my valves') : null;
+  if (walk) walk.onclick = ev => { ev.preventDefault(); $('#dlg[open]')?.close(); setTimeout(() => valveWalkStart(), 0); };
+  const t = h('span', { class: 'ttlExtra', 'data-for': '_valveSwap' }, b, ' ', sets, ...(pipe ? [' ', pipe] : []), ...(walk ? [' ', walk] : []));
   setTimeout(() => setTimeout(() => { const ttl = $('#dlgTitle'); for (const o of ttl.querySelectorAll('.ttlExtra[data-for="_valveSwap"]')) o.remove(); ttl.append(t); }, 0), 0);
 }
 // every pipe end on the old valve's IPs goes on the new valve's IP nearest to it (both follow the Valve Standard, Rule 5.29)
@@ -6618,6 +6800,7 @@ function undoLast() {
   draft = u.d; sel = null;
   if (u.ws !== wsName && draft.workspaces.some(w => w.name === u.ws)) { wsName = u.ws; renderTabs(); }
   renderWs(); updUndoBtn(); toast(`↩ Undo: ${u.why}`);
+  if (valveWalk) vwShow(valveWalk.i);      // 🎯 Place my valves: its locks and marks on the Tab as it is now
 }
 // the pop-up. it = what was grabbed; locked = the locked things that stop it moving with its pipes
 function grabPopup(it, locked = []) {
@@ -6852,6 +7035,7 @@ function setEditing(on) {
   // lost (OakBarn Brewery, 2026-11-16: "Need to keep adding to the open Build tab and never leave with out a Warning that you will
   // lose the work if not saved"). Leaving goes through leaveLayout, which asks to Save first.
   if (on && editing && draft) { renderTabs(); renderWs(); return; }
+  if (!on && valveWalk) valveWalkEnd();      // 🎯 Place my valves ends with Edit layout, its locks off
   if (on && eqv) eqViewClose(true);          // Edit layout leaves the Equipment Profile view
   if (on && !editing && askTabUp()) { toast('✋ Edit layout waits until the Process asking on the bar at the top gets its ✔ Done', true); return; }
   if (on && touchRun()) { toast('📱 Edit layout is not on phones and tablets: editing and building are done on a computer', true); return; }
@@ -10602,6 +10786,8 @@ async function buildBrewery(a, how) {
   // every way out of the pop-ups after the build ends on the 🔨 Build Tab with the new build showing (OakBarn Brewery, 2026-12-28: "It should
   // land on the build tab")
   { const b = editing && buildWs(); if (b && wsName !== b.name) { wsName = b.name; sel = null; setView('workspace'); renderTabs(); renderWs(); } }
+  // then the brewer's own valves, one at a time, onto Skynet's Pre-Made Manifold (Rule 5.55, 2026-12-31)
+  if (String(a.mfPick || '').startsWith('skynet') && editing && draft && buildWs() && wsName === buildWs().name) valveWalkStart({ quiet: true });
 }
 // Skynet's Pre-Made Manifold on the Build Tab (Rule 2.75, OakBarn Brewery, 2026-12-08, his "3 vessel 1 Pump with optional Fermentor
 // outlet", "one pump 3 vessels" and "One Vessel 1 Pump" pictures): under the vessels a Return row (each vessel's Tangential Inlet run
@@ -16437,7 +16623,8 @@ $('#buildMark').onclick = () => { buildMarkOn = !buildMarkOn; try { localStorage
 // run or shown on Brew Day; its Devices keep their Ports (Available Ports never offers them) until it is finished or thrown away
 function buildSnap() {
   const b = buildWs(), items = buildItems(b); if (!b || !items.length) return null;
-  const strip = x => { const c = clone(x); delete c._old; return c; };
+  const wl = valveWalk ? new Set(valveWalk.locked) : null;      // 🎯 Place my valves: its locks are never kept
+  const strip = x => { const c = clone(x); delete c._old; if (wl?.has(vwRef(x))) delete c.locked; return c; };
   return { workspace: strip(b), elements: draft.elements.filter(x => items.includes(x)).map(strip), graphics: draft.graphics.filter(x => items.includes(x)).map(strip) };
 }
 async function keepBuild(snap) { await api('PUT', '/ui/build', { buildDraft: snap || null }); if (snap) S.config.buildDraft = snap; else delete S.config.buildDraft; }
@@ -16852,6 +17039,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
     if (r === undefined) return toast('Not saved yet', true);
     if (r === 'delete') { draft.workspaces = draft.workspaces.filter(x => x !== w); if (wsName === w.name) wsName = curWs()?.name; }
   }
+  const vwRelock = vwUnlockForSave();      // 🎯 Place my valves: its locks are never saved
   const snap = buildSnap(), onB = new Set(buildItems(buildWs()));
   for (const w of draft.workspaces) sizeToPipes(w.name);       // every pipe fitting on every Tab takes the size of its pipe (Rule 5.36)
   const rejoined = rejoinEnds();              // pipe ends a few pixels off an IP join it again (Rule 5.19)
@@ -16863,7 +17051,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
   // renamed items are found on the Brain by their hidden keys (lib/keys.js); a swapped valve's old name goes along (layoutSwaps)
-  const r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked, ...layoutSwaps() });
+  let r; try { r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked, ...layoutSwaps() }); } finally { vwRelock?.(); }
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
   const note = renameNote(r) + procNote + (rejoined ? ` Joined ${rejoined} pipe end${rejoined === 1 ? '' : 's'} back on ${rejoined === 1 ? 'its IP' : 'their IPs'}.` : '');
   const kept = snap ? (leave ? ' Your Build is kept: it comes back on the 🔨 Build Tab the next time you open Edit layout.' : ' Your Build stays open on the 🔨 Build Tab: ✅ Finish Build ... when it is done.') : '';

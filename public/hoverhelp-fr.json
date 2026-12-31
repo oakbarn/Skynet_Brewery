@@ -2854,5 +2854,9 @@
  "Never going back to your old program? Deletes the Workspaces, Scripts, Globals and other items your import holds for later. Your Devices, Tabs and Processes stay.": "Vous ne reviendrez jamais à votre ancien programme ? Supprime les Workspaces, Scripts, Globales et autres éléments que votre import garde pour plus tard. Vos Appareils, Onglets et Processus restent.",
  "Open the Manifold Grid to move a circle, turn a valve (H or V) or undo (Ctrl+Z). Save and Build all builds what you keep there.": "Ouvre le Manifold Grid pour déplacer un cercle, tourner une vanne (H ou V) ou annuler (Ctrl+Z). Save and Build all construit ce que vous y gardez.",
  "Locked so nothing moves by accident. Click to Unlock it and change the Manifold Grid.": "Verrouillé pour que rien ne bouge par accident. Cliquez pour le déverrouiller et changer le Manifold Grid.",
- "Lock it again, so nothing moves by accident.": "Verrouillez-le de nouveau, pour que rien ne bouge par accident."
+ "Lock it again, so nothing moves by accident.": "Verrouillez-le de nouveau, pour que rien ne bouge par accident.",
+ "Your own valves on this Tab that are on no pipe yet, one at a time: Skynet shows the place of the Manifold it guesses for each one, and Good here puts it on that place, its pipes and Manifold Sets. Everything else stays locked while you do it.": "Vos propres vannes de cette Tab qui ne sont encore sur aucun tuyau, une à la fois : Skynet montre la place du Manifold qu'il devine pour chacune, et Good here la met sur cette place, ses tuyaux et ses Manifold Sets. Tout le reste reste verrouillé pendant ce temps.",
+ "Click to put {0} here: {1}": "Cliquez pour mettre {0} ici : {1}",
+ "On {0}": "Sur {0}",
+ "Not in this Manifold": "Pas dans ce Manifold"
 }
