@@ -797,6 +797,10 @@ PR #15)
 
 2.9 **Double-click opens Properties** (hold a finger on phones). **The left mouse button drags; the right button never does.**
 (2026-10-21; changed 2026-11-24)
+*Fixed 2026-12-30* (found while recording the manifold videos): picking an item can show or hide its buttons in the Edit layout bar
+(the turn buttons of a fitting, Rule 4.5), which wraps row 3 onto a second line or takes it back; the Tab then moved between the two
+clicks, so a double-click on a small item (a Tab Link just after a valve cut a pipe) opened Tab Settings instead of its Properties. The
+bar now keeps its height from the press until 0.6 s after the last press, then takes its real height. Test: test/barhold.test.js.
 *One exception, the Manifold Grid* (Rule 5.48; OakBarn Brewery, 2026-12-14, 804 test: "Add a selection for Properties at the top so
 when it is selected the properties come up with a double click"; "Otherwise a double click places like a single click and if needed
 exception to rule as creating the manifold is different"): on the grid a double-click opens a circle's Properties only while **⚙
@@ -6806,6 +6810,32 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   each. **💾 Save** or **Keep old**. Save keeps the old one (`.calPrev`, with `.calAt`, `.calHow`), so **↩ Put back** brings it back
   (and the one it replaced can be put back again).
 - Help 272 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
+
+6.62 **Manual to Motorized: switch many Manual Valves at once** (OakBarn Brewery, 2026-12-31: "a quick method to switch out manual
+  valves to motorized one and the Brew day to pick that up"). **Devices page > 🔁 Manual to Motorized…** and **☰ Menu > Devices > Manual
+  to Motorized** (Admins, not in Edit layout) open one table, as the Wiring Table (Rule 6.43) is, of every Manual Valve in the Schema: a
+  Manual Valve Widget or a valve Device with Valve type Manual. A Hose Bib is not on it (Rule 18.45). Each row: Tab, Label, the **Manual
+  Valve** as it is now, a **Motorized** Tick Box (the heading's Tick Box ticks them all), the **Motorized valve** picture, its **Interface**, its **Open
+  Port** and its **Close Port**, and the Name it will get.
+- **One Port or two:** Close Port **None: one Port** is a valve that opens when its Port is On and closes when it is Off, or a reverse
+  polarity valve through a relay with NC and NO contacts. A Close Port makes it a **Dual Throw** valve (Rule 6.22): a valve with its own
+  Open and Close circuits, the Open Port On to open and the Close Port On to close, never both. The run time and delay are set after,
+  in its Properties, as for every Dual Throw valve.
+- **Same spot, size and pipes:** the Motorized valve takes the Manual Valve's spot, box, Tab, Label, Layer and place on the manifold, so
+  a valve on a vessel stays in proportion to it (Rule 5.29) and every valve on a manifold stays the same size. Its pipes stay joined:
+  each pipe end goes on the same end of the new valve. The picture starts on the same view and kind (a level Manual Ball Valve becomes a
+  level Motorized Ball Valve); a Manual Ball Valve on a front elbow starts on the Motorized Butterfly Valve on a front elbow, the only
+  Motorized front elbow picture with the same two IP spots. Another picture can be picked in the row.
+- **The Brew Day picks it up:** Save (the Schema name pop-up of Rule 6.45 first) makes each ticked valve a Motorized Valve Device with
+  its Suggested Name, and the layout save renames the old name to the new one in every Process, Manifold Set, Transfer row and Brew
+  Process job, as 🔁 Make it Motorized does for one valve (Rule 5.29). A Process line, Set or Transfer row then turns it by itself: no
+  hand pop-up, no "✋ by hand" in the Manifold Set check, no hand-valve seconds in a timed fill.
+- **Some now, some later:** an unticked valve stays Manual and the Brew Day still asks for it by hand, as before. A Set can mix both
+  (Rule 16.17).
+- **A valve nothing names:** a Manual Valve that no Manifold Set, Transfer row or Process names is left as the brewer turned it; once
+  Motorized, nothing would open it. Its row warns: add it to its Manifold Sets first (🧩 in its Properties).
+- Help 273 (EN and FR). The tests: test/valveswitch.test.js (a full simulated Brew Day on both 3 Vessel samples before, with every
+  Manual Valve switched, and with only some switched).
 
 ## 7. Pictures
 
@@ -13194,5 +13224,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
+- 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
+- 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).

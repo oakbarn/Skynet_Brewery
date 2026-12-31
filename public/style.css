@@ -1494,6 +1494,11 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .wiringTable .wiringName { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .wiringTable .wiringNew { color: var(--ok); }
 .wiringTable .wiringTick { font-family: inherit; display: inline-flex; align-items: center; gap: 4px; }
+/* 🔁 Manual to Motorized (Rule 6.62): the Wiring Table's look, wider, every field on one line (headings may wrap) */
+.valveSwitchDlg { width: min(1500px, calc(100vw - 16px)); }
+.valveSwitchDlg .wiringTable td { white-space: nowrap; vertical-align: middle; }
+.valveSwitchDlg .wiringTable select, .valveSwitchDlg .wiringTable select.pinSel { width: auto; min-width: 0; max-width: 16em; }
+.valveSwitchDlg .wiringTable td.warnTxt, .valveSwitchDlg .wiringTable td.bad { white-space: normal; }
 .wiringTable tr.wiringChanged > td { background: color-mix(in srgb, var(--accent, #1D56B0) 12%, transparent); }
 .wiringTable tr.wiringWarn > td { padding-top: 0; font-weight: bold; }
 .wiringTable tr.wiringWarn > td.bad { color: var(--bad); }

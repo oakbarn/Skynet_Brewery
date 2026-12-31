@@ -6373,6 +6373,11 @@
      "wait": false
     },
     {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": true,
+     "wait": false
+    },
+    {
      "valve": "BM_33_DO@Valve_E_Manifold~Valve_WA",
      "open": true,
      "wait": false,
@@ -6385,6 +6390,11 @@
    "name": "Tap Water to Mash tun",
    "skynet": true,
    "steps": [
+    {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": false,
+     "wait": false
+    },
     {
      "valve": "BM_24_DO@Valve_E_HLT~out_BH",
      "open": false,
@@ -6443,6 +6453,11 @@
    "name": "Tap Water to Boil kettle",
    "skynet": true,
    "steps": [
+    {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": false,
+     "wait": false
+    },
     {
      "valve": "BM_24_DO@Valve_E_HLT~out_BH",
      "open": false,
@@ -6507,6 +6522,11 @@
    "skynet": true,
    "steps": [
     {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": false,
+     "wait": false
+    },
+    {
      "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
      "open": false,
      "wait": false
@@ -6569,6 +6589,11 @@
    "name": "HLT to Boil kettle",
    "skynet": true,
    "steps": [
+    {
+     "valve": "wgt_MV_HLT~in_BH",
+     "open": false,
+     "wait": false
+    },
     {
      "valve": "BM_25_DO@Valve_E_Mash~tun~out_BH",
      "open": false,

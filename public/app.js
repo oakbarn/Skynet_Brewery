@@ -1,4 +1,5 @@
 import { addEyes } from './eye.js';
+import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
@@ -86,6 +87,7 @@ import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from '.
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
 import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { MOTOR_LOOKS, switchRows, switchValves, startLook, pickProblem, manualWords } from './valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool, labelProblem, voiceProblem } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
@@ -838,6 +840,10 @@ function fitZoom(again = true) {
   if (again && (zoom === 'fit' || zoom === 'width') && box.clientWidth !== before) fitZoom(false);   // a scroll bar came or went: fit to the new width
 }
 const Z = () => +$('#ws').dataset.z || 1;
+// the Edit layout bar keeps its height while a double-click can still come, so picking an item (its buttons can wrap row 3) never
+// moves the Tab between the two clicks (Rule 2.9; public/barhold.js)
+const holdEditBar = makeBarHold({ bar: () => $('#editBar'), editing: () => editing, refit: () => fitZoom() });
+document.addEventListener('pointerdown', ev => { if (ev.button === 0 && ev.target.closest?.('#ws')) holdEditBar(); }, true);
 
 // Build Tab Preview (Fritz, 2026-10-23): the Build Tab drawn the way it looks on Brew Day (no grid, outlines or handles),
 // while it is still in Edit layout. It ends when you leave the Build Tab, press Back to building, or the build is sent away.
@@ -24185,6 +24191,111 @@ function goBackStopped(doneNow, all, job) {
   bluePopup('Putting the old firmware back stopped', lines, 'bad');
 }
 $('#goBackFwBtn').onclick = guard(() => goBackDialog());
+// ---- 🔁 Manual to Motorized (OakBarn Brewery, 2026-12-31: "a quick method to switch out manual valves to motorized one and the Brew day to
+// pick that up"; Rule 6.62, Help 273; public/valveswitch.js). One table of every Manual Valve in the Schema, as the Wiring Table is: tick
+// the ones that are now Motorized, pick the Motorized valve (the same view starts picked), its Interface, its Port and, for a valve with
+// its own Open and Close circuits, its Close Port (Dual Throw, Rule 6.22). Save makes each a Motorized Valve Device on the same spot, box,
+// Tab, Label and pipes (🔁 Make it Motorized for many at once, Rule 5.29), and the layout save renames it in every Process, Manifold Set,
+// Transfer row and Brew Process job, so the Brew Day turns it by itself. A valve left unticked stays Manual and is still asked for by hand.
+$('#valveSwitchBtn').onclick = guard(() => valveSwitchDialog());
+const VSW_TIPS = {
+  tab: 'The Tab the valve is on.',
+  label: 'The Label shown on the Tab.',
+  now: 'The Manual Valve as it is now.',
+  on: 'Tick: this valve is now Motorized. Untick: it stays Manual and the Brew Day still asks for it by hand.',
+  look: 'The Motorized valve picture. It takes the same spot, size and pipes as the Manual Valve.',
+  iface: 'The board the valve is wired to. ➕ Add new Interface… adds a board.',
+  open: 'The Port that opens the valve. A valve with one Port opens when it is On and closes when it is Off (or a reverse polarity valve on a relay).',
+  close: 'A valve with its own Open and Close circuits: the Port that closes it. None: the valve has one Port.',
+  name: 'The name the Motorized valve gets. Every Process, Manifold Set and Transfer row uses it once saved.',
+  all: 'Tick or untick every valve in the table.'
+};
+async function valveSwitchDialog() {
+  if (!can('admin')) { toast('Only an admin can switch valves', true); return; }
+  if (editing) { toast(MENU_BUILD_MSG); return; }
+  if (!TPL) await loadTemplates().catch(() => {});
+  const presets = new Map(MOTOR_LOOKS.map(([n]) => [n, skyDevPreset(n)]).filter(([, p]) => p));
+  const picks = new Map(), devs = () => S.config.devices || [];
+  const rows = () => switchRows(S.config);
+  const one = devs().length === 1 ? devs()[0].name : '';
+  const pickOf = r => picks.get(r.key) || { on: false, look: startLook(r.item), iface: r.item.device || one, open: '', close: '', delay: 0, run: '' };
+  const set = (r, change) => { picks.set(r.key, { ...pickOf(r), ...change }); draw(); };
+  const dirty = () => [...picks.values()].some(p => p.on);
+  // the Ports another valve takes in this table, so two rows never get the same one
+  const working = skip => [...S.config.elements, ...rows().filter(r => r.key !== skip && pickOf(r).on && pickOf(r).open).map(r => { const p = pickOf(r);
+    return { name: '\0vs' + r.key, type: 'digitalOut', subtype: 'valve', device: p.iface, channel: p.open, ...(p.close ? { dualThrowChannel: p.close } : {}) }; })];
+  const nameOf = (e, taken) => { try { return uniqueName(suggestName({ iface: ifaceIdOf(e.device), port: portForName(e), code: e.typeCode, type: e.type, label: e.label, tab: tabIdOf(e.workspace) }), n => taken.has(n.toLowerCase()), tabIdOf(e.workspace)); } catch { return ''; } };
+  const ifText = n => { const id = ifaceIdOf(n); return id ? `${id}: ${n}` : n; };
+  let unused = new Set();
+  try { unused = new Set((await api('POST', '/ui/valveswitch/unused', { names: rows().map(r => r.item.name) })).unused || []); } catch { }
+  const dlg = h('dialog', { class: 'wiringDlg valveSwitchDlg', 'data-nomenu': '' });
+  document.body.append(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  const body = h('tbody');
+  function draw() {
+    const rs = rows(), preview = switchValves(S.config, new Map(rs.map(r => [r.key, pickOf(r)]).filter(([, p]) => p.on && !pickProblem(p))), presets, nameOf);
+    const newNames = new Map(preview.swaps.map(x => [x.from, x.to]));
+    body.replaceChildren();
+    for (const r of rs) {
+      const it = r.item, p = pickOf(r), tab = (S.config.workspaces || []).find(w => w.name === it.workspace), lb = it.label || it.name;
+      const tick = h('input', { type: 'checkbox', class: 'tick', 'aria-label': `Make ${lb} Motorized`, ...(p.on ? { checked: true } : {}), onchange: ev => set(r, { on: ev.target.checked }) });
+      const look = h('select', { 'aria-label': `Motorized valve for ${lb}`, ...(p.on ? {} : { disabled: true }) }, ...MOTOR_LOOKS.filter(([n]) => presets.has(n)).map(([n, w]) => h('option', { value: n }, w)));
+      look.value = p.look; look.onchange = () => set(r, { look: look.value });
+      const ifSel = h('select', { 'aria-label': `Interface of ${lb}`, ...(p.on ? {} : { disabled: true }) }, ...(p.iface ? [] : [h('option', { value: '' }, '(pick)')]),
+        ...devs().map(d => h('option', { value: d.name }, ifText(d.name))), h('option', { value: ADD_IFACE }, '➕ Add new Interface…'));
+      addNewFirst(ifSel); ifSel.value = p.iface;
+      ifSel.onchange = guard(async () => { let to = ifSel.value;
+        if (to === ADD_IFACE) { to = await addInterfaceDialog({}); if (!to) { ifSel.value = p.iface; return; } await load(); }
+        set(r, { iface: to, open: '', close: '' }); });
+      const els = working(r.key), probe = { type: 'digitalOut', subtype: 'valve', name: '\0vsnew' };
+      const free = p.iface ? portChoices(probe, p.iface, els, devs()) : [], b = boardOfDevice({ device: p.iface }, devs());
+      const portSel = (k, none) => { const sel = h('select', { class: 'pinSel', 'aria-label': `${k === 'open' ? 'Open' : 'Close'} Port of ${lb}`, ...(p.on ? {} : { disabled: true }) },
+        h('option', { value: '' }, none), ...free.filter(x => x !== (k === 'open' ? p.close : p.open)).map(x => pinOption(x, b, probe, p.iface)),
+        ...(p[k] && !free.includes(p[k]) ? [h('option', { value: p[k] }, String(p[k]))] : []));
+        sel.value = p[k] ?? ''; sel.onchange = () => set(r, { [k]: sel.value }); return sel; };
+      const nn = p.on ? newNames.get(it.name) : '';
+      // the Port lists sit in a span, as the Wiring Table's do, so each keeps its own width
+      body.append(h('tr', { class: p.on ? 'wiringChanged' : '' }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : it.workspace || ''), h('td', {}, lb), h('td', {}, manualWords(it)),
+        h('td', { class: 'c' }, tick), h('td', {}, look), h('td', {}, ifSel), h('td', {}, h('span', {}, portSel('open', !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'))),
+        h('td', {}, h('span', {}, portSel('close', 'None: one Port'))), h('td', { class: 'wiringName' }, h('div', {}, it.name), nn ? h('div', { class: 'wiringNew' }, '→ ', nn) : '')));
+      const bad = pickProblem(p), warn = p.on && unused.has(it.name) ? 'No Manifold Set or Process names this valve, so once Motorized nothing opens it on a Brew Day. Add it to its Manifold Sets (🧩 in its Properties).' : '';
+      if (p.on && (bad || warn)) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 9, class: bad ? 'bad' : 'warnTxt' }, (bad ? '⛔ ' : '⚠ ') + (bad || warn))));
+    }
+    if (!rs.length) body.append(h('tr', {}, h('td', { colspan: 9, class: 'muted' }, 'No Manual Valve in this Schema.')));
+    allTick.checked = rs.length > 0 && rs.every(r => pickOf(r).on);
+    undo.disabled = save.disabled = !dirty();
+  }
+  const allTick = h('input', { type: 'checkbox', class: 'tick', 'aria-label': 'Tick every valve', title: VSW_TIPS.all, onchange: ev => { for (const r of rows()) picks.set(r.key, { ...pickOf(r), on: ev.target.checked }); draw(); } });
+  const save = h('button', { type: 'button', class: 'primary', title: 'Make the ticked valves Motorized. Asks the name of the Schema first.' }, '💾 Save');
+  const undo = h('button', { type: 'button', title: 'Untick every valve: nothing is switched.' }, 'Undo');
+  const close = h('button', { type: 'button', title: 'Close. Asks first when something is not saved.' }, 'Close');
+  const x = h('button', { type: 'button', class: 'boxX', title: 'Close. Asks first when something is not saved.', 'aria-label': 'Close' }, '✕');
+  const shut = async () => { if (dirty() && !await skyConfirm('Close without switching the ticked valves?', { ok: 'Close', danger: false })) return; dlg.close(); };
+  close.onclick = shut; x.onclick = shut;
+  dlg.oncancel = ev => { ev.preventDefault(); shut(); };
+  undo.onclick = () => { picks.clear(); draw(); };
+  save.onclick = guard(async () => {
+    const on = new Map(rows().map(r => [r.key, pickOf(r)]).filter(([, p]) => p.on));
+    const r0 = switchValves(S.config, on, presets, nameOf);
+    if (r0.errors.length) throw new Error(`${r0.errors[0][0]}: ${r0.errors[0][1]}`);
+    if (!r0.done.length) return;
+    const to = await wiringSaveAs(); if (!to) return;      // Close: nothing is saved, the ticks stay
+    if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
+    // a new Schema from a sample: the loaded copy is the new one, so the same items are switched there (their names are the same)
+    const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics, swaps: r0.swaps });
+    picks.clear(); await load();
+    try { unused = new Set((await api('POST', '/ui/valveswitch/unused', { names: rows().map(x => x.item.name) })).unused || []); } catch { }
+    draw();
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.done.length} valve${r0.done.length === 1 ? '' : 's'} made Motorized: ${r0.done.join(', ')}. The Brew Day now turns ${r0.done.length === 1 ? 'it' : 'them'} by itself.` + renameNote(r));
+  });
+  const th = (t, k) => h('th', { 'data-help': VSW_TIPS[k] }, t);
+  dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🔁 Manual to Motorized'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
+    h('p', { class: 'muted' }, 'Tick each Manual Valve that is now Motorized, then pick its Interface and Port. Unticked valves stay Manual.'),
+    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Manual Valve', 'now'),
+      h('th', { 'data-help': VSW_TIPS.on, class: 'c' }, allTick, ' Motorized'), th('Motorized valve', 'look'), th('Interface', 'iface'), th('Open Port', 'open'), th('Close Port', 'close'), th('Name', 'name'))), body));
+  draw();
+  dlg.showModal();
+}
 // ---- The Wiring Table (OakBarn Brewery, 2026-12-11: "I want a Dialog Built where I can add Interfaces and set ports on all devices in
 // 3 Vessel Sample to match my existing wiring"; Rule 6.43, Help 253; public/wiring.js). One table of every wired Device in the Schema:
 // its Interface and Port are picked from the free ones, ➕ Add Interface opens the same Add Interface pop-up as everywhere else, and a
@@ -28314,7 +28425,7 @@ const PAGE_PARTS = {
   scripts: [['Find in all Processes', '#findAllBtn'], ['Recycle Bin (deleted Processes)', '#binBtn'], ['Color key', '#colorKey']],
   globals: [['gGlobal', '#sec-gglobal']],
   log: [['Download CSV', '#sec-csv'], ['Show readings', '#sec-readings']],
-  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['Wiring Table', '#wiringBtn'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
+  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['Wiring Table', '#wiringBtn'], ['Manual to Motorized', '#valveSwitchBtn'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
   import: [['BeerSmith recipe', '#sec-beersmith']],
   settings: [['Start from a sample Schema', '#sec-samples'], ['My account (password)', '#sec-account'], ['Sign-in codes by email or text', '#sec-signinCodes'],
     ['Users', '#sec-users'], ['Password rules', '#sec-pwRules'], ['Recovery code', '#sec-recovery'], ['Approved Devices', '#sec-devices'], ['Sending codes (email and text)', '#sec-sending'],

@@ -47,5 +47,6 @@ assert.ok(app.includes('if (!p?.steps?.length || editing) return') && app.includ
 assert.ok(app.includes('else { setEditing(false); if (!snap) afterInterviewBuild(); }') && app.includes("toast(notes.join(' ')"), 'once the Build is done and saved, one note');
 assert.ok(app.includes("brewPending: p || null") && app.includes('await keepBrewPending(steps.length ?'), 'kept on the Brain until built');
 const server = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-assert.ok(server.includes("if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending)") && server.includes('renameElementRefs(store.config.brewProcess.fields, renames, false)'), 'kept by other saves; jobs follow a rename');
+const renamesJs = fs.readFileSync(new URL('../lib/renames.js', import.meta.url), 'utf8');
+assert.ok(server.includes("if (!('brewPending' in bd) && store.config.brewDefaults?.brewPending)") && server.includes('followRenames(store, engine, renames)') && renamesJs.includes('renameElementRefs(c.brewProcess.fields, renames, false)'), 'kept by other saves; jobs follow a rename');
 console.log('rolematch ok');
