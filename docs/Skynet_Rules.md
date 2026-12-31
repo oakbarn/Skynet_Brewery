@@ -2384,6 +2384,27 @@ answers and changes nothing until **✔ Finish**.
   **Cleanout Door on a Mash Tun (ADDED 2026-12-31, OakBarn Brewery: "we need to add a clean out door to the mash tun as well"):** a part
   on a Mash Tun's parts page only, placed like the others (starts Front Low Right), on the Vessel Layout, kept on the built vessel as
   `cleanout`; a door, not an IP. Help 248.
+  **A small fermentor's Airlock and Drain (ADDED 2026-12-31, OakBarn Brewery, his 4.22 and 4.24 pictures):** "so for small fermentors
+  AirLock default to ticked, Drain (Ball Valve, Ball Valve with Elbow, Elbow with Ball Valve, Spigot, Integral Valve with elbow) and
+  Position Can be Low or Bottom"; "Drain can remain Unclicked"; "there may be some Carboys with spigots"; "for Carboys Unticked";
+  "Plastic Fermenter, Plastic Drum and Ceramic Crock all get drain unclicked" (this replaces the 2026-12-28 Drain list for them).
+  Every kind without the fittings page gets, in place of the Drain list, an **Airlock** tick and a **Drain** tick; the Drain ticked
+  shows its **Valve** and **Where** (Low, Bottom). Airlock starts ticked except on the Corny Keg, Plastic Drum, Ceramic Crock (his
+  kinds picture: "Most get an Airlock default Ticked except Corney Keg, plastic drum and ceramic crock") and the Open Air Tub (no
+  lid, no Airlock); drawn on the picture only when ticked (the kinds page shows each as it starts). Drain starts ticked only on the
+  Stainless Bucket (Ball Valve, Low) and the Plastic Jug with Tap (Spigot, Low). The built fermentor's `drain` follows: unticked No
+  Drain, Low Front Low, Bottom Bottom Drain. Saved as `f1Small` {airlock, drain, valve, pos} (kept only for its kind), copied by ⧉ Copy,
+  on the built fermentor as `small`.
+  **No temperature probe (ADDED 2026-12-31, OakBarn Brewery: "Not cooled and there is no temp probe. Should be a choice along with
+  airlock"; "and here no temp as well"):** a fermentor's Temperature without Skynet Control lists External Controlled, Analog Gauge
+  and No temperature probe; it has no Device and no Port, so nothing later asks for one.
+  **Kinds (CHANGED 2026-12-31, OakBarn Brewery, his kinds picture):** the Tall Plastic Bucket with Tap and Airlock and the Plastic
+  Bucket with Tap are gone ("we have just plastic drum and user added by tick mark"): an answer or a built fermentor on one is a
+  Plastic Drum with its Airlock and a Spigot, Low. New **Open Air Tub** ("maybe open air Tub as a choice. with shape and size and
+  optional drain and temp probe. could be cylinder, rectangular or oval"): its **Shape** (Cylinder, Rectangular, Oval, saved as
+  `f1Shape`), Size, an optional Drain and Temperature. The Plastic Fermentor drawn rounder with a flat bottom ("more rounded but a flat
+  bottom close to my pix"). Second row: Plastic Pressure Conical, Plastic Pressure Fermentor, Plastic Fermentor, Ceramic Crock, Plastic
+  Jug with Tap, Plastic Drum, Open Air Tub. Help 248.
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
 - **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
   need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
@@ -11889,6 +11910,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
+- 2026-12-31: Rule 2.75 CHANGED: a small fermentor's Airlock and Drain ticks (the Drain's Valve, Low or Bottom), No temperature probe, the Open Air Tub with its Shape, the two plastic tap buckets folded into the Plastic Drum, the Plastic Fermentor drawn rounder (OakBarn Brewery, his 4.22, 4.24 and kinds pictures).
 - 2026-12-31: Rule 2.75 CHANGED: a cone shaped fermentor's fittings page (Conical, Unitank, Plastic Pressure Conical, Stainless Conical Bucket; 9 fittings + Other, Pressure rated, Large Top Opening, lid places), drawn on its picture, Drain/Racking Outlet/Blowoff IPs; Cleanout Door part on a Mash Tun. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.

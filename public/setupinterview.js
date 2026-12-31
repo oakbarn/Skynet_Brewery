@@ -1010,7 +1010,7 @@ export function copyPump(a, from, to) {
 // ⧉ Copy on a fermentor's first question (Fermentor 2 on), as for the vessels and pumps (OakBarn Brewery, 2026-12-24: "Copy Fermentor 1,
 // 2, n"; "Type, control and Volume"): its kind, how it is cooled (Skynet Control? and a Chamber's Method of Control) and its size; never
 // its Label, its Temperature, Probe Types or anything on a Port. Returns the answers copied.
-export const FERM_COPY_KEYS = ['Type', 'Fits', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf'];
+export const FERM_COPY_KEYS = ['Type', 'Fits', 'Small', 'Shape', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf'];
 export function copyFermentor(a, from, to) {
   const out = {};
   for (const k of FERM_COPY_KEYS) { const x = a?.[`f${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`f${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -1086,7 +1086,9 @@ export const safetyOn = (a, v, heat) => safetyShows(a, v, heat) && a?.[v + 'Cont
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
 export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
   return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
-export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v)) return v;
+// No temperature probe (OakBarn Brewery, 2026-12-31: "Not cooled and there is no temp probe. Should be a choice"): no Device, no Port
+export const FERM_NO_PROBE = ['none', 'No temperature probe'];
+export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v) || v === FERM_NO_PROBE[0]) return v;
   return fermSkyOn(a, n) ? (POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic') : 'external'; };
 // A Fermentation Chamber has its own Temperature Gauge besides the fermentor's (OakBarn Brewery, 2026-12-06, his Fermzilla picture: "A
 // fermentation Chamber would have its own Temperature Gauge in addition to one in Fermentor. The Fermentor could or could not have its own
@@ -1147,9 +1149,19 @@ export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'pelt
   ['plasticjug', 'Plastic Jug with Tap', ['none', 'chamber', 'peltier', 'icebath']],
   // (OakBarn Brewery, 2026-11-28: "Missing many of the new depictions of plastic fermentors I sent early as a picture"): the tall plain
   // drum, the tall bucket with a tap and an airlock, and the bucket with a tap
+  // the one plastic drum or bucket (OakBarn Brewery, 2026-12-31, his kinds picture: the Tall Plastic Bucket with Tap and Airlock and the
+  // Plastic Bucket with Tap crossed out; "we have just plastic drum and user added by tick mark"): its Airlock and Drain are ticks
   ['plasticdrum', 'Plastic Drum', ['none', 'chamber', 'peltier', 'icebath']],
-  ['tallbucket', 'Tall Plastic Bucket with Tap and Airlock', ['none', 'chamber', 'peltier', 'icebath']],
-  ['buckettap', 'Plastic Bucket with Tap', ['none', 'chamber', 'peltier', 'icebath']]];      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
+  // an open tub (OakBarn Brewery, 2026-12-31: "maybe open air Tub as a choice. with shape and size and optional drain and temp probe.
+  // could be cylinder, rectangular or oval"): no lid, so no Airlock
+  ['opentub', 'Open Air Tub', ['none', 'chamber', 'peltier', 'icebath']]];      // Peltier on every kind (2026-11-28)
+// the two buckets taken off the list (2026-12-31): an answer or a built fermentor on one is a Plastic Drum with its Airlock and its tap
+export const FERM_OLD_KINDS = { tallbucket: 'plasticdrum', buckettap: 'plasticdrum' };
+export const FERM_OLD_SMALL = { airlock: true, drain: true, valve: 'spigot', pos: 'low' };
+export const fermKindOf = t => FERM_OLD_KINDS[t] || t;
+// the Open Air Tub's shape (2026-12-31)
+export const FERM_TUB_SHAPES = [['cylinder', 'Cylinder'], ['rectangular', 'Rectangular'], ['oval', 'Oval']];
+export const FERM_TUB_TIP = 'The shape of the tub, seen from above.';      // round jug, big screw cap with a carry handle      // 2026-11-27: "Ceramic Crock Fermentation Vessel"
 // a fermentor's Drain, started by its kind (OakBarn Brewery, 2026-12-28: "Defaulted to Bottom Drain: Conical, Unitank, Stainless Conical
 // Bucket, Plastic Pressure Conical. Defaulted Drain Front Low: Plastic Jug with Tap, Tall Plastic Bucket with Tap and Airlock, Stainless
 // Bucket, Plastic Bucket with Tap. Default No Drain: Glass Carboy, Plastic Carboy, Corny Keg, Ceramic Crock, Plastic Drum"); the Plastic
@@ -1158,11 +1170,37 @@ export const FERMENTOR_TYPES = [['conical', 'Conical', ['none', 'chamber', 'pelt
 // a pick is kept only for the kind it was picked on (f<n>DrainOf), so a new kind starts on its own Drain
 export const FERM_DRAINS = [['bottom', 'Bottom Drain'], ['frontlow', 'Front Low'], ['none', 'No Drain']];
 export const FERM_DRAIN_START = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom',
-  plasticjug: 'frontlow', tallbucket: 'frontlow', brewbucket: 'frontlow', buckettap: 'frontlow',
-  glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', pressurefermentor: 'none', plasticfermentor: 'none' };
+  plasticjug: 'frontlow', brewbucket: 'frontlow',
+  glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', pressurefermentor: 'none', plasticfermentor: 'none', opentub: 'none' };
+// ---- a small fermentor's Airlock and Drain (OakBarn Brewery, 2026-12-31, his 4.22 picture: "so for small fermentors AirLock default to
+// ticked, Drain (Ball Valve, Ball Valve with Elbow, Elbow with Ball Valve, Spigot, Integral Valve with elbow) and Position Can be Low or
+// Bottom"; "Drain can remain Unclicked"; "there may be some Carboys with spigots"; "for Carboys Unticked"; "Plastic Fermenter, Plastic Drum
+// and Ceramic Crock all get drain unclicked"; his kinds picture: "Most get an Airlock default Ticked except Corny Keg, plastic drum and
+// ceramic crock"). Every kind without a fittings page; the kind sets what starts ticked. Ticks beside the Drain's valve and place, which
+// show only when the Drain is ticked
+export const FERM_VALVES = [['ball', 'Ball Valve'], ['ballelbow', 'Ball Valve with Elbow'], ['elbowball', 'Elbow with Ball Valve'], ['spigot', 'Spigot'], ['integral', 'Integral Valve with elbow']];
+export const FERM_DRAIN_POS = [['low', 'Low'], ['bottom', 'Bottom']];
+export const FERM_NO_AIRLOCK = ['opentub'];      // no lid
+export const FERM_SMALL_START = { brewbucket: { airlock: true, drain: true, valve: 'ball' }, plasticjug: { airlock: true, drain: true, valve: 'spigot' },
+  glasscarboy: { airlock: true }, plasticcarboy: { airlock: true }, corny: {}, crock: {}, plasticdrum: {}, pressurefermentor: { airlock: true },
+  plasticfermentor: { airlock: true }, opentub: {} };
+export const fermIsSmall = t => !!t && !FERM_FITS_KINDS.includes(t) && FERMENTOR_TYPES.some(([k]) => k === t);
+export const FERM_AIRLOCK_TIP = 'Ticked: it has an airlock in its lid or stopper. It is drawn on its picture.';
+export const FERM_DRAIN_TICK_TIP = 'Ticked: it has a drain or tap. Pick its valve and where it is.';
+export const FERM_VALVE_TIP = 'The valve or tap on its drain.';
+export const FERM_POS_TIP = 'Low: on the side near the bottom. Bottom: in the bottom.';
+// its answer { of, airlock, drain, valve, pos }, kept only for the kind it was answered on; a new kind starts on its own
+export function fermSmallClean(v, t) {
+  const st = FERM_SMALL_START[t] || {}, own = v && typeof v === 'object' && v.of === t ? v : null, x = own || st;
+  return { of: t, airlock: !FERM_NO_AIRLOCK.includes(t) && !!x.airlock, drain: !!x.drain,
+    valve: FERM_VALVES.some(([k]) => k === x.valve) ? x.valve : FERM_VALVES.some(([k]) => k === st.valve) ? st.valve : 'ball',
+    pos: FERM_DRAIN_POS.some(([k]) => k === x.pos) ? x.pos : 'low' };
+}
+export const fermSmallOf = (a, n) => { const t = a?.[`f${n}Type`]; return fermIsSmall(t) ? fermSmallClean(a?.[`f${n}Small`], t) : null; };
 // a Conical's or Unitank's Drain follows its Drain tick on its fittings page (2026-12-31): unticked is No Drain, ticked is never No Drain
 export const fermDrainOf = (a, n) => { const t = a?.[`f${n}Type`], d = a?.[`f${n}Drain`];
   const own = FERM_DRAINS.some(([k]) => k === d) && a?.[`f${n}DrainOf`] === t ? d : FERM_DRAIN_START[t] || 'none', f = FERM_FITS_KINDS.includes(t) ? fermFitsOf(a, n) : null;
+  if (fermIsSmall(t)) { const sm = fermSmallOf(a, n); return !sm.drain ? 'none' : sm.pos === 'bottom' ? 'bottom' : 'frontlow'; }      // a small one: its Drain tick (2026-12-31)
   return !f ? own : !f.on.drain ? 'none' : own === 'none' ? FERM_DRAIN_START[t] : own; };
 // ---- a Conical's and a Unitank's fittings (OakBarn Brewery, 2026-12-31: "on this page we need a lot more fittings for a Conical and
 // Unitank: Drain, Sample Valve, Racking Outlet, Thermometer, Carbonation Stone, Cleanout Door, Airlock/Spunding, Blowoff, Pressure release
@@ -1290,26 +1328,36 @@ export const FERMENTOR_PICS = {
   pressureconical: C('<path d="M15 48l-4 38M45 48l4 38M12 78h36" stroke="#7f7f7f" stroke-width="2.5"/><circle cx="30" cy="67" r="5" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 18q0-9 16-9t16 9v30l-10 12h-12l-10-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M15.3 18q0-7.7 14.7-7.7t14.7 7.7v4H15.3z" fill="#dff3f9"/><path d="M14 48h32" stroke="#7f7f7f" stroke-width="2"/><path d="M26 4h8v5h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
   // his pictures (OakBarn Brewery, 2026-11-28): colored, the beer in it, on a stand with a ring
   pressurefermentor: C('<defs><clipPath id="pfTop"><rect x="0" y="0" width="60" height="15"/></clipPath></defs><path d="M17 58l-4 28M43 58l4 28M15 80h30" stroke="#7f7f7f" stroke-width="2.5"/><path d="M19 56h22l3 22H16z" fill="#222"/><circle cx="30" cy="70" r="5" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="34" rx="19" ry="26" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="34" rx="17.8" ry="24.8" fill="#dff3f9" clip-path="url(#pfTop)"/><path d="M26 4h8v4h-8z" stroke="#7f7f7f" stroke-width="2"/>'),
-  // the round plastic fermentor with a flat bottom and an airlock on its lid (2026-12-28), drawn like the others: the beer and light headspace
-  plasticfermentor: C('<defs><clipPath id="plfTop"><rect x="0" y="0" width="60" height="34"/></clipPath></defs><rect x="25" y="2" width="10" height="11" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 10V6q2-2 4 0v4" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 13v5" stroke="#7f7f7f" stroke-width="2"/><path d="M11 84V40q0-22 19-22t19 22v44z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12.3 84V40q0-20.7 17.7-20.7T47.7 40v44z" fill="#dff3f9" clip-path="url(#plfTop)"/><path d="M8 84h44" stroke="#7f7f7f" stroke-width="2.5"/>'),
+  // the round plastic fermentor with a flat bottom (2026-12-28), drawn like the others: the beer and light headspace; rounder (OakBarn
+  // Brewery, 2026-12-31: "The Plastic fermentor more rounded but a flat bottom close to my pix"); its Airlock is drawn when ticked
+  plasticfermentor: C('<defs><clipPath id="plfTop"><rect x="0" y="0" width="60" height="44"/></clipPath></defs><path d="M25 14h10v8H25z" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M15 82q-7-12-6-30q2-30 21-30t21 30q1 18-6 30z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M16.3 80.7q-6.4-11.3-5.5-28.7q2-28.7 19.2-28.7t19.2 28.7q.9 17.4-5.5 28.7z" fill="#dff3f9" clip-path="url(#plfTop)"/><path d="M10 82h40" stroke="#7f7f7f" stroke-width="2.5"/>'),
   // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
   plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/><path d="M27 72h6M30 72v5M27 77h6" stroke="#fafafa" stroke-width="2"/>'),
   // a tall drum with a grey lid, the beer in it and white headspace
   plasticdrum: C('<path d="M15 14v64q0 6 6 6h18q6 0 6-6V14z" fill="#b97a57" stroke="#7f7f7f" stroke-width="3"/><path d="M16.5 15h27v13h-27z" fill="#fafafa"/><path d="M11 7h38v9H11z" fill="#5b5b5b" stroke="#7f7f7f" stroke-width="2"/><path d="M14 10h32" stroke="#444" stroke-width="2"/>'),
-  // a white bucket with an airlock in its lid
-  tallbucket: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v46a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M11 76a19 5 0 0 1 38 0" stroke="#7f7f7f" stroke-width="1.5"/>'),
-  // a white bucket with an airlock in its lid and a tap at the bottom
-  buckettap: C('<rect x="25" y="4" width="10" height="13" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.5"/><path d="M28 13V8q2-2 4 0v5" stroke="#7f7f7f" stroke-width="1.2"/><path d="M30 17v8" stroke="#7f7f7f" stroke-width="1.5"/><path d="M11 30v44a19 5 0 0 0 38 0V30" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><ellipse cx="30" cy="30" rx="19" ry="5" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M28 80h7v7" stroke="#7f7f7f" stroke-width="3"/>') };
+  // an open tub (2026-12-31): no lid, the beer in it
+  opentub: C('<path d="M8 28v46a22 7 0 0 0 44 0V28" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="28" rx="22" ry="7" fill="#d39b78" stroke="#7f7f7f" stroke-width="2.5"/><path d="M8 34h-3M52 34h3" stroke="#7f7f7f" stroke-width="2.5"/>') };
+// where the top of each small kind's picture is (y in its 60 x 90 box), for its Airlock (2026-12-31)
+const FERM_PIC_TOP = { brewbucket: 5, glasscarboy: 6, plasticcarboy: 6, corny: 8, crock: 16, pressurefermentor: 4, plasticfermentor: 14, plasticjug: 3, plasticdrum: 7, opentub: 21 };
+// a small kind's picture with its Airlock drawn on top when ticked: the kind is drawn a little smaller under it
+export function fermSmallPic(t, sm) {
+  const t2 = fermKindOf(t), pic = FERMENTOR_PICS[t2]; if (!pic || !sm?.airlock || FERM_PIC_TOP[t2] == null) return pic;
+  const sc = 0.84, top = 14 + FERM_PIC_TOP[t2] * sc;
+  const al = `<rect x="26" y="1.5" width="8" height="9" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.3"/><path d="M28.4 8.5V5q1.6-1.6 3.2 0v3.5" stroke="#7f7f7f" stroke-width="1"/><path d="M30 10.5V${top.toFixed(1)}" stroke="#7f7f7f" stroke-width="1.6"/>`;
+  return pic.replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (m, a, body, z) => `${a}<g transform="translate(${(30 * (1 - sc)).toFixed(1)} 14) scale(${sc})">${body}</g>${al}${z}`);
+}
+// the kinds page's pictures: each kind as it starts (its Airlock drawn when it starts ticked)
+export const FERMENTOR_START_PICS = Object.fromEntries(Object.keys(FERMENTOR_PICS).map(k => [k, fermIsSmall(k) ? fermSmallPic(k, fermSmallClean(null, k)) : FERMENTOR_PICS[k]]));
 const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => String(n + i));      // fermentor n shows when there are n or more
 // for each fermentor: what kind first ("Might ask Type first as that can limit how cooled"), then how it is cooled (only the ways that
 // fit that kind)
 export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => { const n = i + 1, when = { fermentorCount: upTo(n) },
     head = a => `Cold Side: Fermentor ${n} of ${fermentorCountOf(a?.fermentorCount) ?? n}`, typeId = `f${n}Type`, coolId = `f${n}Cool`;
   // its Label at the top, mandatory like a hot side vessel's (OakBarn Brewery, 2026-12-06: "Fermentors get mandatory labels")
-  return [{ id: typeId, lbl: `f${n}Label`, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, pics: FERMENTOR_PICS,
+  return [{ id: typeId, lbl: `f${n}Label`, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, pics: FERMENTOR_START_PICS,
       ask: `What kind of fermentor is Fermentor ${n}?`, why: 'Tick the one that is most like it.', choices: FERMENTOR_TYPES.map(([k, w]) => [k, w]),
       tickRow: FERMENTOR_TYPE_ROW,
-      start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
+      start: ctx => FERMENTOR_TYPES.some(([k]) => k === fermKindOf(ctx.defaults?.[typeId])) ? fermKindOf(ctx.defaults[typeId]) : '' },      // an old bucket is a Plastic Drum (2026-12-31)
     // a Conical's or Unitank's fittings, on their own page right after its kind (2026-12-31)
     { id: `f${n}Fits`, step: 'Brewery', kind: 'fermfits', fits: n, save: 'defaults', when, head, show: a => FERM_FITS_KINDS.includes(a?.[typeId]),
       ask: `What fittings does Fermentor ${n} have?`, why: 'Tick each one it has. They are drawn on its picture, and the Drain, Racking Outlet and Blowoff become places to join a hose or pipe.',
@@ -2935,6 +2983,10 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
   for (const q of list) if (q.temp && ctx.defaults?.[q.temp]) a[q.temp] = ctx.defaults[q.temp];
   for (const q of list) if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, ...['ChProbeType', 'ProbeType'].map(x => q.chamber.temp.replace(/ChTemp$/, x))]) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // a Chamber's Method and Temperature      // a fermentor's Temperature (2026-12-06)
+  for (const q of list) if (q.drain) { const n = q.drain;      // a small one's Airlock and Drain, an Open Air Tub's shape; one of the two old buckets is a Plastic Drum with its Airlock and tap (2026-12-31)
+    if (FERM_OLD_KINDS[ctx.defaults?.[`f${n}Type`]]) a[`f${n}Small`] = { of: a[`f${n}Type`], ...FERM_OLD_SMALL };
+    else if (ctx.defaults?.[`f${n}Small`]) a[`f${n}Small`] = ctx.defaults[`f${n}Small`];
+    if (ctx.defaults?.[`f${n}Shape`]) a[`f${n}Shape`] = ctx.defaults[`f${n}Shape`]; }
   for (const q of list) if (q.vol) { const l = ctx.defaults?.[q.vol + 'L']; a[q.vol + 'L'] = l ?? null; a[q.vol] = volShown(l, a.units); }      // a size beside the Tick Boxes
   return a;
 }
@@ -3128,9 +3180,11 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key];
       if (q.sky.safety) { if (SAFETY_HEATS.includes(t) && (a[q.sky.key] ?? skyStartOf(q, t)) && a[q.sky.safety] === true) brewDefaults[q.sky.safety] = true; else delete brewDefaults[q.sky.safety]; } }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
-    if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
+    if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t) || (/^f\d+Temp$/.test(q.temp) && t === FERM_NO_PROBE[0])) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
     if (q.chamber) for (const k of [q.chamber.method, q.chamber.temp, q.chamber.temp.replace(/ChTemp$/, 'ChProbeType')]) { if (a[k]) brewDefaults[k] = a[k]; else delete brewDefaults[k]; }      // its Method, Chamber Temperature and their probe types (2026-12-07)
+    if (q.drain) { const n = q.drain, sm = fermSmallOf(a, n); if (sm) brewDefaults[`f${n}Small`] = sm; else delete brewDefaults[`f${n}Small`];      // a small one's Airlock and Drain (2026-12-31)
+      if (a[`f${n}Type`] === 'opentub' && FERM_TUB_SHAPES.some(([k]) => k === a[`f${n}Shape`])) brewDefaults[`f${n}Shape`] = a[`f${n}Shape`]; else delete brewDefaults[`f${n}Shape`]; }
     if (q.vol) { const l = a[q.vol + 'L']; if (+l > 0) brewDefaults[q.vol + 'L'] = Math.round(+l * 1000) / 1000; else delete brewDefaults[q.vol + 'L']; }      // a size, in liters
     if (q.id === 'mfPick' && a.mfOpts) brewDefaults.mfOpts = mfOptsClean(a.mfOpts);
     if (q.id === 'mfPick') { if (a.mfPick) brewDefaults.mfPickFor = mfCountKey(a); else delete brewDefaults.mfPickFor; }      // the count it was picked for      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)

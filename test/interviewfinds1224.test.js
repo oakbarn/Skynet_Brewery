@@ -11,7 +11,7 @@ import { premadeLayout, premadeSvg, premadeFits } from '../public/premanifold.js
 {
   const a = { f1Type: 'conical', f1Cool: 'chamber', f1Skynet: true, f1ChMethod: 'deadband', f1Size: '7', f1SizeL: 26.5, f1Label: 'Big Bertha', f1Temp: 'electronic', f1ProbeType: 'DS18B20', f1ChTemp: 'electronic' };
   assert.deepEqual(copyFermentor(a, 1, 2), { f2Type: 'conical', f2Cool: 'chamber', f2Skynet: true, f2ChMethod: 'deadband', f2Size: '7', f2SizeL: 26.5 });
-  assert.deepEqual(FERM_COPY_KEYS, ['Type', 'Fits', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf']);      // its Drain goes with its kind (2026-12-28); its fittings too (2026-12-31)
+  assert.deepEqual(FERM_COPY_KEYS, ['Type', 'Fits', 'Small', 'Shape', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf']);      // its Drain goes with its kind (2026-12-28); its fittings too (2026-12-31)
   assert.deepEqual(copyFermentor({}, 1, 2), {}, 'nothing to copy yet');
   assert.equal(fermentorOfType('f3Type'), 3); assert.equal(fermentorOfType('f3Cool'), 0); assert.equal(fermentorOfType('p2Type'), 0);
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

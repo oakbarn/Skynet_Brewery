@@ -3086,3 +3086,8 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 .fermFitWarn { color: #ff8a80; font-weight: 600; margin: 6px 0; }
 .fermFitsPic { flex: 0 0 auto; width: 200px; height: 300px; }
 .fermFitsPic svg { width: 100%; height: 100%; }
+/* a small fermentor's Airlock and Drain ticks, then the Drain's valve and place, on one line (2026-12-31) */
+.fermSmallRow { display: flex; gap: 1.4em; align-items: center; flex-wrap: nowrap; }
+.fermSmallTick input { vertical-align: middle; }
+.setupDlg .fermSmallRow label { display: inline-flex; align-items: center; gap: 6px; width: auto; min-width: 0; flex: none; }
+.setupDlg .fermSmallRow label b { min-width: 0; width: auto; }

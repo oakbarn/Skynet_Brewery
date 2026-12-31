@@ -10,15 +10,17 @@
 export const FERM_TOPS = {
   conical: [6], unitank: [7], brewbucket: [10], crock: [12], glasscarboy: [6, true], plasticcarboy: [6, true], corny: [8, true],
   ssconical: [8], pressureconical: [9], pressurefermentor: [8], plasticfermentor: [13], plasticjug: [4], plasticdrum: [7],
-  tallbucket: [25], buckettap: [25],
+  opentub: [28], tallbucket: [7], buckettap: [7],      // the two old buckets are drawn as a Plastic Drum (2026-12-31)
 };
 export const SMALL_TOP_PX = 50;
 export const SMALL_TOP_RING = 30;     // the green circle on a small opening, bigger than an IP's (OakBarn Brewery, 2026-12-30: "Maybe even bigger circle")      // how near a hose end must come to a small opening for it to go in (the green circle shows)
 // the opening of a Fermentor g as drawn on its Tab: { x, y, small }, or null when g has no Fermentor picture
 export function fermTopOf(g) {
   const t = g && FERM_TOPS[g.fermPic]; if (!t) return null;
-  const w = +g.w || 90, hh = +g.h || 90;
-  return { x: Math.round((+g.x || 0) + w / 2), y: Math.round((+g.y || 0) + hh * t[0] / 90), small: !!t[1] };
+  const w = +g.w || 90, hh = +g.h || 90, old = g.fermPic === 'tallbucket' || g.fermPic === 'buckettap';
+  // with its Airlock drawn (2026-12-31) the picture is a little smaller under the Airlock, its opening lower
+  const ty = (g.small?.airlock || (old && !g.small)) ? 14 + t[0] * 0.84 : t[0];
+  return { x: Math.round((+g.x || 0) + w / 2), y: Math.round((+g.y || 0) + hh * ty / 90), small: !!t[1] };
 }
 // the top of a vessel the hose end at c goes into: a small opening only near it, a wide top anywhere in the vessel's top third.
 // vessels = the vessels with a top on this Tab, the one drawn last first. Returns { v, c: [x, y] } or null.
