@@ -243,15 +243,21 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet'], ['steamSlayer',
   ['element2', 'Additional Heating Element'],
   // a vessel fitting that is closed (OakBarn Brewery, 2026-11-28: "add endcap as a way of terminating an IP ... sometimes it is a vessel
   // fitting but closed")
-  ['endcap', 'End Cap (closed fitting)'], ['openfit', 'Open Fitting (hole)']];
+  ['endcap', 'End Cap (closed fitting)'], ['openfit', 'Open Fitting (hole)'],
+  // a door to dig the grain out, on a Mash Tun only (OakBarn Brewery, 2026-12-31: "we need to add a clean out door to the mash tun as
+  // well"): a door, not an IP
+  ['cleanout', 'Cleanout Door']];
 // the parts the interview's parts question ticks: the first element is placed under the Heat Tick Boxes instead
 // in his order, six to a row, the Bottom Drain with Skirt called Drain (OakBarn Brewery, 2026-11-30, his Vessel # 1 picture)
-export const PARTS_ORDER = ['skirt', 'probe', 'tangential', 'sight', 'sparge', 'steamSlayer', 'endcap', 'openfit', 'element2'];
+export const PARTS_ORDER = ['skirt', 'probe', 'tangential', 'sight', 'sparge', 'steamSlayer', 'endcap', 'openfit', 'element2', 'cleanout'];
 const PARTS_WORDS = { skirt: 'Drain' };
 // the parts follow what the vessel is used for (OakBarn Brewery, 2026-12-27: "Dynamic dependent on choice as to what type of vessel"): a
 // Steam Slayer only on a vessel that boils (not an HLT or a Mash Tun)
 export const PARTS_BY_USE = { hlt: ['steamSlayer'], mlt: ['steamSlayer'] };
-export const PARTS_ASKED = (heat, use) => partsFor(heat).filter(([k]) => k !== 'element' && !(PARTS_BY_USE[use] || []).includes(k)).sort(([x], [y]) => PARTS_ORDER.indexOf(x) - PARTS_ORDER.indexOf(y)).map(([k, w]) => [k, PARTS_WORDS[k] || w]);
+// a part only some uses have: the Cleanout Door only on a Mash Tun (2026-12-31)
+export const PARTS_ONLY = { cleanout: ['mlt'] };
+export const partOk = (k, use) => !(PARTS_BY_USE[use] || []).includes(k) && (!PARTS_ONLY[k] || PARTS_ONLY[k].includes(use));
+export const PARTS_ASKED = (heat, use) => partsFor(heat).filter(([k]) => k !== 'element' && partOk(k, use)).sort(([x], [y]) => PARTS_ORDER.indexOf(x) - PARTS_ORDER.indexOf(y)).map(([k, w]) => [k, PARTS_WORDS[k] || w]);
 // the parts asked of a vessel heated this way (the Heating Element only with an Internal Electric Element)
 export const partsFor = heat => VESSEL_PARTS.filter(([k]) => k !== 'element' || heat === 'element');
 // where on the vessel (OakBarn Brewery, 2026-11-27, his Vessel Layout picture): the same 10 places on the Front and on the Back;
@@ -298,7 +304,7 @@ export const freeSpot = (parts, part) => { const all = spotsOf(part).map(([s]) =
 export const partWord = k => PARTS_WORDS[k] || VESSEL_PARTS.find(([x]) => x === k)?.[1] || k;
 export const spotsOf = part => SPOT_GROUPS[part] ? SPOT_GROUPS[part].flatMap(([, l]) => l) : part === 'sight' ? SIGHT_SPOTS : part === 'skirt' ? SKIRT_SPOTS : VESSEL_SPOTS;
 // where a part starts when it is ticked
-export const PART_SPOT = { tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
+export const PART_SPOT = { cleanout: 'flr', tangential: 'fll', steamSlayer: 'fhr', sparge: 'fhl', sight: 'left', skirt: 'flc', probe: 'fmlc', element: 'bmlr', element2: 'bmll', endcap: 'bmlc', openfit: 'fmll' };
 export const partsClean = v => { const o = {}; for (const [k] of VESSEL_PARTS) if (v?.[k] && spotsOf(k).some(([s]) => s === v[k])) o[k] = v[k]; return o; };
 export const partsWords = v => { const o = partsClean(v), w = VESSEL_PARTS.filter(([k]) => o[k]).map(([k, t]) => `${PARTS_WORDS[k] || t} (${spotsOf(k).find(([s]) => s === o[k])[1]})`); return w.length ? w.join(', ') : 'None of these'; };
 // the Vessel Layout sample (OakBarn Brewery, 2026-11-27: "Create a Vessel Sample for Layout that a User can Pop Up"): his picture drawn
@@ -880,7 +886,8 @@ export const vesselTypeOfUse = (a, v) => { const use = a?.[v + 'Use'];
 export function interviewPot(a, v, box = true, taken = null, share = true) {
   const units = a?.units === 'Metric' ? 'Metric' : 'US', size = a?.[v + 'Size'] || {}, p = { ...partsClean(a?.[v + 'Parts']) }, heat = a?.[v + 'Heat'], use = a?.[v + 'Use'];
   const typed = +size.diameter > 0 && +size.vheight > 0, sz = typed ? sizeIn(size, units) : POT_SAMPLE_SIZE[units];
-  for (const k of PARTS_BY_USE[use] || []) delete p[k];      // a part its use does not have (a Steam Slayer on a Mash Tun, 2026-12-27)
+  for (const k of Object.keys(p)) if (!partOk(k, use)) delete p[k];      // a part its use does not have (a Steam Slayer on a Mash Tun, 2026-12-27; a Cleanout Door off a Mash Tun, 2026-12-31)
+  const cleanout = p.cleanout || '';      // a door, not an IP: kept on the vessel for its Layout
   const vtype = vesselTypeOfUse(a, v), label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK', biab: 'BIAB' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
   const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat' ? heat : '';
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
@@ -909,6 +916,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   // 12A. Steam Slayer IP: Choose until picked here or on the Manual Valves page, a must when the vessel has a Steam Slayer (OakBarn Brewery,
   // 2026-12-19: "Steam slayer Mandatory when there is one"); the build still has its 1.5 TC start
   w.steamPick = bx?.steamIp ? steamPickOf(w) : '';
+  if (cleanout) w.cleanout = cleanout;      // where its Cleanout Door is (a Mash Tun, 2026-12-31)
   // a part not ticked on its parts page: its drop down on the box is None and locked (OakBarn Brewery, 2026-12-07, his 4.4 / 4.5 picture,
   // typos fixed: "If the Checkboxes are unchecked, the choices are not available in a DDLB. All in all dialogs of the Interview")
   if (!simple) { w._noPart = {};
@@ -1002,7 +1010,7 @@ export function copyPump(a, from, to) {
 // ⧉ Copy on a fermentor's first question (Fermentor 2 on), as for the vessels and pumps (OakBarn Brewery, 2026-12-24: "Copy Fermentor 1,
 // 2, n"; "Type, control and Volume"): its kind, how it is cooled (Skynet Control? and a Chamber's Method of Control) and its size; never
 // its Label, its Temperature, Probe Types or anything on a Port. Returns the answers copied.
-export const FERM_COPY_KEYS = ['Type', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf'];
+export const FERM_COPY_KEYS = ['Type', 'Fits', 'Cool', 'Skynet', 'ChMethod', 'Size', 'SizeL', 'Drain', 'DrainOf'];
 export function copyFermentor(a, from, to) {
   const out = {};
   for (const k of FERM_COPY_KEYS) { const x = a?.[`f${from}${k}`]; if (x === undefined || x === null || x === '') continue; out[`f${to}${k}`] = typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x; }
@@ -1144,8 +1152,113 @@ export const FERM_DRAINS = [['bottom', 'Bottom Drain'], ['frontlow', 'Front Low'
 export const FERM_DRAIN_START = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom',
   plasticjug: 'frontlow', tallbucket: 'frontlow', brewbucket: 'frontlow', buckettap: 'frontlow',
   glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', pressurefermentor: 'none', plasticfermentor: 'none' };
+// a Conical's or Unitank's Drain follows its Drain tick on its fittings page (2026-12-31): unticked is No Drain, ticked is never No Drain
 export const fermDrainOf = (a, n) => { const t = a?.[`f${n}Type`], d = a?.[`f${n}Drain`];
-  return FERM_DRAINS.some(([k]) => k === d) && a?.[`f${n}DrainOf`] === t ? d : FERM_DRAIN_START[t] || 'none'; };
+  const own = FERM_DRAINS.some(([k]) => k === d) && a?.[`f${n}DrainOf`] === t ? d : FERM_DRAIN_START[t] || 'none', f = FERM_FITS_KINDS.includes(t) ? fermFitsOf(a, n) : null;
+  return !f ? own : !f.on.drain ? 'none' : own === 'none' ? FERM_DRAIN_START[t] : own; };
+// ---- a Conical's and a Unitank's fittings (OakBarn Brewery, 2026-12-31: "on this page we need a lot more fittings for a Conical and
+// Unitank: Drain, Sample Valve, Racking Outlet, Thermometer, Carbonation Stone, Cleanout Door, Airlock/Spunding, Blowoff, Pressure release
+// and also ask if pressure rated with a Tick box then add the pressure relief"; "I have one that has everything except a clean out door";
+// "my top has a Large 6 in opening and two smaller 1.5"; on his two 1.5 in openings: "Airlock/Spunding and Blowoff"; the Pressure Relief:
+// "they sit on the lid"). Their own page right after What kind of fermentor? (that page has no room left, Rule 2.6). Saved as
+// f<n>Fits { of, on, pressure, big, small, at }, kept only for the kind it was answered for (of), so a new kind starts on its own.
+// A Spunding Valve is not a Pressure Relief: they are separate ticks, and one never counts as the other
+// every cone shaped kind gets the same full list (OakBarn Brewery, 2026-12-31: "the Plastic Conical are like conicals or unitanks"; "just
+// the same, I don't know everything out there or what may come"): its kind only decides what starts ticked. A new kind is one line here,
+// one in FERM_FITS_START and one in FERM_SHAPE
+export const FERM_FITS_KINDS = ['conical', 'unitank', 'pressureconical', 'ssconical'];
+export const FERM_FITS = [['drain', 'Drain'], ['sample', 'Sample Valve'], ['racking', 'Racking Outlet'], ['thermo', 'Thermometer'], ['stone', 'Carbonation Stone'],
+  ['cleanout', 'Cleanout Door'], ['airlock', 'Airlock or Spunding Valve'], ['blowoff', 'Blowoff'], ['prv', 'Pressure Relief'],
+  // one not on the list: the brewer types its Label and picks where it is (2026-12-31)
+  ['other', 'Other fitting']];
+export const FERM_FIT_TIPS = { drain: 'A valve at the bottom of the cone: the yeast and trub come out here.',
+  sample: 'A small valve on the side to pour a sample.', racking: 'An arm or port above the yeast that the beer is moved out through.',
+  thermo: 'A thermometer or thermowell in its side.', stone: 'A stone that puts gas into the beer to carbonate it.',
+  cleanout: 'A door big enough to reach in and clean it.', airlock: 'Lets gas out on the top: an airlock, or a Spunding Valve that holds a set pressure.',
+  blowoff: 'A tube from the top into a bucket, for a fast, foamy fermentation.', prv: 'Lets gas out if the pressure gets too high. A Spunding Valve is not a Pressure Relief.',
+  other: 'A fitting that is not on this list: type its Label and pick where it is.' };
+export const FERM_OTHER_PLACES = [['left', 'Lid Left'], ['back', 'Lid Back'], ['right', 'Lid Right'], ['front', 'Lid Front'], ['side', 'Side'], ['cone', 'Cone']];
+export const FERM_OTHER_TIP = 'The Label of the fitting that is not on the list, as you call it.';
+// the fittings that sit on the top: on its dome shaped Lid, Left, Back, Right or Front as you face it, or in the cap of the Large Top Opening
+// in its center (OakBarn Brewery, 2026-12-31: "it is on the lid left side if looking from the front, so Left Back Right Front, but On the
+// Lid which is dome shaped")
+export const FERM_FIT_TOP = ['airlock', 'blowoff', 'prv'];
+export const FERM_BIG_SIZES = [['none', 'None'], ['4', '4 in'], ['6', '6 in'], ['8', '8 in'], ['12', '12 in']];
+export const FERM_LID_PLACES = [['left', 'Lid Left'], ['back', 'Lid Back'], ['right', 'Lid Right'], ['front', 'Lid Front']];
+export const FERM_PRESSURE_TIP = 'Ticked: it is made to hold pressure. A fermentor that holds pressure needs a Pressure Relief, so ticking this ticks it.';
+export const FERM_BIG_TIP = 'The big opening in the center of its lid, to fill and clean it, and its size.';
+export const FERM_AT_TIP = 'Where this fitting sits on the lid, as you face the fermentor.';
+// how each kind starts: a Unitank with everything but a Cleanout Door, pressure rated (as his own); a Conical not pressure rated, with no
+// Carbonation Stone, Cleanout Door or Pressure Relief. Both a 6 in Large Top Opening and two 1.5 in openings (his)
+const FERM_FITS_START = { unitank: { on: ['drain', 'sample', 'racking', 'thermo', 'stone', 'airlock', 'blowoff', 'prv'], pressure: true },
+  conical: { on: ['drain', 'sample', 'racking', 'thermo', 'airlock', 'blowoff'], pressure: false },
+  // the Plastic Pressure Conical: pressure rated, with a Pressure Relief, a bottom valve, a floating dip tube on its liquid post (its Racking
+  // Outlet), a stick-on thermometer and an airlock; its lid is all one opening, so no Large Top Opening (the makers' manuals, 2026-12-27)
+  pressureconical: { on: ['drain', 'racking', 'thermo', 'airlock', 'prv'], pressure: true, big: 'none' },
+  // the Stainless Conical Bucket: a Drain, a Racking Outlet, a thermowell and an airlock, not pressure rated
+  ssconical: { on: ['drain', 'racking', 'thermo', 'airlock'], pressure: false, big: 'none' } };
+// where a top fitting starts: the Pressure Relief on the Lid's Left (his), the others where they do not meet it
+const FERM_AT_START = { prv: 'left', airlock: 'right', blowoff: 'back' };
+export const fermAtChoices = f => [...FERM_LID_PLACES, ...(f?.big && f.big !== 'none' ? [['big', `Cap of the ${f.big} in Opening`]] : [])];
+// one clean fittings answer for kind t (null: a kind with no fittings page)
+export function fermFitsClean(v, t) {
+  if (!FERM_FITS_KINDS.includes(t)) return null;
+  const st = FERM_FITS_START[t], same = v && typeof v === 'object' && v.of === t;
+  const on = {}; for (const [k] of FERM_FITS) if (same ? !!v.on?.[k] : st.on.includes(k)) on[k] = true;
+  const big = same && FERM_BIG_SIZES.some(([k]) => k === String(v.big)) ? String(v.big) : same ? 'none' : st.big || '6';
+  const f = { of: t, on, pressure: same ? !!v.pressure : st.pressure, big, at: {} }, ok = new Set(fermAtChoices(f).map(([k]) => k));
+  for (const k of FERM_FIT_TOP) if (on[k]) { const x = same ? v.at?.[k] : null; f.at[k] = ok.has(x) ? x : FERM_AT_START[k]; }
+  if (on.other) { f.otherLabel = String(same ? v.otherLabel ?? '' : '').slice(0, 40); f.otherAt = FERM_OTHER_PLACES.some(([k]) => k === v?.otherAt) ? v.otherAt : 'side'; }
+  return f;
+}
+export const fermFitsOf = (a, n) => fermFitsClean(a?.[`f${n}Fits`], a?.[`f${n}Type`]);
+// what is not right, in plain words (shown on the page, never a block)
+export function fermFitsProblems(f) {
+  if (!f) return [];
+  const out = []; if (f.on.other && !f.otherLabel.trim()) out.push('Type a Label for the Other fitting.');
+  if (f.pressure && !f.on.prv) out.push('It is pressure rated but has no Pressure Relief ticked. A Spunding Valve is not a Pressure Relief.');
+  const by = {}; for (const [k, at] of Object.entries(f.at)) (by[at] ||= []).push(k);
+  for (const [at, ks] of Object.entries(by)) if (ks.length > 1) out.push(`${ks.map(k => FERM_FITS.find(([x]) => x === k)[1]).join(' and ')} are both on the ${fermAtChoices(f).find(([x]) => x === at)[1]}. Move one.`);
+  return out;
+}
+// the fittings drawn on its picture (60 x 90, as FERMENTOR_PICS): [svg, ips], each IP [key, words, x, y] from 0 to 1 across and down
+// each kind's picture: its sides (x0, x1), its lid line and how high its dome rises above it, where its cone starts, the bottom of the cone
+// (tip, half as wide as tipW), and where its Drain's valve and end are. Its pictures are kept as they are (2026-12-31)
+const FERM_SHAPE = { conical: { x0: 12, x1: 48, lid: 8, rise: 3, cone: 50, tip: 72, tipW: 0, drain: 76, end: 80 },
+  unitank: { x0: 12, x1: 48, lid: 10, rise: 3.5, cone: 54, tip: 72, tipW: 0, drain: 76, end: 80 },
+  ssconical: { x0: 14, x1: 46, lid: 12, rise: 4.5, cone: 50, tip: 66, tipW: 0, drain: 69, end: 72 },
+  pressureconical: { x0: 14, x1: 46, lid: 18, rise: 9, cone: 48, tip: 60, tipW: 6, drain: 62.5, end: 72 } };
+export function fermFitsDraw(t, f) {
+  const sh = FERM_SHAPE[t]; if (!sh || !f) return ['', []];
+  const coneX = (y, right) => { const u = (y - sh.cone) / (sh.tip - sh.cone), w = 30 - sh.tipW - sh.x0; return right ? sh.x1 - u * w : sh.x0 + u * w; };
+  const half = (sh.x1 - sh.x0) / 2, domeY = x => sh.lid - sh.rise * (1 - ((x - 30) / half) ** 2);      // on the picture's own dome shaped lid
+  const big = f.big !== 'none' ? { 4: 6, 6: 8, 8: 10, 12: 14 }[f.big] : 0, ips = [];
+  const PX = { left: 30 - half * 0.72, right: 30 + half * 0.72, front: 25, back: 35, big: 30 };
+  let svg = '';
+  if (big) svg += `<path d="M${30 - big / 2} ${domeY(30) + 0.5}v-2.5h${big}v2.5" fill="#c3c3c3"/>`;
+  const at = k => { const x = PX[f.at[k]] ?? 30; return [x, f.at[k] === 'big' ? domeY(30) - 2 : domeY(x)]; };
+  if (f.on.airlock) { const [x, y] = at('airlock'); svg += `<path d="M${x} ${y}v-3.5m-2 0h4" stroke-width="1.5"/>`; }
+  if (f.on.prv) { const [x, y] = at('prv'); svg += `<path d="M${x} ${y}v-1.5" stroke-width="1.5"/><circle cx="${x}" cy="${y - 3}" r="1.5" stroke-width="1.2"/>`; }
+  if (f.on.blowoff) { const [x, y] = at('blowoff'); svg += `<path d="M${x} ${y}v-3.5" stroke-width="2"/>`; ips.push(['fermBlowoff', 'Blowoff', x / 60, Math.max(0, y - 3.5) / 90, `${t} ${f.at.blowoff}`]); }
+  const ty = Math.round(sh.lid + (sh.cone - sh.lid) * 0.45), sy = sh.cone - 6;
+  if (f.on.thermo) svg += `<path d="M${sh.x1} ${ty}h4" stroke-width="1.5"/><circle cx="${sh.x1 + 6.5}" cy="${ty}" r="2.5" stroke-width="1.2"/>`;
+  if (f.on.sample) svg += `<path d="M${sh.x1} ${sy}h4v2.5" stroke-width="1.5"/>`;
+  if (f.on.cleanout) svg += `<path d="M24 ${sh.cone - 16}h12v11H24z" stroke-width="1.2" stroke-dasharray="2 1.5"/>`;
+  const ry = Math.round(sh.cone + (sh.tip - sh.cone) * 0.4), gy = Math.round(sh.cone + (sh.tip - sh.cone) * 0.6);
+  if (f.on.racking) { const x = coneX(ry, false); svg += `<path d="M${x} ${ry}H6" stroke-width="2"/><circle cx="${(x + 6) / 2}" cy="${ry}" r="1.6" fill="#7f7f7f" stroke="none"/>`; ips.push(['fermRacking', 'Racking Outlet', 6 / 60, ry / 90, `${t} racking`]); }
+  if (f.on.stone) { const x = coneX(gy, true); svg += `<path d="M${x} ${gy}h5" stroke-width="1.5"/><path d="M${x + 5} ${gy - 1.5}h3v3h-3z" stroke-width="1.2"/>`; }
+  if (f.on.other) { const o = f.otherAt, x = o === 'side' ? sh.x0 - 3 : o === 'cone' ? coneX(gy, true) + 1 : PX[o], y = o === 'side' ? ty : o === 'cone' ? gy : domeY(x) - 3;
+    svg += `<path d="M${x - 1.5} ${y - 1.5}h3v3h-3z" stroke-width="1.2"/>`; }
+  if (f.on.drain) { svg += `<circle cx="30" cy="${sh.drain}" r="1.8" fill="#7f7f7f" stroke="none"/>`; ips.push(['fermDrain', 'Drain', 0.5, sh.end / 90, `${t} bottom`]); }
+  return [svg, ips];
+}
+// every place a fermentor's IP can be, by port: [position, x, y] for the vessel's port list (a Conical or Unitank only)
+export const FERM_IP_POS = (() => { const out = { fermDrain: [], fermRacking: [], fermBlowoff: [] }, seen = new Set();
+  for (const t of FERM_FITS_KINDS) for (const at of ['left', 'back', 'right', 'front', 'big']) {
+    const f = { ...fermFitsClean(null, t), big: '6', on: Object.fromEntries(FERM_FITS.map(([k]) => [k, true])) }; f.at = { airlock: 'x', prv: 'x', blowoff: at };
+    for (const [k, , x, y, pos] of fermFitsDraw(t, f)[1]) if (!seen.has(pos)) { seen.add(pos); out[k].push([pos, x, y]); } }
+  return out; })();
+
 export const FERM_DRAIN_TIP = 'Where its beer comes out: a Bottom Drain (the cone or the bottom), a tap Front Low, or No Drain (siphoned or poured). It starts on what most of this kind have.';
 export const FERMENTOR_TYPE_ROW = 7;      // the first row has 7, the second row the rest
 // Peltier on every kind (OakBarn Brewery, 2026-11-28: "Missing Peltier on Fermentor Cooling Types")
@@ -1189,6 +1302,10 @@ export const FERMENTOR_ROWS = Array.from({ length: FERMENTORS_MAX }, (_, i) => {
       ask: `What kind of fermentor is Fermentor ${n}?`, why: 'Tick the one that is most like it.', choices: FERMENTOR_TYPES.map(([k, w]) => [k, w]),
       tickRow: FERMENTOR_TYPE_ROW,
       start: ctx => FERMENTOR_TYPES.some(([k]) => k === ctx.defaults?.[typeId]) ? ctx.defaults[typeId] : '' },
+    // a Conical's or Unitank's fittings, on their own page right after its kind (2026-12-31)
+    { id: `f${n}Fits`, step: 'Brewery', kind: 'fermfits', fits: n, save: 'defaults', when, head, show: a => FERM_FITS_KINDS.includes(a?.[typeId]),
+      ask: `What fittings does Fermentor ${n} have?`, why: 'Tick each one it has. They are drawn on its picture, and the Drain, Racking Outlet and Blowoff become places to join a hose or pipe.',
+      start: ctx => ctx.defaults?.[`f${n}Fits`] ?? null },
     { id: coolId, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head,
       // its size on the same page (OakBarn Brewery, 2026-11-30: "add Gallons Size field on same screen"): kept in liters (Rule 2.59)
       vol: `f${n}Size`, temp: `f${n}Temp`, drain: n,      // its Drain beside its Size (2026-12-28)      // its Temperature (2026-12-06): Electronic, Analog Gauge or External
@@ -2813,6 +2930,9 @@ export function answerWords(q, v, ctx, a) {
   if (q.kind === 'potplan') { const o = onePotClean(v) || {}; return ONE_POT_ROWS.filter(([k]) => o[k]).map(([k, w, ch]) => `${w}: ${ch.find(([x]) => x === o[k])[1]}`).join(', '); }
   if (q.kind === 'onepotsize') { const sz = answerWords({ kind: 'size' }, a?.vesselSize); const t = a?.vesselParts?.probe ? 'Temperature Probe' : 'no Temperature Probe'; return sz ? `${sz}, ${t}` : t; }
   if (q.kind === 'multi') return partsWords(v);
+  if (q.kind === 'fermfits') { const f = fermFitsClean(v, a?.[`f${q.fits}Type`]); if (!f) return ''; const w = FERM_FITS.filter(([k]) => f.on[k]).map(([, t]) => t);
+    if (f.on.other) w[w.length - 1] = f.otherLabel.trim() || 'Other fitting';
+    return [f.pressure ? 'Pressure rated' : '', ...w, f.big !== 'none' ? `${f.big} in Top Opening` : ''].filter(Boolean).join(', ') || 'None of these'; }
   if (q.kind === 'iface') return ifaceWords(v);
   if (q.kind === 'buildall') { const o = buildAllClean(v, ctx, a); return o.how === 'new' ? `A new Schema: ${o.name}` : 'Add to the Schema loaded now'; }
   // Brewing Processes: no vessel left on Choose (None is a pick)
@@ -3001,6 +3121,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.kind === 'devports') brewDefaults[q.id] = devPortsClean(v, a);
       else if (q.kind === 'buildall') brewDefaults[q.id] = buildAllClean(v, ctx, a);
       else if (q.kind === 'size') { const z = sizeClean(v, a.units); if (z) brewDefaults[q.id] = z; else delete brewDefaults[q.id]; }
+      else if (q.kind === 'fermfits') { const o = fermFitsClean(v, a[`f${q.fits}Type`]); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters
       else if (q.id === 'batch') brewDefaults.batchL = v === '' || v == null ? null : Math.round((a.units === 'Metric' ? +v : +v * L_PER_GAL) * 1000) / 1000;

@@ -489,7 +489,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.deepEqual(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'vesselHeat'), ctx())[0], ['noheat', 'None'], 'one vessel too: None first (2026-11-30)');
   assert.ok(asTicks(heat, ctx()), 'still Tick Boxes (up to 8)');
   assert.deepEqual(m.VESSEL_USES.map(([, w]) => w), ['Boil Kettle (BK)', 'Hot Liquor Tank (HLT)', 'BK and HLT', 'Mash Tun (MLT)', 'BIAB', 'All in One', 'Other']);
-  assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)']);
+  assert.deepEqual(m.VESSEL_PARTS.map(([, w]) => w), ['Tangential Inlet', 'Steam Slayer', 'Sparge Arm', 'Sight Glass', 'Bottom Drain with Skirt', 'Temperature Probe', 'Heating Element', 'Additional Heating Element', 'End Cap (closed fitting)', 'Open Fitting (hole)', 'Cleanout Door']);      // the Cleanout Door, a Mash Tun's only (2026-12-31)
   // the Drain (2026-11-30: "a DDLB that includes Bottom on Skirt"): Bottom on Skirt first, then every place
   assert.deepEqual(m.spotsOf('skirt').map(([k]) => k), ['flc', 'drain', 'bottom', 'fmlc', 'flr', 'fll', 'blc', 'blr', 'bll'], 'the Drain: only its 9 places, Center Low first, Bottom Drain then Bottom on Skirt');
   assert.equal(m.interviewPot({ v1Heat: 'gasburner', v1Parts: { skirt: 'drain' } }, 'v1').outlet, 'drain', 'through the bottom, no skirt');
@@ -2220,4 +2220,58 @@ console.log('setup interview Other General Type tests passed');
   assert.match(m.STD_PROCS_WORDS, /if you whirlpool, tick the Whirlpool box\./);
   assert.ok(!m.brewStepsStart().includes('Whirlpool_and_Chill'), 'unticked to start');
   console.log('setup interview: Whirlpool words ok');
+}
+
+// a Conical's and a Unitank's fittings (OakBarn Brewery, 2026-12-31): their own page, starts, Pressure rated, lid places, IPs, Drain follows
+{
+  const m = await import('../public/setupinterview.js');
+  const a = { fermentorCount: '1', f1Type: 'unitank' };
+  const u = m.fermFitsOf(a, 1);
+  assert.deepEqual(Object.keys(u.on).sort(), ['airlock', 'blowoff', 'drain', 'prv', 'racking', 'sample', 'stone', 'thermo'], 'a Unitank starts with everything but a Cleanout Door');
+  assert.equal(u.pressure, true); assert.equal(u.big, '6'); assert.deepEqual(u.at, { prv: 'left', airlock: 'right', blowoff: 'back' }, 'his Pressure Relief on the Lid Left');
+  const c = m.fermFitsOf({ f1Type: 'conical' }, 1);
+  assert.equal(c.pressure, false); assert.ok(!c.on.prv && !c.on.stone && !c.on.cleanout && c.on.drain);
+  for (const t of ['glasscarboy', 'brewbucket', 'plasticfermentor']) assert.equal(m.fermFitsOf({ f1Type: t }, 1), null, 'no fittings page for ' + t);
+  // the page shows only for a Conical or Unitank, right after the kind
+  const rows = m.SETUP_QUESTIONS.map(q => q.id), fi = rows.indexOf('f1Fits');
+  assert.equal(rows[fi - 1], 'f1Type'); assert.equal(rows[fi + 1], 'f1Cool');
+  const q = m.SETUP_QUESTIONS[fi];
+  assert.ok(q.show({ f1Type: 'conical' }) && q.show({ f1Type: 'unitank' }) && !q.show({ f1Type: 'corny' }));
+  // a Spunding Valve is not a Pressure Relief: pressure rated with no Pressure Relief says so, and two on one place says so
+  const noPrv = m.fermFitsClean({ ...u, on: { ...u.on, prv: false } }, 'unitank');
+  assert.match(m.fermFitsProblems(noPrv).join(' '), /no Pressure Relief/);
+  assert.match(m.fermFitsProblems(m.fermFitsClean({ ...u, at: { ...u.at, airlock: 'left' } }, 'unitank')).join(' '), /both on the Lid Left/);
+  assert.deepEqual(m.fermFitsProblems(u), []);
+  // the cap of the Large Top Opening only with one; a saved answer for another kind is not kept
+  assert.ok(!m.fermAtChoices({ big: 'none' }).some(([k]) => k === 'big'));
+  assert.equal(m.fermFitsClean({ ...u, big: 'none', at: { ...u.at, blowoff: 'big' } }, 'unitank').at.blowoff, 'back');
+  assert.equal(m.fermFitsClean({ ...u, on: {} }, 'conical').on.drain, true, 'a Unitank answer does not carry to a Conical');
+  // Drain, Racking Outlet and Blowoff are IPs on its picture; the others are only drawn
+  const [svg, ips] = m.fermFitsDraw('unitank', u);
+  assert.deepEqual(ips.map(x => x[0]).sort(), ['fermBlowoff', 'fermDrain', 'fermRacking']);
+  for (const [k, , , , pos] of ips) assert.ok(m.FERM_IP_POS[k].some(([p]) => p === pos), 'a listed position: ' + pos);
+  assert.ok(svg.includes('<circle') && svg.length > 200);
+  // the Drain tick and the Drain list follow each other
+  assert.equal(m.fermDrainOf({ f1Type: 'unitank' }, 1), 'bottom');
+  assert.equal(m.fermDrainOf({ f1Type: 'unitank', f1Fits: { ...u, on: { ...u.on, drain: false } } }, 1), 'none');
+  assert.ok(m.FERM_COPY_KEYS.includes('Fits'), 'Copy carries the fittings');
+  // every cone shaped kind gets the same full list (2026-12-31): the kind only decides what starts ticked
+  assert.deepEqual(m.FERM_FITS_KINDS, ['conical', 'unitank', 'pressureconical', 'ssconical']);
+  const pc = m.fermFitsOf({ f1Type: 'pressureconical' }, 1); assert.ok(pc.pressure && pc.on.prv && pc.big === 'none');
+  const sc = m.fermFitsOf({ f1Type: 'ssconical' }, 1); assert.ok(!sc.pressure && sc.on.drain && !sc.on.prv);
+  for (const t of m.FERM_FITS_KINDS) assert.equal(m.fermFitsDraw(t, m.fermFitsClean({ of: t, on: Object.fromEntries(m.FERM_FITS.map(([k]) => [k, true])), big: '6', at: {}, otherLabel: 'x' }, t))[1].length, 3, t + ': its three IPs');
+  // an Other fitting: its typed Label, or a red line
+  const ot = m.fermFitsClean({ ...c, on: { other: true }, otherLabel: '' }, 'conical');
+  assert.match(m.fermFitsProblems(ot).join(' '), /Label for the Other fitting/); assert.equal(ot.otherAt, 'side');
+  console.log('Conical and Unitank fittings ok');
+}
+// a Cleanout Door on a Mash Tun only (OakBarn Brewery, 2026-12-31)
+{
+  const m = await import('../public/setupinterview.js');
+  assert.ok(m.PARTS_ASKED('noheat', 'mlt').some(([k]) => k === 'cleanout'));
+  for (const u of ['bk', 'hlt', 'bkhlt', 'biab']) assert.ok(!m.PARTS_ASKED('noheat', u).some(([k]) => k === 'cleanout'), 'no Cleanout Door on ' + u);
+  const w = m.interviewPot({ vesselCount: '2', v1Use: 'mlt', v1Parts: { cleanout: 'flr' } }, 'v1', false);
+  assert.equal(w.cleanout, 'flr');
+  assert.equal(m.interviewPot({ vesselCount: '2', v2Use: 'bk', v2Parts: { cleanout: 'flr' } }, 'v2', false).cleanout, undefined);
+  console.log('Mash Tun Cleanout Door ok');
 }

@@ -2837,5 +2837,20 @@
  "A Contactor or Safety Relay in addition to this heater's own On / Off. None: there is none. When a Process turns this heater On, it turns the Contactor On first, and Off again when no heater it powers is On. A click on the heater does not turn the Contactor On.": "Un Contactor ou un Safety Relay en plus du On / Off de ce chauffage. None : il n'y en a pas. Quand un Process allume ce chauffage, il allume d'abord le Contactor, puis l'éteint quand aucun chauffage qu'il alimente n'est On. Un clic sur le chauffage n'allume pas le Contactor.",
  "What comes on with the light: nothing, or a Horn or Siren built in or added. It only says what you have. Skynet turns its one Port On and Off the same way.": "Ce qui s'allume avec la lumière : rien, ou un klaxon ou une sirène intégré ou ajouté. Cela dit seulement ce que vous avez. Skynet allume et éteint son seul Port de la même façon.",
  "Contactor or Safety Relay (powers heaters; each heater names it)": "Contacteur ou relais de sécurité (alimente des chauffages ; chaque chauffage le nomme)",
- "Alarm Light (a light, or a light with a Horn or Siren, on one Port)": "Gyrophare (une lumière, ou une lumière avec un klaxon ou une sirène, sur un seul Port)"
+ "Alarm Light (a light, or a light with a Horn or Siren, on one Port)": "Gyrophare (une lumière, ou une lumière avec un klaxon ou une sirène, sur un seul Port)",
+ "Its picture, with the fittings ticked drawn on it": "Son image, avec les raccords cochés dessinés dessus",
+ "A valve at the bottom of the cone: the yeast and trub come out here.": "Une vanne au bas du cône : la levure et le trub sortent par ici.",
+ "A small valve on the side to pour a sample.": "Une petite vanne sur le côté pour verser un échantillon.",
+ "An arm or port above the yeast that the beer is moved out through.": "Un bras ou un orifice au-dessus de la levure par où la bière est transférée.",
+ "A thermometer or thermowell in its side.": "Un thermomètre ou un doigt de gant sur son côté.",
+ "A stone that puts gas into the beer to carbonate it.": "Une pierre qui met du gaz dans la bière pour la gazéifier.",
+ "A door big enough to reach in and clean it.": "Une porte assez grande pour y passer le bras et le nettoyer.",
+ "Lets gas out on the top: an airlock, or a Spunding Valve that holds a set pressure.": "Laisse sortir le gaz par le haut : un barboteur, ou une Spunding Valve qui garde une pression réglée.",
+ "A tube from the top into a bucket, for a fast, foamy fermentation.": "Un tube du haut vers un seau, pour une fermentation rapide et mousseuse.",
+ "Lets gas out if the pressure gets too high. A Spunding Valve is not a Pressure Relief.": "Laisse sortir le gaz si la pression devient trop forte. Une Spunding Valve n'est pas une Pressure Relief.",
+ "Ticked: it is made to hold pressure. A fermentor that holds pressure needs a Pressure Relief, so ticking this ticks it.": "Coché : il est fait pour tenir la pression. Un fermenteur sous pression a besoin d'une Pressure Relief, donc cocher ceci la coche aussi.",
+ "The big opening in the center of its lid, to fill and clean it, and its size.": "La grande ouverture au centre de son couvercle, pour le remplir et le nettoyer, et sa taille.",
+ "Where this fitting sits on the lid, as you face the fermentor.": "Où ce raccord se trouve sur le couvercle, face au fermenteur.",
+ "A fitting that is not on this list: type its Label and pick where it is.": "Un raccord qui n'est pas sur cette liste : tapez son Label et choisissez où il se trouve.",
+ "The Label of the fitting that is not on the list, as you call it.": "Le Label du raccord qui n'est pas sur la liste, comme vous l'appelez."
 }
