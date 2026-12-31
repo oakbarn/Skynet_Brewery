@@ -848,7 +848,8 @@ const skyTabSelect = e => { const v = skyTabOf(e); return `<select class="skyTab
 const skyTabOf = e => {
   const pk = pickOf(e)?.skyTab; if (pk && SKY_TAB_KEYS[pk]) return pk;
   if (sideOf(e) === 'cold') return 'Fermentor';
-  if (['pump', 'valve', 'flow', 'float', 'burner', 'heater'].includes(kindOfItem(e)) || ['flowMeter', 'flow'].includes(e.type)) return 'Brew House';
+  // a Volume Meter is a vessel's level on the Hot Side too (OakBarn Brewery, 2026-12-31: his Big Mac Volume Sensor was headed for the Hold Tab)
+  if (['pump', 'valve', 'flow', 'float', 'burner', 'heater', 'volume'].includes(kindOfItem(e)) || ['flowMeter', 'flow'].includes(e.type)) return 'Brew House';
   if (e.type === 'temperature' || kindOfItem(e) === 'probe') return 'Brew House';      // the ambient and control box probes too, in a Gauge Area place (2026-12-28)
   const w = `${e.bru ?? ''} ${labelOf(e)} ${e.display ?? ''}`.replace(/[_~.@-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
   return HOT_TAB_WORDS.test(w) ? 'Brew House' : 'Hold';
@@ -1424,6 +1425,8 @@ function partState(page) {
     for (const [f, v] of Object.entries(g)) if (blank(f) && (e.kind !== page.kind || state.kindOf?.[k] || (page.kind === 'valve' && f === 'valve'))) p.items[k][f] = structuredClone(v);
   }
   if (page.methods) for (const e of found) { const d = p.items[itemKey(e)]; d.methods ??= ['onoff']; d.primary ??= 'onoff'; }
+  // a flow meter on an analog Port (4-20 mA) has no pulses: its Pulses box is greyed (2026-12-31)
+  if (page.kind === 'flow') for (const e of found) { const d = p.items[itemKey(e)]; if (e.type === 'analogIn') { d.analog = true; delete d.pulses; } else delete d.analog; }
   // a valve with no Size starts at the Panel's Default pipe size, when one is set on this computer (Rule 2.42: not typed twice)
   if (page.kind === 'valve' && state.panel?.pipeSize && page.fields.find(f => f.k === 'size')?.list.some(([k]) => k === state.panel.pipeSize)) {
     p.setAll ??= { size: state.panel.pipeSize };
@@ -2650,9 +2653,16 @@ function fitTables() {
   if (same.length > 1) sameCols(same);
   for (const t of document.querySelectorAll(FIT_TABLES)) {
     if (!t.offsetParent || (same.length > 1 && same.includes(t))) continue;
-    t.classList.remove('fitNarrow', 'fitWrap');
+    t.classList.remove('fitNarrow', 'fitWrap', 'fitOneWordBreak');
     if (fitOne(t)) t.classList.add('fitNarrow');      // a narrower Label box first
     if (fitOne(t)) t.classList.add('fitWrap');      // then the words wrap
+    // ... but a name of one long word (MB_62_Analog_Big_Mac_Volume_Sensor_B1) has no place to wrap: it keeps its whole width on one line
+    // (Rule 2.89), the other columns wrap around it, and only when the table is still too wide does it break, inside its own column. It
+    // never runs over the column beside it (OakBarn Brewery, 2026-12-31, Volume Meters page: "brucontrol name word wrap")
+    if (t.classList.contains('fitWrap')) {
+      for (const td of t.querySelectorAll('td')) td.classList.toggle('oneWord', !td.querySelector('input, select, textarea, button') && /^\S{13,}$/.test(td.textContent.trim()));
+      if (fitOne(t)) t.classList.add('fitOneWordBreak');
+    }
   }
 }
 let fitQueued = false;

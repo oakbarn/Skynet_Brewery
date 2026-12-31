@@ -16950,7 +16950,7 @@ const F = {
   // Semi_Widgets_Devices (Fritz, 2026-11-02, Rule 1.20): Device controlled first (None = it only shows its own .state)
   switch: SEMI_FIELDS('switch'), pushButton: SEMI_FIELDS('pushButton'), pulseButton: SEMI_FIELDS('pulseButton'), led: SEMI_FIELDS('led'),
   digitalIn: it => [['inline', 'Inline in a pipe, e.g. a flow switch (gets IN and OUT IPs)', 'bool'], ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 30, or A8 = 62)', 'pin', 'digital'],
-    ['mode', 'Input type', 'sel', [['switch', 'Switch / push button (ON while closed or held)'], ['toggle', 'Toggle (press once: ON, press again: OFF)'], ['momentary', 'Pulse (one short ON per press)'], ['latch', 'Latch (ON until reset)'], ['counter', 'Counter (counts presses)']]],
+    ['mode', 'Input type', 'sel', [['switch', 'Switch / push button (ON while closed or held)'], ['toggle', 'Toggle (press once: ON, press again: OFF)'], ['momentary', 'Momentary pulse (one short ON when released)'], ['latch', 'Latch (stays ON until reset; pressing again does nothing)'], ['counter', 'Counter (counts presses)']]],
     ...floatMountFields(it),      // Fixed or Movable float (Rule 6.59)
     ['pulse', 'Pulse: ON time per press (ms)', 'num', null, false, false, { def: 100 }], ['lockout', 'Pulse: lockout before the next press counts (ms, 3000 = 3 seconds)', 'num', null, false, false, { def: 3000 }],
     ...onPressFields(it),      // On Press (Rule 6.38): a DIN button runs a Process, Advances or cancels all alarms

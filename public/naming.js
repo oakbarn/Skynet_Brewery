@@ -30,8 +30,8 @@ const T = {
   // the Ferment Chiller (Rule 6.48, OakBarn Brewery, 2026-12-20): a glycol chiller run by its Method
   FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermentor heat wrap or pad', Ignit: 'Burner igniter',
   // direct input
-  DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger per press, 3 s lockout)',
-  PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (ON until reset)',
+  DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger when released, 3 s lockout)',
+  PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (stays ON until reset; pressing again does nothing)',
   FlowSw: 'Flow switch', Intlk: 'Door / lid / safety interlock', EStop: 'Emergency stop', Leak: 'Leak sensor', Count: 'Pulse counter',
   // PWM and analog outputs
   PWM: 'PWM (plain)', Valve_L: 'Low Temperature Proportional Valve', Valve_H: 'High Temperature Proportional Valve',

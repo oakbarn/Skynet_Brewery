@@ -213,7 +213,9 @@ export const PART_PAGES = [
     { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES,
       colHelp: 'Motorized Valve Controlled By Skynet: Skynet opens and closes it by its Port. Manual Valve: you turn it by hand; a Process asks you and waits for Done. A Manual Valve keeps its Port, so it can be put back to Motorized later.' }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
-    { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true }] },
+    // a 4-20 mA meter on an analog Port (his ifm SM6004s, 2026-12-31) reads the rate itself: no pulses, so the box is greyed for it
+    { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true, need: d => d.analog ? false : undefined,
+      notUsed: 'A 4-20 mA flow meter on an analog Port reads the flow rate itself, so it has no pulses.' }] },
   { kind: 'ph', title: 'pH Meters', one: 'pH Meter', fields: [
     { k: 'signal', name: 'Device type', list: PANEL_ANALOG, optional: true }] },
   { kind: 'pressure', title: 'Pressure Sensors (PSI)', one: 'Pressure Sensor', fields: [
@@ -300,6 +302,9 @@ export function itemKind(e, ferm = '') {
   if (e.type === 'flowMeter' || (FLOWW.test(t) && /analogIn|digitalIn/.test(e.type) && !/temp/i.test(t))) return 'flow';
   // an ifm SM flow meter (sm6004 ... Meter) read on an analog pin, not its temperature output (2026-12-15)
   if (e.type === 'analogIn' && /(^|[^a-z])sm\d{4}/i.test(t) && /meter|flow/i.test(t) && !/temp/i.test(t)) return 'flow';
+  // the temperature output of a 4-20 mA flow meter (ifm SM6004 ... Temp, OakBarn Brewery 2026-12-31: "It is not a probe but part of the flow
+  // meter"): no Probe Type fits it, so it comes in as a plain Analog Input on its own Port, its reading as BruControl scaled it
+  if (isMeterTemp(e)) return 'gai';
   if (isProbe(e)) return 'probe';
   // the Import already made it a Valve (its Skynet name has Valve_E): the Valves page (OakBarn Brewery, 2026-12-15, his Other items picture)
   if (e.subtype === 'valve' && VALVE_TYPES.has(e.type)) return 'valve';
@@ -385,6 +390,8 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet', /tangent|whirl ?
   ['spargeArm', 'Sparge Arm', /sparge/i], ['herms', 'HERMS Coil', /herms/i]];
 const HEAT_TYPES = new Set(['hysteresis', 'pid', 'dutyCycle', 'deadband']);
 // every BruControl probe found (a temperature item, or an analog input named like a probe), for the Thermowell dropdown
+export const SM_METER = /(^|[^a-z])sm\d{4}/i;
+export const isMeterTemp = e => e?.type === 'analogIn' && SM_METER.test(textOf(e)) && /temp/i.test(textOf(e));
 const isProbe = e => e.type === 'temperature' || (e.type === 'analogIn' && /temp|probe|rtd|ntc|pt ?100/i.test(textOf(e)));
 export function findProbes(conv) {
   return (conv?.elements ?? []).filter(isProbe).map(e => ({ id: e.name, label: e.bru?.name || e.label || e.name }));

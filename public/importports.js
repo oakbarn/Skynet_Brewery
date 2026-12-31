@@ -799,7 +799,9 @@ export function leftoverTabOf(e, kind = '') {
   const w = elWords(e), ws = str(e?.workspace);
   if (e?.type === 'hydrometer' || e?.subtype === 'fermChiller' || kind === 'gchiller' || e?.brewSide === 'cold' || FERM_WORDS.test(w) || FERM_WORDS.test(ws.replace(/([a-z])([A-Z])/g, '$1 $2'))) return 'ferm';
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
-    || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))) return 'hot';
+    || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))
+    // a vessel's Volume or Level sensor (OakBarn Brewery, 2026-12-31: his Big Mac Volume Sensor was going to the Hold Tab), as the Importer shows
+    || kind === 'volume' || ((e?.type === 'analogIn' || e?.type === 'scale') && (/\b(vol(ume)?|level)\b/i.test(w) || ['Vol', 'Level'].includes(e?.typeCode)))) return 'hot';
   if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
   // a Temperature Probe with no vessel (the ambient or the control box) goes on the Brew House too, in a Gauge Area place (buildLeftovers
   // gaugeLater), not on the Hold Tab (OakBarn Brewery, 2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?"; "Also the CTRL Box Temp")

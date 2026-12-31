@@ -136,15 +136,23 @@ assert.throws(() => store.saveLayout({ probes: [{ index: 1, rom: 'xyz' }] }), /1
   store.get('DinSwitch').offDelay = 0.2;
   hw._onLine(dev, 'DI 31 0'); hw._onLine(dev, 'DI 31 1');
   await new Promise(r => setTimeout(r, 300)); assert.equal(st('DinSwitch'), true, 'off blip shorter than the off delay is ignored');
-  // momentary push button: one short ON per press, held = one press, bumps inside the lockout ignored
+  // momentary push button (OakBarn Brewery, 2026-12-31: "Act on release works better ... One Press and release then the 3 second delay"):
+  // nothing while held, one short ON when let go, presses inside the lockout (counted from the release) ignored
   store.config.elements.push({ name: 'PB', type: 'digitalIn', device: 'M', channel: 32, mode: 'momentary', pulse: 100, lockout: 300 });
   store.saveLayout({ elements: store.config.elements });
   hw._onLine(dev, 'DI 32 0');
-  hw._onLine(dev, 'DI 32 1'); assert.equal(st('PB'), true, 'press = ON'); assert.equal(store.getProp('PB', 'count'), 1);
-  await new Promise(r => setTimeout(r, 150)); assert.equal(st('PB'), false, 'ON only for the pulse, though still held');
-  hw._onLine(dev, 'DI 32 0'); hw._onLine(dev, 'DI 32 1'); assert.equal(store.getProp('PB', 'count'), 1, 'bump inside the lockout is not a press'); assert.equal(st('PB'), false);
-  await new Promise(r => setTimeout(r, 200)); hw._onLine(dev, 'DI 32 0'); hw._onLine(dev, 'DI 32 1');
-  assert.equal(store.getProp('PB', 'count'), 2, 'next press after the lockout counts'); assert.equal(st('PB'), true);
+  hw._onLine(dev, 'DI 32 1'); assert.equal(st('PB'), false, 'pressed and held: nothing yet'); assert.equal(store.getProp('PB', 'count') ?? 0, 0);
+  hw._onLine(dev, 'DI 32 0'); assert.equal(st('PB'), true, 'released = ON'); assert.equal(store.getProp('PB', 'count'), 1);
+  await new Promise(r => setTimeout(r, 150)); assert.equal(st('PB'), false, 'ON only for the pulse');
+  hw._onLine(dev, 'DI 32 1'); hw._onLine(dev, 'DI 32 0'); assert.equal(store.getProp('PB', 'count'), 1, 'a press inside the lockout after the release is not a press'); assert.equal(st('PB'), false);
+  await new Promise(r => setTimeout(r, 200)); hw._onLine(dev, 'DI 32 1'); assert.equal(store.getProp('PB', 'count'), 1, 'still nothing while held');
+  hw._onLine(dev, 'DI 32 0'); assert.equal(store.getProp('PB', 'count'), 2, 'next press after the lockout counts on its release'); assert.equal(st('PB'), true);
+  await new Promise(r => setTimeout(r, 150));
+  // a button already closed when the Brain starts was never seen pressed: opening it sends no pulse
+  store.config.elements.push({ name: 'PB2', type: 'digitalIn', device: 'M', channel: 33, mode: 'momentary', pulse: 100, lockout: 300 });
+  store.saveLayout({ elements: store.config.elements });
+  hw._onLine(dev, 'DI 33 1'); hw._onLine(dev, 'DI 33 0'); assert.equal(store.getProp('PB2', 'count') ?? 0, 0, 'closed at start, then opened: no pulse'); assert.equal(st('PB2'), false);
+  hw._onLine(dev, 'DI 33 1'); hw._onLine(dev, 'DI 33 0'); assert.equal(store.getProp('PB2', 'count'), 1, 'the next real press and release counts');
   await new Promise(r => setTimeout(r, 150));
   for (const t of hw.dinTimers.values()) clearTimeout(t);
 }

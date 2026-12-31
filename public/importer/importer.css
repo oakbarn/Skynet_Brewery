@@ -258,6 +258,11 @@ main input.blankLabel, main input.blankField, main select.blankField { border: 2
 .itemTable.fitNarrow th.labelHead { min-width: 11.5em; }
 .itemTable.fitWrap td, .ifTable.fitWrap td, .vesTable.fitWrap td, .tabTable.fitWrap td { white-space: normal; overflow-wrap: normal; }
 .itemTable.fitWrap code.nmLabel { white-space: normal; word-break: break-all; }
+/* a cell of one long word (a BruControl name) never runs over the next column (OakBarn Brewery, 2026-12-31: "brucontrol name word wrap"):
+   it stays on one line at its full width while the table fits (fitTables() in importer.js marks it .oneWord), and breaks inside its own
+   column only when the table would still be wider than the page */
+.itemTable.fitWrap td.oneWord, .ifTable.fitWrap td.oneWord, .vesTable.fitWrap td.oneWord, .tabTable.fitWrap td.oneWord { max-width: none; white-space: nowrap; }
+.itemTable.fitOneWordBreak td.oneWord, .ifTable.fitOneWordBreak td.oneWord, .vesTable.fitOneWordBreak td.oneWord, .tabTable.fitOneWordBreak td.oneWord { max-width: 17em; white-space: normal; overflow-wrap: anywhere; }
 .launchRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }      /* Next: Launch Skynet, with its button on the same line (2026-12-17) */
 .noImport .launchRow { flex-wrap: nowrap; margin: 0; }      /* Welcome page Not importing box: words left, Launch Skynet right (2026-12-19) */
 .noImport .launchBtn { flex: none; }

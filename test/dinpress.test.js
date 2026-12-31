@@ -18,6 +18,8 @@ fs.writeFileSync(cfg, JSON.stringify({ elements: [
 ], graphics: [] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
+// these taps come faster than a person's; the Override lockout (3 s, 2026-12-31) is made short here and tested on its own in override.test.js
+store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), pushLockout: 0.05 };
 const said = [];
 watchDinPresses(store, eng, { log: t => said.push(t) });
 const until = async (f, ms = 4000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };

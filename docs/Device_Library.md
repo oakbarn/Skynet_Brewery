@@ -334,7 +334,7 @@ valve, 24 VDC power, 0-5 VDC control signal, 0-100 % open.
 | Switch (on while closed) | DI | Switch | |
 | Push button (ON only while held) | PB | Switch | |
 | Toggle button (press ON, press again OFF) | Toggle | Toggle | |
-| DIN / Pulse button | DIN | Pulse | 100 ms pulse, 3 s lockout |
+| Momentary DIN / Pulse button | DIN | Pulse | 100 ms pulse when released, 3 s lockout from the release |
 | Latching input (leak, E-stop, alarm) | DI (or Latch, Leak, EStop) | Latch | TRIPPED / OK |
 | Pulse counter | Count | Counter | |
 | Float / level switch | Float | Switch | FULL / LOW, 2 s on and off delay |
