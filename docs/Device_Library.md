@@ -112,7 +112,7 @@ With PR #108: heating Devices (element, gas valve, igniter, heat pad, PID, Hyste
 
 **Data Display (Rule 6.26, Help 174):** a Device with more than one value (PID, Deadband, Hysteresis, Duty Cycle, Heating Element by method, Flow meter, Scale, PWM / Analog output with Measured volts) picks which one shows on the Tab; `.display` in a Process; a Flow meter's `.value` follows it.
 
-| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, FChill, HtPad, Ignit |
+| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, FChill, HtPad, Igniter |
 | PWM output | PWM, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr, LED (shown PWM@Pump ...) |
 | Analog output | AO, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr (shown AO@Pump ...) |
 | Digital input | DI, Float, DIN, PB, Toggle, Latch, FlowSw, Intlk, EStop, Leak, Count |
@@ -142,7 +142,7 @@ What each ID means:
 | DutyCy | Duty Cycle | Fan | Fan |
 | Hys | Hysteresis | Chill | Chiller / glycol / fridge compressor |
 | H_Element | Heating Element (DO@H_Element, PWM@H_Element, AO@H_Element) | HtPad | Fermenter heat wrap or pad |
-| | | Ignit | Burner igniter |
+| | | Igniter | Burner igniter (was Ignit) |
 | PWM | PWM (plain) | DI | Direct Input (plain) |
 | Valve_L | Low Temperature Proportional Valve | Float | Float (true while made) |
 | Valve_H | High Temperature Proportional Valve | DIN | DIN momentary push button (one trigger per press, 3 s lockout) |
@@ -343,7 +343,7 @@ valve, 24 VDC power, 0-5 VDC control signal, 0-100 % open.
 | Switch (on while closed) | DI | Switch | |
 | Push button (ON only while held) | PB | Switch | |
 | Toggle button (press ON, press again OFF) | Toggle | Toggle | |
-| DIN / Pulse button | DIN | Pulse | 100 ms pulse, 3 s lockout |
+| Momentary DIN / Pulse button | DIN | Pulse | 100 ms pulse when released, 3 s lockout from the release |
 | Latching input (leak, E-stop, alarm) | DI (or Latch, Leak, EStop) | Latch | TRIPPED / OK |
 | Pulse counter | Count | Counter | |
 | Float / level switch | Float | Switch | FULL / LOW, 2 s on and off delay |

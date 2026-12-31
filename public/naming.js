@@ -30,10 +30,10 @@ const T = {
   // a Contactor and an Alarm Light (Rule 6.63, OakBarn Brewery 2026-12-31): their own Devices; a Contactor names the heater it powers
   Cntctr: 'Contactor or Safety Relay (powers heaters; each heater names it)', ALight: 'Alarm Light (a light, or a light with a Horn or Siren, on one Port)',
   // the Ferment Chiller (Rule 6.48, OakBarn Brewery, 2026-12-20): a glycol chiller run by its Method
-  FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermentor heat wrap or pad', Ignit: 'Burner igniter',
+  FChill: 'Ferment Chiller (a glycol chiller; its Method: Direct On / Off, Hysteresis or Duty Cycle)', HtPad: 'Fermentor heat wrap or pad', Igniter: 'Burner igniter',
   // direct input
-  DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger per press, 3 s lockout)',
-  PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (ON until reset)',
+  DI: 'Direct Input (plain)', Float: 'Float (true while made)', DIN: 'DIN momentary push button (one trigger when released, 3 s lockout)',
+  PB: 'Push button (ON only while held)', Toggle: 'Toggle button (press ON, press again OFF)', Latch: 'Latching input (stays ON until reset; pressing again does nothing)',
   FlowSw: 'Flow switch', Intlk: 'Door / lid / safety interlock', EStop: 'Emergency stop', Leak: 'Leak sensor', Count: 'Pulse counter',
   // PWM and analog outputs
   PWM: 'PWM (plain)', Valve_L: 'Low Temperature Proportional Valve', Valve_H: 'High Temperature Proportional Valve',
@@ -57,7 +57,7 @@ const PWM_OWN = { H_Element: 'Heating PWM (element on a PWM output)', Pump: 'Pum
 const AO_OWN = { H_Element: 'Heating element on a 0-10 V power controller (SCR / SSVR)', Pump: 'Pump speed', Fan: 'Fan speed', Mtr: 'Motor speed' };
 export const TYPE_CODES = {
   temperature: list('1W RTD TC 10KNTC 5KNTC 50KNTC 100KNT NTC LM35 TMP36'),
-  digitalOut: list('DO H_Element Pump CPMP M_L_Vlv Valve_E M_H_Vlv Valve_E_H Valve_Sgas Mtr LED Light E_Alm Fan Cntctr ALight Chill FChill HtPad Ignit'),
+  digitalOut: list('DO H_Element Pump CPMP M_L_Vlv Valve_E M_H_Vlv Valve_E_H Valve_Sgas Mtr LED Light E_Alm Fan Cntctr ALight Chill FChill HtPad Igniter'),
   pwmOut: list('PWM H_Element Valve_L Valve_H Pump Fan Mtr LED', PWM_OWN),
   analogOut: list('AO H_Element Valve_L Valve_H Pump Fan Mtr', AO_OWN),
   digitalIn: list('DI Float DIN PB Toggle Latch FlowSw Intlk EStop Leak Count'),
@@ -87,6 +87,9 @@ export function defaultCode(el, hint) {
   const has = c => codes.some(x => x[0] === c);
   let c = '';
   if (el.type === 'temperature') c = tempCode(el);
+  // a Burner igniter (Rule 6.49: an Electronic igniter on its own Port) is DO@Igniter (OakBarn Brewery, 2026-12-31: "The ignitors need their own
+  // category as they are DO@Igniter"; was Ignit)
+  else if (el.type === 'digitalOut' && el.igniter) c = 'Igniter';
   else if (el.type === 'digitalOut') c = { pump: el.heatMethod ? 'CPMP' : 'Pump', valve: el.valveType === 'manual' ? 'M_L_Vlv' : el.gasValve ? 'Valve_Sgas' : 'Valve_E', element: 'H_Element', fermChiller: 'FChill', fan: 'Fan', contactor: 'Cntctr', alarmLight: 'ALight' }[el.subtype];
   else if (el.type === 'pwmOut' || el.type === 'analogOut') c = { element: 'H_Element', propValve: 'Valve_L', pump: 'Pump', fan: 'Fan' }[el.subtype];
   else if (el.type === 'digitalIn') c = BY_HINT[hint] || { momentary: 'DIN', latch: 'Latch', toggle: 'Toggle', counter: 'Count' }[el.mode];
@@ -108,7 +111,9 @@ const OLD_CODES = { PmP: 'Pump', VlV: 'Valve_E', E_L_Vlv: 'Valve_E', eVlv: 'Valv
   // OakBarn Brewery, 2026-11-11: "PWM@Valve_L or PWM@Valve_H and AO to follow" (PWM already says the P)
   P_L_Vlv: 'Valve_L', P_H_Vlv: 'Valve_H',
   DiN: 'DIN', FlT: 'Float', FlS: 'FlowSw', BtN: 'PB', SfT: 'Intlk', CnT: 'Count', PrS: 'Pres', LvL: 'Level', VoL: 'Vol', PhM: 'PH_Met',
-  FlM: 'FlowM', ScL: 'Scale', StP: 'Step', DtY: 'DutyCy', HyS: 'Hys', PiD: 'PID' };
+  FlM: 'FlowM', ScL: 'Scale', StP: 'Step', DtY: 'DutyCy', HyS: 'Hys', PiD: 'PID',
+  // OakBarn Brewery, 2026-12-31: "DO@Igniter" (was Ignit)
+  Ignit: 'Igniter' };
 export function upgradeCode(el) {
   if (!el?.typeCode) return '';
   const codes = typeCodes(el), c = OLD_CODES[el.typeCode] ?? el.typeCode;

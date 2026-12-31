@@ -78,7 +78,7 @@ console.log('pump valve names ok');
 // the Importer page sends every pump and valve's page with the convert, and the server passes it on
 { const fs = await import('node:fs');
   const page = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8'), server = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
-  assert.match(page, /if \(e\.bruId && \(k === 'pump' \|\| k === 'valve'\)\) kinds\[e\.bruId\] = k;/);
+  assert.match(page, /if \(e\.bruId && \(k === 'pump' \|\| k === 'valve' \|\| k === 'igniter' \|\| \(e\.kind === 'igniter' && k\)\)\) kinds\[e\.bruId\] = k;/);
   assert.match(page, /return \{ labels, shows, styles, links, skips, kinds,/);
   assert.match(server, /skips, kinds, (ownTypes, )?future,/);
   assert.match(server, /kinds: kinds && typeof kinds === 'object'/); }
@@ -107,11 +107,15 @@ console.log('valve type words ok');
 // new Label changed only the end of the name)
 { const fs = await import('node:fs');
   const page = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8');
-  const src = page.match(/const MOVED_TYPE = [^\n]+\nconst movedPre = [^\n]+/)[0];
+  const src = page.match(/const MOVED_TYPE = [^\n]+\nconst movedPre = [\s\S]+?: e\.pre; \};/)[0];
   const mk = kindOf => new Function('kindOfItem', `${src}; return movedPre;`)(kindOf);
   assert.equal(mk(() => 'pump')({ kind: 'valve', pre: 'VG_49_DO@Valve_E' }), 'VG_49_DO@Pump', 'moved to Pumps: DO@Pump');
   assert.equal(mk(() => 'valve')({ kind: 'pump', pre: 'MB_32_DO@Pump' }), 'MB_32_DO@Valve_E', 'moved to Valves: DO@Valve_E');
   assert.equal(mk(() => 'valve')({ kind: 'valve', pre: 'VG_49_DO@Valve_E' }), 'VG_49_DO@Valve_E', 'not moved: as the file made it');
   assert.equal(mk(() => 'heater')({ kind: 'pump', pre: 'MB_32_DO@Pump' }), 'MB_32_DO@Pump', 'other pages keep their own rules');
+  // the Igniters page (2026-12-31): to it DO@Igniter, off it a plain DO
+  assert.equal(mk(() => 'igniter')({ kind: 'other', pre: 'BM_17_DO' }), 'BM_17_DO@Igniter', 'moved to Igniters: DO@Igniter');
+  assert.equal(mk(() => 'other')({ kind: 'igniter', pre: 'BM_23_DO@Igniter' }), 'BM_23_DO', 'moved off Igniters: DO');
+  assert.equal(mk(() => 'pump')({ kind: 'igniter', pre: 'BM_23_DO@Igniter' }), 'BM_23_DO@Pump', 'moved to Pumps: DO@Pump');
   assert.match(page, /: movedPre\(e\); \};/, 'the name cells use it'); }
 console.log('moved name ok');

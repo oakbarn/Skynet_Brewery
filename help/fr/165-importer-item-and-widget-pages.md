@@ -10,7 +10,7 @@ Ce que vous ne pouvez pas changer (nom BruControl, Display Name, Interface, Port
 | Colonne | Ce que c'est |
 |---|---|
 | Display Name | les mots que BruControl montrait avec l'élément ; grisé quand il n'y en avait pas (alors son nom BruControl est montré) |
-| Label | vos propres mots pour lui (HLT, Mash Tun ...). Il commence avec le Display Name (ou le nom BruControl s'il n'y en a pas) ; changez-le ici. C'est le Label dans Skynet, la Voice Command est faite avec lui, et c'est une partie de son Suggested Name. Jamais vide |
+| Label | vos propres mots pour lui (HLT, Mash Tun ...). Il commence avec le Display Name. S'il n'y en a pas, il commence avec un Label simple tiré du nom BruControl (MB_66_sm6004_BK_Meter_B1 commence en sm6004 BK Meter), ou le type et un numéro (Flow Meter 1) quand il ne reste rien de lisible (un type général comme Digital Output garde le nom BruControl, avec des espaces) ; changez-le ici. C'est le Label dans Skynet, la Voice Command est faite avec lui, et c'est une partie de son Suggested Name. Jamais vide |
 | Show | coché : le Label est affiché avec lui sur le Tab. Il commence comme BruControl affichait le nom |
 | Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez |
 | Import | coché au départ : l'élément est importé. Décochez-le pour laisser l'élément complètement de côté, hors du Schema et du fichier d'import (sa ligne est grisée, et son Label peut rester vide) |
@@ -49,7 +49,7 @@ Le Suggested Name d'un Widget est `wgt_`, sa sorte, le Label et l'ID du Tab, par
 
 ## Les pages des éléments {#the-item-pages}
 
-Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Burners (avec sa section Igniters), Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling, Other items.**
 
 - Une page liste seulement les éléments trouvés dans votre fichier de configuration : aucune ligne en plus n'est ajoutée ici. Une page où aucun n'est trouvé
@@ -61,6 +61,7 @@ Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Bu
 | Pumps | Rien de plus : seul ce qui arrive dans Skynet est demandé. Le modèle, la puissance et le Control d'une pompe se règlent dans Skynet, sur la pompe quand on clique dessus |
 | Electric Temperature Control | Les résistances et refroidisseurs électriques. **Direction** : Heating ou Cooling (deviné d'après le nom ; dans Skynet il règle le signe de l'Offset d'Hysteresis, moins chauffe, plus refroidit), **Primary Control** (elle démarre sur la méthode avec laquelle BruControl la commandait), avec les mots du Panel : Direct, PWM, Duty Cycle, Hysteresis, PID, Deadband, Precise |
 | Gas Burners | Seulement **Comes in as** à droite du Port. Chaque élément nommé pour le gaz, un brûleur ou le propane vient ici, et arrive comme un seul **Gas Burner** (le Port de sa vanne de gaz), le Bundle Skynet qui a sa Gas Valve, son Igniter et sa Method dans un seul Device. **Comes in as** choisit sa Method : **Gas Burner: Direct (On / Off)**, **Hysteresis**, **Duty Cycle** ou **Integrated** (un brûleur qui se commande et s'allume lui-même). Il commence sur la façon dont BruControl le faisait marcher (PID ou Deadband arrivent en Hysteresis, ses réglages gardés) ; sa sonde reste pour la Flame Out. Son Gas Type, son Igniter et son Gas Valve Type se règlent dans Skynet, sur le Gas Burner quand on clique dessus |
+| Igniters (une section de la page Gas Burners) | Seulement **Gas Burner it lights** à droite du Port. Chaque sortie nommée pour un allumeur ou une étincelle vient ici et arrive comme un allumeur électronique, **DO@Igniter**, sur son propre Port. Choisissez le Gas Burner qu'il allume (il commence sur le brûleur nommé pour la même cuve) : il devient l'Igniter intégré de ce Burner, garde son propre Port, et fait l'étincelle quand le Burner s'allume. Laissez-le sur Pick one… s'il n'allume aucun Gas Burner que vous importez |
 | Temperature Probes | **Probe Type** (nécessaire), la propre liste du Skynet Panel, qui commence à Choose Probe : DS18B20, PT100, PT1000, les thermocouples, les thermistances NTC, LM35, TMP36. Une sonde qui garde la sorte de BruControl garde l'étalonnage de BruControl |
 | Valves | **Valve type** (obligatoire) : **Motorized Valve Controlled By Skynet** ou **Manual Valve**, comme dans le Panel. Chaque ligne commence remplie, même une vanne déplacée ici depuis une autre page. Une Manual Valve garde son Port, pour pouvoir revenir en arrière plus tard, comme dans le Panel |
 | Flow Meters | **Pulses per unit** (facultatif, d'après la fiche technique du débitmètre), pour un débitmètre à impulsions |
@@ -69,7 +70,7 @@ Une page chacune, dans cet ordre : **Pumps, Electric Temperature Control, Gas Bu
 | Hydrometers | **Hydrometer type** (nécessaire : les Templates du Panel, Tilt, iSpindel, RAPT Pill, PLAATO ...), la **Color** d'un Tilt ou le **Hardware ID** de toute autre sorte (nécessaire). Les trois vont sur l'hydromètre Skynet (son Template, sa Tilt Color et son Hardware ID) |
 | Volume Meters | **Device type** (facultatif) : la liste des capteurs analogiques du Panel (Level transmitter 4-20 mA ...) ; **Value at highest signal** (facultatif) |
 | Floats | **Contact** : Normally Closed ou Normally Open (nécessaire). Dans Skynet, un flotteur est un Float / level switch (FULL / LOW), et Normally Closed le rend Active Low |
-| Digital Inputs | **Device type** (nécessaire) : la liste des entrées numériques du Panel (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
+| Digital Inputs | **Device type** (nécessaire) : la liste des entrées numériques du Panel (Switch, Push button, Toggle button, Momentary DIN / Pulse button, Latching input ...) |
 | Ferment Heating | Le chauffage d'un fermenteur (ceinture, bande ou tapis chauffant), nommé pour un fermenteur (Ferm1Heat ...) ou utilisé avec un refroidisseur sur la même sonde. **Primary Control**, comme sur Electric Temperature Control ; il chauffe |
 | Ferment Cooling | Le refroidisseur d'un fermenteur (congélateur, réfrigérateur, vanne de glycol ou refroidisseur), nommé pour un fermenteur (Ferm1Cool ...) ou utilisé avec un chauffage sur la même sonde. **Primary Control**, comme sur Electric Temperature Control ; il refroidit, donc Hysteresis est recommandé. Un chauffage et un refroidisseur sur la même sonde sont menés comme un seul Fermentor Control (**Dead Band**). Le fermenteur auquel chacun appartient se règle dans le Setup Interview |
 | Other items | Rien de plus : Label, Show, Belongs To et Import |

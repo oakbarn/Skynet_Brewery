@@ -286,6 +286,20 @@ function applyBurners(elements, details) {
     if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
   }
 }
+// the Igniters page (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"): each igniter becomes the
+// built-in Igniter of the Gas Burner picked for it (Rule 6.49: it keeps its own Port, .burnerOf = the Burner's Name), and the Burner's
+// Igniter is it. A Burner already given an igniter keeps the first one
+function applyIgniters(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const byBru = new Map((elements ?? []).filter(e => e.bru?.name).map(e => [e.bru.name, e]));
+  for (const it of details?.igniter?.items ?? []) {
+    const ig = by.get(it.name), b = it.burner ? byBru.get(it.burner) : null;
+    if (!ig?.igniter || !b?.gasValve || b === ig) continue;
+    if (b.flameIgniter && b.flameIgniter !== ig.name && by.get(b.flameIgniter)?.burnerOf === b.name) continue;
+    ig.burnerOf = b.name; b.flameIgniter = ig.name;
+    if (!b.ignition || b.ignition === 'hand') b.ignition = 'elec';
+  }
+}
 async function api(req, res, p, q) {
   const m = req.method;
   if (p === '/api/ping' && m === 'GET') return json(res, 200, { ok: true });     // the window checks the Importer is still running
@@ -365,7 +379,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, kinds, ownTypes, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, kinds, ownTypes, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, newTabs, generic } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -395,8 +409,8 @@ async function api(req, res, p, q) {
       links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {},
       // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
       skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
-      // Pumps or Valves, the page each pump or valve is on (Belongs To, 2026-12-31), by BruControl element ID: a pick there changes the Device
-      kinds: kinds && typeof kinds === 'object' ? Object.fromEntries(Object.entries(kinds).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'pump' || v === 'valve')).slice(0, 5000)) : {},
+      // Pumps, Valves or Igniters, the page each one is on (Belongs To, 2026-12-31), by BruControl element ID: a pick there changes the Device
+      kinds: kinds && typeof kinds === 'object' ? Object.fromEntries(Object.entries(kinds).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[a-z]{1,12}$/.test(v)).slice(0, 5000)) : {},
       // Fans, Contactors and Alarm Lights (Rule 6.63), by BruControl element ID: the kind, a Contactor's heater (its BruControl name), what comes on with an Alarm Light
       ownTypes: ownTypes && typeof ownTypes === 'object' ? Object.fromEntries(Object.entries(ownTypes).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && ['fan', 'contactor', 'alight'].includes(v?.kind)).slice(0, 5000)
         .map(([k, v]) => [k, { kind: v.kind, ...(v.kind === 'contactor' ? { which: v.which === 'relay' ? 'relay' : 'contactor', ...(typeof v.feeds === 'string' && v.feeds.length <= 80 ? { feeds: v.feeds } : {}) } : {}), ...(v.kind === 'alight' ? { sound: ALARM_SOUND_KEYS.includes(v.sound) ? v.sound : 'none' } : {}) }])) : {},
@@ -411,7 +425,9 @@ async function api(req, res, p, q) {
       // Hot Side (Brewery) or Cold Side (Fermentation) of each Device, from the Review page (2026-12-21), by BruControl element ID
       sides: sides && typeof sides === 'object' ? Object.fromEntries(Object.entries(sides).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'hot' || v === 'cold')).slice(0, 5000)) : {},
       // the Skynet Tab picked on Interface/Ports (2026-12-28), by BruControl element ID
-      skyTabs: skyTabs && typeof skyTabs === 'object' ? Object.fromEntries(Object.entries(skyTabs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && ['hot', 'ferm', 'hold'].includes(v)).slice(0, 5000)) : {},
+      // the three Skynet Tabs, or a Tab of the brewer's own made with + Add Tab ('tab:' and its ID, its Name in newTabs; 2026-12-31)
+      skyTabs: skyTabs && typeof skyTabs === 'object' ? Object.fromEntries(Object.entries(skyTabs).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (['hot', 'ferm', 'hold'].includes(v) || /^tab:[A-Z][A-Z0-9]{0,3}$/.test(v))).slice(0, 5000)) : {},
+      newTabs: Array.isArray(newTabs) ? newTabs.filter(t => t && /^[A-Z][A-Z0-9]{0,3}$/.test(t.id) && typeof t.name === 'string' && /^[\w .'&()-]{1,30}$/.test(t.name.trim())).map(t => ({ name: t.name.trim(), id: t.id })).slice(0, 50) : [],
       // the plain Panel type an item was put on (Belongs on, 2026-12-21), by BruControl element ID
       generic: generic && typeof generic === 'object' ? Object.fromEntries(Object.entries(generic).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && Object.hasOwn(GENERIC_TYPE, v)).slice(0, 5000)) : {} });
     // the Look (Rule 2.39): the Skynet Look closest to the BruControl theme, Office Black when it is not found
@@ -527,6 +543,7 @@ async function api(req, res, p, q) {
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
     applyBurners(out.schema.elements, out.itemDetails);
+    applyIgniters(out.schema.elements, out.itemDetails);
     applyFloats(out.schema.elements, out.itemDetails);
     applyPanelKinds(out.schema.elements, out.itemDetails);
     // the Voice Commands page, as it is (2026-12-18); an older page set without it: each from its Label, a duplicate made blank

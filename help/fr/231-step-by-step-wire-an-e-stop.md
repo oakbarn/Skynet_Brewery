@@ -26,7 +26,7 @@ Câblez le contact 2 entre le Port **D31** et le **GND** du Mega. Non enfoncé, 
 
 ## Étape 3. Ajouter le Device dans Skynet {#step-3-add-the-device-in-skynet}
 
-Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : choisissez **Inputs (switches, buttons)** > **Latching input (stays on until reset: leak, E-stop, alarm)** sur le Port **D31**, et mettez **Invert** sur On dans ses Properties, pour qu'enfoncé (contact ouvert) se lise ON.
+Ajoutez-le comme dans [Pas à pas : ajouter un Device](207-step-by-step-add-a-device) : choisissez **Inputs (switches, buttons)** > **Latching input (stays ON until reset; pressing again does nothing: leak, E-stop, alarm)** sur le Port **D31**, et mettez **Invert** sur On dans ses Properties, pour qu'enfoncé (contact ouvert) se lise ON.
 
 ## Étape 4. Vérifier {#step-4-check-it}
 

@@ -33,7 +33,7 @@ assert.equal(toks[1].v, 'MB_E_L_Vlv_Fly~Sparge__SP', 'a name with ~ works bare i
 // Device Type IDs: unique (any capitals), Fritz's own longer ones, the added ones 6 or fewer
 const ids = Object.keys(TYPE_NAMES);
 assert.equal(new Set(ids.map(i => i.toLowerCase())).size, ids.length, 'every Device Type ID is unique');
-const fritz7 = ['M_L_Vlv', 'M_H_Vlv', 'Valve_E_H', 'Valve_L', 'Valve_H', 'H_Element', 'Valve_E', 'Valve_Sgas'];      // H_Element, Valve_L, Valve_H, Valve_E_H, Valve_Sgas: OakBarn Brewery, 2026-11-11
+const fritz7 = ['M_L_Vlv', 'M_H_Vlv', 'Valve_E_H', 'Valve_L', 'Valve_H', 'H_Element', 'Valve_E', 'Valve_Sgas', 'Igniter'];      // Igniter: OakBarn Brewery, 2026-12-31 ("DO@Igniter")      // H_Element, Valve_L, Valve_H, Valve_E_H, Valve_Sgas: OakBarn Brewery, 2026-11-11
 for (const i of ids) assert.ok(i.length <= 6 || fritz7.includes(i), `${i} is longer than 6 characters`);
 for (const [type, list] of Object.entries(TYPE_CODES)) for (const [c, l] of list) assert.ok(l, `${type} ${c} has a description`);
 
