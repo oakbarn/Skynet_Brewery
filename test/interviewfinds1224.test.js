@@ -139,7 +139,7 @@ console.log('vessel parts fermentors ok');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /function ivHermsHint\(a, v\)/, 'the HERMS hint');
   assert.match(app, /w\._hermsHint && !on\('herms'\) \? \[\['_hermsHint'/, 'shown only while 13. HERMS Coil is None');
-  assert.match(app, /'note', null, false, false, \{ keep: true \}\]\] : \[\]\),\n    \.\.\.\(on\('herms'\)/, 'kept as a line, not a tip');
+  assert.match(app, /'note', null, false, false, \{ keep: true \}\]\] : \[\]\),\n    \.\.\.\(hermsInVessel\(w\.herms\)/, 'kept as a line, not a tip');
   console.log('herms hint ok');
 }
 

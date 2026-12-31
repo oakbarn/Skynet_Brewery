@@ -801,7 +801,13 @@ export function vesselsFromFile(obj) {
 export function pageVessels(rows, guessed = [], units = 'US') {
   const low = x => String(x ?? '').trim().toLowerCase();
   return (rows || []).filter(v => v && String(v.name ?? '').trim()).map(v => {
-    const d = v.details || {}, cold = v.side === 'cold', g = (guessed || []).find(x => low(x?.label) === low(v.name));
+    // the guessed vessel of the same name, else the only one of the same role by its words (OakBarn Brewery, 2026-12-31: his "Boil Kettle" row and
+    // his items named Brew Kettle, MB_23 and MB_55_10K_Brew_Kettle_B1, are one vessel, as BK is); names that say no role (Little Mac, Big Mac)
+    // are never guessed: the brewer picks
+    const roleOf = x => ROLE_WORDS.find(([, re]) => re.test(String(x ?? '').replace(/[_~]/g, ' ')))?.[0] || '';
+    const d = v.details || {}, cold = v.side === 'cold', same = (guessed || []).find(x => low(x?.label) === low(v.name));
+    const want = cold ? '' : d.use || roleOf(v.name), byRole = want ? (guessed || []).filter(x => roleOf(x?.label) === want || x?.role === want) : [];
+    const g = same || (byRole.length === 1 && !(rows || []).some(r => r !== v && low(r?.name) === low(byRole[0].label)) ? byRole[0] : undefined);
     const heat = cold ? 'fermentor' : d.heat === 'gas' ? 'gasburner' : d.heat === 'element' ? 'element' : 'none';
     // under Skynet Control only when a heater (a gas valve, an element) or an Igniter of it is on a Port (OakBarn Brewery, 2026-12-17, his
     // 4.17 picture: "This should have been known that it is NOT skynet control from the importer"): nothing on a Port = run by hand

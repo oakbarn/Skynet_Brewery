@@ -2847,5 +2847,8 @@
   "Contactor or Safety Relay: it powers a heater. Pick that heater in the heater's own Properties": "Contactor or Safety Relay : il alimente un chauffage. Choisissez ce chauffage dans les Properties du chauffage",
   "Igniter": "Igniter",
   "An On / Off Port can run anything: a valve, a pump, a light, a siren ... Tick what each one is. It names the Device and puts it first on Match each Device to a Port. One Tick per row, except Light: tick Siren or Horn with it for one Alarm Light with a Siren or Horn on this one Port (you can make it External in its dialog). A Siren or Horn ticked alone is only that. Discard leaves it out of the rest of the import; an item named Old ... starts on Discard.": "Un Port On / Off peut faire marcher n'importe quoi : une vanne, une pompe, une lumière, une sirène ... Cochez ce que chacun est. Cela nomme le Device et le met en premier dans Match each Device to a Port. Une seule case par ligne, sauf Light : cochez Siren ou Horn avec elle pour une seule Alarm Light avec une sirène ou un klaxon sur ce seul Port (vous pouvez la passer en External dans sa fenêtre). Une Siren ou un Horn coché seul n'est que cela. Discard le laisse hors du reste de l'importation ; un élément nommé Old ... commence sur Discard.",
-  "Contactor or Safety Relay": "Contactor or Safety Relay"
+  "Contactor or Safety Relay": "Contactor or Safety Relay",
+ "Ticked by How is it heated? (Internal Electric Element)": "Cochée par How is it heated? (Internal Electric Element)",
+ "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main.",
+ "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle."
 }

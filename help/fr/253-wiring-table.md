@@ -124,6 +124,8 @@ vous avez choisies sur la page des ports :
 - **La sonde HERMS**, d'après son nom : la seule Temperature Probe qui dit HERMS. Avec elle, la maische est chauffée par le chauffage
   de la HLT qui suit cette sonde, seulement pendant que la pompe de maische tourne, et jamais avec l'eau de la HLT plus de 15 °F (8 °C)
   au-dessus de la température de maische. Une fois l'empâtage fini, la HLT chauffe l'eau de rinçage avec sa propre sonde.
+- **La pompe HERMS Bath** : avec un HERMS externe (13. dans la boîte de la HLT), la pompe de la HLT. Elle fait passer l'eau de la HLT
+  dans l'échangeur pendant que la Mash Pump fait passer le moût, et le chauffage de la HLT ne chauffe que pendant que les deux tournent.
 - Une tâche qu'il ne peut pas dire reste vide, à choisir dans **☰ Menu > Brew Process**.
 
 Sans minuterie d'ébullition ou d'empâtage choisie, le Brew Day utilise les minuteries Boil et Mash de Skynet, donc l'ébullition
