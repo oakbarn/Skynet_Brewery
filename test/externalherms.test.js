@@ -73,3 +73,14 @@ assert.deepEqual(addCannedSets(st), ['HERMS Bath']); assert.ok(findSet(st.config
 st.config.manifoldSets = []; assert.deepEqual(addCannedSets(st), [], 'deleted by the brewer: not put back'); assert.equal(st.w, 1);
 assert.ok(eng.includes('?? (canned ? cannedSet(canned) : null)'), 'a Schema without it: an empty Skynet Set');
 console.log('External HERMS tests passed');
+
+// a Gas Burner on a °F probe: a Process's Setpoint (°C) is turned into the probe's °F, as an element's is (2026-12-31, a simulated External
+// HERMS mash: the HLT burner got 66.7 for 152 °F and never heated); a Fermentor Chiller too
+{ const { procTemp, fromProc, tempKind } = await import('../lib/proctemp.js');
+  const probe = { name: 'HLT_Temp', type: 'temperature', units: '°F' }, get = n => (n === 'HLT_Temp' ? probe : null);
+  const burner = { name: 'HLT_Gas', type: 'digitalOut', typeCode: 'Valve_Sgas', gasValve: 'solenoid', input: 'HLT_Temp' };
+  const t = procTemp(burner, 'setpoint', get);
+  assert.ok(t && t.kind === 'abs', 'a burner Setpoint is a temperature');
+  assert.equal(Math.round(fromProc(t, 66.7)), 152, '66.7 °C is set as 152 °F');
+  assert.equal(tempKind(burner, 'onoffset'), 'diff');
+  assert.equal(tempKind({ type: 'digitalOut', subtype: 'fermChiller', input: 'HLT_Temp' }, 'setpoint'), 'abs'); }
