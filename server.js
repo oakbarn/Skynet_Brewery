@@ -58,11 +58,12 @@ import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, r
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
-import { listSamples, loadSample } from './lib/samples.js';
+import { listSamples, loadSample, sampleOverwrites } from './lib/samples.js';
 import { addSampleRecipes } from './lib/samplerecipes.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
 import { cleanSets, twiceNamed } from './public/manifoldsets.js';      // Manifold Sets (Rule 16.17)
+import { brewDayUses } from './public/valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
 import { EOFF_SCOPES, eoffScopeOf, eoffSpared, processSpared } from './public/eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
@@ -109,7 +110,7 @@ import { checkIds, ID_RE, ID_RULE, rtdPinError, ethernetPinError, linkPinError, 
 import { elementNameError, checkFileName } from './public/names.js';
 import { keepDeviceFixed } from './public/templates.js';
 import { addGroup, groupById, checkGroupName, renameGroupInText } from './lib/dbgroups.js';
-import { renameInProcesses, renameInProcess, renameMap, renameElementRefs, renameGraphicRefs } from './lib/renames.js';
+import { renameInProcesses, renameInProcess, renameMap, renameElementRefs, renameGraphicRefs, followRenames } from './lib/renames.js';
 import { applyIdChanges, afterIdChanges, idRenames, changedItems, followNames } from './lib/idchange.js';
 import { cleanUserStyles } from './public/styles.js';
 import { kindChangeError } from './public/gkinds.js';
@@ -1184,17 +1185,7 @@ async function route(req, res) {
     const out = { ok: true };
     if (renames.size) {
       out.renamed = [...renames].map(([from, to]) => ({ from, to, clone: clones.has(from) }));
-      out.processes = renameInProcesses(engine, renames);              // the processes/ folder: shared by every Schema
-      if (store.config.logSets) { store.config.logSets = store.config.logSets.map(s => renameElementRefs(s, renames)); store.writeConfig(); }
-      // the Transfer Profile rows name their valves and pumps (open / close lists): they follow a rename too (Wiring Table, Rule 6.43)
-      if (Array.isArray(store.config.transfers)) { store.config.transfers = store.config.transfers.map(t => renameElementRefs(t, renames)); store.writeConfig(); }
-      // the Manifold Sets name their valves too (Rule 16.17): a renamed or swapped valve stays in its Set
-      if (Array.isArray(store.config.manifoldSets)) { store.config.manifoldSets = store.config.manifoldSets.map(t => renameElementRefs(t, renames, false)); store.writeConfig(); }
-      // the Brew Process jobs (☰ Menu > Brew Process) name their Devices: they follow a rename too, so the Brew_ Processes built again use
-      // the new name (Rule 6.44); the Setup Interview's jobs still to build follow it as well
-      if (store.config.brewProcess?.fields) { renameElementRefs(store.config.brewProcess.fields, renames, false); store.writeConfig(); }
-      const pend = store.config.brewDefaults?.brewPending?.jobs;
-      if (pend) { for (const x of Object.values(pend)) if (x && renames.has(x.name)) x.name = renames.get(x.name); store.writeConfig(); }
+      out.processes = followRenames(store, engine, renames);           // Processes, Transfer rows, Manifold Sets, Brew Process jobs (lib/renames.js)
       out.otherSchemas = schemas.usingNames([...renames.keys()]);   // other Schemas that still have a Device or Widget by the old name
     }
     // a valve made a pipe in Edit layout (➖ Make it a pipe; OakBarn Brewery, 2026-12-26): gone from the Schema, so out of every Manifold Set
@@ -1256,6 +1247,14 @@ async function route(req, res) {
     return ok(res, { transfers: rows, first: cleanFirst(store.config.transferFirst), lowFactor: cleanLowFactor(store.config.transferLowFactor) });
   }
   // the Manifold Sets (Rule 16.17), kept with the open Schema: Name + valves in order, each Open or Close
+  // 🔁 Manual to Motorized (Rule 6.62): which of these Manual Valves no Manifold Set, Transfer row or Process names (once Motorized nothing
+  // would open them on a Brew Day, so the table warns of them)
+  if (p === '/ui/valveswitch/unused' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can switch valves');
+    const body = await jsonBody(req), names = (Array.isArray(body?.names) ? body.names : []).slice(0, 500).map(String);
+    const texts = engine.names().map(n => { try { return engine.read(n); } catch { return ''; } });
+    return ok(res, { unused: names.filter(n => !brewDayUses(store.config, texts, n)) });
+  }
   if (p === '/ui/manifoldsets' && m === 'PUT') {
     const b = await jsonBody(req);
     if (!Array.isArray(b.sets)) return fail(res, 400, 'sets must be a list of Manifold Sets');
@@ -1373,6 +1372,9 @@ async function route(req, res) {
     return ok(res, { ok: true, ...r, text: stripKeysText(fs.readFileSync(CONFIG, 'utf8')) });
   }
   if (p === '/ui/samples' && m === 'GET') return ok(res, listSamples(SAMPLES));
+  // the Processes a sample would write over (lib/samples.js sampleOverwrites): asked before it is loaded
+  const smo = /^\/ui\/samples\/([\w-]+)\/overwrites$/.exec(p);
+  if (smo && m === 'GET') return ok(res, { names: sampleOverwrites(SAMPLES, smo[1], engine) });
   const smp = /^\/ui\/samples\/([\w-]+)\/load$/.exec(p);
   if (smp && m === 'POST') {
     const meta = listSamples(SAMPLES).find(x => x.id === smp[1]); if (!meta) return fail(res, 404, 'No such sample');

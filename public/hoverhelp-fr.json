@@ -2816,5 +2816,20 @@
  "Check a Temperature Probe in an ice bath, boiling water or beside a certified thermometer, and save the correction": "Vérifier une sonde de température dans un bain de glace, dans l'eau bouillante ou à côté d'un thermomètre certifié, et enregistrer la correction",
  "A calibration is running now: finish it first": "Un étalonnage est en cours : terminez-le d'abord",
  "Start the Probe Calibration for this probe": "Démarrer l'étalonnage de cette sonde",
- "Put back the correction this probe had before its last calibration": "Remettre la correction que cette sonde avait avant son dernier étalonnage"
+ "Put back the correction this probe had before its last calibration": "Remettre la correction que cette sonde avait avant son dernier étalonnage",
+ "The Tab the valve is on.": "L’onglet où se trouve la vanne.",
+ "The Manual Valve as it is now.": "La vanne manuelle telle qu’elle est maintenant.",
+ "Tick: this valve is now Motorized. Untick: it stays Manual and the Brew Day still asks for it by hand.": "Coché : cette vanne est maintenant motorisée. Décoché : elle reste manuelle et le jour de brassage la demande toujours à la main.",
+ "The Motorized valve picture. It takes the same spot, size and pipes as the Manual Valve.": "L’image de la vanne motorisée. Elle prend la même place, la même taille et les mêmes tuyaux que la vanne manuelle.",
+ "The board the valve is wired to. ➕ Add new Interface… adds a board.": "La carte à laquelle la vanne est câblée. ➕ Ajouter une nouvelle Interface… ajoute une carte.",
+ "The Port that opens the valve. A valve with one Port opens when it is On and closes when it is Off (or a reverse polarity valve on a relay).": "Le Port qui ouvre la vanne. Une vanne à un seul Port s’ouvre quand elle est sur Marche et se ferme sur Arrêt (ou une vanne à polarité inversée sur un relais).",
+ "A valve with its own Open and Close circuits: the Port that closes it. None: the valve has one Port.": "Une vanne avec ses propres circuits d’ouverture et de fermeture : le Port qui la ferme. Aucun : la vanne n’a qu’un seul Port.",
+ "The name the Motorized valve gets. Every Process, Manifold Set and Transfer row uses it once saved.": "Le nom que prend la vanne motorisée. Chaque Process, Manifold Set et ligne de Transfer l’utilise une fois enregistré.",
+ "Tick or untick every valve in the table.": "Cocher ou décocher toutes les vannes du tableau.",
+ "Make the ticked valves Motorized. Asks the name of the Schema first.": "Rendre motorisées les vannes cochées. Demande d’abord le nom du Schéma.",
+ "Untick every valve: nothing is switched.": "Décocher toutes les vannes : rien n’est changé.",
+ "Every Manual Valve in one table: tick the ones that are now Motorized and pick their Interface and Port.": "Toutes les vannes manuelles dans un seul tableau : cochez celles qui sont maintenant motorisées et choisissez leur Interface et leur Port.",
+ "The Label shown on the Tab. Type a new one here. It can't be blank.": "Le Label affiché sur le Tab. Tapez-en un nouveau ici. Il ne peut pas être vide.",
+ "The words that run it by voice. Type new ones, or leave it blank for none. Each Voice Command must be Unique.": "Les mots qui le commandent à la voix. Tapez-en de nouveaux, ou laissez vide pour aucun. Chaque Voice Command doit être unique.",
+ "The Device name. It starts on the Suggested Name, which follows the new Port and Label. Untick New Name to keep the old name.": "Le nom de l'appareil. Il commence sur le Suggested Name, qui suit le nouveau port et le Label. Décochez New Name pour garder l'ancien nom."
 }

@@ -6324,12 +6324,18 @@ sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiri
 4. **Sample Ports only** (Rule 18.35 exception): a Device on a **Sample Interface** (a pretend board, Simulator connection, as in a
    sample Schema) can be given another Port or a real Interface; a Device already on a Port of a **real** Interface shows its Interface
    and Port greyed with ⛔ (locked, Rule 18.35).
-   **Port** lists only the free Ports that fit the Device, the same list as Available Ports (Rule 4.2), so two Devices never get one
-   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
+   **Port** lists every free Port that can do the job, the best ones first (CHANGED 2026-12-31, OakBarn Brewery: "change the sample
+   ports and interfaces to mine"; his own wiring has plain heaters on Mega pins 2, 5, 7 and 8): unlike Available Ports (Rule 4.2), a
+   PWM or counter pin is offered to a Device that doesn't need it, with the heads-up of point 6 in its row, so wiring already made can
+   be matched. Two Devices never get one Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
    Devices > 🌡 OneWire Probes.
-5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
-   green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
-   (the box starts unticked). Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
+5. **Name:** a changed row's Name starts on its Suggested Name (Rule 3.1), following its new Interface, Port and Label (CHANGED
+   2026-12-31, OakBarn Brewery: "the name use the suggested Skynet name by default"; before, a Name of its own started unticked): the
+   row shows the new Name in green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name.
+   **Label** and **Voice Command** (Added 2026-12-31, OakBarn Brewery: "allow the user in a dialog to also change the Label, add or
+   change the voice command") are typed in the row: a Label is never blank (Rule 18.28); a Voice Command follows Rule 6.18 (Unique,
+   capitals and spaces not counting, never a reserved one; blank = none), its column shown only while Voice Commands are used. A
+   problem shows in red in the row (point 6) and Save waits. Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
    Clone and Transfer Profile row that used the old Name follows it (Rule 3.6).
 6. **Problems show in the row**, never as a pop-up: in red with ⛔ when Save can't go on (no Interface or Port picked, a bus pin, an RTD
    or Ethernet pin), and one warning for a changed row (a few-of-a-kind pin, a 3.3 V board).
@@ -6377,11 +6383,16 @@ change the Wiring Tab changes and save, pop up name of new schema and always sav
 1. **💾 Save** in the Wiring Table (Rule 6.43) opens ONE pop-up, **Save the wiring in a Schema**, with a **Name of the Schema** box. It
    starts on 💾 Save (Rule 2.83); Close and ✕ save nothing and keep the changes in the table.
 2. **A Schema that came from a sample** (config `sample`, set when a Sample Schema is loaded, Rule 10.6) is never saved over: its own name
-   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13). A new Schema, a copy
+   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13); a name that already ends
+   in " #n" (a sample loaded twice) counts on from its plain name, never "<name> #2 #2" (2026-12-31). A new Schema, a copy
    with the new wiring, is made and loaded at once, and it is the brewer's own Schema (no longer marked as a sample's).
 3. **The brewer's own Schema** starts on its own name: Save writes into it. Another free name makes a new Schema with this wiring,
    loaded at once; the one left stays as it was. A name another Schema has is refused in red (unique Schema names).
 4. A sample itself (samples/configs, sample_schemas) is never written: loading one already makes a Schema of its own (Rule 10.6).
+6. **Loading a sample asks first when it would write over Processes** (2026-12-31, OakBarn Brewery's own Schema made from a sample got
+   the sample's Device names back in its Brew Day Processes): every Schema shares the Processes, so when a Process the sample writes is
+   not the same as the one there now, a pop-up names them before the sample loads (▶ Load the sample / Close). Each one written over
+   keeps a .bak copy. The pop-up after a sample load also points to ☰ Menu > Devices > Wiring Table for the brewer's own boards.
 5. Both programs: the Panel only (public/wiring.js saveAsStart / saveAsCheck, wiringDialog in public/app.js); the BruControl Import has
    no Wiring Table. Help 253.
 6.46 **Interfaces and Ports from the Importer's file** (OakBarn Brewery, 2026-12-12: "I want to bring over the interfaces and Ports
@@ -6804,6 +6815,32 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   each. **💾 Save** or **Keep old**. Save keeps the old one (`.calPrev`, with `.calAt`, `.calHow`), so **↩ Put back** brings it back
   (and the one it replaced can be put back again).
 - Help 272 (EN and FR), Help 22 (`calibrate_probe`), Help 156. The tests: test/probecal.test.js.
+
+6.62 **Manual to Motorized: switch many Manual Valves at once** (OakBarn Brewery, 2026-12-31: "a quick method to switch out manual
+  valves to motorized one and the Brew day to pick that up"). **Devices page > 🔁 Manual to Motorized…** and **☰ Menu > Devices > Manual
+  to Motorized** (Admins, not in Edit layout) open one table, as the Wiring Table (Rule 6.43) is, of every Manual Valve in the Schema: a
+  Manual Valve Widget or a valve Device with Valve type Manual. A Hose Bib is not on it (Rule 18.45). Each row: Tab, Label, the **Manual
+  Valve** as it is now, a **Motorized** Tick Box (the heading's Tick Box ticks them all), the **Motorized valve** picture, its **Interface**, its **Open
+  Port** and its **Close Port**, and the Name it will get.
+- **One Port or two:** Close Port **None: one Port** is a valve that opens when its Port is On and closes when it is Off, or a reverse
+  polarity valve through a relay with NC and NO contacts. A Close Port makes it a **Dual Throw** valve (Rule 6.22): a valve with its own
+  Open and Close circuits, the Open Port On to open and the Close Port On to close, never both. The run time and delay are set after,
+  in its Properties, as for every Dual Throw valve.
+- **Same spot, size and pipes:** the Motorized valve takes the Manual Valve's spot, box, Tab, Label, Layer and place on the manifold, so
+  a valve on a vessel stays in proportion to it (Rule 5.29) and every valve on a manifold stays the same size. Its pipes stay joined:
+  each pipe end goes on the same end of the new valve. The picture starts on the same view and kind (a level Manual Ball Valve becomes a
+  level Motorized Ball Valve); a Manual Ball Valve on a front elbow starts on the Motorized Butterfly Valve on a front elbow, the only
+  Motorized front elbow picture with the same two IP spots. Another picture can be picked in the row.
+- **The Brew Day picks it up:** Save (the Schema name pop-up of Rule 6.45 first) makes each ticked valve a Motorized Valve Device with
+  its Suggested Name, and the layout save renames the old name to the new one in every Process, Manifold Set, Transfer row and Brew
+  Process job, as 🔁 Make it Motorized does for one valve (Rule 5.29). A Process line, Set or Transfer row then turns it by itself: no
+  hand pop-up, no "✋ by hand" in the Manifold Set check, no hand-valve seconds in a timed fill.
+- **Some now, some later:** an unticked valve stays Manual and the Brew Day still asks for it by hand, as before. A Set can mix both
+  (Rule 16.17).
+- **A valve nothing names:** a Manual Valve that no Manifold Set, Transfer row or Process names is left as the brewer turned it; once
+  Motorized, nothing would open it. Its row warns: add it to its Manifold Sets first (🧩 in its Properties).
+- Help 273 (EN and FR). The tests: test/valveswitch.test.js (a full simulated Brew Day on both 3 Vessel samples before, with every
+  Manual Valve switched, and with only some switched).
 
 ## 7. Pictures
 
@@ -13193,4 +13230,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
+- 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
+- 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
+- 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
