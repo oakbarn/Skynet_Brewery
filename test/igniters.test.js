@@ -96,3 +96,52 @@ assert.match(page, /else if \(e && !String\(p\.label \?\? ''\)\.trim\(\)\) \{ p\
 // the Assign and Review pages have the tick itself: only the board LED reason is noted there
 assert.equal((page.match(/noteCells\(list, e, false\)/g) ?? []).length, 2);
 console.log('left-out rows ok');
+
+// ---- + Add Tab (OakBarn Brewery, 2026-12-31: "What if a user wanted to create a new tab (his Own Name) and put some things there?"): the
+// last choice of every Skynet Tab list, in the Panel's own words; its Name and ID go to the export and the Panel's build makes the Tab
+assert.match(page, /const ADD_TAB = '\+ Add Tab';/);
+assert.match(page, /<option value="\$\{ADD_TAB\}">\$\{ADD_TAB\}<\/option><\/select>`; \};/, 'the last choice of the Skynet Tab list');
+assert.match(page, /if \(t\.classList\.contains\('skyTabSel'\) && t\.value === ADD_TAB\) \{ if \(ev\.type === 'change'\) addOwnTab\(t, k\); return true; \}/);
+assert.match(page, /names\(\)\.some\(x => x\.toLowerCase\(\) === name\.toLowerCase\(\)\) \? `There is already a Tab named \$\{name\}\.` : !ID_RE\.test\(id\)/, 'the Name and the ID are checked');
+assert.match(page, /newTabs: state\.newTabs \?\? null, samePick:/, 'kept with the answers');
+assert.match(page, /else if \(e\.bruId && ownTab\(t\)\) skyTabs\[e\.bruId\] = 'tab:' \+ ownTab\(t\)\.id;/);
+assert.match(page, /SKY_TAB_IDS\[skyTabOf\(e\)\] \?\? ownTab\(skyTabOf\(e\)\)\?\.id \?\? e\.tabId/, 'the Skynet Name ends in its ID');
+assert.match(server, /\/\^tab:\[A-Z\]\[A-Z0-9\]\{0,3\}\$\/\.test\(v\)/);
+{ const els = importBruControl(xml, { skyTabs: { e3: 'tab:DP', e1: 'hold' }, newTabs: [{ name: 'Dins Panel', id: 'DP' }] }).conv.elements, by = n => els.find(e => e.bru?.name === n);
+  const c = by('MB_17_do_BigMac2Contactor_Wo1');
+  assert.deepEqual([c.skyTab, c.skyTabName, c.skyTabId], ['own', 'Dins Panel', 'DP'], 'its Tab goes with the Device');
+  assert.equal(by('MB_23_do_BrewKettleIgnitor_Wo1').skyTab, 'hold');
+  const { leftoverTabOf } = await import('../public/importports.js');
+  assert.equal(leftoverTabOf(c), 'own:Dins Panel', 'the Panel\'s build puts it on that Tab'); }
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /k\.startsWith\('own:'\) \? buildTabFor\(k\.slice\(4\), ownId\(k\)\)\.name/, 'the build makes the Tab');
+  assert.match(app, /id: id && !taken\.some\(t => String\(t\)\.toUpperCase\(\) === id\.toUpperCase\(\)\) \? id : defaultTabId\(name, taken\)/, 'with the ID picked, when it is free'); }
+console.log('add tab ok');
+
+// ---- an Emergency Off type of button (his MB_43_di_EmergencyOff_DINS): the DIN page says plainly that pressing it will not run Skynet's
+// Emergency Off (OakBarn Brewery, 2026-12-31: "explain the built in Skynet one"; no new button type, Rule 6.41 unchanged)
+{ const m = page.match(/export const EOFF_WORDS = (\/[^\n]+\/i);/); assert.ok(m);
+  const re = new Function(`return ${m[1]}`)();
+  for (const n of ['MB_43_di_EmergencyOff_DINS', 'MB_5_di_E_Stop', 'EStop', 'E-stop button']) assert.ok(re.test(n), n);
+  for (const n of ['MB_42_di_Red_DINS', 'MB_47_di_Green_DINS', 'Step Down']) assert.ok(!re.test(n), n);
+  assert.match(page, /<b>Either way, pressing it does not run Skynet's Emergency Off\.<\/b>/);
+  assert.match(page, /\$\{page\.kind === 'din' \? eoffNote\(found\) : ''\}/, 'above the DIN table'); }
+console.log('emergency off note ok');
+
+// ... and it starts on Do Not Import, carried in the file for the later import (OakBarn Brewery: "just add it to be imported later like a script")
+{ const { unusedOf, isEoffButton } = await import('../lib/bruimport.js');
+  const b = { type: 'digitalIn', bru: { name: 'MB_43_di_EmergencyOff_DINS', id: 'e6' }, device: 'Big Mac', channel: 43 };
+  assert.ok(isEoffButton(b)); assert.ok(!isEoffButton({ type: 'digitalIn', bru: { name: 'MB_42_di_Red_DINS' } }));
+  assert.deepEqual(unusedOf(b, [{ name: 'Stop', text: '"MB_43_di_EmergencyOff_DINS" state' }]), { unused: 'eoff' }, 'even when a Script uses it');
+  assert.match(page, /eoff: 'Not imported now: an Emergency Off button, kept in the file for the later import of your Workspaces and Scripts'/);
+  const x2 = xml.replace('</Ports></Device>', '<DevicePort i:type="DigitalInPort"><ID>p43</ID><Number>43</Number></DevicePort></Ports></Device>')
+    .replace('</Elements>', '<Element i:type="DeviceElement"><ID>e6</ID><Name>MB_43_di_EmergencyOff_DINS</Name><PortID>p43</PortID></Element></Elements>');
+  const r = importBruControl(x2, { skips: ['e6'] });
+  assert.ok(!r.conv.elements.some(e => e.bru?.name === 'MB_43_di_EmergencyOff_DINS'), 'no Device made for it now');
+  const carried = JSON.stringify(r.conv.bru);
+  assert.match(carried, /"name":"MB_43_di_EmergencyOff_DINS"[^}]*"as":"later"/, 'carried for later, like a Script');
+  assert.match(carried, /"later":"Emergency Off button: for the later import of the Workspaces and Scripts","device":"Big Mac","port":"43"/);
+  assert.ok(!/MB_17_do_BigMac2Contactor_Wo1[^}]*"as":"later"/.test(JSON.stringify(importBruControl(xml, { skips: ['e3'] }).conv.bru)), 'an item merely left out is not');
+  const page2 = importBruControl(x2).report.portItems.find(e => e.bru === 'MB_43_di_EmergencyOff_DINS');
+  assert.equal(page2.unused, 'eoff', 'the Importer starts it unticked, with its Note'); }
+console.log('emergency off later ok');

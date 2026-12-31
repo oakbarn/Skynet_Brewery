@@ -9960,9 +9960,11 @@ async function ivLeftoverFile(ip) {
   catch (e) { return { fail: `The Devices of ${ip.file} with no Interview page were not built: ${e.message}` }; }
 }
 // a Tab of the build made when it is not there yet (the Fermentor Tab with no fermentors on the Interview, the Hold Tab)
-function buildTabFor(name) {
+function buildTabFor(name, id = '') {
   let w = draft.workspaces.find(x => x.name === name && !x.build); if (w) return w;
-  w = { name, id: defaultTabId(name, draft.workspaces.map(x => x.id).filter(Boolean)), ...newTabSize(), ...tabLook() };
+  // the ID picked in the Importer (+ Add Tab, 2026-12-31) when it is free, else Skynet's own suggestion (Rule 3.2)
+  const taken = draft.workspaces.map(x => x.id).filter(Boolean);
+  w = { name, id: id && !taken.some(t => String(t).toUpperCase() === id.toUpperCase()) ? id : defaultTabId(name, taken), ...newTabSize(), ...tabLook() };
   draft.workspaces.push(w); return w;
 }
 // leftoverDevices built (see buildBrewery): each a copy of the file's Device on its own Interface and Port, with its Label from the Names
@@ -10157,7 +10159,9 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
   const spot = (ws, e, y0) => { const p = at[ws] ??= { x: ws === tab ? BUILD_AREAS.manifold.x : 40, y: y0, row: 0 }, W = +draft.workspaces.find(w => w.name === ws)?.width || 1600;
     const w = +e.w || 150, hh = +e.h || 100; if (p.x + w > W - 30 && p.x > 40) { p.x = ws === tab ? BUILD_AREAS.manifold.x : 40; p.y += p.row + 30; p.row = 0; }
     e.x = p.x; e.y = p.y; p.x += w + 30; p.row = Math.max(p.row, hh); };
-  const tabName = k => k === 'hot' ? tab : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
+  // a Tab of the brewer's own from the Importer's + Add Tab ('own:' and its Name, 2026-12-31): made here with the ID picked there
+  const ownId = k => L.devices.find(x => x.tab === k)?.el.skyTabId || '';
+  const tabName = k => k === 'hot' ? tab : k.startsWith('own:') ? buildTabFor(k.slice(4), ownId(k)).name : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
   const onVessel = {};
   // under everything already in the Manifold Area (pipes, pumps, valves), so nothing lies over a pump
   let mfY = null; const bw = (buildWs() || toBuild())?.name, manifoldFreeY = () => mfY ??= Math.max(y, ...draft.graphics.filter(g => g.workspace === bw && (+g.x || 0) >= BUILD_AREAS.manifold.x && (Array.isArray(g.points) ? g.points.some(q => q[1] >= BUILD_AREAS.manifold.y) : (+g.y || 0) >= BUILD_AREAS.manifold.y))

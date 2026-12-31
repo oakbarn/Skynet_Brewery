@@ -287,6 +287,19 @@ const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spun
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
 export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
+// A plain starting Label for an item with no Display Name (OakBarn Brewery, 2026-12-31: "if the name seems not plain like those Flow Meters
+// take part of the name or the category and make them sm6004_N or Flow Meter_N"): the BruControl name less its Interface and Port
+// (MB_66_), its kind (do, di, ai, pwm ...) and its Workspace ending (_B1, _Wo1), its words split (BrewKettle -> Brew Kettle):
+// MB_66_sm6004_BK_Meter_B1 -> sm6004 BK Meter. '' when nothing readable is left (the Importer then uses the category and a number)
+const KIND_WORDS = /^(do|di|ai|ao|pwm|hys|pid|duty|dc|din|dout|analog|digital)$/i;
+export function plainLabel(bruName) {
+  let w = String(bruName ?? '').trim().split(/[_\s]+/).filter(Boolean);
+  if (w.length > 2 && /^[A-Za-z]+[0-9]*$/.test(w[0]) && /^[A-Za-z]?\d+$/.test(w[1])) w = w.slice(2);      // MB_66_ / BK_D5_
+  while (w.length > 1 && KIND_WORDS.test(w[0])) w = w.slice(1);
+  if (w.length > 1 && /^[A-Za-z]{1,3}\d{1,2}$/.test(w.at(-1))) w = w.slice(0, -1);      // _B1, _Wo1, _V1
+  const out = w.join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/(\d)([A-Z][a-z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  return /[A-Za-z]{2}/.test(out) ? out.slice(0, 40) : '';
+}
 export const IGNITER_WORD = /ignit|spark/i;
 // an Igniter's first guess for its Gas Burner (2026-12-31): the burner named for the same vessel. The vessel words of a name are its
 // BruControl name less the Interface, Port, kind and the igniter / burner words (MB_23_do_BrewKettleIgnitor_Wo1 -> brewkettle).

@@ -41,3 +41,23 @@ console.log('4-20 mA flow meters ok');
   assert.equal(leftoverTabOf({ type: 'analogIn', name: 'X_1_AI_Spare', bru: { name: 'Spare_AI' }, label: 'Spare', workspace: 'Control' }), 'hold', 'a plain spare input still waits on Hold');
   assert.match(page, /\['pump', 'valve', 'flow', 'float', 'burner', 'igniter', 'heater', 'volume'\]\.includes\(kindOfItem\(e\)\)/); }
 console.log('volume meter tab ok');
+
+// "Temperature Probe" wrapped to two lines in the Skynet type column of Interface/Ports: data stays on one line (Rule 2.89)
+assert.ok(!/esc\(typeText\(e\)\)(?!<\/span>)/.test(page.replace(/<span class="nowrap">\$\{esc\(typeText\(e\)\)\}<\/span>/g, '')), 'every Skynet type cell is one line');
+assert.match(css, /\.nowrap \{ white-space: nowrap; \}/);
+console.log('skynet type one line ok');
+
+// A plain starting Label when there is no Display Name (OakBarn Brewery: "take part of the name or the category and make them sm6004_N or
+// Flow Meter_N"): his Ports 66 and 69 started as MB_66_sm6004_BK_Meter_B1, underscores and all
+{ const { plainLabel } = await import('../public/importer/connect.js');
+  assert.equal(plainLabel('MB_66_sm6004_BK_Meter_B1'), 'sm6004 BK Meter');
+  assert.equal(plainLabel('MB_69_sm6004_HLT_Meter_B1'), 'sm6004 HLT Meter');
+  assert.equal(plainLabel('MB_24_do_BrewKettleBurner_B1'), 'Brew Kettle Burner');
+  assert.equal(plainLabel('MB_62_Analog_Big_Mac_Volume_Sensor_B1'), 'Big Mac Volume Sensor');
+  assert.equal(plainLabel('MB_17_do_BigMac2Contactor_Wo1'), 'Big Mac2 Contactor');
+  assert.equal(plainLabel('M_6_B_1'), '', 'nothing readable: the category and a number instead');
+  assert.match(page, /made\.push\(\[e, p \|\| \(GENERIC_ONES\.has\(one\) \? String\(e\.bru \?\? ''\)\.replace\(\/_\+\/g, ' '\)\.trim\(\) : `\$\{one\} \$\{n\[one\] = \(n\[one\] \?\? 0\) \+ 1\}`\)\]\);/, 'Flow Meter 1 ..., but a general kind keeps the BruControl name');
+  assert.match(page, /const GENERIC_ONES = new Set\(\['Digital Output', 'Digital Input', 'Analog Input', 'PWM Output', 'Item', 'Relay'\]\);/);
+  assert.match(page, /m\.set\(itemKey\(e\), count\[k\] > 1 \? `\$\{l\} \$\{seen\[k\] = \(seen\[k\] \?\? 0\) \+ 1\}` : l\);/, 'two the same get a number');
+  assert.match(page, /const shownName = e => e\.noDisplay \? \(plainNames\(\)\.get\(itemKey\(e\)\) \|\| e\.bru\) : \(e\.display \|\| e\.bru\);/, 'a Display Name is never changed'); }
+console.log('plain labels ok');

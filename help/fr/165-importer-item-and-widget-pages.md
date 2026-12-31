@@ -10,7 +10,7 @@ Ce que vous ne pouvez pas changer (nom BruControl, Display Name, Interface, Port
 | Colonne | Ce que c'est |
 |---|---|
 | Display Name | les mots que BruControl montrait avec l'élément ; grisé quand il n'y en avait pas (alors son nom BruControl est montré) |
-| Label | vos propres mots pour lui (HLT, Mash Tun ...). Il commence avec le Display Name (ou le nom BruControl s'il n'y en a pas) ; changez-le ici. C'est le Label dans Skynet, la Voice Command est faite avec lui, et c'est une partie de son Suggested Name. Jamais vide |
+| Label | vos propres mots pour lui (HLT, Mash Tun ...). Il commence avec le Display Name. S'il n'y en a pas, il commence avec un Label simple tiré du nom BruControl (MB_66_sm6004_BK_Meter_B1 commence en sm6004 BK Meter), ou le type et un numéro (Flow Meter 1) quand il ne reste rien de lisible (un type général comme Digital Output garde le nom BruControl, avec des espaces) ; changez-le ici. C'est le Label dans Skynet, la Voice Command est faite avec lui, et c'est une partie de son Suggested Name. Jamais vide |
 | Show | coché : le Label est affiché avec lui sur le Tab. Il commence comme BruControl affichait le nom |
 | Skynet Name | le nom Skynet proposé fait avec votre Label ; il change pendant que vous tapez |
 | Import | coché au départ : l'élément est importé. Décochez-le pour laisser l'élément complètement de côté, hors du Schema et du fichier d'import (sa ligne est grisée, et son Label peut rester vide) |

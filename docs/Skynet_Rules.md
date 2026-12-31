@@ -2776,7 +2776,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      box probe, a brew house ambient probe) is not left here: it goes on the Brew House Tab in a Gauge Area place (OakBarn Brewery,
      2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?", "Also the CTRL Box Temp"). The Importer's Interface/Ports page **Skynet Tab** is a
      drop-down list (Brew House, Fermentor, Hold; 2026-12-28: "make the Skynet Tab a DDLB"): it starts on this guess, and a pick goes in the
-     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. The
+     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. Its last choice is **+ Add Tab**, the Panel's
+     own words (CHANGED 2026-12-31, OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?"):
+     it asks the Tab's Name and ID (Skynet suggests the ID, Rule 3.2; both checked unique), adds the Tab to every Skynet Tab list and puts that
+     row on it; the Skynet Names end in its ID, the file carries the Name and ID, and this build makes the Tab. The
      brewer moves each one with the **Tab box of its Properties** (double-click it in Edit layout); a name that is still its Suggested
      Name follows it and ends with the new Tab's ID (Rule 3.1). A name typed by hand stays.
   Left out: a Device picked for a Device of the Interview (saved, or 🚫 left out there), one Discarded, and one on an Interface and Port a
@@ -13263,3 +13266,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Rule 6.7 + 6.38: a Momentary DIN / Pulse button acts on the RELEASE, lockout from the release, no pulse from a button closed at Brain start (OakBarn Brewery: "Act on release works better"); "Momentary" added to its row; Latching input says pressing again does nothing.
 - 2026-12-31: Rule 2.26: Override lockout, one advance per Process, then the Push Lockout (3 s) in which another Override for it does nothing, counted by the Brain (OakBarn Brewery: "Over ride should act the same").
 - 2026-12-31: Rule 6.49: Importer Igniters section on the Gas Burners page, Type ID Igniter (DO@Igniter, was Ignit), each joined to the Gas Burner it lights (OakBarn Brewery: "The ignitors need their own category as they are DO@Igniter").
+- 2026-12-31: Rule 2.75 changed: the Importer's Skynet Tab list ends in + Add Tab (Name + ID), the build makes that Tab (OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?").
+- 2026-12-31: Importer starting Label with no Display Name: a plain Label from the BruControl name (MB_66_sm6004_BK_Meter_B1 -> sm6004 BK Meter), else the kind and a number (Flow Meter 1), but a general kind (Relay, Digital Output, Digital Input, Analog Input) keeps the whole BruControl name with its _ as spaces ("DO@Relay_n is worse than the BruControl name"), two the same numbered; an Emergency Off type of button starts on Do Not Import and is carried for the later import of the Workspaces and Scripts, Rule 6.41 unchanged (OakBarn Brewery: "take part of the name or the category"; "just add it to be imported later like a script").

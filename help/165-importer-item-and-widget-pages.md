@@ -10,7 +10,7 @@ Words you can't change (BruControl name, Display Name, Interface, Port, Skynet N
 | Column | What it is |
 |---|---|
 | Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown) |
-| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name (or the BruControl name when there is none); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
+| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name. With none, it starts as a plain Label made from the BruControl name (MB_66_sm6004_BK_Meter_B1 starts as sm6004 BK Meter), or the kind and a number (Flow Meter 1) when nothing readable is left (a general kind such as Digital Output keeps the BruControl name, with spaces); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
 | Skynet Name | the suggested Skynet name made with your Label; it changes as you type |
 | Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |

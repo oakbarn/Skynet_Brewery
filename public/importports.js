@@ -795,7 +795,9 @@ const HOT_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|
 // item the Importer's Review page set to Cold Side, or one on a fermentation Tab in the old program); the manifold items (pumps, valves,
 // float switches, flow meters) on the Hot Side; the rest on the Hold Tab. kind: its pick on What each On / Off Port runs, if any
 export function leftoverTabOf(e, kind = '') {
-  if (['hot', 'ferm', 'hold'].includes(e?.skyTab)) return e.skyTab;      // the Skynet Tab the brewer picked in the Importer (2026-12-28: "make the Skynet Tab a DDLB")
+  if (['hot', 'ferm', 'hold'].includes(e?.skyTab)) return e.skyTab;
+  // a Tab of the brewer's own, made with the Importer's + Add Tab (2026-12-31): 'own:' and its Name (buildLeftovers makes the Tab, with its ID)
+  if (e?.skyTab === 'own' && str(e.skyTabName)) return 'own:' + str(e.skyTabName);      // the Skynet Tab the brewer picked in the Importer (2026-12-28: "make the Skynet Tab a DDLB")
   const w = elWords(e), ws = str(e?.workspace);
   if (e?.type === 'hydrometer' || e?.subtype === 'fermChiller' || kind === 'gchiller' || e?.brewSide === 'cold' || FERM_WORDS.test(w) || FERM_WORDS.test(ws.replace(/([a-z])([A-Z])/g, '$1 $2'))) return 'ferm';
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
