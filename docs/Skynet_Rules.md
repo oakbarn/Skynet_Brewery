@@ -797,6 +797,10 @@ PR #15)
 
 2.9 **Double-click opens Properties** (hold a finger on phones). **The left mouse button drags; the right button never does.**
 (2026-10-21; changed 2026-11-24)
+*Fixed 2026-12-30* (found while recording the manifold videos): picking an item can show or hide its buttons in the Edit layout bar
+(the turn buttons of a fitting, Rule 4.5), which wraps row 3 onto a second line or takes it back; the Tab then moved between the two
+clicks, so a double-click on a small item (a Tab Link just after a valve cut a pipe) opened Tab Settings instead of its Properties. The
+bar now keeps its height from the press until 0.6 s after the last press, then takes its real height. Test: test/barhold.test.js.
 *One exception, the Manifold Grid* (Rule 5.48; OakBarn Brewery, 2026-12-14, 804 test: "Add a selection for Properties at the top so
 when it is selected the properties come up with a double click"; "Otherwise a double click places like a single click and if needed
 exception to rule as creating the manifold is different"): on the grid a double-click opens a circle's Properties only while **⚙
@@ -13209,4 +13213,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
+- 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
