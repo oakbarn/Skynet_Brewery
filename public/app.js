@@ -10178,8 +10178,13 @@ function meterFitTurn(g, o) {
   [g.w, g.h] = [+g.h || 90, +g.w || 90]; g.x = Math.round(cx - g.w / 2); g.y = Math.round(cy - g.h / 2);
   syncVesselPorts(g); renderWs();
 }
-function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
-  const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
+function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null, gridStart = null }) {
+  // an imported valve or pump the Manifold Grid already built (its circle starts on this Port, asked after the build): not built a second
+  // time as a loose Device, which took its Port so the grid's one started on none (2026-12-31, his Brew House: 22 valves built twice)
+  const gridOf = e => { for (const [nm, s] of gridStart || []) if (s && s.iface === e.device && String(s.port ?? '') !== '' && String(s.port) === String(e.channel ?? '')) return draft.elements.find(x => x.name === nm) || null; return null; };
+  // it keeps what the old program knew of it (its Invert, Voice Command, Database, .API and old name)
+  const carry = (e, g) => { for (const k of ['invert', 'apiName', 'api', 'database', 'bru']) if (e[k] != null && g[k] == null) g[k] = JSON.parse(JSON.stringify(e[k])); return true; };
+  const ow = q => +q?.probeIndex >= 1, onPort = e => { const g = gridOf(e); return g ? carry(e, g) : onPort0(e); }, onPort0 = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
     : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
   const L = leftoverDevices(obj, ip, onPort), made = [], fails = [], by = {};
   if (!L.devices.length) return { made, fails };
@@ -10444,7 +10449,9 @@ async function buildBrewery(a, how) {
         let nm = 'HERMS_Counterflow'; for (let i = 2; taken().includes(nm.toLowerCase()); i++) nm = `HERMS_Counterflow_${i}`;
         if (cf) { const g = placeTabVessel(cf, bws, nm); g.label = 'HERMS Counterflow'; keepOnBuild(g); byHand.push(MF_HERMS_BESIDE); } }
       // the pumps left out of it: built, not connected to it
-      if (pIn) { const out = pMade.filter(e => !pIn.includes(e)); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
+      // the pumps left out of it: built, not connected to it, and moved off the Manifold to the Widget Reservation Area, so none lies on its
+      // valves (2026-12-31, a 5 vessel 5 pump build)
+      if (pIn) { const out = pMade.filter(e => !pIn.includes(e)); premadeOutPumps(out.filter(e => e.workspace === bws), bws); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
@@ -10503,6 +10510,9 @@ async function buildBrewery(a, how) {
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
     else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
     else if (x.k === 'igniter' && u.burner && igniterAlone(e)) { u.burner.flameIgniter = e.name; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }      // Stand Alone: beside its Burner, still its Flame Out igniter
+    // the first one under a vessel with no burner (a Heating Element's readout): centred on its vessel, so a readout wider than a small
+    // vessel stays over its own vessel, not half on the next one (2026-12-31, his Brew House: Big Mac Heating Element over the Mash Tun)
+    else if (!u.n && !u.burner && u.g) { e.x = u.x + Math.round(((+u.w || +e.w || 150) - (+e.w || 150)) / 2); e.y = u.y; u.n++; u.centred = e; }
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
     // its Burner Lit Alarm (OakBarn Brewery, 2026-12-07: "A warning pops up (with sound so use a real alarm widget.) This must be
@@ -10555,7 +10565,7 @@ async function buildBrewery(a, how) {
   // Pumps go"; "These are Items in a Manifold so they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with
   // fermentation goes on the Fermentor tab"; "Anything left goes on a Hold Tab"): the Hot Side ones on the 🔨 Build Tab in a row under the
   // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
-  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots }); made.push(...r.made); fails.push(...r.fails); }
+  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots, gridStart: gridAfter?.start }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
   coldEquipTo(draft.elements.filter(e => !wasEl0.has(e)), coldSpots);      // the Interview's own cold side equipment too
   { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }
@@ -10626,6 +10636,12 @@ const PM_GAP = 60, PM_ROW = 60;
 function premadeFermWs(a) {
   if (interviewTabOf(a, 'f1') === 'Fermentor') return 'Fermentor';
   return draft.workspaces.find(w => !w.build && /^fermentors?$/i.test(String(w.name || '').trim()))?.name || '';
+}
+// the pumps a Pre-Made Manifold leaves out (more than 3): in rows in the Widget Reservation Area, below what is there already
+function premadeOutPumps(out, ws) {
+  if (!out.length) return;
+  const A = BUILD_AREAS.widget, per = Math.max(1, Math.floor((A.w + 20) / 170)), y0 = widgetAreaY(draft.elements.filter(e => !out.includes(e)), ws);
+  out.forEach((e, i) => { e.x = A.x + (i % per) * 170; e.y = y0 + Math.floor(i / per) * ((+e.h || 150) + 20); });
 }
 function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
@@ -16583,13 +16599,15 @@ function fitInto(items, to) {
   // it already fits inside the Tab's edges (only the margin is used): not made smaller. Shrinking a whole build by a percent or two moved
   // the pipe ends a few pixels off the valves and fittings that keep their own size, and those joins showed red after Finish Build
   if (b[0] >= 0 && b[1] >= 0 && b[2] <= (+to.width || 1600) && b[3] <= (+to.height || 900)) return false;
-  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k));
+  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k)), keepRd = [];
   for (const x of items) {
     if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
     if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
     if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && !Array.isArray(x.gaugeSlot) && (x.type === 'temperature' || x.vpKind === 'element')) {      // (one in a grey place along the top is made smaller with the rest: kept, it ran down over its vessel's Label)
            // a vessel's Probe or Heater readout keeps
-      const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; x.w = lk.w; x.h = lk.h; continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
+      // its middle stays where it is now, and it is never wider than its vessel when its vessel is narrower than that size (2026-12-31,
+      // his Brew House: small vessels made smaller, Big Mac Heating Element's readout, grown back from its top left corner, lay over the Mash Tun)
+      const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; keepRd.push([x, lk, (+x.x || 0) + (+x.w || lk.w) * k / 2, (+x.y || 0) + (+x.h || lk.h) * k / 2]); continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
     }
     if (!x.kind && x.subtype === 'pump') continue;      // a pump keeps its size, its middle where it now is (below)
     if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
@@ -16598,6 +16616,20 @@ function fitInto(items, to) {
     if (+x.fitW > 0) x.fitW = sz(+x.fitW); if (+x.fitH > 0) x.fitH = sz(+x.fitH);
     if (Array.isArray(x.gaugeSlot)) x.gaugeSlot = x.gaugeSlot.map(v => sz(+v || 0));      // its grey place too, or the rows of places overlap
   }
+  // as wide as the room up to the next vessels each side (never over one), at least its own vessel's width, at most that size
+  const vsl = items.filter(o => o.kind === 'vessel' && !o.attachTo && o.vesselType === 'vessel'), mid = o => (+o.x || 0) + (+o.w || 0) / 2;
+  for (const [x, lk, mx, my] of keepRd) { const g = items.find(o => o.kind && o.id === x.integratedIn), vw = +g?.w || 0;
+    const room = g ? Math.min(Infinity, ...vsl.filter(o => o !== g && o.workspace === g.workspace && (+o.y || 0) < (+g.y || 0) + (+g.h || 0) && (+o.y || 0) + (+o.h || 0) > (+g.y || 0))
+      .map(o => 2 * (Math.abs(mid(o) - mid(g)) - (+o.w || 0) / 2) - 8)) : Infinity;
+    const w = Math.round(Math.min(lk.w, Math.max(vw, room))), h = w === lk.w ? lk.h : Math.round(lk.h * w / lk.w);
+    Object.assign(x, { w, h, x: Math.round(mx - w / 2), y: Math.round(Math.max(my - h / 2, g ? +g.y || 0 : -Infinity)) }); }      // never up over its vessel's Label
+  // a reading in a grey place along the top, made smaller with the rest, while a vessel's Label keeps its size: never down over the Label
+  // of a vessel under it (2026-12-31, his Brew House: the readouts covered HLT and the other names)
+  for (const e of items) { if (e.kind || !Array.isArray(e.gaugeSlot) || !isGaugeEl(e)) continue;
+    const ex = +e.x || 0, ew = +e.w || 0, ey = +e.y || 0, top = Math.min(Infinity, ...vsl.filter(g => g.workspace === e.workspace && (+g.x || 0) < ex + ew && (+g.x || 0) + (+g.w || 0) > ex && (+g.y || 0) > ey).map(g => (+g.y || 0) - VESSEL_LABEL_H - 2));
+    if (!(ey + (+e.h || 0) > top)) continue;
+    const y = Math.max(0, Math.min(ey, Math.round(top) - 30)), h = Math.max(30, Math.round(top - y));      // up to the Tab's top if need be, 30 high at least
+    Object.assign(e, { y, h, gaugeSlot: [e.gaugeSlot[0], Math.min(+e.gaugeSlot[1] || h, h + 6)] }); }
   // Pumps are never made smaller (OakBarn Brewery, 2026-12-04: "Pumps do Not Get Resized"; 2026-12-13, his Save and Build all picture:
   // "Pumps way to small"): each keeps its size (150 x 150, Rule 5.27) about its middle, and a row of pumps that would now overlap is
   // spread out again, side by side 30 apart, about the row's middle (never off the Tab's left edge)
@@ -23741,11 +23773,12 @@ function suggestHost(ips = [], devices = []) {
 // basically the same on a Build Tab or the interview"): the same pop-up, but the Interface it makes is given back, not saved in this
 // Schema (it is made when the brewery is built); names and ids: the other Interfaces of the interview, each must differ
 const IFACE_BOARD_LOCK_TIP = 'The Board came with the import. Changing it would mean rewiring, and Skynet needs no rewiring.';
-async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [], lockBoard = false, okWord = '' } = {}) {
+async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [], lockBoard = false, okWord = '', fill = null } = {}) {
   if (!can('admin')) { toast('Only an admin can add or change an Interface', true); return null; }
   const old = edit ? S.config.devices.find(d => d.name === start.name) : null;
   const renamable = true;      // a renamed Interface is found by its hidden key: every Device on it follows (OakBarn Brewery, 2026-12-28)
-  const w = { name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '', ...clone(old || start) };
+  // fill: changes to start ⚙ Change with (⚡ Load firmware's Use it for <Interface>: the board's new connection, USB Port or address)
+  const w = { name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '', ...clone(old || start), ...(old && fill ? clone(fill) : {}) };
   w._saved = old?.name || '';
   // a pretend Interface (a Skynet Schema Template's Mega) shows the Connection it will have; it stays pretend until its USB Port or
   // Network address is filled in
@@ -24095,7 +24128,14 @@ async function watchFwLoad(w, win) {
       closeIt?.(); await watching;
       const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) });
       if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
-    }) }, '➕ Add as an Interface'));
+    }) }, '➕ Add as an Interface'),
+    // the same board as an Interface already in this Schema (a spare loaded for it): use it for that one, so no second Interface is made.
+    // ⚙ Change opens with the new USB Port or address filled in; nothing changes until it is saved
+    ...S.config.devices.filter(d => d.board === w.board).flatMap(d => [' ', h('button', { type: 'button', title: 'Opens ⚙ Change for this Interface with the new board\'s USB Port or address filled in. Its Devices stay as they are.', onclick: guard(async () => {
+      closeIt?.(); await watching;
+      const made = await addInterfaceDialog({ name: d.name }, { edit: true, fill: { connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) } });
+      if (made) toast(`${made} now uses this board.`);
+    }) }, `🔌 Use it for ${d.name}`)]));
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all
@@ -27494,6 +27534,9 @@ function renderSimBar() {
   // the Simulator balloon shows only in Simulator mode; its space stays (Panel Update 10, item 3g). ☰ Menu switches to the Simulator.
   btn.classList.toggle('keepSpace', !on);
   btn.title = on ? 'Simulator mode: nothing real is switched. Press to switch the whole panel back to the Real boards' : 'Real boards are used. Press to switch the whole panel (every Interface) to the Simulator for testing';
+  // the one copy, on Devices > Interfaces (Rule 2.69 exception, OakBarn Brewery, 2026-12-31: "Probably needs to be on the Interface Dialog
+  // as well", option A): the same button, shown in both modes, so the board page says which one is on and switches it
+  { const ib = $('#ifaceSim'); if (ib) { ib.textContent = btn.textContent; ib.classList.toggle('sim', on); ib.setAttribute('aria-pressed', String(on)); ib.title = btn.title; } }
   bar.classList.toggle('hidden', !on);
   document.body.classList.toggle('simOn', on);
   if (on && simWasOff) showSimBar(true);   // switching the Simulator on opens the bar again
@@ -27566,6 +27609,7 @@ async function setSimulator(on) {
   return true;
 }
 $('#barSim').onclick = guard(() => setSimulator(!S.sim?.on));
+$('#ifaceSim').onclick = guard(() => setSimulator(!S.sim?.on));
 
 $('#tlShow').onclick = guard(async () => {
   const name = $('#tlPick').value; if (!name) throw new Error('There are no Processes yet');

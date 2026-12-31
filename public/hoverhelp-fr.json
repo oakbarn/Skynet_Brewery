@@ -2612,8 +2612,7 @@
  "An Ethernet address that never changes. Leave it blank to let the router pick one. Plug the Ethernet cable in first.": "Une adresse Ethernet qui ne change jamais. Laissez vide pour que le routeur en choisisse une. Branchez d'abord le câble Ethernet.",
  "Write the firmware onto the board": "Écrire le firmware sur la carte",
  "Opens Add Interface with this board filled in": "Ouvre Ajouter une Interface avec cette carte déjà remplie",
- "Write the Skynet firmware onto an ESP32 board plugged into this Brain's USB, set its WiFi, then add it as an Interface.": "Écrit le firmware Skynet sur une carte ESP32 branchée à l'USB de ce Brain, règle son WiFi, puis l'ajoute comme Interface.",
- "Leave this Device out of the build: no Port, nothing built for it. Add it on the Build Tab later, or ⚙ Set it here again.": "Laisser ce Device hors de la construction : pas de Port, rien n'est construit pour lui. Ajoutez-le plus tard sur le Build Tab, ou refaites ⚙ Set ici.",
+  "Leave this Device out of the build: no Port, nothing built for it. Add it on the Build Tab later, or ⚙ Set it here again.": "Laisser ce Device hors de la construction : pas de Port, rien n'est construit pour lui. Ajoutez-le plus tard sur le Build Tab, ou refaites ⚙ Set ici.",
  "Add a new one opens ⚙ Set for it. Leave it out: no Port, not built.": "Add a new en ajoute un : ouvre ⚙ Set pour lui. Leave it out : pas de Port, pas construit.",
  "Tick once every board's settings are written down or saved as a file. They are needed to go back to the old firmware.": "Cochez une fois les réglages de chaque carte notés ou enregistrés dans un fichier. Ils sont nécessaires pour revenir à l'ancien firmware.",
  "Saves every board's settings as a text file on this computer.": "Enregistre les réglages de chaque carte dans un fichier texte sur cet ordinateur.",
@@ -2817,6 +2816,7 @@
  "A calibration is running now: finish it first": "Un étalonnage est en cours : terminez-le d'abord",
  "Start the Probe Calibration for this probe": "Démarrer l'étalonnage de cette sonde",
  "Put back the correction this probe had before its last calibration": "Remettre la correction que cette sonde avait avant son dernier étalonnage",
+ "The wet grain left after an all grain brew: feeding livestock safely, composting and baking.": "Le grain mouillé qui reste après un brassage tout grain : nourrir le bétail sans danger, le composter et cuisiner avec.",
  "The Tab the valve is on.": "L’onglet où se trouve la vanne.",
  "The Manual Valve as it is now.": "La vanne manuelle telle qu’elle est maintenant.",
  "Tick: this valve is now Motorized. Untick: it stays Manual and the Brew Day still asks for it by hand.": "Coché : cette vanne est maintenant motorisée. Décoché : elle reste manuelle et le jour de brassage la demande toujours à la main.",
@@ -2874,5 +2874,7 @@
  "Ticked: it has an airlock in its lid or stopper. It is drawn on its picture.": "Coché : il a un barboteur dans son couvercle ou son bouchon. Il est dessiné sur son image.",
  "Ticked: it has a drain or tap. Pick its valve and where it is.": "Coché : il a une vidange ou un robinet. Choisissez sa vanne et où elle se trouve.",
  "The valve or tap on its drain.": "La vanne ou le robinet de sa vidange.",
- "Low: on the side near the bottom. Bottom: in the bottom.": "Bas : sur le côté près du fond. Fond : dans le fond."
+ "Low: on the side near the bottom. Bottom: in the bottom.": "Bas : sur le côté près du fond. Fond : dans le fond.",
+ "Opens ⚙ Change for this Interface with the new board's USB Port or address filled in. Its Devices stay as they are.": "Ouvre ⚙ Change pour cette Interface avec le port USB ou l'adresse de la nouvelle carte déjà remplis. Ses Devices restent comme ils sont.",
+ "Write the Skynet firmware onto one board plugged into this Brain's USB (an ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Feather M0), set its network, then add it as an Interface or use it for one you have.": "Écrit le firmware Skynet sur une carte branchée à l'USB de ce Brain (une ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 ou Feather M0), règle son réseau, puis l'ajoute comme Interface ou l'utilise pour une que vous avez."
 }
