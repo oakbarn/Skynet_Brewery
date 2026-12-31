@@ -18,10 +18,11 @@ Chaque ligne est un appareil câblé à une carte. Laissez la souris sur le nom 
 | Colonne | Ce qu'elle montre |
 |---|---|
 | **Tab** | L'onglet où se trouve l'appareil. |
-| **Label** | Le Label affiché sur l'onglet. |
+| **Label** | Le Label affiché sur l'onglet. Tapez-en un nouveau ici ; il ne peut pas être vide. |
 | **Device Type** | Le type d'appareil, par exemple DO@Pump. |
 | **Interface** | La carte à laquelle cet appareil est câblé. **➕ Add new Interface…** (le premier choix) ajoute une carte. |
 | **Port** | La broche de la carte où il est câblé, parmi les libres. Une sonde DS18B20 a son index 1-Wire (BM_1wire_1x4) à la place. |
+| **Voice Command** | Les mots qui le commandent à la voix. Tapez-en de nouveaux, ou laissez vide pour aucun. Affiché quand les Voice Commands sont utilisées. |
 | **Name** | Le nom de l'appareil, et son nouveau nom quand il change. |
 
 **Seuls les ports d'exemple changent ici.** La carte d'un Schema d'exemple est une carte fictive (une Sample Interface, en
@@ -35,8 +36,9 @@ interface et leur port grisés avec ⛔ : ils se règlent dans leurs propres pro
 
 1. Choisissez l'**Interface**. Déplacé vers une autre carte, l'appareil garde son port s'il y est libre, sinon il prend le premier
    port libre.
-2. Choisissez le **Port**. La liste n'a que les ports libres qui conviennent à l'appareil, comme Available Ports dans ses propriétés,
-   donc deux appareils ne partagent jamais un port.
+2. Choisissez le **Port**. La liste a tous les ports libres qui peuvent faire le travail, les meilleurs d'abord, pour suivre le câblage
+   que vous avez déjà. Deux appareils ne partagent jamais un port. Un port qui est l'une des rares broches PWM ou compteur de la carte,
+   pris par un appareil qui n'en a pas besoin, affiche un avertissement dans sa ligne ; Save fonctionne quand même.
 3. La ligne reste ombrée jusqu'à **💾 Save**.
 
 Besoin d'une autre carte ? Appuyez sur **➕ Add Interface…** au-dessus du tableau, ou choisissez **➕ Add new Interface…** dans une
@@ -46,11 +48,17 @@ ensuite dans chaque liste d'interfaces.
 Une sonde DS18B20 choisit son **index 1-Wire** au lieu d'une broche. Quelle sonde réelle est laquelle se règle dans
 **Devices > 🌡 OneWire Probes**.
 
-## Le nom suit le port {#the-name-follows-the-port}
+## Le nom suit le port et le Label {#the-name-follows-the-port-and-the-label}
 
-Le port fait partie du nom d'un appareil (BM_22_DO@Pump_Pump_BH est sur la broche 22 de BM). Quand le port change, un appareil qui
-porte son nom suggéré montre son nouveau nom en vert sous l'ancien, avec la case **New Name** cochée. Décochez-la pour garder l'ancien
-nom. Un appareil qui a son propre nom le garde, sauf si vous cochez la case.
+Le port et le Label font partie du nom d'un appareil (BM_22_DO@Pump_Pump_BH est la pompe sur la broche 22 de BM). Quand vous changez
+une ligne, son nom commence sur le nom suggéré par Skynet : le nouveau nom s'affiche en vert sous l'ancien, avec la case **New Name**
+cochée. Décochez-la pour garder l'ancien nom.
+
+## Label et Voice Command {#label-and-voice-command}
+
+Tapez un nouveau **Label** ou une nouvelle **Voice Command** directement dans la ligne. Un Label ne peut pas être vide. Chaque Voice
+Command doit être unique (majuscules et espaces ne comptent pas) et ne peut pas être une de celles de Skynet ; un problème s'affiche en
+rouge dans la ligne, et Save attend qu'il soit corrigé.
 
 Rien n'est renommé avant Save. Ensuite chaque Process, image, tuyau, Clone et Transfer Profile qui utilisait l'ancien nom suit le
 nouveau tout seul.
@@ -72,7 +80,7 @@ Quand vous appuyez sur **💾 Save**, une seule fenêtre demande le **nom du Sch
 **💾 Save** : Entrée enregistre.
 
 - **Un Schema venu d'un exemple** (l'exemple 3 Vessel 1 Pump, par exemple) n'est jamais écrasé. Le nom proposé est le suivant qui est
-  libre, par exemple « 3 Vessel 1 Pump #2 » ; tapez le nom de votre brasserie. Un nouveau Schema avec votre câblage est créé et chargé,
+  libre, par exemple « 3 Vessel 1 Pump #2 » (un exemple chargé deux fois est déjà « #2 », il commence donc à « #3 ») ; tapez le nom de votre brasserie. Un nouveau Schema avec votre câblage est créé et chargé,
   et le Schema de l'exemple reste tel quel. Le nouveau est ensuite votre propre Schema.
 - **Votre propre Schema** propose son propre nom : Save y enregistre le câblage. Tapez un autre nom pour créer plutôt un nouveau
   Schema avec ce câblage ; celui que vous aviez reste tel quel.
@@ -81,6 +89,9 @@ Quand vous appuyez sur **💾 Save**, une seule fenêtre demande le **nom du Sch
 - **Close** ou **✕** n'enregistre rien : vos changements restent dans le tableau.
 
 Un exemple lui-même n'est jamais modifié : charger un exemple crée toujours un Schema à lui (voir [Sample Schemas](83-sample-schemas)).
+
+**Tous les Schemas utilisent les mêmes Processes.** Les nouveaux noms du Wiring Table y vont. Charger plus tard un exemple remet ses
+propres Processes, avec les noms d'appareils de l'exemple : Skynet demande donc d'abord et nomme les Processes qu'il remplacerait.
 
 ## Tâches du Brew Process d'après vos cuves {#brew-process-jobs-from-your-vessels}
 
@@ -113,6 +124,8 @@ vous avez choisies sur la page des ports :
 - **La sonde HERMS**, d'après son nom : la seule Temperature Probe qui dit HERMS. Avec elle, la maische est chauffée par le chauffage
   de la HLT qui suit cette sonde, seulement pendant que la pompe de maische tourne, et jamais avec l'eau de la HLT plus de 15 °F (8 °C)
   au-dessus de la température de maische. Une fois l'empâtage fini, la HLT chauffe l'eau de rinçage avec sa propre sonde.
+- **La pompe HERMS Bath** : avec un HERMS externe (13. dans la boîte de la HLT), la pompe de la HLT. Elle fait passer l'eau de la HLT
+  dans l'échangeur pendant que la Mash Pump fait passer le moût, et le chauffage de la HLT ne chauffe que pendant que les deux tournent.
 - Une tâche qu'il ne peut pas dire reste vide, à choisir dans **☰ Menu > Brew Process**.
 
 Sans minuterie d'ébullition ou d'empâtage choisie, le Brew Day utilise les minuteries Boil et Mash de Skynet, donc l'ébullition

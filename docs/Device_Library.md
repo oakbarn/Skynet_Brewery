@@ -112,7 +112,7 @@ With PR #108: heating Devices (element, gas valve, igniter, heat pad, PID, Hyste
 
 **Data Display (Rule 6.26, Help 174):** a Device with more than one value (PID, Deadband, Hysteresis, Duty Cycle, Heating Element by method, Flow meter, Scale, PWM / Analog output with Measured volts) picks which one shows on the Tab; `.display` in a Process; a Flow meter's `.value` follows it.
 
-| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, FChill, HtPad, Ignit |
+| Direct On / Off output | DO, H_Element, Pump, CPMP, M_L_Vlv, Valve_E, M_H_Vlv, Valve_E_H, Valve_Sgas, Mtr, LED, Light, E_Alm, Fan, Chill, FChill, HtPad, Igniter |
 | PWM output | PWM, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr, LED (shown PWM@Pump ...) |
 | Analog output | AO, H_Element, Valve_L, Valve_H, Pump, Fan, Mtr (shown AO@Pump ...) |
 | Digital input | DI, Float, DIN, PB, Toggle, Latch, FlowSw, Intlk, EStop, Leak, Count |
@@ -142,7 +142,7 @@ What each ID means:
 | DutyCy | Duty Cycle | Fan | Fan |
 | Hys | Hysteresis | Chill | Chiller / glycol / fridge compressor |
 | H_Element | Heating Element (DO@H_Element, PWM@H_Element, AO@H_Element) | HtPad | Fermenter heat wrap or pad |
-| | | Ignit | Burner igniter |
+| | | Igniter | Burner igniter (was Ignit) |
 | PWM | PWM (plain) | DI | Direct Input (plain) |
 | Valve_L | Low Temperature Proportional Valve | Float | Float (true while made) |
 | Valve_H | High Temperature Proportional Valve | DIN | DIN momentary push button (one trigger per press, 3 s lockout) |
@@ -202,7 +202,7 @@ What each ID means:
 - **Add menu:** Devices: outputs > Valve (relay output with an IP at each end). A Valve Profile can be picked when it is made.
 - **Type IDs:** Valve_E (default), Valve_E_H, M_L_Vlv, M_H_Vlv, Valve_Sgas.
 - Same settings as 4.1 with Kind = valve, plus:
-  - Valve type: **Electro_Mechanical** (switched by its pin) or **Manual** (turned by hand; a Process shows a pop-up and waits for Done)
+  - Valve type: **Motorized Valve Controlled By Skynet** or **Manual Valve** (turned by hand; a Process shows a pop-up and waits for Done)
   - Orientation: by its shape, Horizontal, Vertical, 45° Left, 45° Right
   - Service (what flows through it; a Gas valve can heat a vessel)
   - Tap water valve (open = tap water flows, no pump needed): on / off; Tap Water flows: Left to Right / Right to Left (lying flat) or Top to Bottom / Bottom to Top (standing up); always one way, tap side to Out
@@ -219,6 +219,15 @@ What each ID means:
 - **Method:** Direct (On / Off), Hysteresis or Duty Cycle. **Temperature Probe:** controls it on Hysteresis, read only otherwise; Flame Out (Rule 6.33) always watches it.
 - Gas Type, Flame Out, Burner Lit alarm and Burner Voice Command as before. The caveat line is on its Properties page.
 
+### 4.3f Fan, Contactor (or Safety Relay) and Alarm Light (Rule 6.63)
+- **Add menu:** Devices: outputs > Fan / Contactor or Safety Relay / Alarm Light. Each is ONE Digital Output on ONE Port, its own Skynet
+  picture (Off and On: `Skynet_Fan_*`, `Skynet_Contactor_*`, `Skynet_Alarm_Light_*`), `subtype` fan / contactor / alarmLight
+  (public/owntypes.js). Names: `BM_26_DO@Fan_Hot~Break~Fan_BH`, `BM_14_DO@Cntctr_RIMs~Contactor_BH`, `BM_28_DO@ALight_Manually_BH`.
+- **Contactor:** Which one (`safetyKind`: contactor / relay), Powers (read only). Each heater names it in its own **Contactor or Safety
+  Relay** box (`safetyContactor`, a RIMS Tube's heater too); a Process that turns the heater On turns the Contactor On first (lib/contactor.js).
+- **Alarm Light:** Comes on with it (`alarmSound`: none, intHorn, intSiren, extHorn, extSiren); a description only.
+- **BruControl Importer:** pages Fans, Contactors, Alarm Lights.
+
 ### 4.3a Skynet Motorized Ball Valve Device (Skynet Template, Rules 5.16 and 5.17)
 - **Add menu:** Valves (and On/Off) on the Edit layout bar, at the top: **Motorized Ball Valve, open / closed (relay)**, then
   **Pick the valve** > **Skynet Motorized Ball Valve** (starts Horizontal). The Add box and Properties are the Pump's drill-down
@@ -227,7 +236,7 @@ What each ID means:
   Template, never shown as Master / Daughter). Templates in templates/device/ (Skynet_Motorized_Ball_Valve_H, _VL, _VR, _Front).
 - **Type ID:** Valve_E (set by the Template; Fritz 2026-11-05, was E_L_Vlv, names already made keep it, so the Add Device box doesn't ask for it).
 - **Fixed by the Template** (not in its Properties; the Brain puts them back on every layout save): Kind = valve, Valve type =
-  Electro_Mechanical, Service = Room Temperature Liquid, pictures (Valve_Motor_Ball_*H for Horizontal, *V_LC for Vertical and 45),
+  Motorized Valve Controlled By Skynet, Service = Room Temperature Liquid, pictures (Valve_Motor_Ball_*H for Horizontal, *V_LC for Vertical and 45),
   Look normal, Ask before changing, background / .backpath, _2, _3, Digits, Hide value.
 - **User settable:** Name, Label, Show label, Tab, X, Y, Width, Height, Lock, Visible, Hidden, text box settings, Device Type,
   Interface, Pin, Active High / Active Low, One-shot, Dual Throw (Rule 6.22), **Orientation** (Horizontal, Vertical Left, Vertical Right, Front, 45 degrees), **Flip Horizontal**, **Flip Vertical**,
@@ -334,7 +343,7 @@ valve, 24 VDC power, 0-5 VDC control signal, 0-100 % open.
 | Switch (on while closed) | DI | Switch | |
 | Push button (ON only while held) | PB | Switch | |
 | Toggle button (press ON, press again OFF) | Toggle | Toggle | |
-| DIN / Pulse button | DIN | Pulse | 100 ms pulse, 3 s lockout |
+| Momentary DIN / Pulse button | DIN | Pulse | 100 ms pulse when released, 3 s lockout from the release |
 | Latching input (leak, E-stop, alarm) | DI (or Latch, Leak, EStop) | Latch | TRIPPED / OK |
 | Pulse counter | Count | Counter | |
 | Float / level switch | Float | Switch | FULL / LOW, 2 s on and off delay |
@@ -547,7 +556,7 @@ Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 - **Add menu:** Edit layout bar > Elbows, Tees … > Valve Tees and Supply Manifolds, or Device Type > Valves. Six rows: **Long Tee with a Valve**, **Double Supply Manifold** and **Triple Supply Manifold**, each with all its valves **Manual** or all **Motorized** to start. Templates: Valve_Tee, Supply_Manifold_2, Supply_Manifold_3 (Bundled Fitting Templates).
 - **Pictures:** Skynet_TC15_Valve_Tee.svg, Skynet_TC15_Supply_Manifold_2.svg, Skynet_TC15_Supply_Manifold_3.svg (Fritz's Long Tees joined end to end); the panel draws each valve on its branch, Manual or Motorized, with TC 1.5 ferrules that match the tee ends (top one clamped to the branch, bottom one the IP); no picture file.
 - **IPs:** only the two open ends of the joined tees and the far end of each valve (3, 4 or 5). A closed valve shuts its IP.
-- **Built-in Devices:** one valve per tee, a Digital Output with Kind = valve. **Manual** = Valve type Manual (no Port; a Process shows a pop-up and waits for Done), Type ID M_L_Vlv. **Motorized** = Valve type Electro_Mechanical, Type ID Valve_E, on a Port of the fitting's one **Interface**. Two valves can't share a Port.
+- **Built-in Devices:** one valve per tee, a Digital Output with Kind = valve. **Manual** = Valve type Manual (no Port; a Process shows a pop-up and waits for Done), Type ID M_L_Vlv. **Motorized** = Valve type Motorized Valve Controlled By Skynet, Type ID Valve_E, on a Port of the fitting's one **Interface**. Two valves can't share a Port.
 - **Each valve is swapped Manual / Motorized on its own** in the fitting's Properties (Valves: Valve 1, Valve 2 ...), at any time; not locked once saved (unlike 5.3).
 - **Named:** the fitting ValveTee_n / Manifold2_n / Manifold3_n, Label valve_tee_n / manifold_2_n / manifold_3_n (never blank). Each valve's Label is `<fitting Label> V1`, `V2` ...; its name the suggested name, e.g. `MB_22_DO@Valve_E_manifold_2_1_V1_BR`, `M_L_Vlv_manifold_2_1_V2_BR`.
 - A click on a valve on its Tab opens or closes it. Motorized valves are on Close all / Open all.

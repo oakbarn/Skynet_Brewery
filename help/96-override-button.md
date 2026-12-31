@@ -6,7 +6,7 @@ The **Override button** lets a brew day go on when a Process is stuck waiting. E
 - a **sleep** it is in ends now;
 - the **loop** it sits in is left: the next `goto` that jumps back up (often inside an `if`) is passed, so the Process goes on with the line below it.
 
-After that the Process runs as normal: the **next** wait or sleep waits as usual. Press Override again to pass that one too. A press that nothing uses within a second is dropped, so it never skips something later by surprise.
+After that the Process runs as normal: the **next** wait or sleep waits as usual. Press Override again to pass that one too, after 3 seconds: a second press within 3 seconds of the first does nothing, so a fast double tap never moves on two steps when two waits come back to back (the time is **Push Lockout** in Default settings, the same as a push button on the wall). A press that nothing uses within a second is dropped, so it never skips something later by surprise.
 
 **Manual valves still wait** for their click (Manual Valve Widget) or their **Done** button.
 

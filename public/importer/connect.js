@@ -4,6 +4,7 @@ import { HYDRO_MODELS, HYDRO_MODEL_KEYS, TILT_COLOR_NAMES } from '../hydrometer.
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from '../devicekinds.js';
 import { HEAT_METHODS, methodAdvice, startMethod as startMethodOf } from '../heatmethod.js';
 import { POT_FLOAT_NC } from '../vesselpot.js';
+import { ALARM_SOUNDS, SAFETY_KINDS } from '../owntypes.js';
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): how the valves and pumps join the vessels. Used by the Importer's page
 // (public/importer/importer.js) and its server (importer.js), so both work the same way (one source). No AI is used here: the
 // guesses come from the item names, the BruControl Scripts and where BruControl had each item; the brewer checks every one.
@@ -37,6 +38,40 @@ const NOT_VALVE = /switch|block|ssr|outlet|relay|24 ?vdc|120 ?vac/i;     // a po
 const COOL = /cool|chill|glycol/i, WARM = /warm|heat/i;
 
 const textOf = e => `${e.bru?.name ?? ''} ${e.label ?? ''}`;
+// A name with a pump word AND a valve word (OakBarn Brewery's BluePumpValve and YellowPumpValve, 2026-12-31: "IN the scripts and
+// names these are valves. If there is a question because a name has both, it needs to see how used"). How it is used decides:
+// 1. a Close circuit (an On and an Off Port, Dual Throw): only a valve has one;
+// 2. another item named the same without one of the two words (BluePump for BluePumpValve) is the other kind, all the more when a
+//    Script switches the two together (the valve opened with its pump);
+// 3. else the last of the two words names it, as said in English: a Pump Valve is a valve, a Valve Pump a pump.
+// Returns null when the name does not have both words.
+const PUMP_W = /^(pumps?|chugger|riptide|march|whirlpool)$/i, VALVE_W = /^(valves?|vlv|butterfly)$/i;
+const NAME_NOISE = /^(do|di|on|off|[bv]\d+|\d+)$/i;
+const nameWords = s => {
+  const w = String(s ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).filter(x => x && !NAME_NOISE.test(x));
+  while (w.length > 1 && /^[A-Z]{1,4}$/.test(w[0]) && !/^(BK|HLT|MLT|MT)$/i.test(w[0])) w.shift();      // a board prefix (VGC, MB)
+  return w.map(x => x.toLowerCase());
+};
+export const hasPumpAndValve = s => { const w = nameWords(s); return w.some(x => PUMP_W.test(x)) && w.some(x => VALVE_W.test(x)); };
+export function pumpOrValve(name, { closePort = false, names = [], scripts = [] } = {}) {
+  const w = nameWords(name);
+  if (!w.some(x => PUMP_W.test(x)) || !w.some(x => VALVE_W.test(x))) return null;
+  // its Off twin (VGC_11_do_BluePumpValve_Off_V1 for ..._On_B1) is the Close circuit
+  if (closePort || (/(^|[^a-z])on([^a-z]|$)/i.test(name) && names.some(n => n !== name && /(^|[^a-z])off([^a-z]|$)/i.test(n) && nameWords(n).join(' ') === w.join(' ')))) return { as: 'valve', why: 'it has a Close circuit (an On and an Off Port), which only a valve has' };
+  for (const [drop, other, as] of [[VALVE_W, PUMP_W, 'valve'], [PUMP_W, VALVE_W, 'pump']]) {
+    const want = w.filter(x => !drop.test(x)).join(' ');
+    const partner = names.find(n => n !== name && !hasPumpAndValve(n) && nameWords(n).join(' ') === want && nameWords(n).some(x => other.test(x)));
+    if (!partner) continue;
+    const together = scripts.find(sc => { const lines = String(sc?.text ?? '').split('\n');
+      return lines.some((l, i) => l.includes(name) && lines.slice(Math.max(0, i - 6), i + 7).some(x => x.includes(partner))); });
+    const otherWord = as === 'valve' ? 'pump' : 'valve';
+    return { as, why: together ? `the Script "${together.name}" switches it together with the ${otherWord} ${partner}` : `the ${otherWord} is ${partner}, named the same` };
+  }
+  const last = [...w].reverse().find(x => PUMP_W.test(x) || VALVE_W.test(x));
+  return VALVE_W.test(last) ? { as: 'valve', why: 'its name ends in Valve' } : { as: 'pump', why: 'its name ends in Pump' };
+}
+// true when the item is a pump by its name: a pump word, and when the name also has a valve word, how it is used says pump
+const pumpByName = (e, t) => PUMP.test(t) && (!hasPumpAndValve(t) || (e.bru?.usedAs ?? pumpOrValve(e.bru?.name || t, { closePort: e.dualThrowChannel !== undefined })?.as) === 'pump');
 // shown by its BruControl name during the interview (OakBarn Brewery, 2026-11-08: "use the Brucontrol names from the start until we
 // get further in the interview"), so the brewer knows each one; the Skynet name is still its name in the Schema (Rule 15.1)
 const itemOf = (e, kind) => ({ id: e.name, kind, label: e.bru?.name || e.label || e.name, bru: e.bru?.name || e.name, tab: e.workspace, x: e.x, y: e.y, w: e.w, h: e.h });
@@ -54,7 +89,7 @@ export function findParts(conv, scripts = []) {
   for (const e of els) {
     if (e.subtype === 'element' || e.gasBurner || e.integratedIn) continue;      // a Gas Valve is a burner, not a manifold valve
     const t = textOf(e);
-    if (PUMP.test(t) && PUMP_TYPES.has(e.type)) pumps.push(itemOf(e, 'pump'));
+    if (e.subtype === 'pump' || (e.subtype !== 'valve' && pumpByName(e, t) && PUMP_TYPES.has(e.type))) pumps.push(itemOf(e, 'pump'));      // a Pump Valve is a valve (2026-12-31)
     else if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) valves.push(itemOf(e, 'valve'));
   }
   const all = [...els.map(textOf), ...scripts.map(s => `${s.name} ${s.text}`)].join('\n');
@@ -111,7 +146,10 @@ const kindList = kinds => kinds.map(([l]) => [l, l]);
 export const PANEL_PROBES = [['', 'Choose Probe'], ...kindList(TEMP_PROBE_KINDS)];      // the Probe Type standard: Choose Probe first
 export const PANEL_INPUTS = [PICK, ...kindList(DIGITAL_INPUT_KINDS)];
 export const PANEL_ANALOG = [PICK, ...kindList(ANALOG_SENSOR_KINDS.filter(k => k[1] === 'analogIn'))];
-export const PANEL_VALVE_TYPES = [PICK, ['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']];
+// Valve type (OakBarn Brewery, 2026-12-31: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet {change
+// Electro_Mechanical (switched by pin) too technical} or Manual Valve"): the same two words in the Panel's Properties (public/app.js)
+export const VALVE_TYPE_WORDS = { electric: 'Motorized Valve Controlled By Skynet', manual: 'Manual Valve' };
+export const PANEL_VALVE_TYPES = [PICK, ['electric', VALVE_TYPE_WORDS.electric], ['manual', VALVE_TYPE_WORDS.manual]];
 export const PANEL_DIRECTIONS = [PICK, ['electric', 'Heating'], ['cool', 'Cooling']];
 export const PANEL_CONTACTS = [PICK, ...POT_FLOAT_NC];
 // Fixed or Movable (Rule 6.59): the Panel's own two words
@@ -153,6 +191,7 @@ export const CHILLER_AS_TIP = 'What it becomes in Skynet: a Ferment Chiller on i
   + 'On/Off (Not Controlled): a chiller with no temperature control of its own. Nothing stops it once it is On, so it can run until the glycol is too cold (frozen glycol, ice on the lines): turn it Off yourself, or pick Hysteresis.\n'
   + 'Hysteresis or Duty Cycle: Skynet runs it. Hysteresis turns it On and Off by its glycol probe; Duty Cycle is not recommended: it does not look at the glycol temperature, and a short cycle is hard on a compressor (it starts with a 30 minute cycle).\n'
   + 'Another way can be picked later in Skynet with one click.';
+export const IGNITER_BURNER_TIP = 'The Gas Burner this igniter lights. It becomes that Burner\'s built-in Igniter (it keeps its own Port) and is sparked when the Burner turns On. It starts on the burner named for the same vessel. Pick one… if it lights no Gas Burner you import.';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
@@ -167,14 +206,23 @@ export const PART_PAGES = [
   // Comes in as: its Method, or Integrated (BURNER_AS above)
   { kind: 'burner', title: 'Gas Burners', count: 'Gas Burners (a Gas Valve)', one: 'Gas Burner', fields: [
     { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
+  // Igniters (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"; "Maybe add the ignitors here in
+  // their own section as they go with the valves": a section of the Gas Burners page, not a step of its own): an Electronic igniter on its own
+  // Port, DO@Igniter, joined to the Gas Burner it lights (Rule 6.49). It starts on the burner named for the same vessel
+  { kind: 'igniter', title: 'Igniters', one: 'Igniter', fields: [
+    { k: 'burner', name: 'Gas Burner it lights', burnerPick: true, optional: true, colHelp: IGNITER_BURNER_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
   // Skynet"); a box with no place in the Panel is not asked
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
     { k: 'probe', name: 'Probe Type', list: PANEL_PROBES }] },
   { kind: 'valve', title: 'Valves', one: 'Valve', fields: [
-    { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES, optional: true }] },
+    // a must (2026-12-31, Rule 18.33: OakBarn Brewery decides); a Manual Valve keeps its Port, as in the Panel (Help 29)
+    { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES,
+      colHelp: 'Motorized Valve Controlled By Skynet: Skynet opens and closes it by its Port. Manual Valve: you turn it by hand; a Process asks you and waits for Done. A Manual Valve keeps its Port, so it can be put back to Motorized later.' }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
-    { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true }] },
+    // a 4-20 mA meter on an analog Port (his ifm SM6004s, 2026-12-31) reads the rate itself: no pulses, so the box is greyed for it
+    { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true, need: d => d.analog ? false : undefined,
+      notUsed: 'A 4-20 mA flow meter on an analog Port reads the flow rate itself, so it has no pulses.' }] },
   { kind: 'ph', title: 'pH Meters', one: 'pH Meter', fields: [
     { k: 'signal', name: 'Device type', list: PANEL_ANALOG, optional: true }] },
   { kind: 'pressure', title: 'Pressure Sensors (PSI)', one: 'Pressure Sensor', fields: [
@@ -214,6 +262,18 @@ export const PART_PAGES = [
     // the others it only shows the glycol temperature (a Direct chiller has no method; Duty Cycle runs by the clock, lib/control.js)
     { k: 'probe', name: 'Glycol probe', probePick: true, optional: true,
       colHelp: 'The temperature probe in the glycol. With Hysteresis it turns the chiller On and Off; with the other choices it only shows the glycol temperature. It starts on the probe named for the chiller or the glycol.' }] },
+  // Fans, Contactors and Alarm Lights (OakBarn Brewery, 2026-12-31: "add Fan and Contactor types with their own dialogs"; "the Manual Alarm
+  // is a Light (and could have optional Horn or Siren)"; "they are one unit or the SSR could run both so no need for extra port"): each has
+  // its own page and comes into Skynet as its own Device (Rule 6.63). A Contactor names the heater it powers (optional, a guess by its
+  // name); an Alarm Light says what comes on with it, which is only a description (one Port either way)
+  { kind: 'fan', title: 'Fans', one: 'Fan', fields: [] },
+  { kind: 'contactor', title: 'Contactors', one: 'Contactor', fields: [
+    { k: 'which', name: 'Which one', list: [PICK, ...SAFETY_KINDS], colHelp: 'A Contactor or a Safety Relay: both work the same way in Skynet. It only says which one you have.' },
+    { k: 'feeds', name: 'Powers (Heating Element)', heaterPick: true, optional: true,
+      colHelp: 'The heater this Contactor powers. In Skynet that heater names it as its Contactor or Safety Relay (it can be changed in the heater\'s Properties), and a Process that turns the heater On turns the Contactor On first. It starts on the heater named like it.' }] },
+  { kind: 'alight', title: 'Alarm Lights', one: 'Alarm Light', fields: [
+    { k: 'sound', name: 'Comes on with it', list: [PICK, ...ALARM_SOUNDS],
+      colHelp: 'What comes on with the light on the same Port: nothing, or a Horn or Siren built in or added. It only says what you have; Skynet switches the Port the same way.' }] },
   // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
   // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
   // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs To greys out the ones that do not fit
@@ -224,7 +284,7 @@ export const PART_PAGES = [
   // Other items: Label, Show, Belongs To and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'igniter', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'fan', 'contactor', 'alight', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
 // the BruControl Port kinds each plain Panel type fits: any output pin can switch On / Off; a PWM output needs a PWM pin
 export const GENERIC_PORTS = {
   gdo: ['DigitalOutPort', 'HysteresisPort', 'DutyCyclePort', 'PIDPort', 'PWMOutPort'],
@@ -239,14 +299,52 @@ PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
 export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
+// Rule 6.63 words: a contactor; a fan (not a fermentor's cooling fan); an alarm light, beacon, strobe or stack light (ManualAlarm, Alarm Light)
+export const CONTACTORW = /contactor|safety ?relay/i, FANW = /fans?(?![a-z])/i;
+export const ALIGHTW = /alarm|beacon|strobe|stack ?light|warning ?light|siren|horn/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
+// A plain starting Label for an item with no Display Name (OakBarn Brewery, 2026-12-31: "if the name seems not plain like those Flow Meters
+// take part of the name or the category and make them sm6004_N or Flow Meter_N"): the BruControl name less its Interface and Port
+// (MB_66_), its kind (do, di, ai, pwm ...) and its Workspace ending (_B1, _Wo1), its words split (BrewKettle -> Brew Kettle):
+// MB_66_sm6004_BK_Meter_B1 -> sm6004 BK Meter. '' when nothing readable is left (the Importer then uses the category and a number)
+const KIND_WORDS = /^(do|di|ai|ao|pwm|hys|pid|duty|dc|din|dout|analog|digital)$/i;
+export function plainLabel(bruName) {
+  let w = String(bruName ?? '').trim().split(/[_\s]+/).filter(Boolean);
+  if (w.length > 2 && /^[A-Za-z]+[0-9]*$/.test(w[0]) && /^[A-Za-z]?\d+$/.test(w[1])) w = w.slice(2);      // MB_66_ / BK_D5_
+  while (w.length > 1 && KIND_WORDS.test(w[0])) w = w.slice(1);
+  if (w.length > 1 && /^[A-Za-z]{1,3}\d{1,2}$/.test(w.at(-1))) w = w.slice(0, -1);      // _B1, _Wo1, _V1
+  const out = w.join(' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/(\d)([A-Z][a-z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  return /[A-Za-z]{2}/.test(out) ? out.slice(0, 40) : '';
+}
+export const IGNITER_WORD = /ignit|spark/i;
+// an Igniter's first guess for its Gas Burner (2026-12-31): the burner named for the same vessel. The vessel words of a name are its
+// BruControl name less the Interface, Port, kind and the igniter / burner words (MB_23_do_BrewKettleIgnitor_Wo1 -> brewkettle).
+// burners: [{ bru, display }]; null when none fits
+const vesselStem = n => String(n ?? '').replace(/^.*?_(do|pwm|hys|duty|pid)_/i, '').replace(/_[^_]*$/, '').replace(/ignit(e|er|or|ion)?|spark(er)?|burner|gas|valve|cntl|control/ig, '').replace(/[^a-z0-9]/ig, '').toLowerCase();
+export function igniterBurnerGuess(igBru, burners = []) {
+  const stem = vesselStem(igBru); if (!stem) return null;
+  const words = b => `${vesselStem(b.bru)} ${String(b.display ?? '').replace(/[^a-z0-9]/ig, '').toLowerCase()}`;
+  return burners.find(b => vesselStem(b.bru) === stem)?.bru ?? burners.find(b => words(b).includes(stem))?.bru ?? null;
+}
+export const isIgniter = (e, t = textOf(e)) => !!e && !e.gasBurner && e.subtype !== 'pump' && e.subtype !== 'valve' && (e.type === 'digitalOut' || !e.type) && (!!e.igniter || IGNITER_WORD.test(t));
 export function itemKind(e, ferm = '') {
   if (!e) return 'other';
   const t = textOf(e);
   if (e.subtype === 'fermChiller' || e.chillerBru) return 'gchiller';      // a glycol chiller (Rule 6.48), whatever it comes in as
-  if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
+  // the Import already made it a Valve (a Pump Valve with its Close circuit): never the Pumps page by its pump word (OakBarn Brewery, 2026-12-31)
+  if (e.subtype === 'pump' || (e.subtype !== 'element' && e.subtype !== 'valve' && pumpByName(e, t) && PUMP_TYPES.has(e.type))) return 'pump';
   // a fermentor's heater or cooler (2026-12-20): one a Fermentor Control runs (ferm = 'heat' | 'cool'), or an output named for a
   // fermentor (Ferm1Cool, FV2 Heat) that heats or cools, by fixed words in its name
+  // a Contactor, a Fan or an Alarm Light on an output (Rule 6.63), by fixed words in its name; before the heater words, so RIMs_Contactor_Heat
+  // is a Contactor and Hot Break Fan a Fan
+  const ownOut = ['digitalOut', 'pwmOut'].includes(e.type) || HEAT_TYPES.has(e.type);
+  const made = { fan: 'fan', contactor: 'contactor', alarmLight: 'alight' }[e.subtype];      // already made one by the import: it stays on its page
+  if (made) return made;
+  if (ownOut && !e.gasBurner && !e.igniter && e.subtype !== 'valve' && e.subtype !== 'pump') {
+    if (CONTACTORW.test(t)) return 'contactor';
+    if (FANW.test(t) && !COOLW.test(t.replace(FANW, ''))) return 'fan';
+    if (ALIGHTW.test(t) && !HEAT_TYPES.has(e.type)) return 'alight';
+  }
   if (ferm === 'heat') return 'fermheat';
   if (ferm === 'cool') return 'fermcool';
   if ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut') && !e.gasBurner && FERMW.test(t) && !/valve|butterfly/i.test(t)) {
@@ -254,12 +352,18 @@ export function itemKind(e, ferm = '') {
     if (cool && !heat) return 'fermcool';
     if (heat && !cool) return 'fermheat';
   }
+  // a burner's igniter (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"): the Igniters page,
+  // where it is joined to the Gas Burner it lights (Rule 6.49: built into its Burner, keeping its own Port)
+  if (isIgniter(e, t)) return 'igniter';
   // a gas burner (its gas valve, run like a Heating Element or switched on / off): the Gas Burners page
   if (e.gasBurner || ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t))) return 'burner';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
   if (e.type === 'flowMeter' || (FLOWW.test(t) && /analogIn|digitalIn/.test(e.type) && !/temp/i.test(t))) return 'flow';
   // an ifm SM flow meter (sm6004 ... Meter) read on an analog pin, not its temperature output (2026-12-15)
   if (e.type === 'analogIn' && /(^|[^a-z])sm\d{4}/i.test(t) && /meter|flow/i.test(t) && !/temp/i.test(t)) return 'flow';
+  // the temperature output of a 4-20 mA flow meter (ifm SM6004 ... Temp, OakBarn Brewery 2026-12-31: "It is not a probe but part of the flow
+  // meter"): no Probe Type fits it, so it comes in as a plain Analog Input on its own Port, its reading as BruControl scaled it
+  if (isMeterTemp(e)) return 'gai';
   if (isProbe(e)) return 'probe';
   // the Import already made it a Valve (its Skynet name has Valve_E): the Valves page (OakBarn Brewery, 2026-12-15, his Other items picture)
   if (e.subtype === 'valve' && VALVE_TYPES.has(e.type)) return 'valve';
@@ -311,6 +415,8 @@ export function guessPartDetails(e, kind) {
   if (kind === 'volume') return { meter: e.type === 'analogIn' ? findKind(ANALOG_SENSOR_KINDS, x => x.units === 'L') : '', most: Number.isFinite(e.rangeHigh) ? e.rangeHigh : '' };
   if (kind === 'float') return { contact: e.activeLow === true ? 'nc' : e.activeLow === false ? 'no' : '', mount: e.floatMount === 'movable' ? 'movable' : 'fixed' };
   if (kind === 'din') return { input: findKind(DIGITAL_INPUT_KINDS, x => x.mode === (e.mode || 'switch')) };
+  if (kind === 'contactor') return { which: /relay/i.test(t) && !/contactor/i.test(t) ? 'relay' : 'contactor' };
+  if (kind === 'alight') return { sound: /siren/i.test(t) ? 'intSiren' : /horn/i.test(t) ? 'intHorn' : 'none' };
   return {};
 }
 // keep only known answers (for the saved Schema); a User defined answer keeps its words (<key>User)
@@ -321,7 +427,7 @@ export function cleanPartDetails(kind, d) {
     const v = d?.[f.k];
     if (f.number) { const n = Number(v); if (v !== '' && v != null && Number.isFinite(n) && n >= 0 && n < 1e6) out[f.k] = n; }
     else if (f.text) { const w = String(v ?? '').trim().slice(0, 60); if (w) out[f.k] = w; }
-    else if (f.portPick || f.probePick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
+    else if (f.portPick || f.probePick || f.heaterPick || f.burnerPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
     else if (v && f.list.some(([k]) => k === v)) {
       out[f.k] = v;
       if (v === 'user') { const w = String(d?.[f.k + 'User'] ?? '').trim().slice(0, 60); if (w) out[f.k + 'User'] = w; }
@@ -345,6 +451,8 @@ export const VESSEL_PARTS = [['tangential', 'Tangential Inlet', /tangent|whirl ?
   ['spargeArm', 'Sparge Arm', /sparge/i], ['herms', 'HERMS Coil', /herms/i]];
 const HEAT_TYPES = new Set(['hysteresis', 'pid', 'dutyCycle', 'deadband']);
 // every BruControl probe found (a temperature item, or an analog input named like a probe), for the Thermowell dropdown
+export const SM_METER = /(^|[^a-z])sm\d{4}/i;
+export const isMeterTemp = e => e?.type === 'analogIn' && SM_METER.test(textOf(e)) && /temp/i.test(textOf(e));
 const isProbe = e => e.type === 'temperature' || (e.type === 'analogIn' && /temp|probe|rtd|ntc|pt ?100/i.test(textOf(e)));
 export function findProbes(conv) {
   return (conv?.elements ?? []).filter(isProbe).map(e => ({ id: e.name, label: e.bru?.name || e.label || e.name }));

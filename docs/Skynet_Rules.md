@@ -932,6 +932,12 @@ stops the Brain. (2026-10-30, thread "Close the command window on exit"; 2026-11
 2.26 **The Override button** (Fritz, 2026-10-30; Process setting, any number and the pop-up OakBarn Brewery, 2026-11-19): one press
 lets **its Process** move on, like the Simulator's skip with a 100 ms delay: a wait or sleep it is held in is passed, and the loop it
 sits in (a goto back up, often in an if) is left; the next wait runs as normal. Manual valves still wait for their click or Done.
+- **One tap, one step: a lockout** (OakBarn Brewery, 2026-12-31: "If there was no delay, another advance could appear and if the user
+  tapped twice too fast, it would advance the second one as well"; "Over ride should act the same"; "It could happen 2 in a row"): once
+  an Override moves a Process on, another Override for that Process within the **Push Lockout** (Default settings, 3 s, the same as a
+  Momentary DIN button's, Rule 6.7) does nothing, and the Console says so. The Brain counts it, so taps from two screens, voice and a DIN
+  button set to Advance count as one. Each Process has its own lockout, so a tap for another Process still works. A tap ignored this way
+  never turns off a pump or Tap Water valve (Rule 16.11's no-Process case).
 - **Processes run side by side and on their own** (OakBarn Brewery, 2026-11-19: "In BruControl I could call the Fire Hose and Manifold
   Scripts at any time and they ran concurrent with a different script. Totally independent. I had 3 Advance or Override Switches."):
   every Override button has its **Label** ("an Overide Button needs a Label attribute regarless") and a **Process** setting: **Any**
@@ -2770,7 +2776,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      box probe, a brew house ambient probe) is not left here: it goes on the Brew House Tab in a Gauge Area place (OakBarn Brewery,
      2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?", "Also the CTRL Box Temp"). The Importer's Interface/Ports page **Skynet Tab** is a
      drop-down list (Brew House, Fermentor, Hold; 2026-12-28: "make the Skynet Tab a DDLB"): it starts on this guess, and a pick goes in the
-     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. The
+     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. Its last choice is **+ Add Tab**, the Panel's
+     own words (CHANGED 2026-12-31, OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?"):
+     it asks the Tab's Name and ID (Skynet suggests the ID, Rule 3.2; both checked unique), adds the Tab to every Skynet Tab list and puts that
+     row on it; the Skynet Names end in its ID, the file carries the Name and ID, and this build makes the Tab. The
      brewer moves each one with the **Tab box of its Properties** (double-click it in Edit layout); a name that is still its Suggested
      Name follows it and ends with the new Tab's ID (Rule 3.1). A name typed by hand stays.
   Left out: a Device picked for a Device of the Interview (saved, or 🚫 left out there), one Discarded, and one on an Interface and Port a
@@ -3948,6 +3957,11 @@ straight Horizontal or Vertical pipe (or added right on one):
 - **Save and Build all puts its Flow Meter fittings in their pipes** (OakBarn Brewery, 2026-12-28: "the flow meters should be placed for
   the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold drop that feeds the Mash Tun's Sparge Arm,
   a Lauter (Wort) meter in the drop from the Mash Tun's Outlet, each cut in Vertical. With no such drop it stays under the manifold.
+  *Fixed 2026-12-31* (found while recording the manifold videos): a Flow meter Device picked **by hand** in a Flow Meter fitting's
+  Properties (Flow Meter: Select Flow meter Device or None), on the same Tab, now joins it the same way as a built one: the fitting shows
+  its Label, the Device's reading box keeps the flow and total, and the fitting has the IPs. Before, the fitting showed a second small
+  reading in the Device's own units (L/min) whatever the Units were. A fitting whose Device is on another Tab still shows the reading,
+  now in ☰ Menu > Settings > Units (Rule 2.59). Test: test/meterpick.test.js.
 - **No pipe or hose starts on an IP or a pipe end that is already joined** (OakBarn Brewery, 2026-12-28: "it is already taken so it
   should not have started a new Hose as there was no open IP"): a red note says so; start on an open (red) IP or an empty spot.
 - **Between the pipe's ends:** the pipe is cut into separate pipes, one joined to each of its IPs. The first keeps the pipe's
@@ -5163,6 +5177,11 @@ with no hold handed over) always wins: the hold runs only after the Brain has se
 6.7 **Digital input push buttons** (Pulse mode) have a 3 second lockout by default. (2026-10-04,
 PR #4) The default is ☰ Menu > Default settings > **Push Lockout (s)** (0.1 to 60, 3 unless changed; 2026-11-14, Rule 2.42); it is
 used when a new button is made, and each button changes its own in its Properties.
+**Momentary: it acts on the release** (OakBarn Brewery, 2026-12-31: "Act on release works better. We only want a pulse to be read by the
+Process to do something so One Press and release then the 3 second delay"). Holding the button does nothing; letting it go sends one short
+ON (the pulse, 100 ms); the lockout counts from that release. A button already closed when the Brain starts was never seen pressed, so
+opening it sends nothing. The list calls it **Momentary DIN / Pulse button (one short ON when released; 3 s lockout)**. A **Latching input**
+stays ON until reset; pressing again does nothing (a Toggle turns OFF on the next press).
 
 6.8 **Firmware for the boards**: ready firmware for boards that are not on the standard Arduino IDE
 is now a go (2026-10-27, thread "Build firmware for non-Arduino-IDE boards"). Every firmware keeps
@@ -5292,7 +5311,7 @@ with a value has a **Database and .API** box at the end of its Properties:
 - **`Name.Attribute DBSend`** (OakBarn Brewery, 2026-11-13: "Name.Attribute DBSend and send_db Name have both") sends that one
   attribute to the database now; `Name DBSend` is the same as `send_db Name`. Help 98.
 
-6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (Electro_Mechanical, such as a
+6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (a Motorized Valve Controlled By Skynet, such as a
 Motorized Ball Valve) has two switches, **On Close List** and **On Open List** (Fritz, 2026-11-05, renamed from Close all list / Open all list), both **on to start**.
 `close_all_valves` and `open_all_valves` in a Process (and PreBrew's house cleaning) use them; `all_pumps_off` turns every pump off.
 **`all_heaters_off`** (OakBarn Brewery, 2026-11-21: "new command heaters_off and turn off all heaters"; named to match all_pumps_off)
@@ -6194,8 +6213,8 @@ start (it does nothing more than before). The other three:
   Process (its log does not say it has none).
 - **Cancel all alarms**: every Alarm sounding now is turned Off, as a tap on it does (an Alarm Chain goes on to its next waiting step,
   Rule 7.16).
-- A press is the input counting up (from the board or the simulator's Simulate: press), so its lockout (Rule 6.7), debounce and on delay
-  count first. What each press did is written in the Console. A Process rename is followed (Rule 1.31's way).
+- A press is the input counting up (from the board or the simulator's Simulate: press), on the button's release for a Momentary one
+  (Rule 6.7), so its lockout, debounce and on delay count first. What each press did is written in the Console. A Process rename is followed (Rule 1.31's way).
 - **Both programs:** a BruControl DIN comes in with On Press None (BruControl has no such setting); nothing else changes.
 Help 235 (and French).
 
@@ -6319,12 +6338,18 @@ sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiri
 4. **Sample Ports only** (Rule 18.35 exception): a Device on a **Sample Interface** (a pretend board, Simulator connection, as in a
    sample Schema) can be given another Port or a real Interface; a Device already on a Port of a **real** Interface shows its Interface
    and Port greyed with ⛔ (locked, Rule 18.35).
-   **Port** lists only the free Ports that fit the Device, the same list as Available Ports (Rule 4.2), so two Devices never get one
-   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
+   **Port** lists every free Port that can do the job, the best ones first (CHANGED 2026-12-31, OakBarn Brewery: "change the sample
+   ports and interfaces to mine"; his own wiring has plain heaters on Mega pins 2, 5, 7 and 8): unlike Available Ports (Rule 4.2), a
+   PWM or counter pin is offered to a Device that doesn't need it, with the heads-up of point 6 in its row, so wiring already made can
+   be matched. Two Devices never get one Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
    Devices > 🌡 OneWire Probes.
-5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
-   green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
-   (the box starts unticked). Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
+5. **Name:** a changed row's Name starts on its Suggested Name (Rule 3.1), following its new Interface, Port and Label (CHANGED
+   2026-12-31, OakBarn Brewery: "the name use the suggested Skynet name by default"; before, a Name of its own started unticked): the
+   row shows the new Name in green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name.
+   **Label** and **Voice Command** (Added 2026-12-31, OakBarn Brewery: "allow the user in a dialog to also change the Label, add or
+   change the voice command") are typed in the row: a Label is never blank (Rule 18.28); a Voice Command follows Rule 6.18 (Unique,
+   capitals and spaces not counting, never a reserved one; blank = none), its column shown only while Voice Commands are used. A
+   problem shows in red in the row (point 6) and Save waits. Nothing is renamed until Save (Rule 3.5: the brewer does it). Every Process, setting, picture, pipe end,
    Clone and Transfer Profile row that used the old Name follows it (Rule 3.6).
 6. **Problems show in the row**, never as a pop-up: in red with ⛔ when Save can't go on (no Interface or Port picked, a bus pin, an RTD
    or Ethernet pin), and one warning for a changed row (a few-of-a-kind pin, a 3.3 V board).
@@ -6372,11 +6397,16 @@ change the Wiring Tab changes and save, pop up name of new schema and always sav
 1. **💾 Save** in the Wiring Table (Rule 6.43) opens ONE pop-up, **Save the wiring in a Schema**, with a **Name of the Schema** box. It
    starts on 💾 Save (Rule 2.83); Close and ✕ save nothing and keep the changes in the table.
 2. **A Schema that came from a sample** (config `sample`, set when a Sample Schema is loaded, Rule 10.6) is never saved over: its own name
-   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13). A new Schema, a copy
+   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13); a name that already ends
+   in " #n" (a sample loaded twice) counts on from its plain name, never "<name> #2 #2" (2026-12-31). A new Schema, a copy
    with the new wiring, is made and loaded at once, and it is the brewer's own Schema (no longer marked as a sample's).
 3. **The brewer's own Schema** starts on its own name: Save writes into it. Another free name makes a new Schema with this wiring,
    loaded at once; the one left stays as it was. A name another Schema has is refused in red (unique Schema names).
 4. A sample itself (samples/configs, sample_schemas) is never written: loading one already makes a Schema of its own (Rule 10.6).
+6. **Loading a sample asks first when it would write over Processes** (2026-12-31, OakBarn Brewery's own Schema made from a sample got
+   the sample's Device names back in its Brew Day Processes): every Schema shares the Processes, so when a Process the sample writes is
+   not the same as the one there now, a pop-up names them before the sample loads (▶ Load the sample / Close). Each one written over
+   keeps a .bak copy. The pop-up after a sample load also points to ☰ Menu > Devices > Wiring Table for the brewer's own boards.
 5. Both programs: the Panel only (public/wiring.js saveAsStart / saveAsCheck, wiringDialog in public/app.js); the BruControl Import has
    no Wiring Table. Help 253.
 6.46 **Interfaces and Ports from the Importer's file** (OakBarn Brewery, 2026-12-12: "I want to bring over the interfaces and Ports
@@ -6491,6 +6521,12 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      are ONE **Motorized Valve**: the On one's Port opens it, the Off one's Port is its **Dual Throw second Port** (Rule 6.22). With no
      Display Name its Label is the shared words (Back Drain). Found by the names, so the report lists every pair to check. A name with
      **Pump Valve** is a valve, not a pump.
+   - **A name with both Pump and Valve** (2026-12-31, BluePumpValve and YellowPumpValve showed as Pumps: "If there is a question because a
+     name has both, it needs to see how used"): how it is used decides, the same on every Importer page and in the import: (1) a Close
+     circuit (its Off twin) = a valve; (2) another item named the same without one of the two words (BluePump) is the other kind, and the
+     report says when a Script switches the two together; (3) else the last of the two words (a Pump Valve is a valve). The report lists
+     each one with why. A pump or valve moved between Pumps and Valves with **Belongs To** comes in as the kind of the page it is on (the
+     Device and its Skynet name), with nothing of the other kind left on it.
    - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
      Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
 9. **REMOVED 2026-12-15** (OakBarn Brewery: "the import was done earlier so no need for a button here"): the 🛢 button is gone from Number
@@ -6674,7 +6710,11 @@ is now **one** Gas Burner Device.
   pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
 - **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
   Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
-  comes in as one Gas Burner.
+  comes in as one Gas Burner. **Igniters** (CHANGED 2026-12-31, OakBarn Brewery, typos fixed: "The ignitors need their own category as
+  they are DO@Igniter"): an output named for an igniter or spark is in the **Igniters** section of the Importer's Gas Burners page (Fritz: "in their own section as
+  they go with the valves") and comes in as the Electronic
+  igniter, Type ID **Igniter** (`DO@Igniter`, was `Ignit`), on its own Port; its **Gas Burner it lights** box (starting on the burner named
+  for the same vessel) makes it that Burner's built-in Igniter (`.burnerOf`). Spelled **Igniter** everywhere.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
 - **CHANGED 2026-12-24, Hand Lit and Manual Control** (OakBarn Brewery, typos fixed: "On a Manual Burner, the Method Choice could be
@@ -6825,6 +6865,54 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   Motorized, nothing would open it. Its row warns: add it to its Manifold Sets first (🧩 in its Properties).
 - Help 273 (EN and FR). The tests: test/valveswitch.test.js (a full simulated Brew Day on both 3 Vessel samples before, with every
   Manual Valve switched, and with only some switched).
+
+6.63 **Fan, Contactor (or Safety Relay) and Alarm Light Devices** (OakBarn Brewery, 2026-12-31, his Importer Digital Output page picture:
+  "add Fan and Contactor types with their own dialogs"; "the Manual Alarm is a Light (and could have optional Horn or Siren)"; "they are one
+  unit or the SSR could run both so no need for extra port"; "And a Relay can do the same as the contactor"; "in the set up for each element
+  (and a Rims Tube is an Element) if there is a Contactor or Relay Safety in addition to the On/Off of the heater"; "Add the optional
+  Contactor step Branch in turning on a electric element"). Each is ONE Device on ONE output Port (Rule 6.1), with its own Skynet picture
+  (Off and On), its own Add Device row (Devices: outputs) and its own Properties title and rows (public/owntypes.js):
+- **Fan** (Type ID Fan, DO@Fan; PWM@Fan on a PWM Port): a hot break fan, a vent or a cooling fan. No rows of its own.
+- **Contactor** (Type ID Cntctr, DO@Cntctr): **Which one** = Contactor or Safety Relay (a description only; both work the same way, and the
+  title follows it). **Powers** (read only) lists the heaters that name it.
+- **Each heater names its Contactor:** every Heating Element's Properties (a RIMS Tube's built-in heater too) have **Contactor or Safety
+  Relay**: None (the start) or one of the Contactor Devices. One Contactor may power several heaters.
+- **The optional Contactor step:** when a **Process** turns a heater On, its Contactor is turned On FIRST, then the heater. When a Process
+  turns the heater Off, its Contactor goes Off once no heater it powers is On. A **click** on the heater never turns the Contactor On (the
+  brewer's own safety step; OakBarn Brewery: "so I turn it on in my brewery"; "Process turns it on but it can be clicked"). A Contactor
+  turned Off by hand while its heater is On is left Off (the user decides, Rule 10.14) and the Process output says once that the heater has
+  no power; the next time a Process turns the heater On, the Contactor goes On again. `all_heaters_off`, Brew Day Stop and Emergency Off
+  (Rule 6.41 step 1) turn every Contactor Off (lib/heatersoff.js; nothing there turns one On). A heater with None, and a brewery with no
+  Contactor, runs every step exactly as before: no heater ever needs a Contactor (most breweries have none). lib/contactor.js.
+- **Alarm Light** (Type ID ALight, DO@ALight): **Comes on with it** = Light Only (the start), Light and Integral Horn, Light and Integral
+  Siren, Light and External Horn (same Voltage), Light and External Siren (same Voltage) (his list and order). It only says what the
+  brewer has: Skynet switches its one Port the same way. No voltage is asked and no wiring advice is given (OakBarn Brewery: "That is a
+  wiring issue for a user"). A Process turns it On to call the brewer; an Alarm turns it On with the Alarm as its Digital Output 1 or 2
+  (Rule 7.19).
+- **BruControl Importer:** its own pages **Fans**, **Contactors** and **Alarm Lights** after Glycol Chillers, in the Belongs To list.
+  Guessed by fixed words in the name: contactor or safety relay; fan (not one named for cooling); alarm, beacon, strobe, stack light,
+  warning light, siren or horn; before the heater words, so MB_14_do_RIMs_Contactor_Heat is a Contactor. The Contactors page asks
+  Which one and **Powers (Heating Element)** (optional; it starts on the one heater named like it): that heater comes in naming the
+  Contactor as its Contactor or Safety Relay. The Alarm Lights page asks Comes on with it (Pick one… first, then Light Only to start).
+- Pictures 316-321 (Rule 7.22). Help 274 (EN and FR). The tests: test/owntypes.test.js, test/contactorstep.test.js.
+- **Setup Interview tick** (a Tick choice, never a follow-up question, Rule 2.75): on a vessel's How is Vessel n heated? page (How is the vessel heated? for one vessel), an electric heat
+  (Internal Electric Element, Bottom Heater, Electric Stove Top, Hot Plate; a Controllable All in One) under Skynet Control? has a
+  **Contactor or Safety Relay?** Tick Box under it, unticked to start (saved as v<n>Contactor / vesselContactor only when ticked). Ticked:
+  a **Contactor or Safety Relay** row on the Devices list after the heaters, ⚙ Set opens the Contactor's own Add Device box (Label
+  "<vessel Label> Contactor"). One Contactor for several vessels: when another vessel's is saved, ⚙ Set first offers **Use <its Label>**
+  (the same Device on the same Port, saved on both rows) or **A new one, on a Port of its own**; changing a shared one changes every row
+  of it; the build makes it once and the port check checks it once. ✋ None on its row unticks it. The build: each heater names its
+  vessel's Contactor (safetyContactor). The RIMS Tube has no Setup Interview step yet: its heater names its Contactor in its Properties.
+  Test: test/contactortick.test.js.
+- **What each On / Off Port runs** (the import pop-up after Vessel parts; OakBarn Brewery, 2026-12-31: "For a light with a siren or horn,
+  could pick Both Light and Siren or Light and Horn Or just Light. A Horn or Siren Ticked by itself is only that"): one Tick per row,
+  except Light, which may be ticked with Siren or with Horn (never both). Light and Siren / Light and Horn = one Alarm Light on that one
+  Port, starting on Light and Integral Siren / Light and Integral Horn (an External one the Importer set is kept; the brewer changes it in
+  its dialog). Light alone = an Alarm Light, Light Only, when its name says alarm (alarm, beacon, strobe, stack light, warning light) or
+  the Importer made it one; else a plain light. Siren or Horn alone = only that. Its own columns **Contactor or Safety Relay** and
+  **Igniter** too. Every row starts ticked from what the Importer found (its Fans, Contactors, Alarm Lights and Igniters pages, else
+  the name), so nothing is asked twice; a Fan, Contactor or Alarm Light ticked as something else is a plain output again. Test:
+  test/onoffalarm.test.js.
 
 ## 7. Pictures
 
@@ -8949,13 +9037,30 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
      Easier to say suggestions (Rule 6.56), red rows for a repeat or a bad one, Save. A Device built without this menu step gets its
      Voice Command from its Label as on the Build Tab (Rule 6.14), and ☰ Menu > Voice Commands changes any of them at any time. An
      Importer's file made before this change still loads with the Voice Commands it carries (Rule 15.4).
+  8. **Clear the import items held for later** (OakBarn Brewery, 2026-12-31, spelling fixed: "ok BUT A METHOD TO CLEAR ALL THE HELD
+     ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > **🗑 Clear the import items held for later**, right under Import my
+     Workspaces and Scripts, Admins only, and shown to the same brewers only (Rule 11.3). Its red warning may name BruControl; the Menu item, its Hover Help and the Help page say "your old program".
+     "Held" = what the Importer's file carries for later in its `bru` part: the Workspaces not yet made into Tabs, the Scripts, Globals and
+     Inspectors, and the items marked to bring in later (an Emergency Off button, PR 1096). It is **not** the Hold Tab, whose Devices are real.
+     - **One red warning first** lists the counts (Workspaces, Scripts and how many have Auto Start, Globals, Inspectors, each held item by
+       name, all items) and says it **can't be undone**; **Go back** is the starting button, **Yes, delete them** clears.
+     - **What goes:** the `bru` part of every Importer's file in the Import folder (the dated file and import.json) and of the file the
+       Setup Interview opened, if it is somewhere else. Each file is marked `bruCleared` with the time; the rest of it stays, so the Setup
+       Interview can still read its Interfaces and Ports and its Graphs.
+     - **What stays:** the Schemas and their Devices, Tabs and Processes; BruControl's own files (its .brucfg and the Import Copy); the
+       firmware backups ↩ Put the old firmware back uses; the Importer's answers (progress.json); the pictures and sounds file. The
+       brewer is still a BruControl importer (Rule 11.3), so the firmware words and ↩ Put the old firmware back do not change.
+     - Ports: nothing to free. A held item never marks a Port as used (the free Port lists come from the Schema's Devices only).
+     - Afterwards both Menu items are gone (the Schema's `brewDefaults.bruHeldCleared`, kept through later saves). Reading an Importer's file
+       again in the Setup Interview brings them back, as does a new export from the Importer. Import my Workspaces and Scripts on a cleared
+       file says when it was cleared.
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
 
 ## 16. The Brew Process
 
 16.1 **The Standard Skynet Brew Process** (Fritz, 2026-10-30; changed 2026-11-07): a brew day is a **list of premade major
 steps**, each with its own minor steps (`step "..."`). The list is not a fixed count: Skynet can add or drop steps later. Today it
-is, in this order: **PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean**. **No Ferment step** (changed 2026-12-28, OakBarn Brewery: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer could not brew again till it was over"): Transfer to Fermentor ends with `start_fermentor`, and each fermentor runs its own Fermentation Schedule (Rule 16.20). **Clean is the last step of each side** (changed 2026-12-20, OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): the Hot Side Clean comes once the wort is in the fermentor, and when there is a Fermentor Process, its own Clean comes after Kegging or Bottling. Transfer to Fermentor takes the OG, aerates, pitches the yeast and puts the airlock on; Ferment holds the temperature, takes the final gravity, bottles or kegs, then cleans the fermentor (a Fermentor started on its own by a person pitches the yeast first). **Standard Brew Day steps** (OakBarn Brewery, 2026-12-19 Brew Steps list; 2026-12-20 answers): the 3 Vessel 1 Pump sample's BrewDay_Flow runs Check Recipe, Fill HLT, **Heat Strike Start** (a pop-up: Done heats now, a typed time of day waits until then, electric only; Override starts now), **Start Brew Day** (a person says the brew starts; the Brew day timer starts there, not at the top), Heat Strike Water (on at once when already hot), strike, Add Grain, Vorlauf, the mash (the HLT heats the sparge water only once the grain is in: "Additional water may be needed after adding the Grain"), the runnings and sparge, the boil (at 15 minutes left: sanitize the chiller and get the fermentor ready), whirlpool and chill, transfer, OG, aerate, pitch, **Airlock**, then Clean. **HERMS mash** (added 2026-12-29, OakBarn Brewery: "use your recommended", way A): with a **HERMS_Probe** job (the probe on the coil's wort out) and an HLT heater, the Skynet_Mash Template heats each mash step and the mash out with the HLT heater following that probe (`.follow`, `.followpump` = the Mash pump; the Mash heater is not used). The Brain lets it heat only while the mash pump runs, both probes read, and the HLT water is below the step's Setpoint + `.followmax` (15 °F, 8 °C unless set); else its output is Off. Once the mash is done it stops following and heats the sparge water by its own probe again; turning it Off also stops the following. No HERMS_Probe: as before. **Fly sparge** (OakBarn Brewery, 2026-12-20: "I think most people set up fly sparging with a float ... Use both 2 pump and Float. That is where a Wort Grant would also be handy"): when the Recipe's Sparge Type is Fly, the Skynet_Mash Template fly sparges. Its jobs: Sparge_Pump (a pump or valve for the sparge water into the mash tun), Sparge_Float (the mash tun float), Wort_Pump (the wort to the boil kettle) and Grant_Float (the Wort Grant float). Float way: the sparge water runs while the mash tun float is not made and stops when it is (**CHANGED 2026-12-29**, OakBarn Brewery: a delay "so the pump does not constantly cycle": once stopped, it runs again only after the float has been clear its Pump restart delay, 30 s unless set, at least 15 s, Rule 6.59); with a Wort Grant float the wort pump runs only while that float is made. 2 pump way (no float picked): both pumps run and the brewer balances them with the hand valves. It checks every 2 seconds and the Override ("Press when the boil kettle has ...") ends it; both are then off. A Batch sparge is as before. A second Vorlauf before the first runnings only when the mash is not recycled (pump, HERMS, RIMS and All In One recycle). Hops come from the Recipe, apart from the steps. A BrewDay_Flow still exactly as Skynet shipped it before gets the new steps once (lib/flowcatchup.js). **Extract** (OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls for steeping grains"): the 3 Vessel BrewDay_Flow sends a Recipe Level 1 to 3 to its Extract steps: the boil water into the kettle, Start Brew Day, a **Steep** only for a Partial Grain (Level 3: the first mash step's temperature and time, grain in a bag), heat near a boil, heat off and stir the extract in, then the boil as always (no strike, mash, runnings or sparge). Its heat goes by the vessel roles (Rule 1.18): a Hand Lit gas burner asks for the lighter first, a Pilot asks to check the pilot is lit, and a vessel with no probe asks a person to click when it is there. **All In One** (OakBarn Brewery, 2026-12-20: "All In One skip these as well"; 2026-12-21: "Brewzilla and All In One should be mostly the same"): the Brewzilla 3 sample is the All in One way: no Transfer Strike and no Transfer Wort (steps 8, 13, 15), no second Vorlauf (its pump recycles the mash); all the water is mixed in it and all but the strike moved to the pot that heats the sparge water ("All In Ones require Sparge Water to be heated elsewhere"), heated once the mash begins; Start Brew Day, a Steep only for a Partial Grain, and the Airlock as on the 3 Vessel. A Brewzilla BrewDay_Flow still as Skynet shipped it gets the Brewzilla sample's new one once. Not built yet: Fly sparge in the 3 Vessel BrewDay_Flow (the sample keeps its batch sparge), No Boil in the BrewDay_Flows, Heat Strike Start (delay) on a hand-set All in One, the fermentor pick with one Fermenting Process per fermentor, Fermentor Status. **Every Recipe Level, one Process** (OakBarn Brewery, 2026-12-08: "a novice Brewer could grow with
+is, in this order: **PreBrew, Heat Strike, Strike, Mash, Boil, Whirlpool and Chill, Chill, Transfer to Fermentor, Clean**. **No Ferment step** (changed 2026-12-28, OakBarn Brewery: "I think that a Fermentation needs to be on its own. It can last a long time and a brewer could not brew again till it was over"): Transfer to Fermentor ends with `start_fermentor`, and each fermentor runs its own Fermentation Schedule (Rule 16.20). **Clean is the last step of each side** (changed 2026-12-20, OakBarn Brewery: "Clean goes after the Wort is in the Fermentor and if a Fermentor Process, after Kegging or Bottling. Last step of the Hot Side and last step of Fermenting"): the Hot Side Clean comes once the wort is in the fermentor, and when there is a Fermentor Process, its own Clean comes after Kegging or Bottling. Transfer to Fermentor takes the OG, aerates, pitches the yeast and puts the airlock on; Ferment holds the temperature, takes the final gravity, bottles or kegs, then cleans the fermentor (a Fermentor started on its own by a person pitches the yeast first). **Standard Brew Day steps** (OakBarn Brewery, 2026-12-19 Brew Steps list; 2026-12-20 answers): the 3 Vessel 1 Pump sample's BrewDay_Flow runs Check Recipe, Fill HLT, **Heat Strike Start** (a pop-up: Done heats now, a typed time of day waits until then, electric only; Override starts now), **Start Brew Day** (a person says the brew starts; the Brew day timer starts there, not at the top), Heat Strike Water (on at once when already hot), strike, Add Grain, Vorlauf, the mash (the HLT heats the sparge water only once the grain is in: "Additional water may be needed after adding the Grain"), the runnings and sparge, the boil (at 15 minutes left: sanitize the chiller and get the fermentor ready), whirlpool and chill, transfer, OG, aerate, pitch, **Airlock**, then Clean. **HERMS mash** (added 2026-12-29, OakBarn Brewery: "use your recommended", way A): with a **HERMS_Probe** job (the probe on the coil's wort out) and an HLT heater, the Skynet_Mash Template heats each mash step and the mash out with the HLT heater following that probe (`.follow`, `.followpump` = the Mash pump; the Mash heater is not used). The Brain lets it heat only while the mash pump runs, both probes read, and the HLT water is below the step's Setpoint + `.followmax` (15 °F, 8 °C unless set); else its output is Off. Once the mash is done it stops following and heats the sparge water by its own probe again; turning it Off also stops the following. No HERMS_Probe: as before. **External HERMS** (added 2026-12-31, OakBarn Brewery: "I have an external Counter Flow that is a Modified HERMS"; "The Hot water from the HLT runs through the outer tube while the wort goes through the inner tube"; moved by the "HLT Pump"): with a **HERMS_Bath_Pump** job too, the Template runs the Skynet Manifold Set **HERMS Bath** (empty until filled in: set by hand, Rule 16.17) and turns that pump on with the Mash pump, `.followpump` = both pumps (the heater heats only while every one runs), and turns it off once the mash is done, before the sparge uses the same pump. **Fly sparge** (OakBarn Brewery, 2026-12-20: "I think most people set up fly sparging with a float ... Use both 2 pump and Float. That is where a Wort Grant would also be handy"): when the Recipe's Sparge Type is Fly, the Skynet_Mash Template fly sparges. Its jobs: Sparge_Pump (a pump or valve for the sparge water into the mash tun), Sparge_Float (the mash tun float), Wort_Pump (the wort to the boil kettle) and Grant_Float (the Wort Grant float). Float way: the sparge water runs while the mash tun float is not made and stops when it is (**CHANGED 2026-12-29**, OakBarn Brewery: a delay "so the pump does not constantly cycle": once stopped, it runs again only after the float has been clear its Pump restart delay, 30 s unless set, at least 15 s, Rule 6.59); with a Wort Grant float the wort pump runs only while that float is made. 2 pump way (no float picked): both pumps run and the brewer balances them with the hand valves. It checks every 2 seconds and the Override ("Press when the boil kettle has ...") ends it; both are then off. A Batch sparge is as before. A second Vorlauf before the first runnings only when the mash is not recycled (pump, HERMS, RIMS and All In One recycle). Hops come from the Recipe, apart from the steps. A BrewDay_Flow still exactly as Skynet shipped it before gets the new steps once (lib/flowcatchup.js). **Extract** (OakBarn Brewery, 2026-12-20: "it needs to be a Step if recipe calls for steeping grains"): the 3 Vessel BrewDay_Flow sends a Recipe Level 1 to 3 to its Extract steps: the boil water into the kettle, Start Brew Day, a **Steep** only for a Partial Grain (Level 3: the first mash step's temperature and time, grain in a bag), heat near a boil, heat off and stir the extract in, then the boil as always (no strike, mash, runnings or sparge). Its heat goes by the vessel roles (Rule 1.18): a Hand Lit gas burner asks for the lighter first, a Pilot asks to check the pilot is lit, and a vessel with no probe asks a person to click when it is there. **All In One** (OakBarn Brewery, 2026-12-20: "All In One skip these as well"; 2026-12-21: "Brewzilla and All In One should be mostly the same"): the Brewzilla 3 sample is the All in One way: no Transfer Strike and no Transfer Wort (steps 8, 13, 15), no second Vorlauf (its pump recycles the mash); all the water is mixed in it and all but the strike moved to the pot that heats the sparge water ("All In Ones require Sparge Water to be heated elsewhere"), heated once the mash begins; Start Brew Day, a Steep only for a Partial Grain, and the Airlock as on the 3 Vessel. A Brewzilla BrewDay_Flow still as Skynet shipped it gets the Brewzilla sample's new one once. Not built yet: Fly sparge in the 3 Vessel BrewDay_Flow (the sample keeps its batch sparge), No Boil in the BrewDay_Flows, Heat Strike Start (delay) on a hand-set All in One, the fermentor pick with one Fermenting Process per fermentor, Fermentor Status. **Every Recipe Level, one Process** (OakBarn Brewery, 2026-12-08: "a novice Brewer could grow with
 same equipment without a big change"; "We write the Process so they Branch depending on recipe level"): Heat Strike, Strike, Mash, Boil,
 Whirlpool and Chill and Chill branch on `skn_rcp_Level` and `skn_rcp_No_Boil` (the Recipe's **No Boil** Tick Box, any Level:
 OakBarn Brewery: "So No Boil which would be No Boil Kits, Some Recipe or Mead, but would come from the recipe"; "So we likely need a no
@@ -10740,8 +10845,11 @@ might"; "label is always mandatory in any dialog"). In the Panel **and the BruCo
   - Hydrometers: **Hydrometer type**, and a Tilt's **Color** or any other kind's **Hardware ID** (Rule 6.25);
   - Volume Meters: **How it measures**, and **Most it reads** for an Ultrasonic, Pressure or Float level sensor;
   - Floats: **Contact** (Normally Open or Normally Closed);
-  - Digital Inputs: **Input type**.
-- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve type and Voltage; pH meter type; Float type.
+  - Digital Inputs: **Input type**;
+  - Valves (2026-12-31, OakBarn Brewery: "the Pick one cannot be optional"): **Valve type**, **Motorized Valve Controlled By Skynet** or
+    **Manual Valve** (the words in the Panel's Properties too; "Electro_Mechanical (switched by its pin)" was too technical). Every row
+    starts filled in from the name, a valve moved to the page with Belongs To too. A Manual Valve keeps its Port, as in the Panel.
+- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve Voltage; pH meter type; Float type.
 - In the Panel a mandatory number box that is blank gets Rule 18.28's pop-up as soon as anything else but its Label, Interface or Port
   is clicked (fill it in or Cancel). The Panel's other boxes on this list are dropdowns or switches that are never blank, or are picked
   when the Device is added.
@@ -11740,6 +11848,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).
 - 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
@@ -13215,3 +13324,20 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
+- 2026-12-31: Added Rule 6.63 Fan, Contactor (or Safety Relay) and Alarm Light Devices (OakBarn Brewery: "add Fan and Contactor types with their own dialogs"): own Add Device rows, pictures, Properties and Importer pages; every heater (a RIMS Tube too) names its Contactor or Safety Relay, and a Process that turns a heater On turns its Contactor On first (a click never does); Emergency Off, all_heaters_off and Brew Day Stop turn Contactors Off. Help 274.
+- 2026-12-31: Rule 6.63 Setup Interview tick: an electric heat under Skynet Control? has a Contactor or Safety Relay? Tick Box (unticked to start); ticked, its own row on the Devices list, and one Contactor can be used by several vessels. Help 274.
+- 2026-12-31: Rule 6.63 What each On / Off Port runs: Light may be ticked with Siren or Horn (one Alarm Light, Integral to start); Light alone named for an alarm = Alarm Light, Light Only; Siren or Horn alone is only that; Contactor or Safety Relay and Igniter columns, started from the Importer's pages.
+- 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
+- 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
+- 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
+- 2026-12-31: Rule 6.46 point 8: a name with both Pump and Valve is decided by how it is used (Close circuit, its partner pump or valve, the Scripts, then the last word); a Belongs To move between Pumps and Valves now changes the Device made (OakBarn Brewery: "IN the scripts and names these are valves").
+- 2026-12-31: Rule 18.33 changed (OakBarn Brewery: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet ... or Manual Valve"; "Yes the new wording for valves", "and all the rows"): Valve type is a must on the Importer's Valves page, filled in on every row; the two choices are worded the same in the Panel's Properties and Help 29, 31, 100, 165.
+- 2026-12-31: Rule 6.7 + 6.38: a Momentary DIN / Pulse button acts on the RELEASE, lockout from the release, no pulse from a button closed at Brain start (OakBarn Brewery: "Act on release works better"); "Momentary" added to its row; Latching input says pressing again does nothing.
+- 2026-12-31: Rule 2.26: Override lockout, one advance per Process, then the Push Lockout (3 s) in which another Override for it does nothing, counted by the Brain (OakBarn Brewery: "Over ride should act the same").
+- 2026-12-31: Rule 6.49: Importer Igniters section on the Gas Burners page, Type ID Igniter (DO@Igniter, was Ignit), each joined to the Gas Burner it lights (OakBarn Brewery: "The ignitors need their own category as they are DO@Igniter").
+- 2026-12-31: Rule 2.75 changed: the Importer's Skynet Tab list ends in + Add Tab (Name + ID), the build makes that Tab (OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?").
+- 2026-12-31: Importer starting Label with no Display Name: a plain Label from the BruControl name (MB_66_sm6004_BK_Meter_B1 -> sm6004 BK Meter), else the kind and a number (Flow Meter 1), but a general kind (Relay, Digital Output, Digital Input, Analog Input) keeps the whole BruControl name with its _ as spaces ("DO@Relay_n is worse than the BruControl name"), two the same numbered; an Emergency Off type of button starts on Do Not Import and is carried for the later import of the Workspaces and Scripts, Rule 6.41 unchanged (OakBarn Brewery: "take part of the name or the category"; "just add it to be imported later like a script").
+- 2026-12-31: Setup Interview finds (OakBarn Brewery, his imported brewery, PR1094 build). The Heating Element's place is one answer on 4.2 (Where on the vessel? under How is it heated?), the Vessel Layout and 4.3 (10. How Heated's Where, 10B. Heater 2), both ways; it was lost when the parts question copied the parts after it ("I changed the Element location but it did not change on the layout"). The Vessel Layout covers the whole Interview, both Next ▶ buttons ("Make this dialog vertical enough to cover the Next Button"; "The one at the bottom also"; buttons stay at the top, Rule 2.51) and has the Heating Element's drop down. 4.3's first row shows 3 decimals, a smaller Units box (US (gal, in)) and the Size page's Dead Space with Use 3 in, one answer on both pages. Rule 2.75.
+- 2026-12-31: External HERMS (OakBarn Brewery: "I have an external Counter Flow that is a Modified HERMS"): 13. HERMS Coil gets **External (Counterflow, on the Manifold)**: no coil, IPs or wall place on the HLT, the HERMS probe goes in a pipe, the Manifold Grid hints to place a Counterflow Chiller circle and builds the first as **HERMS Counterflow** (wort and water circuits flow on their own). New Brew Process job HERMS_Bath_Pump (Rule 6.44: the HLT's pump when its HLT has an External HERMS and it is not the Mash pump; "HLT Pump"), new canned Skynet Manifold Set **HERMS Bath** (every Schema gets it once, empty; a Schema without it treats it as empty), Rule 16.1 External HERMS. Help 248 + 253 (and French).
+- 2026-12-31: External HERMS probe and gas burner °F (OakBarn Brewery: "I am not sure so I will see it on the Build"): **13A. Exchanger Wort Out probe** lists the imported probes, starts on Choose Probe (never guessed), and is set or changed after the Build on ☰ Menu > Brew Process (HERMS Probe); with none set the Mash asks first ("HERMS probe missing") and runs without the HERMS. A Gas Burner's and a Fermentor Chiller's Setpoint is turned to its probe's °F as an element's is (found by a simulated Brew Day: 152 °F arrived as 66.7).
+- 2026-12-31: Setup Interview, vessel box Method (OakBarn Brewery, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover"): Method always lists every method and Manual Control, for a Gas Burner and an Electric Heating Element; Manual Control is Skynet Control? unticked on How is it heated?, any other method ticked, both ways; the gas safety words stay. The Importer's Vessels rows find their items by role words too (his "Boil Kettle" row and his Brew Kettle items, BK); a name with no role (Little Mac, Big Mac) is never guessed. A Fermentor's Label comes from the import's Cold Side names while blank ("Earlier in the Interview I gave each Fermenter a Label"), as a Hot Side vessel's does. Rule 2.75.

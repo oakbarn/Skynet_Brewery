@@ -1487,6 +1487,9 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .wiringTable { width: 100%; }
 .wiringTable thead th { position: sticky; top: 46px; background: var(--panel, inherit); z-index: 1; }
 .wiringTable td { vertical-align: top; }
+.wiringTable input.wiringLabel { width: 11em; }
+.wiringTable input.wiringVoice { width: 12em; }
+.wiringTable input.ivBad { outline: 2px solid #c00; }
 .wiringTable select { max-width: 100%; }
 .wiringTable .wiringName { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .wiringTable .wiringNew { color: var(--ok); }
@@ -2404,11 +2407,13 @@ dialog.setupSame > .setupBody > .setupProceed { margin-top: auto; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .pairLbl { width: auto; margin-left: 1em; }      /* Units ⛔, 1. Height, 2. Diameter on one row */
 /* the top row: Units, Stated Vol or Volume, 1. Height, 2. Diameter, Calc Vol on one line (OakBarn Brewery, 2026-12-03, his 4.5 pictures) */
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > .pairLbl { margin-left: .7em; }
-.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="_ivUnits"] { flex: 1 1 10em; }
+/* 3 decimals show in every number box, the Units box smaller, then Dead Space and Use 3 in (OakBarn Brewery, 2026-12-31, his 4.3 picture) */
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="_ivUnits"] { flex: none; width: 8.5em; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > select[data-k="aioVol"] { flex: none; width: 6.5em; }
 .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="statedVol"], .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="vheight"],
-.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="diameter"] { flex: none; width: 4em; }
-.setupDlg .ivVesselBox .fldPair.ivSizeRow > .roField { flex: none; width: 6em; }
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="diameter"], .setupDlg .ivVesselBox .fldPair.ivSizeRow > input[data-k="deadDepth"] { flex: none; width: 5.5em; }
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > .roField { flex: none; width: 7em; }
+.setupDlg .ivVesselBox .fldPair.ivSizeRow > input[type="checkbox"][data-k="use3"] { flex: none; width: 1.3em; height: 1.3em; }
 .setupDlg .ivVesselBox .fldPair.ivHeatRow > .pairLbl { width: auto; margin-left: .8em; }      /* 10. How Heated, Method, Where on one row (2026-12-06) */
 .setupDlg .ivVesselBox .fldPair.ivHeatRow > select { flex: 1 1 7em; min-width: 0; }
 /* 14. Additional IP, IP Type and Fitting on one row, the Fitting wide enough to read (OakBarn Brewery, 2026-12-13, his vessel box picture) */
@@ -2935,6 +2940,8 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart[data-row$="Parts"] > p:last-child { grid-column: 2; grid-row: 1; margin: 0; }      /* 📐 Vessel Layout beside its question */
 .setupDlg .setupGroupPart[data-row$="Heat"] > .setupSky { grid-column: 2; margin: 0; }
 .setupDlg .setupGroupPart[data-row$="Heat"] > div:has(+ .setupSky) { grid-column: 1; }      /* the element's place and Skynet Control? on one line */
+.setupDlg .setupGroupPart[data-row$="Heat"] > .setupSky.setupContactor { grid-column: 1 / -1; }      /* a heat's Contactor or Safety Relay? on its own line under Skynet Control? (Rule 6.63) */
+.setupDlg .setupContactor label { white-space: nowrap; }
 .setupDlg .setupGroupPart .setupSize { row-gap: 4px; }
 /* the inch fractions beside the size words, the Tick Box rows closer */
 .setupDlg .setupGroupPart[data-row$="Size"] { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; }

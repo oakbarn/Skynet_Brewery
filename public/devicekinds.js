@@ -8,8 +8,9 @@ export const DIGITAL_INPUT_KINDS = [
     ['Switch (on while closed)', 'digitalIn', 'DI', { mode: 'switch' }],
     ['Push button (ON only while held, OFF when released)', 'digitalIn', 'PB', { mode: 'switch' }],
     ['Toggle button (press once: ON, press again: OFF)', 'digitalIn', 'Toggle', { mode: 'toggle' }],
-    ['DIN / Pulse button (one short ON per press, even if held; 3 s lockout)', 'digitalIn', 'Pulse', { mode: 'momentary', pulse: 100, lockout: 3000 }],
-    ['Latching input (stays on until reset: leak, E-stop, alarm)', 'digitalIn', 'DI', { mode: 'latch', onText: 'TRIPPED', offText: 'OK' }],
+    // "Momentary" in front, its pulse on the release (OakBarn Brewery, 2026-12-31; lib/hardware.js); a Latching input says that pressing again does nothing (his Toggle vs Latching question)
+    ['Momentary DIN / Pulse button (one short ON when released; 3 s lockout)', 'digitalIn', 'Pulse', { mode: 'momentary', pulse: 100, lockout: 3000 }],
+    ['Latching input (stays ON until reset; pressing again does nothing: leak, E-stop, alarm)', 'digitalIn', 'DI', { mode: 'latch', onText: 'TRIPPED', offText: 'OK' }],
     ['Pulse counter (counts presses or pulses)', 'digitalIn', 'Count', { mode: 'counter' }],
     ['Float / level switch', 'digitalIn', 'Float', { mode: 'switch', onText: 'FULL', offText: 'LOW', onDelay: 2, offDelay: 2 }],
     ['Flow switch', 'digitalIn', 'FlowSw', { mode: 'switch', onText: 'FLOW', offText: 'NO FLOW', offDelay: 3 }],
