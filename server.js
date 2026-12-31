@@ -1062,7 +1062,7 @@ async function route(req, res) {
     // down the drain...)"; "Override for manual Pump or manual Tap Water Source"): a pump turned on by hand goes off and an open Tap Water
     // valve closes, on the button's Tab (Rule 16.11)
     const stopped = [];
-    if (!processes.length) for (const el of store.config.elements ?? []) {
+    if (!processes.length && !processes.locked?.length) for (const el of store.config.elements ?? []) {      // a second tap within the lockout (2026-12-31) stops nothing
       if (el.type !== 'digitalOut' || !['pump', 'valve'].includes(el.subtype) || (g?.workspace && el.workspace !== g.workspace)) continue;
       if (el.subtype === 'valve' && !el.tapwater) continue;
       if (!store.getProp(el.name, 'state')) continue;

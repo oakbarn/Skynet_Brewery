@@ -20,7 +20,7 @@ Properties picks what a press does:
 
 ## Setting it up
 
-1. Wire the button to a free Port and add it as a **DIN / Pulse button** (Edit layout > Add Device > **Inputs (switches, buttons)**).
+1. Wire the button to a free Port and add it as a **Momentary DIN / Pulse button** (Edit layout > Add Device > **Inputs (switches, buttons)**).
 2. Double-click it to open its Properties.
 3. Pick **On Press**. For **Run a Process** and **Advance (Override)**, pick its **Process** in the row below it.
 4. **Save**, then **Save layout**.
@@ -29,8 +29,8 @@ If the Process gets a new name (✏ Change name), the button follows it.
 
 ## Good to know
 
-- One press is one press: the input's **lockout** (3 seconds to start), **debounce** and **on delay** count first, so holding the
-  button or a bump is not a second press.
+- One press is one press, and it counts when you **let go** of the button: holding it down does nothing. The input's **lockout**
+  (3 seconds to start, from the release), **debounce** and **on delay** count first, so a bump is not a second press.
 - What each press did is written in the **Console**, for example *pressed: Fire_Hose started* or *pressed: no Brew is waiting for
   an Override, so the press was ignored*.
 - A button set to **Advance** counts as an Override button for its Process.

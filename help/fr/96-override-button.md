@@ -6,7 +6,7 @@ Le **bouton Override** (forcer) permet à une journée de brassage de continuer 
 - un **sleep** où il est se termine maintenant ;
 - la **boucle** où il se trouve est quittée : le prochain `goto` qui saute vers le haut (souvent dans un `if`) est passé, donc le Process continue avec la ligne en dessous.
 
-Après cela, le Process tourne normalement : le **wait** ou le sleep **suivant** attend comme d'habitude. Appuyez de nouveau sur Override pour passer celui-là aussi. Un appui que rien n'utilise dans la seconde est abandonné, donc il ne saute jamais quelque chose plus tard par surprise.
+Après cela, le Process tourne normalement : le **wait** ou le sleep **suivant** attend comme d'habitude. Appuyez de nouveau sur Override pour passer celui-là aussi, après 3 secondes : un second appui dans les 3 secondes qui suivent le premier ne fait rien, donc un double appui rapide ne fait jamais avancer de deux étapes quand deux wait se suivent (ce temps est **Push Lockout** dans Default settings, le même que pour un bouton poussoir au mur). Un appui que rien n'utilise dans la seconde est abandonné, donc il ne saute jamais quelque chose plus tard par surprise.
 
 **Les vannes manuelles attendent toujours** leur clic (Widget Manual Valve) ou leur bouton **Done**.
 

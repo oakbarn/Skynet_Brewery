@@ -9960,9 +9960,11 @@ async function ivLeftoverFile(ip) {
   catch (e) { return { fail: `The Devices of ${ip.file} with no Interview page were not built: ${e.message}` }; }
 }
 // a Tab of the build made when it is not there yet (the Fermentor Tab with no fermentors on the Interview, the Hold Tab)
-function buildTabFor(name) {
+function buildTabFor(name, id = '') {
   let w = draft.workspaces.find(x => x.name === name && !x.build); if (w) return w;
-  w = { name, id: defaultTabId(name, draft.workspaces.map(x => x.id).filter(Boolean)), ...newTabSize(), ...tabLook() };
+  // the ID picked in the Importer (+ Add Tab, 2026-12-31) when it is free, else Skynet's own suggestion (Rule 3.2)
+  const taken = draft.workspaces.map(x => x.id).filter(Boolean);
+  w = { name, id: id && !taken.some(t => String(t).toUpperCase() === id.toUpperCase()) ? id : defaultTabId(name, taken), ...newTabSize(), ...tabLook() };
   draft.workspaces.push(w); return w;
 }
 // leftoverDevices built (see buildBrewery): each a copy of the file's Device on its own Interface and Port, with its Label from the Names
@@ -10157,7 +10159,9 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
   const spot = (ws, e, y0) => { const p = at[ws] ??= { x: ws === tab ? BUILD_AREAS.manifold.x : 40, y: y0, row: 0 }, W = +draft.workspaces.find(w => w.name === ws)?.width || 1600;
     const w = +e.w || 150, hh = +e.h || 100; if (p.x + w > W - 30 && p.x > 40) { p.x = ws === tab ? BUILD_AREAS.manifold.x : 40; p.y += p.row + 30; p.row = 0; }
     e.x = p.x; e.y = p.y; p.x += w + 30; p.row = Math.max(p.row, hh); };
-  const tabName = k => k === 'hot' ? tab : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
+  // a Tab of the brewer's own from the Importer's + Add Tab ('own:' and its Name, 2026-12-31): made here with the ID picked there
+  const ownId = k => L.devices.find(x => x.tab === k)?.el.skyTabId || '';
+  const tabName = k => k === 'hot' ? tab : k.startsWith('own:') ? buildTabFor(k.slice(4), ownId(k)).name : buildTabFor(LEFTOVER_TABS[k]).name, y0 = k => k === 'hot' ? y : k === 'ferm' ? fermY : 60;
   const onVessel = {};
   // under everything already in the Manifold Area (pipes, pumps, valves), so nothing lies over a pump
   let mfY = null; const bw = (buildWs() || toBuild())?.name, manifoldFreeY = () => mfY ??= Math.max(y, ...draft.graphics.filter(g => g.workspace === bw && (+g.x || 0) >= BUILD_AREAS.manifold.x && (Array.isArray(g.points) ? g.points.some(q => q[1] >= BUILD_AREAS.manifold.y) : (+g.y || 0) >= BUILD_AREAS.manifold.y))
@@ -16943,14 +16947,14 @@ const F = {
   digitalOut: it => [...(it.igniter ? [['igniter', 'Igniter Type', 'sel', IGNITER_TYPES, false, false, { tip: IGNITER_TIP }], ['igniterLook', 'Overlay Type', 'sel', IGNITER_LOOKS, false, false, { tip: IGNITER_LOOK_TIP }], ['igniterGlow', 'Overlay', 'sel', IGNITER_GLOWS, false, false, { tip: IGNITER_GLOW_TIP }], IGNITER_SEC_ROW()] : []),
     // the Gas Burner combo (Rule 2.75): the Igniter names its Burner
     ...(it.burnerOf ? [['_bOf', 'Built into the Burner', 'ro', it.burnerOf, false, false, { tip: BURNER_OF_TIP, open: { go: () => editItem('el', it.burnerOf), what: `the Properties of ${it.burnerOf}`, tip: 'Opens the Burner\'s own settings (its Gas Valve). When you close them, the Igniter comes back.' } }]] : []),
-['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)'], ['fermChiller', 'Ferment Chiller (a glycol chiller)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']]],
+['subtype', 'Kind (pumps and valves have IPs for pipes)', 'sel', [['plain', 'plain'], ['pump', 'pump'], ['valve', 'valve'], ['element', 'element (electric heating element)'], ['fermChiller', 'Ferment Chiller (a glycol chiller)']], true], ...(it.subtype === 'valve' ? [['valveType', 'Valve type', 'sel', [['electric', 'Motorized Valve Controlled By Skynet'], ['manual', 'Manual Valve']]],
     ['orientation', 'Orientation (where its two pipe ends are)', 'sel', [['', '(by its shape)'], ['h', 'Horizontal'], ['v', 'Vertical'], ['l45', '45 degrees Left'], ['r45', '45 degrees Right']]],
     ...IP_AT_FIELDS,
     ['service', 'Service (what flows through it; a Gas valve can heat a vessel)', 'sel', [['', '(not set)'], ...Object.entries(VALVE_SERVICE)]], ['tapwater', 'Tap water valve (open = tap water flows, no pump needed)', 'bool', undefined, true], ['tapwaterOut', 'Tap Water flows (a tap water valve only; the choices follow the way it sits)', 'sel', tapOutChoices(it)], ...VALVE_LIST_FIELDS(it)] : []), ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 22, or A5 = 59)', 'pin', 'digital'], ['activeLow', 'Active High / Active Low', 'hilo', null, false, false, { tip: ACTIVE_TIP }], ['oneShot', 'One-shot time in ms (0 = off)', 'num'], ['oneShotDirection', 'One-shot pulses OFF (off = pulses ON)', 'bool'], ['imageOn', 'Picture when on', 'gpick'], ['imageOff', 'Picture when off', 'gpick'], ['onText', 'Text when on', 'text'], ['offText', 'Text when off', 'text']],
   // Semi_Widgets_Devices (Fritz, 2026-11-02, Rule 1.20): Device controlled first (None = it only shows its own .state)
   switch: SEMI_FIELDS('switch'), pushButton: SEMI_FIELDS('pushButton'), pulseButton: SEMI_FIELDS('pulseButton'), led: SEMI_FIELDS('led'),
   digitalIn: it => [['inline', 'Inline in a pipe, e.g. a flow switch (gets IN and OUT IPs)', 'bool'], ['device', 'Device', 'dev'], ['channel', 'Pin (e.g. 30, or A8 = 62)', 'pin', 'digital'],
-    ['mode', 'Input type', 'sel', [['switch', 'Switch / push button (ON while closed or held)'], ['toggle', 'Toggle (press once: ON, press again: OFF)'], ['momentary', 'Pulse (one short ON per press)'], ['latch', 'Latch (ON until reset)'], ['counter', 'Counter (counts presses)']]],
+    ['mode', 'Input type', 'sel', [['switch', 'Switch / push button (ON while closed or held)'], ['toggle', 'Toggle (press once: ON, press again: OFF)'], ['momentary', 'Momentary pulse (one short ON when released)'], ['latch', 'Latch (stays ON until reset; pressing again does nothing)'], ['counter', 'Counter (counts presses)']]],
     ...floatMountFields(it),      // Fixed or Movable float (Rule 6.59)
     ['pulse', 'Pulse: ON time per press (ms)', 'num', null, false, false, { def: 100 }], ['lockout', 'Pulse: lockout before the next press counts (ms, 3000 = 3 seconds)', 'num', null, false, false, { def: 3000 }],
     ...onPressFields(it),      // On Press (Rule 6.38): a DIN button runs a Process, Advances or cancels all alarms

@@ -26,7 +26,7 @@ Wire contact 2 between Port **D31** and the Mega's **GND**. Not pressed, it is c
 
 ## Step 3. Add the Device in Skynet
 
-Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick **Inputs (switches, buttons)** > **Latching input (stays on until reset: leak, E-stop, alarm)** on Port **D31**, and set **Invert** On in its Properties, so pressed (contact open) reads ON.
+Add it as in [Step by Step: Add a Device](207-step-by-step-add-a-device): pick **Inputs (switches, buttons)** > **Latching input (stays ON until reset; pressing again does nothing: leak, E-stop, alarm)** on Port **D31**, and set **Invert** On in its Properties, so pressed (contact open) reads ON.
 
 ## Step 4. Check it
 

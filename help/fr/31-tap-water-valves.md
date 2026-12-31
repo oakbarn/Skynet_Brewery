@@ -19,7 +19,7 @@ Activez **Tap water valve** pour une telle vanne, et le panel montre l'écouleme
 - **Water Supply** (arrivée d'eau : None, Pipe ou Hose) dessine la conduite d'eau de la maison du côté **TAP**. Ce n'est qu'une image : elle montre toujours l'eau bleue qui coule vers la vanne, bouge avec la vanne, et son autre bout (le mur) ne se joint à rien. Ce n'est pas un Pipe normal : on ne peut pas le choisir, le déplacer ni le joindre, et seule une vanne d'eau du robinet en a un.
 - **Un tuyau côté robinet :** sans rien de raccordé côté robinet, la plomberie de la maison n'est pas dessinée, donc elle a toujours de l'eau. Avec un tuyau raccordé de ce côté (par exemple depuis un Hose Bib par un Té), elle n'a de l'eau que si l'eau lui arrive par ce tuyau : d'un Hose Bib ouvert, d'une pompe en marche, d'une autre vanne d'eau du robinet qui a de l'eau, d'un bout d'IP simple ou d'un bout ouvert. Un Hose Bib fermé ou une vanne fermée de ce côté veut dire pas d'eau : rien ne coule et rien ne gicle, même si elle est ouverte. Un port de cuve n'est pas une arrivée d'eau.
 - Les pompes et les autres vannes en chemin marchent comme d'habitude : une vanne fermée ou un bouchon arrête l'écoulement, une pompe éteinte le laisse passer.
-- **Valve type** (Electro_Mechanical ou Manual) marche aussi comme d'habitude. Une vanne d'eau du robinet Manual demande toujours que vous la tourniez à la main.
+- **Valve type** (Motorized Valve Controlled By Skynet ou Manual Valve) marche aussi comme d'habitude. Une vanne d'eau du robinet Manual demande toujours que vous la tourniez à la main.
 
 ## Dans un Process {#in-a-process}
 

@@ -12,6 +12,8 @@ fs.writeFileSync(cfg, JSON.stringify({ elements: [
 ] }));
 const store = new Store(cfg, path.join(d, 'data')); store.load();
 const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
+// these taps come faster than a person's; the Override lockout (3 s, 2026-12-31) is made short here and tested on its own in override.test.js
+store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), pushLockout: 0.05 };
 const until = async (f, ms = 4000) => { for (let i = 0; i < ms / 20 && !f(); i++) await new Promise(r => setTimeout(r, 20)); return f(); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const val = n => store.getProp(n, 'value');
@@ -81,6 +83,42 @@ await pause(300);
 assert.equal(val('Step'), 40, 'an old press is dropped');
 assert.equal(eng.running.get('late').override, undefined);
 eng.stop('late');
+
+// The lockout (OakBarn Brewery, 2026-12-31: "if the user tapped twice too fast, it would advance the second one as well"; "Over ride should
+// act the same"; "It could happen 2 in a row"): two waits back to back and a fast double tap move on ONE step. Counted by the Brain, per Process.
+store.config.brewDefaults.pushLockout = 0.6;
+assert.equal(eng.overrideLockoutMs(), 600);
+eng.write('twice', 'Step = 50\nwait Temp > 150\nStep = 51\nwait Temp > 160\nStep = 52\n');
+eng.write('other', 'Count = 100\nwait Temp > 150\nCount = 101\n');
+eng.start('twice'); eng.start('other');
+assert.ok(await until(() => val('Step') === 50 && val('Count') === 100));
+await pause(150);
+assert.deepEqual(eng.override('Fritz', 'twice'), ['twice'], 'the first tap moves it on');
+assert.ok(await until(() => val('Step') === 51));
+await pause(120);
+const again = eng.override('Fritz', 'twice');
+assert.deepEqual(again, [], 'a second tap right after, while the next wait already holds it, does nothing');
+assert.deepEqual(again.locked, ['twice']);
+await pause(300);
+assert.equal(val('Step'), 51, 'still held by the second wait: one tap, one step');
+assert.deepEqual(eng.override('Fritz', 'other'), ['other'], 'another Process has its own lockout');
+assert.ok(await until(() => val('Count') === 101));
+await pause(400);
+assert.deepEqual(eng.override('Fritz', 'twice'), ['twice'], 'after the lockout a tap works again');
+assert.ok(await until(() => val('Step') === 52));
+// the same from a DIN button set to Advance: a fast double press with two waits back to back moves on one step
+{ const { pressAction } = await import('../lib/dinpress.js');
+  const btn = { name: 'Blue', type: 'digitalIn', mode: 'momentary', onPress: 'advance', pressProcess: 'dinTwice' };
+  eng.write('dinTwice', 'Step = 60\nwait Temp > 150\nStep = 61\nwait Temp > 160\nStep = 62\n');
+  eng.start('dinTwice');
+  assert.ok(await until(() => val('Step') === 60 && eng.running.get('dinTwice')?.held));
+  assert.match(pressAction(btn, { store, engine: eng }), /Advance moved on dinTwice/);
+  assert.ok(await until(() => val('Step') === 61 && eng.running.get('dinTwice')?.held));
+  assert.match(pressAction(btn, { store, engine: eng }), /within the lockout: dinTwice already moved on/);
+  await pause(300);
+  assert.equal(val('Step'), 61, 'one press, one step'); }
+delete store.config.brewDefaults.pushLockout;
+assert.equal(eng.overrideLockoutMs(), 3000, 'Push Lockout (Default settings) starts at 3 s');
 
 for (const n of [...eng.running.keys()]) eng.stop(n);
 clearTimeout(store._persistTimer);

@@ -19,7 +19,7 @@ Turn on **Tap water valve** for such a valve, and the panel shows the flow in th
 - **Water Supply** (None, Pipe or Hose) draws the house water line on the **TAP** side. It is only a picture: it always shows blue water flowing to the valve, moves with the valve, and its other end (the wall) joins nothing. It is not a normal Pipe: it can't be picked, moved or joined, and only a tap water valve has it.
 - **A pipe on its tap side:** with nothing joined on its tap side the house plumbing is not drawn, so it always has water. With a pipe joined there (for example from a Hose Bib through a Tee), it has water only when water reaches it along that pipe: from an open Hose Bib, a running pump, another tap water valve that has water, a plain IP end or an open end. A closed Hose Bib or a closed valve on that side means no water, so nothing flows out of it and nothing sprays, even when it is open. A vessel port is not a water supply.
 - Pumps and other valves on the way work as usual: a closed valve or a cap stops the flow, a pump that is off lets it pass.
-- **Valve type** (Electro_Mechanical or Manual) works as usual too. A Manual tap water valve still asks you to turn it by hand.
+- **Valve type** (Motorized Valve Controlled By Skynet or Manual Valve) works as usual too. A Manual tap water valve still asks you to turn it by hand.
 
 ## In a Process
 

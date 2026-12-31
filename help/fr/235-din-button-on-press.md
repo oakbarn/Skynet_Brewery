@@ -20,7 +20,7 @@ C'est un **Device Digital Input** sur un Port d'une carte, installé comme n'imp
 
 ## Installation {#setting-it-up}
 
-1. Câblez le bouton sur un Port libre et ajoutez-le comme **DIN / Pulse button** (Edit layout > Add Device > **Inputs (switches, buttons)**).
+1. Câblez le bouton sur un Port libre et ajoutez-le comme **Momentary DIN / Pulse button** (Edit layout > Add Device > **Inputs (switches, buttons)**).
 2. Double-cliquez dessus pour ouvrir ses Properties.
 3. Choisissez **On Press**. Pour **Run a Process** et **Advance (Override)**, choisissez son **Process** dans la ligne en dessous.
 4. **Save**, puis **Save layout**.
@@ -29,8 +29,9 @@ Si le Process change de nom (✏ Change name), le bouton le suit.
 
 ## Bon à savoir {#good-to-know}
 
-- Un appui est un appui : le **lockout** de l'entrée (3 secondes au départ), le **debounce** et le **on delay** passent d'abord,
-  donc maintenir le bouton ou un choc n'est pas un second appui.
+- Un appui est un appui, et il compte quand vous **relâchez** le bouton : le maintenir enfoncé ne fait rien. Le **lockout** de
+  l'entrée (3 secondes au départ, à partir du relâchement), le **debounce** et le **on delay** passent d'abord, donc un choc n'est pas un
+  second appui.
 - Ce que chaque appui a fait est écrit dans la **Console**, par exemple *pressed: Fire_Hose started* ou *pressed: no Brew is
   waiting for an Override, so the press was ignored*.
 - Un bouton réglé sur **Advance** compte comme un bouton Override pour son Process.

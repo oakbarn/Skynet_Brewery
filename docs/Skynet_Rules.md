@@ -932,6 +932,12 @@ stops the Brain. (2026-10-30, thread "Close the command window on exit"; 2026-11
 2.26 **The Override button** (Fritz, 2026-10-30; Process setting, any number and the pop-up OakBarn Brewery, 2026-11-19): one press
 lets **its Process** move on, like the Simulator's skip with a 100 ms delay: a wait or sleep it is held in is passed, and the loop it
 sits in (a goto back up, often in an if) is left; the next wait runs as normal. Manual valves still wait for their click or Done.
+- **One tap, one step: a lockout** (OakBarn Brewery, 2026-12-31: "If there was no delay, another advance could appear and if the user
+  tapped twice too fast, it would advance the second one as well"; "Over ride should act the same"; "It could happen 2 in a row"): once
+  an Override moves a Process on, another Override for that Process within the **Push Lockout** (Default settings, 3 s, the same as a
+  Momentary DIN button's, Rule 6.7) does nothing, and the Console says so. The Brain counts it, so taps from two screens, voice and a DIN
+  button set to Advance count as one. Each Process has its own lockout, so a tap for another Process still works. A tap ignored this way
+  never turns off a pump or Tap Water valve (Rule 16.11's no-Process case).
 - **Processes run side by side and on their own** (OakBarn Brewery, 2026-11-19: "In BruControl I could call the Fire Hose and Manifold
   Scripts at any time and they ran concurrent with a different script. Totally independent. I had 3 Advance or Override Switches."):
   every Override button has its **Label** ("an Overide Button needs a Label attribute regarless") and a **Process** setting: **Any**
@@ -2770,7 +2776,10 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
      box probe, a brew house ambient probe) is not left here: it goes on the Brew House Tab in a Gauge Area place (OakBarn Brewery,
      2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?", "Also the CTRL Box Temp"). The Importer's Interface/Ports page **Skynet Tab** is a
      drop-down list (Brew House, Fermentor, Hold; 2026-12-28: "make the Skynet Tab a DDLB"): it starts on this guess, and a pick goes in the
-     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. The
+     file and wins here, so an item goes straight to the Tab picked; a new Side pick guesses its Tab again. Its last choice is **+ Add Tab**, the Panel's
+     own words (CHANGED 2026-12-31, OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?"):
+     it asks the Tab's Name and ID (Skynet suggests the ID, Rule 3.2; both checked unique), adds the Tab to every Skynet Tab list and puts that
+     row on it; the Skynet Names end in its ID, the file carries the Name and ID, and this build makes the Tab. The
      brewer moves each one with the **Tab box of its Properties** (double-click it in Edit layout); a name that is still its Suggested
      Name follows it and ends with the new Tab's ID (Rule 3.1). A name typed by hand stays.
   Left out: a Device picked for a Device of the Interview (saved, or 🚫 left out there), one Discarded, and one on an Interface and Port a
@@ -5168,6 +5177,11 @@ with no hold handed over) always wins: the hold runs only after the Brain has se
 6.7 **Digital input push buttons** (Pulse mode) have a 3 second lockout by default. (2026-10-04,
 PR #4) The default is ☰ Menu > Default settings > **Push Lockout (s)** (0.1 to 60, 3 unless changed; 2026-11-14, Rule 2.42); it is
 used when a new button is made, and each button changes its own in its Properties.
+**Momentary: it acts on the release** (OakBarn Brewery, 2026-12-31: "Act on release works better. We only want a pulse to be read by the
+Process to do something so One Press and release then the 3 second delay"). Holding the button does nothing; letting it go sends one short
+ON (the pulse, 100 ms); the lockout counts from that release. A button already closed when the Brain starts was never seen pressed, so
+opening it sends nothing. The list calls it **Momentary DIN / Pulse button (one short ON when released; 3 s lockout)**. A **Latching input**
+stays ON until reset; pressing again does nothing (a Toggle turns OFF on the next press).
 
 6.8 **Firmware for the boards**: ready firmware for boards that are not on the standard Arduino IDE
 is now a go (2026-10-27, thread "Build firmware for non-Arduino-IDE boards"). Every firmware keeps
@@ -5297,7 +5311,7 @@ with a value has a **Database and .API** box at the end of its Properties:
 - **`Name.Attribute DBSend`** (OakBarn Brewery, 2026-11-13: "Name.Attribute DBSend and send_db Name have both") sends that one
   attribute to the database now; `Name DBSend` is the same as `send_db Name`. Help 98.
 
-6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (Electro_Mechanical, such as a
+6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (a Motorized Valve Controlled By Skynet, such as a
 Motorized Ball Valve) has two switches, **On Close List** and **On Open List** (Fritz, 2026-11-05, renamed from Close all list / Open all list), both **on to start**.
 `close_all_valves` and `open_all_valves` in a Process (and PreBrew's house cleaning) use them; `all_pumps_off` turns every pump off.
 **`all_heaters_off`** (OakBarn Brewery, 2026-11-21: "new command heaters_off and turn off all heaters"; named to match all_pumps_off)
@@ -6199,8 +6213,8 @@ start (it does nothing more than before). The other three:
   Process (its log does not say it has none).
 - **Cancel all alarms**: every Alarm sounding now is turned Off, as a tap on it does (an Alarm Chain goes on to its next waiting step,
   Rule 7.16).
-- A press is the input counting up (from the board or the simulator's Simulate: press), so its lockout (Rule 6.7), debounce and on delay
-  count first. What each press did is written in the Console. A Process rename is followed (Rule 1.31's way).
+- A press is the input counting up (from the board or the simulator's Simulate: press), on the button's release for a Momentary one
+  (Rule 6.7), so its lockout, debounce and on delay count first. What each press did is written in the Console. A Process rename is followed (Rule 1.31's way).
 - **Both programs:** a BruControl DIN comes in with On Press None (BruControl has no such setting); nothing else changes.
 Help 235 (and French).
 
@@ -6507,6 +6521,12 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      are ONE **Motorized Valve**: the On one's Port opens it, the Off one's Port is its **Dual Throw second Port** (Rule 6.22). With no
      Display Name its Label is the shared words (Back Drain). Found by the names, so the report lists every pair to check. A name with
      **Pump Valve** is a valve, not a pump.
+   - **A name with both Pump and Valve** (2026-12-31, BluePumpValve and YellowPumpValve showed as Pumps: "If there is a question because a
+     name has both, it needs to see how used"): how it is used decides, the same on every Importer page and in the import: (1) a Close
+     circuit (its Off twin) = a valve; (2) another item named the same without one of the two words (BluePump) is the other kind, and the
+     report says when a Script switches the two together; (3) else the last of the two words (a Pump Valve is a valve). The report lists
+     each one with why. A pump or valve moved between Pumps and Valves with **Belongs To** comes in as the kind of the page it is on (the
+     Device and its Skynet name), with nothing of the other kind left on it.
    - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
      Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
 9. **REMOVED 2026-12-15** (OakBarn Brewery: "the import was done earlier so no need for a button here"): the 🛢 button is gone from Number
@@ -6690,7 +6710,11 @@ is now **one** Gas Burner Device.
   pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
 - **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
   Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
-  comes in as one Gas Burner.
+  comes in as one Gas Burner. **Igniters** (CHANGED 2026-12-31, OakBarn Brewery, typos fixed: "The ignitors need their own category as
+  they are DO@Igniter"): an output named for an igniter or spark is in the **Igniters** section of the Importer's Gas Burners page (Fritz: "in their own section as
+  they go with the valves") and comes in as the Electronic
+  igniter, Type ID **Igniter** (`DO@Igniter`, was `Ignit`), on its own Port; its **Gas Burner it lights** box (starting on the burner named
+  for the same vessel) makes it that Burner's built-in Igniter (`.burnerOf`). Spelled **Igniter** everywhere.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
 - **CHANGED 2026-12-24, Hand Lit and Manual Control** (OakBarn Brewery, typos fixed: "On a Manual Burner, the Method Choice could be
@@ -10756,8 +10780,11 @@ might"; "label is always mandatory in any dialog"). In the Panel **and the BruCo
   - Hydrometers: **Hydrometer type**, and a Tilt's **Color** or any other kind's **Hardware ID** (Rule 6.25);
   - Volume Meters: **How it measures**, and **Most it reads** for an Ultrasonic, Pressure or Float level sensor;
   - Floats: **Contact** (Normally Open or Normally Closed);
-  - Digital Inputs: **Input type**.
-- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve type and Voltage; pH meter type; Float type.
+  - Digital Inputs: **Input type**;
+  - Valves (2026-12-31, OakBarn Brewery: "the Pick one cannot be optional"): **Valve type**, **Motorized Valve Controlled By Skynet** or
+    **Manual Valve** (the words in the Panel's Properties too; "Electro_Mechanical (switched by its pin)" was too technical). Every row
+    starts filled in from the name, a valve moved to the page with Belongs To too. A Manual Valve keeps its Port, as in the Panel.
+- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve Voltage; pH meter type; Float type.
 - In the Panel a mandatory number box that is blank gets Rule 18.28's pop-up as soon as anything else but its Label, Interface or Port
   is clicked (fill it in or Cancel). The Panel's other boxes on this list are dropdowns or switches that are never blank, or are picked
   when the Device is added.
@@ -13234,3 +13261,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
+- 2026-12-31: Rule 6.46 point 8: a name with both Pump and Valve is decided by how it is used (Close circuit, its partner pump or valve, the Scripts, then the last word); a Belongs To move between Pumps and Valves now changes the Device made (OakBarn Brewery: "IN the scripts and names these are valves").
+- 2026-12-31: Rule 18.33 changed (OakBarn Brewery: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet ... or Manual Valve"; "Yes the new wording for valves", "and all the rows"): Valve type is a must on the Importer's Valves page, filled in on every row; the two choices are worded the same in the Panel's Properties and Help 29, 31, 100, 165.
+- 2026-12-31: Rule 6.7 + 6.38: a Momentary DIN / Pulse button acts on the RELEASE, lockout from the release, no pulse from a button closed at Brain start (OakBarn Brewery: "Act on release works better"); "Momentary" added to its row; Latching input says pressing again does nothing.
+- 2026-12-31: Rule 2.26: Override lockout, one advance per Process, then the Push Lockout (3 s) in which another Override for it does nothing, counted by the Brain (OakBarn Brewery: "Over ride should act the same").
+- 2026-12-31: Rule 6.49: Importer Igniters section on the Gas Burners page, Type ID Igniter (DO@Igniter, was Ignit), each joined to the Gas Burner it lights (OakBarn Brewery: "The ignitors need their own category as they are DO@Igniter").
+- 2026-12-31: Rule 2.75 changed: the Importer's Skynet Tab list ends in + Add Tab (Name + ID), the build makes that Tab (OakBarn Brewery: "What if a user wanted to create a new tab (his Own Name) and put some things there?").
+- 2026-12-31: Importer starting Label with no Display Name: a plain Label from the BruControl name (MB_66_sm6004_BK_Meter_B1 -> sm6004 BK Meter), else the kind and a number (Flow Meter 1), but a general kind (Relay, Digital Output, Digital Input, Analog Input) keeps the whole BruControl name with its _ as spaces ("DO@Relay_n is worse than the BruControl name"), two the same numbered; an Emergency Off type of button starts on Do Not Import and is carried for the later import of the Workspaces and Scripts, Rule 6.41 unchanged (OakBarn Brewery: "take part of the name or the category"; "just add it to be imported later like a script").
