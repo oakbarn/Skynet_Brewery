@@ -1,0 +1,13 @@
+//Manifold_Move_Mash_tun_to_HLT_and_Boil_kettle
+// Use at YOUR own Risk! Follow Your Own Safety Guidelines. You are Responsible.
+//MIT License Granted for all Scripts and Configurations
+//Copyright © OakBarn Brewery 2026
+//The "Mash tun to HLT and Boil kettle" button on the Water Tab's Vessel to Vessel grid (Rule 16.15): it asks how much, in your Units, then moves it
+//by time with the Transfer Profile row "Mash tun to HLT and Boil kettle": the volumes are confirmed, the manifold is set, the flow is timed by its SPG, and the Measured Volume is asked after.
+new value vVMove = 0
+ask "How much to move from the Mash tun to the HLT and Boil kettle? Type it in " + skn_rcp_Volume_Units + ", then press Done." gV_Fill_Volume
+vVMove = gV_Fill_Volume
+if skn_rcp_Volume_Units == "gal"
+	vVMove = gV_Fill_Volume * skn_const_L_p_Gal
+endif
+transfer "Mash tun to HLT and Boil kettle", vVMove
