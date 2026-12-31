@@ -83,6 +83,7 @@ async function brewDay(id, picks = null, dual = new Set()) {
   loadSample(SAMPLES, id, { store, engine, hw });
   const before = JSON.parse(JSON.stringify(store.config));
   let sw = null;
+  if (typeof dual === 'function') dual = dual(store.config);
   if (picks) sw = applySwitch(store, engine, picksFor(store.config, picks(store.config), dual));
   fast(store);
   const control = new Control(store); control.start();
@@ -112,7 +113,7 @@ async function brewDay(id, picks = null, dual = new Set()) {
   hops.stop(); control.stop(); engine.stopAll(); hw.stop(); clearTimeout(store._persistTimer);
   seen.push(999);
   const flow = engine.read('BrewDay_Flow');
-  return { store, engine, before, sw, seen, byHand, turned, handWords, flow, secs: (Date.now() - t0) / 1000 };
+  return { store, engine, before, sw, dual, seen, byHand, turned, handWords, flow, secs: (Date.now() - t0) / 1000 };
 }
 // every Manual Valve of both samples is in a Manifold Set or a Process: once Motorized, the Brew Day turns it (a valve nothing names would
 // stay shut: the table warns of one)
@@ -125,9 +126,14 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
 const MUST = [100, 120, 150, 400, 500, 600, 612, 999];
 const vesselValves = cfg => switchRows(cfg).filter(r => r.kind === 'widget').map(r => r.key);
 
-for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
+// all six Brew Days (three a sample) run side by side (each on its own scratch Brain), to keep the test run short
+const some = cfg => switchRows(cfg).slice(0, 2).map(r => r.key);
+const firstTwo = cfg => new Set(switchRows(cfg).slice(0, 2).map(r => r.key));
+const IDS = ['three-vessel-one-pump', 'three-vessel-two-pump'];
+const runs = await Promise.all(IDS.map(id => Promise.all([brewDay(id), brewDay(id, vesselValves, firstTwo), brewDay(id, some)])));
+for (const [i, id] of IDS.entries()) {
+  const [a, b, c] = runs[i];
   // 1) as shipped: its Manual Valves are asked for by hand
-  const a = await brewDay(id);
   for (const st of MUST) assert.ok(a.seen.includes(st), `${id} before: reaches ${st} (${a.seen})`);
   const manualBefore = switchRows(a.before).map(r => r.item.name);
   assert.ok(manualBefore.length >= 4, `${id}: has Manual Valves to switch (${manualBefore})`);
@@ -135,8 +141,7 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   console.log(`${id} before: ${a.secs.toFixed(1)} s, asked by hand: ${[...a.byHand].join(', ')}`);
 
   // 2) every Manual Valve switched: Dual Throw for the first two, one Port for the rest
-  const all = vesselValves, dual = new Set(switchRows(a.before).slice(0, 2).map(r => r.key));
-  const b = await brewDay(id, all, dual);
+  const dual = b.dual;
   for (const st of MUST) assert.ok(b.seen.includes(st), `${id} all switched: reaches ${st} (${b.seen})`);
   assert.equal(b.byHand.size, 0, `${id} all switched: nothing asked for by hand (${[...b.byHand]})`);
   assert.equal(b.handWords.length, 0, `${id} all switched: no Manifold Set row marked by hand (${b.handWords})`);
@@ -168,8 +173,6 @@ for (const id of ['three-vessel-one-pump', 'three-vessel-two-pump']) {
   console.log(`${id} all switched: ${b.secs.toFixed(1)} s, nothing by hand, Skynet turned ${[...b.turned].filter(n => to.includes(n)).length} of ${to.length} switched valves`);
 
   // 3) only some switched: the first two; the rest still asked for by hand, and a Set that mixes them still runs
-  const some = cfg => switchRows(cfg).slice(0, 2).map(r => r.key);
-  const c = await brewDay(id, some);
   for (const st of MUST) assert.ok(c.seen.includes(st), `${id} some switched: reaches ${st} (${c.seen})`);
   const sw2 = [...c.sw.renames], left = manualBefore.filter(n => !c.sw.renames.has(n));
   assert.equal(sw2.length, 2);
