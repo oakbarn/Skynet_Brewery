@@ -10125,6 +10125,16 @@ function meterPal(it) {
 function meterBeside(e, u) {
   e.meterFit = true; u.fmBeside = true; u.labelVisible = true;
 }
+// a Flow meter Device picked by hand in a Flow Meter fitting's Properties joins it the same way, when both are on one Tab: the fitting shows
+// its Label, the Device's reading box keeps the flow and total, and the fitting has the IPs (OakBarn Brewery, 2026-12-25, as above)
+function meterPickedBeside(work, item, d) {
+  const ws = work.workspace || item.workspace;
+  for (const f of work.fittings || []) {
+    if (!METERS.includes(f.kind) || !f.meter) continue;
+    const e = (d?.elements || []).find(x => x.name === f.meter && x.type === 'flowMeter' && x.workspace === ws);
+    if (e) meterBeside(e, work);
+  }
+}
 const isMeterFit = g => isBfit(g) && (g.fittings || []).some(f => METERS.includes(f.kind));
 const meterFitOrient = g => (((+g.rot || 0) % 180) + 180) % 180 === 90 ? 'v' : 'h';
 // ↔ Horizontal / ↕ Vertical on a Flow Meter fitting: its openings Left and Right, or Top and Bottom
@@ -21087,6 +21097,7 @@ async function editItem(kind, id) {
     if (kind === 'el' && isHeatElem({ ...item, ...work })) { const w = { ...item, ...work }; work.pwm = heatSendsPwm(w, pwmPinOk(w)); }      // Hardware Controller + Port decide (Rule 6.19)
     if (bf) {           // a Tab_Fitting: its fittings, then its IPs (which come from the fittings)
       fitFromFields(work);
+      meterPickedBeside(work, item, draft);
       if (item.onVessel && !work.joined && !isUnit(item)) { delete work.onVessel; delete work.onPort; }
       delete work.joined;
       if (isSightGlass(item)) {    // a Sight Glass (Rule 5.32): a new Length sets its width; a typed Width (Autosize off) sets its Length
@@ -30936,7 +30947,7 @@ function meterText(g) {
   const out = [];
   for (const f of (g.fittings || []).filter(f => METERS.includes(f.kind))) {
     const e = f.meter && L().elements.find(x => x.name === f.meter), v = e ? S.values[e.name] || {} : null;
-    if (e) out.push(`${fmtVal(e, v.rate ?? 0)} ${e.units || 'gal'}/min · ${fmtVal(e, v.total ?? 0)} ${e.units || 'gal'}`);
+    if (e) out.push(`${qtyTxt(e, v.rate ?? 0, (e.units || 'gal') + '/min')} · ${qtyTxt(e, v.total ?? 0, e.units || 'gal')}`);      // in the Units (Rule 2.59)
     const t = f.kind === 'flowMeterTemp' && f.probe && L().elements.find(x => x.name === f.probe);
     if (t) { const tv = S.values[t.name]?.value; out.push(tv === undefined || tv === null ? '--' : `${fmtVal(t, tv)} ${t.units || '°F'}`); }
   }

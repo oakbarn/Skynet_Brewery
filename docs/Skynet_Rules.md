@@ -3948,6 +3948,11 @@ straight Horizontal or Vertical pipe (or added right on one):
 - **Save and Build all puts its Flow Meter fittings in their pipes** (OakBarn Brewery, 2026-12-28: "the flow meters should be placed for
   the Fly Sparge or in the best spots to get the most reading"): a Sparge meter in the manifold drop that feeds the Mash Tun's Sparge Arm,
   a Lauter (Wort) meter in the drop from the Mash Tun's Outlet, each cut in Vertical. With no such drop it stays under the manifold.
+  *Fixed 2026-12-31* (found while recording the manifold videos): a Flow meter Device picked **by hand** in a Flow Meter fitting's
+  Properties (Flow Meter: Select Flow meter Device or None), on the same Tab, now joins it the same way as a built one: the fitting shows
+  its Label, the Device's reading box keeps the flow and total, and the fitting has the IPs. Before, the fitting showed a second small
+  reading in the Device's own units (L/min) whatever the Units were. A fitting whose Device is on another Tab still shows the reading,
+  now in ☰ Menu > Settings > Units (Rule 2.59). Test: test/meterpick.test.js.
 - **No pipe or hose starts on an IP or a pipe end that is already joined** (OakBarn Brewery, 2026-12-28: "it is already taken so it
   should not have started a new Hose as there was no open IP"): a red note says so; start on an open (red) IP or an empty spot.
 - **Between the pipe's ends:** the pipe is cut into separate pipes, one joined to each of its IPs. The first keeps the pipe's
@@ -13228,3 +13233,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
+- 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
