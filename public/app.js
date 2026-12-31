@@ -14621,7 +14621,11 @@ function ivVesselFields(w) {
       : ['statedVol', 'Stated Vol', 'num', null, false, false, { tip: 'What the vessel is sold as. Calc Vol is worked out from the Height and Diameter.' }],
     ['vheight', '1. Height', 'num', null, false, false, { tip: 'Inside, from the bottom to the top.' }],
     ['diameter', '2. Diameter', 'num', null, false, false, { tip: 'Inside, across the vessel.' }],
-    ['_ivCalc', 'Calc Vol', 'ro', calc, false, false, { tip: 'Worked out from the Height and Diameter: the most the vessel holds to the brim.' }]);
+    ['_ivCalc', 'Calc Vol', 'ro', calc, false, false, { tip: 'Worked out from the Height and Diameter: the most the vessel holds to the brim.' }],
+    // the Dead Space and Use 3 in of its Size page (4.2) on this row too, the same answer on both pages (OakBarn Brewery, 2026-12-31, his 4.3
+    // picture: "then add Dead Space and 3 in Button on that row")
+    ...(w.aio && !w.aioOwn ? [] : [['deadDepth', 'Dead Space', 'num', null, false, false, { tip: 'From the top of the vessel down to what stays in it.' }],
+      ['use3', w.units === 'Metric' ? 'Use 7.5 cm' : 'Use 3 in', 'bool', null, false, false, { tip: USE3_TIPS[w.units === 'Metric' ? 'Metric' : 'US'] }]]));
   // an All in One among 2 or more vessels: only what it has, the rest ⛔ (OakBarn Brewery, 2026-12-02, his 4.5 picture); a Process name for
   // each of Boil, Mash and HLT, as it does all three; its Graphic is picked from the pictures (the 🖼 Choose button under the boxes)
   if (w.aio) { const pr = (k, t, vt, tip, more = {}) => [k, t, 'sel', procOpts(w, vt), false, false, { tip: procTip(w, vt, tip), ...more }];
@@ -25846,8 +25850,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           // box filled in from the answers before it ("the new 3.5 is fed by 3.1 to 3.4"); only what is changed is kept. Its Height and
           // Diameter are the Size page's, its Label the Label typed on its first page
           const v = q.vessel, base = interviewPot(a, v, false), w0 = interviewPot(a, v), sz = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
-          const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', statedVol: sz.volume ?? '', label: String(a[v + 'Label'] ?? '').trim() || w0.label,
-            probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: vesselBuild ? `${vesselBuild.workspace} (after the 🔨 Build Tab)` : 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (liters, cm)' : 'US (gallons, inches)' ,
+          const work = { ...w0, units: a.units === 'Metric' ? 'Metric' : 'US', vheight: sz.vheight ?? '', diameter: sz.diameter ?? '', statedVol: sz.volume ?? '', deadDepth: sz.deadDepth ?? '', use3: !!sz.use3, label: String(a[v + 'Label'] ?? '').trim() || w0.label,
+            probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: vesselBuild ? `${vesselBuild.workspace} (after the 🔨 Build Tab)` : 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (L, cm)' : 'US (gal, in)' ,
             ...(w0.aio ? { skynet: false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
           { const hs = ivHints(a, v); if (hs.herms) work._hermsHint = hs.herms; for (const k of ['sparge', 'float', 'whirlpool']) if (hs[k]) work['_' + k + 'Hint'] = hs[k]; }
@@ -25868,8 +25872,15 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
             a[v + 'Label'] = String(work.label ?? '');
             const was = a[v + 'Size'] && typeof a[v + 'Size'] === 'object' ? a[v + 'Size'] : {};
-            if (String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '') || (!work.aio && String(was.volume ?? '') !== String(work.statedVol ?? '')))
-              a[v + 'Size'] = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter, ...(work.aio ? {} : { volume: work.statedVol }) };
+            // Use 3 in ticked: the Dead Space is the Height less 3 in (7.5 cm), and follows the Height, as on 4.2
+            const u3 = work.units === 'Metric' ? USE3_CM : USE3_IN;
+            if (work.use3 && +work.vheight > u3) { work.deadDepth = String(Math.round((+work.vheight - u3) * 1000) / 1000); const d = box.querySelector('[data-k="deadDepth"]'); if (d && d.value !== work.deadDepth) d.value = work.deadDepth; }
+            const deadCh = String(was.deadDepth ?? '') !== String(work.deadDepth ?? '') || !!was.use3 !== !!work.use3;
+            if (deadCh || String(was.vheight ?? '') !== String(work.vheight ?? '') || String(was.diameter ?? '') !== String(work.diameter ?? '') || (!work.aio && String(was.volume ?? '') !== String(work.statedVol ?? ''))) {
+              const nz = { ...was, units: work.units, vheight: work.vheight, diameter: work.diameter, ...(work.aio ? {} : { volume: work.statedVol }) };
+              // the Dead Space typed here: its gallons (liters) worked out again, as on 4.2
+              if (!work.aio || work.aioOwn) { nz.deadDepth = work.deadDepth ?? ''; nz.use3 = !!work.use3; const ds = deadSpaceOf(nz, work.units === 'Metric' ? 'Metric' : 'US'); nz.deadspace = ds === '' ? '' : String(ds); }
+              a[v + 'Size'] = nz; }
             { const c = box.querySelector('.ivSizeRow .roField'); if (c) { const x = sizeVolume({ diameter: work.diameter, vheight: work.vheight }, work.units === 'Metric' ? 'Metric' : 'US'); c.value = x ? `${x} ${work.units === 'Metric' ? 'L' : 'gal'}` : ''; } }
             // a valve picked here is the Manual Valve page's answer too (it confirms it later, Interface step); both ways, the last one set is
             // the choice (OakBarn Brewery, 2026-12-03: "Change here change every where like a clone")
