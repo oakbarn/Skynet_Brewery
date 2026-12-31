@@ -42,7 +42,8 @@ import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, readingUnits, csvReading, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
-import { loadBoard, backupBoard, restoreBoard, canLoad, versionOf, LOADABLE } from './lib/boardflash.js';
+import { loadBoard, backupBoard, restoreBoard, canLoad, versionOf, LOADABLE, guardLoad } from './lib/boardflash.js';
+import { listPorts as listSerial } from './lib/samflash.js';
 import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, switchBoard, afterSwitch, goBackRows, goBackCheck, goBackBoard, afterGoBack } from './lib/fwswitch.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
 import { importBeerXml } from './lib/beerxml.js';
@@ -1778,15 +1779,17 @@ async function route(req, res) {
     if (usedBy) return fail(res, 409, `That USB Port is used by Interface ${usedBy.name}. Turn ${usedBy.name} Off on the Devices page first, then load the firmware.`);
     const sp = await loadSerial();
     if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
-    const info = (await sp.SerialPort.list().catch(() => [])).find(x => x.path === portPath);
+    const info = (await listSerial(sp.SerialPort)).find(x => x.path === portPath);
     const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
-    fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '' };
+    fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '', started: new Date().toISOString() };
+    // every step with its time, so one picture of the pop-up shows where a load stops (2026-12-31)
+    const clock = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
     const job = fwJob;
     console.log(`Load firmware: ${board} on ${portPath} (by ${job.by})`);
-    loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp),
-      progress: (t, pc) => { if (t) job.lines.push(t); if (pc != null) job.percent = pc; } })
-      .then(r => { job.result = r; job.percent = 100; job.lines.push('Done.'); })
-      .catch(e => { job.error = String(e?.message || e); job.lines.push('Stopped: ' + job.error); console.error('Load firmware: ' + job.error); })
+    guardLoad(loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp),
+      progress: (t, pc) => { if (!job.running) return; if (t) { job.lines.push(`${clock()} ${t}`); console.log(`Load firmware: ${t}`); } if (pc != null) job.percent = pc; } }), job)      // a load always ends (2026-12-31)
+      .then(r => { job.result = r; job.percent = 100; job.lines.push(`${clock()} Done.`); })
+      .catch(e => { job.error = String(e?.message || e); job.lines.push(`${clock()} Stopped: ${job.error}`); console.error('Load firmware: ' + job.error); })
       .finally(() => { job.running = false; });
     return ok(res, { started: true });
   }
