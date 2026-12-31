@@ -2850,5 +2850,6 @@
   "Contactor or Safety Relay": "Contactor or Safety Relay",
  "Ticked by How is it heated? (Internal Electric Element)": "Cochée par How is it heated? (Internal Electric Element)",
  "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main.",
- "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle."
+ "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle.",
+ "Never going back to your old program? Deletes the Workspaces, Scripts, Globals and other items your import holds for later. Your Devices, Tabs and Processes stay.": "Vous ne reviendrez jamais à votre ancien programme ? Supprime les Workspaces, Scripts, Globales et autres éléments que votre import garde pour plus tard. Vos Appareils, Onglets et Processus restent."
 }
