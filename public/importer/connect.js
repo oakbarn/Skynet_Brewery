@@ -37,6 +37,40 @@ const NOT_VALVE = /switch|block|ssr|outlet|relay|24 ?vdc|120 ?vac/i;     // a po
 const COOL = /cool|chill|glycol/i, WARM = /warm|heat/i;
 
 const textOf = e => `${e.bru?.name ?? ''} ${e.label ?? ''}`;
+// A name with a pump word AND a valve word (OakBarn Brewery's BluePumpValve and YellowPumpValve, 2026-12-31: "IN the scripts and
+// names these are valves. If there is a question because a name has both, it needs to see how used"). How it is used decides:
+// 1. a Close circuit (an On and an Off Port, Dual Throw): only a valve has one;
+// 2. another item named the same without one of the two words (BluePump for BluePumpValve) is the other kind, all the more when a
+//    Script switches the two together (the valve opened with its pump);
+// 3. else the last of the two words names it, as said in English: a Pump Valve is a valve, a Valve Pump a pump.
+// Returns null when the name does not have both words.
+const PUMP_W = /^(pumps?|chugger|riptide|march|whirlpool)$/i, VALVE_W = /^(valves?|vlv|butterfly)$/i;
+const NAME_NOISE = /^(do|di|on|off|[bv]\d+|\d+)$/i;
+const nameWords = s => {
+  const w = String(s ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).filter(x => x && !NAME_NOISE.test(x));
+  while (w.length > 1 && /^[A-Z]{1,4}$/.test(w[0]) && !/^(BK|HLT|MLT|MT)$/i.test(w[0])) w.shift();      // a board prefix (VGC, MB)
+  return w.map(x => x.toLowerCase());
+};
+export const hasPumpAndValve = s => { const w = nameWords(s); return w.some(x => PUMP_W.test(x)) && w.some(x => VALVE_W.test(x)); };
+export function pumpOrValve(name, { closePort = false, names = [], scripts = [] } = {}) {
+  const w = nameWords(name);
+  if (!w.some(x => PUMP_W.test(x)) || !w.some(x => VALVE_W.test(x))) return null;
+  // its Off twin (VGC_11_do_BluePumpValve_Off_V1 for ..._On_B1) is the Close circuit
+  if (closePort || (/(^|[^a-z])on([^a-z]|$)/i.test(name) && names.some(n => n !== name && /(^|[^a-z])off([^a-z]|$)/i.test(n) && nameWords(n).join(' ') === w.join(' ')))) return { as: 'valve', why: 'it has a Close circuit (an On and an Off Port), which only a valve has' };
+  for (const [drop, other, as] of [[VALVE_W, PUMP_W, 'valve'], [PUMP_W, VALVE_W, 'pump']]) {
+    const want = w.filter(x => !drop.test(x)).join(' ');
+    const partner = names.find(n => n !== name && !hasPumpAndValve(n) && nameWords(n).join(' ') === want && nameWords(n).some(x => other.test(x)));
+    if (!partner) continue;
+    const together = scripts.find(sc => { const lines = String(sc?.text ?? '').split('\n');
+      return lines.some((l, i) => l.includes(name) && lines.slice(Math.max(0, i - 6), i + 7).some(x => x.includes(partner))); });
+    const otherWord = as === 'valve' ? 'pump' : 'valve';
+    return { as, why: together ? `the Script "${together.name}" switches it together with the ${otherWord} ${partner}` : `the ${otherWord} is ${partner}, named the same` };
+  }
+  const last = [...w].reverse().find(x => PUMP_W.test(x) || VALVE_W.test(x));
+  return VALVE_W.test(last) ? { as: 'valve', why: 'its name ends in Valve' } : { as: 'pump', why: 'its name ends in Pump' };
+}
+// true when the item is a pump by its name: a pump word, and when the name also has a valve word, how it is used says pump
+const pumpByName = (e, t) => PUMP.test(t) && (!hasPumpAndValve(t) || (e.bru?.usedAs ?? pumpOrValve(e.bru?.name || t, { closePort: e.dualThrowChannel !== undefined })?.as) === 'pump');
 // shown by its BruControl name during the interview (OakBarn Brewery, 2026-11-08: "use the Brucontrol names from the start until we
 // get further in the interview"), so the brewer knows each one; the Skynet name is still its name in the Schema (Rule 15.1)
 const itemOf = (e, kind) => ({ id: e.name, kind, label: e.bru?.name || e.label || e.name, bru: e.bru?.name || e.name, tab: e.workspace, x: e.x, y: e.y, w: e.w, h: e.h });
@@ -54,7 +88,7 @@ export function findParts(conv, scripts = []) {
   for (const e of els) {
     if (e.subtype === 'element' || e.gasBurner || e.integratedIn) continue;      // a Gas Valve is a burner, not a manifold valve
     const t = textOf(e);
-    if (PUMP.test(t) && PUMP_TYPES.has(e.type)) pumps.push(itemOf(e, 'pump'));
+    if (e.subtype === 'pump' || (e.subtype !== 'valve' && pumpByName(e, t) && PUMP_TYPES.has(e.type))) pumps.push(itemOf(e, 'pump'));      // a Pump Valve is a valve (2026-12-31)
     else if (VALVE.test(t) && !NOT_VALVE.test(t) && VALVE_TYPES.has(e.type)) valves.push(itemOf(e, 'valve'));
   }
   const all = [...els.map(textOf), ...scripts.map(s => `${s.name} ${s.text}`)].join('\n');
@@ -111,7 +145,10 @@ const kindList = kinds => kinds.map(([l]) => [l, l]);
 export const PANEL_PROBES = [['', 'Choose Probe'], ...kindList(TEMP_PROBE_KINDS)];      // the Probe Type standard: Choose Probe first
 export const PANEL_INPUTS = [PICK, ...kindList(DIGITAL_INPUT_KINDS)];
 export const PANEL_ANALOG = [PICK, ...kindList(ANALOG_SENSOR_KINDS.filter(k => k[1] === 'analogIn'))];
-export const PANEL_VALVE_TYPES = [PICK, ['electric', 'Electro_Mechanical (switched by its pin)'], ['manual', 'Manual (turned by hand: a Process shows a pop-up and waits for Done)']];
+// Valve type (OakBarn Brewery, 2026-12-31: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet {change
+// Electro_Mechanical (switched by pin) too technical} or Manual Valve"): the same two words in the Panel's Properties (public/app.js)
+export const VALVE_TYPE_WORDS = { electric: 'Motorized Valve Controlled By Skynet', manual: 'Manual Valve' };
+export const PANEL_VALVE_TYPES = [PICK, ['electric', VALVE_TYPE_WORDS.electric], ['manual', VALVE_TYPE_WORDS.manual]];
 export const PANEL_DIRECTIONS = [PICK, ['electric', 'Heating'], ['cool', 'Cooling']];
 export const PANEL_CONTACTS = [PICK, ...POT_FLOAT_NC];
 // Fixed or Movable (Rule 6.59): the Panel's own two words
@@ -172,7 +209,9 @@ export const PART_PAGES = [
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
     { k: 'probe', name: 'Probe Type', list: PANEL_PROBES }] },
   { kind: 'valve', title: 'Valves', one: 'Valve', fields: [
-    { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES, optional: true }] },
+    // a must (2026-12-31, Rule 18.33: OakBarn Brewery decides); a Manual Valve keeps its Port, as in the Panel (Help 29)
+    { k: 'valve', name: 'Valve type', list: PANEL_VALVE_TYPES,
+      colHelp: 'Motorized Valve Controlled By Skynet: Skynet opens and closes it by its Port. Manual Valve: you turn it by hand; a Process asks you and waits for Done. A Manual Valve keeps its Port, so it can be put back to Motorized later.' }] },
   { kind: 'flow', title: 'Flow Meters', one: 'Flow Meter', fields: [
     { k: 'pulses', name: 'Pulses per unit (from the meter\'s data sheet)', number: true, optional: true }] },
   { kind: 'ph', title: 'pH Meters', one: 'pH Meter', fields: [
@@ -244,7 +283,8 @@ export function itemKind(e, ferm = '') {
   if (!e) return 'other';
   const t = textOf(e);
   if (e.subtype === 'fermChiller' || e.chillerBru) return 'gchiller';      // a glycol chiller (Rule 6.48), whatever it comes in as
-  if (e.subtype === 'pump' || (e.subtype !== 'element' && PUMP.test(t) && PUMP_TYPES.has(e.type))) return 'pump';
+  // the Import already made it a Valve (a Pump Valve with its Close circuit): never the Pumps page by its pump word (OakBarn Brewery, 2026-12-31)
+  if (e.subtype === 'pump' || (e.subtype !== 'element' && e.subtype !== 'valve' && pumpByName(e, t) && PUMP_TYPES.has(e.type))) return 'pump';
   // a fermentor's heater or cooler (2026-12-20): one a Fermentor Control runs (ferm = 'heat' | 'cool'), or an output named for a
   // fermentor (Ferm1Cool, FV2 Heat) that heats or cools, by fixed words in its name
   if (ferm === 'heat') return 'fermheat';

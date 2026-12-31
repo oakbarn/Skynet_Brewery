@@ -318,7 +318,7 @@ Une fermentation dure des jours ou des semaines, donc une coupure de courant arr
 
 ## Close all et Open all valves {#close-all-and-open-all-valves}
 
-Chaque vanne qu'un Process commande (Electro_Mechanical, comme une Motorized Ball Valve) a deux interrupteurs dans ses Properties :
+Chaque vanne qu'un Process commande (une **Motorized Valve Controlled By Skynet**, comme une Motorized Ball Valve) a deux interrupteurs dans ses Properties :
 
 - **On the Close all valves list** (sur la liste Fermer toutes les vannes ; activé au départ)
 - **On the Open all valves list** (sur la liste Ouvrir toutes les vannes ; activé au départ)

@@ -1,6 +1,6 @@
 # Vannes manuelles {#manual-valves}
 
-Une vanne peut être **Electro_Mechanical** (électromécanique : une vanne motorisée ou une électrovanne, commutée par sa broche sur une carte) ou **Manual** (manuelle : une vanne à boisseau sphérique que vous tournez à la main). Quand un Process ouvre ou ferme une vanne **Manual**, le panel affiche une fenêtre qui vous dit quoi faire, et le Process attend que vous appuyiez sur **Done** (fait).
+Une vanne peut être une **Motorized Valve Controlled By Skynet** (une vanne motorisée ou une électrovanne que Skynet ouvre et ferme) ou une **Manual Valve** (manuelle : une vanne à boisseau sphérique que vous tournez à la main). Quand un Process ouvre ou ferme une vanne **Manual**, le panel affiche une fenêtre qui vous dit quoi faire, et le Process attend que vous appuyiez sur **Done** (fait).
 
 C'est pratique quand une vanne électrique tombe en panne le jour du brassage : passez-la en Manual et continuez à brasser. Le Process reste le même.
 
@@ -8,7 +8,7 @@ C'est pratique quand une vanne électrique tombe en panne le jour du brassage : 
 
 1. **Tabs > Edit layout**, puis ouvrez les propriétés de la vanne. Sur un PC, **double-cliquez** dessus. Sur un iPhone, **gardez le doigt dessus**.
 2. Le **Kind** doit être **valve**.
-3. Réglez **Valve type** sur **Manual**. (**Electro_Mechanical** est la vanne normale, commutée.)
+3. Réglez **Valve type** sur **Manual Valve**. (**Motorized Valve Controlled By Skynet** est la vanne normale.)
 4. Appuyez sur **Save**, puis sur **Save layout**.
 
 La broche de la carte d'une vanne Manual est laissée tranquille, donc une vanne en panne n'est pas allumée et éteinte pour rien.

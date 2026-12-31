@@ -5,7 +5,7 @@
 import { startConnect, connectState, resetConnect } from './connectpage.js';
 import { watchBlocked, showBlocked, BLOCKED_WORDS } from '../blockedpop.js';
 watchBlocked();      // a click on a greyed out Next or Accept: one big pop-up in the middle (OakBarn Brewery, 2026-12-28)
-import { PART_PAGES, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
+import { PART_PAGES, guessPartDetails, FERMW, GENERIC_PORTS, genericFits, CHILLER_AS_KEYS, BURNER_AS_KEYS, METHOD_COLS, NOT_RECOMMENDED, onePower, methodName, HEAT_KINDS, coolsOf } from './connect.js';
 import { methodAdvice, methodWhy, adviceWords, BOTH_WORDS } from '../heatmethod.js';
 import { parseLabel, widgetTypeId, ID_RE, ID_RULE, uniqueName } from '../naming.js';
 import { BOOL_STYLES } from '../semi.js';
@@ -822,7 +822,11 @@ const shownName = e => e.noDisplay ? e.bru : (e.display || e.bru);      // what 
 // with Label that is updated every time a Label is populated (and updated if change)"): the suggested name with the Label part made
 // from the Display Name, and with the Label typed (a space becomes ~, public/naming.js parseLabel, the Panel's own rule)
 // a Boolean Widget's kind letters follow the Style picked on its page (SW, PB, PL, LED, Rule 3.14)
-const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : e.pre; };
+// a pump or valve moved between Pumps and Valves with Belongs To (OakBarn Brewery, 2026-12-31: WhitePumpValve put back on Pumps still read
+// DO@Valve_E): its suggested name shows the page's type at once; the next read of the file makes that Device (picksSent kinds)
+const MOVED_TYPE = { pump: 'DO@Pump', valve: 'DO@Valve_E' };
+const movedPre = e => { const k = kindOfItem(e); return k !== e.kind && MOVED_TYPE[k] && /DO@(Pump|CPMP|Valve_E|M_L_Vlv)$/.test(e.pre ?? '') ? e.pre.replace(/DO@\w+$/, MOVED_TYPE[k]) : e.pre; };
+const preOf = e => { const st = 'style' in e && pickOf(e)?.style, s = st && BOOL_STYLES.find(x => x[0] === st); return s ? 'wgt_' + widgetTypeId({ type: s[2], boolStyle: st }) : movedPre(e); };
 // a Graph's Tab in Skynet (OakBarn Brewery, 2026-12-23: "Yes, in Skynet"): the first setup puts every imported Graph on the one Graphs
 // Tab, so its suggested name ends in that Tab's ID, GR (Rule 3.14), whatever Workspace it was on in BruControl. With the BruControl look
 // (☰ Menu > Import my Workspaces and Scripts) the Tabs are named as in BruControl.
@@ -1075,7 +1079,11 @@ const picksSent = () => {
   // the plain Panel type an item was put on with Belongs To (2026-12-21): it comes in as that plain Device
   const generic = {};
   for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && GENERIC_PORTS[k] && genericFits(k, e.portKind)) generic[e.bruId] = k; }
-  return { labels, shows, styles, links, skips, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
+  // Pumps or Valves (OakBarn Brewery, 2026-12-31: a valve left as a pump, put right on a later page): the page each one is on now, so a
+  // Belongs To move changes the Device that is made, not only the row. Every pump and valve is sent, so the list stays the same once made.
+  const kinds = {};
+  for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && (k === 'pump' || k === 'valve')) kinds[e.bruId] = k; }
+  return { labels, shows, styles, links, skips, kinds, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1406,7 +1414,15 @@ function partState(page) {
   state.parts ??= {};
   const found = pageItems(page.kind);
   const p = state.parts[page.kind] ??= { items: {}, extras: [] };
-  for (const e of found) p.items[itemKey(e)] ??= structuredClone(e.kind === page.kind ? e.guess ?? {} : {});
+  // an item moved here with Belongs To starts on this page's first guess too (OakBarn Brewery, 2026-12-31: the two Pump Valves he moved
+  // to Valves came with a blank Valve type, "and all the rows"); a blank box of a moved item is filled in from it the same way
+  for (const e of found) {
+    const k = itemKey(e), g = e.kind === page.kind ? e.guess ?? {} : guessPartDetails({ type: e.type, subtype: e.subtype, label: e.display || e.label || '', bru: { name: e.bru } }, page.kind);
+    p.items[k] ??= structuredClone(g);
+    // (moved now, or moved before the names were made again); and every Valve type, a must now, so no valve row starts blank
+    const blank = f => p.items[k][f] === undefined || p.items[k][f] === '';
+    for (const [f, v] of Object.entries(g)) if (blank(f) && (e.kind !== page.kind || state.kindOf?.[k] || (page.kind === 'valve' && f === 'valve'))) p.items[k][f] = structuredClone(v);
+  }
   if (page.methods) for (const e of found) { const d = p.items[itemKey(e)]; d.methods ??= ['onoff']; d.primary ??= 'onoff'; }
   // a valve with no Size starts at the Panel's Default pipe size, when one is set on this computer (Rule 2.42: not typed twice)
   if (page.kind === 'valve' && state.panel?.pipeSize && page.fields.find(f => f.k === 'size')?.list.some(([k]) => k === state.panel.pipeSize)) {
@@ -1547,7 +1563,7 @@ const VALVES_NOTE = `<div class="noteRow"><div class="tabNote wideNote">
     <p>Valves are easily imported into Skynet. The Display Name (or the BruControl name when there is none) is copied into the Label, where you can change it.
       The Label is important in Skynet, so it cannot be left blank, as it becomes part of the suggested Skynet Name. Use plain language and something
       that tells you about it in a year. The Label is usually the Voice Command as well (it can be different). Do not worry about the suggested Skynet Name.</p>
-    <p>Valve type: as in the Skynet Panel, Electro_Mechanical (switched by its pin) or Manual (turned by hand). Its other settings are set in Skynet, on the Valve when it is clicked.</p>
+    <p>Valve type (a must): as in the Skynet Panel, Motorized Valve Controlled By Skynet or Manual Valve (turned by hand; it keeps its Port, so it can be put back later). Its other settings are set in Skynet, on the Valve when it is clicked.</p>
     </div></div>`;
 // the same note on the Heating Elements page (OakBarn Brewery, 2026-12-15: "do the same for heater elements and follow this pattern")
 const HEATERS_NOTE = `<div class="noteRow"><div class="tabNote wideNote">

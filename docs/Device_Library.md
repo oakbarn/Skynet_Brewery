@@ -202,7 +202,7 @@ What each ID means:
 - **Add menu:** Devices: outputs > Valve (relay output with an IP at each end). A Valve Profile can be picked when it is made.
 - **Type IDs:** Valve_E (default), Valve_E_H, M_L_Vlv, M_H_Vlv, Valve_Sgas.
 - Same settings as 4.1 with Kind = valve, plus:
-  - Valve type: **Electro_Mechanical** (switched by its pin) or **Manual** (turned by hand; a Process shows a pop-up and waits for Done)
+  - Valve type: **Motorized Valve Controlled By Skynet** or **Manual Valve** (turned by hand; a Process shows a pop-up and waits for Done)
   - Orientation: by its shape, Horizontal, Vertical, 45° Left, 45° Right
   - Service (what flows through it; a Gas valve can heat a vessel)
   - Tap water valve (open = tap water flows, no pump needed): on / off; Tap Water flows: Left to Right / Right to Left (lying flat) or Top to Bottom / Bottom to Top (standing up); always one way, tap side to Out
@@ -227,7 +227,7 @@ What each ID means:
   Template, never shown as Master / Daughter). Templates in templates/device/ (Skynet_Motorized_Ball_Valve_H, _VL, _VR, _Front).
 - **Type ID:** Valve_E (set by the Template; Fritz 2026-11-05, was E_L_Vlv, names already made keep it, so the Add Device box doesn't ask for it).
 - **Fixed by the Template** (not in its Properties; the Brain puts them back on every layout save): Kind = valve, Valve type =
-  Electro_Mechanical, Service = Room Temperature Liquid, pictures (Valve_Motor_Ball_*H for Horizontal, *V_LC for Vertical and 45),
+  Motorized Valve Controlled By Skynet, Service = Room Temperature Liquid, pictures (Valve_Motor_Ball_*H for Horizontal, *V_LC for Vertical and 45),
   Look normal, Ask before changing, background / .backpath, _2, _3, Digits, Hide value.
 - **User settable:** Name, Label, Show label, Tab, X, Y, Width, Height, Lock, Visible, Hidden, text box settings, Device Type,
   Interface, Pin, Active High / Active Low, One-shot, Dual Throw (Rule 6.22), **Orientation** (Horizontal, Vertical Left, Vertical Right, Front, 45 degrees), **Flip Horizontal**, **Flip Vertical**,
@@ -547,7 +547,7 @@ Then the Label; Create puts it on the Build Tab with its two Devices beside it.
 - **Add menu:** Edit layout bar > Elbows, Tees … > Valve Tees and Supply Manifolds, or Device Type > Valves. Six rows: **Long Tee with a Valve**, **Double Supply Manifold** and **Triple Supply Manifold**, each with all its valves **Manual** or all **Motorized** to start. Templates: Valve_Tee, Supply_Manifold_2, Supply_Manifold_3 (Bundled Fitting Templates).
 - **Pictures:** Skynet_TC15_Valve_Tee.svg, Skynet_TC15_Supply_Manifold_2.svg, Skynet_TC15_Supply_Manifold_3.svg (Fritz's Long Tees joined end to end); the panel draws each valve on its branch, Manual or Motorized, with TC 1.5 ferrules that match the tee ends (top one clamped to the branch, bottom one the IP); no picture file.
 - **IPs:** only the two open ends of the joined tees and the far end of each valve (3, 4 or 5). A closed valve shuts its IP.
-- **Built-in Devices:** one valve per tee, a Digital Output with Kind = valve. **Manual** = Valve type Manual (no Port; a Process shows a pop-up and waits for Done), Type ID M_L_Vlv. **Motorized** = Valve type Electro_Mechanical, Type ID Valve_E, on a Port of the fitting's one **Interface**. Two valves can't share a Port.
+- **Built-in Devices:** one valve per tee, a Digital Output with Kind = valve. **Manual** = Valve type Manual (no Port; a Process shows a pop-up and waits for Done), Type ID M_L_Vlv. **Motorized** = Valve type Motorized Valve Controlled By Skynet, Type ID Valve_E, on a Port of the fitting's one **Interface**. Two valves can't share a Port.
 - **Each valve is swapped Manual / Motorized on its own** in the fitting's Properties (Valves: Valve 1, Valve 2 ...), at any time; not locked once saved (unlike 5.3).
 - **Named:** the fitting ValveTee_n / Manifold2_n / Manifold3_n, Label valve_tee_n / manifold_2_n / manifold_3_n (never blank). Each valve's Label is `<fitting Label> V1`, `V2` ...; its name the suggested name, e.g. `MB_22_DO@Valve_E_manifold_2_1_V1_BR`, `M_L_Vlv_manifold_2_1_V2_BR`.
 - A click on a valve on its Tab opens or closes it. Motorized valves are on Close all / Open all.

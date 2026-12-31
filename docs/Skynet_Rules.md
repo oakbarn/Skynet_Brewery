@@ -5297,7 +5297,7 @@ with a value has a **Database and .API** box at the end of its Properties:
 - **`Name.Attribute DBSend`** (OakBarn Brewery, 2026-11-13: "Name.Attribute DBSend and send_db Name have both") sends that one
   attribute to the database now; `Name DBSend` is the same as `send_db Name`. Help 98.
 
-6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (Electro_Mechanical, such as a
+6.15 **Close all and Open all valve lists** (Fritz, 2026-10-30). Every valve a Process switches (a Motorized Valve Controlled By Skynet, such as a
 Motorized Ball Valve) has two switches, **On Close List** and **On Open List** (Fritz, 2026-11-05, renamed from Close all list / Open all list), both **on to start**.
 `close_all_valves` and `open_all_valves` in a Process (and PreBrew's house cleaning) use them; `all_pumps_off` turns every pump off.
 **`all_heaters_off`** (OakBarn Brewery, 2026-11-21: "new command heaters_off and turn off all heaters"; named to match all_pumps_off)
@@ -6507,6 +6507,12 @@ subfolder, Rule 15.4, or any Skynet Schema .json file) gives the Interfaces and 
      are ONE **Motorized Valve**: the On one's Port opens it, the Off one's Port is its **Dual Throw second Port** (Rule 6.22). With no
      Display Name its Label is the shared words (Back Drain). Found by the names, so the report lists every pair to check. A name with
      **Pump Valve** is a valve, not a pump.
+   - **A name with both Pump and Valve** (2026-12-31, BluePumpValve and YellowPumpValve showed as Pumps: "If there is a question because a
+     name has both, it needs to see how used"): how it is used decides, the same on every Importer page and in the import: (1) a Close
+     circuit (its Off twin) = a valve; (2) another item named the same without one of the two words (BluePump) is the other kind, and the
+     report says when a Script switches the two together; (3) else the last of the two words (a Pump Valve is a valve). The report lists
+     each one with why. A pump or valve moved between Pumps and Valves with **Belongs To** comes in as the kind of the page it is on (the
+     Device and its Skynet name), with nothing of the other kind left on it.
    - **A PWM output on a heater's Port:** a PWM output on a Port that has a Hysteresis, PID, Duty Cycle or Deadband joins that one Heating
      Element as its **PWM** method (Rule 6.19). A PWM output alone, or a pump's PWM speed, stays as it is.
 9. **REMOVED 2026-12-15** (OakBarn Brewery: "the import was done earlier so no need for a button here"): the 🛢 button is gone from Number
@@ -10756,8 +10762,11 @@ might"; "label is always mandatory in any dialog"). In the Panel **and the BruCo
   - Hydrometers: **Hydrometer type**, and a Tilt's **Color** or any other kind's **Hardware ID** (Rule 6.25);
   - Volume Meters: **How it measures**, and **Most it reads** for an Ultrasonic, Pressure or Float level sensor;
   - Floats: **Contact** (Normally Open or Normally Closed);
-  - Digital Inputs: **Input type**.
-- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve type and Voltage; pH meter type; Float type.
+  - Digital Inputs: **Input type**;
+  - Valves (2026-12-31, OakBarn Brewery: "the Pick one cannot be optional"): **Valve type**, **Motorized Valve Controlled By Skynet** or
+    **Manual Valve** (the words in the Panel's Properties too; "Electro_Mechanical (switched by its pin)" was too technical). Every row
+    starts filled in from the name, a valve moved to the page with Belongs To too. A Manual Valve keeps its Port, as in the Panel.
+- **Optional** (handy information): Pump model and Power; Watts and Volts; Valve Voltage; pH meter type; Float type.
 - In the Panel a mandatory number box that is blank gets Rule 18.28's pop-up as soon as anything else but its Label, Interface or Port
   is clicked (fill it in or Cancel). The Panel's other boxes on this list are dropdowns or switches that are never blank, or are picked
   when the Device is added.
@@ -13234,3 +13243,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).
+- 2026-12-31: Rule 6.46 point 8: a name with both Pump and Valve is decided by how it is used (Close circuit, its partner pump or valve, the Scripts, then the last word); a Belongs To move between Pumps and Valves now changes the Device made (OakBarn Brewery: "IN the scripts and names these are valves").
+- 2026-12-31: Rule 18.33 changed (OakBarn Brewery: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet ... or Manual Valve"; "Yes the new wording for valves", "and all the rows"): Valve type is a must on the Importer's Valves page, filled in on every row; the two choices are worded the same in the Panel's Properties and Help 29, 31, 100, 165.
