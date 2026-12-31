@@ -2363,6 +2363,27 @@ answers and changes nothing until **✔ Finish**.
   Fermentor: "air lock only no drain". Plastic Pressure Fermentor: "ok no drain". The brewer can change it; a pick is kept
   only for the kind it was picked on, so a new kind starts on its own Drain. Saved as `f1Drain` (+ `f1DrainOf`), copied by ⧉ Copy,
   and on the built fermentor as `drain`. Help 248.
+  **Fittings of a Conical and a Unitank (ADDED 2026-12-31, OakBarn Brewery):** "on this page we need a lot more fittings for a Conical
+  and Unitank: Drain, Sample Valve, Racking Outlet, Thermometer, Carbonation Stone, Cleanout Door, Airlock/Spunding, Blowoff, Pressure
+  release and also ask if pressure rated with a Tick box then add the pressure relief"; "my top has a Large 6 in opening and two smaller
+  1.5" (Airlock/Spunding and Blowoff on them); the Pressure Relief "on the lid left side if looking from the front, so Left Back Right
+  Front, but On the Lid which is dome shaped". Their own page right after What kind of fermentor? (that page has no room, Rule 2.6):
+  Pressure rated (ticking it ticks Pressure Relief; ticked with no Pressure Relief = a red line; a Spunding Valve never counts as a
+  Pressure Relief), the fitting Tick Boxes plus an Other fitting (its typed Label and place: Lid Left/Back/Right/Front, Side, Cone;
+  no Label = a red line), the Large Top Opening (None, 4, 6, 8, 12 in), and where each lid fitting sits: Lid Left,
+  Back, Right, Front, or the Large Top Opening's cap (two in one place = a red line). Starts: Unitank everything but a Cleanout Door,
+  Pressure rated; Conical Drain, Sample Valve, Racking Outlet, Thermometer, Airlock, Blowoff; 6 in opening; Pressure Relief Lid Left,
+  Airlock Lid Right, Blowoff Lid Back. The SAME full list on every cone shaped kind (OakBarn Brewery, 2026-12-31: "the Plastic Conical
+  are like conicals or unitanks"; "just the same, I don't know everything out there or what may come"): the Plastic Pressure Conical
+  (starts Pressure rated, Drain, Racking Outlet, Thermometer, Airlock, Pressure Relief, no Large Top Opening) and the Stainless Conical
+  Bucket (Drain, Racking Outlet, Thermometer, Airlock, no Large Top Opening); the kind only decides what starts ticked, and a new kind
+  or fitting is one line of data. The Drain tick and the Drain list on How is it cooled? follow each other. Drawn on its picture
+  (the page and the Fermentor Tab; the kinds' pictures themselves are kept); Drain, Racking Outlet and Blowoff are IPs on the built
+  fermentor (ports fermDrain, fermRacking, fermBlowoff, listed only on a fermentor). Nothing on the page is a must. Saved as `f1Fits`
+  (kept only for the kind it was answered for), copied by ⧉ Copy. Help 248.
+  **Cleanout Door on a Mash Tun (ADDED 2026-12-31, OakBarn Brewery: "we need to add a clean out door to the mash tun as well"):** a part
+  on a Mash Tun's parts page only, placed like the others (starts Front Low Right), on the Vessel Layout, kept on the built vessel as
+  `cleanout`; a door, not an IP. Help 248.
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
 - **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
   need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
@@ -11868,6 +11889,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
+- 2026-12-31: Rule 2.75 CHANGED: a cone shaped fermentor's fittings page (Conical, Unitank, Plastic Pressure Conical, Stainless Conical Bucket; 9 fittings + Other, Pressure rated, Large Top Opening, lid places), drawn on its picture, Drain/Racking Outlet/Blowoff IPs; Cleanout Door part on a Mash Tun. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
