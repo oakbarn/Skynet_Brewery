@@ -41,6 +41,8 @@ the same and reaches wherever your WiFi does.
 5. Press **⚡ Load**. A bar shows the firmware being written. Each part is read back and checked. It takes about a minute.
 6. When it says **✔ Done**, press **➕ Add as an Interface**. Add Interface opens with the board, its Connection and its address
    filled in. Give it a **Name** and press **Add**.
+   A board of the same kind as an Interface you already have (a spare for it) also gets **🔌 Use it for** that Interface: **⚙ Change**
+   opens with the board's new USB Port or address filled in, so no second Interface is made. Its Devices stay as they are.
 
 Then add its Devices on the **Build Tab**, the same as on any Interface. On an Olimex ESP32-EVB the relays are listed as
 **Relay 1 (GPIO 32)** and **Relay 2 (GPIO 33)**.
