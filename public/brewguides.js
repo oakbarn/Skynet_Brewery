@@ -43,6 +43,7 @@ export const GUIDE_GROUPS = [
     ['fermenting-in-kegs.html', 'Fermenting and transferring in Cornelius kegs', 'Fermenting, lagering and moving beer in Cornelius kegs with CO2.'],
     ['cleaning-and-sanitizing.html', 'Cleaning your brewing gear', 'Cleaning by the way you brew: kitchen pots and No Boil kits, one pot and All in One, pumps and a manifold.'],
     ['brew-day-cleanup.html', 'How we clean up on brew day', 'The brewery rules, the clean-up order, and cleaning the kettle, mash tun, pump and chiller.'],
+    ['spent-grain.html', 'What to do with spent grain', 'The wet grain left after an all grain brew: feeding livestock safely, composting and baking.'],
     ['rating-beer.html', 'How we rate a beer', 'A 1 to 10 rating sheet, the words from Throw Away to OMG, and what common faults tell you.'],
   ]],
   ['Building your brewery', [

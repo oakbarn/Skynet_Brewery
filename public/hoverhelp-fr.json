@@ -2816,5 +2816,6 @@
  "Check a Temperature Probe in an ice bath, boiling water or beside a certified thermometer, and save the correction": "Vérifier une sonde de température dans un bain de glace, dans l'eau bouillante ou à côté d'un thermomètre certifié, et enregistrer la correction",
  "A calibration is running now: finish it first": "Un étalonnage est en cours : terminez-le d'abord",
  "Start the Probe Calibration for this probe": "Démarrer l'étalonnage de cette sonde",
- "Put back the correction this probe had before its last calibration": "Remettre la correction que cette sonde avait avant son dernier étalonnage"
+ "Put back the correction this probe had before its last calibration": "Remettre la correction que cette sonde avait avant son dernier étalonnage",
+ "The wet grain left after an all grain brew: feeding livestock safely, composting and baking.": "Le grain mouillé qui reste après un brassage tout grain : nourrir le bétail sans danger, le composter et cuisiner avec."
 }
