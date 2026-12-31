@@ -2871,5 +2871,9 @@
  "Locked so nothing moves by accident. Click to Unlock it and change the Manifold Grid.": "Verrouillé pour que rien ne bouge par accident. Cliquez pour le déverrouiller et changer le Manifold Grid.",
  "Lock it again, so nothing moves by accident.": "Verrouillez-le de nouveau, pour que rien ne bouge par accident.",
  "Opens ⚙ Change for this Interface with the new board's USB Port or address filled in. Its Devices stay as they are.": "Ouvre ⚙ Change pour cette Interface avec le port USB ou l'adresse de la nouvelle carte déjà remplis. Ses Devices restent comme ils sont.",
- "Write the Skynet firmware onto one board plugged into this Brain's USB (an ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Feather M0), set its network, then add it as an Interface or use it for one you have.": "Écrit le firmware Skynet sur une carte branchée à l'USB de ce Brain (une ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 ou Feather M0), règle son réseau, puis l'ajoute comme Interface ou l'utilise pour une que vous avez."
+ "Write the Skynet firmware onto one board plugged into this Brain's USB (an ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Feather M0), set its network, then add it as an Interface or use it for one you have.": "Écrit le firmware Skynet sur une carte branchée à l'USB de ce Brain (une ESP32, Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 ou Feather M0), règle son réseau, puis l'ajoute comme Interface ou l'utilise pour une que vous avez.",
+ "Your own valves on this Tab that are on no pipe yet, one at a time: Skynet shows the place of the Manifold it guesses for each one, and Good here puts it on that place, its pipes and Manifold Sets. Everything else stays locked while you do it.": "Vos propres vannes de cette Tab qui ne sont encore sur aucun tuyau, une à la fois : Skynet montre la place du Manifold qu'il devine pour chacune, et Good here la met sur cette place, ses tuyaux et ses Manifold Sets. Tout le reste reste verrouillé pendant ce temps.",
+ "Click to put {0} here: {1}": "Cliquez pour mettre {0} ici : {1}",
+ "On {0}": "Sur {0}",
+ "Not in this Manifold": "Pas dans ce Manifold"
 }

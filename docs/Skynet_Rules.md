@@ -5130,6 +5130,25 @@ the Hot Side, the Fermentor Tab and any other Tab. A Quick Disconnect hose end g
 inside its top, the same as on a kettle; `Hose_1.connect` works the same; both are "in place" for the Fermentor check (Rule 16.22).
 What stays per Tab: a hose and what it connects to are on one Tab (Rule 5.34); a Tab Link carries a line on to another Tab (Rule 5.53).
 
+5.55 **Place my valves, one at a time** (OakBarn Brewery, 2026-12-31, typos fixed: "These almost need to be individual. One valve at
+a time with where it is in the manifold above ... like a mini Build Tab, but for the one valve to be repositioned"; "since I will be
+working with a 3 vessel 3 pump manifold as a start, can it be integrated as best as possible in it?"; "a Build Tab where I can see the
+pipes and hoses, but only manipulate the one valve and hoses and pipes and fittings"). After Save and Build all builds Skynet's
+Pre-Made Manifold, the Build Tab opens **🎯 Place my valves**: a panel on the left that takes the brewer's own valves (imported or
+added, Motorized or Manual) one at a time.
+- The card shows the valve's Label, kind, Interface and Port, and where it goes: Skynet's guess from its name (vessel words, In/Out
+  words, the pump's colour or number, Fermentor, Drain, Tap Water, Cross/Split), never the same place twice.
+- The guessed place is marked on the Tab. **✔ Good here, next valve** puts it there; clicking any other free valve place puts it
+  there instead; **↘ Not in this Manifold** leaves it where it is, beside the Manifold; **❓ I don't know yet** goes on and comes back
+  at the end; **◀ Previous** goes back; **✔ Put the rest where guessed** finishes in one step. A placed valve takes the place's
+  pipes, its Manifold Sets and Processes (renamed on Save, Rule 16.17), and the Manual Valve that held the place is removed.
+- **Only the current valve and the pipes, hoses and fittings move.** Every other item on the Tab is 🔒 locked while placing; those
+  locks are never saved and are gone when placing stops (Stop placing, Finish or leaving Edit layout). ↶ Undo works on each step.
+- The last card lists the places with no valve of the brewer's: they stay Manual Valves (turned by hand).
+- Pumps are not walked: the Interview's "Pumps in this Manifold" ticks place them. A place with no Pre-Made Manifold has nothing to
+  walk. With more vessels than the Manifold has, their valves are listed as Not in this Manifold.
+- 🎯 Place my valves in a valve place's Properties starts it again on any Tab with Pre-Made valve places (the samples included).
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -13384,3 +13403,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: External HERMS probe and gas burner °F (OakBarn Brewery: "I am not sure so I will see it on the Build"): **13A. Exchanger Wort Out probe** lists the imported probes, starts on Choose Probe (never guessed), and is set or changed after the Build on ☰ Menu > Brew Process (HERMS Probe); with none set the Mash asks first ("HERMS probe missing") and runs without the HERMS. A Gas Burner's and a Fermentor Chiller's Setpoint is turned to its probe's °F as an element's is (found by a simulated Brew Day: 152 °F arrived as 66.7).
 - 2026-12-31: Setup Interview, vessel box Method (OakBarn Brewery, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover"): Method always lists every method and Manual Control, for a Gas Burner and an Electric Heating Element; Manual Control is Skynet Control? unticked on How is it heated?, any other method ticked, both ways; the gas safety words stay. The Importer's Vessels rows find their items by role words too (his "Boil Kettle" row and his Brew Kettle items, BK); a name with no role (Little Mac, Big Mac) is never guessed. A Fermentor's Label comes from the import's Cold Side names while blank ("Earlier in the Interview I gave each Fermenter a Label"), as a Hot Side vessel's does. Rule 2.75.
 - 2026-12-31: Brew House build fixes: an imported valve or pump whose Port a Manifold Grid circle starts on is built once, by the grid (it keeps its Invert, Voice Command and old name), not again as a loose Device that took its Port; the pumps a Pre-Made Manifold leaves out go in the Widget Reservation Area, never on its valves; a Heating Element's readout under a vessel is centred on it; a build made smaller to fit the Tab keeps each vessel's readout on its own vessel (the sample size when there is room, never over the next vessel or up over its Label) and keeps the readings along the top off the vessel Labels.
+- 2026-12-31: Added Rule 5.55, Place my valves, one at a time (OakBarn Brewery: "One valve at a time with where it is in the manifold above ... like a mini Build Tab"): after Save and Build all builds the Pre-Made Manifold, the Build Tab takes the brewer's own valves one at a time, guessed from their names; only the current valve, pipes, hoses and fittings move (the rest is locked while placing, never saved); valves with no place are listed as Not in this Manifold. Help 248.
