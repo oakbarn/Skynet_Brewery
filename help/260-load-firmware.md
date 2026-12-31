@@ -65,6 +65,14 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
 - **Adafruit Grand Central M4**: Skynet restarts it into its bootloader by itself. Its USB Port can get a new name after it
   restarts: Skynet finds it again. If the Load says the board did not come back, press its **RESET** button twice quickly (the
   light pulses), then press **⚡ Load** again.
+  - **Already in its bootloader**: if you pressed **RESET** twice before the Load, Skynet uses the bootloader as it is and does not
+    restart it again. Its USB Port may have a new number: pick **Look again** in the **USB Port** list first.
+  - **A USB drive pops up**: while it loads, the board shows up as a USB drive for a moment (its own loader, **GCM4BOOT**). Your
+    antivirus or Windows may ask about a new drive or offer to scan it: answer **No** or close it. Nothing needs to be done with
+    that drive.
+  - **Every step has a time limit**: a Load always ends, with what went wrong and what to do. Each step shows with its time in the
+    pop-up, so one picture of it shows where a Load stopped. While a Load runs, **⚡ Load firmware** shows its progress again
+    instead of a new form.
 - **Network**: an **Ethernet shield** or a **WINC1500 WiFi shield** (firmware mega-1.1, gc-1.1). For Ethernet, tick **Use the
   Ethernet shield**, then type a **Fixed Ethernet address**, or leave it blank to let the router pick one. For the WiFi shield, leave
   the tick off and type the **WiFi name** and **WiFi password** (2.4 GHz WiFi only). With neither, the board works over USB.
@@ -101,7 +109,8 @@ Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board
 
 Pick **Adafruit Feather M0 (WiFi)** as the **Board**. It gets the Skynet board firmware too, loaded the same way as
 a Grand Central: Skynet restarts it into its bootloader by itself and finds its USB Port again. If the Load says the board did not come
-back, press its **RESET** button twice quickly (the red light pulses), then press **⚡ Load** again.
+back, press its **RESET** button twice quickly (the red light pulses), then press **⚡ Load** again. It can show up as a USB drive for
+a moment too (**FEATHERBOOT**): answer **No** if your antivirus asks about it.
 
 - **WiFi**: the Feather M0 **WiFi** has it built in (its ATWINC1500 chip). Type the **WiFi name** and **WiFi password**, or leave them
   blank to use USB. A Feather M0 without the WiFi chip works over USB only.

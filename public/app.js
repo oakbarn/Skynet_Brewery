@@ -23964,6 +23964,9 @@ async function loadFirmwareDialog() {
   if (!FW_BOARDS.some(([b]) => verOf(b))) return bluePopup('No firmware here', ['The Skynet firmware files are missing from this Brain. Run the Skynet Setup again.'], 'bad');
   if (!st.installed) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   const win = st.platform === 'win32';
+  // a load that is still running: its progress, never the form again (2026-12-31: the form came back and Load only said "A board is
+  // being loaded now")
+  if (st.job?.running) return watchFwLoad({ board: st.job.board, port: st.job.port }, win);
   const w = { board: 'esp32', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '', shield: false };
   const free = freeUsbPort(st.ports, S.config.devices); if (free) w.port = free;
   let els = {};
@@ -24014,23 +24017,35 @@ async function loadFirmwareDialog() {
         ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '', ...(w.shield ? {} : { ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '' }) }
         : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
       break;
-    } catch (e) { toast(e.message, true); }
+    } catch (e) {
+      if (/being loaded now/.test(e.message)) { w.password = ''; toast('A board is being loaded now: here is its progress', true); return watchFwLoad(w, win); }
+      toast(e.message, true);
+    }
   }
   w.password = '';
-  // progress: one bar and the board's words, until it is done
+  return watchFwLoad(w, win);
+}
+// a board on the Adafruit bootloader shows up as a USB drive while it loads (GCM4BOOT, FEATHERBOOT)
+const FW_DRIVE_BOARDS = ['grandCentral', 'featherM0'];
+const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus or Windows may ask about a new drive or offer to scan it: answer No or close it. Nothing needs to be done with that drive.';
+// progress: one bar and the board's words, until it is done
+async function watchFwLoad(w, win) {
   let job = null, closeIt = null;
   const bar = h('progress', { max: 100, value: 0, class: 'fwBar' }), pc = h('b', {}, '0 %'), log = h('pre', { class: 'fwLog' }), after = h('div', {});
-  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('p', {}, bar, ' ', pc), log, after); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
+  const note = FW_DRIVE_BOARDS.includes(w.board) ? [h('p', { class: 'muted fwDrive' }, 'ℹ ' + FW_DRIVE_WORDS)] : [];
+  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('p', {}, bar, ' ', pc), ...note, log, after); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
   for (;;) {
     await new Promise(res => setTimeout(res, 700));
     try { job = (await api('GET', '/ui/firmware')).job; } catch { continue; }
     if (!job) break;
+    if (job.board) w.board = job.board;      // the load that runs, even when another one was asked for
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    log.textContent = job.lines.filter(l => !/^Writing at 0x/.test(l)).slice(-14).join('\n');
+    log.textContent = job.lines.filter(l => !/^(\S+ )?Writing at 0x/.test(l)).slice(-40).join('\n'); log.scrollTop = log.scrollHeight;      // every step with its time: one picture shows where it stops
     if (!job.running) break;
   }
   if (job?.error) {
-    after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'));
+    after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'),
+      ...(FW_DRIVE_BOARDS.includes(w.board) ? [h('p', {}, 'Still stuck? Press the board\'s RESET button twice quickly (the light pulses), pick Look again in the USB Port list, then press ⚡ Load again.')] : []));
     return;
   }
   const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : FW_ETH_SHIELD.includes(job?.board) ? 'wifishield' : 'esp32') : 'serial';
