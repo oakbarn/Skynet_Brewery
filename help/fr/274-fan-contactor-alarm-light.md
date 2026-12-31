@@ -2,7 +2,7 @@
 
 Trois Devices sur un Port de sortie, chacun avec son image et ses propres Properties : un **Fan** (ventilateur), un **Contactor** (ou
 **Safety Relay**, relais de sécurité) et une **Alarm Light** (gyrophare). Chacun est un seul Device sur un seul Port. Ajoutez-en un avec
-**Add Device > Devices: outputs**. Le BruControl Importer a une page pour chacun : **Fans**, **Contactors** et **Alarm Lights**.
+**Add Device > Devices: outputs**. L'Importer a une page pour chacun : **Fans**, **Contactors** et **Alarm Lights**.
 
 ## Ventilateur {#fan}
 

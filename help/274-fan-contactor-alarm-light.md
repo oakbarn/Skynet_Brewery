@@ -1,7 +1,7 @@
 # Fan, Contactor and Alarm Light
 
 Three Devices on an output Port, each with its own picture and its own Properties: a **Fan**, a **Contactor** (or **Safety Relay**) and
-an **Alarm Light**. Each is one Device on one Port. Add one with **Add Device > Devices: outputs**. The BruControl Importer has a page for
+an **Alarm Light**. Each is one Device on one Port. Add one with **Add Device > Devices: outputs**. The Importer has a page for
 each: **Fans**, **Contactors** and **Alarm Lights**.
 
 ## Fan
