@@ -1316,7 +1316,7 @@ const C = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90"
 export const FERMENTOR_PICS = {
   conical: P('<path d="M12 8h36v42l-18 22-18-22z" fill="#c3c3c3"/><path d="M30 72v8M24 80h12M14 52l-6 30M46 52l6 30"/><path d="M12 8q18-6 36 0"/>'),
   unitank: P('<path d="M12 10h36v44l-18 18-18-18z" fill="#c3c3c3"/><path d="M12 10q18-7 36 0"/><path d="M12 18h36M12 28h36M12 38h36" stroke-dasharray="3 3"/><path d="M30 72v8M14 56l-6 26M46 56l6 26"/>'),
-  brewbucket: P('<path d="M14 14h32l-3 60H17z" fill="#c3c3c3"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/><circle cx="30" cy="62" r="3"/><path d="M33 62h6"/>'),
+  brewbucket: P('<path d="M14 14h32l-3 60H17z" fill="#c3c3c3"/><path d="M12 14h36"/><path d="M14 14q16-10 32 0"/>'),
   // his picture (OakBarn Brewery, 2026-11-28): the crock filled light, grey outline
   crock: C('<path d="M10 34h-4v12h4M50 34h4v12h-4" stroke="#7f7f7f" stroke-width="2.5"/><path d="M14 22q-4 6-4 26t4 28q16 6 32 0 4-8 4-28t-4-26z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M12 16h36v6H12z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M24 10h12v6H24z" fill="#efefef" stroke="#7f7f7f" stroke-width="2.5"/><path d="M27 6h6v4h-6z" stroke="#7f7f7f" stroke-width="2.5"/>'),
   // the carboys: his colored drawing, the same for both (OakBarn Brewery, 2026-11-28: "In the real world 5 feet away and they look the same")
@@ -1332,22 +1332,37 @@ export const FERMENTOR_PICS = {
   // Brewery, 2026-12-31: "The Plastic fermentor more rounded but a flat bottom close to my pix"); its Airlock is drawn when ticked
   plasticfermentor: C('<defs><clipPath id="plfTop"><rect x="0" y="0" width="60" height="44"/></clipPath></defs><path d="M25 14h10v8H25z" fill="#fafafa" stroke="#7f7f7f" stroke-width="2"/><path d="M15 82q-7-12-6-30q2-30 21-30t21 30q1 18-6 30z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M16.3 80.7q-6.4-11.3-5.5-28.7q2-28.7 19.2-28.7t19.2 28.7q.9 17.4-5.5 28.7z" fill="#dff3f9" clip-path="url(#plfTop)"/><path d="M10 82h40" stroke="#7f7f7f" stroke-width="2.5"/>'),
   // the jug: a red cap, dark headspace, the beer and a white tap at the bottom
-  plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/><path d="M27 72h6M30 72v5M27 77h6" stroke="#fafafa" stroke-width="2"/>'),
+  plasticjug: C('<path d="M20 8q0-5 10-5t10 5v3H20z" fill="#e8202a"/><path d="M19 11h22v8H19z" fill="#222" stroke="#7f7f7f" stroke-width="2"/><path d="M22 14h16" stroke="#7f7f7f" stroke-width="2"/><path d="M19 19q-7 3-7 12v44q0 6 6 6h24q6 0 6-6V31q0-9-7-12z" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><path d="M13 31q0-9 7-11h20q7 2 7 11v3H13z" fill="#222"/>'),
   // a tall drum with a grey lid, the beer in it and white headspace
   plasticdrum: C('<path d="M15 14v64q0 6 6 6h18q6 0 6-6V14z" fill="#b97a57" stroke="#7f7f7f" stroke-width="3"/><path d="M16.5 15h27v13h-27z" fill="#fafafa"/><path d="M11 7h38v9H11z" fill="#5b5b5b" stroke="#7f7f7f" stroke-width="2"/><path d="M14 10h32" stroke="#444" stroke-width="2"/>'),
   // an open tub (2026-12-31): no lid, the beer in it
   opentub: C('<path d="M8 28v46a22 7 0 0 0 44 0V28" fill="#b97a57" stroke="#7f7f7f" stroke-width="2.5"/><ellipse cx="30" cy="28" rx="22" ry="7" fill="#d39b78" stroke="#7f7f7f" stroke-width="2.5"/><path d="M8 34h-3M52 34h3" stroke="#7f7f7f" stroke-width="2.5"/>') };
 // where the top of each small kind's picture is (y in its 60 x 90 box), for its Airlock (2026-12-31)
-const FERM_PIC_TOP = { brewbucket: 5, glasscarboy: 6, plasticcarboy: 6, corny: 8, crock: 16, pressurefermentor: 4, plasticfermentor: 14, plasticjug: 3, plasticdrum: 7, opentub: 21 };
-// a small kind's picture with its Airlock drawn on top when ticked: the kind is drawn a little smaller under it
+const FERM_PIC_TOP = { conical: 5, unitank: 6, ssconical: 7, pressureconical: 9, brewbucket: 5, glasscarboy: 6, plasticcarboy: 6, corny: 8, crock: 16, pressurefermentor: 4, plasticfermentor: 14, plasticjug: 3, plasticdrum: 7, opentub: 21 };
+// where a small kind's Drain goes (2026-12-31): [x of its right side, y of a Low drain, y of its bottom]
+const FERM_PIC_DRAIN = { brewbucket: [43.4, 64, 74], glasscarboy: [49, 72, 82], plasticcarboy: [49, 72, 82], corny: [40, 68, 78], crock: [50, 66, 79],
+  pressurefermentor: [46, 48, 60], plasticfermentor: [50, 72, 82], plasticjug: [48, 72, 81], plasticdrum: [45, 74, 84], opentub: [52, 70, 81] };
+// its Drain drawn when ticked (OakBarn Brewery, 2026-12-31, his kinds picture): Low, a short pipe out of its right side; Bottom, down from
+// the middle of its bottom; a Spigot drawn as a tap, the others as a valve with its handle
+export function fermDrainSvg(t, sm) {
+  const d = FERM_PIC_DRAIN[fermKindOf(t)]; if (!d || !sm?.drain) return '';
+  const st = 'stroke="#7f7f7f" stroke-width="1.8" fill="none"', [rx, ly, by] = d;
+  const [x, y, dx, dy] = sm.pos === 'bottom' ? [30, by, 0, 1] : [rx, ly, 1, 0], ex = x + dx * 4, ey = y + dy * 4;
+  const valve = sm.valve === 'spigot' ? `<path d="M${ex} ${ey}h${dx ? 3 : 2.5}v3" ${st}/>` : `<circle cx="${ex + dx * 2}" cy="${ey + dy * 2}" r="2" fill="#c3c3c3" stroke="#7f7f7f" stroke-width="1.2"/><path d="M${ex + dx * 2} ${ey + dy * 2}${dx ? 'v-4' : 'h4'}" ${st}/>`;
+  return `<path d="M${x} ${y}L${ex} ${ey}" ${st}/>${valve}`;
+}
+// a small kind's picture with its Drain when ticked, and its Airlock drawn on top when ticked: the kind is drawn a little smaller under it
 export function fermSmallPic(t, sm) {
-  const t2 = fermKindOf(t), pic = FERMENTOR_PICS[t2]; if (!pic || !sm?.airlock || FERM_PIC_TOP[t2] == null) return pic;
+  const t2 = fermKindOf(t), base = FERMENTOR_PICS[t2]; if (!base) return base;
+  const pic = base.replace(/<\/svg>$/, fermDrainSvg(t2, sm) + '</svg>'); if (!sm?.airlock || FERM_PIC_TOP[t2] == null) return pic;
   const sc = 0.84, top = 14 + FERM_PIC_TOP[t2] * sc;
   const al = `<rect x="26" y="1.5" width="8" height="9" fill="#99d9ea" stroke="#7f7f7f" stroke-width="1.3"/><path d="M28.4 8.5V5q1.6-1.6 3.2 0v3.5" stroke="#7f7f7f" stroke-width="1"/><path d="M30 10.5V${top.toFixed(1)}" stroke="#7f7f7f" stroke-width="1.6"/>`;
   return pic.replace(/(<svg[^>]*>)([\s\S]*)(<\/svg>)$/, (m, a, body, z) => `${a}<g transform="translate(${(30 * (1 - sc)).toFixed(1)} 14) scale(${sc})">${body}</g>${al}${z}`);
 }
 // the kinds page's pictures: each kind as it starts (its Airlock drawn when it starts ticked)
-export const FERMENTOR_START_PICS = Object.fromEntries(Object.keys(FERMENTOR_PICS).map(k => [k, fermIsSmall(k) ? fermSmallPic(k, fermSmallClean(null, k)) : FERMENTOR_PICS[k]]));
+// a cone shaped kind with its Airlock where it starts, when it starts with one (his kinds picture, 2026-12-31)
+const coneStartPic = k => fermFitsClean(null, k)?.on?.airlock ? fermSmallPic(k, { airlock: true }) : FERMENTOR_PICS[k];
+export const FERMENTOR_START_PICS = Object.fromEntries(Object.keys(FERMENTOR_PICS).map(k => [k, fermIsSmall(k) ? fermSmallPic(k, fermSmallClean(null, k)) : FERM_FITS_KINDS.includes(k) ? coneStartPic(k) : FERMENTOR_PICS[k]]));
 const upTo = n => Array.from({ length: FERMENTORS_MAX - n + 1 }, (_, i) => String(n + i));      // fermentor n shows when there are n or more
 // for each fermentor: what kind first ("Might ask Type first as that can limit how cooled"), then how it is cooled (only the ways that
 // fit that kind)

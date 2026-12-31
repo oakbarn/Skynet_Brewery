@@ -2302,6 +2302,12 @@ console.log('setup interview Other General Type tests passed');
   // the picture: the Airlock drawn only when ticked
   assert.ok(m.fermSmallPic('glasscarboy', { airlock: true }).includes('#99d9ea') && !m.fermSmallPic('glasscarboy', { airlock: false }).includes('#99d9ea'));
   assert.ok(!m.FERMENTOR_PICS.plasticfermentor.includes('#99d9ea'), 'the Plastic Fermentor has no Airlock of its own now');
+  // the Drain drawn when ticked (Low out of the side, Bottom down from the bottom), the kinds page's conicals with their Airlock
+  assert.equal(m.fermDrainSvg('glasscarboy', { drain: false }), '');
+  assert.ok(m.fermDrainSvg('glasscarboy', { drain: true, pos: 'low', valve: 'spigot' }).includes('M49 72L53 72'));
+  assert.ok(m.fermDrainSvg('glasscarboy', { drain: true, pos: 'bottom', valve: 'ball' }).includes('M30 82L30 86'));
+  for (const k of m.FERMENTOR_TYPES.map(([x]) => x).filter(m.fermIsSmall)) assert.ok(m.fermDrainSvg(k, { drain: true, pos: 'low' }), 'a Drain place: ' + k);
+  assert.ok(m.FERMENTOR_START_PICS.conical.length > m.FERMENTOR_PICS.conical.length && m.FERMENTOR_START_PICS.unitank.length > m.FERMENTOR_PICS.unitank.length, 'the conicals show their Airlock');
   assert.ok(m.FERMENTOR_START_PICS.plasticfermentor.includes('#99d9ea') && !m.FERMENTOR_START_PICS.corny.includes('#99d9ea'), 'the kinds page shows each as it starts');
   // the Open Air Tub's shape
   assert.deepEqual(m.FERM_TUB_SHAPES.map(([, w]) => w), ['Cylinder', 'Rectangular', 'Oval']);
