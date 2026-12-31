@@ -24249,9 +24249,10 @@ async function valveSwitchDialog() {
         ...(p[k] && !free.includes(p[k]) ? [h('option', { value: p[k] }, String(p[k]))] : []));
         sel.value = p[k] ?? ''; sel.onchange = () => set(r, { [k]: sel.value }); return sel; };
       const nn = p.on ? newNames.get(it.name) : '';
+      // the Port lists sit in a span, as the Wiring Table's do, so each keeps its own width
       body.append(h('tr', { class: p.on ? 'wiringChanged' : '' }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : it.workspace || ''), h('td', {}, lb), h('td', {}, manualWords(it)),
-        h('td', { class: 'c' }, tick), h('td', {}, look), h('td', {}, ifSel), h('td', {}, portSel('open', !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)')),
-        h('td', {}, portSel('close', 'None: one Port')), h('td', { class: 'wiringName' }, h('div', {}, it.name), nn ? h('div', { class: 'wiringNew' }, '→ ', nn) : '')));
+        h('td', { class: 'c' }, tick), h('td', {}, look), h('td', {}, ifSel), h('td', {}, h('span', {}, portSel('open', !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'))),
+        h('td', {}, h('span', {}, portSel('close', 'None: one Port'))), h('td', { class: 'wiringName' }, h('div', {}, it.name), nn ? h('div', { class: 'wiringNew' }, '→ ', nn) : '')));
       const bad = pickProblem(p), warn = p.on && unused.has(it.name) ? 'No Manifold Set or Process names this valve, so once Motorized nothing opens it on a Brew Day. Add it to its Manifold Sets (🧩 in its Properties).' : '';
       if (p.on && (bad || warn)) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 9, class: bad ? 'bad' : 'warnTxt' }, (bad ? '⛔ ' : '⚠ ') + (bad || warn))));
     }
