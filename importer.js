@@ -12,6 +12,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defaultFolders, findConfigs, BACKUP_FOLDER, summarize, settingsFile, loadSettings, saveSettings, pickFolderScript, pickFileScript, isConfigName, isBackupName, resolveFolder, importFolder, importFileName, IMPORT_LATEST, buildSchemaFile, makeImportCopy, findBruControlTheme, readClues, dropEmptyInterfaces, dropEmptyTabs, renameInterfaces, ifaceNameProblem, applyModules, applyLinks } from './lib/importer.js';
+import { ALARM_SOUND_KEYS } from './public/owntypes.js';
 import { panelKind, findParts, itemKind, guessPartDetails, cleanPartDetails, PART_PAGES, findVesselDetails, findProbes, findHeaters, guessFermenters, guessChains, connectReport, fermentorNumbers, OPENINGS, COOLING, HEATING, AI_SITES } from './public/importer/connect.js';
 import { bruThemeToLook, themeOf, newTabLook } from './public/themes.js';
 import { CHILLER_AS_KEYS, BURNER_AS_KEYS, GENERIC_TYPE } from './public/importer/connect.js';
@@ -364,7 +365,7 @@ async function api(req, res, p, q) {
   // Make the Import Copy of the config file and convert the copy (Fritz, 2026-11-06). The first pass brings in the items on a
   // board port and the Tabs; everything else is a Placeholder on its Tab. names: 'skynet' (default) or 'bru' (Rule 15.1).
   if (p === '/api/convert' && m === 'POST') {
-    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, kinds, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic } = await body(req);
+    const { file, names, copyMedia, ids, units, labels, shows, styles, links, skips, kinds, ownTypes, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic } = await body(req);
     if (!isConfig(file) || !fs.existsSync(file)) return json(res, 400, { error: 'Pick a BruControl config file (.brucfg) or backup (.bak) first.' });
     if (fs.statSync(file).size > MAX_CONFIG) return json(res, 400, { error: 'That file is too big to be a BruControl config file.' });
     // any .bak can be picked, so check it really is a BruControl config file inside before the Import Copy is made
@@ -396,6 +397,9 @@ async function api(req, res, p, q) {
       skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
       // Pumps or Valves, the page each pump or valve is on (Belongs To, 2026-12-31), by BruControl element ID: a pick there changes the Device
       kinds: kinds && typeof kinds === 'object' ? Object.fromEntries(Object.entries(kinds).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'pump' || v === 'valve')).slice(0, 5000)) : {},
+      // Fans, Contactors and Alarm Lights (Rule 6.63), by BruControl element ID: the kind, a Contactor's heater (its BruControl name), what comes on with an Alarm Light
+      ownTypes: ownTypes && typeof ownTypes === 'object' ? Object.fromEntries(Object.entries(ownTypes).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && ['fan', 'contactor', 'alight'].includes(v?.kind)).slice(0, 5000)
+        .map(([k, v]) => [k, { kind: v.kind, ...(v.kind === 'contactor' ? { which: v.which === 'relay' ? 'relay' : 'contactor', ...(typeof v.feeds === 'string' && v.feeds.length <= 80 ? { feeds: v.feeds } : {}) } : {}), ...(v.kind === 'alight' ? { sound: ALARM_SOUND_KEYS.includes(v.sound) ? v.sound : 'none' } : {}) }])) : {},
       // Future Use: No Hardware Yet on the Review page (PR 965 test run, item 6), by BruControl element ID
       future: Array.isArray(future) ? future.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
       // what each gas burner comes in as on the Gas Burners page (2026-12-19): only 'element' is sent, a Gas Valve is the start
@@ -638,7 +642,7 @@ const server = http.createServer(async (req, res) => {
     if (/^\/media\/Images\/Skynet\/[\w-]+\/[\w.-]+\.(svg|png)$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));
     if (/^\/media\/help_pictures\/ESP32_(WROOM|WROVER)_Board\.svg$/.test(p)) return sendFile(res, path.join(ROOT, ...p.slice(1).split('/')));      // the ESP32 board drawings (Help 206)
     if (/^\/sounds\/Skynet\/[\w.-]+\.mp3$/.test(p)) return sendFile(res, path.join(ROOT, 'media', ...p.slice(1).split('/')));
-    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js', '/gasburner.js', '/safetyfirst.js', '/futureuse.js', '/colwidth.js', '/voicecheck.js', '/blockedpop.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
+    if (['/style.css', '/favicon.svg', '/favicon.ico', '/hoverhelp.js', '/naming.js', '/owntypes.js', '/semi.js', '/links.js', '/heatmethod.js', '/devicekinds.js', '/hydrometer.js', '/themes.js', '/themeboot.js', '/extlinks.js', '/processwidget.js', '/letters.js', '/boards.js', '/vesselpot.js', '/apiname.js', '/flameout.js', '/gasburner.js', '/safetyfirst.js', '/futureuse.js', '/colwidth.js', '/voicecheck.js', '/blockedpop.js'].includes(p)) return sendFile(res, path.join(PUBLIC, p.slice(1)));
     res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found');
   } catch (e) { json(res, 500, { error: e.message }); }
 });

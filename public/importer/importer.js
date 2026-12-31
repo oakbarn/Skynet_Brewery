@@ -14,6 +14,7 @@ import { glossBold, GLOSSARY } from './glossary.js';
 import { SAFETY_TEXT, SAFETY_BIG } from '../safetyfirst.js';
 import { setHoverDelay, setIfsPic } from '../hoverhelp.js';
 import { VESSEL_USES } from '../vesselpot.js';
+import { ALARM_SOUND_KEYS } from '../owntypes.js';
 import { skynetIfaceName } from './ifacename.js';
 import { ESP32_MODULES, MODULE_TIP } from '../boards.js';
 import { FUTURE_USE_WORDS, FUTURE_USE_SHORT, FUTURE_USE_TIP, canFutureUse } from '../futureuse.js';      // PR 965 test run, items 6 and 8      // the ESP32 Module pick, the same three words as the Panel's Interface
@@ -1083,7 +1084,14 @@ const picksSent = () => {
   // Belongs To move changes the Device that is made, not only the row. Every pump and valve is sent, so the list stays the same once made.
   const kinds = {};
   for (const e of state.r?.portItems ?? []) { const k = kindOfItem(e); if (e.bruId && (k === 'pump' || k === 'valve')) kinds[e.bruId] = k; }
-  return { labels, shows, styles, links, skips, kinds, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
+  // Fans, Contactors and Alarm Lights (Rule 6.63): the page each one is on, with a Contactor's heater and what comes on with an Alarm Light
+  const ownTypes = {};
+  for (const e of state.r?.portItems ?? []) {
+    const k = kindOfItem(e); if (!e.bruId || !['fan', 'contactor', 'alight'].includes(k)) continue;
+    const d = state.parts?.[k]?.items?.[itemKey(e)] ?? { ...(e.guess ?? {}), ...(k === 'contactor' ? { feeds: likeHeater(e) } : {}) };
+    ownTypes[e.bruId] = { kind: k, ...(k === 'contactor' ? { which: d.which === 'relay' ? 'relay' : 'contactor', ...(d.feeds ? { feeds: String(d.feeds) } : {}) } : {}), ...(k === 'alight' ? { sound: ALARM_SOUND_KEYS.includes(d.sound) ? d.sound : 'none' } : {}) };
+  }
+  return { labels, shows, styles, links, skips, kinds, ownTypes, future, burnerAs, chillerAs, chillerProbe, sides, skyTabs, generic };
 };
 // A Boolean Widget's Style and Linked Device (Rule 1.20, OakBarn Brewery 2026-11-09: "Think of it like a clone in the action but a
 // Switch, slider or Led in appearance"): the same choices as its Properties in the Panel (public/semi.js)
@@ -1429,6 +1437,8 @@ function partState(page) {
     p.setAll ??= { size: state.panel.pipeSize };
     for (const e of found) { const d = p.items[itemKey(e)]; if (!d.size) d.size = state.panel.pipeSize; }
   }
+  // a Contactor's first guess for its heater (Rule 6.63): the one heater named like it, once; it can be changed or cleared
+  if (page.kind === 'contactor') for (const e of found) { const d = p.items[itemKey(e)]; if (d.feedGuessed) continue; d.feedGuessed = true; if (!d.feeds) d.feeds = likeHeater(e); }
   // a Gas Burner's first guess for its Igniter: the igniter named for the same vessel (BrewKettleBurner -> BrewKettleIgnitor), once
   if (page.kind === 'burner') for (const e of found) {
     const d = p.items[itemKey(e)]; if (d.igGuessed) continue;
@@ -1464,10 +1474,26 @@ function fieldHtml(f, v, attrs, d = {}) {
     if (!v && need !== false) v = names.find(ch) ?? '';
     f = { ...f, list: [['', ''], ...names.map(n => [n, n])] };
   }
+  // a Contactor's heater (Rule 6.63): the items on the heater pages (Electric Temperature Control, Gas Burners, Ferment Heating)
+  if (f.heaterPick) {
+    const heaters = heaterNames();
+    const names = [...new Set(heaters.sort())];
+    if (v && !names.includes(v)) names.unshift(v);
+    f = { ...f, list: [['', ''], ...names.map(n => [n, n])] };
+  }
   if (f.text) return `<input type="text" class="pf" maxlength="60" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1" placeholder="(optional)"' : ''} value="${esc(v ?? '')}" aria-label="${esc(f.name)}"${help}>`;      // a Hydrometer's Hardware ID (Rule 6.25)
   // a box OakBarn Brewery has not made mandatory may stay at Pick one… (Rule 18.33)
   return `<select class="pf" ${attrs} data-f="${f.k}"${f.optional ? ' data-optional="1"' : ''} aria-label="${esc(f.name)}"${help}>${f.list.map(([k, n]) => `<option value="${esc(k)}"${(v ?? '') === k ? ' selected' : ''}>${esc(!k && f.optional ? 'Pick one… (optional)' : n)}</option>`).join('')}</select>` +
     (v === 'user' ? ` <input type="text" class="pfUser" ${attrs} data-f="${f.k}User" maxlength="60" value="${esc(d[f.k + 'User'] ?? '')}" placeholder="Your words" aria-label="${esc(f.name)}: your own words">` : '');
+}
+// the heater a Contactor is named like (Rule 6.63): every word left of its name (not contactor, heat, do, the board, numbers) is in ONE heater's name
+const CONT_NOISE = /^(contactor|contactors|heat|heater|heating|element|do|di|mb|b|h|on|the)$/;
+const contWords = s => String(s ?? '').replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/\s+/).map(w => w.replace(/\d+/g, '')).filter(w => w && !CONT_NOISE.test(w));
+const heaterNames = () => (state.r?.portItems ?? []).filter(e => ['heater', 'burner', 'fermheat'].includes(kindOfItem(e))).map(e => e.bru).filter(Boolean);
+function likeHeater(e, heaters = heaterNames()) {
+  const need = [...new Set(contWords(`${e?.bru ?? ''}`))]; if (!need.length) return '';
+  const fit = heaters.filter(n => { const have = new Set(contWords(n)); return need.every(w => have.has(w)); });
+  return fit.length === 1 ? fit[0] : '';
 }
 // The Control column (OakBarn Brewery markup, 2026-12-15, Pumps page: one Control dropdown per line, like the Skynet Panel; it was 7
 // numbered tick columns and a Primary): the method the item is run by. On/Off is always there besides it (Rule 6.19); a Heating
