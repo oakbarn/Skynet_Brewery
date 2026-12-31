@@ -2839,5 +2839,6 @@
  "Contactor or Safety Relay (powers heaters; each heater names it)": "Contacteur ou relais de sécurité (alimente des chauffages ; chaque chauffage le nomme)",
  "Alarm Light (a light, or a light with a Horn or Siren, on one Port)": "Gyrophare (une lumière, ou une lumière avec un klaxon ou une sirène, sur un seul Port)",
  "Ticked by How is it heated? (Internal Electric Element)": "Cochée par How is it heated? (Internal Electric Element)",
- "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main."
+ "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main.",
+ "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle."
 }

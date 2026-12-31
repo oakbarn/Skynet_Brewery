@@ -35,6 +35,14 @@ elseif skn_rcp_Level == 3
   ask "Stir in the extract slowly until it is all dissolved, with nothing stuck on the bottom. Press Done when it is all in."
   print "Extract in: on to the boil"
 else
+@if HERMS_Bath_Pump
+@if HERMS_Probe
+@else
+// an External HERMS with no HERMS probe set yet (2026-12-31): the Mash says so before it starts, instead of quietly running without it
+step "HERMS probe missing"
+ask "Your HLT has an External HERMS, but no probe is set for the wort coming out of the exchanger, so this Mash runs without the HERMS. To use it: Stop, set HERMS Probe on ☰ Menu > Brew Process, then Build the Brew Day again. Press Done to mash without the HERMS."
+@end
+@end
 @if Mash_Pump
 {{Mash_Pump}} = true
 @end

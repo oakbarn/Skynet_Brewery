@@ -14602,6 +14602,12 @@ function ivHermsHint(a, v) { return ivHints(a, v).herms || ''; }
 // where its question is on this vessel and no vessel has that part picked yet (a float: while fewer floats are picked than the import has).
 // HERMS on the HLT, Sparge on the Mash Tun, Whirlpool on the Boil Kettle (or BK and HLT), a float on the vessel its name says, else on every
 // vessel. They only offer: nothing is added until the brewer picks
+// an External HERMS's probe (OakBarn Brewery, 2026-12-31: his Mash Return and Wort Out probes, "I am not sure so I will see it on the Build"):
+// the imported Temperature Probes to pick from, by name; none picked starts on Choose Probe, never a guess
+function ivProbeChoices(a) {
+  const ip = importPortsClean(a.importPorts || S.config?.brewDefaults?.importPorts); if (!ip) return [];
+  return keptItems(ip).filter(it => it.type === 'temperature' && it.name).map(it => [it.name, (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.display || it.name]);
+}
 function ivHints(a, v) {
   const ip = importPortsClean(a.importPorts || S.config?.brewDefaults?.importPorts); if (!ip) return {};
   const h = importHints(ip), use = a[v + 'Use'], boxes = VESSEL_NUMS.map(n => a[`v${n}Box`]).filter(b => b && typeof b === 'object');
@@ -14622,6 +14628,8 @@ function ivHints(a, v) {
 }
 const PROBE4_NONE_TIP = 'None: this vessel has no Temperature Probe. Pick a probe to add a new one: it must be built and wired.';
 const NO_PROBE_POP = lbl => `${lbl || 'This vessel'} has no Temperature Probe. A new probe would need to be built and wired.`;
+const EXT_HERMS_PROBE_TIP = 'The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.';
+const EXT_HERMS_PROBE_NOTE = 'Not sure which probe it is? Leave Choose Probe and set it after the Build on ☰ Menu > Brew Process (HERMS Probe). Until it is set, the Mash tells you and runs without the HERMS.';
 function ivVesselFields(w) {
   const u = w.units === 'Metric' ? 'cm' : 'inches', on = k => w[k] && w[k] !== 'none', free = potFreePlaces(w), el = w.tempKind === 'electronic';
   const two = (...fs) => { const l = fs.filter(Boolean); if (!l.length) return []; if (l.length === 1) return [l[0]]; const [a, ...more] = l, g = [...a]; while (g.length < 6) g.push(g.length === 3 ? null : false); g[6] = { ...(a[6] || {}), with: more.length === 1 ? more[0] : more }; return [g]; };
@@ -14744,6 +14752,10 @@ function ivVesselFields(w) {
     // a HERMS hint from the import (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is
     // a Hint like the HERMs Temp"): a line naming the imported item; nothing is added until the brewer picks
     ...(w._hermsHint && !on('herms') ? [['_hermsHint', `Your import has ${w._hermsHint}. If a HERMS coil is in this vessel, pick where its ends come out in 13. HERMS Coil (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
+    // an External HERMS: the probe on the wort coming out of the exchanger, which the HLT heater heats the mash by (Rule 16.1). Choose Probe
+    // can stay until after the Build, where ☰ Menu > Brew Process (HERMS Probe) sets or changes it; the Mash says so when it is not set
+    ...(isExternalHerms(w.herms) ? [['hermsProbe', '13A. Exchanger Wort Out probe', 'sel', [['', 'Choose Probe'], ...(w._extProbes || []).map(([k, l]) => [k, l === k ? k : `${l} (${k})`])], false, false, { tip: EXT_HERMS_PROBE_TIP }],
+      ['_hermsProbeNote', EXT_HERMS_PROBE_NOTE, 'note', null, false, false, { keep: true }]] : []),
     ...(hermsInVessel(w.herms) ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
@@ -14977,6 +14989,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (hermsInVessel(w.herms)) Object.assign(g, { herms: w.herms, hermsMat: w.hermsMat }); else { delete g.herms; delete g.hermsMat; }
     // an External HERMS (2026-12-31): no coil in the vessel; the mark lets the HERMS Bath job start on this HLT's pump (public/rolematch.js)
     if (isExternalHerms(w.herms)) g.hermsExternal = true; else delete g.hermsExternal;
+    if (isExternalHerms(w.herms) && w.hermsProbe) g.hermsProbe = String(w.hermsProbe); else delete g.hermsProbe;
     if (w.fctl && w.fctl !== 'none') Object.assign(g, { vbFerm: w.fctl, vbFermWant: vbFermWant(w) }); else { delete g.vbFerm; delete g.vbFermWant; }      // Rule 6.30
     if (w.heat === 'gas') g.vbGas = { gas: w.gas, igniter: w.igniter }; else delete g.vbGas;
     shiftVesselParts(g, g.x - old.x, g.y - old.y); syncVesselPorts(g, old);      // moved first: the new IPs are placed where the pot now is
@@ -25893,6 +25906,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: vesselBuild ? `${vesselBuild.workspace} (after the 🔨 Build Tab)` : 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (L, cm)' : 'US (gal, in)' ,
             ...(w0.aio ? { skynet: false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
+          work._extProbes = ivProbeChoices(a);      // the imported probes, for 13A. Exchanger Wort Out probe (an External HERMS)
           { const hs = ivHints(a, v); if (hs.herms) work._hermsHint = hs.herms; for (const k of ['sparge', 'float', 'whirlpool']) if (hs[k]) work['_' + k + 'Hint'] = hs[k]; }
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype), sh = (work._procShared || []).includes(work.vtype);

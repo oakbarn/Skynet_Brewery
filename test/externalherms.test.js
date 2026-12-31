@@ -84,3 +84,26 @@ console.log('External HERMS tests passed');
   assert.equal(Math.round(fromProc(t, 66.7)), 152, '66.7 °C is set as 152 °F');
   assert.equal(tempKind(burner, 'onoffset'), 'diff');
   assert.equal(tempKind({ type: 'digitalOut', subtype: 'fermChiller', input: 'HLT_Temp' }, 'setpoint'), 'abs'); }
+
+// 13A. Exchanger Wort Out probe (2026-12-31: "I am not sure so I will see it on the Build"): the imported probes to pick from, Choose Probe
+// first and never a guess; kept on the vessel box and the built vessel; the Brew Process job takes it; none set: the Mash says so
+{ assert.ok(app.includes("...(isExternalHerms(w.herms) ? [['hermsProbe', '13A. Exchanger Wort Out probe', 'sel', [['', 'Choose Probe'], ...(w._extProbes || [])"), '13A row, Choose Probe first');
+  assert.ok(app.includes("work._extProbes = ivProbeChoices(a);"));
+  assert.ok(app.includes("if (isExternalHerms(w.herms) && w.hermsProbe) g.hermsProbe = String(w.hermsProbe); else delete g.hermsProbe;"));
+  const { VESSEL_BOX_KEYS } = await import('../public/setupinterview.js'); assert.ok(VESSEL_BOX_KEYS.includes('hermsProbe'));
+  const base = { elements: [{ name: 'BM_59', type: 'temperature', bru: { name: 'MB_59_10K_MashReturn_B1' } }, { name: 'BM_61', type: 'temperature', label: 'Wort Out', bru: { name: 'MB_61_10kWortOut_B1' } },
+      { name: 'HLTPump', type: 'digitalOut', subtype: 'pump' }, { name: 'MashPump', type: 'digitalOut', subtype: 'pump' }],
+    transfers: [{ from: 'HLT', to: 'MT', open: ['HLTPump'] }, { from: 'MT', to: 'BK', open: ['MashPump'] }] };
+  const vs = p => [{ kind: 'vessel', vtype: 'HLT', name: 'HLT', hermsExternal: true, ...(p ? { hermsProbe: p } : {}) }, { kind: 'vessel', vtype: 'Mash Tun', name: 'MT' }, { kind: 'vessel', vtype: 'Brew Kettle', name: 'BK' }];
+  const picked = brewJobsFromBuild({ ...base, graphics: vs('MB_61_10kWortOut_B1') });
+  assert.equal(picked.HERMS_Probe, 'BM_61', 'the picked probe, by its imported name'); assert.equal(picked.HERMS_Bath_Pump, 'HLTPump');
+  assert.equal(brewJobsFromBuild({ ...base, graphics: vs('Wort Out') }).HERMS_Probe, 'BM_61', 'or by its Label');
+  const open = brewJobsFromBuild({ ...base, graphics: vs('') });
+  assert.equal(open.HERMS_Probe, undefined, 'two probes could fit: never guessed'); assert.equal(open.HERMS_Bath_Pump, 'HLTPump', 'the HERMS Bath pump is still set');
+  const tplNow = rd('templates/process/Mash/Skynet_Mash.txt'), g0 = { Mash_Probe: 'MT_Temp', Mash_Pump: 'MashPump', HLT_Heater: 'HLT_Heat', HERMS_Bath_Pump: 'HLTPump' };
+  const miss = expand(tplNow, g0), set = expand(tplNow, { ...g0, HERMS_Probe: 'HERMS_Temp' });
+  assert.match(miss, /step "HERMS probe missing"\nask "Your HLT has an External HERMS, but no probe is set/, 'no probe: the Mash says so first');
+  assert.ok(miss.indexOf('HERMS probe missing') < miss.indexOf('MashPump = true'));
+  assert.doesNotMatch(miss, /set_manifold "HERMS Bath"/, 'and runs without the HERMS');
+  assert.doesNotMatch(set, /HERMS probe missing/); assert.doesNotMatch(expand(tplNow, { ...g0, HERMS_Bath_Pump: '' }), /HERMS probe missing/, 'no External HERMS: nothing said');
+  for (const x of [g0, { ...g0, HERMS_Probe: 'HERMS_Temp' }]) assert.deepEqual(compile(expand(tplNow, x)).errors, []); }
