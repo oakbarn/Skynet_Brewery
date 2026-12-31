@@ -32,6 +32,10 @@ export function copySet(m, list) {
 export const cleanSets = list => (Array.isArray(list) ? list.filter(m => m && typeof m === 'object').map(cleanSet) : []);
 // set_manifold "HLT to Mash tun" finds its Set by its name, any capitals and spaces or ~ or _
 const key = s => text(s).toLowerCase().replace(/[\s_~]+/g, ' ');
+// Skynet Sets a Skynet Process calls that every Schema has, empty until the brewer fills them in: the HERMS Bath (an External HERMS, 2026-12-31:
+// the HLT Pump sends the HLT water through the exchanger's outer tube and back to the HLT during the mash)
+export const CANNED_SETS = ['HERMS Bath'];
+export const cannedSet = name => ({ id: 'ms' + String(name).replace(/\W+/g, ''), name, skynet: true, steps: [] });
 export const findSet = (list, name) => (Array.isArray(list) ? list.find(m => key(m?.name) === key(name)) : undefined) ?? null;
 // the order number works like Layer Order (Rule 1.29; OakBarn Brewery, 2026-12-13: "have the order number user accessible ... so it
 // could be changed and act like a layer in that it renumber the order of all other valves"): the row moves to that number (1 up to the

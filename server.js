@@ -57,7 +57,7 @@ import { keepFermOn, restoreFermOn } from './lib/fermrestart.js';
 import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, runningFermentors, clockSuspect, readOffset, writeOffset, clockApart } from './lib/fermbackup.js';
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
-import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
+import { addManifoldSets, addManifoldIso, addCannedSets } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
 import { listSamples, loadSample, sampleOverwrites } from './lib/samples.js';
 import { addSampleRecipes } from './lib/samplerecipes.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
@@ -68,6 +68,7 @@ import { EOFF_SCOPES, eoffScopeOf, eoffSpared, processSpared } from './public/eo
 import { pushRateGlobals } from './lib/xferglobals.js';
 import { importFolder, listSchemaFiles, listJsonFiles, IMPORT_LATEST, readSchemaFile } from './lib/importer.js';
 import { ownImportSummary, mergeOwnImport } from './lib/ownimport.js';
+import { findHeld, heldTotals, clearHeld } from './lib/heldclear.js';
 import { importedGraphs } from './public/importgraphs.js';
 import { isMediaFile, writeMediaFiles, mediaFileName } from './lib/importmedia.js';
 import { portsFromFile } from './public/importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
@@ -308,6 +309,8 @@ const catchUpNewBrewDay = () => {
   // Manifold Sets (Rule 16.17, lib/manifoldcatchup.js): the Transfer Profile rows of a Schema saved before them get their Skynet Sets, once
   try { const m = addManifoldSets(store); if (m.rows.length) { console.log(`Manifold Sets added: ${m.sets.join(', ') || 'none new'} (Transfer Profile rows: ${m.rows.length})`); try { broadcast('config', {}); } catch { } } }
   catch (e) { console.error(`Manifold Sets not added: ${e.message}`); }
+  // the canned Skynet Sets (the HERMS Bath, 2026-12-31): empty, once per Schema
+  try { const cs = addCannedSets(store); if (cs.length) { console.log(`Skynet Manifold Sets added: ${cs.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Skynet Manifold Sets not added: ${e.message}`); }
   // the Isolation Valve (Rule 16.17): the Skynet Sets the rows pick get their last motorized Open valve ticked, once
   try { const iso = addManifoldIso(store); if (iso.length) { console.log(`Isolation Valves set: ${iso.join(', ')}`); try { broadcast('config', {}); } catch { } } } catch (e) { console.error(`Isolation Valves not set: ${e.message}`); }
   // the Hop Drop Alarm (Rule 7.12, lib/processwidgets.js): a Hop Alarm made before it becomes one, once per Schema
@@ -1212,6 +1215,8 @@ async function route(req, res) {
       if (bd.brewPending === null) delete bd.brewPending;
       // imported from the other program (public/bruimported.js, Rule 11.3): once marked, it stays, whatever a later save leaves out
       if (store.config.brewDefaults?.bruImported && bd.bruImported !== false) bd.bruImported = true;
+      // what the import held for later was cleared (Rule 15.5 point 8): kept until a save names it (reading an Importer's file again sets it false)
+      if (store.config.brewDefaults?.bruHeldCleared && !('bruHeldCleared' in bd)) bd.bruHeldCleared = store.config.brewDefaults.bruHeldCleared;
     }
     const voiceWas = voiceUsed(store.config);
     for (const k of ['mediaRoots', 'apiKey', 'autostart', 'beerxml', 'title', 'chooseSample', 'vesselLists', 'warnOffBrainPaths', 'restartLimit', 'restartAlarm', 'brewDefaults', 'menuOrder']) if (k in body) store.config[k] = body[k];
@@ -1561,6 +1566,20 @@ async function route(req, res) {
     for (const x of got.processes) { try { engine.write(x.name, x.text); written.push(x.name); } catch (e) { failed.push(`${x.name} (${e.message})`); } }
     if (written.length) engine.renumber();
     return ok(res, { ...schemaView(), made, report: got.report, processes: got.processes.map(x => ({ name: x.name, script: x.script, marked: x.marked })), failed });
+  }
+  // ☰ Menu > 🗑 Clear the import items held for later (OakBarn Brewery, 2026-12-31, spelling fixed: "A METHOD TO CLEAR ALL THE HELD ONES
+  // IF THEY ARE NEVER GOING BACK TO BruControl"; Rule 15.5 point 8, lib/heldclear.js). GET: what the Importer's files still hold, with counts,
+  // for the warning. POST: takes it out of every one of them and marks this Schema (brewDefaults.bruHeldCleared), so the Menu stops offering
+  // Import my Workspaces and Scripts. Devices, Tabs, Processes, the old program's own files and the firmware backups are never touched. Admin only.
+  if (p === '/ui/import/held' && (m === 'GET' || m === 'POST')) {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can do that');
+    const opened = String(store.config.brewDefaults?.importPorts?.file || '').trim();
+    const found = findHeld(importFolder(ROOT), opened ? [importFilePath(opened)] : []);
+    if (m === 'GET') return ok(res, { folder: importFolder(ROOT), files: found.map(x => ({ name: x.name, ...x.counts })), totals: heldTotals(found) });
+    const got = clearHeld(found);
+    store.config.brewDefaults = { ...(store.config.brewDefaults ?? {}), bruHeldCleared: got.when }; store.writeConfig();
+    if (got.cleared.length) engine.print('system', `What the import held for later was cleared from ${got.cleared.join(', ')}`);
+    return ok(res, { ...got, brewDefaults: store.config.brewDefaults });
   }
   let sc = /^\/ui\/schemas\/([a-z0-9-]+)(?:\/(load|backup|backups|restore|version|export|clone))?$/.exec(p);
   if (sc) {
