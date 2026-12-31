@@ -87,8 +87,16 @@ export function brewJobsFromBuild(cfg) {
   const tun = mash.filter(e => said(e, /\b(sparge|mash|tun|mlt|mt)\b/i));
   one('Sparge_Float', tun.length === 1 ? tun[0].name : mash.length === 1 ? mash[0].name : '');
   // the HERMS coil's probe (2026-12-29): the only temperature probe that says HERMS; the HLT heater heats the mash by it (Rule 16.1)
+  // an External HERMS's own pick (13A. Exchanger Wort Out probe, 2026-12-31): the probe of that name (its imported name or its Label) first
+  const ext = vessels.find(v => HLT.has(v.name) && v.hermsExternal && v.hermsProbe), lc = x => String(x ?? '').trim().toLowerCase();
+  const own = ext ? els.find(e => e?.type === 'temperature' && [e.name, e.label, e.bru?.name, e.bru?.display].some(x => x && lc(x) === lc(ext.hermsProbe))) : null;
   const herms = els.filter(e => e?.type === 'temperature' && said(e, /\bherms\b/i));
-  if (herms.length === 1) one('HERMS_Probe', herms[0].name);
+  if (own) one('HERMS_Probe', own.name);
+  else if (herms.length === 1) one('HERMS_Probe', herms[0].name);
+  // an External HERMS on an HLT (13., 2026-12-31: "HLT Pump"): the HLT's pump moves its water through the exchanger during the mash, when it is
+  // not also the pump that moves the mash
+  // (with no HERMS probe yet too: the Mash then says the probe is missing, instead of running without the HERMS and saying nothing)
+  if (vessels.some(v => HLT.has(v.name) && v.hermsExternal) && hltPump && hltPump !== mtPump) one('HERMS_Bath_Pump', hltPump);
   const meters = els.filter(e => e?.type === 'flowMeter' && hot(e));
   const sp = meters.filter(e => said(e, /\bsparge\b/i)), wo = meters.filter(e => !sp.includes(e) && said(e, /\b(lauter\w*|wort|run\s*off|kettle|bk)\b/i));
   if (sp.length === 1) one('Sparge_Flow', sp[0].name);

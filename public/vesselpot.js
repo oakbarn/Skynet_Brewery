@@ -124,12 +124,16 @@ export const spargeTeeLong = k => k === 'long' || k === 'longWell';
 // 2026-12-03, his HERMS picture: "Add Drop In where it is similar to a chilling coil drop in"). Left or Right: both ends come up out of
 // the coil, over the rim and out past that wall to its two IPs (OakBarn Brewery, 2026-12-25, his two pictures: "Have Left and Right
 // choices instead of the Drop In").
-export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Front Middle Left, Outlet Front Middle Right'], ['rl', 'Inlet Front Middle Right, Outlet Front Middle Left'], ['rr', 'Inlet and Outlet Front Middle Right'], ['ll', 'Inlet and Outlet Front Middle Left'], ['dropinL', 'Drop In Left'], ['dropinR', 'Drop In Right']];
+export const POT_HERMS = [['none', 'None'], ['lr', 'Inlet Front Middle Left, Outlet Front Middle Right'], ['rl', 'Inlet Front Middle Right, Outlet Front Middle Left'], ['rr', 'Inlet and Outlet Front Middle Right'], ['ll', 'Inlet and Outlet Front Middle Left'], ['dropinL', 'Drop In Left'], ['dropinR', 'Drop In Right'], ['external', 'External (Counterflow, on the Manifold)']];
 export const POT_HERMS_MAT = [['copper', 'Copper'], ['stainless', 'Stainless']];
 export const POT_HERMS_IN = [['high', 'Inlet High'], ['low', 'Inlet Low']];
 // the coil's two IPs, from its Inlet and Outlet sides: [inlet key, outlet key] (the panel's HERMS_SIDES has the same)
 export const isDropIn = v => v === 'dropinL' || v === 'dropinR';
-export const potHermsKeys = v => isDropIn(v) ? ['dPotHermsIn', 'dPotHermsOut'] : v && v !== 'none' ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
+// External (OakBarn Brewery, 2026-12-31: "I have an external Counter Flow that is a Modified HERMS"; the HLT water through the outer tube,
+// the wort through the inner tube): the exchanger is on the Manifold, not in the vessel, so it has no IPs on the HLT and no metal or Inlet
+export const isExternalHerms = v => v === 'external';
+export const hermsInVessel = v => !!v && v !== 'none' && !isExternalHerms(v);
+export const potHermsKeys = v => isDropIn(v) ? ['dPotHermsIn', 'dPotHermsOut'] : hermsInVessel(v) ? [v[0] + 'PotHermsIn', v[1] + 'PotHermsOut'] : [];
 export const POT_STEAM = [['right', 'Front High Right'], ['left', 'Front High Left'], ['none', 'None']];
 // the Steam Slayer's IP size (OakBarn Brewery, 2026-12-04, his Steam Slayer picture): on a 2.0 TC IP it goes on a Reducer
 export const POT_STEAM_IP = [['2.0', '2.0 TC'], ['1.5', '1.5 TC']];
@@ -224,7 +228,7 @@ export function potSpots(w) {
   if (isDropIn(w.herms)) {      // Drop In: both ends over the rim and out past its wall; the Inlet (the coil's top end) is the lower IP
     const [ki, ko] = potHermsKeys(w.herms), out = b.hand * 0.75 / b.D, across = w.herms === 'dropinR' ? 1 + out : -out, up = b.H + b.rim + len(w, 0.9);
     add(ki, 'HERMS Inlet', 'herms', at(w, across, up)); add(ko, 'HERMS Outlet', 'herms', at(w, across, up + len(w, 1.6)));
-  } else if (w.herms && w.herms !== 'none') {      // the coil sits in the middle; across the vessel the Inlet is High
+  } else if (hermsInVessel(w.herms)) {      // the coil sits in the middle; across the vessel the Inlet is High
     const [ki, ko] = potHermsKeys(w.herms), hi = b.H * 0.55, lo = b.H * 0.3, same = w.herms[0] === w.herms[1], inHigh = !same || w.hermsIn !== 'low';
     add(ki, 'HERMS Inlet', 'herms', at(w, nearWall(w, w.herms[0] === 'l' ? 'left' : 'right'), inHigh ? hi : lo));
     add(ko, 'HERMS Outlet', 'herms', at(w, nearWall(w, w.herms[1] === 'l' ? 'left' : 'right'), inHigh ? lo : hi));
@@ -251,7 +255,7 @@ export function potTaken(w) {
   if (w.volSensor === 'back') t.add('blc'); else if (w.volSensor === 'left') t.add('bll'); else if (w.volSensor === 'right') t.add('blr');
   if (w.heat === 'element') for (const k of [w.heater, w.heater2]) if (isHeaterPlace(k)) t.add(k);
   if (w.sparge === 'left') t.add('fhl'); if (w.sparge === 'right') t.add('fhr');
-  if (w.herms && w.herms !== 'none' && !isDropIn(w.herms)) for (const c of w.herms.slice(0, 2)) t.add(c === 'l' ? 'fml' : 'fmr');      // a Drop In uses no place on the wall
+  if (hermsInVessel(w.herms) && !isDropIn(w.herms)) for (const c of w.herms.slice(0, 2)) t.add(c === 'l' ? 'fml' : 'fmr');      // a Drop In uses no place on the wall
   if (w.steam === 'left') t.add('fhl'); if (w.steam === 'right') t.add('fhr');
   return t;
 }

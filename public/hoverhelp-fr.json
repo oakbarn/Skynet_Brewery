@@ -2852,5 +2852,8 @@
  "The big opening in the center of its lid, to fill and clean it, and its size.": "La grande ouverture au centre de son couvercle, pour le remplir et le nettoyer, et sa taille.",
  "Where this fitting sits on the lid, as you face the fermentor.": "Où ce raccord se trouve sur le couvercle, face au fermenteur.",
  "A fitting that is not on this list: type its Label and pick where it is.": "Un raccord qui n'est pas sur cette liste : tapez son Label et choisissez où il se trouve.",
- "The Label of the fitting that is not on the list, as you call it.": "Le Label du raccord qui n'est pas sur la liste, comme vous l'appelez."
+ "The Label of the fitting that is not on the list, as you call it.": "Le Label du raccord qui n'est pas sur la liste, comme vous l'appelez.",
+ "Ticked by How is it heated? (Internal Electric Element)": "Cochée par How is it heated? (Internal Electric Element)",
+ "Skynet does not run this element: you turn it on and off by hand.": "Skynet ne pilote pas cet élément : vous l’allumez et l’éteignez à la main.",
+ "The probe that reads the wort coming out of the exchanger. The HLT heater heats the mash by it.": "La sonde qui lit le moût à la sortie de l’échangeur. La chauffe du HLT chauffe la maische d’après elle."
 }

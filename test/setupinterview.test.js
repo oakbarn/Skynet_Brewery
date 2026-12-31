@@ -1677,7 +1677,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   assert.match(app, /if \(q\.startTicked && tickedOf\(q\) == null\)/);
   // his 4.5 Heater picture: Method and Where on the How Heated row, Heater 2 under it; a place chosen is locked everywhere else
   assert.match(app, /const VESSEL_HEAT_METHODS = \[\['hysteresis', 'Hysteresis'\], \['pid', 'PID'\], \['dutyCycle', 'Duty Cycle'\], \['onoff', 'Direct On\/Off \(100% Duty Cycle\)'\]\];/, 'no Deadband for a heater');
-  assert.match(app, /\['heaterMethod', 'Method', 'sel', VESSEL_HEAT_METHODS/); assert.match(app, /\['_h2', '10B\. Heater 2', 'sel', HEATER2_PICK/);
+  assert.match(app, /\['heaterMethod', 'Method', 'sel', \[\.\.\.VESSEL_HEAT_METHODS, \[MANUAL_CONTROL, ELEMENT_MANUAL_WORDS\]\]/); assert.match(app, /\['_h2', '10B\. Heater 2', 'sel', HEATER2_PICK/);
   assert.match(app, /on\('heater2'\) \? \['heater2Method', 'Method'/, 'Heater 2 Method and Where only with a Heating Element in 10B');
   assert.match(app, /function placeLock\(box\)/); assert.match(app, /bindForm\(box, ivVesselFields, work\); lock\(\); placeLock\(box\);/);
   assert.match(app, /e\.heatMethod = m;/, 'its element starts on the box Method');

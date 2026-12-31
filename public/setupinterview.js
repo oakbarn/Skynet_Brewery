@@ -293,7 +293,7 @@ export const TANGENTIAL_SPOT_GROUPS = [['', spotList('f', ['ll', 'lr'])], ['Fron
 // the Sparge Arm and the Steam Slayer: the High places only (his parts picture)
 export const HIGH_SPOT_GROUPS = [['Front', spotList('f', ['hl', 'hr'])], ['Back', spotList('b', ['hl', 'hr'])]];
 // a part's drop down in sections, when it has its own order (and its own places: the High ones for the Sparge Arm and Steam Slayer)
-export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
+export const SPOT_GROUPS = { element: ELEMENT_SPOT_GROUPS, probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
 // one place, one IP (OakBarn Brewery, 2026-12-02: "if a Vessel IP Location is Used, it is locked out so no other thing can be placed as that
 // IP. You can Daisy Chain off of the IP But a Drain and Temperature Probe IP on a Vessel cannot share the same IP"): the part already at
 // this place, other than this one (the Sight Glass has its own two sides)
@@ -775,7 +775,7 @@ export const vesselProcesses = vtype => VESSEL_PROCESS[vtype] ? [1, 2, 3, 4].map
 // the boxes of a vessel's box that are kept (what was changed from the answers before it): the parts, never its size or Label
 export const VESSEL_BOX_KEYS = ['aioModel', 'aioPump', 'vtype', 'process', 'outlet', 'outletValve', 'falseBottom', 'tempKind', 'probeType', 'tempMount', 'probe', 'tangential', 'tangentialValve',
   'sight', 'volSensor', 'float1', 'float1Ht', 'float1Nc', 'float2', 'float2Ht', 'float2Nc', 'heat', 'heater', 'heaterHt', 'heaterMethod', 'heaterMethodPicked', 'heater2', 'heater2Ht', 'heater2Method', 'gas', 'igniter',
-  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'graphic', 'processMash', 'processHlt', 'aioVol', 'probeMove', 'spargeProbeMove'];
+  'sparge', 'spargeShut', 'spargeTee', 'spargeProbeType', 'steam', 'steamIp', 'steamFit', 'steamReducer', 'herms', 'hermsMat', 'hermsIn', 'hermsProbe', 'graphic', 'processMash', 'processHlt', 'aioVol', 'probeMove', 'spargeProbeMove'];
 const VESSEL_BOX_MAPS = ['extras', 'extraFits', 'extraNames'];
 // a vessel's box as kept: only its known boxes, plain values (null: nothing changed)
 export function vesselBoxClean(v) {
