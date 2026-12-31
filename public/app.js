@@ -14444,6 +14444,7 @@ const potIpTypeOf = (t, inch) => { const fr = { 0.5: '1/2', 0.75: '3/4', 1.5: '1
 // the precision to 3": sizeTyped keeps at most 3 decimals, a longer pasted number is cut to 3)
 // Use 3 in: the Dead Space most Front Drains leave in the bottom of a vessel (OakBarn Brewery, 2026-12-27, his Build a Vessel picture)
 const USE3_IN = 3, USE3_CM = 7.5;
+const use3Tip = units => USE3_TIPS[units] || USE3_TIPS.US;
 const USE3_TIPS = { US: 'Most Front Drains leave about 3 in in the bottom of the vessel. Ticked: the Dead Space is worked out from that.',
   Metric: 'Most Front Drains leave about 7.5 cm in the bottom of the vessel. Ticked: the Dead Space is worked out from that.' };      // 7.5 cm: the round number for 3 in in Metric Units (2026-12-28)
 const SIZE_PRECISION_WORDS = 'The measurements do not need to be precise. Their only use is to calculate the true volume of a vessel, as most are slightly larger than what they are sold as. In addition, it is good to know the dead space of a vessel. The measurements can use up to 3 decimal places, so OCD types can be as precise as that. And for brewing, that is adequate, if not overkill.';
@@ -14545,6 +14546,9 @@ const PROBE4_TIP = 'The probe Skynet reads, or Analog Gauge (a dial you read you
 const PROBE_TYPE_TIP = 'The kind of probe. DS18B20: OneWire, waterproof. PT100 and PT1000 RTD: MAX31865 board. Thermocouple: MAX31855 or MAX31856 board. NTC thermistor, LM35 and TMP36: an analog pin.';
 // the Heating Method of a Heating Element on a vessel's box (OakBarn Brewery, 2026-12-06): Hysteresis is the default
 const VESSEL_HEAT_METHODS = [['hysteresis', 'Hysteresis'], ['pid', 'PID'], ['dutyCycle', 'Duty Cycle'], ['onoff', 'Direct On/Off (100% Duty Cycle)']];
+// an element Skynet does not run (Skynet Control? unticked), as a Gas Burner's Manual Control (2026-12-31)
+const ELEMENT_MANUAL_WORDS = 'Manual Control (you turn the element on and off by hand)';
+const ELEMENT_MANUAL_TIP = 'Skynet does not run this element: you turn it on and off by hand.';
 const VESSEL_HEAT_METHOD_TIP = 'How Skynet runs this Heating Element. Hysteresis: on below the setpoint, off at it. PID: holds a setpoint. Duty Cycle: on for a part of each cycle. Direct On/Off: full on or off.';
 const vesselHeatMethodStart = () => { const d = heatMethodKey(S.config.brewDefaults?.defHeatMethod); return VESSEL_HEAT_METHODS.some(([k]) => k === d) ? d : 'hysteresis'; };
 const HEATER2_PICK = [['none', 'None'], ['element', 'Heating Element']];
@@ -14625,7 +14629,7 @@ function ivVesselFields(w) {
     // the Dead Space and Use 3 in of its Size page (4.2) on this row too, the same answer on both pages (OakBarn Brewery, 2026-12-31, his 4.3
     // picture: "then add Dead Space and 3 in Button on that row")
     ...(w.aio && !w.aioOwn ? [] : [['deadDepth', 'Dead Space', 'num', null, false, false, { tip: 'From the top of the vessel down to what stays in it.' }],
-      ['use3', w.units === 'Metric' ? 'Use 7.5 cm' : 'Use 3 in', 'bool', null, false, false, { tip: USE3_TIPS[w.units === 'Metric' ? 'Metric' : 'US'] }]]));
+      ['use3', w.units === 'Metric' ? 'Use 7.5 cm' : 'Use 3 in', 'bool', null, false, false, { tip: use3Tip(w.units) }]]));
   // an All in One among 2 or more vessels: only what it has, the rest ⛔ (OakBarn Brewery, 2026-12-02, his 4.5 picture); a Process name for
   // each of Boil, Mash and HLT, as it does all three; its Graphic is picked from the pictures (the 🖼 Choose button under the boxes)
   if (w.aio) { const pr = (k, t, vt, tip, more = {}) => [k, t, 'sel', procOpts(w, vt), false, false, { tip: procTip(w, vt, tip), ...more }];
@@ -14678,9 +14682,11 @@ function ivVesselFields(w) {
     // a Heating Element: its Method and Where on the How Heated row, Heater 2 under it (OakBarn Brewery, 2026-12-06, his 4.5 picture: "Method
     // DDLB and Where only visible if Heating Element in 10b"; Method "Hysteresis (Default), PID, Duty Cycle, Direct On/Off (100% Duty Cycle)";
     // "Dead Band not a choice for just Heaters"); each Height on a row of its own under them
-    ...(w.heat === 'element' ? (heater2Read(w), w.heaterMethod ||= vesselHeatMethodStart(), [
+    // Method shows every method and Manual Control, whatever Skynet Control? says: Manual Control is the unticked tick, any other method the ticked one
+    // (OakBarn Brewery, 2026-12-31, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover")
+    ...(w.heat === 'element' ? (heater2Read(w), w.heaterMethod = w._skyHeat === false && !w.heaterMethodPicked ? MANUAL_CONTROL : w.heaterMethod === MANUAL_CONTROL && w._skyHeat !== false ? vesselHeatMethodStart() : w.heaterMethod || vesselHeatMethodStart(), [
       ...two(['heat', '10. How Heated', 'sel', POT_HEAT, true, false, { tip: 'What heats this vessel.', pairCls: 'ivHeatRow' }],
-        ['heaterMethod', 'Method', 'sel', VESSEL_HEAT_METHODS, false, false, { tip: VESSEL_HEAT_METHOD_TIP }],
+        ['heaterMethod', 'Method', 'sel', [...VESSEL_HEAT_METHODS, [MANUAL_CONTROL, ELEMENT_MANUAL_WORDS]], false, false, { tip: w.heaterMethod === MANUAL_CONTROL ? ELEMENT_MANUAL_TIP : VESSEL_HEAT_METHOD_TIP }],
         ['heater', 'Where', 'sel', POT_HEATER.filter(([k]) => k !== 'none'), true, false, { tip: LAYOUT_TIP('Where the heating element goes in.') }]),
       ...two(tk(['_h2', '10B. Heater 2', 'sel', HEATER2_PICK, true, false, { enterSkip: true, tip: 'A second Heating Element, or None.', pairCls: 'ivHeatRow' }]),
         on('heater2') ? ['heater2Method', 'Method', 'sel', VESSEL_HEAT_METHODS, false, false, { tip: VESSEL_HEAT_METHOD_TIP }] : null,
@@ -14694,13 +14700,17 @@ function ivVesselFields(w) {
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ...two(['gas', '10A. Gas', 'sel', [['', 'Choose'], ...POT_GAS], false, false, { tip: 'The gas the burner runs on. A must: pick one.' }], ['igniter', '10B. Igniter', 'sel', [['', 'Choose'], ...POT_IGNITER.filter(([k]) => IGNITER_PICKS.includes(k))], true, false, { tip: IGNITER_10B_TIP }]),
       // the Gas Burner's Method (Rule 6.49): Direct, Hysteresis or Duty Cycle; none with Integrated, which runs itself
       // Hand Lit: Direct only; no gas valve Skynet runs: Manual Control only, with its safety line; no probe: no Hysteresis (2026-12-24)
-      ...(() => { const ks = gasMethodChoices({ igniter: w.igniter, sky: w._skyHeat === true, probe: TEMP_READ(w.tempKind) }); if (!ks.length) return [];
+      ...(() => { const sky = gasMethodChoices({ igniter: w.igniter, sky: true, probe: TEMP_READ(w.tempKind) }); if (!sky.length) return [];
+        // every method Skynet could run and Manual Control, always (2026-12-31: "a user needs a means to recover"): picking one sets Skynet Control?
+        const ks = [...sky, MANUAL_CONTROL];
         // a gas valve Skynet runs, something that lights it (not Hand Lit) and a probe: starts on Hysteresis (OakBarn Brewery, 2026-12-29, his 4.7
-        // picture: "if there is a gas valve and ignition source, heating method should default to Hysteresis"); a Method the brewer picked stays
-        const start = ks.includes('hysteresis') ? 'hysteresis' : ks[0];
-        if (!ks.includes(w.heaterMethod) || (!w.heaterMethodPicked && w.heaterMethod !== start)) w.heaterMethod = start;
-        return [['heaterMethod', 'Method', 'sel', gasMethodRows().filter(([k]) => ks.includes(k)).concat(ks.includes(MANUAL_CONTROL) ? [[MANUAL_CONTROL, `${MANUAL_CONTROL_WORDS[0]} (${MANUAL_CONTROL_WORDS[1]})`]] : []), true, false, { tip: ks.includes(MANUAL_CONTROL) ? GB_TIPS.manual : GB_TIPS.method }],
-          ...(ks.includes(MANUAL_CONTROL) ? [['_manualGas', manualGasLine(w.gas), 'note', null, false, false, { keep: true }]] : [])]; })(),
+        // picture: "if there is a gas valve and ignition source, heating method should default to Hysteresis"); a Method the brewer picked stays;
+        // Skynet Control? unticked: Manual Control
+        const start = w._skyHeat !== true ? MANUAL_CONTROL : sky.includes('hysteresis') ? 'hysteresis' : sky[0];
+        if (!ks.includes(w.heaterMethod) || (!w.heaterMethodPicked && w.heaterMethod !== start) || (w.heaterMethod === MANUAL_CONTROL) !== (w._skyHeat !== true)) w.heaterMethod = start;
+        const man = w.heaterMethod === MANUAL_CONTROL;
+        return [['heaterMethod', 'Method', 'sel', gasMethodRows().filter(([k]) => ks.includes(k)).concat([[MANUAL_CONTROL, `${MANUAL_CONTROL_WORDS[0]} (${MANUAL_CONTROL_WORDS[1]})`]]), true, false, { tip: man ? GB_TIPS.manual : GB_TIPS.method }],
+          ...(man ? [['_manualGas', manualGasLine(w.gas), 'note', null, false, false, { keep: true }]] : [])]; })(),
       ['_burnCaveat', BURNER_CAVEAT, 'note', null, false, false, { keep: true }]] : []),
     ...(on('sparge') ? two(['spargeShut', '11A. Sparge Return', 'sel', [['', 'Choose'], ...POT_SPARGE_SHUT], false, false, { tip: 'The shutoff on the Sparge Return inlet. A must: pick one ((none) if it has none).' }], ['spargeTee', '11B. Temperature Probe', 'sel', POT_SPARGE_TEE, false, false, { tip: 'A Tee with a Temperature Probe on the Sparge Return, to read what comes back in.' }]) : []),
     // 11C. Sparge Probe: its Probe Type, starting on the vessel's own (4A) default (OakBarn Brewery, 2026-12-06, his 4.12 picture: "default to
@@ -25495,6 +25505,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         // a Fermentor can take its suggested Label, Fermentor N, with the Use Suggested Tick Box beside it; typing anything in the box
         // unticks it (OakBarn Brewery, 2026-12-25: "Be able to use the Fermentor N as the label. If a User Types anything in the field, the
         // Use unclicks if it was clicked")
+        // a Fermentor's Label from the import's Vessels page (Cold Side names) while it is blank, as a Hot Side vessel's Label is (OakBarn
+        // Brewery, 2026-12-31, his 4.15 picture: "Earlier in the Interview I gave each Fermenter a Label")
+        if (q.lbl && /^f\d+Label$/.test(q.lbl) && a.potKind === 'import' && !String(a[q.lbl] ?? '').trim()) { const iv = importFermVessels(ctx.importVessels)[+q.lbl.match(/\d+/)[0] - 1];
+          if (iv?.label) { a[q.lbl] = String(iv.label).trim().slice(0, 40); persist(); } }
         if (q.lbl) { const fermSug = /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : '';
           const sugTick = fermSug ? h('input', { type: 'checkbox', class: 'setupLabelSug', style: 'width:22px;min-width:0;height:22px;flex:none;margin:0', title: 'Use the suggested name as its Label', ...(a[q.lbl] === fermSug ? { checked: true } : {}),
             onchange: e => { a[q.lbl] = e.target.checked ? fermSug : '';
@@ -25863,6 +25877,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             try { readFields(work, box); potExtrasRead(work); steamPickRead(work); heater2Read(work); probe4Read(work); } catch { }
             // None picked on 4. Probe Type: its parts page's Temperature Probe is unticked too, as ✋ No Probe does (2026-12-28)
             if (work.tempKind === 'none' && partsClean(a[v + 'Parts']).probe) { const pt = { ...partsClean(a[v + 'Parts']) }; delete pt.probe; a[v + 'Parts'] = pt; queueMicrotask(() => { box._rebuild?.(); lock(); placeLock(box); }); }
+            // Method and Skynet Control? are one answer (2026-12-31): Manual Control unticks it on How is it heated?, any other method ticks it
+            if ((work.heat === 'gas' || work.heat === 'element') && !work.aio && work.heaterMethod && (a[v + 'Heat'] in HEAT_SKY_START)) {
+              const sk = work.heaterMethod !== MANUAL_CONTROL;
+              if (sk !== (work._skyHeat !== false && (work.heat === 'element' || work._skyHeat === true))) { a[v + 'Skynet'] = sk; work._skyHeat = sk; queueMicrotask(() => box._rebuild?.()); } }
             // a Where picked here for a Heating Element is its place on the vessel's page (4.2) and the Vessel Layout too, coming back (2026-12-31)
             { const pt = partsClean(a[v + 'Parts']); let ch = false;
               for (const [pk, f] of Object.entries(BOX_HEATER_OF)) if (pt[pk] && isHeaterPlace(work[f]) && work[f] !== pt[pk] && !spotTakenBy(pt, work[f], pk)) { pt[pk] = work[f]; ch = true; }
@@ -26414,7 +26432,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           if (impF && !answered.has(q.id) && !impFermCounted) { a[q.id] = String(Math.min(impF, FERMENTORS_MAX)); impFermCounted = true;
             // each one's Volume from the Importer's Vessels page, in the Interview's Units, where its size is not answered yet
             importFermVessels(ctx.importVessels).slice(0, FERMENTORS_MAX).forEach((v, i) => { const k = `f${i + 1}Size`, l = volLiters(v.volume, v.volumeUnits);
-              if (l && (a[k] === undefined || a[k] === '')) a[k] = String(volShown(l, a.units)); }); }
+              if (l && (a[k] === undefined || a[k] === '')) a[k] = String(volShown(l, a.units));
+              const lk = `f${i + 1}Label`; if (!String(a[lk] ?? '').trim() && String(v.label ?? '').trim()) a[lk] = String(v.label).trim().slice(0, 40); }); }
           // and the Number of Pumps on the pumps it found (OakBarn Brewery, 2026-12-16: "Pumps did not import"), while it is blank or not answered
           const impP = q.id === 'pumpTotal' && a.potKind === 'import' ? Math.min(ctx.importPumps.length, PUMPS_MAX) : 0;
           if (impP && !impPumpCounted && (!answered.has(q.id) || a[q.id] === undefined || a[q.id] === '')) { a[q.id] = String(impP); impPumpCounted = true; }
