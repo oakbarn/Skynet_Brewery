@@ -436,7 +436,7 @@ export function vesselRows(n) {
       ask: `How is Vessel ${n} heated?`, why: 'Tick the one that heats this vessel.', choices: (ctx, a) => heatChoicesOf(a, v), place: { tick: 'element', parts: v + 'Parts', part: 'element' }, start: ctx => D(ctx, 'Use') === 'aio' ? 'aio' : ok(heatChoicesOf({}, v), D(ctx, 'Heat')),
       // an All in One's heat page is not asked: its heat is All in One, set by hand (no Skynet Control of an All in One for now)
       show: a => a?.[v + 'Use'] !== 'aio',
-      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat' && k !== 'aio')], key: v + 'Skynet', use: v + 'Use', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP } },
+      sky: { ticks: [...MULTI_HEATS.map(([k]) => k).filter(k => k !== 'noheat' && k !== 'aio')], key: v + 'Skynet', use: v + 'Use', safety: v + 'Contactor', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP } },
     ...buildRows(v, `Vessel ${n}`, of, when, ctx => partsClean(D(ctx, 'Parts')), ctx => D(ctx, 'Size'))].map(q => ![v + 'Use', v + 'Aio', v + 'AioHas', v + 'Heat', v + 'Box'].includes(q.id) ? { ...q, aioOf: v, ...(q.id === v + 'Size' ? { aioNew: true } : {}) } : q);
 }
 // 🔨 Build a Vessel on the Build Tab (OakBarn Brewery, 2026-12-27: "the Interview process of a vessel build and the Build tab are the exact
@@ -1065,6 +1065,14 @@ export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.t
 // Skynet Control? of a vessel or fermentor as answered (or its start)
 export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
 export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
+// a Contactor or Safety Relay ahead of an electric heat (Rule 6.63; OakBarn Brewery, 2026-12-31: "in the set up for each element ... if there
+// is a Contactor or Relay Safety in addition to the On/Off of the heater"; "And a Relay can do the same as the contactor"): a Tick Box under
+// Skynet Control? on the heat page, never a question of its own. Unticked to start (most brewers have none). Ticked: its own row on the
+// Devices list, its Interface and Port set there like the heater's; one Contactor may power the heaters of several vessels
+export const SAFETY_HEATS = ['element', 'bottom', 'electricstove', 'hotplate', 'aiocontrol'];
+export const SAFETY_TICK_TIP = 'Ticked: a Contactor or Safety Relay must be on before this heat has power. A Process turns it on first and off again when no heater it powers is on. Its Interface and Port are set on the Devices list, and one Contactor can power the heaters of several vessels. Most breweries have none: leave it unticked.';
+export const safetyShows = (a, v, heat) => SAFETY_HEATS.includes(heat) && heatSkyOn(a, v, heat);
+export const safetyOn = (a, v, heat) => safetyShows(a, v, heat) && a?.[v + 'Contactor'] === true;
 // a fermentor's Temperature (OakBarn Brewery, 2026-12-06: "When Peltier is chosen for a fermentor, the temperature gauge cannot be read by
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
@@ -1774,7 +1782,7 @@ export const burnerPicsOfBox = k => burnerPicsOf({ burnerKind: ignitionKey(k) ==
 // what each Device is: kind (element, probe, valve, relay) and its words
 // heats Skynet can run once ticked: plugged in through a relay or SSR, or gas through a gas valve and an igniter
 export const PLUG_HEATS = ['electricstove', 'hotplate'], GAS_HEATS = ['gasstove', 'turkeyfryer'];
-export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'],
+export const PORT_DEVS = { pump: ['pump', 'Pump'], element: ['element', 'Heating Element'], element2: ['element', 'Additional Heating Element'], probe: ['probe', 'Temperature Probe'], contactor: ['relay', 'Contactor or Safety Relay'],
   burner: ['valve', 'Gas Burner'], igniter: ['relay', 'Igniter'], chamber: ['relay', 'Fermentation Chamber Cooling'], chamberHeat: ['relay', 'Fermentation Chamber Heat'], chamberProbe: ['probe', 'Fermentation Chamber Temperature Probe'], fermHeat: ['relay', 'Fermentor Heat'], peltier: ['relay', 'Peltier'], peltierHeat: ['relay', 'Peltier Heat'],
   glycol: ['valve', 'Glycol Valve'], spargeProbe: ['probe', 'Sparge Return Temperature Probe'],
   spargeValve: ['valve', 'Sparge Return Motorized Ball Valve'], steamValve: ['valve', 'Steam Slayer Motorized Ball Valve'],
@@ -1827,6 +1835,7 @@ function portNeedsAny(a, t) {
   const box = a?.[t + 'Box'] || {};
   if (sky && (adds.includes('burner') || GAS_HEATS.includes(heat))) { put('burner'); const ig = box.igniter ?? (() => { try { return interviewPot(a, t).igniter; } catch { return ''; } })(); if (!ig || igniterOnPort(ig)) put('igniter'); }      // only an Electronic igniter is on a Port (Rule 6.49); not picked yet: its row shows
   if (sky && parts.element2) put('element2');
+  if (out.some(([k]) => k === 'element') && safetyOn(a, one ? 'vessel' : `v${n}`, heat)) put('contactor');      // its Contactor or Safety Relay, after its heaters (Rule 6.63)
   // only an Electronic probe is read by Skynet: an Analog Gauge or an External Temperature has no Device and no Port (2026-12-06)
   if (adds.includes('probe') || parts.probe) { let tk = 'electronic'; try { tk = interviewPot(a, t).tempKind; } catch { } if (TEMP_READ(tk) || (adds.includes('probe') && !['analog', 'external'].includes(tk) && box.tempKind !== 'none')) put('probe'); }      // ✋ No Probe: Temperature None (2026-12-17)
   // the Temperature Probe in the Sparge Return's Tee (OakBarn Brewery, 2026-12-06, his 4.12 picture: "Needed to be added to the Interface
@@ -2083,6 +2092,10 @@ export function elemProbesResolve(devs, list) {
   // a Gas Burner Valve and its vessel's Igniter go together: the Burner Voice Command turns both on, Flame Out turns both off (OakBarn
   // Brewery, 2026-12-06: "Brew Kettle Burner which includes both the Gas Valve and any Igniter if needed")
   for (const x of list) { const d = devs[x.id]; if (x.k !== 'burner' || !d) continue; const ig = devs[`${x.t}_igniter`]; if (ig?.name) d.flameIgniter = ig.name; else delete d.flameIgniter; }
+  // each heater names its vessel's Contactor or Safety Relay (Rule 6.63): the Contactor step turns it on before the heater
+  for (const x of list) { const d = devs[x.id]; if (x.kind !== 'element' || !d) continue; const c = devs[`${x.t}_contactor`]; if (c?.name) d.safetyContactor = c.name; else delete d.safetyContactor; }
+  // one Contactor for several vessels (saved on each vessel's row with the same Name): one Device, built once
+  { const one = new Map(); for (const x of list) { const d = devs[x.id]; if (x.k !== 'contactor' || !d?.name) continue; if (one.has(d.name)) devs[x.id] = one.get(d.name); else one.set(d.name, d); } }
   return devs;
 }
 export const devPortWords = e => e?.leftOut ? 'Left out (no Port): not built. Add it on the Build Tab later' : e?.external ? `${e.name}: Externally Controlled` : e ? `${e.name}: ${e.device}, ${e.probeIndex ? `1-Wire Index ${e.probeIndex}` : `Port ${e.channel ?? '?'}`}` : 'Not set yet';
@@ -2387,7 +2400,7 @@ export const SETUP_QUESTIONS = [
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
   { id: 'vesselHeat', group: 'vesselQ', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
-    sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
+    sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', safety: 'vesselContactor', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => { const h = ctx.defaults?.vesselHeat === 'aiocontrol' ? 'aiomanual' : ctx.defaults?.vesselHeat; return ONE_HEATS.some(([k]) => k === h) ? h : ''; } },      // an earlier Controllable pick is the hand-set All in One now
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
@@ -2795,6 +2808,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.lbl) a[q.lbl] = String(ctx.defaults?.[q.lbl] ?? '');      // a vessel's Label (2026-11-30)
   for (const q of list) if (q.ownKeep) { const o = ownKeepClean(ctx.defaults?.[q.ownKeep]); if (o) a[q.ownKeep] = o; }      // My own pot's, kept while a ready-made one is picked
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
+  for (const q of list) if (q.sky?.safety) a[q.sky.safety] = ctx.defaults?.[q.sky.safety] === true;      // its Contactor or Safety Relay tick (Rule 6.63)
   for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
@@ -2991,7 +3005,8 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.ownKeep) { const o = a[q.id] && a[q.id] !== BIAB_OWN ? ownKeepClean(a[q.ownKeep]) : null; if (o) brewDefaults[q.ownKeep] = o; else delete brewDefaults[q.ownKeep]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
     if (q.aioPair && /Heat$/.test(q.id) && a[q.id] === 'aio') brewDefaults[q.aioPair] = 'aio';      // an All in One here is an All in One on Used for (no Skynet Control? box for it now)
-    if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key]; }
+    if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key];
+      if (q.sky.safety) { if (SAFETY_HEATS.includes(t) && (a[q.sky.key] ?? skyStartOf(q, t)) && a[q.sky.safety] === true) brewDefaults[q.sky.safety] = true; else delete brewDefaults[q.sky.safety]; } }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t)) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
@@ -3051,7 +3066,7 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
     ks.add(q.id);
     if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); }      // on its page (2026-12-29)
     if (q.conn) ks.add(q.id + 'Conn');
-    for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
+    for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.sky?.safety, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
     if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));
     if (q.chamber?.temp) ks.add(q.chamber.temp.replace(/ChTemp$/, 'ChProbeType'));
     if (q.vol) ks.add(q.vol + 'L');
