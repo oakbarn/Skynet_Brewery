@@ -51,7 +51,7 @@ assert.ok(app.includes("if (q.id === 'mfPumps' && !answered.has(q.id) && (a[q.id
 assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Fermentor 1' }, 1, 2).f2Label, 'Fermentor 2');
 assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Big Bertha' }, 1, 2).f2Label, undefined);
 // 8. 4.7 Gas Burner: a gas valve Skynet runs, an igniter (not Hand Lit) and a probe start on Hysteresis; a picked Method stays; Hand Lit Direct only
-assert.ok(app.includes("const start = ks.includes('hysteresis') ? 'hysteresis' : ks[0];") && app.includes("(!w.heaterMethodPicked && w.heaterMethod !== start)") && app.includes("if (t.dataset.k === 'heaterMethod') obj.heaterMethodPicked = true;"));
+assert.ok(app.includes("const start = w._skyHeat !== true ? MANUAL_CONTROL : sky.includes('hysteresis') ? 'hysteresis' : sky[0];") && app.includes("(!w.heaterMethodPicked && w.heaterMethod !== start)") && app.includes("if (t.dataset.k === 'heaterMethod') obj.heaterMethodPicked = true;"));
 assert.ok(si.vesselBoxClean({ heaterMethod: 'onoff', heaterMethodPicked: true }).heaterMethodPicked === true, 'the pick is kept');
 const gb = await import('../public/gasburner.js');
 assert.deepEqual(gb.gasMethodChoices({ igniter: 'pilot', sky: true, probe: true })[1], 'hysteresis');

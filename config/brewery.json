@@ -6480,6 +6480,12 @@
   "wrapAlways": true,
   "manifoldSets": [
     {
+      "id": "msHERMSBath",
+      "name": "HERMS Bath",
+      "skynet": true,
+      "steps": []
+    },
+    {
       "id": "ms1",
       "name": "Tap Water to HLT",
       "skynet": true,
@@ -6944,12 +6950,6 @@
           "iso": true
         }
       ]
-    },
-    {
-      "id": "msHERMSBath",
-      "name": "HERMS Bath",
-      "skynet": true,
-      "steps": []
     }
   ],
   "cannedSetsMade": [
