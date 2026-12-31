@@ -98,7 +98,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { isDropIn, heaterOther, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { isDropIn, heaterOther, isHeaterPlace, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -24804,12 +24804,20 @@ function spotOpt(v, k, s, w) {
   const by = spotTakenBy(v, s, k);
   return h('option', { value: s, ...(v[k] === s ? { selected: true } : {}), ...(by ? { disabled: true, title: `Used by the ${partWord(by)}` } : {}) }, (by ? '⛔ ' : '') + w);
 }
+// a Heating Element moved on the vessel's page (4.2) is where it is: the box's own Where (10. How Heated, 10B. Heater 2 on 4.3), kept from
+// an earlier pick there, no longer holds the old place (OakBarn Brewery, 2026-12-31, his 4.3 picture: "Element Location did not change here either")
+const BOX_HEATER_OF = { element: 'heater', element2: 'heater2' };
+function dropBoxHeater(a, partsKey, part) {
+  const bk = partsKey.replace(/Parts$/, 'Box'), f = BOX_HEATER_OF[part], b = a[bk];
+  if (!f || !b || typeof b !== 'object' || !(f in b)) return;
+  const nb = { ...b }; delete nb[f]; a[bk] = Object.keys(nb).length ? nb : '';
+}
 // pop: on the vessel's page, a click on a Tick Box or a Where on the vessel? opens the Vessel Layout pop-up with that click made (OakBarn
 // Brewery, 2026-12-28, his 4.2 picture: "Click any of these and the Vessel Layout pops up")
 function setupPartRows(mrows, v, redraw, pop = null) {
   const after = () => { redraw(); pop?.(); };
   return mrows.map((rowCh, ri) => h('div', { class: 'setupTicks setupMulti' + (rowCh.length > 6 ? ' setupMultiOne' : '') }, ...rowCh.map(([k, t]) => h('div', { class: 'setupTick' },
-    h('label', { class: 'setupMultiTick' }, h('span', {}, t), h('input', { type: 'checkbox', ...(v[k] ? { checked: true } : {}), onchange: e => {
+    h('label', { class: 'setupMultiTick' }, h('span', {}, t), h('input', { type: 'checkbox', ...(v[k] ? { checked: true } : {}), ...(k === 'element' ? { disabled: true, title: 'Ticked by How is it heated? (Internal Electric Element)' } : {}), onchange: e => {
       if (e.target.checked) v[k] = freeSpot(v, k); else delete v[k];
       after(); } })),
     // the Sight Glass: Left or Right only, two boxes (Rule 2.6); the rest: Front or Back, 20 places, a Drop Down
@@ -24830,6 +24838,10 @@ function setupPartRows(mrows, v, redraw, pop = null) {
 // head: the vessel's heading on its page, for the title (layoutTitle in public/setupinterview.js)
 function vesselLayoutPop(parts, mrows, redraw, head = '') {
   const p = h('dialog', { class: 'miniDlg vesselLayout', 'data-nomenu': '' }), end = () => { p.close(); p.remove(); };
+  // the Heating Element's place here too, beside the other parts, so every part is changed in one spot (2026-12-31): its Tick Box stays
+  // ticked (How is it heated? ticks it), just before the Additional Heating Element
+  if (mrows && parts.element) { const last = mrows.length - 1, r = mrows[last].filter(([k]) => k !== 'element'), at = r.findIndex(([k]) => k === 'element2');
+    r.splice(at < 0 ? r.length : at, 0, ['element', partWord('element')]); mrows = mrows.map((x, i) => i === last ? r : x); }
   const pic = h('div', { class: 'vesselLayoutPic' }), match = h('div', { class: 'vesselLayoutMatch' });
   // the parts ticked "=" a vessel with only those places (OakBarn Brewery's picture, 2026-11-30): the same boxes as the page, a change
   // shows here and on the page
@@ -24847,6 +24859,17 @@ function vesselLayoutPop(parts, mrows, redraw, head = '') {
     ...(mrows ? [h('p', { class: 'vesselLayoutSay' }, 'The parts you ticked are filled in.'), match] : []));
   p.addEventListener('cancel', ev => { ev.preventDefault(); end(); });
   p._btnOrder = true; document.body.append(p); p.showModal();
+  coverInterview(p);
+}
+// a pop-up over the Setup Interview covers the whole Interview, so its Next ▶ buttons (top and bottom) can not be clicked by mistake in
+// place of Close (OakBarn Brewery, 2026-12-31, his Vessel Layout picture: "Make this dialog vertical enough to cover the Next Button as I
+// keep wanting to click it instead of close"; "The one at the bottom also"): its top lines up with the Interview's top, its Close where
+// the Interview's buttons are, and it is at least as tall and as wide as the Interview
+function coverInterview(p) {
+  const iv = [...document.querySelectorAll('dialog.setupDlg[open]')].pop(); if (!iv || iv === p) return;
+  const r = iv.getBoundingClientRect(), pad = 8;
+  Object.assign(p.style, { marginTop: Math.max(0, r.top - pad) + 'px', marginBottom: 'auto', boxSizing: 'border-box',
+    minHeight: Math.min(window.innerHeight - Math.max(0, r.top - pad), r.height + 2 * pad) + 'px', minWidth: Math.min(window.innerWidth - 16, r.width + 2 * pad) + 'px' });
 }
 // paras: more words under the first line; side: a second pop-up beside it, with the same buttons; any button closes both
 // (OakBarn Brewery, 2026-12-01, his Close Dialog picture: "Popup side by side. One close, both close")
@@ -25550,10 +25573,13 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               if (!pv[pl.part]) pv[pl.part] = freeSpot(pv, pl.part);
               // the drop down: Mid Low and Middle first, the High places last; under it 📐 Vessel Layout pops up the vessel with every place,
               // the one picked filled in (OakBarn Brewery, 2026-12-01, his 4.2 pictures)
+              // the pick goes into the vessel's parts as they are NOW: on a joined page the parts question below makes its own copy after this
+              // one, so writing to pv was lost, and the Vessel Layout and the built vessel kept the old place (OakBarn Brewery, 2026-12-31, his
+              // 4.2 pictures: "I changed the Element location but it did not change on the layout")
               return h('div', {}, underTick(h('p', { class: 'setupPlace setupUnder' }, positionName('b', {}, (ch.find(([k]) => String(k) === String(pl.tick))?.[1] || '') + ': Where on the vessel? '),
-                h('select', { title: 'Where it is on the vessel', onchange: e => { pv[pl.part] = e.target.value; } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
+                h('select', { title: 'Where it is on the vessel', onchange: e => { (a[pl.parts] = a[pl.parts] || {})[pl.part] = e.target.value; dropBoxHeater(a, pl.parts, pl.part); persist(); draw(); } }, ...ELEMENT_SPOT_GROUPS.map(([g, spots]) => h('optgroup', { label: g },
                   ...spots.map(([s, w]) => spotOpt(pv, pl.part, s, w))))))),
-                grpOn ? '' : h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: pv[pl.part] }, null, null, headOf(q, a)) }, '📐 Vessel Layout'))); })() : '',
+                grpOn ? '' : h('p', { class: 'setupPlace' }, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: () => vesselLayoutPop({ [pl.part]: (a[pl.parts] || pv)[pl.part] }, null, null, headOf(q, a)) }, '📐 Vessel Layout'))); })() : '',
             // All in One ticked: its Skynet Control? Tick Box under it (OakBarn Brewery, 2026-12-02, his 4.2 picture); ticked to start
             // every heat source and way of cooling gets it (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures), and each change brings
             // the blue pop-up with ✔ Acknowledge, for Skynet or for Manual
@@ -25826,6 +25852,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             try { readFields(work, box); potExtrasRead(work); steamPickRead(work); heater2Read(work); probe4Read(work); } catch { }
             // None picked on 4. Probe Type: its parts page's Temperature Probe is unticked too, as ✋ No Probe does (2026-12-28)
             if (work.tempKind === 'none' && partsClean(a[v + 'Parts']).probe) { const pt = { ...partsClean(a[v + 'Parts']) }; delete pt.probe; a[v + 'Parts'] = pt; queueMicrotask(() => { box._rebuild?.(); lock(); placeLock(box); }); }
+            // a Where picked here for a Heating Element is its place on the vessel's page (4.2) and the Vessel Layout too, coming back (2026-12-31)
+            { const pt = partsClean(a[v + 'Parts']); let ch = false;
+              for (const [pk, f] of Object.entries(BOX_HEATER_OF)) if (pt[pk] && isHeaterPlace(work[f]) && work[f] !== pt[pk] && !spotTakenBy(pt, work[f], pk)) { pt[pk] = work[f]; ch = true; }
+              if (ch) a[v + 'Parts'] = pt; }
             placeLock(box);
             if (work.steam && work.steam !== 'none' && work.steamFit) a[v + 'SteamValve'] = work.steamFit;      // the Manual Valves page's Steam row too, like a clone
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
@@ -25994,8 +26024,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           // Vessel 1 sets the defaults: a part ticked, unticked or moved asks if it is the default (2026-12-05)
           // an element's place stays only while an element heats it (his 4.2 picture: Gas Burner ticked, yet a Heating Element on the Back)
           if (v.element && a[q.id.replace(/Parts$/, 'Heat')] !== 'element') { delete v.element; persist(); }
-          const layout = () => vesselLayoutPop({ ...a[q.id] }, mrows, pv => { a[q.id] = { ...pv }; persist(); draw(); }, headOf(grp?.rows?.find(x => x.id.endsWith('Use')) || q, a));
-          body.append(...setupPartRows(mrows, v, () => { persist(); draw(); }, layout),
+          // an element moved here: the box's own Where on 4.3 follows it (dropBoxHeater)
+          const was = { element: v.element, element2: v.element2 }, moved = pv => { for (const k of Object.keys(was)) if (pv[k] !== was[k]) dropBoxHeater(a, q.id, k); };
+          const layout = () => vesselLayoutPop({ ...a[q.id] }, mrows, pv => { moved(pv); a[q.id] = { ...pv }; persist(); draw(); }, headOf(grp?.rows?.find(x => x.id.endsWith('Use')) || q, a));
+          body.append(...setupPartRows(mrows, v, () => { moved(v); persist(); draw(); }, layout),
             h('p', {}, h('button', { type: 'button', title: 'Show the places on a sample vessel: Front, Back and Sight Glass', onclick: layout }, '📐 Vessel Layout')),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'branch') {

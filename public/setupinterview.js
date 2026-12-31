@@ -287,7 +287,7 @@ export const TANGENTIAL_SPOT_GROUPS = [['', spotList('f', ['ll', 'lr'])], ['Fron
 // the Sparge Arm and the Steam Slayer: the High places only (his parts picture)
 export const HIGH_SPOT_GROUPS = [['Front', spotList('f', ['hl', 'hr'])], ['Back', spotList('b', ['hl', 'hr'])]];
 // a part's drop down in sections, when it has its own order (and its own places: the High ones for the Sparge Arm and Steam Slayer)
-export const SPOT_GROUPS = { probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
+export const SPOT_GROUPS = { element: ELEMENT_SPOT_GROUPS, probe: PROBE_SPOT_GROUPS, tangential: TANGENTIAL_SPOT_GROUPS, sparge: HIGH_SPOT_GROUPS, steamSlayer: HIGH_SPOT_GROUPS };
 // one place, one IP (OakBarn Brewery, 2026-12-02: "if a Vessel IP Location is Used, it is locked out so no other thing can be placed as that
 // IP. You can Daisy Chain off of the IP But a Drain and Temperature Probe IP on a Vessel cannot share the same IP"): the part already at
 // this place, other than this one (the Sight Glass has its own two sides)
