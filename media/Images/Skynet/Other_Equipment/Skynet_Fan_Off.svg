@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+  <!-- MIT License Granted. Copyright (c) OakBarn Brewery 2026. Drawn new for Skynet. Skynet Fan (Rule 6.63, OakBarn Brewery 2026-12-31): a square box fan, Off (grey blades) -->
+  <defs><radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b4248"/><stop offset="1" stop-color="#1a1d20"/></radialGradient></defs>
+  <rect x="11" y="11" width="128" height="128" rx="14" fill="#2b3035" stroke="#0b0c0e" stroke-width="3"/>
+  <circle cx="75" cy="75" r="56" fill="url(#g)" stroke="#59616a" stroke-width="3"/>
+  <g fill="#8c959e" stroke="#0b0c0e" stroke-width="1.5">
+    <path d="M75 75 C70 55 72 30 90 24 C100 34 92 58 75 75Z"/>
+    <path d="M75 75 C70 55 72 30 90 24 C100 34 92 58 75 75Z" transform="rotate(90 75 75)"/>
+    <path d="M75 75 C70 55 72 30 90 24 C100 34 92 58 75 75Z" transform="rotate(180 75 75)"/>
+    <path d="M75 75 C70 55 72 30 90 24 C100 34 92 58 75 75Z" transform="rotate(270 75 75)"/>
+  </g>
+  <circle cx="75" cy="75" r="11" fill="#4a5158" stroke="#0b0c0e" stroke-width="2"/>
+  <g fill="#59616a"><circle cx="22" cy="22" r="4"/><circle cx="128" cy="22" r="4"/><circle cx="22" cy="128" r="4"/><circle cx="128" cy="128" r="4"/></g>
+</svg>

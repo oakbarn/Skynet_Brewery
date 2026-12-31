@@ -36,7 +36,7 @@ assert.equal(itemKind(ig('MB_23_do_BrewKettleIgnitor_Wo1')), 'igniter', 'his spe
 assert.equal(itemKind(ig('MB_22_do_LittleMacIgnitor_Wo1')), 'igniter');
 assert.equal(itemKind(ig('MB_5_do_HLT_Spark_B1')), 'igniter');
 assert.equal(itemKind(ig('MB_6_do_Sparge_Pump_B1')), 'pump', 'Sparge is not a spark');
-assert.equal(itemKind(ig('MB_17_do_BigMac2Contactor_Wo1')), 'other', 'the contactor stays on Other items');
+assert.equal(itemKind(ig('MB_17_do_BigMac2Contactor_Wo1')), 'contactor', 'the contactor is not an igniter: it is on its own Contactors page (Rule 6.63)');
 assert.equal(itemKind({ type: 'hysteresis', bru: { name: 'MB_31_hys_BrewKettle_Gas_Wo1' }, label: '' }), 'burner', 'the burner is still a Gas Burner');
 
 // ---- the Gas Burner it lights starts on the burner named for the same vessel

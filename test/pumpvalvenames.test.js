@@ -80,7 +80,7 @@ console.log('pump valve names ok');
   const page = fs.readFileSync(new URL('../public/importer/importer.js', import.meta.url), 'utf8'), server = fs.readFileSync(new URL('../importer.js', import.meta.url), 'utf8');
   assert.match(page, /if \(e\.bruId && \(k === 'pump' \|\| k === 'valve' \|\| k === 'igniter' \|\| \(e\.kind === 'igniter' && k\)\)\) kinds\[e\.bruId\] = k;/);
   assert.match(page, /return \{ labels, shows, styles, links, skips, kinds,/);
-  assert.match(server, /skips, kinds, future,/);
+  assert.match(server, /skips, kinds, (ownTypes, )?future,/);
   assert.match(server, /kinds: kinds && typeof kinds === 'object'/); }
 console.log('pump valve picks ok');
 
