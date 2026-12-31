@@ -53,7 +53,7 @@ import { SKIP_JOB, NO_SKIP_JOBS, isBurnerDev, GAS_METHOD_KEYS, isFermChiller, FE
 import { CAL_KINDS, CAL_TYPES, calSummary, pairsFrom, pairsText, pwmVolts } from './calibrations.js';
 import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
-import { isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
+import { cleanLabel, isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
 import { BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
@@ -88,7 +88,7 @@ import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet conf
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
 import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { MOTOR_LOOKS, switchRows, switchValves, startLook, pickProblem, manualWords } from './valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
-import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
+import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool, labelProblem, voiceProblem } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
@@ -24304,11 +24304,12 @@ async function valveSwitchDialog() {
 $('#wiringBtn').onclick = guard(() => wiringDialog());
 const WIRING_TIPS = {
   tab: 'The Tab the Device is on.',
-  label: 'The Label shown on the Tab.',
+  label: 'The Label shown on the Tab. Type a new one here. It can\'t be blank.',
+  voice: 'The words that run it by voice. Type new ones, or leave it blank for none. Each Voice Command must be Unique.',
   type: 'The Device Type.',
   iface: 'The board this Device is wired to. ➕ Add new Interface… adds a board.',
   port: 'The pin on the board it is wired to, from the free ones. A DS18B20 probe has its 1-Wire Index instead.',
-  name: 'The Device name. A Device that has its Suggested Name follows its new Port. Untick to keep the old name.',
+  name: 'The Device name. It starts on the Suggested Name, which follows the new Port and Label. Untick New Name to keep the old name.',
   fixed: 'Set in its own Properties.',
   real: 'Wired to a real board: its Port is locked. Only a sample board\'s Ports change here.',
   jobs: 'Fills the heater and probe jobs of the Brew Process from what each vessel is (HLT, Mash Tun, Brew Kettle). When two vessels do the same job, you pick which one.',
@@ -24401,22 +24402,30 @@ async function wiringDialog() {
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   const original = name => S.config.elements.find(e => e.name === name);
-  const savedPick = e => ({ iface: e.device || '', port: isOneWire(e) ? owChoiceOf(e) : String(e.channel ?? ''), future: !!e.futureUse });
-  const moved = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && (p.iface !== s.iface || p.port !== s.port || !!p.future !== s.future); };
+  const savedPick = e => ({ iface: e.device || '', port: isOneWire(e) ? owChoiceOf(e) : String(e.channel ?? ''), future: !!e.futureUse, label: e.label || '', voice: cleanApiName(e.apiName) });
+  const moved = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && (p.iface !== s.iface || p.port !== s.port || !!p.future !== s.future || (p.label ?? s.label) !== s.label || cleanApiName(p.voice ?? s.voice) !== s.voice); };
   const futureOnly = e => { const p = picks.get(e.name), s = savedPick(e); return !!p && p.iface === s.iface && p.port === s.port; };
   const dirty = () => [...picks.keys()].some(n => { const e = original(n); return e && moved(e); });
   const pickOf = e => picks.get(e.name) || savedPick(e);
-  const nowOf = e => picks.has(e.name) ? wiredAs(e, picks.get(e.name).iface, picks.get(e.name).port) : e;
+  // as the table shows it now: the Interface and Port picked, the Label and Voice Command typed
+  const nowOf = e => { if (!picks.has(e.name)) return e; const p = picks.get(e.name), w = wiredAs(e, p.iface, p.port);
+    if (typeof p.label === 'string') w.label = p.label; if (typeof p.voice === 'string') { if (cleanApiName(p.voice)) w.apiName = cleanApiName(p.voice); else delete w.apiName; } return w; };
   const working = () => S.config.elements.map(nowOf);
   const rawSug = e => { try { return suggestName({ iface: ifaceIdOf(e.device), port: portForName(e), code: e.typeCode ?? defaultCode(e), type: e.type, label: e.label, tab: tabIdOf(nameTab(e)) }); } catch { return ''; } };
   const follows = e => { try { return deviceSuggestion(e) === e.name; } catch { return false; } };      // its Name is its Suggested Name
-  const renameOf = e => picks.get(e.name)?.rename ?? follows(e);
+  // the Name starts on the Suggested Skynet Name (OakBarn Brewery, 2026-12-31: "the name use the suggested Skynet name by default");
+  // untick New Name to keep the Name it has
+  const renameOf = e => picks.get(e.name)?.rename ?? true;
   const ifText = n => { const id = ifaceIdOf(n); return id ? `${id}: ${n}` : n; };
-  const body = h('tbody');
-  const set = (e, change) => { const p = { ...pickOf(e), rename: renameOf(e), ...change }; picks.set(e.name, p); draw(); };
+  const body = h('tbody'), cols = voiceOn() ? 8 : 7;
+  // drawn again a moment later, once a Tab or click has moved the focus on, so the box it went to keeps it
+  const set = (e, change) => { const p = { ...pickOf(e), rename: renameOf(e), ...change }; picks.set(e.name, p); setTimeout(draw, 0); };
   function draw() {
+    // the box being typed in keeps the focus when the table is drawn again (Tab from the Label to the Voice Command)
+    const act = document.activeElement, focusOn = dlg.contains(act) && act.getAttribute?.('aria-label');
     const els = working(), devs = S.config.devices || [], rows = wiringRows(S.config);
-    const preview = applyWiring(S.config, new Map(rows.map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
+    const voiceItems = [...els, ...(S.config.graphics || []).filter(g => g?.kind === 'ip' && g.fitting === 'manualValve')];
+    const preview = applyWiring(S.config, new Map(rows.map(e => [e.name, { ...pickOf(e), rename: picks.has(e.name) && renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
     const newName = new Map(rows.map(e => [e.name, preview.elements[S.config.elements.indexOf(e)]?.name || e.name]));
     body.replaceChildren();
     for (const e of rows) {
@@ -24435,10 +24444,10 @@ async function wiringDialog() {
           let to = ifSel.value;
           if (to === ADD_IFACE) { to = await addInterfaceDialog({}); if (!to) { ifSel.value = p.iface; return; } await load(); }
           // a new Interface: the same Port when it is free there, else the first free one that fits
-          const free = portChoices(e, to, els, S.config.devices || []);
+          const free = portChoices(e, to, els, S.config.devices || [], { all: true });
           set(e, { iface: to, port: free.includes(p.port) ? p.port : free[0] ?? '' });
         });
-        const free = portChoices(e, p.iface, els, devs), b = boardOfDevice({ device: p.iface }, devs), id = ifaceIdOf(p.iface);
+        const free = portChoices(e, p.iface, els, devs, { all: true }), b = boardOfDevice({ device: p.iface }, devs), id = ifaceIdOf(p.iface);
         const portSel = h('select', { class: 'pinSel', 'aria-label': `Port of ${e.label || e.name}` }, h('option', { value: '' }, !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'),
           ...free.map(x => kind === 'onewire' ? h('option', { value: x }, owChoiceText(x, id)) : pinOption(x, b, now, p.iface)),
           ...(p.port && !free.includes(p.port) ? [h('option', { value: p.port }, kind === 'onewire' ? owChoiceText(p.port, id) : pinLabel(p.port, b, now))] : []));
@@ -24449,17 +24458,24 @@ async function wiringDialog() {
       }
       const nn = newName.get(e.name), willRename = nn !== e.name;
       const sug = kind === 'fixed' || !portKeys(now).length ? '' : rawSug(now), showTick = changed && !!sug && sug !== e.name;
-      const tick = showTick ? h('label', { class: 'wiringTick', title: WIRING_TIPS.name }, h('input', { type: 'checkbox', class: 'tick', ...(renameOf(e) ? { checked: true } : {}), onchange: ev => set(e, { rename: ev.target.checked }) }), ' New Name') : '';
+      const tick = showTick ? h('label', { class: 'wiringTick', title: WIRING_TIPS.name }, h("input", { type: "checkbox", class: "tick", "aria-label": `New Name of ${e.name}`, ...(renameOf(e) ? { checked: true } : {}), onchange: ev => set(e, { rename: ev.target.checked }) }), ' New Name') : '';
       const nameCell = h('td', { class: 'wiringName' }, h('div', {}, e.name), willRename ? h('div', { class: 'wiringNew' }, '→ ', nn) : '', tick);
-      const prob = kind === 'fixed' ? null : rowProblem(now, els, devs), warn = prob?.error || (changed ? prob?.warn : '');
+      const labelIn = h('input', { type: 'text', class: 'wiringLabel', value: p.label ?? e.label ?? '', 'aria-label': `Label of ${e.name}`, title: WIRING_TIPS.label,
+        oninput: ev => { const c = cleanLabel(ev.target.value); if (c !== ev.target.value) ev.target.value = c; }, onchange: ev => set(e, { label: cleanLabel(ev.target.value) }) });
+      const voiceIn = voiceOn() ? h('input', { type: 'text', class: 'wiringVoice', value: p.voice ?? cleanApiName(e.apiName), 'aria-label': `Voice Command of ${e.name}`, title: WIRING_TIPS.voice,
+        onchange: ev => set(e, { voice: ev.target.value }) }) : null;
+      const textBad = labelProblem(now.label) || (voiceIn ? voiceProblem(now.apiName, e.name, voiceItems) : '');
+      if (textBad) (labelProblem(now.label) ? labelIn : voiceIn).classList.add('ivBad');
+      const prob0 = kind === 'fixed' ? null : rowProblem(now, els, devs), prob = textBad ? { error: textBad } : prob0, warn = prob?.error || (changed ? prob?.warn : '');
       // Future Use: No Hardware Yet (PR 965 test run, item 8): the one place to see every Future Use Port, and untick it once it is wired
       const futCell = FUTURE_USE_TYPES.includes(e.type) ? h('input', { type: 'checkbox', class: 'tick', title: FUTURE_USE_TIP, 'aria-label': `${FUTURE_USE_WORDS}: ${e.label || e.name}`, ...(p.future ? { checked: true } : {}),
         onchange: ev => set(e, { future: ev.target.checked }) }) : '';
-      body.append(h('tr', { class: (changed ? 'wiringChanged' : '') + (p.future ? ' wiringFuture' : '') }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : e.workspace || ''), h('td', {}, e.label || ''), h('td', {}, shownType(e)),
-        h('td', {}, ifCell), h('td', {}, portCell), h('td', { class: 'c' }, futCell), nameCell));
-      if (warn && !(changed && futureOnly(e) && !prob?.error)) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: 7, class: prob?.error ? 'bad' : 'warnTxt' }, (prob?.error ? '⛔ ' : '⚠ ') + warn)));
+      body.append(h('tr', { class: (changed ? 'wiringChanged' : '') + (p.future ? ' wiringFuture' : '') }, h('td', {}, tab?.id ? `${tab.id}: ${tab.name}` : e.workspace || ''), h('td', {}, labelIn), h('td', {}, shownType(e)),
+        h('td', {}, ifCell), h('td', {}, portCell), h('td', { class: 'c' }, futCell), ...(voiceIn ? [h('td', {}, voiceIn)] : []), nameCell));
+      if (warn && !(changed && futureOnly(e) && !prob?.error)) body.append(h('tr', { class: 'wiringWarn' }, h('td', { colspan: cols, class: prob?.error ? 'bad' : 'warnTxt' }, (prob?.error ? '⛔ ' : '⚠ ') + warn)));
     }
-    if (!rows.length) body.append(h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'No Device on an Interface yet.')));
+    if (!rows.length) body.append(h('tr', {}, h('td', { colspan: cols, class: 'muted' }, 'No Device on an Interface yet.')));
+    if (focusOn) { const b = [...body.querySelectorAll('[aria-label]')].find(x => x.getAttribute('aria-label') === focusOn); if (b && b !== act) b.focus(); }
     undo.disabled = save.disabled = !dirty();
   }
   const save = h('button', { type: 'button', class: 'primary', title: 'Save the Interfaces, Ports and Names shown. Asks the name of the Schema first.' }, '💾 Save');
@@ -24472,18 +24488,20 @@ async function wiringDialog() {
   undo.onclick = async () => { if (dirty() && !await skyConfirm('Undo every change since the last Save?', { ok: 'Undo', danger: false })) return; picks.clear(); draw(); };
   save.onclick = guard(async () => {
     const els = working(), rows = wiringRows(S.config);
-    const bad = rows.map(e => [e, wiringKind(e) === 'fixed' || portLocked(e, S.config.devices) ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
+    const vItems = [...els, ...(S.config.graphics || []).filter(g => g?.kind === 'ip' && g.fitting === 'manualValve')];
+    const text = rows.map(e => { const n = nowOf(e), t = labelProblem(n.label) || (voiceOn() ? voiceProblem(n.apiName, e.name, vItems) : ''); return t ? [e, { error: t }] : null; }).find(Boolean);
+    const bad = text || rows.map(e => [e, wiringKind(e) === 'fixed' || portLocked(e, S.config.devices) ? null : rowProblem(nowOf(e), els, S.config.devices || [])]).find(([, p]) => p?.error);
     if (bad) throw new Error(`${bad[0].label || bad[0].name}: ${bad[1].error}`);
     const r0 = applyWiring(S.config, new Map(rows.filter(e => picks.has(e.name)).map(e => [e.name, { ...pickOf(e), rename: renameOf(e) }])), rawSug, e => tabIdOf(nameTab(e)));
     // the Future Use ticks changed here (item 8): set on the Devices being saved, by their place in the list (a rename keeps the place)
     const futs = rows.filter(e => picks.has(e.name) && !!picks.get(e.name).future !== !!e.futureUse);
     for (const e of futs) { const w = r0.elements[S.config.elements.indexOf(e)]; if (w) { if (picks.get(e.name).future) w.futureUse = true; else delete w.futureUse; } }
-    if (!r0.changed.length && !r0.renames.size && !futs.length) { picks.clear(); draw(); return; }
+    if (!r0.changed.length && !r0.renames.size && !futs.length && !r0.edited.length) { picks.clear(); draw(); return; }
     const to = await wiringSaveAs(); if (!to) return;      // Close: nothing is saved, the changes stay in the table
     if (to.fresh) { await api('POST', '/ui/schemas', { name: to.name, own: true }); S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); }
     const r = await api('PUT', '/ui/layout', { elements: r0.elements, graphics: r0.graphics });
     picks.clear(); await load(); draw();
-    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed.` : '.') + (futs.length ? ` ${futs.length} "${FUTURE_USE_WORDS}" tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
+    savedPop((to.fresh ? `New Schema "${to.name}" made and loaded. ` : '') + `${r0.changed.length} Device${r0.changed.length === 1 ? '' : 's'} rewired` + (r0.renames.size ? `, ${r0.renames.size} renamed` : '') + (r0.edited.length ? `, ${r0.edited.length} with a new Label or Voice Command.` : '.') + (futs.length ? ` ${futs.length} "${FUTURE_USE_WORDS}" tick${futs.length === 1 ? '' : 's'} changed.` : '') + renameNote(r));
   });
   const addIf = h('button', { type: 'button', title: 'Add a board. It is then in every Interface list here.', onclick: guard(async () => { if (await addInterfaceDialog({})) { await load(); draw(); } }) }, '➕ Add Interface…');
   const jobsBtn = h('button', { type: 'button', 'data-help': WIRING_TIPS.jobs, onclick: guard(async () => {
@@ -24493,7 +24511,7 @@ async function wiringDialog() {
   const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
   dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
     h('div', { class: 'bar' }, addIf, jobsBtn),
-    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), th('Name', 'name'))), body));
+    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), ...(voiceOn() ? [th('Voice Command', 'voice')] : []), th('Name', 'name'))), body));
   draw();
   dlg.showModal();
 }
@@ -24524,6 +24542,7 @@ async function sampleCards(box, after) {
     sm.needs ? h('div', { class: 'sampleNeeds' }, sm.needs) : '',
     h('button', { class: 'primary', onclick: guard(async () => {
       if (!confirm(`Add the sample "${sm.name}" as a new Schema and load it?\n\nYour own Schemas are kept just as they are. Running processes are stopped, and the panel goes to Simulator mode so nothing real is switched.`)) return;
+      if (!await sampleOverwriteOk(sm.id, sm.name)) return;
       const r = await api('POST', `/ui/samples/${sm.id}/load`);
       after?.(); wsName = null; await load(); setView('workspace');
       const bad = (r.problems || []).length;
@@ -27798,11 +27817,23 @@ async function nsiLand() {
   wsName = (S.config.workspaces.find(w => !w.build && !isHiddenTab(w)) || S.config.workspaces[0])?.name ?? null;
   setView('workspace'); renderSchemaPick();
 }
+// The Processes are shared by every Schema, and a sample writes its own copy of its Processes when it is loaded (OakBarn Brewery,
+// 2026-12-31: his own Schema, made from a sample with the Wiring Table, got the sample's Device names back in its Brew Day Processes).
+// When any of them is not the same as the sample's now, the brewer is asked first. Resolves true to go on.
+async function sampleOverwriteOk(id, name) {
+  let names = [];
+  try { names = (await api('GET', `/ui/samples/${id}/overwrites`)).names || []; } catch { return true; }
+  if (!names.length) return true;
+  const shown = names.slice(0, 12).map(n => '• ' + n).join('\n') + (names.length > 12 ? '\n• ...' : '');
+  return skyConfirm(`Loading the sample "${name}" writes its own copy of ${names.length === 1 ? 'this Process' : `these ${names.length} Processes`} over the one${names.length === 1 ? '' : 's'} you have now:\n${shown}\n\n` +
+    'Every Schema uses the same Processes. A Schema of your own that uses them (one made with the Wiring Table) would then use the sample\'s Device names on Brew Day. Skynet keeps a backup copy (.bak) of each Process it writes over.\n\nLoad the sample anyway?', { ok: '▶ Load the sample', danger: false });
+}
 // Add a Sample Schema (Fritz, 2026-10-28): a copy of a ready-made sample comes in as a new Schema of its own and is loaded.
 // Every Interface in it is a simulator and the panel goes to Simulator mode, so nothing real is switched.
 async function addSampleSchema(id, name = '') {
   const sm = (samples || []).find(x => x.id === id); if (!sm) return toast('No such sample', true);
   if (!await okToSwitch(name || sm.name, 'Adding the Sample Schema')) return;
+  if (!await sampleOverwriteOk(id, sm.name)) return;
   const r = await api('POST', `/ui/samples/${id}/load`, name ? { name } : undefined);
   await afterSchemaSwitch(`Sample Schema "${r.schema?.name || sm.name}" added and loaded`);
   const bad = (r.problems || []).length;
@@ -27810,9 +27841,10 @@ async function addSampleSchema(id, name = '') {
     const d = $('#valDlg'); d.innerHTML = '';
     d.append(h('div', { class: 'vdTitle' }, '🧪 Sample Schema added: Simulator mode'),
       h('div', { class: 'vdNote' },
-        h('p', {}, 'The new Schema ', h('b', {}, r.schema?.name || sm.name), ' is a copy of the sample "', sm.name, '". Your own Schemas were not changed: pick one in the Schema list to go back.'),
+        h('p', {}, 'The new Schema ', h('b', {}, r.schema?.name || sm.name), ' is a copy of the sample "', sm.name, '". The Tabs and Devices of your own Schemas were not changed: pick one in the Schema list to go back.'),
         h('p', {}, 'Every Interface in it has Connection Simulator, and ', r.wasSim ? 'the panel was already in Simulator mode and stays in it.' : 'the whole panel switched to Simulator mode.',
           ' Nothing real is switched. To use your own boards, set each Interface to its real connection and press 🔌 Real (beside ☰ Menu).'),
+        h('p', {}, 'To put the sample on your own boards and Ports: ☰ Menu > Devices > Wiring Table. Add your Interface there, pick each Device\'s Port, and Save it as a Schema of your own.'),
         bad ? h('p', {}, `⚠ ${bad} Process${bad > 1 ? 'es need' : ' needs'} a look on the Processes page.`) : ''),
       h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => d.close() }, '✔ OK')));
     d.onclose = () => res(); d.showModal();

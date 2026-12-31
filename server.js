@@ -58,7 +58,7 @@ import { BACKUP_MS, writeBackup, readBackup as readFermBackup, restoreBatches, r
 import { catchUpAdvanceLamp } from './lib/advancelamp.js';      // the Advance switch as a Lighted Button, Lamp only (Rule 1.20)
 import { catchUpStepPanel } from './lib/steppanel.js';      // the Brew Day step panel of the 3 Vessel Brew House (Rule 16.19)
 import { addManifoldSets, addManifoldIso } from './lib/manifoldcatchup.js';      // Manifold Sets for a Schema saved before them (Rule 16.17)
-import { listSamples, loadSample } from './lib/samples.js';
+import { listSamples, loadSample, sampleOverwrites } from './lib/samples.js';
 import { addSampleRecipes } from './lib/samplerecipes.js';
 import { Schemas, tabLockedMsg } from './lib/schemas.js';
 import { cleanTransfers, cleanFirst, cleanLowFactor, isTank } from './public/transfers.js';
@@ -1372,6 +1372,9 @@ async function route(req, res) {
     return ok(res, { ok: true, ...r, text: stripKeysText(fs.readFileSync(CONFIG, 'utf8')) });
   }
   if (p === '/ui/samples' && m === 'GET') return ok(res, listSamples(SAMPLES));
+  // the Processes a sample would write over (lib/samples.js sampleOverwrites): asked before it is loaded
+  const smo = /^\/ui\/samples\/([\w-]+)\/overwrites$/.exec(p);
+  if (smo && m === 'GET') return ok(res, { names: sampleOverwrites(SAMPLES, smo[1], engine) });
   const smp = /^\/ui\/samples\/([\w-]+)\/load$/.exec(p);
   if (smp && m === 'POST') {
     const meta = listSamples(SAMPLES).find(x => x.id === smp[1]); if (!meta) return fail(res, 404, 'No such sample');

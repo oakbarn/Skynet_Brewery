@@ -72,7 +72,7 @@ assert.equal(JSON.stringify(cfg.elements).includes(pump.name), true, 'the config
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 assert.match(html, /id="wiringBtn"/);
 assert.match(app, /\['Wiring Table', '#wiringBtn'\]/);
-const dlg = app.slice(app.indexOf('async function wiringDialog'), app.indexOf('async function wiringDialog') + 11000);
+const dlgAt = app.indexOf('async function wiringDialog'), dlg = app.slice(dlgAt, app.indexOf('\n}\n', dlgAt) + 2);
 assert.match(dlg, /dlgBtnGroup' }, save, undo, close, x\)/, 'Save · Undo · Close · ✕');
 assert.match(dlg, /addInterfaceDialog\(\{\}\)/, 'the same Add Interface pop-up');
 assert.ok(!/\bconfirm\(|alert\(/.test(dlg.replace(/skyConfirm\(/g, '')), 'no browser pop-ups');
@@ -125,3 +125,48 @@ console.log('UniShield tests passed');
   assert.ok(!portFree(v, 'VG', '39', [{ name: 'X', type: 'digitalOut', device: 'VG', channel: '39' }], devs), 'not when another Device has it');
   assert.ok(portChoices(v, 'VG', [], devs).length > 0, 'a Grand Central gives Ports (its SPI, 1-Wire and I2C lists were lost before)'); }
 console.log('wiring import Port tests passed');
+
+// the Wiring Table lists every free Port that can do the job, so wiring already made can be matched (OakBarn Brewery, 2026-12-31:
+// "change the sample ports and interfaces to mine"; his own file has heaters on Mega pins 2, 5, 7 and 8)
+{ const { portChoices, rowProblem, saveAsStart } = await import('../public/wiring.js');
+  const devs = [{ name: 'OakBarn Mega', board: 'mega', connection: 'serial' }];
+  const heat = { name: 'H', type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis', device: 'Brewery Mega', channel: 8 };
+  const all = portChoices(heat, 'OakBarn Mega', [], devs, { all: true }), short = portChoices(heat, 'OakBarn Mega', [], devs);
+  for (const p of ['2', '5', '7', '8']) assert.ok(all.includes(p), `the Wiring Table offers Mega pin ${p} to a plain heater`);
+  assert.ok(!short.includes('5'), 'everywhere else the PWM pins stay kept back (Rule 4.2)');
+  assert.ok(all.indexOf('14') < all.indexOf('5'), 'the best Ports come first');
+  const used = [{ name: 'P', type: 'digitalOut', subtype: 'pump', device: 'OakBarn Mega', channel: 5 }];
+  assert.ok(!portChoices(heat, 'OakBarn Mega', used, devs, { all: true }).includes('5'), 'a Port in use is never offered');
+  const pr = rowProblem({ ...heat, device: 'OakBarn Mega', channel: '5' }, [], devs);
+  assert.ok(pr && !pr.error && /PWM/.test(pr.warn), 'a plain heater on a PWM pin is a heads-up, and Save still works');
+  // a sample loaded twice is "<name> #2" already: Save starts on the next plain number
+  assert.equal(saveAsStart('Three vessels, one pump #2', true, ['Three vessels, one pump', 'Three vessels, one pump #2']), 'Three vessels, one pump #3');
+  assert.equal(saveAsStart('Three vessels, one pump', true, ['Three vessels, one pump']), 'Three vessels, one pump #2');
+}
+console.log('wiring all Ports tests passed');
+
+// the Label and the Voice Command are typed in the Wiring Table too, and the Name starts on the Suggested one (OakBarn Brewery,
+// 2026-12-31: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested
+// Skynet name by default")
+{ const { applyWiring, labelProblem, voiceProblem } = await import('../public/wiring.js');
+  const cfg = { devices: [{ name: 'Brewery Mega', board: 'mega', connection: 'simulator', sample: true }],
+    elements: [{ name: 'BM_22_DO@Pump_Pump_BH', type: 'digitalOut', subtype: 'pump', device: 'Brewery Mega', channel: '22', label: 'Pump', workspace: 'Brew House' },
+      { name: 'Kettle', type: 'digitalOut', subtype: 'valve', device: 'Brewery Mega', channel: '24', label: 'Kettle out', apiName: 'Kettle out', workspace: 'Brew House' }], graphics: [] };
+  const sug = e => `BM_${e.channel}_DO@Pump_${e.label.replace(/ /g, '~')}_BH`;
+  const r = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: ' Wort  Pump ', voice: ' wort pump ', rename: true }],
+    ['Kettle', { iface: 'Brewery Mega', port: '24', voice: '' }]]), sug);
+  assert.equal(r.elements[0].label, 'Wort  Pump', 'the Label is trimmed at both ends');
+  assert.equal(r.elements[0].apiName, 'wort pump', 'the Voice Command is saved');
+  assert.equal(r.elements[0].name, 'BM_22_DO@Pump_Wort~~Pump_BH', 'the Name follows the new Label');
+  assert.equal(r.elements[1].apiName, undefined, 'a blank Voice Command is none');
+  assert.deepEqual(r.edited.sort(), ['BM_22_DO@Pump_Pump_BH', 'Kettle']);
+  const keep = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: '   ' }]]), sug);
+  assert.equal(keep.elements[0].label, 'Pump', 'a blank Label is never saved');
+  assert.ok(labelProblem('  '), 'a blank Label is a problem'); assert.equal(labelProblem('HLT'), '');
+  assert.match(voiceProblem('KETTLE  OUT', 'X', cfg.elements), /Unique/, 'capitals and spaces do not count');
+  assert.equal(voiceProblem('Kettle out', 'Kettle', cfg.elements), '', 'its own Voice Command is fine');
+  assert.match(voiceProblem('Done', 'X', []), /Voice Command/, 'a Skynet Voice Command is refused');
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("const renameOf = e => picks.get(e.name)?.rename ?? true;"), 'the Name starts on the Suggested Name');
+}
+console.log('wiring Label and Voice Command tests passed');
