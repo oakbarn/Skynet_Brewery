@@ -1,6 +1,6 @@
 # Manual valves
 
-A valve can be **Electro_Mechanical** (a motorized or solenoid valve, switched by its pin on a board) or **Manual** (a ball valve you turn by hand). When a Process opens or closes a **Manual** valve, the panel shows a pop-up telling you what to do, and the Process waits until you press **Done**.
+A valve can be a **Motorized Valve Controlled By Skynet** (a motorized or solenoid valve that Skynet opens and closes) or a **Manual Valve** (a ball valve you turn by hand). When a Process opens or closes a **Manual** valve, the panel shows a pop-up telling you what to do, and the Process waits until you press **Done**.
 
 This is handy when an electric valve fails on brew day: switch it to Manual and keep brewing. The Process stays the same.
 
@@ -8,7 +8,7 @@ This is handy when an electric valve fails on brew day: switch it to Manual and 
 
 1. **Tabs > Edit layout**, then open the valve's properties. On a PC, **double-click** it. On an iPhone, **hold a finger on it**.
 2. The **Kind** must be **valve**.
-3. Set **Valve type** to **Manual**. (**Electro_Mechanical** is the normal, switched one.)
+3. Set **Valve type** to **Manual Valve**. (**Motorized Valve Controlled By Skynet** is the normal one.)
 4. Press **Save**, then **Save layout**.
 
 A Manual valve's board pin is left alone, so a failed valve isn't switched on and off for nothing.

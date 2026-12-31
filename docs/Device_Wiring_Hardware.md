@@ -279,7 +279,7 @@ the flame safety ways: [High-pressure gas burner build](High_Pressure_Gas_Build.
 ```
 
 ### 2.7 Igniter
-Type ID `Ignit`. Turned off by a Flame Out trip.
+Type ID `Igniter`. Turned off by a Flame Out trip.
 
 - One (1) Free Arduino [DO Port](#do-di-and-ai-ports)
 - One (1) [Relay Module](#relay-module) channel

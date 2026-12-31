@@ -10,7 +10,7 @@ Words you can't change (BruControl name, Display Name, Interface, Port, Skynet N
 | Column | What it is |
 |---|---|
 | Display Name | the words BruControl showed with the item; greyed when there was none (then its BruControl name is shown) |
-| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name (or the BruControl name when there is none); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
+| Label | your own words for it (HLT, Mash Tun ...). It starts as the Display Name. With none, it starts as a plain Label made from the BruControl name (MB_66_sm6004_BK_Meter_B1 starts as sm6004 BK Meter), or the kind and a number (Flow Meter 1) when nothing readable is left (a general kind such as Digital Output keeps the BruControl name, with spaces); change it here. It is the Label in Skynet, the Voice Command is made from it, and it is part of the suggested name. Never blank |
 | Show | ticked: the Label is shown with it on the Tab. It starts as BruControl showed the name |
 | Skynet Name | the suggested Skynet name made with your Label; it changes as you type |
 | Import | ticked to start: the item is imported. Untick it to leave the item totally out, of the Schema and of the import file (its line is dimmed, and its Label may stay blank) |
@@ -49,7 +49,7 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 
 ## The item pages
 
-One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners (with its Igniters section), Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling, Other items.**
 
 - A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
@@ -61,15 +61,16 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 | Pumps | Nothing more: only what reaches Skynet is asked. A pump's model, power and Control are set in Skynet, on the pump when it is clicked |
 | Electric Temperature Control | Electric heaters and coolers. **Direction**: Heating or Cooling (guessed from the name; in Skynet it sets the Hysteresis Offset's sign, minus heats, plus cools), **Primary Control** (it starts on the method BruControl ran it by), in the Panel's words: Direct, PWM, Duty Cycle, Hysteresis, PID, Deadband, Precise |
 | Gas Burners | Only **Comes in as** right of the Port. Every item named for gas, a burner or propane comes here, and comes in as one **Gas Burner** (its gas valve Port), the Skynet Bundle that has its Gas Valve, Igniter and Method in one Device. **Comes in as** picks its Method: **Gas Burner: Direct (On / Off)**, **Hysteresis**, **Duty Cycle** or **Integrated** (a burner that controls and lights itself). It starts on the way BruControl ran it (PID or Deadband come in as Hysteresis, its settings kept); its probe stays for Flame Out. Its Gas Type, Igniter and Gas Valve Type are set in Skynet, on the Gas Burner when it is clicked |
+| Igniters (a section of the Gas Burners page) | Only **Gas Burner it lights** right of the Port. Every output named for an igniter or spark comes here and comes in as an Electronic igniter, **DO@Igniter**, on its own Port. Pick the Gas Burner it lights (it starts on the burner named for the same vessel): it becomes that Burner's built-in Igniter, keeping its own Port, and is sparked when the Burner turns On. Leave it at Pick one… if it lights no Gas Burner you import |
 | Temperature Probes | **Probe Type** (needed), the Skynet Panel's own list, starting at Choose Probe: DS18B20, PT100, PT1000, the Thermocouples, the NTC thermistors, LM35, TMP36. A probe that keeps BruControl's kind keeps BruControl's own calibration |
-| Valves | **Valve type** (optional): Electro_Mechanical (switched by its pin) or Manual (turned by hand), as in the Panel |
+| Valves | **Valve type** (a must): **Motorized Valve Controlled By Skynet** or **Manual Valve**, as in the Panel. Every row starts filled in, a valve moved here from another page too. A Manual Valve keeps its Port, so it can be put back later, as in the Panel |
 | Flow Meters | **Pulses per unit** (optional, from the meter's data sheet), for a pulse flow meter |
 | pH Meters | **Device type** (optional): the Panel's analog sensor list (pH probe board, Analog input 0-5 V ...) |
 | Pressure Sensors (PSI) | **Device type** (optional): the Panel's analog sensor and digital input lists; **Value at highest signal** (optional) |
 | Hydrometers | **Hydrometer type** (needed: the Panel's Templates, Tilt, iSpindel, RAPT Pill, PLAATO ...), a Tilt's **Color** or any other kind's **Hardware ID** (needed). All three go onto the Skynet hydrometer (its Template, Tilt Color and Hardware ID) |
 | Volume Meters | **Device type** (optional): the Panel's analog sensor list (Level transmitter 4-20 mA ...); **Value at highest signal** (optional) |
 | Floats | **Contact**: Normally Closed or Normally Open (needed). In Skynet a Float is a Float / level switch (FULL / LOW), and Normally Closed makes it Active Low |
-| Digital Inputs | **Device type** (needed): the Panel's digital input list (Switch, Push button, Toggle button, DIN / Pulse button, Latching input ...) |
+| Digital Inputs | **Device type** (needed): the Panel's digital input list (Switch, Push button, Toggle button, Momentary DIN / Pulse button, Latching input ...) |
 | Ferment Heating | A fermentor's heater (heat wrap, heat belt or heat pad), named for a fermentor (Ferm1Heat ...) or run with a cooler on the same probe. **Primary Control**, as on Electric Temperature Control; it heats |
 | Ferment Cooling | A fermentor's cooler (freezer, fridge, glycol valve or chiller), named for a fermentor (Ferm1Cool ...) or run with a heater on the same probe. **Primary Control**, as on Electric Temperature Control; it cools, so Hysteresis is recommended. A heater and a cooler on the same probe are run as one Fermentor Control (**Dead Band**). Which fermentor each one belongs to is set in the Setup Interview |
 | Other items | Nothing more: Label, Show, Belongs To and Import |

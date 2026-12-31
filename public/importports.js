@@ -795,11 +795,17 @@ const HOT_WORDS = /\b(pump|valve|float|level|flow|sparge|lauter|wort|mash|herms|
 // item the Importer's Review page set to Cold Side, or one on a fermentation Tab in the old program); the manifold items (pumps, valves,
 // float switches, flow meters) on the Hot Side; the rest on the Hold Tab. kind: its pick on What each On / Off Port runs, if any
 export function leftoverTabOf(e, kind = '') {
-  if (['hot', 'ferm', 'hold'].includes(e?.skyTab)) return e.skyTab;      // the Skynet Tab the brewer picked in the Importer (2026-12-28: "make the Skynet Tab a DDLB")
+  if (['hot', 'ferm', 'hold'].includes(e?.skyTab)) return e.skyTab;
+  // a Tab of the brewer's own, made with the Importer's + Add Tab (2026-12-31): 'own:' and its Name (buildLeftovers makes the Tab, with its ID)
+  if (e?.skyTab === 'own' && str(e.skyTabName)) return 'own:' + str(e.skyTabName);      // the Skynet Tab the brewer picked in the Importer (2026-12-28: "make the Skynet Tab a DDLB")
   const w = elWords(e), ws = str(e?.workspace);
   if (e?.type === 'hydrometer' || e?.subtype === 'fermChiller' || kind === 'gchiller' || e?.brewSide === 'cold' || FERM_WORDS.test(w) || FERM_WORDS.test(ws.replace(/([a-z])([A-Z])/g, '$1 $2'))) return 'ferm';
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
-    || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))) return 'hot';
+    || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))
+    // a vessel's Volume or Level sensor (OakBarn Brewery, 2026-12-31: his Big Mac Volume Sensor was going to the Hold Tab), as the Importer shows
+    // a burner's Igniter goes with its Gas Burner (2026-12-31: his Little Mac Ignitor was headed for Hold while its burner was on the Brew House)
+    || e?.igniter || kind === 'igniter' || str(e?.typeCode) === 'Igniter'
+    || kind === 'volume' || ((e?.type === 'analogIn' || e?.type === 'scale') && (/\b(vol(ume)?|level)\b/i.test(w) || ['Vol', 'Level'].includes(e?.typeCode)))) return 'hot';
   if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
   // a Temperature Probe with no vessel (the ambient or the control box) goes on the Brew House too, in a Gauge Area place (buildLeftovers
   // gaugeLater), not on the Hold Tab (OakBarn Brewery, 2026-12-28: "BR1w1_2_Ambient~Temp_HO why on Hold?"; "Also the CTRL Box Temp")

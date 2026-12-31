@@ -318,7 +318,7 @@ A fermentation runs for days or weeks, so a power cut is likely sometime. Skynet
 
 ## Close all and Open all valves
 
-Every valve that a Process switches (Electro_Mechanical, such as a Motorized Ball Valve) has two switches in its Properties:
+Every valve that a Process switches (a **Motorized Valve Controlled By Skynet**, such as a Motorized Ball Valve) has two switches in its Properties:
 
 - **On the Close all valves list** (on to start)
 - **On the Open all valves list** (on to start)
