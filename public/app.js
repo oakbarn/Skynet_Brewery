@@ -23671,11 +23671,12 @@ function suggestHost(ips = [], devices = []) {
 // basically the same on a Build Tab or the interview"): the same pop-up, but the Interface it makes is given back, not saved in this
 // Schema (it is made when the brewery is built); names and ids: the other Interfaces of the interview, each must differ
 const IFACE_BOARD_LOCK_TIP = 'The Board came with the import. Changing it would mean rewiring, and Skynet needs no rewiring.';
-async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [], lockBoard = false, okWord = '' } = {}) {
+async function addInterfaceDialog(start = {}, { title, edit = false, keep = false, names = [], ids = [], lockBoard = false, okWord = '', fill = null } = {}) {
   if (!can('admin')) { toast('Only an admin can add or change an Interface', true); return null; }
   const old = edit ? S.config.devices.find(d => d.name === start.name) : null;
   const renamable = true;      // a renamed Interface is found by its hidden key: every Device on it follows (OakBarn Brewery, 2026-12-28)
-  const w = { name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '', ...clone(old || start) };
+  // fill: changes to start ⚙ Change with (⚡ Load firmware's Use it for <Interface>: the board's new connection, USB Port or address)
+  const w = { name: '', id: '', board: 'mega', connection: 'serial', port: '', host: '', ...clone(old || start), ...(old && fill ? clone(fill) : {}) };
   w._saved = old?.name || '';
   // a pretend Interface (a Skynet Schema Template's Mega) shows the Connection it will have; it stays pretend until its USB Port or
   // Network address is filled in
@@ -24010,7 +24011,14 @@ async function loadFirmwareDialog() {
       closeIt?.(); await watching;
       const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) });
       if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
-    }) }, '➕ Add as an Interface'));
+    }) }, '➕ Add as an Interface'),
+    // the same board as an Interface already in this Schema (a spare loaded for it): use it for that one, so no second Interface is made.
+    // ⚙ Change opens with the new USB Port or address filled in; nothing changes until it is saved
+    ...S.config.devices.filter(d => d.board === w.board).flatMap(d => [' ', h('button', { type: 'button', title: 'Opens ⚙ Change for this Interface with the new board\'s USB Port or address filled in. Its Devices stay as they are.', onclick: guard(async () => {
+      closeIt?.(); await watching;
+      const made = await addInterfaceDialog({ name: d.name }, { edit: true, fill: { connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) } });
+      if (made) toast(`${made} now uses this board.`);
+    }) }, `🔌 Use it for ${d.name}`)]));
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all
@@ -27283,6 +27291,9 @@ function renderSimBar() {
   // the Simulator balloon shows only in Simulator mode; its space stays (Panel Update 10, item 3g). ☰ Menu switches to the Simulator.
   btn.classList.toggle('keepSpace', !on);
   btn.title = on ? 'Simulator mode: nothing real is switched. Press to switch the whole panel back to the Real boards' : 'Real boards are used. Press to switch the whole panel (every Interface) to the Simulator for testing';
+  // the one copy, on Devices > Interfaces (Rule 2.69 exception, OakBarn Brewery, 2026-12-31: "Probably needs to be on the Interface Dialog
+  // as well", option A): the same button, shown in both modes, so the board page says which one is on and switches it
+  { const ib = $('#ifaceSim'); if (ib) { ib.textContent = btn.textContent; ib.classList.toggle('sim', on); ib.setAttribute('aria-pressed', String(on)); ib.title = btn.title; } }
   bar.classList.toggle('hidden', !on);
   document.body.classList.toggle('simOn', on);
   if (on && simWasOff) showSimBar(true);   // switching the Simulator on opens the bar again
@@ -27355,6 +27366,7 @@ async function setSimulator(on) {
   return true;
 }
 $('#barSim').onclick = guard(() => setSimulator(!S.sim?.on));
+$('#ifaceSim').onclick = guard(() => setSimulator(!S.sim?.on));
 
 $('#tlShow').onclick = guard(async () => {
   const name = $('#tlPick').value; if (!name) throw new Error('There are no Processes yet');

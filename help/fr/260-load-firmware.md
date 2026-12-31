@@ -45,6 +45,8 @@ ESP32 avec WiFi coûte à peu près pareil et porte aussi loin que votre WiFi.
    une minute.
 6. Quand il affiche **✔ Done**, appuyez sur **➕ Add as an Interface**. Add Interface s'ouvre avec la carte, sa Connection et son
    adresse déjà remplies. Donnez-lui un **Name** et appuyez sur **Add**.
+   Une carte du même type qu'une Interface que vous avez déjà (une carte de rechange) a aussi **🔌 Use it for** cette Interface : **⚙ Change**
+   s'ouvre avec le nouveau port USB ou la nouvelle adresse de la carte déjà remplis, donc aucune deuxième Interface n'est créée. Ses Devices restent comme ils sont.
 
 Ajoutez ensuite ses Devices sur le **Build Tab**, comme sur toute Interface. Sur une Olimex ESP32-EVB, les relais sont listés comme
 **Relay 1 (GPIO 32)** et **Relay 2 (GPIO 33)**.

@@ -1806,6 +1806,10 @@ blank space"):
   "You control the sound on or off with this icon." centered between them; their Hover Help says sound is on by default and the browser
   decides when it may play (OakBarn Brewery, 2026-12-14, his Welcome picture).
 - **No copies:** the Emergency Off and Enable sound buttons that were on the Top Line are gone; each icon is only on the Menu Bar.
+  *One exception 2026-12-31* (OakBarn Brewery, on Devices > Interfaces in Simulation, looking for the way to the real boards: "Probably
+  needs to be on the Interface Dialog as well", then option "a", one exception): **Devices > Interfaces** has the same Simulator / Real
+  button beside its heading. It shows in both modes (🧪 Simulator or 🔌 Real) and asks the same question as the Menu Bar's balloon.
+  Nowhere else.
 - **The icons are OakBarn Brewery's own pictures** (made with Adobe Firefly, Rule 9.12), in `public/icons`, made small (96 px) for the
   Setup exe. They are not Image Library pictures and are not picked by a user.
 - **Undo, Save and Close under it:** in the Process Editor they are at the right of the second row. On a Tab they are **blank until
@@ -11814,6 +11818,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
 - 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
