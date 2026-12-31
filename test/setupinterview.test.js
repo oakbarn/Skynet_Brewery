@@ -259,7 +259,7 @@ assert.ok(answerError(SETUP_QUESTIONS.find(q => q.id === 'elevation'), 'high'));
     assert.equal(m.fermTempOf({ ...ch, f1Skynet: false }, 1), 'external'); assert.equal(m.fermTempOf({ ...ch, f1Skynet: true }, 1), 'electronic');
     assert.equal(m.fermTempOf({ ...ch, f1Skynet: false, f1Temp: 'analog' }, 1), 'analog', 'a pick is kept');
     assert.equal(m.fermTempOf({ ...ch, f1Cool: 'none' }, 1), 'external');
-    assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /\.\.\.\(sky \? probes : \[\.\.\.PROBE4_MORE\]\.reverse\(\)\)/, 'no Skynet Control: only External and Analog Gauge');
+    assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /\.\.\.\(sky \? probes : \[\.\.\.\[\.\.\.PROBE4_MORE\]\.reverse\(\), FERM_NO_PROBE\]\)/, 'no Skynet Control: only External, Analog Gauge and No temperature probe (2026-12-31)');
     assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /if \(q\.temp\) delete a\[q\.temp\];/, 'the tick sets it again');
     for (const tk of ['analog', 'external']) assert.ok(!has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: tk } }, 'v1'), tk + ': no Port');
     assert.ok(has({ vesselCount: '2', v1Heat: 'noheat', v1Parts: { probe: 'fmlc' }, v1Box: { tempKind: 'electronic' } }, 'v1'));
@@ -558,14 +558,14 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   for (const [k] of m.FERMENTOR_TYPES) { assert.ok(m.coolsFor(k).some(([c]) => c === 'chamber'), k); assert.match(m.FERMENTOR_PICS[k], /^<svg /, k); assert.ok(!/#fff\b|white/i.test(m.FERMENTOR_PICS[k])); }
   assert.deepEqual(m.coolsFor('glasscarboy').map(([k]) => k), ['none', 'chamber', 'peltier', 'icebath']);
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.coolsFor(k).some(([c]) => c === 'peltier'), 'Peltier on every kind: ' + k);
-  assert.ok(m.coolsFor('unitank').some(([k]) => k === 'glycoljacket') && !m.coolsFor('buckettap').some(([k]) => k.startsWith('glycol')));
+  assert.ok(m.coolsFor('unitank').some(([k]) => k === 'glycoljacket') && !m.coolsFor('plasticdrum').some(([k]) => k.startsWith('glycol')));
   assert.equal(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'f1Cool'), ctx(), { f1Type: 'corny' }).length, 5);
   assert.equal(choicesOf(SETUP_QUESTIONS.find(q => q.id === 'f1Cool'), ctx()).length, 6, 'no kind yet: every way');
   const ids = n => shownQuestions({ ...startAnswers(ctx()), vesselCount: '1', fermentorCount: n }, ctx()).map(q => q.id).filter(x => /^f\d(Cool|Type)$|^fermentorCount$/.test(x));
   assert.deepEqual(ids('3'), ['fermentorCount', 'f1Type', 'f1Cool', 'f2Type', 'f2Cool', 'f3Type', 'f3Cool']);
   assert.equal(ids('9').length, 19);
   assert.deepEqual(m.FERMENTOR_TYPES.map(([, w]) => w), ['Conical', 'Unitank', 'Stainless Bucket', 'Glass Carboy', 'Plastic Carboy', 'Corny Keg',
-    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Plastic Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Tall Plastic Bucket with Tap and Airlock', 'Plastic Bucket with Tap']);
+    'Stainless Conical Bucket', 'Plastic Pressure Conical', 'Plastic Pressure Fermentor', 'Plastic Fermentor', 'Ceramic Crock', 'Plastic Jug with Tap', 'Plastic Drum', 'Open Air Tub']);      // the two plastic tap buckets fold into the Plastic Drum, the Open Air Tub added (2026-12-31)
   for (const [k] of m.FERMENTOR_TYPES) assert.ok(m.FERMENTOR_PICS[k], k + ': its picture');
   // "add a second row (I know this violates the rule but here it makes sense)": 8 on the first line, the rest on a second
   const ft = SETUP_QUESTIONS.find(q => q.id === 'f1Type');
@@ -1742,7 +1742,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // the fermentors' pictures on the Fermentor Tab, sized to each other by Gallons (OakBarn Brewery, 2026-12-07, his Fermentor 1 of 3 picture)
 { const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes("vtype: 'Fermenter', fermPic: pic,") && app.includes('Math.round(big ? FERM_H * Math.cbrt(v / big) : FERM_H)'), 'its ticked picture, its height by the cube root of its Volume');
-  assert.ok(app.includes("else if (g.fermPic && FERMENTOR_PICS[g.fermPic])"), 'drawn from its picture');
+  assert.ok(app.includes("else if (g.fermPic && FERMENTOR_PICS[fermKindOf(g.fermPic)])"), 'drawn from its picture');
   assert.equal((app.match(/fermRow\(/g) || []).length, 3, 'its Devices beside it');
   assert.ok(app.includes("['_defProbe4', 'Probe Type', 'sel', [...probeChoices(), ...PROBE4_MORE]"), 'Default settings: the one Probe Type list too (no hand thermometers, 2026-12-08)');
   console.log('setup interview: fermentor pictures on the Fermentor Tab ok'); }
@@ -2114,8 +2114,8 @@ console.log('setup interview Other General Type tests passed');
 // a fermentor's Drain starts on its kind (OakBarn Brewery, 2026-12-28), changed by the brewer, a pick kept only for its kind
 {
   const { FERM_DRAIN_START, fermDrainOf, FERMENTOR_TYPES, FERM_COPY_KEYS } = await import('../public/setupinterview.js');
-  const want = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom', plasticjug: 'frontlow', tallbucket: 'frontlow',
-    brewbucket: 'frontlow', buckettap: 'frontlow', glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', plasticfermentor: 'none' };
+  const want = { conical: 'bottom', unitank: 'bottom', ssconical: 'bottom', pressureconical: 'bottom', plasticjug: 'frontlow',
+    brewbucket: 'frontlow', opentub: 'none', glasscarboy: 'none', plasticcarboy: 'none', corny: 'none', crock: 'none', plasticdrum: 'none', plasticfermentor: 'none' };
   for (const [k, d] of Object.entries(want)) assert.equal(FERM_DRAIN_START[k], d, k);
   for (const [k] of FERMENTOR_TYPES) assert.ok(FERM_DRAIN_START[k], 'every kind has a Drain: ' + k);
   assert.equal(fermDrainOf({ f1Type: 'conical' }, 1), 'bottom');
@@ -2274,4 +2274,50 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(w.cleanout, 'flr');
   assert.equal(m.interviewPot({ vesselCount: '2', v2Use: 'bk', v2Parts: { cleanout: 'flr' } }, 'v2', false).cleanout, undefined);
   console.log('Mash Tun Cleanout Door ok');
+}
+
+// a small fermentor's Airlock and Drain, No temperature probe, the Open Air Tub, the two old buckets as a Plastic Drum (OakBarn Brewery, 2026-12-31)
+{
+  const m = await import('../public/setupinterview.js'), fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const kinds = m.FERMENTOR_TYPES.map(([k]) => k);
+  assert.ok(!kinds.includes('tallbucket') && !kinds.includes('buckettap') && kinds.includes('opentub'), 'the two tap buckets gone, the Open Air Tub added');
+  assert.equal(kinds.indexOf('opentub'), kinds.length - 1, 'the Open Air Tub last, on the second row');
+  assert.equal(kinds.length - m.FERMENTOR_TYPE_ROW, 7, 'the second row has 7');
+  // the Airlock starts ticked on most, never on the Corny Keg, Plastic Drum, Ceramic Crock or Open Air Tub
+  for (const k of kinds.filter(m.fermIsSmall)) assert.equal(m.fermSmallClean(null, k).airlock, !['corny', 'plasticdrum', 'crock', 'opentub'].includes(k), 'Airlock start: ' + k);
+  // the Drain unticked on the Carboys, Plastic Fermentor, Plastic Drum and Ceramic Crock; ticked with a Spigot on the jug with a tap
+  for (const k of ['glasscarboy', 'plasticcarboy', 'plasticfermentor', 'plasticdrum', 'crock']) assert.equal(m.fermSmallClean(null, k).drain, false, 'Drain start: ' + k);
+  assert.deepEqual(m.fermSmallClean(null, 'plasticjug'), { of: 'plasticjug', airlock: true, drain: true, valve: 'spigot', pos: 'low' });
+  assert.deepEqual(m.FERM_VALVES.map(([, w]) => w), ['Ball Valve', 'Ball Valve with Elbow', 'Elbow with Ball Valve', 'Spigot', 'Integral Valve with elbow']);
+  assert.deepEqual(m.FERM_DRAIN_POS.map(([, w]) => w), ['Low', 'Bottom']);
+  // the cone kinds keep their fittings page, not these ticks
+  for (const k of m.FERM_FITS_KINDS) assert.ok(!m.fermIsSmall(k), 'not small: ' + k);
+  // a Carboy with a spigot at the bottom: its Drain follows
+  const a = { f1Type: 'glasscarboy', f1Small: { of: 'glasscarboy', airlock: true, drain: true, valve: 'spigot', pos: 'bottom' } };
+  assert.equal(m.fermDrainOf(a, 1), 'bottom'); a.f1Small.pos = 'low'; assert.equal(m.fermDrainOf(a, 1), 'frontlow'); a.f1Small.drain = false; assert.equal(m.fermDrainOf(a, 1), 'none');
+  // kept only for the kind it was answered on; no Airlock on an Open Air Tub even if one was saved
+  assert.equal(m.fermSmallOf({ f1Type: 'crock', f1Small: { of: 'glasscarboy', airlock: true } }, 1).airlock, false);
+  assert.equal(m.fermSmallClean({ of: 'opentub', airlock: true }, 'opentub').airlock, false);
+  // the picture: the Airlock drawn only when ticked
+  assert.ok(m.fermSmallPic('glasscarboy', { airlock: true }).includes('#99d9ea') && !m.fermSmallPic('glasscarboy', { airlock: false }).includes('#99d9ea'));
+  assert.ok(!m.FERMENTOR_PICS.plasticfermentor.includes('#99d9ea'), 'the Plastic Fermentor has no Airlock of its own now');
+  // the Drain drawn when ticked (Low out of the side, Bottom down from the bottom), the kinds page's conicals with their Airlock
+  assert.equal(m.fermDrainSvg('glasscarboy', { drain: false }), '');
+  assert.ok(m.fermDrainSvg('glasscarboy', { drain: true, pos: 'low', valve: 'spigot' }).includes('M49 72L53 72'));
+  assert.ok(m.fermDrainSvg('glasscarboy', { drain: true, pos: 'bottom', valve: 'ball' }).includes('M30 82L30 86'));
+  for (const k of m.FERMENTOR_TYPES.map(([x]) => x).filter(m.fermIsSmall)) assert.ok(m.fermDrainSvg(k, { drain: true, pos: 'low' }), 'a Drain place: ' + k);
+  assert.ok(m.FERMENTOR_START_PICS.conical.length > m.FERMENTOR_PICS.conical.length && m.FERMENTOR_START_PICS.unitank.length > m.FERMENTOR_PICS.unitank.length, 'the conicals show their Airlock');
+  assert.ok(m.FERMENTOR_START_PICS.plasticfermentor.includes('#99d9ea') && !m.FERMENTOR_START_PICS.corny.includes('#99d9ea'), 'the kinds page shows each as it starts');
+  // the Open Air Tub's shape
+  assert.deepEqual(m.FERM_TUB_SHAPES.map(([, w]) => w), ['Cylinder', 'Rectangular', 'Oval']);
+  // No temperature probe: no Device, no Port
+  assert.equal(m.fermTempOf({ f1Type: 'plasticfermentor', f1Cool: 'none', f1Temp: 'none' }, 1), 'none');
+  assert.ok(!m.deviceList({ fermentorCount: '1', f1Type: 'plasticfermentor', f1Cool: 'none', f1Temp: 'none' }).some(d => d.id === 'f1_probe'), 'no probe to give a Port');
+  // the two old buckets: a Plastic Drum with its Airlock and its tap
+  const st = m.startAnswers({ brewerTypes: [], defaults: { fermentorCount: '1', f1Type: 'tallbucket' } });
+  assert.equal(st.f1Type, 'plasticdrum'); assert.deepEqual(m.fermSmallOf(st, 1), { of: 'plasticdrum', airlock: true, drain: true, valve: 'spigot', pos: 'low' });
+  assert.ok(m.FERM_COPY_KEYS.includes('Small') && m.FERM_COPY_KEYS.includes('Shape'), 'Copy carries them');
+  assert.ok(app.includes("q.drain && fermIsSmall(a[`f${q.drain}Type`])") && app.includes('small: fermSmallOf(a, n)'), 'the ticks on How is it cooled?, kept on the built fermentor');
+  console.log('small fermentors ok');
 }
