@@ -86,7 +86,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, kindHas, kindOfTicks, ticksOff, onOffLook, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { MOTOR_LOOKS, switchRows, switchValves, startLook, pickProblem, manualWords } from './valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool, labelProblem, voiceProblem } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
@@ -10196,6 +10196,7 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
     if (x.it) { e.label = startLabel(x.it, ip.labels || {}) || e.label; const v = ip.voices?.[x.key]; if (typeof v === 'string' && !apiNameProblem(v)) e.apiName = cleanApiName(v); }
     e.label = String(e.label || '').trim() || tidyLabel(e.bru?.display || e.bru?.name || old);
     e.workspace = ws;
+    onOffLook(e, ip.kinds?.[x.key]);      // its Tick on What each On / Off Port runs: an Alarm Light, Contactor, Fan, Igniter ... (Rule 6.63)
     // the Hot Side ones (OakBarn Brewery, 2026-12-24, his Build Tab picture: "keep stuff out of the Manifold area that is not part of a
     // manifold. Temps go on vessels"): a Temperature Probe or a float on its vessel (its Vessel parts pick, else a vessel named in it), beside it
     // on the right, one under the other; a flow meter, pump or valve in the Manifold Area, under everything already there; the rest, and a
@@ -12471,6 +12472,9 @@ function ivDropDiscarded(ip, marks) { for (const [id, k] of Object.entries(ip.pi
 // What each On / Off Port runs (OakBarn Brewery, 2026-12-12: "the next dialog should be all the 'None' with Check Boxes for common things";
 // "Pumps, Valve, Light, Siren, Horn, Motor and so on"): every On / Off output left on None or Other on Vessel parts, one Tick per row.
 // Skynet's guesses are shaded. Resolves { item key: kind } or null (Close)
+const ONOFF_TIPS = { light: 'Light. Tick Siren or Horn too for one Alarm Light that has it, on this one Port. A Light alone named for an alarm is an Alarm Light, Light Only',
+  siren: 'Siren. With Light ticked too: one Alarm Light with an Integral Siren', horn: 'Horn. With Light ticked too: one Alarm Light with an Integral Horn',
+  contactor: 'Contactor or Safety Relay: it powers a heater. Pick that heater in the heater\'s own Properties' };
 function ivOnOffKinds(ip, ifaces) {
   const all = onOffItems(ip.items, ip.roles || {}); if (!all.length) return Promise.resolve(ip.kinds || {});
   const guess = kindGuesses(ip.items, ip.roles || {}, ip.kinds || {}), kinds = { ...(ip.kinds || {}), ...guess };
@@ -12479,10 +12483,13 @@ function ivOnOffKinds(ip, ifaces) {
   const rows = [...vesselPartOrder(all.filter(it => !kinds[it.key]), {}), ...vesselPartOrder(all.filter(it => kinds[it.key]), {})];
   const row = it => h('tr', guess[it.key] ? { class: 'ivGuess', title: 'Skynet\'s guess from what the Importer found or its name: check it' } : {},
     h('td', {}, it.display && it.display !== it.name ? h('span', { title: `Display Name: ${it.display}` }, it.name) : it.name), h('td', { class: 'ivCenter' }, ivIfaceIdOf(it, ifaces)), h('td', { class: 'ivCenter' }, String(it.port ?? '')),
-    ...ONOFF_KINDS.map(([k, w]) => h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-kind': k, title: w, ...(kinds[it.key] === k ? { checked: true } : {}),
-      onchange: e => { for (const b of e.target.closest('tr').querySelectorAll('input[data-kind]')) if (b !== e.target) b.checked = false; if (e.target.checked) kinds[it.key] = k; else delete kinds[it.key]; } }))));
+    // Light may be ticked with Siren or Horn (one Alarm Light on one Port); every other Tick takes the others off its row
+    ...ONOFF_KINDS.map(([k, w]) => h('td', { class: 'ivRoleTick' }, h('input', { type: 'checkbox', class: 'tick', 'data-kind': k, title: ONOFF_TIPS[k] || w, ...(kindHas(kinds[it.key], k) ? { checked: true } : {}),
+      onchange: e => { const bs = [...e.target.closest('tr').querySelectorAll('input[data-kind]')];
+        if (e.target.checked) { const off = ticksOff(k, bs.filter(b => b.checked).map(b => b.dataset.kind)); for (const b of bs) if (off.includes(b.dataset.kind)) b.checked = false; }
+        const v = kindOfTicks(bs.filter(b => b.checked).map(b => b.dataset.kind)); if (v) kinds[it.key] = v; else delete kinds[it.key]; } }))));
   const n = Object.keys(guess).length;
-  return ivTablePop('🔌 What each On / Off Port runs', [h('p', {}, 'An On / Off Port can run anything: a valve, a pump, a light, a siren ... Tick what each one is. It names the Device and puts it first on Match each Device to a Port. Discard leaves it out of the rest of the import; an item named Old ... starts on Discard.'), ...(n ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${n} row${n === 1 ? '' : 's'} (shaded) from what the Importer found or the name. Check each one.`)] : [])],
+  return ivTablePop('🔌 What each On / Off Port runs', [h('p', {}, 'An On / Off Port can run anything: a valve, a pump, a light, a siren ... Tick what each one is. It names the Device and puts it first on Match each Device to a Port. One Tick per row, except Light: tick Siren or Horn with it for one Alarm Light with a Siren or Horn on this one Port (you can make it External in its dialog). A Siren or Horn ticked alone is only that. Discard leaves it out of the rest of the import; an item named Old ... starts on Discard.'), ...(n ? [h('p', { class: 'ivGuessNote' }, `Skynet ticked ${n} row${n === 1 ? '' : 's'} (shaded) from what the Importer found or the name. Check each one.`)] : [])],
     ['Element = Device', 'Interface', 'Pin/Port', ...ONOFF_KINDS.map(([, w]) => w)], rows.map(row), () => { ivDropDiscarded(ip, kinds); return kinds; });
 }
 // Names (OakBarn Brewery, 2026-12-12: "a third Dialog with Label with the imported Name and Display name with explanation of Skynet Suggested

@@ -46,3 +46,15 @@ A light that gets your attention, such as a rotating beacon, on one Port. **Come
 It only says what you have: Skynet turns its one Port On and Off the same way. A Process turns it On (`Alarm_Light = on`) to call you, and
 an Alarm can turn it On with the Alarm: pick it as the Alarm's **Digital Output 1** or **2**, and it goes On while the Alarm is active and
 Off when it stops.
+
+## After an import
+
+The pop-up **What each On / Off Port runs** (after **Vessel parts**) has a column for each: **Fan**, **Contactor or Safety Relay**,
+**Igniter**, and **Light** with **Siren** and **Horn**. Each row starts ticked from what the Importer found, so a Port you set on its
+**Fans**, **Contactors**, **Alarm Lights** or **Igniters** page is not asked again. One Tick per row, except Light:
+
+- **Light and Siren**, or **Light and Horn**: one Alarm Light on that one Port, starting on **Light and Integral Siren** or **Light and
+  Integral Horn**. Change it to External in its Properties. Siren and Horn can't both be ticked.
+- **Light** alone: an Alarm Light, **Light Only**, when its name says alarm (or the Importer made it one); otherwise a plain light.
+- **Siren** or **Horn** alone: only that, a siren or a horn.
+- **Contactor or Safety Relay**: pick the heater it powers in that heater's Properties.

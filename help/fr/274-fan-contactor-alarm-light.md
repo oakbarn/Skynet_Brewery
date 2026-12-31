@@ -48,3 +48,15 @@ Une lumière qui attire votre attention, comme un gyrophare, sur un seul Port. *
 Cela dit seulement ce que vous avez : Skynet allume et éteint son seul Port de la même façon. Un Process l'allume (`Alarm_Light = on`) pour
 vous appeler, et une Alarm peut l'allumer avec elle : choisissez-la comme **Digital Output 1** ou **2** de l'Alarm, et elle est On tant que
 l'Alarm est active et Off quand elle s'arrête.
+
+## Après une importation {#after-an-import}
+
+La fenêtre **What each On / Off Port runs** (après **Vessel parts**) a une colonne pour chacun : **Fan**, **Contactor or Safety Relay**,
+**Igniter**, et **Light** avec **Siren** et **Horn**. Chaque ligne commence cochée selon ce que l'Importer a trouvé : un Port réglé sur sa page
+**Fans**, **Contactors**, **Alarm Lights** ou **Igniters** n'est pas redemandé. Une seule case par ligne, sauf Light :
+
+- **Light et Siren**, ou **Light et Horn** : une seule Alarm Light sur ce seul Port, au départ sur **Light and Integral Siren** ou **Light
+  and Integral Horn**. Passez-la en External dans ses Properties. Siren et Horn ne peuvent pas être cochés ensemble.
+- **Light** seule : une Alarm Light, **Light Only**, quand son nom parle d'alarme (ou que l'Importer en a fait une) ; sinon une simple lumière.
+- **Siren** ou **Horn** seul : seulement cela, une sirène ou un klaxon.
+- **Contactor or Safety Relay** : choisissez le chauffage qu'il alimente dans les Properties de ce chauffage.
