@@ -39,5 +39,5 @@ console.log('4-20 mA flow meters ok');
 { const { leftoverTabOf } = await import('../public/importports.js');
   assert.equal(leftoverTabOf({ type: 'analogIn', name: 'BM_62_AI@Vol_Volume_HO', bru: { name: 'MB_62_Analog_Big_Mac_Volume_Sensor_B1' }, label: 'Volume', workspace: 'Control' }), 'hot');
   assert.equal(leftoverTabOf({ type: 'analogIn', name: 'X_1_AI_Spare', bru: { name: 'Spare_AI' }, label: 'Spare', workspace: 'Control' }), 'hold', 'a plain spare input still waits on Hold');
-  assert.match(page, /\['pump', 'valve', 'flow', 'float', 'burner', 'heater', 'volume'\]\.includes\(kindOfItem\(e\)\)/); }
+  assert.match(page, /\['pump', 'valve', 'flow', 'float', 'burner', 'igniter', 'heater', 'volume'\]\.includes\(kindOfItem\(e\)\)/); }
 console.log('volume meter tab ok');

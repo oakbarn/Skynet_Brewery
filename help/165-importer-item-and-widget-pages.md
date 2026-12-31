@@ -49,7 +49,7 @@ A Widget's suggested name is `wgt_`, its kind, the Label and the Tab ID, for exa
 
 ## The item pages
 
-One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners, Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
+One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners (with its Igniters section), Temperature Probes, Valves, Flow Meters, pH Meters, Pressure Sensors
 (PSI), Hydrometers, Volume Meters, Floats, Digital Inputs, Ferment Heating, Ferment Cooling, Other items.**
 
 - A page lists only the items found in your config file: no extra lines are added here. A page with none found is skipped: Next goes
@@ -61,6 +61,7 @@ One page each, in this order: **Pumps, Electric Temperature Control, Gas Burners
 | Pumps | Nothing more: only what reaches Skynet is asked. A pump's model, power and Control are set in Skynet, on the pump when it is clicked |
 | Electric Temperature Control | Electric heaters and coolers. **Direction**: Heating or Cooling (guessed from the name; in Skynet it sets the Hysteresis Offset's sign, minus heats, plus cools), **Primary Control** (it starts on the method BruControl ran it by), in the Panel's words: Direct, PWM, Duty Cycle, Hysteresis, PID, Deadband, Precise |
 | Gas Burners | Only **Comes in as** right of the Port. Every item named for gas, a burner or propane comes here, and comes in as one **Gas Burner** (its gas valve Port), the Skynet Bundle that has its Gas Valve, Igniter and Method in one Device. **Comes in as** picks its Method: **Gas Burner: Direct (On / Off)**, **Hysteresis**, **Duty Cycle** or **Integrated** (a burner that controls and lights itself). It starts on the way BruControl ran it (PID or Deadband come in as Hysteresis, its settings kept); its probe stays for Flame Out. Its Gas Type, Igniter and Gas Valve Type are set in Skynet, on the Gas Burner when it is clicked |
+| Igniters (a section of the Gas Burners page) | Only **Gas Burner it lights** right of the Port. Every output named for an igniter or spark comes here and comes in as an Electronic igniter, **DO@Igniter**, on its own Port. Pick the Gas Burner it lights (it starts on the burner named for the same vessel): it becomes that Burner's built-in Igniter, keeping its own Port, and is sparked when the Burner turns On. Leave it at Pick one… if it lights no Gas Burner you import |
 | Temperature Probes | **Probe Type** (needed), the Skynet Panel's own list, starting at Choose Probe: DS18B20, PT100, PT1000, the Thermocouples, the NTC thermistors, LM35, TMP36. A probe that keeps BruControl's kind keeps BruControl's own calibration |
 | Valves | **Valve type** (a must): **Motorized Valve Controlled By Skynet** or **Manual Valve**, as in the Panel. Every row starts filled in, a valve moved here from another page too. A Manual Valve keeps its Port, so it can be put back later, as in the Panel |
 | Flow Meters | **Pulses per unit** (optional, from the meter's data sheet), for a pulse flow meter |

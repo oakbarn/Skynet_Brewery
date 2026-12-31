@@ -285,6 +285,20 @@ function applyBurners(elements, details) {
     if (ig && ig.name !== el.name) el.flameIgniter = ig.name;
   }
 }
+// the Igniters page (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"): each igniter becomes the
+// built-in Igniter of the Gas Burner picked for it (Rule 6.49: it keeps its own Port, .burnerOf = the Burner's Name), and the Burner's
+// Igniter is it. A Burner already given an igniter keeps the first one
+function applyIgniters(elements, details) {
+  const by = new Map((elements ?? []).map(e => [e.name, e]));
+  const byBru = new Map((elements ?? []).filter(e => e.bru?.name).map(e => [e.bru.name, e]));
+  for (const it of details?.igniter?.items ?? []) {
+    const ig = by.get(it.name), b = it.burner ? byBru.get(it.burner) : null;
+    if (!ig?.igniter || !b?.gasValve || b === ig) continue;
+    if (b.flameIgniter && b.flameIgniter !== ig.name && by.get(b.flameIgniter)?.burnerOf === b.name) continue;
+    ig.burnerOf = b.name; b.flameIgniter = ig.name;
+    if (!b.ignition || b.ignition === 'hand') b.ignition = 'elec';
+  }
+}
 async function api(req, res, p, q) {
   const m = req.method;
   if (p === '/api/ping' && m === 'GET') return json(res, 200, { ok: true });     // the window checks the Importer is still running
@@ -394,8 +408,8 @@ async function api(req, res, p, q) {
       links: links && typeof links === 'object' ? Object.fromEntries(Object.entries(links).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[\w-]{1,64}$/.test(v)).slice(0, 2000)) : {},
       // the items left out on the Importer pages (Import tick unticked, 2026-12-15), by BruControl element ID
       skips: Array.isArray(skips) ? skips.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
-      // Pumps or Valves, the page each pump or valve is on (Belongs To, 2026-12-31), by BruControl element ID: a pick there changes the Device
-      kinds: kinds && typeof kinds === 'object' ? Object.fromEntries(Object.entries(kinds).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && (v === 'pump' || v === 'valve')).slice(0, 5000)) : {},
+      // Pumps, Valves or Igniters, the page each one is on (Belongs To, 2026-12-31), by BruControl element ID: a pick there changes the Device
+      kinds: kinds && typeof kinds === 'object' ? Object.fromEntries(Object.entries(kinds).filter(([k, v]) => /^[\w-]{1,64}$/.test(k) && typeof v === 'string' && /^[a-z]{1,12}$/.test(v)).slice(0, 5000)) : {},
       // Future Use: No Hardware Yet on the Review page (PR 965 test run, item 6), by BruControl element ID
       future: Array.isArray(future) ? future.filter(k => typeof k === 'string' && /^[\w-]{1,64}$/.test(k)).slice(0, 5000) : [],
       // what each gas burner comes in as on the Gas Burners page (2026-12-19): only 'element' is sent, a Gas Valve is the start
@@ -523,6 +537,7 @@ async function api(req, res, p, q) {
     applyMethods(out.schema.elements, out.itemDetails);
     applyHydros(out.schema.elements, out.itemDetails);
     applyBurners(out.schema.elements, out.itemDetails);
+    applyIgniters(out.schema.elements, out.itemDetails);
     applyFloats(out.schema.elements, out.itemDetails);
     applyPanelKinds(out.schema.elements, out.itemDetails);
     // the Voice Commands page, as it is (2026-12-18); an older page set without it: each from its Label, a duplicate made blank

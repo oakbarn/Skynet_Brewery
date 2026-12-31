@@ -190,6 +190,7 @@ export const CHILLER_AS_TIP = 'What it becomes in Skynet: a Ferment Chiller on i
   + 'On/Off (Not Controlled): a chiller with no temperature control of its own. Nothing stops it once it is On, so it can run until the glycol is too cold (frozen glycol, ice on the lines): turn it Off yourself, or pick Hysteresis.\n'
   + 'Hysteresis or Duty Cycle: Skynet runs it. Hysteresis turns it On and Off by its glycol probe; Duty Cycle is not recommended: it does not look at the glycol temperature, and a short cycle is hard on a compressor (it starts with a 30 minute cycle).\n'
   + 'Another way can be picked later in Skynet with one click.';
+export const IGNITER_BURNER_TIP = 'The Gas Burner this igniter lights. It becomes that Burner\'s built-in Igniter (it keeps its own Port) and is sparked when the Burner turns On. It starts on the burner named for the same vessel. Pick one… if it lights no Gas Burner you import.';
 export const PART_PAGES = [
   // Only what reaches Skynet is asked (OakBarn Brewery, 2026-12-16: "If the Pump Type, Pump Power, and Pump Control do not come over to
   // Skynet, remove them"; heaters: "Get rid of Watts and Volts"; Gas Burners: "Get rid of everything to the right of Port"): those pages
@@ -204,6 +205,11 @@ export const PART_PAGES = [
   // Comes in as: its Method, or Integrated (BURNER_AS above)
   { kind: 'burner', title: 'Gas Burners', count: 'Gas Burners (a Gas Valve)', one: 'Gas Burner', fields: [
     { k: 'as', name: 'Comes in as', list: BURNER_AS, colHelp: BURNER_AS_TIP }] },
+  // Igniters (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"; "Maybe add the ignitors here in
+  // their own section as they go with the valves": a section of the Gas Burners page, not a step of its own): an Electronic igniter on its own
+  // Port, DO@Igniter, joined to the Gas Burner it lights (Rule 6.49). It starts on the burner named for the same vessel
+  { kind: 'igniter', title: 'Igniters', one: 'Igniter', fields: [
+    { k: 'burner', name: 'Gas Burner it lights', burnerPick: true, optional: true, colHelp: IGNITER_BURNER_TIP }] },
   // every answer below reaches Skynet (OakBarn Brewery, 2026-12-16: "Make sure that all answers in the import interview are transferred to
   // Skynet"); a box with no place in the Panel is not asked
   { kind: 'probe', title: 'Temperature Probes', one: 'Probe', fields: [
@@ -265,7 +271,7 @@ export const PART_PAGES = [
   // Other items: Label, Show, Belongs To and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'igniter', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
 // the BruControl Port kinds each plain Panel type fits: any output pin can switch On / Off; a PWM output needs a PWM pin
 export const GENERIC_PORTS = {
   gdo: ['DigitalOutPort', 'HysteresisPort', 'DutyCyclePort', 'PIDPort', 'PWMOutPort'],
@@ -281,6 +287,17 @@ const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spun
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
 export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
+export const IGNITER_WORD = /ignit|spark/i;
+// an Igniter's first guess for its Gas Burner (2026-12-31): the burner named for the same vessel. The vessel words of a name are its
+// BruControl name less the Interface, Port, kind and the igniter / burner words (MB_23_do_BrewKettleIgnitor_Wo1 -> brewkettle).
+// burners: [{ bru, display }]; null when none fits
+const vesselStem = n => String(n ?? '').replace(/^.*?_(do|pwm|hys|duty|pid)_/i, '').replace(/_[^_]*$/, '').replace(/ignit(e|er|or|ion)?|spark(er)?|burner|gas|valve|cntl|control/ig, '').replace(/[^a-z0-9]/ig, '').toLowerCase();
+export function igniterBurnerGuess(igBru, burners = []) {
+  const stem = vesselStem(igBru); if (!stem) return null;
+  const words = b => `${vesselStem(b.bru)} ${String(b.display ?? '').replace(/[^a-z0-9]/ig, '').toLowerCase()}`;
+  return burners.find(b => vesselStem(b.bru) === stem)?.bru ?? burners.find(b => words(b).includes(stem))?.bru ?? null;
+}
+export const isIgniter = (e, t = textOf(e)) => !!e && !e.gasBurner && e.subtype !== 'pump' && e.subtype !== 'valve' && (e.type === 'digitalOut' || !e.type) && (!!e.igniter || IGNITER_WORD.test(t));
 export function itemKind(e, ferm = '') {
   if (!e) return 'other';
   const t = textOf(e);
@@ -296,6 +313,9 @@ export function itemKind(e, ferm = '') {
     if (cool && !heat) return 'fermcool';
     if (heat && !cool) return 'fermheat';
   }
+  // a burner's igniter (OakBarn Brewery, 2026-12-31: "The ignitors need their own category as they are DO@Igniter"): the Igniters page,
+  // where it is joined to the Gas Burner it lights (Rule 6.49: built into its Burner, keeping its own Port)
+  if (isIgniter(e, t)) return 'igniter';
   // a gas burner (its gas valve, run like a Heating Element or switched on / off): the Gas Burners page
   if (e.gasBurner || ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut' || e.type === 'pwmOut') && GAS.test(t) && !/ignit/i.test(t))) return 'burner';
   if (e.subtype === 'element' || HEAT_TYPES.has(e.type)) return 'heater';
@@ -366,7 +386,7 @@ export function cleanPartDetails(kind, d) {
     const v = d?.[f.k];
     if (f.number) { const n = Number(v); if (v !== '' && v != null && Number.isFinite(n) && n >= 0 && n < 1e6) out[f.k] = n; }
     else if (f.text) { const w = String(v ?? '').trim().slice(0, 60); if (w) out[f.k] = w; }
-    else if (f.portPick || f.probePick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
+    else if (f.portPick || f.probePick || f.burnerPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
     else if (v && f.list.some(([k]) => k === v)) {
       out[f.k] = v;
       if (v === 'user') { const w = String(d?.[f.k + 'User'] ?? '').trim().slice(0, 60); if (w) out[f.k + 'User'] = w; }

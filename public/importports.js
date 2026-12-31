@@ -801,6 +801,8 @@ export function leftoverTabOf(e, kind = '') {
   if (['flowMeter', 'flow'].includes(e?.type) || ['pump', 'valve'].includes(e?.subtype) || ['pump', 'valve', 'solenoid'].includes(kind) || /\b(valve|pump)\b/i.test(str(e?.typeCode))
     || (e?.type === 'digitalIn' && /\b(float|level)\b/i.test(w)) || (['valve3'].includes(e?.subtype))
     // a vessel's Volume or Level sensor (OakBarn Brewery, 2026-12-31: his Big Mac Volume Sensor was going to the Hold Tab), as the Importer shows
+    // a burner's Igniter goes with its Gas Burner (2026-12-31: his Little Mac Ignitor was headed for Hold while its burner was on the Brew House)
+    || e?.igniter || kind === 'igniter' || str(e?.typeCode) === 'Igniter'
     || kind === 'volume' || ((e?.type === 'analogIn' || e?.type === 'scale') && (/\b(vol(ume)?|level)\b/i.test(w) || ['Vol', 'Level'].includes(e?.typeCode)))) return 'hot';
   if (e?.brewSide === 'hot' && HOT_WORDS.test(w)) return 'hot';
   // a Temperature Probe with no vessel (the ambient or the control box) goes on the Brew House too, in a Gauge Area place (buildLeftovers

@@ -6707,7 +6707,11 @@ is now **one** Gas Burner Device.
   pin turns on), and the Burner Lit alarm sounds only the first time it lights after being turned On. A Pilot is never sparked.
 - **Setup Interview:** 10B lists Integrated first, then the Igniters above; the vessel box has a Method row for a gas burner (not
   Integrated). **Importer:** its Gas Burners page Comes in as = Gas Burner Direct, Hysteresis, Duty Cycle or Integrated; every gas item
-  comes in as one Gas Burner.
+  comes in as one Gas Burner. **Igniters** (CHANGED 2026-12-31, OakBarn Brewery, typos fixed: "The ignitors need their own category as
+  they are DO@Igniter"): an output named for an igniter or spark is in the **Igniters** section of the Importer's Gas Burners page (Fritz: "in their own section as
+  they go with the valves") and comes in as the Electronic
+  igniter, Type ID **Igniter** (`DO@Igniter`, was `Ignit`), on its own Port; its **Gas Burner it lights** box (starting on the burner named
+  for the same vessel) makes it that Burner's built-in Igniter (`.burnerOf`). Spelled **Igniter** everywhere.
 - **Saved Schemas, Equipment Profiles and User Templates** are brought up to this Rule when they are read (new standards everywhere,
   2026-12-05: no old ways kept for existing items).
 - **CHANGED 2026-12-24, Hand Lit and Manual Control** (OakBarn Brewery, typos fixed: "On a Manual Burner, the Method Choice could be
@@ -13258,3 +13262,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Rule 18.33 changed (OakBarn Brewery: "the Pick one cannot be optional. It must be Motorized Valve Controlled By Skynet ... or Manual Valve"; "Yes the new wording for valves", "and all the rows"): Valve type is a must on the Importer's Valves page, filled in on every row; the two choices are worded the same in the Panel's Properties and Help 29, 31, 100, 165.
 - 2026-12-31: Rule 6.7 + 6.38: a Momentary DIN / Pulse button acts on the RELEASE, lockout from the release, no pulse from a button closed at Brain start (OakBarn Brewery: "Act on release works better"); "Momentary" added to its row; Latching input says pressing again does nothing.
 - 2026-12-31: Rule 2.26: Override lockout, one advance per Process, then the Push Lockout (3 s) in which another Override for it does nothing, counted by the Brain (OakBarn Brewery: "Over ride should act the same").
+- 2026-12-31: Rule 6.49: Importer Igniters section on the Gas Burners page, Type ID Igniter (DO@Igniter, was Ignit), each joined to the Gas Burner it lights (OakBarn Brewery: "The ignitors need their own category as they are DO@Igniter").
