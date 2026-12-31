@@ -14,6 +14,7 @@ export const GUIDES_INDEX = GUIDES_BASE;
 export const GUIDE_GROUPS = [
   ['Getting started', [
     ['how-beer-is-made.html', 'How beer is made: from grain to glass', 'Malt, mash, boil, hops, chill, yeast, ferment and package, in plain words.'],
+    ['sanitation.html', "Sanitation: killing what you can't see", 'Why sanitation matters most, what to sanitize, which sanitizers to use, and No Boil kits and kitchen pots.'],
     ['brewery-setups.html', 'Brewery setups: one, two and three vessels', 'All in One, brew in a bag, two vessel, three vessel, HERMS and RIMS compared.'],
     ['extract-brewing.html', 'Your first extract brew', 'A first 5 gallon batch from malt extract, with specialty grains, on a stovetop.'],
     ['all-grain-brewing.html', 'Moving to all grain', 'What changes from extract to all grain: equipment, mash, sparge, efficiency and time.'],
@@ -40,7 +41,7 @@ export const GUIDE_GROUPS = [
   ['Kegs, cleaning and tasting', [
     ['kegging-and-bottling.html', 'Kegging and bottling', 'Priming sugar for bottles, kegging and force carbonating, CO2 pressures and safety.'],
     ['fermenting-in-kegs.html', 'Fermenting and transferring in Cornelius kegs', 'Fermenting, lagering and moving beer in Cornelius kegs with CO2.'],
-    ['cleaning-and-sanitizing.html', 'Cleaning and sanitizing', 'Cleaning versus sanitizing, what to use on each part, and caring for pumps, chillers and kegs.'],
+    ['cleaning-and-sanitizing.html', 'Cleaning your brewing gear', 'Cleaning by the way you brew: kitchen pots and No Boil kits, one pot and All in One, pumps and a manifold.'],
     ['brew-day-cleanup.html', 'How we clean up on brew day', 'The brewery rules, the clean-up order, and cleaning the kettle, mash tun, pump and chiller.'],
     ['rating-beer.html', 'How we rate a beer', 'A 1 to 10 rating sheet, the words from Throw Away to OMG, and what common faults tell you.'],
   ]],
