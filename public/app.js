@@ -1,4 +1,5 @@
 import { addEyes } from './eye.js';
+import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
@@ -838,6 +839,10 @@ function fitZoom(again = true) {
   if (again && (zoom === 'fit' || zoom === 'width') && box.clientWidth !== before) fitZoom(false);   // a scroll bar came or went: fit to the new width
 }
 const Z = () => +$('#ws').dataset.z || 1;
+// the Edit layout bar keeps its height while a double-click can still come, so picking an item (its buttons can wrap row 3) never
+// moves the Tab between the two clicks (Rule 2.9; public/barhold.js)
+const holdEditBar = makeBarHold({ bar: () => $('#editBar'), editing: () => editing, refit: () => fitZoom() });
+document.addEventListener('pointerdown', ev => { if (ev.button === 0 && ev.target.closest?.('#ws')) holdEditBar(); }, true);
 
 // Build Tab Preview (Fritz, 2026-10-23): the Build Tab drawn the way it looks on Brew Day (no grid, outlines or handles),
 // while it is still in Edit layout. It ends when you leave the Build Tab, press Back to building, or the build is sent away.
