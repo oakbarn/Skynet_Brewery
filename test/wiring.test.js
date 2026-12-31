@@ -155,9 +155,9 @@ console.log('wiring all Ports tests passed');
   const sug = e => `BM_${e.channel}_DO@Pump_${e.label.replace(/ /g, '~')}_BH`;
   const r = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: ' Wort  Pump ', voice: ' wort pump ', rename: true }],
     ['Kettle', { iface: 'Brewery Mega', port: '24', voice: '' }]]), sug);
-  assert.equal(r.elements[0].label, 'Wort  Pump'.replace('  ', '  '), 'the Label is trimmed');
+  assert.equal(r.elements[0].label, 'Wort  Pump', 'the Label is trimmed at both ends');
   assert.equal(r.elements[0].apiName, 'wort pump', 'the Voice Command is saved');
-  assert.equal(r.elements[0].name, 'BM_22_DO@Pump_Wort~~Pump_BH'.replace('~~', '~~'), 'the Name follows the new Label');
+  assert.equal(r.elements[0].name, 'BM_22_DO@Pump_Wort~~Pump_BH', 'the Name follows the new Label');
   assert.equal(r.elements[1].apiName, undefined, 'a blank Voice Command is none');
   assert.deepEqual(r.edited.sort(), ['BM_22_DO@Pump_Pump_BH', 'Kettle']);
   const keep = applyWiring(cfg, new Map([['BM_22_DO@Pump_Pump_BH', { iface: 'Brewery Mega', port: '22', label: '   ' }]]), sug);
