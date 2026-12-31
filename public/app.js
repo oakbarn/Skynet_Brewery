@@ -24324,10 +24324,10 @@ async function wiringDialog() {
           let to = ifSel.value;
           if (to === ADD_IFACE) { to = await addInterfaceDialog({}); if (!to) { ifSel.value = p.iface; return; } await load(); }
           // a new Interface: the same Port when it is free there, else the first free one that fits
-          const free = portChoices(e, to, els, S.config.devices || []);
+          const free = portChoices(e, to, els, S.config.devices || [], { all: true });
           set(e, { iface: to, port: free.includes(p.port) ? p.port : free[0] ?? '' });
         });
-        const free = portChoices(e, p.iface, els, devs), b = boardOfDevice({ device: p.iface }, devs), id = ifaceIdOf(p.iface);
+        const free = portChoices(e, p.iface, els, devs, { all: true }), b = boardOfDevice({ device: p.iface }, devs), id = ifaceIdOf(p.iface);
         const portSel = h('select', { class: 'pinSel', 'aria-label': `Port of ${e.label || e.name}` }, h('option', { value: '' }, !p.iface ? '(Interface first)' : free.length ? '(pick)' : '(no free Port)'),
           ...free.map(x => kind === 'onewire' ? h('option', { value: x }, owChoiceText(x, id)) : pinOption(x, b, now, p.iface)),
           ...(p.port && !free.includes(p.port) ? [h('option', { value: p.port }, kind === 'onewire' ? owChoiceText(p.port, id) : pinLabel(p.port, b, now))] : []));
@@ -24413,6 +24413,7 @@ async function sampleCards(box, after) {
     sm.needs ? h('div', { class: 'sampleNeeds' }, sm.needs) : '',
     h('button', { class: 'primary', onclick: guard(async () => {
       if (!confirm(`Add the sample "${sm.name}" as a new Schema and load it?\n\nYour own Schemas are kept just as they are. Running processes are stopped, and the panel goes to Simulator mode so nothing real is switched.`)) return;
+      if (!await sampleOverwriteOk(sm.id, sm.name)) return;
       const r = await api('POST', `/ui/samples/${sm.id}/load`);
       after?.(); wsName = null; await load(); setView('workspace');
       const bad = (r.problems || []).length;
@@ -27687,11 +27688,23 @@ async function nsiLand() {
   wsName = (S.config.workspaces.find(w => !w.build && !isHiddenTab(w)) || S.config.workspaces[0])?.name ?? null;
   setView('workspace'); renderSchemaPick();
 }
+// The Processes are shared by every Schema, and a sample writes its own copy of its Processes when it is loaded (OakBarn Brewery,
+// 2026-12-31: his own Schema, made from a sample with the Wiring Table, got the sample's Device names back in its Brew Day Processes).
+// When any of them is not the same as the sample's now, the brewer is asked first. Resolves true to go on.
+async function sampleOverwriteOk(id, name) {
+  let names = [];
+  try { names = (await api('GET', `/ui/samples/${id}/overwrites`)).names || []; } catch { return true; }
+  if (!names.length) return true;
+  const shown = names.slice(0, 12).map(n => '• ' + n).join('\n') + (names.length > 12 ? '\n• ...' : '');
+  return skyConfirm(`Loading the sample "${name}" writes its own copy of ${names.length === 1 ? 'this Process' : `these ${names.length} Processes`} over the one${names.length === 1 ? '' : 's'} you have now:\n${shown}\n\n` +
+    'Every Schema uses the same Processes. A Schema of your own that uses them (one made with the Wiring Table) would then use the sample\'s Device names on Brew Day. Skynet keeps a backup copy (.bak) of each Process it writes over.\n\nLoad the sample anyway?', { ok: '▶ Load the sample', danger: false });
+}
 // Add a Sample Schema (Fritz, 2026-10-28): a copy of a ready-made sample comes in as a new Schema of its own and is loaded.
 // Every Interface in it is a simulator and the panel goes to Simulator mode, so nothing real is switched.
 async function addSampleSchema(id, name = '') {
   const sm = (samples || []).find(x => x.id === id); if (!sm) return toast('No such sample', true);
   if (!await okToSwitch(name || sm.name, 'Adding the Sample Schema')) return;
+  if (!await sampleOverwriteOk(id, sm.name)) return;
   const r = await api('POST', `/ui/samples/${id}/load`, name ? { name } : undefined);
   await afterSchemaSwitch(`Sample Schema "${r.schema?.name || sm.name}" added and loaded`);
   const bad = (r.problems || []).length;
@@ -27699,9 +27712,10 @@ async function addSampleSchema(id, name = '') {
     const d = $('#valDlg'); d.innerHTML = '';
     d.append(h('div', { class: 'vdTitle' }, '🧪 Sample Schema added: Simulator mode'),
       h('div', { class: 'vdNote' },
-        h('p', {}, 'The new Schema ', h('b', {}, r.schema?.name || sm.name), ' is a copy of the sample "', sm.name, '". Your own Schemas were not changed: pick one in the Schema list to go back.'),
+        h('p', {}, 'The new Schema ', h('b', {}, r.schema?.name || sm.name), ' is a copy of the sample "', sm.name, '". The Tabs and Devices of your own Schemas were not changed: pick one in the Schema list to go back.'),
         h('p', {}, 'Every Interface in it has Connection Simulator, and ', r.wasSim ? 'the panel was already in Simulator mode and stays in it.' : 'the whole panel switched to Simulator mode.',
           ' Nothing real is switched. To use your own boards, set each Interface to its real connection and press 🔌 Real (beside ☰ Menu).'),
+        h('p', {}, 'To put the sample on your own boards and Ports: ☰ Menu > Devices > Wiring Table. Add your Interface there, pick each Device\'s Port, and Save it as a Schema of your own.'),
         bad ? h('p', {}, `⚠ ${bad} Process${bad > 1 ? 'es need' : ' needs'} a look on the Processes page.`) : ''),
       h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => d.close() }, '✔ OK')));
     d.onclose = () => res(); d.showModal();

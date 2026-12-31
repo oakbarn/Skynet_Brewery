@@ -37,7 +37,7 @@ export function wiringRows(cfg) {
 // The free Ports a row can pick on Interface `iface`, given the other rows as they are now (`elements`, its own left out), with its own
 // Port first when it is still free there. A 1-Wire probe: the 1-Wire Indexes ('1_2' = circuit 1, probe 2) not used on that Interface,
 // up to one past the highest used on each circuit.
-export function portChoices(e, iface, elements, devices) {
+export function portChoices(e, iface, elements, devices, { all = false } = {}) {
   const others = (elements || []).filter(x => x.name !== e.name);
   if (isOneWire(e)) {
     const d = (devices || []).find(x => x.name === iface), cs = oneWireCircuits(d).map(c => +c.n);
@@ -50,7 +50,9 @@ export function portChoices(e, iface, elements, devices) {
     return out;
   }
   if (!iface) return [];
-  return freePins({ ...e, device: iface, name: '\0new' }, others, devices, pinPool(e) === 'analog').map(String);
+  // all (the Wiring Table): every free Port that can do the job, the best ones first (OakBarn Brewery, 2026-12-31: "change the sample
+  // ports and interfaces to mine"): wiring already made may use a PWM or counter pin for a plain relay; the row then shows the heads-up
+  return freePins({ ...e, device: iface, name: '\0new' }, others, devices, pinPool(e) === 'analog', { all }).map(String);
 }
 // a 1-Wire choice ('1_2') shown as its Index ID (BM_1wire_1x2; with no Interface ID just 1x2)
 export const owChoiceText = (v, ifaceId = '') => { const [c, i] = String(v).split('_'); const id = oneWireId(ifaceId, oneWirePort(+i, +c)); return ifaceId ? id : id.replace(/^OneWire_/, ''); };
@@ -143,8 +145,9 @@ function refsFollow(o, map, top = true) {
 // The first name shown: your own Schema's name, or for a sample the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13)
 export function saveAsStart(active, fromSample, names = []) {
   if (!fromSample) return active;
-  const taken = new Set(names.map(n => String(n).toLowerCase()));
-  for (let i = 2; ; i++) { const n = `${active} #${i}`; if (!taken.has(n.toLowerCase())) return n; }
+  // a sample loaded twice is already "<name> #2": the next free number of the plain name, never "<name> #2 #2"
+  const taken = new Set([active, ...names].map(n => String(n).toLowerCase())), base = String(active ?? '').replace(/ #\d+$/, '');
+  for (let i = 2; ; i++) { const n = `${base} #${i}`; if (!taken.has(n.toLowerCase())) return n; }
 }
 // { error } stops Save; { same: true } saves into the loaded Schema; { fresh: true } makes a new Schema with this name
 export function saveAsCheck(name, { active, fromSample, names = [] }) {

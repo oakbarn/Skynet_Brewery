@@ -6315,8 +6315,10 @@ sample (the 3 Vessel 1 Pump sample first) is made to match a real brewery's wiri
 4. **Sample Ports only** (Rule 18.35 exception): a Device on a **Sample Interface** (a pretend board, Simulator connection, as in a
    sample Schema) can be given another Port or a real Interface; a Device already on a Port of a **real** Interface shows its Interface
    and Port greyed with ⛔ (locked, Rule 18.35).
-   **Port** lists only the free Ports that fit the Device, the same list as Available Ports (Rule 4.2), so two Devices never get one
-   Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
+   **Port** lists every free Port that can do the job, the best ones first (CHANGED 2026-12-31, OakBarn Brewery: "change the sample
+   ports and interfaces to mine"; his own wiring has plain heaters on Mega pins 2, 5, 7 and 8): unlike Available Ports (Rule 4.2), a
+   PWM or counter pin is offered to a Device that doesn't need it, with the heads-up of point 6 in its row, so wiring already made can
+   be matched. Two Devices never get one Port (Rule 6.1). A DS18B20 probe picks its **1-Wire Index** (BM_1wire_1x4) instead (Rule 6.37); which real probe is which stays on
    Devices > 🌡 OneWire Probes.
 5. **Name:** a Device whose Name is its Suggested Name follows its new Interface and Port (Rule 3.1): the row shows the new Name in
    green under the old one, with a **New Name** Tick Box, ticked; untick it to keep the old Name. A Device with a Name of its own keeps it
@@ -6368,11 +6370,16 @@ change the Wiring Tab changes and save, pop up name of new schema and always sav
 1. **💾 Save** in the Wiring Table (Rule 6.43) opens ONE pop-up, **Save the wiring in a Schema**, with a **Name of the Schema** box. It
    starts on 💾 Save (Rule 2.83); Close and ✕ save nothing and keep the changes in the table.
 2. **A Schema that came from a sample** (config `sample`, set when a Sample Schema is loaded, Rule 10.6) is never saved over: its own name
-   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13). A new Schema, a copy
+   is refused in red, and the box starts on the first free "<name> #2", "#3" ... (the Name #2 rule, Rule 9.13); a name that already ends
+   in " #n" (a sample loaded twice) counts on from its plain name, never "<name> #2 #2" (2026-12-31). A new Schema, a copy
    with the new wiring, is made and loaded at once, and it is the brewer's own Schema (no longer marked as a sample's).
 3. **The brewer's own Schema** starts on its own name: Save writes into it. Another free name makes a new Schema with this wiring,
    loaded at once; the one left stays as it was. A name another Schema has is refused in red (unique Schema names).
 4. A sample itself (samples/configs, sample_schemas) is never written: loading one already makes a Schema of its own (Rule 10.6).
+6. **Loading a sample asks first when it would write over Processes** (2026-12-31, OakBarn Brewery's own Schema made from a sample got
+   the sample's Device names back in its Brew Day Processes): every Schema shares the Processes, so when a Process the sample writes is
+   not the same as the one there now, a pop-up names them before the sample loads (▶ Load the sample / Close). Each one written over
+   keeps a .bak copy. The pop-up after a sample load also points to ☰ Menu > Devices > Wiring Table for the brewer's own boards.
 5. Both programs: the Panel only (public/wiring.js saveAsStart / saveAsCheck, wiringDialog in public/app.js); the BruControl Import has
    no Wiring Table. Help 253.
 6.46 **Interfaces and Ports from the Importer's file** (OakBarn Brewery, 2026-12-12: "I want to bring over the interfaces and Ports
@@ -13183,3 +13190,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
 - 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
+- 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).

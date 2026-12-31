@@ -34,8 +34,9 @@ greyed with ⛔: they are set in their own Properties.
 ## Changing a Port
 
 1. Pick the **Interface**. Moved to another board, the Device keeps its Port when it is free there, or else takes the first free one.
-2. Pick the **Port**. The list has only the free Ports that fit the Device, the same as Available Ports in its Properties, so two
-   Devices never share a Port.
+2. Pick the **Port**. The list has every free Port that can do the job, the best ones first, so you can match the wiring you already
+   have. Two Devices never share a Port. A Port that is one of a board's few PWM or counter pins, used by a Device that doesn't need
+   that, shows a heads-up in its row; Save still works.
 3. The row is shaded until you **💾 Save**.
 
 Need another board? Press **➕ Add Interface…** above the table, or pick **➕ Add new Interface…** in a row. The same Add Interface
@@ -69,7 +70,7 @@ When you press **💾 Save**, one pop-up asks for the **Name of the Schema** the
 saves.
 
 - **A Schema that came from a sample** (the 3 Vessel 1 Pump sample, for example) is never saved over. The name starts as the next free
-  one, for example "3 Vessel 1 Pump #2"; type the name of your brewery. A new Schema with your wiring is made and loaded, and the
+  one, for example "3 Vessel 1 Pump #2" (a sample loaded twice is "#2" already, so it starts on "#3"); type the name of your brewery. A new Schema with your wiring is made and loaded, and the
   sample's Schema stays just as it was. The new one is your own Schema from then on.
 - **Your own Schema** starts on its own name: Save writes the wiring into it. Type another name to make a new Schema with this wiring
   instead; the one you had stays just as it is.
@@ -77,6 +78,9 @@ saves.
 - **Close** or **✕** saves nothing: your changes stay in the table.
 
 A sample itself is never changed: loading a sample always makes a Schema of its own (see [Sample Schemas](83-sample-schemas)).
+
+**Every Schema uses the same Processes.** The Wiring Table's new Names go into them. Loading a sample again later writes the sample's
+own Processes back, with the sample's Device names, so Skynet asks first and names the Processes it would write over.
 
 ## Brew Process jobs from your vessels
 

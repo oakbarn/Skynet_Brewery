@@ -125,3 +125,22 @@ console.log('UniShield tests passed');
   assert.ok(!portFree(v, 'VG', '39', [{ name: 'X', type: 'digitalOut', device: 'VG', channel: '39' }], devs), 'not when another Device has it');
   assert.ok(portChoices(v, 'VG', [], devs).length > 0, 'a Grand Central gives Ports (its SPI, 1-Wire and I2C lists were lost before)'); }
 console.log('wiring import Port tests passed');
+
+// the Wiring Table lists every free Port that can do the job, so wiring already made can be matched (OakBarn Brewery, 2026-12-31:
+// "change the sample ports and interfaces to mine"; his own file has heaters on Mega pins 2, 5, 7 and 8)
+{ const { portChoices, rowProblem, saveAsStart } = await import('../public/wiring.js');
+  const devs = [{ name: 'OakBarn Mega', board: 'mega', connection: 'serial' }];
+  const heat = { name: 'H', type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis', device: 'Brewery Mega', channel: 8 };
+  const all = portChoices(heat, 'OakBarn Mega', [], devs, { all: true }), short = portChoices(heat, 'OakBarn Mega', [], devs);
+  for (const p of ['2', '5', '7', '8']) assert.ok(all.includes(p), `the Wiring Table offers Mega pin ${p} to a plain heater`);
+  assert.ok(!short.includes('5'), 'everywhere else the PWM pins stay kept back (Rule 4.2)');
+  assert.ok(all.indexOf('14') < all.indexOf('5'), 'the best Ports come first');
+  const used = [{ name: 'P', type: 'digitalOut', subtype: 'pump', device: 'OakBarn Mega', channel: 5 }];
+  assert.ok(!portChoices(heat, 'OakBarn Mega', used, devs, { all: true }).includes('5'), 'a Port in use is never offered');
+  const pr = rowProblem({ ...heat, device: 'OakBarn Mega', channel: '5' }, [], devs);
+  assert.ok(pr && !pr.error && /PWM/.test(pr.warn), 'a plain heater on a PWM pin is a heads-up, and Save still works');
+  // a sample loaded twice is "<name> #2" already: Save starts on the next plain number
+  assert.equal(saveAsStart('Three vessels, one pump #2', true, ['Three vessels, one pump', 'Three vessels, one pump #2']), 'Three vessels, one pump #3');
+  assert.equal(saveAsStart('Three vessels, one pump', true, ['Three vessels, one pump']), 'Three vessels, one pump #2');
+}
+console.log('wiring all Ports tests passed');

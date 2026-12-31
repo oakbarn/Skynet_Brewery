@@ -717,7 +717,7 @@ export function pinTag(p, board, el) {
 }
 // Fritz, 2026-10-23: the free pins a new Device can take on its Interface, best fit first (a relay gets plain pins before PWM or
 // counter pins, a PWM output PWM pins, a flow meter counter pins, analog inputs A0-A15)
-export function freePins(el, elements, devices, analog) {
+export function freePins(el, elements, devices, analog, { all = false } = {}) {
   const need = [needsPwm(el) && 'pwm', needsCounter(el) && 'counter'].filter(Boolean), P = profileOf(el, devices);
   const pool = analog ? analogPins(P) : isRtd(el) && onMega(el, devices) ? RTD_CS_PINS : need.includes('pwm') ? P.pwm : need.includes('counter') ? P.counter : P.pins;
   const owPins = oneWirePins((devices ?? []).find(d => d.name === el.device), P);
@@ -728,7 +728,8 @@ export function freePins(el, elements, devices, analog) {
   // Fritz, 2026-11-05: "If The Device works best with true PWM, select only those Ports That are PWM. If works with Pseudo PWM fine,
   // select NON PWM Ports." A Device that needs no true PWM is offered only the pins that can't do it (Rule 4.2); only when none of
   // those is free are the PWM pins offered. (On a Pi every pin does PWM, so nothing is held back.)
-  if (pool !== P.pins || !special(P.pwm, P.pwm[0])) return free;
+  // all: every free pin that can do the job (the Wiring Table, to match wiring already made), the best ones first
+  if (all || pool !== P.pins || !special(P.pwm, P.pwm[0])) return free;
   const plain = free.filter(p => !P.pwm.includes(p));
   return plain.length ? plain : free;
 }

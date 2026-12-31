@@ -35,8 +35,9 @@ interface et leur port grisés avec ⛔ : ils se règlent dans leurs propres pro
 
 1. Choisissez l'**Interface**. Déplacé vers une autre carte, l'appareil garde son port s'il y est libre, sinon il prend le premier
    port libre.
-2. Choisissez le **Port**. La liste n'a que les ports libres qui conviennent à l'appareil, comme Available Ports dans ses propriétés,
-   donc deux appareils ne partagent jamais un port.
+2. Choisissez le **Port**. La liste a tous les ports libres qui peuvent faire le travail, les meilleurs d'abord, pour suivre le câblage
+   que vous avez déjà. Deux appareils ne partagent jamais un port. Un port qui est l'une des rares broches PWM ou compteur de la carte,
+   pris par un appareil qui n'en a pas besoin, affiche un avertissement dans sa ligne ; Save fonctionne quand même.
 3. La ligne reste ombrée jusqu'à **💾 Save**.
 
 Besoin d'une autre carte ? Appuyez sur **➕ Add Interface…** au-dessus du tableau, ou choisissez **➕ Add new Interface…** dans une
@@ -72,7 +73,7 @@ Quand vous appuyez sur **💾 Save**, une seule fenêtre demande le **nom du Sch
 **💾 Save** : Entrée enregistre.
 
 - **Un Schema venu d'un exemple** (l'exemple 3 Vessel 1 Pump, par exemple) n'est jamais écrasé. Le nom proposé est le suivant qui est
-  libre, par exemple « 3 Vessel 1 Pump #2 » ; tapez le nom de votre brasserie. Un nouveau Schema avec votre câblage est créé et chargé,
+  libre, par exemple « 3 Vessel 1 Pump #2 » (un exemple chargé deux fois est déjà « #2 », il commence donc à « #3 ») ; tapez le nom de votre brasserie. Un nouveau Schema avec votre câblage est créé et chargé,
   et le Schema de l'exemple reste tel quel. Le nouveau est ensuite votre propre Schema.
 - **Votre propre Schema** propose son propre nom : Save y enregistre le câblage. Tapez un autre nom pour créer plutôt un nouveau
   Schema avec ce câblage ; celui que vous aviez reste tel quel.
@@ -81,6 +82,9 @@ Quand vous appuyez sur **💾 Save**, une seule fenêtre demande le **nom du Sch
 - **Close** ou **✕** n'enregistre rien : vos changements restent dans le tableau.
 
 Un exemple lui-même n'est jamais modifié : charger un exemple crée toujours un Schema à lui (voir [Sample Schemas](83-sample-schemas)).
+
+**Tous les Schemas utilisent les mêmes Processes.** Les nouveaux noms du Wiring Table y vont. Charger plus tard un exemple remet ses
+propres Processes, avec les noms d'appareils de l'exemple : Skynet demande donc d'abord et nomme les Processes qu'il remplacerait.
 
 ## Tâches du Brew Process d'après vos cuves {#brew-process-jobs-from-your-vessels}
 
