@@ -10,7 +10,7 @@ import { openSkySearch, skySearchOpen } from './skysearch.js';      // Ctrl+F: t
 import { raise as raiseOnTop } from './ontop.js';
 import { watchDialogs } from './colwidth.js';
 import { planImportGraphs, graphWidgets, freeGraphsTab } from './importgraphs.js';
-import { fromBruControl, BRU_IMPORTED } from './bruimported.js';      // the one test: did this brewer import from the other program (Rule 11.3)
+import { fromBruControl, BRU_IMPORTED, bruHeld } from './bruimported.js';      // the one test: did this brewer import from the other program (Rule 11.3)
 import { suggestAll, hardReasons, sayIt, SAY_TIP, VOICE_CAVEAT, HARD_TIP, VOICE_PICK_TIP, VOICE_NUM_TIP } from './voicecheck.js';      // ☰ Menu > Voice Commands (PR 965 test run, new item 13)      // the BruControl Graphs on a Graphs Tab (PR 965 test run, new item 10)      // PR 965 test run, new item 7: every dropdown in a table column one width (Rule 2.79)
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { hiddenOnes } from './hiddenmark.js';      // a 👁 mark on an item hidden under another in Edit layout (Rule 2.86)      // every pop-up on top of every dialog (Rule 18.53)
@@ -28183,7 +28183,10 @@ function menuItems(list, go) {
   if (can('admin') && !S.importBuild) list.append(item('🔨 Add Vessel', guard(menuAddVessel), { title: 'Add a new vessel with the Setup Interview\'s questions: its size, Outlet, Tangential Inlet, Temperature Probe, Heating, Sparge Return ... It is built on the 🔨 Build Tab.' }));
   // 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-23: "And Import my Workspaces and Scripts"; "the Menu Item for Workspaces
   // and Scripts only visible to BruControl importers"; Rule 15.5): only for a brewer who imported (public/bruimported.js, the one test)
-  if (can('admin') && !S.importBuild && fromBruControl(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
+  if (can('admin') && !S.importBuild && bruHeld(S.config)) list.append(item('📥 Import my Workspaces and Scripts', guard(ownImportDialog), { title: 'Make a new Schema from the one you have, with your own Tabs and your Scripts as Processes from your .brucfg import. The Schema you have is not changed.' }));
+  // 🗑 Clear the import items held for later (OakBarn Brewery, 2026-12-31, spelling fixed: "A METHOD TO CLEAR ALL THE HELD ONES IF THEY
+  // ARE NEVER GOING BACK TO BruControl"; Rule 15.5 point 8): right under it, for the same brewers only (Rule 11.3), gone once cleared
+  if (can('admin') && !S.importBuild && bruHeld(S.config)) list.append(item('🗑 Clear the import items held for later', guard(clearHeldDialog), { title: HELD_TIP }));
   if (can('admin') && !S.importBuild) list.append(item('🧭 Setup Interview', guard(() => setupInterview()), { title: 'Ask the Setup questions again: Units, Help language, your airport and Elevation, Brewer Level, Brewer Type, Yeast Starter, pipe and hose sizes. Starts on your saved answers; nothing changes until ✔ Finish.' }));
   list.append(item('🐞 Report a Bug', () => reportDialog({}), { title: 'Tell OakBarn Brewery about a bug, on GitHub or by email. Your Skynet version and browser are filled in.' }));
   list.append(item('⭐ Request a Feature', guard(requestFeature), { title: 'Ask the OakBarn Brewery team for a new feature (a Patron perk)' }));
@@ -29403,7 +29406,7 @@ async function graphsAfterBuild() {
   let r; try { r = await api('GET', '/ui/import/graphs'); } catch { return ''; }
   const plan = planImportGraphs(S.config, r?.graphs);
   // none can be made (the items they draw are not in this brewery): said, so the brewer knows where they went
-  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}. ☰ Menu > Import my Workspaces and Scripts brings them with their own Tab.` : '';
+  if (!plan.add.length) return plan.left.length ? `Your BruControl Graph${plan.left.length === 1 ? ' was' : 's were'} not made, because none of the items they draw are in this brewery yet: ${plan.left.join(', ')}.${bruHeld(S.config) ? ' ☰ Menu > Import my Workspaces and Scripts brings them with their own Tab.' : ''}` : '';
   try {
     const tab = freeGraphsTab(S.config), size = newTabSize(), work = { ...S.config, workspaces: clone(S.config.workspaces), elements: clone(S.config.elements) };
     const ws = { name: tab, id: defaultTabId(tab, work.workspaces.map(w => w.id)), ...size, ...tabLook() }; work.workspaces.push(ws);
@@ -33792,6 +33795,47 @@ async function importSchemaFile() {
   else { S.schemas = await api('GET', '/ui/schemas'); renderSchemaPick(); toast(`Schema "${r.made.name}" added. Pick it in the Schema list to load it.`); }
   alert(lines.join('\n'));
 }
+// ☰ Menu > 🗑 Clear the import items held for later (OakBarn Brewery, 2026-12-31, spelling fixed: "ok BUT A METHOD TO CLEAR ALL THE
+// HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"; Rule 15.5 point 8, lib/heldclear.js). Only for a brewer who imported from BruControl
+// (Rule 11.3, so it may name it). One red warning first, with the counts and that it can't be undone; Go back is the starting button.
+const HELD_TIP = 'Never going back to your old program? Deletes the Workspaces, Scripts, Globals and other items your import holds for later. Your Devices, Tabs and Processes stay.';
+const heldCount = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+function heldWarnAsk(t) {
+  const lines = [
+    ...(t.tabs ? [`${heldCount(t.tabs, 'Workspace')} not brought in as Tabs`] : []),
+    ...(t.scripts ? [`${heldCount(t.scripts, 'Script')} not turned into Processes${t.autoStart ? ` (${t.autoStart} with Auto Start)` : ''}`] : []),
+    ...(t.globals ? [heldCount(t.globals, 'Global')] : []),
+    ...(t.inspectors ? [heldCount(t.inspectors, 'Inspector')] : []),
+    ...(t.later.length ? [`Held to bring in later: ${t.later.join(', ')}`] : []),
+    `${heldCount(t.elements, 'BruControl item')} in all`];
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = '';
+    const close = v => { d.close(); d.classList.remove('vdRed'); res(v); };
+    const back = h('button', { type: 'button', class: 'big', onclick: () => close(false) }, 'Go back');
+    d.append(h('div', { class: 'vdTitle' }, '⚠ Delete the import items held for later?'),
+      h('div', { class: 'vdText', style: 'max-width:520px;margin:8px 0 12px' },
+        h('div', {}, 'These are deleted from your import file, so ☰ Menu > Import my Workspaces and Scripts can never bring them in:'),
+        h('ul', {}, ...lines.map(l => h('li', {}, l))),
+        h('div', {}, 'These stay: your Devices, Tabs and Processes, BruControl\'s own files, and the firmware backups that ↩ Put the old firmware back uses.'),
+        h('div', { style: 'margin-top:8px' }, h('b', {}, 'This can\'t be undone.'), ' Only a new export from the Importer brings them back.')),
+      h('div', { class: 'vdBtns' }, h('button', { type: 'button', class: 'big', onclick: () => close(true) }, 'Yes, delete them'), back));
+    d.classList.add('vdRed'); d.oncancel = () => { d.classList.remove('vdRed'); res(false); };
+    d.showModal(); back.focus();
+  });
+}
+async function clearHeldDialog() {
+  const got = await api('GET', '/ui/import/held');
+  const mark = bd => { S.config.brewDefaults = { ...(S.config.brewDefaults || {}), bruHeldCleared: bd?.bruHeldCleared || true }; };
+  if (!got.files.length) {
+    const r = await api('POST', '/ui/import/held'); mark(r.brewDefaults);
+    return toast('Your import file holds nothing for later. Nothing was deleted.', false, 6000);
+  }
+  if (await heldWarnAsk(got.totals) !== true) return;
+  const r = await api('POST', '/ui/import/held'); mark(r.brewDefaults);
+  if (r.failed.length) return bluePopup('Some files could not be cleared', [`Cleared: ${r.cleared.join(', ') || 'none'}`, `Not cleared: ${r.failed.join(', ')}`], 'bad');
+  toast(`The import items held for later are deleted (${r.cleared.join(', ')}). Your Devices, Tabs and Processes are unchanged.`, false, 8000);
+}
+
 // ☰ Menu > 📥 Import my Workspaces and Scripts (OakBarn Brewery, 2026-12-18, spelling fixed: "convert [the] Workspaces to Tabs and his
 // Scripts to Processes. The vessels and all that were in the original import and Schema will be the basis ... use the name of the .brucfg
 // as the default, but allow the user to change it before merging"). Shown once an Importer's file has been opened (the Setup Interview's

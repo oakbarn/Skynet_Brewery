@@ -64,3 +64,15 @@ Avec Use Voice Commands activé, le bouton devient **Load it now and set the Voi
 **☰ Menu > Voice Commands** : chaque Appareil et Widget avec les mots que vous dites à Alexa, Google Home ou Siri. **▶** les dit à voix
 haute, **Hard to say?** et **Easier to say** proposent des mots plus simples, une ligne rouge est utilisée deux fois ou ne peut pas
 servir, et **Save** les garde. Vous pouvez ouvrir le même tableau depuis le Menu à tout moment.
+
+## Effacer ce que l'import garde pour plus tard {#clear-what-the-import-holds-for-later}
+
+Vous ne reviendrez jamais à votre ancien programme ? **☰ Menu > 🗑 Clear the import items held for later** (Admins) supprime ce que
+votre fichier d'import garde encore pour cette page : les Workspaces pas encore devenus des Onglets, les Scripts, Globales et
+Inspecteurs, et les éléments gardés pour être importés plus tard.
+
+- Un avertissement rouge vient d'abord. Il indique combien il y en a de chaque sorte, et dit que cela **ne peut pas être annulé**.
+  **Go back** ne change rien ; **Yes, delete them** les efface.
+- **Ceci reste :** vos Appareils, Onglets et Processus, les fichiers de votre ancien programme, et les sauvegardes de firmware
+  qu'utilise **↩ Put the old firmware back**. Le Setup Interview peut toujours lire vos Interfaces et Ports dans le fichier d'import.
+- Ensuite, les deux éléments du Menu disparaissent. Un nouvel export depuis l'Importer ramène les éléments.

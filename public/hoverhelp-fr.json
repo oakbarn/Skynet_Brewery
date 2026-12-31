@@ -2831,5 +2831,6 @@
  "Every Manual Valve in one table: tick the ones that are now Motorized and pick their Interface and Port.": "Toutes les vannes manuelles dans un seul tableau : cochez celles qui sont maintenant motorisées et choisissez leur Interface et leur Port.",
  "The Label shown on the Tab. Type a new one here. It can't be blank.": "Le Label affiché sur le Tab. Tapez-en un nouveau ici. Il ne peut pas être vide.",
  "The words that run it by voice. Type new ones, or leave it blank for none. Each Voice Command must be Unique.": "Les mots qui le commandent à la voix. Tapez-en de nouveaux, ou laissez vide pour aucun. Chaque Voice Command doit être unique.",
- "The Device name. It starts on the Suggested Name, which follows the new Port and Label. Untick New Name to keep the old name.": "Le nom de l'appareil. Il commence sur le Suggested Name, qui suit le nouveau port et le Label. Décochez New Name pour garder l'ancien nom."
+ "The Device name. It starts on the Suggested Name, which follows the new Port and Label. Untick New Name to keep the old name.": "Le nom de l'appareil. Il commence sur le Suggested Name, qui suit le nouveau port et le Label. Décochez New Name pour garder l'ancien nom.",
+ "Never going back to your old program? Deletes the Workspaces, Scripts, Globals and other items your import holds for later. Your Devices, Tabs and Processes stay.": "Vous ne reviendrez jamais à votre ancien programme ? Supprime les Workspaces, Scripts, Globales et autres éléments que votre import garde pour plus tard. Vos Appareils, Onglets et Processus restent."
 }
