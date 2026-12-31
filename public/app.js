@@ -10173,8 +10173,13 @@ function meterFitTurn(g, o) {
   [g.w, g.h] = [+g.h || 90, +g.w || 90]; g.x = Math.round(cx - g.w / 2); g.y = Math.round(cy - g.h / 2);
   syncVesselPorts(g); renderWs();
 }
-function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null }) {
-  const ow = q => +q?.probeIndex >= 1, onPort = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
+function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null, gridStart = null }) {
+  // an imported valve or pump the Manifold Grid already built (its circle starts on this Port, asked after the build): not built a second
+  // time as a loose Device, which took its Port so the grid's one started on none (2026-12-31, his Brew House: 22 valves built twice)
+  const gridOf = e => { for (const [nm, s] of gridStart || []) if (s && s.iface === e.device && String(s.port ?? '') !== '' && String(s.port) === String(e.channel ?? '')) return draft.elements.find(x => x.name === nm) || null; return null; };
+  // it keeps what the old program knew of it (its Invert, Voice Command, Database, .API and old name)
+  const carry = (e, g) => { for (const k of ['invert', 'apiName', 'api', 'database', 'bru']) if (e[k] != null && g[k] == null) g[k] = JSON.parse(JSON.stringify(e[k])); return true; };
+  const ow = q => +q?.probeIndex >= 1, onPort = e => { const g = gridOf(e); return g ? carry(e, g) : onPort0(e); }, onPort0 = e => draft.elements.some(x => x.device && x.device === e.device && (e.type === 'hydrometer' ? x.type === 'hydrometer' && String(x.channel ?? '') === String(e.channel ?? '')
     : ow(e) ? ow(x) && String(x.probeIndex) === String(e.probeIndex) && (+x.owCircuit || 1) === (+e.owCircuit || 1) : !ow(x) && String(x.channel ?? '') !== '' && String(x.channel) === String(e.channel ?? '')));
   const L = leftoverDevices(obj, ip, onPort), made = [], fails = [], by = {};
   if (!L.devices.length) return { made, fails };
@@ -10438,7 +10443,9 @@ async function buildBrewery(a, how) {
         let nm = 'HERMS_Counterflow'; for (let i = 2; taken().includes(nm.toLowerCase()); i++) nm = `HERMS_Counterflow_${i}`;
         if (cf) { const g = placeTabVessel(cf, bws, nm); g.label = 'HERMS Counterflow'; keepOnBuild(g); byHand.push(MF_HERMS_BESIDE); } }
       // the pumps left out of it: built, not connected to it
-      if (pIn) { const out = pMade.filter(e => !pIn.includes(e)); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
+      // the pumps left out of it: built, not connected to it, and moved off the Manifold to the Widget Reservation Area, so none lies on its
+      // valves (2026-12-31, a 5 vessel 5 pump build)
+      if (pIn) { const out = pMade.filter(e => !pIn.includes(e)); premadeOutPumps(out.filter(e => e.workspace === bws), bws); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
@@ -10547,7 +10554,7 @@ async function buildBrewery(a, how) {
   // Pumps go"; "These are Items in a Manifold so they do need to go on the hot side. A glycol Pump on the Fermentor tab. Anything to do with
   // fermentation goes on the Fermentor tab"; "Anything left goes on a Hold Tab"): the Hot Side ones on the 🔨 Build Tab in a row under the
   // pumps; the Fermentor and Hold ones straight on their Tab, as a fermentor's Devices are (Rule 4.1 exception)
-  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots }); made.push(...r.made); fails.push(...r.fails); }
+  if (extra.obj) { const r = buildLeftovers(extra.obj, ipk, { tab, y: mY + 200, fermY: Math.max(60, ...Object.values(fermGeo).map(g => g.y + g.h + 40)), coldSpots, gridStart: gridAfter?.start }); made.push(...r.made); fails.push(...r.fails); }
   else if (extra.fail) fails.push(extra.fail);
   coldEquipTo(draft.elements.filter(e => !wasEl0.has(e)), coldSpots);      // the Interview's own cold side equipment too
   { const vt = vMade[0]?.workspace; if (vt) gaugeFill(vt, tabVR(vt), draft.elements.filter(e => e.workspace === vt && e.type === 'flowMeter' && !e.gaugeSlot && !wasEl0.has(e))); }
@@ -10618,6 +10625,12 @@ const PM_GAP = 60, PM_ROW = 60;
 function premadeFermWs(a) {
   if (interviewTabOf(a, 'f1') === 'Fermentor') return 'Fermentor';
   return draft.workspaces.find(w => !w.build && /^fermentors?$/i.test(String(w.name || '').trim()))?.name || '';
+}
+// the pumps a Pre-Made Manifold leaves out (more than 3): in rows in the Widget Reservation Area, below what is there already
+function premadeOutPumps(out, ws) {
+  if (!out.length) return;
+  const A = BUILD_AREAS.widget, per = Math.max(1, Math.floor((A.w + 20) / 170)), y0 = widgetAreaY(draft.elements.filter(e => !out.includes(e)), ws);
+  out.forEach((e, i) => { e.x = A.x + (i % per) * 170; e.y = y0 + Math.floor(i / per) * ((+e.h || 150) + 20); });
 }
 function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
