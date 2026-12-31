@@ -55,7 +55,7 @@ import { DISPLAY_CHOICES, displayChoices } from './datadisplay.js';
 import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './unishield.js';      // the BruControl MEGA UniShield (Rule 6.47)
 import { cleanLabel, isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
-import { BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps } from './setupinterview.js';
+import { BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -1113,6 +1113,8 @@ const EQ = {
       // a volume sensor's port (OakBarn Brewery, 2026-11-24, Rule 19.12): a pressure type level sensor in a small box on the side.
       // A mark, not an IP (no flow); its Volume Meter Device is picked like a Probe's
       volSensor: pt('Volume Sensor', [['Right Low', 1, 0.88], ['Left Low', 0, 0.88], ['Big MAC HLT Right Side', 0.9357, 0.8708]], { ip: false }),
+      // a Conical's or Unitank's Drain, Racking Outlet and Blowoff (OakBarn Brewery, 2026-12-31): IPs on its picture, on a fermentor only
+      fermDrain: pt('Drain', FERM_IP_POS.fermDrain, { ferm: true }), fermRacking: pt('Racking Outlet', FERM_IP_POS.fermRacking, { ferm: true }), fermBlowoff: pt('Blowoff', FERM_IP_POS.fermBlowoff, { ferm: true }),
     } },
   pchiller: { title: 'Plate chiller', types: ['Brazed plate 20', 'Brazed plate 30', 'Brazed plate 40', 'Counterflow'], image: 'Images/Skynet/Chillers/plate_chiller.svg', size: [110, 200], tab: 'Equipment',
     ports: {
@@ -2003,7 +2005,9 @@ const IGNITER_GROUP = 'Igniter';
 // the Gas Burner picture under a gas heated vessel: no flame, and the flame while its Gas Burner Valve is open
 // a fermentor's picture on its Tab: the drawing ticked for it in the Setup Interview, its lines grey (the page's color is not there)
 const FERM_H = 240;
-const fermPicSvg = k => FERMENTOR_PICS[k].replace(/currentColor/g, '#7f7f7f').replace(/ width="60" height="90"/, ' preserveAspectRatio="none"');
+// with a Conical's or Unitank's fittings drawn on it (2026-12-31)
+const fermPicSvg = (k, fits) => FERMENTOR_PICS[k].replace(/currentColor/g, '#7f7f7f').replace(/ width="60" height="90"/, ' preserveAspectRatio="none"')
+  .replace('</svg>', (fits ? fermFitsDraw(k, fits)[0].replace(/<path /g, '<path stroke="#7f7f7f" ').replace(/<circle (?![^>]*stroke=)/g, '<circle stroke="#7f7f7f" ') : '') + '</svg>');
 const BURNER_OFF = 'Images/Skynet/Other_Equipment/Burner No Flame.svg', BURNER_ON = 'Images/Skynet/Other_Equipment/Burner_Jet_Flame.svg';
 // the Flat Plate and Pilot drawings, cold (off) and lit (on), for the kind picked (OakBarn Brewery, 2026-12-04: "LEDs are Fine but Graphic of Flat
 // Plate and Pilot if that was chosen")
@@ -2287,7 +2291,7 @@ function buildVessel(g) {
   else if (g.image && t === 'bfit' && +g.turn) n.append(h('div', { class: 'bfImg', style: `background-image:url("${media(g.image)}");transform:rotate(${+g.turn}deg)` }));   // a turned Tab_Fitting
   else if (!g.image && isIceCan(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${iceCanPic(g.w, g.h)}")`; }     // the Ice Water Can: drawn for its own box (Rule 19.8)
   else if (!g.image && isStove(g)) { n.classList.add('has-img'); n.style.backgroundImage = `url("${stovePic(g.w, g.h, stoveOutType(g))}")`; }     // a Stove Top Vessel: drawn for its own box (Rule 19.7)
-  else if (g.fermPic && FERMENTOR_PICS[g.fermPic]) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(fermPicSvg(g.fermPic))}")`; }     // a fermentor: the picture ticked for it (2026-12-07)
+  else if (g.fermPic && FERMENTOR_PICS[g.fermPic]) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(fermPicSvg(g.fermPic, g.fits))}")`; }     // a fermentor: the picture ticked for it (2026-12-07)
   else if (g.pot) { n.classList.add('has-img'); n.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(potSvg({ ...g.pot, vtype: g.vtype, falseBottom: g.pot.answers?.falseBottom, ...vDrawDims(g) }))}")`; }     // the Stainless Pot: drawn to its Height and Diameter (Rule 19.13)
   else if (g.image && !isUnit({ ...g, loose: false })) n.style.backgroundImage = `url("${hasMaterial(g) ? matPic(g.image, g.material) : media(g.image)}")`;     // a Skynet Fitting is drawn once only, by its .bfImg above (not a second time, unturned, behind it)
   if (g.vwidget && isSkyV(g)) n.append(...vwParts(g));       // a Vessel Widget draws its Probe and Element, and in Edit layout what is not Placed
@@ -10329,6 +10333,7 @@ async function buildBrewery(a, how) {
     if (!potBuild(t, w, true)) continue;
     for (const k of w._placed || []) placed.add(`${tg}_${k}`);
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id); if (!g) continue;
+    if (w.cleanout) g.cleanout = w.cleanout;      // a Mash Tun's Cleanout Door, where it is (a door, not an IP; 2026-12-31)
     // room for its chains (OakBarn Brewery, 2026-12-06, his Build Tab picture: a Steam Slayer squeezed against the next vessel's Sparge
     // Return): the vessel goes so that its own chains out its left side start at `left`, and the next vessel starts past its right-side chains
     const ext = () => { const xs = []; for (const x of draft.graphics) if (!was.has(x.id) && x.workspace === g.workspace) {
@@ -10457,8 +10462,10 @@ async function buildBrewery(a, how) {
         const label = String(a[`f${n}Label`] ?? '').trim() || `Fermentor ${n}`;
         const base = plainLetters(label).replace(/\s+/g, '_').replace(/[^\w]/g, '') || `Fermentor_${n}`;
         let name = base; for (let i = 2; [...draft.elements, ...draft.graphics].some(q => String(q.name ?? '').toLowerCase() === name.toLowerCase()); i++) name = `${base}_${i}`;
-        const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, drain: fermDrainOf(a, n), name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
-        stackNew(g); draft.graphics.push(g); made.push(label); fermGeo[t].name = name;
+        const g = { id: newId(), kind: 'vessel', vesselType: 'vessel', vtype: 'Fermenter', fermPic: pic, drain: fermDrainOf(a, n), ...(fermFitsOf(a, n) ? { fits: fermFitsOf(a, n) } : {}), name, label, workspace: ws, x: 40, y: y + Math.round((FERM_H - hh) / 2), w: ww, h: hh, units: a.units, ...(v ? { capacity: v } : {}) };
+        // its Drain, Racking Outlet and Blowoff: IPs where its picture draws them (2026-12-31)
+        if (g.fits) { const ips = fermFitsDraw(pic, g.fits)[1]; if (ips.length) { g.ports = Object.fromEntries(ips.map(([k, , , , pos]) => [k, { installed: true, position: pos }])); } }
+        stackNew(g); draft.graphics.push(g); if (g.ports) syncVesselPorts(g); made.push(label); fermGeo[t].name = name;
       }
       y += Math.max(200, FERM_H + 40);
     } }
@@ -23993,6 +24000,9 @@ async function loadFirmwareDialog() {
   if (!FW_BOARDS.some(([b]) => verOf(b))) return bluePopup('No firmware here', ['The Skynet firmware files are missing from this Brain. Run the Skynet Setup again.'], 'bad');
   if (!st.installed) return bluePopup('USB support is missing', ['This Brain has no USB support yet. Run the Skynet Setup again with the internet on: it gets it.'], 'bad');
   const win = st.platform === 'win32';
+  // a load that is still running: its progress, never the form again (2026-12-31: the form came back and Load only said "A board is
+  // being loaded now")
+  if (st.job?.running) return watchFwLoad({ board: st.job.board, port: st.job.port }, win);
   const w = { board: 'esp32', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '', shield: false };
   const free = freeUsbPort(st.ports, S.config.devices); if (free) w.port = free;
   let els = {};
@@ -24043,23 +24053,35 @@ async function loadFirmwareDialog() {
         ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '', ...(w.shield ? {} : { ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '' }) }
         : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
       break;
-    } catch (e) { toast(e.message, true); }
+    } catch (e) {
+      if (/being loaded now/.test(e.message)) { w.password = ''; toast('A board is being loaded now: here is its progress', true); return watchFwLoad(w, win); }
+      toast(e.message, true);
+    }
   }
   w.password = '';
-  // progress: one bar and the board's words, until it is done
+  return watchFwLoad(w, win);
+}
+// a board on the Adafruit bootloader shows up as a USB drive while it loads (GCM4BOOT, FEATHERBOOT)
+const FW_DRIVE_BOARDS = ['grandCentral', 'featherM0'];
+const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus or Windows may ask about a new drive or offer to scan it: answer No or close it. Nothing needs to be done with that drive.';
+// progress: one bar and the board's words, until it is done
+async function watchFwLoad(w, win) {
   let job = null, closeIt = null;
   const bar = h('progress', { max: 100, value: 0, class: 'fwBar' }), pc = h('b', {}, '0 %'), log = h('pre', { class: 'fwLog' }), after = h('div', {});
-  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('p', {}, bar, ' ', pc), log, after); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
+  const note = FW_DRIVE_BOARDS.includes(w.board) ? [h('p', { class: 'muted fwDrive' }, 'ℹ ' + FW_DRIVE_WORDS)] : [];
+  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('p', {}, bar, ' ', pc), ...note, log, after); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
   for (;;) {
     await new Promise(res => setTimeout(res, 700));
     try { job = (await api('GET', '/ui/firmware')).job; } catch { continue; }
     if (!job) break;
+    if (job.board) w.board = job.board;      // the load that runs, even when another one was asked for
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    log.textContent = job.lines.filter(l => !/^Writing at 0x/.test(l)).slice(-14).join('\n');
+    log.textContent = job.lines.filter(l => !/^(\S+ )?Writing at 0x/.test(l)).slice(-40).join('\n'); log.scrollTop = log.scrollHeight;      // every step with its time: one picture shows where it stops
     if (!job.running) break;
   }
   if (job?.error) {
-    after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'));
+    after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'),
+      ...(FW_DRIVE_BOARDS.includes(w.board) ? [h('p', {}, 'Still stuck? Press the board\'s RESET button twice quickly (the light pulses), pick Look again in the USB Port list, then press ⚡ Load again.')] : []));
     return;
   }
   const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : FW_ETH_SHIELD.includes(job?.board) ? 'wifishield' : 'esp32') : 'serial';
@@ -25727,7 +25749,9 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               value: a[q.vol] ?? '', oninput: e => { a[q.vol] = e.target.value; a[q.vol + 'L'] = volLiters(e.target.value, a.units); } }), ' ', a.units === 'Metric' ? 'liters' : 'gallons')) : '',
             // its Drain (OakBarn Brewery, 2026-12-28): started by its kind, still changed here
             q.drain && a[`f${q.drain}Type`] ? (() => { const n = q.drain, sel = h('select', { 'data-k': `f${n}Drain`, title: FERM_DRAIN_TIP,
-                onchange: e => { a[`f${n}Drain`] = e.target.value; a[`f${n}DrainOf`] = a[`f${n}Type`]; persist(); } }, ...FERM_DRAINS.map(([k, w]) => h('option', { value: k }, w)));
+                onchange: e => { a[`f${n}Drain`] = e.target.value; a[`f${n}DrainOf`] = a[`f${n}Type`];
+                  { const f = fermFitsOf(a, n); if (f) { if (e.target.value === 'none') delete f.on.drain; else f.on.drain = true; a[`f${n}Fits`] = f; } }      // a Conical's or Unitank's Drain tick follows (2026-12-31)
+                  persist(); } }, ...FERM_DRAINS.map(([k, w]) => h('option', { value: k }, w)));
               sel.value = fermDrainOf(a, n); return h('p', { class: 'setupPlace' }, h('label', { title: FERM_DRAIN_TIP }, h('b', {}, 'Drain: '), sel)); })() : '',
             // its Temperature (OakBarn Brewery, 2026-12-06): Electronic, Analog Gauge or External; under Skynet Control it is the probe Skynet reads
             // one Temperature list, as on the vessel box: under Skynet Control only the Probe Types Skynet reads, starting on the Default Temperature
@@ -26123,6 +26147,26 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
                     onchange: e => { a[q.id] = stdBrewSteps(e.target.checked); answered.add(q.id); persist(); draw(); } })))
                 : h('td', {}, h('span', {}, c), box(!!c))))))),
             h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
+        } else if (q.kind === 'fermfits') {
+          // a Conical's or Unitank's fittings (OakBarn Brewery, 2026-12-31): Pressure rated?, a Tick Box for each fitting, the Large Top
+          // Opening's size, where each one on the lid sits, and its picture with them drawn on it. Nothing here is a must
+          const n = q.fits, t = a[`f${n}Type`], f = fermFitsOf(a, n); a[q.id] = f;
+          const save = () => { a[q.id] = fermFitsClean(f, t); if (!f.on.drain) { a[`f${n}Drain`] = 'none'; a[`f${n}DrainOf`] = t; } else if (a[`f${n}Drain`] === 'none') delete a[`f${n}Drain`]; persist(); draw(); };
+          const tick = (k, w, tip, on, set) => h('label', { class: 'fermFit', title: tip }, h('span', {}, w), h('input', { type: 'checkbox', 'data-k': k, ...(on ? { checked: true } : {}), onchange: e => { set(e.target.checked); save(); } }));
+          const pick = (k, list, val, tip, set) => { const sel = h('select', { 'data-k': k, title: tip, onchange: e => { set(e.target.value); save(); } }, ...list.map(([x, w]) => h('option', { value: x }, w))); sel.value = val; return sel; };
+          const [extra] = fermFitsDraw(t, f), pic = FERMENTOR_PICS[t].replace(/currentColor/g, '#7f7f7f').replace('</svg>', extra.replace(/<path /g, '<path stroke="#7f7f7f" ').replace(/<circle (?![^>]*stroke=)/g, '<circle stroke="#7f7f7f" ') + '</svg>');
+          body.append(h('div', { class: 'fermFitsPage' }, h('div', { class: 'fermFitsLeft' },
+            h('p', { class: 'fermFitsRow' }, tick('pressure', 'Pressure rated', FERM_PRESSURE_TIP, f.pressure, on => { f.pressure = on; if (on) f.on.prv = true; })),
+            h('div', { class: 'fermFits' }, ...FERM_FITS.map(([k, w]) => tick(k, w, FERM_FIT_TIPS[k], f.on[k], on => { if (on) f.on[k] = true; else delete f.on[k]; }))),
+            h('p', { class: 'setupPlace' }, h('label', { title: FERM_BIG_TIP }, h('b', {}, 'Large Top Opening: '), pick('big', FERM_BIG_SIZES, f.big, FERM_BIG_TIP, x => { f.big = x; }))),
+            ...FERM_FIT_TOP.filter(k => f.on[k]).map(k => h('p', { class: 'setupPlace' }, h('label', { title: FERM_AT_TIP }, h('b', {}, `${FERM_FITS.find(([x]) => x === k)[1]}: `),
+              pick('at_' + k, fermAtChoices(f), f.at[k], FERM_AT_TIP, x => { f.at[k] = x; })))),
+            ...(f.on.other ? [h('p', { class: 'setupPlace' }, h('label', { title: FERM_OTHER_TIP }, h('b', {}, 'Other fitting Label: '),
+                h('input', { type: 'text', 'data-k': 'otherLabel', maxlength: 40, value: f.otherLabel || '', title: FERM_OTHER_TIP, onchange: e => { f.otherLabel = e.target.value; save(); } })), ' ',
+              h('label', { title: FERM_AT_TIP }, h('b', {}, 'Where: '), pick('otherAt', FERM_OTHER_PLACES, f.otherAt, FERM_AT_TIP, x => { f.otherAt = x; })))] : []),
+            ...fermFitsProblems(f).map(w => h('p', { class: 'fermFitWarn', role: 'note' }, '⚠ ' + w))),
+            (() => { const d = h('div', { class: 'fermFitsPic', title: 'Its picture, with the fittings ticked drawn on it' }); d.innerHTML = pic; return d; })()),
+            h('p', { class: 'setupProceed' }, h('b', {}, SETUP_WELCOME.proceed), ' ', h('button', { type: 'button', class: 'primary', onclick: next }, 'Next ▶')));
         } else if (q.kind === 'multi') {
           // Tick Boxes that may tick more than one (2026-11-27: "If you do in Tick Box format they can pick more than 1 and ask where on
           // vessel"): each ticked one gets a Drop Down of where it is on the vessel (13 places: a Drop Down, Rule 2.6). None ticked is
@@ -26136,7 +26180,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
           if (!partsSeeded.has(q.id)) { partsSeeded.add(q.id); const vk = q.id.replace(/Parts$/, '');
             if (!isVesselOne(vk) && !answered.has(q.id) && !Object.keys(partsClean(v)).some(k => k !== 'element')) {
               const noProbe = (a[vk + 'Box'] || {}).tempKind === 'none', hp = partsClean(S.config.brewDefaults?.hsvParts);
-              for (const [k, x] of Object.entries(hp)) if (!(k === 'probe' && noProbe) && !spotTakenBy(v, x, k)) v[k] = x; persist(); } }
+              for (const [k, x] of Object.entries(hp)) if (!(k === 'probe' && noProbe) && partOk(k, a[vk + 'Use']) && !spotTakenBy(v, x, k)) v[k] = x; persist(); } }
           // more than q.tickRow: the rest on a second row, at the right (his picture: Open Fitting under End Cap)
           // all on one row when the screen is wide enough for the 1300 px Interview (2026-12-29: no scroll bar on 4.2 at 1920 x 1080)
           const mch = choicesOf(q, ctx, a), mrows = q.tickRow && mch.length > q.tickRow && window.innerWidth < 1500 ? [mch.slice(0, q.tickRow), mch.slice(q.tickRow)] : [mch];
@@ -31956,7 +32000,7 @@ function vesselTplFields(w) {
     ['_cs', 'Connection Standard', 'head'], ...stdFields(w, 'Connection Standard (the default for every port and Bundled Fitting)'),
     ['_cn', 'It goes on the Equipment list and sets the default size of the pictures. A Bundled Fitting can have its own.', 'note'],
     ['_p', 'Ports', 'head'],
-    ...Object.entries(C.ports).filter(([k]) => !(twoOrFour && (k === 'in2' || k === 'out2') && String(w.liquidPorts) !== '4')).flatMap(([k, d]) => [[k + '_on', portTitle(k, d) + ' installed' + (d.ip ? '' : ' (not an IP)'), 'yn', false, true],
+    ...Object.entries(C.ports).filter(([k, d]) => !(twoOrFour && (k === 'in2' || k === 'out2') && String(w.liquidPorts) !== '4') && (!d.ferm || w.vtype === 'Fermenter')).flatMap(([k, d]) => [[k + '_on', portTitle(k, d) + ' installed' + (d.ip ? '' : ' (not an IP)'), 'yn', false, true],
       ...(w[k + '_on'] ? [[k + '_pos', portTitle(k, d) + ' position', 'sel', d.pos.map(q => q[0])],
         ...(chiller && d.ip ? [[k + '_ipt', portTitle(k, d) + ' IP Fitting', 'sel', ipChoices(w[k + '_ipt'] || CHILLER_IP_START), false, false, { tip: IP_FIT_TIP }]] : []),
         ...(FITTING_PORTS[k] ? [[k + '_fit', `Bundled Fitting on the ${portTitle(k, d)}`, 'sel', fits]] : [])] : [])]),
