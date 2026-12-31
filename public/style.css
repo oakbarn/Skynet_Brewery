@@ -2938,6 +2938,8 @@ dialog.ivNamesDlg { max-height: calc(100vh - 12px); margin-top: 6px; }
 .setupDlg .setupGroupPart[data-row$="Parts"] > p:last-child { grid-column: 2; grid-row: 1; margin: 0; }      /* 📐 Vessel Layout beside its question */
 .setupDlg .setupGroupPart[data-row$="Heat"] > .setupSky { grid-column: 2; margin: 0; }
 .setupDlg .setupGroupPart[data-row$="Heat"] > div:has(+ .setupSky) { grid-column: 1; }      /* the element's place and Skynet Control? on one line */
+.setupDlg .setupGroupPart[data-row$="Heat"] > .setupSky.setupContactor { grid-column: 1 / -1; }      /* a heat's Contactor or Safety Relay? on its own line under Skynet Control? (Rule 6.63) */
+.setupDlg .setupContactor label { white-space: nowrap; }
 .setupDlg .setupGroupPart .setupSize { row-gap: 4px; }
 /* the inch fractions beside the size words, the Tick Box rows closer */
 .setupDlg .setupGroupPart[data-row$="Size"] { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; }

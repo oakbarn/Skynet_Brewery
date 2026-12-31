@@ -25,6 +25,13 @@ en plus du On / Off du chauffage lui-même. **Which one** dit lequel vous avez ;
   chauffage n'a pas de courant. La prochaine fois qu'un Process allume le chauffage, le Contactor se rallume.
 - **Toujours éteints ensemble.** `all_heaters_off`, Brew Day Stop et Emergency Off éteignent chaque Contactor avec les chauffages.
 - Un chauffage sur **None**, et une brasserie sans Contactor, font chaque étape exactement comme avant.
+- **Dans le Setup Interview.** Sur la page **How is Vessel 1 heated?** d'une cuve (ou **How is the vessel heated?**), un chauffage électrique (un Internal Electric Element, un
+  Bottom Heater, un Electric Stove Top ou un Hot Plate) sous **Skynet Control?** a une case **Contactor or Safety Relay?** dessous. Elle
+  est décochée au départ. Cochée, le Contactor ou Safety Relay a sa propre ligne dans la liste **Match each Device to a Port**, après le
+  chauffage, et **⚙ Set** choisit son Interface et son Port. Quand le Contactor d'une autre cuve est déjà enregistré, **⚙ Set** demande
+  d'abord : **Use** celui-là (un seul Contactor alimente les chauffages des deux cuves, un seul Device sur un seul Port), ou **A new one,
+  on a Port of its own**. **✋ None** sur sa ligne la décoche. Quand la brasserie est construite, chaque chauffage nomme le Contactor de sa
+  cuve.
 
 ## Gyrophare {#alarm-light}
 

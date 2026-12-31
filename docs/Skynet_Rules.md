@@ -6895,7 +6895,15 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   Which one and **Powers (Heating Element)** (optional; it starts on the one heater named like it): that heater comes in naming the
   Contactor as its Contactor or Safety Relay. The Alarm Lights page asks Comes on with it (Pick one… first, then Light Only to start).
 - Pictures 316-321 (Rule 7.22). Help 274 (EN and FR). The tests: test/owntypes.test.js, test/contactorstep.test.js.
-- **Not built yet:** the Setup Interview tick for a heater's Contactor or Safety Relay (next PR).
+- **Setup Interview tick** (a Tick choice, never a follow-up question, Rule 2.75): on a vessel's How is Vessel n heated? page (How is the vessel heated? for one vessel), an electric heat
+  (Internal Electric Element, Bottom Heater, Electric Stove Top, Hot Plate; a Controllable All in One) under Skynet Control? has a
+  **Contactor or Safety Relay?** Tick Box under it, unticked to start (saved as v<n>Contactor / vesselContactor only when ticked). Ticked:
+  a **Contactor or Safety Relay** row on the Devices list after the heaters, ⚙ Set opens the Contactor's own Add Device box (Label
+  "<vessel Label> Contactor"). One Contactor for several vessels: when another vessel's is saved, ⚙ Set first offers **Use <its Label>**
+  (the same Device on the same Port, saved on both rows) or **A new one, on a Port of its own**; changing a shared one changes every row
+  of it; the build makes it once and the port check checks it once. ✋ None on its row unticks it. The build: each heater names its
+  vessel's Contactor (safetyContactor). The RIMS Tube has no Setup Interview step yet: its heater names its Contactor in its Properties.
+  Test: test/contactortick.test.js.
 
 ## 7. Pictures
 
@@ -13290,6 +13298,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
 - 2026-12-31: Added Rule 6.63 Fan, Contactor (or Safety Relay) and Alarm Light Devices (OakBarn Brewery: "add Fan and Contactor types with their own dialogs"): own Add Device rows, pictures, Properties and Importer pages; every heater (a RIMS Tube too) names its Contactor or Safety Relay, and a Process that turns a heater On turns its Contactor On first (a click never does); Emergency Off, all_heaters_off and Brew Day Stop turn Contactors Off. Help 274.
+- 2026-12-31: Rule 6.63 Setup Interview tick: an electric heat under Skynet Control? has a Contactor or Safety Relay? Tick Box (unticked to start); ticked, its own row on the Devices list, and one Contactor can be used by several vessels. Help 274.
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).

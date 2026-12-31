@@ -24,6 +24,12 @@ own On / Off. **Which one** says which you have; both work the same way in Skyne
   power. The next time a Process turns the heater On, the Contactor goes On again.
 - **Always Off together.** `all_heaters_off`, Brew Day Stop and Emergency Off turn every Contactor Off with the heaters.
 - A heater with **None**, and a brewery with no Contactor, runs every step exactly as before.
+- **In the Setup Interview.** On a vessel's **How is Vessel 1 heated?** page (or **How is the vessel heated?**), an electric heat (an Internal Electric Element, a Bottom Heater, an
+  Electric Stove Top or a Hot Plate) under **Skynet Control?** has a **Contactor or Safety Relay?** Tick Box under it. It starts unticked.
+  Ticked, the Contactor or Safety Relay gets its own row on the **Match each Device to a Port** list, after the heater, and **⚙ Set** picks
+  its Interface and Port. When another vessel's Contactor is already saved, **⚙ Set** asks first: **Use** that one (one Contactor powers
+  both vessels' heaters, one Device on one Port), or **A new one, on a Port of its own**. **✋ None** on its row unticks it. When the
+  brewery is built, each heater names its vessel's Contactor.
 
 ## Alarm Light
 
