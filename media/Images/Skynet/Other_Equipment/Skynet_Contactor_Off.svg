@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+  <!-- MIT License Granted. Copyright (c) OakBarn Brewery 2026. Drawn new for Skynet. Skynet Contactor (Rule 6.63, OakBarn Brewery 2026-12-31): a DIN rail contactor, Off (grey window, contacts open) -->
+  <rect x="4" y="66" width="142" height="18" rx="2" fill="#9aa3ab" stroke="#5c646c" stroke-width="2"/>
+  <rect x="28" y="10" width="94" height="130" rx="8" fill="#e8e9ea" stroke="#3a4046" stroke-width="3"/>
+  <g fill="#c9a227" stroke="#3a4046" stroke-width="1.5"><circle cx="48" cy="24" r="6"/><circle cx="75" cy="24" r="6"/><circle cx="102" cy="24" r="6"/><circle cx="48" cy="126" r="6"/><circle cx="75" cy="126" r="6"/><circle cx="102" cy="126" r="6"/></g>
+  <g stroke="#3a4046" stroke-width="2"><line x1="44" y1="24" x2="52" y2="24"/><line x1="71" y1="24" x2="79" y2="24"/><line x1="98" y1="24" x2="106" y2="24"/><line x1="44" y1="126" x2="52" y2="126"/><line x1="71" y1="126" x2="79" y2="126"/><line x1="98" y1="126" x2="106" y2="126"/></g>
+  <rect x="40" y="40" width="70" height="70" rx="5" fill="#d2d4d6" stroke="#3a4046" stroke-width="2"/>
+  <rect x="58" y="52" width="34" height="22" rx="3" fill="#6b7178" stroke="#0b0c0e" stroke-width="2"/>
+  <text x="75" y="104" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#3a4046" text-anchor="middle">OFF</text>
+</svg>

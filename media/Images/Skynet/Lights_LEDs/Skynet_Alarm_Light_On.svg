@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+  <!-- MIT License Granted. Copyright (c) OakBarn Brewery 2026. Drawn new for Skynet. Skynet Alarm Light (Rule 6.63, OakBarn Brewery 2026-12-31): a red beacon on a base, On (bright red dome with rays) -->
+  <defs><linearGradient id="d" x1="0" x2="1"><stop offset="0" stop-color="#c4161c"/><stop offset=".45" stop-color="#ff6b5e"/><stop offset="1" stop-color="#c4161c"/></linearGradient></defs>
+  <g stroke="#ff3b2f" stroke-width="5" stroke-linecap="round"><line x1="75" y1="8" x2="75" y2="20"/><line x1="25" y1="30" x2="34" y2="39"/><line x1="125" y1="30" x2="116" y2="39"/><line x1="10" y1="70" x2="24" y2="70"/><line x1="140" y1="70" x2="126" y2="70"/></g>
+  <path d="M45 112 V62 A30 30 0 0 1 105 62 V112 Z" fill="url(#d)" stroke="#3a0b0b" stroke-width="3"/>
+  <path d="M56 104 V64 A19 19 0 0 1 70 46" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+  <rect x="35" y="110" width="80" height="14" rx="3" fill="#2b3035" stroke="#0b0c0e" stroke-width="2.5"/>
+  <rect x="28" y="122" width="94" height="16" rx="4" fill="#1a1d20" stroke="#0b0c0e" stroke-width="2.5"/>
+</svg>

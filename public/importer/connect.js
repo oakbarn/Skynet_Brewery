@@ -4,6 +4,7 @@ import { HYDRO_MODELS, HYDRO_MODEL_KEYS, TILT_COLOR_NAMES } from '../hydrometer.
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from '../devicekinds.js';
 import { HEAT_METHODS, methodAdvice, startMethod as startMethodOf } from '../heatmethod.js';
 import { POT_FLOAT_NC } from '../vesselpot.js';
+import { ALARM_SOUNDS, SAFETY_KINDS } from '../owntypes.js';
 // Connect your brewery (Rule 15.4, Fritz 2026-11-07): how the valves and pumps join the vessels. Used by the Importer's page
 // (public/importer/importer.js) and its server (importer.js), so both work the same way (one source). No AI is used here: the
 // guesses come from the item names, the BruControl Scripts and where BruControl had each item; the brewer checks every one.
@@ -261,6 +262,18 @@ export const PART_PAGES = [
     // the others it only shows the glycol temperature (a Direct chiller has no method; Duty Cycle runs by the clock, lib/control.js)
     { k: 'probe', name: 'Glycol probe', probePick: true, optional: true,
       colHelp: 'The temperature probe in the glycol. With Hysteresis it turns the chiller On and Off; with the other choices it only shows the glycol temperature. It starts on the probe named for the chiller or the glycol.' }] },
+  // Fans, Contactors and Alarm Lights (OakBarn Brewery, 2026-12-31: "add Fan and Contactor types with their own dialogs"; "the Manual Alarm
+  // is a Light (and could have optional Horn or Siren)"; "they are one unit or the SSR could run both so no need for extra port"): each has
+  // its own page and comes into Skynet as its own Device (Rule 6.63). A Contactor names the heater it powers (optional, a guess by its
+  // name); an Alarm Light says what comes on with it, which is only a description (one Port either way)
+  { kind: 'fan', title: 'Fans', one: 'Fan', fields: [] },
+  { kind: 'contactor', title: 'Contactors', one: 'Contactor', fields: [
+    { k: 'which', name: 'Which one', list: [PICK, ...SAFETY_KINDS], colHelp: 'A Contactor or a Safety Relay: both work the same way in Skynet. It only says which one you have.' },
+    { k: 'feeds', name: 'Powers (Heating Element)', heaterPick: true, optional: true,
+      colHelp: 'The heater this Contactor powers. In Skynet that heater names it as its Contactor or Safety Relay (it can be changed in the heater\'s Properties), and a Process that turns the heater On turns the Contactor On first. It starts on the heater named like it.' }] },
+  { kind: 'alight', title: 'Alarm Lights', one: 'Alarm Light', fields: [
+    { k: 'sound', name: 'Comes on with it', list: [PICK, ...ALARM_SOUNDS],
+      colHelp: 'What comes on with the light on the same Port: nothing, or a Horn or Siren built in or added. It only says what you have; Skynet switches the Port the same way.' }] },
   // The plain Panel types (OakBarn Brewery, 2026-12-21: "all categories need to be in the DDLB including generic ones", he picked the
   // plain Panel types): an item put here comes into Skynet as that plain Device, whatever its name made the Importer guess. A Port can only
   // be what its wiring is, so each lists the BruControl Port kinds it fits (GENERIC_PORTS); Belongs To greys out the ones that do not fit
@@ -271,7 +284,7 @@ export const PART_PAGES = [
   // Other items: Label, Show, Belongs To and Import only; the old Skynet type box did not reach Skynet (OakBarn Brewery, 2026-12-16)
   { kind: 'other', title: 'Other items', one: 'Item', fields: [] }];
 // the order of the pages (OakBarn Brewery markup, 2026-12-15: "Note the order of the dialogs"); the Vessels page comes after Floats
-const PAGE_ORDER = ['pump', 'heater', 'burner', 'igniter', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
+const PAGE_ORDER = ['pump', 'heater', 'burner', 'igniter', 'probe', 'valve', 'flow', 'pressure', 'hydro', 'volume', 'float', 'ph', 'din', 'fermheat', 'fermcool', 'gchiller', 'fan', 'contactor', 'alight', 'gdo', 'gdi', 'gai', 'gpwm', 'other'];
 // the BruControl Port kinds each plain Panel type fits: any output pin can switch On / Off; a PWM output needs a PWM pin
 export const GENERIC_PORTS = {
   gdo: ['DigitalOutPort', 'HysteresisPort', 'DutyCyclePort', 'PIDPort', 'PWMOutPort'],
@@ -286,6 +299,9 @@ PART_PAGES.sort((a, b) => PAGE_ORDER.indexOf(a.kind) - PAGE_ORDER.indexOf(b.kind
 const PH = /(^|[^a-z])ph([^a-z]|$)/i, PRESS = /psi|pressure|press(^|[^a-z])|spund|\bbar\b/i, FLOWW = /flow|(^|[^a-z])fm ?\d/i, HYDRO = /tilt|hydrometer|ispindel|rapt|plaato|gravity/i;
 const GAS = /burner|(^|[^a-z])gas([^a-z]|$)|propane|natural ?gas/i;
 export const FERMW = /(?<![a-z0-9])(?:ferm\w*|fv[ _-]?[1-9]?|conical|unitank)(?![a-z])/i, COOLW = /cool|chill|glycol|freez|fridge/i;
+// Rule 6.63 words: a contactor; a fan (not a fermentor's cooling fan); an alarm light, beacon, strobe or stack light (ManualAlarm, Alarm Light)
+export const CONTACTORW = /contactor|safety ?relay/i, FANW = /fans?(?![a-z])/i;
+export const ALIGHTW = /alarm|beacon|strobe|stack ?light|warning ?light|siren|horn/i;
 const VOLW = /volume|level|(^|[^a-z])vol([^a-z]|$)|scale|load ?cell/i, FLOATW = /float/i;
 // A plain starting Label for an item with no Display Name (OakBarn Brewery, 2026-12-31: "if the name seems not plain like those Flow Meters
 // take part of the name or the category and make them sm6004_N or Flow Meter_N"): the BruControl name less its Interface and Port
@@ -319,6 +335,16 @@ export function itemKind(e, ferm = '') {
   if (e.subtype === 'pump' || (e.subtype !== 'element' && e.subtype !== 'valve' && pumpByName(e, t) && PUMP_TYPES.has(e.type))) return 'pump';
   // a fermentor's heater or cooler (2026-12-20): one a Fermentor Control runs (ferm = 'heat' | 'cool'), or an output named for a
   // fermentor (Ferm1Cool, FV2 Heat) that heats or cools, by fixed words in its name
+  // a Contactor, a Fan or an Alarm Light on an output (Rule 6.63), by fixed words in its name; before the heater words, so RIMs_Contactor_Heat
+  // is a Contactor and Hot Break Fan a Fan
+  const ownOut = ['digitalOut', 'pwmOut'].includes(e.type) || HEAT_TYPES.has(e.type);
+  const made = { fan: 'fan', contactor: 'contactor', alarmLight: 'alight' }[e.subtype];      // already made one by the import: it stays on its page
+  if (made) return made;
+  if (ownOut && !e.gasBurner && !e.igniter && e.subtype !== 'valve' && e.subtype !== 'pump') {
+    if (CONTACTORW.test(t)) return 'contactor';
+    if (FANW.test(t) && !COOLW.test(t.replace(FANW, ''))) return 'fan';
+    if (ALIGHTW.test(t) && !HEAT_TYPES.has(e.type)) return 'alight';
+  }
   if (ferm === 'heat') return 'fermheat';
   if (ferm === 'cool') return 'fermcool';
   if ((e.subtype === 'element' || HEAT_TYPES.has(e.type) || e.type === 'digitalOut') && !e.gasBurner && FERMW.test(t) && !/valve|butterfly/i.test(t)) {
@@ -389,6 +415,8 @@ export function guessPartDetails(e, kind) {
   if (kind === 'volume') return { meter: e.type === 'analogIn' ? findKind(ANALOG_SENSOR_KINDS, x => x.units === 'L') : '', most: Number.isFinite(e.rangeHigh) ? e.rangeHigh : '' };
   if (kind === 'float') return { contact: e.activeLow === true ? 'nc' : e.activeLow === false ? 'no' : '', mount: e.floatMount === 'movable' ? 'movable' : 'fixed' };
   if (kind === 'din') return { input: findKind(DIGITAL_INPUT_KINDS, x => x.mode === (e.mode || 'switch')) };
+  if (kind === 'contactor') return { which: /relay/i.test(t) && !/contactor/i.test(t) ? 'relay' : 'contactor' };
+  if (kind === 'alight') return { sound: /siren/i.test(t) ? 'intSiren' : /horn/i.test(t) ? 'intHorn' : 'none' };
   return {};
 }
 // keep only known answers (for the saved Schema); a User defined answer keeps its words (<key>User)
@@ -399,7 +427,7 @@ export function cleanPartDetails(kind, d) {
     const v = d?.[f.k];
     if (f.number) { const n = Number(v); if (v !== '' && v != null && Number.isFinite(n) && n >= 0 && n < 1e6) out[f.k] = n; }
     else if (f.text) { const w = String(v ?? '').trim().slice(0, 60); if (w) out[f.k] = w; }
-    else if (f.portPick || f.probePick || f.burnerPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
+    else if (f.portPick || f.probePick || f.heaterPick || f.burnerPick) { const w = String(v ?? '').trim().slice(0, 80); if (w) out[f.k] = w; }
     else if (v && f.list.some(([k]) => k === v)) {
       out[f.k] = v;
       if (v === 'user') { const w = String(d?.[f.k + 'User'] ?? '').trim().slice(0, 60); if (w) out[f.k + 'User'] = w; }
