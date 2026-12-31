@@ -1806,6 +1806,10 @@ blank space"):
   "You control the sound on or off with this icon." centered between them; their Hover Help says sound is on by default and the browser
   decides when it may play (OakBarn Brewery, 2026-12-14, his Welcome picture).
 - **No copies:** the Emergency Off and Enable sound buttons that were on the Top Line are gone; each icon is only on the Menu Bar.
+  *One exception 2026-12-31* (OakBarn Brewery, on Devices > Interfaces in Simulation, looking for the way to the real boards: "Probably
+  needs to be on the Interface Dialog as well", then option "a", one exception): **Devices > Interfaces** has the same Simulator / Real
+  button beside its heading. It shows in both modes (🧪 Simulator or 🔌 Real) and asks the same question as the Menu Bar's balloon.
+  Nowhere else.
 - **The icons are OakBarn Brewery's own pictures** (made with Adobe Firefly, Rule 9.12), in `public/icons`, made small (96 px) for the
   Setup exe. They are not Image Library pictures and are not picked by a user.
 - **Undo, Save and Close under it:** in the Process Editor they are at the right of the second row. On a Tab they are **blank until
@@ -2363,6 +2367,27 @@ answers and changes nothing until **✔ Finish**.
   Fermentor: "air lock only no drain". Plastic Pressure Fermentor: "ok no drain". The brewer can change it; a pick is kept
   only for the kind it was picked on, so a new kind starts on its own Drain. Saved as `f1Drain` (+ `f1DrainOf`), copied by ⧉ Copy,
   and on the built fermentor as `drain`. Help 248.
+  **Fittings of a Conical and a Unitank (ADDED 2026-12-31, OakBarn Brewery):** "on this page we need a lot more fittings for a Conical
+  and Unitank: Drain, Sample Valve, Racking Outlet, Thermometer, Carbonation Stone, Cleanout Door, Airlock/Spunding, Blowoff, Pressure
+  release and also ask if pressure rated with a Tick box then add the pressure relief"; "my top has a Large 6 in opening and two smaller
+  1.5" (Airlock/Spunding and Blowoff on them); the Pressure Relief "on the lid left side if looking from the front, so Left Back Right
+  Front, but On the Lid which is dome shaped". Their own page right after What kind of fermentor? (that page has no room, Rule 2.6):
+  Pressure rated (ticking it ticks Pressure Relief; ticked with no Pressure Relief = a red line; a Spunding Valve never counts as a
+  Pressure Relief), the fitting Tick Boxes plus an Other fitting (its typed Label and place: Lid Left/Back/Right/Front, Side, Cone;
+  no Label = a red line), the Large Top Opening (None, 4, 6, 8, 12 in), and where each lid fitting sits: Lid Left,
+  Back, Right, Front, or the Large Top Opening's cap (two in one place = a red line). Starts: Unitank everything but a Cleanout Door,
+  Pressure rated; Conical Drain, Sample Valve, Racking Outlet, Thermometer, Airlock, Blowoff; 6 in opening; Pressure Relief Lid Left,
+  Airlock Lid Right, Blowoff Lid Back. The SAME full list on every cone shaped kind (OakBarn Brewery, 2026-12-31: "the Plastic Conical
+  are like conicals or unitanks"; "just the same, I don't know everything out there or what may come"): the Plastic Pressure Conical
+  (starts Pressure rated, Drain, Racking Outlet, Thermometer, Airlock, Pressure Relief, no Large Top Opening) and the Stainless Conical
+  Bucket (Drain, Racking Outlet, Thermometer, Airlock, no Large Top Opening); the kind only decides what starts ticked, and a new kind
+  or fitting is one line of data. The Drain tick and the Drain list on How is it cooled? follow each other. Drawn on its picture
+  (the page and the Fermentor Tab; the kinds' pictures themselves are kept); Drain, Racking Outlet and Blowoff are IPs on the built
+  fermentor (ports fermDrain, fermRacking, fermBlowoff, listed only on a fermentor). Nothing on the page is a must. Saved as `f1Fits`
+  (kept only for the kind it was answered for), copied by ⧉ Copy. Help 248.
+  **Cleanout Door on a Mash Tun (ADDED 2026-12-31, OakBarn Brewery: "we need to add a clean out door to the mash tun as well"):** a part
+  on a Mash Tun's parts page only, placed like the others (starts Front Low Right), on the Vessel Layout, kept on the built vessel as
+  `cleanout`; a door, not an IP. Help 248.
 Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so nothing changes there.
 - **CHANGED 2026-11-28, the Interface step** (OakBarn Brewery: "For the Interview some need to wait until an Interface is added. So we
   need the Interface Section Right after the Brewery Section"; "Interface First question", his picture; "Branch from Answer"): the
@@ -2664,7 +2689,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   the # of Pumps and or Vessels exceed what is Connected to the manifold"): the Pre-Made Manifolds are offered too, with up to 3 pumps in
   them: Tick Boxes under the pick (Pumps in this Manifold, up to 3; they start on the pumps whose names say a job, then the first ones; the
   last one can't be unticked) and the caveat (You have 5 pumps. This Manifold uses 3 ... the other 2 are still built with their Ports,
-  beside the Manifold, but aren't connected to it). The pumps left out are built as before and named on a To finish on the Build Tab
+  beside the Manifold, but aren't connected to it). The pumps left out are built as before, in the Widget Reservation Area (never on the Manifold's valves, 2026-12-31), and named on a To finish on the Build Tab
   pop-up. An External HERMS (13.) with a Pre-Made Manifold: the HERMS Counterflow is built beside the vessels, joined by hand. A vessel or pump added or taken away after a Manifold was picked: the pick is cleared and the page says to pick
   again ("It would depend on when the user added the vessel ... up to him to choose the correct one"); Skynet never carries it over. No pump =
   Gravity ones (an Outlet row down to the Gravity outlet, the Fermentor outlet's valve place on it; no riser, no pump), and the page
@@ -7012,6 +7037,15 @@ if any, Not Available"):
   Every board with Skynet firmware starts with it: the ESP32 boards too (ESP32, EVB, S2, S3, C3, C6), since none has run on
   real hardware yet.
 - Help 260 (Load firmware) and 261 (switch).
+- **A load always ends** (OakBarn Brewery, 2026-12-31, first real Grand Central: the load stayed at 0 % with the board already in its
+  bootloader, then every Load said "A board is being loaded now"; "No lets get it fixed the way a user has to do it"): every USB step
+  of the SAM-BA loader has a time limit (open, close, the Port list, each write), and the whole load stops when nothing moves for
+  2 minutes or after 6 minutes, with plain words and what to do. The 1200 baud touch works like the Arduino IDE's: no DTR set by
+  hand on Windows, close never waited for, then a Port that was not there a moment before (new, or gone and back), steady for
+  1 second. A board already in its bootloader (Adafruit USB id, product number below 0x8000) is used as it is, with no touch.
+  Every step is shown with its time, the USB Port list included. While a load runs, ⚡ Load firmware shows its progress, never the
+  form. The pop-up says the board shows up as a USB drive for a moment and that No to an antivirus scan is fine. After the load,
+  a Grand Central or Feather M0 is talked to with DTR held on (its native USB sends nothing while DTR is off).
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -11872,12 +11906,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
 - 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).
 - 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
 - 2026-12-28: Rule 2.75 CHANGED: What kind of fermentor? adds Plastic Fermentor (the 30 L flat-bottom FermZilla kind: an airlock, no pressure) after Plastic Pressure Fermentor; 7 on each row. Help 248.
 - 2026-12-28: Rule 2.75 CHANGED: a fermentor's Drain (Bottom Drain / Front Low / No Drain), started by its kind (Fritz's list); Plastic Fermentor and Plastic Pressure Fermentor No Drain (his answers). Help 248.
+- 2026-12-31: Rule 2.75 CHANGED: a cone shaped fermentor's fittings page (Conical, Unitank, Plastic Pressure Conical, Stainless Conical Bucket; 9 fittings + Other, Pressure rated, Large Top Opening, lid places), drawn on its picture, Drain/Racking Outlet/Blowoff IPs; Cleanout Door part on a Mash Tun. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet: Which kettle is it? (My own pot, DigiBoil, Grainfather Heater 40 L) on an HLT or Boil Kettle's Used for page. Help 248.
 - 2026-12-28: Rule 2.75 NEW bullet (OakBarn Brewery): Which BIAB is it? (Clawhammer, Ss Brewtech SVBS, DigiBoil, My own pot) on a BIAB's Used for page fills in its Size and heat. Help 248, 155.
 - 2026-12-27: Rule 2.75 NEW bullets (OakBarn Brewery): What is Vessel n used for? is a drop down; an All in One is picked by its Model (known ones set from the maker's data, New All in One asks What does it have? and its Size and becomes a User Vessel Template); a BIAB system is never an All in One. Help 248.
@@ -13366,4 +13402,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Pre-Made Manifolds with more than 3 pumps (his 5.20 picture): offered, up to 3 pumps ticked in, the rest built beside it unconnected; HERMS Counterflow built beside a Pre-Made Manifold (Rule in Pick a Pre-Made Manifold changed).
 - 2026-12-31: External HERMS probe and gas burner °F (OakBarn Brewery: "I am not sure so I will see it on the Build"): **13A. Exchanger Wort Out probe** lists the imported probes, starts on Choose Probe (never guessed), and is set or changed after the Build on ☰ Menu > Brew Process (HERMS Probe); with none set the Mash asks first ("HERMS probe missing") and runs without the HERMS. A Gas Burner's and a Fermentor Chiller's Setpoint is turned to its probe's °F as an element's is (found by a simulated Brew Day: 152 °F arrived as 66.7).
 - 2026-12-31: Setup Interview, vessel box Method (OakBarn Brewery, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover"): Method always lists every method and Manual Control, for a Gas Burner and an Electric Heating Element; Manual Control is Skynet Control? unticked on How is it heated?, any other method ticked, both ways; the gas safety words stay. The Importer's Vessels rows find their items by role words too (his "Boil Kettle" row and his Brew Kettle items, BK); a name with no role (Little Mac, Big Mac) is never guessed. A Fermentor's Label comes from the import's Cold Side names while blank ("Earlier in the Interview I gave each Fermenter a Label"), as a Hot Side vessel's does. Rule 2.75.
+- 2026-12-31: Brew House build fixes: an imported valve or pump whose Port a Manifold Grid circle starts on is built once, by the grid (it keeps its Invert, Voice Command and old name), not again as a loose Device that took its Port; the pumps a Pre-Made Manifold leaves out go in the Widget Reservation Area, never on its valves; a Heating Element's readout under a vessel is centred on it; a build made smaller to fit the Tab keeps each vessel's readout on its own vessel (the sample size when there is room, never over the next vessel or up over its Label) and keeps the readings along the top off the vessel Labels.
 - 2026-12-31: Added Rule 5.55, Place my valves, one at a time (OakBarn Brewery: "One valve at a time with where it is in the manifold above ... like a mini Build Tab"): after Save and Build all builds the Pre-Made Manifold, the Build Tab takes the brewer's own valves one at a time, guessed from their names; only the current valve, pipes, hoses and fittings move (the rest is locked while placing, never saved); valves with no place are listed as Not in this Manifold. Help 248.

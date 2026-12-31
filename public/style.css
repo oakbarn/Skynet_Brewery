@@ -3076,6 +3076,16 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 .stdProcTable th { width: 8%; }
 .stdProcTable td:nth-child(9) { width: 14%; }
 .stdProcWhirl input { width: 22px; height: 22px; accent-color: #2e9e5b; cursor: pointer; }
+/* a Conical's or Unitank's fittings page (2026-12-31): the ticks and lists at the left, its picture with the fittings at the right */
+.fermFitsPage { display: flex; gap: 32px; align-items: flex-start; }
+.fermFitsLeft { flex: 1; min-width: 0; }
+.fermFits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px; margin: 8px 0 14px; }
+.fermFit { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-weight: 600; }
+.fermFitsRow .fermFit { flex-direction: row; display: inline-flex; }
+.setupDlg .fermFit input[type=checkbox] { width: 22px; height: 22px; min-width: 0; }
+.fermFitWarn { color: #ff8a80; font-weight: 600; margin: 6px 0; }
+.fermFitsPic { flex: 0 0 auto; width: 200px; height: 300px; }
+.fermFitsPic svg { width: 100%; height: 100%; }
 /* 🎯 Place my valves, one at a time (Rule 5.55): the panel at the left over the Widget Reservation Area, the marks on the Tab */
 .valveWalk { position: fixed; left: 8px; top: 150px; bottom: 10px; width: 380px; z-index: 900; display: flex; flex-direction: column; gap: 8px; background: #262626; color: #eee; border: 1px solid #555; border-radius: 8px; padding: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.5); font-size: 14px; }
 .valveWalk .vwTop { display: flex; align-items: center; gap: 6px; font-size: 16px; }
