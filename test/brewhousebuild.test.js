@@ -40,4 +40,20 @@ assert.ok(app.includes('premadeOutPumps(out.filter(e => e.workspace === bws), bw
   assert.deepEqual(out.map(e => [e.x, e.y]), [[20, 100], [190, 100], [360, 100], [20, 270]], 'in rows of 3 under the Contactor');
   for (const e of out) assert.ok(e.x + e.w <= BUILD_AREAS.widget.x + BUILD_AREAS.widget.w && e.x < BUILD_AREAS.manifold.x, `${e.label} in the Widget Reservation Area`);
 }
+// 3. a Heating Element's readout under a small vessel: centred on its own vessel, not half on the next one
+{ const line = app.split('\n').find(l => l.includes('else if (!u.n && !u.burner && u.g) {'));
+  assert.ok(line, 'the first Device under a vessel with no burner is centred on it');
+  const body = line.slice(line.indexOf('{') + 1, line.lastIndexOf('}'));
+  const u = { x: 618, w: 61, y: 400, n: 0, g: { label: 'Big Mac' } }, e = { w: 190 };
+  new Function('u', 'e', body)(u, e);
+  assert.equal(e.x, 618 + Math.round((61 - 190) / 2)); assert.equal(u.n, 1);
+  assert.ok(Math.abs((e.x + e.w / 2) - (u.x + u.w / 2)) <= 1, 'its middle on the vessel\'s middle');
+}
+// 4. a build too tall for the Tab made smaller (fitInto): a vessel's readout keeps its middle, is as wide as the room up to the next
+//    vessels (never over one, the sample size at most), never up over its vessel's Label; a reading along the top never down over the
+//    Label of a vessel under it (the Labels keep their size)
+assert.ok(app.includes("keepRd.push([x, lk, (+x.x || 0) + (+x.w || lk.w) * k / 2, (+x.y || 0) + (+x.h || lk.h) * k / 2]); continue;"));
+assert.ok(app.includes("const vsl = items.filter(o => o.kind === 'vessel' && !o.attachTo && o.vesselType === 'vessel')"));
+assert.ok(app.includes("y: Math.round(Math.max(my - h / 2, g ? +g.y || 0 : -Infinity)) }); }      // never up over its vessel's Label"));
+assert.ok(app.includes("const y = Math.max(0, Math.min(ey, Math.round(top) - 30)), h = Math.max(30, Math.round(top - y));"));
 console.log('brewhousebuild ok');

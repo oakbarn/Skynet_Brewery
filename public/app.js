@@ -10502,6 +10502,9 @@ async function buildBrewery(a, how) {
     // the Igniter built into its Burner, on the burner's front center jet (OakBarn Brewery, 2026-12-06; folded in 2026-12-07)
     else if (x.k === 'igniter' && u.burner && !igniterAlone(e)) { e.burnerOf = u.burner.name; u.burner.flameIgniter = e.name; seatIgniter(e, u.burner); }
     else if (x.k === 'igniter' && u.burner && igniterAlone(e)) { u.burner.flameIgniter = e.name; e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }      // Stand Alone: beside its Burner, still its Flame Out igniter
+    // the first one under a vessel with no burner (a Heating Element's readout): centred on its vessel, so a readout wider than a small
+    // vessel stays over its own vessel, not half on the next one (2026-12-31, his Brew House: Big Mac Heating Element over the Mash Tun)
+    else if (!u.n && !u.burner && u.g) { e.x = u.x + Math.round(((+u.w || +e.w || 150) - (+e.w || 150)) / 2); e.y = u.y; u.n++; u.centred = e; }
     else { e.x = u.x + u.n * ((+e.w || 150) + 30); e.y = u.y; u.n++; }
     useTabProfile(e); hotOnly(e, x.t); stackNew(e); draft.elements.push(e); placed.add(x.id);
     // its Burner Lit Alarm (OakBarn Brewery, 2026-12-07: "A warning pops up (with sound so use a real alarm widget.) This must be
@@ -16588,13 +16591,15 @@ function fitInto(items, to) {
   // it already fits inside the Tab's edges (only the margin is used): not made smaller. Shrinking a whole build by a percent or two moved
   // the pipe ends a few pixels off the valves and fittings that keep their own size, and those joins showed red after Finish Build
   if (b[0] >= 0 && b[1] >= 0 && b[2] <= (+to.width || 1600) && b[3] <= (+to.height || 900)) return false;
-  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k));
+  const [x0, y0] = b, sx = v => Math.round(x0 + (v - x0) * k), sy = v => Math.round(y0 + (v - y0) * k), sz = v => Math.max(1, Math.round(v * k)), keepRd = [];
   for (const x of items) {
     if (x.kind === 'pipe') { x.points = (x.points || []).map(([px, py, ...r]) => [sx(px), sy(py), ...r]); continue; }
     if (x.x !== undefined) x.x = sx(+x.x || 0); if (x.y !== undefined) x.y = sy(+x.y || 0);
     if (!x.kind && VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe'] && x.integratedIn && !Array.isArray(x.gaugeSlot) && (x.type === 'temperature' || x.vpKind === 'element')) {      // (one in a grey place along the top is made smaller with the rest: kept, it ran down over its vessel's Label)
            // a vessel's Probe or Heater readout keeps
-      const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; x.w = lk.w; x.h = lk.h; continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
+      // its middle stays where it is now, and it is never wider than its vessel when its vessel is narrower than that size (2026-12-31,
+      // his Brew House: small vessels made smaller, Big Mac Heating Element's readout, grown back from its top left corner, lay over the Mash Tun)
+      const lk = VB_LOOK[x.vpKind === 'element' ? 'element' : 'probe']; keepRd.push([x, lk, (+x.x || 0) + (+x.w || lk.w) * k / 2, (+x.y || 0) + (+x.h || lk.h) * k / 2]); continue;      // the 3 Vessel sample's size (OakBarn Brewery, 2026-12-07: "This style and size on any new Build. The one at the end of the setup interview were too small")
     }
     if (!x.kind && x.subtype === 'pump') continue;      // a pump keeps its size, its middle where it now is (below)
     if (+x.w > 0) x.w = sz(+x.w); if (+x.h > 0) x.h = sz(+x.h);
@@ -16603,6 +16608,20 @@ function fitInto(items, to) {
     if (+x.fitW > 0) x.fitW = sz(+x.fitW); if (+x.fitH > 0) x.fitH = sz(+x.fitH);
     if (Array.isArray(x.gaugeSlot)) x.gaugeSlot = x.gaugeSlot.map(v => sz(+v || 0));      // its grey place too, or the rows of places overlap
   }
+  // as wide as the room up to the next vessels each side (never over one), at least its own vessel's width, at most that size
+  const vsl = items.filter(o => o.kind === 'vessel' && !o.attachTo && o.vesselType === 'vessel'), mid = o => (+o.x || 0) + (+o.w || 0) / 2;
+  for (const [x, lk, mx, my] of keepRd) { const g = items.find(o => o.kind && o.id === x.integratedIn), vw = +g?.w || 0;
+    const room = g ? Math.min(Infinity, ...vsl.filter(o => o !== g && o.workspace === g.workspace && (+o.y || 0) < (+g.y || 0) + (+g.h || 0) && (+o.y || 0) + (+o.h || 0) > (+g.y || 0))
+      .map(o => 2 * (Math.abs(mid(o) - mid(g)) - (+o.w || 0) / 2) - 8)) : Infinity;
+    const w = Math.round(Math.min(lk.w, Math.max(vw, room))), h = w === lk.w ? lk.h : Math.round(lk.h * w / lk.w);
+    Object.assign(x, { w, h, x: Math.round(mx - w / 2), y: Math.round(Math.max(my - h / 2, g ? +g.y || 0 : -Infinity)) }); }      // never up over its vessel's Label
+  // a reading in a grey place along the top, made smaller with the rest, while a vessel's Label keeps its size: never down over the Label
+  // of a vessel under it (2026-12-31, his Brew House: the readouts covered HLT and the other names)
+  for (const e of items) { if (e.kind || !Array.isArray(e.gaugeSlot) || !isGaugeEl(e)) continue;
+    const ex = +e.x || 0, ew = +e.w || 0, ey = +e.y || 0, top = Math.min(Infinity, ...vsl.filter(g => g.workspace === e.workspace && (+g.x || 0) < ex + ew && (+g.x || 0) + (+g.w || 0) > ex && (+g.y || 0) > ey).map(g => (+g.y || 0) - VESSEL_LABEL_H - 2));
+    if (!(ey + (+e.h || 0) > top)) continue;
+    const y = Math.max(0, Math.min(ey, Math.round(top) - 30)), h = Math.max(30, Math.round(top - y));      // up to the Tab's top if need be, 30 high at least
+    Object.assign(e, { y, h, gaugeSlot: [e.gaugeSlot[0], Math.min(+e.gaugeSlot[1] || h, h + 6)] }); }
   // Pumps are never made smaller (OakBarn Brewery, 2026-12-04: "Pumps do Not Get Resized"; 2026-12-13, his Save and Build all picture:
   // "Pumps way to small"): each keeps its size (150 x 150, Rule 5.27) about its middle, and a row of pumps that would now overlap is
   // spread out again, side by side 30 apart, about the row's middle (never off the Tab's left edge)
