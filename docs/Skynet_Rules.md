@@ -6993,6 +6993,15 @@ if any, Not Available"):
   Every board with Skynet firmware starts with it: the ESP32 boards too (ESP32, EVB, S2, S3, C3, C6), since none has run on
   real hardware yet.
 - Help 260 (Load firmware) and 261 (switch).
+- **A load always ends** (OakBarn Brewery, 2026-12-31, first real Grand Central: the load stayed at 0 % with the board already in its
+  bootloader, then every Load said "A board is being loaded now"; "No lets get it fixed the way a user has to do it"): every USB step
+  of the SAM-BA loader has a time limit (open, close, the Port list, each write), and the whole load stops when nothing moves for
+  2 minutes or after 6 minutes, with plain words and what to do. The 1200 baud touch works like the Arduino IDE's: no DTR set by
+  hand on Windows, close never waited for, then a Port that was not there a moment before (new, or gone and back), steady for
+  1 second. A board already in its bootloader (Adafruit USB id, product number below 0x8000) is used as it is, with no touch.
+  Every step is shown with its time, the USB Port list included. While a load runs, ⚡ Load firmware shows its progress, never the
+  form. The pop-up says the board shows up as a USB drive for a moment and that No to an antivirus scan is fine. After the load,
+  a Grand Central or Feather M0 is talked to with DTR held on (its native USB sends nothing while DTR is off).
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
