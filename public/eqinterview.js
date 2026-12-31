@@ -47,7 +47,8 @@ export function ivStart({ name = '', tab = '', fermentation = false, units = 'US
 }
 export const ivPump = i => ({ model: 'Pump_Riptide_SS_Center_Inlet', cover: 'None', overlay: 'Images/Skynet/On_Off/Overlay_Glow_Ring.svg', label: `Pump ${i + 1}`, labelVisible: true, tap: 'toggle' });
 export const ivValve = i => ({ template: 'Skynet_Motorized_Ball_Valve_H', overlay: 'Images/Skynet/On_Off/Overlay_Bolt.svg', label: `Valve ${i + 1}`, labelVisible: false, tap: 'toggle' });
-export const ivManual = i => ({ image: '', label: `Manual valve ${i + 1}` });
+// a Manual Valve starts as the Manual Ball Valve with its handle (Rule 5.15, 2026-12-30); the plain drawn valve can still be picked
+export const ivManual = i => ({ image: 'Images/Skynet/Valves/Valve_Manual_ClosedH.svg', label: `Manual valve ${i + 1}` });
 // a count was changed: the lists grow (new rows numbered on) or shrink (the last ones go)
 export function ivResize(list, n, make) { n = Math.max(0, +n || 0); const out = list.slice(0, n); while (out.length < n) out.push(make(out.length)); return out; }
 

@@ -5,7 +5,7 @@ import { GUIDE_GROUPS, GUIDES_INDEX, allGuides, guideUrl } from '../public/brewg
 import { menuTopic } from '../public/helpmap.js';
 
 const all = allGuides();
-assert.ok(all.length >= 24, 'every guide on the site is listed');
+assert.ok(all.length >= 26, 'every guide on the site is listed');
 for (const g of all) {
   assert.match(g.url, /^https:\/\/oakbarnbrewery\.com\/brewing\/[a-z0-9-]+\.html$/, `${g.title}: only an oakbarnbrewery.com guide page`);
   assert.ok(g.title.trim() && g.tip.trim(), `${g.file}: a title and a hover tip`);

@@ -3712,6 +3712,13 @@ was). A Process line shows the same pop-up with Done and waits; Done shows it op
 once when it is opened. Unticked, a Manual Valve Widget works as it did (a click changes it at once; a Process waits for that click).
 *Replaced:* "only a click on it on its Tab changes it ... the valve blinks on its Tab, and the Process waits until someone clicks it
 to the state asked for" (2026-10-28).
+**Changed 2026-12-30 (OakBarn Brewery: "Use the graphic for a manual [valve] that [looks] like a valve, not the symbol. You can keep it
+for a user to use, but the original default should be the valve with a handle")**: a new Manual Valve Widget starts with the
+**Manual Ball Valve, side view** picture (Images/Skynet/Valves/Valve_Manual_ClosedH.svg), wherever it is made: Manual Valve ➕, the
+Edit layout picture row, Add Device, the Manifold Grid, the Setup Interview and the equipment Interview, and it is listed first among
+the Manual Valve choices of a vessel's valve chain. **Plain (the drawn valve)** stays in its Picture list for a brewer to pick.
+Manual Valves already in a saved Schema keep the picture they have. The Tap Water Valve and RO Valve keep the hose bib picture.
+Test: test/mvdefaultpic.test.js. Help 87.
 
 5.15a **The Manual Pump Widget** (OakBarn Brewery, 2026-11-08: "If we have not done so, create Manual Pump Wizard. The same types
 as Pump Devices."). A pump plugged into a wall outlet and switched by hand: **no Interface or Port** turns it, so it is a Widget
@@ -13175,3 +13182,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 17.27 point 4 CHANGED (OakBarn Brewery: "Gristmark will not always be free so remove any reference to free."): Gristmark is now called only "a recipe program" in the Rule, the icon's Hover Help (and French) and Help 99 (and French); a test keeps "free" away from Gristmark.
 - 2026-12-30: Rule 5.28 bullet added (OakBarn Brewery: "make sure that the IPs are on a fermentor top. and if is small opening like a carboy have the IP a green circle when the QD gets near"): every Fermentor's top IP sits on the opening of its picture; Glass Carboy, Plastic Carboy and Corny Keg are small openings (the hose end goes in only near the opening, green circle shown there, the Label fades); the other kinds keep the whole top third. Help 127 (and French). Panel only (the BruControl Import program has no QD hose dragging and needs nothing).
 - 2026-12-30: Added Rule 6.61 Probe Calibration (OakBarn Brewery: "add the calibration steps in Skynet Panel Hamburger Menu and a Process to do it with ICE Bath and Boiling water or a Certified Thermometer"): ☰ Menu > Probe Calibration, the Process Probe_Calibrate and its `calibrate_probe` line, boiling water against skn_Boil_Temp at the brewery's own Elevation, far-off warning, busy-probe guard, old and new before Save, ↩ Put back. Help 272, 22, 156 (and French).
+- 2026-12-30: Rule 5.15 CHANGED (OakBarn Brewery: "the original default should be the valve with a handle"): a new Manual Valve Widget starts with the Manual Ball Valve, side view picture everywhere it is made; Plain stays in its Picture list; saved valves keep theirs. Help 87 (and French).
