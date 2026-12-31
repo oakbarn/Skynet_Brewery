@@ -6895,7 +6895,24 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   Which one and **Powers (Heating Element)** (optional; it starts on the one heater named like it): that heater comes in naming the
   Contactor as its Contactor or Safety Relay. The Alarm Lights page asks Comes on with it (Pick one… first, then Light Only to start).
 - Pictures 316-321 (Rule 7.22). Help 274 (EN and FR). The tests: test/owntypes.test.js, test/contactorstep.test.js.
-- **Not built yet:** the Setup Interview tick for a heater's Contactor or Safety Relay (next PR).
+- **Setup Interview tick** (a Tick choice, never a follow-up question, Rule 2.75): on a vessel's How is Vessel n heated? page (How is the vessel heated? for one vessel), an electric heat
+  (Internal Electric Element, Bottom Heater, Electric Stove Top, Hot Plate; a Controllable All in One) under Skynet Control? has a
+  **Contactor or Safety Relay?** Tick Box under it, unticked to start (saved as v<n>Contactor / vesselContactor only when ticked). Ticked:
+  a **Contactor or Safety Relay** row on the Devices list after the heaters, ⚙ Set opens the Contactor's own Add Device box (Label
+  "<vessel Label> Contactor"). One Contactor for several vessels: when another vessel's is saved, ⚙ Set first offers **Use <its Label>**
+  (the same Device on the same Port, saved on both rows) or **A new one, on a Port of its own**; changing a shared one changes every row
+  of it; the build makes it once and the port check checks it once. ✋ None on its row unticks it. The build: each heater names its
+  vessel's Contactor (safetyContactor). The RIMS Tube has no Setup Interview step yet: its heater names its Contactor in its Properties.
+  Test: test/contactortick.test.js.
+- **What each On / Off Port runs** (the import pop-up after Vessel parts; OakBarn Brewery, 2026-12-31: "For a light with a siren or horn,
+  could pick Both Light and Siren or Light and Horn Or just Light. A Horn or Siren Ticked by itself is only that"): one Tick per row,
+  except Light, which may be ticked with Siren or with Horn (never both). Light and Siren / Light and Horn = one Alarm Light on that one
+  Port, starting on Light and Integral Siren / Light and Integral Horn (an External one the Importer set is kept; the brewer changes it in
+  its dialog). Light alone = an Alarm Light, Light Only, when its name says alarm (alarm, beacon, strobe, stack light, warning light) or
+  the Importer made it one; else a plain light. Siren or Horn alone = only that. Its own columns **Contactor or Safety Relay** and
+  **Igniter** too. Every row starts ticked from what the Importer found (its Fans, Contactors, Alarm Lights and Igniters pages, else
+  the name), so nothing is asked twice; a Fan, Contactor or Alarm Light ticked as something else is a plain output again. Test:
+  test/onoffalarm.test.js.
 
 ## 7. Pictures
 
@@ -9029,6 +9046,23 @@ Sandbox_Schema_Plan.md), in the Skynet Panel:
      Easier to say suggestions (Rule 6.56), red rows for a repeat or a bad one, Save. A Device built without this menu step gets its
      Voice Command from its Label as on the Build Tab (Rule 6.14), and ☰ Menu > Voice Commands changes any of them at any time. An
      Importer's file made before this change still loads with the Voice Commands it carries (Rule 15.4).
+  8. **Clear the import items held for later** (OakBarn Brewery, 2026-12-31, spelling fixed: "ok BUT A METHOD TO CLEAR ALL THE HELD
+     ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > **🗑 Clear the import items held for later**, right under Import my
+     Workspaces and Scripts, Admins only, and shown to the same brewers only (Rule 11.3). Its red warning may name BruControl; the Menu item, its Hover Help and the Help page say "your old program".
+     "Held" = what the Importer's file carries for later in its `bru` part: the Workspaces not yet made into Tabs, the Scripts, Globals and
+     Inspectors, and the items marked to bring in later (an Emergency Off button, PR 1096). It is **not** the Hold Tab, whose Devices are real.
+     - **One red warning first** lists the counts (Workspaces, Scripts and how many have Auto Start, Globals, Inspectors, each held item by
+       name, all items) and says it **can't be undone**; **Go back** is the starting button, **Yes, delete them** clears.
+     - **What goes:** the `bru` part of every Importer's file in the Import folder (the dated file and import.json) and of the file the
+       Setup Interview opened, if it is somewhere else. Each file is marked `bruCleared` with the time; the rest of it stays, so the Setup
+       Interview can still read its Interfaces and Ports and its Graphs.
+     - **What stays:** the Schemas and their Devices, Tabs and Processes; BruControl's own files (its .brucfg and the Import Copy); the
+       firmware backups ↩ Put the old firmware back uses; the Importer's answers (progress.json); the pictures and sounds file. The
+       brewer is still a BruControl importer (Rule 11.3), so the firmware words and ↩ Put the old firmware back do not change.
+     - Ports: nothing to free. A held item never marks a Port as used (the free Port lists come from the Schema's Devices only).
+     - Afterwards both Menu items are gone (the Schema's `brewDefaults.bruHeldCleared`, kept through later saves). Reading an Importer's file
+       again in the Setup Interview brings them back, as does a new export from the Importer. Import my Workspaces and Scripts on a cleared
+       file says when it was cleared.
   (thread "Convert Abenaki Workspaces and Scripts on import", Help 258)
 
 ## 16. The Brew Process
@@ -11823,6 +11857,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).
 - 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.
 - 2026-12-30: Rule 11.18 NEW: ☰ Menu > Brewing guides lists the oakbarnbrewery.com how-to pages (public/brewguides.js). Help 270.
 - 2026-12-28: Rule 9.13 CHANGED (OakBarn Brewery: "Make this a sample saved Recipe in the 3 Vessel Sample"): a sample can bring saved Recipes (`recipes/`); both 3 Vessel samples bring OakBarn's Brumalt Hefeweizen Ale, put in the Recipe library once. A BeerXML yeast with a bare amount ("1.00") is that many Packs, not liters.
@@ -13299,6 +13334,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-30: Rule 2.9 fix: the Edit layout bar keeps its height while a double-click can still come, so the Tab never moves between its two clicks (a double-click on a Tab Link opened Tab Settings).
 - 2026-12-31: Added Rule 6.62 Manual to Motorized (OakBarn Brewery: "a quick method to switch out manual valves to motorized one and the Brew day to pick that up"): one table of every Manual Valve, tick the Motorized ones, pick the picture, Interface, Open Port and Close Port (None = one Port; a Close Port = Dual Throw); same spot, box and pipes; Save renames it everywhere so the Brew Day turns it. The 3 Vessel 1 Pump sample's Manifold Sets now name its HLT in valve (Open for Tap Water to HLT, Closed for the other fills), as the 2 Pump sample's do. Help 273.
 - 2026-12-31: Added Rule 6.63 Fan, Contactor (or Safety Relay) and Alarm Light Devices (OakBarn Brewery: "add Fan and Contactor types with their own dialogs"): own Add Device rows, pictures, Properties and Importer pages; every heater (a RIMS Tube too) names its Contactor or Safety Relay, and a Process that turns a heater On turns its Contactor On first (a click never does); Emergency Off, all_heaters_off and Brew Day Stop turn Contactors Off. Help 274.
+- 2026-12-31: Rule 6.63 Setup Interview tick: an electric heat under Skynet Control? has a Contactor or Safety Relay? Tick Box (unticked to start); ticked, its own row on the Devices list, and one Contactor can be used by several vessels. Help 274.
+- 2026-12-31: Rule 6.63 What each On / Off Port runs: Light may be ticked with Siren or Horn (one Alarm Light, Integral to start); Light alone named for an alarm = Alarm Light, Light Only; Siren or Horn alone is only that; Contactor or Safety Relay and Igniter columns, started from the Importer's pages.
 - 2026-12-31: Rule 6.43 point 4 CHANGED and Rule 6.45 points 2 and 6 (OakBarn Brewery: "a method to copy the 3 vessel Sample to a new schema and add my interfaces and change the sample ports and interfaces to mine"): the Wiring Table Port list has every free Port that can do the job (a PWM or counter pin with a heads-up), the Save name counts on from a "#n" name, and loading a sample asks first when it would write over Processes that differ from its own. Help 253 (and French).
 - 2026-12-31: Rule 6.43 point 5 CHANGED (OakBarn Brewery: "allow the user in a dialog to also change the Label, add or change the voice command, and the name use the suggested Skynet name by default"): the Wiring Table has Label and Voice Command boxes in each row, and a changed row starts on its Suggested Name. Help 253 (and French).
 - 2026-12-31: Flow Meter fitting fix: a Flow meter Device picked by hand in the fitting's Properties joins it like a built one (Label on the fitting, no second reading); a reading the fitting does show follows the Units (Rule 2.59).

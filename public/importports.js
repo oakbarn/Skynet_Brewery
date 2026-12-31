@@ -13,6 +13,7 @@ import { wiringKind } from './wiring.js';
 import { FERM_TYPE, FERM_SETTINGS } from './fermentor.js';
 import { oneWirePort, owCircuitOf, suggestName, tidyLabel as tidy0 } from './naming.js';
 import { MG, MG_FILE_KEY, mgFromFile } from './manifoldgrid.js';
+import { OWN_LOOKS, OWN_CODES } from './owntypes.js';
 import { cleanApiName, apiNameKey, apiNameProblem, API_NAME_MAX, voiceFromLabel } from './apiname.js';
 export const tidyLabel = s => tidy0(s).replace(/\s+/g, ' ');      // a Label: @ ~ become spaces, one space between words
 
@@ -65,7 +66,7 @@ export function portsFromFile(obj) {
     // its Voice Command as the Importer's Voice Commands page left it (PR 965 test run, item 13: "a fix anywhere is a fix everywhere"):
     // the words kept there, or none when its Voice tick was taken off there (a file made with Use Voice Commands on, and no words)
     const voice = typeof e.apiName === 'string' ? { voice: cleanApiName(e.apiName).slice(0, API_NAME_MAX) } : obj?.voiceCommands === true ? { voice: '' } : {};
-    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...voice, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.type === 'digitalIn' && e.floatMount === 'movable' ? { movable: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
+    items.push({ key, name, display, type: e.type, ...(e.brewSide === 'hot' || e.brewSide === 'cold' ? { side: e.brewSide } : {}), ...voice, ...(e.voiceFix && typeof e.voiceFix === 'object' ? { voiceFix: { ...e.voiceFix } } : {}), ...(e.sensor ? { sensor: e.sensor } : {}), ...(e.subtype ? { subtype: e.subtype } : {}), ...(e.subtype === 'alarmLight' && e.alarmSound ? { sound: str(e.alarmSound) } : {}), ...(e.igniter ? { igniter: true } : {}), ...(e.activeLow ? { invert: true } : {}), ...(e.futureUse ? { future: true } : {}), ...(e.gasBurner ? { gas: true } : {}), ...(e.type === 'digitalIn' && e.floatMount === 'movable' ? { movable: true } : {}), ...(e.input ? { input: e.input } : {}), ...(Number.isFinite(+e.target) && +e.target > 0 && HEAT_TYPES.includes(e.type) ? { target: +e.target } : {}), el: e.name, ...(e.heatMethod ? { method: str(e.heatMethod) } : {}), iface: e.device,
       ...(one ? { probeIndex: pi, owCircuit: owCircuitOf(e) } : { port: str(e.channel) }), ...(str(e.dualThrowChannel) !== '' && !one ? { close: str(e.dualThrowChannel) } : {}),
       ...placeOf(e), also: controls });
   }
@@ -380,7 +381,7 @@ export function importPortsClean(v) {
   const roles = {}; for (const [k, r] of Object.entries(v.roles && typeof v.roles === 'object' ? v.roles : {})) if (keys.has(k) && VESSEL_ROLES.some(([x]) => x === r)) roles[k] = r;
   // only a probe, heater, gas valve or igniter keeps a vessel tick (OakBarn Brewery, 2026-12-12)
   for (const it of items) if (PART_ROLES.includes(roles[it.key]) && !roleTickable(it, roles[it.key])) roles[it.key] = 'none';      // the Fermentors column: any plain output too (2026-12-24)
-  const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && ONOFF_KINDS.some(([x]) => x === r)) kinds[k] = r;
+  const kinds = {}; for (const [k, r] of Object.entries(v.kinds && typeof v.kinds === 'object' ? v.kinds : {})) if (keys.has(k) && onOffKindOk(r)) kinds[k] = r;
   const labels = {}; for (const [k, l] of Object.entries(v.labels && typeof v.labels === 'object' ? v.labels : {})) if (keys.has(k) && typeof l === 'string') labels[k] = tidyLabel(l).slice(0, 40);
   // which vessel of a repeated use a row was picked for: { item key: 'v2' }, only with a vessel tick
   const vessels = {}; for (const [k, t] of Object.entries(v.vessels && typeof v.vessels === 'object' ? v.vessels : {})) if (keys.has(k) && ((PROPOSAL_ORDER.includes(roles[k]) && /^v\d+$/.test(t)) || (roles[k] === 'fv' && /^f\d+$/.test(t)))) vessels[k] = t;
@@ -520,9 +521,26 @@ export function startFromItem(e, it, own, voice) {      // own: the Skynet Label
 // ---- What each On / Off Port runs (OakBarn Brewery, 2026-12-12: "All The DO types could be valves, lights, Pumps are any thing On Off.
 // Sometime the name might give a hint but the next dialog should be all the 'None' with Check Boxes for common things"; "Pumps, Valve,
 // Light, Siren, Horn, Motor and so on"): after Vessel parts, every On / Off output left on None (or Other), with one Tick per row
-export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Light'], ['siren', 'Siren'], ['horn', 'Horn'], ['motor', 'Motor'], ['fan', 'Fan'], ['solenoid', 'Solenoid'], ['gchiller', 'Glycol Chiller'], ['other', 'Other'], ['discard', 'Discard']];
+// A Contactor or Safety Relay and an Igniter have their own columns too (OakBarn Brewery, 2026-12-31, his picture of this pop-up: his RIMS
+// Contactor and Little Mac Ignitor had no column), started from what the Importer found
+export const ONOFF_KINDS = [['pump', 'Pump'], ['valve', 'Valve'], ['light', 'Light'], ['siren', 'Siren'], ['horn', 'Horn'], ['motor', 'Motor'], ['fan', 'Fan'], ['contactor', 'Contactor or Safety Relay'], ['igniter', 'Igniter'], ['solenoid', 'Solenoid'], ['gchiller', 'Glycol Chiller'], ['other', 'Other'], ['discard', 'Discard']];
+// Light may be ticked with Siren or with Horn (OakBarn Brewery, 2026-12-31: "For a light with a siren or horn, could pick Both Light and Siren or
+// Light and Horn Or just Light. A Horn or Siren Ticked by itself is only that"): one Alarm Light on one Port (Rule 6.63). Every other row: one Tick
+export const ONOFF_COMBOS = ['light+siren', 'light+horn'];
+export const onOffKindOk = k => ONOFF_KINDS.some(([x]) => x === k) || ONOFF_COMBOS.includes(k);
+// true when kind (a tick, or Light with Siren or Horn) has the Tick k
+export const kindHas = (kind, k) => typeof kind === 'string' && kind.split('+').includes(k);
+// the kind the ticks of one row make, from the ticked columns in ONOFF_KINDS order ('' for none)
+export const kindOfTicks = ticks => { const l = ONOFF_KINDS.map(([k]) => k).filter(k => ticks.includes(k)); const v = l.join('+'); return onOffKindOk(v) ? v : l[l.length - 1] || ''; };
+// the other Ticks of the row a new Tick k takes off: Light keeps a Siren or Horn, a Siren or Horn keeps the Light (never both Siren and Horn)
+export const ticksOff = (k, ticked) => ticked.filter(x => x !== k && !((k === 'light' && ['siren', 'horn'].includes(x)) || (['siren', 'horn'].includes(k) && x === 'light')));
+// an Alarm Light by its name (the same words as the Importer's Alarm Lights page)
+const ALARM_NAME = /alarm|beacon|strobe|stack ?light|warning ?light/i;
 // the Device Type ID each one gets in its Skynet Suggested Name (DO@Pump ...)
-export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', solenoid: 'Solenoid', gchiller: 'FChill' };
+export const KIND_CODES = { pump: 'Pump', valve: 'Valve_E', light: 'Light', siren: 'Siren', horn: 'Horn', motor: 'Motor', fan: 'Fan', contactor: 'Cntctr', igniter: 'Igniter', solenoid: 'Solenoid', gchiller: 'FChill', 'light+siren': 'ALight', 'light+horn': 'ALight' };
+const itemWords = it => `${it?.name ?? ''} ${it?.display ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+// the Type ID of a kind for this item: Light alone on an item named for an alarm (or one the Importer made an Alarm Light) is an Alarm Light, Light Only
+export const kindCode = (it, kind) => kind === 'light' && (it?.subtype === 'alarmLight' || ALARM_NAME.test(itemWords(it))) ? 'ALight' : KIND_CODES[kind];
 // A Glycol Chiller tick (OakBarn Brewery, 2026-12-20: "Here a slot for Glycol Chiller"): the Port runs a Ferment Chiller Device (Rule 6.48),
 // its Suggested Name DO@FChill; a wort chiller (plate, counterflow, immersion) is a pipe and never runs from a Port (Rule 5.41)
 const KIND_WORDS = [['pump', /\bpump\b(?!\s*valve)/i], ['valve', /\b(valve|mbv|isolation|drain|fill|supply|manifold)\b/i], ['light', /\b(light|lamp|led|lite)\b/i], ['siren', /\bsiren\b/i],
@@ -536,10 +554,43 @@ export function kindGuesses(items, roles = {}, kinds = {}) {
     if (isRetired(it)) { out[it.key] = DISCARD; continue; }      // a Retired item starts on Discard
     if (it.subtype === 'pump' || it.subtype === 'valve') { out[it.key] = it.subtype; continue; }
     if (it.subtype === 'fermChiller') { out[it.key] = 'gchiller'; continue; }      // the Importer's Glycol Chillers page made it a Ferment Chiller
+    // the Importer's Alarm Lights page: Light, with the Siren or Horn it said comes on with it, so it is not asked twice
+    if (it.subtype === 'alarmLight') { out[it.key] = /Siren$/.test(it.sound || '') ? 'light+siren' : /Horn$/.test(it.sound || '') ? 'light+horn' : 'light'; continue; }
+    if (it.subtype === 'contactor' || isContactor(it)) { out[it.key] = 'contactor'; continue; }      // its Contactors page, or its name
+    if (it.subtype === 'fan') { out[it.key] = 'fan'; continue; }
+    if (it.igniter || isIgniter(it)) { out[it.key] = 'igniter'; continue; }      // its Igniters page, or its name
     const t = `${it.name} ${it.display}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
     const hit = KIND_WORDS.filter(([, re]) => re.test(t)); if (hit.length === 1) out[it.key] = hit[0][0];
+    else if (!hit.length && ALARM_NAME.test(t)) out[it.key] = 'light';      // a Manual Alarm: an Alarm Light, Light Only, to start
   }
   return out;
+}
+// The Device an On / Off Tick makes, on the copy of the file's Device the build puts on a Tab (buildLeftovers). el: changed in place.
+// Light with Siren or Horn: one Alarm Light on its one Port, starting on the Integral one (an External one the Importer set is kept); he can
+// change it in its dialog (Rule 6.63). Light alone: an Alarm Light, Light Only, when its name says alarm (or the Importer made it one), else a
+// plain light. Siren or Horn alone is only that. Contactor or Safety Relay, Fan: that Device; Igniter: the Electronic igniter (Rule 6.49).
+// A Fan, Contactor or Alarm Light the Importer made, ticked as something else, is a plain output again. Pump, Valve and Glycol Chiller stay
+// as the Importer made them (the Interview's rows and the Glycol Chillers page set those).
+export function onOffLook(el, kind) {
+  if (!el || !onOffKindOk(kind) || !['digitalOut', 'pwmOut'].includes(el.type)) return el;
+  const own = sub => { const keep = { type: el.type, tap: el.tap === 'none' ? 'none' : undefined, safetyKind: el.safetyKind };
+    if (el.subtype !== sub) { for (const k of ['imageOff', 'imageOn', 'imageOverlay', 'valveType', 'igniter', 'igniterLook', 'igniterGlow']) delete el[k];
+      Object.assign(el, { ...OWN_LOOKS[sub], type: keep.type }); if (keep.tap) el.tap = keep.tap; }
+    else { el.typeCode = OWN_CODES[sub]; if (sub === 'contactor' && keep.safetyKind) el.safetyKind = keep.safetyKind; } };
+  const plain = code => { if (['fan', 'contactor', 'alarmLight'].includes(el.subtype)) { const pics = Object.values(OWN_LOOKS).flatMap(l => [l.imageOff, l.imageOn]);
+      for (const k of ['subtype', 'safetyKind', 'alarmSound', 'typeCode']) delete el[k]; for (const k of ['imageOff', 'imageOn']) if (pics.includes(el[k])) delete el[k]; }
+    if (kind !== 'igniter') for (const k of ['igniter', 'igniterLook', 'igniterGlow']) delete el[k];
+    if (code) el.typeCode = code; };
+  const words = `${el.label ?? ''} ${el.bru?.name ?? ''} ${el.bru?.display ?? ''} ${el.name ?? ''}`.replace(/[_~.-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+  if (kind === 'light+siren' || kind === 'light+horn') { const was = el.subtype === 'alarmLight' ? el.alarmSound : '', want = kind === 'light+siren' ? 'Siren' : 'Horn';
+    own('alarmLight'); el.alarmSound = /^(int|ext)/.test(was || '') && was.endsWith(want) ? was : 'int' + want; }
+  else if (kind === 'light' && (el.subtype === 'alarmLight' || ALARM_NAME.test(words))) { own('alarmLight'); el.alarmSound = 'none'; }
+  else if (kind === 'contactor') { own('contactor'); el.safetyKind ??= 'contactor'; }
+  else if (kind === 'fan') own('fan');
+  else if (kind === 'igniter') { plain('Igniter'); if (!el.igniter) Object.assign(el, { igniter: 'flat', igniterLook: 'integrated', igniterGlow: 'orange' }); }
+  else if (['light', 'siren', 'horn', 'motor', 'solenoid'].includes(kind)) plain(KIND_CODES[kind]);
+  else if (kind === 'other') plain('');
+  return el;
 }
 // ---- Names (OakBarn Brewery, 2026-12-12: "a third Dialog with Label with the imported Name and Display name with explanation of Skynet
 // Suggested Names"; "the SkyNet Label with the import Display name if not blank"): each item's Skynet Label starts on its Display Name
@@ -552,7 +603,7 @@ export const startLabel = (it, labels = {}) => ownLabel(it, labels) ?? tidyLabel
 // its Skynet Suggested Name (Rule 3.1), without the Tab ID (added when it is placed on a Tab): Interface ID_Port_Type_Label
 export function importSuggested(it, ifaceId, label, kind) {
   const port = it.probeIndex ? oneWirePort(it.probeIndex, it.owCircuit || 1) : str(it.port);
-  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : KIND_CODES[kind] || (it.gas && it.subtype === 'valve' ? 'Valve_Sgas' : it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
+  const code = it.type === 'temperature' ? (it.sensor === 'ntc' ? '10KNTC' : it.sensor === 'pt1000' ? 'PT1000' : it.sensor === 'pt100' ? 'RTD' : '') : kindCode(it, kind) || (it.gas && it.subtype === 'valve' ? 'Valve_Sgas' : it.subtype === 'valve' ? 'Valve_E' : it.subtype === 'pump' ? 'Pump' : '');
   return suggestName({ iface: ifaceId, port, code, type: it.type, label: str(label), tab: '' });
 }
 
@@ -568,7 +619,7 @@ export function matchChoices(x, items, taken = new Map(), here = new Set(), kind
   const isFree = it => here.has(it.iface) && (!taken.has(it.key) || taken.get(it.key) === x?.id);
   // its On / Off tick, else what the Importer found, else one word of its name (Red Pump; never a Pump Valve)
   const kd = it => (kinds || {})[it.key] || it.subtype || kindGuesses([it])[it.key];
-  const sort = x?.k === 'igniter' ? isIgniter : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
+  const sort = x?.k === 'igniter' ? (it => isIgniter(it) || kd(it) === 'igniter') : x?.k === 'contactor' ? (it => isContactor(it) || kd(it) === 'contactor') : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
     : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
     : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
   // a fermentor's row (OakBarn Brewery, 2026-12-20, his Fermentor 2 Glycol Valve): a cooling row's own sort is a Cool output (or a valve),
