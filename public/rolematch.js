@@ -89,6 +89,9 @@ export function brewJobsFromBuild(cfg) {
   // the HERMS coil's probe (2026-12-29): the only temperature probe that says HERMS; the HLT heater heats the mash by it (Rule 16.1)
   const herms = els.filter(e => e?.type === 'temperature' && said(e, /\bherms\b/i));
   if (herms.length === 1) one('HERMS_Probe', herms[0].name);
+  // an External HERMS on an HLT (13., 2026-12-31: "HLT Pump"): the HLT's pump moves its water through the exchanger during the mash, when it is
+  // not also the pump that moves the mash
+  if (o.HERMS_Probe && vessels.some(v => HLT.has(v.name) && v.hermsExternal) && hltPump && hltPump !== mtPump) one('HERMS_Bath_Pump', hltPump);
   const meters = els.filter(e => e?.type === 'flowMeter' && hot(e));
   const sp = meters.filter(e => said(e, /\bsparge\b/i)), wo = meters.filter(e => !sp.includes(e) && said(e, /\b(lauter\w*|wort|run\s*off|kettle|bk)\b/i));
   if (sp.length === 1) one('Sparge_Flow', sp[0].name);

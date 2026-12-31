@@ -6944,6 +6944,15 @@
           "iso": true
         }
       ]
+    },
+    {
+      "id": "msHERMSBath",
+      "name": "HERMS Bath",
+      "skynet": true,
+      "steps": []
     }
+  ],
+  "cannedSetsMade": [
+    "HERMS Bath"
   ]
 }

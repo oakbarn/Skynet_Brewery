@@ -98,7 +98,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { isDropIn, heaterOther, isHeaterPlace, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -9985,7 +9985,7 @@ function hotPlace(e, key, ip) {
   // a HERMS probe is never guessed (2026-12-24): on the vessel whose box has a HERMS Coil picked, else not on a vessel
   // a Temperature Probe Tee placed on the Manifold Grid for it (its Label), else a HERMS probe's (the first free one)
   const tee = probeTeeSpot(e, /\bherms\b/i.test(words)); if (tee && !lab) return { tee };
-  if (/\bherms\b/i.test(words)) { const bd = S.config.brewDefaults || {}, n = VESSEL_NUMS.find(i => { const b = bd[`v${i}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; });
+  if (/\bherms\b/i.test(words)) { const bd = S.config.brewDefaults || {}, n = VESSEL_NUMS.find(i => { const b = bd[`v${i}Box`]; return b && typeof b === 'object' && hermsInVessel(b.herms); });
     const lab = n ? String(bd[`v${n}Label`] ?? '').trim().toLowerCase() : ''; const g = lab && vs.find(x => String(x.label || '').trim().toLowerCase() === lab); return g ? { vessel: g } : {}; }
   const byLabel = vs.find(g => g.label && new RegExp(`\\b${String(g.label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(words)); if (byLabel) return { vessel: byLabel };
   for (const [inName, inVessel] of HOT_VESSEL_WORDS) if (inName.test(words)) { const g = vs.find(g => inVessel.test(`${g.label || ''} ${g.vtype || ''}`)); if (g) return { vessel: g }; }
@@ -11575,6 +11575,8 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null, 
     const dlg = h('dialog', { class: 'mgDlg', 'data-nomenu': '' }); document.body.append(dlg);
     const pic = h('div', { class: 'mgPic' }), probs = h('div', { class: 'mgProbs' }), note = h('div', { class: 'mgNote mgStep', role: 'status' }), hintsEl = h('div', { class: 'mgHints' });
     const impHints = importHints(importPortsClean(S.config?.brewDefaults?.importPorts));
+    // an External HERMS picked on a vessel's box (13., 2026-12-31): its exchanger is a Counterflow Chiller circle on the Hot Side manifold
+    const extHerms = VESSEL_NUMS.map(i => S.config?.brewDefaults?.[`v${i}Box`]).find(b => b && typeof b === 'object' && isExternalHerms(b.herms)) ? true : false;
     const tools = h('div', { class: 'mgTools' });
     // his picture row first (OakBarn Brewery, 2026-12-14: "Like this to place devices and widgets on the Manifold Build"): each with its
     // Skynet picture, Vertical or Horizontal set by the pick; then the circles that have no picture of their own (Check Valve, Chiller,
@@ -11648,7 +11650,8 @@ function manifoldGridDialog0({ build = true, importer = null, addVessel = null, 
         ...(impHints.rims.length && !hasCode('RIMS') ? [h('div', { class: 'mgHint' }, place ? `Your import has ${hintNames(impHints.rims)}. If a RIMS tube is in your manifold, add it on the Build Tab after Save and Build all (Add equipment > RIMS tube). Nothing is added by itself.`
           : `Your import has ${hintNames(impHints.rims)}. If a RIMS tube is in your manifold, put a RIMS Tube circle where it sits. Nothing is added until you place it.`)] : []),
         ...(impHints.chiller.length && !hasCode('CH') ? [h('div', { class: 'mgHint' }, place ? `Your import has ${hintNames(impHints.chiller)}. If a wort chiller is in your manifold, add it on the Build Tab after Save and Build all (Add equipment > Counterflow, Plate or Immersion chiller). Nothing is added by itself.`
-          : `Your import has ${hintNames(impHints.chiller)}. If a wort chiller is in your manifold, put a Counterflow Chiller circle (Select Device) where it sits. Nothing is added until you place it.`)] : [])]));
+          : `Your import has ${hintNames(impHints.chiller)}. If a wort chiller is in your manifold, put a Counterflow Chiller circle (Select Device) where it sits. Nothing is added until you place it.`)] : []),
+        ...(extHerms && !hasCode('CH') ? [h('div', { class: 'mgHint' }, `Your HLT has an External HERMS: put a Counterflow Chiller circle (Select Device) where it sits in the manifold, the wort through its inner tube and the HLT water through its outer tube. Its first one is built as the HERMS Counterflow.`)] : [])]));
       del.disabled = !pick;
       const hz = !!m.hoseNext;
       pipeBtn.classList.toggle('on', mode === 'line' && !hz); hoseBtn.classList.toggle('on', mode === 'line' && hz);
@@ -11945,7 +11948,7 @@ function mgFromAnswers(side = 'hot', { items = [] } = {}) {
   const meters = (ip?.items || []).filter(it => it.type === 'flowMeter' && ip.roles?.[it.key] !== 'discard').map(it => ({ label: (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.name, port: it.port ? { iface: it.iface, port: it.port } : null }));
   // an imported HERMS probe that goes on no vessel (no HERMS Coil picked, no Vessel parts pick): a Temperature Probe Tee circle, to place it
   // in its pipe (2026-12-24: HERMS Temp placed on the easy layout)
-  const coil = VESSEL_NUMS.some(i => { const b = a[`v${i}Box`]; return b && typeof b === 'object' && b.herms && b.herms !== 'none'; });
+  const coil = VESSEL_NUMS.some(i => { const b = a[`v${i}Box`]; return b && typeof b === 'object' && hermsInVessel(b.herms); });
   const probes = coil ? [] : (ip?.items || []).filter(it => it.type === 'temperature' && ip.roles?.[it.key] !== 'discard' && !ip.vessels?.[it.key] && !PART_ROLES.includes(ip.roles?.[it.key])
     && /\bherms\b/i.test(`${it.name} ${it.display || ''} ${it.lbl || ''}`.replace(/[_~]/g, ' '))).map(it => ({ label: (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.display || it.name }));
   return mgPrefill({ vessels, manual: valves ? mfValvesOf(a.mfManual) ?? 0 : 0, motor, pumps, meters, probes });
@@ -12114,7 +12117,9 @@ function gridBuild(m, ws, { pumps = [], manualExtra = false } = {}) {      // pu
       // the Chiller is a Counterflow Chiller (OakBarn Brewery, 2026-12-14: "be sure you have Counterflow Chiller as I use one on the Hot side
       // to do a modified HERMS"): the Counterflow_Chiller Template's picture, size and ports
       const cf = n.code === 'CH' ? tplOf('vessel', 'Counterflow_Chiller') : null;
-      if (cf) { Object.assign(g, { vtype: cf.vtype || 'Counterflow', image: cf.image || '', ...(cf.size ? { w: cf.size[0], h: cf.size[1] } : {}), ...(cf.tip ? {} : {}) }); g.label = 'Counterflow Chiller ' + i; }
+      if (cf) { Object.assign(g, { vtype: cf.vtype || 'Counterflow', image: cf.image || '', ...(cf.size ? { w: cf.size[0], h: cf.size[1] } : {}), ...(cf.tip ? {} : {}) }); g.label = 'Counterflow Chiller ' + i;
+        // with an External HERMS (13., 2026-12-31) the first one is the HERMS: its wort side and water side each flow on their own
+        if (VESSEL_NUMS.some(k => { const b = S.config?.brewDefaults?.[`v${k}Box`]; return b && typeof b === 'object' && isExternalHerms(b.herms); }) && !draft.graphics.some(x => x.kind === 'vessel' && x.label === 'HERMS Counterflow')) g.label = 'HERMS Counterflow'; }
       g.ports = cf?.ports ? clone(cf.ports) : eqDefaultPorts(t); centerOn(g, p.at); draft.graphics.push(g); syncVesselPorts(g);
       const ips = draft.graphics.filter(q => q.kind === 'ip' && q.attachTo === g.id).map(q => ({ id: q.id, c: ipCenter(q) }));
       if (ips.length) hoseTo(p, ips); else out.notes.push(`${g.label}: join its hoses by hand.`);
@@ -14492,7 +14497,7 @@ function potFields(w) {
     ...(w.heat === 'gas' ? [['_gas', POT_GAS_WARNING, 'warn'], ['gas', '8a. Gas', 'sel', POT_GAS], ['igniter', '8b. Igniter', 'sel', POT_IGNITER]] : []),
     ['sparge', '9. Sparge Return', 'sel', POT_SPARGE, true], ...(on('sparge') ? [['spargeShut', '9a. Sparge Return', 'sel', POT_SPARGE_SHUT], ['spargeTee', '9b. Temperature Probe', 'sel', POT_SPARGE_TEE]] : []),
     ['steam', '10. Steam Slayer', 'sel', POT_STEAM, true], ...(on('steam') ? [(w.steamPick ||= steamPickOf(w), ['steamPick', '10a. Steam Slayer IP', 'sel', STEAM_PICKS])] : []),
-    ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(on('herms') ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
+    ['herms', '11. HERMS Coil (Immersion)', 'sel', POT_HERMS, true], ...(hermsInVessel(w.herms) ? [['hermsMat', '11a. HERMS Coil: its metal', 'sel', POT_HERMS_MAT],
       ...(w.herms[0] === w.herms[1] ? [['hermsIn', '11b. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN]] : [])] : []),
     ['fctl', '12. Fermentor Control: Heat and Cooling held by one Setpoint (needs an Electronic Temperature probe)', 'sel', VB_FERM],
     ['_px', '13. Additional IPs: any place of the Vessel Layout no part above has taken, each with its IP Type.', 'note'], ...xs];
@@ -14704,7 +14709,7 @@ function ivVesselFields(w) {
     // a HERMS hint from the import (OakBarn Brewery, 2026-12-24: "Try to match a Users Brewery so give him the option to add the coil when there is
     // a Hint like the HERMs Temp"): a line naming the imported item; nothing is added until the brewer picks
     ...(w._hermsHint && !on('herms') ? [['_hermsHint', `Your import has ${w._hermsHint}. If a HERMS coil is in this vessel, pick where its ends come out in 13. HERMS Coil (None if it has none).`, 'note', null, false, false, { keep: true }]] : []),
-    ...(on('herms') ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
+    ...(hermsInVessel(w.herms) ? two(['hermsMat', '13A. HERMS Coil: its metal', 'sel', POT_HERMS_MAT, false, false, { tip: 'What the coil is made of.' }], w.herms[0] === w.herms[1] ? ['hermsIn', '13B. HERMS Coil: the Inlet', 'sel', POT_HERMS_IN, false, false, { tip: 'Both ends on the same side: which one is the Inlet.' }] : null) : []),
     ...xs];
 }
 // the other way: w.extras, w.extraFits and w.extraNames into the Additional IP rows (the vessel box and the Build Tab's questions)
@@ -14934,7 +14939,9 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     for (const k of ['deadspace', 'safeVolume']) if (Number.isFinite(+w[k]) && w[k] !== '' && w[k] !== undefined) g[k] = +w[k];      // from the Size page (2026-12-10)
     g.volume = +vbRealGallons(w.diameter, w.vheight, w.units === 'Metric').toFixed(2) * (w.units === 'Metric' ? 3.78541 : 1);
     [g.w, g.h] = vBox(g, vMaster(draft.workspaces.find(x => x.name === w.workspace)) ? vScaleFor(w.workspace) : BUILD_V_SCALE);
-    if (w.herms !== 'none') Object.assign(g, { herms: w.herms, hermsMat: w.hermsMat }); else { delete g.herms; delete g.hermsMat; }
+    if (hermsInVessel(w.herms)) Object.assign(g, { herms: w.herms, hermsMat: w.hermsMat }); else { delete g.herms; delete g.hermsMat; }
+    // an External HERMS (2026-12-31): no coil in the vessel; the mark lets the HERMS Bath job start on this HLT's pump (public/rolematch.js)
+    if (isExternalHerms(w.herms)) g.hermsExternal = true; else delete g.hermsExternal;
     if (w.fctl && w.fctl !== 'none') Object.assign(g, { vbFerm: w.fctl, vbFermWant: vbFermWant(w) }); else { delete g.vbFerm; delete g.vbFermWant; }      // Rule 6.30
     if (w.heat === 'gas') g.vbGas = { gas: w.gas, igniter: w.igniter }; else delete g.vbGas;
     shiftVesselParts(g, g.x - old.x, g.y - old.y); syncVesselPorts(g, old);      // moved first: the new IPs are placed where the pot now is
