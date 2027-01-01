@@ -69,6 +69,12 @@ const onePot = () => ({
   assert.equal(plain.graphics.find(g => g.kind === 'override').backColor, '#c0392b');
   assert.equal(plain.elements.find(e => e.type === 'alarm').workspace, 'Brew House', 'and on the Brew House too');
   assert.deepEqual(freePlace({ workspaces: [{ name: 'T', width: 1000 }] }, 'T', 200, 100, []), { x: 780, y: 20 });
+  // a hose is kept clear too (its box is round its points)
+  assert.deepEqual(freePlace({ workspaces: [{ name: 'T', width: 1000 }] }, 'T', 200, 100, [{ kind: 'pipe', points: [[900, 0], [900, 300]] }]), { x: 780, y: 320 }, 'under the hose, off it');
+  // the Fermentors Alarm (it shows the Process alarms too) on the Fermentor Tab does not take the Brew Day Alarm's place on the Brew House
+  const f = onePot(); f.elements.push({ workspace: 'Fermentor', name: 'wgt_ALM~USR_Fermentors_FE', type: 'alarm', alarmClass: 'user', kind: 'brewflow', processAlarms: true, x: 935, y: 60, w: 280, h: 120 });
+  const fw = brewWidgets(f, {}, {});
+  assert.ok(fw.elements.some(e => e.type === 'alarm' && e.processAlarms && e.workspace === 'Brew House'), 'a Brew Day Alarm on the Brew House');
 }
 
 // 4. the Processes
@@ -104,5 +110,12 @@ const onePot = () => ({
   assert.ok(body.includes("for (const j of ['Mash_Timer', 'Boil_Timer']) if (!setup0.fields[j]) { setup0.fields[j] = panel.stepTimer;"), 'the Step timer for a job left blank');
   assert.ok(body.includes('out = panelLines(out, panel,'), 'the panel lines');
   assert.ok(body.includes('panelProcesses(panel, out.map(x => x.name), alarms)') && body.includes('!mayWrite(engine, name)'), 'Start / Stop / New, one the brewer changed kept');
+}
+// 6. Save and Build all with an All in One from a Template (a BrewZilla): a const made inside its block hid the build's list of what it
+//    made, so the build stopped with "Cannot access 'made' before initialization" (found by the replay of 2027-01-01)
+{ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), i = app.indexOf('async function buildBrewery(a, how) {'), j = app.indexOf('\n}\n', i);
+  const body = app.slice(i, j);
+  assert.equal((body.match(/\b(?:const|let|var)\s+made\b/g) || []).length, 1, 'only the build\'s own list is called made');
+  assert.ok(body.includes('const known = !own && tg !== \'vessel\' ? aioModelsOf(S.config.brewDefaults)'), 'the maker\'s data is called known');
 }
 console.log('brewpanel ok');
