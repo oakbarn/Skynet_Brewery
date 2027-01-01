@@ -9590,6 +9590,16 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
   .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
   Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
   shipped before is replaced by the sample's once; one the brewer changed is left alone.
+- **A brewery the Setup Interview built** (ADDED 2027-01-01, OakBarn Brewery, his One Pot Brew House: "No standard Brew Day Process
+  widgets on the left"): every Brewer Type gets the same panel down the left of the Brew Day's Tab when Build the Brew Day runs and
+  that Tab has no Start Brew Day and no Step text yet (under what is already on the left, never over it): Step text, Next bar, Name
+  of Brew, Step timer, Start Brew Day / Stop (all off) / New Brew Day, Brew day timer. They run the Brew Day Processes of the Brew
+  Process (Brew_1_PreBrew ...) through three Skynet-made Processes, Brew_Day_Start (Brew day timer, first Brew Day Process, on until
+  the last ends), Brew_Day_Stop (all off) and Brew_Day_New (pick_recipe, all off, start again), made again at each build unless the
+  brewer took out their "Made by Skynet for the Brew Day panel" line. Each Brew Day Process gets the lines that fill the Next bar
+  (Step n of N: title), the Step text (each step's name) and the Name of Brew. The Step timer is the Mash and Boil timer when no timer is
+  picked for them. The Alarms go on the free right side, the blue Override under the Step timer. Nothing waits on a probe. The Brew
+  Day's Tab, when no job Device tells it, is the Tab of the Hot Side vessels, never a hidden Tab. Help 100.
 
 16.20 **The Fermentation Schedule per fermentor and the Fermentor Status** (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule
 per fermentor that begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status
@@ -13438,3 +13448,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Setup Interview, vessel box Method (OakBarn Brewery, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover"): Method always lists every method and Manual Control, for a Gas Burner and an Electric Heating Element; Manual Control is Skynet Control? unticked on How is it heated?, any other method ticked, both ways; the gas safety words stay. The Importer's Vessels rows find their items by role words too (his "Boil Kettle" row and his Brew Kettle items, BK); a name with no role (Little Mac, Big Mac) is never guessed. A Fermentor's Label comes from the import's Cold Side names while blank ("Earlier in the Interview I gave each Fermenter a Label"), as a Hot Side vessel's does. Rule 2.75.
 - 2026-12-31: Brew House build fixes: an imported valve or pump whose Port a Manifold Grid circle starts on is built once, by the grid (it keeps its Invert, Voice Command and old name), not again as a loose Device that took its Port; the pumps a Pre-Made Manifold leaves out go in the Widget Reservation Area, never on its valves; a Heating Element's readout under a vessel is centred on it; a build made smaller to fit the Tab keeps each vessel's readout on its own vessel (the sample size when there is room, never over the next vessel or up over its Label) and keeps the readings along the top off the vessel Labels.
 - 2026-12-31: Added Rule 5.55, Place my valves, one at a time (OakBarn Brewery: "One valve at a time with where it is in the manifold above ... like a mini Build Tab"): after Save and Build all builds the Pre-Made Manifold, the Build Tab takes the brewer's own valves one at a time, guessed from their names; only the current valve, pipes, hoses and fittings move (the rest is locked while placing, never saved); valves with no place are listed as Not in this Manifold. Help 248.
+- 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.

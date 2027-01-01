@@ -152,6 +152,19 @@ It is all lines in the **BrewDay_Flow** Process (`.backcolor`, `.forecolor`, `.v
 
 The alarms and the water items are on the right side of the Tab.
 
+### The step panel on a brewery the Setup Interview built
+
+A brewery the Setup Interview built (any Brewer Type: One Pot, Two Pot, Three Pot, Multi Pot, All in One or BIAB) gets the same panel down the left of its Brew House when **🔨 Build the Brew Day** runs and that Tab has none yet. If something is already on the left, the panel goes under it, so nothing is covered.
+
+- **Start Brew Day** runs **Brew_Day_Start**: it starts the **Brew day** timer and the first Brew Day Process, and stays on until the last one ends.
+- **Stop (all off)** runs **Brew_Day_Stop**: the Brew Day stops, and the pumps, heaters, valves, hop alerts, timers and Alarms go off.
+- **New Brew Day** runs **Brew_Day_New**: it asks to keep this Recipe or pick another, turns everything off, then starts again at step 1.
+- The **Next** bar shows which step of the Brew Day is running (for example **Step 5 of 8: Boil**), the **Step text** shows each step's name, and **Name of Brew** shows the Recipe name once it is checked.
+- The **Step timer** is the Mash timer and the Boil timer when no timer is picked for those jobs, so the hop alerts run on it.
+- The Alarms go on the right side of the Tab, and the blue **Override** goes under the Step timer.
+
+Nothing in it waits on a probe, so a brewery with nothing Skynet controls runs the same way, with a pop-up for each thing to do by hand. Skynet makes the three Processes again each time the Brew Day is built. If you change one and take out its line "Made by Skynet for the Brew Day panel", yours is kept.
+
 A Schema you already have gets the new names once, when Skynet starts or the Schema is loaded, and every Process follows them. If its Brew House is still laid out the way Skynet shipped it, it also gets the new layout and the two new text boxes; anything you moved stays where you put it. Brew Day Processes you never changed get the new ones; ones you changed are left alone.
 
 ## The standard Brew Day steps
