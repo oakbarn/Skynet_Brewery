@@ -78,6 +78,9 @@ Central M4** comme **Board**.
     dit et **▶ Start the load** est prêt : répondez d'abord à toute question sur le nouveau lecteur, puis appuyez dessus. Si Skynet
     ne peut pas mettre la carte dans son bootloader, appuyez deux fois sur le petit bouton **RESET** de la carte (sur une Grand Central, le plus grand voyant près de **RESET** devient vert fixe et le petit voyant rouge s'allume et s'éteint
     doucement) : Skynet la trouve tout seul, sans **Look again**. **⏹ Stop** arrête avant que rien ne soit écrit.
+  - **Son lecteur USB comme deuxième moyen** : si le port USB du bootloader ne répond pas, Skynet copie lui-même le firmware sur le
+    propre lecteur USB de la carte (**GCM4BOOT** sur une Grand Central, **FEATHERBOOT** sur une Feather M0). La carte l'écrit et
+    redémarre, puis Skynet vérifie qu'elle répond avec le nouveau firmware. Rien à faire pour vous : les étapes disent quel moyen a servi.
   - **Un lecteur USB apparaît** : pendant l'installation, la carte se montre un instant comme un lecteur USB (son propre chargeur,
     **GCM4BOOT**). Votre antivirus ou Windows peut demander quoi faire de ce nouveau lecteur ou proposer de l'analyser : répondez
     **Non** ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.

@@ -74,6 +74,9 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
     into its bootloader, double-press the small **RESET** button on the board (on a Grand Central the larger light near **RESET** turns solid
     green and the small red light fades in and out): Skynet finds it by itself,
     no **Look again** needed. **⏹ Stop** ends it before anything is written.
+  - **Its USB drive as the second way**: if the bootloader's USB Port does not answer, Skynet copies the firmware onto the board's own
+    USB drive (**GCM4BOOT** on a Grand Central, **FEATHERBOOT** on a Feather M0) by itself. The board writes it and restarts, and
+    Skynet then checks that it answers with the new firmware. Nothing for you to do: the steps say which way was used.
   - **A USB drive pops up**: while it loads, the board shows up as a USB drive for a moment (its own loader, **GCM4BOOT**). Your
     antivirus or Windows may ask about a new drive or offer to scan it: answer **No** or close it. Nothing needs to be done with
     that drive.
