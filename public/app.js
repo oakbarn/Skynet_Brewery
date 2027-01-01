@@ -23,7 +23,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
-import { premadeSets, mfOptsClean, MF_OPTS, mfOptShown, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared, PREMADE_MAX_PUMPS } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
+import { premadeSets, mfOptsClean, MF_OPTS, mfOptShown, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared, PREMADE_MAX_PUMPS, planNoRet } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -59,7 +59,7 @@ import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './
 import { cleanLabel, isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
 import { placeKey, guessAll, walkOrder, placeWords as vwWords } from './valvewalk.js';
-import { BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, PLAN_LINK_WORDS, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP, fermKindOf, FERM_OLD_SMALL, FERM_TUB_SHAPES, FERM_TUB_TIP, FERM_VALVES, FERM_DRAIN_POS, FERM_NO_AIRLOCK, fermIsSmall, fermSmallOf, fermSmallClean, fermSmallPic, FERM_AIRLOCK_TIP, FERM_DRAIN_TICK_TIP, FERM_VALVE_TIP, FERM_POS_TIP, FERM_NO_PROBE } from './setupinterview.js';
+import { AUTOMATION_PICKS, BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, PLAN_LINK_WORDS, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP, fermKindOf, FERM_OLD_SMALL, FERM_TUB_SHAPES, FERM_TUB_TIP, FERM_VALVES, FERM_DRAIN_POS, FERM_NO_AIRLOCK, fermIsSmall, fermSmallOf, fermSmallClean, fermSmallPic, FERM_AIRLOCK_TIP, FERM_DRAIN_TICK_TIP, FERM_VALVE_TIP, FERM_POS_TIP, FERM_NO_PROBE, ONE_VESSEL_SUG, AUTOMATE_WORDS, AUTOMATE_START, AUTOMATE_GUIDE, AUTOMATE_TIP, automateOff, automationOf, manualPumpOf, onePotBrewer, NO_AUTOMATE_SKIP, NO_AUTOMATE_STEP_TIP } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -549,7 +549,7 @@ function renderRecipeAsks(list) {
       await rcHold(a); await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); recipeAsked.add(a.name); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list)); return toast('Recipe opened');
     }
     const t = BREWER_TYPES.find(x => x.key === pick.value) || def;
-    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
+    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level, noBoil: !!t.noBoil }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
     toast(`New Recipe, ${t.name}`);
   });
   const stopIt = guard(async () => { await api('POST', `/ui/scripts/${encodeURIComponent(a.process)}/stop`); d.close(); });
@@ -2019,6 +2019,11 @@ const FERM_H = 240;
 const fermPicSvg = (k, fits, small) => (small || FERM_OLD_SMALL && fermKindOf(k) !== k ? fermSmallPic(k, small || FERM_OLD_SMALL) : FERMENTOR_PICS[k]).replace(/currentColor/g, '#7f7f7f').replace(/ width="60" height="90"/, ' preserveAspectRatio="none"')
   .replace('</svg>', (fits ? fermFitsDraw(k, fits)[0].replace(/<path /g, '<path stroke="#7f7f7f" ').replace(/<circle (?![^>]*stroke=)/g, '<circle stroke="#7f7f7f" ') : '') + '</svg>');
 const BURNER_OFF = 'Images/Skynet/Other_Equipment/Burner No Flame.svg', BURNER_ON = 'Images/Skynet/Other_Equipment/Burner_Jet_Flame.svg';
+// the Stove Tops by themselves (OakBarn Brewery, 2027-01-01: "we need the stoves by themselves"; the stoves of Skynet pictures 246 and 248
+// without their kettle): the pot stands on it, the stove a little wider than the pot, whatever its size (Rule 5.29 proportions)
+const STOVE_PICS = { gasstove: { off: 'Images/Skynet/Other_Equipment/Gas_Stove_Off.svg', on: 'Images/Skynet/Other_Equipment/Gas_Stove_On.svg' },
+  electricstove: { off: 'Images/Skynet/Other_Equipment/Electric_Stove_Off.svg', on: 'Images/Skynet/Other_Equipment/Electric_Stove_On.svg' } };
+const STOVE_ASPECT = 84 / 200, STOVE_WIDER = 1.2;
 // the Flat Plate and Pilot drawings, cold (off) and lit (on), for the kind picked (OakBarn Brewery, 2026-12-04: "LEDs are Fine but Graphic of Flat
 // Plate and Pilot if that was chosen")
 const IGNITER_PIC = { flat: ['Images/Skynet/Other_Equipment/Igniter_Flat_Plate_Off.svg', 'Images/Skynet/Other_Equipment/Igniter_Flat_Plate_On.svg'],
@@ -10445,6 +10450,9 @@ async function buildBrewery(a, how) {
   const newAioKept = [];      // each New All in One built: kept as a User Template Vessel and a known All in One once built (2026-12-27)
   // its joins IP to IP are kept while it builds, then each piece is put back on its IP (reseatJoins); let go of the hold however it ends
   if (!holdJoins) { holdJoins = true; try { return await buildBrewery(a, how); } finally { holdJoins = false; } }
+  // a One Pot's Plan answers (its Spigot or Ball Valve) always reach the build, even when the Plan page was not passed again with Next ▶
+  // (2027-01-01, his One Pot build: the pot showed no spigot and the Manifold's line ended open under it)
+  if (a?.potKind === 'one') a = onePotFill({ ...a });
   if (!TPL) await loadTemplates();
   const t = tplOf('vessel', POT_TEMPLATE); if (!t) throw new Error(`The Skynet Template ${POT_TEMPLATE} is missing`);
   const ifs = ifacesOf(a), list = deviceList(a), devs = elemProbesResolve(devPortsBuilt(a.devicePorts, a), list);      // each Element on its vessel's probe
@@ -10605,7 +10613,7 @@ async function buildBrewery(a, how) {
     const n = +key.slice(1); if (!(pumpTotalOf(a.pumpTotal) >= n)) continue;
     { const u = under[hotOrder[si]]; if (u) mx = Math.max(mx, Math.round(u.x + (u.w - 150) / 2)); }
     const ty = pumpTypeOf(a, n), dv = devs[`p${n}_pump`];
-    if (!isManualType(ty) && a.automation !== 'none') {
+    if (!isManualType(ty) && automationOf(a) !== 'none') {
       if (!dv) continue;
       const e = clone(dv); e.workspace = tabOf(dv, `p${n}`); e.x = mx; e.y = mY; mx += (+e.w || 150) + 30;
       useTabProfile(e); keepOnBuild(e); stackNew(e); draft.elements.push(e); pMade.push(e); pKeyOf.set(e, `p${n}`); placed.add(`p${n}_pump`); continue;
@@ -10621,6 +10629,36 @@ async function buildBrewery(a, how) {
   // Skynet's Pre-Made Manifold picked (Rule 2.75, 2026-12-08, his 3 vessel 1 pump pictures): its pipes and fittings under the vessels,
   // joined to their Outlet and Tangential Inlet runs, with the pumps on it
   // Draw my Own on the Manifold Grid (Rule 5.48): what is drawn there is built under the vessels; its Ports are asked after the build
+  // Just a hose on the spigot, or Hose, Transfer Pump, hose (OakBarn Brewery, 2027-01-01, his 5.8 picture: "the pot with just a single hose
+  // connected to a spigot needs to be there with the valve as the spigot"): the pot's own Outlet valve is the spigot (none added), one hose
+  // from it; with the Transfer Pump, the pump under the pot and a hose on each side of it, to be joined to it on the Build Tab
+  if (['hose', 'hosePump'].includes(a.mfPick) && vMade.length) {
+    const g = vMade[0], ws = g.workspace, ip = vbIpOf(g, 'outlet'), end = vesselRunEnd(g, 'outlet') || (ip && { id: ip.id, c: ipCenter(ip) });
+    // no Outlet IP drawn on the pot: the hose starts at its spigot's place, low on the front, to be joined on the Build Tab
+    { const c = (end ? end.c : [(+g.x || 0) + (+g.w || 200) * 0.3, (+g.y || 0) + (+g.h || 200)]).map(Math.round), mkHose = (from, pts) => { const hp = { id: newId(), kind: 'pipe', hose: true, workspace: ws, points: pts, color: '#c9ced3', size: String(defHoseIn()), from, to: null };
+        stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); keepOnBuild(hp); return hp; };
+      const pump = a.mfPick === 'hosePump' ? pMade.find(e => e.workspace === ws) : null;
+      // the hose down beside the stove, never across it (2027-01-01, his picture of how a One Pot Brew House should look)
+      // (the stove is put under the pot later in the build, manualCtl: where it will be)
+      const gw = +g.w || 200, sw = STOVE_PICS[a.vesselHeat] ? Math.max(60, Math.round(gw * STOVE_WIDER)) : 0, sR = sw ? Math.round((+g.x || 0) + gw / 2 + sw / 2) : null, sB = Math.round((+g.y || 0) + (+g.h || 0) + sw * STOVE_ASPECT);
+      if (!pump) mkHose(end?.id ?? null, sR != null && c[0] < sR + 10 ? [c, [sR + 12, c[1] + 14], [sR + 12, sB + 120]] : [c, [c[0], c[1] + 120]]);
+      // Hose, Transfer Pump, hose: the pump beside the stove, the spigot's hose down beside the stove to its inlet, a hose from its outlet on
+      // (both joined to the pump; 2027-01-01)
+      else { const x1 = sR != null ? sR + 12 : c[0], pw = +pump.w || 150, ph = +pump.h || 150;
+        if (/^Pump \d+$/.test(String(pump.label || ''))) { pump.label = 'Transfer Pump'; if (autoNamed.has(pump)) pump.name = widgetSuggestion(pump); }      // a One Pot's one pump
+        pump.x = Math.round(x1 + 50); pump.y = Math.round(Math.max(c[1] + 40, (sR != null ? sB : c[1]) + 10)); if (pump.flipH) delete pump.flipH; pump.ipIn = 'left'; pump.ipOut = 'right';
+        { const q = devIps(pump).find(x => /:in$/.test(x.id)); if (q && q.c[0] > pump.x + pw / 2 + 2) pump.flipH = true; }      // a pump drawing with its Inlet on the right: mirrored to face the pot
+        { const q = devIps(pump).find(x => /:in$/.test(x.id)); if (q && sR != null) pump.y = Math.round(pump.y - (q.c[1] - (sB + 30))); }      // its Inlet just below the stove
+        const ips = devIps(pump), inIp = ips.find(q => /:in$/.test(q.id)) || { id: null, c: [pump.x, Math.round(pump.y + ph / 2)] }, outIp = ips.find(q => /:out$/.test(q.id)) || { id: null, c: [pump.x + pw, Math.round(pump.y + ph / 2)] };
+        const h1 = mkHose(end?.id ?? null, [c, [x1, c[1] + 14], [x1, Math.round(inIp.c[1])], inIp.c.map(Math.round)]); h1.to = inIp.id;
+        const oc = outIp.c.map(Math.round), up = oc[1] <= pump.y + ph * 0.6, xr = Math.round(oc[0] + Math.min(pw, 120));      // an Outlet on top: up, over the pump, then down past it
+        const h2 = mkHose(outIp.id, up ? [oc, [oc[0], oc[1] - 20], [xr, oc[1] - 20], [xr, Math.round(oc[1] + 200)]] : [oc, [oc[0] + 60, oc[1]], [oc[0] + 60, oc[1] + 120]]);
+        if (!inIp.id || !outIp.id) byHand.push('Join the two hoses to the Transfer Pump on the Build Tab: the one from the spigot on its inlet, the other on its outlet.'); }
+    }
+  }
+  // a One Pot's own outlet valve says what it is: "My Brew Pot Spigot" (or Ball Valve), not wgt_MV (2027-01-01)
+  if (a.potKind === 'one') for (const g of vMade) { const v = vesselOwnValve(g, 'outlet');
+    if (v && v.kind && !String(v.label || '').trim()) v.label = `${String(g.label || g.name || '').trim()} ${a.onePot?.outlet === 'ball' ? 'Ball Valve' : 'Spigot'}`.trim(); }
   if (a.mfPick === 'own' && S.config.brewDefaults?.mfGrid?.circles?.length) {
     const m = mgFromFile(S.config.brewDefaults.mfGrid).m, bws = (vMade[0] || pMade[0])?.workspace || buildWs()?.name;
     const pr = m ? mgProblems(m, null, { loose: true }) : [];      // the Interview's grid only places its circles (2026-12-19)
@@ -10637,6 +10675,7 @@ async function buildBrewery(a, how) {
     // more than 3 pumps (2026-12-31): the pumps ticked for the Manifold go first, in their order; the others stay where they were built
     else { const pIn = plan.pumpsIn ? plan.pumpsIn.map(k => pMade.find(e => pKeyOf.get(e) === k)).filter(Boolean) : null;
       const pList = pIn ? [...pIn, ...pMade.filter(e => !pIn.includes(e))] : pMade;
+      if (STOVE_PICS[a.vesselHeat]) plan.stove = true;      // a One Pot's stove, put under it later (premadeOnePotRoom leaves it room)
       try { premadeBuild(mv.filter(g => g.workspace === bws), pList.filter(e => e.workspace === bws), plan, bws, premadeFermWs(a));
         for (const u of Object.values(under)) if (u.g && u.g.workspace === bws) u.x = +u.g.x || 0; }      // a vessel moved over its lines (premadeAlign): its burner and Devices go under it
       catch (err) { fails.push(`The Pre-Made Manifold was not built (${err.message}).`); }
@@ -10746,20 +10785,23 @@ async function buildBrewery(a, how) {
   }
   // a heat source or a way of cooling with Skynet Control? unticked: a Manual control (a Switch with a confirmation), under its vessel or
   // fermentor (OakBarn Brewery, 2026-12-04, his 4.2 picture: "Unchecked becomes manual widget with confirmation"; his 4.25 picture)
-  const manualCtl = (t, words, note, gas = false) => {
+  const manualCtl = (t, words, note, gas = false, stove = null) => {
     const u = under[t] ??= t[0] === 'f' ? fermRow(t) : { x: left, y: 60, n: 0 }, label = `${targetLabel(a, t)} ${words}`;
     const w = { type: 'switch', label, workspace: tabOf(null, t), x: u.x + u.n * 180, y: u.y, w: 150, h: 150, confirmation: true, ...(note ? { byHandNote: note } : {}) };
     // a gas burner lit and turned by hand: a Burner under its vessel, its flames on once it is turned ON (after its confirmation), as a
     // Skynet Gas Burner (OakBarn Brewery, 2026-12-21, his Build Tab markup: "Manual Burner Should look like a Burner and Be under the
     // Vessel. When ON it should have flames after confirmation")
-    if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
+    // a Stove Top: the stove picture right under the pot, the pot standing on it (OakBarn Brewery, 2027-01-01, his One Pot pictures)
+    if (t[0] !== 'f' && stove && !u.burner) { const sw = Math.max(60, Math.round((u.w || 200) * STOVE_WIDER)), sh = Math.round(sw * STOVE_ASPECT);
+      Object.assign(w, { imageOff: stove.off, imageOn: stove.on, w: sw, h: sh, x: u.x + Math.round(((u.w || sw) - sw) / 2), y: u.y - 30, hideValue: true, hideName: true, stoveTop: true }); u.burner = w; u.y += sh - 30; }
+    else if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
       Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
     // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
     else if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
-    if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat)); }
+    if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat), STOVE_PICS[heat] || null); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
   // every Device of the Importer's file still not built, on its Tab (OakBarn Brewery, 2026-12-23: "Floats and flow meters go where the
@@ -10773,6 +10815,14 @@ async function buildBrewery(a, how) {
   { const vt = vMade[0]?.workspace || buildWs()?.name, later = draft.elements.filter(e => e.gaugeLater); for (const e of later) delete e.gaugeLater;      // then the readings with no vessel of their own
     if (vt) gaugeFill(vt, tabVR(vt), later.filter(e => e.workspace === vt && !e.gaugeSlot), { bottom: true }); }      // a flow meter's reading in the Gauge Area
   { const vt = vMade[0]?.workspace; if (vt) gaugeTidy(vt, tabVR(vt), vMade); }      // then every reading along the top, in order, none on another
+  // a One Pot with just a hose (or Hose, Transfer Pump, hose): the pot on its stove in the middle of the Vessel Reservation Area, with its hose
+  // and pump (OakBarn Brewery, 2027-01-01: "I deleted all the hoses and this is what it should have looked like")
+  if (a.potKind === 'one' && ['hose', 'hosePump'].includes(a.mfPick) && vMade.length === 1) { const g = vMade[0], ws = g.workspace;
+    const set = new Set([...vesselGroup(g), ...draft.elements.filter(e => e.workspace === ws && (e.stoveTop || pMade.includes(e)))]);
+    const I = new Set([...set].flatMap(x => [x.id, ...grabIpIds(x)]).filter(Boolean));
+    for (const p of draft.graphics.filter(p => p.kind === 'pipe' && p.hose && p.workspace === ws && (I.has(p.from) || I.has(p.to)))) set.add(p);
+    const dx = Math.round((BUILD_AREAS.vessel.x + tabVR(ws)) / 2 - ((+g.x || 0) + (+g.w || 200) / 2));
+    if (dx) for (const o of set) { if (Array.isArray(o.points)) o.points = o.points.map(([x, y, ...r]) => [x + dx, y, ...r]); else o.x = (+o.x || 0) + dx; } }
   // every valve, elbow, Steam Slayer and Sparge Return piece back right on the vessel IP (or piece) it is joined to: putting a vessel's Devices
   // on moves its IPs a little, and the joins were let go (OakBarn Brewery, 2026-12-13: "why are all the IPs on the vessel not connected?")
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
@@ -10802,8 +10852,8 @@ async function buildBrewery(a, how) {
     const jobOf = id => { if (id === SKIP_JOB) return { name: SKIP_JOB, skip: true }; const n = devs[id]?.name || '', e = n && draft.elements.find(x => x.name === n); return n ? { name: n, type: e?.type || '', ports: e ? portKeys(e) : [] } : null; };
     await keepBrewPending(steps.length ? { steps, jobs: Object.fromEntries(Object.entries(jobs).map(([j, id]) => [j, jobOf(id)]).filter(([, x]) => x)), mine: Object.keys(picked), vesselCount: a.vesselCount } : null); }      // mine: the jobs the brewer picked on the Match page, never changed after the build
   await keepBuildNow();
-  waterAfterSave = waterPick(a.waterTabs);      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15); No Water Tab: the Transfer Profile rows only (2026-12-24)
-  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
+  waterAfterSave = waterPick(automateOff(a) ? 'none' : a.waterTabs);      // no Water Tab without Automation (2027-01-01)      // the Water Tab (and SPG Tab) once this build is saved (Rule 16.15); No Water Tab: the Transfer Profile rows only (2026-12-24)
+  toast(`Built on the 🔨 Build Tab: ${made.join(', ') || 'no vessels'}${placed.size ? ` and ${placed.size} Devices` : ''}${mp ? ` and ${mp} Manual Pumps` : ''}. Pipe them, then Save (or ✅ Finish Build ...).${waterAfterSave && waterAfterSave !== 'none' ? ` The Water Tab${waterAfterSave === 'spg' ? ' and SPG Tab are' : ' is'} made when it is saved.` : ''}`, false, 12000);
   // what could not be built: one red pop-up that stays until it is read (not a toast that goes away), each with why
   if (fails.length) bluePopup('⚠ Built, but not all of it', ['Everything else is on the 🔨 Build Tab. Not built:', ...fails], 'bad');
   if (byHand.length) bluePopup('To finish on the Build Tab', byHand);      // built, but joined by hand (a HERMS Counterflow, pumps left out of a Pre-Made Manifold)
@@ -10812,7 +10862,7 @@ async function buildBrewery(a, how) {
   portQuiet = false;      // Ports asked again as usual from here on
   if (gridAfter) await gridPortsDlg(gridAfter.ports, gridAfter.start);      // then each one's Interface and Port (OakBarn Brewery, 2026-12-13)
   // last, the boards' firmware: the pop-up with the Big Warning, Load it now or Later (Rule 6.52). A build that stopped never gets here
-  await firmwareAfterBuild().catch(e => toast(e.message, true));
+  if (!automateOff(a)) await firmwareAfterBuild().catch(e => toast(e.message, true));      // none without Automation (2027-01-01)
   // then the Tabs it made or changed (Brew House, Fermentor, Hold ...) and everything on them are SAVED, as the button says, and the
   // Build stays open on the 🔨 Build Tab (Save layout keeps it): closing Skynet now brings it all back where it was (OakBarn Brewery,
   // 2026-12-28: "it should come back where it was, this is a Big Bug": only the Build Tab was kept, so Main and Equipment came back)
@@ -10849,13 +10899,18 @@ function premadeOutPumps(out, ws) {
 function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const g0 = new Set(draft.graphics), at0 = new Map(pumps.map(e => [e, [e.x, e.y]])), info = {};
   const { vessels, plan } = premadeOrder(vessels0, plan0);
+  // a One Pot Gravity Manifold (2027-01-01, his One Pot build: "Totally wrong from the interview"): no pump, so no Return line or its valve
+  // (nothing can send wort back up into the pot); the Tap Water pick keeps it, the tap fills the pot through it
+  if (planNoRet(plan)) plan.noRet = true;
+  if (plan.onePot) info.named = true;      // its valves get plain names (premadeValves), not wgt_MV
   if (plan.mirror) { const xs = vessels.flatMap(g => [+g.x || 0, (+g.x || 0) + (+g.w || 200)]), C2 = Math.round(Math.min(...xs) + Math.max(...xs)); info.mx = x => C2 - x; }
   premadeLay(vessels, pumps, plan, ws, fermWs, info);
   if (info.mx) premadeMirror(ws, info, g0, pumps, at0);
   premadeValves(ws, info, pumps);
   premadeShift(vessels, pumps, ws, info, g0, at0);
   const others = plan.join && plan.others?.length ? premadeOthers(vessels, plan.others, pumps, ws, g0) : null;
-  if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
+  if (plan.onePot) premadeOnePotRoom(vessels, ws, info, g0, plan);      // One Pot: the pot on its stove just left of its line
+  else if (premadeIsShared(vessels.length, +plan.pumps)) premadeAlign(vessels, pumps, ws, info, g0);
   if (others) premadePlaceOthers(vessels, others, ws);
   premadeReturns(vessels, plan, ws, info);
   premadeUncross(ws, g0);
@@ -10992,6 +11047,20 @@ function premadeAlign(vessels, pumps, ws, info, g0) {
   for (const { set, dx } of plans) for (const o of set) {
     if (Array.isArray(o.points)) o.points = o.points.map(([x, y, ...r]) => [x + dx, y, ...r]); else o.x = (+o.x || 0) + dx; }
 }
+// a One Pot: its pot moves over its line (premadeAlign); the line is moved right first when the pot would then stand left of the Vessel
+// Reservation Area (2027-01-01, his One Pot build: the pot far right, the Manifold far left)
+function premadeOnePotRoom(vessels, ws, info, g0, plan = {}) {
+  const g = vessels[0], l = info.lines?.find(q => q.g === g); if (!g || !l) return;
+  const end = vesselRunEnd(g, 'outlet') || (vbIpOf(g, 'outlet') && { c: ipCenter(vbIpOf(g, 'outlet')) }); if (!end) return;
+  // the line just right of the stove the pot will stand on (manualCtl), so the spigot's hose hangs beside it, never across it (2027-01-01)
+  const gw = +g.w || 200, gc = (+g.x || 0) + gw / 2, extra = plan.stove ? Math.max(0, Math.round(gc + Math.max(60, gw * STOVE_WIDER) / 2 + 12 - end.c[0])) : 0;
+  let dx = Math.round(l.out.c[0] - extra - end.c[0]);
+  const need = Math.round(BUILD_AREAS.vessel.x + 20 - Math.min(+g.x || 0, plan.stove ? gc - Math.max(60, gw * STOVE_WIDER) / 2 : +g.x || 0) - dx);
+  if (need > 0) { for (const o of draft.graphics.filter(x => !g0.has(x) && x.workspace === ws)) { if (Array.isArray(o.points)) o.points = o.points.map(([x, y, ...r]) => [x + need, y, ...r]); else o.x = (+o.x || 0) + need; }
+    for (const q of info.lines) for (const k of ['out', 'ret']) q[k].c = [q[k].c[0] + need, q[k].c[1]]; dx += need; }
+  if (dx) for (const o of vesselGroup(g)) { if (Array.isArray(o.points)) o.points = o.points.map(([x, y, ...r]) => [x + dx, y, ...r]); else o.x = (+o.x || 0) + dx; }
+  info.onePotBend = extra > 0;
+}
 // the whole manifold, its pumps and hoses too, below the Burner Area and at the left of the Manifold Area (OakBarn Brewery, 2026-12-26, his
 // Build Tab picture: "Too much overlay. Move the manifold down below the Burners and to the left so it does not get cutoff"): nothing of it
 // over a vessel or a burner, and inside the window's width when it can be. Its lines are not joined to the vessels (2026-12-08), so it moves
@@ -11042,6 +11111,8 @@ function premadeValves(ws, info, pumps = []) {
       pmSpot: { vessel: q.tag?.vessel || '', pump: q.tag?.pump ?? 0, side: q.tag?.side || '', pumpName: pumps[q.tag?.pump ?? 0]?.name || '', ...(q.tag?.row ? { row: q.tag.row } : {}), ...(q.tag?.col != null ? { col: q.tag.col } : {}) },
       ...(up ? { mvOrient: 'v', mvFlipH: true, mvFlipV: true } : {}) };      // upright: its lever on the right, hanging down (his Look 1, 2026-12-26)
     if (PUSH_VALVE_WORDS[q.tag?.side]) m.label = PUSH_VALVE_WORDS[q.tag.side];      // the push and drain valves say what they are (Rule 17.32)
+    else if (info.named) { const vl = String(draft.graphics.find(g => g.id === q.tag?.vessel)?.label || '').trim();      // One Pot (2027-01-01: "labeled wgt_MV")
+      const w = { fermenter: 'To Fermentor', tap: 'Tap Water Valve', in: vl && `${vl} Return`, out: vl && `${vl} Outlet` }[q.tag?.side]; if (w) m.label = w; }
     draft.graphics.push(m); giveName(m, draft.graphics);
     const ends = mvEnds(m).sort((p, r) => (p.c[0] - q.fa[0]) ** 2 + (p.c[1] - q.fa[1]) ** 2 - ((r.c[0] - q.fa[0]) ** 2 + (r.c[1] - q.fa[1]) ** 2));
     for (const [p, g, e] of [[q.pa, q.A, ends[0]], [q.pb, q.B, ends[1]]]) {
@@ -11073,22 +11144,25 @@ function premadeReturns(vessels, plan, ws, info) {
   // are joined to them)
   vessels.forEach((g, i) => {
     const l = info.lines.find(q => q.g === g); if (!l) return;
-    for (const [side, key] of [['out', 'outlet'], ...((plan.returns?.[i] || 'tangential') === 'tangential' ? [['ret', 'tangential']] : [])]) {
+    for (const [side, key] of [['out', 'outlet'], ...(!plan.noRet && (plan.returns?.[i] || 'tangential') === 'tangential' ? [['ret', 'tangential']] : [])]) {
       const top = at([l[side].c[0], info.yUp]), end = top && vesselRunEnd(g, key); if (!end) continue;
       if (Math.hypot(ipCenter(top)[0] - end.c[0], ipCenter(top)[1] - end.c[1]) < 2) continue;      // already on it (a line right under its vessel)
       // no Fermentor outlet: the last vessel's Tangential Inlet is a Quick Disconnect hose, so it can go to a fermentor (2026-12-27, his markup)
       const qd = side === 'ret' && !plan.fermenter && premadeIsShared(vessels.length, +plan.pumps) && i === vessels.length - 1;
+      if (info.onePotBend && side === 'out') { const t = ipCenter(top).map(Math.round), e = end.c.map(Math.round), hp = hose(top.id, t, end.id, e); hp.points = [t, [t[0], e[1] + 14], e]; continue; }      // beside the stove
       wayOf = g; hose(top.id, ipCenter(top), end.id, end.c, qd ? { qd: true } : {});
     }
   });
   vessels.forEach((g, i) => {
-    const k = plan.returns?.[i] || 'tangential', l = info.lines.find(q => q.g === g); if (k === 'tangential' || !l) return;
+    const k = plan.returns?.[i] || 'tangential', l = info.lines.find(q => q.g === g); if (k === 'tangential' || !l || plan.noRet) return;
     const top = at([l.ret.c[0], info.yUp]); if (!top) return;
     const c = ipCenter(top), gx = +g.x || 0, gy = +g.y || 0, gw = +g.w || 200; wayOf = g;
     if (k === 'sparge') {
       const ip = vbIpOf(g, 'sparge'), id = spargeEnds.get(g), pt = id && ipPoint(id, ws); if (!ip && !pt) return;
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
       hose(top.id, c, end.x.id, end.c);
+    } else if (plan.onePot) { const hp = hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true }), rx = Math.round(gx + gw * 0.72);      // One Pot (the Tap Water pick): up past the pot, then over its rim, never across its spigot's hose (2027-01-01)
+      hp.points = [c.map(Math.round), [Math.round(c[0]), Math.round(gy + 4)], [rx, Math.round(gy + 4)], [rx, Math.round(gy + 18)]];      // in over the rim from the side, under the pot's Label
     } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name, ...(plan.fermRoom ? { pmRoom: true } : {}) } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
   });
 }
@@ -11118,7 +11192,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   const fermTab = !!fermWs && fermWs !== ws && draft.workspaces.some(w => w.name === fermWs);
   // a Fermentor Tab there: always the Tab Link; with no Fermentor Room Manifold its Quick Disconnect hose is on the Fermentor Tab, from the
   // partner (OakBarn Brewery, 2026-12-29: "did not connect to fermentor tab and create a hose in Fermentor Tab"); no Fermentor Tab: the QD hose here
-  const linkEnd = c => { if (!fermTab) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, qd: true, workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
+  const linkEnd = c => { if (!fermTab) { const o = open(c), hp = { id: newId(), kind: 'pipe', hose: true, ...(plan.onePot ? {} : { qd: true }), workspace: ws, points: [o.c, [o.c[0] + 30, o.c[1] + 80]], color: '#c9ced3', size: String(defHoseIn()), from: null, to: null };
       stampIpType(hp); giveName(hp, draft.graphics); draft.graphics.push(hp); (info.qdPend ??= []).push(hp); return o; }      // joined to the leg's open end once it is made (premadeReturns)
     const g = { id: newId(), kind: 'ip', workspace: ws, x: Math.round(c[0] - 20), y: Math.round(c[1] - 20), w: 40, h: 40, color: '#2b5f8f', tabLink: link, label: link };
     draft.graphics.push(g); giveName(g, draft.graphics);
@@ -11167,6 +11241,8 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // with one pump or none, a valve place on each vessel line too, above its row (OakBarn Brewery, 2026-12-26: the valves with a red circle;
   // with one pump the lines had none): its open top, a gap, then on down to its Tee or Elbow
   const upLine = (x, arm, tag) => { run(open([x, yUp]), open([x, yUp + 30])); run(open([x, yUp + 90]), arm); gap([x, yUp + 30], [x, yUp + 90], tag); };
+  // a One Pot's Outlet line has no valve place: its spigot (or ball valve) is the valve (2027-01-01: "the valve as the spigot")
+  const spigotLine = (x, arm, i) => plan.onePot && plan.own?.[i]?.out ? (run(open([x, yUp]), arm), true) : false;
   const xs = lines.flatMap(l => [l.out.c[0], l.ret.c[0]]), outs0 = lines.map(l => l.out.c[0]).sort((p, q) => p - q), m0 = Math.floor((outs0.length - 1) / 2);
   // the drop: between the middle vessels (3 or more), past the last Outlet line on an Elbow for 1 or 2 vessels (OakBarn Brewery,
   // 2026-12-09, his "1 pump 2 vessels" Build Tab: the Outlet row ends on an Elbow down to the pump, right of the second vessel's line)
@@ -11178,7 +11254,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // the Return row: each vessel's line down onto it, the first one on an Elbow, the others on Tees, then on to the riser
   const rets = [...lines].sort((p, q) => p.ret.c[0] - q.ret.c[0]);
   let prev = null;
-  rets.forEach((l, i) => { const x = l.ret.c[0];
+  if (!plan.noRet) rets.forEach((l, i) => { const x = l.ret.c[0];
     const [up, ...side] = i || plan.tap ? fit('tee', [x, yR], [U, L, R]) : fit('elbow', [x, yR], [U, R]);
     upLine(x, up, { vessel: l.g.id, pump: 0, side: 'in' });
     // the Tap Water Supply (2026-12-24): the Return row goes on left of the first vessel's line, a gap for its valve, then the Tap Water end
@@ -11188,7 +11264,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   // Gravity (no pump, 2026-12-24): the Return row ends open past the last vessel's line; the Outlet row's drop is the Gravity outlet, with
   // the Fermentor outlet's valve place on it when picked; no riser and no pump
   const gravity = !(+plan.pumps > 0);
-  if (gravity) run(prev, open([Math.round(Math.max(...rets.map(l => l.ret.c[0])) + 60), yR]));
+  if (gravity && !plan.noRet) run(prev, open([Math.round(Math.max(...rets.map(l => l.ret.c[0])) + 60), yR]));
   const [rL, rD] = gravity ? [] : fit('elbow', [riserX, yR], [L, D]); if (!gravity) pipe(prev, rL);
   // the Outlet row the same way, the ends on Elbows; its drop to the pump on a Tee between the middle vessels (his 3 vessel pictures),
   // or on an Elbow past the last vessel's line (his One Vessel and 2 vessel pictures); down to the open end over the pump
@@ -11199,7 +11275,7 @@ function premadeLay(vessels, pumps, plan, ws, fermWs, info) {
   stops.forEach((st, i) => {
     const first = !i, last = i === stops.length - 1, ways = [st.drop ? D : U, ...(first ? [] : [L]), ...(last ? [] : [R])];
     const arms = fit(ways.length === 3 ? 'tee' : 'elbow', [st.x, yO], ways);
-    if (st.drop) oD = arms[0]; else upLine(st.x, arms[0], { vessel: st.l.g.id, pump: 0, side: 'out' });
+    if (st.drop) oD = arms[0]; else if (!spigotLine(st.x, arms[0], lines.indexOf(st.l))) upLine(st.x, arms[0], { vessel: st.l.g.id, pump: 0, side: 'out' });
     if (!first) pipe(prev, arms[1]); prev = arms[arms.length - 1];
   });
   if (gravity) {
@@ -15560,7 +15636,10 @@ function potLook(w, mode, PW = 240) {
   const TOP = isDropIn(w.herms) ? 40 : 12, PH = Math.round(PW * potAspect(w)), M = mode === 'pipes' ? 70 : 24, box = h('div', { class: 'potLook', style: `position:relative;width:${PW + 2 * M}px;height:${PH + M + TOP + 12}px` });
   const pot = h('div', { style: `position:absolute;left:${M}px;top:${TOP}px;width:${PW}px;height:${PH}px;background:url("data:image/svg+xml,${encodeURIComponent(potSvg(w))}") center/100% 100% no-repeat` });
   box.append(pot);
-  if (w.base && mode !== 'build') { box.style.height = `${PH + M + TOP + 12 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${TOP + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
+  // a Stove Top: its own picture (the stove of Skynet pictures 246 and 248 by itself, 2027-01-01), the pot standing on it, as the build puts it
+  if (w.base && mode !== 'build' && STOVE_PICS[w.base]) { const sw = Math.round(PW * STOVE_WIDER), sh = Math.round(sw * STOVE_ASPECT); box.style.height = `${PH + M + TOP + sh + 6}px`;
+    box.append(h('div', { class: 'potLookBase potLookStove', style: `position:absolute;left:${Math.round(M + PW / 2 - sw / 2)}px;top:${TOP + PH}px;width:${sw}px;height:${sh}px;background:url("${media(STOVE_PICS[w.base].off)}") center/100% 100% no-repeat` })); }
+  else if (w.base && mode !== 'build') { box.style.height = `${PH + M + TOP + 12 + 34}px`; const base = h('div', { class: 'potLookBase', style: `position:absolute;left:${M - 14}px;top:${TOP + PH}px;width:${PW + 28}px;height:40px` }); base.innerHTML = potBaseSvg(w.base); box.append(base); }
   const spots = potSpots(w), X = p => M + p.x * PW, Y = p => TOP + p.y * PH, ends = box._ends = [], end = (x, y, name) => ends.push({ x, y, name });
   const pic = (src, x, y, ww, hh, tip, turn = '') => box.append(h('div', { title: tip, style: `position:absolute;left:${x - ww / 2}px;top:${y - hh / 2}px;width:${ww}px;height:${hh}px;background:url("${media(src)}") center/contain no-repeat${turn ? `;transform:${turn}` : ''}` }));
   const bar = (x1, y1, x2, y2) => { const v = x1 === x2, t = 10; box.prepend(h('div', { class: 'potLookPipe', style: `position:absolute;left:${Math.min(x1, x2) - (v ? t / 2 : 0)}px;top:${Math.min(y1, y2) - (v ? 0 : t / 2)}px;width:${v ? t : Math.abs(x2 - x1)}px;height:${v ? Math.abs(y2 - y1) : t}px` })); };
@@ -24212,6 +24291,7 @@ function fwRedPop(boards = [], backup = true) {
 }
 async function firmwareAfterBuild() {
   if (!can('admin')) return;
+  if (S.config?.brewDefaults?.automate === false) return;      // Automation unticked on 3.1: no boards to load (2027-01-01)
   let st; try { st = await api('GET', '/ui/fwswitch'); } catch { return; }
   const need = fwNeedRows(st?.rows);
   if (!need.length) return;
@@ -25658,6 +25738,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       // agree (OakBarn Brewery, 2026-12-23: the Plan page's top Next ▶ had the ⛔ while the bottom one worked)
       if (!done && q && (q.noneTick || q.startTicked) && asTicks(q, ctx, a)) { const ch0 = tickChoices(q, ctx, a);
         if (q.noneTick && tickedOf(q) == null && ch0.some(([k]) => k === q.noneTick)) { a[q.id] = q.noneTick; ticked.set(q.id, q.noneTick); }
+        // Automation unticked: a Skynet pump shows as its Manual one (2027-01-01)
+        if (/^p\d+Type$/.test(q.id) && a[q.id] && manualPumpOf(a, a[q.id]) !== a[q.id]) { a[q.id] = manualPumpOf(a, a[q.id]); if (ticked.has(q.id)) ticked.set(q.id, a[q.id]); }
         if (q.startTicked && tickedOf(q) == null) { const x = a[q.id] ?? q.start?.(ctx, a); if (x != null && x !== '' && ch0.some(([k]) => String(k) === String(x))) { a[q.id] = x; ticked.set(q.id, x); } } }
       // the Units page comes ticked with the Importer's Units when the brewer comes from an import (OakBarn Brewery, 2026-12-26: "Since we
       // added this in the importer it should carry over and be prefilled"; "leave the dialog, but have it selected"); without one, nothing
@@ -25715,7 +25797,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         at = n; draw(); if (toGrid) queueMicrotask(guard(openGrid)); else if (toFerm) queueMicrotask(guard(async () => { await manifoldGridDialog({ build: false, only: 'ferm' }); ctx.defaults = S.config.brewDefaults; })); };      // ◀ Back from a joined page goes past its branch
       // a step is green when every question in it is answered; a click goes to its first open question
       const firstOf = (s, open) => { const i = qs.findIndex(x => x.step === s && (!open || !isGreen(x, qs, answered))); return i < 0 ? (open ? firstOf(s, false) : qs.length) : i; };
-      const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
+      const strip = h('ol', { class: 'nsiSteps' }, ...steps.map((s, i) => automateOff(a) && NO_AUTOMATE_SKIP.includes(s) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep setupNoAuto', title: NO_AUTOMATE_STEP_TIP }, s)
+        : stepShut(s, qs) ? h('li', { class: (i === now ? 'now ' : '') + 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: i === now ? 'now' : (s === 'Done' ? false : stepGreen(s, qs, answered)) ? 'done' : '',
         style: 'cursor:pointer', title: 'Go to this step', onclick: () => { persist(); if (s === 'Help Language' && q?.step !== 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s, true)); } }, s)));
       // ▦ the Manifold Grid from the Interview (Rule 5.48): with 📥 Interfaces from the Importer's file on it when nothing was imported yet
@@ -25860,7 +25943,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         if (q.lead) body.append(...q.lead.map(t => h('p', { class: 'setupWelcomeText' + (q.bigLead ? ' setupLeadBig' : '') + (q.startWords ? ' setupStartText' : '') }, t)));
         // the Default Pump: the pump every new pump starts on, the same as Pump on ☰ Menu > Default settings (OakBarn Brewery, 2026-12-03,
         // his 5.1 picture and "to set the Default Pump in Default settings"); a pump not set yet follows it
-        if (q.defPump) { const d = S.config.brewDefaults || {}, list = ALL_PUMP_MODELS.map(([t, k]) => [t, k]);
+        if (typeof q.defPump === 'function' ? q.defPump(a) : q.defPump) { const d = S.config.brewDefaults || {}, list = ALL_PUMP_MODELS.map(([t, k]) => [t, k]);
           const pick = () => pumpPicPop(list, defaultPumpOf(d), k => { const ty = pumpTypeOfModel(k); keepBd({ pumpModel: k, pumpType: ty }, 'the Default Pump');
             for (const n of PUMP_NUMS) if (!d[`p${n}Model`] && !d[`p${n}Type`]) { a[`p${n}Type`] = ty; a[`p${n}Model`] = k; }
             S.config.brewDefaults = { ...d, pumpModel: k, pumpType: ty }; draw(); }, PUMP_PICS, 'Choose the Default Pump', 'Click the picture of the pump most of yours are. Every new pump starts on it.');
@@ -25879,7 +25962,11 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         if ((!q.lead || q.head) && !q.noAsk) body.append(h('p', { class: q.head ? 'setupHead2' : 'setupAsk' }, askOf(q, a)));
         // his words under the question (the Your Brain page, OakBarn Brewery, 2026-11-30)
         if (q.paras) body.append(...q.paras.map(t => h('p', { class: 'setupWelcomeText' }, t)));
-        if (q.why && !q.noWhy && !(grpOn && q.kind !== 'size')) body.append(h('p', { class: 'muted' }, a.units === 'Metric' && q.whyMetric ? q.whyMetric : q.why));
+        if (q.whyOnePot && onePotBrewer(a)) body.append(h('p', { class: 'muted' }, q.whyOnePot));      // a One Pot brewer's words (2027-01-01)
+        else if (q.why && !q.noWhy && !(grpOn && q.kind !== 'size')) body.append(h('p', { class: 'muted' }, automateOff(a) && q.whyNoAuto ? q.whyNoAuto : a.units === 'Metric' && q.whyMetric ? q.whyMetric : q.why));
+        // the red Safety First box on a number page too (the hose fill time, 2027-01-01)
+        if (q.caveat) body.append(h('p', { class: 'setupHoseCaveat', role: 'note' }, q.caveat));
+        if (q.safety && q.kind === 'num') body.append(h('div', { class: 'setupSafety', role: 'note' }, q.safety.text, q.safety.big ? h('span', { class: 'setupSafetyBig' }, ' ' + q.safety.big) : ''));
         // his words under the hint (OakBarn Brewery, 2026-12-04, his 6.18 picture), in the dialog's own words look
         if (q.under) body.append(...(typeof q.under === 'function' ? q.under(a, ctx) : q.under).map(t => h('p', { class: 'setupWelcomeText' + (String(t).startsWith('⚠') ? ' setupCaveat' : '') }, t)));      // ⚠ a big caveat: bold, red, larger
         if (q.must && !q.lead) body.append(h('p', { class: 'muted' }, 'Steps 1 and 2 must be answered: click an answer (no Skip or Next until then).'));
@@ -25929,12 +26016,14 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
         // Brewery, 2026-12-31, his 4.15 picture: "Earlier in the Interview I gave each Fermenter a Label")
         if (q.lbl && /^f\d+Label$/.test(q.lbl) && a.potKind === 'import' && !String(a[q.lbl] ?? '').trim()) { const iv = importFermVessels(ctx.importVessels)[+q.lbl.match(/\d+/)[0] - 1];
           if (iv?.label) { a[q.lbl] = String(iv.label).trim().slice(0, 40); persist(); } }
-        if (q.lbl) { const fermSug = /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : '';
+        // the one vessel suggests My Brew Pot, with the same Use Suggested tick as a fermentor (OakBarn Brewery, 2027-01-01, his 4.2 picture:
+        // "have the name My Brew Pot instead of Your Vessel with the Tick Box to use suggested")
+        if (q.lbl) { const fermSug = /^f\d+Label$/.test(q.lbl) ? `Fermentor ${q.lbl.match(/\d+/)[0]}` : q.lbl === 'vesselLabel' ? ONE_VESSEL_SUG : '';
           const sugTick = fermSug ? h('input', { type: 'checkbox', class: 'setupLabelSug', style: 'width:22px;min-width:0;height:22px;flex:none;margin:0', title: 'Use the suggested name as its Label', ...(a[q.lbl] === fermSug ? { checked: true } : {}),
             onchange: e => { a[q.lbl] = e.target.checked ? fermSug : '';
               persist(); draw(); } }) : null;
           const lblIn = h('input', { type: 'text', maxlength: 40, style: 'width:16em', class: 'setupLabelIn',
-          placeholder: q.lbl === 'vesselLabel' ? 'Your vessel' : fermSug || `Vessel ${vesselOfFirst(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
+          placeholder: fermSug || `Vessel ${vesselOfFirst(q.id)}`, title: 'The name of this vessel on the Build Tab, for example HLT or Kettle', value: a[q.lbl] ?? '',
           oninput: e => { const was = lblBlank(q); a[q.lbl] = e.target.value; if (sugTick) sugTick.checked = false;
             if (was !== lblBlank(q)) { const at = e.target.selectionStart, dlg = e.target.closest('dialog'); lblTyping = true; try { draw(); } finally { lblTyping = false; } const n = dlg?.querySelector('input.setupLabelIn'); if (n) { n.focus(); n.setSelectionRange(at, at); } } },
           onkeydown: e => { if (e.key === 'Enter' && !lblBlank(q) && tickedOf(q) != null) { e.preventDefault(); e.target.closest('dialog')?.querySelector('.setupProceed button.primary')?.focus(); } } });
@@ -25983,6 +26072,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               // another heat or cooling: its Skynet Control? starts as that one starts (2026-12-04)
               // .brucfg Import with no Importer's file yet: the Importer program starts and the interview closes (one exception to Rule 11.3)
               if (e.target.checked && q.id === 'potKind' && k === 'import' && !ctx.importFound) { e.target.checked = false; toImporter(); return; }
+              if (e.target.checked && q.id === 'potKind' && k === 'import') a.automate = true;      // an Import is an automated brewery: Automation on 3.1 ticked (2027-01-01)
               if (e.target.checked && q.sky && String(a[q.id]) !== String(k)) delete a[q.sky.key];
               // All in One on a vessel's Used for and How is it heated go together (OakBarn Brewery, 2026-12-14, 804 test: Used for first,
               // "Add All in One to Used for"): ticked on one, ticked on the other; another tick on one takes it off the other
@@ -26028,7 +26118,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             // All in One ticked: its Skynet Control? Tick Box under it (OakBarn Brewery, 2026-12-02, his 4.2 picture); ticked to start
             // every heat source and way of cooling gets it (OakBarn Brewery, 2026-12-04, his 4.2 and 4.25 pictures), and each change brings
             // the blue pop-up with ✔ Acknowledge, for Skynet or for Manual
-            q.sky && on != null && skyTicksOf(q).some(t => String(t) === String(on)) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky' }, h('label', { title: skyTipOf(q, on) },
+            q.sky && on != null && !automateOff(a) && skyTicksOf(q).some(t => String(t) === String(on)) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky' }, h('label', { title: skyTipOf(q, on) },
               'Skynet Control? ', h('input', { type: 'checkbox', ...((a[q.sky.key] ?? skyStartOf(q, on, a)) ? { checked: true } : {}), onchange: e => { a[q.sky.key] = e.target.checked;
                 // a fermentor's Temperature follows the tick: Electronic under Skynet Control, External without it (OakBarn Brewery,
                 // 2026-12-06, his 4.27 picture: "Should be External if no Skynet Control"); a pick made after the tick is kept
@@ -26039,7 +26129,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             // an electric heat under Skynet Control: its Contactor or Safety Relay Tick Box under Skynet Control? (Rule 6.63; OakBarn Brewery,
             // 2026-12-31: "in the set up for each element ... if there is a Contactor or Relay Safety in addition to the On/Off of the heater").
             // A tick, never a question of its own: ticked, its row is on the Devices list with the heater's
-            q.sky?.safety && on != null && SAFETY_HEATS.includes(on) && (a[q.sky.key] ?? skyStartOf(q, on, a)) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky setupContactor' }, h('label', { title: SAFETY_TICK_TIP },
+            q.sky?.safety && on != null && !automateOff(a) && SAFETY_HEATS.includes(on) && (a[q.sky.key] ?? skyStartOf(q, on, a)) ? underTick(h('p', { class: 'setupPlace setupUnder setupSky setupContactor' }, h('label', { title: SAFETY_TICK_TIP },
               'Contactor or Safety Relay? ', h('input', { type: 'checkbox', ...(a[q.sky.safety] === true ? { checked: true } : {}), onchange: e => { a[q.sky.safety] = e.target.checked; persist(); } })))) : '',
             // Other ticked: its box under it, never blank (OakBarn Brewery, 2026-12-02, his 4.3 picture: "if Other selected the Other Field
             // shows up and may not be blank")
@@ -26126,6 +26216,10 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
                 (() => { const sel = h('select', { 'data-k': 'spargeMethod', onchange: e => { if (e.target.value) a.spargeMethod = e.target.value; else delete a.spargeMethod; answered.add(q.id); persist(); } },
                   h('option', { value: '' }, SPARGE_PICK), ...SPARGE_METHODS.map(([k, w]) => h('option', { value: k }, w))); sel.value = a.spargeMethod || ''; return sel; })()),
                 h('p', { class: 'setupSpargeNote' }, SPARGE_NOTE)) : '') : '',
+            // Automation under the Brewer Types, with his words (2027-01-01, his 3.1 picture)
+            q.id === 'brewerType' ? h('div', { class: 'setupAutomate' }, h('label', { class: 'setupTick setupAutoTick', title: AUTOMATE_TIP },
+              h('input', { type: 'checkbox', 'data-k': 'automate', checked: a.automate === true, onchange: e => { a.automate = e.target.checked; answered.add(q.id); persist(); } }), h('b', {}, 'Automation')),
+              h('p', { class: 'setupAutoWords' }, AUTOMATE_WORDS), h('p', { class: 'setupAutoWords' }, AUTOMATE_START, ' ', h('a', { href: guideUrl(AUTOMATE_GUIDE), target: '_blank', rel: 'noopener', title: 'Opens the guide on oakbarnbrewery.com in your web browser' }, 'Start automating with one ESP32 and temperature probes'), '.')) : '',
             q.belowTicks ? h('div', { class: 'setupBelowTicks' }, ...q.belowTicks.map(t => h('p', { class: 'setupWelcomeText' }, t))) : '',
             // no "Skip keeps Skynet's answer" line on any page (OakBarn Brewery, 2026-12-02, his 6.1 picture: "TMI KISS and there is no None
             // regardless!"; also crossed out on 4.3)
@@ -27179,7 +27273,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
       const tryLock = mustTry(page), tryTip = page === 'drop' ? SETUP_DROP_TIP : SETUP_TRY_TIP, noTry = () => h('button', { type: 'button', class: 'primary setupNoSkip setupNo', 'aria-disabled': 'true', title: tryTip }, 'Next ▶');
       const nextBtn = tryLock ? noTry() : h('button', { type: 'button', class: 'primary', onclick: start }, 'Next ▶'); if (!tryLock) setTimeout(() => nextBtn.focus());
       const firstOf = s => { const i = qs.findIndex(x => x.step === s && !isGreen(x, qs, answered)); return i < 0 ? Math.max(0, qs.findIndex(x => x.step === s)) : i; };
-      stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
+      stripBox.replaceChildren(h('ol', { class: 'nsiSteps' }, ...SETUP_STEPS.map(s => automateOff(a) && NO_AUTOMATE_SKIP.includes(s) ? h('li', { class: 'setupNoSkip setupNoStep setupNoAuto', title: NO_AUTOMATE_STEP_TIP }, s)
+        : stepShut(s, qs) ? h('li', { class: 'setupNoSkip setupNoStep', title: shutTip(s) }, s)
         : h('li', { class: stepGreen(s, qs, answered) ? 'done' : '', style: 'cursor:pointer', title: 'Go to this step', onclick: () => { if (s === 'Help Language') langFrom = at; go(s === 'Done' ? qs.length : firstOf(s)); } }, s))));
       bar.replaceChildren(h('span', { class: 'spacer' }),
         h('button', { type: 'button', title: 'Open the Help page of the Setup Interview', onclick: () => openHelp('248-setup-interview') }, '? Help'),
@@ -29510,7 +29605,7 @@ function renderDefaultTab(box) {
     ['buildTab', 'Default Tab', 'sel', [['', '(the Tab it came from)'], ...(S.config.workspaces || []).filter(x => !x.build && !x.template && x.id).map(x => [x.id, `${x.id}: ${x.name}`])], false, false, { tip: 'The Tab a new Device or Widget goes to when the Build is done. The same default as the Tab list on the 🔨 Build Tab; ➕ Add new Tab… in an Add box sets it too. Kept by its Tab ID.' }],
     ['_bde', '', 'boxend'],
     // the Interface step of the Setup Interview (Rule 2.75, 2026-11-28): its first question
-    ['automation', 'How automated is your brewery?', 'sel', [['', '(not set)'], ...AUTOMATION_KINDS], false, false, { tip: 'No Automation, New to IoT Arduino, Know IoT Brewery not Wired or Brewery Wired. The Setup Interview asks it first in the Interface step, right after the Brewery.' }],
+    ['automation', 'How automated is your brewery?', 'sel', [['', '(not set)'], ...AUTOMATION_PICKS], false, false, { tip: 'New to IoT Arduino, Know IoT Brewery not Wired or Brewery Wired. The Setup Interview asks it first in the Interface step, when Automation is ticked on the Brewer Type page.' }],
     ['planKind', 'Plan: what kind of brewer', 'sel', [['', '(not set)'], ...PLAN_KINDS], false, false, { tip: 'The first Plan question of the Setup Interview: what kind of brewer you are and how much Automation you want.' }],
     ['brainKind', 'What runs your Brain?', 'sel', [['', '(not set)'], ...BRAIN_KINDS], false, false, { tip: 'The computer that runs Skynet: a Computer or a Raspberry Pi. Not asked with No Automation.' }],
     ['interfaceCount', `How many Interfaces (${INTERFACES_MIN} to ${INTERFACES_MAX})`, 'num', null, false, false, { tip: 'The boards (such as an Arduino Mega, an ESP32 or a Raspberry Pi) you have, or plan to have. Not asked with No Automation.' }],

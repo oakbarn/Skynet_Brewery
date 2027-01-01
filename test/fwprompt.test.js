@@ -25,7 +25,7 @@ assert.doesNotMatch(FW_WARN_TITLE + FW_POWER_OFF, /BruControl/i);
 
 // the Panel: the pop-up runs after a build that worked, and the Big Warning is on the Load firmware and Switch pages
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-assert.match(app, /gridPortsDlg\(gridAfter\.ports, gridAfter\.start\);[^\n]*\n[^\n]*\n\s*await firmwareAfterBuild\(\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(editing && draft\) await saveLayout\(\);\n(?:\s*if \(editing && draft\) for \(const e of draft\.elements\) brewBuilt\.add\(e\);[^\n]*\n)?(?:\s*\/\/[^\n]*\n)*\s*\{ const b = editing && buildWs\(\);[^\n]*\}\n(?:\s*\/\/[^\n]*\n\s*if \(String\(a\.mfPick[^\n]*valveWalkStart\(\{ quiet: true \}\);\n)?\}/, 'last in buildBrewery (then only the Save of its Tabs): only after a build that worked');
+assert.match(app, /gridPortsDlg\(gridAfter\.ports, gridAfter\.start\);[^\n]*\n[^\n]*\n\s*(?:if \(!automateOff\(a\)\) )?await firmwareAfterBuild\(\)[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(editing && draft\) await saveLayout\(\);\n(?:\s*if \(editing && draft\) for \(const e of draft\.elements\) brewBuilt\.add\(e\);[^\n]*\n)?(?:\s*\/\/[^\n]*\n)*\s*\{ const b = editing && buildWs\(\);[^\n]*\}\n(?:\s*\/\/[^\n]*\n\s*if \(String\(a\.mfPick[^\n]*valveWalkStart\(\{ quiet: true \}\);\n)?\}/, 'last in buildBrewery (then only the Save of its Tabs): only after a build that worked');
 assert.match(app, /Anything else on the board is replaced\.`\)[\s\S]{0,200}fwBigWarn\(false\)/);
 assert.equal((app.match(/intro, warn\(\), table\(st\.rows\)/g) || []).length, 2, 'both Switch every board pages');
 assert.match(app, /fwFromBru\(\) \? SW_BACK_WORDS :/, 'the BruControl sentence only for a BruControl import');
