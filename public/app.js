@@ -10502,7 +10502,9 @@ async function buildBrewery(a, how) {
       const kept = tg !== 'vessel' ? aioOwnModelOf(a, tg) : null, isNew = tg !== 'vessel' && a[tg + 'Aio'] === AIO_NOT_LISTED;
       const own = isNew ? aioHasClean(a[tg + 'AioHas']) : kept?.has || null;
       // a known model with its maker's data in the All in Ones list (a Braumeister, a Clawhammer): filled in, still to be checked once
-      const made = !own && tg !== 'vessel' ? aioModelsOf(S.config.brewDefaults).find(x => x.id === a[tg + 'Aio'])?.has : null; if (made) Object.assign(g, made);
+      // (named known, not made: a const made here hid the build's own list, so every All in One from a Template stopped the build with
+      // "Cannot access 'made' before initialization"; found 2027-01-01)
+      const known = !own && tg !== 'vessel' ? aioModelsOf(S.config.brewDefaults).find(x => x.id === a[tg + 'Aio'])?.has : null; if (known) Object.assign(g, known);
       if (own) { const sz = ivSizeClean(a[tg + 'Size'], a.units); Object.assign(g, own, { aioChecked: true, units: a.units === 'Metric' ? 'Metric' : 'US' });
         for (const k of ['diameter', 'vheight', 'volume', 'deadspace']) if (sz?.[k] != null) g[k] = sz[k];
         if (isNew) newAioKept.push({ a, v: tg, label: g.label || g.name, has: own, size: sz }); }
