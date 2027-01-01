@@ -9990,7 +9990,9 @@ function gaugeTidy(tab, VR, vessels, only = null) {
   const all = only ? [only] : draft.elements.filter(e => e.workspace === tab && e.gaugeSlot && isGaugeEl(e)); if (!all.length) return 0;
   const vs = vessels.filter(g => g.workspace === tab), cx = o => (+o.x || 0) + (+o.w || 0) / 2;
   const anchored = only ? [] : all.filter(e => e.type === 'temperature' && (+e.y || 0) < Y + H && vs.some(g => Math.abs(cx(e) - cx(g)) < SW / 2));
-  const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => (p.type === 'flowMeter' ? 0 : 1) - (q.type === 'flowMeter' ? 0 : 1) || ((+p.y || 0) >= Y + H) - ((+q.y || 0) >= Y + H) || (+p.x || 0) - (+q.x || 0));
+  // a reading hidden on its Tab (hidden in BruControl, kept hidden on import) last, so the ones that show sit together, no empty place between
+  const hid = e => e.visibility === 'hidden' ? 1 : 0;
+  const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => hid(p) - hid(q) || (p.type === 'flowMeter' ? 0 : 1) - (q.type === 'flowMeter' ? 0 : 1) || ((+p.y || 0) >= Y + H) - ((+q.y || 0) >= Y + H) || (+p.x || 0) - (+q.x || 0));
   const RV = (+draft.workspaces.find(w => w.name === tab)?.width || 1920) - 20;      // as wide as the reading needs, to the Tab's right edge
   const half = e => Math.max(+e.gaugeSlot?.[0] || 0, (+e.w || 170) + 6) / 2 + 2, boxes = anchored.map(e => [cx(e) - half(e), Y, cx(e) + half(e), Y + H]);      // its own grey place, a little apart
   // the vessels (and their Labels above them) and whatever else stands in the rows under the top one

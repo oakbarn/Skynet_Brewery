@@ -65,6 +65,9 @@ const mkApart = draft => new Function('draft', 'BUILD_AREAS', 'GAUGE_SLOT_H', 'V
   assert.deepEqual([old.x, old.y], [790, 150], 'what was there stays'); assert.ok(!overlap(mine, old), 'the new one moved off it');
 }
 
+// a hidden reading (hidden in BruControl) gets the last grey place, so no empty place between the ones that show
+assert.ok(app.includes("const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => hid(p) - hid(q) ||"));
+
 // 3. the samples: nothing moves
 for (const dir of fs.readdirSync(new URL('../sample_schemas/', import.meta.url))) {
   const f = new URL(`../sample_schemas/${dir}/config.json`, import.meta.url); if (!fs.existsSync(f)) continue;
