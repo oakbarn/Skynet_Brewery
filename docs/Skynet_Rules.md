@@ -7090,6 +7090,24 @@ would only need a few commands"). A plain web address presses one Brew Day butto
   said, so it is not a reserved Voice Command (Rule 6.18). Any other hub or program that can call a web address can use the same
   buttons. Help 275 (and French), linked from Help 15 and 251. Panel only (the BruControl Import has no Brew Day).
 
+6.65 **The Interfaces and Ports list** (OakBarn Brewery, 2027-01-01: "Make a list of Interfaces and Ports with Name, Label, Interface
+ID, Port, in a CSV format sorted by Interface then Port. And that report needs to be built into Skynet").
+1. **📄 Interfaces and Ports (CSV)** downloads a CSV file `<Schema>_Interfaces_and_Ports_<YYYY-MM-DD>.csv` with the columns **Name**,
+   **Label**, **Interface ID**, **Port**, one row per Port in use.
+2. **Sorted** by Interface ID, then Port as a number (D2 before D10), then Name. A Device with no Interface goes last.
+3. **Rows:** every wired Device (as the Wiring Table lists them, Rule 6.43); a Dual Throw valve (Rule 6.22) has a second row for its
+   Close Port, marked **(Close)**; each 1-Wire circuit's data pin is a row (BM_1wire_1, "1-Wire circuit 1"), with its probes right after
+   it (**D40 (1-Wire 1x2)**); an Interface with nothing on it still has one row, **(no Ports used)**. The Port is written as the Port
+   lists write it, without their notes (D22, GPIO 25, A1/55).
+4. **Where:** above the Wiring Table (the table as shown, changes not saved yet included), and Devices page > 🔌 Interfaces under
+   the Wiring Table button (☰ Menu > Devices > Interfaces and Ports (CSV)), the saved Schema. Read only: any signed-in user.
+5. The file starts with a byte order mark and uses Windows line ends, so Excel reads °C and other letters right; a comma or quote in a
+   Label is quoted. Code: public/portreport.js, test/portreport.test.js. Help 253.
+6. **No sample has two Devices on one Port by mistake** (same day: the 3 Vessel 2 Pump sample had its Sparge float on D40, the 1-Wire
+   data pin of its probes; the float is now on D41, BM_41_DI@Float_Sparge~float_BH). test/sampleports.test.js fails if any sample
+   Schema's Device fails the Wiring Table's Port check or the list shows one Port twice on an Interface (an Integrated Instance
+   shares its Device's Port by design).
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a

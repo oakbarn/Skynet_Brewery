@@ -93,6 +93,7 @@ import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffB
 import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, kindHas, kindOfTicks, ticksOff, onOffLook, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel, namedVesselPicks } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { MOTOR_LOOKS, switchRows, switchValves, startLook, pickProblem, manualWords } from './valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool, labelProblem, voiceProblem } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
+import { portReportCsv, portReportFile } from './portreport.js';      // the Interfaces and Ports list (Rule 6.65)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
 import { pipeCrossings, crossBox, CROSS_EDGE } from './pipecross.js';      // a pipe crossing with no joint never looks joined (Rule 5.44)
 import { openColorPicker, hexToRgb, rgbText, rgbNums, parseRgb } from './colorpick.js';      // the Color Picker (Pickr, Rule 2.48)
@@ -24826,6 +24827,13 @@ async function valveSwitchDialog() {
 // Device whose Name was its Suggested Name follows the new one (shown in the row, with a Tick Box to keep the old Name). Problems show in
 // the row: a red one stops Save, a warning is said once in the row (no pop-ups). Save · Undo · Close · ✕ (Rule 2.54).
 $('#wiringBtn').onclick = guard(() => wiringDialog());
+// The Interfaces and Ports list (OakBarn Brewery, 2027-01-01, Rule 6.65): a CSV file of every Port in use, by Interface, then Port.
+// cfg: the Schema as it is now (the Wiring Table passes the table as shown, changes not saved yet included)
+function portReport(cfg = S.config) {
+  download(portReportFile(S.schemas?.active?.name), portReportCsv(cfg), 'text/csv;charset=utf-8');
+  toast('Interfaces and Ports list downloaded (CSV).');
+}
+$('#portReportBtn').onclick = guard(() => portReport());
 const WIRING_TIPS = {
   tab: 'The Tab the Device is on.',
   label: 'The Label shown on the Tab. Type a new one here. It can\'t be blank.',
@@ -25032,9 +25040,10 @@ async function wiringDialog() {
     if (dirty()) throw new Error('Save the wiring first: the Brew Process jobs use the saved Device names.');
     await brewJobsFromVessels();
   }) }, '🍺 Brew Process jobs from vessels…');
+  const reportBtn = h('button', { type: 'button', title: 'Download every Interface and Port in use as a CSV file, as this table shows them now.', onclick: guard(() => portReport({ ...S.config, elements: working() })) }, '📄 Interfaces and Ports (CSV)');
   const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
   dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
-    h('div', { class: 'bar' }, addIf, jobsBtn),
+    h('div', { class: 'bar' }, addIf, jobsBtn, reportBtn),
     h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), ...(voiceOn() ? [th('Voice Command', 'voice')] : []), th('Name', 'name'))), body));
   draw();
   dlg.showModal();
@@ -29160,7 +29169,7 @@ const PAGE_PARTS = {
   scripts: [['Find in all Processes', '#findAllBtn'], ['Recycle Bin (deleted Processes)', '#binBtn'], ['Color key', '#colorKey']],
   globals: [['gGlobal', '#sec-gglobal']],
   log: [['Download CSV', '#sec-csv'], ['Show readings', '#sec-readings']],
-  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['Wiring Table', '#wiringBtn'], ['Manual to Motorized', '#valveSwitchBtn'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
+  devices: [['Interfaces (boards)', '#sec-interfaces'], ['Add Interface', '#sec-addInterface'], ['Wiring Table', '#wiringBtn'], ['Interfaces and Ports (CSV)', '#portReportBtn'], ['Manual to Motorized', '#valveSwitchBtn'], ['1-Wire circuits', '#sec-owCircuits'], ['1-Wire Indexes', '#sec-probeIndex'], ['OneWire probes seen', '#sec-probesSeen']],
   import: [['BeerSmith recipe', '#sec-beersmith']],
   settings: [['Start from a sample Schema', '#sec-samples'], ['My account (password)', '#sec-account'], ['Sign-in codes by email or text', '#sec-signinCodes'],
     ['Users', '#sec-users'], ['Password rules', '#sec-pwRules'], ['Recovery code', '#sec-recovery'], ['Approved Devices', '#sec-devices'], ['Sending codes (email and text)', '#sec-sending'],
