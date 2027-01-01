@@ -35,6 +35,12 @@ ESP32 avec WiFi coûte à peu près pareil et porte aussi loin que votre WiFi.
 
 ## Mettre le firmware sur la carte {#put-the-firmware-on-the-board}
 
+**Quelle carte** : sur la page Interfaces, cochez **Load next** sur la seule carte qui reçoit le firmware (une à la fois). **⚡ Load
+firmware** s'ouvre alors sur cette carte : son **Board** et son **USB Port** sont remplis. S'il n'y a qu'une carte qui peut recevoir
+le firmware Skynet, il s'ouvre sur elle sans coche. **Latest firmware** est coché par Skynet lui-même quand la carte dit avoir le
+dernier firmware Skynet de ce Brain (ou après un chargement ici, jusqu'à ce que la carte réponde) ; **Not known yet** veut dire que
+la carte n'a pas encore répondu.
+
 1. Branchez la carte sur un port USB de l'ordinateur du Brain (celui où tourne Skynet). Utilisez un câble USB qui transmet les
    données : certains câbles ne font que charger.
 2. Ouvrez **☰ Menu > Interfaces** et appuyez sur **⚡ Load firmware…**.

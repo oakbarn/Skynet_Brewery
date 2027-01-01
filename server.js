@@ -977,7 +977,7 @@ async function route(req, res) {
   }
   if (p === '/ui/state' && m === 'GET') {
     const config = me.role === 'admin' ? browserConfig() : { ...browserConfig(), apiKey: undefined };
-    return ok(res, { me, safetyAck: IMPORT_BUILD ? 'import' : auth.safetyAck(me.name), importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
+    return ok(res, { me, safetyAck: IMPORT_BUILD ? 'import' : auth.safetyAck(me.name), importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), fwVersions: Object.fromEntries(LOADABLE.map(b => [b, versionOf(b)])), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
   }
   // a brewer closed a Brain notice (Rule 6.31): it goes away on every screen
   // PID Auto-tune (Rule 6.39, Help 237): admins start or stop it on a Heating Element; it runs on the Brain (lib/control.js)
@@ -1802,6 +1802,16 @@ async function route(req, res) {
     if (!fwJob?.running || !fwJob.waiting) return fail(res, 409, 'Only a load that has not started writing can be stopped.');
     fwJob.cancel?.(); return ok(res);
   }
+  // the one Interface ⚡ Load firmware is for (Rule 6.34; OakBarn Brewery, 2027-01-01: "When Ticked, it is the one to get the firmware"):
+  // one at most, '' = none. Kept in the Schema, nothing restarts.
+  if (p === '/ui/firmware/pick' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can load firmware');
+    const name = String((await jsonBody(req)).name ?? '');
+    if (name && !(store.config.devices ?? []).some(d => d.name === name)) return fail(res, 404, `No Interface named ${name}`);
+    if (name) store.config.fwNext = name; else delete store.config.fwNext;
+    store.writeConfig(); broadcast('config', {});
+    return ok(res, { fwNext: name });
+  }
   if (p === '/ui/firmware/load' && m === 'POST') {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
     const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = canLoad(b.board) ? b.board : '';
@@ -1815,7 +1825,8 @@ async function route(req, res) {
     if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
     const info = (await listSerial(sp.SerialPort)).find(x => x.path === portPath);
     const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
-    fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '', started: new Date().toISOString() };
+    const iface = (store.config.devices ?? []).find(d => d.name === String(b.iface ?? '') && d.board === board)?.name ?? '';      // the Interface it is for, when its board matches
+    fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '', started: new Date().toISOString(), iface };
     // every step with its time, so one picture of the pop-up shows where a load stops (2026-12-31)
     const clock = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
     const job = fwJob;
@@ -1841,7 +1852,11 @@ async function route(req, res) {
     });
     guardLoad(loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp), ready,
       progress: (t, pc) => { if (!job.running) return; if (t) { job.lines.push(`${clock()} ${t}`); console.log(`Load firmware: ${t}`); } if (pc != null) job.percent = pc; } }), job)      // a load always ends (2026-12-31)
-      .then(r => { job.result = r; job.percent = 100; job.lines.push(`${clock()} Done.`); })
+      .then(r => {
+        job.result = r; job.percent = 100; job.lines.push(`${clock()} Done.`);
+        // the Latest firmware tick until the board answers itself; the Load next tick is done with
+        if (iface) { store.config.fwLoaded = { ...(store.config.fwLoaded ?? {}), [iface]: { version: r.version, at: new Date().toISOString() } }; if (store.config.fwNext === iface) delete store.config.fwNext; store.writeConfig(); broadcast('config', {}); }
+      })
       .catch(e => { job.error = String(e?.message || e); job.lines.push(`${clock()} Stopped: ${job.error}`); console.error('Load firmware: ' + job.error); })
       .finally(() => { job.running = false; });
     return ok(res, { started: true });
