@@ -1487,6 +1487,24 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .wiringDlg { width: min(1180px, calc(100vw - 16px)); max-height: calc(100vh - 32px); padding-top: 0; }
 .wiringDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 2; padding-top: 8px; }
 .wiringDlg h3 { margin: 0; }
+/* the Wiring Table itself (OakBarn Brewery, 2027-01-01 picture; then "Make this dialog as wide to fit the screen"): the full width
+   of the screen, so the Name shows with no sideways scroll; data on one line ("When Possible, No word wrap of Data in a field"), headings may wrap; the table scrolls
+   in its own box under the buttons, so no row shows above the headings */
+.wiringDlg.wiringMain { width: calc(100vw - 16px); max-width: calc(100vw - 16px); }
+.wiringDlg.wiringMain[open] { display: flex; flex-direction: column; overflow: hidden; }
+.wiringMain > .dlgBar, .wiringMain > .bar { flex: none; }
+.wiringMain .wiringScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.wiringMain .wiringScroll .wiringTable thead th { top: -1px; }      /* -1px: the table's collapsed top border, so no line of a row peeks over the headings */
+.wiringMain .wiringTable td { white-space: nowrap; }
+.wiringMain .wiringTable tr.wiringWarn > td { white-space: normal; }
+/* a laptop screen (1366 x 768): the Port list shows its pin with its note cut short (the open list shows it all), the typing boxes
+   and the cell spacing are a little smaller, so the Name still shows with no sideways scroll */
+@media (max-width: 1700px) {
+  .wiringMain .wiringTable select.pinSel { max-width: 9.5em; text-overflow: ellipsis; }
+  .wiringMain .wiringTable input.wiringLabel { width: 9em; }
+  .wiringMain .wiringTable input.wiringVoice { width: 9em; }
+  .wiringMain .wiringTable th, .wiringMain .wiringTable td { padding-left: 5px; padding-right: 5px; }
+}
 .wiringTable { width: 100%; }
 .wiringTable thead th { position: sticky; top: 46px; background: var(--panel, inherit); z-index: 1; }
 .wiringTable td { vertical-align: top; }
