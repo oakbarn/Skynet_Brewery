@@ -83,7 +83,7 @@ export const MODULE_TIP = "The module on the ESP32 board: read the name printed 
 export const WROVER_REFUSED = p => `GPIO\u00a0${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
-  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
+  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, fwLoadProven: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
     counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
     // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
     sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only on Ethernet or with RTD boards' },

@@ -15,8 +15,9 @@ assert.ok(rules.includes('*One exception 2026-12-31*') && rules.includes('**Devi
 const fw = /<button id="loadFwBtn"[^]*?<\/div>/.exec(html)[0];
 for (const b of ['ESP32', 'Mega', 'Grand Central', 'ESP8266', 'Feather M0']) assert.ok(fw.split(b).length >= 3, `${b} in the button's balloon and words`);
 assert.ok(!fw.includes('onto an ESP32 board'));
-// Use it for <Interface>: same board kind, opens ⚙ Change with the new USB Port or address
-assert.match(app, /S\.config\.devices\.filter\(d => d\.board === w\.board\)\.flatMap/);
-assert.match(app, /addInterfaceDialog\(\{ name: d\.name \}, \{ edit: true, fill: \{ connection: via/);
+// Use it for an Interface I already have… (2027-01-01, was one button per Interface): same board kind, a pop-up says which one, then
+// ⚙ Change opens with the new USB Port or address
+assert.match(app, /const same = S\.config\.devices\.filter\(d => d\.board === w\.board\);/);
+assert.match(app, /addInterfaceDialog\(\{ name: pick \}, \{ edit: true, fill: \{ connection: via/);
 assert.ok(app.includes("...clone(old || start), ...(old && fill ? clone(fill) : {}) };"));
 console.log('ifacesimbtn ok');
