@@ -2176,6 +2176,17 @@ export const mfPicksFor = a => { const pl = mfPlanOf(a), hp = onePotBrewer(a) ? 
   return [...hp, ...(pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w, t]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold'), k === 'skynet' && planNoRet(pl) ? MF_ONE_POT_GRAVITY_LINE : t]))]; };
 // One Pot, no pump, no Tap Water: nothing goes back into the pot, so no QD hose (2027-01-01; the picture and the build match it)
 export const MF_ONE_POT_GRAVITY_LINE = 'your pot drains through its spigot down the manifold to the Gravity outlet; nothing goes back into the pot';
+// a One Pot answered No Outlet, then a Manifold that joins to its Spigot (OakBarn Brewery, 2027-01-01: "I probably said no drain then said
+// manifold hose on spigot ... a blue pop up to which is correct"; "the no drain and manifold later is a user bug we need to take care of"):
+// the brewer picks which answer is right (Rule 10.14); the last answer, a Spigot, is the suggested one
+export const MF_NEEDS_OUTLET = ['hose', 'hosePump', 'skynet', 'skynetFerm', 'skynetFermTap'];
+export const spigotClash = a => a?.potKind === 'one' && (onePotClean(a?.onePot)?.outlet ?? 'none') === 'none' && MF_NEEDS_OUTLET.includes(a?.mfPick);
+export const SPIGOT_CLASH_YES = 'My pot has a Spigot', SPIGOT_CLASH_NO = 'No Outlet: pick another Manifold';
+export const spigotClashWords = a => { const pick = mfPicksFor({ ...a, onePot: { ...a?.onePot, outlet: 'spigot' } }).find(([k]) => k === a?.mfPick)?.[1] || 'This Manifold';
+  return { text: 'Which is correct?', paras: [`${ownerLabel(a, 'vessel') || 'Your pot'} was answered with No Outlet, but "${pick}" joins to a Spigot on the pot.`,
+    `Pick "${SPIGOT_CLASH_YES}" and the pot gets its Spigot and valve, joined to the Manifold. Pick "No Outlet" and the pot keeps No Outlet, and you pick another Manifold: Draw my Own fits a pot with no outlet.`] }; };
+// the answer picked: a Spigot (the pot's Outlet is set), or No Outlet (the Manifold pick is taken away)
+export const spigotClashFix = (a, spigot) => { if (spigot) a.onePot = { ...(a.onePot || {}), outlet: 'spigot' }; else { delete a.mfPick; delete a.mfPickFor; } return a; };
 // the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
 // picks again for the new count; Skynet never carries the old pick over
 export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPumpsRaw(a)}`;
