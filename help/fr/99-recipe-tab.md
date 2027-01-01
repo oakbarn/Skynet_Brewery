@@ -120,6 +120,8 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | No Boil Water (son choix, et ses mots) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
 | No Boil Sanitizer (son choix, et ses mots) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |
+| No Boil : chauffer l'eau de mélange à (le Heat to du Recipe Interview, sinon 60 °C / 140 °F), refroidir le mélange avant le fermenteur (55 °C / 130 °F) | `skn_rcp_Mix_Temp`, `skn_rcp_Pour_Temp` |
+| Les sucres (quantité et nom), un extrait liquide (true ou false), l'eau mise d'abord dans le fermenteur | `skn_rcp_Sugars`, `skn_rcp_Extract_Liquid`, `skn_rcp_Prefill_Volume` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |

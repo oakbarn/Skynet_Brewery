@@ -120,6 +120,8 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | No Boil Water (its pick, and its words) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
 | No Boil Sanitizer (its pick, and its words) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |
+| No Boil: heat the mixing water to (the Recipe Interview's Heat to, else 60 °C / 140 °F), cool the mix to before the fermentor (55 °C / 130 °F) | `skn_rcp_Mix_Temp`, `skn_rcp_Pour_Temp` |
+| The sugars (amount and name), a liquid extract (true or false), the water in the fermentor first | `skn_rcp_Sugars`, `skn_rcp_Extract_Liquid`, `skn_rcp_Prefill_Volume` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |

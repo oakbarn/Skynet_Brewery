@@ -10468,6 +10468,24 @@ also in the PreBrew. The steps would be in the sanitize regardless").
 - The sample Brew Days (3 Vessel and All in One) have a No Boil way: no strike, mash, boil or chill; Start Brew Day, the Sanitize water,
   the kit stirred in, then the Transfer to Fermentor and everything after it as before (statuses 340 to 345). The Heat Strike Templates do
   the same water. A BrewDay_Flow on the Brain gets the No Boil way once, only where Skynet's lines are still there (lib/noboilflow.js).
+- **Matched to the No Boil Steps** (ADDED 2027-01-01; OakBarn Brewery, typos fixed: "On Brew Day with everything Clean, your water ready,
+  start by bringing 3 qts of water above 140 ℉ (60 ℃)"; "While waiting place any liquid Malt Container in a Hot water bath (Hot Tap water
+  to soften the Malt a little). If DME, just wait {Recipe should tell Skynet}"; "Add any sugar {RECIPE} if there is any"; "Let cool to
+  130 ℉ (55 ℃) (if the rest of the water is in the fermentor skip)"; "Add sanitized water to bring to full volume"; "When temperature
+  reaches Pitch, Shake the Fermenter"; "Wash your hands"; "Open sanitized Yeast Pack with sanitized scissors ... most yeast manufacturers
+  say sprinkle yeast on top of the Wort"; "Add the sanitized airlock with either sanitized water or vodka"). Only lines added, each only on
+  a No Boil brew, in every sample Brew Day (3 Vessel and All in One): the PreBrew sanitize check also names the siphon or tap and hose,
+  what the water is kept in, the scissors, the thermometer, the yeast pack, a small bottle of water for rehydrating, and clean hands; the
+  kettle water is the **mixing water**: boiled now, it cools only to the mixing temperature; else it is heated to it (status 343), and
+  meanwhile a **liquid extract** is stood in hot tap water (a dry one just waits); the Recipe's **sugar** is stirred in with the kit; after
+  the kit's Recipe Steps the mix **cools to the pour temperature** unless water is in the fermentor first (Recipe Interview E17); the
+  transfer words say the kit is mixed; the fermentor is **topped off** with the rest of the sanitized water to the Brew Length; air is
+  shaken in at the pitch temperature; hands washed, the yeast pack opened with sanitized scissors; the airlock filled with sanitized
+  water or vodka. Process values: `skn_rcp_Mix_Temp` (the Interview's Heat to, else 60 °C / 140 °F), `skn_rcp_Pour_Temp` (55 °C, or
+  130 °F, his own numbers), `skn_rcp_Sugars` (amount and name, "" none), `skn_rcp_Extract_Liquid`, `skn_rcp_Prefill_Volume`. A loaded
+  BrewDay_Flow gets them once, only where Skynet's lines are still there (lib/noboilflow.js NO_BOIL_STEP_FIXES). His steps 1 to 5 (buying,
+  equipment) are for the oakbarnbrewery.com guide; steps 23 to 27 are the Fermentation Schedule (Rule 16.20). Not changed: the Heat
+  Strike Templates.
 
 17.34 **Low Oxygen brewing** (OakBarn Brewery, 2026-12-29, typos fixed: "Yes, but leave off as a Choice for Low Oxygen" [on Extract]; "How
 about BIAB and All in One. Seems like the method of draining wort prevents low oxygen"; "If some use it, we will offer it as a choice";
@@ -13469,3 +13487,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
+- 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).

@@ -29,6 +29,8 @@ There is no Ferment step. Fermenting can last weeks, so each fermentor runs its 
 
 PreBrew, Transfer to Fermentor and Clean are the same for every Level.
 
+**A No Boil Brew Day, step by step:** the water is heated to the mixing temperature (the Recipe Interview's Heat to, else 140 °F / 60 °C), because the malt mixes much easier in hotter water; while it heats, stand a liquid malt can or jug in hot tap water to soften it (dry malt extract just waits). Stir in the kit and any sugar the Recipe has, then your own Recipe Steps. The mix cools to 130 °F (55 °C) before it goes into the fermentor, unless water is in the fermentor first. Then top off the fermentor with the rest of the sanitized water, shake air in at the pitch temperature, wash your hands, open the yeast pack with sanitized scissors, and fill the sanitized airlock with sanitized water or vodka.
+
 **Whirlpool and Chill** and **Chill** do the same job, so a brew day uses one of them. To whirlpool, pick **Skynet_Whirlpool_and_Chill** for Whirlpool and Chill and **(skip this step)** for Chill.
 
 **The Hop Stands (both chill steps):** when the Recipe has Whirlpool (aroma) hops, the chill stops at each of the three **Hop Stands** that has hops, highest first: **High**, **Middle** and **Low**. At each one it turns the cooling water off, has you add that stand's hops and holds for its time, then turns the cooling water back on. Then it chills to the pitching temperature. Each Whirlpool hop picks its stand on the Recipe's Hops tab, with the stand's temperature and time (no Defaults: the Recipe, or its Boil Profile). A stand with no temperature or time is not stopped at. See [The three Hop Stands](35-mash-and-boil-profiles#the-three-hop-stands).
