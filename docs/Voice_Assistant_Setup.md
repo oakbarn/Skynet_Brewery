@@ -4,6 +4,10 @@ Step by step: say "Alexa, turn on Brew Pump" (or Hey Google, or Hey Siri) and a 
 
 Skynet talks to **Home Assistant** over **MQTT**. Home Assistant then talks to Alexa, Google Home and Apple Home (Siri).
 
+**Google now answers with Gemini.** On an Android phone that uses Gemini as its assistant, and on Google speakers and displays
+upgraded to **Gemini for Home**, you still say **"Hey Google"** and Google Home still runs your devices. Only the assistant that
+listens has changed. Step 7 has what to set for it.
+
 ```
  Skynet Brain  <──MQTT──>  Home Assistant (with Mosquitto)  ──>  Alexa / Google Home / Siri
 ```
@@ -74,12 +78,37 @@ Good to know:
 - Enabling the skill only works from the phone app. The Alexa PC app is gone, and the alexa.amazon.com web page can't enable skills. The skill search can be poor: type the full name.
 - **Old devices** you no longer use: Alexa app > **Devices** > **Device Type** > **Other**, open each one and delete it. There is no delete-all.
 
-## 7. Google Home
+## 7. Google Home (Gemini)
 
-1. On your phone, open the **Google Home app** > **+** > **Device** > **Works with Google Home**.
-2. Search **Home Assistant Cloud by Nabu Casa** and sign in with your **Home Assistant Link** login.
-3. **Brew Pump** shows under the **four squares** (all devices) view, not under Favorites.
-4. Try **"Hey Google, turn on Brew Pump."** It works on a Google TV too.
+**Link Home Assistant to Google Home** (once, in the Google Home app):
+
+1. In Home Assistant: **Settings > Voice assistants**, and turn on **Google Home** (step 5 already exposed Brew Pump to it).
+2. On your phone, open the **Google Home app** > **Devices** > **+ Add** > **Works with Google Home**. (Some versions of the app
+   say **Add** > **Link app or service** > **Works with Google**.)
+3. Search **Home Assistant Cloud by Nabu Casa** and sign in with your **Home Assistant Link** login.
+4. **Brew Pump** shows under the **four squares** (all devices) view, not under Favorites. Flip it there first: if the pump follows,
+   Google Home and Skynet are talking.
+
+**On an Android phone with Gemini** (the Gemini app is the phone's assistant):
+
+1. Open the **Gemini** app and sign in with the **same Google account** you use in the Google Home app. It must be a **personal**
+   Google account: Google Home can't be used in Gemini with a work or school account.
+2. Leave Gemini's **Activity** (called **Gemini Apps Activity** or **History** in some versions) **on**. Google says Gemini can't
+   connect to Google Home while it is off. This means Google keeps your requests: see **11. What each way sends out and keeps**.
+3. Ask **"Hey Google, turn on Brew Pump."** The first time, Gemini offers to connect **Google Home**: follow its steps.
+4. **"Hey Google"** needs **Hey Google** and **Voice Match** turned on in the Gemini app's settings. Google says they don't work for
+   supervised (child) accounts or in some languages.
+5. While the phone is **locked**, a quick command may work only with Gemini's lock screen setting on; otherwise unlock the phone.
+
+**On a Google speaker or display with Gemini for Home:** nothing changes for Skynet. You still say **"Hey Google"**, and Google lists
+smart home control among the free features (no Google Home Premium needed). It works on a Google TV too.
+
+**Try every command once.** Gemini is new and still changing. A switch such as **Brew Pump** is the surest. Skynet's buttons
+(**Done**, **Alarm Off**, **Acknowledge** ...) reach Google as **scenes**, and some Home Assistant users report that scenes and
+scripts said to Gemini stopped working while plain on/off devices kept working. So try **"Hey Google, turn on Done"** on a test
+Brew Day before you count on it. A phone and a speaker can answer differently: if one fails, try the other.
+
+If a new Device is missing, say **"Hey Google, sync my devices"**, then try it with its exact name.
 
 ## 8. Siri (Apple Home): free, no Home Assistant Link
 
@@ -98,7 +127,7 @@ Good to know:
 
 1. In Skynet: set the Device's **.API** to **Read & Control** and give it a short **API_Name**.
 2. In Home Assistant: **Settings > Voice assistants > Expose**, turn it on with a short alias (step 5).
-3. **Alexa:** say "Alexa, discover devices". **Google:** picks it up by itself. **Siri:** add its domain in the HomeKit Bridge **Configure** if it is not a Switch.
+3. **Alexa:** say "Alexa, discover devices". **Google:** usually picks it up by itself; if not, say "Hey Google, sync my devices". **Siri:** add its domain in the HomeKit Bridge **Configure** if it is not a Switch.
 
 ## 10. When voice commands stop working
 
@@ -117,5 +146,24 @@ To fix it:
 4. Run only **one** Home Assistant with Mosquitto at a time.
 
 If you moved to a **different** Home Assistant (a new install or another machine), it has its own settings: do steps 1, 3 and 5 to 8 again on it.
+
+## 11. What each way sends out and keeps
+
+Voice commands are not private by nature. **Skynet's own part stays on your home network:** the Brain talks to Home Assistant, and
+Home Assistant keeps its data at home. What the voice assistant does with your spoken words is up to its maker. Below is only what
+each maker says on its own pages (checked 2027-01-01; they change, so read the page linked for the latest). Whichever you use, the
+assistant learns the names of the Devices you expose and whether they are on, because it needs them to control them: expose only
+what you want to say.
+
+| Way | What the maker says it sends and keeps |
+|---|---|
+| **Home Assistant Link** (used by Alexa and Google) | Nabu Casa says Link is end-to-end encrypted, you hold the key, and Nabu Casa can't see your data. [home-assistant.io/link](https://www.home-assistant.io/link/) |
+| **Alexa** | After the wake word, a recording of what you ask is sent to Amazon's cloud, with a fraction of a second before the wake word. You can review and delete recordings (Alexa app > **More** > **Alexa Privacy**), delete them after 3 or 18 months, or pick **Don't save**. With Don't save, Amazon still keeps the text of your requests for 30 days and may keep other records, such as the actions taken. [Alexa, Echo Devices, and Your Privacy](https://www.amazon.com/gp/help/customer/display.html?nodeId=GVP69FUJ48X9DK8V) |
+| **Google with Gemini** (phone) | With Activity on (needed for Google Home), your Gemini chats, the audio included, are saved and deleted after 18 months unless you change it (3 months, 36 months or never). Some chats are read by human reviewers and kept up to three years, even if you delete them. With Activity off, chats are still kept for about two months. [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961) |
+| **Google speaker with Gemini for Home** | Its setting is separate from the phone's: commands and questions show in **Home History** in the Google Home app, where voice and audio recordings can also be turned off. [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961), [Gemini for Home](https://support.google.com/googlehome/answer/16618650) |
+| **Siri** (HomeKit Bridge, or Skynet's free Siri Shortcuts) | Some requests are handled on the device, others are sent to Apple with a random identifier that is not tied to your Apple Account. Apple says it does not keep your audio unless you opt in to **Improve Siri**, and it may keep request data for up to two years. The names of your Shortcuts and HomeKit accessories can be sent with a request. [Siri, Dictation & Privacy](https://www.apple.com/legal/privacy/data/en/ask-siri-dictation) |
+
+With Skynet's **free Siri Shortcuts** (Help page **Siri Shortcuts**), the Shortcut itself calls the Brain over your home Wi-Fi,
+with no Home Assistant and no outside service in between; only Siri's handling of your spoken words, as above, goes to Apple.
 
 More about what MQTT and voice may change: Help page **MQTT and voice**, and [MQTT and voice](MQTT_AND_VOICE.md).

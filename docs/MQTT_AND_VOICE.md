@@ -162,7 +162,14 @@ Alexa does not read out text or timer values (for example the *Process status* m
 
 ### Google Home
 
-The same as Alexa: in **Home Assistant Cloud** turn on **Google Assistant**, then in the **Google Home app** tap **+ > Set up device > Works with Google**, search **Home Assistant Cloud by Nabu Casa** and sign in. The free way is Home Assistant's *Google Assistant* guide.
+The same as Alexa: in **Home Assistant Link** (it was called Home Assistant Cloud) turn on **Google Home** under **Settings > Voice
+assistants**, then in the **Google Home app** tap **Devices > + Add > Works with Google Home** (some versions: **Add > Link app or
+service > Works with Google**), search **Home Assistant Cloud by Nabu Casa** and sign in. The free way is Home Assistant's
+*Google Assistant* guide.
+
+Google now answers with **Gemini** on Android phones and on speakers upgraded to **Gemini for Home**. You still say "Hey Google". On a
+phone, Gemini needs a personal Google account, the same one as the Google Home app, with Gemini's Activity on. Step by step, and what
+each assistant keeps: [Voice control with Home Assistant](Voice_Assistant_Setup.md), steps 7 and 11.
 
 ### Siri (Apple Home)
 
