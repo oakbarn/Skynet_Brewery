@@ -2277,7 +2277,12 @@ answers and changes nothing until **✔ Finish**.
   with the same 🔨 Build a Vessel as the Build Tab (`buildBrewery` -> `potBuild`, quiet), left to right, each Device of the list on
   its IP with the Name, Label, Interface and Port it was SAVED with. **Three areas** (OakBarn Brewery, 2026-12-06, his Build layout
   picture): the **Widget Reservation Area** down the left side (x 20 to 420: the Tab's Widgets and a Hot Side Manual control, one under
-  the other; **CHANGED 2026-12-21**: a gas burner lit and turned by hand (Brewery Gas Burner, Turkey Fryer or Gas Stove Top with no
+  the other; **CHANGED 2027-01-01** (OakBarn rehearsal of his 5 vessel import on the 3 vessel 3 pump Pre-Made, Claude's pick under Fritz's
+  "If a question use your recommendation as I can change it later"): side by side in rows across the area, a new row under the tallest of
+  the row before, so 15 imported items no longer run down past the bottom of the Tab and make Finish Build shrink the whole build (vessels,
+  valves and pipes 45% smaller); and a readout over the vessels that lies on another readout (a second probe on a small vessel) moves the
+  least way that is free, never onto another vessel, its Label or a burner, at the end of Save and Build all and again after Finish Build
+  (only what Finish Build brought moves); **CHANGED 2026-12-21**: a gas burner lit and turned by hand (Brewery Gas Burner, Turkey Fryer or Gas Stove Top with no
   Skynet Control) is a Burner picture under its vessel instead, a Switch with its confirmation, its flames on once it is ON; and each
   **Burner Lit? Alarm** goes on its own vessel, centered, under the vessel's readouts; on a **Tangential Inlet**, Elbow with Manual Ball
   Valve and Elbow with Manual Butterfly Valve are built like the Outlet's ... with Elbow: the front Elbow valve picture right on the IP, no
@@ -13563,4 +13568,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
+- 2027-01-01: Rule 2.75 CHANGED (Claude's pick under Fritz's "use your recommendation", OakBarn rehearsal): the Widget Reservation Area fills in rows, not one under the other, so a big import does not make Finish Build shrink the whole build; readouts over the vessels never lie on each other (Save and Build all, Finish Build).
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
