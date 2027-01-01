@@ -10476,7 +10476,9 @@ also in the PreBrew. The steps would be in the sanitize regardless").
   say sprinkle yeast on top of the Wort"; "Add the sanitized airlock with either sanitized water or vodka"). Only lines added, each only on
   a No Boil brew, in every sample Brew Day (3 Vessel and All in One): the PreBrew sanitize check also names the siphon or tap and hose,
   what the water is kept in, the scissors, the thermometer, the yeast pack, a small bottle of water for rehydrating, and clean hands; the
-  kettle water is the **mixing water**: boiled now, it cools only to the mixing temperature; else it is heated to it (status 343), and
+  kettle water is the **mixing water**: boiled now, one ask first says only the kettle water is boiled, so the top off water is sanitized
+  too (his step 8: all the water to be used plus ½ gallon (2 L), boiled at least 1 minute, cooled, covered; or RO, distilled or bottled);
+  boiled now, it cools only to the mixing temperature; else it is heated to it (status 343), and
   meanwhile a **liquid extract** is stood in hot tap water (a dry one just waits); the Recipe's **sugar** is stirred in with the kit; after
   the kit's Recipe Steps the mix **cools to the pour temperature** unless water is in the fermentor first (Recipe Interview E17); the
   transfer words say the kit is mixed; the fermentor is **topped off** with the rest of the sanitized water to the Brew Length; air is

@@ -391,6 +391,8 @@ wgt_TMR_Step~timer_BH.label = "Sanitize: the water"
 if skn_rcp_No_Boil_Water != "now"
 	goto "No_Boil_Kit"
 endif
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the top off water sanitized too
+ask "Skynet boils only the water in the " + vSName + ". The top off water must be sanitized too: boil all the water you will use plus ½ gallon (2 L) for at least 1 minute (in stages if the pot is too small), cool it and keep it covered, or use RO, distilled or bottled water. Press Done when it is ready."
 skn_Brew~Kettle_1.setpoint = 100
 skn_Brew~Kettle_1.heater = on
 if skn_Brew~Kettle_1.temp == NULL

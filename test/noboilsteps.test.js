@@ -29,8 +29,8 @@ const THREE = ['processes/BrewDay_Flow.txt', 'samples/configs/three-vessel-one-p
 const AIO = ['all-in-one', 'brewzilla-3', 'brewzilla-4', 'digiboil-biab'].map(id => `sample_schemas/${id}/processes/BrewDay_Flow.txt`);
 for (const f of [...THREE, ...AIO]) { const t = read(f);
   assert.deepEqual(noBoilFlowText(t).done, [], `${f}: has them all`);
-  for (const w of ['skn_rcp_Mix_Temp', 'skn_rcp_Pour_Temp', 'skn_rcp_Sugars', 'skn_rcp_Extract_Liquid', 'Top off the fermentor', 'sanitized scissors', 'sanitized water or vodka', 'shake the fermentor']) assert.ok(t.includes(w), `${f}: ${w}`); }
-assert.equal(NO_BOIL_STEP_FIXES.length, 15);
+  for (const w of ['skn_rcp_Mix_Temp', 'skn_rcp_Pour_Temp', 'skn_rcp_Sugars', 'skn_rcp_Extract_Liquid', 'Top off the fermentor', 'sanitized scissors', 'sanitized water or vodka', 'shake the fermentor', 'The top off water must be sanitized too']) assert.ok(t.includes(w), `${f}: ${w}`); }
+assert.equal(NO_BOIL_STEP_FIXES.length, 17);
 { let was = null; try { was = execSync('git show HEAD~0:processes/BrewDay_Flow.txt', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { }
   if (was && !was.includes('skn_rcp_Mix_Temp')) {
     let out = null; catchUpFlow({ exists: () => true, read: () => was, write: (_, x) => { out = x; } });
@@ -88,6 +88,7 @@ for (const id of ['three-vessel-one-pump', 'brewzilla-3']) {
     const b = await brewDay(id, water), all = b.texts.join(' | ');
     assert.ok(b.prints.some(p => /^No Boil: the mixing water at 60 °C/.test(p)), `${id} ${water}: the mixing water step (${b.prints})`);
     for (const st of [344, 600, 612]) assert.ok(b.seen.includes(st), `${id} ${water}: reaches ${st} (${b.seen})`);
+    assert.equal(b.asks.some(a => /The top off water must be sanitized too: boil all the water you will use plus ½ gallon \(2 L\)/.test(a)), water === 'now', `${id} ${water}: top off water boiled too, only when boiled now`);
     if (water === 'now') assert.ok(b.prints.some(p => /cooled to the mixing temperature/.test(p)) && !b.prints.some(p => /water boiled and cooled$/.test(p)), `${id}: boiled, cooled only to 60 (${b.prints})`);
         assert.ok(/the kit and the sugar \(1 kg Dextrose\)/.test(all), `${id} ${water}: the sugar with the kit`);
     assert.ok(b.asks.some(a => /^Top off the fermentor with the rest of the sanitized water, to 20 /.test(a)), `${id} ${water}: top off (${b.asks.join(' | ').slice(0, 400)})`);

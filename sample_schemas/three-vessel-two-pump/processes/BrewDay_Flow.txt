@@ -1044,6 +1044,8 @@ if skn_rcp_No_Boil_Water != "now"
 	goto "No_Boil_Kit"
 endif
 //boiled now: filled, boiled for the Recipe's minutes, then cooled, covered
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the top off water sanitized too
+ask "Skynet boils only the water in the " + skn_Brew~Kettle_1.label + ". The top off water must be sanitized too: boil all the water you will use plus ½ gallon (2 L) for at least 1 minute (in stages if the pot is too small), cool it and keep it covered, or use RO, distilled or bottled water. Press Done when it is ready."
 if skn_rcp_Water_Built == false
 	transfer "Tap Water to Boil kettle", skn_rcp_Boil_Volume
 endif
