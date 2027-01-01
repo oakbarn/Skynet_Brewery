@@ -66,14 +66,19 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
   writes anything.
 - **Adafruit Grand Central M4**: Skynet restarts it into its bootloader by itself. Its USB Port can get a new name after it
   restarts: Skynet finds it again. If the Load says the board did not come back, press its **RESET** button twice quickly (the
-  light pulses), then press **⚡ Load** again.
+  larger light near **RESET** turns solid green, and the small red light fades in and out), then press **⚡ Load** again.
   - **Already in its bootloader**: if you pressed **RESET** twice before the Load, Skynet uses the bootloader as it is and does not
     restart it again. Its USB Port may have a new number: pick **Look again** in the **USB Port** list first.
+  - **Two steps**: **⚡ Load** first puts the board into its bootloader and writes nothing yet. When it is there, the pop-up says so
+    and **▶ Start the load** is ready: answer any question about the new drive first, then press it. If Skynet can't put the board
+    into its bootloader, double-press the small **RESET** button on the board (on a Grand Central the larger light near **RESET** turns solid
+    green and the small red light fades in and out): Skynet finds it by itself,
+    no **Look again** needed. **⏹ Stop** ends it before anything is written.
   - **A USB drive pops up**: while it loads, the board shows up as a USB drive for a moment (its own loader, **GCM4BOOT**). Your
     antivirus or Windows may ask about a new drive or offer to scan it: answer **No** or close it. Nothing needs to be done with
     that drive.
   - **Every step has a time limit**: a Load always ends, with what went wrong and what to do. Each step shows with its time in the
-    pop-up, so one picture of it shows where a Load stopped. While a Load runs, **⚡ Load firmware** shows its progress again
+    pop-up, so one picture of it shows where a Load stopped; **📋 Copy the steps** copies them all, to paste into a message. While a Load runs, **⚡ Load firmware** shows its progress again
     instead of a new form.
 - **Network**: an **Ethernet shield** or a **WINC1500 WiFi shield** (firmware mega-1.1, gc-1.1). For Ethernet, tick **Use the
   Ethernet shield**, then type a **Fixed Ethernet address**, or leave it blank to let the router pick one. For the WiFi shield, leave
@@ -111,7 +116,7 @@ Pick **ESP8266 (NodeMCU or D1 Mini)** as the **Board**. It gets the Skynet board
 
 Pick **Adafruit Feather M0 (WiFi)** as the **Board**. It gets the Skynet board firmware too, loaded the same way as
 a Grand Central: Skynet restarts it into its bootloader by itself and finds its USB Port again. If the Load says the board did not come
-back, press its **RESET** button twice quickly (the red light pulses), then press **⚡ Load** again. It can show up as a USB drive for
+back, press its **RESET** button twice quickly (the red light fades in and out), then press **⚡ Load** again. It can show up as a USB drive for
 a moment too (**FEATHERBOOT**): answer **No** if your antivirus asks about it.
 
 - **WiFi**: the Feather M0 **WiFi** has it built in (its ATWINC1500 chip). Type the **WiFi name** and **WiFi password**, or leave them

@@ -70,14 +70,19 @@ Central M4** comme **Board**.
   d'écrire quoi que ce soit.
 - **Adafruit Grand Central M4** : Skynet la redémarre lui-même dans son bootloader. Son port USB peut changer de nom après le
   redémarrage : Skynet le retrouve. Si le Load dit que la carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET**
-  (le voyant pulse), puis appuyez de nouveau sur **⚡ Load**.
+  (le plus grand voyant près de **RESET** devient vert fixe, et le petit voyant rouge s'allume et s'éteint doucement), puis appuyez de
+  nouveau sur **⚡ Load**.
   - **Déjà dans son bootloader** : si vous avez appuyé deux fois sur **RESET** avant le Load, Skynet utilise le bootloader tel quel
     et ne le redémarre pas. Son port USB peut avoir un nouveau numéro : choisissez d'abord **Look again** dans la liste **USB Port**.
+  - **Deux étapes** : **⚡ Load** met d'abord la carte dans son bootloader et n'écrit encore rien. Quand elle y est, la fenêtre le
+    dit et **▶ Start the load** est prêt : répondez d'abord à toute question sur le nouveau lecteur, puis appuyez dessus. Si Skynet
+    ne peut pas mettre la carte dans son bootloader, appuyez deux fois sur le petit bouton **RESET** de la carte (sur une Grand Central, le plus grand voyant près de **RESET** devient vert fixe et le petit voyant rouge s'allume et s'éteint
+    doucement) : Skynet la trouve tout seul, sans **Look again**. **⏹ Stop** arrête avant que rien ne soit écrit.
   - **Un lecteur USB apparaît** : pendant l'installation, la carte se montre un instant comme un lecteur USB (son propre chargeur,
     **GCM4BOOT**). Votre antivirus ou Windows peut demander quoi faire de ce nouveau lecteur ou proposer de l'analyser : répondez
     **Non** ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.
   - **Chaque étape a une limite de temps** : un Load finit toujours, avec ce qui n'a pas marché et quoi faire. Chaque étape s'affiche
-    avec son heure dans la fenêtre, donc une seule image montre où un Load s'est arrêté. Pendant un Load, **⚡ Load firmware** montre
+    avec son heure dans la fenêtre, donc une seule image montre où un Load s'est arrêté ; **📋 Copy the steps** les copie toutes, pour les coller dans un message. Pendant un Load, **⚡ Load firmware** montre
     de nouveau sa progression au lieu d'un nouveau formulaire.
 - **Réseau** : un **shield Ethernet** ou un **shield WiFi WINC1500** (firmware mega-1.1, gc-1.1). Pour l'Ethernet, cochez **Use the
   Ethernet shield**, puis tapez une **Fixed Ethernet address**, ou laissez vide pour que le routeur en choisisse une. Pour le shield
@@ -118,7 +123,7 @@ repères **D0-D8**.
 
 Choisissez **Adafruit Feather M0 (WiFi)** comme **Board**. Elle reçoit aussi le firmware Skynet des cartes,
 installé comme sur une Grand Central : Skynet la redémarre lui-même dans son bootloader et retrouve son port USB. Si le Load dit que la
-carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voyant rouge pulse), puis appuyez de nouveau sur **⚡ Load**.
+carte n'est pas revenue, appuyez deux fois vite sur son bouton **RESET** (le voyant rouge s'allume et s'éteint doucement), puis appuyez de nouveau sur **⚡ Load**.
 Elle peut aussi se montrer un instant comme un lecteur USB (**FEATHERBOOT**) : répondez **Non** si votre antivirus pose la question.
 
 - **WiFi** : la Feather M0 **WiFi** l'a intégré (sa puce ATWINC1500). Tapez le **WiFi name** et le **WiFi password**, ou laissez-les vides

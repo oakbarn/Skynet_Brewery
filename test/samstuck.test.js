@@ -5,6 +5,7 @@
 // - a Port name still listed after the board left is not taken while the bootloader comes back under a new name
 // - a write that never ends stops with plain words, never a loose error; the last guard stops a load that does not move
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { touch1200, isBootloader, within, SamBa } from '../lib/samflash.js';
 import { guardLoad, loadBoard } from '../lib/boardflash.js';
 import { talk } from '../lib/espflash.js';
@@ -124,5 +125,53 @@ assert.ok(isBootloader(boot('COM5')) && !isBootloader(app('COM4')) && !isBootloa
   const res = await loadBoard({ board: 'grandCentral', SerialPort: { list: async () => [] }, portPath: 'COM5', writeSam: async () => ({}),
     talkTo: async (sp, pp, steps, log, o) => { opts = o; return { hello: 'HELLO GC-1A2B gc-1.1', net0: 'NET none' }; } });
   assert.equal(opts.keepDtr, true); assert.equal(res.port, 'COM5');
+}
+// 10. a bootloader that says nothing for a while (an antivirus reading its drive), then answers V#: the load goes on, each try logged
+{
+  let opens = 0, vAsked = 0;
+  class Slow extends EventEmitter {
+    constructor() { super(); this.isOpen = false; }
+    open(cb) { opens++; this.isOpen = true; cb(); } close(cb) { this.isOpen = false; cb?.(); } set(o, cb) { cb(); } drain(cb) { cb(); }
+    write(d, cb) { const t = Buffer.from(d).toString('latin1'); if (t === 'V#' && ++vAsked >= 3) setImmediate(() => this.emit('data', Buffer.from('v1.1 [Arduino:XYZ] Jun 10 2020\n\r\0', 'latin1'))); cb?.(); }
+  }
+  const s = new SamBa(Slow, 'COM5'); await s.open();
+  const said = [];
+  const v = await s.start(t => said.push(t), { tries: 5, gap: 10 });
+  assert.match(v, /^v1\.1 \[Arduino:XYZ\]/);
+  assert.equal(said.filter(l => /No answer to V# yet \(try \d of 5, nothing came back\)/.test(l)).length, 2);
+  class Dead extends Slow { write(d, cb) { cb?.(); } }
+  const d = new SamBa(Dead, 'COM5'); await d.open();
+  const t0 = Date.now(), log2 = [];
+  await assert.rejects(d.start(t => log2.push(t), { tries: 7, gap: 10 }), /The bootloader does not answer\. Answer any antivirus question/);
+  assert.ok(log2.includes('Opening COM5 again'), 'the Port is opened again now and then');
+  assert.ok(Date.now() - t0 < 30000);
+}
+// 11. the two-step load: nothing is written until Start; no bootloader at first = it waits for a double-press of RESET and finds it
+{
+  const { loaderReady } = await import('../lib/samflash.js');
+  let ports = [app('COM4')];
+  const SP = { list: async () => ports };
+  const said = [];
+  const failTouch = async () => { throw new Error('The board did not come back in its bootloader.'); };
+  const got = await loaderReady({ SerialPort: SP, portPath: 'COM4', touch: failTouch, progress: t => said.push(t), ready: async (find, first) => {
+    assert.equal(first, '', 'no bootloader yet');
+    assert.equal(await find(), '');
+    ports = [boot('COM7')];      // the user double-pressed RESET
+    return find();
+  } });
+  assert.equal(got, 'COM7'); assert.match(said[0], /did not come back/);
+  // writeSam with ready: the touch's Port is offered, and nothing is erased before ready answers
+  const order = [];
+  const { writeSam } = await import('../lib/samflash.js');
+  class L { constructor(sp, p) { order.push('link ' + p); } async open() {} async start() { return 'v1.1'; } async erase() { order.push('erase'); } async toRam() {} async flash() {} async crc() { return -1; } async restart() {} async close() {} }
+  ports = [boot('COM5')];
+  await assert.rejects(writeSam({ SerialPort: SP, portPath: 'COM4', board: 'grandCentral', bin: Buffer.alloc(8), Link: L, touch: async () => 'COM5',
+    ready: async (find, first) => { order.push('ready ' + first); return first; } }), /does not match/);
+  assert.deepEqual(order.slice(0, 3), ['ready COM5', 'link COM5', 'erase']);
+  // the last guard has no clock while it waits for Start
+  const job = { percent: 0, lines: [], waiting: true };
+  let done = false;
+  const g = guardLoad(new Promise(r => setTimeout(() => { done = true; r('ok'); }, 200)), job, { stallMs: 50, maxMs: 80, tick: 10 });
+  assert.equal(await g, 'ok'); assert.ok(done);
 }
 console.log('samstuck: all tests passed');

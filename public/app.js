@@ -24290,19 +24290,35 @@ async function watchFwLoad(w, win) {
   let job = null, closeIt = null;
   const bar = h('progress', { max: 100, value: 0, class: 'fwBar' }), pc = h('b', {}, '0 %'), log = h('pre', { class: 'fwLog' }), after = h('div', {});
   const note = FW_DRIVE_BOARDS.includes(w.board) ? [h('p', { class: 'muted fwDrive' }, 'ℹ ' + FW_DRIVE_WORDS)] : [];
-  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('p', {}, bar, ' ', pc), ...note, log, after); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
+  // the steps log full width, with a button that copies every step (2027-01-01: "squeezed into a narrow column")
+  const copyBtn = h('button', { type: 'button', title: 'Copies every step of this load, with its time, so you can paste it into a message', onclick: async () => {
+    const text = (job?.lines ?? []).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Every step is copied: paste it into your message'); }
+    catch { const r = document.createRange(); r.selectNodeContents(log); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Every step is selected: press Ctrl+C to copy it'); }
+  } }, '📋 Copy the steps');
+  // the two-step load (Grand Central, Feather M0): the board waits in its bootloader until ▶ Start the load
+  const waitWords = h('p', {}), startBtn = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Writes the firmware now. Answer any question about the new drive first.', onclick: guard(async () => { await api('POST', '/ui/firmware/start'); startBtn.disabled = true; }) }, '▶ Start the load');
+  const stopBtn = h('button', { type: 'button', title: 'Stops now. Nothing has been written to the board.', onclick: guard(async () => { await api('POST', '/ui/firmware/stop'); }) }, '⏹ Stop');
+  const waitBox = h('div', { class: 'fwWait hidden' }, waitWords, h('p', {}, startBtn, ' ', stopBtn));
+  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('div', { class: 'fwWatch' }, h('p', {}, bar, ' ', pc), ...note, waitBox, after, h('div', { class: 'fwStepsHead' }, h('b', {}, 'Steps'), ' ', copyBtn), log)); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
   for (;;) {
     await new Promise(res => setTimeout(res, 700));
     try { job = (await api('GET', '/ui/firmware')).job; } catch { continue; }
     if (!job) break;
     if (job.board) w.board = job.board;      // the load that runs, even when another one was asked for
+    waitBox.classList.toggle('hidden', !job.waiting);
+    if (job.waiting) {
+      startBtn.disabled = !job.bootPort;
+      waitWords.textContent = job.bootPort ? `The board is in its bootloader on ${job.bootPort}. If a program asks to scan the new drive, answer No. Then press ▶ Start the load.`
+        : `Double-press the small RESET button on the board. ${w.board === 'grandCentral' ? 'The larger light near the RESET button turns solid green, and the small red light fades in and out.' : 'Its red light fades in and out.'} Skynet finds the board by itself, then ▶ Start the load is ready.`;
+    }
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
-    log.textContent = job.lines.filter(l => !/^(\S+ )?Writing at 0x/.test(l)).slice(-40).join('\n'); log.scrollTop = log.scrollHeight;      // every step with its time: one picture shows where it stops
+    log.textContent = job.lines.filter(l => !/^(\S+ )?Writing at 0x/.test(l)).slice(-60).join('\n'); log.scrollTop = log.scrollHeight;      // every step with its time: one picture shows where it stops
     if (!job.running) break;
   }
   if (job?.error) {
     after.replaceChildren(h('p', { class: 'bad' }, '⚠ ' + job.error), h('p', {}, 'Check the USB cable (some cables only charge), close any other program that uses this USB Port, then try again.'),
-      ...(FW_DRIVE_BOARDS.includes(w.board) ? [h('p', {}, 'Still stuck? Press the board\'s RESET button twice quickly (the light pulses), pick Look again in the USB Port list, then press ⚡ Load again.')] : []));
+      ...(FW_DRIVE_BOARDS.includes(w.board) ? [h('p', {}, `Still stuck? Press the board's RESET button twice quickly (${w.board === 'grandCentral' ? 'the larger light near RESET turns solid green' : 'its red light fades in and out'}), then press ⚡ Load again: Skynet finds the board by itself.`)] : []));
     return;
   }
   const r = job?.result ?? {}, via = r.net ? (r.via === 'eth' ? 'ethernet' : FW_ETH_SHIELD.includes(job?.board) ? 'wifishield' : 'esp32') : 'serial';
