@@ -23940,6 +23940,8 @@ function boardSave(d, w) {
 }
 // The USB Port box (OakBarn Brewery, 2026-11-15): on Windows the number alone (COM3 is 3); a free port found on the Brain is suggested
 const comNum = (p, win) => win && /^COM\d+$/i.test(String(p ?? '')) ? String(p).slice(3) : String(p ?? '');
+// a USB Port that can't be one: a bare number above 256 (COM ports stop at COM256) is a network port number, such as the 4100 a WiFi board uses
+const usbPortBad = v => { const t = String(v ?? '').trim().replace(/^com/i, ''); return /^\d+$/.test(t) && Number(t) > 256 ? `${String(v).trim()} is a network port number, not a USB Port. Pick the board's USB Port, or None for now.` : ''; };
 const comPath = (v, win) => { const t = String(v ?? '').trim(); return win && /^\d+$/.test(t) ? 'COM' + Number(t) : win && /^com\d+$/i.test(t) ? t.toUpperCase() : t; };
 // the USB Port dropdown (Panel Updates entry 29 Part 2, OakBarn Brewery, 2026-11-18: the box showed "/dev/ttyACM0" on Windows): the
 // ports found on this Brain now (on Windows the number alone, COM3 is 3; on a Pi /dev/ttyACM0), with what is plugged in when the port
@@ -24099,6 +24101,9 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   // Network address is filled in
   const pretend = w.connection === 'simulator';
   if (pretend) w.connection = w.realConnection || 'serial';
+  // a WiFi or Ethernet board's saved port is its network port number (4100), never a USB Port: switched to USB here it starts with no
+  // USB Port picked, not "COM4100" (OakBarn Brewery, 2027-01-01, his ESP-32#1 picture)
+  if (w.connection !== 'serial') w.port = '';
   if (!BOARDS.some(([b]) => b === w.board)) w.board = '';      // a board the BruControl Import could not tell: pick it
   boardStart(w);
   let ports = [], win = false, portList = false;
@@ -24204,6 +24209,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         const d = { ...(old || {}), name, id, connection: w.connection, board: w.board };
         delete d.port; delete d.host; delete d.baud; delete d.realConnection;
         if (w.port === USB_LOOK) w.port = '';
+        if (w.connection === 'serial' && usbPortBad(w.port)) throw new Error(usbPortBad(w.port));
         if (w.connection === 'serial') d.port = comPath(w.port, win);
         if (NET_LINKS.includes(w.connection)) d.host = String(w.host ?? '').trim();
         if (pretend && !d.port && !d.host) { d.realConnection = d.connection; d.connection = 'simulator'; }      // still pretend: no board yet
