@@ -10839,7 +10839,8 @@ async function buildBrewery(a, how) {
     else if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
       Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
     // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
-    else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, w.workspace); else u.n++;
+    // (on the Build Tab, where it waits with the rest: the one before it is there now, not on its Tab, so they were put on each other)
+    else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];

@@ -19,7 +19,7 @@ const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h 
 
 // 1. rows in the Widget Reservation Area
 assert.ok(app.includes('      else widgetAreaPut(e, draft.elements, hws); }'), 'an imported item with no vessel');
-assert.ok(app.includes("    else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, w.workspace); else u.n++;"), 'a Hot Side Manual control');
+assert.ok(app.includes("    else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;"), 'a Hot Side Manual control');
 { const mk = new Function('BUILD_AREAS', `${line('const widgetAreaY = ')}\n${fnText('widgetAreaPut')}\nreturn widgetAreaPut;`);
   const put = mk(BUILD_AREAS), tab = 'Build Tab';
   const els = [{ label: 'Spare Pump A', workspace: tab, x: 20, y: 20, w: 150, h: 150 }, { label: 'Spare Pump B', workspace: tab, x: 190, y: 20, w: 150, h: 150 }];
