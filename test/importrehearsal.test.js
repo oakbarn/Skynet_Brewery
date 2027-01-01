@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import { importBruControl } from '../lib/bruimport.js';
 import { rolePicks, namePicks, matchChoices, namedVesselPicks } from '../public/importports.js';
 import { rowProblem } from '../public/wiring.js';
+import os from 'node:os'; import path from 'node:path';
+import { Store } from '../lib/store.js';
+import { Engine } from '../lib/engine.js';
+import { ProcessTemplates, brewSetup, buildBrewDay } from '../lib/brewprocess.js';
 
 // 1. On / Off valve pairs (Rule 6.22) are paired even when the Valves page already made the On output a valve
 {
@@ -85,4 +89,35 @@ import { rowProblem } from '../public/wiring.js';
   // 8. Vessel parts: the names pick the vessel when two share a use
   assert.match(src, /Object\.assign\(vessels, namedVesselPicks\(parts, roles, a, vessels\)\)/);
 }
+// 9. the Brew Day built for vessels whose probe and heater are built in (every Setup Interview vessel): VesselName.DeviceName in the
+// Processes (Rule 5.31), so no Brew_ Process stops on "is built into" when it starts
+{
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rehearsal')), cfg = path.join(d, 'c.json');
+  const elements = [{ name: 'T_Kettle', type: 'temperature', integratedIn: 'g1', vpKind: 'thermowell' }, { name: 'H_Kettle', type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis', integratedIn: 'g1', vpKind: 'element' },
+    { name: 'T_Hot', type: 'temperature' }, { name: 'H_Hot', type: 'digitalOut', subtype: 'element', heatMethod: 'hysteresis' }, { name: 'tm_Boil', type: 'timer' }];
+  fs.writeFileSync(cfg, JSON.stringify({ brewDefaults: { units: 'US' }, elements, graphics: [{ id: 'g1', name: 'Kettle_Vessel', type: 'vessel' }] }));
+  const store = new Store(cfg, path.join(d, 'data')); store.load();
+  const eng = new Engine(store, path.join(d, 'scripts'), { logNow() { } });
+  const pt = new ProcessTemplates(path.resolve('templates/process'), path.join(d, 'user'));
+  const setup = { ...brewSetup({}), fields: { Boil_Probe: 'T_Kettle', Boil_Heater: 'H_Kettle', HLT_Probe: 'T_Hot', HLT_Heater: 'H_Hot', Boil_Timer: 'tm_Boil', Mash_Timer: 'tm_Boil' } };
+  const ref = n => (v => v ? `${v}.${n}` : n)(store.builtInVessel(n));
+  const out = buildBrewDay(setup, pt, elements, ref);
+  assert.ok(out.some(x => x.text.includes('wait Kettle_Vessel.T_Kettle >=')), 'the kettle probe by VesselName.DeviceName');
+  assert.ok(out.some(x => /\bH_Hot\.setpoint/.test(x.text)) && !out.some(x => x.text.includes('.H_Hot')), 'one not built in keeps its own name');
+  for (const x of out) assert.deepEqual(eng.check(x.text).errors.filter(e => /built into/.test(e.msg)), [], `${x.name}: nothing built in is called by its name alone`);
+  const bare = buildBrewDay(setup, pt, elements);
+  assert.ok(bare.some(x => eng.check(x.text).errors.some(e => /built into/.test(e.msg))), 'without it the check stops the Process (what happened)');
+  assert.match(fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8'), /buildBrewDay\(setup, processTemplates, store\.config\.elements \?\? \[\], n => \(v => v \? `\$\{v\}\.\$\{n\}` : n\)\(store\.builtInVessel\(n\)\)\)/);
+  clearTimeout(store._persistTimer);
+}
+// 10. one Step timer for the Mash and the Boil: the Mash starting it is not the boil (no hop alerts, no boil video)
+{
+  const src = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const line = src.split('\n').find(l => l.startsWith('const isBoilStep = '));
+  const isBoilStep = eval(line.replace(/^const isBoilStep = /, '').replace(/;\s*$/, ''));
+  assert.ok(isBoilStep('Brew_5_Boil') && isBoilStep('Brew_3_Boil.2'));
+  assert.ok(!isBoilStep('Brew_4_Mash') && !isBoilStep('Brew_5_Boil_Extra') && !isBoilStep(undefined));
+  assert.match(src, /if \(name === boil && f\.Mash_Timer === boil && !isBoilStep\(process\)\) return;/);
+}
 console.log('import rehearsal tests passed');
+process.exit(0);
