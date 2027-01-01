@@ -1487,6 +1487,24 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .wiringDlg { width: min(1180px, calc(100vw - 16px)); max-height: calc(100vh - 32px); padding-top: 0; }
 .wiringDlg .dlgBar { position: sticky; top: 0; background: var(--panel, inherit); z-index: 2; padding-top: 8px; }
 .wiringDlg h3 { margin: 0; }
+/* the Wiring Table itself (OakBarn Brewery, 2027-01-01 picture; then "Make this dialog as wide to fit the screen"): the full width
+   of the screen, so the Name shows with no sideways scroll; data on one line ("When Possible, No word wrap of Data in a field"), headings may wrap; the table scrolls
+   in its own box under the buttons, so no row shows above the headings */
+.wiringDlg.wiringMain { width: calc(100vw - 16px); max-width: calc(100vw - 16px); }
+.wiringDlg.wiringMain[open] { display: flex; flex-direction: column; overflow: hidden; }
+.wiringMain > .dlgBar, .wiringMain > .bar { flex: none; }
+.wiringMain .wiringScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.wiringMain .wiringScroll .wiringTable thead th { top: -1px; }      /* -1px: the table's collapsed top border, so no line of a row peeks over the headings */
+.wiringMain .wiringTable td { white-space: nowrap; }
+.wiringMain .wiringTable tr.wiringWarn > td { white-space: normal; }
+/* a laptop screen (1366 x 768): the Port list shows its pin with its note cut short (the open list shows it all), the typing boxes
+   and the cell spacing are a little smaller, so the Name still shows with no sideways scroll */
+@media (max-width: 1700px) {
+  .wiringMain .wiringTable select.pinSel { max-width: 9.5em; text-overflow: ellipsis; }
+  .wiringMain .wiringTable input.wiringLabel { width: 9em; }
+  .wiringMain .wiringTable input.wiringVoice { width: 9em; }
+  .wiringMain .wiringTable th, .wiringMain .wiringTable td { padding-left: 5px; padding-right: 5px; }
+}
 .wiringTable { width: 100%; }
 .wiringTable thead th { position: sticky; top: 46px; background: var(--panel, inherit); z-index: 1; }
 .wiringTable td { vertical-align: top; }
@@ -3150,3 +3168,20 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 /* the kept Build note never lies over an open dialog (OakBarn Brewery, 2027-01-01, his picture: the note hid the picture picker's
    buttons): hidden while one is open, back when it closes */
 body:has(dialog[open]) #buildBack { display: none; }
+/* No sideways scroll bar on a dialog (Rule 2.84; OakBarn Brewery, 2027-01-01: "This violates the No Horizontal Scrolling unless absolutely
+   necessary. Check every dialog for horizontal scrolling and get rid of it."): the table dialogs that share the Wiring Table's look (the
+   Interview's import and Manifold Port pages, Manual to Motorized) keep their usual width, but grow with their table, up to the whole
+   screen, when a long Name or Label would not fit. Their text still wraps at the usual width. (The Wiring Table has its own rule.) */
+.wiringDlg:not(.wiringMain):not(.ivPartsDlg):not(.ivNamesDlg) { width: min-content; min-width: min(1180px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+.wiringDlg.valveSwitchDlg:not(.wiringMain):not(.ivPartsDlg):not(.ivNamesDlg) { min-width: min(1500px, calc(100vw - 16px)); }
+/* the Interview's Names page keeps its own width (up to 1860 px); on a smaller screen (a 1366 px laptop) its three text boxes and the
+   cell padding get narrower so the whole table fits with no sideways scroll (2027-01-01, checked with a 3 vessel import) */
+@media (max-width: 1700px) {
+  .ivNamesDlg input.ivLabel, .ivNamesDlg input.ivVoice { width: 9em; }
+  .ivNamesDlg .wiringTable th, .ivNamesDlg .wiringTable td { padding-left: 4px; padding-right: 4px; }
+}
+/* the Process list beside the Process editor is as wide as its longest Process name (up to 440 px), so a long name shows whole, not cut
+   off with a sideways scroll (2027-01-01) */
+.split:has(> .scriptList) { grid-template-columns: fit-content(440px) minmax(0, 1fr); }
+.split > .scriptList { min-width: 260px; }
+.scriptList li { white-space: nowrap; }
