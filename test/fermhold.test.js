@@ -34,7 +34,8 @@ els.FV1_Heat.futureUse = true; assert.match(holdLines(store, dev)[0], / -1 26 /,
 
 for (const [f, ver] of [['../firmware/ESP32_Skynet/ESP32_Skynet.cpp', 'esp32-1.4'], ['../firmware/Skynet_Board/Skynet_Board.cpp', 'esp8266-1.1']]) {
   const fw = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-  assert.ok(fw.includes(`"${ver}"`), ver);
+  const [pre, min] = ver.split('-1.'), have = new RegExp(`"${pre}-1\\.(\\d+)"`).exec(fw);
+  assert.ok(have && +have[1] >= +min, `${ver} or later`);      // the hold came in this version; later ones keep it
   assert.match(fw, /kind == "HOLD"/);
   assert.match(fw, /watchdog: no messages, all outputs OFF"\); holdStart\(\);/, 'the hold starts when the Brain goes quiet');
   assert.match(fw, /watchdogTripped = false; holdStop\(\);/, 'and ends at the first word from the Brain');

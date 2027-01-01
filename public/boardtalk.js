@@ -8,6 +8,8 @@ export const BOARD_COMMANDS = [
   ['HELLO', '', 'to', 'Hello: the Brain asks the board who it is. The board answers HELLO with its name and program version, then reports all its inputs.'],
   ['HELLO', '<name> <program>', 'from', 'Hello back: the board\'s name and the version of its program.'],
   ['PING', '', 'to', 'Are you there? Sent every 2 seconds. A board that hears nothing for its Lost link delay turns every output OFF (a safety).'],
+  ['SYNC', '<n>', 'to', 'Lost-line check (USB boards): how many lines did you get since the last check? Sent after the settings and every 30 seconds.'],
+  ['SYNC', '<n> <lines>', 'from', 'The board\'s count of lines. If it is short, a line was lost on the way, and the Brain sends every setting and output again.'],
   ['CFG WD', '<seconds> S', 'to', 'Lost link delay: if the board hears nothing from the Brain this many seconds, it turns every output OFF.'],
   ['DO', '<pin> <0|1>', 'both', 'Digital output: pin turned OFF (0) or ON (1). The Brain sends it; the board answers with the same line to say it is done.'],
   ['PWM', '<pin> <0-255>', 'both', 'PWM output: how much power on a pin, 0 (none) to 255 (full). 128 is about half.'],
@@ -51,6 +53,7 @@ export function explainLine(line, dir = 'in') {
   switch (w) {
     case 'HELLO': return dir === 'out' ? 'Hello: who are you?' : `Hello back: this board is "${parts.slice(1).join(' ')}".`;
     case 'PING': return 'Are you there? (every 2 seconds; keeps the outputs on)';
+    case 'SYNC': return dir === 'out' ? 'Lost-line check: how many lines did you get?' : `Lost-line check: the board got ${parts[2] ?? '?'} lines.`;
     case 'DO': return `Pin ${a} ${b === '1' ? 'ON' : 'OFF'}${dir === 'in' ? ' (the board says it is done)' : ''}.`;
     case 'PWM': return NUM(b) ? `Pin ${a} power ${Math.round(+b / 255 * 100)} % (${b} of 255).` : `PWM pin ${a}.`;
     case 'AO': return NUM(b) ? `Analog output pin ${a}: ${(+b / 10).toFixed(1)} % (${(+b / 100).toFixed(2)} V on a 0-10 V output).` : `Analog output pin ${a}.`;
