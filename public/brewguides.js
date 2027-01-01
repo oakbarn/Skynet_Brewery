@@ -48,6 +48,7 @@ export const GUIDE_GROUPS = [
     ['rating-beer.html', 'How we rate a beer', 'A 1 to 10 rating sheet, the words from Throw Away to OMG, and what common faults tell you.'],
   ]],
   ['Building your brewery', [
+    ['esp32-temperature-probes.html', 'Start automating with one ESP32 and temperature probes', 'The easiest first step into automation: one ESP32 and a few temperature probes that track temperatures and control nothing.'],
     ['calibrating-probes-and-kettles.html', 'Calibrating thermometers and kettles', 'Check a thermometer or temperature probe in an ice bath and in boiling water.'],
     ['manifold-2-vessel.html', 'A 2 vessel manifold you can upgrade', 'A hand-valve manifold for 2 vessels and 1 pump that can be motorized later, with a parts list.'],
     ['manifold-3-vessel.html', 'A 3 vessel manifold you can upgrade', 'A hand-valve manifold for 3 vessels and one or two pumps that can be motorized later.'],

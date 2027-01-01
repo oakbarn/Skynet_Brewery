@@ -321,6 +321,10 @@
   { "id": 318, "file": "Other_Equipment/Skynet_Contactor_Off.svg" },
   { "id": 319, "file": "Other_Equipment/Skynet_Contactor_On.svg" },
   { "id": 320, "file": "Other_Equipment/Skynet_Fan_Off.svg" },
-  { "id": 321, "file": "Other_Equipment/Skynet_Fan_On.svg" }
+  { "id": 321, "file": "Other_Equipment/Skynet_Fan_On.svg" },
+  { "id": 322, "file": "Other_Equipment/Electric_Stove_Off.svg" },
+  { "id": 323, "file": "Other_Equipment/Electric_Stove_On.svg" },
+  { "id": 324, "file": "Other_Equipment/Gas_Stove_Off.svg" },
+  { "id": 325, "file": "Other_Equipment/Gas_Stove_On.svg" }
  ]
 }

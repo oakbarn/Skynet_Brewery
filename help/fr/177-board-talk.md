@@ -29,6 +29,14 @@ Sur la page **Devices**, cliquez sur **💬 Board Talk** sur l'Interface. Une fe
 - Tapez une ligne dans la case et appuyez sur **Send** (ou Entrée) pour l'envoyer à la carte. Elle est envoyée même en pause. Par exemple `HELLO`
   demande à la carte qui elle est, et `DO 22 1` met la broche 22 sur ON. **Attention :** une ligne que vous envoyez met vraiment des choses en marche et à l'arrêt.
 
+## Lignes perdues en route (cartes USB) {#lost-lines}
+
+Une Mega, une ESP8266 ou une ESP32 sur USB parle à travers une petite puce USB-série, et la carte garde ce qui arrive dans une petite mémoire tampon jusqu'à ce qu'elle ait le temps de le lire. Le Brain envoie donc ses lignes une à une, à un court instant d'intervalle, jamais toutes à la fois.
+
+Les cartes avec le micrologiciel Skynet plus récent (mega-1.2, gc-1.2, esp8266-1.2, m0-1.2, esp32-1.5 et plus) répondent aussi à une vérification des lignes perdues, `SYNC`, après les réglages et toutes les 30 secondes. Si la carte a reçu moins de lignes que le Brain en a envoyé, Board Talk le dit et le Brain renvoie chaque réglage et chaque sortie, pour que la carte corresponde à l'écran. Après 3 essais de suite, le Status de l'Interface dit que des lignes se perdent encore : vérifiez le câble USB.
+
+Avec un micrologiciel plus ancien, une ligne comme `ERR unknown command: DPING` veut dire que deux lignes se sont collées, donc qu'une partie de l'une s'est perdue. Le Brain renvoie alors tout aussi. Chargez le micrologiciel plus récent (⚡ Load firmware) pour avoir la vérification et une mémoire tampon plus grande.
+
 ## Chaque ligne {#every-line}
 
 | Ligne | Envoyée | Ce qu'elle veut dire |
@@ -36,6 +44,8 @@ Sur la page **Devices**, cliquez sur **💬 Board Talk** sur l'Interface. Une fe
 | `HELLO` | Brain → carte | Bonjour : le Brain demande à la carte qui elle est. La carte répond HELLO avec son nom et la version de son programme, puis indique toutes ses entrées. |
 | `HELLO <name> <program>` | carte → Brain | Bonjour en retour : le nom de la carte et la version de son programme. |
 | `PING` | Brain → carte | Tu es là ? Envoyée toutes les 2 secondes. Une carte qui n'entend rien pendant son Lost link delay arrête toutes ses sorties (une sécurité). |
+| `SYNC <n>` | Brain → carte | Vérification des lignes perdues (cartes USB) : combien de lignes as-tu reçues depuis la dernière vérification ? Envoyée après les réglages et toutes les 30 secondes. |
+| `SYNC <n> <lines>` | carte → Brain | Le compte de lignes de la carte. S'il en manque, une ligne s'est perdue en route, et le Brain renvoie chaque réglage et chaque sortie. |
 | `CFG WD <seconds> S` | Brain → carte | Lost link delay : si la carte n'entend rien du Brain pendant ce nombre de secondes, elle arrête toutes ses sorties. |
 | `DO <pin> <0\|1>` | dans les deux sens | Sortie numérique : broche arrêtée (0) ou en marche (1). Le Brain l'envoie ; la carte répond par la même ligne pour dire que c'est fait. |
 | `PWM <pin> <0-255>` | dans les deux sens | Sortie PWM : combien de puissance sur une broche, 0 (aucune) à 255 (pleine). 128 est environ la moitié. |

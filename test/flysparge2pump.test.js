@@ -8,7 +8,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 import { Store } from '../lib/store.js'; import { Engine, compile } from '../lib/engine.js';
 
 const DIR = 'sample_schemas/three-vessel-two-pump';
-const P1 = 'BM_22_DO@Pump_Pump_BH', P2 = 'BM_23_DO@Pump_Pump~2_BH', FL = 'BM_40_DI@Float_Sparge~float_BH';
+const P1 = 'BM_22_DO@Pump_Pump_BH', P2 = 'BM_23_DO@Pump_Pump~2_BH', FL = 'BM_41_DI@Float_Sparge~float_BH';
 const WF = 'BM_3_FLOW@FlowM_Wort~flow_BH', SF = 'BM_2_FLOW@FlowM_Sparge~flow_BH';
 const cfg = JSON.parse(fs.readFileSync(DIR + '/config.json', 'utf8'));
 const el = n => cfg.elements.find(e => e.name === n);

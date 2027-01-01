@@ -88,7 +88,7 @@ console.log('External HERMS tests passed');
 // 13A. Exchanger Wort Out probe (2026-12-31: "I am not sure so I will see it on the Build"): the imported probes to pick from, Choose Probe
 // first and never a guess; kept on the vessel box and the built vessel; the Brew Process job takes it; none set: the Mash says so
 { assert.ok(app.includes("...(isExternalHerms(w.herms) ? [['hermsProbe', '13A. Exchanger Wort Out probe', 'sel', [['', 'Choose Probe'], ...(w._extProbes || [])"), '13A row, Choose Probe first');
-  assert.ok(app.includes("work._extProbes = ivProbeChoices(a);"));
+  assert.ok(app.includes("work._extProbes = ivProbeChoices(a, ctx.importItems);"));
   assert.ok(app.includes("if (isExternalHerms(w.herms) && w.hermsProbe) g.hermsProbe = String(w.hermsProbe); else delete g.hermsProbe;"));
   const { VESSEL_BOX_KEYS } = await import('../public/setupinterview.js'); assert.ok(VESSEL_BOX_KEYS.includes('hermsProbe'));
   const base = { elements: [{ name: 'BM_59', type: 'temperature', bru: { name: 'MB_59_10K_MashReturn_B1' } }, { name: 'BM_61', type: 'temperature', label: 'Wort Out', bru: { name: 'MB_61_10kWortOut_B1' } },

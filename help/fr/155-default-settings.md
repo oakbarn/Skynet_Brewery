@@ -97,7 +97,7 @@ sans cette Interface ou ce Tab commence à l'ancienne façon.
 
 ## Brewer Type {#brewer-type}
 
-Ce que cette brasserie brasse d'habitude : **Extract Can Kit**, **Extract Partial Grain and Hops**, **BIAB (Brew in a Bag)**, **All In One Brewer** (tous deux des recettes All Grain, niveau 4), **All Grain** (au départ) ou **All Grain (own Grain Mill)**. Quand un jour de brassage ne trouve aucune recette, la fenêtre **No Recipe Found** commence sur ce choix, et vous pouvez en choisir un autre. Voir [Aucune recette trouvée](100-brew-process#no-recipe-found).
+Ce que cette brasserie brasse d'habitude : **No Boil Kit** (une nouvelle recette de niveau 1 commence avec No Boil coché), **Extract Can Kit**, **Extract Partial Grain and Hops**, **BIAB (Brew in a Bag)**, **All In One Brewer** (tous deux des recettes All Grain, niveau 4), **All Grain** (au départ) ou **All Grain (own Grain Mill)**. Quand un jour de brassage ne trouve aucune recette, la fenêtre **No Recipe Found** commence sur ce choix, et vous pouvez en choisir un autre. Voir [Aucune recette trouvée](100-brew-process#no-recipe-found).
 
 Chaque liste déroulante tient sur une ligne : cliquée, elle s’élargit pour montrer son choix le plus long, puis reprend sa taille. **Entrée** dans une liste déroulante passe au champ suivant ; elle n’ouvre pas les choix (depuis le dernier champ, elle va au bouton principal, comme **Next** ou **Save**). Dans la boîte d’une cuve, Entrée passe une pièce encore sur **None** (Sight Gauge, Volume Pressure Sensor, flotteurs, Heater 2, Sparge Return, Steam Slayer, HERMS Coil, Additional IP) ; la touche Tab ou un clic l’atteint toujours. Cliquez dessus, ou utilisez les flèches, pour la changer.
 

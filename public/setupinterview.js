@@ -39,7 +39,7 @@ import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 export { MF_OPTS } from './premanifold.js';
-import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, mfShared, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
+import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, mfShared, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS, planNoRet } from './premanifold.js';
 import { SKIP_JOB } from './heatmethod.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
@@ -168,7 +168,7 @@ export const sizeUnit = (kind, units) => kind === 'len' ? (units === 'Metric' ? 
 export function sizeVolume(v, units) {
   const k = units === 'Metric' ? 1 / 2.54 : 1, d = +v?.diameter * k, hh = +v?.vheight * k;
   const gal = d > 0 && hh > 0 ? Math.PI / 4 * d * d * hh / 231 : 0;
-  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 10) / 10;
+  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 100) / 100;      // 2 decimals (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please")
 }
 // the Safe Element Volume: the liquid up to the top of the element plus the buffer, in gallons or liters (0 when it cannot be worked out)
 export function sizeSafe(v, units) {
@@ -827,7 +827,7 @@ export function designationPops(a, v, use) {
 // "HLT Only"; the maker: "not designed for Brew In Bag or mashing directly in the unit")
 export const AIO_HLT_ONLY = ['digiboil'];
 export const aioRolesOf = w => AIO_HLT_ONLY.includes(w?.graphic) ? PROCESS_ROLES.filter(([f]) => f === 'processHlt') : PROCESS_ROLES;
-export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : aioRolesOf(w).map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
+export const processFieldsOf = (w, a, v) => w.aio ? (automateOff(a) || a?.[v + 'Skynet'] === false ? [] : aioRolesOf(w).map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
   : w.tempKind === 'electronic' && VESSEL_PROCESS[w.vtype] ? [['process', w.vtype]] : [];
 // the vessels that could do each job (a General Type: Brew Kettle, Mash Tun, HLT), as [vessel, its Process box]. Two or more for one job:
 // every one of them starts on Choose, and the names are picked on Brewing Processes after the last vessel (OakBarn Brewery, 2026-12-14,
@@ -895,7 +895,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || heat === 'aio' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
+    outlet: simple === 'plain' ? 'none' : v === 'vessel' && a?.potKind === 'one' && p.skirt && ['spigot', 'ball'].includes(onePotClean(a?.onePot)?.outlet) ? 'spigot' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
     ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), gas: ['ng', 'hplp', 'lplp'].includes(a?.defGas) ? a.defGas : '', igniter: IGNITER_PICKS.includes(ignitionKey(a?.defIgniter)) ? ignitionKey(a.defIgniter) : '',      // 10A and 10B start on Default settings' Gas Defaults, else Choose (OakBarn Brewery, 2026-12-18)
     tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none', spargeShut: '',      // 11A. Sparge Return starts on Choose, a must with a Sparge Arm (OakBarn Brewery, 2026-12-19)
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
@@ -962,7 +962,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   // the Manual Valves picked on the Plan (VALVE_PAGES, one page a vessel): a Motorized one is kept as on the vessel's box; not asked leaves
   // the box's; a QD on the valve's end. The Sparge Return's is its Inlet Shutoff
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
-  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
+  if (['newiot', 'knowiot'].includes(automationOf(a))) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
     if (choices.some(([m]) => m === x)) w[vf] = x;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
@@ -1071,7 +1071,7 @@ export const skyTicksOf = q => q?.sky ? (q.sky.ticks || [q.sky.tick]) : [];
 export const skyStartOf = (q, tick, a) => typeof q?.sky?.start === 'function' ? q.sky.start(tick, a) : q?.sky?.start;
 export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.tip(tick) : q?.sky?.tip;
 // Skynet Control? of a vessel or fermentor as answered (or its start)
-export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
+export const skyOn = (a, key, tick, start) => automateOff(a) ? false : a?.[key] ?? start ?? true;
 export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, v === 'vessel' && a?.potKind === 'one' ? false : skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a Contactor or Safety Relay ahead of an electric heat (Rule 6.63; OakBarn Brewery, 2026-12-31: "in the set up for each element ... if there
 // is a Contactor or Relay Safety in addition to the On/Off of the heater"; "And a Relay can do the same as the contactor"): a Tick Box under
@@ -1085,9 +1085,11 @@ export const safetyOn = (a, v, heat) => safetyShows(a, v, heat) && a?.[v + 'Cont
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
 export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
-  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
+  return automateOff(a) ? false : c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
 // No temperature probe (OakBarn Brewery, 2026-12-31: "Not cooled and there is no temp probe. Should be a choice"): no Device, no Port
 export const FERM_NO_PROBE = ['none', 'No temperature probe'];
+// the one vessel's suggested Label (OakBarn Brewery, 2027-01-01, his 4.2 picture: "have the name My Brew Pot instead of Your Vessel")
+export const ONE_VESSEL_SUG = 'My Brew Pot';
 export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v) || v === FERM_NO_PROBE[0]) return v;
   // a small fermentor (Bucket, Carboy, Fermzilla ...) starts on No temperature probe, External Controlled only when picked (OakBarn Brewery,
   // 2027-01-01, his 4.8 picture: "Not Done, was asked about before"); a big one still starts on External Controlled
@@ -1454,14 +1456,18 @@ export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?
 // pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
 export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};
 export const pumpCoverOf = (a, n) => hasCover(ivPumpModel(a, n)) ? pumpBoxOf(a, n).cover || 'None' : 'None';
-export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
+// Automation unticked: every pump is switched by hand (its Skynet answer kept for when Automation is ticked again, 2027-01-01)
+export const manualPumpOf = (a, t) => (automateOff(a) || onePotBrewer(a)) && !isManualType(t) ? (isSumpType(t) ? 'sumpManual' : 'manual') : t;
+export const pumpTypeOf = (a, n) => manualPumpOf(a, PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff');
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   // pair: the Pump is a drop down on the Pump Type page, under the Tick Boxes, not a page of pictures (OakBarn Brewery, 2026-12-02, his
   // 5.2 picture); both start from Default settings, and the user may change them
   return [{ id: `p${n}Type`, startTicked: true, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true, pair: `p${n}Model`, model: n,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
       // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
-      choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
+      // Automation unticked: only the Manual pumps (no Skynet Control, 2027-01-01)
+      choices: (ctx, a) => automateOff(a) || onePotBrewer(a) ? PUMP_TYPES.filter(([k]) => isManualType(k)) : PUMP_TYPES,
+      start: (ctx, a) => manualPumpOf(a, [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff') },
     // the pictures of its Pump Type; the Cover only for a pump with a Cover drawn (not a Sump Pump)
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
@@ -1847,6 +1853,9 @@ export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v =>
   why: 'Confirm the valves: they may already be set on the vessel\'s box, earlier in the Brewery step; if not, this is an easy way to set them. Pick the one you have on each, and choose how it is connected to the Manifold. A place the vessel does not have shows ⛔.',
   start: () => true }));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
+// the choices 6.1 shows (OakBarn Brewery, 2027-01-01, his 6.1 picture: "No Automation, this is skipped"): the Automation Tick Box on
+// 3.1 decides No Automation now, so 6.1 only shows when it is ticked and offers the other three
+export const AUTOMATION_PICKS = AUTOMATION_KINDS.filter(([k]) => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
 // ---- New to IoT Arduino: the Read Me (OakBarn Brewery, 2026-11-29, his "Introduction to Arduino" document: "Break this into dialogs
@@ -1949,7 +1958,7 @@ export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1
 // lists every Device the vessels and fermentors need; ⚙ Set opens the same Add Device dialog as a build (Interface, Port, Tab, Name),
 // and its save only puts it back on the list, Saved. Once all are saved, the Build Tab (the last step, to come) makes them.
 // The Interfaces set up so far (named), each cleaned
-export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(a?.automation) ? []
+export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(automationOf(a)) ? []
   : IFACE_NUMS.slice(0, ic).map(i => ifaceClean(a?.[`iface${i}`])).filter(o => o.name); };
 // The Gas Burner (Rule 6.49, public/gasburner.js): its Gas Valve Types, its powers and its 10B. Igniter list (Integrated in it, a tick
 // choice, never a follow-up question), the same words as the Build Tab
@@ -1986,7 +1995,7 @@ function portNeedsAny(a, t) {
   // a pump of the Manifold Interview: the pump itself (its Add Pump box, as on the Build Tab)
   // (No Automation: no Ports, so no pumps on the list)
   // a Manual one (2026-11-30) has no Port: it is placed as a Manual Pump Widget when the brewery is built
-  if (t[0] === 'p') { if (a?.automation !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1) && !isManualType(pumpTypeOf(a, t.slice(1)))) put('pump'); return out; }
+  if (t[0] === 'p') { if (automationOf(a) !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1) && !isManualType(pumpTypeOf(a, t.slice(1)))) put('pump'); return out; }
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
@@ -2149,14 +2158,24 @@ export const MF_PARTS_POP = { title: 'This Manifold needs real parts', lines: ['
   'Every valve place starts as a Manual Valve, and Skynet sets up the Manifold Sets your Processes use. A place with no valve can be made a pipe later in its Properties on the Build Tab.',
   'Not what you want? ↩ Choose a different Manifold is on the pages after this one, until Save and Build all.'] };
 // the Manifolds to pick from (Draw my Own first); the sample Manifolds are added as they are made
-export const MF_PICKS = [['own', 'Draw my Own'], ['skynet', "Skynet's Pre-Made Manifold"], ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermentor outlet"],
-  ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply"]];
+// a line under each choice in plain words (OakBarn Brewery, 2027-01-01, his 5.8 picture: "We need to explain this one")
+export const MF_PICKS = [['own', 'Draw my Own', 'draw your own on the Manifold Grid: any vessels, pumps and valves'],
+  ['skynet', "Skynet's Pre-Made Manifold", 'your vessels joined on one manifold with your valves; each vessel also gets a QD hose back into its top'],
+  ['skynetFerm', "Skynet's Pre-Made Manifold with a Fermentor outlet", 'the same, with a valve at the end that sends the wort to a fermentor'],
+  ['skynetFermTap', "Skynet's Pre-Made Manifold with a Fermentor outlet and TAP Water Supply", 'the same, with a tap water valve to fill your vessels too']];
+// One Pot only, first (2027-01-01: "the pot with just a single hose connected to a spigot needs to be there with the valve as the spigot";
+// "with 1 Pot no automation a transfer pump may be in the mix")
+export const MF_HOSE_PICKS = [['hose', 'Just a hose on the spigot', 'your pot, its spigot as the valve, and one hose'],
+  ['hosePump', 'Hose, Transfer Pump, hose', 'a hose from the spigot to your Transfer Pump, and a hose from the pump on']];
 // the choices that fit the answers so far (OakBarn Brewery, 2026-12-24: "This needs to be dynamic with some equipment choices earlier in the
 // interview. 1 vessel 2 vessel, 3 vessel (no more standard vessel after 3) and pumps (0,1,2,3 only)"): more than 3 vessels or 3 pumps =
 // Draw my Own only; 0 pumps = no Fermentor outlet (it is on a pump's outlet)
 // no pump: the same choices as Gravity ones ("Gravity fill as an Option"): the vessels drain down the Outlet row, no pump
-export const mfPicksFor = a => { const pl = mfPlanOf(a); if (!premadeFits(pl.vessels, pl.pumps)) return MF_PICKS.filter(([k]) => k === 'own');
-  return pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold')]); };
+export const mfPicksFor = a => { const pl = mfPlanOf(a), hp = onePotBrewer(a) ? MF_HOSE_PICKS.filter(([k]) => k === (pl.pumps ? 'hosePump' : 'hose')) : [];
+  if (!premadeFits(pl.vessels, pl.pumps)) return [...hp, ...MF_PICKS.filter(([k]) => k === 'own')];
+  return [...hp, ...(pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w, t]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold'), k === 'skynet' && planNoRet(pl) ? MF_ONE_POT_GRAVITY_LINE : t]))]; };
+// One Pot, no pump, no Tap Water: nothing goes back into the pot, so no QD hose (2027-01-01; the picture and the build match it)
+export const MF_ONE_POT_GRAVITY_LINE = 'your pot drains through its spigot down the manifold to the Gravity outlet; nothing goes back into the pot';
 // the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
 // picks again for the new count; Skynet never carries the old pick over
 export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPumpsRaw(a)}`;
@@ -2183,6 +2202,21 @@ export const TAP_MIN_LINES = ['• A drinking water safe hose from a hose bib (a
 // the Water page (OakBarn Brewery, 2026-12-24: "add that the Water Tab and SPG are basically built behind the curtain and this is generally
 // to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab and spg as the
 // default but explain if not found to work correctly it needs a tap water source and valve to control the flow")
+// With Automation unticked, 5.2 asks only how long the hose takes to fill 1 gallon (4 liters) instead of the Water Tab picks (OakBarn
+// Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose is time"). Saved as brewDefaults.hoseSpg in
+// seconds per gallon (the SPG of Rule 16.15, filled and stopped by hand), blank = not set. No Water Tab is built without Automation
+export const HOSE_FILL_WHY = 'You open and close the hose yourself: Skynet controls nothing. Time how long your hose takes to fill a gallon jug (or 4 liters) '
+  + 'and type the seconds. Skynet uses it to work out how long each fill takes. Leave it blank if you don\'t know yet.';
+// his caveat, large on the page (OakBarn Brewery, 2027-01-01, typos fixed: "with a big Caveat that they are responsible to watch the fill as
+// the timing is only a "guesstimate" ... experience is the best value"); Brew Day shows the short one beside each fill time
+export const HOSE_CAVEAT = 'You are responsible for watching the fill. The timing is only a "guesstimate" and not a true technically valid figure, '
+  + 'because too many variables can change from day to day and affect those numbers. Experience is the best value.';
+export const HOSE_CAVEAT_SHORT = 'Guesstimate only. Watch the fill.';
+export const hoseSpgOf = (v, units) => { const n = +String(v ?? '').trim(); return String(v ?? '').trim() === '' || !(n > 0) ? null : Math.round((units === 'Metric' ? n * L_PER_GAL / 4 : n) * 10) / 10; };
+// one pot: the One Pot plan, or a single Hot Side vessel
+export const onePotBrewer = a => a?.potKind === 'one' || vesselCountOf(a?.vesselCount) === 1;
+export const MANIFOLD_SIMPLE = 'A Manifold can be very simple. It can be anything from a hose connected to the spigot of a Brew Pot on a stove to a large '
+  + 'automated system with 3 (or more) vessels, pumps and valves. Click Yes even if you only have a hose connected to a spigot.';
 export const WATER_BEHIND = 'Skynet builds the water transfers (the Transfer Profile rows and their SPG gGlobals) by itself for the standard Brew Day, whatever you pick here. This choice decides if you see them on a Tab, with some options of your own, and how a transfer is timed.';
 export const WATER_TAP_NOTE = 'Tap water fills need a tap water source and a valve to control the flow to work correctly. Your answers so far have none: until there is one, Skynet asks you to fill a vessel from the tap by hand. Vessel to vessel transfers are not affected.';
 // an imported valve that looks like the tap water one (its name or label says tap, water or hose bib)
@@ -2231,9 +2265,9 @@ export const mfPumpsCaveat = a => { const n = mfPumpsRaw(a), m = (mfPumpsInOf(a)
 export const MF_PUMPS_IN_HEAD = `Pumps in this Manifold (up to ${PREMADE_MAX_PUMPS})`;
 export const mfPlanOf = a => ({ vessels: mfBig(a) ? PREMADE_MAX_VESSELS : vesselCountOf(a?.vesselCount) ?? 1, join: mfJoinOf(a),
   pumps: mfPumpsBig(a) ? mfPumpsInOf(a).length : mfPumpsRaw(a), pumpsIn: mfPumpsInOf(a),
-  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no', fermRoom: a?.fermManifold === 'yes',
+  fermenter: a?.mfPick === 'skynetFerm' || a?.mfPick === 'skynetFermTap', tap: a?.mfPick === 'skynetFermTap', fermQd: a?.fermManifold === 'no' && !onePotBrewer(a), fermRoom: a?.fermManifold === 'yes' && !onePotBrewer(a), onePot: onePotBrewer(a),      // One Pot: no Fermentor Room page, a plain hose (2027-01-01)
   manual: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfManual) ?? 0 : 0,
-  motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' ? mfValvesOf(a?.mfMotor) ?? 0 : 0,
+  motor: a?.haveManifold === 'yes' && a?.mfValves === 'yes' && !automateOff(a) ? mfValvesOf(a?.mfMotor) ?? 0 : 0,      // none without Automation (2027-01-01)
   labels: mfTags(a).map(t => ownerLabel(a, t)), uses: mfTags(a).map(t => a?.[t + 'Use'] || ''),
   returns: mfTags(a).map(t => returnKindOf(a, t)),
   own: mfTags(a).map(t => ownValvesOf(a, t)),
@@ -2367,8 +2401,35 @@ export const SPARGE_NOTE = 'You are not "locked" into a Sparge Method; this sets
 export const LOW_OXYGEN_TIP = 'Tick if you brew Low Oxygen. It only sets your default; any brew can still be made either way.';
 export const SPARGE_TIP = 'The sparge you use most. New Recipes start on it, and you can change it on any Recipe.';
 export const lowOxygenShown = t => LOW_OXYGEN_TYPES.includes(t);
+// Automation, asked early, under the Brewer Types on 3.1 (OakBarn Brewery, 2027-01-01, his 3.1 picture: "Ask about automation early (if
+// BruControl import have it clicked). If unclicked all Tick Marks for Skynet Control not displayed"). Saved as brewDefaults.automate:
+// false = every Skynet Control? tick is hidden and its item is set by hand (the answers are kept, not built from); left out (a Schema
+// from before this) = as before. Starts ticked when the Import folder has an Importer's file, and .brucfg Import on 3.2 ticks it
+export const AUTOMATE_WORDS = 'Tick Automation if you intend to automate your Brewery. This means that you will need an Interface (an Arduino, '
+  + 'or a Pi 4 or newer). Skynet can guide you through a Brew Day with zero automation, and starting with no automation is recommended for '
+  + 'novice brewers. Automating a brewery is a lot more than just buying an Arduino or Pi, as there are relays, pumps, valves and lots of '
+  + 'other goodies that will be on your wish list once you start. And there is the wiring, which can be complex. There is a lot of help '
+  + 'on the web (HomeBrewTalk for one). The great thing about Skynet is that if you grow in your brewing, Skynet can grow right along with '
+  + 'you. Setting up a Brewery for automation includes electrical work, which should be done by a licensed professional.';
+// his second paragraph (OakBarn Brewery, 2027-01-01, typos fixed: "an interface can start with something as simple as a single ESP-32 with one
+// wire probes that control nothing but allow a brewer to track temperature ... a great place to start automation")
+export const AUTOMATE_START = 'An Interface can be as simple as a single ESP32 with a few OneWire temperature probes. They control nothing, but they '
+  + 'let you track your temperatures. The wiring and setup are inexpensive and not too complicated, so it is a great place to start automation. '
+  + 'If you want that, tick Automation. The guide on it:';
+export const AUTOMATE_GUIDE = 'esp32-temperature-probes.html';      // on oakbarnbrewery.com/brewing/ (public/brewguides.js)
+export const AUTOMATE_TIP = 'Ticked: the Interview asks which items Skynet controls (the Skynet Control? ticks). Unticked: everything is set by hand.';
+export const automateOff = a => a?.automate === false;
+// Automation unticked: the Interface step is left out, and no Interface is set up or built (Fritz, 2027-01-01: "No Interface interview
+// or set up"). One exception to NO AUTO SKIP. His rule for it (2027-01-01, typos fixed): "anything associated with a Skynet controlled item
+// can be removed. If no Skynet control (manual) it can still be available": the Motorized Valve pages go too. He may name more pages:
+// add their steps (or question ids) here
+export const NO_AUTOMATE_SKIP = ['Interface', 'mfMotor', 'mfMotorWiring'];
+export const NO_AUTOMATE_STEP_TIP = 'Not needed without Automation. Tick Automation on the Brewer Type page to set it up.';
+export const noAutomateSkips = (q, a) => automateOff(a) && (NO_AUTOMATE_SKIP.includes(q.step) || NO_AUTOMATE_SKIP.includes(q.id));
+// the Interface answer that counts: Automation unticked = No Automation (the answer itself is kept for when it's ticked again)
+export const automationOf = a => automateOff(a) ? 'none' : a?.automation;
 export const spargeShown = t => SPARGE_TYPES_FOR.includes(t);
-export const BREWER_TICKS = [['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
+export const BREWER_TICKS = [['noboilkit', 'No Boil Kit'], ['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
 const L_PER_GAL = 3.785411784;
 const round2 = n => Math.round(n * 100) / 100;
 
@@ -2673,10 +2734,13 @@ export const SETUP_QUESTIONS = [
     ask: 'The Manifold Interview',
     why: 'The pumps that move your wort and water. Next ▶ starts it. Skip keeps Skynet\'s own answers; you can change each one any time on ☰ Menu > Default settings.' },
   { id: 'pumpTotal', step: 'Manifold', kind: 'num', save: 'defaults', min: PUMPS_MIN, max: PUMPS_MAX,
-    head: 'Number of Pumps', defPump: true, under: a => aioPumpInAny(a) ? [AIO_PUMP_COUNT_LINE] : [],
+    head: a => onePotBrewer(a) ? 'Transfer Pump' : 'Number of Pumps', defPump: a => !onePotBrewer(a), under: a => aioPumpInAny(a) ? [AIO_PUMP_COUNT_LINE] : [],
     // the same look as the Number of Hot Side Vessels page (OakBarn Brewery, 2026-12-03, his 5.1 picture: "Just repeat the look though out
     // all the dialogs so they are consistent from one Dialog to the next. KISS and the same"): its range beside the box
-    ask: 'How many pumps do you have (or are you building)?',
+    // a One Pot brewer (OakBarn Brewery, 2027-01-01, his 5.5 picture: "Reword this for a one pot brewer saying this is just in case they have
+    // a manual transfer Pump. If they have none, just Skip"; "with 1 Pot no automation a transfer pump may be in the mix"): the only pump question
+    ask: a => onePotBrewer(a) ? 'Do you have a manual Transfer Pump? How many?' : 'How many pumps do you have (or are you building)?',
+    whyOnePot: 'This is just in case you have a pump that you switch on by hand to move wort or water. If you have none, just click Skip.',
     after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`, noWhy: true,
     why: 'Count the pumps that move wort and water: 0 for none. The next questions ask about each one.',
     // starts on 0, never blank (OakBarn Brewery, 2027-01-01, his 5.1 picture: "Why not defaulted to zero?"); an import still fills in its pumps
@@ -2685,7 +2749,11 @@ export const SETUP_QUESTIONS = [
   // Water (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen a second option for SPG"; "Water
   // is Option in setup interview then on Hamburger Menu"): one page of Tick Boxes, never a follow-up question. Made once the build is
   // saved (public/watertabs.js); later on ☰ Menu > Water and SPG Tabs
-  { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults',
+  { id: 'hoseFill', step: 'Manifold', kind: 'num', save: 'defaults', byUnits: true, min: 1, max: 3600, show: a => automateOff(a),
+    head: 'Water', ask: a => `How long does your hose take to fill ${a?.units === 'Metric' ? '4 liters' : '1 gallon'} (seconds)?`,
+    why: HOSE_FILL_WHY, caveat: HOSE_CAVEAT, safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
+    start: (ctx, a) => { const x = +ctx.defaults?.hoseSpg; return x > 0 ? String(Math.round((a?.units === 'Metric' ? x * 4 / L_PER_GAL : x) * 10) / 10) : ''; } },
+  { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', show: a => !automateOff(a),
     head: 'Water', ask: 'Do you want a Water Tab to fill your vessels?',
     why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
     choices: WATER_PICKS, noWhy: true,
@@ -2706,23 +2774,31 @@ export const SETUP_QUESTIONS = [
 
   // Pre-Made Processes and Pre-Made Manifolds (OakBarn Brewery, 2026-12-08, his page): first the words, then the Manifold now; Yes: its
   // pumps and valves; No: plan one now or draw your own; then the Manifolds to pick from, then the Processes
-  { id: 'premadeIntro', step: 'Manifold', kind: 'info', save: 'none',
+  { id: 'premadeIntro', step: 'Manifold', kind: 'info', save: 'none', show: a => !onePotBrewer(a),      // One Pot: 5.8 explains each choice (2027-01-01)
     head: 'Brew Process', ask: 'Pre-Made Processes and Pre-Made Manifolds', readme: PREMADE_PAGE, why: 'Next ▶ goes on.' },
   { id: 'haveManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true,
     head: 'Your Manifold', ask: 'Do you have a Manifold now?',
+    // his paragraph under Yes and No (OakBarn Brewery, 2027-01-01, his 5.4 picture, grammar fixed)
     why: 'The pipes, hoses and valves that join your vessels and pumps.',
+    belowTicks: [MANIFOLD_SIMPLE],
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.haveManifold || '' },
   { id: 'mfPumps', step: 'Manifold', kind: 'num', save: 'defaults', ifSet: true, min: PUMPS_MIN, max: PUMPS_MAX, when: { haveManifold: 'yes' },
+    // a One Pot brewer (OakBarn Brewery, 2027-01-01, his 5.5 picture: "Reword this for a one pot brewer saying this is just in case they have
+    // a manual transfer Pump. If they have none, just Skip")
+    // not asked of a One Pot brewer: Number of Pumps asks about a manual Transfer Pump instead, and it is the Manifold's too (2027-01-01)
+    show: a => !onePotBrewer(a),
     head: 'Your Manifold', ask: a => `According to your answers, you have ${pumpTotalOf(a?.pumpTotal) ?? 0} pumps now. How many Pumps do you want in the Manifold?`,
     after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`,
     why: 'Only the pumps in the Manifold, the ones that move wort and water between your vessels. A pump that is part of a vessel (an All in One) is already set with its vessel. It starts on the pumps you have now.',
     // his words and an electricity caveat under the hint (OakBarn Brewery, 2026-12-28, his 5.9 picture, spelling corrected)
-    under: ['Additional Pumps will be added as Manual Pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet.',
+    under: a => [...(automateOff(a) ? [] : ['Additional Pumps will be added as Manual Pumps. You can change them to Skynet Control once you have wired them to be controlled by Skynet.']),
       '⚠ Electricity can kill. OakBarn Brewery and Skynet are not electricians and can give no electrical advice. Consult a Licensed Electrician.'],
     start: (ctx, a) => ctx.defaults?.mfPumps != null && ctx.defaults.mfPumps !== '' ? String(ctx.defaults.mfPumps) : String(pumpTotalOf((a ?? ctx.defaults)?.pumpTotal) ?? '') },
   { id: 'mfValves', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { haveManifold: 'yes' },
     head: 'Your Manifold', ask: 'Does it have valves in the Manifold?',
-    why: 'Manual valves you turn by hand, or Motorized valves Skynet turns.',
+    why: 'Manual valves you turn by hand, or Motorized valves Skynet turns.', whyNoAuto: 'Manual valves you turn by hand.',
+    // One Pot (2027-01-01: "They could add valves and have a more sophisticated brewery set up if they have been brewing for a while")
+    whyOnePot: 'This is just in case you have added valves besides the pot\'s spigot. If you have none, just click Skip.',
     // his words under the hint (OakBarn Brewery, 2026-12-17, his 5.10 picture)
     under: ['These are other valves and do not include any added to a Vessel earlier.'],
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.mfValves || '' },
@@ -2753,7 +2829,8 @@ export const SETUP_QUESTIONS = [
   // open it Batch Sparges too
   // the Fermentor Room Manifold (OakBarn Brewery, 2026-12-27: "Interview question if they have a fermentor room manifold if not, QD Hose"):
   // Yes, the Fermentor outlet ends on the Tab Link to the Fermentor Tab; No, on a Quick Disconnect hose put on the fermentor
-  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => mfShowPick(a) && premadeFits(mfPlanOf(a).vessels, mfPlanOf(a).pumps),      // only Skynet's Manifolds use it
+  // not for a One Pot brewer (OakBarn Brewery, 2027-01-01, his 5.7 picture: "1 pot this goes away"): a plain hose to the fermentor
+  { id: 'fermManifold', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, show: a => !onePotBrewer(a) && mfShowPick(a) && premadeFits(mfPlanOf(a).vessels, mfPlanOf(a).pumps),      // only Skynet's Manifolds use it
     head: 'Your Manifold', ask: 'Do you have a Fermentor Room Manifold?',
     why: 'Fixed pipes and valves that take the wort to your fermentors. Yes: the Fermentor outlet of Skynet\'s Manifold ends on a Tab Link to your Fermentor Tab. No: it ends on a Quick Disconnect hose you put on the fermentor.',
     choices: YES_NO_TICKS, start: ctx => ctx.defaults?.fermManifold || '' },
@@ -2766,7 +2843,9 @@ export const SETUP_QUESTIONS = [
     why: "Skynet's Pre-Made Manifold is made from your vessels and the pumps in the Manifold, with your valves on it; it goes with the Pre-Made Processes. The Fermentor outlet is a valve on the pump's outlet that sends the wort to a fermentor. Draw my Own: you draw it on the Manifold Grid (circles and lines) and Skynet builds it, or you draw it on the Build Tab.",
     choices: (ctx, a) => mfPicksFor(a ?? ctx?.defaults), under: a => { const w = mfPickWords(a); return [...(a?.mfRepick ? [MF_REPICK_LINE] : []), ...(w ? [w] : []), ...(a?.flySparge === 'yes' && mfPlanOf(a).vessels === 3 && mfPlanOf(a).pumps === 1 ? [MF_FLY_ONE_PUMP] : []), ...(mfPicksFor(a).some(([k]) => k !== 'own') ? [MF_PARTS_CAVEAT] : [])]; },
     onPickPop: Object.fromEntries(MF_PICKS.filter(([k]) => k.startsWith('skynet')).map(([k]) => [k, MF_PARTS_POP])),
-    start: (ctx, a) => !mfPickStale(a ?? ctx?.defaults, ctx?.defaults) && mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick : '',
+    // One Pot with no valves added: the hose choice to start (2027-01-01)
+    start: (ctx, a) => !mfPickStale(a ?? ctx?.defaults, ctx?.defaults) && mfPicksFor(a ?? ctx?.defaults).some(([k]) => k === ctx.defaults?.mfPick) ? ctx.defaults.mfPick
+      : (x => onePotBrewer(x) && mfPlanOf(x).manual === 0 ? (mfPlanOf(x).pumps ? 'hosePump' : 'hose') : '')(a ?? ctx?.defaults ?? {}),
     // Draw my Own: the Manifold Grid as it was left (OakBarn Brewery, 2026-12-13, Rule 5.48); its ▦ button opens it
     optTicks: a => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) && mfShared(mfPlanOf(a).vessels, mfPlanOf(a).pumps),
     svg: (a, ctx) => String(a?.mfPick || '').startsWith('skynet') && mfPicksFor(a).some(([k]) => k === a.mfPick) ? premadeSvg(mfPlanOf(a)) : a?.mfPick === 'own' && ctx?.defaults?.mfGrid ? mgSvg(mgFromFile(ctx.defaults.mfGrid).m || { nodes: [], lines: [] }, { scale: 0.7 }) : '' },
@@ -2785,8 +2864,8 @@ export const SETUP_QUESTIONS = [
   // information now and change it after the Interface is set). First question: Fritz's four Tick Boxes; each answer branches
   { id: 'automation', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true,
     head: 'Interface', ask: 'How automated is your brewery?',
-    why: 'Tick the one that fits you. No Automation skips the rest of the Interface questions. Each of the others goes on to its own questions.',
-    choices: AUTOMATION_KINDS, start: ctx => AUTOMATION_KINDS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
+    why: 'Tick the one that fits you. Each one goes on to its own questions.',
+    choices: AUTOMATION_PICKS, start: ctx => AUTOMATION_PICKS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
   // New to IoT Arduino: the Read Me, then the Plan (pages to read: Next ▶ goes on)
   // (OakBarn Brewery, 2026-11-29: his Introduction to Arduino, one dialog per page, IOT_DIALOGS)
   ...IOT_DIALOGS.map((pg, i) => ({ id: 'ifaceIot' + (i + 1), step: 'Interface', kind: 'info', save: 'none', when: { automation: 'newiot' },
@@ -2989,7 +3068,7 @@ export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
   return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
-export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf) && (aioKnown(a, q.aioOf) || !q.aioNew)) && (!q.show || q.show(a, ctx)));
+export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && !noAutomateSkips(q, a) && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf) && (aioKnown(a, q.aioOf) || !q.aioNew)) && (!q.show || q.show(a, ctx)));
 // a size typed beside Tick Boxes (a fermentor's): kept in liters, shown and typed in gallons or liters by the Units
 export const volShown = (l, units) => l == null || l === '' ? '' : round2(units === 'Metric' ? +l : +l / L_PER_GAL);
 export const volLiters = (t, units) => t === '' || t == null || !(+t > 0) ? null : Math.round((units === 'Metric' ? +t : +t * L_PER_GAL) * 1000) / 1000;
@@ -3007,6 +3086,8 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
   if (ctx.defaults?.lowOxygen === true) a.lowOxygen = true;
+  // Automation on 3.1 (2027-01-01); an older saved No Automation answer on 6.1 (before the Tick Box) starts it unticked
+  a.automate = typeof ctx.defaults?.automate === 'boolean' ? ctx.defaults.automate : ctx.defaults?.automation === 'none' ? false : !!ctx.importFound;
   if (SPARGE_METHODS.some(([k]) => k === ctx.defaults?.spargeMethod)) a.spargeMethod = ctx.defaults.spargeMethod;
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
@@ -3180,7 +3261,7 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
     const add = ONE_VESSEL_HEATS[o.heat]?.adds; if (add) o.adds = [...add];
     return o; });
   // the Interfaces set up (named), for the end build
-  { const ic = interfaceCountOf(d.interfaceCount); const l = ic && d.automation && d.automation !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
+  { const ic = interfaceCountOf(d.interfaceCount); const l = ic && automationOf(d) && automationOf(d) !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
     if (l.length) b.interfaces = l; }
   // each Device matched to a Port (the Add Device dialog's), for the end build
   { const dv = devPortsBuilt(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
@@ -3219,7 +3300,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.id === 'mfPick') { if (a.mfPick) brewDefaults.mfPickFor = mfCountKey(a); else delete brewDefaults.mfPickFor; }      // the count it was picked for      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
-      else if (q.id === 'brewerType') { brewDefaults.brewerType = v;
+      else if (q.id === 'brewerType') { brewDefaults.brewerType = v; brewDefaults.automate = a.automate === true;
         // Low Oxygen and Sparge Method on the same page, kept only for the Brewer Types that show them (his 3.1 picture, 2026-12-29)
         if (lowOxygenShown(v) && a.lowOxygen === true) brewDefaults.lowOxygen = true; else delete brewDefaults.lowOxygen;
         if (spargeShown(v) && SPARGE_METHODS.some(([k]) => k === a.spargeMethod)) brewDefaults.spargeMethod = a.spargeMethod; else if (!spargeShown(v)) delete brewDefaults.spargeMethod; }
@@ -3240,6 +3321,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.kind === 'fermfits') { const o = fermFitsClean(v, a[`f${q.fits}Type`]); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters
+      else if (q.id === 'hoseFill') { const x = hoseSpgOf(v, a.units); if (x) brewDefaults.hoseSpg = x; else delete brewDefaults.hoseSpg; delete brewDefaults.hoseFill; }
       else if (q.id === 'batch') brewDefaults.batchL = v === '' || v == null ? null : Math.round((a.units === 'Metric' ? +v : +v * L_PER_GAL) * 1000) / 1000;
       else brewDefaults[q.id] = q.kind === 'yesno' ? !!v : v;
     } else if (q.save === 'browser' && q.id === 'helpLang') out.helpLang = v;
@@ -3268,7 +3350,7 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {
     ks.add(q.id);
-    if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); }      // on its page (2026-12-29)
+    if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); ks.add('automate'); }      // on its page (2026-12-29)
     if (q.conn) ks.add(q.id + 'Conn');
     for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.sky?.safety, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
     if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));

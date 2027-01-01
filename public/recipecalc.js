@@ -364,6 +364,8 @@ export const RECIPE_LEVELS = [
 // whose choices are his list, word for word: a Saved Recipe, then the four kinds of brewer, each a NEW Recipe at its Level (Rule 17.11).
 // All Grain (own Grain Mill) is a Level 4 Recipe too; the mill is the brewery's (the "Is the grain milled?" question waits for PreBrew).
 export const BREWER_TYPES = [
+  // a No Boil Kit (OakBarn Brewery, 2027-01-01, his 3.1 picture: "add No Boil Kit"): first, the simplest; a Level 1 Recipe with No Boil ticked
+  { key: 'noboilkit', name: 'No Boil Kit', level: 1, noBoil: true },
   { key: 'cankit', name: 'Extract Can Kit', level: 1 },
   { key: 'partial', name: 'Extract Partial Grain and Hops', level: 3 },
   // OakBarn Brewery, 2026-11-27: "Add All in One Brewer and BIAB to brewer types": both mash their own grain (All Grain recipes)

@@ -450,13 +450,18 @@ const boilVideo = new BoilVideo({ store, timers: engine.brewTimers, clock: () =>
   if (names.length && by) try { engine.print(by, `Skynet: the ${when === 'start' ? 'start' : 'end'} of the boil plays ${names.join(', ')}`); } catch { }
   return names;
 } });
+// the Brew Day's Boil step Process (Brew_5_Boil), or one it started (Brew_5_Boil.2)
+const isBoilStep = p => /^Brew_\d+_Boil(\.\d+)?$/.test(String(p ?? ''));
 function boilVideoStart(timer, perMinute, boilTime, by) {
   if (boilTime === undefined || boilTime === null) { try { boilTime = currentRecipe() ? hopAlerts.schedule().boilTime : null; } catch { boilTime = null; } }
   try { boilVideo.start({ timer, perMinute: perMinute ?? 60, boilTime, by }); } catch (x) { console.error(`Boil video not played: ${x.message}`); }
 }
 engine.on('timerStart', ({ name, process }) => {
-  const boil = brewSetup(store.config).fields?.Boil_Timer;
+  const f = brewSetup(store.config).fields || {}, boil = f.Boil_Timer;
   if (name !== 'skn_Boil_Timer' && name !== boil) return;
+  // one Step timer for both the Mash and the Boil (the Brew Day panel's, 2027-01-01): only the Boil Process starting it is the boil
+  // (OakBarn rehearsal, 2027-01-01: the Mash starting the Step timer started the hop alerts and "Sanitize the fermentor, while the wort boils")
+  if (name === boil && f.Mash_Timer === boil && !isBoilStep(process)) return;
   boilVideoStart(name, 60, undefined, process);
   if (hopAlerts.run || !currentRecipe()) return;
   try { engine.print(process, `Skynet: ${hopAlerts.start(name, `Process ${process}`)}`); } catch (x) { engine.print(process, `Skynet: no hop alerts (${x.message})`); }
@@ -1354,7 +1359,7 @@ async function route(req, res) {
       if (set) { store.config.brewProcess = setup0; store.writeConfig(); }
     }
     const setup = brewSetup(store.config);
-    let out = buildBrewDay(setup, processTemplates, store.config.elements ?? []);
+    let out = buildBrewDay(setup, processTemplates, store.config.elements ?? [], n => (v => v ? `${v}.${n}` : n)(store.builtInVessel(n)));
     if (panel) { const titles = Object.fromEntries(MAJOR_STEPS.map(s => [s.key, s.title])); out = panelLines(out, panel, out.map(x => titles[x.name.replace(/^Brew_\d+_/, '')])); }
     const busy = out.map(x => x.name).filter(n => engine.running.has(n));
     if (busy.length) return fail(res, 409, `Stop ${busy.join(', ')} before building the Brew Day again`);
@@ -1704,6 +1709,9 @@ async function route(req, res) {
     // A Can Kit starts with No Boil (OakBarn Brewery, 2026-11-25: "The Boil time can be different for each kit and I did not even realize
     // the one I got was a No Boil one"): Boil Minutes 0, no Boil Profile; the brewer types the kit's own boil time (Rule 17.11).
     if (r.level === 1) { r.boilTime = 0; r.boilProfile = ''; }
+    // a No Boil Kit brewer (OakBarn Brewery, 2027-01-01: "add No Boil Kit"): a Level 1 Recipe starts with No Boil ticked; the No Recipe
+    // Found pick says which kind (noBoil), any other NEW goes by the Brewer Type on Default settings
+    if (r.level === 1 && (b?.noBoil === true || (b?.noBoil == null && store.config.brewDefaults?.brewerType === 'noboilkit'))) r.noBoil = true;
     useRecipe(r, true); return ok(res);
   }
   if (p === '/ui/recipe/import' && m === 'POST') {

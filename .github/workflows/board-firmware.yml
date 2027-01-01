@@ -42,7 +42,10 @@ jobs:
           # in the code (its FIRMWARE version is read from the line of that board)
           while read -r FQBN DIR OUT FILE TAG; do
             rm -rf out
-            arduino-cli compile -b "$FQBN" --output-dir out firmware/Skynet_Board
+            # the Mega's USB receive buffer: 256 bytes, not 64, so lines the Brain sends while the board is busy (writing its EEPROM,
+            # reading probes) are not lost; its hardware serial code takes the size from this flag
+            EXTRA=(); [ "$DIR" = mega ] && EXTRA=(--build-property "compiler.cpp.extra_flags=-DSERIAL_RX_BUFFER_SIZE=256")
+            arduino-cli compile -b "$FQBN" "${EXTRA[@]}" --output-dir out firmware/Skynet_Board
             V=$(grep -A6 "#if defined($TAG)\|#elif defined($TAG)" firmware/Skynet_Board/Skynet_Board.cpp | grep -oP 'FIRMWARE = "\K[^"]+' | head -1)
             [ -n "$V" ] || { echo "No FIRMWARE version for $TAG"; exit 1; }
             B=firmware/Skynet_Board/bin/$DIR
