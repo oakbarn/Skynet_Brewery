@@ -1680,13 +1680,13 @@
    "layer": 76
   },
   {
-   "name": "BM_40_DI@Float_Sparge~float_BH",
+   "name": "BM_41_DI@Float_Sparge~float_BH",
    "typeCode": "Float",
    "type": "digitalIn",
    "mode": "switch",
    "workspace": "Brew House",
    "device": "Brewery Mega",
-   "channel": 40,
+   "channel": 41,
    "label": "Sparge float",
    "floatMount": "movable",
    "x": 900,

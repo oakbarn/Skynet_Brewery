@@ -88,6 +88,19 @@ A sample itself is never changed: loading a sample always makes a Schema of its 
 **Every Schema uses the same Processes.** The Wiring Table's new Names go into them. Loading a sample again later writes the sample's
 own Processes back, with the sample's Device names, so Skynet asks first and names the Processes it would write over.
 
+## The Interfaces and Ports list
+
+**📄 Interfaces and Ports (CSV)** downloads a list of every Port in use, one row per Port, with four columns: **Name**, **Label**,
+**Interface ID** and **Port**. It is sorted by Interface ID, then by Port number (D2 comes before D10). The file opens in Excel or
+any spreadsheet program, and is handy for checking your wires against the board.
+
+- The button is above the Wiring Table, and on the Devices page under it (☰ Menu > Devices > Interfaces and Ports (CSV)).
+- From the Wiring Table, the list shows the table as it is now, changes not saved yet included.
+- A valve with two Ports (open and close) has a row for each; the second says **(Close)**.
+- Each 1-Wire circuit has a row for its data pin, with its probes right after it, for example **D40 (1-Wire 1x2)**.
+- An Interface with nothing on it still has one row, marked **(no Ports used)**.
+- Two rows with the same Port show a Port used twice. The Wiring Table shows that problem in red.
+
 ## Brew Process jobs from your vessels
 
 Each vessel knows what it is: an HLT, a Mash Tun or a Brew Kettle. Once your Devices are wired, press **🍺 Brew Process jobs from

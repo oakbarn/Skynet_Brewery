@@ -2893,5 +2893,7 @@
  "Copy the Siri setup address. Each Shortcut asks for it once, when it is added.": "Copiez l'adresse de réglage Siri. Chaque Raccourci la demande une fois, quand il est ajouté.",
  "Makes a new Voice key. Shortcuts made with the old key stop working until you paste the new address into them.": "Fait une nouvelle Voice key. Les Raccourcis faits avec l'ancienne clé ne marchent plus tant que vous n'y collez pas la nouvelle adresse.",
  "Add the ready-made Skynet Shortcut on this phone": "Ajouter le Raccourci Skynet tout prêt sur ce téléphone",
- "Siri Shortcuts": "Siri Shortcuts (raccourcis Siri)"
+ "Siri Shortcuts": "Siri Shortcuts (raccourcis Siri)",
+ "Download a list of every Interface and Port in use, with each one's Name and Label, as a CSV file.": "Télécharger la liste de chaque interface et port utilisé, avec son nom et son Label, en fichier CSV.",
+ "Download every Interface and Port in use as a CSV file, as this table shows them now.": "Télécharger chaque interface et port utilisé en fichier CSV, tels que ce tableau les montre maintenant."
 }
