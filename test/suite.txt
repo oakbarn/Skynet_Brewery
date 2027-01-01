@@ -350,7 +350,11 @@ test/importerback.test.js
 --no-warnings test/noboilsteps.test.js
 --no-warnings test/lowoxygen.test.js
 --no-warnings test/fermtop.test.js
---no-warnings test/brewguides.test.js test/gridspread.test.js test/mvdefaultpic.test.js test/barhold.test.js test/meterpick.test.js
+--no-warnings test/brewguides.test.js
+--no-warnings test/gridspread.test.js
+--no-warnings test/mvdefaultpic.test.js
+--no-warnings test/barhold.test.js
+--no-warnings test/meterpick.test.js
 --no-warnings test/cleanerguard.test.js
 --no-warnings test/probecal.test.js
 --no-warnings test/sampleoverwrite.test.js
