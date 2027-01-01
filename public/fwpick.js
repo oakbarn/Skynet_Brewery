@@ -34,8 +34,9 @@ export function fwLatestState({ hello = '', latest = '', loaded = null } = {}) {
 // One row per Interface of the same board: its words in the drop-down (ID, Name, Connection, Devices, firmware), whether it already
 // runs the Skynet firmware from another board (ask first), and which one to start on (the Load next tick, else none = Choose).
 //   devices: the Schema's Interfaces; live(name) = { hello }; elements: the Schema's items (el.device); links: connection words
-export function fwUseRows({ devices = [], board = '', elements = [], live = () => null, latest = '', loaded = {}, next = '', links = {}, newName = '' } = {}) {
-  const rows = (devices ?? []).filter(d => d?.name && d.board === board).map(d => {
+// also: the other boards this one may take the place of (a Mega for a Grand Central and back, public/boardswap.js); boardName(b) names one
+export function fwUseRows({ devices = [], board = '', also = [], boardName = b => b, elements = [], live = () => null, latest = '', loaded = {}, next = '', links = {}, newName = '' } = {}) {
+  const rows = (devices ?? []).filter(d => d?.name && (d.board === board || also.includes(d.board))).map(d => {
     const n = (elements ?? []).filter(el => el?.device === d.name).length;
     const hello = live(d.name)?.hello ?? '';
     const st = fwLatestState({ hello, latest, loaded: loaded?.[d.name] });
@@ -43,7 +44,8 @@ export function fwUseRows({ devices = [], board = '', elements = [], live = () =
     const other = hasFw && String(hello).split(' ')[0] && String(hello).split(' ')[0] !== newName ? String(hello).split(' ')[0] : '';
     const conn = links[d.connection] ?? d.connection ?? '';
     const fw = hasFw ? `Skynet firmware ${st.text.replace(/^Latest \(|^Older: /, '').replace(/\)$/, '')}` : st.state === 'none' ? 'no Skynet firmware' : 'firmware not known yet';
-    return { name: d.name, label: `${d.id ?? ''} ${d.name}: ${conn}${d.port ? ' ' + d.port : ''}, ${n} Device${n === 1 ? '' : 's'}, ${fw}`.trim(), hasFw, other };
+    const kind = d.board === board ? '' : ` (now ${boardName(d.board)})`;
+    return { name: d.name, board: d.board, label: `${d.id ?? ''} ${d.name}${kind}: ${conn}${d.port ? ' ' + d.port : ''}, ${n} Device${n === 1 ? '' : 's'}, ${fw}`.trim(), hasFw, other };
   });
   return { rows, start: rows.some(r => r.name === next) ? next : '' };
 }

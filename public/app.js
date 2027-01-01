@@ -1,7 +1,8 @@
 import { addEyes } from './eye.js';
 import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
-import { fwPickInterface, fwLatestState, fwUseRows } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
+import { fwPickInterface, fwLatestState, fwUseRows } from './fwpick.js';
+import { SWAP_BOARDS, canSwap, swapCheck } from './boardswap.js';      // a Mega for a Grand Central and back (2027-01-01)      // Load next and Latest firmware ticks (2027-01-01)
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { VOICE_BUTTONS, SIRI_LINKS } from './voicebuttons.js';      // Siri Shortcuts with no Home Assistant (Rule 6.64)
 import { addKey } from './genpw.js';
@@ -24368,7 +24369,7 @@ async function watchFwLoad(w, win) {
 // Port tell alike boards apart (an imported brewery with three ESP32s): write the Interface ID on the board.
 function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
   const where = via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net };
-  const same = S.config.devices.filter(d => d.board === w.board);
+  const same = S.config.devices.filter(d => canSwap(d.board, w.board));      // its own board, or one it may take the place of
   const addBtn = h('button', { type: 'button', class: same.length ? '' : 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
     closeIt?.(); await watching;
     const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...where });
@@ -24377,19 +24378,43 @@ function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
   const addLine = h('p', { class: 'fwWay' }, addBtn, h('span', { class: 'muted' }, 'This is an extra board: a new Interface, with no Devices yet.'));
   if (!same.length) return [addLine];
   const useBtn = h('button', { type: 'button', class: 'primary', autofocus: '', title: 'Pick which Interface this board is. Its Devices, Ports and Processes stay as they are.', onclick: guard(async () => {
-    const { rows, start } = fwUseRows({ devices: S.config.devices, board: w.board, elements: S.config.elements, live: n => S.devices.find(x => x.name === n),
+    const { rows, start } = fwUseRows({ devices: S.config.devices, board: w.board, also: SWAP_BOARDS[w.board] ?? [], boardName: b => BOARD_INFO[b]?.name ?? b, elements: S.config.elements, live: n => S.devices.find(x => x.name === n),
       latest: S.fwVersions?.[w.board] ?? '', loaded: S.config.fwLoaded, next: S.config.fwNext, links: LINK_NAMES, newName: name });
     const pick = await chooseDrop('Which Interface is this board?', rows.map(x => [x.label, x.name]), start || undefined, 'Choose',
       `This board calls itself ${name}${where.port ? ` and is on USB Port ${where.port}` : where.host ? ` at ${where.host}` : ''}. Pick the Interface it takes the place of. With several boards alike, write the Interface ID on the board once it is picked.`);
     if (!pick) return;
     const row = rows.find(x => x.name === pick);
     if (row?.other && await choose(`${pick} already has a board with the Skynet firmware (${row.other}). Use this board (${name}) for ${pick} instead?`, [['Yes, use this board', true], ['No', false]]) !== true) return;
+    if (row && row.board !== w.board && !await swapDialog(swapCheck({ from: row.board, to: w.board, device: pick, elements: S.config.elements }))) return;
     closeIt?.(); await watching;
-    const made = await addInterfaceDialog({ name: pick }, { edit: true, fill: { connection: via, ...where } });
+    const made = await addInterfaceDialog({ name: pick }, { edit: true, fill: { board: w.board, connection: via, ...where } });
     if (made) { await api('POST', '/ui/firmware/loaded', { name: made }).catch(() => {}); toast(`${made} now uses this board.`); }      // its Latest firmware tick
   }) }, '🔌 Use it for an Interface I already have…');
   setTimeout(() => useBtn.focus(), 50);
   return [h('p', { class: 'fwWay' }, useBtn, h('span', { class: 'muted' }, 'This board takes the place of one your Brew Day already uses: its Devices, Ports and Processes stay as they are.')), addLine];
+}
+// a Mega in place of a Grand Central, or the other way (public/boardswap.js): the caveat, what is always true, each Device that needs a
+// look, then OK. A Grand Central in place of a Mega: OK waits for the 3.3 V Tick Box (OakBarn Brewery, 2027-01-01: "ensure any inputs are
+// 3.3 V", "And that if any are not, it will toast the board"). true = go on.
+function swapDialog(c) {
+  return new Promise(res => {
+    const d = $('#valDlg'); d.innerHTML = ''; d.style.width = 'min(760px, 94vw)';
+    const close = v => { d.close(); d.style.width = ''; res(v); };
+    const box = c.tick ? h('input', { type: 'checkbox', id: 'swapTick' }) : null;
+    const ok = h('button', { type: 'button', class: 'big primary', disabled: !!box, onclick: () => close(true) }, 'OK');
+    if (box) box.onchange = () => { ok.disabled = !box.checked; };
+    d.append(h('div', { class: 'vdTitle' }, c.head),
+      h('p', { class: c.red ? 'bad swapCaveat' : 'swapCaveat' }, '⚠ ' + c.caveat),
+      h('ul', { class: 'swapAlways' }, ...c.always.map(t => h('li', {}, t)), h('li', {}, h('a', { href: '#', onclick: e => { e.preventDefault(); openHelp('276-mega-grand-central-swap'); } }, 'The whole list (Help)'))),
+      c.issues.length ? h('div', {}, h('b', {}, `Devices to look at (${c.issues.length})`),
+        h('table', { class: 'grid swapList' }, h('thead', {}, h('tr', {}, h('th', {}, 'Device'), h('th', {}, 'Port'), h('th', {}, 'What to do'))),
+          h('tbody', {}, ...c.issues.map(x => h('tr', {}, h('td', {}, x.name), h('td', {}, x.port), h('td', {}, x.why))))))
+        : h('p', { class: 'good' }, '✔ No Device on this Interface needs a look.'),
+      ...(box ? [h('p', { class: 'swapTick' }, h('label', { class: 'tickLbl' }, box, ' ' + c.tick))] : []),
+      h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(false) }, 'Cancel')));
+    d.oncancel = () => { d.style.width = ''; res(false); };
+    d.showModal(); (box || ok).focus();
+  });
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all
