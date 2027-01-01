@@ -53,10 +53,18 @@ Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi
    que Skynet trouve toujours la carte. Sur une **Olimex ESP32-EVB**, vous pouvez sauter le WiFi : branchez plutôt son câble Ethernet.
 5. Appuyez sur **⚡ Load**. Une barre montre le firmware en cours d'écriture. Chaque partie est relue et vérifiée. Cela prend environ
    une minute.
-6. Quand il affiche **✔ Done**, appuyez sur **➕ Add as an Interface**. Add Interface s'ouvre avec la carte, sa Connection et son
-   adresse déjà remplies. Donnez-lui un **Name** et appuyez sur **Add**.
-   Une carte du même type qu'une Interface que vous avez déjà (une carte de rechange) a aussi **🔌 Use it for** cette Interface : **⚙ Change**
-   s'ouvre avec le nouveau port USB ou la nouvelle adresse de la carte déjà remplis, donc aucune deuxième Interface n'est créée. Ses Devices restent comme ils sont.
+6. Quand il affiche **✔ Done**, choisissez l'une des deux façons. Chaque bouton dit ce qu'il veut dire juste en dessous.
+   - **🔌 Use it for an Interface I already have…** (en premier quand votre Schema a une Interface de cette carte) : cette carte
+     remplace une carte que votre Brew Day utilise déjà. Une fenêtre, **Which Interface is this board?**, liste vos Interfaces de
+     cette carte avec leur ID, Name, Connection, leur nombre de Devices et leur firmware. Elle commence sur celle cochée **Load next**,
+     sinon sur **Choose**. Choisissez-en une et appuyez sur **OK** : **⚙ Change** s'ouvre avec le nouveau USB Port ou la nouvelle
+     adresse de la carte déjà remplis. Ses Devices, ses Ports et ses Processes restent comme ils sont. Si une autre carte a déjà le
+     firmware Skynet pour cette Interface, Skynet demande d'abord.
+   - **➕ Add as a new Interface** : une carte en plus. Add Interface s'ouvre avec la carte, sa Connection et son adresse déjà
+     remplies. Donnez-lui un **Name** et appuyez sur **Add**.
+   **Plusieurs cartes pareilles** (une brasserie importée avec trois ESP32) : la fenêtre donne le nom de la carte que vous venez de
+   charger (comme **ESP32-77AA**) et son USB Port. Écrivez l'ID de l'Interface sur la carte (une étiquette ou du ruban) dès que vous
+   la choisissez, pour toujours savoir laquelle c'est.
 
 Ajoutez ensuite ses Devices sur le **Build Tab**, comme sur toute Interface. Sur une Olimex ESP32-EVB, les relais sont listés comme
 **Relay 1 (GPIO 32)** et **Relay 2 (GPIO 33)**.

@@ -2887,5 +2887,6 @@
  "Writes the firmware now. Answer any question about the new drive first.": "Écrit le firmware maintenant. Répondez d'abord à toute question sur le nouveau lecteur.",
  "Stops now. Nothing has been written to the board.": "Arrête maintenant. Rien n'a été écrit sur la carte.",
  "Tick the one board that ⚡ Load firmware is for: it opens on that board, its Board and its USB Port. One at a time.": "Cochez la seule carte visée par ⚡ Load firmware : il s'ouvre sur cette carte, son Board et son port USB. Une à la fois.",
- "Ticked when the board has this Brain's latest Skynet firmware. Skynet sets it from what the board says when it connects, or from the last load here. You can't change it.": "Coché quand la carte a le dernier firmware Skynet de ce Brain. Skynet le coche d'après ce que la carte dit en se connectant, ou d'après le dernier chargement ici. Vous ne pouvez pas le changer."
+ "Ticked when the board has this Brain's latest Skynet firmware. Skynet sets it from what the board says when it connects, or from the last load here. You can't change it.": "Coché quand la carte a le dernier firmware Skynet de ce Brain. Skynet le coche d'après ce que la carte dit en se connectant, ou d'après le dernier chargement ici. Vous ne pouvez pas le changer.",
+  "Pick which Interface this board is. Its Devices, Ports and Processes stay as they are.": "Choisissez quelle Interface est cette carte. Ses Devices, ses Ports et ses Processes restent comme ils sont."
 }

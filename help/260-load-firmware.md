@@ -48,10 +48,16 @@ running on a real board, the load stops before anything is written: stop the Pro
 4. For WiFi, type the **WiFi name** and **WiFi password** (2.4 GHz WiFi only). Leave the **Fixed address** as suggested so Skynet
    always finds the board. On an **Olimex ESP32-EVB** you can skip the WiFi: plug its Ethernet cable in instead.
 5. Press **⚡ Load**. A bar shows the firmware being written. Each part is read back and checked. It takes about a minute.
-6. When it says **✔ Done**, press **➕ Add as an Interface**. Add Interface opens with the board, its Connection and its address
-   filled in. Give it a **Name** and press **Add**.
-   A board of the same kind as an Interface you already have (a spare for it) also gets **🔌 Use it for** that Interface: **⚙ Change**
-   opens with the board's new USB Port or address filled in, so no second Interface is made. Its Devices stay as they are.
+6. When it says **✔ Done**, pick one of two ways. Each button says what it means under it.
+   - **🔌 Use it for an Interface I already have…** (first when your Schema has an Interface of this board): this board takes the
+     place of one your Brew Day already uses. A pop-up, **Which Interface is this board?**, lists your Interfaces of this board with
+     their ID, Name, Connection, how many Devices and their firmware. It starts on the one ticked **Load next**, else on **Choose**.
+     Pick one and press **OK**: **⚙ Change** opens with the board's new USB Port or address filled in. Its Devices, Ports and
+     Processes stay as they are. If another board already has the Skynet firmware for that Interface, Skynet asks first.
+   - **➕ Add as a new Interface**: an extra board. Add Interface opens with the board, its Connection and its address filled in.
+     Give it a **Name** and press **Add**.
+   **Several boards alike** (an imported brewery with three ESP32s): the pop-up names the board you just loaded (like **ESP32-77AA**)
+   and its USB Port. Write the Interface ID on the board (a label or tape) once you pick it, so you always know which one it is.
 
 Then add its Devices on the **Build Tab**, the same as on any Interface. On an Olimex ESP32-EVB the relays are listed as
 **Relay 1 (GPIO 32)** and **Relay 2 (GPIO 33)**.

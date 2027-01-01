@@ -38,4 +38,30 @@ assert.ok(/fwPickInterface\(S\.config\.devices, S\.config\.fwNext/.test(app), 't
 assert.ok(server.includes("'/ui/firmware/pick'"));
 assert.ok(server.includes('store.config.fwLoaded = {'));
 assert.ok(fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8').includes('dev.hello = line.slice(6)'));
+
+// the Done page: which Interface the loaded board takes the place of (2027-01-01: "abenaki has 3 esp-32 so he would need to know which one")
+import { fwUseRows } from '../public/fwpick.js';
+{
+  const devices = [{ id: 'HS', name: 'Hot Side', board: 'esp32', connection: 'esp32' }, { id: 'CS', name: 'Cold Side', board: 'esp32', connection: 'esp32' },
+    { id: 'FM', name: 'Fermentation', board: 'esp32', connection: 'serial', port: 'COM6' }, { id: 'VGC', name: 'Valves', board: 'grandCentral', connection: 'serial', port: 'COM4' }];
+  const elements = [{ device: 'Hot Side' }, { device: 'Hot Side' }, { device: 'Cold Side' }];
+  const live = n => ({ 'Hot Side': { hello: 'ESP32-11AA esp32-1.4' }, 'Cold Side': { hello: '' }, Fermentation: { hello: 'BruControl 46' } })[n];
+  const u = fwUseRows({ devices, board: 'esp32', elements, live, latest: 'esp32-1.4', next: 'Cold Side', links: { esp32: 'WiFi', serial: 'USB' }, newName: 'ESP32-77AA' });
+  assert.deepEqual(u.rows.map(r => r.name), ['Hot Side', 'Cold Side', 'Fermentation'], 'only Interfaces of the same board');
+  assert.equal(u.rows[0].label, 'HS Hot Side: WiFi, 2 Devices, Skynet firmware esp32-1.4');
+  assert.equal(u.rows[1].label, 'CS Cold Side: WiFi, 1 Device, firmware not known yet');
+  assert.equal(u.rows[2].label, 'FM Fermentation: USB COM6, 0 Devices, no Skynet firmware');
+  assert.equal(u.rows[0].other, 'ESP32-11AA', 'another board already has the firmware there: asked first');
+  assert.equal(u.rows[1].other, ''); assert.equal(u.rows[2].other, '');
+  assert.equal(u.start, 'Cold Side', 'starts on the Load next tick');
+  assert.equal(fwUseRows({ devices, board: 'esp32', elements, live, latest: 'esp32-1.4' }).start, '', 'no tick: Choose');
+  assert.equal(fwUseRows({ devices, board: 'esp32', live: () => ({ hello: 'ESP32-11AA esp32-1.4' }), latest: 'esp32-1.4', newName: 'ESP32-11AA' }).rows[0].other, '', 'the same board loaded again: no question');
+  assert.equal(fwUseRows({ devices, board: 'mega' }).rows.length, 0);
+  // the page: Use it for ... first with the focus and its meaning; then Add as a new Interface; the pop-up with a drop-down and OK
+  assert.ok(/'🔌 Use it for an Interface I already have…'\);\s*setTimeout\(\(\) => useBtn\.focus\(\), 50\);\s*return \[h\('p', \{ class: 'fwWay' \}, useBtn,[\s\S]{0,200}stay as they are\.'\)\), addLine\]/.test(app), 'Use it for first, with the focus');
+  assert.ok(app.includes("'This is an extra board: a new Interface, with no Devices yet.'"));
+  assert.ok(/chooseDrop\('Which Interface is this board\?', rows\.map\(x => \[x\.label, x\.name\]\), start \|\| undefined, 'Choose',/.test(app));
+  assert.ok(app.includes('write the Interface ID on the board once it is picked'));
+  assert.ok(/if \(row\?\.other && await choose\(/.test(app), 'ask first when another board has the firmware');
+}
 console.log('fwpick: all tests passed');
