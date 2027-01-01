@@ -3,6 +3,7 @@ import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
 import { fwPickInterface, fwLatestState } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
+import { VOICE_BUTTONS } from './voicebuttons.js';      // Siri Shortcuts with no Home Assistant (Rule 6.64)
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
 import { watchButtons } from './buttons.js';
@@ -27609,7 +27610,7 @@ function renderMqtt() {
   const rs = $('#mqHaRelay'), outs = (S.config.elements || []).filter(e => e.type === 'digitalOut' && !['pump', 'valve', 'element'].includes(e.subtype));
   rs.replaceChildren(h('option', { value: '' }, 'Choose Relay'), ...outs.map(e => h('option', { value: e.name, ...(e.name === c.haRelay ? { selected: true } : {}) }, e.label && e.label !== e.name ? `${e.label}  (${e.name})` : e.name)));
   if (c.haRelay && !outs.some(e => e.name === c.haRelay)) rs.append(h('option', { value: c.haRelay, selected: true }, `${c.haRelay} (not in this Schema)`));
-  mqHaShow();
+  mqHaShow(); renderSiri();
   const body = $('#mqItems'); body.innerHTML = '';
   for (const it of S.mqtt?.items || []) {
     // .API is the one switch (Rule 6.18): set in the item's Properties, shown here
@@ -27710,6 +27711,53 @@ function mqHaShow() {
 }
 $('#mqHaPi').onchange = mqHaShow; $('#mqHaAuto').onchange = mqHaShow;
 $('#mqHaHelp').onclick = e => { e.preventDefault(); openHelp('252-home-assistant-pi-power-relay'); };
+// Siri Shortcuts with no Home Assistant (OakBarn Brewery, 2027-01-01: "create a totally free siri voice control as a simple no cost
+// solution to voice commands"; Rule 6.64, Help 275): shown while Use Voice Commands is ticked. The Voice key presses only the voice
+// buttons; each row is one Shortcut's web address, ready to copy.
+// the Brain's address the phone uses: this page's own, unless it is the Brain talking to itself (localhost), then its home network address
+function siriBase() {
+  const here = location.hostname, port = location.port ? ':' + location.port : '';
+  const local = /^(localhost|127\.|\[?::1\]?$)/i.test(here);
+  return `${location.protocol}//${local ? (S.brainIps?.[0] || here) : here}${port}`;
+}
+function renderSiri() {
+  const box = $('#siriBox'); if (!box) return;
+  box.classList.toggle('hidden', !$('#mqVoice').checked);
+  const key = S.config.voiceKey || '';
+  $('#siriKeyWords').textContent = key ? 'Voice key: made. It is in each web address below.' : 'No Voice key yet. Make one to get the web addresses.';
+  $('#siriKeyNew').textContent = key ? 'Make a new Voice key' : 'Make the Voice key';
+  $('#siriKeyDel').classList.toggle('hidden', !key);
+  $('#siriTable').classList.toggle('hidden', !key);
+  const rows = $('#siriRows'); rows.innerHTML = '';
+  const base = siriBase(), own = /\/\/(localhost|127\.)/i.test(base);
+  $('#siriBase').textContent = key ? `Each web address starts with the Brain's address, ${base}, and ends with the Voice key.` : '';
+  $('#siriLocal').classList.toggle('hidden', !key || !own);
+  if (!key) return;
+  // one line per field (Rule 2.89): the words and the short end of the address; Copy gives the whole web address
+  for (const [id, name, what] of VOICE_BUTTONS) {
+    const url = `${base}/api/voice/${id}?key=${key}`;
+    rows.append(h('tr', {}, h('td', { style: 'white-space:nowrap' }, name), h('td', { style: 'white-space:nowrap' }, what), h('td', { style: 'white-space:nowrap' }, h('code', {}, `/api/voice/${id}`)),
+      h('td', {}, h('button', { type: 'button', title: 'Copy this web address, then paste it into the Shortcut\'s Get Contents of URL', onclick: () => copyText(url) }, 'Copy'))));
+  }
+}
+async function copyText(text) {
+  const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', readonly: true }); ta.value = text; document.body.append(ta); ta.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch { /* not allowed */ }
+  ta.remove();
+  if (!done) try { await navigator.clipboard.writeText(text); done = true; } catch { /* not allowed either */ }
+  if (done) toast('Web address copied: paste it into the Shortcut'); else prompt('Copy this web address', text);
+}
+$('#mqVoice').addEventListener('change', renderSiri);
+$('#siriHelp').onclick = e => { e.preventDefault(); openHelp('275-siri-shortcuts'); };
+$('#siriKeyNew').onclick = guard(async () => {
+  if (S.config.voiceKey && await setupPop('blue', 'Make a new Voice key? Every Siri Shortcut made with the old one stops working until you paste its new web address into it.', [['Keep the Voice key', false, 'primary'], ['Make a new one', true]]) !== true) return;
+  const r = await api('POST', '/ui/voicekey'); S.config.voiceKey = r.voiceKey; renderSiri(); toast('Voice key made');
+});
+$('#siriKeyDel').onclick = guard(async () => {
+  if (await setupPop('blue', 'Remove the Voice key? Every Siri Shortcut stops working.', [['Keep the Voice key', false, 'primary'], ['Remove it', true]]) !== true) return;
+  await api('DELETE', '/ui/voicekey'); delete S.config.voiceKey; renderSiri(); toast('Voice key removed');
+});
 $('#saveMqtt').onclick = guard(async () => {
   const items = {};
   const where = mqWhereNow();

@@ -6991,6 +6991,28 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   the name), so nothing is asked twice; a Fan, Contactor or Alarm Light ticked as something else is a plain output again. Test:
   test/onoffalarm.test.js.
 
+6.64 **Siri and other voice buttons over the web, free, with no Home Assistant** (OakBarn Brewery, 2027-01-01: "I am wondering how a no
+boil brewer with no interfaces could use Voice Commands other than like a Manual Valve Confirmed or something like Advance"; "we need to
+create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test because it
+would only need a few commands"). A plain web address presses one Brew Day button, with no MQTT and no Home Assistant:
+`GET` or `POST /api/voice/<button>`, with the **Voice key** as `?key=` or in the `X-API-Key` header.
+- The buttons: **advance** (the Brew Day's Advance button while it shows, Fritz 2026-12-02: "Any Button that requires a Press needs a
+  Voice Command"), **done**, **override**, **alarmoff**, **acknowledge**, **valveset** (Manual Valve Set) and **status** (says what is
+  waiting, changes nothing). Each does exactly what its MQTT command does (Rule 6.14), through the same code. With nothing waiting,
+  nothing is pressed. A pop-up that needs typing or a choice is left for a screen, as with MQTT.
+- **The answer is plain text**, one or two short sentences Siri can say: what was pressed, then "Now:" and what is waiting next (the
+  oldest Done pop-up, a pop-up that needs a person, Advance with its step words, an Alarm On), or "Nothing is waiting".
+- **The Voice key** (Settings > MQTT and voice, shown only while Use Voice Commands is ticked; Admin only): **Make the Voice key**,
+  **Make a new Voice key** (the old one stops at once, for a lost phone) and **Remove the Voice key**. It presses only these buttons and
+  can never change a Device or Widget (those still need the API key and their .API, Rule 6.18). The API key works here too. Every call
+  needs a key, even from the home network. Ten wrong keys in 10 minutes shut that address out for 15 minutes (the same guard as the API
+  key). Every press is written in the Processes console.
+- Settings shows one row per button with its suggested Shortcut name (Brew Advance, Brew Done, Brew Alarm Off, Brew Status, Brew
+  Override, Brew Acknowledge, Brew Valve Set), what it does and its web address (the Brain's home network address) with **Copy**.
+- An iPhone, iPad, Mac or Apple Watch Shortcut is **Get Contents of URL** (the web address) then **Speak Text**; its name is what is
+  said, so it is not a reserved Voice Command (Rule 6.18). Any other hub or program that can call a web address can use the same
+  buttons. Help 275 (and French), linked from Help 15 and 251. Panel only (the BruControl Import has no Brew Day).
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -13496,3 +13518,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
+- 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Panel only.

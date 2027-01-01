@@ -674,6 +674,14 @@
       </div>
       <div class="checks"><label><input type="checkbox" class="swc" id="mqHa"> Announce to Home Assistant (needed for Alexa, Google Home and Siri)</label></div>
       <div class="checks"><label title="Ticked: you use Voice Commands (Alexa, Google Home or Siri, through Home Assistant). Each Device and Widget shows its Voice Command, which starts the same as its Label, and a new one starts with its .API at Read &amp; Control. Not ticked: Skynet shows nothing about Voice Commands and keeps them for you behind the scenes, and a new item starts with its .API Off."><input type="checkbox" id="mqVoice"> Use Voice Commands</label></div>
+      <div id="siriBox" class="hidden">
+        <b>Siri on an iPhone, iPad, Mac or Apple Watch (free, no Home Assistant, no MQTT)</b>
+        <p class="muted">Make one Shortcut for each button you want to say, such as "Hey Siri, Brew Done". The phone must be on the same home Wi-Fi as the Brain. The Voice key can only press these buttons: it can never turn on a pump or a heater. <a href="#" id="siriHelp">How to make the Shortcuts (Help)</a></p>
+        <div class="bar" style="gap:.5em;align-items:center"><span id="siriKeyWords" class="muted"></span><button type="button" id="siriKeyNew" title="Makes a new Voice key. Shortcuts made with the old key stop working until you paste the new web address into them."></button><button type="button" id="siriKeyDel" class="hidden" title="Takes the Voice key away. Every Siri Shortcut stops working.">Remove the Voice key</button></div>
+        <p class="muted" id="siriBase"></p>
+        <p class="bad hidden" id="siriLocal">This page is open on the Brain's own address, which a phone can't use. Open Skynet Panel on the phone (or another computer) with the Brain's network address and copy the web addresses there.</p>
+        <table class="grid hidden" id="siriTable"><thead><tr><th>Shortcut name</th><th>What it does</th><th>Web address ends in</th><th></th></tr></thead><tbody id="siriRows"></tbody></table>
+      </div>
       <div class="checks"><label title="Home Assistant runs on its own Raspberry Pi."><input type="checkbox" id="mqHaPi"> Home Assistant on a Pi</label></div>
       <div id="mqHaPiBox" class="hidden" style="margin-left:1.6em">
         <div class="checks"><label title="A relay powers the Home Assistant Pi only on brew days. The Brew Day turns it on at PreBrew and asks Home Assistant to shut down at the end of Clean, then turns it off. Not ticked: turn it on and off by hand."><input type="checkbox" id="mqHaAuto"> Pi Auto Shutdown</label></div>
