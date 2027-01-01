@@ -2018,7 +2018,9 @@ answers and changes nothing until **✔ Finish**.
   going forward; ◀ Back and the step strip still open them. SECOND EXCEPTION (OakBarn Brewery, 2027-01-01, typos fixed: "Yes. No
   Interface interview or set up"): with **Automation** unticked on 3.1 (Brewer Type), the Interface step is left out and no Interface is
   set up or built. More pages he names as not needed without Automation join the same list (NO_AUTOMATE_SKIP). Ticking Automation
-  brings them back, with the answers kept.
+  brings them back, with the answers kept. 6.1 How automated is your brewery? no longer offers No Automation (OakBarn Brewery,
+  2027-01-01, his 6.1 picture: "No Automation, this is skipped"): it shows the other three, and an older saved No Automation
+  answer starts the Automation Tick Box unticked.
 - **Automation** (OakBarn Brewery, 2027-01-01, his 3.1 picture, typos fixed: "Ask about automation early (if BruControl import have it
   clicked). If unclicked all Tick Marks for Skynet Control not displayed"): a Tick Box under the Brewer Types with his paragraph. It
   starts unticked, ticked when the Import folder has an Importer's file, and picking the .brucfg Import on 3.2 ticks it. Unticked, no
@@ -2045,8 +2047,19 @@ answers and changes nothing until **✔ Finish**.
   ("1 pot this goes away") are left out; the valve pages say "just in case you have added valves besides the pot's spigot". The
   Manifold pick (5.8, "the pot with just a single hose connected to a spigot needs to be there with the valve as the spigot") starts
   with **Just a hose on the spigot** (no pump) or **Hose, Transfer Pump, hose** (a pump), ticked to start when no valves were added: the
-  pot's spigot is its valve, and the hose (or the pump with a hose each side, joined on the Build Tab) is built. Every choice on 5.8 has
+  pot's spigot is its valve, and the hose (or the pump with a hose each side, joined to it) is built. Every choice on 5.8 has
   a line under it saying what it is. Other brewers keep the pages as they were.
+  The One Pot build (OakBarn Brewery, 2027-01-01, his One Pot build: "Totally wrong from the interview"; "I deleted all the hoses and this
+  is what it should have looked like"; "need the Spigot with IP and as manual valve"; "we need the stoves by themselves"): a Spigot or
+  Ball Valve on the Plan is a **Spigot** opening low on the pot's right side (Front Low Right), with its IP and a Manual Valve named
+  "<pot Label> Spigot" (or Ball Valve), which Brew Day asks to open and close; every 5.8 choice starts from it, never a second outlet
+  valve; No Outlet gets none and no hose. A Gas or Electric Stove Top is its own picture (the stove of Skynet pictures 248 and 246
+  without the kettle; those stay), 1.2 times as wide as the pot, the pot standing on it, no Label over it; the Interview's pot picture
+  stands on the same stove. Just a hose: the pot on its stove in the middle of the Vessel Reservation Area, one hose from the spigot
+  down beside the stove. Hose, Transfer Pump, hose: the pump (named Transfer Pump) beside the stove, both hoses joined to it. The
+  Gravity Pre-Made choices: the pot over its line, its hose beside the stove; with no pump, no Return line or valve (the Tap Water
+  choice keeps its Return, the tap fills the pot through it, its hose over the rim); the valves named "To Fermentor", "Tap Water Valve",
+  "<pot Label> Return". The kept Build note never lies over an open dialog.
 - **Volume worked out** (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please"): the Volume Skynet works out from the
   Diameter and Height, and the safe volume above an element, show 2 decimals everywhere (Interview and Build Tab).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
@@ -13533,6 +13546,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75: One Pot brewer: one Transfer Pump question, no Fermentor Room page, hose choices on 5.8; a line under each 5.8 choice.
 - 2027-01-01: Rule 2.75: his Automation rule (Skynet controlled items out, manual items stay), ESP32 paragraph + guide link, 5.4 paragraph.
 - 2027-01-01: Rule 2.75: without Automation only Manual pumps and a hose fill time on 5.2; Volume worked out shows 2 decimals.
+- 2027-01-01: Rule 2.75: One Pot build: Spigot with its IP and Manual Valve, new stove pictures (322 to 325) with the pot on them, one hose beside the stove, pump hoses joined, Gravity with no Return when no pump, plain valve names.
+- 2027-01-01: Rule 2.75: 6.1 drops its No Automation choice (the 3.1 Tick Box decides it); an older saved No Automation starts 3.1 unticked.
 - 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
 - 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).

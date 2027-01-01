@@ -895,7 +895,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
   const electric = heat === 'element' || heat === 'bottom' || heat === 'aio' || AIO_HEATS.includes(heat), gas = ['gasburner', 'turkeyfryer'].includes(heat);
   const w = potStart({ label, vtype, units, diameter: +sz.diameter, vheight: +sz.vheight, sample: !typed, base,
-    outlet: simple === 'plain' ? 'none' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
+    outlet: simple === 'plain' ? 'none' : v === 'vessel' && a?.potKind === 'one' && p.skirt && ['spigot', 'ball'].includes(onePotClean(a?.onePot)?.outlet) ? 'spigot' : p.skirt === 'bottom' || p.skirt === 'drain' ? p.skirt : p.skirt === 'fmlc' ? 'midlow' : 'low', tempKind: !p.probe ? 'none' : simple || a?.automation === 'none' ? 'analog' : ['analog', 'external'].includes(a?.defTempKind) ? a.defTempKind : 'electronic',      // Temperature Defaults (2026-12-05); External (2026-12-06)
     ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), gas: ['ng', 'hplp', 'lplp'].includes(a?.defGas) ? a.defGas : '', igniter: IGNITER_PICKS.includes(ignitionKey(a?.defIgniter)) ? ignitionKey(a.defIgniter) : '',      // 10A and 10B start on Default settings' Gas Defaults, else Choose (OakBarn Brewery, 2026-12-18)
     tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none', spargeShut: '',      // 11A. Sparge Return starts on Choose, a must with a Sparge Arm (OakBarn Brewery, 2026-12-19)
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
@@ -1853,6 +1853,9 @@ export const VALVE_PAGES = ['vessel', ...VESSEL_NUMS.map(n => `v${n}`)].map(v =>
   why: 'Confirm the valves: they may already be set on the vessel\'s box, earlier in the Brewery step; if not, this is an easy way to set them. Pick the one you have on each, and choose how it is connected to the Manifold. A place the vessel does not have shows ⛔.',
   start: () => true }));
 export const AUTOMATION_BRANCHES = AUTOMATION_KINDS.map(([k]) => k).filter(k => k !== 'none');
+// the choices 6.1 shows (OakBarn Brewery, 2027-01-01, his 6.1 picture: "No Automation, this is skipped"): the Automation Tick Box on
+// 3.1 decides No Automation now, so 6.1 only shows when it is ticked and offers the other three
+export const AUTOMATION_PICKS = AUTOMATION_KINDS.filter(([k]) => k !== 'none');
 // the branches (OakBarn Brewery, 2026-11-28): "New to IoT: Read Me File and then Plan File"; "Know IoT: Plan"; "Wired Brewery: How many
 // interfaces"; "all IoT get to how many interfaces eventually"; "Just wired gets to skip earlier interview"
 // ---- New to IoT Arduino: the Read Me (OakBarn Brewery, 2026-11-29, his "Introduction to Arduino" document: "Break this into dialogs
@@ -2859,8 +2862,8 @@ export const SETUP_QUESTIONS = [
   // information now and change it after the Interface is set). First question: Fritz's four Tick Boxes; each answer branches
   { id: 'automation', step: 'Interface', kind: 'pick', tick: true, save: 'defaults', ifSet: true,
     head: 'Interface', ask: 'How automated is your brewery?',
-    why: 'Tick the one that fits you. No Automation skips the rest of the Interface questions. Each of the others goes on to its own questions.',
-    choices: AUTOMATION_KINDS, start: ctx => AUTOMATION_KINDS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
+    why: 'Tick the one that fits you. Each one goes on to its own questions.',
+    choices: AUTOMATION_PICKS, start: ctx => AUTOMATION_PICKS.some(([k]) => k === ctx.defaults?.automation) ? ctx.defaults.automation : '' },
   // New to IoT Arduino: the Read Me, then the Plan (pages to read: Next ▶ goes on)
   // (OakBarn Brewery, 2026-11-29: his Introduction to Arduino, one dialog per page, IOT_DIALOGS)
   ...IOT_DIALOGS.map((pg, i) => ({ id: 'ifaceIot' + (i + 1), step: 'Interface', kind: 'info', save: 'none', when: { automation: 'newiot' },
@@ -3081,7 +3084,8 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
   if (ctx.defaults?.lowOxygen === true) a.lowOxygen = true;
-  a.automate = typeof ctx.defaults?.automate === 'boolean' ? ctx.defaults.automate : !!ctx.importFound;      // Automation on 3.1 (2027-01-01)
+  // Automation on 3.1 (2027-01-01); an older saved No Automation answer on 6.1 (before the Tick Box) starts it unticked
+  a.automate = typeof ctx.defaults?.automate === 'boolean' ? ctx.defaults.automate : ctx.defaults?.automation === 'none' ? false : !!ctx.importFound;
   if (SPARGE_METHODS.some(([k]) => k === ctx.defaults?.spargeMethod)) a.spargeMethod = ctx.defaults.spargeMethod;
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it

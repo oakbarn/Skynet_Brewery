@@ -1238,7 +1238,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   // the ends line up, each part placed by its IP; the Tee's probe in its short side (the branch), pointing straight out (2026-12-03, his 4.14 picture)
   assert.match(src, /const SPARGE_TEE_BRANCH = \{ instrument: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Probe_Branch\.svg', long: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Probe_Branch\.svg',\n  instrumentWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Instrument_Tee_Thermowell_Branch\.svg', longWell: 'Images\/Skynet\/Other_Equipment\/Skynet_TC15_Long_Tee_Thermowell_Branch\.svg' \}/);
   assert.match(src, /if \(teeSrc\) \{ part\(teeSrc, TW, TH, 0, TY, cx, yy, teeTip, out > 0 \? 'rotate\(90deg\) scaleY\(-1\)' : 'rotate\(90deg\)'\)/, 'run up and down, the branch out from the vessel');
-  assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'none'], 'Center Mid Low after Center Low (his Outlet picture)');
+  assert.deepEqual(vp.POT_OUTLET.map(([k]) => k), ['low', 'midlow', 'drain', 'bottom', 'spigot', 'none'], 'Center Mid Low after Center Low (his Outlet picture); a One Pot Spigot before None (2027-01-01)');
   assert.ok(vp.potSpots({ ...vp.potStart({ diameter: 16, vheight: 20 }), outlet: 'midlow' }).some(p => p.key === 'outlet'), 'Center Mid Low has its Outlet IP');
   console.log('setup interview: sparge shutoff + tee ok'); }
 // a red dot on a Build Tab only on the open ends, where a hose, fitting or pipe joins; none on the probe (his 4.15 picture, 2026-12-03)
@@ -2418,6 +2418,22 @@ console.log('setup interview Other General Type tests passed');
   assert.match(app, /if \(!automateOff\(a\)\) await firmwareAfterBuild\(\)/, 'no firmware pop-up without Automation');
 }
 console.log('automation on 3.1 ok');
+
+// 6.1 without No Automation (his 6.1 picture, 2027-01-01: "No Automation, this is skipped"): the 3.1 Tick Box decides it
+{ const { AUTOMATION_PICKS } = await import('../public/setupinterview.js');
+  const q61 = SETUP_QUESTIONS.find(q => q.id === 'automation');
+  assert.deepEqual(q61.choices.map(([k]) => k), ['newiot', 'knowiot', 'wired']);
+  assert.deepEqual(AUTOMATION_PICKS.map(([k]) => k), ['newiot', 'knowiot', 'wired']);
+  assert.doesNotMatch(q61.why, /No Automation/);
+  // an older saved No Automation answer starts Automation unticked; a ticked Automation saved later wins
+  assert.equal(startAnswers({ ...ctx0(), defaults: { automation: 'none' } }).automate, false);
+  assert.equal(startAnswers({ ...ctx0(), defaults: { automation: 'none' }, importFound: true }).automate, false);
+  assert.equal(startAnswers({ ...ctx0(), defaults: { automation: 'none', automate: true } }).automate, true);
+  assert.equal(startAnswers({ ...ctx0(), defaults: { automation: 'none', automate: true } }).automation || '', '');
+  assert.equal(startAnswers({ ...ctx0(), defaults: { automation: 'wired', automate: true } }).automation, 'wired');
+  assert.match(app, /\[\['', '\(not set\)'\], \.\.\.AUTOMATION_PICKS\]/, 'Default settings list has no No Automation either');
+  console.log('6.1 no No Automation ok');
+}
 
 // 5.2 with Automation unticked (OakBarn Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose is
 // time"): one hose fill time page, in seconds per gallon (4 liters in Metric), blank allowed; the Water Tab picks only with Automation
