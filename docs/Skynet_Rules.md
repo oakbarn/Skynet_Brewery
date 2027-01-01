@@ -2353,6 +2353,10 @@ answers and changes nothing until **✔ Finish**.
   without it** (Esc on an error). No browser confirm while it builds (`portQuiet`), so nothing is asked twice. Everything else is always
   built. What could not be built is listed on a red pop-up that stays until it is closed; an error that stops the build is a red
   pop-up too, never a toast. Help 248.
+  **CHANGED 2027-01-01 (OakBarn rehearsal of a whole BruControl import, Claude's pick under Fritz's "If a question use your
+  recommendation as I can change it later")**: the spare pin heads-up ("pin 5 is a PWM pin. Those are few ...") is not asked for a
+  Port the Importer's file had used on that same board, like the 3.3 V warning (Rule 6.35): the wire is already there and Skynet needs no
+  rewiring. One that also blocks RTD, thermocouple or DS18B20 probes on that board is still asked (`spareOnly`, public/app.js).
 - **CHANGED 2026-12-14, Brewing Processes after the last vessel** (OakBarn Brewery, his 4.39 Vessel # 6 picture, a BrewZilla Gen 4 All in
   One, typos fixed: "depending on a Brew Day this may be a second Batch, the only Batch if it is the only thing used, but in this case
   either an extra HLT for my planned Brew Day today. Tomorrow that may change"; "If there is more than 1 possible BK then we need to be
