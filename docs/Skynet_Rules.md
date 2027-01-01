@@ -5811,6 +5811,9 @@ Help 197, the Process snippets, the BruControl Import's burner question), it sho
 **"⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed
 Electrician, Plumber or HVAC professional."** (public/flameout.js GAS_WARNING). A paragraph that starts with "⚠ Gas can explode or
 kill" is drawn in red by the Help page too.
+- **Wiring caveat, OneWire Probes** (OakBarn Brewery, 2027-01-01: "a Caveat about hooking the wires correctly is ok as very generic"; "Arduinos are easy to fry mixing grounds with 5 V"): the OneWire
+  Probes tab (under ➕ Add 1-Wire circuit) and Help 234 say "⚠ Check every wire against the maker's papers before you plug in the board. Arduinos
+  and boards like them are easy to fry by mixing up ground and 5 V." Generic only: no other voltages, no colors or parts (still no electrical advice).
 
 6.21 **One Cool / Warm Pump, its method picked** (OakBarn Brewery, 2026-11-08: "Cool and Warm pumps: One Port, One Device, with a
 Method field"; "the suggested type is plain, e.g. MB_D5_CPMP_Cool~Pump_FR"). A pump that a temperature switches (a glycol pump that
@@ -13645,3 +13648,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
+- 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.

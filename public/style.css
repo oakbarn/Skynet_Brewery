@@ -3152,3 +3152,6 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 body:has(dialog[open]) #buildBack { display: none; }
 
 #devBody td.connCell { white-space: nowrap; }      /* the Connection column on one line: USB COM4 (2027-01-01) */
+
+/* the generic wiring caveat on the OneWire Probes tab (OakBarn Brewery, 2027-01-01) */
+.wireCheck { color: #d33; font-weight: 600; margin: 4px 0 10px; }
