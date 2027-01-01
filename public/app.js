@@ -27089,10 +27089,14 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
     // the red arrow of 1.2: from the end of its first line, curving up to the buttons at the top; gone on any other page
     const guideArrow = (from, to) => {
       d.querySelector('.setupGuideArrow')?.remove(); if (!from?.isConnected || !to?.isConnected) return;
-      const r = d.getBoundingClientRect(), f = from.getBoundingClientRect(), t = to.getBoundingClientRect();
-      const x1 = f.right - r.left + 10, y1 = f.top - r.top + f.height / 2, x2 = t.left - r.left + t.width / 2 - 70, y2 = t.bottom - r.top + 6;
+      // a red bracket around ALL the top buttons, the arrow to it (OakBarn Brewery, 2027-01-01, his 1.2 picture)
+      const bs = [...(to.parentElement?.parentElement || to).querySelectorAll('button')].map(b => b.getBoundingClientRect()).filter(q => q.width);
+      const r = d.getBoundingClientRect(), f = from.getBoundingClientRect(), t = bs.length ? { left: Math.min(...bs.map(q => q.left)), right: Math.max(...bs.map(q => q.right)), top: Math.min(...bs.map(q => q.top)), bottom: Math.max(...bs.map(q => q.bottom)) } : to.getBoundingClientRect();
+      const P = 7, bx = t.left - r.left - P, by = t.top - r.top - P, bw = t.right - t.left + 2 * P, bh = t.bottom - t.top + 2 * P;
+      const x1 = f.right - r.left + 10, y1 = f.top - r.top + f.height / 2, x2 = bx + bw * 0.6, y2 = by + bh + 6;
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'setupGuideArrow'); svg.setAttribute('aria-hidden', 'true');
       svg.innerHTML = `<defs><marker id="sgaHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e02020"/></marker></defs>`
+        + `<rect class="setupGuideBracket" x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="none" stroke="#e02020" stroke-width="3"/>`
         + `<path d="M${x1} ${y1} C ${x2 - 20} ${y1}, ${x2} ${y1 - 20}, ${x2} ${y2}" fill="none" stroke="#e02020" stroke-width="4" marker-end="url(#sgaHead)"/>`;
       d.append(svg);
     };

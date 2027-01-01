@@ -2388,22 +2388,27 @@ export const SETUP_WELCOME = {
 
 // Screen 2, the button guide (OakBarn Brewery, 2026-11-27, "Screen Interview 2", his picture, spelling and grammar corrected): after the
 // Welcome page. Each row: the buttons as they look (no: true = with the ⛔ Do Not Enter sign) and what they do
+// how many must questions there are, in words (a test checks it against SETUP_QUESTIONS)
+export const MUST_COUNT_WORD = 'three';
 export const SETUP_GUIDE = {
   intro: 'The Setup Interview has a button selection at the top of every screen.',
   rows: [
     [[['? Help']], 'Brings up the Help for the question. If you do not understand that, I cannot help!'],
     [[['◀ Back']], 'Returns to the previous screen.'],
     [[['Skip']], 'Allows you to skip the question. You can return later. Next will also work.'],
-    [[['Next ▶', 'primary']], 'goes to the next question. Skip and Next do very similar actions.'],
+    [[['Next ▶', 'primary']], 'Goes to the next question. Skip and Next do very similar actions.'],
     [[['✖ Close'], ['✕']], 'Closes the interview.'],
     // the ⛔ on its own, and the rows after it (OakBarn Brewery, 2026-12-01, his 1.2 picture, spelling corrected)
     [[['⛔', 'sign']], 'Do Not Enter. This option is not available. Can be used on a Button or a Field.'],
-    [[['✖ Close', true], ['✕', true]], 'Closing the interview is not available until Units: 1.6 and Brewer Type: 3.1 are BOTH answered.'],
+    // the number of must questions, worked out (OakBarn Brewery, 2027-01-01, his 1.2 picture: "two mandatory questions"; there are three:
+    // Units, Brewer Type and Use Voice Commands)
+    [[['✖ Close', true], ['✕', true]], `Closing the interview is not available until ${MUST_COUNT_WORD} mandatory questions are answered.`],
     // resting on ☰ Hamburger Menu pops up the Menu picture: 1 click ☰ Menu, 2 click 🧭 Setup Interview (OakBarn Brewery, 2026-12-01,
     // his 1.2 picture: "Hamburger Help Pop up for hover help")
     [[], 'Once Close is available, either the Close or the ✕ will exit the Setup Interview. Your answers are saved, and when you open Skynet again, the Interview will jump to the first Open Question. You can also access the Setup Interview from the ☰ Hamburger Menu.', { menuPic: '☰ Hamburger Menu' }],
-    [[['Skip'], ['Skip', true]], 'Once on Units: 1.6, Skip is no longer available until BOTH Units: 1.6 and Brewer Type: 3.1 choices are made.', { col: true }],
-    [[['Next ▶', true, 'primary']], ['Once on Units: 1.6, Next is not available until you choose the Units Type.', 'Once on Brewer Type: 3.1, Next is not available until Brewer Type is Ticked.']],
+    // each with the normal button over its ⛔ one (OakBarn Brewery, 2027-01-01, his 1.2 picture, grammar fixed)
+    [[['Skip'], ['Skip', true]], 'Skip may not be available until a needed answer is completed.', { col: true }],
+    [[['Next ▶', 'primary'], ['Next ▶', true, 'primary']], 'Next may not be available until a needed answer is completed.', { col: true }],
   ],
 };
 
