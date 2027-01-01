@@ -94,6 +94,7 @@ import { helpPictureSvg } from './lib/helppictext.js';
 import { MediaFiles } from './lib/mediafiles.js';
 import { FileMove, missingMedia, ownMedia } from './lib/filemove.js';
 import { MqttBridge, isShared, itemRule, cleanItems } from './lib/mqtt.js';
+import { voicePress, wordsToButton, VOICE_BUTTON_IDS } from './lib/voicepress.js';
 import { seal } from './lib/seal.js';
 import { plain } from './lib/values.js';
 import { Help, IMPORTER_HELP } from './lib/help.js';
@@ -579,11 +580,13 @@ const burnerLight = IMPORT_BUILD ? null : new BurnerLight({ store, defaults: () 
 pictures.on('changed', () => broadcast('config', {}));
 mqtt.on('status', () => broadcast('mqtt', mqtt.status()));
 // Acknowledge from MQTT or voice (Rule 6.14): Flame Out and the Brain notices close here, the blue pop-ups on every screen
-mqtt.on('acknowledge', () => {
+// (and from the web voice button Acknowledge, lib/voicepress.js: the same)
+function acknowledgeAll() {
   for (const n of [...(flame?.list() ?? [])]) flame.close(n.id);
   for (const n of [...(power?.notices ?? [])]) power.dismiss(n.id);
   broadcast('acknowledge', {});
-});
+}
+mqtt.on('acknowledge', acknowledgeAll);
 boil.on('status', st => broadcast('boil', st));
 sim.on('status', () => { clearTimeout(sim._bt); sim._bt = setTimeout(() => broadcast('sim', sim.status()), 100); });
 // add a Set-Cookie line without losing one already set (the device cookie and the sign-in cookie can go together)
@@ -654,6 +657,9 @@ function apiKeyOk(req, url) {
 // Keeps a bot from guessing the API key (Fritz, 2026-10-30: safeguards so a bot can't take over): too many wrong keys from one
 // address and it is shut out for a while (lib/itemapi.js)
 const apiGuard = new ApiGuard();
+// Siri is always on (OakBarn Brewery, 2027-01-01: "Siri always on"; Rule 6.64): the Brain makes its own Voice key once, so the brewer never
+// has to; every voice button call still needs it. ☰ Menu > Siri Shortcuts can make a new one (a lost phone).
+if (!IMPORT_BUILD && !store.config.voiceKey) { store.config.voiceKey = 'v' + crypto.randomBytes(12).toString('hex'); store.writeConfig(); }
 // every change an outside program makes is written in the Processes console, so you can see what it did
 function apiSaid(r, ip) {
   const what = r.set ? Object.entries(r.set).map(([a, v]) => `${r.name}.${a} = ${v}`).join(', ') : `${r.name}.${r.attribute} = ${r.value}`;
@@ -704,6 +710,7 @@ function needRole(p, m) {
   if (p === '/ui/boiltemp/test') return 'operator';
   if (p === '/ui/clock' || p === '/ui/clock/use') return 'operator';      // Use this computer's time (Rule 16.20): a brewer      // Get Boil Temperature when the Boil starts (Rule 2.78): a brewer gets the report now
   if (p === '/ui/ports') return 'admin';
+  if (p === '/ui/voicekey') return 'admin';      // a new Voice key (Rule 6.64)
   if (p.startsWith('/ui/firmware')) return 'admin';      // Load firmware (Rule 6.34): writes a board's program
   if (p.startsWith('/ui/fwswitch')) return 'admin';      // Switch every board to the Skynet firmware (Rule 6.52): backs up and writes boards' programs
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
@@ -906,6 +913,38 @@ async function route(req, res) {
     return ok(res, { ok: true, from: String(body?.from ?? ''), read: [...new Set(read)], notSetUp: [...new Set(unknown)] });
   }
 
+  // ===== Voice buttons over the web (OakBarn Brewery, 2027-01-01, Rule 6.64): GET or POST /api/voice/<button>?key=<Voice key> presses
+  // Advance, Done, Override, Alarm Off, Acknowledge or Manual Valve Set, or says what is waiting (status), with no MQTT or Home Assistant:
+  // an iPhone Shortcut for Siri, or any hub that can call a web address. The Voice key can press only these buttons (a lost phone can't
+  // run a pump); the API key works too. The answer is plain text, a sentence Siri says back.
+  // The Siri setup address (OakBarn Brewery, 2027-01-01: "we can have almost all of the commands pre set"; "And maybe all of them"):
+  // /api/voice/<Voice key>/<button> is the same, with the key in the address, so one copied address + a button's word is a whole
+  // ready-made Shortcut. /say?words=... is the one Shortcut for everything (the spoken words pick the button); /setup?phone=<name> is
+  // Siri Setup Complete (the phone is written down; nothing in the brewery changes).
+  { const vb = /^\/api\/voice(?:\/(v[0-9a-f]{24}))?(?:\/([^/]*))?\/?$/.exec(p);
+    if (vb) {
+      const say = (code, text) => send(res, code, text, 'text/plain; charset=utf-8');
+      if (STANDBY) return say(409, 'Skynet is in Standby. Start it again on the panel first.');
+      if (apiGuard.blocked(ip)) return say(429, 'Skynet shut this phone out for a while: too many wrong keys. Try again in 15 minutes.');
+      const sent = String(vb[1] ?? req.headers['x-api-key'] ?? url.searchParams.get('key') ?? '');
+      const vk = store.config.voiceKey;
+      if (!((vk && sent === vk) || (!vb[1] && apiKeyOk(req, url)))) { if (sent) apiGuard.wrong(ip); return say(401, sent ? 'Skynet did not take the Voice key. Copy the web address again from the Siri Shortcuts page on the Skynet Menu.' : 'The web address has no Voice key. Copy it again from the Siri Shortcuts page on the Skynet Menu.'); }
+      if (m !== 'GET' && m !== 'POST') return say(405, 'Use GET or POST.');
+      let button = vb[2] || 'status';
+      if (button === 'say') { button = wordsToButton(url.searchParams.get('words') ?? ''); if (!button) return say(200, `Skynet did not understand "${String(url.searchParams.get('words') ?? '').slice(0, 60)}". Say Step Complete, Alarm Off or Status.`); }
+      if (!VOICE_BUTTON_IDS.includes(button)) return say(404, `Skynet has no voice button "${cleanName(button)}". It has ${VOICE_BUTTON_IDS.join(', ')}.`);
+      if (button === 'setup') {      // Siri Setup Complete: which phone, and when (☰ Menu > Siri Shortcuts lists them and turns green at once)
+        const phone = String(url.searchParams.get('phone') ?? '').replace(/[<>"]/g, '').trim().slice(0, 60) || 'A phone';
+        const list = (store.config.voicePhones ?? []).filter(x => x.name.toLowerCase() !== phone.toLowerCase());
+        store.config.voicePhones = [...list, { name: phone, at: new Date().toISOString() }].slice(-20); store.writeConfig();
+        engine.print('system', `Siri Setup Complete: ${phone} (${ip})`); broadcast('siriSetup', { name: phone });
+        return say(200, `Siri setup complete. Skynet knows ${phone} is set. On a Brew Day, say Step Complete.`);
+      }
+      const r = await voicePress(button, { store, engine, acknowledge: acknowledgeAll, name: url.searchParams.get('name') ?? '' });
+      if (r.pressed) engine.print('system', `Voice button (${ip}): ${button}`);
+      return say(200, r.text);
+    } }
+
   // ===== Public API (Fritz, 2026-10-30): any Device or Widget whose .API is Get only (read) or Get and Put (read and change) =====
   // Allowed with the API key, or when signed in. Reading without either only works from your own network.
   if (p.startsWith('/api/')) {
@@ -979,7 +1018,7 @@ async function route(req, res) {
     return;
   }
   if (p === '/ui/state' && m === 'GET') {
-    const config = me.role === 'admin' ? browserConfig() : { ...browserConfig(), apiKey: undefined };
+    const config = me.role === 'admin' ? browserConfig() : { ...browserConfig(), apiKey: undefined, voiceKey: undefined };
     return ok(res, { me, safetyAck: IMPORT_BUILD ? 'import' : auth.safetyAck(me.name), importBuild: IMPORT_BUILD, roles: ROLES, config, mqtt: mqttView(), brainOs: process.platform, donateLink: DONATE_LINK, panelVersion: PANEL_VERSION, official, passwordRules: passwordRulesView(), values: store.snapshot(), scripts: engine.list(), devices: hw.list(), fwVersions: Object.fromEntries(LOADABLE.map(b => [b, versionOf(b)])), types: ELEMENT_TYPES, gKinds: G_KINDS, apiModes: API_MODES, processClasses: CLASSES, patron: { brewery: patron.has('breweryname'), name: patron.status().name || '', active: !!patron.status().active }, words: processWords(), valves: engine.valveList(), overrides: engine.overrideList(), errorStops: engine.errorStopList(), flow: engine.flowView(), brewTimers: engine.brewTimers.view(), logModes: LOG_MODES, sim: sim.status(), closable: CLOSABLE, onBrain: onBrainComputer(clientIp(req), req.headers), brainIps: brainIps(), standby: STANDBY, brainNotices: power?.notices ?? [], flameOut: flame?.list() ?? [], simSpeeds: SPEEDS, jumpWhen: JUMP_WHEN, console: engine.console.slice(-300) });
   }
   // a brewer closed a Brain notice (Rule 6.31): it goes away on every screen
@@ -1368,6 +1407,8 @@ async function route(req, res) {
     if (b.next) return ok(res, { ok: true, ...sim.skipToNext() });
     return ok(res, { ok: true, skipped: sim.skip(Number(b.seconds) * 1000) });
   }
+  // the Voice key (Rule 6.64): POST makes a new one (the old one stops working at once, for a lost phone)
+  if (p === '/ui/voicekey' && m === 'POST') { store.config.voiceKey = 'v' + crypto.randomBytes(12).toString('hex'); store.writeConfig(); engine.print('system', 'A new Voice key was made: the old one no longer works'); return ok(res, { ok: true, voiceKey: store.config.voiceKey }); }
   if (p === '/ui/mqtt' && m === 'GET') return ok(res, mqttView());
   if (p === '/ui/mqtt' && m === 'PUT') {
     const body = await jsonBody(req), old = store.config.mqtt ?? {};

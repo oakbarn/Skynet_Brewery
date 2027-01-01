@@ -49,3 +49,5 @@ peut appuyer sur **Acknowledge**, et « Alexa, Roger Wilco » sur **Done**. Les 
 à Home Assistant.
 
 Voir aussi [API_Name : le nom que dit une commande vocale](144-api-name-for-voice-commands).
+
+Sans Home Assistant, Siri peut appuyer sur les mêmes boutons (et Advance) avec un Raccourci iPhone : [Raccourcis Siri (gratuit, sans Home Assistant)](275-siri-shortcuts). Le nom du Raccourci est ce que vous dites : ce n'est donc pas un nom réservé.

@@ -48,3 +48,5 @@ The words you say are set in your voice assistant, not in Skynet. For example, a
 **Acknowledge**, and "Alexa, Roger Wilco" can press **Done**. The reserved names above are what Skynet sends to Home Assistant.
 
 See also [API_Name: the name a Voice Command says](144-api-name-for-voice-commands).
+
+With no Home Assistant, Siri can press the same buttons (and Advance) through an iPhone Shortcut: [Siri Shortcuts (free, no Home Assistant)](275-siri-shortcuts). The Shortcut's name is what you say, so it is not a reserved name.
