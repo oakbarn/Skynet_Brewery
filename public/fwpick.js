@@ -27,3 +27,23 @@ export function fwLatestState({ hello = '', latest = '', loaded = null } = {}) {
   if (loaded?.version) return loaded.version === latest ? { state: 'latest', text: `Latest (${latest}, loaded here)` } : { state: 'older', text: `Older: ${loaded.version} (latest ${latest})` };
   return { state: 'unknown', text: 'Not known yet (the board has not answered)' };
 }
+
+// ⚡ Load firmware's Done page: which Interface of this Schema the board just loaded takes the place of (OakBarn Brewery, 2027-01-01:
+// "we need more information for a user to say use this to replace an interface in the Standard Process. Then another dialog for which
+// one with a DDLB of those in the Standard interface (abenaki has 3 esp-32 so he would need to know which one he uped the firmware on").
+// One row per Interface of the same board: its words in the drop-down (ID, Name, Connection, Devices, firmware), whether it already
+// runs the Skynet firmware from another board (ask first), and which one to start on (the Load next tick, else none = Choose).
+//   devices: the Schema's Interfaces; live(name) = { hello }; elements: the Schema's items (el.device); links: connection words
+export function fwUseRows({ devices = [], board = '', elements = [], live = () => null, latest = '', loaded = {}, next = '', links = {}, newName = '' } = {}) {
+  const rows = (devices ?? []).filter(d => d?.name && d.board === board).map(d => {
+    const n = (elements ?? []).filter(el => el?.device === d.name).length;
+    const hello = live(d.name)?.hello ?? '';
+    const st = fwLatestState({ hello, latest, loaded: loaded?.[d.name] });
+    const hasFw = st.state === 'latest' || st.state === 'older';
+    const other = hasFw && String(hello).split(' ')[0] && String(hello).split(' ')[0] !== newName ? String(hello).split(' ')[0] : '';
+    const conn = links[d.connection] ?? d.connection ?? '';
+    const fw = hasFw ? `Skynet firmware ${st.text.replace(/^Latest \(|^Older: /, '').replace(/\)$/, '')}` : st.state === 'none' ? 'no Skynet firmware' : 'firmware not known yet';
+    return { name: d.name, label: `${d.id ?? ''} ${d.name}: ${conn}${d.port ? ' ' + d.port : ''}, ${n} Device${n === 1 ? '' : 's'}, ${fw}`.trim(), hasFw, other };
+  });
+  return { rows, start: rows.some(r => r.name === next) ? next : '' };
+}

@@ -83,7 +83,7 @@ export const MODULE_TIP = "The module on the ESP32 board: read the name printed 
 export const WROVER_REFUSED = p => `GPIO\u00a0${p} runs the extra memory (PSRAM) of this board's WROVER module, so it can't be used. Pick another Port. (Wrong module? Change it on the Interface.)`;
 const OPTA_RELAYS = ['R1', 'R2', 'R3', 'R4'], OPTA_INPUTS = ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'];
 export const BOARD_INFO = {
-  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
+  mega: { name: 'Arduino Mega 2560', volts: 5, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, fwLoadProven: true, pins: range(2, 53), pwm: [...range(2, 13), '44', '45', '46'],
     counter: ['2', '3', '18', '19', '20', '21'], spi: ['50', '51', '52'], onewire: '40', onewire2: '41', i2c: [], analog: 16, a0: 54, usb: ['0', '1'], label: D,
     // the ESP32 WiFi bridge talks on Serial1 (D18 TX1, D19 RX1; firmware/Mega_BrewPanel LINK Serial1); D53 is the Mega's SPI select pin
     sharedWith: { 18: 'WiFi bridge (Serial1): not on WiFi', 19: 'WiFi bridge (Serial1): not on WiFi', 53: 'SPI select pin: outputs only on Ethernet or with RTD boards' },
@@ -99,7 +99,7 @@ export const BOARD_INFO = {
   due: { name: 'Arduino Due', volts: 3.3, family: 'arduino', shield: true, pins: range(2, 53), pwm: range(2, 13), counter: range(2, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, a0: 54, usb: ['0', '1'], label: D },
   giga: { name: 'Arduino GIGA R1 WiFi', volts: 3.3, family: 'wifi', shield: true, pins: range(0, 53), pwm: range(2, 13), counter: range(0, 53), spi: [], onewire: '40', i2c: ['20', '21'], analog: 12, usb: [], label: D },
   nanoEsp32: { name: 'Arduino Nano ESP32', volts: 3.3, family: 'wifi', noEthernet: true, weakOut: ['1'], wifiAdc2: ['A4', 'A5', 'A6', 'A7'], pins: range(0, 13), pwm: range(0, 13), counter: range(0, 13), spi: ['11', '12', '13'], onewire: '8', i2c: [], analog: 8, usb: [], label: D },
-  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, wifiShield: true,
+  grandCentral: { name: 'Adafruit Grand Central M4', volts: 3.3, family: 'arduino', shield: true, skynetFw: true, fwUntested: true, fwLoadProven: true, wifiShield: true,
     // the WINC1500 WiFi shield: select D10, interrupt D7, reset D5
     linkPins: { wifishield: ['5', '7', '10'] }, pins: range(0, 53),
     pwm: [...range(2, 9), '11', ...range(13, 45), '48', ...range(50, 53)],
@@ -173,7 +173,9 @@ export const BOARD_INFO = {
 // The words for a board whose Skynet firmware has not been run on a real board yet (fwUntested; OakBarn Brewery, 2026-12-22: "write the
 // firmware for it, but with the Caveat that the hardware has not been tested"): shown where the board is picked and before its firmware
 // is loaded. '' for a board that has passed its bench test.
-export const fwUntestedWords = b => (BOARD_INFO[b]?.fwUntested ? `This firmware has not been tested on a real ${BOARD_INFO[b].name}. Test every output with nothing connected before you use it.` : '');
+// fwLoadProven: the Panel's load worked on a real board, but its outputs are not tested yet (Grand Central, OakBarn Brewery's board, 2027-01-01)
+export const fwUntestedWords = b => (BOARD_INFO[b]?.fwUntested && BOARD_INFO[b]?.fwLoadProven ? `Loading this firmware works on a real ${BOARD_INFO[b].name}, but its outputs have not been tested yet. Test every output with nothing connected before you use it.`
+  : BOARD_INFO[b]?.fwUntested ? `This firmware has not been tested on a real ${BOARD_INFO[b].name}. Test every output with nothing connected before you use it.` : '');
 // The Big Warning before the Skynet firmware goes onto a board (OakBarn Brewery, 2026-12-24: "A Big Warning that any Firmware on an
 // Interface will be overwritten and a Return to BruControl will require they reflash their cards with the Firmware they were using, and
 // that may require a USB connection. A USB connection is also required to flash the interfaces for the Skynet Firmware", then "That will

@@ -257,6 +257,8 @@ button.big.cur { outline: 3px solid var(--accent); }
 #valDlg.vdRed { border: 3px solid var(--bad); }      /* the red short-cycling pop-up (a cooling method not recommended, 2026-12-16) */
 #valDlg.vdRed .vdTitle { color: var(--bad); }
 .vdTitle { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.vdNote { margin: -6px 0 12px; max-width: 60ch; }      /* plain words under a pop-up's title (Which Interface is this board?) */
+.fwWay { margin: 8px 0 10px; } .fwWay > .muted { display: block; margin-top: 3px; }      /* the button, then what it means under it */
 .vdBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 .vdRow { display: flex; gap: 10px; align-items: center; }
 .vdRow .big { min-width: 64px; }

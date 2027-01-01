@@ -1705,7 +1705,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
   console.log('setup interview: fermentor Labels ok'); }
 // a pop-up with more than six choices is a drop down (Rule 2.6; OakBarn Brewery, 2026-12-06: "Change to a DDLB")
 { assert.match(app, /if \(buttons\.length > 6\) return chooseDrop\(title, buttons, current, first\);/);
-  assert.match(app, /function chooseDrop\(title, buttons, current, first = 'Choose'\)/);
+  assert.match(app, /function chooseDrop\(title, buttons, current, first = 'Choose'(, note = '')?\)/);      // note: plain words under the title (Which Interface is this board?, 2027-01-01)
   assert.match(app, /h\('option', \{ value: '' \}, first\)/);
   assert.ok(!/tempKinds\(\)\[0\]\[0\]\)/.test(app), 'the Type of Temperature Probe pop-ups start on Choose');
   console.log('setup interview: over six choices = drop down ok'); }
