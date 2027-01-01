@@ -24,7 +24,8 @@ import net from 'node:net';
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
-import { hopAlertToAlarms, hopAlarmOff, brewWidgets, catchUpHopDrop } from './lib/processwidgets.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, catchUpHopDrop } from './lib/processwidgets.js';
+import { brewPanel, panelOf, panelLines, panelProcesses, mayWrite } from './lib/brewpanel.js';      // the Brew Day panel of an Interview build (Rule 16.19)
 import { ProcessTemplates, MAJOR_STEPS, FIELDS, RECIPE_FIELDS, brewSetup, buildBrewDay, recipeValues, brewNames, isBrewName, SKIP } from './lib/brewprocess.js';
 import { checkControlled } from './public/semi.js';
 import { isCodeValue } from './public/codevalue.js';
@@ -1299,7 +1300,20 @@ async function route(req, res) {
   if (bpt && m === 'PUT') { processTemplates.saveUser(bpt[1], bpt[2], (await jsonBody(req)).text ?? ''); return ok(res); }
   if (bpt && m === 'DELETE') { processTemplates.deleteUser(bpt[1], bpt[2]); return ok(res); }
   if (p === '/ui/brewprocess/build' && m === 'POST') {
-    const out = buildBrewDay(brewSetup(store.config), processTemplates, store.config.elements ?? []);
+    // the Brew Day panel down the left of the Brew Day's Tab, when it has none (OakBarn Brewery, 2027-01-01: "No standard Brew Day Process
+    // widgets on the left"; lib/brewpanel.js): made first, so its Step timer can be the Mash and Boil timer when none is picked
+    const setup0 = brewSetup(store.config), bTab = brewTab(store.config, setup0.fields);
+    { const bp = brewPanel(store.config, bTab);
+      if (bp.added.length) { store.saveLayout({ workspaces: bp.workspaces, elements: bp.elements, graphics: bp.graphics }); broadcast('config', {}); } }
+    const panel = panelOf(store.config, bTab);
+    if (panel?.stepTimer) {
+      let set = false;
+      for (const j of ['Mash_Timer', 'Boil_Timer']) if (!setup0.fields[j]) { setup0.fields[j] = panel.stepTimer; set = true; }
+      if (set) { store.config.brewProcess = setup0; store.writeConfig(); }
+    }
+    const setup = brewSetup(store.config);
+    let out = buildBrewDay(setup, processTemplates, store.config.elements ?? []);
+    if (panel) { const titles = Object.fromEntries(MAJOR_STEPS.map(s => [s.key, s.title])); out = panelLines(out, panel, out.map(x => titles[x.name.replace(/^Brew_\d+_/, '')])); }
     const busy = out.map(x => x.name).filter(n => engine.running.has(n));
     if (busy.length) return fail(res, 409, `Stop ${busy.join(', ')} before building the Brew Day again`);
     store.config.processClasses ??= {};
@@ -1317,6 +1331,16 @@ async function route(req, res) {
     // Brew Day's Tab, when the Schema has none yet
     const w = brewWidgets(store.config, brewSetup(store.config).fields, store.config.brewDefaults ?? {});
     if (w.added.length) { store.saveLayout({ elements: w.elements, graphics: w.graphics }); broadcast('config', {}); }
+    // Start Brew Day / Stop (all off) / New Brew Day of the panel, made again for the Brew Day just built (one the brewer changed is kept)
+    if (panel) {
+      const alarms = (store.config.elements ?? []).filter(e => e.workspace === bTab && e.type === 'alarm').map(e => e.name);
+      for (const { name, text } of panelProcesses(panel, out.map(x => x.name), alarms)) {
+        if (!mayWrite(engine, name) || engine.running.has(name)) continue;
+        if (engine.exists(name) && engine.read(name) !== text) engine.backup(name);
+        engine.write(name, text); w.added.push(name);
+      }
+      store.writeConfig();
+    }
     return ok(res, { built: out.map(x => x.name), removed: gone, widgets: w.added });
   }
   if (p === '/ui/brewprocess/start' && m === 'POST') {
