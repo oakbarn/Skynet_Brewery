@@ -7075,6 +7075,10 @@ if any, Not Available"):
   nothing; ▶ Start the load writes once the user has answered any drive question; when Skynet can't reach the bootloader it says to
   double-press RESET and finds the board by itself; ⏹ Stop before anything is written; 15 minutes without Start = nothing written.
   The steps log is full width with 📋 Copy the steps.
+  **Second way, the bootloader's USB drive** (same night, coordinator's proposal for "one install gives him two chances"): when the
+  bootloader's USB serial can't be opened or never answers V#, before anything is erased, Skynet makes a UF2 file from the same
+  firmware (Grand Central: base 0x4000, family 0x55114460; Feather M0: 0x2000, 0x68ed2b88), finds the board's drive by its
+  INFO_UF2.TXT (the chip must match) and copies it there (lib/uf2drive.js). The board's HELLO with the new version is the check.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
