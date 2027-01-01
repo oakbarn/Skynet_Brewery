@@ -2460,10 +2460,22 @@ input.tickBox { width: 20px; height: 20px; margin: 0 0 0 4px; vertical-align: mi
 .setupDlg .setupDropTryRow .setupDropTry { margin-top: 2px; }
 /* 3.2 Plan: the .brucfg file's name beside its Tick Box, Start Over New Import at the right of that row, Gristmark + beer.xml words at the
    bottom (his 3.2 picture, 2026-12-29) */
-.setupDlg .setupTicks.setupTicksCol:has(input[data-k="import"]) { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: nowrap; }
-.setupDlg .setupTicks.setupTicksCol:has(input[data-k="import"]) > .setupTick { flex: 0 0 auto; }
-.setupDlg .setupImportName { margin-left: 18px; font-weight: 700; white-space: nowrap; }
+/* the Plan's Tick Boxes on one row, with or without the .brucfg Import one (2027-01-01: it shows only with an Importer's file) */
+.setupDlg .setupTicks.setupTicksCol.setupTicksNear { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: nowrap; gap: 28px; }
+.setupDlg .setupTicks.setupTicksCol.setupTicksNear > .setupTick { flex: 0 0 auto; }
+.setupDlg .setupImportLine { display: flex; align-items: center; gap: 18px; margin: 6px 0 4px 12px; }
+.setupDlg .setupImportName { font-weight: 700; white-space: nowrap; }
 .setupDlg .setupImportBtn { margin-left: auto; }
+/* every Setup Interview Tick Box in front of its words, no more than a space before them (OakBarn Brewery, 2027-01-01, his 3.2 picture:
+   "the Tick Boxes in front of the choice as the way it was was confusing"; "Tick mark can be in front with no more than a space before
+   the label"; Rule 2.6): the box and its words on one line, a picture over them, a tip under them */
+:is(.setupDlg, .vesselLayoutTicks) .setupTick { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: .3em; row-gap: 4px; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick > input { order: -1; flex: 0 0 auto; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick > .setupTickPic { order: -2; flex: 0 0 100%; display: flex; justify-content: center; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick > .setupTickTip { order: 1; flex: 0 0 100%; }
+:is(.setupDlg, .vesselLayoutTicks) .setupTick:not(:has(> .setupTickPic, > .setupTickTip)) { flex-wrap: nowrap; }      /* long words wrap beside their box, never under it */
+.setupDlg .setupTicksCol .setupTick, .setupDlg .setupTicksCol.setupTicksNear .setupTick { justify-content: flex-start; flex-wrap: nowrap; column-gap: .3em; }
+.setupDlg .setupTicksCol.setupTicksNear .setupTick > span:first-child { flex: 0 1 auto; }
 .setupDlg .setupPlanXml { display: flex; align-items: center; gap: 18px; margin: 18px 0 6px; }
 .setupDlg .setupPlanXml p { margin: 0; max-width: none; }
 .setupDlg .setupPlanXml img, .setupDlg .setupPlanXml .rcGristmark img { display: block; width: 52px; height: 52px; }
@@ -3123,3 +3135,7 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 #ws .vwFree { outline: 3px dashed #e44; outline-offset: 3px; border-radius: 50%; cursor: copy; }
 #ws .vwMine { outline: 3px solid #3c3; outline-offset: 3px; border-radius: 50%; }
 #ws .vwWant { outline: 4px dashed #ffd23f; outline-offset: 5px; }
+/* every other Setup Interview Tick Box (Skynet Control?, Airlock, Drain, Low Oxygen, Use 3 in ...) in front of its words too, no more than a
+   space apart (OakBarn Brewery, 2027-01-01: "Tick mark can be in front with no more than a space before the label") */
+:is(.setupDlg, .vesselLayoutTicks) label:not(.setupTick):has(> input[type="checkbox"]) { display: inline-flex; align-items: center; column-gap: .3em; }
+:is(.setupDlg, .vesselLayoutTicks) label:not(.setupTick):has(> input[type="checkbox"]) > input[type="checkbox"] { order: -1; margin: 0; width: auto; min-width: 0; flex: 0 0 auto; }

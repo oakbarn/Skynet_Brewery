@@ -46,7 +46,7 @@ assert.equal(si.layoutTitle(''), 'Vessel Layout');
     const x = +m[1], panel = Math.floor(x / (W + 2 * M)), x0 = panel * (W + 2 * M) + M;
     assert.ok(m[3] === 'Left' ? m[2] === 'start' && x > x0 : m[2] === 'end' && x < x0 + W, `Mid Low ${m[3]} inside the vessel`); } }
 // 6. 5.9 How many Pumps starts on the pumps counted (the imported ones) while blank
-assert.ok(app.includes("if (q.id === 'mfPumps' && !answered.has(q.id) && (a[q.id] == null || a[q.id] === '') && pumpTotalOf(a.pumpTotal) != null) a[q.id] = String(pumpTotalOf(a.pumpTotal));"));
+assert.ok(app.includes("if (q.id === 'mfPumps' && !answered.has(q.id) && pumpTotalOf(a.pumpTotal) != null && mfPumpsAt !== a.pumpTotal) { a[q.id] = String(pumpTotalOf(a.pumpTotal)); mfPumpsAt = a.pumpTotal; }"));
 // 7. Copy Fermentor: Use Suggested goes with it, with this fermentor's own name; a typed Label never
 assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Fermentor 1' }, 1, 2).f2Label, 'Fermentor 2');
 assert.equal(si.copyFermentor({ f1Type: 'conical', f1Label: 'Big Bertha' }, 1, 2).f2Label, undefined);
