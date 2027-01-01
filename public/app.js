@@ -1,8 +1,9 @@
 import { addEyes } from './eye.js';
 import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
-import { fwPickInterface, fwLatestState } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
+import { fwPickInterface, fwLatestState, fwUseRows } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
+import { VOICE_BUTTONS, SIRI_LINKS } from './voicebuttons.js';      // Siri Shortcuts with no Home Assistant (Rule 6.64)
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
 import { watchButtons } from './buttons.js';
@@ -755,6 +756,10 @@ function connect() {
   // Acknowledge from MQTT or voice (Rule 6.14): the blue ✔ Acknowledge pop-ups close on every screen
   es.addEventListener('acknowledge', () => { document.querySelectorAll('.bluePopBox').forEach(b => b.remove()); if (document.querySelector('#boilAskBox .boilAskAck')) document.getElementById('boilAskBox')?.remove(); });
   es.addEventListener('hopAlert', e => hopAlert(JSON.parse(e.data)));
+  // Siri Setup Complete said on a phone (Rule 6.64): the Siri Shortcuts page turns green at once
+  es.addEventListener('siriSetup', e => { const { name } = JSON.parse(e.data);
+    S.config.voicePhones = [...(S.config.voicePhones || []).filter(x => x.name.toLowerCase() !== name.toLowerCase()), { name, at: new Date().toISOString() }];
+    toast(`✔ Siri setup complete: ${name}`); if (menuTab === 'siri') renderMenuPane(); });
   es.addEventListener('recipe', () => { if (menuTab === 'recipe' && !profDirty.recipe) { rcView = null; renderMenuPane(); } });
   es.addEventListener('overrides', e => { S.overrides = JSON.parse(e.data); renderOverrides(); });      // a Process asks for its Override (Rule 2.26)
   es.addEventListener('valves', e => { S.valves = JSON.parse(e.data); renderValves(S.valves); if (view === 'workspace') renderPipes(); });
@@ -5025,7 +5030,7 @@ function askDefaultTicks(title, items) {
   });
 }
 
-function chooseDrop(title, buttons, current, first = 'Choose') {
+function chooseDrop(title, buttons, current, first = 'Choose', note = '') {      // note: plain words under the title
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
     const close = v => { d.close(); res(v); };
@@ -5034,7 +5039,7 @@ function chooseDrop(title, buttons, current, first = 'Choose') {
     const at = buttons.findIndex(([, val]) => val === current && current !== undefined); if (at >= 0) sel.value = String(at);
     const ok = h('button', { type: 'button', class: 'big primary', disabled: sel.value === '', onclick: () => { if (sel.value !== '') close(buttons[+sel.value][1]); } }, 'OK');
     sel.onchange = () => { ok.disabled = sel.value === ''; if (!ok.disabled) ok.focus(); };
-    d.append(tt, h('div', { class: 'vdRow' }, sel), h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
+    d.append(tt, ...(note ? [h('p', { class: 'vdNote' }, note)] : []), h('div', { class: 'vdRow' }, sel), h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
     d.oncancel = () => res(undefined);
     d.showModal(); setTimeout(() => sel.focus(), 50);
   });
@@ -24345,7 +24350,7 @@ async function loadFirmwareDialog() {
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
       fwBigWarn(false),
       ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
-      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: turn it Off first, so its USB Port is free' : ''}.`)] : []),
+      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: Skynet turns it Off while the firmware loads, and On again after' : ''}.`)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
@@ -24384,7 +24389,7 @@ async function loadFirmwareDialog() {
 }
 // a board on the Adafruit bootloader shows up as a USB drive while it loads (GCM4BOOT, FEATHERBOOT)
 const FW_DRIVE_BOARDS = ['grandCentral', 'featherM0'];
-const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus or Windows may ask about a new drive or offer to scan it: answer No or close it. Nothing needs to be done with that drive.';
+const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus, Windows, or a cloud program such as Google Drive may ask about the new drive, offer to scan it or to add it: answer No or Not now, or close it. Nothing needs to be done with that drive.';
 // progress: one bar and the board's words, until it is done
 async function watchFwLoad(w, win) {
   let job = null, closeIt = null;
@@ -24428,18 +24433,36 @@ async function watchFwLoad(w, win) {
     h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`),
     h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.'),
     ...(untested ? [h('p', { class: 'bad' }, '⚠ ' + untested)] : []),
-    h('button', { type: 'button', class: 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
-      closeIt?.(); await watching;
-      const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) });
-      if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
-    }) }, '➕ Add as an Interface'),
-    // the same board as an Interface already in this Schema (a spare loaded for it): use it for that one, so no second Interface is made.
-    // ⚙ Change opens with the new USB Port or address filled in; nothing changes until it is saved
-    ...S.config.devices.filter(d => d.board === w.board).flatMap(d => [' ', h('button', { type: 'button', title: 'Opens ⚙ Change for this Interface with the new board\'s USB Port or address filled in. Its Devices stay as they are.', onclick: guard(async () => {
-      closeIt?.(); await watching;
-      const made = await addInterfaceDialog({ name: d.name }, { edit: true, fill: { connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) } });
-      if (made) toast(`${made} now uses this board.`);
-    }) }, `🔌 Use it for ${d.name}`)]));
+    ...fwDoneChoices(w, r, via, name, win, closeIt, watching));
+}
+// the Done page's two ways, each with what it means (OakBarn Brewery, 2027-01-01: "we need more information for a user to say use this to
+// replace an interface in the Standard Process. Then another dialog for which one with a DDLB"): "Use it for an Interface I already have"
+// comes first, with the focus, when the Schema has an Interface of this board; then a pop-up says which one. The board's own name and USB
+// Port tell alike boards apart (an imported brewery with three ESP32s): write the Interface ID on the board.
+function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
+  const where = via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net };
+  const same = S.config.devices.filter(d => d.board === w.board);
+  const addBtn = h('button', { type: 'button', class: same.length ? '' : 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
+    closeIt?.(); await watching;
+    const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...where });
+    if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
+  }) }, '➕ Add as a new Interface');
+  const addLine = h('p', { class: 'fwWay' }, addBtn, h('span', { class: 'muted' }, 'This is an extra board: a new Interface, with no Devices yet.'));
+  if (!same.length) return [addLine];
+  const useBtn = h('button', { type: 'button', class: 'primary', autofocus: '', title: 'Pick which Interface this board is. Its Devices, Ports and Processes stay as they are.', onclick: guard(async () => {
+    const { rows, start } = fwUseRows({ devices: S.config.devices, board: w.board, elements: S.config.elements, live: n => S.devices.find(x => x.name === n),
+      latest: S.fwVersions?.[w.board] ?? '', loaded: S.config.fwLoaded, next: S.config.fwNext, links: LINK_NAMES, newName: name });
+    const pick = await chooseDrop('Which Interface is this board?', rows.map(x => [x.label, x.name]), start || undefined, 'Choose',
+      `This board calls itself ${name}${where.port ? ` and is on USB Port ${where.port}` : where.host ? ` at ${where.host}` : ''}. Pick the Interface it takes the place of. With several boards alike, write the Interface ID on the board once it is picked.`);
+    if (!pick) return;
+    const row = rows.find(x => x.name === pick);
+    if (row?.other && await choose(`${pick} already has a board with the Skynet firmware (${row.other}). Use this board (${name}) for ${pick} instead?`, [['Yes, use this board', true], ['No', false]]) !== true) return;
+    closeIt?.(); await watching;
+    const made = await addInterfaceDialog({ name: pick }, { edit: true, fill: { connection: via, ...where } });
+    if (made) { await api('POST', '/ui/firmware/loaded', { name: made }).catch(() => {}); toast(`${made} now uses this board.`); }      // its Latest firmware tick
+  }) }, '🔌 Use it for an Interface I already have…');
+  setTimeout(() => useBtn.focus(), 50);
+  return [h('p', { class: 'fwWay' }, useBtn, h('span', { class: 'muted' }, 'This board takes the place of one your Brew Day already uses: its Devices, Ports and Processes stay as they are.')), addLine];
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all
@@ -27805,6 +27828,61 @@ function mqHaShow() {
 }
 $('#mqHaPi').onchange = mqHaShow; $('#mqHaAuto').onchange = mqHaShow;
 $('#mqHaHelp').onclick = e => { e.preventDefault(); openHelp('252-home-assistant-pi-power-relay'); };
+// ☰ Menu > Siri Shortcuts (OakBarn Brewery, 2027-01-01: "create a totally free siri voice control as a simple no cost solution to voice
+// commands"; "The Siri needs no tick box. We will put it on the Hamburger Menu"; Rule 6.64, Help 275): always on the Menu, whatever Use
+// Voice Commands says (that one is Home Assistant only); Siri is always on ("Siri always on"): the Brain makes the Voice key by itself.
+// The Voice key presses only the voice buttons; each row is one Shortcut's web address, ready to copy. The Setup Interview's Siri tick
+// opens it with openMenuTab('siri') when the Interview is finished (it saves no Siri setting).
+// the Brain's address the phone uses: this page's own, unless it is the Brain talking to itself (localhost), then its home network address
+function siriBase() {
+  const here = location.hostname, port = location.port ? ':' + location.port : '';
+  const local = /^(localhost|127\.|\[?::1\]?$)/i.test(here);
+  return `${location.protocol}//${local ? (S.brainIps?.[0] || here) : here}${port}`;
+}
+function renderSiriTab(box) {
+  const key = S.config.voiceKey || '', base = siriBase(), own = /\/\/(localhost|127\.)/i.test(base), addr = `${base}/api/voice/${key}`;
+  const redraw = () => { if (menuTab === 'siri') renderMenuPane(); };
+  const make = guard(async () => {
+    if (key && await setupPop('blue', 'Make a new Voice key? Every Siri Shortcut made with the old one stops working until you paste its new web address into it.', [['Keep the Voice key', false, 'primary'], ['Make a new one', true]]) !== true) return;
+    const r = await api('POST', '/ui/voicekey'); S.config.voiceKey = r.voiceKey; redraw(); toast('Voice key made');
+  });
+  const help = h('a', { href: '#', onclick: e => { e.preventDefault(); openHelp('275-siri-shortcuts'); } }, 'How to set up Siri (Help)');
+  const phones = [...(S.config.voicePhones || [])].sort((x, y) => String(y.at).localeCompare(String(x.at)));
+  const link = (url, text, tip) => h('a', { href: url, target: '_blank', rel: 'noopener', title: tip }, text);
+  // the ready-made Shortcuts (OakBarn Brewery, 2027-01-01: "we can have almost all of the commands pre set"; "And maybe all of them"):
+  // each asks for the Siri setup address once when it is added; none holds a key
+  const ready = VOICE_BUTTONS.some(([id]) => SIRI_LINKS[id]) || SIRI_LINKS.say;
+  box.append(h('h3', {}, 'Siri Shortcuts'), h('div', { class: 'menuNarrow siriTab' },
+    h('p', { class: 'muted' }, 'Say "Hey Siri, Step Complete" and the Brew Day goes on. An iPhone, iPad, Mac or Apple Watch presses the Brew Day buttons with Shortcuts: free, with no Home Assistant and no MQTT. The phone must be on the same home Wi-Fi as the Brain. The Voice key can only press these buttons: it can never turn on a pump or a heater. ', help),
+    key ? h('div', {},
+      h('b', {}, '1. Copy the Siri setup address on the phone'),
+      h('div', { class: 'bar', style: 'gap:.5em;align-items:center' }, h('code', { style: 'white-space:nowrap' }, `${base}/api/voice/v••••••`),
+        h('button', { type: 'button', class: 'primary', title: 'Copy the Siri setup address. Each Shortcut asks for it once, when it is added.', onclick: () => copyText(addr) }, 'Copy the Siri setup address'),
+        h('button', { type: 'button', title: 'Makes a new Voice key. Shortcuts made with the old key stop working until you paste the new address into them.', onclick: make }, 'Make a new Voice key')),
+      own ? h('p', { class: 'bad' }, 'This page is open on the Brain\'s own address, which a phone can\'t use. Open Skynet Panel on the phone with the Brain\'s network address and copy it there.') : '',
+      h('b', {}, '2. Add the Shortcuts'),
+      ready ? h('p', { class: 'muted' }, 'Tap Add on the phone, then paste the Siri setup address when the Shortcut asks for it.') : h('p', { class: 'muted' }, 'Make each Shortcut by hand (Help): Get Contents of URL with its web address, then Speak Text.'),
+      h('table', { class: 'grid' }, h('thead', {}, h('tr', {}, h('th', {}, 'Shortcut name'), h('th', {}, 'What it does'), h('th', {}, ready ? 'Ready-made' : ''), h('th', {}, 'By hand'))),
+        h('tbody', {}, ...VOICE_BUTTONS.map(([id, name, what]) => h('tr', {}, h('td', { style: 'white-space:nowrap' }, name), h('td', { style: 'white-space:nowrap' }, what),
+          h('td', {}, SIRI_LINKS[id] ? link(SIRI_LINKS[id], '➕ Add', `Add the ready-made ${name} Shortcut on this phone`) : ''),
+          h('td', {}, h('button', { type: 'button', title: 'Copy this web address, then paste it into the Shortcut\'s Get Contents of URL', onclick: () => copyText(`${addr}/${id}${id === 'setup' ? '?phone=' + encodeURIComponent(siriPhoneName()) : ''}`) }, 'Copy')))),
+          ...(SIRI_LINKS.say ? [h('tr', {}, h('td', {}, 'Skynet'), h('td', { style: 'white-space:nowrap' }, 'One Shortcut for all: Siri asks what to do, you say it'), h('td', {}, link(SIRI_LINKS.say, '➕ Add', 'Add the ready-made Skynet Shortcut on this phone')), h('td', {}, ''))] : []))),
+      h('b', {}, '3. Say "Hey Siri, Siri Setup Complete"'),
+      phones.length ? h('ul', { class: 'siriPhones' }, ...phones.map(x => h('li', {}, h('span', { style: 'color:var(--ok)' }, '✔ '), `${x.name}: set up ${new Date(x.at).toLocaleString()}`)))
+        : h('div', { class: 'muted' }, h('p', {}, 'No phone has said it yet. This page turns green as soon as one does.'),
+          h('p', {}, 'If nothing comes: the phone is not on the same Wi-Fi as the Brain; the phone did not allow Shortcuts to use the local network (Settings > Privacy & Security > Local Network); or the address was copied while Skynet was open as localhost.')))
+      : h('div', { class: 'bar', style: 'gap:.5em;align-items:center' }, h('span', { class: 'muted' }, 'No Voice key yet.'), h('button', { type: 'button', onclick: make }, 'Make the Voice key'))));
+}
+// the phone's name for a Siri Setup Complete Shortcut made by hand (a ready-made one sends the phone's own name)
+function siriPhoneName() { return /iPad/.test(navigator.userAgent) ? 'iPad' : /Macintosh/.test(navigator.userAgent) ? 'Mac' : 'iPhone'; }
+async function copyText(text) {
+  const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0', readonly: true }); ta.value = text; document.body.append(ta); ta.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch { /* not allowed */ }
+  ta.remove();
+  if (!done) try { await navigator.clipboard.writeText(text); done = true; } catch { /* not allowed either */ }
+  if (done) toast('Web address copied: paste it into the Shortcut'); else prompt('Copy this web address', text);
+}
 $('#saveMqtt').onclick = guard(async () => {
   const items = {};
   const where = mqWhereNow();
@@ -28541,6 +28619,8 @@ const MENU = [
   { key: 'brewprocess', title: 'Brew Process', tip: 'The Standard Skynet Brew Process: a Process Template for each major step (PreBrew to Clean), the Devices that do each job, Build and Start the Brew Day', render: renderBrewProcessTab },
   { key: 'recipe', title: 'Recipe', tip: 'The Recipe for brew day: import a BeerSmith .bsmx or BeerXML file, or fill it in. Grains, Hops, Misc, Yeast, Water, Mash and the Hop Schedule', render: renderRecipeTab },
   { key: 'voices', title: 'Voice Commands', tip: 'Every Voice Command in this Schema in one table: hear each one, see the suggestions, change any of them (shown while Use Voice Commands is on)', render: renderVoicesTab, admin: true, when: () => voiceOn() },
+  // Siri Shortcuts (OakBarn Brewery, 2027-01-01: "We will put it on the Hamburger Menu"; Rule 6.64): always there, not tied to Use Voice Commands
+  { key: 'siri', title: 'Siri Shortcuts', tip: 'Say "Hey Siri, Step Complete" to press the Brew Day buttons: free, with no Home Assistant. Make the Voice key and copy each Shortcut\'s web address', render: renderSiriTab, admin: true },
   { key: 'watertabs', title: 'Water and SPG Tabs', tip: 'Makes the Water Tab (a Fill button for each vessel) and the SPG Tab (each fill rate to view, set and calibrate) in this Schema', render: renderWaterTabsTab, admin: true },
   { key: 'learned', title: 'Learned Numbers', tip: 'The numbers Skynet worked out from your brews (grain absorption, Boil Off, losses): see them, and an Admin can change one', render: renderLearnedTab },
   { key: 'brewreport', title: 'Brew Report', tip: 'Every brew: its volumes, what was worked out, OG, efficiency and your comments. Print it or save a CSV', render: renderBrewReportTab },

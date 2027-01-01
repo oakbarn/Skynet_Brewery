@@ -5545,7 +5545,9 @@ Widget with a value has an **API_Name** String, called **Voice Command**, on the
   ◀ Back and the step strip still open it. An answer given in the interview or in Settings is never replaced by the file.
   **No:** nothing about Voice Commands shows: no Voice Command box, no Voice Command same as Label Tick Box, no Burner Voice Command, no
   Tab Voice Command, no blank warning, no Voice Command column on the import Names pop-up, and the ⬢ pop-up is only Database and .API.
-  Help stays as it is. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
+  Help stays as it is. **One exception: ☰ Menu > Siri Shortcuts** (Rule 6.64, OakBarn Brewery, 2027-01-01: "The Siri needs no tick box.
+  We will put it on the Hamburger Menu") is always on the Menu, because Siri Shortcuts need no Home Assistant and no per-item Voice
+  Command; Use Voice Commands is the Home Assistant choice. The Brain keeps every Voice Command behind the curtain (public/apiname.js voiceBehind, lib/voicecurtain.js): on
   Brain start, Schema or sample load, every layout save and when it is turned to No, each BLANK one gets its Label's words (°F said as
   Temperature); one already there is kept (CHANGED 2026-12-28, Rule 6.18: a saved Voice Command is never redone from its Label). One that is taken (another
   item, or a reserved Voice Command) gets the first free number at the end (**Red Pump 2**; the first, in order, keeps the plain
@@ -7040,6 +7042,50 @@ Movable or Fixed, and if fixed, the vessel"). public/floatmount.js, Help 266.
   the name), so nothing is asked twice; a Fan, Contactor or Alarm Light ticked as something else is a plain output again. Test:
   test/onoffalarm.test.js.
 
+6.64 **Siri and other voice buttons over the web, free, with no Home Assistant** (OakBarn Brewery, 2027-01-01: "I am wondering how a no
+boil brewer with no interfaces could use Voice Commands other than like a Manual Valve Confirmed or something like Advance"; "we need to
+create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test because it
+would only need a few commands"). A plain web address presses one Brew Day button, with no MQTT and no Home Assistant:
+`GET` or `POST /api/voice/<button>`, with the **Voice key** as `?key=` or in the `X-API-Key` header.
+- **Step Complete first** (OakBarn Brewery, 2027-01-01: "Voice Commands for Siri can be created for such things as Step Complete (or
+  whatever text we need)"): **step** presses Done on the oldest Done pop-up (a Process alarm's ask too), or else Advance while the Brew
+  Day waits on it. One press does one thing; it never ends a timer or temperature wait (that stays Override) and never answers a pop-up
+  that needs typing or a choice. It is the first Shortcut in Settings and in Help.
+- **Siri is its own ☰ Menu page, with no Tick Box** (same day: "offer an option for Voice Command with Home Assistant and explain below
+  what that involves"; then "The Siri needs no tick box. We will put it on the Hamburger Menu and add the setup Tick Box on the next
+  dialog"): **☰ Menu > Siri Shortcuts** (Admin) is always there, whatever Use Voice Commands says, and needs no per-item Voice Command or
+  .API. **Siri is always on** (Fritz: "Unticking does nothing except take the user to setup siri. Siri always on"): no on/off setting
+  anywhere; the Brain makes its own Voice key when it starts, so the brewer never has to, and the page always shows the full setup.
+  **Use Voice Commands** is the Home Assistant choice. The Setup Interview's Siri tick only opens this page when the Interview is
+  finished; it saves no Siri setting. Help 275 says what Home Assistant involves (a second computer, its setup, MQTT, and a service for Alexa or
+  Google Home).
+- The other buttons: **advance** (the Brew Day's Advance button while it shows, Fritz 2026-12-02: "Any Button that requires a Press needs a
+  Voice Command"), **done**, **override**, **alarmoff**, **acknowledge**, **valveset** (Manual Valve Set) and **status** (says what is
+  waiting, changes nothing). Each does exactly what its MQTT command does (Rule 6.14), through the same code. With nothing waiting,
+  nothing is pressed. A pop-up that needs typing or a choice is left for a screen, as with MQTT.
+- **The answer is plain text**, one or two short sentences Siri can say: what was pressed, then "Now:" and what is waiting next (the
+  oldest Done pop-up, a pop-up that needs a person, Advance with its step words, an Alarm On), or "Nothing is waiting".
+- **The Voice key** (☰ Menu > Siri Shortcuts; Admin only): made by the Brain itself; **Make a new Voice key** (the old one stops at
+  once, for a lost phone). It presses only these buttons and
+  can never change a Device or Widget (those still need the API key and their .API, Rule 6.18). The API key works here too. Every call
+  needs a key, even from the home network. Ten wrong keys in 10 minutes shut that address out for 15 minutes (the same guard as the API
+  key). Every press is written in the Processes console.
+- **Ready-made Shortcuts and the Siri setup address** (OakBarn Brewery, 2027-01-01: "we can have almost all of the commands pre set";
+  "And maybe all of them"): `/api/voice/<Voice key>/<button>` is the same call with the key in the address. The page's **Copy the Siri
+  setup address** gives `<Brain>/api/voice/<Voice key>`; each ready-made Shortcut (an iCloud link, made once on an iPhone and listed in
+  public/voicebuttons.js SIRI_LINKS; none holds a key) asks for that address once when it is added and adds its own button. **Skynet**,
+  the one Shortcut for all, asks what to do and sends the words to `/say?words=` (public/voicebuttons.js VOICE_WORDS picks the button;
+  unknown words change nothing). By hand (Get Contents of URL + Speak Text) stays the fallback.
+- **Siri Setup Complete** (same day: "a special command at the end of the Siri Setup that says Siri Setup Complete that skynet knows that
+  phone is set"): `/setup?phone=<name>` changes nothing in the brewery; the Brain writes down the phone and when (config.voicePhones, the
+  last 20), Siri answers that it is set, and the open Siri Shortcuts page turns green at once and lists each phone with its date. With
+  none yet, the page gives the usual causes (not on the same Wi-Fi, Local Network not allowed, copied as localhost).
+- The page shows one row per button with its suggested Shortcut name (Step Complete, Brew Advance, Brew Done, Brew Alarm Off, Brew Status, Brew
+  Override, Brew Acknowledge, Brew Valve Set), what it does and its web address (the Brain's home network address) with **Copy**.
+- An iPhone, iPad, Mac or Apple Watch Shortcut is **Get Contents of URL** (the web address) then **Speak Text**; its name is what is
+  said, so it is not a reserved Voice Command (Rule 6.18). Any other hub or program that can call a web address can use the same
+  buttons. Help 275 (and French), linked from Help 15 and 251. Panel only (the BruControl Import has no Brew Day).
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -7142,6 +7188,11 @@ if any, Not Available"):
   its Board and its own USB Port (with no tick, the only Interface whose board Skynet can load). **Latest firmware**: set by Skynet
   only, never by hand, from the version the board says when it connects or from the last load here; a good load clears Load next.
   Tick Boxes sit in front of their labels, with no more than one space between (OakBarn Brewery, same day).
+- **The Interface on that USB Port is turned Off by Skynet** (OakBarn Brewery, 2027-01-01, his red stop "Turn Grand Central Valves M4
+  Off on the Devices page first"; coordinator's wording agreed with him): ⚡ Load firmware no longer asks to turn the Interface Off.
+  Skynet turns it Off for the load and On again at the end, also when the load stops or fails, for every board type; a Brain that
+  stops mid-load turns it On again when it starts. In simulation mode the real board is not in use, so nothing is turned Off. A real
+  board while a Process runs: the load stops before anything is written and says to stop the Process.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -12039,6 +12090,10 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2027-01-01: Rule 6.54 Mega 2560 (OakBarn Brewery's real board: the load worked, MEGA-C5F8 mega-1.1): its untested line now says the load works but the outputs are not tested yet (fwLoadProven), like the Grand Central.
+- 2027-01-01: Rule 6.54 (OakBarn Brewery: "we need more information for a user to say use this to replace an interface ... another dialog for which one with a DDLB ... abenaki has 3 esp-32"): the Load's Done page has 🔌 Use it for an Interface I already have… (first, with the focus, when the Schema has one of this board) and ➕ Add as a new Interface, each with its meaning; Which Interface is this board? drop-down (ID, Name, Connection, Devices, firmware; starts on Load next, else Choose; OK waits); names the board and its USB Port, suggests writing the ID on the board; asks first when another board already has the Skynet firmware there. No light is blinked (it would set a pin the board saves). Help 260 (and French).
+- 2027-01-01: Rule 6.54 Grand Central (OakBarn Brewery's real board: the load worked, gc-1.1): its untested line now says the load works on a real board but the outputs are not tested yet (fwLoadProven); the USB drive note names cloud programs such as Google Drive (answer Not now). Help 260 (and French).
+- 2027-01-01: Rule 6.54 bullet (OakBarn Brewery, his red stop on the Interface being On): ⚡ Load firmware turns the Interface on that USB Port Off for the load and On again after (also when it fails, and at the next Brain start); simulation mode turns nothing Off; a real board with a Process running stops the load first. Help 260 (and French).
 - 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "It knows the type from what I added. This should default to the type"): Load next (one Interface at a time) and Latest firmware (set by Skynet only) ticks on Devices > Interfaces; ⚡ Load firmware opens on the ticked Interface's Board and USB Port. Tick Boxes in front of their labels, at most one space. Help 260 (and French).
 - 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
 - 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).
@@ -13552,3 +13607,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
+- 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.

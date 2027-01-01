@@ -14,7 +14,7 @@
  "12-editing-help": "4a8d79f4d1567cee",
  "13-glossary": "1b539af4d9d9c5d1",
  "14-equipment": "eb2e9bed99ede9cc",
- "15-mqtt-and-voice": "bf615c7508ffd2df",
+ "15-mqtt-and-voice": "765843da6ebf51f9",
  "16-stepper-motors": "2a95ca5ee20bc610",
  "17-beer-money": "47c8b0a2f23811a2",
  "18-updating": "dd4db21dd8e9eff4",
@@ -244,7 +244,7 @@
  "248-setup-interview": "4a0c2ce2a9d6c396",
  "249-recipe-interview": "ba76b4d4423ccc06",
  "250-transfer-profile": "0c31f888d753e24c",
- "251-reserved-voice-commands": "5af99433da7fb3a9",
+ "251-reserved-voice-commands": "e5fa836d78e0aeee",
  "252-home-assistant-pi-power-relay": "29f43c8cf76a4a81",
  "253-wiring-table": "57967e49091ec17b",
  "254-manifold-grid": "9ab4487f77e2a615",
@@ -253,7 +253,7 @@
  "257-video-widget": "e5be4686cd137218",
  "258-import-my-tabs-and-processes": "641bb0c16094f735",
  "259-ferment-chiller": "1f765486bfdde316",
- "260-load-firmware": "dfa753d38dae411b",
+ "260-load-firmware": "cf59add21116eeb3",
  "261-switch-every-board": "cf048d95c762f08c",
  "262-future-use": "1beb0662cce11999",
  "263-mash-delta": "d6e2ed5ecd678d71",
@@ -267,5 +267,6 @@
  "271-cleaner-in-the-mash-tun": "05d669b265f5d105",
  "272-probe-calibration": "b919cf4673c0f81f",
  "273-manual-to-motorized": "2fb4122c553817a7",
- "274-fan-contactor-alarm-light": "8eb398d26c54062b"
+ "274-fan-contactor-alarm-light": "8eb398d26c54062b",
+ "275-siri-shortcuts": "6941f5b7e869bb90"
 }
