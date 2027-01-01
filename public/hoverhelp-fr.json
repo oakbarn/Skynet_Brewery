@@ -2887,5 +2887,11 @@
  "Writes the firmware now. Answer any question about the new drive first.": "Écrit le firmware maintenant. Répondez d'abord à toute question sur le nouveau lecteur.",
  "Stops now. Nothing has been written to the board.": "Arrête maintenant. Rien n'a été écrit sur la carte.",
  "Tick the one board that ⚡ Load firmware is for: it opens on that board, its Board and its USB Port. One at a time.": "Cochez la seule carte visée par ⚡ Load firmware : il s'ouvre sur cette carte, son Board et son port USB. Une à la fois.",
- "Ticked when the board has this Brain's latest Skynet firmware. Skynet sets it from what the board says when it connects, or from the last load here. You can't change it.": "Coché quand la carte a le dernier firmware Skynet de ce Brain. Skynet le coche d'après ce que la carte dit en se connectant, ou d'après le dernier chargement ici. Vous ne pouvez pas le changer."
+ "Ticked when the board has this Brain's latest Skynet firmware. Skynet sets it from what the board says when it connects, or from the last load here. You can't change it.": "Coché quand la carte a le dernier firmware Skynet de ce Brain. Skynet le coche d'après ce que la carte dit en se connectant, ou d'après le dernier chargement ici. Vous ne pouvez pas le changer.",
+ "Copy this web address, then paste it into the Shortcut's Get Contents of URL": "Copiez cette adresse web, puis collez-la dans l'action Obtenir le contenu de l'URL du Raccourci",
+ "Say \"Hey Siri, Step Complete\" to press the Brew Day buttons: free, with no Home Assistant. Make the Voice key and copy each Shortcut's web address": "Dites « Dis Siri, Step Complete » pour appuyer sur les boutons du Brew Day : gratuit, sans Home Assistant. Faites la Voice key et copiez l'adresse web de chaque Raccourci",
+ "Copy the Siri setup address. Each Shortcut asks for it once, when it is added.": "Copiez l'adresse de réglage Siri. Chaque Raccourci la demande une fois, quand il est ajouté.",
+ "Makes a new Voice key. Shortcuts made with the old key stop working until you paste the new address into them.": "Fait une nouvelle Voice key. Les Raccourcis faits avec l'ancienne clé ne marchent plus tant que vous n'y collez pas la nouvelle adresse.",
+ "Add the ready-made Skynet Shortcut on this phone": "Ajouter le Raccourci Skynet tout prêt sur ce téléphone",
+ "Siri Shortcuts": "Siri Shortcuts (raccourcis Siri)"
 }

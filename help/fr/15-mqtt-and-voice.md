@@ -79,3 +79,5 @@ Le guide complet, avec la liste des sujets (topics) et la configuration d'Alexa,
 Pour éteindre un Raspberry Pi qui fait tourner Home Assistant avant de couper son alimentation, étape par étape : [Shutting off the power to a Pi with Home Assistant](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Pi_Home_Assistant_Shutdown.md).
 
 Pour configurer les sauvegardes automatiques et chiffrées de Home Assistant (gardées sur le Pi et dans le cloud), étape par étape : [Home Assistant Automatic Backup](https://github.com/oakbarn/Skynet_Brewery/blob/claude/project-thread-vzxi0a/docs/Home_Assistant_Backup.md).
+
+**Seulement Siri, sans Home Assistant ni MQTT :** un Raccourci iPhone peut appuyer sur Done, Advance et les autres boutons du Brew Day, gratuitement. Étape par étape : [Raccourcis Siri (gratuit, sans Home Assistant)](275-siri-shortcuts).
