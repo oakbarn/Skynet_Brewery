@@ -56,4 +56,19 @@ assert.ok(app.includes("keepRd.push([x, lk, (+x.x || 0) + (+x.w || lk.w) * k / 2
 assert.ok(app.includes("const vsl = items.filter(o => o.kind === 'vessel' && !o.attachTo && o.vesselType === 'vessel')"));
 assert.ok(app.includes("y: Math.round(Math.max(my - h / 2, g ? +g.y || 0 : -Infinity)) }); }      // never up over its vessel's Label"));
 assert.ok(app.includes("const y = Math.max(0, Math.min(ey, Math.round(top) - 30)), h = Math.max(30, Math.round(top - y));"));
+// 5. (2027-01-01 replay, 5 vessels 5 pumps, How many Pumps do you want in the Manifold? 3) none were ticked, so the 2 left out stayed
+//    where they were built, at the Manifold's right end, one over a pipe, and Move to Tab kept them there. Now the first ones go on the
+//    Manifold and the rest to the Widget Reservation Area, as when they are ticked; Move to Tab keeps their spots
+{ const line = app.split('\n').find(l => l.includes('const pOn = pIn || pMade.slice(0, Math.max(0, +plan.pumps || 0));'));
+  assert.ok(line, 'the pumps on the Manifold when none were ticked');
+  const pMade = ['Pump 1', 'Pump 2', 'Pump 3', 'Pump 4', 'Pump 5'].map(label => ({ label }));
+  const on = (pIn, pumps) => new Function('pIn', 'pMade', 'plan', `${line.trim()}\nreturn pOn;`)(pIn, pMade, { pumps });
+  assert.deepEqual(on(null, 3).map(e => e.label), ['Pump 1', 'Pump 2', 'Pump 3'], '3 of 5 on it');
+  assert.deepEqual(on([pMade[4], pMade[0]], 2).map(e => e.label), ['Pump 5', 'Pump 1'], 'ticked ones as before');
+  assert.equal(on(null, 5).length, 5, 'all on it: none left out');
+  assert.ok(app.includes('if (pOn.length < pMade.length) { const out = pMade.filter(e => !pOn.includes(e)); premadeOutPumps(out.filter(e => e.workspace === bws), bws);'));
+  // the finished Tab: Move to Tab keeps every spot when the build goes to the Tab it came from (no moving them back)
+  const mv = fnText('moveBuildTo'); assert.ok(mv.includes("else if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);"));
+  assert.ok(!/premade|pump/i.test(mv), 'Move to Tab never places pumps on its own');
+}
 console.log('brewhousebuild ok');

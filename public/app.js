@@ -10635,7 +10635,10 @@ async function buildBrewery(a, how) {
       // the pumps left out of it: built, not connected to it
       // the pumps left out of it: built, not connected to it, and moved off the Manifold to the Widget Reservation Area, so none lies on its
       // valves (2026-12-31, a 5 vessel 5 pump build)
-      if (pIn) { const out = pMade.filter(e => !pIn.includes(e)); premadeOutPumps(out.filter(e => e.workspace === bws), bws); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
+      // also when the Manifold was told fewer pumps than were counted (How many Pumps do you want in the Manifold? 3 of 5, so none were
+      // ticked): the first ones are on it, the rest were left where they were built, at the Manifold's right end (2027-01-01 replay)
+      const pOn = pIn || pMade.slice(0, Math.max(0, +plan.pumps || 0));
+      if (pOn.length < pMade.length) { const out = pMade.filter(e => !pOn.includes(e)); premadeOutPumps(out.filter(e => e.workspace === bws), bws); if (out.length) byHand.push(`Not connected to the Manifold: ${out.map(e => e.label || e.name).join(', ')}. Pipe ${out.length === 1 ? 'it' : 'them'} on the Build Tab if you use ${out.length === 1 ? 'it' : 'them'}.`); } } }
   // the Build Tab is the Hot Side only: a fermentor's Devices and controls go straight on the Fermentor Tab, one row per fermentor (OakBarn
   // Brewery, 2026-12-06: "fermentors go to a Fermentor Tab"; "This is Hot side only"; a Rule 4.1 exception)
   const hotOnly = (e, t) => { if (t[0] !== 'f' || !draft.workspaces.some(w => w.name === e.workspace && !w.build)) keepOnBuild(e); };
