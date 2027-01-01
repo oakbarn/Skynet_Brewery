@@ -22,24 +22,24 @@
 #define SK_ETH 1
 #define SK_WIFI 1
 #define SK_WSHIELD 1                                     // a WINC1500 WiFi shield (D10, D7, D5), as BruControl allows; only once WIFI is set
-const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.1"; const char* PREFIX = "MEGA";
+const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.2"; const char* PREFIX = "MEGA";   // 1.2: SYNC (lost-line check) and a 256-byte USB receive buffer
 #elif defined(ADAFRUIT_GRAND_CENTRAL_M4)
 #define SK_GC 1
 #define SK_ETH 1
 #define SK_WIFI 1
 #define SK_WSHIELD 1
 #define SK_SAMD 1
-const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.1"; const char* PREFIX = "GC";
+const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.2"; const char* PREFIX = "GC";   // 1.2: SYNC (lost-line check)
 #elif defined(ESP8266)
 #define SK_8266 1
 #define SK_WIFI 1
-const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.1"; const char* PREFIX = "ESP8266";   // 1.1: the fermentor hold (CFG HOLD) and the fermentation log
+const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.2"; const char* PREFIX = "ESP8266";   // 1.1: the fermentor hold (CFG HOLD) and the fermentation log; 1.2: SYNC (lost-line check), 1 KB USB receive buffer
 #elif defined(ADAFRUIT_FEATHER_M0)
 #define SK_M0 1
 #define SK_WIFI 1
 #define SK_ETH 1                                         // an Ethernet FeatherWing (W5500, CS on D10), as BruControl allows
 #define SK_SAMD 1
-const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.1"; const char* PREFIX = "M0";   // 1.1: the fermentation log and the Ethernet FeatherWing
+const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.2"; const char* PREFIX = "M0";   // 1.1: the fermentation log and the Ethernet FeatherWing; 1.2: SYNC (lost-line check)
 #else
 #error "Skynet_Board: build it for an Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Adafruit Feather M0"
 #endif
@@ -1110,12 +1110,14 @@ void hello() {
   checkSd(true);
 #endif
 }
+unsigned long usbLines = 0, netLines = 0, *linesNow = &usbLines;
 void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   lastRx = millis();
   if (watchdogTripped) { watchdogTripped = false; holdStop(); L.println("ERR watchdog cleared"); }
   if (cmd == "PING") return;
+  if (cmd.startsWith("SYNC ")) { L.print("SYNC "); L.print(cmd.substring(5)); L.print(' '); L.println(*linesNow - 1); *linesNow = 0; return; }   // SYNC <n> -> SYNC <n> <lines since the last SYNC>
   if (cmd == "HELLO") { hello(); return; }
 #if SK_ETH || SK_WIFI
   if (cmd == "NET") { L.println(netText()); return; }
@@ -1208,10 +1210,12 @@ void handle(String cmd) {
 }
 
 String usbLine, netLine;
-void readLink(Stream& s, String& buf) {
+// SYNC <n>: the Brain asks how many lines reached this board since its last SYNC, and sends everything again when some were lost
+// (a USB-serial link drops bytes when they come faster than the board reads them; the Brain paces its lines too)
+void readLink(Stream& s, String& buf, unsigned long& lines) {
   while (s.available()) {
     char c = s.read();
-    if (c == '\n') { handle(buf); buf = ""; }
+    if (c == '\n') { if (buf.length()) { lines++; linesNow = &lines; } handle(buf); buf = ""; }
     else if (c != '\r' && buf.length() < 200) buf += c;
   }
 }
@@ -1226,6 +1230,9 @@ void setup() {
     if (getBit(S.outs, p) && canPin(p)) { pinOff(p); pinMode(p, OUTPUT); pinOff(p); setBit(taken, p, true); }
     if (getBit(S.pwms, p) && canPin(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); setBit(taken, p, true); }
   }
+#if SK_8266
+  Serial.setRxBufferSize(1024);                          // room for the Brain's lines while the loop is busy (the Mega's is set when it is built)
+#endif
   Serial.begin(115200);
   char id[8]; snprintf(id, sizeof id, "%02X%02X", S.id[0], S.id[1]);
   deviceName = String(PREFIX) + '-' + id;
@@ -1250,7 +1257,7 @@ void loop() {
   if (ethOn) {
     EthernetClient c = ethServer.accept();               // newest connection wins
     if (c) { if (ethClient) ethClient.stop(); ethClient = c; netLine = ""; }
-    if (ethClient && ethClient.connected()) readLink(ethClient, netLine);
+    if (ethClient && ethClient.connected()) readLink(ethClient, netLine, netLines);
     if (!S.ethStatic) Ethernet.maintain();
     int n = eudp.parsePacket();
     if (n > 0) { char b[16] = {0}; eudp.read(b, sizeof b - 1); if (!strncmp(b, "SKYNET?", 7)) { eudp.beginPacket(eudp.remoteIP(), eudp.remotePort()); eudp.print("SKYNET " + deviceName + ' ' + ethIpText() + ' ' + FIRMWARE); eudp.endPacket(); } }
@@ -1264,7 +1271,7 @@ void loop() {
   WiFiClient c = wifiServer.available();
   if (c && c != wifiClient) { if (wifiClient) wifiClient.stop(); wifiClient = c; netLine = ""; }
 #endif
-  if (wifiClient && wifiClient.connected()) readLink(wifiClient, netLine);
+  if (wifiClient && wifiClient.connected()) readLink(wifiClient, netLine, netLines);
   if (setupMode) setupLoop();
   else if (wifiUp()) wifiSince = millis();
 #if !SK_WSHIELD
@@ -1276,7 +1283,7 @@ void loop() {
   }
   }
 #endif
-  readLink(Serial, usbLine);
+  readLink(Serial, usbLine, usbLines);
   unsigned long now = millis();
   if (!watchdogTripped && now - lastRx > watchdogMs) { allOff(); watchdogTripped = true; L.println("ERR watchdog: no messages, all outputs OFF"); holdStart(); }   // ESP8266: a held fermentor goes on (Rule 6.3)
 #if SK_8266 || SK_M0
