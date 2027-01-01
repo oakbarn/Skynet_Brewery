@@ -152,6 +152,19 @@ Tout cela, ce sont des lignes du Process **BrewDay_Flow** (`.backcolor`, `.forec
 
 Les alarmes et les éléments pour l'eau sont sur le côté droit du Tab.
 
+### Le panneau des étapes d'une brasserie faite par le Setup Interview {#the-step-panel-on-a-brewery-the-setup-interview-built}
+
+Une brasserie faite par le Setup Interview (tout Brewer Type : One Pot, Two Pot, Three Pot, Multi Pot, All in One ou BIAB) reçoit le même panneau à gauche de son Brew House quand **🔨 Build the Brew Day** s'exécute et que ce Tab n'en a pas encore. Si quelque chose est déjà à gauche, le panneau va en dessous, donc rien n'est caché.
+
+- **Start Brew Day** lance **Brew_Day_Start** : il démarre le minuteur **Brew day** et le premier Process du Brew Day, et reste actif jusqu'à la fin du dernier.
+- **Stop (all off)** lance **Brew_Day_Stop** : le Brew Day s'arrête, et les pompes, chauffages, vannes, alertes houblon, minuteurs et Alarms s'éteignent.
+- **New Brew Day** lance **Brew_Day_New** : il demande de garder cette Recipe ou d'en choisir une autre, éteint tout, puis recommence à l'étape 1.
+- La barre **Next** montre l'étape du Brew Day en cours (par exemple **Step 5 of 8: Boil**), le **Step text** montre le nom de chaque étape, et **Name of Brew** montre le nom de la Recipe une fois vérifiée.
+- Le **Step timer** sert de minuteur du Mash et du Boil quand aucun minuteur n'est choisi pour ces travaux, donc les alertes houblon le suivent.
+- Les Alarms vont sur le côté droit du Tab, et l'**Override** bleu sous le Step timer.
+
+Rien n'y attend une sonde, donc une brasserie où Skynet ne contrôle rien fonctionne de la même façon, avec une fenêtre pour chaque chose à faire à la main. Skynet refait les trois Process à chaque construction du Brew Day. Si vous en changez un et retirez sa ligne « Made by Skynet for the Brew Day panel », le vôtre est gardé.
+
 Un Schema que vous avez déjà reçoit les nouveaux noms une fois, quand Skynet démarre ou quand le Schema est chargé, et chaque Process les suit. Si son Brew House est encore disposé comme Skynet l'a livré, il reçoit aussi la nouvelle disposition et les deux nouvelles cases de texte ; ce que vous avez déplacé reste où vous l'avez mis. Les Process du Brew Day que vous n'avez jamais changés reçoivent les nouveaux ; ceux que vous avez changés restent tels quels.
 
 ## Les étapes standard du jour de brassage {#the-standard-brew-day-steps}
