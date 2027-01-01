@@ -24,7 +24,8 @@ import net from 'node:net';
 import { writeStopKey, removeStopKey, stopAllowed } from './lib/stoppanel.js';
 import { openAppWindow, closeAppWindow, openInDefaultBrowser } from './lib/appwindow.js';
 import { DONATE_LINK } from './lib/donation.js';
-import { hopAlertToAlarms, hopAlarmOff, brewWidgets, catchUpHopDrop } from './lib/processwidgets.js';
+import { hopAlertToAlarms, hopAlarmOff, brewWidgets, brewTab, catchUpHopDrop } from './lib/processwidgets.js';
+import { brewPanel, panelOf, panelLines, panelProcesses, mayWrite } from './lib/brewpanel.js';      // the Brew Day panel of an Interview build (Rule 16.19)
 import { ProcessTemplates, MAJOR_STEPS, FIELDS, RECIPE_FIELDS, brewSetup, buildBrewDay, recipeValues, brewNames, isBrewName, SKIP } from './lib/brewprocess.js';
 import { checkControlled } from './public/semi.js';
 import { isCodeValue } from './public/codevalue.js';
@@ -42,7 +43,7 @@ import { apiNameListError, apiNameItems, voiceUsed } from './public/apiname.js';
 import { buildCsv, readingUnits, csvReading, csvFileName, cleanLogSets } from './lib/logcsv.js';
 import { Hardware, loadSerial } from './lib/hardware.js';
 import { firmwareFiles, FW_CHIPS } from './lib/espflash.js';
-import { loadBoard, backupBoard, restoreBoard, canLoad, versionOf, LOADABLE, guardLoad } from './lib/boardflash.js';
+import { loadBoard, backupBoard, restoreBoard, canLoad, versionOf, LOADABLE, guardLoad, BOARD_FW } from './lib/boardflash.js';
 import { listPorts as listSerial } from './lib/samflash.js';
 import { switchRows, switchCheck, settingsRows, settingsText, settingsFileName, listBackups as listFwBackups, switchBoard, afterSwitch, goBackRows, goBackCheck, goBackBoard, afterGoBack } from './lib/fwswitch.js';
 import { parseWifiReport, hydroFor, decodeBle, hydroForBle } from './public/hydrometer.js';
@@ -1299,7 +1300,20 @@ async function route(req, res) {
   if (bpt && m === 'PUT') { processTemplates.saveUser(bpt[1], bpt[2], (await jsonBody(req)).text ?? ''); return ok(res); }
   if (bpt && m === 'DELETE') { processTemplates.deleteUser(bpt[1], bpt[2]); return ok(res); }
   if (p === '/ui/brewprocess/build' && m === 'POST') {
-    const out = buildBrewDay(brewSetup(store.config), processTemplates, store.config.elements ?? []);
+    // the Brew Day panel down the left of the Brew Day's Tab, when it has none (OakBarn Brewery, 2027-01-01: "No standard Brew Day Process
+    // widgets on the left"; lib/brewpanel.js): made first, so its Step timer can be the Mash and Boil timer when none is picked
+    const setup0 = brewSetup(store.config), bTab = brewTab(store.config, setup0.fields);
+    { const bp = brewPanel(store.config, bTab);
+      if (bp.added.length) { store.saveLayout({ workspaces: bp.workspaces, elements: bp.elements, graphics: bp.graphics }); broadcast('config', {}); } }
+    const panel = panelOf(store.config, bTab);
+    if (panel?.stepTimer) {
+      let set = false;
+      for (const j of ['Mash_Timer', 'Boil_Timer']) if (!setup0.fields[j]) { setup0.fields[j] = panel.stepTimer; set = true; }
+      if (set) { store.config.brewProcess = setup0; store.writeConfig(); }
+    }
+    const setup = brewSetup(store.config);
+    let out = buildBrewDay(setup, processTemplates, store.config.elements ?? []);
+    if (panel) { const titles = Object.fromEntries(MAJOR_STEPS.map(s => [s.key, s.title])); out = panelLines(out, panel, out.map(x => titles[x.name.replace(/^Brew_\d+_/, '')])); }
     const busy = out.map(x => x.name).filter(n => engine.running.has(n));
     if (busy.length) return fail(res, 409, `Stop ${busy.join(', ')} before building the Brew Day again`);
     store.config.processClasses ??= {};
@@ -1317,6 +1331,16 @@ async function route(req, res) {
     // Brew Day's Tab, when the Schema has none yet
     const w = brewWidgets(store.config, brewSetup(store.config).fields, store.config.brewDefaults ?? {});
     if (w.added.length) { store.saveLayout({ elements: w.elements, graphics: w.graphics }); broadcast('config', {}); }
+    // Start Brew Day / Stop (all off) / New Brew Day of the panel, made again for the Brew Day just built (one the brewer changed is kept)
+    if (panel) {
+      const alarms = (store.config.elements ?? []).filter(e => e.workspace === bTab && e.type === 'alarm').map(e => e.name);
+      for (const { name, text } of panelProcesses(panel, out.map(x => x.name), alarms)) {
+        if (!mayWrite(engine, name) || engine.running.has(name)) continue;
+        if (engine.exists(name) && engine.read(name) !== text) engine.backup(name);
+        engine.write(name, text); w.added.push(name);
+      }
+      store.writeConfig();
+    }
     return ok(res, { built: out.map(x => x.name), removed: gone, widgets: w.added });
   }
   if (p === '/ui/brewprocess/start' && m === 'POST') {
@@ -1768,6 +1792,16 @@ async function route(req, res) {
     let ports; try { ports = await hw.listPorts(); } catch (e) { ports = { installed: true, ports: [], note: String(e.message || e) }; }      // a Brain that can't list its USB Ports: none found
     return ok(res, { ...ports, platform: process.platform, version, versions, loader, job: fwJob && { ...fwJob, lines: fwJob.lines.slice(-200) } });
   }
+  // the two-step load: ▶ Start the load (the board is in its bootloader) or Stop before anything is written
+  if (p === '/ui/firmware/start' && m === 'POST') {
+    if (!fwJob?.running || !fwJob.waiting) return fail(res, 409, 'Nothing is waiting to start.');
+    if (!fwJob.start?.()) return fail(res, 409, 'The board is not in its bootloader yet. Double-press the small RESET button on the board: Skynet finds it by itself.');
+    return ok(res);
+  }
+  if (p === '/ui/firmware/stop' && m === 'POST') {
+    if (!fwJob?.running || !fwJob.waiting) return fail(res, 409, 'Only a load that has not started writing can be stopped.');
+    fwJob.cancel?.(); return ok(res);
+  }
   if (p === '/ui/firmware/load' && m === 'POST') {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
     const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = canLoad(b.board) ? b.board : '';
@@ -1786,7 +1820,26 @@ async function route(req, res) {
     const clock = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
     const job = fwJob;
     console.log(`Load firmware: ${board} on ${portPath} (by ${job.by})`);
-    guardLoad(loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp),
+    // the two-step load on a board that shows up as a USB drive (Grand Central, Feather M0): into its bootloader, then ▶ Start the load
+    const say = (t, pc = null) => { if (!job.running) return; if (t) { job.lines.push(`${clock()} ${t}`); console.log(`Load firmware: ${t}`); } if (pc != null) job.percent = pc; };
+    const LIGHT = board === 'grandCentral' ? ' The larger light near the RESET button turns solid green, and the small red light fades in and out.' : ' Its red light fades in and out.';      // a hint only: Skynet looks for itself (2027-01-01)
+    const ready = BOARD_FW[board]?.loader !== 'samba' ? null : (find, first) => new Promise((res, rej) => {
+      job.waiting = true; job.bootPort = first;
+      say(first ? `The board is in its bootloader on ${first}. If a program asks to scan the new drive, answer No. Then press ▶ Start the load.`
+        : `Skynet could not put the board into its bootloader. Double-press the small RESET button on the board.${LIGHT} Skynet finds it by itself.`);
+      const until = Date.now() + 15 * 60000;
+      const look = setInterval(async () => {
+        if (!job.waiting) return clearInterval(look);
+        if (Date.now() > until) { job.cancel?.('Nothing was written: ▶ Start the load was not pressed within 15 minutes. Press ⚡ Load again when you are ready.'); return; }
+        const now = await find().catch(() => '');
+        if (!job.waiting || now === job.bootPort) return;
+        job.bootPort = now;
+        say(now ? `The board is in its bootloader on ${now}. If a program asks to scan the new drive, answer No. Then press ▶ Start the load.` : `The board left its bootloader. Double-press the small RESET button on the board.${LIGHT}`);
+      }, 1000);
+      job.start = () => { if (!job.waiting || !job.bootPort) return false; clearInterval(look); job.waiting = false; job.start = job.cancel = null; say(`▶ Start the load on ${job.bootPort}`); res(job.bootPort); return true; };
+      job.cancel = (why = 'Stopped before anything was written.') => { clearInterval(look); job.waiting = false; job.start = job.cancel = null; rej(new Error(why)); };
+    });
+    guardLoad(loadBoard({ SerialPort: sp.SerialPort, portPath, portInfo: info, board, wifi, ethIp: ethIpFor(board, b.ethIp), ready,
       progress: (t, pc) => { if (!job.running) return; if (t) { job.lines.push(`${clock()} ${t}`); console.log(`Load firmware: ${t}`); } if (pc != null) job.percent = pc; } }), job)      // a load always ends (2026-12-31)
       .then(r => { job.result = r; job.percent = 100; job.lines.push(`${clock()} Done.`); })
       .catch(e => { job.error = String(e?.message || e); job.lines.push(`${clock()} Stopped: ${job.error}`); console.error('Load firmware: ' + job.error); })

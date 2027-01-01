@@ -7074,6 +7074,14 @@ if any, Not Available"):
   Every step is shown with its time, the USB Port list included. While a load runs, ⚡ Load firmware shows its progress, never the
   form. The pop-up says the board shows up as a USB drive for a moment and that No to an antivirus scan is fine. After the load,
   a Grand Central or Feather M0 is talked to with DTR held on (its native USB sends nothing while DTR is off).
+  *2027-01-01*, first real Grand Central test: Adafruit's UF2 bootloader never answers `N#` (uf2-samdx1 is built with
+  USE_CDC_TERMINAL 0; bossac never waits for it), so `N#` is sent without waiting and `V#` must answer, asked again for up to about
+  2 minutes with each try and its bytes in the steps log. **Two steps** on a board that shows up as a USB drive (OakBarn Brewery:
+  "Maybe add a delay before the load starts and say if external program asks to scan disk, answer no, and then another button to
+  start the load", "and you might have to reset the board with double clicks"): ⚡ Load puts the board into its bootloader and writes
+  nothing; ▶ Start the load writes once the user has answered any drive question; when Skynet can't reach the bootloader it says to
+  double-press RESET and finds the board by itself; ⏹ Stop before anything is written; 15 minutes without Start = nothing written.
+  The steps log is full width with 📋 Copy the steps.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -9587,6 +9595,16 @@ and an item the brewer moved stays. Help 100. **Both programs:** the BruControl 
   .forecolor, .visible), so a brewer can change it. A Lamp only Lighted Button's Fore color lights its lamp in that color (Green,
   Red, Blue, Yellow, Amber, White or any color; empty = the red lamp, Rule 1.20). A BrewDay_Flow / Stop / New still exactly as
   shipped before is replaced by the sample's once; one the brewer changed is left alone.
+- **A brewery the Setup Interview built** (ADDED 2027-01-01, OakBarn Brewery, his One Pot Brew House: "No standard Brew Day Process
+  widgets on the left"): every Brewer Type gets the same panel down the left of the Brew Day's Tab when Build the Brew Day runs and
+  that Tab has no Start Brew Day and no Step text yet (under what is already on the left, never over it): Step text, Next bar, Name
+  of Brew, Step timer, Start Brew Day / Stop (all off) / New Brew Day, Brew day timer. They run the Brew Day Processes of the Brew
+  Process (Brew_1_PreBrew ...) through three Skynet-made Processes, Brew_Day_Start (Brew day timer, first Brew Day Process, on until
+  the last ends), Brew_Day_Stop (all off) and Brew_Day_New (pick_recipe, all off, start again), made again at each build unless the
+  brewer took out their "Made by Skynet for the Brew Day panel" line. Each Brew Day Process gets the lines that fill the Next bar
+  (Step n of N: title), the Step text (each step's name) and the Name of Brew. The Step timer is the Mash and Boil timer when no timer is
+  picked for them. The Alarms go on the free right side, the blue Override under the Step timer. Nothing waits on a probe. The Brew
+  Day's Tab, when no job Device tells it, is the Tab of the Hot Side vessels, never a hidden Tab. Help 100.
 
 16.20 **The Fermentation Schedule per fermentor and the Fermentor Status** (OakBarn Brewery, 2026-12-21: "A Fermentation Schedule
 per fermentor that begins when Hot Side is transferred to that Fermentor and ends when it is empty and clean"; "And we need a status
@@ -13437,3 +13455,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Added Rule 5.55, Place my valves, one at a time (OakBarn Brewery: "One valve at a time with where it is in the manifold above ... like a mini Build Tab"): after Save and Build all builds the Pre-Made Manifold, the Build Tab takes the brewer's own valves one at a time, guessed from their names; only the current valve, pipes, hoses and fittings move (the rest is locked while placing, never saved); valves with no place are listed as Not in this Manifold. Help 248.
 - 2027-01-01: Setup Interview finds (his PR1106 test): 3.2 Plan's .brucfg Import Tick Box only with an Importer's file, in the row after BIAB Brewer (Rule 11.3 changed); his Gristmark paragraph replaces the beer.xml words ("this link" opens Gristmark); every Interview Tick Box in front of its words (Rule 2.6 note); 4.2 How is the vessel heated? is picked there for a One Pot Brewer, no longer fixed from the Plan.
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
+- 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.

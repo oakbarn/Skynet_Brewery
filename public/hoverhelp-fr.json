@@ -2880,5 +2880,8 @@
  "Your own valves on this Tab that are on no pipe yet, one at a time: Skynet shows the place of the Manifold it guesses for each one, and Good here puts it on that place, its pipes and Manifold Sets. Everything else stays locked while you do it.": "Vos propres vannes de cette Tab qui ne sont encore sur aucun tuyau, une à la fois : Skynet montre la place du Manifold qu'il devine pour chacune, et Good here la met sur cette place, ses tuyaux et ses Manifold Sets. Tout le reste reste verrouillé pendant ce temps.",
  "Click to put {0} here: {1}": "Cliquez pour mettre {0} ici : {1}",
  "On {0}": "Sur {0}",
- "Not in this Manifold": "Pas dans ce Manifold"
+ "Not in this Manifold": "Pas dans ce Manifold",
+ "Copies every step of this load, with its time, so you can paste it into a message": "Copie chaque étape de ce chargement, avec son heure, pour la coller dans un message",
+ "Writes the firmware now. Answer any question about the new drive first.": "Écrit le firmware maintenant. Répondez d'abord à toute question sur le nouveau lecteur.",
+ "Stops now. Nothing has been written to the board.": "Arrête maintenant. Rien n'a été écrit sur la carte."
 }
