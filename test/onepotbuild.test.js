@@ -55,6 +55,7 @@ assert.match(app, /const spigotLine = \(x, arm, i\) => plan\.onePot && plan\.own
 assert.match(app, /if \(plan\.onePot\) premadeOnePotRoom\(vessels, ws, info, g0, plan\);/);
 assert.match(app, /const w = \{ fermenter: 'To Fermentor', tap: 'Tap Water Valve', in: vl && `\$\{vl\} Return`, out: vl && `\$\{vl\} Outlet` \}\[q\.tag\?\.side\]/);
 assert.match(app, /if \(info\.onePotBend && side === 'out'\)/, 'its hose beside the stove');
+assert.match(app, /hp\.points = \[c\.map\(Math\.round\), \[Math\.round\(c\[0\]\), Math\.round\(gy \+ 4\)\], \[rx, Math\.round\(gy \+ 4\)\], \[rx, Math\.round\(gy \+ 18\)\]\];/, 'under the pot Label, not over it');
 assert.match(app, /\} else if \(plan\.onePot\) \{ const hp = hose\(top\.id, c, null, \[gx \+ gw \* 0\.72, gy \+ 14\], \{ qd: true \}\)/, 'the Tap Water Return over the rim, not across the spigot hose');
 
 // the kept Build note never covers an open dialog

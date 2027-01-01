@@ -11151,7 +11151,7 @@ function premadeReturns(vessels, plan, ws, info) {
       const end = pt ? { x: { id }, c: pt } : { x: ip, c: ipCenter(ip) };      // nothing on its Sparge Arm IP: the hose joins the IP itself
       hose(top.id, c, end.x.id, end.c);
     } else if (plan.onePot) { const hp = hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true }), rx = Math.round(gx + gw * 0.72);      // One Pot (the Tap Water pick): up past the pot, then over its rim, never across its spigot's hose (2027-01-01)
-      hp.points = [c.map(Math.round), [Math.round(c[0]), Math.round(gy - 24)], [rx, Math.round(gy - 24)], [rx, Math.round(gy + 14)]];
+      hp.points = [c.map(Math.round), [Math.round(c[0]), Math.round(gy + 4)], [rx, Math.round(gy + 4)], [rx, Math.round(gy + 18)]];      // in over the rim from the side, under the pot's Label
     } else hose(top.id, c, null, [gx + gw * 0.72, gy + 14], { qd: true, ...(vessels.length === 1 && premadeIsShared(1, +plan.pumps) ? { pmMove: true, pmVessel: g.label || g.name, ...(plan.fermRoom ? { pmRoom: true } : {}) } : {}) });      // its QD end in the top, over the rim; 1 vessel: moved to the Fermentor (pmMove)
   });
 }
