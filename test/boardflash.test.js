@@ -257,8 +257,9 @@ assert.ok(!runsSkynet('BruControl Mega') && !runsSkynet('omega-1.0') && !runsSky
 // every board with Skynet firmware has it until its bench test passes: none has run on a real board yet
 for (const b of LOADABLE) assert.ok(untested(b), `${b} is marked untested`);
 assert.equal(fwUntestedWords('esp32evb'), 'This firmware has not been tested on a real Olimex ESP32-EVB. Test every output with nothing connected before you use it.');
-assert.equal(fwUntestedWords('mega'), 'This firmware has not been tested on a real Arduino Mega 2560. Test every output with nothing connected before you use it.');
+assert.equal(fwUntestedWords('mega'), 'Loading this firmware works on a real Arduino Mega 2560, but its outputs have not been tested yet. Test every output with nothing connected before you use it.', 'his Mega load worked on 2027-01-01');
 assert.equal(fwUntestedWords('uno'), '');
+assert.equal(fwUntestedWords('grandCentral'), 'Loading this firmware works on a real Adafruit Grand Central M4, but its outputs have not been tested yet. Test every output with nothing connected before you use it.', 'his load worked on 2027-01-01; the outputs are next');
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 assert.ok((app.match(/fwUntestedWords\b/g) ?? []).length >= 5, 'shown where the board is picked, before the load, after it, and on the switch');
 assert.match(app, /\['mega', 'Arduino Mega 2560'\], \['grandCentral', 'Adafruit Grand Central M4'\]/, 'both boards on the Load firmware page');

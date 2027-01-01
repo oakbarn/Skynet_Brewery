@@ -1,7 +1,7 @@
 import { addEyes } from './eye.js';
 import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
-import { fwPickInterface, fwLatestState } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
+import { fwPickInterface, fwLatestState, fwUseRows } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { VOICE_BUTTONS, SIRI_LINKS } from './voicebuttons.js';      // Siri Shortcuts with no Home Assistant (Rule 6.64)
 import { addKey } from './genpw.js';
@@ -5025,7 +5025,7 @@ function askDefaultTicks(title, items) {
   });
 }
 
-function chooseDrop(title, buttons, current, first = 'Choose') {
+function chooseDrop(title, buttons, current, first = 'Choose', note = '') {      // note: plain words under the title
   return new Promise(res => {
     const d = $('#valDlg'); d.innerHTML = '';
     const close = v => { d.close(); res(v); };
@@ -5034,7 +5034,7 @@ function chooseDrop(title, buttons, current, first = 'Choose') {
     const at = buttons.findIndex(([, val]) => val === current && current !== undefined); if (at >= 0) sel.value = String(at);
     const ok = h('button', { type: 'button', class: 'big primary', disabled: sel.value === '', onclick: () => { if (sel.value !== '') close(buttons[+sel.value][1]); } }, 'OK');
     sel.onchange = () => { ok.disabled = sel.value === ''; if (!ok.disabled) ok.focus(); };
-    d.append(tt, h('div', { class: 'vdRow' }, sel), h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
+    d.append(tt, ...(note ? [h('p', { class: 'vdNote' }, note)] : []), h('div', { class: 'vdRow' }, sel), h('div', { class: 'vdBtns' }, ok, h('button', { type: 'button', class: 'big', onclick: () => close(undefined) }, 'Cancel')));
     d.oncancel = () => res(undefined);
     d.showModal(); setTimeout(() => sel.focus(), 50);
   });
@@ -24270,7 +24270,7 @@ async function loadFirmwareDialog() {
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
       fwBigWarn(false),
       ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
-      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: turn it Off first, so its USB Port is free' : ''}.`)] : []),
+      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: Skynet turns it Off while the firmware loads, and On again after' : ''}.`)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
@@ -24309,7 +24309,7 @@ async function loadFirmwareDialog() {
 }
 // a board on the Adafruit bootloader shows up as a USB drive while it loads (GCM4BOOT, FEATHERBOOT)
 const FW_DRIVE_BOARDS = ['grandCentral', 'featherM0'];
-const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus or Windows may ask about a new drive or offer to scan it: answer No or close it. Nothing needs to be done with that drive.';
+const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus, Windows, or a cloud program such as Google Drive may ask about the new drive, offer to scan it or to add it: answer No or Not now, or close it. Nothing needs to be done with that drive.';
 // progress: one bar and the board's words, until it is done
 async function watchFwLoad(w, win) {
   let job = null, closeIt = null;
@@ -24353,18 +24353,36 @@ async function watchFwLoad(w, win) {
     h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`),
     h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.'),
     ...(untested ? [h('p', { class: 'bad' }, '⚠ ' + untested)] : []),
-    h('button', { type: 'button', class: 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
-      closeIt?.(); await watching;
-      const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) });
-      if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
-    }) }, '➕ Add as an Interface'),
-    // the same board as an Interface already in this Schema (a spare loaded for it): use it for that one, so no second Interface is made.
-    // ⚙ Change opens with the new USB Port or address filled in; nothing changes until it is saved
-    ...S.config.devices.filter(d => d.board === w.board).flatMap(d => [' ', h('button', { type: 'button', title: 'Opens ⚙ Change for this Interface with the new board\'s USB Port or address filled in. Its Devices stay as they are.', onclick: guard(async () => {
-      closeIt?.(); await watching;
-      const made = await addInterfaceDialog({ name: d.name }, { edit: true, fill: { connection: via, ...(via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net }) } });
-      if (made) toast(`${made} now uses this board.`);
-    }) }, `🔌 Use it for ${d.name}`)]));
+    ...fwDoneChoices(w, r, via, name, win, closeIt, watching));
+}
+// the Done page's two ways, each with what it means (OakBarn Brewery, 2027-01-01: "we need more information for a user to say use this to
+// replace an interface in the Standard Process. Then another dialog for which one with a DDLB"): "Use it for an Interface I already have"
+// comes first, with the focus, when the Schema has an Interface of this board; then a pop-up says which one. The board's own name and USB
+// Port tell alike boards apart (an imported brewery with three ESP32s): write the Interface ID on the board.
+function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
+  const where = via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net };
+  const same = S.config.devices.filter(d => d.board === w.board);
+  const addBtn = h('button', { type: 'button', class: same.length ? '' : 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
+    closeIt?.(); await watching;
+    const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...where });
+    if (made) toast(`${made} is in your Interfaces. Add its Devices on the Build Tab.`);
+  }) }, '➕ Add as a new Interface');
+  const addLine = h('p', { class: 'fwWay' }, addBtn, h('span', { class: 'muted' }, 'This is an extra board: a new Interface, with no Devices yet.'));
+  if (!same.length) return [addLine];
+  const useBtn = h('button', { type: 'button', class: 'primary', autofocus: '', title: 'Pick which Interface this board is. Its Devices, Ports and Processes stay as they are.', onclick: guard(async () => {
+    const { rows, start } = fwUseRows({ devices: S.config.devices, board: w.board, elements: S.config.elements, live: n => S.devices.find(x => x.name === n),
+      latest: S.fwVersions?.[w.board] ?? '', loaded: S.config.fwLoaded, next: S.config.fwNext, links: LINK_NAMES, newName: name });
+    const pick = await chooseDrop('Which Interface is this board?', rows.map(x => [x.label, x.name]), start || undefined, 'Choose',
+      `This board calls itself ${name}${where.port ? ` and is on USB Port ${where.port}` : where.host ? ` at ${where.host}` : ''}. Pick the Interface it takes the place of. With several boards alike, write the Interface ID on the board once it is picked.`);
+    if (!pick) return;
+    const row = rows.find(x => x.name === pick);
+    if (row?.other && await choose(`${pick} already has a board with the Skynet firmware (${row.other}). Use this board (${name}) for ${pick} instead?`, [['Yes, use this board', true], ['No', false]]) !== true) return;
+    closeIt?.(); await watching;
+    const made = await addInterfaceDialog({ name: pick }, { edit: true, fill: { connection: via, ...where } });
+    if (made) { await api('POST', '/ui/firmware/loaded', { name: made }).catch(() => {}); toast(`${made} now uses this board.`); }      // its Latest firmware tick
+  }) }, '🔌 Use it for an Interface I already have…');
+  setTimeout(() => useBtn.focus(), 50);
+  return [h('p', { class: 'fwWay' }, useBtn, h('span', { class: 'muted' }, 'This board takes the place of one your Brew Day already uses: its Devices, Ports and Processes stay as they are.')), addLine];
 }
 $('#loadFwBtn').onclick = guard(() => loadFirmwareDialog());
 // ---- 🔁 Switch every board to the Skynet firmware, all or none (OakBarn Brewery, 2026-12-22: "it need to be an all or none issue. So all

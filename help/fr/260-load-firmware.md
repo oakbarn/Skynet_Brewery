@@ -41,6 +41,10 @@ le firmware Skynet, il s'ouvre sur elle sans coche. **Latest firmware** est coch
 dernier firmware Skynet de ce Brain (ou après un chargement ici, jusqu'à ce que la carte réponde) ; **Not known yet** veut dire que
 la carte n'a pas encore répondu.
 
+**L'Interface sur ce USB Port** : inutile de l'éteindre. Skynet la met sur Off pendant le chargement du firmware et la remet sur On
+à la fin, même quand le chargement s'arrête. En mode simulation, le Brain n'utilise pas la vraie carte : rien n'est éteint. Si un
+Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi que ce soit : arrêtez d'abord le Process.
+
 1. Branchez la carte sur un port USB de l'ordinateur du Brain (celui où tourne Skynet). Utilisez un câble USB qui transmet les
    données : certains câbles ne font que charger.
 2. Ouvrez **☰ Menu > Interfaces** et appuyez sur **⚡ Load firmware…**.
@@ -49,10 +53,18 @@ la carte n'a pas encore répondu.
    que Skynet trouve toujours la carte. Sur une **Olimex ESP32-EVB**, vous pouvez sauter le WiFi : branchez plutôt son câble Ethernet.
 5. Appuyez sur **⚡ Load**. Une barre montre le firmware en cours d'écriture. Chaque partie est relue et vérifiée. Cela prend environ
    une minute.
-6. Quand il affiche **✔ Done**, appuyez sur **➕ Add as an Interface**. Add Interface s'ouvre avec la carte, sa Connection et son
-   adresse déjà remplies. Donnez-lui un **Name** et appuyez sur **Add**.
-   Une carte du même type qu'une Interface que vous avez déjà (une carte de rechange) a aussi **🔌 Use it for** cette Interface : **⚙ Change**
-   s'ouvre avec le nouveau port USB ou la nouvelle adresse de la carte déjà remplis, donc aucune deuxième Interface n'est créée. Ses Devices restent comme ils sont.
+6. Quand il affiche **✔ Done**, choisissez l'une des deux façons. Chaque bouton dit ce qu'il veut dire juste en dessous.
+   - **🔌 Use it for an Interface I already have…** (en premier quand votre Schema a une Interface de cette carte) : cette carte
+     remplace une carte que votre Brew Day utilise déjà. Une fenêtre, **Which Interface is this board?**, liste vos Interfaces de
+     cette carte avec leur ID, Name, Connection, leur nombre de Devices et leur firmware. Elle commence sur celle cochée **Load next**,
+     sinon sur **Choose**. Choisissez-en une et appuyez sur **OK** : **⚙ Change** s'ouvre avec le nouveau USB Port ou la nouvelle
+     adresse de la carte déjà remplis. Ses Devices, ses Ports et ses Processes restent comme ils sont. Si une autre carte a déjà le
+     firmware Skynet pour cette Interface, Skynet demande d'abord.
+   - **➕ Add as a new Interface** : une carte en plus. Add Interface s'ouvre avec la carte, sa Connection et son adresse déjà
+     remplies. Donnez-lui un **Name** et appuyez sur **Add**.
+   **Plusieurs cartes pareilles** (une brasserie importée avec trois ESP32) : la fenêtre donne le nom de la carte que vous venez de
+   charger (comme **ESP32-77AA**) et son USB Port. Écrivez l'ID de l'Interface sur la carte (une étiquette ou du ruban) dès que vous
+   la choisissez, pour toujours savoir laquelle c'est.
 
 Ajoutez ensuite ses Devices sur le **Build Tab**, comme sur toute Interface. Sur une Olimex ESP32-EVB, les relais sont listés comme
 **Relay 1 (GPIO 32)** et **Relay 2 (GPIO 33)**.
@@ -88,8 +100,8 @@ Central M4** comme **Board**.
     propre lecteur USB de la carte (**GCM4BOOT** sur une Grand Central, **FEATHERBOOT** sur une Feather M0). La carte l'écrit et
     redémarre, puis Skynet vérifie qu'elle répond avec le nouveau firmware. Rien à faire pour vous : les étapes disent quel moyen a servi.
   - **Un lecteur USB apparaît** : pendant l'installation, la carte se montre un instant comme un lecteur USB (son propre chargeur,
-    **GCM4BOOT**). Votre antivirus ou Windows peut demander quoi faire de ce nouveau lecteur ou proposer de l'analyser : répondez
-    **Non** ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.
+    **GCM4BOOT**). Votre antivirus, Windows ou un programme de cloud comme Google Drive peut demander quoi faire de ce nouveau
+    lecteur, proposer de l'analyser ou de l'ajouter : répondez **Non** ou **Pas maintenant** (**Not now**), ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.
   - **Chaque étape a une limite de temps** : un Load finit toujours, avec ce qui n'a pas marché et quoi faire. Chaque étape s'affiche
     avec son heure dans la fenêtre, donc une seule image montre où un Load s'est arrêté ; **📋 Copy the steps** les copie toutes, pour les coller dans un message. Pendant un Load, **⚡ Load firmware** montre
     de nouveau sa progression au lieu d'un nouveau formulaire.
