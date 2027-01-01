@@ -1496,6 +1496,14 @@ label.tipLbl, .tipLbl, [data-help] { cursor: help; text-decoration: underline do
 .wiringMain .wiringScroll .wiringTable thead th { top: -1px; }      /* -1px: the table's collapsed top border, so no line of a row peeks over the headings */
 .wiringMain .wiringTable td { white-space: nowrap; }
 .wiringMain .wiringTable tr.wiringWarn > td { white-space: normal; }
+/* a laptop screen (1366 x 768): the Port list shows its pin with its note cut short (the open list shows it all), the typing boxes
+   and the cell spacing are a little smaller, so the Name still shows with no sideways scroll */
+@media (max-width: 1700px) {
+  .wiringMain .wiringTable select.pinSel { max-width: 9.5em; text-overflow: ellipsis; }
+  .wiringMain .wiringTable input.wiringLabel { width: 9em; }
+  .wiringMain .wiringTable input.wiringVoice { width: 9em; }
+  .wiringMain .wiringTable th, .wiringMain .wiringTable td { padding-left: 5px; padding-right: 5px; }
+}
 .wiringTable { width: 100%; }
 .wiringTable thead th { position: sticky; top: 46px; background: var(--panel, inherit); z-index: 1; }
 .wiringTable td { vertical-align: top; }

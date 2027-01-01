@@ -17,4 +17,7 @@ assert.match(rule('.wiringMain .wiringScroll .wiringTable thead th'), /top:\s*-1
 const fn = app.slice(app.indexOf('async function wiringDialog()'), app.indexOf('// ---------------------------------------------------------------- import'));
 assert.match(fn, /class: 'wiringDlg wiringMain'/, 'the Wiring Table dialog has its own look');
 assert.match(fn, /h\('div', \{ class: 'wiringScroll' \}, h\('table'/, 'its table sits in the scroll box');
+// a laptop (1366 x 768) too: the Port list and typing boxes are narrower there, so the Name still shows with no sideways scroll
+const lap = css.slice(css.indexOf('@media (max-width: 1700px)'));
+assert.ok(css.includes('@media (max-width: 1700px)') && /\.wiringMain \.wiringTable select\.pinSel \{ max-width:/.test(lap), 'narrower Port lists on a laptop');
 console.log('wiringlook ok');
