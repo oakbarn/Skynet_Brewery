@@ -24950,7 +24950,7 @@ async function wiringDialog() {
   if (!can('admin')) { toast('Only an admin can change the wiring', true); return; }
   if (editing) { toast(MENU_BUILD_MSG); return; }
   const picks = new Map();      // name -> { iface, port, rename } for the rows changed since the last Save
-  const dlg = h('dialog', { class: 'wiringDlg', 'data-nomenu': '' });
+  const dlg = h('dialog', { class: 'wiringDlg wiringMain', 'data-nomenu': '' });
   document.body.append(dlg);
   dlg.addEventListener('close', () => dlg.remove());
   const original = name => S.config.elements.find(e => e.name === name);
@@ -25064,7 +25064,8 @@ async function wiringDialog() {
   const th = (t, k) => h('th', { 'data-help': WIRING_TIPS[k] }, t);
   dlg.append(h('div', { class: 'bar dlgBar' }, h('h3', {}, '🧵 Wiring Table'), h('span', { class: 'spacer' }), h('span', { class: 'dlgBtnGroup' }, save, undo, close, x)),
     h('div', { class: 'bar' }, addIf, jobsBtn, reportBtn),
-    h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), ...(voiceOn() ? [th('Voice Command', 'voice')] : []), th('Name', 'name'))), body));
+    // the table scrolls in its own box under the buttons, so no row shows above its headings (OakBarn Brewery, 2027-01-01 picture)
+    h('div', { class: 'wiringScroll' }, h('table', { class: 'grid wiringTable', 'data-hover-titles': '' }, h('thead', {}, h('tr', {}, th('Tab', 'tab'), th('Label', 'label'), th('Device Type', 'type'), th('Interface', 'iface'), th('Port', 'port'), h('th', { 'data-help': FUTURE_USE_TIP }, FUTURE_USE_WORDS), ...(voiceOn() ? [th('Voice Command', 'voice')] : []), th('Name', 'name'))), body)));
   draw();
   dlg.showModal();
 }
