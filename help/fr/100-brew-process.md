@@ -22,7 +22,7 @@ Il n'y a pas d'étape Ferment. La fermentation peut durer des semaines : chaque 
 
 | Recette | Heat Strike | Strike | Mash | Boil et refroidissement |
 |---|---|---|---|---|
-| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | L'étape Sanitize : l'eau choisie sur la recette (bouillie le temps indiqué puis refroidie, ou RO, en bouteille, bouillie à l'avance, du robinet avec un comprimé de Campden, ou vos propres mots) | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
+| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | L'étape Sanitize : l'eau choisie sur la recette (bouillie le temps indiqué puis refroidie, ou RO, en bouteille, bouillie à l'avance, du robinet avec un comprimé de Campden puis bouillie, ou vos propres mots) | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
 | **1 Can Kit** et **2 Extract** | Préchauffer l'eau dans la bouilloire (environ 70 °C / 158 °F) | Chauffe coupée, incorporer l'extrait en remuant | Passée | Comme d'habitude |
 | **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
 | **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |

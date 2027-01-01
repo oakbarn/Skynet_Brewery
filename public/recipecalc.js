@@ -144,7 +144,7 @@ export const NO_BOIL_WATER = [
   ['ahead', 'Boiled and cooled ahead', 'Use the water you boiled and cooled ahead of time, kept covered.'],
   ['ro', 'RO or distilled', 'Use RO or distilled water as it is.'],
   ['bottled', 'Bottled water', 'Use sealed bottled water as it is. Wipe the cap and neck with sanitizer before you open it.'],
-  ['tap', 'Tap water with a Campden tablet', 'Use tap water with a Campden tablet crushed into it (1 tablet treats about 20 gal or 75 L). Stir it in and wait a few minutes.'],
+  ['tap', 'Tap water with a Campden tablet, then boiled', 'Crush a Campden tablet into the tap water for the chlorine and chloramines (1 tablet treats about 20 gal or 75 L), stir it in and wait a few minutes. The tablet does not sanitize the water: Skynet then boils it for the Recipe\'s minutes, and it is cooled, covered.'],
   ['own', 'My own', '']];
 export const NO_BOIL_SANITIZER = [
   ['norinse', 'No-rinse sanitizer', 'Clean first, then use a no-rinse acid sanitizer (like Star San) mixed as its label says: wet every surface for at least 1 to 2 minutes. Do not rinse; the foam is fine.'],
@@ -153,6 +153,9 @@ export const NO_BOIL_SANITIZER = [
   ['own', 'My own', '']];
 const nbPick = (list, k) => list.find(x => x[0] === k) ?? list[0];
 export const noBoilWater = r => nbPick(NO_BOIL_WATER, r?.noBoilWater)[0];
+// Tap water (OakBarn Brewery, 2027-01-01: Campden "Yes only for chlorine and [chloramines]"; "Campden as suggested"): the tablet takes out
+// the chlorine and chloramines, it does not sanitize; the water is then boiled and cooled like Boil and cool it now
+export const noBoilWaterBoiled = r => ['now', 'tap'].includes(noBoilWater(r));
 export const noBoilSanitizer = r => nbPick(NO_BOIL_SANITIZER, r?.noBoilSanitizer)[0];
 // the words for each pick: the brewer's own when 'own' (none typed = the pick's label)
 export const noBoilWaterText = r => noBoilWater(r) === 'own' ? (String(r?.noBoilWaterText ?? '').trim() || 'Use the water you picked.') : nbPick(NO_BOIL_WATER, r?.noBoilWater)[2];
@@ -718,6 +721,7 @@ export const RECIPE_FIELDS = [
   // No Boil: the water and the sanitizer picked at Pre Brew (Rule 17.33), the words each gives, and the water's boil minutes and cool-to
   ['skn_rcp_No_Boil_Water', 'No Boil: the water (now, ahead, ro, bottled, tap, own)', r => noBoilWater(r)],
   ['skn_rcp_No_Boil_Water_Text', 'No Boil: what to do with the water', r => noBoilWaterText(r)],
+  ['skn_rcp_No_Boil_Water_Boil', 'No Boil: Skynet boils the water (true: boiled now, or tap water with a Campden tablet)', r => noBoilWaterBoiled(r)],
   ['skn_rcp_No_Boil_Sanitizer', 'No Boil: the sanitizer (norinse, iodophor, hot, own)', r => noBoilSanitizer(r)],
   ['skn_rcp_No_Boil_Sanitizer_Text', 'No Boil: how to sanitize', r => noBoilSanitizerText(r)],
   ['skn_rcp_Water_Boil_Minutes', 'No Boil: boil the water for (minutes)', r => noBoilWaterMin(r)],

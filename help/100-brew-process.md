@@ -22,7 +22,7 @@ There is no Ferment step. Fermenting can last weeks, so each fermentor runs its 
 
 | Recipe | Heat Strike | Strike | Mash | Boil and Chill |
 |---|---|---|---|---|
-| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | The Sanitize step: the water picked on the Recipe (boiled for its minutes and cooled, or RO, bottled, boiled ahead, tap with a Campden tablet, or your own words) | Stir in the kit (or the honey) | Passed | Passed |
+| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | The Sanitize step: the water picked on the Recipe (boiled for its minutes and cooled, or RO, bottled, boiled ahead, tap water with a Campden tablet and then boiled, or your own words) | Stir in the kit (or the honey) | Passed | Passed |
 | **1 Can Kit** and **2 Extract** | Pre heat the water in the kettle (about 70 °C / 158 °F) | Heat off, stir in the extract | Passed | As usual |
 | **3 Partial Grain** | Heat the steep water to the first mash step temperature | The grain bag in to steep | Steep for the first mash step time, grain out, then stir in the extract | As usual |
 | **4 All Grain** | As usual | As usual | As usual | As usual |

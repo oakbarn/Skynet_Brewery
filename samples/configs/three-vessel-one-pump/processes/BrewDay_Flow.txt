@@ -801,7 +801,8 @@ wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Sanitize: the water"
 //not boiled now: the water picked at Pre Brew, in its own words
-if skn_rcp_No_Boil_Water != "now"
+//No Boil tap water (OakBarn Brewery, 2027-01-01): boiled too, the Campden tablet only takes out chlorine and chloramines
+if skn_rcp_No_Boil_Water_Boil == false
 	ask "Sanitize: the water. " + skn_rcp_No_Boil_Water_Text + " Put " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of it in the sanitized " + skn_Brew~Kettle_1.label + " and cover it. Press Done when it is in."
 	goto "No_Boil_Kit"
 endif
@@ -810,6 +811,10 @@ endif
 ask "Skynet boils only the water in the " + skn_Brew~Kettle_1.label + ". The top off water must be sanitized too: boil all the water you will use plus ½ gallon (2 L) for at least 1 minute (in stages if the pot is too small), cool it and keep it covered, or use RO, distilled or bottled water. Press Done when it is ready."
 if skn_rcp_Water_Built == false
 	transfer "Tap Water to Boil kettle", skn_rcp_Boil_Volume
+endif
+//No Boil tap water (OakBarn Brewery, 2027-01-01): the Campden tablet first
+if skn_rcp_No_Boil_Water == "tap"
+	ask "Sanitize: the water. " + skn_rcp_No_Boil_Water_Text + " Press Done when the tablet is stirred in."
 endif
 skn_Brew~Kettle_1.setpoint = 101.7
 if skn_Brew~Kettle_1.heat == "Gas Hand Lit"

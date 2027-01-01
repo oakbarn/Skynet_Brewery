@@ -10459,7 +10459,7 @@ about no boil brewing and sanitation, but we will tell the user to choose a meth
 also in the PreBrew. The steps would be in the sanitize regardless").
 - A No Boil Recipe has two picks, on the Recipe tab under No Boil and in the Recipe Interview when the boil is 0 minutes (0 minutes there
   also ticks No Boil): **No Boil Water** (Boil and cool it now, Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a
-  Campden tablet, My own) and **No Boil Sanitizer** (No-rinse sanitizer, Iodophor, Hot water at least 170 °F / 77 °C, My own). My own =
+  Campden tablet, then boiled, My own) and **No Boil Sanitizer** (No-rinse sanitizer, Iodophor, Hot water at least 170 °F / 77 °C, My own). My own =
   the brewer's own words. Boil and cool it now uses **Boil the water** (minutes; empty = the Interview's answer, else 10) and **Cool the
   water to** (empty = the Interview's, else the Pitch At). Process values: `skn_rcp_No_Boil_Water`, `_Water_Text`, `skn_rcp_No_Boil_Sanitizer`,
   `_Sanitizer_Text`, `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp`.
@@ -10468,6 +10468,11 @@ also in the PreBrew. The steps would be in the sanitize regardless").
 - The sample Brew Days (3 Vessel and All in One) have a No Boil way: no strike, mash, boil or chill; Start Brew Day, the Sanitize water,
   the kit stirred in, then the Transfer to Fermentor and everything after it as before (statuses 340 to 345). The Heat Strike Templates do
   the same water. A BrewDay_Flow on the Brain gets the No Boil way once, only where Skynet's lines are still there (lib/noboilflow.js).
+- **Tap water is boiled too** (CHANGED 2027-01-01; OakBarn Brewery: Campden "Yes only for chlorine and [chloramines]"; "Campden as
+  suggested"): a Campden tablet only takes out chlorine and chloramines, it never sanitizes water. **Tap water with a Campden tablet, then
+  boiled**: the tablet goes in first (one ask), then the water is boiled for the Recipe's minutes and cooled, the same as Boil and cool it
+  now (Boil the water and Cool the water to show for both). `skn_rcp_No_Boil_Water_Boil` is true for both; the sample Brew Days and the
+  Heat Strike Templates branch on it (a loaded BrewDay_Flow gets it once).
 - **Matched to the No Boil Steps** (ADDED 2027-01-01; OakBarn Brewery, typos fixed: "On Brew Day with everything Clean, your water ready,
   start by bringing 3 qts of water above 140 ℉ (60 ℃)"; "While waiting place any liquid Malt Container in a Hot water bath (Hot Tap water
   to soften the Malt a little). If DME, just wait {Recipe should tell Skynet}"; "Add any sugar {RECIPE} if there is any"; "Let cool to
@@ -13490,3 +13495,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
+- 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).

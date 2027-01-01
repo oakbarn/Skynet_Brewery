@@ -49,7 +49,7 @@ export const KIT_UNITS = [['metric', 'Metric (L, kg, g, °C)'], ['us', 'US (gal,
 // No Boil (0 minutes): the kind of water and the sanitizer, picked here at Pre Brew or the brewer's own words (Rule 17.33; OakBarn Brewery,
 // 2026-12-30: "we will tell the user to choose a method in the Pre Brew or make his own. And what kind of water also in the PreBrew");
 // the boil minutes and the cool-to only when the water is boiled now
-const nb0 = a => a.boilMin === 0, nbNow = a => nb0(a) && (a.nbWater ?? 'now') === 'now';
+const nb0 = a => a.boilMin === 0, nbNow = a => nb0(a) && ['now', 'tap'].includes(a.nbWater ?? 'now');
 const NB_BOXES = [{ k: 'nbWater', label: 'No Boil: the water', kind: 'pick', choices: NO_BOIL_WATER.map(([k, l]) => [k, l]), show: nb0 },
   { k: 'nbWaterText', label: 'Your own water words', kind: 'text', show: a => nb0(a) && a.nbWater === 'own' },
   { k: 'waterBoilMin', label: 'No Boil: boil the water for', kind: 'min', show: nbNow }, { k: 'waterCoolTemp', label: 'No Boil: cool the water to', kind: 'temp', show: nbNow },
