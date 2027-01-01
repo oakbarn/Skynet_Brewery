@@ -109,7 +109,7 @@ class FakeMega extends EventEmitter {
 // ---- SAM-BA ----
 assert.equal(crc16(Buffer.from('123456789')), 0x31c3, 'CRC16 XMODEM check value');
 class FakeSam extends EventEmitter {
-  static flash = Buffer.alloc(1024 * 1024, 0xff); static ram = Buffer.alloc(0x40000); static restarted = 0; static badCrc = false;
+  static flash = Buffer.alloc(1024 * 1024, 0xff); static ram = Buffer.alloc(0x40000); static restarted = 0; static badCrc = false; static nSeen = 0;
   constructor(o) { super(); this.path = o.path; this.isOpen = false; this.cmd = ''; this.need = 0; this.at = 0; }
   open(cb) { this.isOpen = true; cb(); }
   close(cb) { this.isOpen = false; cb?.(); }
@@ -129,8 +129,8 @@ class FakeSam extends EventEmitter {
   run(c) {
     const [a, n] = c.slice(1).split(',').map(x => parseInt(x, 16)), F = FakeSam.flash;
     switch (c[0]) {
-      case 'N': return this.say('\n\r');
-      case 'V': return this.say('v3.14.0 SAM-BA Jan 1 2024\n\r');
+      case 'N': FakeSam.nSeen++; return undefined;      // like Adafruit's UF2 bootloader (uf2-samdx1, USE_CDC_TERMINAL 0): N# has no answer
+      case 'V': return this.say('v1.1 [Arduino:XYZ] Jun 10 2020 15:30:00\n\r\0');      // its fullVersion, NUL included
       case 'S': this.at = a; this.need = n; return undefined;
       case 'X': F.fill(0xff, a); return this.say('X\n\r');
       case 'Y': if (n === 0) this.src = a; else FakeSam.ram.copy(F, a, this.src - 0x20000000, this.src - 0x20000000 + n); return this.say('Y\n\r');
@@ -153,7 +153,7 @@ class FakeSam extends EventEmitter {
   // the Grand Central's program starts with its stack (RAM) and its start address (above 0x4000)
   assert.equal(bin.readUInt32LE(0) >>> 24, 0x20); assert.ok(bin.readUInt32LE(4) > 0x4000 && bin.readUInt32LE(4) < 0x100000);
   const b = await backupSam({ SerialPort: FakeSam, portPath: '/dev/ttyACM1', board: 'grandCentral', touch });
-  assert.equal(b.size, 1024 * 1024 - 0x4000); assert.equal(b.start, 0x4000); assert.match(b.bootloader, /SAM-BA/);
+  assert.equal(b.size, 1024 * 1024 - 0x4000); assert.equal(b.start, 0x4000); assert.match(b.bootloader, /^v1\.1 \[Arduino:XYZ\]/); assert.ok(FakeSam.nSeen > 0, 'N# is sent, its answer never waited for');
   assert.ok(b.data.subarray(0, bin.length).equals(bin));
   FakeSam.badCrc = true;
   await assert.rejects(writeSam({ SerialPort: FakeSam, portPath: 'x', board: 'grandCentral', bin, touch }), /does not match the firmware/);

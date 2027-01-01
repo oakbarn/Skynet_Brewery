@@ -2845,6 +2845,11 @@ input.voiceFixBad { border-color: #c0392b; color: #c0392b; }
 .miniBody h4 { margin: .9em 0 .2em; }
 .fwBar { width: 22em; vertical-align: middle; }
 .fwLog { max-height: 16em; overflow: auto; white-space: pre-wrap; font-size: .85em; }
+/* the Load firmware steps: one column, the steps log as wide as the pop-up (2027-01-01) */
+.fwWatch { display: block; width: 100%; min-width: 34em; }
+.fwWatch .fwLog { display: block; width: 100%; box-sizing: border-box; max-height: 22em; }
+.fwWait { border: 1px solid var(--accent, #4a90d9); border-radius: 6px; padding: .4em .8em; margin: .5em 0; }
+.fwStepsHead { margin: .6em 0 .2em; display: flex; align-items: center; gap: .5em; }
 .fwForm { display: block; min-width: 34em; }
 .swTable { border-collapse: collapse; margin: .5em 0; }
 .swTable th, .swTable td { text-align: left; padding: .2em .6em; border-bottom: 1px solid var(--line, #555); }

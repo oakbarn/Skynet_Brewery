@@ -7067,6 +7067,14 @@ if any, Not Available"):
   Every step is shown with its time, the USB Port list included. While a load runs, ⚡ Load firmware shows its progress, never the
   form. The pop-up says the board shows up as a USB drive for a moment and that No to an antivirus scan is fine. After the load,
   a Grand Central or Feather M0 is talked to with DTR held on (its native USB sends nothing while DTR is off).
+  *2027-01-01*, first real Grand Central test: Adafruit's UF2 bootloader never answers `N#` (uf2-samdx1 is built with
+  USE_CDC_TERMINAL 0; bossac never waits for it), so `N#` is sent without waiting and `V#` must answer, asked again for up to about
+  2 minutes with each try and its bytes in the steps log. **Two steps** on a board that shows up as a USB drive (OakBarn Brewery:
+  "Maybe add a delay before the load starts and say if external program asks to scan disk, answer no, and then another button to
+  start the load", "and you might have to reset the board with double clicks"): ⚡ Load puts the board into its bootloader and writes
+  nothing; ▶ Start the load writes once the user has answered any drive question; when Skynet can't reach the bootloader it says to
+  double-press RESET and finds the board by itself; ⏹ Stop before anything is written; 15 minutes without Start = nothing written.
+  The steps log is full width with 📋 Copy the steps.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
