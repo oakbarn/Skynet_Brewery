@@ -99,6 +99,7 @@ import { plain } from './lib/values.js';
 import { Help, IMPORTER_HELP } from './lib/help.js';
 import { englishPieces, exportParts, importParts, keepEnglish, ownKeep, saveOwnKeep, userLanguage, userBalloons, userStatus, userFonts, addUserFont, removeUserFont, packageFonts, fontsCss, fontFileName, FONT_TYPES, PART_KB } from './lib/helplang.js';
 import { clock } from './lib/simclock.js';
+import { portUse, fwOffBack } from './lib/fwportuse.js';      // ⚡ Load firmware turns the Interface on that USB Port Off, then On (2027-01-01)
 import { Simulation, SPEEDS, JUMP_WHEN } from './lib/simulation.js';
 import { timeline } from './lib/timeline.js';
 import { Messaging, CARRIERS } from './lib/messaging.js';
@@ -201,6 +202,8 @@ let swJob = null;
 // the Ethernet address sent to a board once its Skynet firmware runs: the ESP32-EVB's own Ethernet, or a Mega / Grand Central Ethernet
 // shield ('DHCP' = the router picks; blank = no Ethernet, USB only)
 const ethIpFor = (board, v) => (['esp32evb', 'mega', 'grandCentral', 'featherM0'].includes(board) ? String(v ?? '').trim() : '');      // Switch every board to the Skynet firmware (Rule 6.52): the board being switched now, or the last one
+// an Interface that ⚡ Load firmware turned Off, and a Brain that stopped before the load ended: it is On again (2027-01-01)
+if (fwOffBack(store.config.devices ?? [])) store.writeConfig();
 const hw = new Hardware(store, { off: IMPORT_BUILD || !!STANDBY });      // the Importer's Build page and a Brain in Standby never connect a board
 hw.logSink = rows => { const n = logger.addLog(rows); if (n) console.log(`Fermentation log: ${n} readings the ESP32 kept while the Brain was away`); };      // OakBarn Brewery, 2026-12-22
 hw.logDir = path.join(DATA, 'logs', 'boards');
@@ -1819,14 +1822,21 @@ async function route(req, res) {
     if (FW_CHIPS[board] || board === 'esp8266') { try { await import('esptool-js'); } catch { return fail(res, 500, 'The ESP32 loader is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).'); } }
     if (!portPath) return fail(res, 400, 'Pick the USB Port the board is plugged into');
     if (ethIpFor(board, b.ethIp) && !/^(DHCP|\d{1,3}(\.\d{1,3}){3})$/i.test(ethIpFor(board, b.ethIp))) return fail(res, 400, 'The Fixed Ethernet address is four numbers with dots, like 192.168.1.60');
-    const usedBy = (store.config.devices ?? []).find(d => d.connection === 'serial' && d.enabled !== false && String(d.port ?? '').toLowerCase() === portPath.toLowerCase());
-    if (usedBy) return fail(res, 409, `That USB Port is used by Interface ${usedBy.name}. Turn ${usedBy.name} Off on the Devices page first, then load the firmware.`);
+    // an Interface On on that USB Port: Skynet turns it Off for the load and On again after, also when the load fails (OakBarn Brewery,
+    // 2027-01-01, his red stop "Turn Grand Central Valves M4 Off on the Devices page first"). In simulation mode the Brain never opens a
+    // real board, so its USB Port is free already. A real board with a Process running: stop, say so.
+    const use = portUse({ devices: store.config.devices ?? [], portPath, live: n => hw.devices.get(n), running: engine.list().filter(x => x.state === 'running').map(x => x.name) });
+    if (use.refuse) return fail(res, 409, use.refuse);
     const sp = await loadSerial();
     if (!sp) return fail(res, 500, 'USB support is not installed on this Brain. Run the Skynet Setup again (it gets it from the internet).');
+    const offName = use.off, usedBy = offName && store.config.devices.find(d => d.name === offName);
+    if (offName) { usedBy.enabled = false; usedBy.fwOff = true; store.writeConfig(); hw.restart(); broadcast('config', {}); await new Promise(r => setTimeout(r, 1500)); }      // the USB Port is let go
     const info = (await listSerial(sp.SerialPort)).find(x => x.path === portPath);
     const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
     const iface = (store.config.devices ?? []).find(d => d.name === String(b.iface ?? '') && d.board === board)?.name ?? '';      // the Interface it is for, when its board matches
     fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '', started: new Date().toISOString(), iface };
+    if (offName) fwJob.lines.push(`${new Date().toLocaleTimeString('en-GB', { hour12: false })} Interface ${offName} is Off while the firmware loads. It is turned On again at the end.`);
+    else if (use.sim) fwJob.lines.push(`${new Date().toLocaleTimeString('en-GB', { hour12: false })} Simulation mode: the Brain is not using the real board of Interface ${use.sim}, so its USB Port is free.`);
     // every step with its time, so one picture of the pop-up shows where a load stops (2026-12-31)
     const clock = () => new Date().toLocaleTimeString('en-GB', { hour12: false });
     const job = fwJob;
@@ -1858,7 +1868,11 @@ async function route(req, res) {
         if (iface) { store.config.fwLoaded = { ...(store.config.fwLoaded ?? {}), [iface]: { version: r.version, at: new Date().toISOString() } }; if (store.config.fwNext === iface) delete store.config.fwNext; store.writeConfig(); broadcast('config', {}); }
       })
       .catch(e => { job.error = String(e?.message || e); job.lines.push(`${clock()} Stopped: ${job.error}`); console.error('Load firmware: ' + job.error); })
-      .finally(() => { job.running = false; });
+      .finally(() => {
+        job.running = false;
+        const d = offName && (store.config.devices ?? []).find(x => x.name === offName);
+        if (d?.fwOff) { delete d.fwOff; delete d.enabled; store.writeConfig(); hw.restart(); broadcast('config', {}); job.lines.push(`${clock()} Interface ${offName} is On again.`); }
+      });
     return ok(res, { started: true });
   }
   // Switch every board to the Skynet firmware, all or none (Rule 6.52, Help 261; lib/fwswitch.js): the check, the settings to write down,

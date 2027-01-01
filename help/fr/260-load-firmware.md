@@ -41,6 +41,10 @@ le firmware Skynet, il s'ouvre sur elle sans coche. **Latest firmware** est coch
 dernier firmware Skynet de ce Brain (ou après un chargement ici, jusqu'à ce que la carte réponde) ; **Not known yet** veut dire que
 la carte n'a pas encore répondu.
 
+**L'Interface sur ce USB Port** : inutile de l'éteindre. Skynet la met sur Off pendant le chargement du firmware et la remet sur On
+à la fin, même quand le chargement s'arrête. En mode simulation, le Brain n'utilise pas la vraie carte : rien n'est éteint. Si un
+Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi que ce soit : arrêtez d'abord le Process.
+
 1. Branchez la carte sur un port USB de l'ordinateur du Brain (celui où tourne Skynet). Utilisez un câble USB qui transmet les
    données : certains câbles ne font que charger.
 2. Ouvrez **☰ Menu > Interfaces** et appuyez sur **⚡ Load firmware…**.
@@ -88,8 +92,8 @@ Central M4** comme **Board**.
     propre lecteur USB de la carte (**GCM4BOOT** sur une Grand Central, **FEATHERBOOT** sur une Feather M0). La carte l'écrit et
     redémarre, puis Skynet vérifie qu'elle répond avec le nouveau firmware. Rien à faire pour vous : les étapes disent quel moyen a servi.
   - **Un lecteur USB apparaît** : pendant l'installation, la carte se montre un instant comme un lecteur USB (son propre chargeur,
-    **GCM4BOOT**). Votre antivirus ou Windows peut demander quoi faire de ce nouveau lecteur ou proposer de l'analyser : répondez
-    **Non** ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.
+    **GCM4BOOT**). Votre antivirus, Windows ou un programme de cloud comme Google Drive peut demander quoi faire de ce nouveau
+    lecteur, proposer de l'analyser ou de l'ajouter : répondez **Non** ou **Pas maintenant** (**Not now**), ou fermez la fenêtre. Il n'y a rien à faire avec ce lecteur.
   - **Chaque étape a une limite de temps** : un Load finit toujours, avec ce qui n'a pas marché et quoi faire. Chaque étape s'affiche
     avec son heure dans la fenêtre, donc une seule image montre où un Load s'est arrêté ; **📋 Copy the steps** les copie toutes, pour les coller dans un message. Pendant un Load, **⚡ Load firmware** montre
     de nouveau sa progression au lieu d'un nouveau formulaire.

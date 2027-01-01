@@ -24265,7 +24265,7 @@ async function loadFirmwareDialog() {
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
       fwBigWarn(false),
       ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
-      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: turn it Off first, so its USB Port is free' : ''}.`)] : []),
+      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: Skynet turns it Off while the firmware loads, and On again after' : ''}.`)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
@@ -24304,7 +24304,7 @@ async function loadFirmwareDialog() {
 }
 // a board on the Adafruit bootloader shows up as a USB drive while it loads (GCM4BOOT, FEATHERBOOT)
 const FW_DRIVE_BOARDS = ['grandCentral', 'featherM0'];
-const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus or Windows may ask about a new drive or offer to scan it: answer No or close it. Nothing needs to be done with that drive.';
+const FW_DRIVE_WORDS = 'While it loads, the board shows up as a USB drive for a moment (its own loader). Your antivirus, Windows, or a cloud program such as Google Drive may ask about the new drive, offer to scan it or to add it: answer No or Not now, or close it. Nothing needs to be done with that drive.';
 // progress: one bar and the board's words, until it is done
 async function watchFwLoad(w, win) {
   let job = null, closeIt = null;

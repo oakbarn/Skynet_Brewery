@@ -7093,6 +7093,11 @@ if any, Not Available"):
   its Board and its own USB Port (with no tick, the only Interface whose board Skynet can load). **Latest firmware**: set by Skynet
   only, never by hand, from the version the board says when it connects or from the last load here; a good load clears Load next.
   Tick Boxes sit in front of their labels, with no more than one space between (OakBarn Brewery, same day).
+- **The Interface on that USB Port is turned Off by Skynet** (OakBarn Brewery, 2027-01-01, his red stop "Turn Grand Central Valves M4
+  Off on the Devices page first"; coordinator's wording agreed with him): ⚡ Load firmware no longer asks to turn the Interface Off.
+  Skynet turns it Off for the load and On again at the end, also when the load stops or fails, for every board type; a Brain that
+  stops mid-load turns it On again when it starts. In simulation mode the real board is not in use, so nothing is turned Off. A real
+  board while a Process runs: the load stops before anything is written and says to stop the Process.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -11990,6 +11995,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2027-01-01: Rule 6.54 Grand Central (OakBarn Brewery's real board: the load worked, gc-1.1): its untested line now says the load works on a real board but the outputs are not tested yet (fwLoadProven); the USB drive note names cloud programs such as Google Drive (answer Not now). Help 260 (and French).
+- 2027-01-01: Rule 6.54 bullet (OakBarn Brewery, his red stop on the Interface being On): ⚡ Load firmware turns the Interface on that USB Port Off for the load and On again after (also when it fails, and at the next Brain start); simulation mode turns nothing Off; a real board with a Process running stops the load first. Help 260 (and French).
 - 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "It knows the type from what I added. This should default to the type"): Load next (one Interface at a time) and Latest firmware (set by Skynet only) ticks on Devices > Interfaces; ⚡ Load firmware opens on the ticked Interface's Board and USB Port. Tick Boxes in front of their labels, at most one space. Help 260 (and French).
 - 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
 - 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).

@@ -37,6 +37,10 @@ firmware** then opens on that board: its **Board** and its **USB Port** are fill
 firmware, it opens on that one without a tick. **Latest firmware** is ticked by Skynet itself when the board says it has this
 Brain's latest Skynet firmware (or after a load here, until the board answers); **Not known yet** means the board has not answered.
 
+**The Interface on that USB Port**: you don't need to turn it Off. Skynet turns it Off while the firmware loads and On again at the
+end, also when the load stops. In simulation mode the Brain is not using the real board, so nothing is turned Off. If a Process is
+running on a real board, the load stops before anything is written: stop the Process first.
+
 1. Plug the board into a USB port on the Brain's computer (the one Skynet runs on). Use a USB cable that carries data: some cables
    only charge.
 2. Open **☰ Menu > Interfaces** and press **⚡ Load firmware…**.
@@ -83,8 +87,8 @@ They get the **Skynet board firmware**, loaded the same way: pick **Arduino Mega
     USB drive (**GCM4BOOT** on a Grand Central, **FEATHERBOOT** on a Feather M0) by itself. The board writes it and restarts, and
     Skynet then checks that it answers with the new firmware. Nothing for you to do: the steps say which way was used.
   - **A USB drive pops up**: while it loads, the board shows up as a USB drive for a moment (its own loader, **GCM4BOOT**). Your
-    antivirus or Windows may ask about a new drive or offer to scan it: answer **No** or close it. Nothing needs to be done with
-    that drive.
+    antivirus, Windows, or a cloud program such as Google Drive may ask about the new drive, offer to scan it or to add it: answer
+    **No** or **Not now**, or close it. Nothing needs to be done with that drive.
   - **Every step has a time limit**: a Load always ends, with what went wrong and what to do. Each step shows with its time in the
     pop-up, so one picture of it shows where a Load stopped; **📋 Copy the steps** copies them all, to paste into a message. While a Load runs, **⚡ Load firmware** shows its progress again
     instead of a new form.
