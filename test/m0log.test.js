@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const here = path.dirname(new URL(import.meta.url).pathname);
 const sb = fs.readFileSync(path.join(here, '../firmware/Skynet_Board/Skynet_Board.cpp'), 'utf8');
-assert.match(sb, /CHIP = "featherM0"; const char\* FIRMWARE = "m0-1\.1"/);
+assert.match(sb, /CHIP = "featherM0"; const char\* FIRMWARE = "m0-1\.[1-9]"/);
 const a = sb.indexOf('#if SK_M0\n// ---- the fermentation log, Feather M0'), b = sb.indexOf('\n#endif\n', a);
 assert.ok(a > 0 && b > a, 'the M0 log block');
 const block = sb.slice(sb.indexOf('\n', a) + 1, b);

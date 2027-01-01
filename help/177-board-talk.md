@@ -29,6 +29,14 @@ On the **Devices** page click **💬 Board Talk** on the Interface. A window ope
 - Type a line in the box and press **Send** (or Enter) to send it to the board. It is sent even while paused. For example `HELLO`
   asks the board who it is, and `DO 22 1` turns pin 22 ON. **Careful:** a line you send really turns things on and off.
 
+## Lines lost on the way (USB boards) {#lost-lines}
+
+A Mega, an ESP8266 or an ESP32 on USB talks through a small USB-serial chip, and the board keeps what arrives in a small buffer until it has time to read it. So the Brain sends its lines one at a time, a short moment apart, never all at once.
+
+Boards with the newer Skynet firmware (mega-1.2, gc-1.2, esp8266-1.2, m0-1.2, esp32-1.5 and later) also answer a lost-line check, `SYNC`, after the settings and every 30 seconds. If the board got fewer lines than were sent, Board Talk says so and the Brain sends every setting and output again, so the board matches the screen. After 3 tries in a row the Interface's Status says the lines keep getting lost: check the USB cable.
+
+With older firmware, a line such as `ERR unknown command: DPING` means two lines ran together, so part of one was lost. The Brain then sends everything again too. Load the newer firmware (⚡ Load firmware) to get the check and a bigger buffer.
+
 ## Every line
 
 | Line | Sent | What it means |
@@ -36,6 +44,8 @@ On the **Devices** page click **💬 Board Talk** on the Interface. A window ope
 | `HELLO` | Brain → board | Hello: the Brain asks the board who it is. The board answers HELLO with its name and program version, then reports all its inputs. |
 | `HELLO <name> <program>` | board → Brain | Hello back: the board's name and the version of its program. |
 | `PING` | Brain → board | Are you there? Sent every 2 seconds. A board that hears nothing for its Lost link delay turns every output OFF (a safety). |
+| `SYNC <n>` | Brain → board | Lost-line check (USB boards): how many lines did you get since the last check? Sent after the settings and every 30 seconds. |
+| `SYNC <n> <lines>` | board → Brain | The board's count of lines. If it is short, a line was lost on the way, and the Brain sends every setting and output again. |
 | `CFG WD <seconds> S` | Brain → board | Lost link delay: if the board hears nothing from the Brain this many seconds, it turns every output OFF. |
 | `DO <pin> <0\|1>` | both ways | Digital output: pin turned OFF (0) or ON (1). The Brain sends it; the board answers with the same line to say it is done. |
 | `PWM <pin> <0-255>` | both ways | PWM output: how much power on a pin, 0 (none) to 255 (full). 128 is about half. |

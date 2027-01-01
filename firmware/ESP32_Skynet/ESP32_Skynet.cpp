@@ -17,7 +17,7 @@
 #include <HX711.h>
 #include <AccelStepper.h>
 
-const char* FIRMWARE = "esp32-1.4";      // 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors; 1.4: the fermentor hold (CFG HOLD)
+const char* FIRMWARE = "esp32-1.5";      // 1.5: SYNC (lost-line check) and a 1 KB USB receive buffer; 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors; 1.4: the fermentor hold (CFG HOLD)
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -289,7 +289,7 @@ void setU3(bool on) {
     for (uint8_t i = 0; i < nIn; i++) if (inp[i].pin == UART_RX) { inp[i] = inp[--nIn]; break; }
     outs &= ~BIT(UART_RX); pwms &= ~BIT(UART_RX); ins &= ~BIT(UART_RX); taken &= ~BIT(UART_RX); remember();
     u3 = false; prefs.putUChar("u3", 0);
-    Serial.end(); Serial.begin(115200);                                  // the USB link gets both its lines back
+    Serial.end(); Serial.setRxBufferSize(1024); Serial.begin(115200);                                  // the USB link gets both its lines back
   }
   out(String("U3 ") + (u3 ? 1 : 0));
 #else
@@ -690,12 +690,16 @@ void startSetupMode() {
 unsigned long lastRx = 0, lastReport = 0, lastFast = 0, lastTemp = 0;
 bool tempRequested = false, watchdogTripped = false;
 
+// SYNC <n>: the Brain asks how many lines reached this board since its last SYNC, and sends everything again when some were lost
+// (a USB-serial link drops bytes when they come faster than the board reads them; the Brain paces its lines too)
+unsigned long usbLines = 0, uartLines = 0, netLines = 0, *linesNow = &usbLines;
 void handle(String cmd) {
   cmd.trim();
   if (!cmd.length()) return;
   lastRx = millis();
   if (watchdogTripped) { watchdogTripped = false; holdStop(); out("ERR watchdog cleared"); }
   if (cmd == "PING") return;
+  if (cmd.startsWith("SYNC ")) { out("SYNC " + cmd.substring(5) + " " + String(*linesNow - 1)); *linesNow = 0; return; }   // SYNC <n> -> SYNC <n> <lines since the last SYNC>
   if (cmd == "HELLO") { out("HELLO " + deviceName + ' ' + FIRMWARE); out(netText()); reportInputs(); reportFast(); return; }
   if (cmd == "NET") { out(netText()); return; }
   if (cmd == "LOG?") { sendLog(); return; }
@@ -765,10 +769,10 @@ void handle(String cmd) {
   out("ERR unknown command: " + cmd);
 }
 
-void readLink(Stream& s, String& buf, bool net = false) {
+void readLink(Stream& s, String& buf, unsigned long& lines, bool net = false) {
   while (s.available()) {
     char c = s.read();
-    if (c == '\n') { fromNet = net; handle(buf); fromNet = false; buf = ""; }
+    if (c == '\n') { if (buf.length()) { lines++; linesNow = &lines; } fromNet = net; handle(buf); fromNet = false; buf = ""; }
     else if (c != '\r' && buf.length() < 200) buf += c;
   }
 }
@@ -791,13 +795,14 @@ void setup() {
     if ((outs & BIT(p)) && canOut(p)) { bool off = inv & BIT(p); writeOut(p, off); pinMode(p, OUTPUT); writeOut(p, off); taken |= BIT(p); }
     if ((pwms & BIT(p)) && canOut(p)) { pinMode(p, OUTPUT); analogWrite(p, 0); taken |= BIT(p); }
   }
+  Serial.setRxBufferSize(1024);                          // room for the Brain's lines while the loop is busy (must come before begin)
 #if CONFIG_IDF_TARGET_ESP32
   if (u3) Serial.begin(115200, SERIAL_8N1, -1, UART_TX);  // GPIO3 is a Port: write to USB only, never take GPIO3 back
   else
 #endif
   Serial.begin(115200);
 #if ARDUINO_USB_CDC_ON_BOOT
-  Serial0.begin(115200);                                 // the newer chips: Serial is the chip's own USB port, Serial0 the USB-serial chip (boards may have either or both)
+  Serial0.setRxBufferSize(1024); Serial0.begin(115200);                                 // the newer chips: Serial is the chip's own USB port, Serial0 the USB-serial chip (boards may have either or both)
 #endif
   uint64_t mac = ESP.getEfuseMac();
   char id[5]; snprintf(id, sizeof id, "%04X", (unsigned)((mac >> 32) & 0xFFFF));
@@ -818,11 +823,11 @@ void loop() {
     if (client && client.connected()) client.stop();
     client = server.accept(); client.setNoDelay(true); netLine = "";
   }
-  readLink(Serial, usbLine);
+  readLink(Serial, usbLine, usbLines);
 #if ARDUINO_USB_CDC_ON_BOOT
-  readLink(Serial0, uartLine);
+  readLink(Serial0, uartLine, uartLines);
 #endif
-  if (client && client.connected()) readLink(client, netLine, true);
+  if (client && client.connected()) readLink(client, netLine, netLines, true);
   if (setupMode) { dns.processNextRequest(); web.handleClient(); }
   else if (netUp()) wifiSince = millis();
   else if (millis() - wifiSince > 120000) startSetupMode();     // no network for 2 minutes: offer the setup WiFi too
