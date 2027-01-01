@@ -93,6 +93,19 @@ Un exemple lui-même n'est jamais modifié : charger un exemple crée toujours u
 **Tous les Schemas utilisent les mêmes Processes.** Les nouveaux noms du Wiring Table y vont. Charger plus tard un exemple remet ses
 propres Processes, avec les noms d'appareils de l'exemple : Skynet demande donc d'abord et nomme les Processes qu'il remplacerait.
 
+## La liste des Interfaces et des ports {#the-interfaces-and-ports-list}
+
+**📄 Interfaces and Ports (CSV)** télécharge la liste de chaque port utilisé, une ligne par port, avec quatre colonnes : **Name**,
+**Label**, **Interface ID** et **Port**. Elle est triée par Interface ID, puis par numéro de port (D2 vient avant D10). Le fichier
+s'ouvre dans Excel ou tout tableur, et sert à vérifier vos fils sur la carte.
+
+- Le bouton est au-dessus du Tableau de câblage, et sur la page Devices sous celui-ci (☰ Menu > Devices > Interfaces and Ports (CSV)).
+- Depuis le Tableau de câblage, la liste montre le tableau tel qu'il est, y compris les changements pas encore enregistrés.
+- Une vanne à deux ports (ouverture et fermeture) a une ligne pour chacun ; la deuxième dit **(Close)**.
+- Chaque circuit 1-Wire a une ligne pour sa broche de données, suivie de ses sondes, par exemple **D40 (1-Wire 1x2)**.
+- Une Interface sans rien dessus a quand même une ligne, marquée **(no Ports used)**.
+- Deux lignes avec le même port montrent un port utilisé deux fois. Le Tableau de câblage montre ce problème en rouge.
+
 ## Tâches du Brew Process d'après vos cuves {#brew-process-jobs-from-your-vessels}
 
 Chaque cuve sait ce qu'elle est : un HLT, une Mash Tun ou une Brew Kettle. Une fois vos appareils câblés, appuyez sur
