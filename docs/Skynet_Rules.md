@@ -7145,6 +7145,13 @@ if any, Not Available"):
   Skynet turns it Off for the load and On again at the end, also when the load stops or fails, for every board type; a Brain that
   stops mid-load turns it On again when it starts. In simulation mode the real board is not in use, so nothing is turned Off. A real
   board while a Process runs: the load stops before anything is written and says to stop the Process.
+- **A Mega 2560 and a Grand Central M4 may take each other's place** (OakBarn Brewery, 2027-01-01: "A list and a big Caveat that
+  switch to a Grand Central for a Mega has little issues except for peripherals that are limited to 3.3 V as the Mega will put out 5 V.
+  The change of a Grand Central for a Mega has more issues, the Pins and possibility of rewiring and ensure any inputs are 3.3 V", "And
+  that if any are not, it will toast the board"): after a load, Which Interface is this board? also lists the other board's Interfaces.
+  Skynet checks every Device (public/boardswap.js) and lists what must move or be checked; nothing is rewired, no Port changes.
+  Mega for a Grand Central: the 5 V caveat, OK. Grand Central for a Mega: the red 3.3 V caveat, every input and output listed (outputs:
+  "check the maker's papers that it works with a 3.3 V signal"), OK waits for the Tick Box "Every input on this board is 3.3 V". Help 276.
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -12043,6 +12050,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 
 ## Change log
 - 2027-01-01: Rule 2.84 bullet (OakBarn Brewery: "Check every dialog for horizontal scrolling and get rid of it"): every dialog checked at 1920 x 1080 and 1366 x 768; the Interview import / Manifold Port pages and Manual to Motorized grow with their table up to the screen; the Process list fits its longest name. Checked against both programs: Panel only (the Importer pages were not opened in this check; they already take the whole window). (thread "Remove sideways scrolling from dialogs")
+- 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "And that if any are not, it will toast the board"): a Mega 2560 and a Grand Central M4 may take each other's place after a load, with Skynet's Device check, the two caveats and the 3.3 V Tick Box. Help 276 (and French). Next free Help 277.
 - 2027-01-01: Rule 6.54 Mega 2560 (OakBarn Brewery's real board: the load worked, MEGA-C5F8 mega-1.1): its untested line now says the load works but the outputs are not tested yet (fwLoadProven), like the Grand Central.
 - 2027-01-01: Rule 6.54 (OakBarn Brewery: "we need more information for a user to say use this to replace an interface ... another dialog for which one with a DDLB ... abenaki has 3 esp-32"): the Load's Done page has 🔌 Use it for an Interface I already have… (first, with the focus, when the Schema has one of this board) and ➕ Add as a new Interface, each with its meaning; Which Interface is this board? drop-down (ID, Name, Connection, Devices, firmware; starts on Load next, else Choose; OK waits); names the board and its USB Port, suggests writing the ID on the board; asks first when another board already has the Skynet firmware there. No light is blinked (it would set a pin the board saves). Help 260 (and French).
 - 2027-01-01: Rule 6.54 Grand Central (OakBarn Brewery's real board: the load worked, gc-1.1): its untested line now says the load works on a real board but the outputs are not tested yet (fwLoadProven); the USB drive note names cloud programs such as Google Drive (answer Not now). Help 260 (and French).

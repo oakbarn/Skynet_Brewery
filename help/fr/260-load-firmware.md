@@ -62,6 +62,7 @@ Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi
      firmware Skynet pour cette Interface, Skynet demande d'abord.
    - **➕ Add as a new Interface** : une carte en plus. Add Interface s'ouvre avec la carte, sa Connection et son adresse déjà
      remplies. Donnez-lui un **Name** et appuyez sur **Add**.
+   Une **Mega 2560** et une **Grand Central M4** peuvent aussi prendre la place l'une de l'autre : voyez **Échanger une Mega 2560 et une Grand Central M4**.
    **Plusieurs cartes pareilles** (une brasserie importée avec trois ESP32) : la fenêtre donne le nom de la carte que vous venez de
    charger (comme **ESP32-77AA**) et son USB Port. Écrivez l'ID de l'Interface sur la carte (une étiquette ou du ruban) dès que vous
    la choisissez, pour toujours savoir laquelle c'est.

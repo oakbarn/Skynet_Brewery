@@ -56,6 +56,7 @@ running on a real board, the load stops before anything is written: stop the Pro
      Processes stay as they are. If another board already has the Skynet firmware for that Interface, Skynet asks first.
    - **➕ Add as a new Interface**: an extra board. Add Interface opens with the board, its Connection and its address filled in.
      Give it a **Name** and press **Add**.
+   A **Mega 2560** and a **Grand Central M4** may also take each other's place: see **Swapping a Mega 2560 and a Grand Central M4**.
    **Several boards alike** (an imported brewery with three ESP32s): the pop-up names the board you just loaded (like **ESP32-77AA**)
    and its USB Port. Write the Interface ID on the board (a label or tape) once you pick it, so you always know which one it is.
 
