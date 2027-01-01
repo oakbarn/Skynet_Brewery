@@ -32,6 +32,11 @@ the same and reaches wherever your WiFi does.
 
 ## Put the firmware on the board
 
+**Which board**: on the Interfaces page, tick **Load next** on the one board that gets the firmware (one at a time). **⚡ Load
+firmware** then opens on that board: its **Board** and its **USB Port** are filled in. With only one board that can get the Skynet
+firmware, it opens on that one without a tick. **Latest firmware** is ticked by Skynet itself when the board says it has this
+Brain's latest Skynet firmware (or after a load here, until the board answers); **Not known yet** means the board has not answered.
+
 1. Plug the board into a USB port on the Brain's computer (the one Skynet runs on). Use a USB cable that carries data: some cables
    only charge.
 2. Open **☰ Menu > Interfaces** and press **⚡ Load firmware…**.

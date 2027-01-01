@@ -7079,6 +7079,13 @@ if any, Not Available"):
   bootloader's USB serial can't be opened or never answers V#, before anything is erased, Skynet makes a UF2 file from the same
   firmware (Grand Central: base 0x4000, family 0x55114460; Feather M0: 0x2000, 0x68ed2b88), finds the board's drive by its
   INFO_UF2.TXT (the chip must match) and copies it there (lib/uf2drive.js). The board's HELLO with the new version is the check.
+- **Load next and Latest firmware ticks** (OakBarn Brewery, 2027-01-01: "I added a board. It knows the type from what I added. This
+  should default to the type. I think we should always load one at a time and a Tick mark for boards that do not have the Skynet
+  Firmware, When Ticked, it is the one to get the firmware. and another Tick Latest Firmware loaded"): Devices > Interfaces has two
+  columns. **Load next**: at most one Interface ticked (one board at a time, Rule 6.52); ⚡ Load firmware opens on that Interface,
+  its Board and its own USB Port (with no tick, the only Interface whose board Skynet can load). **Latest firmware**: set by Skynet
+  only, never by hand, from the version the board says when it connects or from the last load here; a good load clears Load next.
+  Tick Boxes sit in front of their labels, with no more than one space between (OakBarn Brewery, same day).
 - **Adafruit Feather M0 (WiFi)** (OakBarn Brewery, 2026-12-22: "write the firmware for it, but with the Caveat that the hardware has
   not been tested"): loaded through its SAM-BA bootloader like the Grand Central (program from 0x2000), WiFi by its ATWINC1500
   or USB (a Feather M0 without the WiFi chip: USB only). Untested mark on.
@@ -11949,6 +11956,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "It knows the type from what I added. This should default to the type"): Load next (one Interface at a time) and Latest firmware (set by Skynet only) ticks on Devices > Interfaces; ⚡ Load firmware opens on the ticked Interface's Board and USB Port. Tick Boxes in front of their labels, at most one space. Help 260 (and French).
 - 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
 - 2026-12-31: Rule 15.5 point 8 (OakBarn Brewery: "ok BUT A METHOD TO CLEAR ALL THE HELD ONES IF THEY ARE NEVER GOING BACK TO BruControl"): ☰ Menu > 🗑 Clear the import items held for later, for BruControl importers only; one red warning with the counts, can't be undone; takes the `bru` part out of the Importer's files (lib/heldclear.js); Devices, Tabs, Processes, BruControl's own files and the firmware backups stay. Help 258 (and French). Checked against both programs: Panel only; the Importer is unchanged (a new export brings the items back).
 - 2026-12-30: Rule 16.25 added (OakBarn Brewery: "build in a safety if a valve is commanded open while cleaner is in the Mash Tun and not after the Fermentor transfer ... Open Anyway gets another Nanny of the same that says second Chance (Exception to nanny rule)"): from the last runnings until the wort is in the Fermentor, a valve that would join a Mash Tun to the wort stays shut behind a red Nanny, Do Not Open the default, Open Anyway twice to open it; Skynet's own Brew Day steps never asked; pumps never blocked. Rule 2.64 "One warning only" gets this one exception. Help 271 (and French). Checked against both programs: the Importer runs no Processes and switches no valves, so it is Panel only.

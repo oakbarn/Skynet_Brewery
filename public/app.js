@@ -1,6 +1,7 @@
 import { addEyes } from './eye.js';
 import { makeBarHold } from './barhold.js';
 import { BOARD_INFO, ESP32_MODULES, MODULE_TIP, moduleSave, WROVER_PINS, wroverOf, fwUntestedWords, FW_WARN_TITLE, fwWarnLines, FW_POWER_OFF, fwNeedRows, FW_GPIO3, fwGpio3Words, START_PIN_WARN, START_PIN_SAFETY, startPinOf } from './boards.js';
+import { fwPickInterface, fwLatestState } from './fwpick.js';      // Load next and Latest firmware ticks (2027-01-01)
 import { helpLinkOk, preloadHelpIndex } from './brokenlink.js';
 import { addKey } from './genpw.js';
 import { DIRS, ARMS, dirOf, onAngle, angledEnd, alongLine, inLine, fitFor, splitAt, fitOnPipe, cutPieces, takeNeighbour, pipeLine, sameSize, boxPoint, cutHose, sightGlassSvg, sgRatio, sgLength, SG_BODY, SG_INCH, SG_H, SG_DEFAULT, SG_MIN, SG_MAX } from './pipefit.js';
@@ -23494,9 +23495,17 @@ function renderDevices() {
     const sim = d.simMode || d.connection === 'simulator', link = linkOf(cfg || d) || (sim ? d.realConnection : d.connection);
     const where = d.host ? `Network address: ${d.host}:${d.port ?? 4100}` : d.port ? `USB Port: ${d.port}` : '';
     const ok = d.status === 'connected', infoShown = d.info && d.info !== 'simulator' && !/^simulation mode/.test(d.info) && (!ok || /^ERR/.test(d.info));
+    // Load next (one at most) and Latest firmware (set by Skynet only) (OakBarn Brewery, 2027-01-01: "a Tick mark for boards that do not
+    // have the Skynet Firmware, When Ticked, it is the one to get the firmware. and another Tick Latest Firmware loaded")
+    const fwB = boardOf(cfg || d), fwLoadable = FW_BOARDS.some(([b]) => b === fwB);
+    const fwSt = fwLatestState({ hello: d.hello, latest: S.fwVersions?.[fwB] ?? '', loaded: S.config.fwLoaded?.[d.name] });
+    const nextCell = h('td', {}, fwLoadable ? h('label', { class: 'tickLbl' }, h('input', { type: 'checkbox', disabled: !can('admin'), ...(S.config.fwNext === d.name ? { checked: true } : {}),
+      onchange: guard(async ev => { await api('POST', '/ui/firmware/pick', { name: ev.target.checked ? d.name : '' }); }) }), ' Load next') : h('span', { class: 'muted' }, '—'));
+    const latestCell = h('td', { title: fwSt.text }, fwSt.state === 'n/a' ? h('span', { class: 'muted' }, '—')
+      : h('label', { class: 'tickLbl' }, h('input', { type: 'checkbox', disabled: true, ...(fwSt.state === 'latest' ? { checked: true } : {}) }), ' ', fwSt.state === 'latest' ? 'Latest' : fwSt.state === 'unknown' ? 'Not known yet' : fwSt.state === 'older' ? 'Older' : 'No'));
     tb.append(h('tr', {}, h('td', {}, idBox, '_'), h('td', {}, d.name), h('td', {}, boardSel),
       h('td', { title: sim ? 'Simulator: the panel pretends to be this board; nothing goes to the real board' : 'Real: the panel talks to the real board' }, sim ? '🧪 Simulator' : '🔌 Real'),
-      h('td', { title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, TYPES[link] || link || ''), rateCell, h('td', {}, lostBox, ' s'),
+      h('td', { title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, TYPES[link] || link || ''), rateCell, h('td', {}, lostBox, ' s'), nextCell, latestCell,
       h('td', { title: d.info || '' }, h('span', { style: `color:${ok ? 'var(--ok)' : 'var(--bad)'}` }, d.status), infoShown ? h('div', { class: 'muted' }, d.info) : '', d.sdCard ? h('div', { style: 'color:var(--bad);font-weight:bold' }, '⚠ SD Card Not Supported. Remove the SD Card!') : '', d.wifiFw ? h('div', { class: 'muted', title: 'The WiFi chip has its own firmware. Updating it is optional.' }, '⚠ ' + d.wifiFw) : ''),
       h('td', {}, real, ' ', h('button', { class: 'admin-only', title: 'Change this Interface: its board, connection (USB, Ethernet or WiFi), USB Port or address and Board settings, and Test Communication', onclick: guard(() => addInterfaceDialog({ name: d.name }, { edit: true })) }, '⚙ Change'), ' ', h('button', { class: 'danger admin-only ifRmBtn', 'data-help': removeTipFor(d), 'data-help-big': '1', 'data-iface': d.name, onclick: guard(() => ifaceRemoveDialog(d.name)) }, 'Remove'))));
     tb.lastChild?.lastChild?.append(' ', h('button', { class: 'admin-only', title: 'Board Talk: every line to and from this board in plain words, and a box to send one', onclick: () => boardTalk(d.name) }, '💬 Board Talk'));
@@ -24226,8 +24235,12 @@ async function loadFirmwareDialog() {
   // a load that is still running: its progress, never the form again (2026-12-31: the form came back and Load only said "A board is
   // being loaded now")
   if (st.job?.running) return watchFwLoad({ board: st.job.board, port: st.job.port }, win);
-  const w = { board: 'esp32', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '', shield: false };
+  // the board it is for: the Interface ticked Load next, else the only one whose board has Skynet firmware (2027-01-01: "It knows the
+  // type from what I added. This should default to the type")
+  const forIf = fwPickInterface(S.config.devices, S.config.fwNext, FW_BOARDS.map(([b]) => b));
+  const w = { board: forIf?.board ?? 'esp32', iface: forIf?.name ?? '', port: '', ssid: '', password: '', fixed: suggestHost(S.brainIps, S.config.devices), ethIp: '', shield: false };
   const free = freeUsbPort(st.ports, S.config.devices); if (free) w.port = free;
+  if (forIf && linkOf(forIf) === 'serial' && forIf.port) w.port = forIf.port;      // its own USB Port
   let els = {};
   const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
   const draw = body => {
@@ -24249,6 +24262,7 @@ async function loadFirmwareDialog() {
         : h('p', { class: 'bad' }, `⛔ The Skynet firmware for the ${bname} is missing from this Brain. Run the Skynet Setup again.`),
       fwBigWarn(false),
       ...(w.board === 'esp32' ? [h('p', { class: 'bad fwGpio3' }, '⚠ ' + FW_GPIO3)] : []),
+      ...(forIf && forIf.board === w.board ? [h('p', { class: 'muted fwFor' }, `For the Interface ${forIf.name}${forIf.enabled !== false && linkOf(forIf) === 'serial' ? '. It is On: turn it Off first, so its USB Port is free' : ''}.`)] : []),
       lbl('Board', FW_TIP.board, els.board), ...(untested ? [h('p', { class: 'bad fwUntested' }, '⚠ ' + untested)] : []), lbl('USB Port', FW_TIP.port, els.port),
       ...(shieldBoard
         ? [h('h4', {}, 'Ethernet shield (optional)'), lbl('Use the Ethernet shield', FW_TIP.shield, els.shield), ...(w.shield ? [lbl('Fixed Ethernet address', FW_TIP.ethIp, els.ethIp)] : []),
@@ -24272,9 +24286,10 @@ async function loadFirmwareDialog() {
     if (!(await fwRedPop([`${BOARD_INFO[w.board]?.name ?? w.board} on ${w.port}`], false))) return;      // the red pop-up first, each time (2026-12-28)
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
+      const forIt = forIf && forIf.board === w.board ? { iface: forIf.name } : {};      // its Latest firmware tick is set when done
       await api('POST', '/ui/firmware/load', shield
-        ? { board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '', ...(w.shield ? {} : { ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '' }) }
-        : { board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
+        ? { ...forIt, board: w.board, port: comPath(w.port, win), ethIp: w.shield ? (w.ethIp.trim() || 'DHCP') : '', ...(w.shield ? {} : { ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '' }) }
+        : { ...forIt, board: w.board, port: comPath(w.port, win), ssid: w.ssid, password: w.password, fixed: w.ssid ? w.fixed : '', ethIp: FW_ETH_WING.includes(w.board) ? (w.shield ? (w.ethIp.trim() || 'DHCP') : '') : w.ethIp });
       break;
     } catch (e) {
       if (/being loaded now/.test(e.message)) { w.password = ''; toast('A board is being loaded now: here is its progress', true); return watchFwLoad(w, win); }
