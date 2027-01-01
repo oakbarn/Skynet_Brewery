@@ -749,6 +749,10 @@ restated 2026-10-23, PR #94)
 *Replaced:* the first wording on 2026-10-04 asked for Yes/No dropdowns. Fritz corrected it the same
 day.
 
+2.6 **Setup Interview Tick Boxes: the box in front of its words** (OakBarn Brewery, 2027-01-01, his 3.2 picture: "the Tick Boxes in
+  front of the choice as the way it was was confusing"; "Tick mark can be in front with no more than a space before the label"): on
+  every Setup Interview page the Tick Box comes first, then its words, no more than a space apart (a picture over them, a tip under
+  them). Other dialogs keep their own look.
 2.6 **Choices with more than two answers are dropdowns, except a short pick-one.** A list that can grow starts with
 "Add new ..." (below). Behind a dropdown sits a gGlobal List: the list shows text, Processes see the
 number (Value). (2026-10-04, PR #14; how list boxes work, are filled and are limited: Help 189)
@@ -1955,11 +1959,12 @@ answers and changes nothing until **✔ Finish**.
   pump's (1. Label on its box) and each Device's on the Interface list; Next ▶ waits until it is typed.
 - **The Plan pot pages** (OakBarn Brewery, 2026-12-08, his Plan and "Plan :One Pot Brewer" pictures; picked "Move Plan before Brewery"):
   right after Brewer Type, **Plan: Only Click One Box** (One Pot Brewer, Two Pot Brewer, Three Pot Brewer, Multi Pot Brewer, All in One
-  Brewer, BIAB Brewer; not a must), then that kind's page. **One Pot Brewer**: Pot Outlet (No Outlet/Spigot/Ball Valve), Pot Heated (Not
-  Heated/Stove Top/Turkey Fryer/Internal Heating Element), and Internal Heating Element (External Controller/Skynet) only when an element
-  is ticked. Without Skynet Control ("For the One Pot Brews (except for Skynet Control, will skip those questions"; "a Modified Brewery
-  Questions with some things filled in and Not changeable"): Number of Hot Side Vessels and How is the vessel heated? are filled in with
-  the ⛔, the parts, vessel box and Size pages are left out (a branch, not an auto skip) and one page asks Stated Volume, Height,
+  Brewer, BIAB Brewer; not a must), then that kind's page. **One Pot Brewer**: Pot Outlet (No Outlet/Spigot/Ball Valve) only. **CHANGED
+  2027-01-01** (OakBarn Brewery, "Yes" to asking the heat only once): Pot Heated and its Internal Heating Element row are off the Plan
+  page; the heat is picked on 4.2 How is the vessel heated? (None ticked when nothing else is, as on every heat page), and Skynet Control
+  is its Skynet Control? tick, unticked to start for a One Pot Brewer (the old row started on External Controller). Without Skynet Control ("For the One Pot Brews (except for Skynet Control, will skip those questions"; "a Modified Brewery
+  Questions with some things filled in and Not changeable"): Number of Hot Side Vessels is filled in (1) with the ⛔ (How is the vessel
+  heated? is no longer filled in, 2027-01-01, his 4.2 picture: "none of the tick boxes work ... No Set HERE!!!!!! KISS"), the parts, vessel box and Size pages are left out (a branch, not an auto skip) and one page asks Stated Volume, Height,
   Diameter and the Temperature Probe Tick Box with its Probe Type list ("ask the question in the same way"). Two and Three Pot Brewers
   will skip the same way without Skynet Control ("and two and three pots may skip if no skynet control"); their pages are still to come.
 - **Temperature lists** (OakBarn Brewery, 2026-12-08): Electronic is called **Skynet Controlled Electronic**; no temperature is the
@@ -2401,7 +2406,9 @@ answers and changes nothing until **✔ Finish**.
   on the built fermentor as `small`.
   **No temperature probe (ADDED 2026-12-31, OakBarn Brewery: "Not cooled and there is no temp probe. Should be a choice along with
   airlock"; "and here no temp as well"):** a fermentor's Temperature without Skynet Control lists External Controlled, Analog Gauge
-  and No temperature probe; it has no Device and no Port, so nothing later asks for one.
+  and No temperature probe; it has no Device and no Port, so nothing later asks for one. **A small kind STARTS on No temperature probe**
+  (2027-01-01, his 4.8 picture: "Not Done, was asked about before"); External Controlled only when picked; a big kind still starts on
+  External Controlled. A Manual Ice Bath is never Skynet Control (it had locked the Temperature on a probe).
   **Kinds (CHANGED 2026-12-31, OakBarn Brewery, his kinds picture):** the Tall Plastic Bucket with Tap and Airlock and the Plastic
   Bucket with Tap are gone ("we have just plastic drum and user added by tick mark"): an answer or a built fermentor on one is a
   Plastic Drum with its Airlock and a Spigot, Low. New **Open Air Tub** ("maybe open air Tub as a choice. with shape and size and
@@ -2434,7 +2441,7 @@ Help 248. **Both programs:** the BruControl Import makes no Skynet settings, so 
   **📖 Read Me (all the pages)**: the Read Me is all 9 dialogs together in one page, to read again or 🖨 Print; it may scroll, as a
   document. The words of New to IoT Arduino above ("gets the Read Me, then the Plan") now mean these dialogs.
 - **CHANGED 2026-11-29, Plan page 1** (OakBarn Brewery, his picture "plan 1"): the **Plan** (New to IoT Arduino and Know IoT Brewery not
-  Wired) starts with **Only Click One Box**: nine Tick Boxes, one per line with the box at the right, his words: I am a novice brewer
+  Wired) starts with **Only Click One Box**: nine Tick Boxes, one per line with the box in front (Rule 2.6 note, 2027-01-01; was at the right), his words: I am a novice brewer
   and do not want or need automation. / I am a novice brewer but want to plan a better system. / I am an All in One Brewer but do not
   need any Automation. / I am an All in One Brewer and I want to add a little Automation. / I am a BIAB Brewer and do not need any
   Automation. / I am a BIAB Brewer and want to add a little Automation. / I am an All Grain Brewer but do not need any Automation. / I
@@ -8294,7 +8301,9 @@ Help").
     to your brewing program but leave the .brucfg"): (1) the Setup Interview's Plan page may show the **.brucfg Import** Tick Box and,
     only when the Import folder holds an Importer's file, his import words (they say ".brucfg" and "your brewing program", never the
     program's name); (2) that Tick Box, ticked with no Importer's file yet, **starts the Importer program** from the Panel and closes the
-    interview (POST /ui/importer/start, admin only: the Brain starts it in the Background and the Panel's own browser opens it in a new tab, on the Brain computer only, as it answers only there). Nothing else in the Panel names the program or opens the Importer.
+    interview. **CHANGED 2027-01-01** (OakBarn Brewery, his 3.2 picture: "only displays if Importer file exported"; picked "Hide it"):
+    the .brucfg Import Tick Box shows only when the Import folder holds an Importer's file, in the row right after BIAB Brewer; with
+    none, the Importer is opened from its own Desktop or Start Menu shortcut, so (2) no longer happens from the Plan page (POST /ui/importer/start, admin only: the Brain starts it in the Background and the Panel's own browser opens it in a new tab, on the Brain computer only, as it answers only there). Nothing else in the Panel names the program or opens the Importer.
     *Exception 2026-12-22* (OakBarn Brewery, the firmware switch: "State Skynet will attempt to backup the BruControl firmware, but not
     guarenteed. But the firmware can still be updated back to BruControl using BruControls Firmware tool"; picked "A One exception"):
     the 🔁 Switch every board page (Rule 6.52) shows his one sentence, "Skynet will attempt to back up the BruControl firmware, but this
@@ -13426,3 +13435,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2026-12-31: Setup Interview, vessel box Method (OakBarn Brewery, his 4.11 picture: "In my brewery It is Hysteresis ... a user needs a means to recover"): Method always lists every method and Manual Control, for a Gas Burner and an Electric Heating Element; Manual Control is Skynet Control? unticked on How is it heated?, any other method ticked, both ways; the gas safety words stay. The Importer's Vessels rows find their items by role words too (his "Boil Kettle" row and his Brew Kettle items, BK); a name with no role (Little Mac, Big Mac) is never guessed. A Fermentor's Label comes from the import's Cold Side names while blank ("Earlier in the Interview I gave each Fermenter a Label"), as a Hot Side vessel's does. Rule 2.75.
 - 2026-12-31: Brew House build fixes: an imported valve or pump whose Port a Manifold Grid circle starts on is built once, by the grid (it keeps its Invert, Voice Command and old name), not again as a loose Device that took its Port; the pumps a Pre-Made Manifold leaves out go in the Widget Reservation Area, never on its valves; a Heating Element's readout under a vessel is centred on it; a build made smaller to fit the Tab keeps each vessel's readout on its own vessel (the sample size when there is room, never over the next vessel or up over its Label) and keeps the readings along the top off the vessel Labels.
 - 2026-12-31: Added Rule 5.55, Place my valves, one at a time (OakBarn Brewery: "One valve at a time with where it is in the manifold above ... like a mini Build Tab"): after Save and Build all builds the Pre-Made Manifold, the Build Tab takes the brewer's own valves one at a time, guessed from their names; only the current valve, pipes, hoses and fittings move (the rest is locked while placing, never saved); valves with no place are listed as Not in this Manifold. Help 248.
+- 2027-01-01: Setup Interview finds (his PR1106 test): 3.2 Plan's .brucfg Import Tick Box only with an Importer's file, in the row after BIAB Brewer (Rule 11.3 changed); his Gristmark paragraph replaces the beer.xml words ("this link" opens Gristmark); every Interview Tick Box in front of its words (Rule 2.6 note); 4.2 How is the vessel heated? is picked there for a One Pot Brewer, no longer fixed from the Plan.
+- 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.

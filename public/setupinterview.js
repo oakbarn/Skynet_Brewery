@@ -1068,11 +1068,11 @@ let skyDefs = () => ({});
 export const setSkyDefaults = f => { skyDefs = typeof f === 'function' ? f : () => f || {}; };
 export const skyDefaultOf = (k, base) => { const r = SKY_DEFAULTS.find(([, , ks]) => ks.includes(k)), d = r && (skyDefs() || {})[r[0]]; return typeof d === 'boolean' ? d : base; };
 export const skyTicksOf = q => q?.sky ? (q.sky.ticks || [q.sky.tick]) : [];
-export const skyStartOf = (q, tick) => typeof q?.sky?.start === 'function' ? q.sky.start(tick) : q?.sky?.start;
+export const skyStartOf = (q, tick, a) => typeof q?.sky?.start === 'function' ? q.sky.start(tick, a) : q?.sky?.start;
 export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.tip(tick) : q?.sky?.tip;
 // Skynet Control? of a vessel or fermentor as answered (or its start)
 export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
-export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, skyDefaultOf(heat, HEAT_SKY_START[heat]));
+export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, v === 'vessel' && a?.potKind === 'one' ? false : skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a Contactor or Safety Relay ahead of an electric heat (Rule 6.63; OakBarn Brewery, 2026-12-31: "in the set up for each element ... if there
 // is a Contactor or Relay Safety in addition to the On/Off of the heater"; "And a Relay can do the same as the contactor"): a Tick Box under
 // Skynet Control? on the heat page, never a question of its own. Unticked to start (most brewers have none). Ticked: its own row on the
@@ -1085,11 +1085,13 @@ export const safetyOn = (a, v, heat) => safetyShows(a, v, heat) && a?.[v + 'Cont
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
 export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
-  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c !== 'none' && FERMENTOR_COOLS.some(([k]) => k === c) && coolSkyOn(a, `f${n}`, c); };
+  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
 // No temperature probe (OakBarn Brewery, 2026-12-31: "Not cooled and there is no temp probe. Should be a choice"): no Device, no Port
 export const FERM_NO_PROBE = ['none', 'No temperature probe'];
 export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v) || v === FERM_NO_PROBE[0]) return v;
-  return fermSkyOn(a, n) ? (POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic') : 'external'; };
+  // a small fermentor (Bucket, Carboy, Fermzilla ...) starts on No temperature probe, External Controlled only when picked (OakBarn Brewery,
+  // 2027-01-01, his 4.8 picture: "Not Done, was asked about before"); a big one still starts on External Controlled
+  return fermSkyOn(a, n) ? (POT_TEMP_PICK.some(([k]) => k === a?.defTempKind) ? a.defTempKind : 'electronic') : fermIsSmall(a?.[`f${n}Type`]) ? FERM_NO_PROBE[0] : 'external'; };
 // A Fermentation Chamber has its own Temperature Gauge besides the fermentor's (OakBarn Brewery, 2026-12-06, his Fermzilla picture: "A
 // fermentation Chamber would have its own Temperature Gauge in addition to one in Fermentor. The Fermentor could or could not have its own
 // Temperature Gauge that Skynet could read ... If under Skynet Control DDLB Methods of control: Hysteresis, Dead Band (2 Ports) and a
@@ -1689,39 +1691,41 @@ export const IMPORT_PLAN_PARAS = [
     + 'as if you had never used your brewing program, just choose a different Tick Box.'];
 // at the bottom of the Plan page for every brewer, with Gristmark's icon and link before it (OakBarn Brewery, 2026-12-29, his 3.2 picture:
 // "GristMark Icon and Link"; moved out of the import words, spelling corrected)
-export const PLAN_BEERXML = 'A beer.xml recipe file (BeerSmith and others) can be imported without any coding on your part. Additionally, Hop '
-  + 'Pre-Warnings and Hop Drops are set up by the recipe. Every brew day begins with a recipe. This is all done in the back house, and you need '
-  + 'to do little other than supply the recipe.';
+// replaced by his own paragraph (OakBarn Brewery, 2027-01-01, his 3.2 picture, typos fixed; "Replace"): "this link" opens Gristmark
+export const PLAN_BEERXML = 'gristmark.com and programs like BeerSmith can create recipes to be imported by Skynet. A lot of Brew Day questions '
+  + 'are settled by a recipe. Each Brew in Skynet starts with a recipe as the starting point, so one needs to be created, imported, or use a '
+  + 'previous brew to start Skynet. It is fundamental that a recipe be the start point. Gristmark is a great choice and you can click this link '
+  + 'to create a recipe right now.';
+export const PLAN_LINK_WORDS = 'this link';
 // the button on the .brucfg Import row (his 3.2 picture, 2026-12-29: "Start Over New Import")
 export const START_OVER_IMPORT = '🔄 Start Over New Import';
 export const POT_KINDS = [['one', 'One Pot Brewer'], ['two', 'Two Pot Brewer'], ['three', 'Three Pot Brewer'], ['multi', 'Multi Pot Brewer'],
   ['aio', 'All in One Brewer'], ['biab', 'BIAB Brewer']];
-// his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start; the Internal Heating Element row
-// "Only displayed if Internal Heating element Clicked". [key, words, choices, shown when]
-export const ONE_POT_ROWS = [['outlet', 'Pot Outlet', [['none', 'No Outlet'], ['spigot', 'Spigot'], ['ball', 'Ball Valve']]],
-  ['heat', 'Pot Heated', [['none', 'Not Heated'], ['stove', 'Stove Top'], ['fryer', 'Turkey Fryer'], ['element', 'Internal Heating Element']]],
-  ['ctl', 'Internal Heating Element', [['external', 'External Controller'], ['skynet', 'Skynet', 'icons/Skynet_Control.png']], o => o.heat === 'element']];
+// his "Plan :One Pot Brewer" page (2026-12-08): one Tick Box on each row, the first one ticked to start. [key, words, choices, shown when]
+// Pot Heated and its Internal Heating Element row are OFF the Plan page (OakBarn Brewery, 2027-01-01, "Yes" to asking the heat only once):
+// the heat is picked on 4.2 How is the vessel heated?, with its Skynet Control? tick (unticked to start for a One Pot Brewer)
+export const ONE_POT_ROWS = [['outlet', 'Pot Outlet', [['none', 'No Outlet'], ['spigot', 'Spigot'], ['ball', 'Ball Valve']]]];
 export const onePotClean = v => { if (!v || typeof v !== 'object') return null; const o = {};
   for (const [k, , ch, when] of ONE_POT_ROWS) if ((!when || when(o)) && ch.some(([x]) => x === v[k])) o[k] = v[k];
   return Object.keys(o).length ? o : null; };
-export const onePotStart = v => { const o = { ...(onePotClean(v) || {}) }; for (const [k, , ch] of ONE_POT_ROWS) if (!o[k]) o[k] = ch[0][0]; if (o.heat !== 'element') delete o.ctl; return o; };
-// how the pot is heated, as the Brewery's How is the vessel heated? answer
-export const ONE_POT_HEAT_OF = { none: 'noheat', stove: 'electricstove', fryer: 'turkeyfryer', element: 'element' };
+export const onePotStart = v => { const o = { ...(onePotClean(v) || {}) }; for (const [k, , ch] of ONE_POT_ROWS) if (!o[k]) o[k] = ch[0][0]; return o; };
 // a One Pot Brewer with no Skynet Control (OakBarn Brewery, 2026-12-08: "For the One Pot Brews (except for Skynet Control, will skip those
 // questions"; "a Modified Brewery Questions with some things filled in and Not changeable, But we would still like some answers about the
 // Pot size"): the Plan's answers fill the Brewery questions, shown with the ⛔; the parts and the vessel box are left out (a branch, Rule
 // 2.75), and one page asks the Size and the Temperature
-export const onePotPlan = a => a?.potKind === 'one' && !!onePotClean(a?.onePot) && !(a.onePot.heat === 'element' && a.onePot.ctl === 'skynet');
+// Skynet Control is the Skynet Control? tick on 4.2 (an All in One has its own pages)
+export const onePotPlan = a => a?.potKind === 'one' && !!onePotClean(a?.onePot) && !AIO_HEATS.includes(a?.vesselHeat)
+  && !(a?.vesselHeat && a.vesselHeat !== 'noheat' && heatSkyOn(a, 'vessel', a.vesselHeat));
 // what the Plan fills in, by question (null: not filled)
-export const PLAN_FIXED = { vesselCount: a => onePotPlan(a) ? '1' : null, vesselHeat: a => onePotPlan(a) ? ONE_POT_HEAT_OF[a.onePot.heat] || 'noheat' : null };
+// How is the vessel heated? is no longer filled in: the Plan's Pot Heated is only where its Tick Boxes start, and it is picked on 4.2
+// (OakBarn Brewery, 2027-01-01, his 4.2 picture: "none of the tick boxes work ... No Set HERE!!!!!! KISS")
+export const PLAN_FIXED = { vesselCount: a => a?.potKind === 'one' ? '1' : null };
 export const PLAN_FIXED_TIP = 'Filled in from your Plan (One Pot Brewer): change it on the Plan page.';
 // the One Pot answers into the Brewery answers (also with Skynet Control: there they are only where the questions start)
 export function onePotFill(a) {
   const o = onePotClean(a?.onePot); if (a?.potKind !== 'one' || !o) return a;
-  a.vesselCount = '1'; a.vesselHeat = ONE_POT_HEAT_OF[o.heat] || 'noheat';
-  if (o.heat === 'element') a.vesselSkynet = o.ctl === 'skynet';
+  a.vesselCount = '1';
   const p = { ...partsClean(a.vesselParts) }; if (o.outlet === 'none') delete p.skirt; else p.skirt = p.skirt || PART_SPOT.skirt;
-  if (o.heat === 'element') p.element = p.element || PART_SPOT.element; else delete p.element;
   a.vesselParts = p;
   // the Pot Outlet's valve: a Spigot or a Ball Valve is a Manual Ball Valve (no Spigot picture yet)
   const bx = { ...(vesselBoxClean(a.vesselBox) || {}) }; if (o.outlet === 'none') delete bx.outletValve; else bx.outletValve = 'mball';
@@ -2531,14 +2535,16 @@ export const SETUP_QUESTIONS = [
     // (OakBarn Brewery, 2026-12-23: "Move the tick box up"), ticked to
     // start; with it ticked Next starts the interview for an import, another Tick Box starts from scratch (OakBarn Brewery, 2026-12-14, his
     // Brewer Type 3.2 picture: "This section Pops up if it discovers files in the c:\brewing\import sub folder")
-    tickTail: ctx => ctx?.importFound ? ['import'] : [], tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
-    // with no Importer's file yet, the Import Tick Box is one more in the list: ticked, it starts the Importer program and closes the
-    // interview (OakBarn Brewery, 2026-12-14, his second 3.2 picture: "If checked, launches the Importer program and close this one")
-    choices: [...POT_KINDS, POT_IMPORT],
+    // the .brucfg Import Tick Box in the row, right after BIAB Brewer, each Tick Box in front of its words (OakBarn Brewery, 2027-01-01,
+    // his 3.2 picture: "the Tick Boxes in front of the choice as the way it was was confusing"); his import words under the row
+    tailParas: ctx => ctx.importFound ? IMPORT_PLAN_PARAS : [],
+    // only when the Importer exported a file (OakBarn Brewery, 2027-01-01, his 3.2 picture: "only displays if Importer file exported";
+    // picked "Hide it", Rule 11.3 changed): with none, the Importer is opened from its own Desktop or Start Menu shortcut
+    choices: ctx => [...POT_KINDS, ...(ctx?.importFound ? [POT_IMPORT] : [])],
     start: ctx => ctx?.importFound && (!ctx.defaults?.potKind || ctx.defaults.potKind === 'import') ? 'import' : POT_KINDS.some(([k]) => k === ctx?.defaults?.potKind) ? ctx.defaults.potKind : '' },
   { id: 'onePot', step: 'Brewer Type', plan: true, kind: 'potplan', save: 'defaults', when: { potKind: 'one' }, rows: ONE_POT_ROWS,
     head: 'Plan: One Pot Brewer', ask: 'The one that fits you best. Your Plan is made from it.', noWhy: true,
-    why: 'One Tick Box on each row. Without Skynet Control these answers fill in the Brewery questions.',
+    why: 'Tick the one that fits. How the pot is heated is asked on the Brewery step.',
     start: ctx => onePotStart(ctx.defaults?.onePot) },
 
   // Use Voice Commands (OakBarn Brewery, 2026-12-11: "a Check Box for Voice Commands that is in settings and the interview"; 2026-12-19:
@@ -2580,7 +2586,9 @@ export const SETUP_QUESTIONS = [
   // no "Skip keeps Skynet's answer" line under the heat Tick Boxes (OakBarn Brewery, 2026-11-30, his picture with it crossed out)
   { id: 'vesselHeat', group: 'vesselQ', lbl: 'vesselLabel', noneTick: 'noheat', noSkipLine: true, step: 'Brewery', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when: { vesselCount: '1' }, place: { tick: 'element', parts: 'vesselParts', part: 'element' },
     ask: 'How is the vessel heated?', why: 'Tick the one that heats your vessel.',
-    sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', safety: 'vesselContactor', start: k => skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
+    // a One Pot Brewer's Skynet Control? starts unticked (his Plan's Internal Heating Element row started on External Controller): ticked,
+    // the Brewery questions are asked as usual
+    sky: { ticks: Object.keys(HEAT_SKY_START), key: 'vesselSkynet', safety: 'vesselContactor', start: (k, a) => a?.potKind === 'one' ? false : skyDefaultOf(k, HEAT_SKY_START[k]), tip: () => HEAT_SKY_TIP },
     onPickPop: { aiomanual: AIO_POP }, tickRow: 5, choices: ONE_HEATS, start: ctx => { const h = ctx.defaults?.vesselHeat === 'aiocontrol' ? 'aiomanual' : ctx.defaults?.vesselHeat; return ONE_HEATS.some(([k]) => k === h) ? h : ''; } },      // an earlier Controllable pick is the hand-set All in One now
   // one All in One: pick its picture (a Vessel Template), or Build it from parts
   { id: 'vesselAio', step: 'Brewery', kind: 'potpick', pics: AIO_PICS, save: 'defaults', ifSet: true, when: { vesselCount: '1', vesselHeat: AIO_HEATS }, head: a => oneHeat(a).head,
@@ -2666,7 +2674,8 @@ export const SETUP_QUESTIONS = [
     ask: 'How many pumps do you have (or are you building)?',
     after: `From ${PUMPS_MIN} to ${PUMPS_MAX} maximum`, noWhy: true,
     why: 'Count the pumps that move wort and water: 0 for none. The next questions ask about each one.',
-    start: ctx => pumpTotalOf(ctx.defaults?.pumpTotal) != null ? String(ctx.defaults.pumpTotal) : '' },
+    // starts on 0, never blank (OakBarn Brewery, 2027-01-01, his 5.1 picture: "Why not defaulted to zero?"); an import still fills in its pumps
+    start: ctx => pumpTotalOf(ctx.defaults?.pumpTotal) != null ? String(ctx.defaults.pumpTotal) : String(PUMPS_MIN) },
   ...PUMP_ROWS,
   // Water (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen a second option for SPG"; "Water
   // is Option in setup interview then on Hamburger Menu"): one page of Tick Boxes, never a follow-up question. Made once the build is
@@ -2989,7 +2998,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   for (const q of list) if (q.ownKeep) { const o = ownKeepClean(ctx.defaults?.[q.ownKeep]); if (o) a[q.ownKeep] = o; }      // My own pot's, kept while a ready-made one is picked
   for (const q of list) if (q.other) a[q.other.key] = String(ctx.defaults?.[q.other.key] ?? '');      // Other's own words (2026-12-02)
   for (const q of list) if (q.sky?.safety) a[q.sky.safety] = ctx.defaults?.[q.sky.safety] === true;      // its Contactor or Safety Relay tick (Rule 6.63)
-  for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id]) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
+  for (const q of list) if (q.sky) { const st = a[q.id] ? !!skyStartOf(q, a[q.id], a) : true; a[q.sky.key] = st ? ctx.defaults?.[q.sky.key] !== false : ctx.defaults?.[q.sky.key] === true; }      // Skynet Control?: the start of the one ticked unless saved the other way
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
   if (ctx.defaults?.lowOxygen === true) a.lowOxygen = true;
@@ -3192,8 +3201,8 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.ownKeep) { const o = a[q.id] && a[q.id] !== BIAB_OWN ? ownKeepClean(a[q.ownKeep]) : null; if (o) brewDefaults[q.ownKeep] = o; else delete brewDefaults[q.ownKeep]; }
     // an All in One: Used for is All in One (its other pages are not asked); Skynet Control? saved only when unticked (as on Default settings)
     if (q.aioPair && /Heat$/.test(q.id) && a[q.id] === 'aio') brewDefaults[q.aioPair] = 'aio';      // an All in One here is an All in One on Used for (no Skynet Control? box for it now)
-    if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t); if (!!on !== !!skyStartOf(q, t)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key];
-      if (q.sky.safety) { if (SAFETY_HEATS.includes(t) && (a[q.sky.key] ?? skyStartOf(q, t)) && a[q.sky.safety] === true) brewDefaults[q.sky.safety] = true; else delete brewDefaults[q.sky.safety]; } }
+    if (q.sky) { const t = a[q.id]; if (skyTicksOf(q).some(x => String(x) === String(t))) { if (q.sky.use && t === 'aio') brewDefaults[q.sky.use] = 'aio'; const on = a[q.sky.key] ?? skyStartOf(q, t, a); if (!!on !== !!skyStartOf(q, t, a)) brewDefaults[q.sky.key] = !!on; else delete brewDefaults[q.sky.key]; } else delete brewDefaults[q.sky.key];
+      if (q.sky.safety) { if (SAFETY_HEATS.includes(t) && (a[q.sky.key] ?? skyStartOf(q, t, a)) && a[q.sky.safety] === true) brewDefaults[q.sky.safety] = true; else delete brewDefaults[q.sky.safety]; } }
     if (q.other) { const t = String(a[q.other.key] ?? '').trim(); if (t && a[q.id] === q.other.tick) brewDefaults[q.other.key] = t; else delete brewDefaults[q.other.key]; }      // a vessel's Label
     if (q.temp) { const t = a[q.temp]; if (POT_TEMP_PICK.some(([k]) => k === t) || (/^f\d+Temp$/.test(q.temp) && t === FERM_NO_PROBE[0])) brewDefaults[q.temp] = t; else delete brewDefaults[q.temp];
       const pk = q.temp.replace(/Temp$/, 'ProbeType'); if (a[pk]) brewDefaults[pk] = a[pk]; else delete brewDefaults[pk]; }      // and its Probe Type (2026-12-07)
