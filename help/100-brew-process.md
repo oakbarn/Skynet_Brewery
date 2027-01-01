@@ -22,12 +22,14 @@ There is no Ferment step. Fermenting can last weeks, so each fermentor runs its 
 
 | Recipe | Heat Strike | Strike | Mash | Boil and Chill |
 |---|---|---|---|---|
-| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | The Sanitize step: the water picked on the Recipe (boiled for its minutes and cooled, or RO, bottled, boiled ahead, tap with a Campden tablet, or your own words) | Stir in the kit (or the honey) | Passed | Passed |
+| **No Boil** ticked on the Recipe (a No Boil kit, a Mead, a Ginger Beer, a Root Beer, any Recipe) | The Sanitize step: the water picked on the Recipe (boiled for its minutes and cooled, or RO, bottled, boiled ahead, tap water with a Campden tablet and then boiled, or your own words) | Stir in the kit (or the honey) | Passed | Passed |
 | **1 Can Kit** and **2 Extract** | Pre heat the water in the kettle (about 70 °C / 158 °F) | Heat off, stir in the extract | Passed | As usual |
 | **3 Partial Grain** | Heat the steep water to the first mash step temperature | The grain bag in to steep | Steep for the first mash step time, grain out, then stir in the extract | As usual |
 | **4 All Grain** | As usual | As usual | As usual | As usual |
 
 PreBrew, Transfer to Fermentor and Clean are the same for every Level.
+
+**A No Boil Brew Day, step by step:** the water is heated to the mixing temperature (the Recipe Interview's Heat to, else 140 °F / 60 °C), because the malt mixes much easier in hotter water; while it heats, stand a liquid malt can or jug in hot tap water to soften it (dry malt extract just waits). Stir in the kit and any sugar the Recipe has, then your own Recipe Steps. The mix cools to 130 °F (55 °C) before it goes into the fermentor, unless water is in the fermentor first. Then top off the fermentor with the rest of the sanitized water, shake air in at the pitch temperature, wash your hands, open the yeast pack with sanitized scissors, and fill the sanitized airlock with sanitized water or vodka.
 
 **Whirlpool and Chill** and **Chill** do the same job, so a brew day uses one of them. To whirlpool, pick **Skynet_Whirlpool_and_Chill** for Whirlpool and Chill and **(skip this step)** for Chill.
 

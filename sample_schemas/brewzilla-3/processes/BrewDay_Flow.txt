@@ -388,8 +388,15 @@ step 1.00045 "No_Boil"
 //PreBrew) and the water picked there is in the vessel; boiled now: boiled for the Recipe's minutes, then cooled. Then the kit goes in
 gV_Brew_Status = 342
 wgt_TMR_Step~timer_BH.label = "Sanitize: the water"
-if skn_rcp_No_Boil_Water != "now"
+//No Boil tap water (OakBarn Brewery, 2027-01-01): boiled too, the Campden tablet only takes out chlorine and chloramines
+if skn_rcp_No_Boil_Water_Boil == false
 	goto "No_Boil_Kit"
+endif
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the top off water sanitized too
+ask "Skynet boils only the water in the " + vSName + ". The top off water must be sanitized too: boil all the water you will use plus ½ gallon (2 L) for at least 1 minute (in stages if the pot is too small), cool it and keep it covered, or use RO, distilled or bottled water. Press Done when it is ready."
+//No Boil tap water (OakBarn Brewery, 2027-01-01): the Campden tablet first
+if skn_rcp_No_Boil_Water == "tap"
+	ask "Sanitize: the water. " + skn_rcp_No_Boil_Water_Text + " Press Done when the tablet is stirred in."
 endif
 skn_Brew~Kettle_1.setpoint = 100
 skn_Brew~Kettle_1.heater = on
@@ -402,6 +409,19 @@ vSMsg = "Sanitize: boiling the water for " + skn_rcp_Water_Boil_Minutes + " minu
 wgt_TXT_Step~text_BH = vSMsg
 sleep skn_rcp_Water_Boil_Minutes * 1000 * vVScale
 skn_Brew~Kettle_1.heater = off
+//No Boil mixing (OakBarn Brewery, 2027-01-01): boiled now, the water cools only to the mixing temperature; the kit mixes
+//much easier in hotter water
+if skn_rcp_Mix_Temp > skn_rcp_Water_Cool_Temp
+	if skn_Brew~Kettle_1.temp == NULL
+		ask "Sanitize: let the water cool to " + skn_rcp_Mix_Temp + " " + skn_rcp_Temp_Units + ", covered. Press Done when it is there."
+	else
+		vSMsg = "Sanitize: the water cools, covered, to " + skn_rcp_Mix_Temp + " " + skn_rcp_Temp_Units + " for the kit."
+		wgt_TXT_Step~text_BH = vSMsg
+		wait skn_Brew~Kettle_1.temp <= skn_rcp_Mix_Temp
+	endif
+	print "No Boil: water boiled, cooled to the mixing temperature"
+	goto "No_Boil_Kit"
+endif
 if skn_Brew~Kettle_1.temp == NULL
 	ask "Sanitize: cool the water to " + skn_rcp_Water_Cool_Temp + " " + skn_rcp_Temp_Units + " (the chiller, or the " + vSName + " in an ice bath), keeping it covered. Press Done when it is cool."
 else
@@ -411,8 +431,50 @@ endif
 print "No Boil: water boiled and cooled"
 [No_Boil_Kit]
 step 1.00046 "No_Boil_Kit"
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the mixing water heated for the kit
+gV_Brew_Status = 343
+vSMsg = "Heating the mixing water in the " + vSName + " to " + skn_rcp_Mix_Temp + " " + skn_rcp_Temp_Units + ". Keep the rest of the sanitized water covered for the fermentor."
+if skn_rcp_Extract_Liquid == true
+	vSMsg = vSMsg + " While it heats, stand the liquid malt can or jug in hot tap water to soften it."
+else
+	vSMsg = vSMsg + " Dry malt extract: just wait."
+endif
+stop "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.countdown = false
+wgt_TMR_Step~timer_BH = 00:00:00
+start "wgt_TMR_Step~timer_BH"
+wgt_TMR_Step~timer_BH.label = "Heating the mixing water"
+wgt_TXT_Step~text_BH = vSMsg
+skn_Brew~Kettle_1.setpoint = skn_rcp_Mix_Temp
+if skn_Brew~Kettle_1.temp == NULL
+	if skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+		ask "Hand Lit burner under the " + skn_Brew~Kettle_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+	endif
+	if skn_Brew~Kettle_1.heat == "Gas Pilot"
+		ask "Check that the pilot under the " + skn_Brew~Kettle_1.label + " is lit, then press Done."
+	endif
+	skn_Brew~Kettle_1.heater = on
+	ask vSMsg + " Press Done when it is at " + skn_rcp_Mix_Temp + " " + skn_rcp_Temp_Units + "."
+else
+	if skn_Brew~Kettle_1.temp < skn_rcp_Mix_Temp
+		if skn_Brew~Kettle_1.heat == "Gas Hand Lit"
+			ask "Hand Lit burner under the " + skn_Brew~Kettle_1.label + ": have the lighter ready. The gas opens when you press Done: light it at once."
+		endif
+		if skn_Brew~Kettle_1.heat == "Gas Pilot"
+			ask "Check that the pilot under the " + skn_Brew~Kettle_1.label + " is lit, then press Done."
+		endif
+		skn_Brew~Kettle_1.heater = on
+		wait skn_Brew~Kettle_1.temp >= skn_rcp_Mix_Temp
+	endif
+endif
+skn_Brew~Kettle_1.heater = off
+print "No Boil: the mixing water at " + skn_rcp_Mix_Temp + " " + skn_rcp_Temp_Units
 gV_Brew_Status = 344
 vSMsg = "Sanitize the can opener and spoon, then stir the kit into the water until it is all dissolved, no clumps. Click when it is in."
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the Recipe's sugar goes in with the kit
+if skn_rcp_Sugars != ""
+	vSMsg = "Sanitize the can opener and spoon, then stir the kit and the sugar (" + skn_rcp_Sugars + ") into the water until it is all dissolved, no clumps. Click when it is all in."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -423,6 +485,19 @@ wgt_TXT_Advance~label_BH = "Kit In?"
 wgt_SW_Advance_BH.visible = true
 wait gV_Brew_Status == 345
 wgt_SW_Advance_BH.visible = false
+//No Boil mixing (OakBarn Brewery, 2027-01-01): cooled before it goes into the fermentor, unless the rest of the water is in the fermentor already
+if skn_rcp_Prefill_Volume <= 0
+	if skn_Brew~Kettle_1.temp == NULL
+		ask "Let the mix cool, covered, to " + skn_rcp_Pour_Temp + " " + skn_rcp_Temp_Units + " before it goes into the fermentor. Press Done when it is there."
+	else
+		if skn_Brew~Kettle_1.temp > skn_rcp_Pour_Temp
+			vSMsg = "The mix cools, covered, to " + skn_rcp_Pour_Temp + " " + skn_rcp_Temp_Units + " before it goes into the fermentor."
+			wgt_TXT_Step~text_BH = vSMsg
+			wgt_TMR_Step~timer_BH.label = "Cooling the mix"
+			wait skn_Brew~Kettle_1.temp <= skn_rcp_Pour_Temp
+		endif
+	endif
+endif
 recipe_steps "Transfer to Fermentor", "start"
 goto "Ready_To_Transfer"
 [Extract]
@@ -621,6 +696,10 @@ wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
 start "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.label = "Ready to Transfer"
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the kit is mixed, nothing was chilled
+if skn_rcp_No_Boil == true
+	vSMsg = "No Boil: the kit is mixed. Fermentor sanitized and ready? The mix goes into the fermentor next."
+endif
 wgt_TXT_Step~text_BH = vSMsg
 wgt_TXT_Advance~label_BH = "Transfer Wort?"
 wgt_SW_Advance_BH.visible = true
@@ -658,8 +737,16 @@ fermentor_status "OG Sample"
 recipe_steps "Transfer to Fermentor", "end"
 [OG_Readings]
 step 1.00024 "OG_Readings"
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the fermentor topped off with the sanitized water
+if skn_rcp_No_Boil == true
+	ask "Top off the fermentor with the rest of the sanitized water, to " + skn_rcp_Batch_Volume + " " + skn_rcp_Volume_Units + ". Press Done when it is full."
+endif
 gV_Brew_Status = 604
 vSMsg = "Pitch the yeast: " + skn_rcp_Yeast_Name + ". Enter the Original Gravity and the volume in the fermentor on the Reporting Tab."
+//No Boil mixing (OakBarn Brewery, 2027-01-01): at the pitch temperature, air shaken in, clean hands, sanitized scissors
+if skn_rcp_No_Boil == true
+	vSMsg = "When the wort is at the pitch temperature, shake the fermentor (or your own way) to get air into the wort. Wash your hands, open the yeast pack with the sanitized scissors and pitch the yeast: " + skn_rcp_Yeast_Name + ". Most yeast makers say to sprinkle dry yeast on top of the wort; rehydrating is up to you. Enter the Original Gravity and the volume in the fermentor on the Reporting Tab."
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00
@@ -678,6 +765,10 @@ step 1.00031 "Airlock"
 //Brew Day step 23 (OakBarn Brewery, 2026-12-19: "Airlock or Blow Off"), then Clean (Rule 16.1: Clean is the last step of the Hot Side)
 gV_Brew_Status = 612
 vSMsg = "Put the airlock (or a blow off tube) on the fermentor. Click when it is on."
+//No Boil mixing (OakBarn Brewery, 2027-01-01): the airlock filled
+if skn_rcp_No_Boil == true
+	vSMsg = "Fill the sanitized airlock with sanitized water or vodka. " + vSMsg
+endif
 stop "wgt_TMR_Step~timer_BH"
 wgt_TMR_Step~timer_BH.countdown = false
 wgt_TMR_Step~timer_BH = 00:00:00

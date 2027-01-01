@@ -117,9 +117,11 @@ Chaque case du Tab Recipe et de ses Daughter Tabs (onglets filles) est un **Skyn
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
 | No Boil (une case à cocher) | `skn_rcp_No_Boil` |
 | Low Oxygen (une case à cocher, recettes à empâtage seulement) | `skn_rcp_Low_Oxygen` |
-| No Boil Water (son choix, et ses mots) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
+| No Boil Water (son choix, et ses mots ; Skynet la fait bouillir : true pour Boil and cool it now et pour l'eau du robinet) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text`, `skn_rcp_No_Boil_Water_Boil` |
 | No Boil Sanitizer (son choix, et ses mots) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |
+| No Boil : chauffer l'eau de mélange à (le Heat to du Recipe Interview, sinon 60 °C / 140 °F), refroidir le mélange avant le fermenteur (55 °C / 130 °F) | `skn_rcp_Mix_Temp`, `skn_rcp_Pour_Temp` |
+| Les sucres (quantité et nom), un extrait liquide (true ou false), l'eau mise d'abord dans le fermenteur | `skn_rcp_Sugars`, `skn_rcp_Extract_Liquid`, `skn_rcp_Prefill_Volume` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
@@ -377,7 +379,7 @@ Skynet donne aussi à chaque recette ses propres **Brew Day Reminders** (rappels
 | 30 minutes avant la fin de l'ébullition | **Rehydrate the dry yeast** : réhydrater la levure sèche, si vous la réhydratez | Une recette avec une levure Dry |
 | 15 minutes avant la fin de l'ébullition | **Ice bath ready** : un évier ou un bac avec de la glace et de l'eau froide pour la cuve | Les recettes Extract (niveaux 1 et 2) |
 
-Une ébullition plus courte que ces minutes a le rappel au début de l'ébullition. Une recette No Boil n'a pas d'ébullition, donc rien n'est assaini par l'ébullition : au début de PreBrew, une vérification retient le Brew Day jusqu'à ce que tout soit désinfecté (le fermenteur, nettoyé d'abord s'il est Dirty, la marmite de mélange, la cuillère, le couvercle, le barboteur et les tuyaux), avec les mots du **No Boil Sanitizer** choisi sur la recette : un désinfectant sans rinçage, l'iodophore, l'eau chaude, ou vos propres mots. Avec No Boil coché, la recette a aussi **No Boil Water** : Boil and cool it now (pendant les minutes de **Boil the water**, 10 si vide, puis refroidie à **Cool the water to**, le Pitch At si vide), Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a Campden tablet, ou My own. Le Recipe Interview demande les deux quand l'ébullition est de 0 minute. Dans ☰ Menu > Default settings > **Brew Day Reminders**, chacun peut être éteint, et ses minutes et ses mots changés. Vos propres étapes en plus vont sur l'onglet Recipe Steps.
+Une ébullition plus courte que ces minutes a le rappel au début de l'ébullition. Une recette No Boil n'a pas d'ébullition, donc rien n'est assaini par l'ébullition : au début de PreBrew, une vérification retient le Brew Day jusqu'à ce que tout soit désinfecté (le fermenteur, nettoyé d'abord s'il est Dirty, la marmite de mélange, la cuillère, le couvercle, le barboteur et les tuyaux), avec les mots du **No Boil Sanitizer** choisi sur la recette : un désinfectant sans rinçage, l'iodophore, l'eau chaude, ou vos propres mots. Avec No Boil coché, la recette a aussi **No Boil Water** : Boil and cool it now (pendant les minutes de **Boil the water**, 10 si vide, puis refroidie à **Cool the water to**, le Pitch At si vide), Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a Campden tablet, then boiled (le comprimé enlève seulement le chlore et les chloramines ; c'est l'ébullition qui désinfecte), ou My own. Le Recipe Interview demande les deux quand l'ébullition est de 0 minute. Dans ☰ Menu > Default settings > **Brew Day Reminders**, chacun peut être éteint, et ses minutes et ses mots changés. Vos propres étapes en plus vont sur l'onglet Recipe Steps.
 
 ## Voix et fichiers audio {#voice-and-audio-files}
 

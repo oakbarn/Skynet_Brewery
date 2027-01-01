@@ -43,11 +43,12 @@ assert.equal(noBoilCoolC(nb()), 20, 'cooled to the Pitch At'); assert.equal(noBo
   assert.ok(!interviewRecipe({ ...a, boilMin: 60 }, { metric: true }).noBoil, 'a boil: not No Boil'); }
 // the Recipe tab shows the picks with No Boil ticked
 const app = read('public/app.js');
-for (const w of ["rcBox('g', 'No Boil Water'", "rcBox('g', 'No Boil Sanitizer'", "...(noBoilWater(rc) === 'now' ? [rcBox('g', 'Boil the water'"]) assert.ok(app.includes(w), w);
+for (const w of ["rcBox('g', 'No Boil Water'", "rcBox('g', 'No Boil Sanitizer'", "...(['now', 'tap'].includes(noBoilWater(rc)) ? [rcBox('g', 'Boil the water'"]) assert.ok(app.includes(w), w);
 
 // ---- the Templates: the water branches in the Sanitize step, boiled for the Recipe's minutes, cooled to its temperature
 for (const f of ['Skynet_Heat_Strike', 'Skynet_Heat_Strike_1_Vessel', 'Skynet_Heat_Strike_2_Vessel']) { const t = read(`templates/process/Heat_Strike/${f}.txt`);
-  assert.ok(t.includes('step "Sanitize: the water"\n  if skn_rcp_No_Boil_Water != "now"\n    ask skn_rcp_No_Boil_Water_Text'), f);
+  assert.ok(t.includes('step "Sanitize: the water"\n  // tap water with a Campden tablet') && t.includes('  if skn_rcp_No_Boil_Water_Boil == false\n    ask skn_rcp_No_Boil_Water_Text'), f);
+  assert.ok(t.includes('  if skn_rcp_No_Boil_Water == "tap"\n    ask skn_rcp_No_Boil_Water_Text + " Press Done when the tablet is stirred in."'), `${f}: the Campden tablet first, then the boil`);
   assert.ok(t.includes('sleep skn_rcp_Water_Boil_Minutes * 60000') && !t.includes('boil for 10 minutes'), `${f}: the Recipe's minutes`);
   assert.ok(t.includes('skn_rcp_Water_Cool_Temp'), f); }
 
