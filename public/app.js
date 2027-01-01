@@ -23555,12 +23555,32 @@ $('#logLoad').onclick = guard(async () => {
 });
 
 // ---------------------------------------------------------------- devices
+// the Connection column shows the real link on one line (OakBarn Brewery, 2027-01-01: "is it possible on this to show the Connection"):
+// "USB COM4", "USB COM4 (not plugged in)" when the Brain can't see that USB Port now, "USB, no Port picked", "WiFi 192.168.1.60".
+// The Brain's USB Ports are read at most every 10 s (usbSeen), then the table is drawn again.
+const usbSeen = { at: 0, ports: null };
+function readUsbSeen() {
+  if (Date.now() - usbSeen.at < 10000) return; usbSeen.at = Date.now();
+  api('GET', '/ui/ports').then(r => { const had = JSON.stringify(usbSeen.ports); usbSeen.ports = r.installed === false ? null : (r.ports || []).map(x => String(x.path).toLowerCase()); if (JSON.stringify(usbSeen.ports) !== had) renderDevices(); }).catch(() => { usbSeen.ports = null; });
+}
+function connWords(link, d, TYPES) {
+  const kind = TYPES[link] || link || '';
+  if (link === 'serial') {
+    if (!d.port) return `${kind}, no Port picked`;
+    const gone = usbSeen.ports && !usbSeen.ports.includes(String(d.port).toLowerCase());
+    return `${kind} ${d.port}${gone ? ' (not plugged in)' : ''}`;
+  }
+  return d.host ? `${kind} ${d.host}` : kind ? `${kind}, no address yet` : '';
+}
 function renderDevices() {
   const tb = $('#devBody'); tb.innerHTML = '';
+  readUsbSeen();
   for (const d of S.devices) {
     const TYPES = LINK_NAMES;
-    const real = d.connection === 'simulator' && d.realConnection && !d.simMode ? h('button', { title: `Use the real ${TYPES[d.realConnection]} at ${d.port || d.host}`, onclick: guard(async () => {
-      if (!confirm(`Switch ${d.name} from the simulator to the real ${TYPES[d.realConnection]} (${d.port || d.host})?`)) return;
+    // Use real hardware: a sample's pretend board becomes the real one; no USB Port yet is said plainly (2027-01-01, it showed "()")
+    const realAt = connWords(d.realConnection, d, TYPES);
+    const real = d.connection === 'simulator' && d.realConnection && !d.simMode ? h('button', { title: `Use the real board: ${realAt}`, onclick: guard(async () => {
+      if (await choose(`Switch ${d.name} from the simulator to the real board (${realAt})?${d.port || d.host ? '' : ' Then pick its USB Port or address with ⚙ Change.'} The real board is used once the panel is on Real.`, [['Yes, switch', true], ['No', false]]) !== true) return;
       await api('PUT', '/ui/layout', { devices: S.config.devices.map(x => x.name === d.name ? (({ realConnection, ...rest }) => ({ ...rest, connection: realConnection }))(x) : x) }); await load();
     }) }, 'Use real hardware') : '';
     const cfg = S.config.devices.find(x => x.name === d.name);
@@ -23601,7 +23621,7 @@ function renderDevices() {
       : h('label', { class: 'tickLbl' }, h('input', { type: 'checkbox', disabled: true, ...(fwSt.state === 'latest' ? { checked: true } : {}) }), ' ', fwSt.state === 'latest' ? 'Latest' : fwSt.state === 'unknown' ? 'Not known yet' : fwSt.state === 'older' ? 'Older' : 'No'));
     tb.append(h('tr', {}, h('td', {}, idBox, '_'), h('td', {}, d.name), h('td', {}, boardSel),
       h('td', { title: sim ? 'Simulator: the panel pretends to be this board; nothing goes to the real board' : 'Real: the panel talks to the real board' }, sim ? '🧪 Simulator' : '🔌 Real'),
-      h('td', { title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, TYPES[link] || link || ''), rateCell, h('td', {}, lostBox, ' s'), nextCell, latestCell,
+      h('td', { class: 'connCell', title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, connWords(link, d, TYPES)), rateCell, h('td', {}, lostBox, ' s'), nextCell, latestCell,
       h('td', { title: d.info || '' }, h('span', { style: `color:${ok ? 'var(--ok)' : 'var(--bad)'}` }, d.status), infoShown ? h('div', { class: 'muted' }, d.info) : '', d.sdCard ? h('div', { style: 'color:var(--bad);font-weight:bold' }, '⚠ SD Card Not Supported. Remove the SD Card!') : '', d.wifiFw ? h('div', { class: 'muted', title: 'The WiFi chip has its own firmware. Updating it is optional.' }, '⚠ ' + d.wifiFw) : ''),
       h('td', {}, real, ' ', h('button', { class: 'admin-only', title: 'Change this Interface: its board, connection (USB, Ethernet or WiFi), USB Port or address and Board settings, and Test Communication', onclick: guard(() => addInterfaceDialog({ name: d.name }, { edit: true })) }, '⚙ Change'), ' ', h('button', { class: 'danger admin-only ifRmBtn', 'data-help': removeTipFor(d), 'data-help-big': '1', 'data-iface': d.name, onclick: guard(() => ifaceRemoveDialog(d.name)) }, 'Remove'))));
     tb.lastChild?.lastChild?.append(' ', h('button', { class: 'admin-only', title: 'Board Talk: every line to and from this board in plain words, and a box to send one', onclick: () => boardTalk(d.name) }, '💬 Board Talk'));
@@ -24450,7 +24470,7 @@ async function watchFwLoad(w, win) {
 // Port tell alike boards apart (an imported brewery with three ESP32s): write the Interface ID on the board.
 function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
   const where = via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net };
-  const same = S.config.devices.filter(d => canSwap(d.board, w.board));      // its own board, or one it may take the place of
+  const same = S.config.devices.filter(d => canSwap(boardOf(d), w.board));      // its own board, or one it may take the place of (a sample's pretend board has no board saved: a Mega)
   const addBtn = h('button', { type: 'button', class: same.length ? '' : 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
     closeIt?.(); await watching;
     const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...where });

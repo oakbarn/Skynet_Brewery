@@ -38,6 +38,9 @@ For more accuracy on any probe use its **Calibration offset** or **Two-point cal
 ## Devices > 🌡 OneWire Probes
 
 - **1-Wire circuits**: every circuit on every Interface: its Pin, Powered by and Resolution (change them here), how many probes it has, **➕ Index** for a probe you will plug in, and **Delete**. **➕ Add 1-Wire circuit** runs the same interview.
+
+**⚠ Check every wire against the maker's papers before you plug in the board. Arduinos and boards like them are easy to fry by mixing up ground and 5 V.**
+
 - **1-Wire Indexes**: each Index holds its probe's ROM id. To replace a probe, plug in the new one and pick its ROM id in the Index's row: every Device that uses that Index follows it.
 - **OneWire probes seen**: every probe the boards report, by its ROM id, and the pin it is on. Give a new probe an Index here.
 

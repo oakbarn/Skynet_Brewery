@@ -17,7 +17,7 @@ Rest the mouse on a column name for its Hover Help:
 | **Name** | The Interface's Name, the one you gave it when you added it: Hot Side, Fermentation, your brewery name. |
 | **Board** | The kind of board: the Arduino Mega (the standard), another Arduino board, an ESP32 or a Raspberry Pi. See [Skynet Boards](206-skynet-boards). |
 | **Mode** | Simulator: the panel pretends to be this board, and nothing goes to a real board. Real: the panel talks to the real board. The panel is switched between them on the Simulator bar. |
-| **Connection** | How the board is connected to the Brain: USB, Ethernet or WiFi. Rest the mouse on it to see its USB Port or Network address. |
+| **Connection** | How the board is connected to the Brain, with its USB Port or Network address, on one line: **USB COM4**, **WiFi 192.168.1.60**. **(not plugged in)** means the Brain can't see that USB Port right now. **USB, no Port picked** means the Interface has no USB Port yet: **⚙ Change** to pick it. |
 | **Rating** | How safe the Connection is for this board: Best, Good, OK or Poor. USB is the safest; Ethernet and WiFi depend on your network. |
 | **Lost Comm** | Lost Comm: if the board hears nothing from the Brain this long, it turns all outputs OFF |
 | **Status** | Is the board talking to the Brain: connected, connecting, no answer or disabled. Rest the mouse on it for more (the board's program and version, or what went wrong). |
