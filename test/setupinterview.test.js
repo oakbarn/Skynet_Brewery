@@ -331,7 +331,7 @@ assert.equal(SETUP_GUIDE.rows.length, 10);
   assert.equal(sm.freeSpot({ sparge: 'fhl' }, 'steamSlayer'), 'fhr'); assert.equal(sm.freeSpot({ sparge: 'fhl', x: 'fhr' }, 'steamSlayer'), 'bhl');
   assert.equal(sm.freeSpot({ skirt: 'fmlc' }, 'probe'), 'fml', 'the probe moves on when its own place is taken'); assert.equal(new Set(pl.map(([k]) => k)).size, VESSEL_SPOTS.length); }
 assert.ok(SETUP_GUIDE.rows.some(([, t, o]) => o?.menuPic && t.includes(o.menuPic)));   // 1.2: ☰ Hamburger Menu pops up the Menu picture      // his 1.2 picture (2026-12-01): the ⛔ on its own, Close/✕ ⛔, Skip ⛔, Next ⛔ rows
-assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until Units: 1\.6 and Brewer Type: 3\.1 are BOTH answered/.test(t)));
+assert.ok(SETUP_GUIDE.rows.some(([b, t]) => b.some(x => Array.isArray(x) && x[0] === '✖ Close' && x[1] === true) && /until three mandatory questions are answered/.test(t)));
 assert.ok(SETUP_GUIDE.rows.some(([b]) => b.some(x => Array.isArray(x) && x[1] === 'sign')));
 assert.deepEqual(SETUP_TICK.boxes, ['Yes', 'If 11:59 = morning', 'No']);
 assert.doesNotMatch(JSON.stringify([SETUP_GUIDE, SETUP_TICK]), /aswered|avaiable|avialable|retun|unitl/);
@@ -2348,3 +2348,16 @@ console.log('setup interview Other General Type tests passed');
   assert.ok(app.includes("q.drain && fermIsSmall(a[`f${q.drain}Type`])") && app.includes('small: fermSmallOf(a, n)'), 'the ticks on How is it cooled?, kept on the built fermentor');
   console.log('small fermentors ok');
 }
+// 1.2 (OakBarn Brewery, 2027-01-01, his 1.2 picture): the Close line gives the real number of must questions; Skip and Next each with
+// the normal button over its ⛔ one; "Goes" with a capital G; a red bracket around all the top buttons with the arrow to it
+{ const m = await import('../public/setupinterview.js'), n = m.SETUP_QUESTIONS.filter(q => q.must).length;
+  assert.equal(m.MUST_COUNT_WORD, ['no', 'one', 'two', 'three', 'four', 'five', 'six'][n], 'the count in words matches the must questions');
+  const words = m.SETUP_GUIDE.rows.map(r => r[1]);
+  assert.ok(words.includes(`Closing the interview is not available until ${m.MUST_COUNT_WORD} mandatory questions are answered.`));
+  assert.ok(words.includes('Skip may not be available until a needed answer is completed.') && words.includes('Next may not be available until a needed answer is completed.'));
+  assert.ok(words.some(w => w === 'Goes to the next question. Skip and Next do very similar actions.'));
+  const nx = m.SETUP_GUIDE.rows.find(r => r[1].startsWith('Next may'));
+  assert.deepEqual(nx[0].map(b => !!b[1] && b[1] !== 'primary'), [false, true], 'Next, then Next with the ⛔');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('<rect class="setupGuideBracket"'), 'the red bracket');
+  console.log('setup interview: 1.2 guide ok'); }

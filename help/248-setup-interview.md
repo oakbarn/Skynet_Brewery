@@ -59,8 +59,9 @@ Every run starts with six screens before the first question. **Next ▶** (at th
 goes on; **◀ Back** goes to the screen before.
 
 1. **Welcome** (numbered **1.1** at the top; its text is in a bigger font, down to Click to proceed): see below.
-2. **The button guide**: each button at the top, as it looks, and what it does, with the ⛔ ones (Skip and Next ▶ on 1. Units and
-   2. Brewer Type until answered; Close and ✕ until 1 and 2 are answered). Rest the mouse on **☰ Hamburger Menu** (or tap it) to see
+2. **The button guide**: a red bracket around the buttons at the top, then each button as it looks and what it does, with the ⛔
+   ones (Skip and Next ▶ until a needed answer is completed; Close and ✕ until the three mandatory questions, Units, Brewer Type and
+   Use Voice Commands, are answered). Rest the mouse on **☰ Hamburger Menu** (or tap it) to see
    how to open the Setup Interview again from the Menu.
 3. **How to answer**: questions are answered in two methods. The first is a **Tick Box** ("Are you a morning person?"), shown before
    and after a click. Point at the question to see its Hover Help, the same as on any question; click it
