@@ -827,7 +827,7 @@ export function designationPops(a, v, use) {
 // "HLT Only"; the maker: "not designed for Brew In Bag or mashing directly in the unit")
 export const AIO_HLT_ONLY = ['digiboil'];
 export const aioRolesOf = w => AIO_HLT_ONLY.includes(w?.graphic) ? PROCESS_ROLES.filter(([f]) => f === 'processHlt') : PROCESS_ROLES;
-export const processFieldsOf = (w, a, v) => w.aio ? (a?.[v + 'Skynet'] === false ? [] : aioRolesOf(w).map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
+export const processFieldsOf = (w, a, v) => w.aio ? (automateOff(a) || a?.[v + 'Skynet'] === false ? [] : aioRolesOf(w).map(([f, t]) => [f, t])) : w.oneAll ? PROCESS_ROLES.map(([f, t]) => [f, t])
   : w.tempKind === 'electronic' && VESSEL_PROCESS[w.vtype] ? [['process', w.vtype]] : [];
 // the vessels that could do each job (a General Type: Brew Kettle, Mash Tun, HLT), as [vessel, its Process box]. Two or more for one job:
 // every one of them starts on Choose, and the names are picked on Brewing Processes after the last vessel (OakBarn Brewery, 2026-12-14,
@@ -962,7 +962,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   // the Manual Valves picked on the Plan (VALVE_PAGES, one page a vessel): a Motorized one is kept as on the vessel's box; not asked leaves
   // the box's; a QD on the valve's end. The Sparge Return's is its Inlet Shutoff
   // (asked only on the Plan, New to IoT Arduino and Know IoT Brewery not Wired)
-  if (['newiot', 'knowiot'].includes(a?.automation)) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
+  if (['newiot', 'knowiot'].includes(automationOf(a))) for (const [k, , field, vf, choices] of VALVE_PLACES) { if (!vf || !w[field] || w[field] === 'none') continue; const x = a?.[`${v}${k}Valve`];
     if (choices.some(([m]) => m === x)) w[vf] = x;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && a?.[`${v}${k}ValveConn`] === 'qd') w[field + 'Qd'] = true;
     if (field !== 'sparge' && w[vf] && w[vf] !== 'none' && ['hose', 'pipe'].includes(a?.[`${v}${k}ValveConn`])) w[field + 'Conn'] = a[`${v}${k}ValveConn`]; }
@@ -1071,7 +1071,7 @@ export const skyTicksOf = q => q?.sky ? (q.sky.ticks || [q.sky.tick]) : [];
 export const skyStartOf = (q, tick, a) => typeof q?.sky?.start === 'function' ? q.sky.start(tick, a) : q?.sky?.start;
 export const skyTipOf = (q, tick) => typeof q?.sky?.tip === 'function' ? q.sky.tip(tick) : q?.sky?.tip;
 // Skynet Control? of a vessel or fermentor as answered (or its start)
-export const skyOn = (a, key, tick, start) => a?.[key] ?? start ?? true;
+export const skyOn = (a, key, tick, start) => automateOff(a) ? false : a?.[key] ?? start ?? true;
 export const heatSkyOn = (a, v, heat) => heat === 'aio' ? false : skyOn(a, v + 'Skynet', heat, v === 'vessel' && a?.potKind === 'one' ? false : skyDefaultOf(heat, HEAT_SKY_START[heat]));
 // a Contactor or Safety Relay ahead of an electric heat (Rule 6.63; OakBarn Brewery, 2026-12-31: "in the set up for each element ... if there
 // is a Contactor or Relay Safety in addition to the On/Off of the heater"; "And a Relay can do the same as the contactor"): a Tick Box under
@@ -1085,7 +1085,7 @@ export const safetyOn = (a, v, heat) => safetyShows(a, v, heat) && a?.[v + 'Cont
 // Skynet so total Manual control ... so always a choice, then no interface"): cooled under Skynet Control it is the Electronic probe Skynet
 // reads; else its pick, starting on External (2026-12-06, his 4.27 picture: "Should be External if no Skynet Control")
 export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.devicePorts?.[`f${n}_peltier`];
-  return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
+  return automateOff(a) ? false : c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
 // No temperature probe (OakBarn Brewery, 2026-12-31: "Not cooled and there is no temp probe. Should be a choice"): no Device, no Port
 export const FERM_NO_PROBE = ['none', 'No temperature probe'];
 // the one vessel's suggested Label (OakBarn Brewery, 2027-01-01, his 4.2 picture: "have the name My Brew Pot instead of Your Vessel")
@@ -1951,7 +1951,7 @@ export const IFACE_NUMS = Array.from({ length: INTERFACES_MAX }, (_, i) => i + 1
 // lists every Device the vessels and fermentors need; ⚙ Set opens the same Add Device dialog as a build (Interface, Port, Tab, Name),
 // and its save only puts it back on the list, Saved. Once all are saved, the Build Tab (the last step, to come) makes them.
 // The Interfaces set up so far (named), each cleaned
-export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(a?.automation) ? []
+export const ifacesOf = a => { const ic = interfaceCountOf(a?.interfaceCount); return !ic || !AUTOMATION_BRANCHES.includes(automationOf(a)) ? []
   : IFACE_NUMS.slice(0, ic).map(i => ifaceClean(a?.[`iface${i}`])).filter(o => o.name); };
 // The Gas Burner (Rule 6.49, public/gasburner.js): its Gas Valve Types, its powers and its 10B. Igniter list (Integrated in it, a tick
 // choice, never a follow-up question), the same words as the Build Tab
@@ -1988,7 +1988,7 @@ function portNeedsAny(a, t) {
   // a pump of the Manifold Interview: the pump itself (its Add Pump box, as on the Build Tab)
   // (No Automation: no Ports, so no pumps on the list)
   // a Manual one (2026-11-30) has no Port: it is placed as a Manual Pump Widget when the brewery is built
-  if (t[0] === 'p') { if (a?.automation !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1) && !isManualType(pumpTypeOf(a, t.slice(1)))) put('pump'); return out; }
+  if (t[0] === 'p') { if (automationOf(a) !== 'none' && pumpTotalOf(a?.pumpTotal) >= +t.slice(1) && !isManualType(pumpTypeOf(a, t.slice(1)))) put('pump'); return out; }
   if (t[0] === 'f') {
     const n = +t.slice(1); if (!(fermentorCountOf(a?.fermentorCount) >= n)) return out;
     const c = a?.[`f${n}Cool`]; if (!coolsFor(a?.[`f${n}Type`]).some(([k]) => k === c)) return out;
@@ -2369,6 +2369,25 @@ export const SPARGE_NOTE = 'You are not "locked" into a Sparge Method; this sets
 export const LOW_OXYGEN_TIP = 'Tick if you brew Low Oxygen. It only sets your default; any brew can still be made either way.';
 export const SPARGE_TIP = 'The sparge you use most. New Recipes start on it, and you can change it on any Recipe.';
 export const lowOxygenShown = t => LOW_OXYGEN_TYPES.includes(t);
+// Automation, asked early, under the Brewer Types on 3.1 (OakBarn Brewery, 2027-01-01, his 3.1 picture: "Ask about automation early (if
+// BruControl import have it clicked). If unclicked all Tick Marks for Skynet Control not displayed"). Saved as brewDefaults.automate:
+// false = every Skynet Control? tick is hidden and its item is set by hand (the answers are kept, not built from); left out (a Schema
+// from before this) = as before. Starts ticked when the Import folder has an Importer's file, and .brucfg Import on 3.2 ticks it
+export const AUTOMATE_WORDS = 'Tick Automation if you intend to automate your Brewery. This means that you will need an Interface (an Arduino, '
+  + 'or a Pi 4 or newer). Skynet can guide you through a Brew Day with zero automation, and starting with no automation is recommended for '
+  + 'novice brewers. Automating a brewery is a lot more than just buying an Arduino or Pi, as there are relays, pumps, valves and lots of '
+  + 'other goodies that will be on your wish list once you start. And there is the wiring, which can be complex. There is a lot of help '
+  + 'on the web (HomeBrewTalk for one). The great thing about Skynet is that if you grow in your brewing, Skynet can grow right along with '
+  + 'you. Setting up a Brewery for automation includes electrical work, which should be done by a licensed professional.';
+export const AUTOMATE_TIP = 'Ticked: the Interview asks which items Skynet controls (the Skynet Control? ticks). Unticked: everything is set by hand.';
+export const automateOff = a => a?.automate === false;
+// Automation unticked: the Interface step is left out, and no Interface is set up or built (Fritz, 2027-01-01: "No Interface interview
+// or set up"). One exception to NO AUTO SKIP. He may name more pages not needed without Automation: add their steps (or question ids) here
+export const NO_AUTOMATE_SKIP = ['Interface'];
+export const NO_AUTOMATE_STEP_TIP = 'Not needed without Automation. Tick Automation on the Brewer Type page to set it up.';
+export const noAutomateSkips = (q, a) => automateOff(a) && (NO_AUTOMATE_SKIP.includes(q.step) || NO_AUTOMATE_SKIP.includes(q.id));
+// the Interface answer that counts: Automation unticked = No Automation (the answer itself is kept for when it's ticked again)
+export const automationOf = a => automateOff(a) ? 'none' : a?.automation;
 export const spargeShown = t => SPARGE_TYPES_FOR.includes(t);
 export const BREWER_TICKS = [['noboilkit', 'No Boil Kit'], ['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
 const L_PER_GAL = 3.785411784;
@@ -2991,7 +3010,7 @@ export const pageNumber = (qs, at) => { const q = qs[at]; if (!q) return '';
   return `${SETUP_STEPS.indexOf(q.step) + 2}.${Math.max(1, n)}`; };
 // a whole number typed in a number box: digits only
 export const numTyped = t => String(t ?? '').replace(/[^0-9]/g, '').slice(0, 3);
-export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf) && (aioKnown(a, q.aioOf) || !q.aioNew)) && (!q.show || q.show(a, ctx)));
+export const shownQuestions = (a, ctx, list = SETUP_QUESTIONS) => list.filter(q => !q.held && !noAutomateSkips(q, a) && whenOk(q, a) && !(q.aioOf && isAioVessel(a, q.aioOf) && (aioKnown(a, q.aioOf) || !q.aioNew)) && (!q.show || q.show(a, ctx)));
 // a size typed beside Tick Boxes (a fermentor's): kept in liters, shown and typed in gallons or liters by the Units
 export const volShown = (l, units) => l == null || l === '' ? '' : round2(units === 'Metric' ? +l : +l / L_PER_GAL);
 export const volLiters = (t, units) => t === '' || t == null || !(+t > 0) ? null : Math.round((units === 'Metric' ? +t : +t * L_PER_GAL) * 1000) / 1000;
@@ -3009,6 +3028,7 @@ export function startAnswers(ctx, list = SETUP_QUESTIONS) {
   if (ctx.defaults?.mfPickFor && a.mfPick) a.mfPickFor = ctx.defaults.mfPickFor;      // the counts the Manifold was picked for (2026-12-27)
   // Low Oxygen and Sparge Method under the Brewer Type ticks (his 3.1 picture, 2026-12-29)
   if (ctx.defaults?.lowOxygen === true) a.lowOxygen = true;
+  a.automate = typeof ctx.defaults?.automate === 'boolean' ? ctx.defaults.automate : !!ctx.importFound;      // Automation on 3.1 (2027-01-01)
   if (SPARGE_METHODS.some(([k]) => k === ctx.defaults?.spargeMethod)) a.spargeMethod = ctx.defaults.spargeMethod;
   if (ctx.defaults?.defProbeType) a.defProbeType = ctx.defaults.defProbeType;
   for (const k of ['defTempKind', 'defTempMount', 'hsvOutletValve', 'hsvTangentialValve', 'defGas', 'defIgniter']) if (ctx.defaults?.[k]) a[k] = ctx.defaults[k];      // Temperature Defaults (2026-12-05)      // Default settings' Probe Type: a new vessel's probe starts on it
@@ -3182,7 +3202,7 @@ export function breweryBuildOf(d, list = SETUP_QUESTIONS) {
     const add = ONE_VESSEL_HEATS[o.heat]?.adds; if (add) o.adds = [...add];
     return o; });
   // the Interfaces set up (named), for the end build
-  { const ic = interfaceCountOf(d.interfaceCount); const l = ic && d.automation && d.automation !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
+  { const ic = interfaceCountOf(d.interfaceCount); const l = ic && automationOf(d) && automationOf(d) !== 'none' ? IFACE_NUMS.slice(0, ic).map(i => ({ n: i, ...ifaceClean(d[`iface${i}`]) })).filter(x => x.name) : [];
     if (l.length) b.interfaces = l; }
   // each Device matched to a Port (the Add Device dialog's), for the end build
   { const dv = devPortsBuilt(d.devicePorts, d); if (Object.keys(dv).length) b.devices = dv; }
@@ -3221,7 +3241,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
     if (q.id === 'mfPick') { if (a.mfPick) brewDefaults.mfPickFor = mfCountKey(a); else delete brewDefaults.mfPickFor; }      // the count it was picked for      // the 3 vessel 2 pump Manifold's Tick Boxes, on its page (2026-12-27)
     if (q.save === 'defaults') {
       if (q.id === 'breweryName') { const t = String(v ?? '').trim(); if (t) brewDefaults.breweryName = t; else delete brewDefaults.breweryName; }
-      else if (q.id === 'brewerType') { brewDefaults.brewerType = v;
+      else if (q.id === 'brewerType') { brewDefaults.brewerType = v; brewDefaults.automate = a.automate === true;
         // Low Oxygen and Sparge Method on the same page, kept only for the Brewer Types that show them (his 3.1 picture, 2026-12-29)
         if (lowOxygenShown(v) && a.lowOxygen === true) brewDefaults.lowOxygen = true; else delete brewDefaults.lowOxygen;
         if (spargeShown(v) && SPARGE_METHODS.some(([k]) => k === a.spargeMethod)) brewDefaults.spargeMethod = a.spargeMethod; else if (!spargeShown(v)) delete brewDefaults.spargeMethod; }
@@ -3270,7 +3290,7 @@ export function setupAnswerKeys(list = SETUP_QUESTIONS) {
   const ks = new Set(START_OVER_EXTRA);
   for (const q of list) {
     ks.add(q.id);
-    if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); }      // on its page (2026-12-29)
+    if (q.id === 'brewerType') { ks.add('lowOxygen'); ks.add('spargeMethod'); ks.add('automate'); }      // on its page (2026-12-29)
     if (q.conn) ks.add(q.id + 'Conn');
     for (const k of [q.lbl, q.ownKeep, q.temp, q.sky?.key, q.sky?.use, q.sky?.safety, q.other?.key, q.chamber?.method, q.chamber?.temp]) if (k) ks.add(k);
     if (q.temp) ks.add(q.temp.replace(/Temp$/, 'ProbeType'));

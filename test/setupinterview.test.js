@@ -6,10 +6,12 @@ import { outsideOf, AIO_BASE_IN, AIO_NOT_LISTED as AIO_NL_O, sizeVolume, sizeSaf
 import { pairedRow, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, BOX_FOCUS } from '../public/setupinterview.js';
 import { SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, startAnswers, answerWords, answerError, setupSave, asDropdown, choicesOf, asTicks, tickChoices } from '../public/setupinterview.js';
 
-const ctx = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang: null, brewerTypes: [['cankit', 'Extract Can Kit'], ['allgrain', 'All Grain'], ['allgrainmill', 'All Grain (own Grain Mill)']], brewerTypeDefault: 'allgrain',
+const ctx0 = (more = {}) => ({ defaults: {}, boil: null, patron: false, helpLang: null, brewerTypes: [['cankit', 'Extract Can Kit'], ['allgrain', 'All Grain'], ['allgrainmill', 'All Grain (own Grain Mill)']], brewerTypeDefault: 'allgrain',
   pipeSizes: [['0.5', '1/2"'], ['1', '1"']], hoseSizes: [['0.5', '1/2"']], helpLangs: [['en', 'English'], ['fr', 'Français']],
   batchLDefault: 18.927, mashDefault: 'skynet-single-batch', boilDefault: 'skynet-boil-60',
   mashProfiles: [['', '(none)'], ['skynet-single-batch', 'Single Step, Batch Sparge']], boilProfiles: [['', '(none)'], ['skynet-boil-60', '60 Minute Boil']], ...more });
+// Automation on 3.1 ticked, as a brewery with Interfaces (2027-01-01); the Automation tests tick it off themselves
+const ctx = (more = {}) => { const c = ctx0(more); c.defaults = { automate: true, ...c.defaults }; return c; };
 
 // Panel Update 17: 6 steps; question 1 is US or Metric. 2026-11-27 (his picture, "A"): the new order, and only steps 1 and 2 must be
 // answered; Brewery, Other Defaults and Recipe Defaults are branches that open on their own page; the rows are in step order
@@ -108,7 +110,7 @@ assert.ok(shownQuestions({ ...a, pipedManifold: true }, ctx(), ALL).some(q => q.
 
 // Finish: every answer is a default (Rule 2.42), merged into what was there; the Elevation is kept in meters (Rule 2.59)
 let out = setupSave({ ...a, units: 'US', elevation: 663, airport: 'kdfw', vesselCount: '1', allInOne: false, kettlePump: true, pipedManifold: true, yeastStarter: true, batch: 10 }, ctx({ defaults: { tabStyle: 'x' } }), ALL);
-assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', pumpTotal: '0',
+assert.deepEqual(out.brewDefaults, { tabStyle: 'x', units: 'US', brewerType: 'allgrain', automate: true, vesselCount: '1', allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', pumpTotal: '0',
   yeastStarter: true, voiceCommands: true, batchL: 37.854, mashProfile: 'skynet-single-batch', boilProfile: 'skynet-boil-60', brewerLevel: '3', waterTabs: 'spg', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'],
   breweryBuild: { vesselCount: 1, allInOne: false, kettleOutlet: false, kettlePump: true, pipedManifold: true, defPipeSize: '0.5', defHoseSize: '0.5', pumpTotal: 0, brewerLevel: '3', waterTabs: 'spg', brewProcs: ['PreBrew', 'Heat_Strike', 'Strike', 'Mash', 'Boil', 'Chill', 'Transfer_to_Fermentor', 'Clean'] }, buildAll: { how: 'new', name: 'My Brewery', order: ['vessel'], mOrder: [] }, setupDone: true });
 assert.ok(!('_brewery' in out.brewDefaults));
@@ -2377,3 +2379,36 @@ console.log('setup interview Other General Type tests passed');
   assert.ok(app.includes("q.lbl === 'vesselLabel' ? ONE_VESSEL_SUG : '';") && app.includes('placeholder: fermSug || `Vessel ${vesselOfFirst(q.id)}`,'));
   assert.ok(!app.includes("placeholder: q.lbl === 'vesselLabel' ? 'Your vessel'"), 'no Your vessel placeholder');
   console.log('setup interview: My Brew Pot ok'); }
+
+// Automation on 3.1 (OakBarn Brewery, 2027-01-01, his 3.1 picture: "Ask about automation early (if BruControl import have it clicked).
+// If unclicked all Tick Marks for Skynet Control not displayed"; then "No Interface interview or set up")
+{ const si = await import('../public/setupinterview.js');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  // starts unticked, ticked with an Importer's file, and a saved answer wins
+  assert.equal(startAnswers(ctx0()).automate, false, 'Automation starts unticked');
+  assert.equal(startAnswers(ctx0({ importFound: true })).automate, true, 'an Importer file ticks Automation');
+  assert.equal(startAnswers(ctx0({ importFound: true, defaults: { automate: false } })).automate, false, 'his saved answer wins');
+  // saved with the Brewer Type, and Start Over clears it
+  assert.equal(setupSave({ ...startAnswers(ctx0()), brewerType: 'allgrain' }, ctx0(), SETUP_QUESTIONS).brewDefaults.automate, false);
+  assert.ok(si.setupAnswerKeys().has('automate'));
+  // unticked: no Skynet Control (the answers are kept, not built from); left out (older settings) = as before
+  const off = { automate: false, vesselHeat: 'element', vesselSkynet: true, f1Cool: 'glycol', f1Skynet: true, automation: 'wired', interfaceCount: '2' };
+  assert.equal(si.heatSkyOn(off, 'vessel', 'element'), false);
+  assert.equal(si.fermSkyOn(off, 1), false);
+  assert.equal(si.heatSkyOn({ ...off, automate: true }, 'vessel', 'element'), true);
+  assert.equal(si.heatSkyOn({ ...off, automate: undefined }, 'vessel', 'element'), true);
+  assert.equal(off.vesselSkynet, true, 'the answer is kept');
+  // unticked: the Interface step is left out and no Interface is built (one exception to NO AUTO SKIP, kept in NO_AUTOMATE_SKIP)
+  assert.deepEqual(si.NO_AUTOMATE_SKIP, ['Interface']);
+  assert.ok(!shownQuestions(off, ctx0(), SETUP_QUESTIONS).some(q => q.step === 'Interface'), 'no Interface interview');
+  assert.ok(shownQuestions({ ...off, automate: true }, ctx0(), SETUP_QUESTIONS).some(q => q.id === 'automation'), 'Interface back when ticked');
+  assert.deepEqual(si.ifacesOf(off), [], 'no Interface set up');
+  assert.equal(si.automationOf(off), 'none');
+  // the tick and his words on 3.1, picking the Import ticks it, and the Skynet Control? ticks are hidden while unticked
+  assert.match(app, /q\.id === 'brewerType' \? h\('div', \{ class: 'setupAutomate' \}/);
+  assert.match(app, /q\.id === 'potKind' && k === 'import'\) a\.automate = true/);
+  assert.match(app, /q\.sky && on != null && !automateOff\(a\)/);
+  assert.match(si.AUTOMATE_WORDS, /^Tick Automation if you intend to automate your Brewery\./);
+  assert.match(si.AUTOMATE_WORDS, /licensed professional\.$/);
+}
+console.log('automation on 3.1 ok');

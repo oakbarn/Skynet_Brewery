@@ -2015,7 +2015,15 @@ answers and changes nothing until **✔ Finish**.
   the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it. ONE EXCEPTION
   (OakBarn Brewery, 2026-12-14, picked "One exception: imported pages"): the pages the Importer's file filled in completely (Number of
   Interfaces and each Interface it put, and Use Voice Commands when the file holds its answer, brewDefaults.importFilled) are passed
-  going forward; ◀ Back and the step strip still open them.
+  going forward; ◀ Back and the step strip still open them. SECOND EXCEPTION (OakBarn Brewery, 2027-01-01, typos fixed: "Yes. No
+  Interface interview or set up"): with **Automation** unticked on 3.1 (Brewer Type), the Interface step is left out and no Interface is
+  set up or built. More pages he names as not needed without Automation join the same list (NO_AUTOMATE_SKIP). Ticking Automation
+  brings them back, with the answers kept.
+- **Automation** (OakBarn Brewery, 2027-01-01, his 3.1 picture, typos fixed: "Ask about automation early (if BruControl import have it
+  clicked). If unclicked all Tick Marks for Skynet Control not displayed"): a Tick Box under the Brewer Types with his paragraph. It
+  starts unticked, ticked when the Import folder has an Importer's file, and picking the .brucfg Import on 3.2 ticks it. Unticked, no
+  Skynet Control? Tick Box shows anywhere in the Interview and every item is set by hand; the Skynet Control? answers are kept (not
+  built from) for when it is ticked again. Saved as brewDefaults.automate (left out = as before).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
   that if all not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these
   questions to make it their own but it will work with just the first 3 questions"): while steps 1 to 3 are not all green, a **red
@@ -13472,4 +13480,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
+- 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
 - 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.
