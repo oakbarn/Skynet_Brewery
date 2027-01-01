@@ -1088,6 +1088,8 @@ export const fermSkyOn = (a, n) => { const c = a?.[`f${n}Cool`], dp = a?.deviceP
   return c === 'peltier' ? (a?.[`f${n}Skynet`] ?? (dp ? !dp.external : skyDefaultOf('peltier', PELTIER_SKYNET_START))) === true : !!c && c in COOL_SKY_START && coolSkyOn(a, `f${n}`, c); };      // a Manual Ice Bath is never Skynet Control (2027-01-01: it locked the Temperature on a probe)
 // No temperature probe (OakBarn Brewery, 2026-12-31: "Not cooled and there is no temp probe. Should be a choice"): no Device, no Port
 export const FERM_NO_PROBE = ['none', 'No temperature probe'];
+// the one vessel's suggested Label (OakBarn Brewery, 2027-01-01, his 4.2 picture: "have the name My Brew Pot instead of Your Vessel")
+export const ONE_VESSEL_SUG = 'My Brew Pot';
 export const fermTempOf = (a, n) => { if (fermTempLocked(a, n)) return 'electronic'; const v = a?.[`f${n}Temp`]; if (POT_TEMP_PICK.some(([k]) => k === v) || v === FERM_NO_PROBE[0]) return v;
   // a small fermentor (Bucket, Carboy, Fermzilla ...) starts on No temperature probe, External Controlled only when picked (OakBarn Brewery,
   // 2027-01-01, his 4.8 picture: "Not Done, was asked about before"); a big one still starts on External Controlled

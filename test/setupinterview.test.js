@@ -2120,7 +2120,7 @@ console.log('setup interview Other General Type tests passed');
   console.log('summary words after the answers ok'); }
 // a Fermentor's Use Suggested Tick Box beside its Label: ticked = Fermentor N, typing unticks it (OakBarn Brewery, 2026-12-25)
 { const src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(src, /const fermSug = \/\^f\\d\+Label\$\/\.test\(q\.lbl\) \? `Fermentor \$\{q\.lbl\.match\(\/\\d\+\/\)\[0\]\}` : '';/);
+  assert.match(src, /const fermSug = \/\^f\\d\+Label\$\/\.test\(q\.lbl\) \? `Fermentor \$\{q\.lbl\.match\(\/\\d\+\/\)\[0\]\}` : q\.lbl === 'vesselLabel' \? ONE_VESSEL_SUG : '';/);
   assert.match(src, /onchange: e => \{ a\[q\.lbl\] = e\.target\.checked \? fermSug : '';/);
   assert.match(src, /a\[q\.lbl\] = e\.target\.value; if \(sugTick\) sugTick\.checked = false;/);
   assert.match(src, /h\('label', \{ class: 'setupLabelSugBox' \}, h\('b', \{\}, 'Use Suggested'\), sugTick\)/);
@@ -2371,3 +2371,9 @@ console.log('setup interview Other General Type tests passed');
   assert.ok(app.includes("await api('POST', '/ui/recipe/new', { level: t.level, noBoil: !!t.noBoil });"));
   assert.ok(srv.includes("if (r.level === 1 && (b?.noBoil === true || (b?.noBoil == null && store.config.brewDefaults?.brewerType === 'noboilkit'))) r.noBoil = true;"));
   console.log('setup interview: No Boil Kit ok'); }
+// the one vessel's Label suggests My Brew Pot with the Use Suggested tick (OakBarn Brewery, 2027-01-01, his 4.2 picture)
+{ const m = await import('../public/setupinterview.js'), app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(m.ONE_VESSEL_SUG, 'My Brew Pot');
+  assert.ok(app.includes("q.lbl === 'vesselLabel' ? ONE_VESSEL_SUG : '';") && app.includes('placeholder: fermSug || `Vessel ${vesselOfFirst(q.id)}`,'));
+  assert.ok(!app.includes("placeholder: q.lbl === 'vesselLabel' ? 'Your vessel'"), 'no Your vessel placeholder');
+  console.log('setup interview: My Brew Pot ok'); }
