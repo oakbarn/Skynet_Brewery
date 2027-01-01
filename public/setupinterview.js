@@ -168,7 +168,7 @@ export const sizeUnit = (kind, units) => kind === 'len' ? (units === 'Metric' ? 
 export function sizeVolume(v, units) {
   const k = units === 'Metric' ? 1 / 2.54 : 1, d = +v?.diameter * k, hh = +v?.vheight * k;
   const gal = d > 0 && hh > 0 ? Math.PI / 4 * d * d * hh / 231 : 0;
-  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 10) / 10;
+  return Math.round((units === 'Metric' ? gal * L_PER_GAL : gal) * 100) / 100;      // 2 decimals (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please")
 }
 // the Safe Element Volume: the liquid up to the top of the element plus the buffer, in gallons or liters (0 when it cannot be worked out)
 export function sizeSafe(v, units) {
@@ -1456,14 +1456,18 @@ export const pumpBoxClean = v => Object.fromEntries(PUMP_BOX_KEYS.filter(k => v?
 // pump n's box as set, and its Cover (a Cover only on a pump drawing with one: not a Sump Pump)
 export const pumpBoxOf = (a, n) => a?.[`p${n}Box`] && typeof a[`p${n}Box`] === 'object' ? a[`p${n}Box`] : {};
 export const pumpCoverOf = (a, n) => hasCover(ivPumpModel(a, n)) ? pumpBoxOf(a, n).cover || 'None' : 'None';
-export const pumpTypeOf = (a, n) => PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff';
+// Automation unticked: every pump is switched by hand (its Skynet answer kept for when Automation is ticked again, 2027-01-01)
+export const manualPumpOf = (a, t) => automateOff(a) && !isManualType(t) ? (isSumpType(t) ? 'sumpManual' : 'manual') : t;
+export const pumpTypeOf = (a, n) => manualPumpOf(a, PUMP_TYPES.some(([k]) => k === a?.[`p${n}Type`]) ? a[`p${n}Type`] : 'onoff');
 export const PUMP_ROWS = PUMP_NUMS.flatMap(n => { const when = { pumpTotal: pumpsUpTo(n) }, head = a => `Pump ${n} of ${pumpTotalOf(a?.pumpTotal) ?? n}`;
   // pair: the Pump is a drop down on the Pump Type page, under the Tick Boxes, not a page of pictures (OakBarn Brewery, 2026-12-02, his
   // 5.2 picture); both start from Default settings, and the user may change them
   return [{ id: `p${n}Type`, startTicked: true, step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', ifSet: true, when, head, tickSlots: PUMP_TYPE_SLOTS, noSkipLine: true, pair: `p${n}Model`, model: n,
       ask: 'Pump Type:', why: 'Tick the kind of pump. Skynet: Skynet turns it on and off from a Port. Manual: you switch it by hand.',
       // a new pump starts on Default settings' Pump Type (OakBarn Brewery, 2026-12-02)
-      choices: PUMP_TYPES, start: ctx => [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff' },
+      // Automation unticked: only the Manual pumps (no Skynet Control, 2027-01-01)
+      choices: (ctx, a) => automateOff(a) ? PUMP_TYPES.filter(([k]) => isManualType(k)) : PUMP_TYPES,
+      start: (ctx, a) => manualPumpOf(a, [ctx.defaults?.[`p${n}Type`], ctx.defaults?.pumpType].find(t => PUMP_TYPES.some(([k]) => k === t)) || 'onoff') },
     // the pictures of its Pump Type; the Cover only for a pump with a Cover drawn (not a Sump Pump)
     { id: `p${n}Model`, step: 'Manifold', kind: 'potpick', pics: PUMP_PICS, save: 'defaults', ifSet: true, when, head,
       ask: `Choose the pump that matches Pump ${n}:`, why: 'Click the picture of your pump, then Next ▶.',
@@ -2185,6 +2189,17 @@ export const TAP_MIN_LINES = ['• A drinking water safe hose from a hose bib (a
 // the Water page (OakBarn Brewery, 2026-12-24: "add that the Water Tab and SPG are basically built behind the curtain and this is generally
 // to display it and some user options"; "with no water tab, maybe the user inputs the time to transfer? And have water tab and spg as the
 // default but explain if not found to work correctly it needs a tap water source and valve to control the flow")
+// With Automation unticked, 5.2 asks only how long the hose takes to fill 1 gallon (4 liters) instead of the Water Tab picks (OakBarn
+// Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose is time"). Saved as brewDefaults.hoseSpg in
+// seconds per gallon (the SPG of Rule 16.15, filled and stopped by hand), blank = not set. No Water Tab is built without Automation
+export const HOSE_FILL_WHY = 'You open and close the hose yourself: Skynet controls nothing. Time how long your hose takes to fill a gallon jug (or 4 liters) '
+  + 'and type the seconds. Skynet uses it to work out how long each fill takes. Leave it blank if you don\'t know yet.';
+// his caveat, large on the page (OakBarn Brewery, 2027-01-01, typos fixed: "with a big Caveat that they are responsible to watch the fill as
+// the timing is only a "guesstimate" ... experience is the best value"); Brew Day shows the short one beside each fill time
+export const HOSE_CAVEAT = 'You are responsible for watching the fill. The timing is only a "guesstimate" and not a true technically valid figure, '
+  + 'because too many variables can change from day to day and affect those numbers. Experience is the best value.';
+export const HOSE_CAVEAT_SHORT = 'Guesstimate only. Watch the fill.';
+export const hoseSpgOf = (v, units) => { const n = +String(v ?? '').trim(); return String(v ?? '').trim() === '' || !(n > 0) ? null : Math.round((units === 'Metric' ? n * L_PER_GAL / 4 : n) * 10) / 10; };
 export const WATER_BEHIND = 'Skynet builds the water transfers (the Transfer Profile rows and their SPG gGlobals) by itself for the standard Brew Day, whatever you pick here. This choice decides if you see them on a Tab, with some options of your own, and how a transfer is timed.';
 export const WATER_TAP_NOTE = 'Tap water fills need a tap water source and a valve to control the flow to work correctly. Your answers so far have none: until there is one, Skynet asks you to fill a vessel from the tap by hand. Vessel to vessel transfers are not affected.';
 // an imported valve that looks like the tap water one (its name or label says tap, water or hose bib)
@@ -2706,7 +2721,11 @@ export const SETUP_QUESTIONS = [
   // Water (OakBarn Brewery, 2026-12-04: "the whole water thing needs to be optional and if water chosen a second option for SPG"; "Water
   // is Option in setup interview then on Hamburger Menu"): one page of Tick Boxes, never a follow-up question. Made once the build is
   // saved (public/watertabs.js); later on ☰ Menu > Water and SPG Tabs
-  { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults',
+  { id: 'hoseFill', step: 'Manifold', kind: 'num', save: 'defaults', byUnits: true, min: 1, max: 3600, show: a => automateOff(a),
+    head: 'Water', ask: a => `How long does your hose take to fill ${a?.units === 'Metric' ? '4 liters' : '1 gallon'} (seconds)?`,
+    why: HOSE_FILL_WHY, caveat: HOSE_CAVEAT, safety: { text: SAFETY_TEXT, big: SAFETY_BIG },
+    start: (ctx, a) => { const x = +ctx.defaults?.hoseSpg; return x > 0 ? String(Math.round((a?.units === 'Metric' ? x * 4 / L_PER_GAL : x) * 10) / 10) : ''; } },
+  { id: 'waterTabs', step: 'Manifold', kind: 'pick', tick: true, save: 'defaults', show: a => !automateOff(a),
     head: 'Water', ask: 'Do you want a Water Tab to fill your vessels?',
     why: 'Water Tab: a Fill button for each vessel. It asks how much, sets the manifold and fills by time from its SPG (seconds per gallon), then asks what went in. SPG Tab: each fill rate to view or set by hand, and an SPG Calibrate button that times a fill of each vessel. Both are made when you save the build, and you can make them later on ☰ Menu > Water and SPG Tabs.',
     choices: WATER_PICKS, noWhy: true,
@@ -3262,6 +3281,7 @@ export function setupSave(a, ctx, list = SETUP_QUESTIONS, answered = null, onlyA
       else if (q.kind === 'fermfits') { const o = fermFitsClean(v, a[`f${q.fits}Type`]); if (o) brewDefaults[q.id] = o; else delete brewDefaults[q.id]; }
       else if (q.kind === 'multi') { const o = partsClean(v); if (a[q.id.replace(/Parts$/, 'Heat')] !== 'element') delete o.element; brewDefaults[q.id] = o; }      // the element's place only with an Internal Electric Element      // the parts ticked, each with where it is
       // kept in liters (Rule 2.59), typed in gallons or liters
+      else if (q.id === 'hoseFill') { const x = hoseSpgOf(v, a.units); if (x) brewDefaults.hoseSpg = x; else delete brewDefaults.hoseSpg; delete brewDefaults.hoseFill; }
       else if (q.id === 'batch') brewDefaults.batchL = v === '' || v == null ? null : Math.round((a.units === 'Metric' ? +v : +v * L_PER_GAL) * 1000) / 1000;
       else brewDefaults[q.id] = q.kind === 'yesno' ? !!v : v;
     } else if (q.save === 'browser' && q.id === 'helpLang') out.helpLang = v;

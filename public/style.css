@@ -3142,3 +3142,5 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 /* Automation under the Brewer Types on 3.1 (2027-01-01, his 3.1 picture) */
 .setupDlg .setupAutomate { margin: 18px 0 0 40px; max-width: 1150px; }
 .setupDlg .setupAutomate .setupAutoWords { margin: 8px 0 0 0; }
+/* the hose fill caveat, large (2027-01-01) */
+.setupDlg .setupCaveat { font-size: 1.35em; font-weight: 700; color: #ffd24a; margin: 14px 0; max-width: 1150px; }

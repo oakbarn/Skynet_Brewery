@@ -447,22 +447,24 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
   assert.ok(!sizeFieldsOf({ vesselHeat: 'gasstove' }).some(([k]) => k === 'elementDepth'));
   assert.ok(sizeFieldsOf({ vesselHeat: 'element' }).some(([k]) => k === 'elementDepth'), 'down to the top of the element: only an electric vessel');
   // "Height from Top to Top of Element so we can calculate the safe volume"; "and add 1 in to give a buffer": 12 in high, element top
-  // 9 in down = 3 in up, plus 1 in = 4 in of liquid in 12 in across: 2.0 gal
-  assert.equal(sizeSafe({ diameter: 12, vheight: 12, elementDepth: 9 }, 'US'), 2);
-  assert.equal(sizeSafe({ diameter: 30.48, vheight: 30.48, elementDepth: 22.86 }, 'Metric'), 7.4, 'the same in cm and liters');
+  // 9 in down = 3 in up, plus 1 in = 4 in of liquid in 12 in across: 1.96 gal (2 decimals, 2027-01-01)
+  assert.equal(sizeSafe({ diameter: 12, vheight: 12, elementDepth: 9 }, 'US'), 1.96);
+  assert.equal(sizeSafe({ diameter: 30.48, vheight: 30.48, elementDepth: 22.86 }, 'Metric'), 7.41, 'the same in cm and liters');
   assert.equal(sizeSafe({ diameter: 12, vheight: 12 }, 'US'), 0, 'no element depth: none');
   assert.match(answerError(sz, { diameter: 12, vheight: 12, elementDepth: 12 }), /lower than the Inside Height/);
-  assert.equal(sizeVolume({ diameter: 12, vheight: 12 }, 'US'), 5.9);      // 12 x 12 in: 5.9 gal
-  assert.equal(sizeVolume({ diameter: 30, vheight: 30 }, 'Metric'), 21.2);  // 30 x 30 cm: 21.2 L
+  assert.equal(sizeVolume({ diameter: 12, vheight: 12 }, 'US'), 5.88);      // 12 x 12 in: 5.88 gal
+  assert.equal(sizeVolume({ diameter: 30, vheight: 30 }, 'Metric'), 21.21);  // 30 x 30 cm: 21.21 L
+  // "Volume worked out 2 decimals please" (OakBarn Brewery, 2027-01-01, his One Pot 4.3 picture: 7.75 x 3.875 in)
+  assert.equal(sizeVolume({ diameter: 7.75, vheight: 3.875 }, 'US'), 0.79);
   assert.deepEqual(sizeIn({ units: 'US', diameter: 10, volume: 5 }, 'Metric'), { units: 'Metric', diameter: 25.4, volume: 18.927 });
   assert.equal(answerError(sz, { diameter: 12 }), 'Type both the Inside Diameter and the Inside Height, or leave both empty.');
   assert.match(answerError(sz, { diameter: -1, vheight: 2 }), /Inside Diameter/);
   assert.equal(answerError(sz, { diameter: 12, vheight: 12, deadspace: 0 }), null);
   const out = setupSave({ ...startAnswers(ctx()), vesselCount: '1', vesselHeat: 'element', vesselSize: { diameter: '12', vheight: '12', volume: '5', deadspace: '0.5', elementDepth: '9' } }, ctx(), undefined, new Set(['vesselCount', 'vesselHeat', 'vesselSize']), true);
-  assert.deepEqual(out.brewDefaults.vesselSize, { units: 'US', diameter: 12, vheight: 12, volume: 5, deadspace: 0.5, elementDepth: 9, calcVolume: 5.9, safeVolume: 2 });
+  assert.deepEqual(out.brewDefaults.vesselSize, { units: 'US', diameter: 12, vheight: 12, volume: 5, deadspace: 0.5, elementDepth: 9, calcVolume: 5.88, safeVolume: 1.96 });
   assert.deepEqual(out.brewDefaults.breweryBuild.vesselSize, out.brewDefaults.vesselSize, 'in the Brewery Build');
   assert.equal(sizeClean({ diameter: '' }, 'US'), null, 'nothing typed: nothing kept');
-  assert.equal(answerWords(sz, out.brewDefaults.vesselSize, ctx()), '12 in across, 12 in high, ≈ 5.9 gal, sold as 5 gal, Dead Space 0.5 gal, element covered (plus 1 in) at 2 gal');
+  assert.equal(answerWords(sz, out.brewDefaults.vesselSize, ctx()), '12 in across, 12 in high, ≈ 5.88 gal, sold as 5 gal, Dead Space 0.5 gal, element covered (plus 1 in) at 1.96 gal');
 }
 
 // ---- Two vessels (2026-11-27: "start the two Vessel, First Vessel with How Heated. No Boil only for a 1 vessel system"; "ask what the
@@ -541,7 +543,7 @@ assert.doesNotMatch(JSON.stringify(SETUP_START), /Answser|knowlege|Brewerey|Unfo
     v2Heat: 'gasburner', v2Use: 'bk', v2Parts: {} };
   const out = setupSave(a, ctx(), undefined, new Set(shownQuestions(a, ctx()).map(q => q.id)), true).brewDefaults;
   assert.deepEqual(out.v1Parts, { sparge: 'fhl' });
-  assert.equal(out.v1Size.safeVolume, 6.1);
+  assert.equal(out.v1Size.safeVolume, 6.09);
   assert.deepEqual(out.breweryBuild.vessels.map(v => [v.n, v.use, v.template, v.adds]), [[1, 'hlt', undefined, ['element', 'probe']], [2, 'bk', undefined, ['burner', 'igniter']]]);
   assert.equal(out.breweryBuild.adds, undefined, 'the one vessel adds: only for one vessel');
   assert.equal(breweryBuildOf({ vesselCount: '1', vesselHeat: 'gasstove' }).vessels, undefined);
@@ -1396,7 +1398,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
     // Which BIAB is it? (2026-12-28): each size of each BIAB system and of the DigiBoil, then My own pot; a pick fills in its Size
     const { biabChoicesOf, biabSizeOf, BIAB_OWN, shownQuestions } = await import('../public/setupinterview.js');
     assert.deepEqual(biabChoicesOf({}).map(([, t]) => t), ['Clawhammer 10 gal', 'Clawhammer 20 gal', 'Ss Brewtech SVBS 12 gal', 'DigiBoil 8 gal', 'DigiBoil 65 L', 'Grainfather Heater 40 L', 'My own pot']);
-    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.4, vheight: 17.5, volume: 20, calcVolume: 20.1 }, 'its inside size (2026-12-28)');
+    assert.deepEqual(biabSizeOf({}, 'clawhammer.ch20', 'US'), { units: 'US', diameter: 18.4, vheight: 17.5, volume: 20, calcVolume: 20.14 }, 'its inside size (2026-12-28)');
     assert.equal(biabSizeOf({}, BIAB_OWN, 'US'), null, 'My own pot: measured');
     assert.ok(shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'biab' }, {}).some(q => q.id === 'v1Biab'));
     assert.ok(!shownQuestions({ vesselCount: '3', brewerType: '5', v1Use: 'mlt' }, {}).some(q => q.id === 'v1Biab'), 'not a Mash Tun');
@@ -2412,3 +2414,32 @@ console.log('setup interview Other General Type tests passed');
   assert.match(si.AUTOMATE_WORDS, /licensed professional\.$/);
 }
 console.log('automation on 3.1 ok');
+
+// 5.2 with Automation unticked (OakBarn Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose is
+// time"): one hose fill time page, in seconds per gallon (4 liters in Metric), blank allowed; the Water Tab picks only with Automation
+{ const si = await import('../public/setupinterview.js');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const ids = x => shownQuestions(x, ctx0(), SETUP_QUESTIONS).map(q => q.id);
+  assert.ok(ids({ automate: false }).includes('hoseFill') && !ids({ automate: false }).includes('waterTabs'));
+  assert.ok(!ids({ automate: true }).includes('hoseFill') && ids({ automate: true }).includes('waterTabs'));
+  assert.equal(si.hoseSpgOf('30', 'US'), 30);
+  assert.equal(si.hoseSpgOf('40', 'Metric'), 37.9, '40 s for 4 L = 37.9 s per gallon');
+  assert.equal(si.hoseSpgOf('', 'US'), null, 'blank: not set');
+  const sv = x => setupSave({ ...startAnswers(ctx0()), brewerType: 'allgrain', automate: false, hoseFill: x }, ctx0(), SETUP_QUESTIONS).brewDefaults;
+  assert.equal(sv('30').hoseSpg, 30); assert.ok(!('hoseSpg' in sv('')) && !('hoseFill' in sv('30')));
+  assert.equal(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').start(ctx0({ defaults: { hoseSpg: 37.9 } }), { units: 'Metric' }), '40');
+  assert.ok(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').safety, 'the red Safety First box stays');
+  assert.equal(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').caveat, si.HOSE_CAVEAT); assert.match(si.HOSE_CAVEAT, /^You are responsible for watching the fill\. .*Experience is the best value\.$/);
+  assert.match(app, /q\.caveat \? |if \(q\.caveat\) body\.append\(h\('p', \{ class: 'setupCaveat'/);
+  assert.match(app, /waterPick\(automateOff\(a\) \? 'none' : a\.waterTabs\)/, 'no Water Tab built without Automation');
+}
+console.log('hose fill without Automation ok');
+// Automation unticked: only the Manual pumps, and a Skynet pump builds as its Manual one (2027-01-01)
+{ const si = await import('../public/setupinterview.js'); const q = SETUP_QUESTIONS.find(x => x.id === 'p1Type');
+  assert.deepEqual(choicesOf(q, ctx0(), { automate: false }).map(([k]) => k), ['manual', 'sumpManual']);
+  assert.equal(choicesOf(q, ctx0(), { automate: true }).length, si.PUMP_TYPES.length);
+  assert.equal(si.pumpTypeOf({ automate: false, p1Type: 'onoff' }, 1), 'manual');
+  assert.equal(si.pumpTypeOf({ automate: false, p1Type: 'sump' }, 1), 'sumpManual');
+  assert.equal(si.pumpTypeOf({ p1Type: 'onoff' }, 1), 'onoff');
+}
+console.log('manual pumps without Automation ok');
