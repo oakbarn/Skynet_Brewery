@@ -11,7 +11,7 @@ assert.match(grid, /placing = !P\.runs\.length; if \(bt && !placing\)/, 'a grid 
 assert.match(grid, /if \(bt && placing\) \{ const b = itemsBox\(/, 'a placing grid sizes the Tab to what is on it');
 assert.match(grid, /rowsUsed\.indexOf\(n\.r\)\) \* MG_PLACE_ROW/, 'rows left empty on the grid take no room');
 assert.match(app, /const MANUAL_BURNER_HEATS = \['gasburner', 'turkeyfryer', 'gasstove'\]/, 'the gas heats drawn as a Burner');
-assert.match(app, /manualCtl\(tg, [^\n]*MANUAL_BURNER_HEATS\.includes\(heat\)\)/, 'a hand gas heat is built as a Burner');
+assert.match(app, /manualCtl\(tg, [^\n]*MANUAL_BURNER_HEATS\.includes\(heat\), STOVE_PICS\[heat\] \|\| null\)/, 'a hand gas heat is built as a Burner (a Stove Top as its own stove picture, 2027-01-01)');
 assert.match(app, /function litAlarmSpot\(g, ws, side\)/, 'the Burner Lit Alarm has its spot on its vessel');
 console.log('buildlook tests passed');
 // the Tangential Inlet's Elbow with ... Manual valve: the Outlet's look, right on its IP (Fritz picked Change the Rule, 2026-12-21)

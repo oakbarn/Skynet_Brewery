@@ -2015,7 +2015,53 @@ answers and changes nothing until **✔ Finish**.
   the interview, answered or not. Skip only with the Next or Skip button. No auto skip"); a click on a step goes to it. ONE EXCEPTION
   (OakBarn Brewery, 2026-12-14, picked "One exception: imported pages"): the pages the Importer's file filled in completely (Number of
   Interfaces and each Interface it put, and Use Voice Commands when the file holds its answer, brewDefaults.importFilled) are passed
-  going forward; ◀ Back and the step strip still open them.
+  going forward; ◀ Back and the step strip still open them. SECOND EXCEPTION (OakBarn Brewery, 2027-01-01, typos fixed: "Yes. No
+  Interface interview or set up"): with **Automation** unticked on 3.1 (Brewer Type), the Interface step is left out and no Interface is
+  set up or built. More pages he names as not needed without Automation join the same list (NO_AUTOMATE_SKIP). Ticking Automation
+  brings them back, with the answers kept. 6.1 How automated is your brewery? no longer offers No Automation (OakBarn Brewery,
+  2027-01-01, his 6.1 picture: "No Automation, this is skipped"): it shows the other three, and an older saved No Automation
+  answer starts the Automation Tick Box unticked.
+- **Automation** (OakBarn Brewery, 2027-01-01, his 3.1 picture, typos fixed: "Ask about automation early (if BruControl import have it
+  clicked). If unclicked all Tick Marks for Skynet Control not displayed"): a Tick Box under the Brewer Types with his paragraph. It
+  starts unticked, ticked when the Import folder has an Importer's file, and picking the .brucfg Import on 3.2 ticks it. Unticked, no
+  Skynet Control? Tick Box shows anywhere in the Interview and every item is set by hand; the Skynet Control? answers are kept (not
+  built from) for when it is ticked again. Saved as brewDefaults.automate (left out = as before). Unticked, the Pump Type pages offer
+  only the Manual pumps, and 5.2 asks only "How long does your hose take to fill 1 gallon (4 liters)?" in seconds, blank allowed,
+  instead of the Water Tab picks (OakBarn Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose
+  is time"). It is saved as brewDefaults.hoseSpg, the seconds per gallon of Rule 16.15 with the hose opened and closed by hand; no
+  Water Tab is built without Automation. **His rule for Automation unticked** (OakBarn Brewery, 2027-01-01, typos fixed: "anything
+  associated with a Skynet controlled item can be removed. If no Skynet control (manual) it can still be available. And a manifold can
+  be as simple as a Hose on a spigot to our 3 vessel 3 pump system"): everything Skynet would control is left out (Interfaces, Ports,
+  wired probes, motorized valves and their pages, Skynet pumps, the firmware pop-up after Save and Build all), and everything set by
+  hand stays (manual valves, hand-run pumps, hoses, burners, the Manifold step). Under the Automation paragraph a second one says an
+  Interface can start as a single ESP32 with a few OneWire temperature probes that control nothing, with the link to the guide
+  "Start automating with one ESP32 and temperature probes" on oakbarnbrewery.com.
+- **Do you have a Manifold now?** (5.4): his paragraph under Yes and No (OakBarn Brewery, 2027-01-01, grammar fixed): "A Manifold can be
+  very simple. It can be anything from a hose connected to the spigot of a Brew Pot on a stove to a large automated system with 3 (or
+  more) vessels, pumps and valves. Click Yes even if you only have a hose connected to a spigot."
+- **One Pot brewer** (One Pot plan or one Hot Side vessel; OakBarn Brewery, 2027-01-01, typos fixed: "Reword this for a one pot brewer
+  saying this is just in case they have a manual transfer Pump. If they have none, just Skip"; "with 1 Pot no automation a transfer pump
+  may be in the mix"; "They could add valves"): the only pump question is "Do you have a manual Transfer Pump? How many?" ("This is just
+  in case you have a pump that you switch on by hand to move wort or water. If you have none, just click Skip."), on Number of Pumps,
+  starting on 0; its pumps are Manual. The Manifold's pump count page, the Pre-Made reading page and the Fermentor Room Manifold page
+  ("1 pot this goes away") are left out; the valve pages say "just in case you have added valves besides the pot's spigot". The
+  Manifold pick (5.8, "the pot with just a single hose connected to a spigot needs to be there with the valve as the spigot") starts
+  with **Just a hose on the spigot** (no pump) or **Hose, Transfer Pump, hose** (a pump), ticked to start when no valves were added: the
+  pot's spigot is its valve, and the hose (or the pump with a hose each side, joined to it) is built. Every choice on 5.8 has
+  a line under it saying what it is. Other brewers keep the pages as they were.
+  The One Pot build (OakBarn Brewery, 2027-01-01, his One Pot build: "Totally wrong from the interview"; "I deleted all the hoses and this
+  is what it should have looked like"; "need the Spigot with IP and as manual valve"; "we need the stoves by themselves"): a Spigot or
+  Ball Valve on the Plan is a **Spigot** opening low on the pot's right side (Front Low Right), with its IP and a Manual Valve named
+  "<pot Label> Spigot" (or Ball Valve), which Brew Day asks to open and close; every 5.8 choice starts from it, never a second outlet
+  valve; No Outlet gets none and no hose. A Gas or Electric Stove Top is its own picture (the stove of Skynet pictures 248 and 246
+  without the kettle; those stay), 1.2 times as wide as the pot, the pot standing on it, no Label over it; the Interview's pot picture
+  stands on the same stove. Just a hose: the pot on its stove in the middle of the Vessel Reservation Area, one hose from the spigot
+  down beside the stove. Hose, Transfer Pump, hose: the pump (named Transfer Pump) beside the stove, both hoses joined to it. The
+  Gravity Pre-Made choices: the pot over its line, its hose beside the stove; with no pump, no Return line or valve (the Tap Water
+  choice keeps its Return, the tap fills the pot through it, its hose over the rim); the valves named "To Fermentor", "Tap Water Valve",
+  "<pot Label> Return". The kept Build note never lies over an open dialog.
+- **Volume worked out** (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please"): the Volume Skynet works out from the
+  Diameter and Height, and the safe volume above an element, show 2 decimals everywhere (Interview and Build Tab).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
   that if all not green, Blue Pop up advising they do need completing and setting up Skynet depends on the answers to many of these
   questions to make it their own but it will work with just the first 3 questions"): while steps 1 to 3 are not all green, a **red
@@ -2121,6 +2167,9 @@ answers and changes nothing until **✔ Finish**.
   Brewer Types, **BIAB (Brew in a Bag)** and **All In One Brewer**, both Level 4 (All Grain Recipes, the Mash Profile question).
   Question 2 shows six Tick Boxes (Extract Kit, Extract Brewer add Own Hops, BIAB, All In One Brewer, All Grain, All Grain Mill own
   Grain): up to 8 Tick Boxes are allowed (Rule 2.6 changed). Default settings and the No Recipe Found pop-up list them too.
+- **ADDED 2027-01-01, No Boil Kit** (OakBarn Brewery, his 3.1 picture: "add No Boil Kit"): a seventh Brewer Type, **first** (the row
+  runs from the simplest). It steers the Interview like Extract Kit; a NEW Level 1 Recipe starts with **No Boil** ticked (Rule 17.33):
+  picked on No Recipe Found, or any NEW Level 1 Recipe while it is the Brewer Type on Default settings.
 - **ADDED 2026-12-29, Low Oxygen and Sparge Method on Brewer Type 3.1** (OakBarn Brewery, his 3.1 picture: "the Low Oxygen pop up with
   BIAB, All In One, Both All Grains and Sparge area on Both all grains"): "Second Question:" heads the page. Under the Tick Boxes, BIAB,
   All In One Brewer, All Grain and All Grain Mill own Grain show a **Low Oxygen** Tick Box (brewDefaults.lowOxygen); the two All Grains
@@ -7042,6 +7091,24 @@ would only need a few commands"). A plain web address presses one Brew Day butto
   said, so it is not a reserved Voice Command (Rule 6.18). Any other hub or program that can call a web address can use the same
   buttons. Help 275 (and French), linked from Help 15 and 251. Panel only (the BruControl Import has no Brew Day).
 
+6.65 **The Interfaces and Ports list** (OakBarn Brewery, 2027-01-01: "Make a list of Interfaces and Ports with Name, Label, Interface
+ID, Port, in a CSV format sorted by Interface then Port. And that report needs to be built into Skynet").
+1. **📄 Interfaces and Ports (CSV)** downloads a CSV file `<Schema>_Interfaces_and_Ports_<YYYY-MM-DD>.csv` with the columns **Name**,
+   **Label**, **Interface ID**, **Port**, one row per Port in use.
+2. **Sorted** by Interface ID, then Port as a number (D2 before D10), then Name. A Device with no Interface goes last.
+3. **Rows:** every wired Device (as the Wiring Table lists them, Rule 6.43); a Dual Throw valve (Rule 6.22) has a second row for its
+   Close Port, marked **(Close)**; each 1-Wire circuit's data pin is a row (BM_1wire_1, "1-Wire circuit 1"), with its probes right after
+   it (**D40 (1-Wire 1x2)**); an Interface with nothing on it still has one row, **(no Ports used)**. The Port is written as the Port
+   lists write it, without their notes (D22, GPIO 25, A1/55).
+4. **Where:** above the Wiring Table (the table as shown, changes not saved yet included), and Devices page > 🔌 Interfaces under
+   the Wiring Table button (☰ Menu > Devices > Interfaces and Ports (CSV)), the saved Schema. Read only: any signed-in user.
+5. The file starts with a byte order mark and uses Windows line ends, so Excel reads °C and other letters right; a comma or quote in a
+   Label is quoted. Code: public/portreport.js, test/portreport.test.js. Help 253.
+6. **No sample has two Devices on one Port by mistake** (same day: the 3 Vessel 2 Pump sample had its Sparge float on D40, the 1-Wire
+   data pin of its probes; the float is now on D41, BM_41_DI@Float_Sparge~float_BH). test/sampleports.test.js fails if any sample
+   Schema's Device fails the Wiring Table's Port check or the list shows one Port twice on an Interface (an Integrated Instance
+   shares its Device's Port by design).
+
 ## 7. Pictures
 
 6.51 **Ports shared with Ethernet, WiFi, USB or an SD card** (OakBarn Brewery, 2026-12-22: "And any board where you can use it, leave as a
@@ -7169,6 +7236,12 @@ if any, Not Available"):
 - **The WiFi chip's own firmware** (Feather M0 WiFi, WINC1500 WiFi shield): the Brain asks `WIFIFW?` at each connect; an older chip
   firmware than the WiFi101 library asks for is a caution line on the Interface, never a block. Help 260 tells how to update it, and
   that the updater replaces Skynet's firmware (load it again; a Feather M0's settings and log are erased).
+- **No line lost silently** (OakBarn Brewery's first live Mega, 2027-01-01: "ERR unknown command: DPING"): the ~60 lines sent after a
+  connect overran the Mega's 64-byte USB receive buffer while it wrote its EEPROM, so the rest of one line ran into the next PING. On
+  a USB-serial link (Mega, ESP8266, ESP32) the Brain sends one line at a time, 15 ms apart. Firmware mega-1.2, gc-1.2, esp8266-1.2,
+  m0-1.2 and esp32-1.5 answer `SYNC <n>` with the lines they got since the last one (after every setting burst and every 30 s); a
+  short count, or an `ERR unknown command` nobody typed (older firmware), sends every setting and output again (3 tries, then the
+  Interface's Status names the cable). Mega receive buffer 256 bytes, ESP8266 and ESP32 1 KB. Help 177 (and French).
 
 6.55 **Tick if not wired yet** (was "Future Use: No Hardware Yet"; OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future
   Use: No Hardware Yet and if on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel
@@ -12058,6 +12131,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 6.54 Mega 2560 (OakBarn Brewery's real board: the load worked, MEGA-C5F8 mega-1.1): its untested line now says the load works but the outputs are not tested yet (fwLoadProven), like the Grand Central.
 - 2027-01-01: Rule 6.54 (OakBarn Brewery: "we need more information for a user to say use this to replace an interface ... another dialog for which one with a DDLB ... abenaki has 3 esp-32"): the Load's Done page has 🔌 Use it for an Interface I already have… (first, with the focus, when the Schema has one of this board) and ➕ Add as a new Interface, each with its meaning; Which Interface is this board? drop-down (ID, Name, Connection, Devices, firmware; starts on Load next, else Choose; OK waits); names the board and its USB Port, suggests writing the ID on the board; asks first when another board already has the Skynet firmware there. No light is blinked (it would set a pin the board saves). Help 260 (and French).
 - 2027-01-01: Rule 6.54 Grand Central (OakBarn Brewery's real board: the load worked, gc-1.1): its untested line now says the load works on a real board but the outputs are not tested yet (fwLoadProven); the USB drive note names cloud programs such as Google Drive (answer Not now). Help 260 (and French).
+- 2027-01-01: Rule 6.54 (OakBarn Brewery's first live Mega said "ERR unknown command: DPING"): lines to a USB-serial board go one at a time 15 ms apart; firmware 1.2 (esp32-1.5) answers SYNC, a short count or a stray unknown command sends every setting and output again; bigger receive buffers. Help 177 (and French).
 - 2027-01-01: Rule 6.54 bullet (OakBarn Brewery, his red stop on the Interface being On): ⚡ Load firmware turns the Interface on that USB Port Off for the load and On again after (also when it fails, and at the next Brain start); simulation mode turns nothing Off; a real board with a Process running stops the load first. Help 260 (and French).
 - 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "It knows the type from what I added. This should default to the type"): Load next (one Interface at a time) and Latest firmware (set by Skynet only) ticks on Devices > Interfaces; ⚡ Load firmware opens on the ticked Interface's Board and USB Port. Tick Boxes in front of their labels, at most one space. Help 260 (and French).
 - 2026-12-31: Rule 2.69 one exception (OakBarn Brewery: "Probably needs to be on the Interface Dialog as well", option "a"): the Simulator / Real button also beside the Devices > Interfaces heading, both modes, same question. ⚡ Load firmware words name every board it loads, and its end page offers 🔌 Use it for <Interface> for the same board already in the Schema (opens ⚙ Change with the new USB Port or address). Checked against both programs: Panel only.
@@ -13563,6 +13637,13 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
+- 2027-01-01: Rule 2.75: One Pot brewer: one Transfer Pump question, no Fermentor Room page, hose choices on 5.8; a line under each 5.8 choice.
+- 2027-01-01: Rule 2.75: his Automation rule (Skynet controlled items out, manual items stay), ESP32 paragraph + guide link, 5.4 paragraph.
+- 2027-01-01: Rule 2.75: without Automation only Manual pumps and a hose fill time on 5.2; Volume worked out shows 2 decimals.
+- 2027-01-01: Rule 2.75: One Pot build: Spigot with its IP and Manual Valve, new stove pictures (322 to 325) with the pot on them, one hose beside the stove, pump hoses joined, Gravity with no Return when no pump, plain valve names.
+- 2027-01-01: Rule 2.75: 6.1 drops its No Automation choice (the 3.1 Tick Box decides it); an older saved No Automation starts 3.1 unticked.
+- 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
+- 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.

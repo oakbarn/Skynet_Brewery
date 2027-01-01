@@ -45,7 +45,7 @@ export const potFalseBottom = w => potIsMash(w) && +w.falseBottom > 0 ? +w.false
 // change Bottom on Skirt to Bottom Drain and just Below Bottom on Skirt")
 // Center Mid Low: the outlet a quarter of the way up, as the Mid Low Center place (OakBarn Brewery, 2026-12-02, his Outlet picture: "Add Center Mid Low")
 // every place in Vessel Layout words, with its side (OakBarn Brewery, 2026-12-05, Rule 2.80; the keys stay the same)
-export const POT_OUTLET = [['low', 'Front Low Center'], ['midlow', 'Front Mid Low Center'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['none', 'None']];
+export const POT_OUTLET = [['low', 'Front Low Center'], ['midlow', 'Front Mid Low Center'], ['drain', 'Bottom Drain'], ['bottom', 'Bottom on Skirt'], ['spigot', 'Front Low Right (Spigot)'], ['none', 'None']];
 // the words that were in ( ) on the dropdown, now its hover help (OakBarn Brewery, 2026-11-30: "Keep Clutter in the Hover Help! KISS")
 export const POT_OUTLET_TIP = 'Front Low Center: about 2 in off the bottom. Front Mid Low Center: a quarter of the way up, at the center. Bottom Drain: through the center of the bottom. Bottom on Skirt: the same, in a 6 in skirt, the drain centered in it.';
 // "Center above Outlet 1st as 99% correct", then all the other choices
@@ -201,6 +201,9 @@ export function potSpots(w) {
   const out = [], add = (key, name, part, p, extra = {}) => out.push({ key, name, part, ...p, ...extra });
   if (w.outlet === 'low') add('outlet', 'Outlet', 'outlet', at(w, 0.5, len(w, POT_IN.outletLow)));
   if (w.outlet === 'midlow') add('outlet', 'Outlet', 'outlet', at(w, 0.5, heightOf(w, 'midLow')));
+  // a One Pot's Spigot (OakBarn Brewery, 2027-01-01: "need the Spigot with IP and as manual valve"): low on its right side, so its hose
+  // hangs beside the stove and not across it
+  if (w.outlet === 'spigot') add('outlet', 'Spigot', 'outlet', at(w, nearWall(w, 'right'), len(w, POT_IN.outletLow)));
   if (w.outlet === 'bottom') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H + b.skirt / 2) / b.T).toFixed(4) });
   if (w.outlet === 'drain') add('outlet', 'Bottom Drain', 'outlet', { x: 0.5, y: +((b.rim + b.H) / b.T).toFixed(4) });
   if (potHasTemp(w)) {

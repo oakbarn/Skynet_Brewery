@@ -878,7 +878,7 @@ step 1.00050 "Fly_Sparge"
 //low flow and stops the sparge at the Boil Volume; the Sparge flow meter warns of a low flow while Pump 1 runs. Override ends it early.
 gV_Brew_Status = 350
 //the drop in float first, before either pump starts: its height is set for this batch (Rule 6.59)
-if BM_40_DI@Float_Sparge~float_BH.movable == true
+if BM_41_DI@Float_Sparge~float_BH.movable == true
 	ask "Put the drop in float in the Mash Tun and set its height for this batch: the sparge water stays at that level, just over the grain bed. You are responsible for making sure it is in the right place, and that it is safe. Press Done when it is in."
 endif
 vSMsg = "Fly sparge: water at " + skn_rcp_Sparge_Temp + skn_rcp_Temp_Units + " from the HLT into the Mash Tun, wort into the Boil Kettle until it has " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + "."
@@ -927,7 +927,7 @@ sleep 1000
 [Fly_Sparge_Loop]
 vV_Fly_Loops += 1
 //the sparge water stops while the float is made, and runs again when the level drops
-if BM_40_DI@Float_Sparge~float_BH == true
+if BM_41_DI@Float_Sparge~float_BH == true
 	BM_22_DO@Pump_Pump_BH = false
 else
 	BM_22_DO@Pump_Pump_BH = true
@@ -992,7 +992,7 @@ if vV_Boil_L > 0 and BM_3_FLOW@FlowM_Wort~flow_BH.total - vV_Wort_Start >= vV_Bo
 	step "Stop the lauter"
 	ask "Stop the lauter: the boil kettle has its " + skn_rcp_Boil_Volume + " " + skn_rcp_Volume_Units + " of wort, so Skynet turned both pumps off. Take the drop in float out of the Mash Tun. Press Done when it is out."
 else
-	if BM_40_DI@Float_Sparge~float_BH.movable == true
+	if BM_41_DI@Float_Sparge~float_BH.movable == true
 		ask "Take the drop in float out of the Mash Tun. Press Done when it is out."
 	endif
 endif

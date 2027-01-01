@@ -3142,6 +3142,14 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
    space apart (OakBarn Brewery, 2027-01-01: "Tick mark can be in front with no more than a space before the label") */
 :is(.setupDlg, .vesselLayoutTicks) label:not(.setupTick):has(> input[type="checkbox"]) { display: inline-flex; align-items: center; column-gap: .3em; }
 :is(.setupDlg, .vesselLayoutTicks) label:not(.setupTick):has(> input[type="checkbox"]) > input[type="checkbox"] { order: -1; margin: 0; width: auto; min-width: 0; flex: 0 0 auto; }
+/* Automation under the Brewer Types on 3.1 (2027-01-01, his 3.1 picture) */
+.setupDlg .setupAutomate { margin: 18px 0 0 40px; max-width: 1150px; }
+.setupDlg .setupAutomate .setupAutoWords { margin: 8px 0 0 0; }
+/* the hose fill caveat, large (2027-01-01) */
+.setupDlg .setupHoseCaveat { font-size: 1.35em; font-weight: 700; color: #ffd24a; margin: 14px 0; max-width: 1150px; }
+/* the kept Build note never lies over an open dialog (OakBarn Brewery, 2027-01-01, his picture: the note hid the picture picker's
+   buttons): hidden while one is open, back when it closes */
+body:has(dialog[open]) #buildBack { display: none; }
 /* No sideways scroll bar on a dialog (Rule 2.84; OakBarn Brewery, 2027-01-01: "This violates the No Horizontal Scrolling unless absolutely
    necessary. Check every dialog for horizontal scrolling and get rid of it."): the table dialogs that share the Wiring Table's look (the
    Interview's import and Manifold Port pages, Manual to Motorized) keep their usual width, but grow with their table, up to the whole

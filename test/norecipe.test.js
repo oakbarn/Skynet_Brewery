@@ -17,7 +17,7 @@ for (const f of ['templates/process/PreBrew/Skynet_PreBrew.txt', 'processes/Brew
   assert.match(fs.readFileSync(f, 'utf8'), /^ask_recipe$/m, `${f} starts the Brew Day with ask_recipe`);
 
 // the Brewer Type: his six kinds (BIAB and All In One Brewer added 2026-11-27, both Level 4), All Grain unless changed
-assert.deepEqual(BREWER_TYPES.map(t => t.name), ['Extract Can Kit', 'Extract Partial Grain and Hops', 'BIAB (Brew in a Bag)', 'All In One Brewer', 'All Grain', 'All Grain (own Grain Mill)']);
+assert.deepEqual(BREWER_TYPES.map(t => t.name), ['No Boil Kit', 'Extract Can Kit', 'Extract Partial Grain and Hops', 'BIAB (Brew in a Bag)', 'All In One Brewer', 'All Grain', 'All Grain (own Grain Mill)']);
 assert.equal(brewerTypeOf({ brewerType: 'biab' }).level, 4); assert.equal(brewerTypeOf({ brewerType: 'allinone' }).level, 4);
 assert.equal(brewerTypeOf({}).key, 'allgrain'); assert.equal(brewerTypeOf({ brewerType: 'cankit' }).level, 1);
 
