@@ -21,7 +21,7 @@ import { waterBuild, hltsOf, SALTS, saltsPerLiter, withSalts, saltGrams, SALT_FI
 import { WATER_PICKS, waterPick, wantsWater, waterVessels, fillProcName, fillProcText, moveProcName, moveProcText, heatProcName, heatProcText, SPG_CAL, spgCalText, freeProcName, waterPlan } from './watertabs.js';      // the Water Tab and the SPG Tab (Rule 16.15)
 import { TAP as XFER_TAP, RO as XFER_RO, cleanTransfers, suggestRows as suggestTransfers, rateShown as xferRateShown, rateStored as xferRateStored, rateUnit as xferRateUnit, volShown as xferVolShown, volStored as xferVolStored, volUnit as xferVolUnit, isTank as isXferTank, cleanFirst as xferFirst, cleanLowFactor as xferLowF } from './transfers.js';      // the Transfer Profile (Rule 16.15)
 import { LEARNED, entriesOf, learnedShown, learnedStored, learnedUnit, reportRows, csvOf } from './volumes.js';      // Learned Numbers and the Brew Report (Rule 16.24)
-import { premadeSets, mfOptsClean, MF_OPTS, mfOptShown, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared, PREMADE_MAX_PUMPS } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
+import { premadeSets, mfOptsClean, MF_OPTS, mfOptShown, PM_SH3_COL, PM3_COLS, PM1_COLS, PM1_COLS2, PM22_COLS, PM11_COLS, PM11_QD_FERM_LEG, mfShared, PREMADE_MAX_PUMPS, planNoRet } from './premanifold.js';      // a Pre-Made Manifold's Sets, made by Skynet
 import { cleanSets as cleanManiSets, moveStep as moveManiStep, copySet as copyManiSet, pickIso as pickManiIso } from './manifoldsets.js';      // Manifold Sets (Rule 16.17)
 import { EOFF_SCOPES, eoffScopeOf, eoffSwitches, fermItems } from './eoffscope.js';      // what Emergency Off stops (Rule 6.41)
 import { CATEGORY_LISTS, SKN_NAMES, commandText, commandNote, lineAfter, lineOf } from './procinsert.js';      // Insert Line After and the five command buttons (Panel Update 11)
@@ -10890,7 +10890,7 @@ function premadeBuild(vessels0, pumps, plan0, ws, fermWs = '') {
   const { vessels, plan } = premadeOrder(vessels0, plan0);
   // a One Pot Gravity Manifold (2027-01-01, his One Pot build: "Totally wrong from the interview"): no pump, so no Return line or its valve
   // (nothing can send wort back up into the pot); the Tap Water pick keeps it, the tap fills the pot through it
-  if (plan.onePot && !(+plan.pumps > 0) && !plan.tap) plan.noRet = true;
+  if (planNoRet(plan)) plan.noRet = true;
   if (plan.onePot) info.named = true;      // its valves get plain names (premadeValves), not wgt_MV
   if (plan.mirror) { const xs = vessels.flatMap(g => [+g.x || 0, (+g.x || 0) + (+g.w || 200)]), C2 = Math.round(Math.min(...xs) + Math.max(...xs)); info.mx = x => C2 - x; }
   premadeLay(vessels, pumps, plan, ws, fermWs, info);

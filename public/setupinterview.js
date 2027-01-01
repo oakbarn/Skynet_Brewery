@@ -39,7 +39,7 @@ import { moduleOf } from './boards.js';
 import { shieldOf, shieldName, UNISHIELD } from './unishield.js';
 import { WATER_PICKS, waterPick } from './watertabs.js';
 export { MF_OPTS } from './premanifold.js';
-import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, mfShared, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS } from './premanifold.js';
+import { premadeSvg, premadeLayout, valvesOnPlaces, premadeFits, mfOptsClean, MF_OPTS, mfShared, PREMADE_MAX_VESSELS, PREMADE_MAX_PUMPS, planNoRet } from './premanifold.js';
 import { SKIP_JOB } from './heatmethod.js';
 import { mgSvg, mgFromFile } from './manifoldgrid.js';
 
@@ -2173,7 +2173,9 @@ export const MF_HOSE_PICKS = [['hose', 'Just a hose on the spigot', 'your pot, i
 // no pump: the same choices as Gravity ones ("Gravity fill as an Option"): the vessels drain down the Outlet row, no pump
 export const mfPicksFor = a => { const pl = mfPlanOf(a), hp = onePotBrewer(a) ? MF_HOSE_PICKS.filter(([k]) => k === (pl.pumps ? 'hosePump' : 'hose')) : [];
   if (!premadeFits(pl.vessels, pl.pumps)) return [...hp, ...MF_PICKS.filter(([k]) => k === 'own')];
-  return [...hp, ...(pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w, t]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold'), t]))]; };
+  return [...hp, ...(pl.pumps ? MF_PICKS : MF_PICKS.map(([k, w, t]) => [k, w.replace("Pre-Made Manifold", 'Pre-Made Gravity Manifold'), k === 'skynet' && planNoRet(pl) ? MF_ONE_POT_GRAVITY_LINE : t]))]; };
+// One Pot, no pump, no Tap Water: nothing goes back into the pot, so no QD hose (2027-01-01; the picture and the build match it)
+export const MF_ONE_POT_GRAVITY_LINE = 'your pot drains through its spigot down the manifold to the Gravity outlet; nothing goes back into the pot';
 // the vessels and pumps a Manifold was picked for (OakBarn Brewery, 2026-12-27): a vessel or pump added or taken away later means the brewer
 // picks again for the new count; Skynet never carries the old pick over
 export const mfCountKey = a => `${vesselCountOf(a?.vesselCount) ?? 1}x${mfPumpsRaw(a)}`;

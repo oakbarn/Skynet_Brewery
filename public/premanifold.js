@@ -23,7 +23,10 @@ export const PM = { vx0: 140, vgap: 300, vw: 170, vtop: 20, vh: 120, row0: 210, 
 // - each vessel's Return line (OakBarn Brewery, 2026-12-26: "Sparge Arm # 1", then a Tangential Inlet, else "a QD Hose to the top";
 //   returns[i] from returnKindOf): into the bottom for a Tangential Inlet; up its side and in at the top for a Sparge Arm; a Quick
 //   Disconnect hose from the line's end over the rim for none
-export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, returns = [], own = [], opts = {} } = {}) {
+// One Pot with no pump and no Tap Water (2027-01-01, Setup Interview walk): nothing pumps water back into the pot, so no Return line, no
+// Return row and no QD hose. The picture (premadeSvg) and the build (premadeBuild) both follow this one test.
+export const planNoRet = pl => !!pl?.onePot && !(+pl?.pumps > 0) && !pl?.tap;
+export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, returns = [], own = [], opts = {}, noRet = false } = {}) {
   const V = Math.max(1, Math.min(8, Math.round(+vessels || 0))), P = Math.max(0, Math.min(8, Math.round(+pumps || 0)));
   const vs = [], pipes = [], tees = [], elbows = [], spots = [], pm = [], qds = [];
   let right = 0, tapEnd = null, fermEnd = null;
@@ -33,7 +36,7 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
   for (const v of vs) {
     if (v.ret === 'sparge') { const sx = v.x + v.w + 18, sy = v.y + 24;
       pipes.push([v.retX, retTop(v), sx, retTop(v)], [sx, retTop(v), sx, sy], [sx, sy, v.x + v.w - 8, sy]); elbows.push({ x: v.retX, y: retTop(v) }, { x: sx, y: retTop(v) }, { x: sx, y: sy }); }
-    if (v.ret === 'qd') qds.push({ i: v.i, from: [v.retX, retTop(v)], to: [v.x + v.w - 34, v.y + 10] });
+    if (v.ret === 'qd' && !noRet) qds.push({ i: v.i, from: [v.retX, retTop(v)], to: [v.x + v.w - 34, v.y + 10] });
   }
   const ret = p => PM.row0 + p * PM.rowGap, out = p => ret(p) + PM.retToOut;
   const branch = P > 1;
@@ -42,11 +45,11 @@ export function premadeLayout(vessels, pumps, { fermenter = false, tap = false, 
   // outlet (the Fermentor outlet's valve place on it when picked), and one Return row (the Tap Water Supply on its left when picked)
   if (!P) {
     const r = PM.row0, o = r + PM.retToOut, x0 = vs[0].outX, dropX = vs[V - 1].retX + 120, tx = vs[0].outX - 130;
-    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o], [v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o });
-      spots.push({ vessel: v.i, pump: 0, side: 'out', x: v.outX, y: r - 32 }, { vessel: v.i, pump: 0, side: 'in', x: v.retX, y: r - 32 }); }      // a valve place on each line (2026-12-26)
+    for (const v of vs) { pipes.push([v.outX, bottom, v.outX, o]); if (!noRet) pipes.push([v.retX, retTop(v), v.retX, r]); tees.push({ x: v.outX, y: o });
+      spots.push({ vessel: v.i, pump: 0, side: 'out', x: v.outX, y: r - 32 }); if (!noRet) spots.push({ vessel: v.i, pump: 0, side: 'in', x: v.retX, y: r - 32 }); }      // a valve place on each line (2026-12-26)
     pipes.push([x0, o, dropX, o], [dropX, o, dropX, o + 110]); elbows.push({ x: x0, y: o }, { x: dropX, y: o }); tees.shift();
-    pipes.push([tap ? tx : vs[0].retX, r, vs[V - 1].retX, r]);
-    vs.forEach((v, i) => (i === V - 1 || (i === 0 && !tap) ? elbows : tees).push({ x: v.retX, y: r }));
+    if (!noRet) { pipes.push([tap ? tx : vs[0].retX, r, vs[V - 1].retX, r]);
+      vs.forEach((v, i) => (i === V - 1 || (i === 0 && !tap) ? elbows : tees).push({ x: v.retX, y: r })); }
     if (tap) spots.push({ vessel: -1, pump: -1, side: 'tap', x: tx + 60, y: r });
     if (fermenter) spots.push({ vessel: -1, pump: -1, side: 'fermenter', x: dropX, y: o + 55 });
     return { vessels: vs, pumps: pm, pipes, tees, elbows, spots, qds, w: Math.max(lastX + 100, dropX + 120), h: o + 210, V, P, gravity: true, dropX, dropY: o + 110,
@@ -373,10 +376,10 @@ export function valvesOnPlaces(L, manual, motor) {
 // bib on opposite side")
 const STD_RANK = { hlt: 0, bkhlt: 0, mlt: 1, bk: 2 };
 export const premadeMirrored = (uses = []) => { const r = uses.map(u => STD_RANK[u]); return r.length > 1 && r.every(x => x != null) && r.every((x, i) => !i || x < r[i - 1]); };
-export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, tap = false, labels = [], returns = [], own = [], uses = [], opts = {}, manual = 0, motor = 0, scale = 1 }) {
+export function premadeSvg({ vessels, pumps, fermenter = false, fermQd = false, tap = false, labels = [], returns = [], own = [], uses = [], opts = {}, manual = 0, motor = 0, scale = 1, onePot = false }) {
   const mir = premadeMirrored(uses);
   if (mir) [labels, returns, own] = [labels, returns, own].map(x => [...x].reverse());
-  const L = premadeLayout(vessels, pumps, { fermenter, tap, returns, own, opts }), sp = valvesOnPlaces(L, manual, motor);
+  const L = premadeLayout(vessels, pumps, { fermenter, tap, returns, own, opts, noRet: planNoRet({ onePot, pumps, tap }) }), sp = valvesOnPlaces(L, manual, motor);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const o = [];
   let W = L.w; const roomFor = (x, t, fs = 12) => { W = Math.max(W, Math.ceil(x + t.length * fs * 0.6 + 10)); };      // a label past the right edge widens the picture

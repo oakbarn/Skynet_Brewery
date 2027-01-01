@@ -49,7 +49,6 @@ assert.match(app, /const h2 = mkHose\(outIp\.id,/);
 
 // the One Pot Gravity Manifolds: no Return line or valve with no pump (the Tap Water pick keeps it), no second valve on the spigot's line,
 // the pot over its line with its hose beside the stove, plain valve names
-assert.match(app, /if \(plan\.onePot && !\(\+plan\.pumps > 0\) && !plan\.tap\) plan\.noRet = true;/);
 assert.match(app, /if \(!plan\.noRet\) rets\.forEach\(\(l, i\) => \{/);
 assert.match(app, /const spigotLine = \(x, arm, i\) => plan\.onePot && plan\.own\?\.\[i\]\?\.out \? \(run\(open\(\[x, yUp\]\), arm\), true\) : false;/);
 assert.match(app, /if \(plan\.onePot\) premadeOnePotRoom\(vessels, ws, info, g0, plan\);/);
@@ -63,4 +62,18 @@ assert.match(css, /body:has\(dialog\[open\]\) #buildBack \{ display: none; \}/);
 
 // 6.1 no longer offers No Automation (3.1's Tick Box decides it)
 assert.ok(!si.SETUP_QUESTIONS.find(q => q.id === 'automation').choices.some(([k]) => k === 'none'));
+
+// the Gravity picture matches the build (2027-01-01, Interview walk): One Pot, no pump, no Tap Water = no Return line and no QD hose in
+// the picture either, and its pick line says nothing goes back into the pot
+{ const pm = await import('../public/premanifold.js');
+  assert.equal(pm.planNoRet({ onePot: true, pumps: 0, tap: false }), true);
+  assert.equal(pm.planNoRet({ onePot: true, pumps: 0, tap: true }), false, 'Tap Water keeps its Return');
+  assert.equal(pm.planNoRet({ onePot: true, pumps: 1 }), false); assert.equal(pm.planNoRet({ onePot: false, pumps: 0 }), false);
+  const one = pm.premadeSvg({ vessels: 1, pumps: 0, labels: ['My Brew Pot'], returns: ['qd'], onePot: true });
+  assert.ok(!/QD Hose/.test(one), 'no QD hose in the One Pot Gravity picture');
+  assert.match(pm.premadeSvg({ vessels: 1, pumps: 0, labels: ['Pot'], returns: ['qd'] }), /QD Hose/, 'other brewers keep it');
+  assert.equal(pm.premadeLayout(1, 0, { returns: ['qd'], noRet: true }).spots.filter(x => x.side === 'in').length, 0, 'no Return valve place');
+  assert.match(app, /if \(planNoRet\(plan\)\) plan\.noRet = true;/, 'the build uses the same test');
+  const a = si.onePotFill({ potKind: 'one', onePot: { outlet: 'spigot' }, vesselLabel: 'My Brew Pot', vesselHeat: 'gasstove', haveManifold: 'yes', mfPumps: '0' });
+  const line = si.mfPicksFor(a).find(([k]) => k === 'skynet'); assert.equal(line?.[2], si.MF_ONE_POT_GRAVITY_LINE); }
 console.log('one pot build ok');
