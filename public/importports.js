@@ -329,7 +329,11 @@ export function rolePicks(a, list, ip, used = null) {
       && (u === 'one' || roles[it.key] === u) && (u === 'one' || mineOf(it, x.t)) && itemFits(x.kind, it));
     // a Gas Burner Valve takes the gas heater, an Igniter the igniter, a Heating Element a heater (never the igniter)
     const best = x.k === 'igniter' ? fit.filter(isIgniter) : x.k === 'burner' ? fit.filter(it => isHeater(it) && !isIgniter(it))
-      : x.kind === 'element' ? ((h => h.length ? h : fit.filter(it => it.subtype !== 'valve' && !isIgniter(it) && !isContactor(it)))(fit.filter(it => isHeater(it) && !isContactor(it)))) : fit;
+      : x.kind === 'element' ? ((h => h.length ? h : fit.filter(it => it.subtype !== 'valve' && !isIgniter(it) && !isContactor(it)))(fit.filter(it => isHeater(it) && !isContactor(it))))
+      // a Contactor row takes a Contactor; a valve row never takes a Contactor, heater, igniter or pump (OakBarn rehearsal, 2027-01-01: the
+      // Mash Tun's RIMs Contactor, ticked Mash Tun on Vessel parts, was its one DO and became the Mash Tun's Outlet Motorized Ball Valve)
+      : x.k === 'contactor' ? fit.filter(it => isContactor(it) || it.subtype === 'contactor' || ip?.kinds?.[it.key] === 'contactor')
+      : x.kind === 'valve' ? fit.filter(it => !isContactor(it) && !isHeater(it) && !isIgniter(it) && !['contactor', 'pump', 'igniter'].includes(it.subtype) && [undefined, 'valve'].includes(ip?.kinds?.[it.key])) : fit;
     if (best.length === 1) { picks[x.id] = best[0].key; taken.add(best[0].key); }
   }
   return picks;
@@ -342,6 +346,16 @@ export function repeatedUses(a) {
   for (let i = 1; i <= count; i++) { const u = a?.[`v${i}Use`]; if (!PROPOSAL_ORDER.includes(u)) continue;
     (by[u] ||= []).push({ t: `v${i}`, n: by[u].length + 1, label: str(a?.[`v${i}Label`]).trim() || `Vessel ${i}` }); }
   return Object.fromEntries(Object.entries(by).filter(([, l]) => l.length > 1));
+}
+// Which one of two or more vessels of one use a row is (OakBarn rehearsal, 2027-01-01: Big Mac and Little Mac are both HLTs, and their
+// heater, probe, gas valve, igniter and contactor rows were ticked HLT but left on a blank, red drop down): the one vessel of that use whose
+// Label is in the item's name or Display Name (MB_57_10kBigMac_B1: Big Mac). None or two: no pick, the brewer picks. { item key: 'v1' }
+export function namedVesselPicks(items, roles = {}, a = null, have = {}) {
+  const reps = repeatedUses(a), out = {};
+  for (const it of items || []) { const l = reps[roles[it?.key]]; if (!l || have[it.key]) continue;
+    const t = squash(it?.name) + ' ' + squash(it?.display), hit = l.filter(v => squash(v.label).length >= 3 && t.includes(squash(v.label)));
+    if (hit.length === 1) out[it.key] = hit[0].t; }
+  return out;
 }
 // a vessel of a repeated use in words: BK 2 (Kettle); a fermentor: Fermentor 2 (Conical)
 export const repeatedWords = (role, v) => `${role === 'fv' ? 'Fermentor' : VESSEL_ROLES.find(([r]) => r === role)?.[1] || role} ${v.n} (${v.label})`;
@@ -621,7 +635,9 @@ export function matchChoices(x, items, taken = new Map(), here = new Set(), kind
   const kd = it => (kinds || {})[it.key] || it.subtype || kindGuesses([it])[it.key];
   const sort = x?.k === 'igniter' ? (it => isIgniter(it) || kd(it) === 'igniter') : x?.k === 'contactor' ? (it => isContactor(it) || kd(it) === 'contactor') : x?.k === 'burner' ? (it => isGas(it) && !isIgniter(it))
     : x?.kind === 'element' ? (it => isHeater(it) && !isContactor(it) && !isIgniter(it) && (!isGas(it) || !!it.method)) : x?.kind === 'pump' ? (it => kd(it) === 'pump')
-    : x?.kind === 'valve' ? (it => kd(it) === 'valve' || it.subtype === 'valve') : () => true;
+    // a valve row's own sort is never a Gas Burner or heater (OakBarn rehearsal, 2027-01-01: the Brew Kettle's Gas Burner was the best
+    // pick for its Outlet Motorized Ball Valve)
+    : x?.kind === 'valve' ? (it => (kd(it) === 'valve' || it.subtype === 'valve') && !isHeater(it) && !isGas(it) && !isIgniter(it) && !isContactor(it)) : () => true;
   // a fermentor's row (OakBarn Brewery, 2026-12-20, his Fermentor 2 Glycol Valve): a cooling row's own sort is a Cool output (or a valve),
   // a heat row's a Heat output (a Glycol Chiller is its own Device, Rule 6.48, never a fermentor's valve); an item named for another
   // fermentor (Ferm1Cool on Fermentor 2) is never of its own sort
@@ -641,6 +657,9 @@ const numWords = s => (s.replace(/[_~.-]+/g, ' ').match(/(?<![\w])\d+(?![\w])/g)
 // A fermentor's number counts the same way (Ferm2Cool, FV 2: #2 for Fermentor 2, whatever its Label is)
 const matchScore = x => { const want = new Set([...tokens(str(x?.owner)), ...numWords(str(x?.owner)), ...tokens(str(x?.words)).filter(w => !MATCH_PLAIN.has(w)), ...(/^f\d+$/.test(x?.t ?? '') ? [`#${+x.t.slice(1)}`] : [])]);
   return it => { const fnum = fermNumOf(it), all = new Set([...tokens(str(it.name)), ...tokens(str(it.display)), ...numWords(str(it.name)), ...numWords(str(it.display)), ...(fnum ? [`#${fnum}`] : [])]), shown = tokens(str(it.display) || str(it.name)).filter(w => !MATCH_PLAIN.has(w));
+    // an Isolation valve is its vessel's outlet valve (OakBarn rehearsal, 2027-01-01: BigMac_Isolation and BigMacTangental tied for Big
+    // Mac's Outlet Motorized Ball Valve, so neither was picked)
+    if (all.has('isolation')) all.add('outlet'); if (all.has('tangental')) all.add('tangential');      // Tangental: a common spelling
     return [[...want].filter(w => all.has(w)).length, -shown.filter(w => !want.has(w)).length]; }; };
 // Fill each row still empty from the names (OakBarn Brewery, 2026-12-13: "Fill all as I can't go forward with these things missing"): the
 // free item of the row's own sort whose words fit it best (Mash Tun's probe: Mash Tun Out °F; White Pump: White Pump), only when one fits
