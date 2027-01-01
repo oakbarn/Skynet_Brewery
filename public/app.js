@@ -23954,7 +23954,7 @@ function usbPortChoices(ports, cur, win, { none = false } = {}) {
   const list = (ports || []).map(p => { const v = comNum(p.path, win); return [v, `${win && v !== p.path ? `${v}  (${p.path})` : v}${p.manufacturer ? `  ${p.manufacturer}` : ''}`]; });
   const c = String(cur ?? '').trim();
   if (c && !list.some(([v]) => v.toUpperCase() === c.toUpperCase())) list.unshift([c, `⚠ ${c} (not found on this Brain)`]);
-  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : '(no board found: plug it in, then 🔄 Look again)']);
+  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : 'No board found. Plug it in, then pick 🔄 Look again']);
   else if (none) list.push(['', USB_NONE]);
   return [...list, [USB_LOOK, '🔄 Look again']];
 }
@@ -24367,7 +24367,7 @@ async function loadFirmwareDialog() {
   let els = {};
   const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
   const draw = body => {
-    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v]) => v !== '');
+    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v], _, all) => v !== '' || all.length === 2);
     els.board = h('select', {}, ...FW_BOARDS.map(([v, t]) => h('option', { value: v, ...(v === w.board ? { selected: true } : {}) }, t)));
     els.port = h('select', {}, ...ports.map(([v, t]) => h('option', { value: v, ...(v === comNum(w.port, win) ? { selected: true } : {}) }, t)));
     els.ssid = h('input', { type: 'text', value: w.ssid, autocomplete: 'off', spellcheck: 'false' });
@@ -24405,7 +24405,7 @@ async function loadFirmwareDialog() {
     read();
     if (!verOf(w.board)) { toast(`The Skynet firmware for the ${BOARD_INFO[w.board]?.name ?? w.board} is missing from this Brain`, true); continue; }
     if (w.board.startsWith('esp') && !st.loader) { toast('The ESP32 loader is missing from this Brain. Run the Skynet Setup again with the internet on.', true); continue; }
-    if (!w.port || w.port === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+    if (!w.port || w.port === USB_LOOK) { toast(st.ports?.length ? 'Pick the USB Port the board is plugged into' : 'No board found on this Brain\'s USB. Plug it in (with a cable that carries data), then pick 🔄 Look again', true); continue; }
     if (!(await fwRedPop([`${BOARD_INFO[w.board]?.name ?? w.board} on ${w.port}`], false))) return;      // the red pop-up first, each time (2026-12-28)
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
@@ -24610,7 +24610,7 @@ async function switchBoardsDialog() {
       let sel;
       const r = await layerDialog(`🔁 Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch'); body.replaceChildren(); draw(); };
           const untested = fwUntestedWords(dev.board);
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
@@ -24716,7 +24716,7 @@ async function goBackDialog() {
       let sel;
       const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
             h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
