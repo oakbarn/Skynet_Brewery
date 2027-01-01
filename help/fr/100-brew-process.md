@@ -22,12 +22,14 @@ Il n'y a pas d'étape Ferment. La fermentation peut durer des semaines : chaque 
 
 | Recette | Heat Strike | Strike | Mash | Boil et refroidissement |
 |---|---|---|---|---|
-| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | L'étape Sanitize : l'eau choisie sur la recette (bouillie le temps indiqué puis refroidie, ou RO, en bouteille, bouillie à l'avance, du robinet avec un comprimé de Campden, ou vos propres mots) | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
+| **No Boil** coché sur la recette (un kit No Boil, un hydromel, une Ginger Beer, une Root Beer, n'importe quelle recette) | L'étape Sanitize : l'eau choisie sur la recette (bouillie le temps indiqué puis refroidie, ou RO, en bouteille, bouillie à l'avance, du robinet avec un comprimé de Campden puis bouillie, ou vos propres mots) | Incorporer le kit (ou le miel) en remuant | Passée | Passées |
 | **1 Can Kit** et **2 Extract** | Préchauffer l'eau dans la bouilloire (environ 70 °C / 158 °F) | Chauffe coupée, incorporer l'extrait en remuant | Passée | Comme d'habitude |
 | **3 Partial Grain** | Chauffer l'eau d'infusion à la température du premier palier | Le sac de grain dans l'eau pour infuser | Infuser pendant la durée du premier palier, sortir le grain, puis incorporer l'extrait | Comme d'habitude |
 | **4 All Grain** | Comme d'habitude | Comme d'habitude | Comme d'habitude | Comme d'habitude |
 
 PreBrew, Transfer to Fermentor et Clean sont les mêmes pour chaque niveau.
+
+**Un Brew Day No Boil, étape par étape :** l'eau est chauffée à la température de mélange (le Heat to du Recipe Interview, sinon 140 °F / 60 °C), car le malt se mélange beaucoup mieux dans une eau plus chaude ; pendant ce temps, mettez une boîte ou un bidon de malt liquide dans l'eau chaude du robinet pour l'assouplir (l'extrait de malt sec attend simplement). Incorporez le kit et le sucre de la recette, puis vos propres Recipe Steps. Le mélange refroidit à 130 °F (55 °C) avant d'aller dans le fermenteur, sauf si de l'eau est déjà dans le fermenteur. Complétez ensuite le fermenteur avec le reste de l'eau désinfectée, secouez pour aérer à la température d'ensemencement, lavez-vous les mains, ouvrez le sachet de levure avec des ciseaux désinfectés, et remplissez le barboteur désinfecté d'eau désinfectée ou de vodka.
 
 **Whirlpool and Chill** et **Chill** font le même travail, donc une journée de brassage utilise l'une des deux. Pour faire un whirlpool, choisissez **Skynet_Whirlpool_and_Chill** pour Whirlpool and Chill et **(skip this step)** pour Chill.
 

@@ -17,6 +17,7 @@ export const GUIDE_GROUPS = [
     ['sanitation.html', "Sanitation: killing what you can't see", 'Why sanitation matters most, what to sanitize, which sanitizers to use, and No Boil kits and kitchen pots.'],
     ['brewery-setups.html', 'Brewery setups: one, two and three vessels', 'All in One, brew in a bag, two vessel, three vessel, HERMS and RIMS compared.'],
     ['extract-brewing.html', 'Your first extract brew', 'A first 5 gallon batch from malt extract, with specialty grains, on a stovetop.'],
+    ['no-boil-steps.html', 'No Boil brewing, step by step', 'A No Boil kit from start to finish: what to buy, the water, sanitizing, mixing the kit and pitching the yeast.'],
     ['all-grain-brewing.html', 'Moving to all grain', 'What changes from extract to all grain: equipment, mash, sparge, efficiency and time.'],
   ]],
   ['Mash and sparge', [

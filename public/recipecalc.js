@@ -131,6 +131,8 @@ const reminderWanted = (x, r) => x.only === 'dry' ? yeastForms(r).some(f => f.in
 export function noBoilSanitize(r, d = {}) {
   if (!r || !isNoBoil(r) || d?.[`rmd_sanitize`] === false) return null;
   return 'No Boil: nothing is boiled, so sanitize everything before you start. The fermentor (clean it first if it is Dirty), the mixing pot, the spoon, the lid, the airlock and the hoses: everything that touches the wort. '
+    + 'Also the siphon or the fermentor\'s tap and hose, anything the water is kept in, the scissors, the thermometer, the yeast pack, and a small bottle of water if you rehydrate the yeast. '
+    + 'Wash your hands, and keep them clean all through. '
     + `${noBoilSanitizerText(r)} Press Done when it is all sanitized.`;
 }
 // No Boil picks made at Pre Brew (OakBarn Brewery, 2026-12-30, typos fixed: "It would be Branches in the Sanitize step. It could be boil the
@@ -142,7 +144,7 @@ export const NO_BOIL_WATER = [
   ['ahead', 'Boiled and cooled ahead', 'Use the water you boiled and cooled ahead of time, kept covered.'],
   ['ro', 'RO or distilled', 'Use RO or distilled water as it is.'],
   ['bottled', 'Bottled water', 'Use sealed bottled water as it is. Wipe the cap and neck with sanitizer before you open it.'],
-  ['tap', 'Tap water with a Campden tablet', 'Use tap water with a Campden tablet crushed into it (1 tablet treats about 20 gal or 75 L). Stir it in and wait a few minutes.'],
+  ['tap', 'Tap water with a Campden tablet, then boiled', 'Crush a Campden tablet into the tap water for the chlorine and chloramines (1 tablet treats about 20 gal or 75 L), stir it in and wait a few minutes. The tablet does not sanitize the water: Skynet then boils it for the Recipe\'s minutes, and it is cooled, covered.'],
   ['own', 'My own', '']];
 export const NO_BOIL_SANITIZER = [
   ['norinse', 'No-rinse sanitizer', 'Clean first, then use a no-rinse acid sanitizer (like Star San) mixed as its label says: wet every surface for at least 1 to 2 minutes. Do not rinse; the foam is fine.'],
@@ -151,12 +153,24 @@ export const NO_BOIL_SANITIZER = [
   ['own', 'My own', '']];
 const nbPick = (list, k) => list.find(x => x[0] === k) ?? list[0];
 export const noBoilWater = r => nbPick(NO_BOIL_WATER, r?.noBoilWater)[0];
+// Tap water (OakBarn Brewery, 2027-01-01: Campden "Yes only for chlorine and [chloramines]"; "Campden as suggested"): the tablet takes out
+// the chlorine and chloramines, it does not sanitize; the water is then boiled and cooled like Boil and cool it now
+export const noBoilWaterBoiled = r => ['now', 'tap'].includes(noBoilWater(r));
 export const noBoilSanitizer = r => nbPick(NO_BOIL_SANITIZER, r?.noBoilSanitizer)[0];
 // the words for each pick: the brewer's own when 'own' (none typed = the pick's label)
 export const noBoilWaterText = r => noBoilWater(r) === 'own' ? (String(r?.noBoilWaterText ?? '').trim() || 'Use the water you picked.') : nbPick(NO_BOIL_WATER, r?.noBoilWater)[2];
 export const noBoilSanitizerText = r => noBoilSanitizer(r) === 'own' ? (String(r?.noBoilSanitizerText ?? '').trim() || 'Sanitize them your own way.') : nbPick(NO_BOIL_SANITIZER, r?.noBoilSanitizer)[2];
 // the water's boil minutes (the Recipe box, else the Recipe Interview's answer, else 10) and its cool-to temperature (else the Pitch At)
 export const noBoilWaterMin = r => [r?.waterBoilMin, r?.interview?.waterBoilMinutes].map(v => v === '' || v == null ? NaN : +v).find(v => Number.isFinite(v) && v >= 0) ?? 10;
+// No Boil mixing (OakBarn Brewery, 2027-01-01, typos fixed: "bring 3 qts of water above 140 ℉ (60 ℃)"; "the malt mixes much easier in
+// hotter water"; "Let cool to 130 ℉ (55 ℃) (if the rest of the water is in the fermentor skip)"): the kettle water is heated to the Recipe
+// Interview's Heat to (E11), else 60 °C, for the kit; it is cooled to 55 °C before it goes into the fermentor
+export const NO_BOIL_MIX_C = 60, NO_BOIL_POUR_C = 55;
+export const noBoilMixC = r => [r?.interview?.extractAddTempC].map(v => v === '' || v == null ? NaN : +v).find(Number.isFinite) ?? NO_BOIL_MIX_C;
+// the Recipe's sugars, in its own words ("1 kg Dextrose, 0.5 lb Candi Sugar"), '' when none; and a liquid extract in the Recipe
+const fermLines = r => (r?.ingredients?.fermentables || []);
+export const recipeSugarsText = (r, u) => fermLines(r).filter(f => f?.type === 'sugar').map(f => `${fmtW(f.kg, FERM_MEASURES[f.unit] ? f.unit : u?.grainUnit || 'kg')} ${f.name || 'sugar'}`.trim()).join(', ');
+export const hasLiquidExtract = r => fermLines(r).some(f => f?.type === 'extract');
 export const noBoilCoolC = r => [r?.waterCoolTempC, r?.interview?.waterCoolTempC, r?.pitchTempC].map(v => v === '' || v == null ? NaN : +v).find(Number.isFinite) ?? null;
 // the Brew Day Reminders this Recipe gets: { key, label, when, min, text }, each with the Default settings' own minutes and words
 export function brewReminders(r, d = {}) {
@@ -707,10 +721,17 @@ export const RECIPE_FIELDS = [
   // No Boil: the water and the sanitizer picked at Pre Brew (Rule 17.33), the words each gives, and the water's boil minutes and cool-to
   ['skn_rcp_No_Boil_Water', 'No Boil: the water (now, ahead, ro, bottled, tap, own)', r => noBoilWater(r)],
   ['skn_rcp_No_Boil_Water_Text', 'No Boil: what to do with the water', r => noBoilWaterText(r)],
+  ['skn_rcp_No_Boil_Water_Boil', 'No Boil: Skynet boils the water (true: boiled now, or tap water with a Campden tablet)', r => noBoilWaterBoiled(r)],
   ['skn_rcp_No_Boil_Sanitizer', 'No Boil: the sanitizer (norinse, iodophor, hot, own)', r => noBoilSanitizer(r)],
   ['skn_rcp_No_Boil_Sanitizer_Text', 'No Boil: how to sanitize', r => noBoilSanitizerText(r)],
   ['skn_rcp_Water_Boil_Minutes', 'No Boil: boil the water for (minutes)', r => noBoilWaterMin(r)],
   ['skn_rcp_Water_Cool_Temp', 'No Boil: cool the water to', (r, u) => cTo(noBoilCoolC(r), u.tempUnit)],
+  // No Boil mixing (OakBarn Brewery, 2027-01-01): the mixing water's temperature, cooled to before the fermentor, the sugars, a liquid extract
+  ['skn_rcp_Mix_Temp', 'No Boil: heat the mixing water to (the kit goes in)', (r, u) => cTo(noBoilMixC(r), u.tempUnit)],
+  ['skn_rcp_Pour_Temp', 'No Boil: cool the mix to this before it goes into the fermentor', (r, u) => u.tempUnit === 'F' ? 130 : NO_BOIL_POUR_C],
+  ['skn_rcp_Sugars', 'The Recipe\'s sugars, amount and name ("" = none)', (r, u) => recipeSugarsText(r, u)],
+  ['skn_rcp_Extract_Liquid', 'The Recipe has a liquid extract (true or false)', r => hasLiquidExtract(r)],
+  ['skn_rcp_Prefill_Volume', 'Fermentor: water in first, before the wort (0 = none)', (r, u) => lTo(r.interview?.prefillL, u.volumeUnit) ?? 0],
   ['skn_rcp_Whirlpool_Minutes', 'Whirlpool Minutes', r => r.whirlpoolMinutes],
   ['skn_rcp_Boil_Profile', 'Boil Profile (its id)', r => r.boilProfile ?? ''],
   // the three Hop Stands: the Recipe's own numbers here (the Brain fills in the rest from the Boil Profile and Default settings)

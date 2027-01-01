@@ -117,9 +117,11 @@ Every box on the Recipe tab and its Daughter Tabs is a **Skynet_Field**: it has 
 | Boil Minutes | `skn_rcp_Boil_Minutes` |
 | No Boil (a Tick Box) | `skn_rcp_No_Boil` |
 | Low Oxygen (a Tick Box, mash Recipes only) | `skn_rcp_Low_Oxygen` |
-| No Boil Water (its pick, and its words) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text` |
+| No Boil Water (its pick, and its words; Skynet boils it: true for Boil and cool it now and for tap water) | `skn_rcp_No_Boil_Water`, `skn_rcp_No_Boil_Water_Text`, `skn_rcp_No_Boil_Water_Boil` |
 | No Boil Sanitizer (its pick, and its words) | `skn_rcp_No_Boil_Sanitizer`, `skn_rcp_No_Boil_Sanitizer_Text` |
 | Boil the water, Cool the water to | `skn_rcp_Water_Boil_Minutes`, `skn_rcp_Water_Cool_Temp` |
+| No Boil: heat the mixing water to (the Recipe Interview's Heat to, else 60 °C / 140 °F), cool the mix to before the fermentor (55 °C / 130 °F) | `skn_rcp_Mix_Temp`, `skn_rcp_Pour_Temp` |
+| The sugars (amount and name), a liquid extract (true or false), the water in the fermentor first | `skn_rcp_Sugars`, `skn_rcp_Extract_Liquid`, `skn_rcp_Prefill_Volume` |
 | Whirlpool Minutes | `skn_rcp_Whirlpool_Minutes` |
 | Pitch At | `skn_rcp_Pitch_Temp` |
 | Grain Ratio | `skn_rcp_Grain_Ratio` |
@@ -377,7 +379,7 @@ Skynet also gives every Recipe its own **Brew Day Reminders**, so a brewer new t
 | 30 minutes left in the boil | **Rehydrate the dry yeast**, if you rehydrate it | A Recipe with Dry yeast |
 | 15 minutes left in the boil | **Ice bath ready**: a sink or tub with ice and cold water for the kettle | Extract Recipes (Levels 1 and 2) |
 
-A boil shorter than the minutes has the reminder at the start of the boil. A No Boil Recipe has no boil, so nothing is boiled clean: at the start of PreBrew one check holds the Brew Day until everything is sanitized (the fermentor, cleaned first if it is Dirty, the mixing pot, spoon, lid, airlock and hoses), in the words of the **No Boil Sanitizer** picked on the Recipe: a no-rinse sanitizer, iodophor, hot water, or your own words. With No Boil ticked, the Recipe also has **No Boil Water**: Boil and cool it now (for the **Boil the water** minutes, 10 when empty, then cooled to **Cool the water to**, the Pitch At when empty), Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a Campden tablet, or My own. The Recipe Interview asks both when the boil is 0 minutes. In ☰ Menu > Default settings > **Brew Day Reminders** each one can be switched off, and its minutes and words changed. Your own extra steps go on the Recipe Steps tab.
+A boil shorter than the minutes has the reminder at the start of the boil. A No Boil Recipe has no boil, so nothing is boiled clean: at the start of PreBrew one check holds the Brew Day until everything is sanitized (the fermentor, cleaned first if it is Dirty, the mixing pot, spoon, lid, airlock and hoses), in the words of the **No Boil Sanitizer** picked on the Recipe: a no-rinse sanitizer, iodophor, hot water, or your own words. With No Boil ticked, the Recipe also has **No Boil Water**: Boil and cool it now (for the **Boil the water** minutes, 10 when empty, then cooled to **Cool the water to**, the Pitch At when empty), Boiled and cooled ahead, RO or distilled, Bottled water, Tap water with a Campden tablet, then boiled (the tablet only takes out chlorine and chloramines; the boil sanitizes), or My own. The Recipe Interview asks both when the boil is 0 minutes. In ☰ Menu > Default settings > **Brew Day Reminders** each one can be switched off, and its minutes and words changed. Your own extra steps go on the Recipe Steps tab.
 
 ## Voice and audio files
 
