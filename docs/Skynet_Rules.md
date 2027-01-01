@@ -2121,6 +2121,9 @@ answers and changes nothing until **✔ Finish**.
   Brewer Types, **BIAB (Brew in a Bag)** and **All In One Brewer**, both Level 4 (All Grain Recipes, the Mash Profile question).
   Question 2 shows six Tick Boxes (Extract Kit, Extract Brewer add Own Hops, BIAB, All In One Brewer, All Grain, All Grain Mill own
   Grain): up to 8 Tick Boxes are allowed (Rule 2.6 changed). Default settings and the No Recipe Found pop-up list them too.
+- **ADDED 2027-01-01, No Boil Kit** (OakBarn Brewery, his 3.1 picture: "add No Boil Kit"): a seventh Brewer Type, **first** (the row
+  runs from the simplest). It steers the Interview like Extract Kit; a NEW Level 1 Recipe starts with **No Boil** ticked (Rule 17.33):
+  picked on No Recipe Found, or any NEW Level 1 Recipe while it is the Brewer Type on Default settings.
 - **ADDED 2026-12-29, Low Oxygen and Sparge Method on Brewer Type 3.1** (OakBarn Brewery, his 3.1 picture: "the Low Oxygen pop up with
   BIAB, All In One, Both All Grains and Sparge area on Both all grains"): "Second Question:" heads the page. Under the Tick Boxes, BIAB,
   All In One Brewer, All Grain and All Grain Mill own Grain show a **Low Oxygen** Tick Box (brewDefaults.lowOxygen); the two All Grains
@@ -13469,3 +13472,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
+- 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.

@@ -2368,7 +2368,7 @@ export const LOW_OXYGEN_TIP = 'Tick if you brew Low Oxygen. It only sets your de
 export const SPARGE_TIP = 'The sparge you use most. New Recipes start on it, and you can change it on any Recipe.';
 export const lowOxygenShown = t => LOW_OXYGEN_TYPES.includes(t);
 export const spargeShown = t => SPARGE_TYPES_FOR.includes(t);
-export const BREWER_TICKS = [['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
+export const BREWER_TICKS = [['noboilkit', 'No Boil Kit'], ['cankit', 'Extract Kit'], ['partial', 'Extract Brewer add Own Hops'], [BIAB, 'BIAB (Brew in a Bag)'], [AIO, 'All In One Brewer'], [GRAIN, 'All Grain'], [MILL, 'All Grain Mill own Grain']];
 const L_PER_GAL = 3.785411784;
 const round2 = n => Math.round(n * 100) / 100;
 

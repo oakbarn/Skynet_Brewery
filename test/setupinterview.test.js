@@ -2361,3 +2361,13 @@ console.log('setup interview Other General Type tests passed');
   const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('<rect class="setupGuideBracket"'), 'the red bracket');
   console.log('setup interview: 1.2 guide ok'); }
+// No Boil Kit (OakBarn Brewery, 2027-01-01, his 3.1 picture: "add No Boil Kit"): first on 3.1, on Default settings and No Recipe Found,
+// a Level 1 Recipe with No Boil ticked
+{ const m = await import('../public/setupinterview.js'), rc = await import('../public/recipecalc.js');
+  assert.deepEqual(m.BREWER_TICKS[0], ['noboilkit', 'No Boil Kit']); assert.deepEqual(rc.BREWER_TYPES[0], { key: 'noboilkit', name: 'No Boil Kit', level: 1, noBoil: true });
+  assert.ok(m.BREWER_TICKS.every(([k]) => rc.BREWER_TYPES.some(t => t.key === k)), 'every tick is a Brewer Type');
+  assert.ok(!m.lowOxygenShown('noboilkit') && !m.spargeShown('noboilkit') && m.nsiLevelOf(1, 'noboilkit') === 'stove', 'steers like Extract Kit');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), srv = fs.readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("await api('POST', '/ui/recipe/new', { level: t.level, noBoil: !!t.noBoil });"));
+  assert.ok(srv.includes("if (r.level === 1 && (b?.noBoil === true || (b?.noBoil == null && store.config.brewDefaults?.brewerType === 'noboilkit'))) r.noBoil = true;"));
+  console.log('setup interview: No Boil Kit ok'); }

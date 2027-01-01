@@ -546,7 +546,7 @@ function renderRecipeAsks(list) {
       await rcHold(a); await api('POST', `/ui/recipes/${saved.value}/open`); d.close(); recipeAsked.add(a.name); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list)); return toast('Recipe opened');
     }
     const t = BREWER_TYPES.find(x => x.key === pick.value) || def;
-    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
+    await rcHold(a); await api('POST', '/ui/recipe/new', { level: t.level, noBoil: !!t.noBoil }); recipeAsked.add(a.name); d.close(); rcView = null; rcSub = 'recipe'; openMenuTab('recipe'); renderRecipeAsks(rcAsksNow(list));
     toast(`New Recipe, ${t.name}`);
   });
   const stopIt = guard(async () => { await api('POST', `/ui/scripts/${encodeURIComponent(a.process)}/stop`); d.close(); });

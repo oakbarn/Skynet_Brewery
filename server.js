@@ -1660,6 +1660,9 @@ async function route(req, res) {
     // A Can Kit starts with No Boil (OakBarn Brewery, 2026-11-25: "The Boil time can be different for each kit and I did not even realize
     // the one I got was a No Boil one"): Boil Minutes 0, no Boil Profile; the brewer types the kit's own boil time (Rule 17.11).
     if (r.level === 1) { r.boilTime = 0; r.boilProfile = ''; }
+    // a No Boil Kit brewer (OakBarn Brewery, 2027-01-01: "add No Boil Kit"): a Level 1 Recipe starts with No Boil ticked; the No Recipe
+    // Found pick says which kind (noBoil), any other NEW goes by the Brewer Type on Default settings
+    if (r.level === 1 && (b?.noBoil === true || (b?.noBoil == null && store.config.brewDefaults?.brewerType === 'noboilkit'))) r.noBoil = true;
     useRecipe(r, true); return ok(res);
   }
   if (p === '/ui/recipe/import' && m === 'POST') {
