@@ -90,7 +90,7 @@ import { copyTabProfile } from './tabprofile.js';      // a Tab Profile is copie
 import { tabPieces, copyTab, nextFree, processesUsing, processCopyName } from './copytab.js';
 import { skyConfirm } from './skyconfirm.js';      // the one shared Skynet confirm box (Rule 2.64)
 import { ifaceUse, useNames, inUse, moveIface, pinsShown, removeTip, devicesOffBoard } from './ifaceremove.js';      // Removing an Interface safely (Panel Updates entry 29, Rule 2.63)      // Copy a whole Tab on New tab (Rule 4.8)
-import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, kindHas, kindOfTicks, ticksOff, onOffLook, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
+import { connInfoText, importedFermSettings, leftoverDevices, LEFTOVER_TABS, portsFromFile, itemPortWords, itemFits, importPortsClean, roleTickable, putIfaces, typedIfaces, sharedPorts, hysName, VESSEL_ROLES, vesselPartItems, vesselPartOrder, vesselNames, rolePicks, matchChoices, namePicks, roleGuesses, vesselTickable, followLeaders, isContactor, repeatedUses, pickLists, fermentorsOf, fermGuesses, PART_ROLES, repeatedWords, ONOFF_KINDS, kindHas, kindOfTicks, ticksOff, onOffLook, onOffItems, kindGuesses, startLabel, startVoice, voiceFromLabel, voiceProblems, clearVoiceClashes, importSuggested, tidyLabel as ivTidyLabel, pickedItem, startFromItem, importPortOptions, itemOfPort, vesselProposal, proposalAnswers, gridItems, gridModelFromImport, keptItems, importHints, hintNames, isFloatItem, hintLabel, namedVesselPicks } from './importports.js';      // Interfaces and Ports from the Importer's file (Rule 6.46)
 import { MOTOR_LOOKS, switchRows, switchValves, startLook, pickProblem, manualWords } from './valveswitch.js';      // 🔁 Manual to Motorized (Rule 6.62)
 import { wiringRows, wiringKind, portChoices, portFree, owChoiceText, owChoiceOf, wiredAs, rowProblem, applyWiring, portLocked, saveAsStart, saveAsCheck, pinPool, labelProblem, voiceProblem } from './wiring.js';      // the Wiring Table (Rule 6.43, Save as a Schema Rule 6.45)
 import { roleMatch, brewJobDevice, brewJobsFromBuild } from './rolematch.js';      // Brew Process jobs from what each vessel is (Rule 6.44)
@@ -10136,7 +10136,11 @@ function importedItem(dv) {
   return ch === '' ? null : (ip?.items || []).find(it => it.iface === dv.device && String(it.port) === ch) ?? null;
 }
 const importedPort = dv => !!importedItem(dv);
-function quietOnImported(dv, pr, ifs) { return pr?.warn && !pr.error && (pr.warn === lowVoltWarning(dv, ifs) || isLinkLaterWarning(pr.warn)) && importedPort(dv) ? null : pr; }      // the switch-later heads-up too (Rule 6.51)
+// The same for the spare pin heads-up ("pin 5 is a PWM pin. Those are few ..."): the wire is already on that pin, and Skynet needs no
+// rewiring (OakBarn rehearsal, 2027-01-01: his import stopped 🔨 Save and Build all 7 times, once for each heater and valve on a PWM or
+// counter pin). One that also blocks RTD or DS18B20 probes on that board still shows.
+const spareOnly = w => /^Heads up: pin \S+ is .*Those are few, and this Device doesn't need that\. Pin \S+ is free and fits it\.$/.test(String(w ?? ''));
+function quietOnImported(dv, pr, ifs) { return pr?.warn && !pr.error && (pr.warn === lowVoltWarning(dv, ifs) || isLinkLaterWarning(pr.warn) || spareOnly(pr.warn)) && importedPort(dv) ? null : pr; }      // the switch-later heads-up too (Rule 6.51)
 async function buildPortCheck(a, devs, list) {
   const ifs = S.config.devices || [], out = [], keep = {}, seen = new Set();
   for (const x of list) {
@@ -11782,7 +11786,7 @@ function ivOrderDialog(a) {
     const vRow = h('div', { class: 'mgOrderRow' }), pRow = h('div', { class: 'mgOrderRow' });
     const moves = (list, i, words) => h('div', {}, h('button', { type: 'button', disabled: !i, 'data-help': `Move this ${words} one place to the left.`, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, '◀'),
       h('button', { type: 'button', disabled: i === list.length - 1, 'data-help': `Move this ${words} one place to the right.`, onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, '▶'));
-    const draw = () => { vRow.replaceChildren(...vs.map((t, i) => h('div', { class: 'mgOrderPot' }, h('div', { class: 'mgOrderPic' }, h('b', {}, MG_USE_CODE[a[`${t}Use`]] || (t === 'vessel' ? '' : 'BK'))),
+    const draw = () => { vRow.replaceChildren(...vs.map((t, i) => h('div', { class: 'mgOrderPot' }, h('div', { class: 'mgOrderPic' }, h('b', {}, MG_USE_CODE[a[`${t}Use`]] || (t === 'vessel' || a[`${t}Use`] === 'other' ? '' : 'BK'))),
         h('div', { class: 'mgOrderLbl' }, vLabel(t)), moves(vs, i, 'vessel'))));
       pRow.replaceChildren(...ps.map((k, i) => h('div', { class: 'mgOrderPot' + (isNoPump(k) ? ' muted' : '') }, h('div', { class: 'mgOrderLbl' }, isNoPump(k) ? NO_PUMP_WORD : pumpOrderLabel(a, k)),
         h('small', { class: 'muted' }, vs[i] ? `under ${vLabel(vs[i])}` : ''), moves(ps, i, 'pump')))); };
@@ -12682,6 +12686,7 @@ function ivVesselParts(ip, ifaces, a = null) {
   // two or more vessels of one use (OakBarn Brewery, 2026-12-18: "IF BK, HLT or MLT is more than One a DDLB to select which one"; "make it
   // wide enough so if all 4 had more than one 4 DDLBs"): that column is a drop down of those vessels instead of a Tick; one: a Tick
   const reps = pickLists(a), vessels = { ...(ip.vessels || {}), ...fg.vessels }, rowEls = {};
+  Object.assign(vessels, namedVesselPicks(parts, roles, a, vessels));      // Big Mac or Little Mac (both HLTs): the one whose Label is in the name
   const show = k => { const tr = rowEls[k]; if (!tr) return;
     for (const b of tr.querySelectorAll('input[data-role]')) b.checked = b.dataset.role === roles[k];
     for (const sl of tr.querySelectorAll('select[data-role]')) { const mine = sl.dataset.role === roles[k]; sl.value = mine ? vessels[k] || '' : ''; sl.classList.toggle('must', mine && !vessels[k]); } };
@@ -14850,8 +14855,10 @@ function ivHermsHint(a, v) { return ivHints(a, v).herms || ''; }
 // vessel. They only offer: nothing is added until the brewer picks
 // an External HERMS's probe (OakBarn Brewery, 2026-12-31: his Mash Return and Wort Out probes, "I am not sure so I will see it on the Build"):
 // the imported Temperature Probes to pick from, by name; none picked starts on Choose Probe, never a guess
-function ivProbeChoices(a) {
-  const ip = importPortsClean(a.importPorts || S.config?.brewDefaults?.importPorts); if (!ip) return [];
+function ivProbeChoices(a, fileItems) {
+  // before the Interface step keeps the Importer's file picks, the file's own probes are listed (OakBarn rehearsal, 2027-01-01: 13A
+  // showed only Choose Probe on a first import, because the picks are kept only at the Interface step)
+  const ip = importPortsClean(a.importPorts || S.config?.brewDefaults?.importPorts) || (Array.isArray(fileItems) && fileItems.length ? { items: fileItems } : null); if (!ip) return [];
   return keptItems(ip).filter(it => it.type === 'temperature' && it.name).map(it => [it.name, (typeof ip.labels?.[it.key] === 'string' && ip.labels[it.key]) || it.lbl || it.display || it.name]);
 }
 function ivHints(a, v) {
@@ -25461,7 +25468,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
   if (vesselBuild) ctx.defaults = Object.fromEntries(Object.entries(ctx.defaults || {}).filter(([k]) => !/^v\d+[A-Z]/.test(k)));
   if (vesselBuild) ctx.importFound = false;
   else try { const f = await api('GET', '/ui/schemas/importpath'); ctx.importFound = !!f.files?.length; ctx.importPath = f.latest || ''; ctx.importLatestMs = f.latestMs || null;
-    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importPumps = importPumpItems(r.items); ctx.importValves = importValveItems(r.items); ctx.importRead = true; ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; ctx.importUnits = r.units || ''; ctx.importSource = r.source || ''; } catch { }
+    if (ctx.importFound) try { const r = await api('GET', `/ui/schemas/importports?path=${encodeURIComponent(f.latest)}`); ctx.importVessels = r.vessels || []; ctx.importItems = Array.isArray(r.items) ? r.items : []; ctx.importPumps = importPumpItems(r.items); ctx.importValves = importValveItems(r.items); ctx.importRead = true; ctx.importVoice = typeof r.fileVoice === 'boolean' ? r.fileVoice : null; ctx.importUnits = r.units || ''; ctx.importSource = r.source || ''; } catch { }
   } catch { ctx.importFound = false; }
   let impCounted = false, impFermCounted = false, impPumpCounted = false, impIfaceAsked = false, mfPumpsAt = null;      // the import's vessel and fermentor counts put in once
   const impValveFilled = new Set();      // the Manifold valve pages filled from the import (once each interview, only while blank)
@@ -26291,7 +26298,7 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
             probeType: w0.probeType || S.config.brewDefaults?.defProbeType || '', _skyHeat: a[v + 'Heat'] in HEAT_SKY_START ? heatSkyOn(a, v, a[v + 'Heat']) : false, _ivTab: vesselBuild ? `${vesselBuild.workspace} (after the 🔨 Build Tab)` : 'New Schema', _ivUnits: a.units === 'Metric' ? 'Metric (L, cm)' : 'US (gal, in)' ,
             ...(w0.aio ? { skynet: false, _ivType: 'All in One', _ivOutlet: 'Center Low', _ivTemp: 'Electronic', _ivMount: 'Internal', _ivWhere: 'Internal', _ivHeat: 'Electric Heating Element(s)', _ivHeater: 'Internal' } : {}) };
           potExtrasRows(work);
-          work._extProbes = ivProbeChoices(a);      // the imported probes, for 13A. Exchanger Wort Out probe (an External HERMS)
+          work._extProbes = ivProbeChoices(a, ctx.importItems);      // the imported probes, for 13A. Exchanger Wort Out probe (an External HERMS)
           { const hs = ivHints(a, v); if (hs.herms) work._hermsHint = hs.herms; for (const k of ['sparge', 'float', 'whirlpool']) if (hs[k]) work['_' + k + 'Hint'] = hs[k]; }
           // 4d. Process follows the General Type (its list redrawn when the General Type changes)
           const proc = () => { if (work.aio) return; const l = vesselProcesses(work.vtype), sh = (work._procShared || []).includes(work.vtype);
