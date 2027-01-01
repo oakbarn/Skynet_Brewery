@@ -96,7 +96,7 @@ without that Interface or Tab starts the old way.
 
 ## Brewer Type
 
-What this brewery usually brews: **Extract Can Kit**, **Extract Partial Grain and Hops**, **BIAB (Brew in a Bag)**, **All In One Brewer** (both All Grain Recipes, Level 4), **All Grain** (to start) or **All Grain (own Grain Mill)**. When a Brew Day finds no Recipe, the **No Recipe Found** pop-up starts on it, and you can pick another there. See [No Recipe Found](100-brew-process#no-recipe-found).
+What this brewery usually brews: **No Boil Kit** (a new Level 1 Recipe starts with No Boil ticked), **Extract Can Kit**, **Extract Partial Grain and Hops**, **BIAB (Brew in a Bag)**, **All In One Brewer** (both All Grain Recipes, Level 4), **All Grain** (to start) or **All Grain (own Grain Mill)**. When a Brew Day finds no Recipe, the **No Recipe Found** pop-up starts on it, and you can pick another there. See [No Recipe Found](100-brew-process#no-recipe-found).
 
 Every dropdown is one line: clicked, it grows to show its longest choice, then goes back to its size. **Enter** in a dropdown goes to the next field; it does not open the choices (from the last field it goes to the main button, like **Next** or **Save**). On a vessel's box, Enter passes a part still on **None** (Sight Gauge, Volume Pressure Sensor, Floats, Heater 2, Sparge Return, Steam Slayer, HERMS Coil, Additional IP); the Tab key or a click still reaches it. Click it, or use the arrow keys, to change it.
 
