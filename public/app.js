@@ -24379,7 +24379,7 @@ function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
     if (row?.other && await choose(`${pick} already has a board with the Skynet firmware (${row.other}). Use this board (${name}) for ${pick} instead?`, [['Yes, use this board', true], ['No', false]]) !== true) return;
     closeIt?.(); await watching;
     const made = await addInterfaceDialog({ name: pick }, { edit: true, fill: { connection: via, ...where } });
-    if (made) toast(`${made} now uses this board.`);
+    if (made) { await api('POST', '/ui/firmware/loaded', { name: made }).catch(() => {}); toast(`${made} now uses this board.`); }      // its Latest firmware tick
   }) }, '🔌 Use it for an Interface I already have…');
   setTimeout(() => useBtn.focus(), 50);
   return [h('p', { class: 'fwWay' }, useBtn, h('span', { class: 'muted' }, 'This board takes the place of one your Brew Day already uses: its Devices, Ports and Processes stay as they are.')), addLine];

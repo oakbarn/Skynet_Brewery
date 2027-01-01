@@ -64,4 +64,8 @@ import { fwUseRows } from '../public/fwpick.js';
   assert.ok(app.includes('write the Interface ID on the board once it is picked'));
   assert.ok(/if \(row\?\.other && await choose\(/.test(app), 'ask first when another board has the firmware');
 }
+// the Latest firmware tick after a load with no Load next tick: the Interface of that board on that USB Port; and after Use it for
+assert.ok(server.includes("sameBoard.find(d => d.connection === 'serial' && String(d.port ?? '').toLowerCase() === portPath.toLowerCase())?.name"));
+assert.ok(server.includes("'/ui/firmware/loaded'") && /const r = fwJob && !fwJob\.running && fwJob\.result;/.test(server), 'the version is the Brain\'s own record');
+assert.ok(app.includes("await api('POST', '/ui/firmware/loaded', { name: made })"));
 console.log('fwpick: all tests passed');

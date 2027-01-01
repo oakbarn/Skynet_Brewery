@@ -1856,6 +1856,19 @@ async function route(req, res) {
     store.writeConfig(); broadcast('config', {});
     return ok(res, { fwNext: name });
   }
+  // 🔌 Use it for an Interface I already have…: that Interface now has the board just loaded, so its Latest firmware tick follows the load
+  // (the version is the Brain's own record of the last load, never a number sent by the page)
+  if (p === '/ui/firmware/loaded' && m === 'POST') {
+    if (me.role !== 'admin') return fail(res, 403, 'Only an admin can load firmware');
+    const name = String((await jsonBody(req)).name ?? ''), dev = (store.config.devices ?? []).find(d => d.name === name);
+    if (!dev) return fail(res, 404, `No Interface named ${name}`);
+    const r = fwJob && !fwJob.running && fwJob.result;
+    if (!r?.version || fwJob.board !== dev.board) return fail(res, 409, 'No finished load for this board.');
+    store.config.fwLoaded = { ...(store.config.fwLoaded ?? {}), [name]: { version: r.version, at: new Date().toISOString() } };
+    if (store.config.fwNext === name) delete store.config.fwNext;
+    store.writeConfig(); broadcast('config', {});
+    return ok(res);
+  }
   if (p === '/ui/firmware/load' && m === 'POST') {
     if (fwJob?.running) return fail(res, 409, 'A board is being loaded now. Wait for it to finish.');
     const b = await jsonBody(req), portPath = String(b.port ?? '').trim(), board = canLoad(b.board) ? b.board : '';
@@ -1874,7 +1887,10 @@ async function route(req, res) {
     if (offName) { usedBy.enabled = false; usedBy.fwOff = true; store.writeConfig(); hw.restart(); broadcast('config', {}); await new Promise(r => setTimeout(r, 1500)); }      // the USB Port is let go
     const info = (await listSerial(sp.SerialPort)).find(x => x.path === portPath);
     const wifi = String(b.ssid ?? '').trim() ? { ssid: String(b.ssid), password: String(b.password ?? ''), fixed: String(b.fixed ?? '').trim() } : null;
-    const iface = (store.config.devices ?? []).find(d => d.name === String(b.iface ?? '') && d.board === board)?.name ?? '';      // the Interface it is for, when its board matches
+    // the Interface it is for, when its board matches: the one the dialog named, else the one of this board on this USB Port (2027-01-01: his
+    // Mega loaded with no Load next tick showed Latest firmware "Not known yet")
+    const sameBoard = (store.config.devices ?? []).filter(d => d.board === board);
+    const iface = sameBoard.find(d => d.name === String(b.iface ?? ''))?.name ?? sameBoard.find(d => d.connection === 'serial' && String(d.port ?? '').toLowerCase() === portPath.toLowerCase())?.name ?? '';
     fwJob = { running: true, port: portPath, board, percent: 0, lines: [], result: null, error: '', by: me?.name ?? '', started: new Date().toISOString(), iface };
     if (offName) fwJob.lines.push(`${new Date().toLocaleTimeString('en-GB', { hour12: false })} Interface ${offName} is Off while the firmware loads. It is turned On again at the end.`);
     else if (use.sim) fwJob.lines.push(`${new Date().toLocaleTimeString('en-GB', { hour12: false })} Simulation mode: the Brain is not using the real board of Interface ${use.sim}, so its USB Port is free.`);
